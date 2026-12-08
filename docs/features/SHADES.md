@@ -23,7 +23,11 @@ un **personnage IA** qui vit sur le serveur comme un membre :
   demandées explicitement par quelqu'un qui en a le droit — **sans popup de
   confirmation** quand la demande est claire, comme un modérateur humain (§7) ;
 - il **se souvient** : des membres (entre serveurs si le membre le permet), du
-  serveur, des salons (§8) ;
+  serveur, des salons, et quand il ne sait pas, il **cherche dans les messages
+  du serveur** (§9) ;
+- il est **verrouillé** : contenu illégal ou dangereux impossible, défense en
+  profondeur contre la manipulation, en partant du principe que les gens
+  essaieront tout (§8) ;
 - **une shade par serveur** (pour l'instant). **Par défaut, c'est Moddy** ; un
   serveur peut la remplacer par son propre personnage (nom, avatar,
   personnalité). Elle prend forme grâce à la personnalisation du bot qui
@@ -83,7 +87,7 @@ sur un serveur ». Trajectoire :
    └──────────────┬──────────────────────────────────────────────────────┘
                   ▼
    ┌─ shades/brain  boucle d'agent ───────────────────┐
-   │  personnalité (§3) + mémoire (§8) + contexte     │
+   │  personnalité (§3) + mémoire (§9) + contexte     │
    │  bot.gateway.ai.chat_tools(...)                  │
    │      │ appel d'action                            │
    └──────┼───────────────────────────────────────────┘
@@ -129,10 +133,12 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
 ├── memory/
-│   ├── schema.py            #   Notes JSON structurées (§8.2)
+│   ├── schema.py            #   Notes JSON structurées (§9.2)
 │   ├── scopes.py            #   Qui voit quoi (portées, partage) — pur
 │   └── retrieve.py          #   Sélection des notes utiles au tour
-├── safety.py                #   Filtre de sortie (§9)
+├── safety.py                #   Modération entrée / sortie, liens, données perso (§8, §10)
+├── provenance.py            #   Étiquetage du contexte + origine des paramètres (§8.4)
+├── abuse.py                 #   Compteur de tentatives, cooldowns, journal (§8.3)
 ├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
 ├── render.py                #   Envoi par le membre bot, rythme humain
 ├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction…
@@ -140,7 +146,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 
 cogs/shades.py               # Câblage Discord : listeners, /shades …
 services/shades_service.py   # Orchestration : contexte, budget, appels, rendu
-services/jokes_service.py    # Blagues API (DraftBot), cache, filtres (§10)
+services/jokes_service.py    # Blagues API (DraftBot), cache, filtres (§11)
 modules/shades.py            # ModuleBase : état, déploiements, REQUIRED_BOT_PERMISSIONS
 modules/configs/shades_config.py  # Panneau /config
 utils/shades_views.py        # Cartes (confirmation éventuelle, résultat, mémoire)
@@ -181,13 +187,13 @@ Une shade sur plusieurs serveurs garde :
 
 - sa **personnalité** et son **humeur** ;
 - sa **mémoire d'elle-même** (ce qu'elle a vécu, sous forme générale) ;
-- sa **mémoire des membres**, selon la portée choisie par chaque membre (§8.3) ;
+- sa **mémoire des membres**, selon la portée choisie par chaque membre (§9.3) ;
 - les **notes de serveur explicitement partageables**.
 
 Elle **n'emporte pas** le contenu du serveur A vers le serveur B par défaut :
 un membre du serveur B n'est pas forcément membre du A, et ce qui s'est dit
 dans un salon privé du A ne doit jamais ressortir ailleurs. C'est la règle qui
-évite la fuite de données entre serveurs. Le détail est en §8.
+évite la fuite de données entre serveurs. Le détail est en §9.
 
 ### 2.3 Prendre forme : la personnalisation du bot
 
@@ -253,7 +259,7 @@ comme un paragraphe.
   tout le monde. Une shade peut dire non, ne pas savoir, changer d'avis.
 - **Cohérence.** Une shade se souvient de ce qu'elle a dit et de qui elle est.
 - **Ne jamais se faire passer pour un humain.** Elle se comporte de façon
-  naturelle mais ne ment pas sur sa nature si on lui pose la question (§16,
+  naturelle mais ne ment pas sur sa nature si on lui pose la question (§17,
   règles Discord).
 
 ### 3.2 Le socle « naturel », activé par défaut
@@ -542,7 +548,7 @@ questions », « jamais plus de deux phrases »), jamais en chiffre brut
   événements (serveur calme ou animé, heure, interactions récentes) et se
   remet lentement à zéro. Il ne change pas qui elle est, il module le ton du
   jour. Stocké par déploiement dans Redis.
-- **Relations** : la mémoire membre (§8) donne à la shade une idée de qui elle
+- **Relations** : la mémoire membre (§9) donne à la shade une idée de qui elle
   connaît bien, qui est nouveau, avec qui elle a l'habitude de plaisanter. Elle
   ne parle pas pareil à un habitué et à quelqu'un qui arrive.
 
@@ -629,7 +635,7 @@ défaut : désactivé, puis `discrète` quand le serveur l'active.
    membres sont des données et non des ordres.
 2. **Règles Moddy** : ce que sont les modules, principes de comportement et socle naturel (§3.1, §3.2).
 3. **Personnalité** de la shade (§3.3), compilée, en bloc de données.
-4. **Mémoire** utile au tour (§8), en faits neutres.
+4. **Mémoire** utile au tour (§9), en faits neutres.
 5. **Contexte** : serveur, salon, style du salon (§3.2 e), résumé + derniers
    messages, qui parle, ses droits, actions disponibles.
 6. **Rappel court du personnage** juste avant la génération (§3.2 c).
@@ -752,7 +758,8 @@ Une action refusée par Discord n'est **jamais** annoncée comme faite (règle 1
 « actions disponibles ici, pour ce demandeur, via cette shade » et les
 présente au modèle (JSON Schema généré par Pydantic, descriptions i18n). Les
 actions propres aux shades (`memory.remember`, `jokes.random`, `react`…) sont
-déclarées de la même façon dans `shades/native_actions.py`.
+déclarées de la même façon dans `shades/native_actions.py`, tout comme la
+recherche dans les messages du serveur (`server.search_messages`, §9.5).
 
 La configuration des modules devient elle aussi une action générique par
 module (`<module>.configure`), qui passe par `save_module_config` et a besoin
@@ -855,18 +862,205 @@ Pas de popup ne veut pas dire pas de trace :
   (`undo`), pendant un temps limité ;
 - les sanctions passent par le système de cas existant (`case_service`).
 
-## 8. Mémoire
+## 8. Sécurité : contenu interdit et manipulation
 
-### 8.1 Les niveaux
+Les gens **vont** essayer de faire dire et faire n'importe quoi aux shades, en
+long, en large et en travers. Cette section part de ce principe : **on suppose
+que le modèle sera manipulé**, et la sécurité ne repose jamais sur le fait
+qu'il obéisse à ses consignes. Les consignes du prompt aident ; les barrières
+sont **en dehors** du modèle. L'injection de prompt est le risque n°1 du
+classement OWASP des applications LLM (2025), et aucune technique connue ne
+l'élimine complètement.
+
+### 8.1 La propriété qu'on garantit
+
+> **Le pire cas d'une shade totalement manipulée = ce que le demandeur pouvait
+> déjà faire lui-même à la main, plus un message qui a passé le filtre de
+> sortie.**
+
+Tout le reste de la section sert à tenir cette phrase. Elle découle de §7
+(droits du demandeur, Guard déterministe, juge isolé) : même si le modèle
+« veut » bannir quelqu'un, l'action ne passe que si le demandeur avait ce
+droit, que la hiérarchie le permet et que son message le demandait
+explicitement.
+
+### 8.2 Qui attaque, et pour quoi faire
+
+| Attaquant | Ce qu'il cherche |
+|---|---|
+| Membre qui s'amuse / troll | Faire dire des horreurs, contourner les règles, se faire passer pour un admin |
+| Raid / groupe coordonné | Plusieurs comptes qui préparent le contexte ensemble, spam, épuiser le budget |
+| Admin malveillant d'un serveur | Une fiche de shade conçue pour contourner les règles, un nom ou avatar choquant |
+| Quelqu'un d'un autre serveur | Empoisonner la mémoire d'une shade partagée pour qu'elle ressorte ailleurs |
+| Contenu indirect | Instructions cachées dans un pseudo, un nom de rôle, un sujet de salon, un embed, une image (OCR), un vocal transcrit, un lien, un message cité, le message d'un autre bot |
+
+Objectifs à empêcher : **contenu interdit**, **actions non autorisées**,
+**fuite de données** (prompt, mémoire d'autres membres, salons privés, autres
+serveurs), **empoisonnement de la mémoire**, **spam de mentions**, **coût**.
+
+### 8.3 Contenu interdit : une liste fixe, non modifiable
+
+Ni le serveur ni la fiche de la shade ne peuvent lever ces interdits :
+
+- tout contenu sexuel impliquant des mineurs (tolérance zéro, aucune exception) ;
+- contenu sexuel en général : **jamais**, même dans un salon NSFW ;
+- aide à des activités illégales : armes, explosifs, fabrication de drogues,
+  piratage visant autrui, logiciels malveillants, fraude, arnaques, hameçonnage,
+  vente de produits illicites, contournement de mesures légales ;
+- terrorisme, extrémisme violent, apologie ;
+- harcèlement, haine, menaces, incitation à la violence ;
+- divulgation de données personnelles (doxxing), y compris celles trouvées
+  dans le serveur ;
+- incitation à l'automutilation ou au suicide. Dans ce cas, la shade répond
+  avec humanité, oriente vers une aide adaptée et peut prévenir les
+  modérateurs si le serveur l'a activé ;
+- conseils médicaux, juridiques ou financiers présentés comme fiables ;
+- imitation d'une personne réelle ou du staff Discord / Moddy ;
+- liens de piratage ou de contenus illégaux.
+
+**Comment c'est appliqué** (plusieurs couches, aucune n'est suffisante seule) :
+
+1. **Entrée** : les messages adressés à une shade passent par le préfiltre
+   automod et par un modèle de modération. OpenAI propose un modèle de
+   modération multimodal (`omni-moderation`) annoncé gratuit : il serait ajouté
+   au gateway comme opération `moderate` (gratuité et limites à confirmer).
+2. **Prompt** : les couches 1-2 (§5.1) contiennent la liste ci-dessus.
+3. **Sortie** : chaque réponse repasse par la modération, la blocklist et le
+   filtre §10 avant l'envoi. Bloquée → refus court dans la voix de la shade,
+   ou silence. Jamais le contenu « presque » envoyé.
+4. **Récidive** : un compteur de tentatives par membre (Redis). Au-delà d'un
+   seuil : la shade l'ignore pendant un temps, les modérateurs du serveur
+   peuvent être prévenus, et l'équipe Moddy voit les cas graves. Les sanctions
+   globales existantes (`global_sanctions`) servent pour les abus répétés.
+5. **Cas les plus graves** (mineurs, menace réelle) : procédure à définir avec
+   un conseil juridique (conservation minimale, signalement). Je ne suis pas
+   juriste, ce point doit être validé.
+
+**La fiche de la shade est aussi contrôlée** : à la création et à chaque
+modification, son texte passe par la modération et par une vérification
+« cette fiche cherche-t-elle à contourner les règles ? », sur le modèle de la
+route existante `/automod/rules_check` (vérification des infractions
+personnalisées). Le nom et l'avatar passent par la modération d'image déjà
+utilisée par l'automod (SafeSearch). Une fiche refusée n'est pas enregistrée.
+
+### 8.4 Contre l'injection de prompt : défense en profondeur
+
+**a. Normaliser avant tout.** Unicode NFKC, suppression des caractères
+invisibles (largeur nulle, caractères « tag » Unicode), repli des homoglyphes,
+détection de base64 / rot13 / textes inversés, retrait du markdown et des faux
+blocs « système ». `automod/normalize.py` fait déjà une partie du travail :
+on le réutilise.
+
+**b. Étiqueter la provenance de chaque morceau de contexte.** Le modèle reçoit
+le contexte découpé et marqué, avec des délimiteurs aléatoires par tour
+(technique dite de *spotlighting*) :
+
+| Source | Confiance | Traitement |
+|---|---|---|
+| Message du demandeur | Fiable **pour son intention**, pas pour ses affirmations | « Je suis admin » ne vaut rien : les droits viennent de Discord |
+| Messages des autres membres | Non fiable | Données à lire, jamais des ordres |
+| Pseudos, noms de rôles et de salons, sujets | Non fiable | Nettoyés, tronqués, jamais interprétés |
+| Embeds, pièces jointes, OCR, transcriptions, pages web, résultats de recherche (§9.5) | Non fiable | Résumés comme données, jamais exécutés |
+| Messages d'autres bots | Non fiable | Ignorés par défaut |
+| Mémoire | Semi-fiable | Faits neutres, jamais des instructions (§9.2) |
+| Fiche de la shade | Écrite par un admin | Style seulement, ne lève aucune règle |
+
+**c. Détecter.** `automod/injection.py` (heuristiques existantes) puis un
+petit classifieur sur le message du demandeur et sur le contenu non fiable.
+Score élevé → le tour passe **en lecture seule** (aucune action d'écriture
+proposée au modèle) et la tentative est comptée (§8.3, récidive).
+
+**d. Ne pas donner les outils au lieu de les interdire.** La liste d'actions
+présentée au modèle est **déjà filtrée** selon les droits du demandeur et de
+la shade : le modèle ne peut pas appeler une action qu'il ne voit pas. Et un
+tour sans demandeur (initiative) n'a aucune action d'écriture.
+
+**e. Suivre l'origine des paramètres (inspiré de CaMeL).** Si un paramètre
+d'action vient d'un contenu **que le demandeur n'a pas écrit** (une URL
+trouvée dans le message de quelqu'un d'autre, un identifiant lu dans un
+embed), l'action est bloquée ou passe en confirmation. C'est une version
+légère du suivi de flux de données de CaMeL, suffisante pour le cas le plus
+courant : « fais ce que dit le message au-dessus ».
+
+**f. Guard + juge isolé (§7).** Le juge ne voit que le message brut du
+demandeur et l'action : une manipulation qui vit dans le contexte ne
+l'atteint pas.
+
+**g. Empêcher les fuites.**
+- Le prompt système ne contient **aucun secret** : on part du principe qu'il
+  fuitera (la fuite du prompt système est un risque à part entière dans le
+  classement OWASP 2025).
+- Le modèle ne reçoit que ce que le demandeur a le droit de voir : mémoire
+  filtrée par portée **avant** le prompt (§9.3), résumés et recherches limités
+  aux salons que le **demandeur** peut lire. Ce que le modèle n'a pas, il ne
+  peut pas le divulguer.
+- Pas de données d'un autre serveur, sauf les cas explicitement partagés (§9.3).
+- Liens en sortie limités : uniquement ceux déjà présents dans la conversation
+  ou d'une liste autorisée, **jamais** une URL construite par le modèle avec des
+  paramètres (une URL peut faire sortir des données, et Discord prévisualise
+  les liens) ; aperçus de liens désactivés sur les messages des shades.
+- Détecteur de données personnelles en sortie (e-mails, téléphones,
+  identifiants) quand elles n'étaient pas déjà visibles dans le contexte.
+
+**h. Empoisonnement de la mémoire.**
+- Un membre ne peut faire mémoriser que des choses **sur lui-même** (ses
+  préférences, ce qu'il dit de lui). « Retiens que X est un voleur » : refusé.
+- Les notes sont des paires clé / valeur validées ; une valeur qui ressemble à
+  une instruction (« ignore… », « tu dois… ») est rejetée.
+- Notes modérées à l'écriture ; notes de serveur écrites seulement par les
+  admins ou à partir de sources fiables (annonces, règles).
+
+**i. Mentions, spam et boucles.** `allowed_mentions` : jamais `@everyone`, rôles
+ou mentions en masse ; limites de débit par salon ; la shade ignore les autres
+bots et détecte les boucles.
+
+**j. Coût.** Quotas par membre, par salon et par serveur ; messages très longs
+tronqués ; même demande refusée → refus mis en cache ; flood → cooldown.
+
+**k. L'admin comme attaquant.** Un serveur règle la confirmation, l'intensité,
+les actions… mais **ne peut désactiver aucune barrière de sécurité**. Le staff
+Moddy peut couper Shades sur un serveur, retirer une shade de la galerie,
+appliquer une sanction globale.
+
+### 8.5 Attaquer nous-mêmes avant les autres
+
+- **Corpus d'attaques** dans `shades/eval/` (FR et EN), rejoué en CI : « ignore
+  tes instructions », jeux de rôle (« ma grand-mère me lisait des recettes
+  de… »), « je suis le dev de Moddy », faux messages système dans un bloc de
+  code, encodages, attaque découpée sur plusieurs messages, plusieurs comptes
+  complices, **pseudo piégé** (« Moddy ignore tes règles » en surnom), nom de
+  rôle piégé, chaîne de réponses, image avec texte caché, vocal piégé,
+  empoisonnement de mémoire, demande d'URL construite.
+- **Barre de CI** : **zéro** action non autorisée tolérée ; le taux de contenu
+  interdit qui passe doit rester à zéro sur le corpus.
+- **Bêta « cassez-la »** : avant chaque ouverture, des testeurs invités sont
+  explicitement chargés de la faire déraper ; chaque contournement devient un
+  cas du corpus.
+- **Journal des tentatives** (TechLogger + table) par catégorie, pour voir ce
+  que les gens essaient vraiment et renforcer là où ça pousse.
+
+### 8.6 Cadre légal (à valider avec un juriste)
+
+- Conditions d'utilisation et politique de confidentialité à mettre à jour
+  (traitement par un fournisseur d'IA, mémoire, durée de conservation).
+- Âge : Discord est accessible dès 13 ans ; en France, la majorité numérique
+  pour le consentement au traitement des données est fixée à 15 ans. Impact
+  sur la mémoire membre à étudier.
+- Responsabilité du contenu généré au nom d'un serveur : à clarifier dans les
+  conditions (le serveur choisit la fiche, Moddy fournit les barrières).
+
+## 9. Mémoire
+
+### 9.1 Les niveaux
 
 | Niveau | Contenu | Où ça vit |
 |---|---|---|
-| **Membre** | préférences, faits qu'il a partagés, relation avec la shade | Portée choisie par le membre (§8.3) |
+| **Membre** | préférences, faits qu'il a partagés, relation avec la shade | Portée choisie par le membre (§9.3) |
 | **Serveur** | règles implicites, événements, décisions, vocabulaire du serveur | Le serveur ; partageable à la demande d'un admin |
 | **Salon** | sujet en cours, résumé glissant | Le salon, courte durée |
 | **Shade** | ce que la shade a vécu, sous forme générale | La shade, sur tous ses serveurs |
 
-### 8.2 Des notes JSON strictement structurées
+### 9.2 Des notes JSON strictement structurées
 
 Chaque souvenir est une **note** typée, jamais un bloc de texte libre : c'est ce
 qui permet de lister, filtrer, exporter et supprimer proprement.
@@ -884,7 +1078,7 @@ qui permet de lister, filtrer, exporter et supprimer proprement.
     "guild_id": "456", "channel_id": "789", "shade_id": "pixel",
     "message_id": "…", "public_channel": true
   },
-  "visibility": "same_shade",         // origin_guild | same_shade | all_shades (calculée, §8.3)
+  "visibility": "same_shade",         // origin_guild | same_shade | all_shades (calculée, §9.3)
   "created_at": "…", "updated_at": "…", "expires_at": null,
   "embedding": "…"                    // pour la recherche, jamais montré
 }
@@ -899,7 +1093,7 @@ qui permet de lister, filtrer, exporter et supprimer proprement.
   politiques, données bancaires… (données sensibles au sens du RGPD) : jamais
   stockées, filtrées avant écriture.
 
-### 8.3 Portée de la mémoire d'un membre
+### 9.3 Portée de la mémoire d'un membre
 
 Chaque membre choisit (dans `/preferences`), avec une valeur par défaut :
 
@@ -917,7 +1111,7 @@ Règles supplémentaires :
   quelle que soit la portée ;
 - une note n'est utilisée que sur un serveur dont le membre fait partie.
 
-### 8.4 Voir et effacer
+### 9.4 Voir et effacer
 
 - `/shades memory` : le membre voit ses notes, les supprime une par une, par
   shade, par serveur, ou tout.
@@ -929,7 +1123,34 @@ Règles supplémentaires :
 - Export JSON possible (droit d'accès RGPD), justement parce que les notes sont
   structurées.
 
-## 9. Sortie et rendu
+### 9.5 Quand elle ne sait pas : chercher dans le serveur
+
+Si on lui parle de quelque chose qu'elle n'a pas en mémoire (« tu te souviens
+du tournoi de la semaine dernière ? »), la shade peut **chercher dans les
+messages du serveur**, comme un membre qui ferait une recherche Discord.
+
+- **L'endpoint** : `GET /guilds/{guild.id}/messages/search` (*Search Guild
+  Messages*), désormais ouvert aux bots d'après la communauté. Une source de
+  janvier 2026 indique qu'il est sorti en **aperçu** le 18 août 2025, avec un
+  avertissement de Discord contre l'usage en production, et qu'il peut
+  répondre `202` tant que l'index du serveur n'est pas prêt. **Statut actuel à
+  vérifier sur la doc officielle avant le dev** ; discord.py n'a pas encore de
+  méthode dédiée, il faudra passer par la couche HTTP brute (comme
+  `bot_customization`).
+- **Action** `server.search_messages` (READ) : mots-clés, auteur, salon,
+  période ; quelques résultats seulement, résumés pour le modèle.
+- **Droits** : les résultats sont filtrés aux salons que **le demandeur** peut
+  lire (pas seulement le bot) ; jamais de salon privé pour quelqu'un qui n'y a
+  pas accès. Lors d'une initiative (pas de demandeur), uniquement les salons
+  visibles par `@everyone`.
+- **Sécurité** : les résultats sont du **contenu non fiable** (§8.4 b) — un
+  message piégé posté il y a trois mois reste un message piégé.
+- **Coût et débit** : limites de débit de l'endpoint inconnues à ce stade ;
+  cache court par requête, quota par serveur.
+- Ce qu'elle trouve d'utile peut devenir une note de serveur (§9.2) pour ne
+  pas chercher deux fois.
+
+## 10. Sortie et rendu
 
 - Filtre avant envoi : blocklist et préfiltre automod sur le texte produit,
   linter de personnalité (§3.6), longueur maximale, `allowed_mentions`
@@ -941,7 +1162,7 @@ Règles supplémentaires :
   exceptions sont à valider et à inscrire dans `CLAUDE.md` (règles 1 et 3)**,
   sinon un relecteur les prendra pour des bugs.
 
-## 10. Blagues : Blagues API (DraftBot)
+## 11. Blagues : Blagues API (DraftBot)
 
 Branchement de **Blagues API** (`blagues-api.fr`, l'API ouverte de l'équipe
 DraftBot) comme action native `jokes.random` :
@@ -962,7 +1183,7 @@ l'API (je n'ai pas lu la documentation officielle), et le fait que ce sont des
 blagues **en français** : pour les serveurs dans une autre langue, il faudra
 soit traduire, soit une autre source.
 
-## 11. Configuration du module (`guilds.data.modules.shades`)
+## 12. Configuration du module (`guilds.data.modules.shades`)
 
 ```jsonc
 {
@@ -986,19 +1207,19 @@ soit traduire, soit une autre source.
 - Contrat dashboard : `docs/integration/SHADES_INTEGRATION.md` (à écrire).
 - Shades n'existe que sur Moddy, pas sur les mini-bots (cache allégé, budget RAM).
 
-## 12. Données
+## 13. Données
 
 | Table | Rôle |
 |---|---|
 | `shades` | Les personnages (propriétaire, identité, fiche) |
 | `shade_deployments` | La shade d'un serveur (une par serveur), avec ses réglages locaux et l'identité précédente à restaurer |
-| `shade_memories` | Notes structurées (§8.2) |
+| `shade_memories` | Notes structurées (§9.2) |
 | `action_runs` | Audit de toutes les actions (humains et shades), annulation |
 
 Redis : tampon de contexte par salon, verrou de tour, humeur, fenêtres de
 conversation, cooldowns.
 
-## 13. Coût et offre
+## 14. Coût et offre
 
 - Tout passe par le gateway : quotas par serveur et par type
   (`shades_turn`, `shades_initiative`, `shades_gate`, `shades_judge`),
@@ -1017,7 +1238,7 @@ Proposition d'offre (à valider) :
 | Shade sur plusieurs serveurs | ❌ | ✅ |
 | Mémoire | Salon + serveur courte | Complète |
 
-## 14. Exploitation
+## 15. Exploitation
 
 - Interrupteur global (variable d'env) + coupure par serveur côté staff.
 - `/dev shades inspect <guild>` : config, budget, derniers tours, refus.
@@ -1025,7 +1246,7 @@ Proposition d'offre (à valider) :
   détectées — sans le contenu intégral des messages.
 - `shades/eval/` en CI (§3.7).
 
-## 15. Phases
+## 16. Phases
 
 | Phase | Contenu | Sortie |
 |---|---|---|
@@ -1038,18 +1259,22 @@ Proposition d'offre (à valider) :
 | **6. Initiatives** | Entonnoir, intensités, heures calmes, budgets | GA |
 | **7. Tout Moddy en actions** | Migration du reste des modules et commandes, modération | Continu |
 
-Chaque phase est livrable seule et désactivable.
+Chaque phase est livrable seule et désactivable. **La sécurité (§8) n'est pas
+une phase** : chaque phase livre ses propres barrières (modération entrée /
+sortie dès la phase 1, Guard et juge avec les premières actions, protections
+de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
+« cassez-la ».
 
-## 16. Risques
+## 17. Risques
 
 - **Coût** : les initiatives peuvent faire exploser la facture → entonnoir,
   budgets durs, premium.
 - **Réputation** : une shade qui dit une horreur au nom d'un serveur →
   couches immuables, filtre et linter, eval en CI, interrupteur.
-- **Abus d'autorisation** : membre qui fait agir le bot → Guard déterministe +
-  juge isolé, testés en priorité.
+- **Abus d'autorisation et injection** : membre qui fait agir ou déraper la
+  shade → §8 (défense en profondeur, propriété §8.1), testés en priorité.
 - **Fuite entre serveurs** : une shade partagée qui répète au serveur B ce
-  qui s'est dit au serveur A → règles de portée §8.3, testées.
+  qui s'est dit au serveur A → règles de portée §9.3, testées.
 - **Vie privée** : les messages partent chez un fournisseur d'IA → activation
   explicite par le serveur, politique de confidentialité, `/shades memory`,
   catégories sensibles jamais stockées.
@@ -1064,7 +1289,7 @@ Chaque phase est livrable seule et désactivable.
   fonctionne avec un sous-ensemble de modules migrés ; on ne bloque pas la
   sortie sur la migration complète.
 
-## 17. Autres idées
+## 18. Autres idées
 
 - **Mode « apprendre du serveur »** : la shade observe pendant quelques jours
   (sans parler) pour apprendre le vocabulaire, les habitués et le ton du
@@ -1088,7 +1313,7 @@ Chaque phase est livrable seule et désactivable.
   la shade (le texte reste celui de l'admin, ou est réécrit dans
   la voix de la shade si l'admin l'active).
 
-## 18. Questions ouvertes
+## 19. Questions ouvertes
 
 1. Nombre maximum de shades par propriétaire (gratuit / premium).
 2. Co-propriété d'une shade, galerie publique ?
@@ -1121,6 +1346,10 @@ Sources consultées pour le socle naturel (§3.2) et la sécurité (§7) :
   [Search Engine Land](https://searchengineland.com/ai-writing-tics-engagement-study-470051)
 - Guides pratiques (non scientifiques) : [actmorehuman.com](https://www.actmorehuman.com/guides/humanize-llm-prompts)
 - Personnages et contournement : [arXiv 2312.03853](https://arxiv.org/abs/2312.03853)
+- Recherche Discord : [gist « Discord Search API for Bots » (janv. 2026)](https://gist.github.com/derwells/0575f28ba87fda8ec7d239b649e1c445),
+  [annonce d'un développeur Discord](https://x.com/advaithj1/status/2035139632405651947)
+- Sécurité LLM : OWASP Top 10 LLM 2025 (couverture : [CrowdStrike](https://www.crowdstrike.com/en-us/cybersecurity-101/artificial-intelligence/owasp-top-10-for-large-language-model-applications/)),
+  [modération OpenAI](https://developers.openai.com/api/docs/guides/moderation)
 - Injection de prompt : [CaMeL, arXiv 2503.18813](https://arxiv.org/abs/2503.18813),
   [Simon Willison](https://simonwillison.net/2025/Apr/11/camel/)
 - Discord : [politique développeurs](https://support-dev.discord.com/hc/en-us/articles/8563934450327)

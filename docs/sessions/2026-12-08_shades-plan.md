@@ -61,3 +61,16 @@
   (single write path, previous identity restored on removal, changes
   propagated to every server, same premium rule). Webhooks / several shades
   per server dropped (noted as a possible later extension).
+
+## Fifth pass (same day)
+- New §8 Security: guaranteed property (a fully manipulated shade can do no
+  more than the requester could by hand + a filtered message), threat model,
+  fixed forbidden-content list (input/output moderation, persona sheet check,
+  repeat-offender handling), prompt-injection defence in depth (normalisation,
+  provenance tagging/spotlighting, detection, filtered tool list, CaMeL-style
+  parameter origin, isolated judge, anti-exfiltration, memory poisoning,
+  spam, cost, admin-as-attacker), red-team corpus in CI, legal points to
+  validate. Later sections renumbered (+1).
+- §9.5: `server.search_messages` action on Discord's Search Guild Messages
+  endpoint (preview status to verify), results filtered to channels the
+  requester can read and treated as untrusted.
