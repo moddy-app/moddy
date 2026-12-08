@@ -120,6 +120,8 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `gateway:llm:catalog` | Team / staff tooling (read by Bot, `gateway/llm/catalog.py`) | Optional full LLM catalogue (JSON) overriding `gateway/llm/catalog.json` without a redeploy. Re-read every 60 s; invalid → ignored (logged), the file stays in force ([API_GATEWAY.md](../infra/API_GATEWAY.md) → Neutral LLM layer) |
 | `shades:budget:{guild}:{YYYYMMDD}`, `shades:budget:global:{YYYYMMDD}` | Bot (`gateway/llm/tiers.py`) | Daily AI spend in integer micro-dollars (`INCRBY`), per server and global, UTC day, TTL 48 h. Drives the usage tiers |
 | `shades:tier:{guild}:{YYYYMMDD}` | Bot (`gateway/llm/tiers.py`) | Last usage tier of a server (1–5), for hysteresis. TTL 48 h |
+| `shades:buf:{channel_id}` | Bot (`shades/perception.py`) | Shades context ring buffer: the last 50 perceived messages of a channel (thread / forum post = its own channel), newest first, compact JSON (`PerceivedMessage.to_json`, `"v": 1`). `LPUSH` + `LTRIM 0 49`, TTL 6 h refreshed on each push. Holds message content: no other service reads it |
+| `shades:rate:{channel_id}:{epoch_minute}` | Bot (`shades/perception.py`) | Messages perceived in a channel during one minute (`INCR`), TTL 120 s. Busy-channel signal for the conversation engine |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

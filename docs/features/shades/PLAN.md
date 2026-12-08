@@ -836,6 +836,19 @@ filtrés en sortie, §8.3).
 - **Membres qui ont refusé** (§9.7) : leurs messages ne sont pas perçus du
   tout.
 
+**Ce qui est construit (P1-03).** Aiguillage : `staff/framework/routing.py`
+(`claims_message`, appelé par le routeur staff, les cogs `sup.` / `com.` et
+`cogs/shades.py`). « Est staff » = super admin, développeur ou attribut
+`TEAM` (le critère de `check_command_permission`), en cache 60 s, calculé
+seulement pour un message qui a déjà la syntaxe staff ; un échec de lecture
+compte comme staff. Perception : `shades/perception.py` (`PerceivedMessage`,
+anneau Redis `shades:buf:<salon>` de 50 entrées, TTL 6 h ; compteur
+`shades:rate:<salon>:<minute>`), réveil : `shades/wake.py` (mention > réponse
+> nom ; `strong` / `ambiguous`), point d'entrée `services/shades_service.on_wake`
+(journalise seulement). Les messages de Moddy sont ignorés par tous les
+écouteurs ; correction faite au starboard. Les logs serveur gardent les
+éditions / suppressions de messages de Moddy (audit des modérateurs).
+
 ### 4.2 Les initiatives
 
 Un humain ne parle pas seulement quand on lui demande. Une shade peut :

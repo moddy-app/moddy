@@ -1,8 +1,8 @@
 """
 Shades module — Moddy as a conversational character (docs/features/shades/).
 
-Part 1, session P1-02: the module exists (state, config schema, /config panel)
-but has **no conversational behaviour yet** — perception arrives in P1-03.
+Part 1: the module exists (state, config schema, /config panel, P1-02) and
+perceives messages (cogs/shades.py, P1-03); conversations arrive in P1-04.
 
 Where it exists: only where :func:`shades.is_available` says so (global
 ``SHADES_ENABLED`` switch + ``SHADES_GUILD_IDS`` test servers), and only in
@@ -156,3 +156,30 @@ async def get_settings(bot, guild_id: Optional[int]) -> Optional[ShadesConfig]:
     if module is None or not module.enabled:
         return None
     return module.settings
+
+
+def cached_settings(bot, guild_id: Optional[int]) -> Optional[ShadesConfig]:
+    """Like :func:`get_settings`, but **never** touches the database.
+
+    Reads only the module manager's in-memory instance: the per-message path
+    (perception, routing) uses this. A cold cache (guild not loaded yet, or
+    just dropped by a dashboard push) answers None — the shade misses that
+    message rather than paying a query; ``cogs/shades.py`` warms the cache in
+    the background.
+    """
+    if guild_id is None or not is_available(guild_id):
+        return None
+    manager = getattr(bot, "module_manager", None)
+    active = getattr(manager, "active_modules", None)
+    if not active:
+        return None
+    module = (active.get(guild_id) or {}).get(MODULE_ID)
+    if module is None or not module.enabled:
+        return None
+    return module.settings
+
+
+def cache_is_cold(bot, guild_id: int) -> bool:
+    """True when the guild's modules are not loaded in memory at all."""
+    manager = getattr(bot, "module_manager", None)
+    return manager is not None and guild_id not in (getattr(manager, "active_modules", {}) or {})

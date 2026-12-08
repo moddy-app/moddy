@@ -180,13 +180,13 @@ comportement pour les autres messages.
 
 ## 7. Critères de « terminé »
 
-- [ ] Les commandes staff marchent exactement comme avant ; un non-staff qui
+- [x] Les commandes staff marchent exactement comme avant ; un non-staff qui
       tape `@Moddy t.help` est vu comme un message pour la shade (si active).
-- [ ] Sur un serveur de test, un message qui appelle Moddy produit un signal
+- [x] Sur un serveur de test, un message qui appelle Moddy produit un signal
       de réveil journalisé ; les autres alimentent seulement l'anneau.
-- [ ] Aucun objet Discord gardé en mémoire, aucune requête SQL par message.
-- [ ] Redis en panne → aucune exception, le bot continue.
-- [ ] `python3 -m pytest -q` vert.
+- [x] Aucun objet Discord gardé en mémoire, aucune requête SQL par message.
+- [x] Redis en panne → aucune exception, le bot continue.
+- [x] `python3 -m pytest -q` vert.
 
 ## 8. Documentation à mettre à jour
 

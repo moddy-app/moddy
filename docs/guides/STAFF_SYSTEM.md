@@ -38,6 +38,13 @@ Available everywhere Moddy is present (bot mention prefix):
 | `/support` | `sup.` | Manager, Supervisor_Sup, Support |
 | `/com` | `com.` | Manager, Supervisor_Com, Communication |
 
+**Shades servers**: where Shades listens, a message with staff syntax from
+someone who is **not** staff gets no answer from the staff system (no "not a
+staff member" reply) — it is an ordinary message for the shade. Everywhere
+else nothing changes. One shared function decides,
+`staff.framework.routing.claims_message` (see STAFF_COMMANDS_FRAMEWORK.md →
+*Routing with Shades*).
+
 ---
 
 ## Staff roles

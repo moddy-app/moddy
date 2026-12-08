@@ -21,6 +21,7 @@ from discord.ext import commands
 from staff.base import StaffCommandsCog
 from staff.framework import design, registry
 from staff.framework.context import StaffContext
+from staff.framework.routing import Route, claims_message
 from utils import staff_permissions as _perms_module
 from utils import staff_logger as _staff_logger_module
 from utils.staff_permissions import CommandType
@@ -122,6 +123,12 @@ class StaffCommandsRouter(StaffCommandsCog):
 
         # Only handle types owned by the new framework; legacy cogs handle others.
         if command_type.value not in self.owned_types:
+            return
+
+        # Shades routing (PLAN §4.1 bis): staff syntax from a non-staff author
+        # goes to the shade when it listens in this guild. Shades not
+        # listening -> STAFF, exactly the previous behaviour.
+        if await claims_message(self.bot, message) is Route.SHADE:
             return
 
         # Tracked from here on, before anything is sent: a command deleted

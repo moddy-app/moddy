@@ -433,6 +433,11 @@ class StarboardModule(ModuleBase):
                 logger.debug(f"Message {payload.message_id} not found")
                 return
 
+            # Moddy's own messages (the shade's replies, PLAN §4.6) are never
+            # starred.
+            if self.bot.user is not None and message.author.id == self.bot.user.id:
+                return
+
             # Count reactions matching the configured emoji
             star_count = self._count_reactions(message)
 

@@ -41,6 +41,7 @@ moddy/
 │   ├── invite.py              #   /invite command
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
+│   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
 │   ├── reminder.py            #   /reminder command
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
@@ -188,7 +189,11 @@ moddy/
 ├── shades/                    # Shades core (pure; no Discord, no DB) — docs/features/shades/
 │   ├── __init__.py            #   is_available(guild_id): SHADES_ENABLED + SHADES_GUILD_IDS (the one check)
 │   ├── config.py              #   ShadesConfig (Pydantic, unknown keys kept), channel helpers
-│   └── builtin.py             #   The built-in shade Moddy (id, name, aliases)
+│   ├── builtin.py             #   The built-in shade Moddy (id, name, aliases)
+│   ├── perception.py          #   PerceivedMessage + Redis ring buffer (50/channel) + rate counter
+│   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
+│   ├── privacy.py             #   is_opted_out hook (P1-07 backs it)
+│   └── blocks.py              #   is_blocked / is_guild_suspended hooks (P1-06 backs them)
 │
 ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
 │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
@@ -230,7 +235,8 @@ moddy/
 │   │   ├── context.py         #     StaffContext (unifies message + slash)
 │   │   ├── registry.py        #     Discovery + dynamic /dev,/team… group build
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
-│   │   └── parsing.py         #     Arg helpers (user/guild id)
+│   │   ├── parsing.py         #     Arg helpers (user/guild id)
+│   │   └── routing.py         #     claims_message: staff vs shade routing (shared by every dispatcher)
 │   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
@@ -387,6 +393,7 @@ moddy/
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
+│   ├── shades_service.py      #   Shades: on_wake(bot, perceived, signal) — conversation entry point (P1-04)
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -444,7 +451,8 @@ moddy/
     │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
-    │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n
+    │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
+    │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

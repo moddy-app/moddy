@@ -108,8 +108,11 @@ on `moddy:tasks` in the session that needs it.
 
 ## 4. Redis
 
-None in P1-02. The LLM layer's keys (P1-01) are listed in
-[REDIS_COMMUNICATION.md](REDIS_COMMUNICATION.md).
+Bot-internal, listed in [REDIS_COMMUNICATION.md](REDIS_COMMUNICATION.md):
+the LLM layer's budget / tier keys (P1-01), and since P1-03 the perception
+keys `shades:buf:{channel_id}` (last 50 perceived messages, TTL 6 h) and
+`shades:rate:{channel_id}:{minute}` (TTL 120 s). The ring holds message
+content: the backend and dashboard must never read it.
 
 ---
 
@@ -117,7 +120,7 @@ None in P1-02. The LLM layer's keys (P1-01) are listed in
 
 | Session | Adds |
 |---|---|
-| P1-03 | Perception: Redis context buffer per channel |
+| P1-03 | Perception: Redis context buffer per channel (done) |
 | P1-06 | Redis caches `shades:blocked:*`, `shades:suspended:*`; staff commands |
 | P1-07 | `/preferences` opt-out, erasure, retention purge |
 | P1-08 | `action_runs` table (actions package) |
