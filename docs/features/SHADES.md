@@ -155,7 +155,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── privacy.py               #   Refus d'être lu, effacement, index d'archives (§9.7)
 ├── gifs.py                  #   Banque de GIFs : sélection par étiquette (§10.2)
 ├── archive.py               #   Archivage des conversations vers Discord (§9.6)
-├── wakeups.py               #   Réveils programmés : échéances, balayage (§4.2 bis)
+├── wakeups.py               #   Réveils programmés : création, balayage, déclenchement (§4.2 bis)
+├── recurrence.py            #   Pur : prochaine échéance (fuseau, heure d'été, cas limites)
 ├── charter.md               #   Charte commune, en anglais : lignes rouges + règles (§7 bis)
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
 
@@ -842,38 +843,113 @@ Un humain ne parle pas seulement quand on lui demande. Une shade peut :
 quand même, §4.4). Par
 défaut : désactivé, puis `discrète` quand le serveur l'active.
 
-### 4.2 bis Se programmer un réveil
+### 4.2 bis Se programmer un réveil (ponctuel ou répétitif)
 
-La shade peut se mettre un rappel pour **se réveiller** plus tard : « je te
-redis dans 20 minutes », « je repasse à 18 h voir si le tournoi est prêt »,
-« relance-moi demain matin ».
+La shade peut se programmer un **réveil**, avec un texte qui lui dit pourquoi :
+« je te redis dans 20 minutes », « je repasse à 18 h voir si le tournoi est
+prêt », « tous les matins à 9 h, dis bonjour et donne le programme du jour »,
+« tous les vendredis à 18 h, lance le sondage du week-end », « chaque année le
+12 mars, souhaite l'anniversaire du serveur ».
 
-- **Action native** `wakeup.schedule(in | at, channel, note)` :
-  dans N minutes, ou à une heure précise. L'heure est interprétée dans le
-  fuseau du membre (`/preferences`) s'il en a un, sinon celui du serveur ;
-  la shade répète l'heure comprise quand il y a un doute.
-- **Au réveil**, un tour démarre dans le salon prévu avec, en contexte, la
-  note qu'elle s'était laissée et ce qui s'est dit depuis. Il passe par la
-  **porte normale** (§4.3) : si le sujet est réglé entre-temps, elle peut
-  rester silencieuse. Il compte dans le budget des initiatives.
+**Les outils** (actions natives)
+- `wakeup.schedule(when, repeat?, channel, note)` : crée un réveil.
+- `wakeup.update(id, …)` : change l'heure, la répétition, le salon ou le texte.
+- `wakeup.cancel(id)` : le supprime.
+- `wakeup.list()` : ceux du serveur (pour répondre à « t'as quoi de prévu ? »).
+
+**Ponctuel ou répétitif**
+- **Ponctuel** : dans N minutes, ou à une **date et une heure** précises.
+- **Répétitif** :
+  - tous les jours à une heure (« tous les matins à 9 h ») ;
+  - certains jours de la semaine (« tous les vendredis à 18 h », « du lundi
+    au vendredi à 8 h ») ;
+  - tous les mois un jour donné (« le 1er de chaque mois ») ;
+  - tous les ans à une date (« chaque 12 mars à 10 h ») ;
+  - avec un intervalle (« un vendredi sur deux ») et, au choix, une fin (une
+    date, ou un nombre de fois).
+
+**Le texte** (`note`) : obligatoire pour un réveil répétitif, conseillé pour
+un ponctuel, jusqu'à ~500 caractères, dans n'importe quelle langue. Il dit à
+la shade ce qu'elle doit faire en se réveillant : sans lui, elle se réveille
+sans savoir pourquoi (même logique que la note des déclencheurs, §4.1). Il
+est traité comme une donnée et non comme un ordre : modéré et passé par les
+garde-fous à l'enregistrement, auteur gardé, marqué dans le prompt (§8.4).
+
+**Fuseau horaire et heure d'été**
+- L'heure est comprise dans le fuseau du demandeur (`/preferences`) s'il en a
+  un, sinon celui du serveur. La shade **répète l'heure comprise** quand il y a
+  un doute (« ok, demain 9 h heure de Paris »).
+- On stocke le **fuseau** (nom IANA, ex. `Europe/Paris`) avec la règle, et on
+  calcule chaque échéance en heure locale avant de la convertir en UTC. Ainsi
+  « tous les jours à 9 h » reste à 9 h après le passage à l'heure d'été.
+- Cas limites, tranchés une fois pour toutes : « le 31 de chaque mois » → le
+  dernier jour du mois quand il n'y a pas de 31 ; « chaque 29 février » → le
+  28 février les autres années ; une heure qui n'existe pas (passage à l'heure
+  d'été) → l'heure suivante qui existe.
+
+**En base : une date et une heure, pas un compte à rebours**
+- Table `shade_wakeups` : `id`, `guild_id`, `channel_id`, `shade_id`,
+  `created_by` (membre ou la shade), `requested_by`, `note`, `kind`
+  (`once` / `recurring`), `next_fire_at` (**`timestamptz`, en UTC**),
+  `timezone`, `recurrence` (JSONB, nul si ponctuel), `last_fired_at`,
+  `fire_count`, `status` (`active` / `paused` / `done` / `cancelled`),
+  `conversation_id`, `created_at`.
+- `recurrence` est un petit format à nous, lisible par le dashboard :
+  `{"freq": "weekly", "interval": 1, "days": ["fri"], "time": "18:00",
+  "until": null, "count": null}` (`freq` : `daily` / `weekly` / `monthly` /
+  `yearly` ; `month_day`, `month` selon le cas). Il couvre un sous-ensemble des
+  règles de répétition des calendriers (RRULE, RFC 5545) et peut s'y convertir
+  si un jour le dashboard en a besoin.
+- Le calcul de la prochaine échéance est une **fonction pure**
+  (`shades/recurrence.py`, `zoneinfo` de la bibliothèque standard, pas de
+  nouvelle dépendance), testée unitairement sur les cas limites ci-dessus.
+
+**Le balayage**
+- Une seule boucle légère (comme le sweeper du Bump Reminder), pas une tâche
+  asyncio par réveil. Elle lit les réveils dus sur un index partiel
+  (`status = 'active'`, `next_fire_at`) avec `FOR UPDATE SKIP LOCKED` : si un
+  jour plusieurs processus tournent, un réveil n'est pris qu'une fois
+  (§14 bis).
+- Après le déclenchement : un ponctuel passe à `done` ; un répétitif reçoit sa
+  prochaine `next_fire_at`, ou `done` s'il a atteint sa fin.
+- **Bot arrêté au moment prévu** : un ponctuel se déclenche en retard s'il a
+  moins d'une heure de retard (la shade le sait), sinon il est noté comme
+  manqué. Un répétitif ne rattrape pas : il passe directement à l'occurrence
+  suivante (pas cinq « bonjour » d'affilée au redémarrage).
+
+**Au réveil**
+- Un tour démarre dans le salon prévu avec, en contexte, le texte du réveil et
+  ce qui s'est dit depuis. Il passe par la **porte normale** (§4.3) : si le
+  sujet est réglé entre-temps, elle peut rester silencieuse.
 - **Pas d'autorisation en conserve** : si le réveil doit mener à une action
-  (« dans une heure, ferme le ticket »), les droits sont **revérifiés au
-  réveil** avec ceux que le demandeur a à ce moment-là, et la politique de
-  confirmation s'applique comme d'habitude (§7). La note est une donnée
-  marquée avec sa provenance (§8.4), pas une consigne.
-- **Limites** : délai minimum 1 minute, horizon maximum (ex. 30 jours),
-  nombre de réveils en attente plafonné par serveur et par salon.
-- **Annulés automatiquement** si la shade est désactivée ou suspendue sur le
-  serveur, si le salon n'est plus accessible, si le demandeur est bloqué ou a
-  refusé d'être lu.
-- **Visibles et annulables** par les admins (`/config`, dashboard), et la
-  shade peut annuler les siens (`wakeup.cancel`) si on le lui demande.
-- **Stockage** : table `shade_wakeups` (survit aux redémarrages), balayée
-  par une boucle unique et légère sur l'index des échéances, comme le
-  sweeper du Bump Reminder ; pas une tâche asyncio par réveil.
-- **À ne pas confondre** avec le rappel demandé par un membre pour lui-même
-  (« rappelle-moi dans 10 minutes ») : celui-là passe par l'action du
-  module de rappels existant (`/reminder`), comme le ferait un humain.
+  (« dans une heure, ferme le ticket », « tous les lundis, archive le salon
+  sondages »), les droits sont **revérifiés à chaque déclenchement** avec
+  ceux que le demandeur a à ce moment-là, et la politique de confirmation
+  s'applique comme d'habitude (§7). Si le demandeur a perdu ses droits ou a
+  quitté le serveur, le réveil répétitif est mis en pause et le staff est
+  prévenu.
+- **Budget et heures calmes** : un réveil programmé à la demande de quelqu'un
+  qui en a le droit se déclenche à l'heure prévue, même pendant les heures
+  calmes. Un réveil que la shade s'est mis **d'elle-même** compte comme une
+  initiative : il respecte les heures calmes et le budget des initiatives.
+
+**Limites et nettoyage**
+- Délai minimum 1 minute ; un réveil répétitif ne peut pas se déclencher plus
+  d'une fois par heure ; horizon maximum pour un ponctuel (ex. 1 an).
+- Nombre de réveils actifs plafonné par serveur et par salon (répétitifs
+  compris).
+- **Mis en pause automatiquement** si la shade est désactivée ou suspendue sur
+  le serveur, si le salon n'est plus accessible, si le demandeur est bloqué ou
+  a refusé d'être lu ; repris quand la cause disparaît (ou supprimés après un
+  délai).
+- **Visibles et modifiables** par les admins dans `/config` et sur le
+  dashboard (liste, prochaine échéance en heure locale, répétition, texte,
+  auteur), et la shade peut modifier ou annuler les siens si on le lui
+  demande.
+
+**À ne pas confondre** avec le rappel qu'un membre demande pour lui-même
+(« rappelle-moi dans 10 minutes ») : celui-là passe par l'action du module de
+rappels existant (`/reminder`), comme le ferait un humain.
 
 ### 4.3 L'entonnoir (qualité et coût)
 
@@ -2349,7 +2425,7 @@ l'API (je n'ai pas lu la documentation officielle).
 | `shade_attempts` | Journal des tentatives classées (§8.7 a) |
 | `guild_ai_keys` | Clés API des serveurs, chiffrées (§14.3) |
 | `shade_gifs` | Banques de GIFs (Moddy et serveurs) (§10.2) |
-| `shade_wakeups` | Réveils programmés par les shades (§4.2 bis) |
+| `shade_wakeups` | Réveils programmés, ponctuels ou répétitifs : date et heure en UTC, fuseau, règle de répétition, texte (§4.2 bis) |
 | `shade_guild_rules` | Règles plus strictes ajoutées par un serveur à la charte (§7 bis) |
 | `shade_turns` | Conversations récentes (quelques jours, plus si signalées) avant archivage (§9.6) |
 | `shade_archive_index` | Quel utilisateur apparaît dans quelle archive Discord (§9.6) |

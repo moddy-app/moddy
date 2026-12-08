@@ -224,3 +224,15 @@
   when a wake trigger fires; explanation for reply triggers). Data, not an
   order: length-capped, moderated + guardrails at save, author kept, labelled
   in the prompt under the charter; actions still go through §7.
+
+## Sixteenth pass (same day)
+- §4.2 bis wake-ups rewritten: one-shot (in N minutes / date + time) or
+  recurring (daily, weekdays, monthly, yearly, interval, until/count) with a
+  text (`note`, required when recurring). Tools schedule/update/cancel/list.
+  Stored as `next_fire_at timestamptz` (UTC) + IANA timezone + small JSONB
+  recurrence format (RRULE subset); next occurrence computed by a pure
+  `shades/recurrence.py` with stdlib `zoneinfo` (DST-safe, edge cases: 31st,
+  29 Feb, nonexistent local time). Single sweeper with
+  `FOR UPDATE SKIP LOCKED`; missed one-shots fire if < 1 h late, recurring
+  ones skip to the next occurrence. Rights re-checked at every firing;
+  requested wake-ups ignore quiet hours, self-set ones count as initiatives.
