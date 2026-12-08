@@ -1088,6 +1088,64 @@ Les durées sont donc courtes par défaut, et seront **calibrées sur de vraies
 conversations** en mode observation (ce sont des valeurs de départ, pas des
 mesures).
 
+**Les salons qui ne s'arrêtent jamais : on n'envoie jamais « la
+conversation »**
+
+Sur un gros serveur, un salon peut parler sans pause pendant des heures, et
+une conversation avec la shade peut durer longtemps. Envoyer tout l'échange au
+modèle n'est ni tenable (coût, latence, limite de contexte) ni utile (le
+modèle se perd dans un long historique). Le principe structurel : **la taille
+de ce qu'on envoie au modèle est fixe, quelle que soit la longueur de la
+conversation ou l'activité du salon.**
+
+1. **Un budget de contexte fixe par tour** (en jetons, selon le palier,
+   §5.4), découpé en parts qui ne débordent jamais l'une sur l'autre :
+   - les **derniers échanges de la conversation**, mot pour mot (ex. les 15 à
+     20 derniers messages qui lui sont rattachés, chacun tronqué) ;
+   - le **résumé glissant** de tout ce qui précède (ex. 300 jetons maximum) ;
+   - un **aperçu du salon** hors conversation, seulement les quelques derniers
+     messages (ex. 5 à 10), pour savoir de quoi on parle autour ;
+   - les **notes de mémoire** utiles (§9), en nombre limité.
+
+   Ce qui ne rentre pas n'est pas envoyé. Pour une info plus ancienne, la
+   shade a la recherche (§9.5) et la mémoire, pas l'historique brut.
+2. **Le résumé glissant se met à jour par paquets.** Quand la fenêtre mot pour
+   mot déborde, les messages les plus anciens sont **pliés dans le résumé**
+   par un petit modèle bon marché, quelques messages à la fois (pas à chaque
+   message). Le résumé a lui-même une taille maximale : on le re-résume
+   plutôt que de le laisser grossir.
+3. **Chapitres** : au-delà d'un plafond (nombre de tours ou durée), la
+   conversation est **close et rouverte** avec le résumé comme point de
+   départ. Pour la shade, c'est la même discussion ; pour le système, ce sont
+   des morceaux de taille bornée (stockage, archives, extraction de la
+   mémoire, rappel du personnage).
+4. **Le tampon du salon est un anneau.** En Redis, chaque salon garde au plus
+   les ~50 derniers messages (déjà tronqués et normalisés), et rien d'autre.
+   Le 51e pousse le plus ancien dehors. Un salon à 10 000 messages par jour
+   coûte la même mémoire qu'un salon calme.
+5. **On ne stocke pas les messages du serveur.** Pour la conservation (§9.6),
+   on garde par tour ce que le modèle **a réellement reçu** (déjà borné par le
+   budget) et sa réponse, compressés ; pas l'historique du salon.
+
+**Le mode « salon chargé »** : quand le débit d'un salon dépasse un seuil
+(messages par minute, mesuré dans Redis), la shade s'adapte
+automatiquement :
+- l'**attention** des participants raccourcit (ex. 30 s au lieu de 2 min) :
+  sans son nom ou une réponse à son message, elle considère qu'on ne lui parle
+  pas ;
+- l'**aperçu du salon** envoyé au modèle se réduit, et on garde surtout les
+  chaînes de réponses de la conversation ;
+- les messages arrivés **pendant** qu'elle prépare une réponse sont regroupés
+  dans un seul tour suivant (un tour à la fois par conversation) ; si sa
+  réponse est déjà dépassée par la discussion, elle peut ne pas l'envoyer ;
+- les **initiatives** sont coupées dans ce salon (elle ne s'incruste pas dans
+  un flot qui n'a pas besoin d'elle), les répliques des déclencheurs
+  respectent leurs cooldowns.
+
+Les chiffres (20 messages, 300 jetons, 50 messages en anneau, seuil de débit)
+sont des points de départ à mesurer : la règle importante est qu'ils soient
+**fixes**, pas qu'ils aient ces valeurs.
+
 **À quoi ça sert ailleurs**
 - **Contexte** (§5.1) : le résumé et les derniers échanges de *cette*
   conversation, pas tout le salon.
@@ -2473,7 +2531,7 @@ Le levier n°1 : **ne pas appeler le modèle**.
   du code. L'immense majorité des messages d'un serveur ne déclenche **aucun**
   appel.
 - **Regroupement** : si plusieurs messages arrivent coup sur coup, attendre une
-  à trois secondes et répondre une seule fois (c'est aussi plus humain).
+  à trois secondes et répondre une seule fois.
 - **Petit d'abord, gros si besoin** : le tour commence sur un petit modèle ;
   il passe au modèle principal seulement si la demande le justifie (action,
   configuration, question complexe), comme le routage nano → mini de l'automod

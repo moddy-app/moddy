@@ -236,3 +236,14 @@
   `FOR UPDATE SKIP LOCKED`; missed one-shots fire if < 1 h late, recurring
   ones skip to the next occurrence. Rights re-checked at every firing;
   requested wake-ups ignore quiet hours, self-set ones count as initiatives.
+
+## Seventeenth pass (same day)
+- §4.6 never-ending channels: what is sent to the model has a fixed size
+  whatever the conversation length — fixed per-turn context budget (recent
+  conversation messages verbatim, bounded rolling summary folded in batches by
+  a small model, short channel preview, few memory notes); chapters close and
+  reopen long conversations with the summary; Redis channel buffer is a ring
+  (~50 messages); retention stores only what the model actually received.
+  "Busy channel" mode above a message-rate threshold: shorter attention,
+  smaller preview, one turn at a time with coalesced messages (stale replies
+  dropped), initiatives off.
