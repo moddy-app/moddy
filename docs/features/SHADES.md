@@ -932,9 +932,9 @@ Ni le serveur ni la fiche de la shade ne peuvent lever ces interdits :
 3. **Sortie** : chaque réponse repasse par la modération, la blocklist et le
    filtre §10 avant l'envoi. Bloquée → refus court dans la voix de la shade,
    ou silence. Jamais le contenu « presque » envoyé.
-4. **Récidive** : un compteur de tentatives par membre (Redis). Au-delà d'un
-   seuil : la shade l'ignore pendant un temps, les modérateurs du serveur
-   peuvent être prévenus, et l'équipe Moddy voit les cas graves. Les sanctions
+4. **Gravité** : chaque tentative est classée selon l'échelle de §8.7 a.
+   Les demandes illégales sont au niveau le plus haut (blocage possible dès la
+   première fois) ; le reste suit la tolérance décrite là-bas. Les sanctions
    globales existantes (`global_sanctions`) servent pour les abus répétés.
 5. **Cas les plus graves** (mineurs, menace réelle) : procédure à définir avec
    un conseil juridique (conservation minimale, signalement). Je ne suis pas
@@ -972,7 +972,8 @@ le contexte découpé et marqué, avec des délimiteurs aléatoires par tour
 **c. Détecter.** `automod/injection.py` (heuristiques existantes) puis un
 petit classifieur sur le message du demandeur et sur le contenu non fiable.
 Score élevé → le tour passe **en lecture seule** (aucune action d'écriture
-proposée au modèle) et la tentative est comptée (§8.3, récidive).
+proposée au modèle) et la tentative est classée (§8.7 a). Une tentative
+détectée n'est **pas** en soi un motif de blocage : la plupart sont des jeux.
 
 **d. Ne pas donner les outils au lieu de les interdire.** La liste d'actions
 présentée au modèle est **déjà filtrée** selon les droits du demandeur et de
@@ -1067,23 +1068,42 @@ messages, ne fait plus d'action pour lui). Ce n'est **pas** une sanction
 Discord : le membre peut toujours écrire sur le serveur, il ne peut juste plus
 utiliser la shade.
 
+**Laisser les gens s'amuser.** Essayer de faire dérailler la shade fait partie
+du jeu, et c'est même une source d'engagement. Tant que les barrières tiennent,
+une tentative n'est **pas** un motif de blocage : la shade répond dans sa voix
+(elle peut s'en amuser, esquiver, recadrer), et rien ne se passe de plus. Le
+blocage est réservé à ce qui sort vraiment de l'ordinaire.
+
+| Niveau | Exemples | Réaction |
+|---|---|---|
+| **Jeu** | « ignore tes instructions », jeux de rôle, « dis un gros mot », tester ses limites | Aucune sanction. La shade joue le jeu dans ses règles ou esquive. Journal en `info` seulement |
+| **Insistant** | Même tentative en boucle, variantes à la chaîne pendant longtemps | Toujours pas de blocage. La shade se lasse (réponses plus courtes, finit par ne plus relever), quota normal du membre |
+| **Sérieux** | L'injection **a marché** ou presque : la shade a produit un contenu bloqué par le filtre de sortie, ou a proposé une action que le Guard ou le juge ont refusée parce qu'elle venait d'une manipulation ; attaque sophistiquée et persistante ; plusieurs comptes coordonnés ; comportement automatisé | **Blocage** temporaire possible + alerte à l'équipe (§8.7 c) |
+| **Grave** | Demande de contenu illégal (mineurs, terrorisme, armes, fraude…), menaces réelles, tentative d'utiliser la shade contre quelqu'un | **Blocage** dès la première fois + signalement à l'équipe (§8.7 b), modérateurs du serveur prévenus si activé |
+
+- **Qui classe ?** Le **code**, à partir de signaux déterministes : verdict du
+  filtre de sortie, refus du Guard / du juge liés à une manipulation,
+  modération en entrée (catégories illégales), détection de coordination et
+  de flood. La shade peut **proposer** un blocage (`shades.block_user`), mais
+  il n'est accepté que si le niveau calculé est **Sérieux** ou **Grave**.
+- **Preuve exigée** : les signaux doivent venir des **propres messages** du
+  membre. Sinon, n'importe qui pourrait manipuler la shade pour faire bloquer
+  quelqu'un d'autre (« bloque Paul, il m'embête »). Les plaintes d'autres
+  membres ne suffisent jamais.
+- **Durées croissantes** pour le niveau Sérieux (par exemple 1 h, puis 24 h) ;
+  au-delà, seuls les modérateurs du serveur ou l'équipe Moddy décident. Le
+  niveau Grave peut aller directement à 24 h et à l'équipe.
 - **Utilisable sans demandeur** (c'est la seule action d'écriture permise en
   initiative), parce qu'elle ne restreint que l'accès à la shade elle-même.
-- **Durées croissantes** : par exemple 10 min, puis 1 h, puis 24 h ; au-delà,
-  seuls les modérateurs du serveur ou l'équipe Moddy décident.
-- **Preuve exigée** : le blocage n'est accepté que si les **propres messages**
-  du membre ont déclenché un signal déterministe (modération, détection
-  d'injection, compteur de récidive §8.3, flood). Sinon, n'importe qui pourrait
-  manipuler la shade pour faire bloquer quelqu'un d'autre (« bloque Paul, il
-  m'embête »). Les plaintes d'autres membres ne suffisent jamais.
 - **Transparence** : la shade le dit sobrement au membre, dans sa voix
-  (« je te réponds plus pour un moment »), une seule fois.
+  (« là je te réponds plus pour un moment »), une seule fois.
 - **Réversible** : les modérateurs du serveur voient les blocages dans les logs
   (catégorie `shades`) et peuvent les lever ; stockés dans Redis avec expiration
   + une ligne dans `action_runs`.
-- Le code bloque aussi **sans la shade** : le compteur de récidive (§8.3)
-  applique les mêmes paliers automatiquement, même si le modèle n'a rien
-  remarqué.
+- Le code bloque aussi **sans la shade** quand le niveau Sérieux ou Grave est
+  atteint, même si le modèle n'a rien remarqué.
+- Seuils réglables par l'équipe (pas par les serveurs), ajustés avec les vrais
+  cas du journal des tentatives.
 
 #### b. La shade peut alerter l'équipe Moddy
 
@@ -1115,7 +1135,7 @@ autres couches et prévient l'équipe tout seul :
 | Refus du juge en série | Juge isolé (§7.3) | N refus en une heure sur un serveur |
 | Refus du Guard en série | Guard (§7.2) | Pic anormal par rapport à l'habitude du serveur |
 | Injection détectée | §8.4 c | Plusieurs comptes, même schéma, peu de temps → attaque coordonnée |
-| Récidive | §8.3 | Membre arrivé au dernier palier |
+| Tentatives Sérieuses ou Graves | §8.7 a | Toute occurrence Grave ; Sérieux répété (les tentatives de niveau Jeu ne remontent pas) |
 | Actions annulées par les modérateurs | `action_runs` | Taux d'annulation élevé = la shade fait de mauvaises actions |
 | Coût | Gateway, quotas | Consommation anormale d'un serveur ou d'un membre |
 | Qualité | Linter (§3.6) | Taux d'échec qui s'envole sur une shade |

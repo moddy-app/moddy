@@ -92,3 +92,10 @@
   (`ActionSpec.sensitivity`). Private answers go through `bot.notifications`.
   Server settings: confidential and blind channels. The model's own
   sensitivity judgement is a secondary layer only.
+
+## Eighth pass (same day)
+- Blocking made tolerant (§8.7 a): four levels — Jeu / Insistant (never
+  blocked, the shade plays along or loses interest), Sérieux (injection
+  actually worked or nearly, sophisticated/coordinated/automated) and Grave
+  (illegal requests, real threats) → block. Level computed by code from
+  deterministic signals; the shade can only propose.
