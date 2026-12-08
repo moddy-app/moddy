@@ -53,3 +53,11 @@
   (persona reminder before generation), French tic list for the linter
   (frequency-based), match the channel's style, counter-examples, assumed
   imperfection, safety outside the persona. Sources listed at the end of SHADES.md.
+
+## Fourth pass (same day)
+- One shade per server for now (unique deployment per guild); a shade can
+  still be deployed on several servers.
+- The shade is embodied by the bot member through `bot_customization`
+  (single write path, previous identity restored on removal, changes
+  propagated to every server, same premium rule). Webhooks / several shades
+  per server dropped (noted as a possible later extension).

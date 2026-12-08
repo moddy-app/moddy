@@ -24,10 +24,12 @@ un **personnage IA** qui vit sur le serveur comme un membre :
   confirmation** quand la demande est claire, comme un modérateur humain (§7) ;
 - il **se souvient** : des membres (entre serveurs si le membre le permet), du
   serveur, des salons (§8) ;
-- un serveur (ou une personne) peut créer **plusieurs shades** : ses propres
-  personnages (nom, avatar, personnalité). **Par défaut, la shade est Moddy.**
-  Une shade n'est pas liée à un serveur : la même shade peut vivre sur
-  plusieurs serveurs avec sa mémoire et sa personnalité (§2).
+- **une shade par serveur** (pour l'instant). **Par défaut, c'est Moddy** ; un
+  serveur peut la remplacer par son propre personnage (nom, avatar,
+  personnalité). Elle prend forme grâce à la personnalisation du bot qui
+  existe déjà (`bot_customization` : nom et photo de profil du bot sur ce
+  serveur). Une shade n'est pas liée à un serveur : la même shade peut vivre
+  sur plusieurs serveurs avec sa mémoire et sa personnalité (§2).
 
 Le positionnement : les modules restent le socle (fiables, déterministes,
 auditables) ; les shades sont **l'interface** et **la vie** par-dessus. Elles
@@ -78,7 +80,6 @@ sur un serveur ». Trajectoire :
    ┌─ shades/wake + gate « quelqu'un lui parle ? / doit-il intervenir ? » ┐
    │  nom / alias / réponse / fenêtre de conversation → oui              │
    │  initiative : heuristiques → petit modèle → budget                  │
-   │  routage : quelle shade répond                                      │
    └──────────────┬──────────────────────────────────────────────────────┘
                   ▼
    ┌─ shades/brain  boucle d'agent ───────────────────┐
@@ -101,7 +102,7 @@ sur un serveur ». Trajectoire :
    logs serveur (catégorie shades) + action_runs + annulation
           │
           ▼
-   shades/render : membre bot ou webhook, rythme humain, réactions
+   shades/render : le membre bot (identité de la shade), rythme humain, réactions
 ```
 
 ### Arborescence proposée
@@ -125,7 +126,6 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
 ├── wake.py                  #   Détection du nom / alias / fenêtre de conversation
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
-├── routing.py               #   Quelle shade répond (§2.3)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
 ├── memory/
@@ -133,7 +133,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   ├── scopes.py            #   Qui voit quoi (portées, partage) — pur
 │   └── retrieve.py          #   Sélection des notes utiles au tour
 ├── safety.py                #   Filtre de sortie (§9)
-├── render.py                #   Envoi : membre bot ou webhook, rythme
+├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
+├── render.py                #   Envoi par le membre bot, rythme humain
 ├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction…
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
 
@@ -158,7 +159,8 @@ dans `guilds.data.modules.shades` mais dans sa propre table :
   `aliases`, `avatar_url`, `personality` (JSONB, §3.3), `created_at`…
 - **`shade_deployments`** : `shade_id`, `guild_id`, et ce qui est propre au
   serveur : salons, actions autorisées, plafond de risque, intensité des
-  initiatives, rôle principal ou secondaire.
+  initiatives. **Un seul déploiement par serveur** (`guild_id` unique) : un
+  serveur a une shade, une shade peut être sur plusieurs serveurs.
 
 La config du module dans `guilds.data.modules.shades` ne garde que les
 réglages du serveur (état, politique de confirmation, participation…) et la
@@ -187,37 +189,43 @@ un membre du serveur B n'est pas forcément membre du A, et ce qui s'est dit
 dans un salon privé du A ne doit jamais ressortir ailleurs. C'est la règle qui
 évite la fuite de données entre serveurs. Le détail est en §8.
 
-### 2.3 Incarnation : contrainte Discord
+### 2.3 Prendre forme : la personnalisation du bot
 
-Un bot n'a qu'**une** identité de membre par serveur. Avec plusieurs shades :
+**Une shade par serveur**, et elle **est** le membre bot sur ce serveur : pas
+de webhook, pas de faux membre. On peut la mentionner, lui répondre, elle
+réagit en son nom, elle apparaît dans la liste des membres.
 
-| | Shade principale | Shades secondaires |
-|---|---|---|
-| Incarnation | Le **membre bot** lui-même (Moddy, ou renommé via `bot_customization` : surnom, avatar, bannière, bio) | **Webhook** du salon : nom et avatar de la shade à chaque message |
-| Mentionnable avec `@` | ✅ | ❌, mais réveillée par son **nom** ou par une **réponse** à un de ses messages (§4.1) |
-| Réactions | ✅ en son nom | Posées par le membre bot |
-| Liste des membres | ✅ | ❌ (le badge webhook est visible) |
-| Droit requis | — | `manage_webhooks` dans le salon (`channel_requirements`) |
+L'identité passe par le module existant `bot_customization`, qui modifie déjà
+le profil du bot **sur un seul serveur** (`PATCH /guilds/{id}/members/@me` :
+surnom, avatar, bannière, bio, style du nom) :
 
-- Chaque message envoyé par webhook est enregistré
-  (`shade_messages : message_id → shade_id`, TTL) pour router les réponses.
-- Un webhook Moddy par salon, partagé par toutes les shades, à mutualiser avec
-  le dispatcher des logs (`serverlogs/dispatcher.py`) plutôt que de le dupliquer.
-- Changer la shade principale = changer l'identité du membre bot via le chemin
-  d'écriture de `bot_customization` (Discord limite le débit : ce n'est pas un
-  changement par message).
+- **Activer une shade** = appliquer son nom et son avatar (et éventuellement
+  bannière et bio) via le chemin d'écriture unique de `bot_customization`
+  (`apply_customization`), jamais par un appel Discord à part.
+- **Moddy** (shade par défaut) n'a besoin d'aucun changement d'identité.
+- **Qui possède l'identité ?** Tant qu'une shade personnalisée est active,
+  c'est elle : le panneau `bot_customization` affiche « identité gérée par la
+  shade <nom> » pour le nom et l'avatar, le style du nom reste libre.
+  L'identité précédente est mémorisée et **restaurée** quand la shade est
+  désactivée ou remplacée.
+- **Modifier la shade** (nouvel avatar, nouveau nom) met à jour l'identité sur
+  **tous** les serveurs où elle est déployée, en tâche de fond, serveur par
+  serveur, en respectant les limites de débit Discord (code `rate_limited`
+  déjà géré par `bot_customization`) ; un échec sur un serveur n'empêche pas
+  les autres.
+- **Premium** : aujourd'hui le nom et l'avatar de `bot_customization` sont
+  réservés aux serveurs premium (ou à l'attribut staff `BOT_CUSTOMIZATION`,
+  via `has_identity_access`). Une shade personnalisée suit la même règle :
+  sans accès, le serveur garde Moddy.
+- **Droits** : modifier son propre profil de membre ne demande pas de
+  permission particulière au bot ; à vérifier pour le surnom
+  (`change_nickname`) au moment du dev, en suivant
+  `docs/guides/DISCORD_PERMISSIONS.md`.
 
-### 2.4 Qui répond ?
-
-1. Réponse à un message d'une shade → cette shade.
-2. Nom ou alias d'une shade dans le message → cette shade.
-3. Mention `@bot` → la shade principale.
-4. Salon dédié d'une shade → cette shade.
-5. Initiative → la shade affectée au salon.
-
-Deux shades ne se déclenchent jamais l'une l'autre (un message de webhook
-Moddy est ignoré par la perception). Une « scène » à plusieurs shades pourra
-venir plus tard, de façon volontaire.
+Plus tard, si le besoin se confirme, plusieurs shades par serveur restent
+possibles par webhook (nom et avatar à chaque message), au prix de limites
+réelles (pas de mention `@`, pas de réaction en leur nom). Hors périmètre pour
+l'instant.
 
 ## 3. La personnalité
 
@@ -567,7 +575,7 @@ et la résistance aux jailbreaks. Chaque changement de prompt passe par là.
 
 - le **nom** et les **alias** de la shade, insensibles à la casse et aux
   accents, en mot entier, avec une tolérance aux fautes courantes ;
-- la **mention** `@bot` (shade principale) ;
+- la **mention** `@bot` ;
 - une **réponse** à un de ses messages ;
 - la **fenêtre de conversation** : quand la shade vient de parler avec
   quelqu'un, les messages suivants de cette personne dans les ~2 minutes sont
@@ -959,8 +967,7 @@ soit traduire, soit une autre source.
 ```jsonc
 {
   "state": "on",                    // off | simulation | on (state générique)
-  "primary": "moddy",               // shade incarnée par le membre bot ici
-  "deployments": ["moddy", "pixel"],  // détail dans shade_deployments
+  "shade_id": "moddy",              // LA shade du serveur (détail dans shade_deployments)
   "commanders": { "mode": "perms", "roles": [] },  // perms = droits Discord seuls
   "confirmation": { "mode": "critical", "actions": [] },
   "judge_threshold": "HIGH",        // à partir de quel risque le juge intervient
@@ -975,8 +982,7 @@ soit traduire, soit une autre source.
 - `simulation` : la shade parle mais n'exécute aucune action, elle dit ce
   qu'elle aurait fait (utile pour l'adoption et les tests).
 - `REQUIRED_BOT_PERMISSIONS = []` pour parler ; les actions vérifient leurs
-  droits à l'exécution (règle 12) ; `manage_webhooks` par salon pour les
-  shades secondaires.
+  droits à l'exécution (règle 12).
 - Contrat dashboard : `docs/integration/SHADES_INTEGRATION.md` (à écrire).
 - Shades n'existe que sur Moddy, pas sur les mini-bots (cache allégé, budget RAM).
 
@@ -985,9 +991,8 @@ soit traduire, soit une autre source.
 | Table | Rôle |
 |---|---|
 | `shades` | Les personnages (propriétaire, identité, fiche) |
-| `shade_deployments` | Une shade sur un serveur, avec ses réglages locaux |
+| `shade_deployments` | La shade d'un serveur (une par serveur), avec ses réglages locaux et l'identité précédente à restaurer |
 | `shade_memories` | Notes structurées (§8.2) |
-| `shade_messages` | Messages envoyés par webhook → shade (TTL) |
 | `action_runs` | Audit de toutes les actions (humains et shades), annulation |
 
 Redis : tampon de contexte par salon, verrou de tour, humeur, fenêtres de
@@ -1008,7 +1013,7 @@ Proposition d'offre (à valider) :
 | Moddy qui parle (nom, mention, réponse) | ✅ quota bas | ✅ quota haut |
 | Actions (modules, serveur) | ✅ | ✅ |
 | Initiatives | `discrète` seulement | Toutes intensités |
-| Shades personnalisées | ❌ | ✅ (nombre max à fixer) |
+| Shade personnalisée (remplace Moddy) | ❌ | ✅ (même règle que `bot_customization`) |
 | Shade sur plusieurs serveurs | ❌ | ✅ |
 | Mémoire | Salon + serveur courte | Complète |
 
@@ -1029,7 +1034,7 @@ Proposition d'offre (à valider) :
 | **2. Premières actions** | Migration des premiers modules (rappels, transcription, traduction, tickets), juge isolé, politique de confirmation, `action_runs`, logs | Bêta fermée |
 | **3. Configuration + serveur** | `<module>.configure` (schémas), actions Discord (salons, rôles, permissions), annulation. Remplace le salon Brocoli | Bêta fermée |
 | **4. Mémoire** | Notes structurées, portées, `/shades memory`, export, purge | Bêta ouverte |
-| **5. Shades personnalisées** | Entité shade, éditeur de fiche, humeur, webhooks, routage, partage multi-serveurs | Bêta ouverte |
+| **5. Shades personnalisées** | Entité shade, éditeur de fiche, humeur, incarnation via `bot_customization` (application, restauration, propagation), partage multi-serveurs | Bêta ouverte |
 | **6. Initiatives** | Entonnoir, intensités, heures calmes, budgets | GA |
 | **7. Tout Moddy en actions** | Migration du reste des modules et commandes, modération | Continu |
 
@@ -1050,9 +1055,9 @@ Chaque phase est livrable seule et désactivable.
   catégories sensibles jamais stockées.
 - **Règles Discord** : la politique développeurs (version de juillet 2024, la
   plus récente trouvée) interdit de masquer l'identité d'une application et
-  de se faire passer pour quelqu'un d'autre. Les shades secondaires par webhook
-  doivent donc rester identifiables comme bot, et une shade ne doit jamais
-  prétendre être humaine. Je n'ai pas trouvé de règle spécifique aux bots
+  de se faire passer pour quelqu'un d'autre. La shade reste le membre bot
+  (badge « APP » visible), et elle ne doit jamais prétendre être humaine ni
+  imiter une personne réelle. Je n'ai pas trouvé de règle spécifique aux bots
   conversationnels IA : à vérifier sur le portail développeur avant la GA,
   ainsi que les exigences de top.gg.
 - **Ampleur de la migration** (§6.5) : elle peut s'étaler. Le système
@@ -1080,12 +1085,12 @@ Chaque phase est livrable seule et désactivable.
 - **Galerie de shades** : des shades créées par la communauté, à copier sur
   son serveur (fiche seulement, jamais la mémoire).
 - **Accueil personnalisé** : brancher les modules de bienvenue sur la voix de
-  la shade principale (le texte reste celui de l'admin, ou est réécrit dans
+  la shade (le texte reste celui de l'admin, ou est réécrit dans
   la voix de la shade si l'admin l'active).
 
 ## 18. Questions ouvertes
 
-1. Nombre maximum de shades par serveur et par propriétaire (gratuit / premium).
+1. Nombre maximum de shades par propriétaire (gratuit / premium).
 2. Co-propriété d'une shade, galerie publique ?
 3. Politique par défaut des « commanders » : droits Discord seuls, ou rôles
    explicitement autorisés ?
