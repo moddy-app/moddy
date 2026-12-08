@@ -4,6 +4,10 @@
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P1-08
 > et P2-01.
+>
+> Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
+> la session sera reprise sur Opus.
 
 ## 1. Objectif
 

@@ -124,6 +124,27 @@ Règle 3 de CLAUDE.md : pas d'icône « à peu près ». S'il manque une icône 
 un panneau ou une carte, continuer sans, et lister dans le compte rendu
 l'icône manquante (ce qu'elle doit représenter, version blanche + `_dark`).
 
+### Modèle et sous-agents
+Chaque session indique en tête de son fichier le modèle à utiliser (aussi dans
+le tableau du §5). Le choisir avec `/model` au début de la session.
+- **Opus** pour les sessions où une erreur coûte cher : le socle sur lequel
+  tout repose et la sécurité (P1-01, P1-02, P1-05, P1-06, P1-08, P2-01,
+  P2-16). La session garde la conception, le code central et les choix de
+  sécurité, et confie les **tâches mécaniques** à des sous-agents lancés avec
+  le modèle **Sonnet** : traductions dans `locales/*.json`, noms de commandes
+  dans `locales/commands/`, tests d'un code déjà écrit, mise à jour de la doc
+  et du compte rendu, recherches dans le code. Règles : une tâche déléguée est
+  un morceau complet et bien délimité (pas une petite retouche, chaque
+  sous-agent relit tout le contexte) ; jamais deux sous-agents en parallèle sur
+  les mêmes fichiers ; après chaque délégation, relire le résultat et
+  **relancer les tests soi-même**, sans se fier au compte rendu du sous-agent.
+- **Sonnet** pour toutes les autres sessions, sans sous-agents sauf besoin
+  réel. En cas de blocage sérieux (même échec après plusieurs essais, choix de
+  conception délicat que le brief ne tranche pas) : s'arrêter, le noter dans
+  le compte rendu et le signaler ; la session sera reprise sur Opus.
+- Noter dans le compte rendu le modèle réellement utilisé (pour comparer les
+  coûts réels d'une session à l'autre).
+
 ### Si quelque chose bloque
 Ne pas inventer : noter le blocage dans le compte rendu (et dans `PLAN.md` §19
 « Questions ouvertes » si c'est une décision produit), faire le reste de la
@@ -158,50 +179,51 @@ session (avec le lien vers le compte rendu).
 
 ### Partie 1 — socle
 
-| Session | Sujet | Dépend de | Statut | Compte rendu |
-|---|---|---|---|---|
-| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | — | à faire | |
-| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | P1-01 | à faire | |
-| [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | P1-02 | à faire | |
-| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | P1-03 | à faire | |
-| [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | P1-01, P1-04 | à faire | |
-| [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | P1-05 | à faire | |
-| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | P1-06 | à faire | |
-| [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | P1-06 | à faire | |
-| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | P1-01 à P1-08 | à faire | |
+| Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
+|---|---|---|---|---|---|
+| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | **Opus** | — | à faire | |
+| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | à faire | |
+| [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | Sonnet | P1-02 | à faire | |
+| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | à faire | |
+| [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | à faire | |
+| [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | à faire | |
+| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | à faire | |
+| [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | **Opus** | P1-06 | à faire | |
+| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | à faire | |
 
 ### Partie 2 — facultatif
 
-| Session | Sujet | Dépend de | Statut | Compte rendu |
-|---|---|---|---|---|
-| [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | P1 | à faire | |
-| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | P2-01 | à faire | |
-| [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | P2-02 | à faire | |
-| [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | P2-01 | à faire | |
-| [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | P2-01 | à faire | |
-| [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | P1 | à faire | |
-| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | P1 | à faire | |
-| [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | P1 | à faire | |
-| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | P2-08 | à faire | |
-| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | P2-08 | à faire | |
-| [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | P1 | à faire | |
-| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | P2-01 | à faire | |
-| [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | P2-12 | à faire | |
-| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | P1 | à faire | |
-| [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | P1 | à faire | |
-| [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | P1 | à faire | |
-| [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | P1 | à faire | |
-| [P2-18](sessions/P2-18-cles-api-serveur.md) | Clés API des serveurs | P1 | à faire | |
-| [P2-19](sessions/P2-19-paiement-consommation.md) | Paiement à la consommation | P2-17 (+ backend) | à faire | |
-| [P2-20](sessions/P2-20-archivage-discord.md) | Archivage Discord des conversations | P1 | à faire | |
-| [P2-21](sessions/P2-21-vocaux-images.md) | Vocaux à la demande, puis images | P1 | à faire | |
+| Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
+|---|---|---|---|---|---|
+| [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | **Opus** | P1 | à faire | |
+| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | Sonnet | P2-01 | à faire | |
+| [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | Sonnet | P2-02 | à faire | |
+| [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | Sonnet | P2-01 | à faire | |
+| [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | Sonnet | P2-01 | à faire | |
+| [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | Sonnet | P1 | à faire | |
+| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | à faire | |
+| [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | à faire | |
+| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | à faire | |
+| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | à faire | |
+| [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | à faire | |
+| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | à faire | |
+| [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | à faire | |
+| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | à faire | |
+| [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | Sonnet | P1 | à faire | |
+| [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | **Opus** | P1 | à faire | |
+| [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | Sonnet | P1 | à faire | |
+| [P2-18](sessions/P2-18-cles-api-serveur.md) | Clés API des serveurs | Sonnet | P1 | à faire | |
+| [P2-19](sessions/P2-19-paiement-consommation.md) | Paiement à la consommation | Sonnet | P2-17 (+ backend) | à faire | |
+| [P2-20](sessions/P2-20-archivage-discord.md) | Archivage Discord des conversations | Sonnet | P1 | à faire | |
+| [P2-21](sessions/P2-21-vocaux-images.md) | Vocaux à la demande, puis images | Sonnet | P1 | à faire | |
 
 L'ordre de la partie 2 est indicatif : une session peut commencer dès que ses
 dépendances sont faites.
 
 ## 6. Modèle d'un fichier de session
 
-Chaque fichier de `sessions/` suit ce plan :
+Chaque fichier de `sessions/` commence par la branche, les lectures
+obligatoires et le **modèle** à utiliser (§3), puis suit ce plan :
 
 1. **Objectif** — ce qui marche à la fin, en une phrase.
 2. **Prérequis** — sessions terminées.

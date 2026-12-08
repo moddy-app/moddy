@@ -390,3 +390,20 @@
 - Follow-ups for Jules: review the charter v1 wording before launch (P1-09),
   choose the AI provider(s) (§19), validate the GIF hosting and the
   guardrail vendors/costs when those sessions come.
+
+## Twenty-fifth pass — model per session
+
+- Every session brief now states, in its header, the model to run it on:
+  **Opus** for the sessions where a mistake is expensive (P1-01 gateway,
+  P1-02 data model, P1-05 brain, P1-06 security, P1-08 actions core, P2-01
+  judge, P2-16 guardrails), **Sonnet** for the other 23.
+- `docs/features/shades/README.md`: new "Modèle et sous-agents" rules in §3
+  (Opus sessions delegate mechanical work — locales, command names, tests of
+  written code, docs, code searches — to Sonnet sub-agents in whole,
+  well-bounded chunks, never two on the same files, tests re-run by the main
+  session; Sonnet sessions stop and report on a serious blocker so the session
+  is resumed on Opus; the model actually used goes in the session log), a
+  "Modèle" column in both status tables, and the brief template mentions it.
+- Why: the implementation runs on a pay-per-token key; this split was chosen
+  as the best cost/quality trade-off (rough estimate, to be checked against
+  the real cost of the first sessions).

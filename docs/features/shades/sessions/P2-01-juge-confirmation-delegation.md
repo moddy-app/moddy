@@ -4,6 +4,10 @@
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de la
 > partie 1 (surtout P1-08 et P1-09).
+>
+> Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Garder la conception et le code central ; confier les
+> tâches mécaniques à des sous-agents **Sonnet**.
 
 ## 1. Objectif
 
