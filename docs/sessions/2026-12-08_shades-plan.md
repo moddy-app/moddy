@@ -257,3 +257,14 @@
   staff, automod + guardrails passed, not in staff/confidential channels for
   non-staff. Unpins only its own outdated pins; full channel → asks staff
   (Discord pin limit to verify).
+
+## Nineteenth pass (same day)
+- §5.4 server-defined quotas on top of Moddy's budget: default per member,
+  per member by role (individual; most generous wins), role caps (always win,
+  0 = cut), shared pool per role; unit = an exchange the shade answers (gate
+  drops, initiatives, canned replies, wake-ups don't count); per day or hour.
+  A member must be within every applicable limit; owner + chosen roles
+  exempt; Moddy's anti-abuse caps still apply. At the limit: told once in
+  character, then ignored until reset, except distress, staff reports and
+  privacy requests. Redis counters with an atomic Lua check-and-increment,
+  O(1) after the gate; `member_quotas` in the module config; /config screen.

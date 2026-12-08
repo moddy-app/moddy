@@ -132,6 +132,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
 ├── wake.py                  #   Détection du nom / alias / déclencheurs / fenêtre de conversation
+├── quotas.py                #   Quotas du serveur : combinaison (pur) + compteurs Redis atomiques (§5.4)
 ├── triggers.py              #   Déclencheurs : validation, test de fréquence, chance, cooldowns
 ├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
@@ -1278,6 +1279,68 @@ au lieu de s'arrêter net :
 - Un serveur qui utilise **sa propre clé** (§14.3) n'est pas soumis aux
   paliers de Moddy, seulement aux limites de son fournisseur.
 - Le palier courant est visible dans `/config` et dans `/dev shades inspect`.
+
+#### Quotas fixés par le serveur : par membre, par rôle, par groupe
+
+Le budget ci-dessus est celui de Moddy. En plus, chaque serveur peut décider
+**comment ses membres se partagent la shade**, pour qu'une poignée de
+personnes ne monopolise pas la conversation (ni le budget du serveur). Trois
+types de quotas, combinables :
+
+| Type | Exemple | Effet |
+|---|---|---|
+| **Par membre, par défaut** | 30 / jour | Chaque membre peut avoir 30 échanges par jour avec la shade |
+| **Par membre, selon un rôle** (individuel) | @VIP : 100 / jour ; @Nouveau : 5 / jour | Chaque membre qui a ce rôle a **sa propre** limite |
+| **Global par rôle** (partagé) | @Membres : 500 / jour | Tous les membres de ce rôle **ensemble** ont 500 échanges par jour |
+
+**Unité** : un **échange** = un tour où la shade répond à ce membre (on
+l'appelle, on lui répond, elle traite sa demande). C'est ce que les admins
+comprennent, contrairement à un coût en jetons. Ne comptent pas : les
+messages filtrés par la porte sans réponse, les initiatives de la shade, les
+répliques des déclencheurs (pas d'IA, §4.1), les réveils programmés.
+**Période** : par jour (remise à zéro à minuit, fuseau du serveur) ou par
+heure.
+
+**Règles de combinaison** (simples et prévisibles, affichées dans `/config`)
+- Un membre doit être **dans toutes ses limites** pour avoir une réponse : sa
+  limite individuelle **et** chaque quota partagé des rôles qu'il a.
+- **Plusieurs rôles avec une limite individuelle** : la **plus généreuse**
+  s'applique (un @VIP qui est aussi @Membre a la limite VIP).
+- **Rôles de restriction** : un rôle peut être marqué comme plafond (ex.
+  @Spammeur IA : 3 / jour, ou 0 pour couper). Un plafond **gagne toujours**,
+  même si le membre a un rôle plus généreux.
+- Un échange compte dans **chaque** quota partagé des rôles du membre (un
+  quota partagé est un plafond sur l'usage total de ce rôle).
+- **Exemptés** : le propriétaire du serveur, et les rôles choisis (par défaut
+  ceux qui configurent la shade, `commanders`).
+- Les quotas du serveur s'ajoutent aux limites de Moddy, ils ne les lèvent
+  pas : le plafond anti-abus de Moddy par membre et les paliers restent. Avec
+  sa propre clé (§14.3), le serveur n'a plus les paliers de Moddy, mais ses
+  quotas continuent de s'appliquer (ce sont ses outils).
+
+**Quand un membre atteint sa limite**
+- La shade le lui dit **une fois**, dans son personnage et en une phrase
+  (« j'ai assez parlé avec toi pour aujourd'hui, à demain »), puis ignore ses
+  appels jusqu'à la remise à zéro. Pas de message à chaque tentative.
+- **Exceptions** qui passent toujours : une détresse (réponse humaine et
+  ressources d'aide, CR-06), un signalement au staff, les demandes de
+  confidentialité (ne plus être lu, effacement, §9.7).
+- Un membre peut demander « il me reste combien ? » : la shade répond.
+
+**Technique**
+- Compteurs dans Redis, avec une durée de vie jusqu'à la remise à zéro :
+  `shades:q:{guild}:m:{user}:{période}` et `shades:q:{guild}:r:{role}:{période}`.
+- Vérification et incrément **atomiques** en un seul script Lua (limite
+  individuelle + tous les quotas partagés concernés d'un coup), pour qu'un
+  quota partagé ne soit jamais dépassé par deux messages simultanés.
+- Fait **avant** le tour complet, après la porte : O(1), aucune requête SQL
+  (rôles lus sur l'objet membre du message, config en cache, §14 bis).
+- Les quotas du gateway restent ceux du coût (`QuotaTarget.guild`) ; ces
+  quotas-ci sont propres à Shades (`shades/quotas.py`, fonctions pures pour
+  la règle de combinaison, testées).
+- Écran dédié dans `/config` (limite par défaut, limites par rôle, plafonds,
+  quotas partagés, exemptés, période) et sur le dashboard, avec l'usage du
+  jour.
 
 ### 5.5 Compétences (skills) : du savoir chargé à la demande
 
@@ -2491,7 +2554,15 @@ l'API (je n'ai pas lu la documentation officielle).
   "wakeups": { "enabled": true, "max_pending": 20 },  // réveils programmés (§4.2 bis)
   "gifs": { "frequency": "rare", "banks": ["moddy", "guild"] },  // §10.2
   "server_emojis": { "favorites": [], "excluded": [] },  // §10.1
-  "pins": { "on_own": true, "max_per_channel_day": 3 }   // épinglage (§6.4 bis)
+  "pins": { "on_own": true, "max_per_channel_day": 3 },  // épinglage (§6.4 bis)
+  "member_quotas": {                 // quotas du serveur (§5.4)
+    "period": "day",                 // day | hour
+    "default_per_member": 30,        // null = pas de limite
+    "per_member_by_role": {},        // { role_id: n } : limite individuelle, la plus généreuse gagne
+    "role_caps": {},                 // { role_id: n } : plafond individuel, gagne toujours (0 = coupé)
+    "role_pools": {},                // { role_id: n } : quota partagé par tous les membres du rôle
+    "exempt_roles": []               // vide = commanders par défaut
+  }
 }
 
 ```
