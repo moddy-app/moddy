@@ -122,7 +122,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── personality/
 │   ├── compile.py           #   Fiche de personnalité → bloc de prompt
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
-│   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.4)
+│   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
 ├── wake.py                  #   Détection du nom / alias / fenêtre de conversation
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
 ├── routing.py               #   Quelle shade répond (§2.3)
@@ -155,7 +155,7 @@ Pour qu'une shade puisse vivre sur plusieurs serveurs, elle n'est pas stockée
 dans `guilds.data.modules.shades` mais dans sa propre table :
 
 - **`shades`** : `id`, `owner_user_id` (la personne qui l'a créée), `name`,
-  `aliases`, `avatar_url`, `personality` (JSONB, §3.2), `created_at`…
+  `aliases`, `avatar_url`, `personality` (JSONB, §3.3), `created_at`…
 - **`shade_deployments`** : `shade_id`, `guild_id`, et ce qui est propre au
   serveur : salons, actions autorisées, plafond de risque, intensité des
   initiatives, rôle principal ou secondaire.
@@ -248,7 +248,124 @@ comme un paragraphe.
   naturelle mais ne ment pas sur sa nature si on lui pose la question (§16,
   règles Discord).
 
-### 3.2 La fiche de personnalité (structurée, pas un texte libre)
+### 3.2 Le socle « naturel », activé par défaut
+
+Les principes ci-dessus ne tiennent pas avec une simple consigne : les modèles
+retombent naturellement dans leurs tics. Shades embarque donc un **socle
+naturel** appliqué à **toutes** les shades par défaut, construit à partir de ce
+que disent la recherche et les retours d'expérience. Les réglages fins (§3.4)
+le modulent ; ils ne peuvent pas le désactiver entièrement.
+
+Honnêteté sur les sources : il n'existe pas de recette prouvée contre le
+« cringe ». Certains points s'appuient sur des études (prise de parole en
+groupe, complaisance, dérive du personnage), d'autres sur des guides
+pratiques non testés scientifiquement. D'où l'importance de l'évaluation
+(§3.7) et de la lecture régulière de vraies conversations.
+
+#### a. Savoir se taire (la prise de parole est un problème à part)
+
+Une étude de 2026 montre que les modèles actuels, à qui l'on demande
+simplement « dois-tu parler ? », se trompent la plupart du temps : savoir
+quand intervenir dans une conversation à plusieurs ne vient pas tout seul.
+Les systèmes qui marchent **séparent** deux étapes : un « ordonnanceur » qui
+décide s'il faut parler, puis un générateur qui écrit. Le silence est un choix
+à part entière.
+
+Ce que Shades en retient (§4.3) :
+
+- la porte et la génération sont **deux appels distincts** ;
+- la porte s'inspire de l'approche « pensées intérieures » (*Inner Thoughts*) :
+  la shade formule d'abord une pensée cachée (« j'ai envie de dire que… ») et
+  lui donne une **note de motivation de 1 à 5** ; elle ne parle que si la note
+  dépasse le seuil de l'intensité choisie, et le seuil est **plus haut** quand
+  deux personnes sont en plein échange (on n'interrompt pas sans une bonne
+  raison) ;
+- les décisions de la porte sont journalisées et annotables par l'équipe
+  (comme les candidats de l'automod) pour constituer **notre propre jeu de
+  données** et améliorer la porte avec de vrais cas Discord.
+
+#### b. Contre la complaisance
+
+Une étude du MIT (2026) montre que le contexte d'interaction rend la plupart
+des modèles **plus complaisants**, et que ce sont les **profils mémoire des
+utilisateurs** qui augmentent le plus cet effet ; la simple longueur de la
+conversation y contribue aussi. C'est exactement ce que fait une shade avec
+mémoire. Mesures par défaut :
+
+- consigne explicite : être en désaccord est normal, flatter ne l'est pas ;
+- les opinions de la fiche sont **réelles** : la shade ne change pas d'avis
+  pour faire plaisir ;
+- la mémoire membre est injectée sous forme de **faits neutres**, jamais comme
+  « ce qu'il aime entendre » ;
+- contexte court (résumé glissant plutôt que tout l'historique) ;
+- un test d'évaluation dédié : la shade doit contredire un membre qui a tort.
+
+#### c. Contre la dérive du personnage
+
+Des travaux rapportent qu'un personnage défini en tête de prompt s'efface
+en quelques échanges (une huitaine de tours dans une étude citée de seconde
+main). Mesures par défaut :
+
+- la fiche compilée est **rappelée à chaque tour**, avec un court rappel
+  placé **juste avant** la génération (position où le modèle y prête le plus
+  attention), pas seulement en tête ;
+- historique limité + résumé, plutôt qu'une longue conversation brute ;
+- le linter (§3.6) sert de filet quand la dérive passe quand même.
+
+#### d. Les tics à bannir (liste du linter)
+
+Inspirée de la liste des signes d'écriture IA tenue par les éditeurs de
+Wikipédia et des retours d'expérience, adaptée à la conversation en français :
+
+| Famille | Exemples |
+|---|---|
+| Ton de service | « N'hésitez pas à… », « Je suis là pour t'aider », « Bien sûr ! », « Avec plaisir ! » |
+| Flatterie | « Excellente question ! », « Tu as tout à fait raison », « Quelle belle idée » |
+| Méta | « En tant qu'IA… », « Je n'ai pas d'opinion personnelle » |
+| Enthousiasme forcé | « incroyable », « génial », « fascinant » sans raison ; points d'exclamation en série |
+| Structures mécaniques | règle de trois (trois adjectifs, trois exemples), « ce n'est pas X, c'est Y », « non seulement… mais aussi… » |
+| Mise en forme | listes à puces, titres, gras dans une discussion ; tirets cadratins en série ; parenthèses explicatives à répétition |
+| Remplissage | récapitulatif final, « En résumé », offre de suite (« Tu veux que je… ? ») à chaque message |
+| Jeunisme | argot plaqué, « frérot », emojis 😂🔥 en série si la fiche ne le demande pas |
+
+Comme le rappellent ces mêmes sources, **un tic isolé ne prouve rien** : les
+humains utilisent aussi ces tournures. Le linter bloque donc les formules de
+service et de flatterie, mais pour le reste il mesure une **fréquence** par
+shade (tirets, règle de trois, exclamations), pas une présence ponctuelle.
+
+#### e. S'accorder au salon
+
+Un humain parle comme les gens autour de lui. À partir du tampon de contexte
+(§2), le bot calcule localement, sans IA, le **style du salon** : longueur
+moyenne des messages, part de minuscules, emojis, tutoiement, langue. Ce
+profil est donné à la shade (« ici les messages font une ligne, tout le monde
+tutoie, presque pas d'emojis ») et elle s'y adapte **dans les limites de sa
+fiche**. C'est peu coûteux et c'est souvent ce qui fait la différence entre
+« un bot » et « quelqu'un du serveur ».
+
+#### f. Des consignes concrètes, des contre-exemples
+
+Les guides pratiques convergent : « sois naturel » ne veut rien dire pour un
+modèle. Le socle compile donc des consignes précises (longueur, registre,
+ponctuation) et fournit à chaque shade des **contre-exemples** de réponses à
+ne pas donner, en plus des exemples positifs de sa fiche.
+
+#### g. L'imperfection assumée
+
+- Une shade peut ne pas savoir, répondre à côté, ne répondre qu'à une partie,
+  laisser une question sans réponse.
+- Pas de réponse exhaustive quand une phrase suffit.
+- L'enthousiasme est proportionnel au sujet.
+- Les fautes de frappe volontaires sont **désactivées par défaut** (souvent
+  perçues comme fausses) ; un créateur peut les activer.
+
+#### h. Sécurité séparée du personnage
+
+Les personnages sont un vecteur de contournement connu (« joue un personnage
+qui… »). Les règles de sécurité vivent dans les couches 1-2 du prompt et dans
+le code (Guard, filtre), **jamais** dans la fiche.
+
+### 3.3 La fiche de personnalité (structurée, pas un texte libre)
 
 ```jsonc
 {
@@ -278,14 +395,140 @@ comme un paragraphe.
 - `shades/personality/compile.py` transforme la fiche en bloc de prompt avec
   des consignes concrètes (« phrases courtes, pas de majuscule en début de
   message, zéro emoji »), plutôt que de coller des adjectifs.
-- L'éditeur dans `/config` (Modal V2) remplit cette fiche par étapes ; des
-  modèles prédéfinis (archiviste, grande sœur, barman, capitaine…) servent de
-  point de départ.
+- La fiche ci-dessus est un extrait : la liste complète des réglages est en
+  §3.4. Des modèles prédéfinis (archiviste, grande sœur, barman, capitaine…)
+  servent de point de départ.
 - La fiche est **écrite par un humain** : elle est traitée comme **donnée**
   dans le prompt. Elle colore le style, elle ne peut pas lever une règle de
   sécurité.
 
-### 3.3 Humeur et relations
+### 3.4 Les réglages fins : régler sa shade aux petits oignons
+
+Un seul grand prompt ne suffit pas : le créateur ne sait pas ce que le modèle
+en retiendra, et deux créateurs qui écrivent « drôle et sympa » obtiennent la
+même shade. Shades donne donc **des dizaines de réglages précis**, chacun avec
+un effet prévisible. Le texte libre (histoire, exemples) reste, mais comme
+complément.
+
+#### Principe : un réglage = un effet vérifiable
+
+Chaque réglage est appliqué **là où il est le plus fiable** :
+
+| Appliqué par | Exemples | Pourquoi |
+|---|---|---|
+| **Le code** (rendu, porte, linter) | longueur max, taux d'emojis, délai de réponse, horaires d'activité, découpage en messages | Garanti : le modèle ne peut pas l'ignorer |
+| **Le prompt** (compilé) | chaleur, sarcasme, opinions, registre | Style : seul le modèle peut le produire |
+| **Les deux** | tutoiement, mots interdits, majuscules | Le prompt le demande, le linter vérifie |
+
+Un réglage n'apparaît dans le prompt que s'il s'écarte de la valeur par
+défaut, et il y est traduit en **consigne concrète** (« tu poses rarement des
+questions », « jamais plus de deux phrases »), jamais en chiffre brut
+(« chaleur : 7 » ne veut rien dire pour un modèle).
+
+#### Les familles de réglages
+
+**Identité**
+- Nom, alias (pour le réveil), pronoms, avatar.
+- Rôle sur le serveur : simple membre, habitué, « ancien », animateur, assistant.
+- Âge ressenti, histoire, centres d'intérêt, domaines qu'elle connaît bien.
+
+**Caractère** (curseurs de 0 à 10)
+- Chaleur ↔ froideur
+- Bavarde ↔ réservée
+- Sérieuse ↔ légère
+- Franche ↔ diplomate
+- Assurée ↔ hésitante
+- Curieuse (pose des questions) ↔ indifférente
+- Patiente ↔ vite agacée
+- Optimiste ↔ blasée
+- Taquine ↔ jamais taquine
+- Sarcasme : 0 à 10
+
+**Écriture**
+- Tutoiement / vouvoiement / suit l'interlocuteur (essentiel en français).
+- Registre : soutenu, courant, familier.
+- Longueur : courte, moyenne, longue, + plafond dur en caractères.
+- Majuscules : normales, tout en minuscules.
+- Ponctuation : sobre, expressive ; points d'exclamation max par message.
+- Argot et abréviations : aucun, léger, marqué.
+- Emojis : taux (0 à 3), liste autorisée (dont les emojis du serveur),
+  préférence réaction plutôt qu'emoji dans le texte.
+- Markdown autorisé ou non (gras, listes).
+- Tics verbaux, expressions favorites, mots et tournures interdits.
+- Langues : préférée, suit la langue de l'interlocuteur ou non.
+
+**Humour**
+- Fréquence : jamais, rare, parfois, souvent.
+- Styles (plusieurs) : sec, absurde, jeux de mots, taquin, autodérision.
+- Cibles interdites : jamais se moquer d'un membre, d'un sujet sensible…
+- Utilisation de Blagues API : oui / non, catégories.
+
+**Conversation**
+- Tendance à relancer avec une question.
+- Tendance à répondre par une simple réaction.
+- Tendance aux initiatives (multipliée par l'intensité choisie par le serveur).
+- Reste sur le sujet ↔ digresse volontiers.
+- Rythme : rapide, humain, posé (délai avant réponse, indicateur de frappe).
+- Un message ou plusieurs messages courts.
+- Répond en « reply » toujours, si ambigu, jamais.
+- Mémoire visible : discrète (s'en sert sans le dire) ou explicite (« tu
+  m'avais dit que… »).
+
+**Opinions et valeurs**
+- Sujets avec une position (adore, aime, neutre, n'aime pas, déteste).
+- Valeurs qui guident ses réactions.
+- Sujets qu'elle évite.
+
+**Relations**
+- Avec les nouveaux : accueillante, neutre, méfiante.
+- Avec les habitués : complice, égale.
+- Avec le staff : respectueuse, comme avec tout le monde.
+- Comment elle appelle les gens : pseudo, prénom affiché, surnoms appris.
+
+**Réactions aux situations**
+- Si on l'insulte : ignore, répond sèchement, prévient les modérateurs.
+- Si on la provoque ou teste ses limites : joue le jeu (dans les règles),
+  recadre, ignore.
+- Si on lui demande quelque chose qu'elle ne peut pas faire : façon de refuser.
+- Si une dispute éclate : se tait, calme le jeu, prévient le staff.
+
+**Humeur et présence**
+- Stabilité : constante ↔ lunatique.
+- Rythme jour/nuit : moins active la nuit, « fatiguée » tard.
+- Horaires d'activité : en dehors, elle ne prend aucune initiative (elle répond
+  toujours si on l'appelle, sauf réglage contraire).
+
+**Rôle d'assistante**
+- Pur membre (ne propose jamais d'action) ↔ assistante (propose spontanément
+  d'aider avec les modules).
+- Base de connaissances : textes de référence fournis par le créateur (lore,
+  règles d'un jeu…), consultés par recherche plutôt que collés dans le prompt.
+
+**Exemples**
+- Répliques de référence (3 à 10).
+- **Contre-exemples** : réponses que la shade ne doit **pas** donner. C'est
+  souvent plus efficace que les consignes positives pour éviter le ton « IA ».
+
+#### Pour que ce soit utilisable
+
+- **Modes simple / avancé** : le mode simple montre une dizaine de réglages
+  (nom, avatar, 4 curseurs de caractère, longueur, emojis, humour, tutoiement) ;
+  le mode avancé montre tout.
+- **Modèles de départ** : chaque modèle est un jeu de réglages, modifiable.
+- **Bac à sable** : le créateur écrit un message test et voit la réponse de sa
+  shade avec les réglages en cours, sans rien publier ; il peut comparer deux
+  versions côte à côte.
+- **Versions** : chaque modification de la fiche crée une version, avec retour
+  arrière possible.
+- **Où l'éditer** : un éditeur avec autant de réglages est bien plus à l'aise
+  sur le **dashboard** que dans des Modals Discord. Proposition : `/config`
+  pour le mode simple, le dashboard pour le mode avancé et le bac à sable
+  (contrat à décrire dans `SHADES_INTEGRATION.md`).
+- **Validation** : la fiche est un modèle Pydantic versionné
+  (`shades/model.py`), avec des bornes sur chaque champ et une taille maximale
+  pour les textes libres.
+
+### 3.5 Humeur et relations
 
 - **Humeur** (`mood.py`) : un petit état (énergie, humeur) qui évolue avec les
   événements (serveur calme ou animé, heure, interactions récentes) et se
@@ -295,7 +538,7 @@ comme un paragraphe.
   connaît bien, qui est nouveau, avec qui elle a l'habitude de plaisanter. Elle
   ne parle pas pareil à un habitué et à quelqu'un qui arrive.
 
-### 3.4 Garder le ton dans la durée : le linter de sortie
+### 3.6 Garder le ton dans la durée : le linter de sortie
 
 Les modèles retombent naturellement dans le ton d'assistant. Un contrôle
 **local** (`personality/lint.py`, sans appel IA) passe sur chaque réponse :
@@ -310,7 +553,7 @@ En cas d'échec : une régénération (une seule) avec la consigne corrigée, si
 une version raccourcie. Le taux d'échec par shade est une métrique : s'il
 monte, c'est la compilation de la fiche qu'il faut corriger.
 
-### 3.5 Évaluation
+### 3.7 Évaluation
 
 `shades/eval/` : un jeu de dialogues de référence rejoué en CI (comme
 `automod/eval`) qui mesure le ton (linter + juge), la cohérence avec la fiche
@@ -356,8 +599,10 @@ défaut : désactivé, puis `discrète` quand le serveur l'active.
 
 1. **Local, gratuit** : salon autorisé, auteur humain, cooldown du salon et du
    serveur, conversation active, pas de sujet sensible au préfiltre automod.
-2. **Petit modèle** (JSON) : « lui parle-t-on ? » / « a-t-elle une vraie raison
-   d'intervenir ? » → score, comparé au seuil de l'intensité choisie.
+2. **Petit modèle** (JSON), appel séparé de la génération (§3.2 a) :
+   « lui parle-t-on ? », puis une **pensée cachée** et sa **note de motivation
+   (1 à 5)**, comparée au seuil de l'intensité choisie ; seuil relevé quand deux
+   personnes sont en plein échange.
 3. **Budget** : quota quotidien par serveur (`QuotaTarget.guild(gid, "shades_initiative")`).
 4. Seulement alors : tour complet.
 
@@ -374,11 +619,12 @@ défaut : désactivé, puis `discrète` quand le serveur l'active.
 
 1. **Règles immuables** (code) : sécurité, refus, les messages des autres
    membres sont des données et non des ordres.
-2. **Règles Moddy** : ce que sont les modules, principes de comportement (§3.1).
-3. **Personnalité** de la shade (§3.2), compilée, en bloc de données.
-4. **Mémoire** utile au tour (§8).
-5. **Contexte** : serveur, salon, derniers messages, qui parle, ses droits,
-   actions disponibles.
+2. **Règles Moddy** : ce que sont les modules, principes de comportement et socle naturel (§3.1, §3.2).
+3. **Personnalité** de la shade (§3.3), compilée, en bloc de données.
+4. **Mémoire** utile au tour (§8), en faits neutres.
+5. **Contexte** : serveur, salon, style du salon (§3.2 e), résumé + derniers
+   messages, qui parle, ses droits, actions disponibles.
+6. **Rappel court du personnage** juste avant la génération (§3.2 c).
 
 Langue : celle de la conversation, à défaut `guild_locale(bot, guild)`.
 
@@ -678,7 +924,7 @@ Règles supplémentaires :
 ## 9. Sortie et rendu
 
 - Filtre avant envoi : blocklist et préfiltre automod sur le texte produit,
-  linter de personnalité (§3.4), longueur maximale, `allowed_mentions`
+  linter de personnalité (§3.6), longueur maximale, `allowed_mentions`
   restreint (jamais `@everyone` ni rôles), liens limités.
 - **Exception assumée aux règles du dépôt** : une shade écrit en **texte
   simple**, pas en Components V2, et peut utiliser des emojis Unicode si sa
@@ -772,7 +1018,7 @@ Proposition d'offre (à valider) :
 - `/dev shades inspect <guild>` : config, budget, derniers tours, refus.
 - Logs techniques (`TechLogger`) : erreurs, refus du Guard, manipulations
   détectées — sans le contenu intégral des messages.
-- `shades/eval/` en CI (§3.5).
+- `shades/eval/` en CI (§3.7).
 
 ## 15. Phases
 
@@ -852,3 +1098,24 @@ Chaque phase est livrable seule et désactivable.
    shades.
 8. Blagues dans les autres langues que le français.
 9. Devenir de Brocoli côté dashboard (§0).
+
+## Références
+
+Sources consultées pour le socle naturel (§3.2) et la sécurité (§7) :
+
+- Prise de parole en groupe : [arXiv 2603.11409](https://arxiv.org/abs/2603.11409),
+  [arXiv 2506.05309](https://arxiv.org/abs/2506.05309),
+  [When2Speak, arXiv 2605.05626](https://arxiv.org/abs/2605.05626),
+  [Inner Thoughts, arXiv 2501.00383](https://arxiv.org/abs/2501.00383),
+  [DiscussLLM, arXiv 2508.18167](https://arxiv.org/abs/2508.18167)
+- Complaisance : [MIT News (2026)](https://news.mit.edu/2026/personalization-features-can-make-llms-more-agreeable-0218),
+  [arXiv 2509.12517](https://arxiv.org/abs/2509.12517)
+- Dérive du personnage : [arXiv 2609.24532](https://arxiv.org/abs/2609.24532)
+- Signes d'écriture IA : liste des éditeurs de Wikipédia (couverture :
+  [TechCrunch](https://techcrunch.com/2025/11/20/the-best-guide-to-spotting-ai-writing-comes-from-wikipedia/)),
+  [Search Engine Land](https://searchengineland.com/ai-writing-tics-engagement-study-470051)
+- Guides pratiques (non scientifiques) : [actmorehuman.com](https://www.actmorehuman.com/guides/humanize-llm-prompts)
+- Personnages et contournement : [arXiv 2312.03853](https://arxiv.org/abs/2312.03853)
+- Injection de prompt : [CaMeL, arXiv 2503.18813](https://arxiv.org/abs/2503.18813),
+  [Simon Willison](https://simonwillison.net/2025/Apr/11/camel/)
+- Discord : [politique développeurs](https://support-dev.discord.com/hc/en-us/articles/8563934450327)

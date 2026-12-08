@@ -41,3 +41,15 @@
 - Memory: structured JSON notes, member scopes origin_guild / same_shade /
   all_shades, server cap, non-public channels never leave their server.
 - Blagues API (DraftBot) as a native joke action — endpoints/limits not verified.
+
+## Third pass (same day)
+- §3.4: fine-grained personality settings (identity, character sliders,
+  writing, humour, conversation, opinions, relations, situations, mood,
+  assistant role, examples + counter-examples), each enforced by code, prompt
+  or both; simple/advanced modes, sandbox, versions; advanced editor on the
+  dashboard.
+- §3.2: research-backed "natural baseline" on by default: separate speak gate
+  (Inner Thoughts-style motivation score), anti-sycophancy, anti-drift
+  (persona reminder before generation), French tic list for the linter
+  (frequency-based), match the channel's style, counter-examples, assumed
+  imperfection, safety outside the persona. Sources listed at the end of SHADES.md.
