@@ -2766,6 +2766,8 @@ ne sont pas relues).
 | `shade_skills` | Compétences écrites par les serveurs (§5.5) |
 | `shade_attempts` | Journal des tentatives classées (§8.7 a) |
 | `guild_ai_keys` | Clés API des serveurs, chiffrées (§14.3) |
+| `guild_credit_accounts` | Crédits à la consommation : solde de référence, plafonds, niveau de qualité, payeur (§14.5) |
+| `shade_usage_ledger` | Journal en ajout seul de chaque débit de crédits (§14.5) |
 | `shade_gifs` | Banques de GIFs (Moddy et serveurs) (§10.2) |
 | `shade_event_subscriptions` | Abonnements de la shade à des événements Discord : événement, filtres, salon, note (§4.2 ter) |
 | `shade_wakeups` | Réveils programmés, ponctuels ou répétitifs : date et heure en UTC, fuseau, règle de répétition, texte (§4.2 bis) |
@@ -2890,15 +2892,97 @@ il peut viser des modèles plus puissants et des limites plus hautes.
 
 Proposition d'offre (à valider) :
 
-| | Gratuit | Premium | Clé du serveur |
-|---|---|---|---|
-| Moddy qui parle (nom, mention, réponse) | ✅ budget bas | ✅ budget haut | ✅ selon sa clé |
-| Actions (modules, serveur) | ✅ | ✅ | ✅ |
-| Initiatives | `discrète` seulement | Toutes intensités | Toutes intensités |
-| Shade personnalisée (remplace Moddy) | ❌ | ✅ (même règle que `bot_customization`) | Selon premium |
-| Shade sur plusieurs serveurs | ❌ | ✅ | Selon premium |
-| Mémoire | Salon + serveur courte | Complète | Complète |
-| Compétences du serveur | Quelques-unes | Plus | Plus |
+| | Gratuit | Premium | À la consommation | Clé du serveur |
+|---|---|---|---|---|
+| Moddy qui parle (nom, mention, réponse) | ✅ budget bas | ✅ budget haut | ✅ selon les crédits | ✅ selon sa clé |
+| Actions (modules, serveur) | ✅ | ✅ | ✅ | ✅ |
+| Initiatives | `discrète` seulement | Toutes intensités | Toutes intensités | Toutes intensités |
+| Shade personnalisée (remplace Moddy) | ❌ | ✅ (même règle que `bot_customization`) | Selon premium | Selon premium |
+| Shade sur plusieurs serveurs | ❌ | ✅ | Selon premium | Selon premium |
+| Mémoire | Salon + serveur courte | Complète | Complète | Complète |
+| Compétences du serveur | Quelques-unes | Plus | Plus | Plus |
+| Qui paie l'IA | Moddy | Moddy (dans l'abonnement) | Le serveur, au coût réel (§14.5) | Le serveur, chez son fournisseur |
+
+Les options se cumulent : un serveur premium peut ajouter des crédits pour
+dépasser son budget au lieu de descendre de palier.
+
+### 14.5 Payer seulement ce qu'on consomme
+
+Une option pour les serveurs qui veulent plus que le gratuit sans abonnement,
+ou plus que le premium les jours de forte activité, sans gérer une clé API
+eux-mêmes (§14.3).
+
+**Le principe : des crédits prépayés, débités au coût réel.**
+- Le serveur achète des **crédits** (recharge ponctuelle, ou recharge
+  automatique quand le solde passe sous un seuil). Recommandé plutôt qu'une
+  facture à la fin du mois : pas de mauvaise surprise pour le serveur, pas
+  d'impayé pour Moddy, et rien à couper brutalement.
+- Chaque échange consomme des crédits selon son **coût réel** (modèle
+  utilisé, jetons d'entrée et de sortie), converti avec un tarif public qui
+  couvre le prix du fournisseur, l'infrastructure et les frais de paiement.
+- **Le gratuit (ou le budget premium) passe d'abord**, les crédits ensuite :
+  on ne paie que ce qui dépasse.
+- **Montant minimum de recharge** : les frais de paiement par transaction
+  rendent les toutes petites recharges peu rentables (montant à fixer).
+
+**Ce qui est facturé, et ce qui ne l'est pas** (à valider)
+- Facturé : les tours de conversation, les actions, l'extraction de mémoire,
+  les résumés, les adaptations de blagues.
+- **Non facturé** : la modération, le juge isolé, les garde-fous (§7.3,
+  §8.9). Un serveur ne doit jamais avoir intérêt à vouloir moins de sécurité,
+  et il ne peut de toute façon pas la couper ; Moddy absorbe ce coût.
+- Les répliques des déclencheurs (§4.1) et les filtres locaux ne coûtent rien
+  et ne sont donc pas facturés.
+
+**Le serveur garde la main**
+- **Plafond de dépense** par mois (et par jour), fixé par le payeur. Plafond
+  atteint ou solde vide → la shade **repasse au niveau gratuit** (ou premium),
+  elle ne s'arrête pas.
+- **Niveau de qualité** au choix : économique, équilibré, maximum. Il change
+  les modèles utilisés (§5.3) et donc le prix par échange ; le choix est
+  affiché avec une estimation (« environ N échanges pour 5 € »).
+- **Alertes** au payeur à 50, 80 et 100 % du plafond, et quand le solde est
+  bas, via le système de notifications (règle 11).
+- Les **quotas par membre et par rôle** (§5.4) protègent les crédits : une
+  poignée de membres ne peut pas vider le solde.
+- **Transparence** : écran dans `/config` et sur le dashboard avec la
+  consommation par jour et par usage (conversation, actions, mémoire…), le
+  coût moyen par échange et le solde.
+
+**Comment on compte : réserver, puis régler**
+- Avant un tour, le coût **maximum** estimé (plafond de jetons du tour, §10.3)
+  est **réservé** sur le solde ; après le tour, la réservation est remplacée
+  par le **coût réel**. C'est le même cycle que la réservation de quota déjà
+  faite par l'exécuteur du gateway (`gateway/executor.py`), à réutiliser.
+- Solde courant dans Redis, réservation et règlement **atomiques** (script
+  Lua), pour que deux tours simultanés ne dépassent pas le solde ; O(1) sur le
+  chemin chaud (§14 bis).
+- **Journal en base, en ajout seul** (`shade_usage_ledger`) : chaque débit avec
+  le tour, le modèle, les jetons, le coût fournisseur et les crédits débités.
+  C'est la source de vérité : le solde Redis est reconstruit et vérifié
+  périodiquement à partir du journal et des recharges.
+- Le coût réel vient de ce que le gateway mesure déjà (journal des appels,
+  coût estimé par serveur, §14.4), avec les prix du catalogue (§5.3).
+
+**Qui fait quoi** (contrat à écrire avec le backend)
+- **Le backend** gère le paiement (Stripe : page de paiement, recharges,
+  recharge automatique, factures, remboursements), comme pour les abonnements
+  aujourd'hui (`docs/integration/SUBSCRIPTION_SCHEMA.md`). Une recharge réussie
+  est publiée au bot (même mécanisme que les événements d'abonnement
+  existants).
+- **Le bot** débite, tient le journal et applique plafonds, alertes et retour
+  au gratuit.
+- Les crédits sont rattachés à **un serveur**, achetés par un utilisateur (le
+  payeur, comme `subscription_servers`), et non transférables.
+- Table `guild_credit_accounts` (solde de référence, plafonds, niveau de
+  qualité, payeur, recharge automatique) : qui écrit quelles colonnes est à
+  fixer dans le contrat.
+
+**À valider** : tarif et marge, montant minimum, expiration éventuelle des
+crédits, remboursement, TVA et règles de consommation européennes pour du
+prépayé (avec un juriste), et si les shades personnalisées sont accessibles
+avec des crédits seuls ou réservées au premium (proposé : réservées au
+premium, comme `bot_customization`).
 
 ## 14 bis. Code : scalable et propre
 
@@ -3052,6 +3136,9 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
 12. Garde-fous (§8.9) : quel(s) détecteur(s) au départ (Bedrock Guardrails,
     Prompt Shields, modèle local), après un banc sur nos cas et nos coûts.
 13. Charte (§7 bis) : relecture des lignes rouges et des règles de conduite.
+14. Paiement à la consommation (§14.5) : tarif, minimum de recharge,
+    expiration, remboursement, accès des crédits seuls aux shades
+    personnalisées.
 
 ## Références
 

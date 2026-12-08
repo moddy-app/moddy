@@ -297,3 +297,15 @@
   wordplay dropped, cached per joke and language) as last resort; DeepL
   translation removed. Sources' corpora moderated before first use.
 - CLAUDE.md row updated with the features added since the tenth pass.
+
+## Twenty-second pass (same day)
+- §14.4 offer table gains a "pay as you go" column (options stack: premium
+  can add credits). §14.5: prepaid credits debited at real cost (free/premium
+  budget first), minimum top-up, optional auto top-up; safety calls
+  (moderation, judge, guardrails) not billed; monthly/daily spend cap → back
+  to free/premium level, quality level choice with estimate, alerts through
+  notifications, member/role quotas protect credits, usage screen. Metering
+  reuses the gateway executor's reserve-then-settle cycle, Redis balance with
+  atomic Lua, append-only `shade_usage_ledger` as source of truth. Backend
+  owns Stripe payments and publishes top-ups; bot debits and enforces.
+  Tables `guild_credit_accounts`, `shade_usage_ledger`; open question #14.
