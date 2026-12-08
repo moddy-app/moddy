@@ -74,3 +74,12 @@
 - §9.5: `server.search_messages` action on Discord's Search Guild Messages
   endpoint (preview status to verify), results filtered to channels the
   requester can read and treated as untrusted.
+
+## Sixth pass (same day)
+- §8.7: the shade can temporarily block a member from using it (escalating
+  durations, only on deterministic evidence from that member's own messages,
+  reversible by mods), can report to the Moddy team (deduped, capped, severity
+  set by code, persistent action buttons), and a separate LLM-free watcher
+  alerts the team from internal signals (blocked outputs, judge/guard refusal
+  spikes, coordinated injection, undo rate, cost, linter, errors) with an
+  automatic per-server circuit breaker for severe cases.

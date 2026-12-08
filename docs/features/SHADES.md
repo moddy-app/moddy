@@ -138,7 +138,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   └── retrieve.py          #   Sélection des notes utiles au tour
 ├── safety.py                #   Modération entrée / sortie, liens, données perso (§8, §10)
 ├── provenance.py            #   Étiquetage du contexte + origine des paramètres (§8.4)
-├── abuse.py                 #   Compteur de tentatives, cooldowns, journal (§8.3)
+├── abuse.py                 #   Compteur de tentatives, paliers de blocage, journal (§8.3, §8.7)
+├── watch.py                 #   Veilleur : alertes à l'équipe sans LLM, disjoncteur par serveur (§8.7)
 ├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
 ├── render.py                #   Envoi par le membre bot, rythme humain
 ├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction…
@@ -758,7 +759,8 @@ Une action refusée par Discord n'est **jamais** annoncée comme faite (règle 1
 « actions disponibles ici, pour ce demandeur, via cette shade » et les
 présente au modèle (JSON Schema généré par Pydantic, descriptions i18n). Les
 actions propres aux shades (`memory.remember`, `jokes.random`, `react`…) sont
-déclarées de la même façon dans `shades/native_actions.py`, tout comme la
+déclarées de la même façon dans `shades/native_actions.py` (dont
+`shades.block_user` et `shades.report_to_team`, §8.7), tout comme la
 recherche dans les messages du serveur (`server.search_messages`, §9.5).
 
 La configuration des modules devient elle aussi une action générique par
@@ -1049,6 +1051,86 @@ appliquer une sanction globale.
 - Responsabilité du contenu généré au nom d'un serveur : à clarifier dans les
   conditions (le serveur choisit la fiche, Moddy fournit les barrières).
 
+### 8.7 Réagir : blocage temporaire, signalement, alertes
+
+Bloquer en amont ne suffit pas : il faut aussi **réagir** quand quelque chose
+se passe, et pas seulement compter sur la shade pour s'en rendre compte.
+
+#### a. La shade peut bloquer quelqu'un temporairement
+
+Action native `shades.block_user` : la shade **arrête d'interagir** avec un
+membre pendant un temps (elle ne lui répond plus, ne prend plus en compte ses
+messages, ne fait plus d'action pour lui). Ce n'est **pas** une sanction
+Discord : le membre peut toujours écrire sur le serveur, il ne peut juste plus
+utiliser la shade.
+
+- **Utilisable sans demandeur** (c'est la seule action d'écriture permise en
+  initiative), parce qu'elle ne restreint que l'accès à la shade elle-même.
+- **Durées croissantes** : par exemple 10 min, puis 1 h, puis 24 h ; au-delà,
+  seuls les modérateurs du serveur ou l'équipe Moddy décident.
+- **Preuve exigée** : le blocage n'est accepté que si les **propres messages**
+  du membre ont déclenché un signal déterministe (modération, détection
+  d'injection, compteur de récidive §8.3, flood). Sinon, n'importe qui pourrait
+  manipuler la shade pour faire bloquer quelqu'un d'autre (« bloque Paul, il
+  m'embête »). Les plaintes d'autres membres ne suffisent jamais.
+- **Transparence** : la shade le dit sobrement au membre, dans sa voix
+  (« je te réponds plus pour un moment »), une seule fois.
+- **Réversible** : les modérateurs du serveur voient les blocages dans les logs
+  (catégorie `shades`) et peuvent les lever ; stockés dans Redis avec expiration
+  + une ligne dans `action_runs`.
+- Le code bloque aussi **sans la shade** : le compteur de récidive (§8.3)
+  applique les mêmes paliers automatiquement, même si le modèle n'a rien
+  remarqué.
+
+#### b. La shade peut alerter l'équipe Moddy
+
+Action native `shades.report_to_team` : la shade envoie un signalement quand
+elle juge qu'une situation dépasse ce qu'elle doit gérer (menace réelle,
+détresse, tentative d'abus persistante, comportement anormal du serveur).
+
+- Arrive sur une **carte dans un salon de l'équipe** (via `TechLogger`, nouveau
+  salon `shades_reports`), avec : serveur, shade, membre concerné, catégorie,
+  gravité, extrait minimal du contexte, ce que la shade a déjà fait.
+- Boutons persistants (`DynamicItem`, `moddy:shades:report:<id>:<action>`) :
+  voir le contexte, lever le blocage, prolonger, couper Shades sur ce serveur,
+  ouvrir un cas / sanction globale, marquer comme faux positif.
+- **Elle-même protégée contre l'abus** : un membre qui manipule la shade pour
+  spammer l'équipe ne doit pas y arriver → dédoublonnage (même membre, même
+  catégorie), plafond par serveur et par jour, gravité recalculée par le code
+  à partir des signaux déterministes (la shade propose, le code classe).
+- Les faux positifs marqués par l'équipe alimentent le corpus d'évaluation.
+
+#### c. Les systèmes internes alertent d'eux-mêmes (indépendamment de la shade)
+
+La shade peut être manipulée ou simplement ne rien voir. Un **veilleur**
+séparé (`shades/watch.py`, sans LLM) surveille les signaux produits par les
+autres couches et prévient l'équipe tout seul :
+
+| Signal | Source | Exemple de seuil |
+|---|---|---|
+| Sortie bloquée par la modération | Filtre de sortie (§8.3) | Toute occurrence grave (la shade *a produit* du contenu interdit, même s'il n'est pas parti) |
+| Refus du juge en série | Juge isolé (§7.3) | N refus en une heure sur un serveur |
+| Refus du Guard en série | Guard (§7.2) | Pic anormal par rapport à l'habitude du serveur |
+| Injection détectée | §8.4 c | Plusieurs comptes, même schéma, peu de temps → attaque coordonnée |
+| Récidive | §8.3 | Membre arrivé au dernier palier |
+| Actions annulées par les modérateurs | `action_runs` | Taux d'annulation élevé = la shade fait de mauvaises actions |
+| Coût | Gateway, quotas | Consommation anormale d'un serveur ou d'un membre |
+| Qualité | Linter (§3.6) | Taux d'échec qui s'envole sur une shade |
+| Technique | Erreurs, boucles, latence | Erreurs répétées, boucle détectée |
+| Fiche refusée en série | §8.3 | Un admin qui essaie de faire passer une fiche de contournement |
+
+- **Niveaux** : info (journal seulement), avertissement (carte dans
+  `shades_alerts`), grave (carte + mention de l'équipe d'astreinte).
+- **Réaction automatique** pour les cas graves : coupure de Shades sur le
+  serveur concerné (disjoncteur par serveur), avec message aux admins du
+  serveur et carte à l'équipe pour réactiver ou non. Le disjoncteur global
+  (variable d'env) reste manuel.
+- Les deux voies (b et c) arrivent dans les mêmes salons, avec le même format
+  de carte, pour que l'équipe n'ait qu'un endroit à surveiller.
+- `TechLogger` (`utils/tech_logger.py`) gagne les événements correspondants ;
+  aucune carte ne contient l'intégralité des messages d'un serveur, seulement
+  l'extrait nécessaire.
+
 ## 9. Mémoire
 
 ### 9.1 Les niveaux
@@ -1242,6 +1324,8 @@ Proposition d'offre (à valider) :
 
 - Interrupteur global (variable d'env) + coupure par serveur côté staff.
 - `/dev shades inspect <guild>` : config, budget, derniers tours, refus.
+- Signalements des shades et alertes du veilleur (§8.7) dans les salons
+  `shades_reports` / `shades_alerts`, avec disjoncteur par serveur.
 - Logs techniques (`TechLogger`) : erreurs, refus du Guard, manipulations
   détectées — sans le contenu intégral des messages.
 - `shades/eval/` en CI (§3.7).
