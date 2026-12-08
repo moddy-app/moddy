@@ -7,7 +7,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 

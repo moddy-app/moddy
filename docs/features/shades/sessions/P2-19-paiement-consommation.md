@@ -6,8 +6,9 @@
 > et P2-17.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 > **Dépendance externe** : le paiement (Stripe) est géré par le **backend**.
 > Cette session ne peut être terminée qu'avec un contrat validé côté backend

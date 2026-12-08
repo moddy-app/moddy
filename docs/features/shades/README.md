@@ -127,23 +127,97 @@ l'icône manquante (ce qu'elle doit représenter, version blanche + `_dark`).
 ### Modèle et sous-agents
 Chaque session indique en tête de son fichier le modèle à utiliser (aussi dans
 le tableau du §5). Le choisir avec `/model` au début de la session.
+
 - **Opus** pour les sessions où une erreur coûte cher : le socle sur lequel
   tout repose et la sécurité (P1-01, P1-02, P1-05, P1-06, P1-08, P2-01,
   P2-16). La session garde la conception, le code central et les choix de
   sécurité, et confie les **tâches mécaniques** à des sous-agents lancés avec
   le modèle **Sonnet** : traductions dans `locales/*.json`, noms de commandes
   dans `locales/commands/`, tests d'un code déjà écrit, mise à jour de la doc
-  et du compte rendu, recherches dans le code. Règles : une tâche déléguée est
-  un morceau complet et bien délimité (pas une petite retouche, chaque
-  sous-agent relit tout le contexte) ; jamais deux sous-agents en parallèle sur
-  les mêmes fichiers ; après chaque délégation, relire le résultat et
-  **relancer les tests soi-même**, sans se fier au compte rendu du sous-agent.
-- **Sonnet** pour toutes les autres sessions, sans sous-agents sauf besoin
-  réel. En cas de blocage sérieux (même échec après plusieurs essais, choix de
-  conception délicat que le brief ne tranche pas) : s'arrêter, le noter dans
-  le compte rendu et le signaler ; la session sera reprise sur Opus.
+  et du compte rendu, recherches dans le code.
+- **Sonnet** pour toutes les autres sessions, en suivant le **déroulé imposé**
+  ci-dessous, sans sous-agents sauf besoin réel.
 - Noter dans le compte rendu le modèle réellement utilisé (pour comparer les
   coûts réels d'une session à l'autre).
+
+Sonnet travaille d'autant mieux que la consigne est **précise et complète** :
+noms exacts, chemins exacts, étapes numérotées, résultat attendu vérifiable.
+Une consigne vague (« améliore », « gère les cas », « si besoin ») produit un
+travail approximatif. D'où les trois règles suivantes.
+
+#### a) Consigne obligatoire pour chaque sous-agent Sonnet
+La session Opus écrit à chaque sous-agent une consigne qui contient, dans cet
+ordre :
+1. **Objectif** en une phrase.
+2. **Fichiers** : la liste exacte des chemins à créer ou modifier, et la
+   mention « ne modifie aucun autre fichier ».
+3. **À lire** : les chemins précis (et sections) utiles, rien d'autre ; pas de
+   « explore le dépôt ».
+4. **Contrat exact** : noms de fonctions et signatures, liste complète des
+   clés i18n avec leur texte français, structure des données, un exemple
+   d'entrée et de sortie quand c'est utile.
+5. **Règles du dépôt qui s'appliquent**, citées (ex. « CLAUDE.md règle 4 :
+   les 5 fichiers de langue ; règle 3 : pas d'emoji Unicode ; règle 6 :
+   valeurs dynamiques entre backticks »).
+6. **Étapes numérotées**.
+7. **Vérification** : la commande exacte à lancer
+   (`python3 -m pytest tests/shades/test_xxx.py -q`) et le résultat attendu.
+8. **Interdits** : pas de commit ni de push (la session principale s'en
+   charge), pas de modification hors de la liste, **pas d'invention** : s'il
+   manque une information, s'arrêter et le dire dans le compte rendu.
+9. **Compte rendu attendu** : fichiers modifiés, commande lancée et son
+   résultat, ce qui n'a pas été fait, doutes.
+
+Exemple (raccourci) : « Ajoute les clés i18n de l'écran d'opt-out Shades.
+Fichiers : `locales/fr.json`, `locales/en-US.json`, `locales/es-ES.json`,
+`locales/pt-BR.json`, `locales/de.json`, rien d'autre. Clés à créer sous
+`shades.optout.` : `title` = "Ne plus être lu par les shades", `confirm` =
+"…", `done` = "…" (liste complète). Garder `{placeholders}` à l'identique,
+ne toucher à aucune clé existante, garder le tri du fichier. Vérification :
+`python3 -m pytest tests/shades/test_i18n.py -q` doit passer. Compte rendu :
+les clés ajoutées par fichier. »
+
+Autres règles de délégation : une tâche déléguée est un morceau complet et
+bien délimité (pas une petite retouche : chaque sous-agent relit tout le
+contexte, c'est coûteux) ; jamais deux sous-agents en parallèle sur les mêmes
+fichiers ; après chaque délégation, **relire le diff et relancer les tests
+soi-même**, sans se fier au compte rendu du sous-agent.
+
+#### b) Déroulé imposé d'une session Sonnet
+1. Lire dans l'ordre du §2, plus le compte rendu de chaque session dont
+   celle-ci dépend (leur section « API exposée ») et la section
+   « 10. Précisions » du brief si elle existe.
+2. **Avant d'écrire du code**, écrire la liste des tâches (outil de suivi des
+   tâches) : une tâche par point du §5 du brief, dans l'ordre, puis une tâche
+   par critère du §7.
+3. Faire **une tâche à la fois** ; lancer les tests concernés après chaque
+   tâche ; ne pas passer à la suivante tant qu'ils échouent.
+4. **Rien hors périmètre** : ce que le brief ne demande pas n'est pas fait,
+   même si ça paraît utile (le noter dans la passation à la place).
+5. **Choix laissé ouvert** par le brief ou le plan : prendre l'option la plus
+   simple et la plus restrictive compatible avec `PLAN.md`, et la noter dans
+   le compte rendu et dans `PLAN.md` §19. **Exception** : si le choix touche
+   la sécurité, la vie privée, ou un schéma de données / un contrat utilisé
+   par d'autres sessions, s'arrêter et le signaler (la session sera reprise
+   sur Opus).
+6. **Blocage sérieux** (même échec après trois essais différents) : s'arrêter,
+   le noter dans le compte rendu et le signaler.
+7. À la fin, recopier chaque critère du §7 dans le compte rendu, coché, avec
+   sa preuve (nom du test, fichier, commande).
+
+#### c) Passations précises (toutes les sessions, Opus comme Sonnet)
+Les briefs ont été écrits avant le code. Pour que les sessions suivantes, en
+particulier sur Sonnet, aient des consignes exactes :
+- chaque compte rendu contient une section **« API exposée »** : modules,
+  classes et fonctions publiques avec leur signature exacte, tables et
+  colonnes créées, clés Redis, réglages et leurs valeurs par défaut, points
+  d'accroche (où brancher quoi), pièges rencontrés ;
+- la session ajoute à la fin du brief de chaque session **Sonnet** qui dépend
+  directement d'elle (colonne « Dépend de » du §5) une section
+  **« 10. Précisions (ajoutées par Pxx-yy) »** : les noms exacts à utiliser,
+  les fichiers où brancher le travail, ce qui a changé par rapport au brief,
+  et les choix laissés ouverts qu'elle peut trancher. Des faits tirés du code
+  écrit, pas des suppositions.
 
 ### Si quelque chose bloque
 Ne pas inventer : noter le blocage dans le compte rendu (et dans `PLAN.md` §19
@@ -234,4 +308,6 @@ obligatoires et le **modèle** à utiliser (§3), puis suit ce plan :
 6. **Tests** — ce qui doit être couvert.
 7. **Critères de « terminé »** — vérifiables.
 8. **Documentation à mettre à jour**.
-9. **Passation** — ce que la session suivante doit savoir.
+9. **Passation** — ce que la session suivante doit savoir (et, une fois la
+   session faite : « API exposée » dans le compte rendu, « 10. Précisions »
+   dans les briefs Sonnet qui en dépendent, voir §3 c).
