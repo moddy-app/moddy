@@ -309,3 +309,15 @@
   atomic Lua, append-only `shade_usage_ledger` as source of truth. Backend
   owns Stripe payments and publishes top-ups; bot debits and enforces.
   Tables `guild_credit_accounts`, `shade_usage_ledger`; open question #14.
+
+## Twenty-third pass (same day)
+- §15.1 AI observability with Datadog LLM Observability: one trace per turn
+  split into workflow/task/llm/tool/retrieval/embedding spans (latency per
+  step, tokens incl. cached, time to first token, cost, shared tags: role,
+  feature, provider/model, tier, plan, prompt/charter versions). Manual
+  instrumentation (our adapters don't use provider SDKs) through
+  `shades/telemetry.py`, Datadog as an optional exporter (`ddtrace` LLMObs,
+  agentless mode, sampling), off the hot path. Metadata only by default;
+  content only on test servers or an anonymised sample; EU region/DPA to
+  validate; Datadog price and ddtrace RAM to measure. Our own trace stays the
+  source of truth.

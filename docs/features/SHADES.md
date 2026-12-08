@@ -133,6 +133,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
 ├── wake.py                  #   Détection du nom / alias / déclencheurs / fenêtre de conversation
 ├── quotas.py                #   Quotas du serveur : combinaison (pur) + compteurs Redis atomiques (§5.4)
+├── telemetry.py             #   Interface de traces (étapes d'un tour) ; export Datadog optionnel (§15.1)
 ├── triggers.py              #   Déclencheurs : validation, test de fréquence, chance, cooldowns
 ├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
@@ -3028,7 +3029,8 @@ de 10 à 100 000 serveurs et rester lisible.
 - **Tests** : unitaires sur le cœur, contrat sur les adaptateurs, évaluation
   en CI (ton, sécurité, persuasion, confidentialité), banc RAM et coût
   (§14.1), tests de charge sur le chemin chaud.
-- **Observabilité** : `correlation_id` par tour, de la perception à l'envoi,
+- **Observabilité** : `correlation_id` par tour, de la perception à l'envoi
+  (et export optionnel vers Datadog, §15.1),
   dans les logs, le gateway et `action_runs`.
 - **Feature flags** par brique (initiatives, actions, mémoire, recherche,
   GIFs…), pour activer progressivement et couper finement.
@@ -3047,6 +3049,87 @@ de 10 à 100 000 serveurs et rester lisible.
 - Logs techniques (`TechLogger`) : erreurs, refus du Guard, manipulations
   détectées — sans le contenu intégral des messages.
 - `shades/eval/` en CI (§3.7).
+
+### 15.1 Observabilité IA avec Datadog (LLM Observability)
+
+Le but : **optimiser Shades sur la partie IA**. Les métriques maison (§14.4)
+disent combien ça coûte en tout ; Datadog permet de voir **où** passent le
+temps et l'argent, tour par tour : latence de chaque étape d'une génération,
+jetons consommés par fonctionnalité, coût par requête, goulots
+d'étranglement. Le dépôt n'utilise pas Datadog aujourd'hui : c'est un ajout.
+
+**Ce qu'on trace** : chaque tour devient une trace, découpée en étapes
+(dans le vocabulaire de Datadog, des « spans » de types workflow, task, llm,
+tool, retrieval, embedding) :
+
+| Étape | Type | Ce qu'on mesure |
+|---|---|---|
+| Le tour complet | workflow | durée totale, issue (réponse, silence, refus), palier, serveur, conversation |
+| La porte (§4.3) | task + llm | latence, jetons, coût, décision |
+| Construction du contexte (§4.6) | task | taille de chaque part du budget, résumé replié ou non |
+| Mémoire, recherche (§9) | retrieval / embedding | latence, nombre de résultats |
+| Génération | llm | modèle, jetons d'entrée et de sortie, jetons servis par le cache de prompt, temps avant le premier jeton, coût |
+| Actions (§6) | tool | action, Guard, juge, résultat Discord |
+| Modération, garde-fous (§8) | task | latence, verdicts |
+| Linter et envoi (§3.6, §10) | task | corrections, régénération, découpage |
+
+Chaque étape porte les mêmes étiquettes : rôle de l'appel (porte, tour, juge,
+résumé…), fonctionnalité (conversation, réveil, abonnement, déclencheur,
+mémoire…), fournisseur et modèle, palier, offre (gratuit, premium, crédits,
+clé du serveur), versions du prompt et de la charte. On peut alors répondre à
+« combien coûte une conversation moyenne en palier 1 ? », « quelle étape fait
+le p95 de latence ? », « le cache de prompt marche-t-il ? », « quelle
+fonctionnalité mange le budget ? ».
+
+**Comment on l'intègre**
+- **Instrumentation manuelle, à un seul endroit.** Nos appels LLM passent par
+  nos propres adaptateurs du gateway (§5.3), sans les SDK des fournisseurs :
+  l'instrumentation automatique de Datadog pour ces SDK ne s'appliquerait pas.
+  On émet donc nous-mêmes les étapes, via le SDK Python de Datadog (module
+  `LLMObs` de `ddtrace`), depuis l'exécuteur du gateway (étapes llm) et depuis
+  le cerveau de Shades (étapes workflow, task, tool).
+- **Derrière une interface à nous** (`shades/telemetry.py`) : le code de
+  Shades appelle `telemetry.span(...)` et ne connaît pas Datadog. L'export
+  Datadog est un **adaptateur**, activé par variable d'environnement. Sans
+  lui, rien ne change ; un autre outil pourrait le remplacer (une
+  compatibilité avec les conventions OpenTelemetry pour l'IA générative est à
+  vérifier).
+- **Sans agent Datadog sur Railway** : le SDK a un mode « agentless » qui
+  envoie directement à Datadog (`DD_LLMOBS_AGENTLESS_ENABLED`), ce qui évite
+  un service de plus à payer.
+- **Échantillonnage** (`DD_LLMOBS_SAMPLE_RATE`) : 100 % sur les serveurs de
+  test, une fraction en production, réglable sans redéploiement.
+- **Jamais sur le chemin critique** : envoi en tâche de fond par lots ; si
+  Datadog est lent ou en panne, Shades n'est pas affecté (règle 13).
+
+**Données personnelles : par défaut, seulement des métadonnées**
+- Par défaut, on n'envoie **pas le contenu** des messages ni des réponses :
+  durées, jetons, coûts, modèles, décisions, identifiants techniques
+  (serveur, conversation, tour), pas de pseudos.
+- Le contenu (entrée et sortie du modèle) seulement sur les **serveurs de
+  test**, ou sur un petit échantillon **anonymisé** si on en a besoin pour
+  déboguer, jamais pour les membres qui ont refusé d'être lus (§9.7).
+- Région européenne de Datadog, contrat de traitement, mention dans la
+  politique de confidentialité : à valider, comme pour les garde-fous (§8.9).
+
+**Coûts à surveiller**
+- Le prix de Datadog LLM Observability (je ne l'ai pas vérifié) et le volume
+  envoyé : l'échantillonnage sert aussi à ça.
+- La RAM ajoutée par `ddtrace` sur Railway : à mesurer avec le banc RAM
+  (§14.1) avant de l'activer en production ; si c'est trop lourd, on garde
+  l'interface et on n'active l'export que sur un échantillon ou en test.
+
+**Ce qu'on en tire**
+- Tableaux de bord : coût par serveur, par fonctionnalité, par palier ;
+  latence par étape (p50, p95) ; taux de cache de prompt ; taux de
+  régénération du linter ; taux de silences après la porte.
+- Alertes : pic de coût sur un serveur, latence p95 qui monte, taux d'erreur
+  d'un fournisseur, chute du taux de cache.
+- Comparaison de modèles et de versions de prompt sur de vrais tours (avec les
+  versions enregistrées par tour), en complément du jeu d'évaluation (§3.7).
+
+Notre propre trace (identifiant de corrélation, `action_runs`, journal des
+crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
 
 ## 16. Phases
 
@@ -3165,6 +3248,8 @@ Sources consultées pour le socle naturel (§3.2) et la sécurité (§7) :
   [Simon Willison](https://simonwillison.net/2025/Apr/11/camel/)
 - Blagues : [JokeAPI](https://v2.jokeapi.dev), [JokeAPI, résumé de la spécification (apis.io)](https://apis.io/apis/jokeapi/jokeapi-jokes-api/),
   [joke-api multilingue auto-hébergeable](https://github.com/arg0WAK/joke-api)
+- Observabilité : [Datadog LLM Observability, SDK Python](https://docs.datadoghq.com/llm_observability/instrument/sdk/?tab=python),
+  [mise en place du SDK](https://docs.datadoghq.com/llm_observability/setup/sdk/python)
 - Garde-fous : [Bedrock, prix](https://aws.amazon.com/bedrock/pricing/),
   [Bedrock, baisse de prix de déc. 2024](https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-bedrock-guardrails-reduces-pricing-85-percent),
   [ApplyGuardrail sur textes longs](https://aws.amazon.com/blogs/machine-learning/use-the-applyguardrail-api-with-long-context-inputs-and-streaming-outputs-in-amazon-bedrock/),
