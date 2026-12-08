@@ -220,3 +220,7 @@
   being funny. Frequency test uses expected firings = frequency × chance;
   caps; never in staff/ticket/confidential channels, for opted-out members
   or during serious situations; one matcher per server, no AI cost.
+- Follow-up: optional `note` on a trigger (context text given to the shade
+  when a wake trigger fires; explanation for reply triggers). Data, not an
+  order: length-capped, moderated + guardrails at save, author kept, labelled
+  in the prompt under the charter; actions still go through §7.
