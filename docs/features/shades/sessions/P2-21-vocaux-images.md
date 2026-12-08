@@ -1,0 +1,76 @@
+# P2-21 — Vocaux à la demande, puis images
+
+> Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
+> Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
+> **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P1-03
+> et P2-02.
+
+## 1. Objectif
+
+La shade comprend les **messages vocaux quand c'est utile** (un vocal qui lui
+répond, un vocal dans sa conversation, ou quand on lui demande ce que dit un
+vocal), via la transcription existante, **jamais** systématiquement ; puis,
+dans un second temps, elle peut **regarder une image** avec son propre budget.
+
+## 2. Prérequis
+
+Partie 1 terminée (P2-02 conseillée : action `transcription.transcribe`).
+
+## 3. À lire
+
+- **Plan** : **§4.1 ter** (ce que la shade perçoit : vocaux à la demande,
+  images prévues mais pas analysées au début, vision plus tard avec son propre
+  budget), §12 (`voice`), §8.4 b (transcriptions et OCR = contenu non fiable),
+  §8.9 (garde-fous sur le contenu tiers si P2-16 est faite), §14.2 (coût).
+- **Guides / code** : `docs/features/VOICE_TRANSCRIPTION.md`,
+  `services/transcription_service.py`, `docs/features/OCR.md`,
+  `services/ocr_service.py`, `gateway/clients/vision.py`,
+  `gateway/clients/ai.py` (`vision`), `shades/perception.py` (drapeaux
+  `has_voice`, `has_image`).
+
+## 4. Périmètre
+
+**Inclus — étape 1 (vocaux)** : transcription déclenchée uniquement dans les
+trois cas du plan ; réglage `voice` (`on_demand` par défaut, `off`) ; quota et
+coût suivis ; transcription injectée comme contenu non fiable ; jamais pour
+un membre ayant refusé d'être lu.
+
+**Inclus — étape 2 (images)**, seulement après accord de Jules sur le budget :
+rôle `vision` dans le catalogue (capacité `vision` requise), budget propre par
+serveur, déclenchement seulement quand une image est adressée à la shade ou
+qu'on lui demande de la regarder ; OCR existant réutilisé quand il suffit
+(texte dans une image) ; modération d'image.
+
+**Exclus** : transcription ou analyse systématique.
+
+## 5. Travail détaillé
+
+- Le cas « vocal dans une conversation en cours » s'appuie sur le
+  rattachement de P1-04 (le vocal doit être rattaché à la conversation).
+- Les transcriptions et descriptions d'images sont des **données** (étiquetées,
+  normalisées, garde-fous) : une image ou un vocal piégé ne donne aucun ordre.
+- Coût : les vocaux et images ont leurs compteurs dans les métriques et la
+  télémétrie (fonctionnalité `voice` / `vision`).
+
+## 6. Tests
+
+Déclenchement uniquement dans les cas prévus (vocal hors conversation non
+transcrit) ; opt-out ; quota ; contenu non fiable ; étape 2 : budget,
+capacité du modèle, OCR réutilisé.
+
+## 7. Critères de « terminé »
+
+- [ ] Un vocal en réponse à la shade est compris ; un vocal quelconque du
+      serveur n'est jamais transcrit.
+- [ ] Étape 2 faite ou explicitement reportée (avec la raison).
+- [ ] Tests verts.
+
+## 8. Documentation
+
+`docs/features/VOICE_TRANSCRIPTION.md` (usage par Shades), `docs/infra/API_GATEWAY.md`
+(rôle `vision`), `docs/infra/STATS.md`, `CLAUDE.md`, `PLAN.md` §4.1 ter ;
+compte rendu + tableau.
+
+## 9. Passation
+
+Coût réel par vocal et par image ; recommandation pour la suite.

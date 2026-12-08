@@ -1,0 +1,215 @@
+# Shades : dossier d'implémentation
+
+Ce dossier contient tout ce qu'il faut pour implémenter **Shades** (Moddy en
+personnage IA qui discute, utilise les modules et agit sur le serveur) avec des
+agents IA, session par session.
+
+| Fichier | Rôle |
+|---|---|
+| [`PLAN.md`](PLAN.md) | Le plan général : stratégie, architecture, toutes les décisions. **La référence.** |
+| `README.md` (ce fichier) | Règles communes à toutes les sessions + tableau d'avancement |
+| [`sessions/`](sessions/) | Un fichier par session d'implémentation (`P1-xx` = socle, `P2-xx` = facultatif) |
+
+---
+
+## 1. Règle de branche : tout sur `shades`
+
+- **Tout le travail Shades est commité et poussé sur la branche `shades`.**
+  Jamais sur `main`, jamais sur une autre branche, jamais de force-push.
+- Avant de commencer : `git fetch origin shades && git checkout shades && git pull`.
+- Une session = un ou plusieurs commits sur `shades`, poussés à la fin de la
+  session (et en cours de route si la session est longue).
+- Pas de pull request vers `main` tant que l'équipe ne l'a pas demandé.
+- Si la branche a avancé pendant la session (un autre agent a poussé) :
+  `git fetch origin shades && git merge origin/shades`, résoudre, relancer les
+  tests, puis pousser.
+
+## 2. À lire avant chaque session (obligatoire)
+
+Dans cet ordre :
+
+1. **[`CLAUDE.md`](../../../CLAUDE.md) en entier**, en particulier les
+   **règles obligatoires 1 à 13** (Components V2, BaseView/BaseModal, emojis
+   personnalisés, i18n, vues persistantes, notifications, jamais
+   Administrator, résilience). Elles s'appliquent à Shades sans exception, sauf
+   les deux exceptions décidées dans le plan (§10 : la shade écrit en **texte
+   simple** et peut utiliser des emojis du serveur / Unicode dans ses
+   messages de conversation ; tout le reste — panneaux `/config`, cartes,
+   erreurs — suit les règles normales).
+2. **Ce README** (règles communes ci-dessous).
+3. **Le fichier de la session**, puis les sections de [`PLAN.md`](PLAN.md)
+   qu'il cite.
+4. **Les guides du dépôt cités par la session** (dans `docs/guides/`), au
+   minimum ceux de la ligne « Guides à lire » du fichier de session.
+5. **Les comptes rendus des sessions précédentes** (`docs/sessions/`, fichiers
+   `*_shades-P*.md`) : ce qui a été fait, les écarts au plan, les notes de
+   passation.
+6. **Le code existant** que la session modifie ou réutilise (les chemins sont
+   donnés dans chaque fichier de session) : on réutilise, on ne réécrit pas.
+
+## 3. Règles communes à toutes les sessions
+
+### Code
+- **Langue** : code, commentaires, noms, commits **en anglais** (règle 10 de
+  CLAUDE.md). **Toutes les consignes internes** destinées aux modèles (prompts
+  système, charte, compétences communes, prompts de la porte, du juge, de la
+  modération, de la compilation de fiche) sont **en anglais**, quelle que soit
+  la langue dans laquelle la shade parle (PLAN §5.1). Les textes affichés aux
+  utilisateurs passent par l'i18n (5 locales : `fr`, `en-US`, `es-ES`,
+  `pt-BR`, `de`).
+- **Scalable et propre** (PLAN §14 bis) : cœur pur testable (pas de Discord ni
+  de base dans la logique), adaptateurs minces, registres plutôt que `if`,
+  contrats typés (Pydantic / dataclasses), état partagé dans Redis, aucune
+  requête SQL sur le chemin chaud d'un message, files bornées, isolation par
+  serveur, délais sur tout appel externe.
+- **Économe** (PLAN §14) : pas de nouveau service Railway, pas de SDK de
+  fournisseur IA (adaptateurs `aiohttp` dans le gateway), caches bornés, rien de
+  gros en mémoire Python. Toute nouvelle dépendance doit être justifiée dans le
+  compte rendu (taille, RAM).
+- **Tous les appels externes passent par le gateway** (`gateway/`, CLAUDE.md :
+  « ALL external API calls go here »), avec quotas, disjoncteur et journal.
+- **Résilience** (règle 13) : une panne (Redis, Postgres, fournisseur IA,
+  Discord) coûte la fonctionnalité concernée, jamais le bot. Chaque boucle
+  `@tasks.loop` protège chaque itération ; les tâches de fond passent par
+  `bot.spawn()` / `utils.background.spawn()`.
+- **Permissions** (règle 12, `docs/guides/DISCORD_PERMISSIONS.md`) : vérifier
+  une permission là où Discord la vérifie (salon ou serveur), jamais plus
+  strict ; jamais `Administrator` ; ne jamais afficher le nom d'un salon que
+  Moddy ne voit pas (`<#id>`).
+- **Messages privés** : uniquement via `bot.notifications` (règle 11).
+- **Sécurité** : la sécurité ne repose jamais sur le modèle (PLAN §8). Toute
+  barrière (droits, confidentialité, mentions, blocages) est **dans le code**.
+- **Interrupteur** : tout est derrière le module `shades` et la liste des
+  serveurs de test (`SHADES_GUILD_IDS`) tant que la partie 1 n'est pas
+  validée. Hors de ces serveurs, le comportement de Moddy ne change pas.
+
+### Tests
+- Chaque session ajoute ses tests dans `tests/shades/` (et `tests/gateway/`
+  pour la couche LLM), avec `pytest`. Les cœurs purs sont testés sans Discord
+  ni réseau ; les adaptateurs ont des tests de contrat avec des réponses
+  enregistrées.
+- Avant de pousser : la suite complète doit passer
+  (`python3 -m pytest -q`), plus `python3 -m pytest tests/test_persistent_views.py -q`
+  si la session touche une vue.
+- Ne jamais désactiver, sauter ou affaiblir un test existant pour faire passer
+  le sien.
+
+### Documentation (règle permanente de CLAUDE.md)
+À la fin de **chaque** session :
+1. **`CLAUDE.md`** : mettre à jour l'arborescence (nouveaux dossiers, fichiers,
+   cogs, modules, dépôts, tests) et l'index de la documentation si un document
+   est créé.
+2. **`PLAN.md`** : si l'implémentation s'écarte du plan (choix technique,
+   limite découverte), corriger le plan et l'expliquer — le plan doit décrire
+   ce qui est réellement construit.
+3. **Les documents transverses touchés** : `docs/infra/API_GATEWAY.md` (couche
+   LLM, nouveaux adaptateurs), `docs/infra/DATABASE.md` (tables),
+   `docs/integration/REDIS_COMMUNICATION.md` (clés Redis),
+   `docs/infra/STATS.md` (métriques), `docs/infra/RAILWAY.md` (variables
+   d'environnement, mémoire), `docs/infra/TECHNICAL_LOGS.md` (salons de logs),
+   `docs/guides/MODULE_SYSTEM.md`, `docs/guides/STAFF_SYSTEM.md`,
+   `docs/guides/EMOJIS.md`, etc. — selon ce que la session a touché.
+4. **Contrat backend / dashboard** : `docs/integration/SHADES_INTEGRATION.md`
+   (créé en P1-02) pour tout ce que le backend ou le dashboard doit lire ou
+   écrire (config, tables, clés Redis).
+5. **Compte rendu** dans `docs/sessions/` :
+   `YYYY-MM-DD_shades-P1-01-<sujet>.md` (format de
+   `docs/sessions/README.md`) : ce qui a été fait, fichiers modifiés, décisions
+   et pourquoi, écarts au plan, problèmes connus, **notes de passation** pour
+   la session suivante.
+6. **Ce README** : mettre à jour le tableau d'avancement ci-dessous.
+
+### Icônes
+Règle 3 de CLAUDE.md : pas d'icône « à peu près ». S'il manque une icône pour
+un panneau ou une carte, continuer sans, et lister dans le compte rendu
+l'icône manquante (ce qu'elle doit représenter, version blanche + `_dark`).
+
+### Si quelque chose bloque
+Ne pas inventer : noter le blocage dans le compte rendu (et dans `PLAN.md` §19
+« Questions ouvertes » si c'est une décision produit), faire le reste de la
+session, et le signaler.
+
+---
+
+## 4. Le découpage
+
+**Partie 1 — le socle (service minimum, mais sûr).** À la fin de la partie 1 :
+Moddy répond quand on l'appelle, avec sa personnalité, de façon sûre, économe
+et conforme au RGPD, sur des serveurs de test, avec une architecture d'actions
+en place (actions sans risque uniquement).
+
+**Partie 2 — le facultatif.** Tout ce qui n'est pas indispensable au
+fonctionnement : juge et actions sensibles, mémoire, personnalisation,
+initiatives, déclencheurs, réveils, abonnements, garde-fous externes, quotas
+du serveur, clés API, paiement à la consommation, archivage…
+
+Décisions de découpage (validées) :
+- le socle d'actions (P1-08) est dans la partie 1, limité aux actions sans
+  risque ; le juge et les actions sensibles arrivent en P2-01 ;
+- en partie 1, les conversations sont **supprimées** après quelques jours ;
+  l'archivage dans un serveur Discord arrive en P2-20 ;
+- les garde-fous externes (Bedrock, Prompt Shields…) arrivent en P2-16 ; la
+  partie 1 a la modération en entrée et en sortie et les défenses dans le code.
+
+## 5. Tableau d'avancement
+
+Statuts : `à faire` · `en cours` · `faite` · `bloquée`. Mettre à jour à chaque
+session (avec le lien vers le compte rendu).
+
+### Partie 1 — socle
+
+| Session | Sujet | Dépend de | Statut | Compte rendu |
+|---|---|---|---|---|
+| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | — | à faire | |
+| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | P1-01 | à faire | |
+| [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | P1-02 | à faire | |
+| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | P1-03 | à faire | |
+| [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | P1-01, P1-04 | à faire | |
+| [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | P1-05 | à faire | |
+| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | P1-06 | à faire | |
+| [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | P1-06 | à faire | |
+| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | P1-01 à P1-08 | à faire | |
+
+### Partie 2 — facultatif
+
+| Session | Sujet | Dépend de | Statut | Compte rendu |
+|---|---|---|---|---|
+| [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | P1 | à faire | |
+| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | P2-01 | à faire | |
+| [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | P2-02 | à faire | |
+| [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | P2-01 | à faire | |
+| [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | P2-01 | à faire | |
+| [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | P1 | à faire | |
+| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | P1 | à faire | |
+| [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | P1 | à faire | |
+| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | P2-08 | à faire | |
+| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | P2-08 | à faire | |
+| [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | P1 | à faire | |
+| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | P2-01 | à faire | |
+| [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | P2-12 | à faire | |
+| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | P1 | à faire | |
+| [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | P1 | à faire | |
+| [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | P1 | à faire | |
+| [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | P1 | à faire | |
+| [P2-18](sessions/P2-18-cles-api-serveur.md) | Clés API des serveurs | P1 | à faire | |
+| [P2-19](sessions/P2-19-paiement-consommation.md) | Paiement à la consommation | P2-17 (+ backend) | à faire | |
+| [P2-20](sessions/P2-20-archivage-discord.md) | Archivage Discord des conversations | P1 | à faire | |
+| [P2-21](sessions/P2-21-vocaux-images.md) | Vocaux à la demande, puis images | P1 | à faire | |
+
+L'ordre de la partie 2 est indicatif : une session peut commencer dès que ses
+dépendances sont faites.
+
+## 6. Modèle d'un fichier de session
+
+Chaque fichier de `sessions/` suit ce plan :
+
+1. **Objectif** — ce qui marche à la fin, en une phrase.
+2. **Prérequis** — sessions terminées.
+3. **À lire** — sections du plan, guides du dépôt, code existant.
+4. **Périmètre** — inclus / **explicitement exclus** (pour ne pas déborder
+   sur une autre session).
+5. **Travail détaillé** — fichiers à créer / modifier, contrats, comportements.
+6. **Tests** — ce qui doit être couvert.
+7. **Critères de « terminé »** — vérifiables.
+8. **Documentation à mettre à jour**.
+9. **Passation** — ce que la session suivante doit savoir.

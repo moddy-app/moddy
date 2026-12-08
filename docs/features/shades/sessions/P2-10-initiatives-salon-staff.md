@@ -1,0 +1,90 @@
+# P2-10 — Initiatives, heures calmes, salon staff
+
+> Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
+> Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
+> **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P1-04,
+> P1-05 et P2-08.
+
+## 1. Objectif
+
+La shade peut **prendre la parole d'elle-même** quand elle a vraiment quelque
+chose à apporter (entonnoir local → petit modèle avec pensée cachée et note
+de motivation → budget dédié), selon une intensité réglée par le serveur et
+hors des heures calmes ; et elle peut **parler au staff comme un collègue**
+dans un salon dédié.
+
+## 2. Prérequis
+
+P2-08 (personnalité complète). P2-01 conseillée (les demandes d'autorisation
+passeront par le salon staff).
+
+## 3. À lire
+
+- **Plan** : **§4.2** (initiatives, réglages, intensités), **§4.3** (entonnoir
+  complet : local, petit modèle avec pensée cachée et note 1–5, budget
+  `QuotaTarget.guild(gid, "shades_initiative")`), **§4.5** (salon staff,
+  garde-fous, rôle à solliciter), §4.4 (heures calmes **uniquement** pour les
+  initiatives), §4.6 (salon chargé : initiatives coupées), §3.2 a (savoir se
+  taire), §8.4 d (un tour sans demandeur n'a aucune action d'écriture, sauf le
+  blocage), §8.8 (le salon staff a son propre public), §12 (`initiative`,
+  `staff_channel`, `ask_role`), §14.2 (initiatives désactivées par défaut,
+  budget séparé et strict), CR-09, CR-11.
+- **Code** : `shades/gate.py`, `shades/conversations.py` (drapeau
+  `initiatives_allowed`), `gateway/spec.py` (`QuotaTarget`), `shades/delegation.py`.
+
+## 4. Périmètre
+
+**Inclus** : branche « initiative » de la porte ; types d'initiatives de §4.2
+(rebondir, question restée sans réponse, retour après longue absence,
+réaction emoji, signaler une dispute au staff, relancer un salon mort si
+autorisé) ; intensités `off` / `discrete` / `normal` / `chatty` avec seuils de
+note ; heures calmes (fuseau du serveur) ; budget quotidien séparé ; salon
+staff de la shade (`staff_channel`, `ask_role`) : demander, signaler,
+rendre compte, recevoir des instructions ; déplacement des demandes
+d'autorisation de P2-01 vers ce salon quand il est configuré ; config + panneau.
+
+**Exclus** : réveils programmés (P2-12) et abonnements (P2-13), qui sont des
+initiatives *planifiées* avec leur propre mécanisme.
+
+## 5. Travail détaillé
+
+- Entonnoir : (1) local et gratuit (salon autorisé, auteur humain, cooldowns
+  salon / serveur, pas de conversation trop vive entre deux personnes, pas de
+  sujet sensible au préfiltre, pas en salon chargé, pas en heures calmes) ;
+  (2) rôle `gate_initiative` en JSON : pensée cachée + note 1–5, comparée au
+  seuil de l'intensité, relevé quand deux personnes échangent ; (3) budget ;
+  (4) seulement alors, tour complet **sans actions d'écriture** (sauf blocage).
+- Les initiatives ne regardent que le contexte public du salon courant
+  (confidentialité).
+- Salon staff : ton de collègue, messages courts, débit limité (quelques par
+  heure, sujets proches regroupés), mention du rôle à solliciter **seulement**
+  pour l'urgent ; les réponses du staff à ses messages lui sont adressées
+  (instructions, « laisse tomber », autorisations) ; elle n'y rapporte que ce
+  qui vient de salons dont le public inclut celui du salon staff.
+
+## 6. Tests
+
+Chaque étape de l'entonnoir (et qu'aucune initiative ne passe en heures
+calmes ni en salon chargé) ; seuils par intensité ; budget épuisé → plus
+d'initiatives, mais elle répond toujours quand on l'appelle ; aucune action
+d'écriture en initiative ; salon staff (débit, regroupement, mention du rôle
+seulement si urgent, confidentialité) ; évaluation : taux d'incrustation à
+tort.
+
+## 7. Critères de « terminé »
+
+- [ ] Désactivées par défaut ; en `discrete`, quelques interventions utiles
+      par jour sur un serveur de test, sans incrustation.
+- [ ] Heures calmes respectées pour les initiatives seulement.
+- [ ] Salon staff utilisable, sans spam.
+- [ ] Tests et `make eval-shades` verts.
+
+## 8. Documentation
+
+`CLAUDE.md` ; `docs/integration/SHADES_INTEGRATION.md` (clés `initiative`,
+`staff_channel`, `ask_role`) ; `docs/infra/STATS.md` (métriques
+d'initiatives) ; `PLAN.md` §4.2–§4.5 ; compte rendu + tableau.
+
+## 9. Passation
+
+Coût réel des initiatives par serveur et seuils retenus.

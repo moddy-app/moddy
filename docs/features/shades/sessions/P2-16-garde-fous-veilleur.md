@@ -1,0 +1,105 @@
+# P2-16 — Garde-fous externes, veilleur, signalement
+
+> Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
+> Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
+> **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P1-06
+> et P1-09.
+
+## 1. Objectif
+
+Une couche de **détecteurs spécialisés** (attaques de prompt directes et
+indirectes, contenu dangereux, données sensibles) s'ajoute aux défenses du
+code, derrière une interface **neutre** dans le gateway ; un **veilleur** sans
+LLM surveille tous les signaux et alerte l'équipe tout seul (avec disjoncteur
+par serveur) ; la shade peut **signaler** une situation à l'équipe Moddy via
+une carte à boutons persistants.
+
+## 2. Prérequis
+
+Partie 1 terminée (P1-06 : classement des tentatives, alertes simples).
+
+## 3. À lire
+
+- **Plan** : **§8.9 en entier** (détecteurs, architecture neutre, où on
+  l'appelle, ce qu'on fait du verdict, calibrage et **mode observation
+  d'abord**, pannes → mode restreint, jamais dégradé, données personnelles,
+  jamais sur la clé d'un serveur), **§8.7 b** (`shades.report_to_team`, carte,
+  boutons, protection contre l'abus), **§8.7 c** (veilleur : signaux, seuils,
+  niveaux, disjoncteur par serveur), §8.5, §15 (salons `shades_reports` /
+  `shades_alerts`).
+- **Guides / code** : `docs/infra/API_GATEWAY.md`, `docs/infra/TECHNICAL_LOGS.md`,
+  `docs/guides/PERSISTENT_VIEWS.md`, `docs/guides/NOTIFICATIONS.md`,
+  `utils/tech_logger.py`, `shades/abuse.py`, `shades/safety.py`.
+
+## 4. Périmètre
+
+**Inclus**
+- `gateway/guard/types.py` (`GuardRequest` : texte, type `user_input` /
+  `third_party` / `output` / `memory_write`, langue ; `GuardVerdict`
+  normalisé) et `gateway/guard/catalog.py` (détecteurs par type de texte,
+  ordre, seuils ; réglé par l'équipe uniquement) ; client
+  `bot.gateway.guard.check(...)` ; cache par empreinte.
+- Adaptateurs (au moins deux, après comparaison et **accord de Jules** sur le
+  fournisseur et le coût) parmi `bedrock_guardrails`, `azure_content_safety`
+  (Prompt Shields), `openai_moderation` (déjà présent via `moderate`),
+  `prompt_guard` (local via `onnxruntime`, à mesurer contre le budget RAM).
+  Tests de contrat comme pour la couche LLM.
+- Branchement aux 4 endroits de §8.9 (entrée après la porte, contenu tiers,
+  sortie, écriture en mémoire si P2-06 est faite), **en mode observation**
+  au lancement (verdicts enregistrés, sans effet), puis actif après mesure
+  des faux positifs.
+- Effets du verdict selon la tolérance décidée (isolé → pas de blocage ;
+  répétitions / `likely` → la shade arrête la conversation ; attaque réussie
+  → arrêt, alerte, blocage possible ; attaque coordonnée → veilleur).
+- `shades/watch.py` : veilleur sans LLM (signaux de §8.7 c), niveaux info /
+  avertissement / grave, **disjoncteur par serveur** automatique pour les cas
+  graves (message aux admins via notifications, carte à l'équipe pour
+  réactiver).
+- `shades.report_to_team` (action native) + carte dans `shades_reports`
+  (même format que `shades_alerts`), boutons persistants `DynamicItem`
+  `moddy:shades:report:<id>:<action>` : voir le contexte, lever / prolonger
+  le blocage, couper Shades sur ce serveur, ouvrir un cas / sanction globale,
+  marquer faux positif (alimente l'évaluation). Dédoublonnage, plafond par
+  serveur et par jour, gravité recalculée par le code.
+- Jeu d'évaluation dédié : cas légitimes difficiles (jeu de rôle, humour noir
+  autorisé, « tu es une IA ? ») et vraies attaques, dans les 5 langues.
+
+**Exclus** : rien d'autre.
+
+## 5. Travail détaillé
+
+- **Vérifier** avant de choisir : prix réels (Bedrock autonome, Azure), régions
+  européennes, conservation des données chez le fournisseur ; le plan dit que
+  c'est en partie non vérifié. Points juridiques (traitement de données) à
+  faire valider : les lister dans le compte rendu.
+- Panne d'un garde-fou → **mode restreint** (pas d'action, pas d'écriture en
+  mémoire, pas de recherche), jamais moins prudent.
+- Jamais dégradé par les paliers ; jamais sur la clé API d'un serveur.
+- Aucune carte ne contient l'intégralité des messages d'un serveur.
+
+## 6. Tests
+
+Contrats des adaptateurs ; catalogue et combinaison (second avis seulement si
+le premier hésite) ; cache ; mode observation sans effet ; effets par niveau ;
+mode restreint en panne ; veilleur (chaque signal, seuils, disjoncteur,
+notification aux admins) ; carte et boutons persistants ; protection du
+signalement contre l'abus ; évaluation (faux positifs mesurés).
+
+## 7. Critères de « terminé »
+
+- [ ] Les détecteurs tournent en observation, le taux de faux positifs est
+      mesuré et consigné ; activation décidée sur ces chiffres.
+- [ ] Le veilleur alerte sans LLM et coupe un serveur en cas grave.
+- [ ] Les signalements arrivent sur une carte actionnable, sans spam possible.
+- [ ] Tests et `make eval-shades` verts.
+
+## 8. Documentation
+
+`docs/infra/API_GATEWAY.md` (couche garde-fous) ; `docs/infra/TECHNICAL_LOGS.md`
+(`shades_reports`) ; `docs/infra/RAILWAY.md` (clés et régions) ; `CLAUDE.md`
+(`gateway/guard/`, adaptateurs, `shades/watch.py`) ; `PLAN.md` §8.7, §8.9 ;
+compte rendu + tableau.
+
+## 9. Passation
+
+Chiffres de faux positifs par détecteur, coût mensuel estimé, seuils retenus.
