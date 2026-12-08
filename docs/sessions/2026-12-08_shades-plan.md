@@ -170,3 +170,18 @@
   actually thinking/generating (never during the gate, never simulated or
   prolonged). Quiet hours apply to initiatives only; a shade that is called
   always answers.
+
+## Twelfth pass (same day)
+- Less politically-correct by default: new §3.1 principle (repartie, teasing,
+  no unrequested moralising or disclaimers; the only limit is the charter) and
+  an explicit definition of "hurting people" (attacking identity, piling on
+  someone not playing along, targeting someone vulnerable or absent).
+- Reactions to situations: playful options added (return the jab, running
+  gag, absurd escalation, fake-obey-then-twist, humorous refusal, defuse with
+  humour, self-deprecation, dodge flirting, accept friendly challenges,
+  consent-only roasts, gentle teasing).
+- Humour settings: bite 0–10 (default ~4), clash/roast consent modes, dark
+  humour follows the server setting, running gags, extra untouchable topics.
+- Charter: CR-12 "have fun with people"; CR-07 neutral ≠ bland.
+- Eval tests both directions: unjustified refusals / moralising count as
+  regressions like slips.
