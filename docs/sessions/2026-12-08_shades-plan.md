@@ -99,3 +99,24 @@
   actually worked or nearly, sophisticated/coordinated/automated) and Grave
   (illegal requests, real threats) → block. Level computed by code from
   deterministic signals; the shade can only propose.
+
+## Ninth pass (same day)
+- §4.5 staff channel (the shade asks / reports like a colleague).
+- §5.3 provider-agnostic LLM layer inside the gateway (own request/response
+  types, catalogue role+tier → provider:model, adapters over aiohttp,
+  contract tests); §5.4 usage tiers that degrade quality instead of cutting
+  (security calls never degraded); §5.5 skills (common + per-server, index in
+  prompt, `skills.read`, gate-side suggestion).
+- §7.6 moderation decisions only through the automod pipeline, evaluated in
+  isolation from the accuser's framing; §7.7 permission delegation (another
+  member with the rights approves by reply or button, checked by Guard +
+  isolated judge, executed in the approver's name).
+- §8.7 a bis manual blocks (server: duration/permanent on its shade; team:
+  global) and team suspension of a server's AI features; single
+  `shade_blocks` table.
+- §14 frugality: RAM (no new service, Redis-held state, bounded caches, no
+  provider SDKs, light-import test, tracemalloc bench) and API (local funnel,
+  debounce, small-first routing, stable cached prefix, few tools per turn,
+  short outputs, local fixes before regeneration, batched memory), plus
+  servers' own API keys (AES-GCM at rest, never logged, fallback, safety still
+  on Moddy).

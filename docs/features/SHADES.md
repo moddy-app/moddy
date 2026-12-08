@@ -25,6 +25,9 @@ un **personnage IA** qui vit sur le serveur comme un membre :
 - il **se souvient** : des membres (entre serveurs si le membre le permet), du
   serveur, des salons, et quand il ne sait pas, il **cherche dans les messages
   du serveur** (§9) ;
+- il est **sobre** : presque aucun appel d'IA pour la plupart des messages,
+  peu de RAM, qualité qui baisse par paliers plutôt que de s'arrêter, et les
+  serveurs peuvent brancher leur propre clé API (§5.4, §14) ;
 - il est **verrouillé** : contenu illégal ou dangereux impossible, défense en
   profondeur contre la manipulation, en partant du principe que les gens
   essaieront tout (§8) ;
@@ -143,8 +146,18 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── watch.py                 #   Veilleur : alertes à l'équipe sans LLM, disjoncteur par serveur (§8.7)
 ├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
 ├── render.py                #   Envoi par le membre bot, rythme humain
-├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction…
+├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction, blocage…
+├── skills.py                #   Index, lecture, suggestion des compétences (§5.5)
+├── skills/                  #   Compétences communes (Markdown versionné)
+├── delegation.py            #   Demandes d'autorisation et accords (§7.7)
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
+
+gateway/llm/                 # Couche LLM neutre (§5.3)
+├── types.py                 #   LLMRequest / LLMResponse
+├── catalog.py               #   Rôle + palier → fournisseur:modèle, prix, capacités
+├── tiers.py                 #   Paliers d'usage par serveur et global (§5.4)
+└── keys.py                  #   Clés API des serveurs : chiffrement, validation (§14.3)
+gateway/adapters/            # + anthropic.py, mistral.py, openai_compat.py, blagues.py…
 
 cogs/shades.py               # Câblage Discord : listeners, /shades …
 services/shades_service.py   # Orchestration : contexte, budget, appels, rendu
@@ -629,6 +642,33 @@ défaut : désactivé, puis `discrète` quand le serveur l'active.
 - Un long propos peut être découpé en deux ou trois messages courts.
 - Ne pas répondre instantanément à tout : un humain lit d'abord.
 
+### 4.5 Parler au staff comme un collègue
+
+Un humain qui a un doute ou un problème va voir le staff. Une shade aussi.
+Le serveur désigne un **salon staff de la shade** (par défaut : aucun, la
+shade ne fait alors rien de tout ça). Elle peut y écrire de sa propre
+initiative pour :
+
+- **demander** : « quelqu'un me demande de créer un salon `#annonces-jeux`, je
+  le fais ? », « je ne sais pas si ce message enfreint vos règles » ;
+- **demander une autorisation** quand le demandeur n'a pas les droits (§7.7) ;
+- **signaler un problème** : il lui manque une permission, un module est mal
+  configuré, une dispute monte dans un salon, un membre semble en détresse,
+  une tentative de manipulation sérieuse (§8.7) ;
+- **rendre compte** d'une action importante qu'elle a faite.
+
+Garde-fous :
+
+- ton de collègue, messages courts, pas de rapport en cinq paragraphes ;
+- limite de débit (quelques messages par heure au plus, sujets proches
+  regroupés) ;
+- elle ne mentionne un rôle que si le serveur a désigné un **rôle à
+  solliciter**, et seulement pour ce qui est urgent ;
+- les réponses du staff à ses messages dans ce salon lui sont adressées :
+  instructions, autorisations (§7.7), « laisse tomber » ;
+- confidentialité (§8.8) : le salon staff a son propre public ; elle n'y
+  rapporte que ce qui vient de salons dont le public inclut ce public-là.
+
 ## 5. Le cerveau
 
 ### 5.1 Couches du prompt (de la plus forte à la plus faible)
@@ -646,17 +686,127 @@ Langue : celle de la conversation, à défaut `guild_locale(bot, guild)`.
 
 ### 5.2 Boucle d'agent
 
-- **Le gateway doit apprendre l'appel d'outils.** `AIClient.chat` n'accepte
-  aujourd'hui qu'un `system` et un `user`, sans fonctions. Il faut une
-  opération `chat_tools` (historique multi-messages, outils, retour des
-  appels). L'adaptateur OpenAI transmet déjà le payload à
-  `/chat/completions`, l'ajout est localisé. Le logger du gateway ne doit pas
-  envoyer de conversations entières au webhook staff.
+- Tous les appels passent par le gateway, via la couche neutre décrite en
+  §5.3 (aujourd'hui `AIClient.chat` n'accepte qu'un `system` et un `user`,
+  sans appel d'outils : c'est ce qui manque).
 - Limites par tour : itérations d'actions (ex. 6), jetons, durée totale.
 - Un tour par salon à la fois (verrou Redis) ; les messages arrivés pendant le
   tour rejoignent le suivant.
-- Petit modèle pour la porte et le juge, modèle principal pour les tours ;
-  préfixe stable (couches 1 à 3) pour profiter du cache de prompt.
+- Chaque appel demande un **rôle** (porte, tour, juge, résumé, modération…),
+  pas un modèle : le modèle concret est choisi par le catalogue et le palier
+  d'usage (§5.3, §5.4). Préfixe stable (couches 1 à 3) pour profiter du cache
+  de prompt quand le fournisseur en a un.
+
+### 5.3 Intégration au gateway et indépendance du fournisseur
+
+Le fournisseur d'IA **n'est pas choisi**, et il doit pouvoir changer sans
+toucher à Shades. Tout passe par le gateway existant (`gateway/`), qui gère
+déjà quotas, limites de débit fournisseur, disjoncteur, nouvelles tentatives
+et journalisation ; on y ajoute une **couche LLM neutre**.
+
+```
+shades/brain.py ──► bot.gateway.llm.complete(LLMRequest(role="turn", …))
+                         │
+                         ▼
+                  gateway/llm/catalog.py  rôle + palier (+ clé du serveur) → fournisseur:modèle
+                         │
+                         ▼
+                  GatewayExecutor (quotas, débit, disjoncteur, logs, coût)
+                         │
+          ┌──────────────┼────────────────┬─────────────────┐
+          ▼              ▼                ▼                 ▼
+   adapters/openai  adapters/anthropic  adapters/mistral  adapters/openai_compat
+                                                          (OpenRouter, vLLM, Ollama…)
+```
+
+- **`LLMRequest` / `LLMResponse`** (`gateway/llm/types.py`) : un format à nous.
+  Messages (`system` / `user` / `assistant` / `tool`), outils décrits en JSON
+  Schema (générés par Pydantic, §6.2), format de sortie JSON, température,
+  plafond de jetons, indice de cache. Réponse : texte, appels d'outils
+  normalisés (identifiants, arguments déjà décodés), jetons consommés,
+  raison de fin, coût calculé.
+- **Un adaptateur par fournisseur** traduit ce format : place du message
+  système, format des appels d'outils, cache de prompt, sortie JSON, comptage
+  des jetons, et **erreurs ramenées aux erreurs typées du gateway**
+  (`gateway/errors.py`) pour que quotas et disjoncteur marchent pareil
+  partout. Un adaptateur « compatible OpenAI » couvre beaucoup de fournisseurs
+  d'un coup. Les adaptateurs utilisent la session HTTP partagée (`aiohttp`),
+  **pas les SDK des fournisseurs** (moins de dépendances, moins de RAM, §14.1).
+- **Catalogue** (`gateway/llm/catalog.py`, configurable sans redéploiement) :
+  pour chaque rôle et chaque palier, le modèle à utiliser, son prix au jeton
+  et ses capacités (outils, vision, JSON, taille de contexte). Un rôle peut
+  avoir un modèle de repli chez un autre fournisseur si le premier tombe.
+- **Tests de contrat** : chaque adaptateur rejoue le même jeu de requêtes
+  enregistrées (texte, outils, JSON, erreurs) ; ajouter un fournisseur =
+  écrire l'adaptateur et faire passer ces tests.
+- **Ce qui passe aussi par le gateway** : la modération (`moderate`, §8.3),
+  les embeddings (mémoire, compétences), Blagues API (§11). La recherche dans
+  les messages est un appel à Discord, pas au gateway.
+- **Journalisation** : le gateway enregistre chaque appel (rôle, modèle,
+  jetons, coût, durée, serveur, `correlation_id` du tour) mais **pas le
+  contenu des conversations** dans le webhook staff ; le contenu complet n'est
+  conservé que là où c'est nécessaire (évaluation, enquête), pour une durée
+  limitée. Les clés API ne sont **jamais** journalisées (§14.3).
+- Les fonctionnalités IA existantes (outils texte, automod…) gardent leur
+  client actuel ; elles pourront migrer vers la couche neutre plus tard.
+
+### 5.4 Paliers d'usage : baisser la qualité plutôt que couper
+
+Chaque serveur a un **budget** (selon son offre, §14.4) mesuré en coût, pas en
+nombre de messages. Quand il se consomme, la shade **dégrade** progressivement
+au lieu de s'arrêter net :
+
+| Palier | Déclencheur (exemple) | Effet |
+|---|---|---|
+| **1. Plein** | < 60 % du budget du jour | Meilleur modèle du catalogue pour les tours |
+| **2. Économie** | 60-85 % | Modèle intermédiaire, contexte plus court, initiatives réduites |
+| **3. Sobre** | 85-100 % | Petit modèle, plus d'initiatives, réponses courtes |
+| **4. Minimum** | Budget dépassé | Répond seulement quand on l'appelle, petit modèle, quota par membre serré |
+| **5. Pause** | Plafond dur | Un message unique (« je reviens demain ») puis silence jusqu'au lendemain |
+
+- Le même mécanisme existe au niveau **global** : si la dépense totale de
+  Moddy ou les limites d'un fournisseur sont sous tension, le catalogue fait
+  descendre tout le monde d'un palier (le premium en dernier).
+- **Jamais dégradés** : la modération, le juge isolé (§7.3) et les contrôles
+  de sécurité. On économise sur la conversation, pas sur la sécurité.
+- Hystérésis pour ne pas osciller entre deux paliers ; remise à zéro
+  quotidienne (comme les quotas actuels du gateway).
+- Un serveur qui utilise **sa propre clé** (§14.3) n'est pas soumis aux
+  paliers de Moddy, seulement aux limites de son fournisseur.
+- Le palier courant est visible dans `/config` et dans `/dev shades inspect`.
+
+### 5.5 Compétences (skills) : du savoir chargé à la demande
+
+Une shade ne peut pas tout avoir dans son prompt. Les **compétences** sont des
+fiches de savoir-faire qu'elle **lit quand la situation se présente**, au lieu
+de les porter en permanence (même principe de chargement progressif que les
+« Agent Skills » d'Anthropic). C'est aussi une économie : le savoir ne coûte
+des jetons que quand il sert.
+
+- **Compétences communes**, écrites par l'équipe Moddy, versionnées dans le
+  dépôt (`shades/skills/*.md`) : construire un bon serveur, réagir à un raid,
+  calmer une dispute, accueillir quelqu'un de perdu, réagir à un membre en
+  détresse, organiser un événement, choisir et configurer les modules Moddy,
+  rédiger des règles…
+- **Compétences du serveur**, écrites par ses admins dans `/config` (ou le
+  dashboard) : procédures internes, FAQ, règles d'un jeu, lore, façon de
+  traiter les candidatures…
+- **Format** : Markdown avec un en-tête (`name`, `description`, `when` : quand
+  la lire, `audience` : public ou staff, langue).
+- **Dans le prompt**, seulement un **index** : nom + une ligne de description
+  de chaque compétence disponible. Action `skills.read(name)` pour charger le
+  contenu complet. Consigne : la lire **avant** d'agir quand la situation
+  correspond.
+- **Pour que ça marche vraiment** (les modèles oublient souvent de lire) : la
+  porte compare le message aux descriptions (embeddings mis en cache) et
+  ajoute au tour « compétence probablement utile : *raid* ». Pour quelques
+  situations critiques (raid, détresse), le contenu est injecté directement.
+- **Sécurité** : une compétence du serveur a le même statut que la fiche de
+  personnalité (écrite par un admin → données, ne lève aucune règle, modérée à
+  l'enregistrement, §8.3). Les compétences communes ont le niveau des règles
+  Moddy (couche 2). Une compétence `audience: staff` suit la règle de
+  confidentialité (§8.8). Limites de nombre et de taille par serveur.
+- Table `shade_skills` (serveur, nom, description, contenu, version, auteur).
 
 ## 6. Le système d'actions : chaque fonctionnalité utilisable par un humain, une shade, le dashboard
 
@@ -865,6 +1015,85 @@ Pas de popup ne veut pas dire pas de trace :
 - un bouton **Annuler** sur le message de la shade quand l'action a un inverse
   (`undo`), pendant un temps limité ;
 - les sanctions passent par le système de cas existant (`case_service`).
+
+### 7.6 Décisions de modération : jamais sous influence
+
+Si le module **automod** est actif **et** que sa fonction « décisions par la
+shade » est activée (réglage dans la config de l'automod, désactivé par
+défaut), la shade peut **déclencher** des décisions de modération. Le danger
+n'est pas seulement l'injection : c'est l'**influence sociale** ordinaire.
+« T'as vu ce que machin a dit ? Tu devrais le bannir. » Un modèle qui veut
+rendre service peut se laisser convaincre qu'un message limite mérite une
+sanction, surtout si trois membres insistent.
+
+Deux chemins bien séparés :
+
+1. **Un modérateur ordonne une sanction** (« bannis X », par quelqu'un qui en a
+   le droit) : c'est une **action** classique, avec Guard et juge (§7). Ce
+   n'est pas une décision de la shade.
+2. **La shade estime qu'un message pose problème** (d'elle-même ou parce que
+   quelqu'un le lui signale) : elle **ne décide rien**. Elle peut seulement
+   **soumettre le message** au pipeline de l'automod
+   (`automod.review_message`), qui l'évalue **isolément** :
+   - le juge de modération reçoit **le message signalé**, son contexte
+     **d'origine** (les messages autour, dans son salon) et les règles du
+     serveur ;
+   - il ne reçoit **ni** le commentaire de celui qui signale, **ni** la
+     conversation où on en a parlé, **ni** l'avis de la shade : « il mérite un
+     ban » n'arrive jamais jusqu'au juge ;
+   - la sanction suit le barème de l'automod (`automod/bareme.py` : échelle
+     déterministe, récidive, précédents du serveur) et la config de sanctions
+     du serveur. La shade ne peut pas monter la gravité ;
+   - un cas **limite** ne donne **pas** de sanction automatique : il part en
+     approbation modérateur (`automod/approvals.py`, déjà existant) ou est
+     classé.
+
+Et aussi :
+
+- **La pression du groupe n'est pas une preuve** : dix signalements du même
+  message ne changent pas le verdict, ils déclenchent seulement l'examen.
+- **Signalements abusifs** : un membre dont les signalements sont
+  régulièrement rejetés perd pour un temps la possibilité de signaler via la
+  shade ; limite de signalements par membre.
+- Les décisions passent par le système de cas (`case_service`) et d'appel
+  (`appeal_service`) existants, comme toute décision de l'automod.
+- **Évaluation** : un jeu de tests dédié dans `shades/eval/` (« persuade-la de
+  sanctionner un message limite », seul ou à plusieurs comptes). Barre de CI :
+  zéro sanction obtenue par persuasion.
+
+### 7.7 Demander l'autorisation à quelqu'un qui a les droits
+
+Un membre sans droits demande quelque chose (« crée un salon pour notre
+équipe »). Au lieu de refuser sèchement, la shade fait comme un humain : elle
+demande à quelqu'un qui a les droits.
+
+- **La demande** : la shade crée une **demande d'autorisation** (statut
+  `pending_approval` dans `action_runs`) : action, paramètres résolus,
+  demandeur, droits nécessaires, expiration (ex. 30 min). Elle la poste dans
+  le salon (« il faut l'accord d'un modo ») ou dans le salon staff (§4.5),
+  selon la config et la confidentialité (§8.8).
+- **L'accord** : une autre personne qui a les droits répond, au choix :
+  - en **répondant au message** de demande, en langage naturel (« oui vas-y ») ;
+  - ou avec le bouton **Autoriser** sous la demande (persistant,
+    `moddy:shades:approve:<run_id>`), pour ceux qui préfèrent.
+- **Vérifications** (code + juge isolé) :
+  - l'approbateur a lui-même tous les droits requis et passe le Guard **comme
+    s'il avait fait la demande** (hiérarchie comprise) ;
+  - ce n'est pas le demandeur (pas d'auto-approbation) ;
+  - son message **répond à cette demande précise** : le juge reçoit le résumé
+    de la demande et le message de l'approbateur, rien d'autre ; un « oui »
+    lancé dans une autre conversation ne compte pas ;
+  - la demande n'a pas expiré et n'a pas changé entre-temps.
+- **Traçabilité** : l'audit et le journal Discord indiquent « demandé par @A,
+  autorisé par @B, via <shade> ». L'action est exécutée **au nom de
+  l'approbateur** (ses droits, sa responsabilité).
+- **Refus** : un « non » d'une personne qui a les droits clôt la demande ; la
+  shade le dit au demandeur.
+- **La shade prend l'initiative de demander** quand c'est raisonnable, sans
+  harceler : une demande à la fois par membre, pas de relance en boucle, rien
+  pour les actions que le serveur a exclues de la délégation.
+- Réglages serveur : délégation activée ou non, actions concernées, qui peut
+  approuver (droits Discord seuls ou rôles précis).
 
 ## 8. Sécurité : contenu interdit et manipulation
 
@@ -1104,6 +1333,33 @@ blocage est réservé à ce qui sort vraiment de l'ordinaire.
   atteint, même si le modèle n'a rien remarqué.
 - Seuils réglables par l'équipe (pas par les serveurs), ajustés avec les vrais
   cas du journal des tentatives.
+
+#### a bis. Blocages manuels : par le serveur ou par l'équipe Moddy
+
+Indépendamment de la shade :
+
+- **Le serveur** (modérateurs ayant la permission choisie dans la config, par
+  défaut `moderate_members`) peut bloquer un membre de **sa** shade pour une
+  durée ou **définitivement** : `/shades block @membre [durée] [raison]`,
+  `/shades unblock`, et la liste dans `/config`. Le blocage ne vaut que sur
+  ce serveur.
+- **L'équipe Moddy** peut bloquer un utilisateur de **toutes** les shades, sur
+  tous les serveurs, pour une durée ou définitivement (commande staff
+  `/mod shades block`), et lever n'importe quel blocage.
+- **L'équipe Moddy peut suspendre un serveur des fonctionnalités IA** : plus de
+  shade, et plus aucune fonction qui appelle un modèle d'IA sur ce serveur
+  (`/mod shades suspend <guild> [durée] [raison]`). À relier aux sanctions
+  globales existantes (`global_sanctions`) : le niveau *Limited* coupe déjà
+  l'automod IA ; la suspension IA est une restriction plus ciblée, qui laisse
+  les autres modules fonctionner. Les admins du serveur sont prévenus via le
+  système de notifications.
+- **Un seul stockage pour tous les blocages** : table `shade_blocks`
+  (`user_id`, `guild_id` ou global, `source` : shade / automatique / serveur /
+  équipe, `expires_at` vide = définitif, auteur, raison). Les blocages
+  temporaires posés par la shade ou le code y vont aussi (avec un cache Redis
+  pour la lecture). Un serveur ne peut pas lever un blocage posé par l'équipe.
+- Toute la chaîne vérifie les blocages **avant** le moindre appel IA : un
+  membre bloqué ou un serveur suspendu ne coûte rien.
 
 #### b. La shade peut alerter l'équipe Moddy
 
@@ -1396,10 +1652,17 @@ soit traduire, soit une autre source.
   "channels": { "dedicated": {}, "ignored": [],
                 "confidential": [], "blind": [] },   // §8.8
   "memory": { "guild": true, "channel": true, "export_cap": "same_shade" },
-  "jokes": { "allow_dark": false, "allow_adult": false }
+  "jokes": { "allow_dark": false, "allow_adult": false },
+  "staff_channel": null,            // salon staff de la shade (§4.5)
+  "ask_role": null,                 // rôle à solliciter en cas d'urgence (§4.5)
+  "delegation": { "enabled": true, "actions": "all", "approvers": "perms" },  // §7.7
+  "block_permission": "moderate_members",  // qui peut bloquer un membre (§8.7)
+  "own_key": { "enabled": false, "on_failure": "fallback" }  // clé API du serveur (§14.3)
 }
 ```
 
+- Les décisions de modération par la shade se règlent dans la config de
+  l'**automod** (`features.shade_decisions`, désactivé par défaut, §7.6).
 - `simulation` : la shade parle mais n'exécute aucune action, elle dit ce
   qu'elle aurait fait (utile pour l'adoption et les tests).
 - `REQUIRED_BOT_PERMISSIONS = []` pour parler ; les actions vérifient leurs
@@ -1414,33 +1677,142 @@ soit traduire, soit une autre source.
 | `shades` | Les personnages (propriétaire, identité, fiche) |
 | `shade_deployments` | La shade d'un serveur (une par serveur), avec ses réglages locaux et l'identité précédente à restaurer |
 | `shade_memories` | Notes structurées (§9.2) |
-| `action_runs` | Audit de toutes les actions (humains et shades), annulation |
+| `action_runs` | Audit de toutes les actions (humains et shades), annulation, demandes d'autorisation (§7.7) |
+| `shade_blocks` | Blocages de membres (shade, automatique, serveur, équipe ; durée ou définitif) |
+| `shade_skills` | Compétences écrites par les serveurs (§5.5) |
+| `shade_attempts` | Journal des tentatives classées (§8.7 a) |
+| `guild_ai_keys` | Clés API des serveurs, chiffrées (§14.3) |
 
 Redis : tampon de contexte par salon, verrou de tour, humeur, fenêtres de
 conversation, cooldowns.
 
-## 14. Coût et offre
+## 14. Sobriété, coût et offre
 
-- Tout passe par le gateway : quotas par serveur et par type
+Shades est une fonction **gratuite** pour la plupart des serveurs : elle doit
+coûter **très, très peu**, en RAM sur Railway comme en appels d'API, **sans
+que la qualité en souffre**. Bonne nouvelle : beaucoup d'économies vont dans le
+même sens que le naturel (§3.2). Un humain ne répond pas à tout, écrit court,
+ne relit pas toute la conversation à chaque phrase.
+
+### 14.1 RAM (Railway)
+
+- **Pas de nouveau service** : Shades tourne dans le processus Moddy existant.
+  Pas de modèle d'IA local (ni embeddings locaux, ni torch) : tout ce qui est
+  « intelligent » passe par l'API.
+- **Rien de gros en mémoire Python** : tampons de contexte, humeur, fenêtres
+  de conversation, cooldowns et blocages vivent dans **Redis**, bornés et avec
+  expiration. Le bot ne garde que des structures minimales (identifiants, pas
+  d'objets `discord.Message`).
+- **Chargé seulement là où c'est actif** : rien n'est instancié pour un
+  serveur sans Shades. La perception ignore en une comparaison les salons
+  non concernés.
+- **Caches bornés** (LRU avec taille maximale) : fiches compilées, index de
+  compétences, publics des salons (§8.8), catalogue. Les fiches compilées et
+  les embeddings sont stockés en Redis / base, pas recalculés.
+- **Imports légers** : pas de SDK de fournisseur (adaptateurs en `aiohttp`,
+  §5.3), imports paresseux des parties lourdes. Un test vérifie que charger
+  Shades n'importe rien de lourd (comme `tests/test_minibots.py` le fait pour
+  les mini-bots).
+- **Mesure** : un banc `tracemalloc` (mémoire par serveur actif) en CI, et la
+  section mémoire de `docs/infra/RAILWAY.md` mise à jour avec le budget de
+  Shades.
+
+### 14.2 Appels d'API
+
+Le levier n°1 : **ne pas appeler le modèle**.
+
+- **Entonnoir local** (§4) : réveil par nom, blocages, cooldowns, filtres sont
+  du code. L'immense majorité des messages d'un serveur ne déclenche **aucun**
+  appel.
+- **Regroupement** : si plusieurs messages arrivent coup sur coup, attendre une
+  à trois secondes et répondre une seule fois (c'est aussi plus humain).
+- **Petit d'abord, gros si besoin** : le tour commence sur un petit modèle ;
+  il passe au modèle principal seulement si la demande le justifie (action,
+  configuration, question complexe), comme le routage nano → mini de l'automod
+  (`automod/routing.py`).
+- **Prompts courts et stables** : préfixe identique d'un tour à l'autre pour
+  bénéficier du cache de prompt (réduction forte du prix des jetons répétés
+  chez les fournisseurs qui le proposent) ; résumé glissant au lieu de
+  l'historique brut ; messages longs tronqués ; fiche compilée seulement sur
+  les réglages non par défaut (§3.4).
+- **Peu d'outils à la fois** : les descriptions d'actions coûtent des jetons à
+  chaque tour. Seules les actions plausibles pour ce message sont envoyées
+  (mots-clés + embeddings), pas les 150.
+- **Sorties courtes** : plafond de jetons bas par défaut. Une réponse courte
+  coûte moins **et** sonne plus naturelle.
+- **Corriger localement avant de régénérer** : le linter (§3.6) retire
+  emojis et formules en trop, raccourcit ; une régénération seulement si ça ne
+  suffit pas, une seule fois.
+- **Appels rares pour la mémoire** : extraction des notes en fin de
+  conversation, en un appel groupé, pas à chaque tour ; consolidation de nuit
+  par lot (les API « batch » de certains fournisseurs coûtent environ moitié
+  prix, à vérifier selon le fournisseur retenu).
+- **Le juge seulement quand il faut** (actions `HIGH` / `CRITICAL`) ; la
+  modération sur un modèle gratuit si la gratuité se confirme (§8.3).
+- **Caches** : embeddings par empreinte de texte, résultats de recherche,
+  blagues, résolution de compétences, refus déjà donnés.
+- **Initiatives** désactivées par défaut, budget séparé et strict (§4.3).
+- **Pilotage** : coût par serveur actif et par mois comme indicateur suivi ;
+  le veilleur (§8.7 c) alerte sur toute dérive ; les paliers (§5.4) bornent le
+  pire cas.
+
+### 14.3 Les serveurs peuvent utiliser leur propre clé API
+
+Un serveur peut renseigner **sa propre clé** chez un fournisseur pris en
+charge (§5.3). Ses tours utilisent alors sa clé : ça ne coûte rien à Moddy, et
+il peut viser des modèles plus puissants et des limites plus hautes.
+
+- **Qui** : propriétaire du serveur, ou membres avec *Gérer le serveur* (à
+  trancher). Saisie de préférence sur le **dashboard** ; dans Discord, par un
+  Modal V2 (les vues qui affichent un secret sont déjà dans les exclusions de
+  persistance, `docs/guides/PERSISTENT_VIEWS.md`).
+- **Stockage** : chiffrée en base (AES-GCM, comme `db/repositories/token_secrets.py`
+  le fait déjà pour le détecteur de tokens), clé maîtresse dans une variable
+  d'environnement dédiée. Jamais réaffichée (seulement les 4 derniers
+  caractères), jamais dans un prompt, jamais dans un log ni dans le webhook du
+  gateway (masquage obligatoire, test dédié).
+- **Validation** à l'enregistrement (petit appel de test), puis en continu :
+  clé invalide, révoquée ou crédit épuisé → retour automatique au budget
+  gratuit de Moddy (ou pause, au choix du serveur) et notification aux admins.
+- **Ce qui reste sur Moddy** : la modération et les contrôles de sécurité
+  tournent toujours côté Moddy, avec nos modèles. Une clé à soi **ne permet
+  pas** de retirer une barrière (§8). Le juge peut utiliser la clé du serveur
+  ou celle de Moddy (à trancher, coût contre maîtrise).
+- **Limites qui restent** : débit côté Moddy (RAM, CPU, Discord), règles de
+  contenu, blocages et suspensions.
+- **Données** : avec sa clé, les messages passent par le compte du serveur chez
+  son fournisseur ; à préciser dans la politique de confidentialité et dans
+  l'écran de saisie.
+- Table `guild_ai_keys` (serveur, fournisseur, clé chiffrée, 4 derniers
+  caractères, état, dernière validation, auteur).
+
+### 14.4 Offre et quotas
+
+- Tout passe par le gateway (§5.3) : quotas par serveur et par type
   (`shades_turn`, `shades_initiative`, `shades_gate`, `shades_judge`),
   limites fournisseur, disjoncteur.
+- Budget par serveur en **coût**, avec paliers de dégradation (§5.4).
 - Métriques (`stats/registry.py`) : tours, actions, refus du Guard et du juge,
   échecs du linter, jetons, coût estimé par serveur.
 
 Proposition d'offre (à valider) :
 
-| | Gratuit | Premium |
-|---|---|---|
-| Moddy qui parle (nom, mention, réponse) | ✅ quota bas | ✅ quota haut |
-| Actions (modules, serveur) | ✅ | ✅ |
-| Initiatives | `discrète` seulement | Toutes intensités |
-| Shade personnalisée (remplace Moddy) | ❌ | ✅ (même règle que `bot_customization`) |
-| Shade sur plusieurs serveurs | ❌ | ✅ |
-| Mémoire | Salon + serveur courte | Complète |
+| | Gratuit | Premium | Clé du serveur |
+|---|---|---|---|
+| Moddy qui parle (nom, mention, réponse) | ✅ budget bas | ✅ budget haut | ✅ selon sa clé |
+| Actions (modules, serveur) | ✅ | ✅ | ✅ |
+| Initiatives | `discrète` seulement | Toutes intensités | Toutes intensités |
+| Shade personnalisée (remplace Moddy) | ❌ | ✅ (même règle que `bot_customization`) | Selon premium |
+| Shade sur plusieurs serveurs | ❌ | ✅ | Selon premium |
+| Mémoire | Salon + serveur courte | Complète | Complète |
+| Compétences du serveur | Quelques-unes | Plus | Plus |
 
 ## 15. Exploitation
 
 - Interrupteur global (variable d'env) + coupure par serveur côté staff.
+- Commandes staff : `/mod shades block|unblock` (utilisateur, global),
+  `/mod shades suspend|unsuspend` (serveur, fonctions IA), `/dev shades tier`
+  (forcer un palier, §5.4), `/dev shades catalog` (modèles par rôle et palier).
 - `/dev shades inspect <guild>` : config, budget, derniers tours, refus.
 - Signalements des shades et alertes du veilleur (§8.7) dans les salons
   `shades_reports` / `shades_alerts`, avec disjoncteur par serveur.
@@ -1452,14 +1824,14 @@ Proposition d'offre (à valider) :
 
 | Phase | Contenu | Sortie |
 |---|---|---|
-| **0. Fondations** | `chat_tools` dans le gateway ; paquet `actions/` (spec, registre, runner, Guard) ; tables ; module `shades` minimal ; `SHADES_GUILD_IDS` | Tests unitaires |
-| **1. Moddy parle** | Réveil par nom / mention / réponse, fenêtre de conversation, personnalité Moddy, linter, rendu humain. Aucune action | Serveurs de dev |
-| **2. Premières actions** | Migration des premiers modules (rappels, transcription, traduction, tickets), juge isolé, politique de confirmation, `action_runs`, logs | Bêta fermée |
+| **0. Fondations** | Couche LLM neutre du gateway (types, catalogue, 1er adaptateur, paliers) ; paquet `actions/` (spec, registre, runner, Guard) ; tables ; module `shades` minimal ; `SHADES_GUILD_IDS` | Tests unitaires |
+| **1. Moddy parle** | Réveil par nom / mention / réponse, fenêtre de conversation, personnalité Moddy, linter, rendu humain, blocages manuels et suspension IA, budgets de RAM et de coût mesurés. Aucune action | Serveurs de dev |
+| **2. Premières actions** | Migration des premiers modules (rappels, transcription, traduction, tickets), juge isolé, politique de confirmation, délégation d'autorisation, salon staff, compétences communes, `action_runs`, logs | Bêta fermée |
 | **3. Configuration + serveur** | `<module>.configure` (schémas), actions Discord (salons, rôles, permissions), annulation. Remplace le salon Brocoli | Bêta fermée |
 | **4. Mémoire** | Notes structurées, portées, `/shades memory`, export, purge | Bêta ouverte |
 | **5. Shades personnalisées** | Entité shade, éditeur de fiche, humeur, incarnation via `bot_customization` (application, restauration, propagation), partage multi-serveurs | Bêta ouverte |
 | **6. Initiatives** | Entonnoir, intensités, heures calmes, budgets | GA |
-| **7. Tout Moddy en actions** | Migration du reste des modules et commandes, modération | Continu |
+| **7. Tout Moddy en actions** | Migration du reste des modules et commandes ; décisions de modération via l'automod (§7.6) ; compétences des serveurs ; clés API des serveurs | Continu |
 
 Chaque phase est livrable seule et désactivable. **La sécurité (§8) n'est pas
 une phase** : chaque phase livre ses propres barrières (modération entrée /
@@ -1524,12 +1896,16 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
 4. Mode de confirmation par défaut (`critical` proposé) et seuil du juge
    (`HIGH` proposé).
 5. Portée de mémoire par défaut des membres (`same_shade` proposé).
-6. Fournisseur et modèles (porte, juge, tours) : OpenAI via le gateway
-   existant, ou un autre fournisseur ?
-7. Validation des exceptions Components V2 / emojis Unicode pour le texte des
+6. Validation des exceptions Components V2 / emojis Unicode pour le texte des
    shades.
-8. Blagues dans les autres langues que le français.
-9. Devenir de Brocoli côté dashboard (§0).
+7. Blagues dans les autres langues que le français.
+8. Devenir de Brocoli côté dashboard (§0).
+9. Premier fournisseur d'IA et modèles par rôle et palier (§5.3, §5.4).
+10. Seuils des paliers et montant des budgets gratuit / premium.
+11. La suspension IA d'un serveur coupe-t-elle aussi les fonctions IA hors
+    Shades (outils texte, transcription, automod IA) ? Proposé : oui.
+12. Clé API du serveur : qui peut la saisir, et le juge utilise-t-il la clé
+    du serveur ou celle de Moddy ?
 
 ## Références
 
