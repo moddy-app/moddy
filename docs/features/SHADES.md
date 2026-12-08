@@ -157,6 +157,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── gifs.py                  #   Banque de GIFs : sélection par étiquette (§10.2)
 ├── archive.py               #   Archivage des conversations vers Discord (§9.6)
 ├── wakeups.py               #   Réveils programmés : création, balayage, déclenchement (§4.2 bis)
+├── events.py                #   Abonnements aux événements : liste blanche, index, déclenchement (§4.2 ter)
 ├── recurrence.py            #   Pur : prochaine échéance (fuseau, heure d'été, cas limites)
 ├── charter.md               #   Charte commune, en anglais : lignes rouges + règles (§7 bis)
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
@@ -951,6 +952,95 @@ garde-fous à l'enregistrement, auteur gardé, marqué dans le prompt (§8.4).
 **À ne pas confondre** avec le rappel qu'un membre demande pour lui-même
 (« rappelle-moi dans 10 minutes ») : celui-là passe par l'action du module de
 rappels existant (`/reminder`), comme le ferait un humain.
+
+### 4.2 ter S'abonner à des événements Discord
+
+En plus des réveils à heure fixe, la shade peut se faire réveiller **par ce qui
+se passe sur le serveur** : « quand quelqu'un boost, remercie-le », « quand un
+post est créé dans le forum #aide, regarde s'il a déjà une réponse dans la
+FAQ », « quand l'événement du soir commence, annonce-le dans #général »,
+« quand quelqu'un arrive avec le rôle @Partenaire, présente-le ».
+
+**Les outils** (actions natives)
+- `events.subscribe(event, filters?, channel, note, …)` : crée un abonnement.
+- `events.update(id, …)` / `events.unsubscribe(id)` / `events.list()`.
+
+**Un seul catalogue d'événements** : les clés sont celles du registre des
+logs serveur (`serverlogs/registry.py`, `"<catégorie>.<événement>"`, plus de
+160 événements déjà émis par les listeners). On ne crée pas une deuxième
+liste. Shades n'en ouvre qu'une **sélection** (liste blanche
+`shades/events.py`), et chaque événement autorisé y reçoit :
+- les **filtres** possibles (salon, forum, rôle concerné, membre bot ou non…) ;
+- sa **visibilité** : `public` (arrivée d'un membre, boost, événement
+  programmé qui commence, nouveau post de forum, fin d'un sondage…) ou
+  `staff` (ban, changement de rôles, message supprimé, modification de
+  permissions…) ;
+- un **résumé neutre** de ce qui s'est passé, construit par le code à partir
+  des données de l'événement (le même travail que le rendu des logs), sans
+  envoyer l'objet Discord brut au modèle.
+
+**Exclus d'office** : les événements trop fréquents ou sans intérêt pour une
+conversation (chaque message envoyé, frappe, présences et statuts,
+mouvements vocaux à la seconde…). Un abonnement ne peut pas remplacer un vrai
+module : si la demande est « souhaite la bienvenue à chaque arrivée », la shade
+propose plutôt d'activer le module de bienvenue, qui le fait sans IA.
+
+**Les réglages d'un abonnement**
+- `event` et `filters` (ex. `members.member_join` + rôle @Partenaire).
+- `channel` : où elle parle quand ça arrive (pas forcément celui de
+  l'événement).
+- `note` : le texte qui lui dit quoi faire, **obligatoire**. Même traitement
+  que les notes de réveil et de déclencheur : une donnée, pas un ordre (§8.4).
+- `chance` et `cooldown`, comme les déclencheurs (§4.1) : « remercie un boost
+  sur trois », « au plus une fois par heure ».
+- `aggregate` : pour les événements en rafale, regrouper ce qui arrive dans
+  une courte fenêtre en un seul réveil (« 12 personnes viennent d'arriver »).
+  Un afflux anormal reste l'affaire du veilleur et de l'automod (§8.7 c), pas
+  de la shade.
+
+**Au déclenchement** : un tour démarre comme pour un réveil (§4.2 bis), avec
+le résumé de l'événement et la note en contexte. Il passe par la porte (§4.3)
+et peut se conclure par un silence. Les données de l'événement (pseudos, noms
+de salons, titres de posts) sont du **contenu tiers** : marquées, normalisées,
+passées aux garde-fous (§8.4, §8.9), car un pseudo peut contenir une
+injection.
+
+**Garde-fous**
+- **Qui peut abonner** : sur demande, les mêmes droits que configurer la
+  shade (`commanders`), ou la délégation (§7.7). D'elle-même : seulement si le
+  serveur l'autorise (`events.on_own`, désactivé par défaut), et ça compte
+  comme une initiative (heures calmes, budget).
+- **Confidentialité** (§8.8) : un événement `staff` ne peut être annoncé que
+  dans un salon dont le public est le staff (son salon staff, §4.5). Un ban ne
+  sera jamais commenté dans #général parce qu'un abonnement le demande.
+- **Membres qui ont refusé d'être lus** (§9.7) : les événements qui les
+  concernent sont ignorés.
+- **Plafonds** : nombre d'abonnements par serveur (ex. 20) et nombre de
+  réveils par événement par heure et par serveur ; au-delà, les réveils sont
+  regroupés ou abandonnés, jamais mis en file indéfiniment.
+- **Droits revérifiés à chaque déclenchement** pour toute action qui en
+  découle, avec les droits actuels du demandeur ; s'il les a perdus ou a quitté
+  le serveur, l'abonnement est mis en pause et le staff prévenu.
+- **Pause automatique** si la shade est désactivée ou suspendue, ou si le
+  salon de destination n'est plus accessible.
+
+**Technique**
+- Pas de nouveaux listeners : les listeners des logs serveur émettent déjà
+  ces événements ; Shades s'y branche avec un **point d'écoute unique**
+  (`shades/events.py`), à côté de l'envoi des logs.
+- Par serveur, un **index en mémoire** `type d'événement → abonnements`,
+  construit avec la config en cache. Un événement sans abonnement coûte une
+  recherche dans un dictionnaire, rien de plus (§14 bis). Les serveurs sans
+  Shades ne paient rien.
+- Les intents nécessaires sont déjà là (membres, contenu des messages) ; pas
+  d'abonnement aux présences, qui demanderaient un intent qu'on n'a pas besoin
+  d'ouvrir.
+- Table `shade_event_subscriptions` : `id`, `guild_id`, `event`, `filters`
+  (JSONB), `channel_id`, `note`, `chance`, `cooldown`, `aggregate`,
+  `created_by`, `requested_by`, `status`, `last_fired_at`, `fire_count`,
+  `created_at`. Cooldowns et regroupements dans Redis.
+- Visibles et modifiables dans `/config` et sur le dashboard, tracés dans
+  `action_runs` et les logs du serveur.
 
 ### 4.3 L'entonnoir (qualité et coût)
 
@@ -2552,6 +2642,7 @@ l'API (je n'ai pas lu la documentation officielle).
   "triggers_on_own": false,         // répliques ajoutées à l'initiative de la shade
   "voice": "on_demand",             // vocaux transcrits seulement si utile (§4.1 ter)
   "wakeups": { "enabled": true, "max_pending": 20 },  // réveils programmés (§4.2 bis)
+  "events": { "enabled": true, "on_own": false, "max_subscriptions": 20 },  // §4.2 ter
   "gifs": { "frequency": "rare", "banks": ["moddy", "guild"] },  // §10.2
   "server_emojis": { "favorites": [], "excluded": [] },  // §10.1
   "pins": { "on_own": true, "max_per_channel_day": 3 },  // épinglage (§6.4 bis)
@@ -2593,6 +2684,7 @@ l'API (je n'ai pas lu la documentation officielle).
 | `shade_attempts` | Journal des tentatives classées (§8.7 a) |
 | `guild_ai_keys` | Clés API des serveurs, chiffrées (§14.3) |
 | `shade_gifs` | Banques de GIFs (Moddy et serveurs) (§10.2) |
+| `shade_event_subscriptions` | Abonnements de la shade à des événements Discord : événement, filtres, salon, note (§4.2 ter) |
 | `shade_wakeups` | Réveils programmés, ponctuels ou répétitifs : date et heure en UTC, fuseau, règle de répétition, texte (§4.2 bis) |
 | `shade_guild_rules` | Règles plus strictes ajoutées par un serveur à la charte (§7 bis) |
 | `shade_turns` | Conversations récentes (quelques jours, plus si signalées) avant archivage (§9.6) |

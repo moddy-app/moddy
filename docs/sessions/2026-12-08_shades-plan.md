@@ -268,3 +268,16 @@
   character, then ignored until reset, except distress, staff reports and
   privacy requests. Redis counters with an atomic Lua check-and-increment,
   O(1) after the gate; `member_quotas` in the module config; /config screen.
+
+## Twentieth pass (same day)
+- §4.2 ter event subscriptions: `events.subscribe/update/unsubscribe/list`.
+  Event keys reuse the server-logs registry (`serverlogs/registry.py`), with a
+  Shades allowlist giving filters, visibility (public / staff) and a neutral
+  code-built summary. High-frequency events excluded; a module is suggested
+  when it does the job without AI. Settings: filters, destination channel,
+  required note, chance, cooldown, aggregation for bursts. Fires like a
+  wake-up through the gate; event data treated as third-party content.
+  Guardrails: commanders or delegation (own-initiative off by default, counts
+  as an initiative), staff events only in staff-audience channels, opted-out
+  members ignored, caps, rights re-checked, auto-pause. One hook next to the
+  log listeners, per-guild in-memory index, `shade_event_subscriptions`.
