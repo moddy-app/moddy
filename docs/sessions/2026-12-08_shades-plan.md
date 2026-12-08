@@ -207,3 +207,16 @@
   wrongly engaged is the costly error. Durations are starting values to
   calibrate in observation mode. Memory extraction, retention and metrics are
   keyed on conversations.
+
+## Fifteenth pass (same day)
+- §4.1 wake words generalised into per-server triggers: `wake` (acts as if
+  called, goes through the gate) and `reply` (canned reply sent by code, no AI
+  call — e.g. "quoi" → "feur"). Tools `triggers.add/update/remove`
+  (`wake_words.*` kept as shortcuts). Settings: position (anywhere / end /
+  start / whole), several replies drawn at random, `chance` 0–100 % (default
+  100 % wake, 20 % reply; drawn by code), per-channel and per-member
+  cooldowns. The shade can add jokes on its own if the server allows it
+  (`triggers_on_own`, off by default) and lower/remove triggers that stop
+  being funny. Frequency test uses expected firings = frequency × chance;
+  caps; never in staff/ticket/confidential channels, for opted-out members
+  or during serious situations; one matcher per server, no AI cost.

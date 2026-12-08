@@ -131,7 +131,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   ├── compile.py           #   Fiche de personnalité → bloc de prompt
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
-├── wake.py                  #   Détection du nom / alias / mots de réveil / fenêtre de conversation
+├── wake.py                  #   Détection du nom / alias / déclencheurs / fenêtre de conversation
+├── triggers.py              #   Déclencheurs : validation, test de fréquence, chance, cooldowns
 ├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
@@ -665,45 +666,97 @@ Un nom ne suffit pas toujours (« le bot moddy est cool » parle *de* lui, pas
 « on lui parle, ou on parle de lui ? ». Parler de lui peut aussi être une
 bonne occasion d'intervenir, selon l'intensité.
 
-#### Mots de réveil : la shade peut en ajouter et en retirer
+#### Mots de réveil et déclencheurs : la shade les gère elle-même
 
 En plus du nom et des alias de sa fiche (communs à tous les serveurs où la
-shade est déployée), chaque serveur a sa propre liste de **mots de réveil**
-(un surnom que les membres lui donnent, « Mod », « le robot »…). La shade la
-gère elle-même avec deux actions natives :
+shade est déployée), chaque serveur a sa propre liste de **déclencheurs** :
+des mots qui, quand ils apparaissent, font quelque chose. Il y en a deux
+sortes :
 
-- `wake_words.add(word)` : ajoute un mot de réveil sur ce serveur.
-- `wake_words.remove(word)` : en retire un.
+- **Réveil** : le mot la fait réagir comme si on l'appelait (un surnom que les
+  membres lui donnent : « Mod », « le robot »…). Le message passe par la porte
+  (§4.3) ; elle ne répond pas pour autant à chaque fois.
+- **Réplique** : le mot déclenche une **réponse courte, écrite d'avance**,
+  pour le jeu. L'exemple type : quelqu'un finit sa phrase par « quoi », elle
+  répond « feur ». Pas d'appel à l'IA : la réplique est envoyée par le code,
+  donc ça ne coûte rien.
+
+**Les outils** (actions natives)
+- `triggers.add(word, kind, …)` : ajoute un déclencheur (réveil ou réplique).
+- `triggers.update(word, …)` : change ses réglages (chance, réplique…).
+- `triggers.remove(word)` : le retire.
+- `wake_words.add` / `wake_words.remove` restent comme raccourcis pour le cas
+  le plus courant (réveil).
+
+**Les réglages d'un déclencheur**
+- `kind` : `wake` (réveil) ou `reply` (réplique).
+- `position` : n'importe où dans le message, en **fin de message** (« quoi »
+  suivi seulement de ponctuation ou d'emojis), en début, ou message entier.
+- `replies` : pour une réplique, une ou plusieurs réponses possibles, tirées
+  au hasard (« feur », « coubeh »…). Elles passent par la modération et la
+  blocklist **une fois**, à l'enregistrement.
+- `chance` : **probabilité de se déclencher**, de 0 à 100 %. C'est ce qui
+  rend la blague drôle au lieu de lourde : avec 15 %, « feur » tombe de temps
+  en temps, pas à chaque « quoi ». Par défaut : 100 % pour un réveil, 20 %
+  pour une réplique.
+- `cooldown` : délai minimum entre deux déclenchements dans un salon
+  (ex. 10 min), et **par membre** (ex. 1 h), pour ne pas toujours viser la
+  même personne.
+- `reply_to_message` : répondre en `reply` au message ou simplement écrire
+  dans le salon.
+
+Le tirage au hasard se fait dans le code, après les contrôles (salon,
+cooldown, membre) : le modèle ne « décide » pas de la chance.
 
 **Quand elle s'en sert**
-- **Sur demande** : « on va t'appeler Pixou maintenant », « arrête de répondre
-  quand on dit robot ».
-- **D'elle-même** : quand elle remarque que plusieurs membres différents
-  l'appellent par un surnom (compté localement, sans IA), elle peut l'ajouter
-  et le dire en passant. Si un mot la réveille souvent à tort (elle finit
-  presque toujours par se taire après la porte), elle peut le retirer.
+- **Sur demande** : « on va t'appeler Pixou maintenant », « arrête de
+  répondre quand on dit robot », « réponds feur quand quelqu'un dit quoi, mais
+  pas tout le temps ».
+- **D'elle-même** :
+  - quand plusieurs membres différents l'appellent par un surnom (compté
+    localement, sans IA), elle peut l'ajouter comme réveil et le dire en
+    passant ;
+  - pour **faire une blague** : une réplique qui colle à l'humour du serveur
+    (un running gag, une réplique culte de la communauté), si le serveur
+    autorise les répliques à son initiative ;
+  - quand un déclencheur la réveille souvent à tort (elle se tait presque
+    toujours après la porte) ou qu'une réplique ne fait plus rire (personne ne
+    réagit, quelqu'un s'en plaint), elle peut baisser sa chance ou le retirer.
 
 **Garde-fous** (contrôles du code, §7.2, pas du modèle)
-- **Qui peut demander** : ajouter ou retirer sur demande passe par les mêmes
-  droits que configurer la shade (`commanders`, §12). Un membre sans ces
-  droits peut le proposer ; la délégation (§7.7) s'applique.
-- **Validation du mot** : 3 caractères minimum, pas une mention, un lien ou un
-  emoji, pas un mot courant (liste de mots vides par langue), pas le pseudo
-  d'un membre ni le nom d'un autre bot, passé par la modération.
-- **Test de fréquence** : avant d'ajouter, le code regarde combien de messages
-  récents du serveur contiennent ce mot. Trop fréquent → refusé, sinon la
-  shade se réveillerait sans arrêt et coûterait cher (un troll qui fait
-  ajouter « le » ou « ok »).
-- **Plafond** : 10 mots de réveil par serveur (à ajuster).
+- **Qui peut demander** : ajouter, modifier ou retirer sur demande passe par
+  les mêmes droits que configurer la shade (`commanders`, §12). Un membre sans
+  ces droits peut le proposer ; la délégation (§7.7) s'applique. Les répliques
+  à l'initiative de la shade ont leur propre interrupteur dans la config
+  (désactivé par défaut).
+- **Validation du mot** : 2 caractères minimum pour une réplique, 3 pour un
+  réveil ; pas une mention, un lien ou un emoji ; pas le pseudo d'un membre ni
+  le nom d'un autre bot ; passé par la modération. Pour un réveil, pas un mot
+  courant (liste de mots vides par langue).
+- **Test de fréquence** : avant d'enregistrer, le code compte combien de
+  messages récents du serveur contiennent ce mot (à la position choisie) et
+  calcule le **nombre de déclenchements attendus** = fréquence × chance, en
+  tenant compte des cooldowns. Trop élevé → refusé, ou la chance proposée est
+  baissée. « quoi » en fin de phrase est fréquent, donc il passe seulement
+  avec une chance faible ; un troll qui fait ajouter « ok » en réveil est
+  bloqué.
+- **Plafonds** : 10 réveils et 15 répliques par serveur, et un nombre maximum
+  de répliques par salon et par heure, tous déclencheurs confondus (à
+  ajuster).
+- **Pas partout** : jamais dans les salons staff, les tickets, les salons
+  confidentiels ou ignorés, jamais pour les membres qui ont refusé d'être lus
+  (§9.7), et les répliques se taisent pendant une conversation sérieuse
+  (sanction en cours, détresse signalée, alerte du veilleur).
 - **Ce qu'on ne peut pas retirer** : le nom principal de la shade, la mention
   `@bot` et la réponse à un de ses messages fonctionnent toujours. Les alias
   de la fiche ne se retirent que dans la fiche (par son propriétaire), pas
   serveur par serveur.
-- Un mot de réveil ne fait que **passer la porte** (§4.3) : la shade ne
-  répond pas pour autant à chaque fois.
-- **Traçabilité** : chaque ajout ou retrait est dans `action_runs` et les logs
-  du serveur, annulable, et la liste est visible et modifiable dans `/config`
-  et sur le dashboard.
+- **Traçabilité** : chaque ajout, modification ou retrait est dans
+  `action_runs` et les logs du serveur, annulable, et la liste (avec chance et
+  cooldowns) est visible et modifiable dans `/config` et sur le dashboard.
+- **Coût** : la détection est une simple recherche de mots dans le message
+  (un seul automate pour tous les déclencheurs du serveur, construit au
+  chargement de la config), et une réplique n'appelle aucune IA.
 
 ### 4.1 bis Aiguillage avec les commandes staff
 
@@ -2236,7 +2289,8 @@ l'API (je n'ai pas lu la documentation officielle).
   "delegation": { "enabled": true, "actions": "all", "approvers": "perms" },  // §7.7
   "block_permission": "moderate_members",  // qui peut bloquer un membre (§8.7)
   "own_key": { "enabled": false, "on_failure": "fallback" },  // clé API du serveur (§14.3)
-  "wake_words": [],                 // mots de réveil propres au serveur (§4.1)
+  "triggers": [],                   // réveils et répliques propres au serveur (§4.1)
+  "triggers_on_own": false,         // répliques ajoutées à l'initiative de la shade
   "voice": "on_demand",             // vocaux transcrits seulement si utile (§4.1 ter)
   "wakeups": { "enabled": true, "max_pending": 20 },  // réveils programmés (§4.2 bis)
   "gifs": { "frequency": "rare", "banks": ["moddy", "guild"] },  // §10.2
