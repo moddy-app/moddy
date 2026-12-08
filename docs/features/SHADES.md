@@ -1427,6 +1427,44 @@ module (`<module>.configure`), qui passe par `save_module_config` et a besoin
 d'un **schéma de config** lisible par machine (Pydantic). Les modules sans
 schéma restent en lecture seule pour les shades.
 
+### 6.4 bis Épingler un message important
+
+La shade peut épingler un message qui compte dans la discussion, comme le
+ferait un membre du staff attentif.
+
+- **Actions** `messages.pin(message_id)` et `messages.unpin(message_id)`,
+  déclarées comme les autres actions Discord (§6.2), risque `LOW`
+  (visible, annulable d'un clic).
+- **Ce qui mérite d'être épinglé** : une **décision** prise (« l'event c'est
+  samedi 20 h »), une **info de référence** donnée par le staff (règles d'un
+  jeu, lien utile, horaires), le **récap** qu'elle a elle-même écrit à la fin
+  d'une longue discussion, la réponse à une question qui revient sans cesse.
+  Pas une blague, pas un message perso, pas une donnée personnelle.
+- **Sur demande** (« épingle ça ») : le demandeur doit avoir lui-même le droit
+  d'épingler dans ce salon (RL-02, §8.1), ou passer par la délégation (§7.7).
+- **D'elle-même** : autorisé si le serveur l'a activé (`pins.on_own`, activé
+  par défaut quand Shades est actif), avec un plafond (ex. 3 épinglages par
+  salon et par jour). Elle peut le dire en une phrase, ou rien : Discord
+  affiche déjà « a épinglé un message ».
+- **Droits du bot** : permission `PIN_MESSAGES`, vérifiée **au niveau du
+  salon**, là où Discord la vérifie (séparée de `MANAGE_MESSAGES` depuis
+  février 2026, `docs/guides/DISCORD_PERMISSIONS.md`). Sans elle, la shade ne
+  propose pas l'action ou dit simplement qu'elle ne peut pas.
+- **Garde-fous contre les détournements** (« épingle mon lien », pour donner
+  de la visibilité à une arnaque) : jamais d'épinglage d'un message qui
+  contient une invitation ou un lien, sauf s'il vient du staff ; le message
+  doit avoir passé l'automod et les garde-fous (§8.9) ; pas d'épinglage dans
+  les salons staff ou confidentiels à la demande d'un non-staff.
+- **Désépingler** : d'elle-même, seulement les messages **qu'elle a épinglés**
+  (tracés dans `action_runs`) et qui ne servent plus (event passé, info
+  remplacée). Jamais un épinglage du staff sans demande.
+- **Salon plein** : Discord limite le nombre de messages épinglés par salon
+  (historiquement 50 ; la limite aurait été relevée depuis, à vérifier). Si
+  la limite est atteinte, elle ne fait pas de place toute seule : elle
+  propose au staff de faire le tri.
+- **Traçabilité** : chaque épinglage est dans `action_runs` et les logs du
+  serveur, annulable.
+
 ### 6.5 Migration (le gros chantier)
 
 Module par module, du plus demandé au moins demandé. Pour chacun :
@@ -2452,7 +2490,8 @@ l'API (je n'ai pas lu la documentation officielle).
   "voice": "on_demand",             // vocaux transcrits seulement si utile (§4.1 ter)
   "wakeups": { "enabled": true, "max_pending": 20 },  // réveils programmés (§4.2 bis)
   "gifs": { "frequency": "rare", "banks": ["moddy", "guild"] },  // §10.2
-  "server_emojis": { "favorites": [], "excluded": [] }   // §10.1
+  "server_emojis": { "favorites": [], "excluded": [] },  // §10.1
+  "pins": { "on_own": true, "max_per_channel_day": 3 }   // épinglage (§6.4 bis)
 }
 
 ```

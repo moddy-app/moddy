@@ -247,3 +247,13 @@
   "Busy channel" mode above a message-rate threshold: shorter attention,
   smaller preview, one turn at a time with coalesced messages (stale replies
   dropped), initiatives off.
+
+## Eighteenth pass (same day)
+- §6.4 bis pinning: `messages.pin` / `messages.unpin` (LOW risk). Worth
+  pinning: decisions, staff reference info, its own recap, recurring answers.
+  On request: requester needs pin rights in the channel (or delegation); on
+  its own: `pins.on_own` (on by default) with a per-channel daily cap. Bot
+  needs channel-scoped `PIN_MESSAGES`. Anti-abuse: no links/invites unless from
+  staff, automod + guardrails passed, not in staff/confidential channels for
+  non-staff. Unpins only its own outdated pins; full channel → asks staff
+  (Discord pin limit to verify).
