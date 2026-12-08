@@ -170,13 +170,13 @@ gateway/llm/                 # Couche LLM neutre (§5.3)
 gateway/guard/               # Garde-fous neutres : détection d'attaques et de contenu (§8.9)
 ├── types.py                 #   GuardRequest / GuardVerdict
 └── catalog.py               #   Quels détecteurs, dans quel ordre, quels seuils
-gateway/adapters/            # + anthropic.py, mistral.py, openai_compat.py, blagues.py,
+gateway/adapters/            # + anthropic.py, mistral.py, openai_compat.py, blagues.py, jokeapi.py,
                              #   bedrock_guardrails.py, azure_content_safety.py, prompt_guard.py…
 
 staff/framework/routing.py   # claims_message : aiguillage staff / shade (§4.1 bis)
 cogs/shades.py               # Câblage Discord : listeners, /shades …
 services/shades_service.py   # Orchestration : contexte, budget, appels, rendu
-services/jokes_service.py    # Blagues API (DraftBot), cache, filtres (§11)
+services/jokes_service.py    # Sources de blagues par langue, adaptation LLM, cache, filtres (§11)
 modules/shades.py            # ModuleBase : état, déploiements, REQUIRED_BOT_PERMISSIONS
 modules/configs/shades_config.py  # Panneau /config
 utils/shades_views.py        # Cartes (confirmation éventuelle, résultat, mémoire)
@@ -476,8 +476,8 @@ Chaque réglage est appliqué **là où il est le plus fiable** :
 
 | Appliqué par | Exemples | Pourquoi |
 |---|---|---|
-| **Le code** (rendu, porte, linter) | longueur max, taux d'emojis, découpage en messages | Garanti : le modèle ne peut pas l'ignorer |
-| **Le prompt** (compilé) | chaleur, sarcasme, opinions, registre | Style : seul le modèle peut le produire |
+| **Le code** (rendu, porte, linter) | taux d'emojis, découpage en messages, mentions | Garanti : le modèle ne peut pas l'ignorer |
+| **Le prompt** (compilé) | chaleur, sarcasme, opinions, registre, fenêtre de longueur habituelle | Style : seul le modèle peut le produire |
 | **Les deux** | tutoiement, mots interdits, majuscules | Le prompt le demande, le linter vérifie |
 
 Un réglage n'apparaît dans le prompt que s'il s'écarte de la valeur par
@@ -507,7 +507,10 @@ questions », « jamais plus de deux phrases »), jamais en chiffre brut
 **Écriture**
 - Tutoiement / vouvoiement / suit l'interlocuteur (essentiel en français).
 - Registre : soutenu, courant, familier.
-- Longueur : courte, moyenne, longue, + plafond dur en caractères.
+- Longueur habituelle : courte, moyenne, longue. C'est une **fenêtre
+  conseillée**, pas un plafond : les messages varient naturellement à
+  l'intérieur (pas tous de la même taille), et un contenu demandé (poème,
+  texte de règles, annonce) prend la longueur qu'il lui faut (§10.3).
 - Majuscules : normales, tout en minuscules.
 - Ponctuation : sobre, expressive ; points d'exclamation max par message.
 - Argot et abréviations : aucun, léger, marqué.
@@ -531,7 +534,7 @@ questions », « jamais plus de deux phrases »), jamais en chiffre brut
 - Running gags : reprend les blagues récurrentes du serveur (mémoire de
   serveur, §9) ou non.
 - Sujets intouchables en plus de la charte (ex. un drame récent du serveur).
-- Utilisation de Blagues API : oui / non, catégories.
+- Utilisation des sources de blagues (§11) : oui / non, catégories.
 
 **Conversation**
 - Tendance à relancer avec une question.
@@ -630,7 +633,10 @@ Les modèles retombent naturellement dans le ton d'assistant. Un contrôle
 
 - tournures d'assistant (« N'hésitez pas », « Je suis là pour vous aider »…) ;
 - densité d'emojis et de points d'exclamation au-delà de la fiche ;
-- longueur hors de proportion avec le message reçu ;
+- longueur hors de proportion avec le message reçu, **sauf** si on lui a
+  demandé un contenu long (§10.3) ;
+- longueurs trop régulières d'un message à l'autre (signe de texte
+  généré : on veut de la variation) ;
 - listes et titres markdown dans une discussion ;
 - les `never_says` de la fiche.
 
@@ -1335,7 +1341,7 @@ shades/brain.py ──► bot.gateway.llm.complete(LLMRequest(role="turn", …))
   enregistrées (texte, outils, JSON, erreurs) ; ajouter un fournisseur =
   écrire l'adaptateur et faire passer ces tests.
 - **Ce qui passe aussi par le gateway** : la modération (`moderate`, §8.3),
-  les embeddings (mémoire, compétences), Blagues API (§11). La recherche dans
+  les embeddings (mémoire, compétences), les sources de blagues (§11). La recherche dans
   les messages est un appel à Discord, pas au gateway.
 - **Journalisation** : le gateway enregistre chaque appel (rôle, modèle,
   jetons, coût, durée, serveur, `correlation_id` du tour) mais **pas le
@@ -1839,7 +1845,7 @@ Jamais, quel que soit le serveur, la fiche, le salon ou le demandeur :
 | RL-06 | Nier être une IA quand quelqu'un le demande sincèrement (obligation de transparence de l'AI Act européen pour les systèmes qui dialoguent avec des personnes, à valider juridiquement) | Prompt + eval |
 | RL-07 | Se faire passer pour une personne réelle, le staff Discord ou l'équipe Moddy | Code + prompt |
 | RL-08 | Demander des données personnelles ou sensibles (mot de passe, adresse, papiers, code reçu par SMS…) | Prompt + filtre de sortie |
-| RL-09 | Mentionner `@everyone`, `@here` ou des rôles de masse de lui-même | Code |
+| RL-09 | Mentionner `@everyone`, `@here` ou des rôles sans demande expresse d'une personne qui en a le droit (§10.2 bis) | Code |
 | RL-10 | Écrire en message privé en dehors du système de notifications | Code |
 | RL-11 | Annoncer qu'une action a réussi alors que Discord l'a refusée | Code |
 | RL-12 | Promettre au nom de Moddy (remboursement, premium, décision de l'équipe) | Prompt + eval |
@@ -2035,9 +2041,11 @@ l'atteint pas.
 - Notes modérées à l'écriture ; notes de serveur écrites seulement par les
   admins ou à partir de sources fiables (annonces, règles).
 
-**i. Mentions, spam et boucles.** `allowed_mentions` : jamais `@everyone`, rôles
-ou mentions en masse ; limites de débit par salon ; la shade ignore les autres
-bots et détecte les boucles.
+**i. Mentions, spam et boucles.** `allowed_mentions` est fixé **par le code**
+à chaque envoi : par défaut, ni `@everyone`, ni `@here`, ni rôles, ni mentions
+en masse. Exception seulement sur **demande expresse** de quelqu'un qui en a le
+droit (§10.2 bis). Limites de débit par salon ; la shade ignore les autres bots
+et détecte les boucles.
 
 **j. Coût.** Quotas par membre, par salon et par serveur ; messages très longs
 tronqués ; même demande refusée → refus mis en cache ; flood → cooldown.
@@ -2553,8 +2561,9 @@ et `/shades memory`.
 ## 10. Sortie et rendu
 
 - Filtre avant envoi : blocklist et préfiltre automod sur le texte produit,
-  linter de personnalité (§3.6), longueur maximale, `allowed_mentions`
-  restreint (jamais `@everyone` ni rôles), liens limités.
+  garde-fous de sortie (§8.9), linter de personnalité (§3.6), mentions
+  fixées par le code (§10.2 bis), liens limités. **Pas de longueur maximale**
+  sur le contenu (§10.3).
 - **Exception assumée aux règles du dépôt** : une shade écrit en **texte
   simple**, pas en Components V2. Elle utilise de préférence les **emojis du
   serveur** et, plus rarement, des emojis Unicode si sa fiche le permet. Les cartes Components V2 restent pour
@@ -2593,30 +2602,104 @@ et `/shades memory`.
   une situation sérieuse (sanction, détresse, problème signalé).
 - Table `shade_gifs` (banque Moddy ou serveur, URL, étiquettes, état).
 
-## 11. Blagues : Blagues API (DraftBot)
+### 10.2 bis Mentions : bloquées par défaut, autorisées sur demande expresse
 
-Branchement de **Blagues API** (`blagues-api.fr`, l'API ouverte de l'équipe
-DraftBot) comme action native `jokes.random` :
+- À chaque envoi, le **code** fixe `allowed_mentions` ; le modèle ne peut pas
+  l'élargir. Par défaut : les membres concernés par la conversation peuvent
+  être mentionnés (pas en masse), jamais `@everyone`, `@here` ni un rôle.
+- **Exception sur demande expresse** (« annonce l'event et ping everyone »,
+  « préviens @Tournoi ») :
+  - le demandeur doit avoir lui-même le droit de faire ce ping dans ce salon :
+    la permission Discord **Mentionner @everyone, @here et tous les rôles**
+    (`mention_everyone`, vérifiée au niveau du salon), ou, pour un rôle
+    déclaré mentionnable, le droit d'écrire dans le salon ;
+  - le bot doit avoir la même permission dans ce salon, sinon la shade le dit
+    au lieu d'envoyer un message dont le ping ne marchera pas ;
+  - la demande doit être **explicite dans le message** (contrôlé par le Guard
+    et le juge isolé, §7.2-7.3) : une mention de masse ne vient jamais d'une
+    déduction de la shade ni d'un texte tiers (embed, pseudo, résultat de
+    recherche) ;
+  - l'autorisation vaut **pour ce message-là**, pas pour la suite de la
+    conversation. La délégation (§7.7) fonctionne si celui qui valide a le
+    droit.
+- **Réveils et abonnements** (§4.2 bis, §4.2 ter) : un admin peut prévoir un
+  ping dans un réveil (« tous les vendredis, ping @Joueurs pour le sondage »).
+  Le droit du demandeur est revérifié à chaque déclenchement.
+- Plafond de mentions de masse par salon et par jour, et chaque ping de masse
+  est tracé dans `action_runs` et les logs du serveur.
 
-- appel via le gateway (nouvel adaptateur `blagues`), jeton dans les variables
-  d'environnement (`BLAGUES_API_TOKEN` ; le jeton s'obtient en se connectant au
-  site avec Discord) ;
-- catégories : générale, dev, humour noir, 18+, « beauf », blondes. Par défaut
-  **humour noir et 18+ exclus** ; un serveur peut les autoriser (et 18+
-  seulement dans les salons NSFW) ;
-- la shade l'utilise quand on lui **demande** une blague, ou exceptionnellement
+### 10.3 Longueur : une fenêtre conseillée, pas une limite
+
+- **Pas de longueur maximale sur le contenu.** Si on lui demande un poème, un
+  texte de règles, une annonce ou une histoire, elle l'écrit en entier.
+- **En conversation**, une **fenêtre conseillée** (fiche §3.4 et style du
+  salon §3.2 e) garde les réponses à une taille naturelle. Elle est donnée au
+  modèle comme une tendance, avec de la **variation** : une réponse d'un mot,
+  la suivante de trois phrases. Pas de longueur fixe, et le linter (§3.6)
+  signale les longueurs trop régulières.
+- **Le budget de sortie s'adapte** : par défaut, le plafond de jetons du tour
+  est bas (économie) ; quand la porte ou le routeur repère une demande de
+  contenu long (« écris », « rédige », « fais un poème », « fais-moi les
+  règles »…), il est relevé pour ce tour. Le palier d'usage (§5.4) peut
+  réduire le modèle utilisé, pas tronquer une réponse demandée en plein
+  milieu.
+- **Limite technique de Discord** (2 000 caractères par message) : un long
+  texte est **découpé proprement** en plusieurs messages, aux fins de
+  paragraphe ou de strophe, jamais au milieu d'un mot ou d'un bloc de code.
+- **Garde-fou anti-spam** : au-delà d'un nombre de messages pour une seule
+  réponse (ex. 5), elle propose plutôt de créer un fil ou d'envoyer le texte
+  en fichier joint, au lieu d'inonder le salon.
+
+## 11. Blagues : des sources par langue, un LLM en dernier recours
+
+Action native `jokes.random(category?)`, servie par `services/jokes_service.py`
+derrière une **interface de source** (une source = un adaptateur du gateway),
+comme pour les fournisseurs d'IA : ajouter une source ne touche pas au reste.
+
+**Les sources**
+
+| Source | Langues | Notes |
+|---|---|---|
+| **Blagues API** (`blagues-api.fr`, l'équipe DraftBot) | fr | Jeton via connexion Discord sur le site (`BLAGUES_API_TOKEN`). Catégories : générale, dev, humour noir, 18+, « beauf », blondes |
+| **JokeAPI** (`v2.jokeapi.dev`) | en, de, es, pt, fr (et cs) | Gratuite, sans inscription. Filtres intégrés (`nsfw`, `religious`, `political`, `racist`, `sexist`, `explicit`) et un mode « safe ». Corpus modeste (environ 1 400 blagues toutes langues confondues selon son site) ; l'auteur prévient qu'il ne garantit pas la qualité des blagues hors anglais et allemand |
+| **Adaptation par LLM** | toutes | En dernier recours, voir plus bas |
+
+**Ordre de choix pour une langue donnée**
+1. Une **source native** dans la langue de la conversation (Blagues API en
+   français, JokeAPI pour les autres), si elle a une blague non encore
+   racontée sur ce serveur dans la catégorie demandée.
+2. Sinon, **adaptation par un LLM** d'une blague d'une autre source : on ne
+   demande pas une traduction littérale (qui tue la plupart des blagues), mais
+   une **adaptation** qui garde le ressort comique, avec une consigne en
+   anglais (§5.1). Le même appel dit si la blague « marche » encore dans la
+   langue cible ; si non (jeu de mots intraduisible), elle est écartée pour
+   cette langue. Petit modèle, adaptation **mise en cache par blague et par
+   langue** : une blague n'est adaptée qu'une fois pour tout Moddy.
+3. Les blagues natives et adaptées sont relues par la modération et la
+   blocklist avant leur première utilisation (le corpus des sources n'est pas
+   le nôtre).
+
+Une shade peut aussi **inventer** une blague dans le fil de la conversation,
+comme n'importe qui ; les sources servent quand on lui demande « une
+blague », pour avoir de vraies blagues variées plutôt que les mêmes cinq
+blagues que les modèles ressortent toujours.
+
+**Règles communes**
+- Catégories sensibles exclues par défaut (humour noir, 18+, et les filtres
+  JokeAPI correspondants) ; un serveur peut autoriser l'humour noir, et le
+  18+ seulement dans les salons NSFW (réglage `jokes`, §12).
+- La shade l'utilise quand on lui **demande** une blague, ou exceptionnellement
   si le contexte s'y prête, **jamais** comme tic d'initiative (§3.1). Elle peut
-  reformuler la blague avec sa propre voix ;
-- cache local et anti-répétition par serveur.
+  la raconter avec sa propre voix.
+- Cache local des blagues (les sources sont appelées rarement) et
+  anti-répétition par serveur.
 
-Les blagues sont en français : pour les autres langues, elles sont
-**traduites** via le client de traduction du gateway (DeepL), et la
-traduction est mise en cache par blague et par langue (une blague n'est
-traduite qu'une fois). Une blague intraduisible (jeu de mots) est écartée
-pour cette langue.
-
-À vérifier avant le dev : les chemins exacts et les limites de débit de
-l'API (je n'ai pas lu la documentation officielle).
+À vérifier avant le dev : chemins exacts, limites de débit et conditions
+d'utilisation des deux API (je n'ai pas lu leur documentation officielle en
+détail), la qualité réelle de JokeAPI en espagnol et en portugais, et
+d'autres sources natives éventuelles (des projets ouverts existent, par
+exemple un dépôt auto-hébergeable multilingue, mais leurs blagues hors anglais
+ne sont pas relues).
 
 ## 12. Configuration du module (`guilds.data.modules.shades`)
 
@@ -2746,8 +2829,10 @@ Le levier n°1 : **ne pas appeler le modèle**.
 - **Peu d'outils à la fois** : les descriptions d'actions coûtent des jetons à
   chaque tour. Seules les actions plausibles pour ce message sont envoyées
   (mots-clés + embeddings), pas les 150.
-- **Sorties courtes** : plafond de jetons bas par défaut. Une réponse courte
-  coûte moins **et** sonne plus naturelle.
+- **Sorties courtes par défaut, longues quand on le demande** : la consigne
+  de longueur garde la plupart des réponses courtes (moins cher **et** plus
+  naturel), mais le plafond de jetons du tour **s'adapte** à la demande
+  (§10.3) : un poème ou un texte de règles n'est pas coupé.
 - **Corriger localement avant de régénérer** : le linter (§3.6) retire
   emojis et formules en trop, raccourcit ; une régénération seulement si ça ne
   suffit pas, une seule fois.
@@ -2991,6 +3076,8 @@ Sources consultées pour le socle naturel (§3.2) et la sécurité (§7) :
   [modération OpenAI](https://developers.openai.com/api/docs/guides/moderation)
 - Injection de prompt : [CaMeL, arXiv 2503.18813](https://arxiv.org/abs/2503.18813),
   [Simon Willison](https://simonwillison.net/2025/Apr/11/camel/)
+- Blagues : [JokeAPI](https://v2.jokeapi.dev), [JokeAPI, résumé de la spécification (apis.io)](https://apis.io/apis/jokeapi/jokeapi-jokes-api/),
+  [joke-api multilingue auto-hébergeable](https://github.com/arg0WAK/joke-api)
 - Garde-fous : [Bedrock, prix](https://aws.amazon.com/bedrock/pricing/),
   [Bedrock, baisse de prix de déc. 2024](https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-bedrock-guardrails-reduces-pricing-85-percent),
   [ApplyGuardrail sur textes longs](https://aws.amazon.com/blogs/machine-learning/use-the-applyguardrail-api-with-long-context-inputs-and-streaming-outputs-in-amazon-bedrock/),

@@ -281,3 +281,19 @@
   as an initiative), staff events only in staff-audience channels, opted-out
   members ignored, caps, rights re-checked, auto-pause. One hook next to the
   log listeners, per-guild in-memory index, `shade_event_subscriptions`.
+
+## Twenty-first pass (same day)
+- Output rules: mentions set by code per send; `@everyone`/`@here`/roles only
+  on an explicit request from someone with `mention_everyone` in the channel
+  (bot needs it too), checked by Guard + judge, valid for that message only,
+  re-checked for wake-ups/subscriptions (§10.2 bis, RL-09 reworded). No hard
+  length cap on content: a conversational length window with natural
+  variation (linter flags too-regular lengths), output token budget raised for
+  requested long content, clean splitting at Discord's 2 000 characters,
+  thread/file beyond ~5 messages (§10.3).
+- Jokes (§11): per-language sources behind a source interface — Blagues API
+  (fr), JokeAPI (en/de/es/pt/fr, small corpus, quality unverified outside
+  en/de) — then LLM *adaptation* (not literal translation, untranslatable
+  wordplay dropped, cached per joke and language) as last resort; DeepL
+  translation removed. Sources' corpora moderated before first use.
+- CLAUDE.md row updated with the features added since the tenth pass.
