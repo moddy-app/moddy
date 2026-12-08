@@ -185,3 +185,13 @@
 - Charter: CR-12 "have fun with people"; CR-07 neutral ≠ bland.
 - Eval tests both directions: unjustified refusals / moralising count as
   regressions like slips.
+
+## Thirteenth pass (same day)
+- §4.1 per-server wake words managed by the shade itself:
+  `wake_words.add` / `wake_words.remove` (on request with `commanders` rights
+  or delegation, or on its own when several members use a nickname / when a
+  word wakes it wrongly). Code checks: length, no mention/link/emoji, not a
+  stopword, not a member's or bot's name, moderation, frequency test against
+  recent messages (anti-troll/cost), cap of 10. Main name, @mention and
+  replies can never be removed; sheet aliases only from the sheet. Stored in
+  the module config (`wake_words`), logged, undoable, visible in /config.

@@ -131,7 +131,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   ├── compile.py           #   Fiche de personnalité → bloc de prompt
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
-├── wake.py                  #   Détection du nom / alias / fenêtre de conversation
+├── wake.py                  #   Détection du nom / alias / mots de réveil / fenêtre de conversation
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
@@ -662,6 +662,46 @@ Un nom ne suffit pas toujours (« le bot moddy est cool » parle *de* lui, pas
 *à* lui). Dans les cas ambigus, le petit modèle de la porte (§4.3) tranche :
 « on lui parle, ou on parle de lui ? ». Parler de lui peut aussi être une
 bonne occasion d'intervenir, selon l'intensité.
+
+#### Mots de réveil : la shade peut en ajouter et en retirer
+
+En plus du nom et des alias de sa fiche (communs à tous les serveurs où la
+shade est déployée), chaque serveur a sa propre liste de **mots de réveil**
+(un surnom que les membres lui donnent, « Mod », « le robot »…). La shade la
+gère elle-même avec deux actions natives :
+
+- `wake_words.add(word)` : ajoute un mot de réveil sur ce serveur.
+- `wake_words.remove(word)` : en retire un.
+
+**Quand elle s'en sert**
+- **Sur demande** : « on va t'appeler Pixou maintenant », « arrête de répondre
+  quand on dit robot ».
+- **D'elle-même** : quand elle remarque que plusieurs membres différents
+  l'appellent par un surnom (compté localement, sans IA), elle peut l'ajouter
+  et le dire en passant. Si un mot la réveille souvent à tort (elle finit
+  presque toujours par se taire après la porte), elle peut le retirer.
+
+**Garde-fous** (contrôles du code, §7.2, pas du modèle)
+- **Qui peut demander** : ajouter ou retirer sur demande passe par les mêmes
+  droits que configurer la shade (`commanders`, §12). Un membre sans ces
+  droits peut le proposer ; la délégation (§7.7) s'applique.
+- **Validation du mot** : 3 caractères minimum, pas une mention, un lien ou un
+  emoji, pas un mot courant (liste de mots vides par langue), pas le pseudo
+  d'un membre ni le nom d'un autre bot, passé par la modération.
+- **Test de fréquence** : avant d'ajouter, le code regarde combien de messages
+  récents du serveur contiennent ce mot. Trop fréquent → refusé, sinon la
+  shade se réveillerait sans arrêt et coûterait cher (un troll qui fait
+  ajouter « le » ou « ok »).
+- **Plafond** : 10 mots de réveil par serveur (à ajuster).
+- **Ce qu'on ne peut pas retirer** : le nom principal de la shade, la mention
+  `@bot` et la réponse à un de ses messages fonctionnent toujours. Les alias
+  de la fiche ne se retirent que dans la fiche (par son propriétaire), pas
+  serveur par serveur.
+- Un mot de réveil ne fait que **passer la porte** (§4.3) : la shade ne
+  répond pas pour autant à chaque fois.
+- **Traçabilité** : chaque ajout ou retrait est dans `action_runs` et les logs
+  du serveur, annulable, et la liste est visible et modifiable dans `/config`
+  et sur le dashboard.
 
 ### 4.1 bis Aiguillage avec les commandes staff
 
@@ -2107,6 +2147,7 @@ l'API (je n'ai pas lu la documentation officielle).
   "delegation": { "enabled": true, "actions": "all", "approvers": "perms" },  // §7.7
   "block_permission": "moderate_members",  // qui peut bloquer un membre (§8.7)
   "own_key": { "enabled": false, "on_failure": "fallback" },  // clé API du serveur (§14.3)
+  "wake_words": [],                 // mots de réveil propres au serveur (§4.1)
   "voice": "on_demand",             // vocaux transcrits seulement si utile (§4.1 ter)
   "wakeups": { "enabled": true, "max_pending": 20 },  // réveils programmés (§4.2 bis)
   "gifs": { "frequency": "rare", "banks": ["moddy", "guild"] },  // §10.2
