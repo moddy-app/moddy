@@ -1,0 +1,72 @@
+{
+  "description": "tool calls multiple",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Weather in Paris and time in Tokyo?"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Weather for a city",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      },
+      {
+        "name": "get_time",
+        "description": "Current time in a timezone",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tz": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "text": "",
+    "finish_reason": "tool_calls",
+    "tool_calls": [
+      {
+        "id": "call_a",
+        "name": "get_weather",
+        "arguments": {
+          "city": "Paris"
+        },
+        "invalid": false
+      },
+      {
+        "id": "call_b",
+        "name": "get_time",
+        "arguments": {
+          "tz": "Asia/Tokyo"
+        },
+        "invalid": false
+      }
+    ],
+    "usage": {
+      "input_tokens": 80,
+      "output_tokens": 30,
+      "cached_input_tokens": 0
+    }
+  }
+}

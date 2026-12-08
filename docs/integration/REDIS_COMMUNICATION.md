@@ -117,6 +117,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `minibots:status`, `minibots:apps` | Mini-bots process | Per-app health (30 s heartbeat, `silent` after 90 s) and the public app registry (name, modules, web surfaces) read by `/dev minibots` and the backend ([MINIBOTS.md §5](../features/MINIBOTS.md)) |
 | `minibots:ack:{request_id}`, `minibots:transfer:{guild}:{module}` | Mini-bots process / Moddy | Release/query answer (list, TTL 60 s) and transfer lock (`SET NX EX 60`) |
 | `minibots:emojis:{app}`, `minibots:cmdhash:{app}` | Mini-bots process | Source Moddy emoji id of each copied emoji (re-copy when replaced) and the last command-sync fingerprint |
+| `gateway:llm:catalog` | Team / staff tooling (read by Bot, `gateway/llm/catalog.py`) | Optional full LLM catalogue (JSON) overriding `gateway/llm/catalog.json` without a redeploy. Re-read every 60 s; invalid → ignored (logged), the file stays in force ([API_GATEWAY.md](../infra/API_GATEWAY.md) → Neutral LLM layer) |
+| `shades:budget:{guild}:{YYYYMMDD}`, `shades:budget:global:{YYYYMMDD}` | Bot (`gateway/llm/tiers.py`) | Daily AI spend in integer micro-dollars (`INCRBY`), per server and global, UTC day, TTL 48 h. Drives the usage tiers |
+| `shades:tier:{guild}:{YYYYMMDD}` | Bot (`gateway/llm/tiers.py`) | Last usage tier of a server (1–5), for hysteresis. TTL 48 h |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

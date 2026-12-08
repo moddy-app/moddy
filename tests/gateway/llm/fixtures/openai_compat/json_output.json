@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "body": {
+    "id": "x",
+    "object": "chat.completion",
+    "model": "test-model",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"speak\": true}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 30,
+      "completion_tokens": 6,
+      "total_tokens": 36
+    }
+  },
+  "expect_request": {
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "response",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "speak": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

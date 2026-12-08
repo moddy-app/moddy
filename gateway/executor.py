@@ -89,6 +89,7 @@ class GatewayExecutor:
         start = time.monotonic()
         attempts = 0
         tokens = (0, 0, 0)
+        tokens_cached = 0
         error_type: Optional[str] = None
         response_data: Any = None
 
@@ -100,7 +101,7 @@ class GatewayExecutor:
                 provider=spec.provider,
                 operation=spec.operation,
                 circuit_breaker=self._cb,
-                timeout=self._timeout_for(spec.operation),
+                timeout=spec.timeout or self._timeout_for(spec.operation),
             )
 
             tokens = (
@@ -108,6 +109,7 @@ class GatewayExecutor:
                 adapter_result.tokens_completion,
                 adapter_result.tokens_total,
             )
+            tokens_cached = getattr(adapter_result, "tokens_cached", 0) or 0
             response_data = adapter_result.data
 
             # Consume quotas on success, and correct the rate-limit reservation
@@ -138,8 +140,9 @@ class GatewayExecutor:
                     tokens_completion=tokens[1],
                     tokens_total=tokens[2],
                     error_type=error_type,
-                    request_payload=spec.payload,
-                    response_data=response_data,
+                    request_payload=spec.payload if spec.log_content else None,
+                    response_data=response_data if spec.log_content else None,
+                    tokens_cached=tokens_cached,
                 )
             except Exception as log_exc:
                 logger.debug("Logger.record failed: %s", log_exc)

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "_comment": "role + usage tier -> provider:model. Prices are USD per million tokens. EVERY model name and price below is a placeholder marked unverified: check them against the provider's pricing page before the first real use (docs/features/shades/PLAN.md §19). '*' gives one entry for every tier.",
+  "roles": {
+    "gate": {
+      "*": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 200,
+        "supports": {"tools": false, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
+    "turn": {
+      "1": {
+        "provider": "openai", "model": "gpt-4.1-mini",
+        "price_in_per_mtok": 0.40, "price_out_per_mtok": 1.60, "price_cached_in_per_mtok": 0.10,
+        "context_window": 128000, "max_output_tokens": 1500,
+        "supports": {"tools": true, "json": true, "vision": true},
+        "fallback": null, "unverified": true
+      },
+      "2": {
+        "provider": "openai", "model": "gpt-4.1-mini",
+        "price_in_per_mtok": 0.40, "price_out_per_mtok": 1.60, "price_cached_in_per_mtok": 0.10,
+        "context_window": 128000, "max_output_tokens": 1000,
+        "supports": {"tools": true, "json": true, "vision": true},
+        "fallback": null, "unverified": true
+      },
+      "3": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 600,
+        "supports": {"tools": true, "json": true, "vision": true},
+        "fallback": null, "unverified": true
+      },
+      "4": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 400,
+        "supports": {"tools": true, "json": true, "vision": true},
+        "fallback": null, "unverified": true
+      },
+      "5": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 150,
+        "supports": {"tools": true, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
+    "summary": {
+      "*": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 500,
+        "supports": {"tools": false, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
+    "judge": {
+      "*": {
+        "provider": "openai", "model": "gpt-4.1-mini",
+        "price_in_per_mtok": 0.40, "price_out_per_mtok": 1.60, "price_cached_in_per_mtok": 0.10,
+        "context_window": 128000, "max_output_tokens": 300,
+        "supports": {"tools": false, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
+    "moderation": {
+      "*": {
+        "provider": "openai", "model": "omni-moderation-latest",
+        "price_in_per_mtok": 0, "price_out_per_mtok": 0, "price_cached_in_per_mtok": 0,
+        "context_window": 32000, "max_output_tokens": 1,
+        "supports": {"tools": false, "json": false, "vision": true},
+        "fallback": null, "unverified": true
+      }
+    }
+  }
+}

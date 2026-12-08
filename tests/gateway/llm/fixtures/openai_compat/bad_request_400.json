@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Unknown parameter",
+      "code": "unknown_parameter"
+    }
+  }
+}

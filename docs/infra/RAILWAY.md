@@ -252,6 +252,28 @@ l'instant) : recopier la page *Limits* de l'organisation, ou le log
 1000/jour pour le module. Une organisation sans accès reçoit `404` : la
 vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI_DETECTOR.md) §9.
 
+### Shades — couche LLM neutre (`bot.gateway.llm`)
+Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
+- `SHADES_BUDGET_FREE_MICROS` (défaut `20000` = 0,02 $/jour/serveur),
+  `SHADES_BUDGET_PREMIUM_MICROS` (défaut `200000` = 0,20 $), budget IA quotidien
+  d'un serveur en micro-dollars. **Valeurs prudentes provisoires** : l'offre
+  n'est pas décidée (PLAN §14.4, §19).
+- `SHADES_BUDGET_GLOBAL_MICROS` (défaut `20000000` = 20 $/jour, `0` = désactivé)
+  et `SHADES_BUDGET_GLOBAL_SOFT_PCT` (défaut `80`) : dépense totale du jour
+  au-delà de laquelle les serveurs gratuits, puis tous, descendent d'un palier.
+- `SHADES_BUDGET_HARD_CAP_PCT` (défaut `150`) : palier 5 « pause » ;
+  `SHADES_BUDGET_HYSTERESIS_PCT` (défaut `5`).
+- `GATEWAY_LLM_TIMEOUT_GATE` / `_TURN` / `_SUMMARY` / `_MODERATION` / `_JUDGE`
+  (défauts 8 / 45 / 30 / 8 / 20 s) : délai max d'un appel par rôle.
+- `LLM_COMPAT_NAME`, `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` : second
+  fournisseur compatible OpenAI (OpenRouter, vLLM…), désigné par son nom dans
+  `gateway/llm/catalog.json`.
+- `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
+  limites locales du modèle de modération ; gratuité et limites réelles **non
+  vérifiées**.
+- Mémoire : aucune dépendance ajoutée (Pydantic et aiohttp déjà présents, pas
+  de SDK de fournisseur) ; le catalogue validé tient en quelques Ko.
+
 ### SAUCENAO_API_KEY / TRACEMOE_API_KEY
 **Valeur :** clés gratuites SauceNAO et trace.moe. `/sauce` et le menu « Trouver
 la source ». Sans SauceNAO, seule la recherche anime ; sans trace.moe la limite

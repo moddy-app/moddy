@@ -1355,6 +1355,25 @@ shades/brain.py ──► bot.gateway.llm.complete(LLMRequest(role="turn", …))
 - Les fonctionnalités IA existantes (outils texte, automod…) gardent leur
   client actuel ; elles pourront migrer vers la couche neutre plus tard.
 
+**Ce qui est construit (P1-01, 2026-12-08)** — détail dans
+`docs/infra/API_GATEWAY.md` → *Neutral LLM layer* :
+- Pas d'adaptateur `adapters/openai` séparé pour la couche neutre : les
+  opérations `llm_complete` / `llm_moderate` sont écrites une fois (mixin
+  `OpenAICompatLLMOps`, `gateway/adapters/openai_compat.py`) et ajoutées à
+  l'adaptateur OpenAI **existant**, qui garde son nom de fournisseur `openai`
+  — donc les limites de débit du compte OpenAI et son disjoncteur. Le même
+  code sert un second fournisseur compatible (`OpenAICompatAdapter`, nom et
+  URL de base par variables d'environnement). Anthropic, Mistral… restent à
+  écrire quand le fournisseur sera choisi (§19).
+- Rôles du catalogue : `gate`, `turn`, `summary`, `judge`, `moderation`
+  (`embed` n'y est pas encore : les embeddings passent toujours par
+  `AIClient.embed`).
+- **Tous les modèles et prix du catalogue livré sont provisoires**
+  (`"unverified": true`) ; gratuité et limites d'`omni-moderation` non vérifiées.
+- Le repli (`fallback`) est facturé aux prix de l'entrée principale (une seule
+  grille de prix par entrée).
+- Aucun contenu de conversation dans le webhook staff (`CallSpec.log_content`).
+
 ### 5.4 Paliers d'usage : baisser la qualité plutôt que couper
 
 Chaque serveur a un **budget** (selon son offre, §14.4) mesuré en coût, pas en
@@ -1379,6 +1398,18 @@ au lieu de s'arrêter net :
 - Un serveur qui utilise **sa propre clé** (§14.3) n'est pas soumis aux
   paliers de Moddy, seulement aux limites de son fournisseur.
 - Le palier courant est visible dans `/config` et dans `/dev shades inspect`.
+
+**Ce qui est construit (P1-01)** : seuils 60 / 85 / 100 % ; le palier 5
+(pause) est atteint seulement par le **plafond dur du serveur**
+(`SHADES_BUDGET_HARD_CAP_PCT`, 150 % par défaut), jamais par la pression
+globale (qui s'arrête au palier 4). Pression globale : au-delà de 80 % du
+budget global du jour, les serveurs gratuits descendent d'un palier ; au-delà
+de 100 %, tout le monde. Hystérésis de 5 points ; dernier palier mémorisé
+dans `shades:tier:{guild}:{jour}`. Redis indisponible → palier 3. Les rôles
+de sécurité ne consultent pas le palier, mais **leur coût compte quand même
+dans le budget du serveur** (comme le demandait la fiche) — à valider : cela
+peut faire baisser le palier de la conversation à cause des appels de
+sécurité. Budgets par défaut provisoires (0,02 $ / 0,20 $ par jour).
 
 #### Quotas fixés par le serveur : par membre, par rôle, par groupe
 
@@ -3231,6 +3262,10 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
 14. Paiement à la consommation (§14.5) : tarif, minimum de recharge,
     expiration, remboursement, accès des crédits seuls aux shades
     personnalisées.
+15. Couche LLM (P1-01) : vrais modèles et prix du catalogue (tout est
+    provisoire), budgets quotidiens gratuit / premium / global, et si le coût
+    des appels de sécurité (modération, juge) doit compter dans le budget du
+    serveur (aujourd'hui oui).
 
 ## Références
 

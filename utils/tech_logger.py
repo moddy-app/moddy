@@ -725,6 +725,12 @@ class TechLogger:
                     f"**Tokens** `{tokens_total}`"
                     + (f" • **Cost** `${cost:.6f}`" if cost else "")
                 )
+            if entry.get("llm_role"):
+                # Neutral LLM layer (gateway/llm/): role + usage tier, never content.
+                llm_line = f"**Role** `{entry['llm_role']}` • **Tier** `{entry.get('llm_tier')}`"
+                if entry.get("tokens_cached"):
+                    llm_line += f" • **Cached** `{entry['tokens_cached']}`"
+                lines.append(llm_line)
             if guild_id:
                 lines.append(f"**Guild** `{guild_id}`")
             if user_id:

@@ -201,7 +201,37 @@ def _default_model_rate_limits() -> Dict[Tuple[str, str], List[RateRule]]:
         ("urlscan", "result"): _urlscan_result_rules(),
         # Office documents / ebooks conversion (/convert, cloud path only).
         ("cloudconvert", "convert"): _cloudconvert_rules(),
+        # Neutral LLM layer — moderation (Shades input/output). OpenAI announces
+        # the moderation endpoint as free; its price and limits are NOT verified
+        # (PLAN §8.3), so the caps stay prudent. Raise them from the console.
+        ("openai", "omni-moderation-latest"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("OPENAI_MODERATION_RPM", 100)),
+            RateRule("rpd", UNIT_REQUESTS, DAY, _int_env("OPENAI_MODERATION_RPD", 20_000)),
+        ],
     }
+
+
+# Neutral LLM layer: maximum duration of ONE provider call, per catalogue role
+# (seconds). The gate must answer fast; a full turn may take longer.
+_DEFAULT_LLM_TIMEOUTS = {
+    "gate": 8.0,
+    "turn": 45.0,
+    "summary": 30.0,
+    "moderation": 8.0,
+    "judge": 20.0,
+}
+
+
+def _llm_timeouts_from_env() -> Dict[str, float]:
+    out = dict(_DEFAULT_LLM_TIMEOUTS)
+    for role in list(out):
+        raw = os.environ.get(f"GATEWAY_LLM_TIMEOUT_{role.upper()}")
+        if raw:
+            try:
+                out[role] = float(raw)
+            except ValueError:
+                pass
+    return out
 
 
 @dataclass
@@ -251,6 +281,23 @@ class GatewayConfig:
         default_factory=_default_model_rate_limits
     )
 
+    # ---- Neutral LLM layer (gateway/llm/, bot.gateway.llm) ----
+    llm_timeouts: Dict[str, float] = field(default_factory=lambda: dict(_DEFAULT_LLM_TIMEOUTS))
+    # Daily AI budget per server, in micro-dollars (1 USD = 1_000_000). The
+    # offer is not decided yet (PLAN §14.4, §19): prudent placeholders.
+    llm_budget_free_micros: int = 20_000          # 0.02 USD / server / day
+    llm_budget_premium_micros: int = 200_000      # 0.20 USD / server / day
+    # Moddy's total AI spend of the day above which tiers drop (0 = off).
+    llm_global_budget_micros: int = 20_000_000    # 20 USD / day
+    llm_global_soft_pct: int = 80
+    llm_hard_cap_pct: int = 150                   # pause tier, % of the server budget
+    llm_hysteresis_pct: int = 5
+    # Optional second OpenAI-compatible provider (OpenRouter, vLLM, …).
+    # The catalogue refers to it by `llm_compat_name`.
+    llm_compat_name: Optional[str] = None
+    llm_compat_base_url: Optional[str] = None
+    llm_compat_api_key: Optional[str] = None
+
     # Cost estimates (USD per 1M tokens)
     cost_table: dict = field(default_factory=lambda: {
         ("openai", "text-embedding-3-small", "input"): 0.02,
@@ -287,4 +334,14 @@ class GatewayConfig:
             retry_base_delay=float(os.environ.get("GATEWAY_RETRY_BASE_DELAY", "0.5")),
             cb_failure_threshold=int(os.environ.get("GATEWAY_CB_FAILURE_THRESHOLD", "5")),
             cb_cooldown=float(os.environ.get("GATEWAY_CB_COOLDOWN", "60")),
+            llm_timeouts=_llm_timeouts_from_env(),
+            llm_budget_free_micros=_int_env("SHADES_BUDGET_FREE_MICROS", 20_000),
+            llm_budget_premium_micros=_int_env("SHADES_BUDGET_PREMIUM_MICROS", 200_000),
+            llm_global_budget_micros=_int_env("SHADES_BUDGET_GLOBAL_MICROS", 20_000_000),
+            llm_global_soft_pct=_int_env("SHADES_BUDGET_GLOBAL_SOFT_PCT", 80),
+            llm_hard_cap_pct=_int_env("SHADES_BUDGET_HARD_CAP_PCT", 150),
+            llm_hysteresis_pct=_int_env("SHADES_BUDGET_HYSTERESIS_PCT", 5),
+            llm_compat_name=os.environ.get("LLM_COMPAT_NAME") or None,
+            llm_compat_base_url=os.environ.get("LLM_COMPAT_BASE_URL") or None,
+            llm_compat_api_key=os.environ.get("LLM_COMPAT_API_KEY") or None,
         )

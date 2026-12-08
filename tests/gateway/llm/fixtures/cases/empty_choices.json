@@ -1,0 +1,20 @@
+{
+  "description": "empty choices",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  },
+  "expect": {
+    "error": "ProviderError",
+    "status": 502
+  }
+}

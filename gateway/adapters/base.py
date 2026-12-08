@@ -7,6 +7,7 @@ class AdapterResult:
     """Normalized result from any provider call."""
     __slots__ = (
         "data", "tokens_prompt", "tokens_completion", "tokens_total", "rate_cost",
+        "tokens_cached",
     )
 
     def __init__(
@@ -16,11 +17,14 @@ class AdapterResult:
         tokens_completion: int = 0,
         tokens_total: int = 0,
         rate_cost: Any = None,
+        tokens_cached: int = 0,
     ):
         self.data = data
         self.tokens_prompt = tokens_prompt
         self.tokens_completion = tokens_completion
         self.tokens_total = tokens_total
+        # Part of tokens_prompt served by the provider's prompt cache (0 if unknown).
+        self.tokens_cached = tokens_cached
         # Real cost of the call per rate-limit unit, when the provider reports
         # it (e.g. the exact audio duration). The executor reconciles the
         # reservation taken before the call with this. None = estimate was final.

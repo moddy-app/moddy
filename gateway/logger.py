@@ -23,9 +23,25 @@ def _estimate_cost(
     model: Optional[str],
     tokens_prompt: int,
     tokens_completion: int,
+    pricing: Optional[dict] = None,
+    tokens_cached: int = 0,
 ) -> Optional[float]:
     if not model:
         return None
+    if pricing:
+        # Neutral LLM layer: the catalogue's prices travel on the call
+        # (integer micro-dollars per million tokens), cached tokens included.
+        try:
+            cached = max(0, min(tokens_cached, tokens_prompt))
+            micros_x_mtok = (
+                (tokens_prompt - cached) * int(pricing.get("in", 0))
+                + cached * int(pricing.get("cached_in", 0))
+                + tokens_completion * int(pricing.get("out", 0))
+            )
+            micros = -(-micros_x_mtok // 1_000_000)
+            return round(micros / 1_000_000, 8) if micros > 0 else None
+        except (TypeError, ValueError):
+            return None
     total = 0.0
     in_key = (provider, model, "input")
     out_key = (provider, model, "output")
@@ -93,6 +109,7 @@ class GatewayLogger:
         error_type: Optional[str] = None,
         request_payload: Optional[dict] = None,
         response_data: Any = None,
+        tokens_cached: int = 0,
     ) -> None:
         """Buffer a log entry and fire the staff webhook.
 
@@ -102,7 +119,8 @@ class GatewayLogger:
         table to keep those lean.
         """
         cost = _estimate_cost(
-            self._config, spec.provider, spec.model, tokens_prompt, tokens_completion
+            self._config, spec.provider, spec.model, tokens_prompt, tokens_completion,
+            pricing=spec.metadata.get("pricing"), tokens_cached=tokens_cached,
         )
         entry = {
             "correlation_id": spec.correlation_id,
@@ -126,6 +144,15 @@ class GatewayLogger:
             "estimated_cost": cost,
             "ts": datetime.now(timezone.utc).isoformat(),
         }
+        # Neutral LLM layer: role, usage tier, catalogue version and cached
+        # tokens (webhook + Redis buffer; the api_calls row keeps role via
+        # call_type "llm_<role>"). Never message content.
+        if spec.metadata.get("llm_role"):
+            entry["llm_role"] = spec.metadata.get("llm_role")
+            entry["llm_tier"] = spec.metadata.get("tier")
+            entry["llm_feature"] = spec.metadata.get("feature")
+            entry["catalog_version"] = spec.metadata.get("catalog_version")
+            entry["tokens_cached"] = tokens_cached
 
         self._count(entry)
 

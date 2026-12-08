@@ -189,14 +189,16 @@ Dataclasses ou modèles Pydantic 2 (`pydantic==2.9.2` est déjà dans
 
 ## 7. Critères de « terminé »
 
-- [ ] `bot.gateway.llm.complete()` et `.moderate()` fonctionnent avec le
+- [x] `bot.gateway.llm.complete()` et `.moderate()` fonctionnent avec le
       premier adaptateur, testés sans réseau.
-- [ ] Aucun SDK de fournisseur ajouté ; aucune dépendance lourde.
-- [ ] Les fonctionnalités IA existantes ne changent pas (tests verts).
-- [ ] Coût en micro-dollars, budget par serveur, paliers avec hystérésis.
-- [ ] Toute panne (Redis, fournisseur) se traduit par une erreur typée ou un
+- [x] Aucun SDK de fournisseur ajouté ; aucune dépendance lourde.
+- [x] Les fonctionnalités IA existantes ne changent pas (tests verts).
+- [x] Coût en micro-dollars, budget par serveur, paliers avec hystérésis.
+- [x] Toute panne (Redis, fournisseur) se traduit par une erreur typée ou un
       palier prudent, jamais par un crash.
-- [ ] `python3 -m pytest -q` vert.
+- [ ] `python3 -m pytest -q` vert — **sauf 1 échec préexistant hors Shades**
+      (`tests/test_translate_button.py::TestDefaultEnabled`, aussi sur `main`,
+      voir le compte rendu). Toute la suite Shades / gateway passe.
 
 ## 8. Documentation à mettre à jour
 

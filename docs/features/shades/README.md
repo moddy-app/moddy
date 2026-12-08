@@ -160,7 +160,7 @@ session (avec le lien vers le compte rendu).
 
 | Session | Sujet | Dépend de | Statut | Compte rendu |
 |---|---|---|---|---|
-| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | — | à faire | |
+| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | — | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-01-gateway-llm.md) |
 | [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | P1-01 | à faire | |
 | [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | P1-02 | à faire | |
 | [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | P1-03 | à faire | |

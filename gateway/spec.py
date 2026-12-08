@@ -57,3 +57,11 @@ class CallSpec:
     # Binary body (audio file, …). Deliberately kept OUT of `payload` because
     # `payload` is forwarded verbatim to the staff webhook log as JSON.
     binary: Optional[bytes] = None
+
+    # Per-call timeout (seconds). None = the operation's default from
+    # GatewayConfig. The LLM layer sets it per role (the gate must answer fast).
+    timeout: Optional[float] = None
+
+    # False = the staff webhook gets no prompt / response attachment. The LLM
+    # layer always sets False: conversation content never goes to that channel.
+    log_content: bool = True

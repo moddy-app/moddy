@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "The response was filtered",
+      "type": "invalid_request_error",
+      "code": "content_filter"
+    }
+  }
+}

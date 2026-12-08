@@ -350,8 +350,14 @@ moddy/
 │   ├── resilience.py          #   CircuitBreaker + retry/backoff
 │   ├── logger.py              #   Buffered PG logging + staff webhook per call
 │   ├── executor.py            #   GatewayExecutor (single execution path)
+│   ├── llm/                   #   Neutral LLM layer (Shades): role + tier → provider:model
+│   │   ├── types.py           #     LLMRequest / LLMResponse / ToolCall / Usage (Pydantic, pure)
+│   │   ├── catalog.py + catalog.json # Catalogue, strict validation, costs in µ$, Redis override
+│   │   ├── tiers.py           #     Usage tiers (pure, hysteresis) + daily budget in Redis
+│   │   └── openai_wire.py     #     Chat Completions / moderations ⇄ neutral types (pure)
 │   ├── adapters/              #   Provider adapters
-│   │   ├── openai.py          #     embed + chat + vision + content_provenance (C2PA/SynthID)
+│   │   ├── openai.py          #     embed + chat + vision + content_provenance (C2PA/SynthID) + llm_complete/llm_moderate
+│   │   ├── openai_compat.py   #     LLM ops mixin + any OpenAI-compatible endpoint (LLM_COMPAT_*)
 │   │   ├── deepl.py           #     translate
 │   │   ├── groq.py            #     transcribe (whisper-large-v3-turbo)
 │   │   ├── google_vision.py   #     SafeSearch + document OCR (monthly free tier)
@@ -360,6 +366,7 @@ moddy/
 │   │   └── cloudconvert.py    #     /convert (office documents, ebooks)
 │   └── clients/               #   High-level clients
 │       ├── ai.py              #     bot.gateway.ai
+│       ├── llm.py             #     bot.gateway.llm (complete, moderate, tier_state, fallback, telemetry hook)
 │       ├── translation.py     #     bot.gateway.translation
 │       ├── transcription.py   #     bot.gateway.transcription
 │       ├── vision.py          #     bot.gateway.vision
@@ -426,6 +433,8 @@ moddy/
     ├── internal_api/          #   pytest suite for the internal API routes
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
+    │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
+    │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -776,7 +785,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/infra/` — Railway, API gateway, database, stats, health and technical logs.
 | Document | When to Read |
 |---|---|
-| [docs/infra/API_GATEWAY.md](docs/infra/API_GATEWAY.md) | API Gateway — all external API calls (OpenAI, DeepL, Groq, Google Vision), quotas, provider rate limits (incl. calendar-month fail-closed), resilience, logging |
+| [docs/infra/API_GATEWAY.md](docs/infra/API_GATEWAY.md) | API Gateway — all external API calls (OpenAI, DeepL, Groq, Google Vision), quotas, provider rate limits (incl. calendar-month fail-closed), resilience, logging, **neutral LLM layer** (`bot.gateway.llm`: roles, catalogue, usage tiers, adding a provider) |
 | [docs/infra/DATABASE.md](docs/infra/DATABASE.md) | Database schema, queries, repository pattern |
 | [docs/infra/HEALTH_MONITOR.md](docs/infra/HEALTH_MONITOR.md) | **Health Monitor heartbeats** — dead man's switch push to `moddy-health-monitor` (`HM_URL`/`HM_INGEST_TOKEN`) and the Better Stack cron ping (`BETTERSTACK_HEARTBEAT_URL`) |
 | [docs/infra/RAILWAY.md](docs/infra/RAILWAY.md) | Environment variables, deployment, troubleshooting, **memory footprint & Railway cost** |

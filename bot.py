@@ -1356,6 +1356,15 @@ class ModdyBot(ModdyFrameworkBot):
                 tech_logger=getattr(self, "tech_logger", None),
                 stats=self.stats,
             )
+            # Usage tiers of the neutral LLM layer depend on the server's
+            # offer; the gateway has no bot, so the bot hands it the lookup.
+            if self.gateway.llm is not None:
+                from utils.subscription import is_guild_premium
+
+                async def _premium(guild_id: int) -> bool:
+                    return await is_guild_premium(self, guild_id)
+
+                self.gateway.llm.set_premium_resolver(_premium)
             logger.info("API gateway ready")
         await self._boot_stage("api gateway", _gateway())
 

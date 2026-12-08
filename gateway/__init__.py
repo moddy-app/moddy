@@ -109,6 +109,8 @@ class Gateway:
         self.urlscan = None
         self.cloudconvert = None
         self.provenance = None
+        # Neutral LLM layer (gateway/llm/): None when the catalogue is invalid.
+        self.llm = None
 
     def rebind(self, redis=None, pool=None) -> None:
         """Hand the gateway a Redis client / DB pool that came up after start().
@@ -118,6 +120,9 @@ class Gateway:
         recovers, the bot calls this so they use it again. A no-op before
         start() or for an argument left as None.
         """
+        llm = getattr(self, "llm", None)
+        if redis is not None and llm is not None:
+            llm.set_redis(redis)
         for component in (self._quota, self._ratelimiter, self._gw_logger):
             if component is None:
                 continue
@@ -250,6 +255,22 @@ class Gateway:
                 _log.error("CloudConvert adapter failed to start: %s", exc)
         else:
             _log.warning("CLOUDCONVERT_API_KEY not set — CloudConvert adapter disabled")
+        # Optional second OpenAI-compatible provider for the neutral LLM layer
+        # (OpenRouter, vLLM, …), referred to by name in gateway/llm/catalog.json.
+        if self.config.llm_compat_name and self.config.llm_compat_base_url:
+            from .adapters.openai_compat import OpenAICompatAdapter
+            name = self.config.llm_compat_name
+            if name in self._adapters:
+                _log.error("LLM_COMPAT_NAME %r collides with an existing adapter — ignored", name)
+            else:
+                try:
+                    adapter = OpenAICompatAdapter(
+                        name, self.config.llm_compat_api_key, self.config.llm_compat_base_url
+                    )
+                    await adapter.start()
+                    self._adapters[name] = adapter
+                except Exception as exc:
+                    _log.error("OpenAI-compatible adapter %r failed to start: %s", name, exc)
 
         self._executor = GatewayExecutor(
             adapters=self._adapters,
@@ -271,6 +292,7 @@ class Gateway:
         self.cloudconvert = CloudConvertClient(self._executor)
         # OpenAI's C2PA + SynthID check (AI detector). Same OpenAI adapter.
         self.provenance = ProvenanceClient(self._executor)
+        self.llm = self._build_llm_client(redis)
 
         self._gw_logger.start()
         self._started = True
@@ -278,6 +300,45 @@ class Gateway:
             "Gateway started — adapters: %s",
             list(self._adapters) or ["none"],
         )
+
+    def _build_llm_client(self, redis):
+        """The neutral LLM client, or None (logged) if the catalogue is invalid."""
+        from .clients.llm import LLMClient
+        from .llm.catalog import CatalogError, CatalogStore, load_file
+        from .llm.tiers import BudgetTracker
+
+        try:
+            catalog = load_file()
+        except CatalogError as exc:
+            _log.error("LLM catalogue invalid — bot.gateway.llm disabled: %s", exc)
+            return None
+        cfg = self.config
+        budget = BudgetTracker(
+            redis,
+            free_budget_micros=cfg.llm_budget_free_micros,
+            premium_budget_micros=cfg.llm_budget_premium_micros,
+            global_budget_micros=cfg.llm_global_budget_micros,
+            hard_cap_pct=cfg.llm_hard_cap_pct,
+            hysteresis_pct=cfg.llm_hysteresis_pct,
+            global_soft_pct=cfg.llm_global_soft_pct,
+        )
+        return LLMClient(
+            self._executor,
+            CatalogStore(redis, catalog),
+            budget,
+            has_provider=lambda name: name in self._adapters,
+            timeouts=cfg.llm_timeouts,
+        )
+
+    def llm_available(self) -> bool:
+        """The neutral LLM layer is up: valid catalogue and at least one of its providers configured."""
+        if self.llm is None:
+            return False
+        try:
+            providers = {e.provider for e in self.llm._catalog.current.entries()}
+        except Exception:
+            return False
+        return any(p in self._adapters for p in providers)
 
     async def stop(self) -> None:
         if self._gw_logger:

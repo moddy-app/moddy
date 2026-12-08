@@ -468,6 +468,162 @@ except (APIUnavailableError, GatewayError):
 | `GATEWAY_TIMEOUT_SEARCH` | `25` | SauceNAO / trace.moe / VirusTotal / urlscan submit timeout (seconds) |
 | `GATEWAY_TIMEOUT_SCAN` | `60` | urlscan result (the adapter polls up to ~40 s inside one call) |
 | `GATEWAY_TIMEOUT_CONVERT` | `120` | CloudConvert job (import + convert + export, polled) |
+| `GATEWAY_LLM_TIMEOUT_<ROLE>` | gate `8`, turn `45`, summary `30`, moderation `8`, judge `20` | Neutral LLM layer: max duration of one provider call, per catalogue role (seconds) |
+| `SHADES_BUDGET_FREE_MICROS` | `20000` | Daily AI budget of a free server, micro-dollars (0.02 USD). Placeholder: the offer is not decided |
+| `SHADES_BUDGET_PREMIUM_MICROS` | `200000` | Daily AI budget of a premium server, micro-dollars (0.20 USD). Placeholder |
+| `SHADES_BUDGET_GLOBAL_MICROS` | `20000000` | Moddy's total AI spend of the day above which every server drops a tier (20 USD; `0` = off) |
+| `SHADES_BUDGET_GLOBAL_SOFT_PCT` | `80` | % of the global budget at which **free** servers drop a tier |
+| `SHADES_BUDGET_HARD_CAP_PCT` | `150` | % of a server's budget at which it reaches tier 5 (pause) |
+| `SHADES_BUDGET_HYSTERESIS_PCT` | `5` | Points under a threshold before a server climbs back to a better tier |
+| `LLM_COMPAT_NAME` / `LLM_COMPAT_BASE_URL` / `LLM_COMPAT_API_KEY` | — | Optional second OpenAI-compatible provider (OpenRouter, vLLM, Ollama…), referred to by `LLM_COMPAT_NAME` in the LLM catalogue |
+| `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` | `100` / `20000` | `omni-moderation-latest` local caps (price and real limits **not verified**) |
+
+---
+
+## Neutral LLM layer (`bot.gateway.llm`)
+
+> Built for **Shades** (docs/features/shades/PLAN.md §5.3, §5.4). Existing AI
+> features (text tools, automod, OCR, AI detector…) keep `bot.gateway.ai`
+> (`AIClient`) unchanged.
+
+The caller asks for a **role**, never a model. The gateway picks the provider
+and model from a catalogue, according to the server's **usage tier**, runs the
+call through the usual executor (quota, provider rate limit, retries, circuit
+breaker, logs), computes its exact cost and adds it to the server's daily
+budget.
+
+```python
+from gateway.llm import LLMRequest, LLMMessage, ToolSpec
+
+resp = await bot.gateway.llm.complete(LLMRequest(
+    role="turn",                       # gate | turn | summary | judge
+    messages=[LLMMessage(role="system", content=prefix),
+              LLMMessage(role="user", content=text)],
+    tools=[ToolSpec(name="react", description="…", parameters={...})],  # JSON Schema
+    response_format="text",            # or "json" (+ json_schema)
+    max_output_tokens=400,             # capped by the catalogue entry
+    cache_hint="shade:moddy:v1",       # stable prefix id (OpenAI prompt_cache_key)
+    guild_id=guild.id, user_id=member.id,
+    correlation_id=turn_id,            # generated if absent
+    feature="shades",
+))
+resp.text, resp.tool_calls            # ToolCall(id, name, arguments: dict, invalid, error)
+resp.usage                            # input / output / cached_input tokens
+resp.cost_micros, resp.tier, resp.provider, resp.model, resp.catalog_version
+resp.finish_reason                    # stop | length | tool_calls | content_filter | error
+
+verdict = await bot.gateway.llm.moderate(text, guild_id=guild.id, correlation_id=turn_id)
+verdict.flagged, verdict.categories   # category -> score
+
+state = await bot.gateway.llm.tier_state(guild.id)   # /config, /dev shades inspect
+state.tier, state.spent_micros, state.budget_micros, state.global_pressure
+
+bot.gateway.llm_available()           # valid catalogue + one of its providers configured
+```
+
+### Files
+
+| File | Role |
+|---|---|
+| `gateway/llm/types.py` | `LLMRequest`, `LLMMessage`, `ToolSpec`, `ToolCall`, `Usage`, `LLMResponse`, `ModerationVerdict`, `LLMCallRecord` (Pydantic 2, pure) |
+| `gateway/llm/catalog.json` | The catalogue shipped with the code |
+| `gateway/llm/catalog.py` | Strict validation, `resolve(role, tier)`, `estimate_cost`, `CatalogStore` (Redis override) |
+| `gateway/llm/tiers.py` | `compute_tier` (pure, hysteresis), global pressure, `BudgetTracker` (Redis) |
+| `gateway/llm/openai_wire.py` | Chat Completions / moderations wire format ⇄ neutral types (pure) |
+| `gateway/adapters/openai_compat.py` | `llm_complete` / `llm_moderate` operations (mixin) + `OpenAICompatAdapter` |
+| `gateway/clients/llm.py` | `LLMClient` = `bot.gateway.llm` |
+
+### Catalogue
+
+`(role, tier) → {provider, model, price_in_per_mtok, price_out_per_mtok,
+price_cached_in_per_mtok, context_window, max_output_tokens, supports:{tools,
+json, vision}, fallback: {provider, model} | null, unverified}`. Prices are USD
+per million tokens in the JSON and become integer **micro-dollars** at load;
+every cost is an integer number of micro-dollars, rounded up. `"*"` gives one
+entry for every tier.
+
+- **Validation** at load: unknown role, missing tier, missing field, negative
+  price, wrong schema → `CatalogError`. An invalid shipped file disables
+  `bot.gateway.llm` (error logged); a test keeps the file valid.
+- **Safety roles** (`moderation`, `judge`) must use the same model at every
+  tier — a catalogue that degrades them is refused. They also skip the tier
+  lookup at call time.
+- **Version** = first 12 hex chars of the SHA-256 of the canonical JSON;
+  recorded on every call (`catalog_version`).
+- **Override without redeploy**: put a full catalogue (same JSON) in the Redis
+  key `gateway:llm:catalog`. Re-read at most every 60 s; invalid → ignored with
+  an error log, the file stays in force; key deleted → back to the file.
+- **Every model name and price shipped is a placeholder** (`"unverified": true`):
+  check them against the provider's pricing page before real use.
+
+### Usage tiers
+
+| Tier | Spend vs the server's daily budget |
+|---|---|
+| 1 full | < 60 % |
+| 2 economy | 60–85 % |
+| 3 sober | 85–100 % |
+| 4 minimum | ≥ 100 % |
+| 5 pause | ≥ hard cap (`SHADES_BUDGET_HARD_CAP_PCT`, 150 %) |
+
+- Budget: `SHADES_BUDGET_FREE_MICROS` or `SHADES_BUDGET_PREMIUM_MICROS`
+  (premium via `utils.subscription.is_guild_premium`, handed to the gateway by
+  `bot.py`; a failing lookup counts as free).
+- Hysteresis: a server climbs back to a better tier only once it is
+  `SHADES_BUDGET_HYSTERESIS_PCT` points under that tier's threshold. The last
+  tier is kept in `shades:tier:{guild}:{day}`.
+- Global pressure: past `SHADES_BUDGET_GLOBAL_SOFT_PCT` of
+  `SHADES_BUDGET_GLOBAL_MICROS`, free servers drop one tier; past 100 %,
+  premium too. Global pressure never pushes a server into pause (max tier 4).
+- Days are UTC like the quota counters; keys expire after 48 h.
+- Redis missing or failing → tier 3, warning logged, never an exception.
+- `tier_override` on the request forces a tier (staff tools, evaluation).
+
+### Calls
+
+- Operations `llm_complete` and `llm_moderate`; `call_type` / quota type
+  `llm_<role>` (`QuotaTarget.guild(guild_id, …)`, or global without a guild).
+- Timeout per role (`GATEWAY_LLM_TIMEOUT_<ROLE>`), carried by
+  `CallSpec.timeout`.
+- **Fallback**: when the provider is down (circuit open, or retries exhausted
+  on timeout / 429 / 5xx) or not configured, and the entry has a `fallback`,
+  the call is replayed once on it (`resp.fallback_used`). The fallback is
+  billed at the primary entry's prices. 4xx errors never fall back.
+- Errors: 429 → `RateLimitError`; 5xx, connection error, unreadable 2xx body →
+  `ProviderError` 5xx (retried); a 4xx content refusal → a normal response with
+  `finish_reason="content_filter"`; other 4xx → `ProviderError` (not retried);
+  timeout → `GatewayTimeoutError`. Unknown role, missing provider, tools sent to
+  a model without tools → `ConfigurationError`.
+- Invalid tool-call JSON from the model never raises: the `ToolCall` comes
+  back with `invalid=True`, `raw_arguments`, `error`.
+
+### Logging
+
+`CallSpec.log_content=False` on every LLM call: the staff webhook shows the
+call card (role, tier, cached tokens, cost, guild, CID) but **no prompt or
+response attachment**. The `api_calls` row records role through `call_type`;
+`estimated_cost` comes from the catalogue prices carried in
+`metadata["pricing"]` (cached tokens included). API keys are never logged.
+
+**Telemetry hook**: `bot.gateway.llm.set_telemetry_hook(fn)` — `fn(LLMCallRecord)`
+is called after every call (success or failure), metadata only. An exception
+in the hook is caught and logged. P1-09 plugs the spans there.
+
+### Adding an LLM provider
+
+1. OpenAI-compatible server: no code — set `LLM_COMPAT_NAME`,
+   `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` and reference the name as
+   `provider` in the catalogue.
+2. Other wire format: write `gateway/adapters/<provider>.py` handling the
+   `llm_complete` / `llm_moderate` operations (input `spec.payload["request"]`,
+   an `LLMRequest` dump, and `spec.payload["max_output_tokens"]`; output a
+   `ProviderReply` / `ModerationVerdict` in `AdapterResult.data`, with
+   `tokens_cached`), map errors to the typed ones above, register it in
+   `Gateway.start()`.
+3. Add `tests/gateway/llm/fixtures/<provider>/<case>.json` for every case in
+   `fixtures/cases/` and a contract test like
+   `tests/gateway/llm/test_openai_compat_contract.py`.
+4. Point catalogue entries at it — after the evaluation set passes.
 
 ---
 
