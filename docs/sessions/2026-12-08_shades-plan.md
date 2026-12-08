@@ -120,3 +120,41 @@
   short outputs, local fixes before regeneration, batched memory), plus
   servers' own API keys (AES-GCM at rest, never logged, fallback, safety still
   on Moddy).
+
+## Tenth pass (same day)
+- §4.1 bis staff-command routing: one shared check (`staff/framework/routing.py`)
+  — staff syntax + existing command + staff author → staff command; staff
+  author + unknown command → usual "unknown command"; everything else → the
+  shade if enabled. Other modules ignore the shade's own messages.
+- §4.1 ter perception: text (channels, forums, threads, voice/stage text
+  chats); voice messages transcribed only when relevant, never systematically;
+  images planned, not analysed at first. Message Content intent already granted.
+- §4.2 bis self-scheduled wake-ups (`wakeup.schedule` in N minutes / at a
+  time): normal gate on wake, permissions re-checked at wake time, limits,
+  auto-cancel, `shade_wakeups` swept by a single loop.
+- §5.1 all internal instructions in English (prompts, charter, built-in
+  skills, judge/moderation prompts); the shade speaks the 5 locales; linter
+  tic lists per language; jokes translated via DeepL and cached.
+- §5.5 skills owned by the bot and stored in DB (built-ins synced at startup).
+- §7 bis common charter: `shades/charter.md` (English, versioned, rule ids,
+  enforced-by column, eval cases per rule, public translated version, server
+  rules can only be stricter), priority order, first draft of 16 red lines and
+  11 conduct rules — to be reviewed with Jules.
+- §8.9 external guardrail detectors behind a neutral gateway layer
+  (`gateway/guard/`, adapters for Bedrock ApplyGuardrail, Azure Prompt
+  Shields, OpenAI moderation, local Prompt Guard…): called only after the
+  gate, on third-party content, on output and on memory writes; verdicts feed
+  the tolerance scale (isolated hit → no block; repeated → the shade stops the
+  conversation; signs of success → stop + alert the Moddy team); observation
+  mode first, dedicated eval set, fail-restricted, never degraded by tiers,
+  never on a server's own key. Bedrock pricing for standalone prompt-attack
+  checks is unclear (sources disagree) — to verify.
+- §9.6 retention (a few days in DB, longer if flagged, then compressed archive
+  in a Moddy Discord server + minimal index for erasure); §9.7 member opt-out
+  and Shades-only GDPR erasure, everything else redirected to support.
+- §10.1 server emojis (small most-used subset, used when meaningful); §10.2 GIF
+  bank (Moddy + server, English tags, moderated, stable hosting, chosen by code).
+- §14 bis scalability and clean code (stateless + Redis, O(1) hot path, bounded
+  queues, per-guild isolation, pure cores, registries, typed versioned
+  contracts, tests, correlation ids, feature flags).
+- Prompt/charter/model versions recorded per turn; eval gate on catalogue changes.
