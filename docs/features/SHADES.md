@@ -735,8 +735,11 @@ Le naturel vient de **ce qu'elle dit** (§3.2), pas d'une mise en scène.
 - Un long propos peut être découpé en deux ou trois messages courts.
 - **Indicateur de frappe réel** : « en train d'écrire » s'affiche
   **uniquement pendant que l'IA réfléchit ou écrit vraiment** (tour en cours,
-  génération), et s'arrête dès que la réponse part ou que la shade décide de
-  se taire. Jamais affiché pour faire attendre, jamais prolongé après coup.
+  génération) : il est relancé tant que le tour travaille, et plus du tout
+  dès que la réponse part ou que la shade décide de se taire. Jamais affiché
+  pour faire attendre. Limite Discord : l'indicateur dure environ 10 s ou
+  jusqu'à l'envoi d'un message, et aucune API ne permet de l'arrêter ; si la
+  shade se tait, il peut donc rester visible quelques secondes au plus.
   Il n'apparaît pas pendant la porte (§4.3) : seulement une fois qu'un tour
   complet est lancé, sinon il s'afficherait pour des messages auxquels elle
   ne répondra pas.
