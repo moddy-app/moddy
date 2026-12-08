@@ -166,3 +166,7 @@
   the shade answers as soon as its reply is ready, at any hour; naturalness
   comes from what it says. Server "quiet hours" for initiatives are kept (a
   server choice, not an imitation).
+- Follow-up: the typing indicator stays, shown only while a full turn is
+  actually thinking/generating (never during the gate, never simulated or
+  prolonged). Quiet hours apply to initiatives only; a shade that is called
+  always answers.

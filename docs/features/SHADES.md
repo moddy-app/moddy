@@ -674,7 +674,9 @@ Un humain ne parle pas seulement quand on lui demande. Une shade peut :
 - relancer un salon mort, si le serveur l'autorise explicitement.
 
 **Réglages par serveur et par salon** : activé ou non, intensité (`off`,
-`discrète`, `normale`, `bavarde`), salons concernés, heures calmes. Par
+`discrète`, `normale`, `bavarde`), salons concernés, heures calmes
+(uniquement pour les initiatives : appelée pendant ces heures, elle répond
+quand même, §4.4). Par
 défaut : désactivé, puis `discrète` quand le serveur l'active.
 
 ### 4.2 bis Se programmer un réveil
@@ -731,8 +733,16 @@ Le naturel vient de **ce qu'elle dit** (§3.2), pas d'une mise en scène.
 
 - Réponse en `reply` quand il y a ambiguïté, sinon message simple.
 - Un long propos peut être découpé en deux ou trois messages courts.
-- Les « heures calmes » des initiatives (§4.2) restent : c'est un choix du
-  serveur (ne pas relancer un salon en pleine nuit), pas une imitation.
+- **Indicateur de frappe réel** : « en train d'écrire » s'affiche
+  **uniquement pendant que l'IA réfléchit ou écrit vraiment** (tour en cours,
+  génération), et s'arrête dès que la réponse part ou que la shade décide de
+  se taire. Jamais affiché pour faire attendre, jamais prolongé après coup.
+  Il n'apparaît pas pendant la porte (§4.3) : seulement une fois qu'un tour
+  complet est lancé, sinon il s'afficherait pour des messages auxquels elle
+  ne répondra pas.
+- Les **heures calmes** (§4.2) ne concernent **que les initiatives** : pendant
+  ces heures, la shade ne relance rien d'elle-même. Si on l'appelle (nom,
+  mention, réponse à son message), elle répond toujours, à toute heure.
 
 ### 4.5 Parler au staff comme un collègue
 
@@ -2232,7 +2242,7 @@ de 10 à 100 000 serveurs et rester lisible.
   serveur (règle 13 du dépôt).
 - **Délais partout** : chaque appel externe a un délai maximum ; un tour a un
   budget de temps total.
-- **Limites Discord** : envoi, réactions et changement
+- **Limites Discord** : envoi, réactions, indicateur de frappe et changement
   d'identité passent par des limiteurs pour rester sous les limites de
   débit, par salon et par serveur.
 
