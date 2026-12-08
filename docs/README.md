@@ -19,7 +19,10 @@ every document with a "when to read" hint.
 ## Where to put a new doc
 
 1. A rule every contributor must follow, whatever the feature: `guides/`.
-2. A feature or module of the bot: `features/<FEATURE>.md`.
+2. A feature or module of the bot: `features/<FEATURE>.md`. A feature built over many
+   AI-agent sessions may get its own folder instead (`features/<feature>/`: a `README.md`
+   entry point, the `PLAN.md`, one brief per session in `sessions/`) — currently only
+   [`features/shades/`](features/shades/README.md).
 3. Something the backend or dashboard reads or writes (table, Redis key, payload): `integration/<FEATURE>_INTEGRATION.md`, linked from the feature doc.
 4. Hosting, quotas, database, monitoring: `infra/`.
 5. A one-off report or a plan that is finished: `archive/`, plus a row in CLAUDE.md's Archive table.

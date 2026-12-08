@@ -1,7 +1,10 @@
 # Shades — Moddy devient un personnage (plan d'implémentation)
 
 > **Statut : conception.** Rien de ce document n'est implémenté. C'est le plan de
-> référence ; il deviendra la doc de la fonctionnalité au fil des phases.
+> référence ; il deviendra la doc de la fonctionnalité au fil des sessions.
+> **Implémentation** : par sessions d'agents IA, sur la branche **`shades`**.
+> Règles communes, découpage et avancement : [`README.md`](README.md) ;
+> une fiche par session dans [`sessions/`](sessions/).
 > **Shades** : une shade, des shades — des « nuances » de Moddy. Identifiant de
 > module `shades`.
 
@@ -2706,7 +2709,7 @@ ne sont pas relues).
 
 ```jsonc
 {
-  "state": "on",                    // off | simulation | on (state générique)
+  "state": "active",                // paused | simulation | active (state générique, constantes de module_manager.py)
   "shade_id": "moddy",              // LA shade du serveur (détail dans shade_deployments)
   "commanders": { "mode": "perms", "roles": [] },  // perms = droits Discord seuls
   "confirmation": { "mode": "critical", "actions": [] },
@@ -3132,6 +3135,12 @@ Notre propre trace (identifiant de corrélation, `action_runs`, journal des
 crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
 
 ## 16. Phases
+
+> **Remplacé pour l'implémentation** par le découpage en sessions de
+> [`README.md`](README.md) §4–§5 : **partie 1** (P1-01 à P1-09, le socle :
+> service minimum mais sûr) puis **partie 2** (P2-01 à P2-21, le facultatif).
+> Le tableau ci-dessous reste comme vue d'ensemble historique des étapes de
+> mise en service.
 
 | Phase | Contenu | Sortie |
 |---|---|---|

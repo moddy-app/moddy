@@ -321,3 +321,72 @@
   content only on test servers or an anonymised sample; EU region/DPA to
   validate; Datadog price and ddtrace RAM to measure. Our own trace stays the
   source of truth.
+
+## Twenty-fourth pass (same day) — implementation folder and session briefs
+- The plan moved to a folder: `docs/features/SHADES.md` →
+  `docs/features/shades/PLAN.md` (`git mv`, history kept). Header now points
+  to the implementation entry point; §16 "Phases" is marked as superseded by
+  the session split; §12 state names aligned with the code
+  (`paused | simulation | active`, the constants of `modules/module_manager.py`).
+- New `docs/features/shades/README.md`, the entry point for implementation
+  agents: **every Shades commit goes to the `shades` branch** (never main, no
+  force-push, merge `origin/shades` if it moved); mandatory reading
+  (CLAUDE.md in full incl. rules 1–13, README, the session brief and the plan
+  sections it cites, the repo guides it lists, previous Shades session logs,
+  the code it touches); common rules (English code and internal prompts,
+  frugal/scalable, gateway for every external call, chaos resilience,
+  permissions where Discord checks them, DMs through notifications, security
+  never relies on the model, everything behind the module + `SHADES_GUILD_IDS`);
+  tests (`tests/shades/`, full suite + persistent views); end-of-session doc
+  duties (CLAUDE.md tree and index, PLAN.md deviations, cross-cutting docs,
+  `docs/integration/SHADES_INTEGRATION.md`, session log, status table);
+  missing-icon rule; the split and its three validated choices; status
+  tables; the session brief template.
+- 30 session briefs in `docs/features/shades/sessions/`, each with objective,
+  prerequisites, plan sections + guides + code to read, scope in / explicitly
+  out, detailed work (real repo paths), tests, done criteria, docs to update,
+  handoff:
+  - Part 1 (core, minimal but safe): P1-01 gateway LLM layer (types,
+    catalogue + Redis override, tiers with hysteresis, OpenAI-compatible
+    adapter, `moderate`, contract tests, telemetry hook); P1-02 module +
+    config schema (unknown keys kept) + tables `shade_turns`, `shade_blocks`,
+    `shade_attempts`, `shade_privacy` + kill switches + integration doc;
+    P1-03 shared staff routing `claims_message`, perception, Redis ring,
+    wake detection; P1-04 conversations (attach rules, attention, sleep,
+    resume, chapters, busy mode, lock, batching) + fixed-size context with
+    rolling summary; P1-05 gate, charter v1 (English), Moddy personality v1,
+    layered prompt with stable prefix, agent loop, minimal linter, renderer
+    (plain text, code-set mentions, no link previews, real typing indicator),
+    turn recording, eval format; P1-06 input/output safety, provenance and
+    spotlighting, attempt levels, automatic + manual blocks, `/shades block`,
+    `/mod shades block|suspend`, `shades` server-log category, grave alerts;
+    P1-07 confidentiality (destination ⊆ origin, before the prompt), private
+    replies via notifications, opt-out, erase with owner-only button,
+    `/preferences` section, automatic deletion; P1-08 `actions/` package
+    (spec, registry, deterministic Guard, minimal policy capped at LOW for
+    shades, runner, AI-tool and slash adapters), `action_runs`, native
+    actions (react, privacy, block proposal) + `server.info`,
+    `modules.status`, new guide `docs/guides/ACTIONS.md`; P1-09 telemetry
+    interface + optional Datadog exporter, metrics, tech logs, eval runner in
+    CI, RAM bench, light-import test, `/dev shades inspect|tier|catalog`,
+    observation mode, "break it" session, charter review by Jules.
+  - Part 2 (optional): P2-01 judge/confirmation/delegation; P2-02 modules as
+    actions (reminders, transcription, translation, tickets); P2-03
+    `<module>.configure`; P2-04 server actions, pinning, mass mentions on
+    request, undo; P2-05 moderation via automod (zero persuasion); P2-06
+    memory; P2-07 server message search (endpoint status to verify first);
+    P2-08 full personality; P2-09 custom shades + `bot_customization`
+    incarnation; P2-10 initiatives, quiet hours, staff channel; P2-11
+    triggers; P2-12 wake-ups; P2-13 event subscriptions; P2-14 emojis, GIFs,
+    jokes; P2-15 skills; P2-16 external guardrails (observation first),
+    watcher, report card; P2-17 member/role quotas; P2-18 server API keys;
+    P2-19 pay-as-you-go (blocked on backend contract + product decisions);
+    P2-20 Discord archive; P2-21 voice on demand, then images.
+- `CLAUDE.md` Features row now links the folder (README, PLAN, sessions) and
+  states the `shades` branch rule; `docs/README.md` documents the
+  feature-folder exception.
+- Branch `shades` created from this branch (it contains the plan and the
+  briefs) and pushed: implementation sessions start from it.
+- Follow-ups for Jules: review the charter v1 wording before launch (P1-09),
+  choose the AI provider(s) (§19), validate the GIF hosting and the
+  guardrail vendors/costs when those sessions come.
