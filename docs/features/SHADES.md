@@ -138,6 +138,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   └── retrieve.py          #   Sélection des notes utiles au tour
 ├── safety.py                #   Modération entrée / sortie, liens, données perso (§8, §10)
 ├── provenance.py            #   Étiquetage du contexte + origine des paramètres (§8.4)
+├── confidentiality.py       #   Public des salons, inclusion destination ⊆ origine (§8.8) — pur
 ├── abuse.py                 #   Compteur de tentatives, paliers de blocage, journal (§8.3, §8.7)
 ├── watch.py                 #   Veilleur : alertes à l'équipe sans LLM, disjoncteur par serveur (§8.7)
 ├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
@@ -701,6 +702,7 @@ class ActionSpec:
     targets: tuple[str, ...] = ()    # paramètres qui désignent un membre / rôle (hiérarchie)
     describe_key: str = ""           # i18n : description montrée à l'IA et au dashboard
     undo: str | None = None          # id de l'action inverse, si elle existe
+    sensitivity: str | None = None   # permission requise pour VOIR le résultat (§8.8)
     surfaces: frozenset[str] = frozenset({"human", "shade", "dashboard"})
 
 @dataclass
@@ -994,8 +996,9 @@ l'atteint pas.
   classement OWASP 2025).
 - Le modèle ne reçoit que ce que le demandeur a le droit de voir : mémoire
   filtrée par portée **avant** le prompt (§9.3), résumés et recherches limités
-  aux salons que le **demandeur** peut lire. Ce que le modèle n'a pas, il ne
-  peut pas le divulguer.
+  aux salons que le **demandeur** peut lire **et** dont le public inclut celui
+  du salon où la shade parle (§8.8). Ce que le modèle n'a pas, il ne peut pas
+  le divulguer.
 - Pas de données d'un autre serveur, sauf les cas explicitement partagés (§9.3).
 - Liens en sortie limités : uniquement ceux déjà présents dans la conversation
   ou d'une liste autorisée, **jamais** une URL construite par le modèle avec des
@@ -1131,6 +1134,97 @@ autres couches et prévient l'équipe tout seul :
   aucune carte ne contient l'intégralité des messages d'un serveur, seulement
   l'extrait nécessaire.
 
+### 8.8 Confidentialité : ce qui se dit dans un salon reste à son public
+
+Moddy voit des salons staff, des tickets, des fils privés, des logs de
+modération. Une shade qui a ce contexte et qui parle dans `#général` peut
+divulguer, sans aucune malveillance, ce qui s'est dit chez les modérateurs
+(« ah oui, ils parlaient de te bannir hier »). C'est probablement le risque
+de fuite le **plus probable** de tout le système : il ne demande même pas
+d'attaquant.
+
+#### Le principe : le public de destination doit être inclus dans le public d'origine
+
+Chaque information a un **public** : les personnes qui pouvaient la voir là où
+elle est née. Une shade qui parle dans un salon a un **public de
+destination** : les personnes qui peuvent lire ce salon.
+
+> Une information ne peut être utilisée dans un salon que si **toutes** les
+> personnes qui lisent ce salon pouvaient déjà la voir à son origine.
+
+Et en plus, le demandeur doit lui-même avoir accès à l'origine (déjà le cas
+en §8.4 g). Exemple : un admin demande dans `#général` « qu'est-ce qu'on a
+décidé hier dans `#staff` ? ». L'admin a accès à `#staff`, mais pas les
+lecteurs de `#général` : la shade ne répond pas en public. Elle propose de lui
+répondre en privé.
+
+#### Le code décide, pas le modèle
+
+Juger la confidentialité « au feeling » serait exactement le genre de décision
+qu'un modèle manipulé ou distrait rate. Le contrôle principal est donc
+**déterministe** (`shades/confidentiality.py`, pur, testé), à partir des
+permissions Discord :
+
+- pour chaque salon, le bot calcule qui peut le voir (`view_channel` après
+  rôles, permissions et overwrites, administrateurs compris ; membres des fils
+  privés ; participants et staff des tickets). Le résultat est mis en cache
+  par salon et **recalculé** aux événements de salon, de rôle et de
+  permissions ;
+- comparaison **prudente** : en cas de doute (salon masqué, overwrites
+  inconnues, salon supprimé, très gros serveur où le calcul exact est trop
+  coûteux), on considère que la destination n'est **pas** incluse et on
+  bloque. Mieux vaut une shade qui dit « je préfère pas en parler ici » qu'une
+  fuite ;
+- le contrôle s'applique **avant** le prompt : le modèle ne reçoit tout
+  simplement pas les informations que le salon de destination n'a pas le droit
+  de voir. Ce qu'il n'a pas, il ne peut pas le répéter.
+
+#### Où ça s'applique
+
+| Source d'information | Public d'origine |
+|---|---|
+| Tampon de contexte d'un autre salon, résumés | Lecteurs de ce salon |
+| Recherche dans les messages (§9.5) | Lecteurs du salon de chaque résultat |
+| Notes de mémoire (§9.2) | Lecteurs du salon d'origine, **recalculé** au moment de l'utilisation (les permissions changent) |
+| Résultats d'actions de lecture | La permission que l'action déclare (`sensitivity`, ci-dessous) |
+| Infos des modules (cas, sanctions, notes de modération, config automod, tickets, logs) | Les personnes qui ont la permission correspondante |
+
+Les actions de lecture déclarent la permission requise pour voir leur résultat
+(champ `sensitivity` de `ActionSpec`, ex. `moderate_members` pour l'historique
+des cas d'un membre). Le résultat n'est montré dans un salon que si **tous
+ses lecteurs** ont cette permission. Sinon : réponse privée au demandeur, ou
+refus.
+
+#### Répondre en privé
+
+Quand l'information ne peut pas être dite dans le salon, la shade le dit
+naturellement (« je te réponds en privé ») et envoie la réponse en message
+privé, **via le système de notifications** (règle 11, `bot.notifications`),
+avec la source honnête (« la shade X, à ta demande, depuis <serveur> »). Le
+contrôle §8.4 g (le demandeur doit avoir accès à l'origine) s'applique aussi.
+
+#### Réglages du serveur
+
+- **Salons confidentiels** : rien de ce qui s'y dit ne sort, même vers un autre
+  salon staff au public identique (pour les salons de direction, de
+  recrutement…).
+- **Salons aveugles** : la shade ne les lit jamais, ils ne sont même pas dans
+  son contexte ni dans ses recherches (salons admin, salons perso).
+- Par défaut, les catégories qui ressemblent à du staff ne reçoivent pas de
+  traitement spécial : seules les permissions comptent. Un serveur dont les
+  permissions sont mal faites est protégé comme il est configuré ; le
+  panneau `/config` signale les salons « staff » visibles par `@everyone`.
+
+#### Le modèle juge en second
+
+En plus du contrôle déterministe, la shade a pour consigne de juger la
+**sensibilité du contenu lui-même**, que les permissions ne voient pas : un
+mot de passe collé par erreur dans un salon public, une information
+personnelle, une confidence. Dans le doute, elle ne répète pas. Et le
+détecteur de données personnelles en sortie (§8.4 g) sert de filet. Mais ce
+jugement est un complément : **la frontière entre salons ne dépend jamais du
+modèle.**
+
 ## 9. Mémoire
 
 ### 9.1 Les niveaux
@@ -1190,7 +1284,8 @@ Règles supplémentaires :
 - un serveur peut **plafonner** ce qui sort de chez lui (ex. : rien ne quitte
   ce serveur) ; la portée effective est le minimum des deux ;
 - une note née dans un **salon non public** ne quitte jamais son serveur,
-  quelle que soit la portée ;
+  quelle que soit la portée, et sur son serveur elle suit la règle de
+  confidentialité des salons (§8.8) ;
 - une note n'est utilisée que sur un serveur dont le membre fait partie.
 
 ### 9.4 Voir et effacer
@@ -1222,8 +1317,10 @@ messages du serveur**, comme un membre qui ferait une recherche Discord.
 - **Action** `server.search_messages` (READ) : mots-clés, auteur, salon,
   période ; quelques résultats seulement, résumés pour le modèle.
 - **Droits** : les résultats sont filtrés aux salons que **le demandeur** peut
-  lire (pas seulement le bot) ; jamais de salon privé pour quelqu'un qui n'y a
-  pas accès. Lors d'une initiative (pas de demandeur), uniquement les salons
+  lire (pas seulement le bot), **puis** à ceux dont le public inclut celui du
+  salon où la shade répond (§8.8) ; jamais de salon privé pour quelqu'un qui
+  n'y a pas accès, jamais de contenu staff dans un salon public. Les salons
+  aveugles sont exclus. Lors d'une initiative (pas de demandeur), uniquement les salons
   visibles par `@everyone`.
 - **Sécurité** : les résultats sont du **contenu non fiable** (§8.4 b) — un
   message piégé posté il y a trois mois reste un message piégé.
@@ -1276,7 +1373,8 @@ soit traduire, soit une autre source.
   "judge_threshold": "HIGH",        // à partir de quel risque le juge intervient
   "initiative": { "enabled": false, "intensity": "discrete",
                   "channels": [], "quiet_hours": null },
-  "channels": { "dedicated": {}, "ignored": [] },
+  "channels": { "dedicated": {}, "ignored": [],
+                "confidential": [], "blind": [] },   // §8.8
   "memory": { "guild": true, "channel": true, "export_cap": "same_shade" },
   "jokes": { "allow_dark": false, "allow_adult": false }
 }

@@ -83,3 +83,12 @@
   alerts the team from internal signals (blocked outputs, judge/guard refusal
   spikes, coordinated injection, undo rate, cost, linter, errors) with an
   automatic per-server circuit breaker for severe cases.
+
+## Seventh pass (same day)
+- §8.8 Confidentiality: information may be used in a channel only if every
+  reader of that channel could see it at its origin (and the requester can
+  too). Deterministic, conservative check from Discord permissions, applied
+  before the prompt to context, search, memory, read-action results
+  (`ActionSpec.sensitivity`). Private answers go through `bot.notifications`.
+  Server settings: confidential and blind channels. The model's own
+  sensitivity judgement is a secondary layer only.
