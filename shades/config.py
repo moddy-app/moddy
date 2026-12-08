@@ -1,0 +1,278 @@
+"""Schema of ``guilds.data.modules.shades`` (PLAN §12) — part 1 keys only.
+
+Pure: no Discord object, no database, no network. ``modules/shades.py``
+delegates ``validate_config`` / ``get_default_config`` here and
+``shades.is_available`` decides where the module exists at all.
+
+Unknown keys are **kept** (``extra="allow"``, at every level): the dashboard or
+a later session may write part 2 keys (``initiative``, ``triggers``,
+``channels.dedicated``...) before this build knows them, and a save from
+/config must never drop them. They are stored as they are and never
+interpreted here.
+
+Channel lists (PLAN §8.8):
+
+- ``ignored``: the shade perceives nothing there and never answers there (no
+  wake-up, no context buffer). What was said there can still be reached by
+  later read-only sources (message search, memory — part 2).
+- ``blind``: everything ``ignored`` does, **and** the channel is excluded from
+  every source: never read, never in a context, a search, a memory note or a
+  summary. In part 1 (no search, no memory) both lists behave the same at
+  runtime; both keys exist so part 2 can tell them apart.
+- ``confidential``: the shade may talk there, but nothing said there ever
+  leaves the channel (enforced by ``shades/confidentiality.py``, P1-07).
+
+A thread follows its parent channel: pass ``parent_id`` to the helpers.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Literal, Optional, Tuple
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+)
+from pydantic_core import PydanticCustomError
+
+from shades.builtin import MODDY_SHADE_ID
+
+#: Same values as modules.module_manager.STATE_* (kept literal here so the
+#: pure core does not import the module manager).
+STATE_ACTIVE = "active"
+STATE_PAUSED = "paused"
+STATE_SIMULATION = "simulation"
+STATES = (STATE_PAUSED, STATE_SIMULATION, STATE_ACTIVE)
+
+COMMANDERS_PERMS = "perms"   # Discord permissions only
+COMMANDERS_ROLES = "roles"   # + the listed roles (semantics: PLAN §19 question 3)
+COMMANDERS_MODES = (COMMANDERS_PERMS, COMMANDERS_ROLES)
+
+VOICE_ON_DEMAND = "on_demand"
+VOICE_OFF = "off"
+VOICE_MODES = (VOICE_ON_DEMAND, VOICE_OFF)
+
+DEFAULT_BLOCK_PERMISSION = "moderate_members"
+
+#: Discord caps a ChannelSelect / RoleSelect at 25 values; the lists follow so
+#: the /config panel can always show what is stored.
+MAX_CHANNELS_PER_LIST = 25
+MAX_COMMANDER_ROLES = 25
+
+#: Part 1 shades: Moddy only (PLAN §2.1).
+ALLOWED_SHADE_IDS = (MODDY_SHADE_ID,)
+
+CHANNEL_LISTS = ("ignored", "blind", "confidential")
+
+
+class ShadesConfigError(ValueError):
+    """A stored or submitted config is invalid.
+
+    ``code`` maps to the i18n key ``modules.shades.errors.<code>``; ``params``
+    fill its placeholders.
+    """
+
+    def __init__(self, code: str, **params: Any):
+        super().__init__(code)
+        self.code = code
+        self.params = params
+
+
+def _fail(code: str, **params: Any) -> PydanticCustomError:
+    return PydanticCustomError("shades_config", code, {"code": code, **params})
+
+
+def _snowflake_list(value: Any, *, limit: int, code_type: str) -> List[int]:
+    """Discord ids as positive ints, deduplicated in order.
+
+    Accepts ints and digit strings (a dashboard may send snowflakes as strings
+    to survive JavaScript numbers). Bools are not ids.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, (list, tuple)):
+        raise _fail(f"invalid_{code_type}_id")
+    out: List[int] = []
+    for item in value:
+        if isinstance(item, bool):
+            raise _fail(f"invalid_{code_type}_id")
+        if isinstance(item, int):
+            number = item
+        elif isinstance(item, str) and item.strip().isdigit():
+            number = int(item.strip())
+        else:
+            raise _fail(f"invalid_{code_type}_id")
+        if number <= 0:
+            raise _fail(f"invalid_{code_type}_id")
+        if number not in out:
+            out.append(number)
+    if len(out) > limit:
+        raise _fail(f"too_many_{code_type}s", max=limit)
+    return out
+
+
+class ShadesChannels(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    ignored: List[int] = Field(default_factory=list)
+    blind: List[int] = Field(default_factory=list)
+    confidential: List[int] = Field(default_factory=list)
+
+    @field_validator("ignored", "blind", "confidential", mode="before")
+    @classmethod
+    def _ids(cls, value: Any) -> List[int]:
+        return _snowflake_list(value, limit=MAX_CHANNELS_PER_LIST, code_type="channel")
+
+
+class ShadesCommanders(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    mode: str = COMMANDERS_PERMS
+    roles: List[int] = Field(default_factory=list)
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def _mode(cls, value: Any) -> str:
+        if value is None:
+            return COMMANDERS_PERMS
+        if value not in COMMANDERS_MODES:
+            raise _fail("invalid_commanders_mode")
+        return value
+
+    @field_validator("roles", mode="before")
+    @classmethod
+    def _roles(cls, value: Any) -> List[int]:
+        return _snowflake_list(value, limit=MAX_COMMANDER_ROLES, code_type="role")
+
+
+def _permission_flags() -> frozenset:
+    import discord  # noqa: PLC0415 - only the flag names, read lazily
+    return frozenset(discord.Permissions.VALID_FLAGS)
+
+
+class ShadesConfig(BaseModel):
+    """Part 1 keys of the module config. Unknown keys are kept as they are."""
+
+    model_config = ConfigDict(extra="allow")
+
+    state: Literal["paused", "simulation", "active"] = STATE_PAUSED
+    shade_id: str = MODDY_SHADE_ID
+    channels: ShadesChannels = Field(default_factory=ShadesChannels)
+    commanders: ShadesCommanders = Field(default_factory=ShadesCommanders)
+    block_permission: str = DEFAULT_BLOCK_PERMISSION
+    voice: str = VOICE_ON_DEMAND
+
+    @field_validator("state", mode="before")
+    @classmethod
+    def _state(cls, value: Any) -> str:
+        if value is None:
+            return STATE_PAUSED
+        if value not in STATES:
+            raise _fail("invalid_state")
+        return value
+
+    @field_validator("shade_id", mode="before")
+    @classmethod
+    def _shade(cls, value: Any) -> str:
+        if value is None:
+            return MODDY_SHADE_ID
+        if value not in ALLOWED_SHADE_IDS:
+            raise _fail("invalid_shade")
+        return value
+
+    @field_validator("channels", "commanders", mode="before")
+    @classmethod
+    def _objects(cls, value: Any) -> Any:
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise _fail("invalid_shape")
+        return value
+
+    @field_validator("block_permission", mode="before")
+    @classmethod
+    def _block_permission(cls, value: Any) -> str:
+        if value is None:
+            return DEFAULT_BLOCK_PERMISSION
+        if not isinstance(value, str) or value not in _permission_flags():
+            raise _fail("invalid_permission", permission=str(value)[:40])
+        return value
+
+    @field_validator("voice", mode="before")
+    @classmethod
+    def _voice(cls, value: Any) -> str:
+        if value is None:
+            return VOICE_ON_DEMAND
+        if value not in VOICE_MODES:
+            raise _fail("invalid_voice")
+        return value
+
+    # ------------------------------------------------------------------ #
+    # Channel helpers (pure; a thread passes its parent channel id)
+    # ------------------------------------------------------------------ #
+
+    @staticmethod
+    def _hit(ids: List[int], channel_id: Optional[int], parent_id: Optional[int]) -> bool:
+        return (channel_id is not None and channel_id in ids) or (
+            parent_id is not None and parent_id in ids)
+
+    def is_blind(self, channel_id: Optional[int], parent_id: Optional[int] = None) -> bool:
+        """Never read, never a source of anything."""
+        return self._hit(self.channels.blind, channel_id, parent_id)
+
+    def perceives(self, channel_id: Optional[int], parent_id: Optional[int] = None) -> bool:
+        """The shade may see and answer messages here (not ignored, not blind)."""
+        return not (self._hit(self.channels.ignored, channel_id, parent_id)
+                    or self.is_blind(channel_id, parent_id))
+
+    def is_confidential(self, channel_id: Optional[int],
+                        parent_id: Optional[int] = None) -> bool:
+        """Nothing said here may leave the channel."""
+        return self._hit(self.channels.confidential, channel_id, parent_id)
+
+    def to_storage(self) -> Dict[str, Any]:
+        """The dict stored in ``guilds.data.modules.shades`` (unknown keys kept)."""
+        return self.model_dump(mode="json")
+
+
+def default_config() -> Dict[str, Any]:
+    """Defaults of a guild that never configured Shades (paused, Moddy)."""
+    return ShadesConfig().to_storage()
+
+
+def parse_config(raw: Any) -> ShadesConfig:
+    """Validate a stored or submitted config.
+
+    Raises :class:`ShadesConfigError` with a stable ``code`` (first problem
+    found) instead of Pydantic's own message, so the caller can translate it.
+    """
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        raise ShadesConfigError("invalid_shape")
+    try:
+        return ShadesConfig.model_validate(raw)
+    except ValidationError as exc:
+        for err in exc.errors():
+            ctx = err.get("ctx") or {}
+            code = ctx.get("code")
+            if code:
+                params = {k: v for k, v in ctx.items() if k != "code"}
+                raise ShadesConfigError(code, **params) from None
+        raise ShadesConfigError("invalid_shape") from None
+
+
+def load_config(raw: Any) -> Tuple[ShadesConfig, Optional[ShadesConfigError]]:
+    """Lenient read for the hot path: never raises.
+
+    An invalid stored config (hand-edited JSON, a bad dashboard push) yields
+    the defaults — i.e. **paused** — plus the error, so a broken config can
+    never switch the shade on by accident.
+    """
+    try:
+        return parse_config(raw), None
+    except ShadesConfigError as exc:
+        return ShadesConfig(), exc

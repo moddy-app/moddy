@@ -256,7 +256,7 @@ session (avec le lien vers le compte rendu).
 | Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
 |---|---|---|---|---|---|
 | [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | **Opus** | — | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-01-gateway-llm.md) |
-| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | à faire | |
+| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-02-module-donnees.md) |
 | [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | Sonnet | P1-02 | à faire | |
 | [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | à faire | |
 | [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | à faire | |

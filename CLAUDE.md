@@ -106,6 +106,7 @@ moddy/
 │   ├── logs.py                #   Advanced server logs (config + routing, 163 events)
 │   ├── music_links.py         #   Music links: alternatives under Spotify links (DEFAULT_ENABLED)
 │   ├── translate_button.py    #   Translate button under foreign-language messages (opt-in)
+│   ├── shades.py              #   Shades module (state, config, get_settings); test servers only (available_in)
 │   └── configs/               #   Components V2 config UIs per module
 │       ├── server_settings_config.py      # Server-wide settings (language)
 │       ├── _test_send.py                  # Shared "Send a test" button (message modules) + TestResult/marker
@@ -128,6 +129,7 @@ moddy/
 │       │                                  #  settings screen: transcripts, detection, ratings, logs)
 │       ├── voice_transcription_config.py  # Voice transcription (status, mode, channels)
 │       ├── ai_detector_config.py          # AI Detector (announced verdicts, ignored channels)
+│       ├── shades_config.py               # Shades (ignored / blind / confidential channels)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -182,6 +184,11 @@ moddy/
 │   ├── registry.py            #   The 7 supported directories + their markers
 │   ├── detect.py              #   Success/failure funnel, next-bump time, intervals
 │   └── prospects.py           #   Bump prospects: directory present, no reminder bot
+│
+├── shades/                    # Shades core (pure; no Discord, no DB) — docs/features/shades/
+│   ├── __init__.py            #   is_available(guild_id): SHADES_ENABLED + SHADES_GUILD_IDS (the one check)
+│   ├── config.py              #   ShadesConfig (Pydantic, unknown keys kept), channel helpers
+│   └── builtin.py             #   The built-in shade Moddy (id, name, aliases)
 │
 ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
 │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
@@ -251,6 +258,7 @@ moddy/
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
+│       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
 │       ├── eval_candidates.py   #   Automod eval/annotation corpus (automod_eval_candidates)
@@ -435,6 +443,8 @@ moddy/
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
+    ├── shades/                #   Shades: config schema, module availability, panel, repository
+    │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -777,6 +787,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept), part 1 tables (who writes, who reads), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |
@@ -832,6 +843,9 @@ Server features are implemented as modules in `modules/`:
 - Opt-in by default; `DEFAULT_ENABLED = True` makes a module run everywhere with
   its defaults until a server pauses it (absent / `{}` config = defaults, active)
 - Config UI lives in `modules/configs/`
+- A module restricted to some servers overrides `ModuleBase.available_in(guild_id, app)`;
+  `ModuleManager.is_available()` then hides it from /config and refuses loads, saves,
+  state changes and dashboard pushes elsewhere (Shades: test servers only)
 - See → [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md)
 
 ### Staff Command System

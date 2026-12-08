@@ -1076,7 +1076,8 @@
           "missing": "{roles} n'existe plus. Choisissez un autre rôle."
         },
         "save_failed": "Moddy n'a pas pu enregistrer pour le moment (base de données indisponible ou trop lente). Rien n'a été modifié : réessayez dans un instant.",
-        "unavailable": "Moddy ne peut pas joindre sa base de données pour le moment. Réessayez dans un instant."
+        "unavailable": "Moddy ne peut pas joindre sa base de données pour le moment. Réessayez dans un instant.",
+        "module_unavailable": "Ce module n'est pas disponible sur ce serveur."
       },
       "current_value": "Valeur actuelle :",
       "not_configured": "Non configuré",
@@ -4160,6 +4161,47 @@
       "reply": {
         "artist_tag": "artiste",
         "album_tag": "album"
+      }
+    },
+    "shades": {
+      "name": "Shades",
+      "description": "Moddy discute avec les membres, comme un personnage",
+      "config": {
+        "title": "Shades",
+        "description": "Moddy devient un personnage : il discute avec les membres quand on l'appelle par son nom. Choisis ici les salons qu'il doit laisser de côté.",
+        "testing_notice": "Shades est en test : ce module n'est visible que sur les serveurs de test.",
+        "first_save_hint": "Enregistre pour créer la configuration. Shades démarre en pause : active-le ensuite via **Gérer**.",
+        "channels": {
+          "ignored": {
+            "section_title": "Salons ignorés",
+            "section_description": "Moddy n'y lit rien et n'y répond jamais.",
+            "placeholder": "Choisir les salons ignorés"
+          },
+          "blind": {
+            "section_title": "Salons aveugles",
+            "section_description": "Comme les salons ignorés, et en plus jamais utilisés comme source : ni contexte, ni recherche, ni mémoire.",
+            "placeholder": "Choisir les salons aveugles"
+          },
+          "confidential": {
+            "section_title": "Salons confidentiels",
+            "section_description": "Moddy peut y parler, mais rien de ce qui s'y dit n'en sort.",
+            "placeholder": "Choisir les salons confidentiels"
+          }
+        }
+      },
+      "errors": {
+        "invalid_shape": "La configuration de Shades est mal formée.",
+        "invalid_state": "État du module inconnu.",
+        "invalid_shade": "Personnage inconnu : seul Moddy est disponible pour l'instant.",
+        "invalid_channel_id": "Un identifiant de salon est invalide.",
+        "too_many_channels": "Pas plus de `{max}` salons par liste.",
+        "invalid_role_id": "Un identifiant de rôle est invalide.",
+        "too_many_roles": "Pas plus de `{max}` rôles.",
+        "invalid_commanders_mode": "Mode de commande inconnu.",
+        "invalid_permission": "Permission Discord inconnue : `{permission}`.",
+        "invalid_voice": "Réglage des messages vocaux inconnu.",
+        "channel_not_found": "Le salon {channel} est introuvable sur ce serveur.",
+        "role_not_found": "Un des rôles choisis est introuvable sur ce serveur."
       }
     }
   },

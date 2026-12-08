@@ -1077,7 +1077,8 @@
           "missing": "{roles} existiert nicht mehr. Wähle eine andere Rolle."
         },
         "save_failed": "Moddy konnte gerade nicht speichern (Datenbank nicht erreichbar oder zu langsam). Nichts wurde geändert: versuche es gleich erneut.",
-        "unavailable": "Moddy erreicht gerade seine Datenbank nicht. Versuche es gleich erneut."
+        "unavailable": "Moddy erreicht gerade seine Datenbank nicht. Versuche es gleich erneut.",
+        "module_unavailable": "Dieses Modul ist auf diesem Server nicht verfügbar."
       },
       "current_value": "Aktueller Wert:",
       "not_configured": "Nicht konfiguriert",
@@ -4161,6 +4162,47 @@
       "reply": {
         "artist_tag": "Künstler",
         "album_tag": "Album"
+      }
+    },
+    "shades": {
+      "name": "Shades",
+      "description": "Moddy unterhält sich mit den Mitgliedern, wie eine Figur",
+      "config": {
+        "title": "Shades",
+        "description": "Moddy wird zu einer Figur: Er unterhält sich mit den Mitgliedern, wenn man ihn beim Namen ruft. Wähle hier die Kanäle, die er auslassen soll.",
+        "testing_notice": "Shades ist in der Testphase: Dieses Modul ist nur auf Testservern sichtbar.",
+        "first_save_hint": "Speichere, um die Konfiguration anzulegen. Shades startet pausiert: Aktiviere es danach über **Verwalten**.",
+        "channels": {
+          "ignored": {
+            "section_title": "Ignorierte Kanäle",
+            "section_description": "Moddy liest dort nichts und antwortet dort nie.",
+            "placeholder": "Ignorierte Kanäle auswählen"
+          },
+          "blind": {
+            "section_title": "Blinde Kanäle",
+            "section_description": "Wie ignorierte Kanäle und zusätzlich nie als Quelle genutzt: kein Kontext, keine Suche, kein Gedächtnis.",
+            "placeholder": "Blinde Kanäle auswählen"
+          },
+          "confidential": {
+            "section_title": "Vertrauliche Kanäle",
+            "section_description": "Moddy darf dort sprechen, aber nichts, was dort gesagt wird, verlässt den Kanal.",
+            "placeholder": "Vertrauliche Kanäle auswählen"
+          }
+        }
+      },
+      "errors": {
+        "invalid_shape": "Die Shades-Konfiguration ist fehlerhaft.",
+        "invalid_state": "Unbekannter Modulstatus.",
+        "invalid_shade": "Unbekannte Figur: Derzeit ist nur Moddy verfügbar.",
+        "invalid_channel_id": "Eine Kanal-ID ist ungültig.",
+        "too_many_channels": "Höchstens `{max}` Kanäle pro Liste.",
+        "invalid_role_id": "Eine Rollen-ID ist ungültig.",
+        "too_many_roles": "Höchstens `{max}` Rollen.",
+        "invalid_commanders_mode": "Unbekannter Befehlsmodus.",
+        "invalid_permission": "Unbekannte Discord-Berechtigung: `{permission}`.",
+        "invalid_voice": "Unbekannte Einstellung für Sprachnachrichten.",
+        "channel_not_found": "Der Kanal {channel} wurde auf diesem Server nicht gefunden.",
+        "role_not_found": "Eine der gewählten Rollen wurde auf diesem Server nicht gefunden."
       }
     }
   },

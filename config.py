@@ -162,6 +162,24 @@ REDIS_PASSWORD: Optional[str] = os.environ.get("REDIS_PASSWORD") or None
 TASK_STREAM_SECRET: str = os.environ.get("TASK_STREAM_SECRET", "")
 
 # =============================================================================
+# SHADES — Moddy as a conversational character (docs/features/shades/)
+# =============================================================================
+
+# Global kill switch - Railway variable: SHADES_ENABLED. Off by default: while
+# part 1 is being validated, nothing of Shades runs anywhere unless this is on.
+SHADES_ENABLED: bool = os.environ.get("SHADES_ENABLED", "false").strip().lower() in (
+    "1", "true", "yes", "on")
+
+# Test servers where the module exists at all - Railway variable:
+# SHADES_GUILD_IDS (comma-separated ids). Empty = nowhere. Read through
+# shades.is_available(), never compared directly.
+SHADES_GUILD_IDS: list[int] = [
+    int(part.strip())
+    for part in os.environ.get("SHADES_GUILD_IDS", "").split(",")
+    if part.strip().isdigit()
+]
+
+# =============================================================================
 # BROCOLI — salon de conversation avec l'assistant IA
 # =============================================================================
 

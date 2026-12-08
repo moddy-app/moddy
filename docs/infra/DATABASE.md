@@ -956,6 +956,68 @@ partitionnement ni le `dims_hash`.
 
 ---
 
+### 21. Tables Shades (partie 1)
+
+Créées par `ModdyDatabase._init_shades_tables()` (`db/base.py`), lues et
+écrites par `bot.db.shades` (`db/repositories/shades.py`, un **espace de
+noms**, pas un mixin : ses noms ne peuvent masquer aucun autre dépôt). Contrat
+backend / dashboard → [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md).
+`action_runs` arrive avec le paquet `actions/` (P1-08), les tables de la
+partie 2 avec leurs sessions.
+
+**`shade_turns`** — tours récents d'une conversation (PLAN §9.6), conservés
+quelques jours (`expires_at`), plus longtemps s'ils sont signalés.
+
+- `guild_id`, `channel_id`, `conversation_id`, `chapter`, `turn_index`, `shade_id`
+- `requester_id` (NULL = initiative), `participants BIGINT[]`
+- `kind` (`reply`, `initiative`, `wakeup`, `event`, `trigger`),
+  `outcome` (`reply`, `silence`, `refused`, `blocked_output`, `error`) —
+  vérifiés par le dépôt (pas de `CHECK`, pour ajouter des valeurs sans migration)
+- `provider`, `model`, `tier`, `prompt_version`, `charter_version`, `catalog_version`
+- `tokens_in`, `tokens_out`, `tokens_cached`, `cost_micros`, `latency_ms`
+- `input_blob` (ce que le modèle a **réellement reçu**), `output_blob` : BYTEA
+  compressés par `utils/compression.py` ; **`blob_codec`** (`zstd` / `zlib`)
+  nomme le codec des deux (indispensable pour les relire sur un autre build)
+- `actions`, `verdicts` (JSONB), `flagged`, `flag_reason`, `created_at`, `expires_at`
+- Index : `(guild_id, created_at)`, `(expires_at) WHERE NOT flagged`,
+  `GIN (participants)`, `(requester_id)`
+- Purge : `delete_expired_turns(limit)`, par lots bornés (≤ 5000), jamais les
+  tours signalés
+
+**`shade_blocks`** — membres bloqués des shades (PLAN §8.7 a / a bis).
+
+- `user_id`, `guild_id` (NULL = toutes les shades, équipe Moddy seulement)
+- `source` `CHECK IN ('shade','auto','guild','team')`, `level` (`serious`, `severe`)
+- `reason`, `author_id`, `created_at`, `expires_at` (NULL = définitif),
+  `lifted_at`, `lifted_by`
+- Index : `(user_id, guild_id) WHERE lifted_at IS NULL`,
+  `(guild_id, created_at DESC) WHERE lifted_at IS NULL` (liste du serveur)
+- Un serveur ne lève jamais un blocage `team` (`lift_block(..., guild_id=)`)
+
+**`shade_guild_suspensions`** — serveur suspendu des fonctions IA par l'équipe
+(PLAN §8.7 a bis). Table à part plutôt que des lignes spéciales de
+`shade_blocks` : une suspension n'a pas de membre, et « ce serveur est-il
+suspendu ? » reste une lecture sur un index.
+
+- `guild_id`, `reason`, `author_id`, `created_at`, `expires_at`, `lifted_at`, `lifted_by`
+- Index : `(guild_id) WHERE lifted_at IS NULL`
+
+**`shade_attempts`** — tentatives de manipulation classées (PLAN §8.7 a).
+
+- `guild_id`, `user_id`, `level` `CHECK IN ('play','insistent','serious','severe')`,
+  `signals` (JSONB), `turn_id`, `created_at`, `expires_at`
+- Le niveau `play` n'est **jamais** écrit (journal `info` seulement) : le dépôt le refuse
+- Index : `(user_id, created_at DESC)`, `(expires_at)`
+
+**`shade_privacy`** — membres qui ont refusé d'être lus (PLAN §9.7).
+
+- `user_id`, `scope_guild_id` (`0` = partout, sinon ce serveur), `opted_out_at`
+- Clé primaire `(user_id, scope_guild_id)`
+
+**Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
+
+---
+
 ---
 
 ## Système d'attributs et de données

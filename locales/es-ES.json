@@ -1077,7 +1077,8 @@
           "missing": "{roles} ya no existe. Elige otro rol."
         },
         "save_failed": "Moddy no pudo guardar ahora mismo (base de datos no disponible o demasiado lenta). No se ha cambiado nada: inténtalo de nuevo en un momento.",
-        "unavailable": "Moddy no puede acceder a su base de datos ahora mismo. Inténtalo de nuevo en un momento."
+        "unavailable": "Moddy no puede acceder a su base de datos ahora mismo. Inténtalo de nuevo en un momento.",
+        "module_unavailable": "Este módulo no está disponible en este servidor."
       },
       "current_value": "Valor actual:",
       "not_configured": "Sin configurar",
@@ -4161,6 +4162,47 @@
       "reply": {
         "artist_tag": "artista",
         "album_tag": "álbum"
+      }
+    },
+    "shades": {
+      "name": "Shades",
+      "description": "Moddy charla con los miembros, como un personaje",
+      "config": {
+        "title": "Shades",
+        "description": "Moddy se convierte en un personaje: charla con los miembros cuando lo llaman por su nombre. Elige aquí los canales que debe dejar de lado.",
+        "testing_notice": "Shades está en pruebas: este módulo solo es visible en los servidores de prueba.",
+        "first_save_hint": "Guarda para crear la configuración. Shades empieza en pausa: actívalo después desde **Gestionar**.",
+        "channels": {
+          "ignored": {
+            "section_title": "Canales ignorados",
+            "section_description": "Moddy no lee nada allí y nunca responde allí.",
+            "placeholder": "Elegir los canales ignorados"
+          },
+          "blind": {
+            "section_title": "Canales ciegos",
+            "section_description": "Como los canales ignorados y, además, nunca se usan como fuente: ni contexto, ni búsqueda, ni memoria.",
+            "placeholder": "Elegir los canales ciegos"
+          },
+          "confidential": {
+            "section_title": "Canales confidenciales",
+            "section_description": "Moddy puede hablar allí, pero nada de lo que se dice allí sale del canal.",
+            "placeholder": "Elegir los canales confidenciales"
+          }
+        }
+      },
+      "errors": {
+        "invalid_shape": "La configuración de Shades está mal formada.",
+        "invalid_state": "Estado del módulo desconocido.",
+        "invalid_shade": "Personaje desconocido: por ahora solo está disponible Moddy.",
+        "invalid_channel_id": "Un ID de canal no es válido.",
+        "too_many_channels": "No más de `{max}` canales por lista.",
+        "invalid_role_id": "Un ID de rol no es válido.",
+        "too_many_roles": "No más de `{max}` roles.",
+        "invalid_commanders_mode": "Modo de mando desconocido.",
+        "invalid_permission": "Permiso de Discord desconocido: `{permission}`.",
+        "invalid_voice": "Ajuste de mensajes de voz desconocido.",
+        "channel_not_found": "No se encuentra el canal {channel} en este servidor.",
+        "role_not_found": "No se encuentra uno de los roles elegidos en este servidor."
       }
     }
   },

@@ -1,0 +1,124 @@
+# Shades ↔ backend / dashboard contract
+
+What the backend and the dashboard may read or write for **Shades** (Moddy as a
+conversational character — [docs/features/shades/](../features/shades/README.md)).
+Created in P1-02; every later session that adds a key, a table or a Redis key
+for the outside world extends this file.
+
+> Part 1 status: the module exists only on test servers. The dashboard should
+> not offer Shades anywhere else (see *Switches*).
+
+---
+
+## 1. Switches (bot environment)
+
+| Variable | Default | Effect |
+|---|---|---|
+| `SHADES_ENABLED` | `false` | Global kill switch. False = Shades exists nowhere. |
+| `SHADES_GUILD_IDS` | empty | Comma-separated test server ids. The module exists only there. |
+
+Both are bot-side (Railway) and read at startup. A server outside the list, or
+any server while `SHADES_ENABLED` is false:
+
+- does not see the module in `/config`;
+- has its stored config **ignored** (never loaded);
+- gets `{"ok": false, "error": "unavailable"}` back from a pushed config
+  (`module_updated` / `update_panel`, see `ModuleManager.reload_module`).
+
+The dashboard has no way to read these variables today: keep its own list of
+test servers in sync, or hide Shades entirely until part 1 is validated.
+
+Shades never runs on a mini-bot.
+
+---
+
+## 2. Module config — `guilds.data.modules.shades`
+
+Written by `/config` (bot) and may be written by the dashboard, then pushed to
+the bot like any module config (`docs/guides/MODULE_SYSTEM.md` § 3 bis).
+
+```jsonc
+{
+  "state": "paused",                 // paused | simulation | active
+  "shade_id": "moddy",               // part 1: always "moddy"
+  "channels": {
+    "ignored": [],                   // channel ids (ints); max 25
+    "blind": [],                     // channel ids; max 25
+    "confidential": []               // channel ids; max 25
+  },
+  "commanders": { "mode": "perms", "roles": [] },  // mode: perms | roles; roles: max 25 ids
+  "block_permission": "moderate_members",          // a discord.Permissions flag name
+  "voice": "on_demand",              // on_demand | off (used from P2-21)
+  "app": "…"                         // ownership key, absent = Moddy (never a mini-bot here)
+}
+```
+
+Rules (validated by `shades/config.py::ShadesConfig`):
+
+- **Unknown keys are kept**, at every level (including inside `channels` and
+  `commanders`). The dashboard may store part 2 keys early; the bot keeps them
+  on every save and does not interpret them.
+- Ids may be sent as numbers **or digit strings** (JavaScript-safe); the bot
+  stores ints, deduplicated.
+- `state`: absent or unknown is read as **`paused`** for this module (unlike
+  the generic rule, where absent = active). A first save from `/config` stores
+  `"paused"` explicitly; the state is then changed from *Manage* only.
+- An invalid stored config is not loaded: the shade stays silent in that
+  server until it is fixed.
+- Error codes (i18n `modules.shades.errors.<code>`): `invalid_shape`,
+  `invalid_state`, `invalid_shade`, `invalid_channel_id`, `too_many_channels`,
+  `invalid_role_id`, `too_many_roles`, `invalid_commanders_mode`,
+  `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`.
+
+Channel lists:
+
+| List | Meaning |
+|---|---|
+| `ignored` | The shade perceives nothing there and never answers there. |
+| `blind` | As `ignored`, **and** never a source of anything: context, search, memory, summaries. |
+| `confidential` | The shade may talk there; nothing said there leaves the channel. |
+
+A thread follows its parent channel. In part 1 (no search, no memory),
+`ignored` and `blind` behave the same; both are kept for part 2.
+
+`commanders.mode = "roles"` is stored but its exact meaning is an open
+question (PLAN §19, question 3); nothing reads it in P1-02.
+
+---
+
+## 3. Tables (part 1)
+
+Created by the bot at startup (`db/base.py::_init_shades_tables`). Columns:
+[docs/infra/DATABASE.md](../infra/DATABASE.md) § 21.
+
+| Table | Written by | Read by | Notes |
+|---|---|---|---|
+| `shade_turns` | bot (P1-05) | bot; team tools (P1-09) | Short retention (`expires_at`), longer if `flagged`. Blobs compressed, codec in `blob_codec`. **Contains conversation content: never expose it to the dashboard.** |
+| `shade_blocks` | bot (shade, automatic, `/shades block`, staff) | bot; dashboard may **list** a guild's own blocks | A guild never lifts a `team` block. |
+| `shade_guild_suspensions` | bot (staff `/mod shades suspend`, P1-06) | bot | AI features off for a guild. |
+| `shade_attempts` | bot (P1-06) | bot; team | `play` level never stored. |
+| `shade_privacy` | bot (P1-07: the member, `/preferences`) | bot | `scope_guild_id = 0` = everywhere. |
+
+The backend should not write these tables directly: the bot keeps Redis
+caches over blocks and suspensions (P1-06) that a direct write would bypass.
+If the dashboard needs to act (lift a block, opt a member back in), add a task
+on `moddy:tasks` in the session that needs it.
+
+---
+
+## 4. Redis
+
+None in P1-02. The LLM layer's keys (P1-01) are listed in
+[REDIS_COMMUNICATION.md](REDIS_COMMUNICATION.md).
+
+---
+
+## 5. Coming next
+
+| Session | Adds |
+|---|---|
+| P1-03 | Perception: Redis context buffer per channel |
+| P1-06 | Redis caches `shades:blocked:*`, `shades:suspended:*`; staff commands |
+| P1-07 | `/preferences` opt-out, erasure, retention purge |
+| P1-08 | `action_runs` table (actions package) |
+| P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, `delegation`, `confirmation`, …) |

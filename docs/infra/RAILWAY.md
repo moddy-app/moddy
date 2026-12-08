@@ -252,6 +252,16 @@ l'instant) : recopier la page *Limits* de l'organisation, ou le log
 1000/jour pour le module. Une organisation sans accès reçoit `404` : la
 vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI_DETECTOR.md) §9.
 
+### Shades — interrupteurs (module `shades`)
+- `SHADES_ENABLED` (défaut `false`) : coupure globale. Faux = Shades n'existe
+  nulle part (module absent de `/config`, jamais chargé), quel que soit le
+  reste.
+- `SHADES_GUILD_IDS` (défaut vide) : identifiants des serveurs de test,
+  séparés par des virgules. Le module n'existe que là, et seulement si
+  `SHADES_ENABLED` est vrai. Lu via `shades.is_available(guild_id)`.
+- Changer l'une des deux demande un redémarrage (lues au démarrage). Aucune
+  dépendance ajoutée.
+
 ### Shades — couche LLM neutre (`bot.gateway.llm`)
 Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
 - `SHADES_BUDGET_FREE_MICROS` (défaut `20000` = 0,02 $/jour/serveur),

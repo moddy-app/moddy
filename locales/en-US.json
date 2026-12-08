@@ -1077,7 +1077,8 @@
           "missing": "{roles} no longer exists. Pick another role."
         },
         "save_failed": "Moddy could not save right now (the database is unavailable or too slow). Nothing was changed: try again in a moment.",
-        "unavailable": "Moddy cannot reach its database right now. Try again in a moment."
+        "unavailable": "Moddy cannot reach its database right now. Try again in a moment.",
+        "module_unavailable": "This module is not available in this server."
       },
       "current_value": "Current value:",
       "not_configured": "Not configured",
@@ -4161,6 +4162,47 @@
       "reply": {
         "artist_tag": "artist",
         "album_tag": "album"
+      }
+    },
+    "shades": {
+      "name": "Shades",
+      "description": "Moddy chats with members, as a character",
+      "config": {
+        "title": "Shades",
+        "description": "Moddy becomes a character: it chats with members when they call it by name. Choose here the channels it should leave alone.",
+        "testing_notice": "Shades is in testing: this module is only visible in test servers.",
+        "first_save_hint": "Save to create the configuration. Shades starts paused: activate it afterwards from **Manage**.",
+        "channels": {
+          "ignored": {
+            "section_title": "Ignored channels",
+            "section_description": "Moddy reads nothing there and never replies there.",
+            "placeholder": "Choose ignored channels"
+          },
+          "blind": {
+            "section_title": "Blind channels",
+            "section_description": "Like ignored channels, and also never used as a source: no context, no search, no memory.",
+            "placeholder": "Choose blind channels"
+          },
+          "confidential": {
+            "section_title": "Confidential channels",
+            "section_description": "Moddy can talk there, but nothing said there ever leaves the channel.",
+            "placeholder": "Choose confidential channels"
+          }
+        }
+      },
+      "errors": {
+        "invalid_shape": "The Shades configuration is malformed.",
+        "invalid_state": "Unknown module state.",
+        "invalid_shade": "Unknown character: only Moddy is available for now.",
+        "invalid_channel_id": "A channel ID is invalid.",
+        "too_many_channels": "No more than `{max}` channels per list.",
+        "invalid_role_id": "A role ID is invalid.",
+        "too_many_roles": "No more than `{max}` roles.",
+        "invalid_commanders_mode": "Unknown command mode.",
+        "invalid_permission": "Unknown Discord permission: `{permission}`.",
+        "invalid_voice": "Unknown voice message setting.",
+        "channel_not_found": "The channel {channel} cannot be found in this server.",
+        "role_not_found": "One of the selected roles cannot be found in this server."
       }
     }
   },

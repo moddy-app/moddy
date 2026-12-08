@@ -85,6 +85,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.brocoli_views import BrocoliDecisionPersistence
     from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
     from modules.configs.ai_detector_config import AiDetectorConfigView
+    from modules.configs.shades_config import ShadesConfigView
     from utils.ai_detector_views import AiDetectorPersistence
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
@@ -187,6 +188,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # details are shown ephemerally to whoever clicks).
         AiDetectorConfigView,
         AiDetectorPersistence,
+        # Group 12c ter — /config Shades panel (guild permission auth)
+        ShadesConfigView,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)
         BotCustomizationConfigView,

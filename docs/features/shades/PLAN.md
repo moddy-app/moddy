@@ -2789,6 +2789,29 @@ ne sont pas relues).
 - Aucun réglage ne permet de couper la charte, les garde-fous (§8.9) ou la
   modération.
 
+**Ce qui est construit (P1-02).** Schéma Pydantic `shades/config.py`
+(`ShadesConfig`) limité aux clés de la partie 1 : `state`, `shade_id`
+(`moddy` seulement), `channels.{ignored, blind, confidential}`, `commanders`,
+`block_permission`, `voice` (`on_demand` | `off`). Les clés inconnues sont
+**conservées** à tous les niveaux. Choix faits :
+- **`ignored` / `blind`** : `ignored` = la shade n'y perçoit rien et n'y répond
+  pas ; `blind` = pareil **et** jamais source de rien (contexte, recherche,
+  mémoire, résumés). En partie 1 les deux reviennent au même ; les deux clés
+  restent pour la partie 2. Un fil suit son salon parent.
+- **État absent ou inconnu = `paused`** pour ce module (la règle générique
+  dit « absent = actif ») ; le premier enregistrement depuis `/config` écrit
+  `paused`, l'état se change ensuite par *Gérer*.
+- Listes bornées à 25 (limite des sélecteurs Discord), ids acceptés en
+  chaînes de chiffres (dashboard), `commanders.mode` ∈ `perms | roles`
+  (sens de `roles` : question 3 du §19).
+- **Disponibilité** : `shades.is_available(guild_id)` (`SHADES_ENABLED` +
+  `SHADES_GUILD_IDS`), branchée dans le `ModuleManager` par une méthode
+  générique `ModuleBase.available_in(guild_id, app)` (hors des serveurs de
+  test : absent de `/config`, jamais chargé, écritures refusées ; jamais
+  dans un mini-bot).
+- Lecture sur le chemin chaud : `modules.shades.get_settings(bot, guild_id)`
+  (cache du `ModuleManager`, aucune requête SQL).
+
 ## 13. Données
 
 | Table | Rôle |
@@ -2813,6 +2836,16 @@ ne sont pas relues).
 
 Redis : tampon de contexte par salon, verrou de tour, humeur, fenêtres de
 conversation, cooldowns.
+
+**Ce qui est construit (P1-02).** Tables de la partie 1 créées par
+`db/base.py::_init_shades_tables` : `shade_turns`, `shade_blocks`,
+`shade_attempts`, `shade_privacy`, plus **`shade_guild_suspensions`** (table
+à part pour les suspensions IA d'un serveur, plutôt que des lignes spéciales
+de `shade_blocks` : une suspension n'a pas de membre). Écart : `shade_turns`
+a une colonne **`blob_codec`** (le codec de `utils/compression.py` doit être
+stocké avec les octets). Dépôt `db/repositories/shades.py`, exposé en
+`bot.db.shades` (espace de noms, pas un mixin de `ModdyDatabase`). Détail :
+`docs/infra/DATABASE.md` §21 et `docs/integration/SHADES_INTEGRATION.md`.
 
 ## 14. Sobriété, coût et offre
 

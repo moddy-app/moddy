@@ -49,6 +49,7 @@ from db.repositories.announcement_translations import AnnouncementTranslationRep
 from db.repositories.announcement_verifications import AnnouncementVerificationRepository
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
+from db.repositories.shades import ShadesRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -201,6 +202,9 @@ class ModdyDatabase(
         #            on_data_change(table, entity_id, path, value)
         self.on_attribute_change = None
         self.on_data_change = None
+        # Shades tables (part 1): a namespace, not a mixin — see
+        # db/repositories/shades.py. Uses self.pool lazily (set by connect()).
+        self.shades = ShadesRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2233,7 +2237,154 @@ class ModdyDatabase(
                 GROUP BY metric, day, dims
             """)
 
+            await self._init_shades_tables(conn)
+
             logger.info("[OK] Tables initialisées")
+
+    async def _init_shades_tables(self, conn) -> None:
+        """Shades tables of part 1 (docs/features/shades/PLAN.md §13).
+
+        ``action_runs`` comes with the actions package (P1-08); the part 2
+        tables (shades, shade_deployments, shade_memories...) with their own
+        sessions. See docs/infra/DATABASE.md and SHADES_INTEGRATION.md.
+        """
+        # Recent conversation turns (PLAN §9.6): kept a few days (expires_at),
+        # longer while flagged. input_blob is what the model REALLY received,
+        # compressed by utils/compression.py; blob_codec names the codec of
+        # both blobs (required to read them back on another build).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_turns (
+                id              BIGSERIAL PRIMARY KEY,
+                guild_id        BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                conversation_id TEXT        NOT NULL,
+                chapter         INT         NOT NULL DEFAULT 0,
+                turn_index      INT         NOT NULL,
+                shade_id        TEXT        NOT NULL,
+                requester_id    BIGINT,
+                participants    BIGINT[]    NOT NULL DEFAULT '{}',
+                kind            TEXT        NOT NULL,
+                outcome         TEXT        NOT NULL,
+                provider        TEXT,
+                model           TEXT,
+                tier            SMALLINT,
+                prompt_version  TEXT,
+                charter_version TEXT,
+                catalog_version TEXT,
+                tokens_in       INT,
+                tokens_out      INT,
+                tokens_cached   INT,
+                cost_micros     BIGINT,
+                latency_ms      INT,
+                input_blob      BYTEA,
+                output_blob     BYTEA,
+                blob_codec      TEXT,
+                actions         JSONB,
+                verdicts        JSONB,
+                flagged         BOOLEAN     NOT NULL DEFAULT FALSE,
+                flag_reason     TEXT,
+                created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at      TIMESTAMPTZ NOT NULL
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_guild
+            ON shade_turns (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_expiry
+            ON shade_turns (expires_at) WHERE NOT flagged
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_participants
+            ON shade_turns USING GIN (participants)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_requester
+            ON shade_turns (requester_id)
+        """)
+
+        # Members blocked from the shades (PLAN §8.7 a / a bis). guild_id NULL
+        # = every shade (team only); expires_at NULL = permanent.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_blocks (
+                id         BIGSERIAL PRIMARY KEY,
+                user_id    BIGINT      NOT NULL,
+                guild_id   BIGINT,
+                source     TEXT        NOT NULL
+                           CHECK (source IN ('shade', 'auto', 'guild', 'team')),
+                level      TEXT        CHECK (level IN ('serious', 'severe')),
+                reason     TEXT,
+                author_id  BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ,
+                lifted_at  TIMESTAMPTZ,
+                lifted_by  BIGINT
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_blocks_active
+            ON shade_blocks (user_id, guild_id) WHERE lifted_at IS NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_blocks_guild
+            ON shade_blocks (guild_id, created_at DESC) WHERE lifted_at IS NULL
+        """)
+
+        # A guild suspended from AI features by the Moddy team (PLAN §8.7 a bis).
+        # Its own table rather than special shade_blocks rows: a suspension has
+        # no user, and "is this guild suspended" stays a one-index lookup.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_guild_suspensions (
+                id         BIGSERIAL PRIMARY KEY,
+                guild_id   BIGINT      NOT NULL,
+                reason     TEXT,
+                author_id  BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ,
+                lifted_at  TIMESTAMPTZ,
+                lifted_by  BIGINT
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_guild_suspensions_active
+            ON shade_guild_suspensions (guild_id) WHERE lifted_at IS NULL
+        """)
+
+        # Classified manipulation attempts (PLAN §8.7 a). "play" is never a
+        # row (info log only); the CHECK keeps the full vocabulary.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_attempts (
+                id         BIGSERIAL PRIMARY KEY,
+                guild_id   BIGINT,
+                user_id    BIGINT      NOT NULL,
+                level      TEXT        NOT NULL
+                           CHECK (level IN ('play', 'insistent', 'serious', 'severe')),
+                signals    JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                turn_id    BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ NOT NULL
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_attempts_user
+            ON shade_attempts (user_id, created_at DESC)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_attempts_expiry
+            ON shade_attempts (expires_at)
+        """)
+
+        # Members who asked not to be read (PLAN §9.7). scope_guild_id 0 =
+        # everywhere, else that guild only.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_privacy (
+                user_id        BIGINT      NOT NULL,
+                scope_guild_id BIGINT      NOT NULL DEFAULT 0,
+                opted_out_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (user_id, scope_guild_id)
+            )
+        """)
 
     async def cleanup_old_errors(self, days: int = 30):
         """Nettoie les erreurs de plus de X jours"""

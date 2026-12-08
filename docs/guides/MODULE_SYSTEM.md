@@ -345,6 +345,25 @@ Discord (panneau…) hérite de deux hooks pour le transfert vers Moddy :
 mêmes que `on_external_config_change(deleted/updated)`. Détails →
 [MINIBOTS.md](../features/MINIBOTS.md).
 
+### 3 septies. Module réservé à certains serveurs (`available_in`)
+
+Un module qui ne doit exister que sur certains serveurs (une fonctionnalité en
+test) surcharge la méthode de classe
+`ModuleBase.available_in(guild_id, app) -> bool` (vrai par défaut ; pure et
+sans I/O, elle tourne à chaque affichage de `/config`). Le `ModuleManager`
+n'utilise qu'une seule porte, `is_available(module_id, guild_id)` :
+
+- `get_available_modules(guild_id)` ne liste pas le module (menu `/config`) ;
+  `cogs/config.py` refuse aussi une sélection venue d'un ancien menu ;
+- il n'est jamais chargé (`load_guild_modules`, valeurs par défaut) ;
+- `save_module_config`, `set_module_state` et `reload_module` (push du
+  dashboard) sont refusés (`modules.config.errors.module_unavailable`,
+  `unknown_module`, `{"error": "unavailable"}`).
+
+Une erreur dans `available_in` vaut « indisponible ». Exemple : Shades
+(`modules/shades.py`), visible seulement si `SHADES_ENABLED` est vrai, sur les
+serveurs de `SHADES_GUILD_IDS`, et jamais dans un mini-bot (`app`).
+
 ### 4. Stockage en base de données
 
 Les configurations sont stockées dans PostgreSQL :
