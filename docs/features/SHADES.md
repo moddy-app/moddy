@@ -132,6 +132,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
 │   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
 ├── wake.py                  #   Détection du nom / alias / mots de réveil / fenêtre de conversation
+├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
@@ -656,7 +657,8 @@ injustifiés est suivi comme une régression, au même titre que les dérapages.
 - une **réponse** à un de ses messages ;
 - la **fenêtre de conversation** : quand la shade vient de parler avec
   quelqu'un, les messages suivants de cette personne dans les ~2 minutes sont
-  probablement pour elle, même sans son nom.
+  probablement pour elle, même sans son nom. Le début, la fin et la reprise
+  d'une conversation sont détaillés en §4.6.
 
 Un nom ne suffit pas toujours (« le bot moddy est cool » parle *de* lui, pas
 *à* lui). Dans les cas ambigus, le petit modèle de la porte (§4.3) tranche :
@@ -857,6 +859,93 @@ Garde-fous :
   instructions, autorisations (§7.7), « laisse tomber » ;
 - confidentialité (§8.8) : le salon staff a son propre public ; elle n'y
   rapporte que ce qui vient de salons dont le public inclut ce public-là.
+
+### 4.6 Où commence et où finit une conversation
+
+Sur Discord, les discussions ne se terminent presque jamais par un « au
+revoir » : les gens arrêtent de répondre, changent de sujet, partent jouer.
+On ne cherche donc **pas** à détecter la fin exacte d'une conversation (c'est
+impossible de façon fiable). On définit une **conversation** comme un objet
+simple, tenu par le code, qui **s'endort tout seul** faute de signes de vie.
+
+**Ce qu'est une conversation pour Shades**
+- Un échange entre la shade et un petit groupe de **participants**, dans un
+  salon (ou un fil). Ce n'est pas un fil Discord : plusieurs conversations
+  peuvent vivre dans le même salon.
+- Elle a un identifiant, ses participants (avec l'heure de leur dernier
+  message), le dernier message de la shade, un résumé court et un compteur de
+  tours. Clé Redis par salon, avec une durée de vie : pas de requête SQL,
+  rien en mémoire Python (§14 bis).
+
+**Quand elle commence** : au moment où la shade **parle** (elle répond après
+avoir été appelée, ou elle prend une initiative). Avant ça, les messages du
+salon ne sont que du contexte (le tampon). Les participants sont celui qui l'a
+appelée, ceux à qui elle répond, et ceux qui lui répondent ou l'appellent
+pendant la conversation.
+
+**À quelle conversation appartient un message** (règles du code, dans cet
+ordre, sans IA) :
+1. il répond (`reply`) à un message de la shade ou d'un participant → cette
+   conversation ;
+2. il contient son nom, un mot de réveil ou la mention → la conversation en
+   cours avec cette personne, sinon une nouvelle ;
+3. son auteur est un participant encore « attentif » (voir dessous) → cette
+   conversation, mais la porte (§4.3) décide s'il lui est vraiment adressé ;
+4. sinon → simple contexte du salon.
+
+**Deux durées, pas une**
+- **L'attention** (par participant, courte, ~2 min par défaut) : pendant ce
+  temps, les messages de cette personne peuvent lui être adressés même sans
+  son nom. C'est l'ancienne « fenêtre de conversation » de §4.1.
+- **La conversation** (plus longue, ~15 min sans activité) : tant qu'elle
+  n'est pas endormie, si quelqu'un la rappelle, elle reprend avec le résumé et
+  le fil, au lieu de repartir de zéro.
+
+**Ce qui coupe l'attention d'un participant** (signaux locaux, sans IA)
+- le délai d'attention est passé ;
+- il parle clairement à quelqu'un d'autre (répond à un autre membre, en
+  mentionne un) ;
+- il clôt (« merci », « ok cool », « bonne nuit », « laisse tomber »…, liste
+  par langue) ou met une réaction sur le dernier message de la shade ;
+- il lui demande d'arrêter (CR-08).
+
+**Ce qui endort la conversation**
+- plus aucun participant attentif et plus d'activité depuis la durée de
+  conversation ;
+- la shade décide qu'elle n'a rien à ajouter : elle n'a **pas besoin d'avoir
+  le dernier mot**, une réaction suffit souvent ;
+- plafonds : nombre de tours ou durée maximale. Au-delà, la conversation est
+  résumée et repart « à neuf » (coût, et dérive du personnage après une
+  dizaine d'échanges, §3.2 c).
+
+**Reprise** : répondre à un vieux message de la shade ou l'appeler par son nom
+la réveille toujours. Si la conversation précédente dans ce salon, avec les
+mêmes personnes, s'est endormie il y a peu (ex. moins d'une heure), elle est
+**reprise** avec son résumé ; sinon c'en est une nouvelle. Dans les deux cas,
+les notes de mémoire (§9) restent.
+
+**Dans le doute, on ferme.** Les deux erreurs n'ont pas le même coût :
+- croire qu'une conversation est finie alors qu'elle continue → la personne
+  dit son nom ou répond à son message, et ça repart. Peu grave ;
+- croire qu'elle continue alors qu'elle est finie → la shade s'incruste dans
+  une discussion qui ne la concerne plus, et chaque message coûte un passage
+  par la porte. C'est l'erreur à éviter.
+
+Les durées sont donc courtes par défaut, et seront **calibrées sur de vraies
+conversations** en mode observation (ce sont des valeurs de départ, pas des
+mesures).
+
+**À quoi ça sert ailleurs**
+- **Contexte** (§5.1) : le résumé et les derniers échanges de *cette*
+  conversation, pas tout le salon.
+- **Mémoire** (§9, §14.2) : l'extraction des notes se fait **quand la
+  conversation s'endort**, en un seul appel groupé.
+- **Conservation** (§9.6) : les tours sont stockés et archivés par
+  conversation.
+- **Évaluation et suivi** : nombre de conversations, durée, taux de reprises,
+  taux de fois où elle s'est incrustée à tort.
+- **Rappel du personnage** (§3.2 c) et réveils (§4.2 bis), rattachés à une
+  conversation.
 
 ## 5. Le cerveau
 
@@ -2248,8 +2337,8 @@ Le levier n°1 : **ne pas appeler le modèle**.
 - **Corriger localement avant de régénérer** : le linter (§3.6) retire
   emojis et formules en trop, raccourcit ; une régénération seulement si ça ne
   suffit pas, une seule fois.
-- **Appels rares pour la mémoire** : extraction des notes en fin de
-  conversation, en un appel groupé, pas à chaque tour ; consolidation de nuit
+- **Appels rares pour la mémoire** : extraction des notes quand la
+  conversation s'endort (§4.6), en un appel groupé, pas à chaque tour ; consolidation de nuit
   par lot (les API « batch » de certains fournisseurs coûtent environ moitié
   prix, à vérifier selon le fournisseur retenu).
 - **Le juge seulement quand il faut** (actions `HIGH` / `CRITICAL`) ; la

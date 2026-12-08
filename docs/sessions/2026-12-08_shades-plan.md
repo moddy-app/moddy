@@ -195,3 +195,15 @@
   recent messages (anti-troll/cost), cap of 10. Main name, @mention and
   replies can never be removed; sheet aliases only from the sheet. Stored in
   the module config (`wake_words`), logged, undoable, visible in /config.
+
+## Fourteenth pass (same day)
+- §4.6 conversation boundaries: a conversation is a code-held object (Redis,
+  per channel, TTL) that starts when the shade speaks and falls asleep on its
+  own; deterministic message attachment (reply → name/mention → attentive
+  participant → context); two durations (per-participant attention ~2 min,
+  conversation ~15 min idle); local signals cut attention (talks to someone
+  else, closing words, reaction, "stop"); caps refresh long conversations;
+  resumption within ~1 h with the summary. "When in doubt, close": staying
+  wrongly engaged is the costly error. Durations are starting values to
+  calibrate in observation mode. Memory extraction, retention and metrics are
+  keyed on conversations.
