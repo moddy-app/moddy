@@ -3,6 +3,11 @@
 > Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13).
+>
+> Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 

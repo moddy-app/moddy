@@ -3,6 +3,11 @@
 > Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13).
+>
+> Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Garder la conception et le code central ; confier les
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 

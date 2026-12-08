@@ -4,6 +4,11 @@
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P1-01
 > et P2-17.
+>
+> Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 > **Dépendance externe** : le paiement (Stripe) est géré par le **backend**.
 > Cette session ne peut être terminée qu'avec un contrat validé côté backend

@@ -4,6 +4,11 @@
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13), et les comptes rendus de P2-01
 > et P2-03.
+>
+> Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -41,8 +46,10 @@ P2-01 (et P2-03 pour les instantanés de config).
   passé, salon plein → elle propose au staff de trier).
 - **Mentions de masse sur demande expresse** (§10.2 bis) : un paramètre
   explicite dans l'action d'envoi d'annonce, jamais dans une réponse
-  ordinaire ; vérification que le demandeur a `mention_everyone` (ou le droit
-  de mentionner ce rôle) **là où Discord le vérifie** ; `allowed_mentions`
+  ordinaire ; vérification **dans le salon cible** (permissions du demandeur
+  calculées sur ce salon, comme Discord) : `@everyone` / `@here` exigent
+  `mention_everyone` ; un rôle exige `mention_everyone`, sauf si le rôle est
+  `mentionable` ; refus clair sinon ; `allowed_mentions`
   ouvert **pour ce seul message**.
 - **Annulation** : champ `undo` des actions, `actions.undo(run_id)`, bouton
   « annuler » persistant dans les logs serveur

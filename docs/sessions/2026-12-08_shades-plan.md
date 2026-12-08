@@ -390,3 +390,45 @@
 - Follow-ups for Jules: review the charter v1 wording before launch (P1-09),
   choose the AI provider(s) (§19), validate the GIF hosting and the
   guardrail vendors/costs when those sessions come.
+
+## Twenty-fifth pass — model per session
+
+- Every session brief now states, in its header, the model to run it on:
+  **Opus** for the sessions where a mistake is expensive (P1-01 gateway,
+  P1-02 data model, P1-05 brain, P1-06 security, P1-08 actions core, P2-01
+  judge, P2-16 guardrails), **Sonnet** for the other 23.
+- `docs/features/shades/README.md`: new "Modèle et sous-agents" rules in §3
+  (Opus sessions delegate mechanical work — locales, command names, tests of
+  written code, docs, code searches — to Sonnet sub-agents in whole,
+  well-bounded chunks, never two on the same files, tests re-run by the main
+  session; Sonnet sessions stop and report on a serious blocker so the session
+  is resumed on Opus; the model actually used goes in the session log), a
+  "Modèle" column in both status tables, and the brief template mentions it.
+- Why: the implementation runs on a pay-per-token key; this split was chosen
+  as the best cost/quality trade-off (rough estimate, to be checked against
+  the real cost of the first sessions).
+
+## Twenty-sixth pass — precise instructions for Sonnet
+
+- `docs/features/shades/README.md` §3 "Modèle et sous-agents" rewritten with
+  three rules, because Sonnet performs best on precise, complete instructions:
+  a) a mandatory 9-part brief for every Sonnet sub-agent launched by an Opus
+  session (goal, exact files, exact reading list, exact contract incl. i18n
+  keys, cited repository rules, numbered steps, exact verification command,
+  prohibitions incl. no commit and no invention, expected report), with an
+  example; b) a fixed procedure for Sonnet sessions (task list from §5 and §7
+  before coding, one task at a time with tests, nothing out of scope, open
+  choices resolved to the simplest and most restrictive option except
+  security / privacy / shared contracts, which stop the session, criteria
+  ticked with proof); c) precise handoffs: every session log gets an
+  "API exposée" section, and each session appends a "10. Précisions" section
+  to the briefs of the Sonnet sessions that directly depend on it.
+- Brief headers point to these rules; the template (§6) mentions them.
+- Open choices removed from Sonnet briefs: P1-07 audience cache (in-memory
+  `LruTtlCache`, 5,000 channels, 10-minute TTL), P2-04 mass-mention check
+  (per channel, `mention_everyone` unless the role is mentionable), P2-18
+  (judge always on Moddy's account; `on_failure` = `fallback` by default or
+  `pause`, triggered by auth / revoked / no-credit errors only), P2-20
+  (batched archive files of at most 8 MiB, never splitting a conversation;
+  72-hour retry cap then alert and delete without archive; rewrite updates
+  every index row of the old message).

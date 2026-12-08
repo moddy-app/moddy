@@ -3,6 +3,11 @@
 > Branche : **`shades`** (tout est poussé dessus, jamais ailleurs).
 > Avant de commencer : lire [`../README.md`](../README.md) §2 et §3, puis
 > **`CLAUDE.md` en entier** (règles 1 à 13).
+>
+> Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -73,8 +78,10 @@ P1-06 (sécurité du socle).
   supprimé, calcul trop coûteux) → **faux**.
 - `Audience` est un objet comparable et sérialisable (ensembles de rôles et de
   membres autorisés / refusés), testable sans Discord.
-- **Cache** par salon (Redis `shades:aud:<channel_id>` ou LRU borné en
-  mémoire, au choix argumenté), **invalidé** aux événements de salon, de rôle
+- **Cache** par salon : LRU borné en mémoire avec `automod/cache.py::LruTtlCache`
+  (clé `channel_id`, 5 000 salons au plus, TTL 10 minutes comme filet de
+  sécurité ; pas de Redis : seul le processus de Moddy en a besoin et
+  l'invalidation se fait sur ses propres événements), **invalidé** aux événements de salon, de rôle
   et de permissions (`on_guild_channel_update/create/delete`,
   `on_guild_role_update/delete`, `on_thread_member_join/remove` pour les fils
   privés…). Pas de recalcul par message.
