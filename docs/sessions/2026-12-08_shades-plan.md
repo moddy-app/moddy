@@ -25,3 +25,19 @@
   provider/models, Components V2 / Unicode emoji exception, pricing, Brocoli).
 - Gateway needs a `chat_tools` operation (multi-turn + function calling).
 - Discord developer policy on AI bots: not verified.
+
+## Second pass (same day)
+- Shades are standalone entities (`shades` + `shade_deployments`), shareable
+  across servers; server content never crosses servers by default.
+- Personality treated as a system: structured sheet, mood, local output linter
+  against assistant tics, eval in CI.
+- Wake by name/aliases + conversation window; initiatives with intensity,
+  channels, quiet hours.
+- Recommended a normalized `actions/` package: every feature declared once as
+  an action, used by slash commands, buttons, shades and the dashboard alike.
+- No confirmation popups by default: deterministic Action Guard (requester
+  perms, hierarchy) + isolated judge LLM (raw request only) for HIGH/CRITICAL;
+  server-configurable confirmation policy; audit + undo.
+- Memory: structured JSON notes, member scopes origin_guild / same_shade /
+  all_shades, server cap, non-public channels never leave their server.
+- Blagues API (DraftBot) as a native joke action — endpoints/limits not verified.

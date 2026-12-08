@@ -2,475 +2,853 @@
 
 > **Statut : conception.** Rien de ce document n'est implémenté. C'est le plan de
 > référence ; il deviendra la doc de la fonctionnalité au fil des phases.
-> **Shades** (une shade, des shades : des « nuances » de Moddy). Identifiant de module `shades`.
+> **Shades** : une shade, des shades — des « nuances » de Moddy. Identifiant de
+> module `shades`.
 
 ## 0. La stratégie en une page
 
 Aujourd'hui Moddy est **impersonnel** : des modules excellents, mais personne
 derrière. Le changement de direction : quand un serveur l'active, Moddy devient
-un **personnage IA** qui parle et discute comme un membre, et qui **agit** :
+un **personnage IA** qui vit sur le serveur comme un membre :
 
-- il discute (mentions, réponses, salon dédié, puis participation spontanée) ;
-- il configure les modules de Moddy et interagit avec eux ;
-- il agit directement sur le serveur (salons, rôles, permissions…) ;
-- un serveur peut créer **plusieurs shades** (ses propres personnages : nom,
-  avatar, personnalité). **Par défaut, la shade est Moddy.**
+- il **discute** : on l'appelle par son nom (pas besoin de mention), on lui
+  répond, il a son salon s'il le faut, et il **prend des initiatives** comme un
+  humain, sans attendre qu'on lui parle (intensité réglable) ;
+- il **configure** les modules de Moddy ;
+- il **utilise** les modules de Moddy : « Moddy, ouvre-moi un ticket » → il
+  ouvre le ticket ; « transcris ce message » → il passe par la transcription ;
+  « rappelle-moi ça demain » → il crée le rappel. Chaque fonctionnalité de Moddy
+  devient une action qu'il sait exécuter (§6) ;
+- il **agit sur le serveur** : salons, rôles, permissions, et sanctions
+  demandées explicitement par quelqu'un qui en a le droit — **sans popup de
+  confirmation** quand la demande est claire, comme un modérateur humain (§7) ;
+- il **se souvient** : des membres (entre serveurs si le membre le permet), du
+  serveur, des salons (§8) ;
+- un serveur (ou une personne) peut créer **plusieurs shades** : ses propres
+  personnages (nom, avatar, personnalité). **Par défaut, la shade est Moddy.**
+  Une shade n'est pas liée à un serveur : la même shade peut vivre sur
+  plusieurs serveurs avec sa mémoire et sa personnalité (§2).
 
 Le positionnement : les modules restent le socle (fiables, déterministes,
-auditables) ; le personnage est **l'interface** et **la vie** par-dessus. Il ne
-remplace aucun module — il les pilote. Un serveur qui n'active pas Shades ne
-voit aucune différence.
+auditables) ; les shades sont **l'interface** et **la vie** par-dessus. Elles
+ne remplacent aucun module : elles les pilotent. Un serveur qui n'active pas
+Shades ne voit aucune différence.
+
+La barre de qualité : une shade doit se comporter **comme une personne**, pas
+comme un assistant qui force des blagues, imite « les jeunes » et met des
+emojis partout. C'est le point où les autres bots échouent, et c'est là que
+Shades se différencie (§3).
 
 ### Décision d'architecture : l'agent tourne sur le bot
 
-La boucle d'agent (prompt, appels au modèle, exécution des outils, mémoire)
-vit **dans le bot**, pas dans `website-backend`. Raisons :
+La boucle d'agent (prompt, appels au modèle, exécution des actions, mémoire)
+vit **dans le bot**, pas dans `website-backend` :
 
 - le bot a le cache Discord (membres, salons, rôles, permissions) et le token :
-  chaque action sur le serveur s'exécute là sans aller-retour ;
-- il voit les événements en temps réel (messages, arrivées, réactions), ce qui
-  est indispensable pour « vivre » dans un salon ;
-- les modules et leur chemin d'écriture unique (`ModuleManager.save_module_config`
-  + `validate_config`) sont ici ;
+  chaque action s'exécute là, sans aller-retour ;
+- il voit les événements en temps réel, indispensable pour « vivre » dans un
+  salon ;
+- les modules, leurs services et leur chemin d'écriture unique
+  (`ModuleManager.save_module_config`) sont ici ;
 - latence : une discussion ne peut pas traverser HTTP + SSE à chaque message.
 
 **Conséquence sur Brocoli.** `BROCOLI_CHANNEL.md` défend l'idée d'un seul agent
-(dans le backend). Avec ce choix, il y aura deux moteurs pendant un temps :
-Brocoli (dashboard) et Shades (Discord). Pour qu'ils ne divergent pas, le
-**catalogue d'outils du bot** (§4) doit devenir la source de vérité de « ce
-qu'une IA peut faire sur un serveur ». Trajectoire proposée :
+(dans le backend). Il y aura deux moteurs pendant un temps : Brocoli
+(dashboard) et Shades (Discord). Pour qu'ils ne divergent pas, le **registre
+d'actions du bot** (§6) devient la source de vérité de « ce qu'on peut faire
+sur un serveur ». Trajectoire :
 
 1. Shades est construit indépendamment ; le salon `/brocoli` reste tel quel.
-2. Quand Shades atteint la parité sur la configuration (phase 2), le salon
-   Brocoli sur Discord est remplacé par Shades.
-3. Plus tard, à décider : le backend appelle les outils du bot (API interne)
-   plutôt que de maintenir les siens.
+2. Quand Shades atteint la parité sur la configuration, le salon Brocoli sur
+   Discord est remplacé par Shades.
+3. À décider : le backend appelle les actions du bot via l'API interne plutôt
+   que de maintenir ses propres outils.
 
 ## 1. Vue d'ensemble technique
 
 ```
             Discord (gateway)
-                   │ on_message / on_member_join / reactions…
+                   │ messages, arrivées, réactions, vocal…
                    ▼
-   ┌─ shades/perception.py ──────────────────────────┐
+   ┌─ shades/perception ──────────────────────────────┐
    │  filtre (module actif ? salon autorisé ? bot ?)   │
-   │  tampon de contexte par salon (Redis, N derniers) │
+   │  tampon de contexte par salon (Redis)             │
    └──────────────┬───────────────────────────────────┘
                   ▼
-   ┌─ shades/gate.py  « doit-il parler ? » ──────────┐
-   │  mention / réponse / salon dédié  → oui          │
-   │  ambiant : heuristiques → petit modèle → budget  │
-   └──────────────┬───────────────────────────────────┘
+   ┌─ shades/wake + gate « quelqu'un lui parle ? / doit-il intervenir ? » ┐
+   │  nom / alias / réponse / fenêtre de conversation → oui              │
+   │  initiative : heuristiques → petit modèle → budget                  │
+   │  routage : quelle shade répond                                      │
+   └──────────────┬──────────────────────────────────────────────────────┘
                   ▼
-   ┌─ shades/brain.py  boucle d'agent ───────────────┐
-   │  routage « quelle shade parle » (§8)             │
-   │  prompt en couches (§3) + mémoire (§6)           │
-   │  bot.gateway.ai.chat_tools(...)  ⇄  outils (§4)  │
-   │  chaque appel d'outil → shades/authz.py (§5)    │
-   └──────┬───────────────────────────┬───────────────┘
-          ▼                           ▼
-   shades/tools/*              shades/render.py
-   (modules, Discord, lecture)  membre bot ou webhook de la shade,
-          │                     cartes de confirmation
+   ┌─ shades/brain  boucle d'agent ───────────────────┐
+   │  personnalité (§3) + mémoire (§8) + contexte     │
+   │  bot.gateway.ai.chat_tools(...)                  │
+   │      │ appel d'action                            │
+   └──────┼───────────────────────────────────────────┘
           ▼
-   serverlogs (catégorie shades) + table shade_actions
+   ┌─ actions/  registre d'actions normalisées (§6) ──┐
+   │  la même action sert : humain, shade, dashboard  │
+   │      │                                           │
+   │      ▼  Action Guard (§7)                        │
+   │  1. contrôles déterministes (droits, hiérarchie) │
+   │  2. juge isolé (LLM sans contexte) si sensible   │
+   │  3. politique de confirmation du serveur         │
+   │      │                                           │
+   │      ▼  exécution → service du module            │
+   └──────┬───────────────────────────────────────────┘
+          ▼
+   logs serveur (catégorie shades) + action_runs + annulation
+          │
+          ▼
+   shades/render : membre bot ou webhook, rythme humain, réactions
 ```
 
 ### Arborescence proposée
 
 ```
-shades/                     # Cœur (pur autant que possible, testable sans Discord)
-├── config.py                #   Schéma de config (shades, salons), normalisation, validation
+actions/                     # Système d'actions normalisées (indépendant de Shades)
+├── spec.py                  #   ActionSpec, Risk, Actor, ActionContext, ActionResult
+├── registry.py              #   Découverte + registre (source de vérité)
+├── guard.py                 #   Action Guard : contrôles déterministes (pur)
+├── judge.py                 #   Juge isolé (LLM sans contexte)
+├── policy.py                #   Politique de confirmation du serveur (pur)
+├── runner.py                #   Exécution unique : guard → policy → handler → audit
+└── adapters/                #   Exposer une action : slash, bouton, outil IA, API interne
+
+shades/                      # Cœur Shades (pur autant que possible)
+├── model.py                 #   Shade, déploiement, schéma de personnalité
 ├── builtin.py               #   La shade Moddy (personnalité officielle)
-├── prompt.py                #   Assemblage du prompt en couches (§3)
-├── gate.py                  #   Décision « parler ou non » (§2)
-├── routing.py               #   Quelle shade répond (§8) — pur
-├── render.py                #   Envoi : membre bot ou webhook de la shade
-├── brain.py                 #   Boucle d'agent : tours, outils, limites
-├── authz.py                 #   Qui peut faire quoi (§5) — pur
-├── memory.py                #   Sélection / écriture de la mémoire (§6) — pur
-├── safety.py                #   Filtre de sortie (§7)
-├── tools/
-│   ├── registry.py          #   ToolSpec + registre (source de vérité)
-│   ├── read.py              #   Lire serveur, salons, rôles, config des modules
-│   ├── modules.py           #   Configurer les modules (chemin d'écriture unique)
-│   ├── discord_actions.py   #   Salons, rôles, permissions, fils, épingles…
-│   └── module_actions.py    #   Collecte des ai_actions() déclarées par les modules
+├── personality/
+│   ├── compile.py           #   Fiche de personnalité → bloc de prompt
+│   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
+│   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.4)
+├── wake.py                  #   Détection du nom / alias / fenêtre de conversation
+├── gate.py                  #   Faut-il parler ou intervenir (§4)
+├── routing.py               #   Quelle shade répond (§2.3)
+├── prompt.py                #   Assemblage du prompt en couches (§5)
+├── brain.py                 #   Boucle d'agent : tours, actions, limites
+├── memory/
+│   ├── schema.py            #   Notes JSON structurées (§8.2)
+│   ├── scopes.py            #   Qui voit quoi (portées, partage) — pur
+│   └── retrieve.py          #   Sélection des notes utiles au tour
+├── safety.py                #   Filtre de sortie (§9)
+├── render.py                #   Envoi : membre bot ou webhook, rythme
+├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction…
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
 
-cogs/shades.py              # Câblage Discord : listeners, /shades (forget-me…)
-services/shades_service.py  # Orchestration : contexte, budget, appels, rendu
-modules/shades.py           # ModuleBase : état, config, REQUIRED_BOT_PERMISSIONS
+cogs/shades.py               # Câblage Discord : listeners, /shades …
+services/shades_service.py   # Orchestration : contexte, budget, appels, rendu
+services/jokes_service.py    # Blagues API (DraftBot), cache, filtres (§10)
+modules/shades.py            # ModuleBase : état, déploiements, REQUIRED_BOT_PERMISSIONS
 modules/configs/shades_config.py  # Panneau /config
-utils/shades_views.py       # Cartes de confirmation / résultat (DynamicItem persistants)
-db/repositories/shades.py   # Mémoire, actions, conversations
+utils/shades_views.py        # Cartes (confirmation éventuelle, résultat, mémoire)
+db/repositories/shades.py    # Shades, déploiements, mémoire
+db/repositories/actions.py   # action_runs (audit + annulation)
 ```
 
-## 2. Perception et « doit-il parler ? »
+## 2. Les shades
 
-C'est le point qui fait la qualité ressentie **et** la facture.
+### 2.1 Une shade est une entité à part, pas une config de serveur
 
-### Niveaux de participation (configurables par serveur)
+Pour qu'une shade puisse vivre sur plusieurs serveurs, elle n'est pas stockée
+dans `guilds.data.modules.shades` mais dans sa propre table :
 
-| Niveau | Déclencheur | Coût |
-|---|---|---|
-| `called` | Mention, réponse à un de ses messages, son nom dans la phrase | Faible |
-| `channel` | + tout message dans les salons dédiés | Moyen |
-| `ambient` | + participation spontanée dans les salons autorisés | Élevé, borné |
+- **`shades`** : `id`, `owner_user_id` (la personne qui l'a créée), `name`,
+  `aliases`, `avatar_url`, `personality` (JSONB, §3.2), `created_at`…
+- **`shade_deployments`** : `shade_id`, `guild_id`, et ce qui est propre au
+  serveur : salons, actions autorisées, plafond de risque, intensité des
+  initiatives, rôle principal ou secondaire.
 
-### Entonnoir ambiant (calqué sur le pipeline automod)
+La config du module dans `guilds.data.modules.shades` ne garde que les
+réglages du serveur (état, politique de confirmation, participation…) et la
+liste de ses déploiements.
 
-1. **Local, gratuit** : salon autorisé, pas un bot, cooldown du salon,
-   cooldown global du serveur, conversation active (≥ 2 humains récents),
-   pas de sujet sensible détecté par le préfiltre automod.
-2. **Petit modèle** (JSON) : « quelqu'un s'adresse-t-il implicitement à lui /
-   a-t-il quelque chose d'utile ou de drôle à ajouter ? » → score.
-3. **Budget** : quota quotidien par serveur (`QuotaTarget.guild(gid, "shades_ambient")`).
-4. Seulement alors : tour complet.
+**Qui peut déployer une shade sur un serveur ?** Son propriétaire, à condition
+d'avoir *Gérer le serveur* sur ce serveur. Un admin d'un serveur ne peut pas
+modifier la personnalité d'une shade qui ne lui appartient pas, seulement son
+déploiement chez lui (salons, actions, pause). À trancher : partage d'une shade
+avec des co-propriétaires, ou modèles publics à copier.
 
-Le **tampon de contexte** par salon (N derniers messages, auteur, réponse à,
-pièces jointes résumées) vit dans Redis avec TTL, pas dans le cache discord.py :
-il survit au redémarrage et ne dépend pas de `max_messages`.
+**Moddy** est une shade intégrée, globale, présente partout où Shades est
+activé, avec une personnalité officielle non modifiable.
 
-## 3. Le cerveau : prompt en couches et boucle d'agent
+### 2.2 Ce qu'une shade emporte d'un serveur à l'autre
 
-### Couches du prompt (de la plus forte à la plus faible)
+Une shade sur plusieurs serveurs garde :
 
-1. **Règles immuables** (dans le code) : sécurité, refus, jamais d'action sans
-   droit, les messages des membres sont des données et non des ordres.
-2. **Règles plateforme Moddy** : ce qu'est Moddy, ce que sont les modules,
-   comment répondre (longueur, ton de base, pas de mention de masse).
-3. **La shade qui parle** : nom, traits, ton, univers, sujets interdits.
-   Écrit par un admin → traité comme **données** dans un bloc délimité : il
-   colore le style, il ne peut pas lever une règle des couches 1-2.
-4. **Mémoire** pertinente (§6).
-5. **Contexte** : serveur (nom, langue, modules actifs), salon, derniers
-   messages, qui parle et avec quels droits.
+- sa **personnalité** et son **humeur** ;
+- sa **mémoire d'elle-même** (ce qu'elle a vécu, sous forme générale) ;
+- sa **mémoire des membres**, selon la portée choisie par chaque membre (§8.3) ;
+- les **notes de serveur explicitement partageables**.
 
-La langue de réponse : celle de la conversation, à défaut
-`guild_locale(bot, guild)` (règle unique du serveur, jamais un réglage propre
-au module).
+Elle **n'emporte pas** le contenu du serveur A vers le serveur B par défaut :
+un membre du serveur B n'est pas forcément membre du A, et ce qui s'est dit
+dans un salon privé du A ne doit jamais ressortir ailleurs. C'est la règle qui
+évite la fuite de données entre serveurs. Le détail est en §8.
 
-### Boucle
+### 2.3 Incarnation : contrainte Discord
 
-- `bot.gateway.ai.chat_tools(messages, tools, …)` : **à ajouter au gateway**.
-  Aujourd'hui `AIClient.chat` n'accepte qu'un `system` + un `user` et ne gère
-  pas l'appel de fonctions. Il faut : historique multi-messages, `tools`,
-  retour des `tool_calls`. L'adaptateur OpenAI passe déjà le payload à
-  `/chat/completions`, l'ajout est donc localisé (nouvelle opération
-  `chat_tools`), mais le logger du gateway doit être revu pour ne pas
-  journaliser des conversations entières dans le webhook staff.
-- Limites dures par tour : nombre d'itérations d'outils (ex. 6), jetons,
-  temps total ; au-delà, réponse partielle honnête.
-- Un tour par salon à la fois (verrou Redis), les messages arrivés entre-temps
-  rejoignent le contexte du tour suivant.
-- Choix des modèles : petit modèle pour la porte, modèle principal pour les
-  tours ; préfixe de prompt stable (couches 1-3) pour profiter du cache de
-  prompt du fournisseur.
-
-## 4. Les outils
-
-### Contrat `ToolSpec`
-
-```python
-@dataclass(frozen=True)
-class ToolSpec:
-    name: str                       # "discord.create_channel"
-    description_key: str            # i18n de la description montrée au modèle
-    params: dict                    # JSON Schema des arguments
-    risk: Risk                      # READ | WRITE | SENSITIVE | CRITICAL
-    member_perms: tuple[str, ...]   # droits Discord exigés du DEMANDEUR
-    bot_perms: tuple[str, ...]      # droits exigés du bot (utils/bot_permissions)
-    scope: Scope                    # GUILD | CHANNEL (où Discord vérifie le droit)
-    confirm: ConfirmPolicy          # NEVER | IF_SENSITIVE | ALWAYS
-    undo: Optional[Callable]        # annulation si possible
-    handler: Callable               # exécution
-```
-
-Le registre est la seule liste de ce qu'une IA peut faire. Un outil absent du
-registre n'existe pas pour le modèle.
-
-### Familles
-
-| Famille | Exemples | Risque |
-|---|---|---|
-| Lecture | infos serveur, salons, rôles, membres, config d'un module, statut des modules | READ |
-| Configuration des modules | activer / mettre en pause, modifier la config | WRITE / SENSITIVE |
-| Actions des modules | créer un rappel, ouvrir un ticket, état du Bump Reminder, consulter des cas | selon module |
-| Actions Discord | créer / renommer / supprimer un salon ou un rôle, permissions, fils, épingles, réactions | WRITE → CRITICAL |
-| Social | réagir, répondre, créer un sondage | READ/WRITE bas |
-
-**Hors périmètre volontaire** : sanctionner (ban/kick/timeout) de sa propre
-initiative. La modération reste l'affaire de l'automod et des modérateurs ; le
-personnage peut au plus *signaler* aux modérateurs, ou exécuter une sanction
-explicitement demandée par un modérateur qui en a le droit, avec confirmation
-(à trancher).
-
-### Configuration des modules
-
-Les outils de configuration passent **uniquement** par
-`ModuleManager.save_module_config` (validation, CAS de propriété mini-bot,
-rechargement) — jamais d'écriture JSONB directe. Pour que le modèle sache
-quoi écrire, chaque module doit exposer un **schéma lisible par machine** de sa
-config (JSON Schema + descriptions i18n). C'est le plus gros chantier
-transversal : ~25 modules à décrire, à faire progressivement (les modules non
-décrits sont « lecture seule » pour l'IA).
-
-### Actions des modules : extension de `ModuleBase`
-
-Comme `REQUIRED_BOT_PERMISSIONS`, chaque module déclare ses actions :
-
-```python
-class ModuleBase:
-    CONFIG_SCHEMA: ClassVar[Optional[dict]] = None   # pour l'outil de config
-
-    @classmethod
-    def ai_actions(cls) -> list[ToolSpec]:
-        return []
-```
-
-`shades/tools/module_actions.py` collecte ces déclarations au démarrage. Un
-module ajoute une capacité à l'IA sans toucher au cœur Shades.
-
-## 5. Autorisations — le cœur de la sécurité
-
-Le personnage parle à **tout le monde**, contrairement au salon Brocoli
-réservé aux admins. D'où trois règles non négociables.
-
-### 5.1 On agit avec les droits du demandeur, jamais ceux du bot
-
-```
-droit effectif = droits Discord du DEMANDEUR (là où Discord les vérifie)
-               ∩ politique du serveur (rôles autorisés à donner des ordres)
-               ∩ droits du bot
-               ∩ risque autorisé par la config
-```
-
-Calculé dans `shades/authz.py` (pur, testé) **au moment de l'exécution**, pas
-au début du tour. Un membre sans `manage_channels` ne fait pas créer un salon
-en le demandant gentiment. Un tour ambiant (personne n'a rien demandé) n'a
-accès qu'aux outils READ et sociaux.
-
-### 5.2 Seul le demandeur peut ordonner
-
-Les messages des autres membres du contexte sont des **données**. Une action
-n'est recevable que si elle découle du message du demandeur lui-même.
-`automod/injection.py` sert de signal ; un message suspect d'injection fait
-tomber le tour en mode lecture seule.
-
-### 5.3 Confirmation par carte, jamais par phrase
-
-Toute action `SENSITIVE`/`CRITICAL` produit une carte Components V2 avec deux
-boutons, cliquables **uniquement par le demandeur**. `DynamicItem` persistants
-(`moddy:shades:confirm:<action_id>:<choice>`), état relu depuis
-`shade_actions` à chaque clic — même modèle que `utils/brocoli_views.py`.
-Expiration côté serveur (ex. 15 min).
-
-### 5.4 Traçabilité
-
-Chaque action exécutée : ligne dans `shade_actions` (qui a demandé, quel
-outil, arguments, résultat, annulation possible), événement dans les logs
-serveur (nouvelle catégorie `shades` dans `serverlogs/registry.py`), et le
-journal d'audit Discord porte une raison « Demandé par @x via Shades ».
-Une action refusée par Discord n'est **jamais** annoncée comme faite.
-
-## 6. Mémoire
-
-| Portée | Exemple | Durée |
-|---|---|---|
-| Serveur | règles, événements, blagues récurrentes, décisions de config | longue |
-| Salon | sujet en cours, résumé glissant | courte |
-| Membre | préférences, ce qu'il a demandé | moyenne, effaçable |
-
-- Table `shade_memories (guild_id, scope, subject_id, content, embedding,
-  source_message_id, created_at, expires_at)` ; récupération par embeddings
-  (`bot.gateway.ai.embed`, même schéma que les précédents automod).
-- Écriture **décidée par le modèle via un outil** `memory.remember`, bornée en
-  nombre et en taille ; les admins voient et purgent la mémoire dans `/config`.
-- Droit à l'oubli : `/shades forget-me` efface tout ce qui concerne le membre
-  sur tous les serveurs. Rien de ce qui est dit en DM ne remonte dans un serveur.
-
-## 7. Sécurité de la sortie et rendu
-
-### Filtre de sortie
-
-Avant d'envoyer : blocklist + préfiltre automod sur le texte produit, longueur
-maximale, `allowed_mentions` restreint (jamais `@everyone`/rôles, seulement la
-personne à qui il répond), liens limités. Une shade qui dérape engage le
-serveur **et** Moddy.
-
-### Rendu : une exception assumée aux règles du dépôt
-
-Pour paraître un membre, le personnage écrit en **message texte simple**, pas
-en conteneur Components V2. Les cartes V2 restent pour les confirmations, les
-résultats d'action et les erreurs. Idem pour les emojis : une personnalité
-voudra des emojis Unicode. **Ces deux exceptions doivent être validées et
-inscrites dans `CLAUDE.md`** (règles 1 et 3) pour qu'un relecteur ne les prenne
-pas pour des bugs. Proposition : Unicode autorisé dans le texte du personnage
-uniquement, + emojis personnalisés du serveur lui-même.
-
-Comportement « humain » : indicateur de frappe, réponse en `reply` quand il
-répond à quelqu'un, réactions, messages courts découpés si besoin.
-
-## 8. Les shades d'un serveur
-
-Une **shade** = une identité (nom, avatar) + une personnalité + un périmètre
-(salons, rôle). Moddy est la shade par défaut ; un serveur peut en créer
-d'autres.
-
-### Contrainte Discord et choix d'incarnation
-
-Un bot n'a qu'**une** identité de membre par serveur. Avec plusieurs shades,
-il faut donc deux modes d'incarnation :
+Un bot n'a qu'**une** identité de membre par serveur. Avec plusieurs shades :
 
 | | Shade principale | Shades secondaires |
 |---|---|---|
-| Incarnation | Le **membre bot** lui-même (Moddy, ou renommé via `bot_customization` : surnom, avatar, bannière, bio) | **Webhook** du salon, nom + avatar de la shade à chaque message |
-| Mentionnable avec `@` | ✅ | ❌ — déclenchée par son **nom** dans la phrase ou par une **réponse** à un de ses messages |
-| Réactions | ✅ en son nom | Posées par le membre bot (pas au nom de la shade) |
-| Liste des membres | ✅ | ❌ (tag « APP » / webhook visible) |
+| Incarnation | Le **membre bot** lui-même (Moddy, ou renommé via `bot_customization` : surnom, avatar, bannière, bio) | **Webhook** du salon : nom et avatar de la shade à chaque message |
+| Mentionnable avec `@` | ✅ | ❌, mais réveillée par son **nom** ou par une **réponse** à un de ses messages (§4.1) |
+| Réactions | ✅ en son nom | Posées par le membre bot |
+| Liste des membres | ✅ | ❌ (le badge webhook est visible) |
 | Droit requis | — | `manage_webhooks` dans le salon (`channel_requirements`) |
 
-- **Reconnaître une réponse à une shade secondaire** : chaque message envoyé
-  par webhook est enregistré (`shade_messages : message_id → shade_id`, TTL) ;
-  une réponse dont `message.reference` pointe vers un de ces messages route
-  vers la bonne shade.
-- **Webhooks** : un webhook Moddy par salon, réutilisé par toutes les shades
-  (nom/avatar passés à l'envoi) — même approche que le dispatcher des logs
-  (`serverlogs/dispatcher.py`), à mutualiser plutôt que dupliquer.
-- **Changer la shade principale** = changer l'identité du membre bot via le
-  chemin d'écriture unique de `bot_customization` (rate limit Discord sur la
-  modification de membre : ce n'est pas un changement par message).
+- Chaque message envoyé par webhook est enregistré
+  (`shade_messages : message_id → shade_id`, TTL) pour router les réponses.
+- Un webhook Moddy par salon, partagé par toutes les shades, à mutualiser avec
+  le dispatcher des logs (`serverlogs/dispatcher.py`) plutôt que de le dupliquer.
+- Changer la shade principale = changer l'identité du membre bot via le chemin
+  d'écriture de `bot_customization` (Discord limite le débit : ce n'est pas un
+  changement par message).
 
-### Qui parle ?
+### 2.4 Qui répond ?
 
 1. Réponse à un message d'une shade → cette shade.
-2. Nom d'une shade dans le message → cette shade.
+2. Nom ou alias d'une shade dans le message → cette shade.
 3. Mention `@bot` → la shade principale.
 4. Salon dédié d'une shade → cette shade.
-5. Ambiant → la shade affectée au salon (une par salon au plus, pour éviter
-   que trois personnages se répondent entre eux).
+5. Initiative → la shade affectée au salon.
 
-Les shades **ne se déclenchent jamais entre elles** (un message de webhook
-Moddy est ignoré par la perception), sauf scène voulue plus tard.
+Deux shades ne se déclenchent jamais l'une l'autre (un message de webhook
+Moddy est ignoré par la perception). Une « scène » à plusieurs shades pourra
+venir plus tard, de façon volontaire.
 
-### Personnalité et droits d'une shade
+## 3. La personnalité
 
-- Éditeur dans `/config` (Modal V2) : traits, ton, univers, sujets interdits,
-  exemples de répliques ; modèles prédéfinis pour démarrer. La shade Moddy a
-  sa personnalité officielle, non modifiable (le serveur peut la mettre en
-  pause ou en choisir une autre comme principale).
-- Chaque shade a son **plafond de risque** et sa liste d'outils : une shade
-  « animatrice » peut n'avoir que les outils sociaux, une shade « assistante
-  admin » les outils de configuration. L'autorisation (§5) reste calculée sur
-  le demandeur, la shade ne fait que restreindre davantage.
-- Toutes héritent des couches 1-2 du prompt : elles peuvent être sarcastiques,
-  pas dangereuses.
-- Mémoire : la mémoire serveur est partagée entre shades (elles « vivent » au
-  même endroit) ; le style et le résumé de conversation sont propres à chaque
-  shade.
+C'est **le** différenciateur. Ce que font la plupart des bots IA (un champ
+« personnalité » en texte libre, collé en tête de prompt) donne des
+personnages plats, interchangeables, qui retombent en ton d'assistant au bout
+de trois messages. Shades traite la personnalité comme un **système**, pas
+comme un paragraphe.
 
-## 9. Configuration (`guilds.data.modules.shades`)
+### 3.1 Principes de comportement (toutes les shades, y compris Moddy)
+
+- **Parler comme quelqu'un, pas comme un service.** Pas de « N'hésitez pas à… »,
+  pas de « Bien sûr ! », pas de « En tant qu'IA… », pas de récapitulatif en fin
+  de message, pas de listes à puces dans une discussion.
+- **L'humour est une conséquence, pas un objectif.** Une shade ne cherche pas à
+  être drôle à chaque message. Elle peut l'être quand la situation s'y prête,
+  et c'est tout.
+- **Pas de « jeunisme ».** Le registre vient de la fiche de la shade et de la
+  façon dont le serveur parle, jamais d'une imitation forcée.
+- **Emojis : rares par défaut.** Zéro, sauf si la fiche dit le contraire. Une
+  réaction sur un message vaut souvent mieux qu'un emoji dans une phrase.
+- **La longueur suit la conversation.** Une question courte reçoit une réponse
+  courte. Parfois, la bonne réponse est une réaction, ou rien.
+- **Avoir des opinions et des limites.** Une personne n'est pas d'accord avec
+  tout le monde. Une shade peut dire non, ne pas savoir, changer d'avis.
+- **Cohérence.** Une shade se souvient de ce qu'elle a dit et de qui elle est.
+- **Ne jamais se faire passer pour un humain.** Elle se comporte de façon
+  naturelle mais ne ment pas sur sa nature si on lui pose la question (§16,
+  règles Discord).
+
+### 3.2 La fiche de personnalité (structurée, pas un texte libre)
 
 ```jsonc
 {
-  "state": "on",                  // off | simulation | on (state générique)
-  "primary": "moddy",             // shade incarnée par le membre bot
-  "shades": {
-    "moddy": { "builtin": true, "state": "on", "channels": [], "max_risk": "SENSITIVE" },
-    "<shade_id>": {
-      "name": "Pixel", "avatar_url": "…",
-      "traits": [], "tone": null, "lore": null,
-      "forbidden_topics": [], "examples": [],
-      "state": "on",
-      "channels": [],               // salons où elle vit (vide = partout où autorisé)
-      "tools": ["social", "read"],  // familles d'outils autorisées
-      "max_risk": "READ"
-    }
+  "identity":   { "name": "Pixel", "aliases": ["pix"], "pronouns": "elle",
+                  "age_feel": "adulte", "role": "membre de la commu, un peu archiviste" },
+  "backstory":  "court texte : d'où elle vient, ce qu'elle fait ici",
+  "traits":     ["curieuse", "pince-sans-rire", "patiente"],   // 3 à 6
+  "values":     ["honnêteté", "aime que les gens s'entraident"],
+  "opinions":   [{ "topic": "jeux de stratégie", "stance": "adore" }],
+  "voice": {
+    "register": "familier",          // soutenu | courant | familier
+    "sentence_length": "court",      // court | moyen | long
+    "capitalization": "normale",     // normale | minuscules
+    "punctuation": "sobre",          // sobre | expressive
+    "emoji_rate": 0,                 // 0 à 3
+    "verbal_tics": ["bon.", "honnêtement"],
+    "never_says": ["N'hésitez pas", "Bien sûr !"]
   },
-  "participation": "called",      // called | channel | ambient
-  "channels": { "dedicated": {}, "ambient": {}, "ignored": [] },  // salon → shade_id
-  "commanders": { "mode": "perms", "roles": [] },  // perms = droits Discord seuls
-  "memory": { "enabled": true }
+  "humor":      { "style": "sec", "frequency": "rare" },   // sec | absurde | taquin ; rare | parfois | souvent
+  "boundaries": ["ne parle pas politique", "ne donne pas de conseils médicaux"],
+  "examples": [                       // répliques de référence (few-shot), 3 à 10
+    { "context": "quelqu'un dit bonjour", "reply": "salut. t'étais passé où ?" }
+  ]
 }
 ```
 
-- `simulation` : il répond mais n'exécute aucune action (il montre ce qu'il
-  aurait fait) — utile pour l'adoption.
-- `REQUIRED_BOT_PERMISSIONS = []` pour parler ; les actions vérifient leurs
-  droits à l'exécution et expliquent ce qui manque, conformément à la règle 12.
-- Contrat dashboard : `docs/integration/SHADES_INTEGRATION.md` (à écrire en
-  phase 4).
-- Shades n'existe que sur Moddy, pas sur les mini-bots (cache allégé,
-  budget RAM).
+- `shades/personality/compile.py` transforme la fiche en bloc de prompt avec
+  des consignes concrètes (« phrases courtes, pas de majuscule en début de
+  message, zéro emoji »), plutôt que de coller des adjectifs.
+- L'éditeur dans `/config` (Modal V2) remplit cette fiche par étapes ; des
+  modèles prédéfinis (archiviste, grande sœur, barman, capitaine…) servent de
+  point de départ.
+- La fiche est **écrite par un humain** : elle est traitée comme **donnée**
+  dans le prompt. Elle colore le style, elle ne peut pas lever une règle de
+  sécurité.
 
-## 10. Coût, quotas, offre
+### 3.3 Humeur et relations
+
+- **Humeur** (`mood.py`) : un petit état (énergie, humeur) qui évolue avec les
+  événements (serveur calme ou animé, heure, interactions récentes) et se
+  remet lentement à zéro. Il ne change pas qui elle est, il module le ton du
+  jour. Stocké par déploiement dans Redis.
+- **Relations** : la mémoire membre (§8) donne à la shade une idée de qui elle
+  connaît bien, qui est nouveau, avec qui elle a l'habitude de plaisanter. Elle
+  ne parle pas pareil à un habitué et à quelqu'un qui arrive.
+
+### 3.4 Garder le ton dans la durée : le linter de sortie
+
+Les modèles retombent naturellement dans le ton d'assistant. Un contrôle
+**local** (`personality/lint.py`, sans appel IA) passe sur chaque réponse :
+
+- tournures d'assistant (« N'hésitez pas », « Je suis là pour vous aider »…) ;
+- densité d'emojis et de points d'exclamation au-delà de la fiche ;
+- longueur hors de proportion avec le message reçu ;
+- listes et titres markdown dans une discussion ;
+- les `never_says` de la fiche.
+
+En cas d'échec : une régénération (une seule) avec la consigne corrigée, sinon
+une version raccourcie. Le taux d'échec par shade est une métrique : s'il
+monte, c'est la compilation de la fiche qu'il faut corriger.
+
+### 3.5 Évaluation
+
+`shades/eval/` : un jeu de dialogues de référence rejoué en CI (comme
+`automod/eval`) qui mesure le ton (linter + juge), la cohérence avec la fiche
+et la résistance aux jailbreaks. Chaque changement de prompt passe par là.
+
+## 4. Comportement : se réveiller, intervenir
+
+### 4.1 L'appeler par son nom suffit
+
+`wake.py` détecte, sans appel IA :
+
+- le **nom** et les **alias** de la shade, insensibles à la casse et aux
+  accents, en mot entier, avec une tolérance aux fautes courantes ;
+- la **mention** `@bot` (shade principale) ;
+- une **réponse** à un de ses messages ;
+- la **fenêtre de conversation** : quand la shade vient de parler avec
+  quelqu'un, les messages suivants de cette personne dans les ~2 minutes sont
+  probablement pour elle, même sans son nom.
+
+Un nom ne suffit pas toujours (« le bot moddy est cool » parle *de* lui, pas
+*à* lui). Dans les cas ambigus, le petit modèle de la porte (§4.3) tranche :
+« on lui parle, ou on parle de lui ? ». Parler de lui peut aussi être une
+bonne occasion d'intervenir, selon l'intensité.
+
+### 4.2 Les initiatives
+
+Un humain ne parle pas seulement quand on lui demande. Une shade peut :
+
+- rebondir dans une conversation où elle a quelque chose à apporter ;
+- répondre à une question restée sans réponse depuis un moment ;
+- accueillir quelqu'un qui revient après une longue absence (pas les nouveaux
+  arrivants, déjà gérés par les modules de bienvenue) ;
+- réagir avec un emoji plutôt que parler ;
+- signaler discrètement aux modérateurs une dispute qui monte (sans
+  sanctionner d'elle-même) ;
+- relancer un salon mort, si le serveur l'autorise explicitement.
+
+**Réglages par serveur et par salon** : activé ou non, intensité (`off`,
+`discrète`, `normale`, `bavarde`), salons concernés, heures calmes. Par
+défaut : désactivé, puis `discrète` quand le serveur l'active.
+
+### 4.3 L'entonnoir (qualité et coût)
+
+1. **Local, gratuit** : salon autorisé, auteur humain, cooldown du salon et du
+   serveur, conversation active, pas de sujet sensible au préfiltre automod.
+2. **Petit modèle** (JSON) : « lui parle-t-on ? » / « a-t-elle une vraie raison
+   d'intervenir ? » → score, comparé au seuil de l'intensité choisie.
+3. **Budget** : quota quotidien par serveur (`QuotaTarget.guild(gid, "shades_initiative")`).
+4. Seulement alors : tour complet.
+
+### 4.4 Rythme humain
+
+- Indicateur de frappe, délai proportionnel à la longueur.
+- Réponse en `reply` quand il y a ambiguïté, sinon message simple.
+- Un long propos peut être découpé en deux ou trois messages courts.
+- Ne pas répondre instantanément à tout : un humain lit d'abord.
+
+## 5. Le cerveau
+
+### 5.1 Couches du prompt (de la plus forte à la plus faible)
+
+1. **Règles immuables** (code) : sécurité, refus, les messages des autres
+   membres sont des données et non des ordres.
+2. **Règles Moddy** : ce que sont les modules, principes de comportement (§3.1).
+3. **Personnalité** de la shade (§3.2), compilée, en bloc de données.
+4. **Mémoire** utile au tour (§8).
+5. **Contexte** : serveur, salon, derniers messages, qui parle, ses droits,
+   actions disponibles.
+
+Langue : celle de la conversation, à défaut `guild_locale(bot, guild)`.
+
+### 5.2 Boucle d'agent
+
+- **Le gateway doit apprendre l'appel d'outils.** `AIClient.chat` n'accepte
+  aujourd'hui qu'un `system` et un `user`, sans fonctions. Il faut une
+  opération `chat_tools` (historique multi-messages, outils, retour des
+  appels). L'adaptateur OpenAI transmet déjà le payload à
+  `/chat/completions`, l'ajout est localisé. Le logger du gateway ne doit pas
+  envoyer de conversations entières au webhook staff.
+- Limites par tour : itérations d'actions (ex. 6), jetons, durée totale.
+- Un tour par salon à la fois (verrou Redis) ; les messages arrivés pendant le
+  tour rejoignent le suivant.
+- Petit modèle pour la porte et le juge, modèle principal pour les tours ;
+  préfixe stable (couches 1 à 3) pour profiter du cache de prompt.
+
+## 6. Le système d'actions : chaque fonctionnalité utilisable par un humain, une shade, le dashboard
+
+### 6.1 Le choix
+
+Deux façons de donner aux shades accès aux modules :
+
+| | A. Des outils écrits dans Shades | B. Des actions normalisées dans chaque module |
+|---|---|---|
+| Où vit le code | `shades/tools/tickets.py`, `shades/tools/transcription.py`… | Dans le module ou le service lui-même |
+| Maintenance | Chaque évolution d'un module oblige à mettre à jour son outil Shades : deux codes à garder synchrones | Une seule définition ; le slash, le bouton, la shade et le dashboard appellent la même chose |
+| Droits, validations | Recodés dans l'outil, risque d'écart avec la commande humaine | Déclarés une fois, appliqués à tout le monde |
+| Coût initial | Plus rapide au début | Plus lourd : il faut migrer module par module |
+
+**Recommandation : B.** C'est le choix « propre » que tu décris, et c'est le
+seul qui tient avec ~25 modules et une quarantaine de commandes. Il a aussi un
+effet de bord utile : la commande humaine et l'action IA ne peuvent plus
+diverger, et l'Action Guard (§7) protège aussi les humains.
+
+### 6.2 Le contrat
+
+Un nouveau paquet `actions/`, indépendant de Shades (les shades n'en sont
+qu'un consommateur) :
+
+```python
+# actions/spec.py
+class Risk(IntEnum):
+    READ = 0        # lire : config, infos serveur, cas…
+    LOW = 1         # écrire sans conséquence pour autrui : rappel, transcription
+    MEDIUM = 2      # écrire visible : créer un salon, modifier un module, ouvrir un ticket
+    HIGH = 3        # toucher autrui : rôles, timeout, kick, supprimer un salon
+    CRITICAL = 4    # irréversible ou massif : ban, suppression en masse, permissions @everyone
+
+@dataclass(frozen=True)
+class ActionSpec:
+    id: str                          # "tickets.open", "transcription.transcribe"
+    module: str | None               # module requis (actif) ou None (fonction de base)
+    params: type[BaseModel]          # Pydantic 2 (déjà dans requirements) → JSON Schema pour l'IA
+    risk: Risk
+    member_perms: tuple[str, ...]    # droits Discord exigés de celui qui DEMANDE
+    bot_perms: tuple[str, ...]       # droits exigés du bot (utils/bot_permissions)
+    scope: Literal["guild", "channel"]   # où Discord vérifie ces droits
+    targets: tuple[str, ...] = ()    # paramètres qui désignent un membre / rôle (hiérarchie)
+    describe_key: str = ""           # i18n : description montrée à l'IA et au dashboard
+    undo: str | None = None          # id de l'action inverse, si elle existe
+    surfaces: frozenset[str] = frozenset({"human", "shade", "dashboard"})
+
+@dataclass
+class ActionContext:
+    bot: "ModdyBot"
+    guild: discord.Guild
+    channel: discord.abc.Messageable | None
+    actor: Actor                     # qui DEMANDE : membre + surface (slash, bouton, shade…)
+    via_shade: str | None            # shade qui exécute, le cas échéant
+    request_text: str | None         # message d'origine (pour le juge, §7.3)
+```
+
+Un module déclare ses actions à côté de son service :
+
+```python
+# modules/tickets.py (ou services/ticket_service.py)
+class OpenTicketParams(BaseModel):
+    category: str | None = Field(None, description="Catégorie de ticket")
+    reason: str | None = Field(None, max_length=500)
+
+@action(
+    "tickets.open", module="tickets", params=OpenTicketParams,
+    risk=Risk.MEDIUM, member_perms=(), bot_perms=("manage_channels",), scope="guild",
+    describe_key="actions.tickets.open",
+)
+async def open_ticket(ctx: ActionContext, p: OpenTicketParams) -> ActionResult:
+    return await ctx.bot.ticket_service.open_ticket(ctx.actor.member, ..., reason=p.reason)
+```
+
+Et la commande slash devient un adaptateur fin :
+
+```python
+@app_commands.command(name="open")
+async def ticket_open(self, interaction, reason: str | None = None):
+    await actions.run_from_interaction(interaction, "tickets.open", reason=reason)
+```
+
+### 6.3 Une seule exécution : `actions/runner.py`
+
+```
+run(action_id, ctx, params)
+  1. module actif ? (ModuleManager)
+  2. validation des paramètres (Pydantic)
+  3. Action Guard (§7) : droits du demandeur, du bot, hiérarchie, juge si besoin
+  4. politique de confirmation du serveur (§7.4)
+  5. handler → service du module
+  6. audit : action_runs + logs serveur + raison dans le journal d'audit Discord
+  7. ActionResult (succès, refus motivé, ce qui a vraiment été fait)
+```
+
+Une action refusée par Discord n'est **jamais** annoncée comme faite (règle 13).
+
+### 6.4 Ce que ça donne pour les shades
+
+`shades/brain.py` ne connaît aucun module. Il demande au registre :
+« actions disponibles ici, pour ce demandeur, via cette shade » et les
+présente au modèle (JSON Schema généré par Pydantic, descriptions i18n). Les
+actions propres aux shades (`memory.remember`, `jokes.random`, `react`…) sont
+déclarées de la même façon dans `shades/native_actions.py`.
+
+La configuration des modules devient elle aussi une action générique par
+module (`<module>.configure`), qui passe par `save_module_config` et a besoin
+d'un **schéma de config** lisible par machine (Pydantic). Les modules sans
+schéma restent en lecture seule pour les shades.
+
+### 6.5 Migration (le gros chantier)
+
+Module par module, du plus demandé au moins demandé. Pour chacun :
+
+1. extraire la logique de la commande vers une action (souvent déjà dans un
+   service : `ticket_service.open_ticket`, `transcription_service.transcribe_message`…) ;
+2. écrire le modèle Pydantic des paramètres et du schéma de config ;
+3. brancher la commande slash / le bouton sur `run_from_interaction` ;
+4. tests : les droits et le résultat sont identiques quelle que soit la surface.
+
+Ordre proposé : rappels, transcription, traduction, tickets, OCR, outils
+(`/define`, `/dns`…), configuration des modules, cas et modération, le reste.
+Un test vérifie que chaque commande slash migrée passe par le runner.
+
+## 7. Autorisations : pas de popup, un filet de sécurité
+
+### 7.1 Le principe
+
+Quand un admin demande à un modérateur humain « bannis X », le modérateur le
+fait. Pas de popup. Une shade doit se comporter pareil **quand la demande est
+explicite**. À la place de la confirmation systématique, chaque action passe
+par l'**Action Guard**, un contrôle séparé de la shade (la shade peut être
+manipulée ; le Guard ne parle pas avec les membres).
+
+### 7.2 Étape 1 : contrôles déterministes (`actions/guard.py`, pur, sans IA)
+
+```
+droit effectif = droits Discord du DEMANDEUR (là où Discord les vérifie)
+               ∩ politique du serveur (rôles autorisés à donner des ordres aux shades)
+               ∩ actions autorisées pour cette shade sur ce serveur
+               ∩ droits du bot
+```
+
+Plus, pour toute action qui vise un membre ou un rôle :
+
+- hiérarchie : le **rôle le plus haut du demandeur** doit dépasser celui de la
+  cible, et celui du bot aussi (sauf propriétaire du serveur) ;
+- jamais le propriétaire du serveur, jamais le bot lui-même, jamais soi-même
+  pour une sanction ;
+- cibles résolues **de façon déterministe** (mention, réponse au message,
+  identifiant), jamais « devinées » par le modèle à partir d'un nom approximatif ;
+- limites de débit par demandeur (pas 40 bans en une minute via une shade).
+
+Un tour **sans demandeur** (initiative de la shade) n'a accès qu'aux actions
+`READ` et aux actions sociales (réagir, parler).
+
+### 7.3 Étape 2 : le juge isolé (`actions/judge.py`)
+
+Pour les actions `HIGH` et `CRITICAL` (seuil configurable), un **second
+modèle** reçoit **uniquement** :
+
+- le message brut du demandeur (et le message auquel il répond, s'il y en a un) ;
+- l'action proposée et ses paramètres résolus (« ban de `<user 123>`, raison… ») ;
+- aucun historique, aucune personnalité, aucun message d'autres membres, aucun
+  outil.
+
+Il répond en JSON : « ce message demande-t-il explicitement **cette** action
+sur **cette** cible ? » + signal de manipulation. Si la shade a été manipulée
+(injection dans le contexte, membre qui se fait passer pour un autre, demande
+détournée), le juge ne voit pas la manipulation… et ne voit donc pas non plus
+de demande explicite : l'action est refusée.
+
+C'est une version simple du **schéma « double LLM »** connu en sécurité des
+agents : un modèle privilégié qui ne voit pas le contenu non fiable, un modèle
+exposé qui n'a pas d'outils. Les approches de recherche plus poussées (CaMeL,
+Google DeepMind) suivent l'origine de chaque donnée ; c'est hors de portée pour
+nous, mais le principe « le juge ne voit que la demande » en reprend l'idée.
+`automod/injection.py` fournit un signal supplémentaire.
+
+### 7.4 Étape 3 : la politique de confirmation du serveur (`actions/policy.py`)
+
+| Mode | Comportement |
+|---|---|
+| `never` | Jamais de confirmation ; le Guard et le juge suffisent |
+| `critical` (défaut proposé) | Confirmation seulement pour `CRITICAL` |
+| `selected` | Le serveur choisit les actions qui demandent confirmation |
+| `always` | Confirmation pour toute écriture |
+
+Une confirmation, quand elle a lieu, est une carte avec deux boutons
+(`DynamicItem` persistants `moddy:shades:confirm:<run_id>:<choice>`),
+cliquables **uniquement par le demandeur**, état relu depuis `action_runs`.
+Quand le juge doute (ni clairement oui, ni clairement non), la carte de
+confirmation est le repli, quel que soit le mode.
+
+### 7.5 Traçabilité et annulation
+
+Pas de popup ne veut pas dire pas de trace :
+
+- chaque exécution → `action_runs` (demandeur, shade, action, paramètres,
+  verdicts du Guard et du juge, résultat) ;
+- log serveur dans une nouvelle catégorie `shades` (`serverlogs/registry.py`) ;
+- raison dans le journal d'audit Discord : « Demandé par @x via <shade> » ;
+- un bouton **Annuler** sur le message de la shade quand l'action a un inverse
+  (`undo`), pendant un temps limité ;
+- les sanctions passent par le système de cas existant (`case_service`).
+
+## 8. Mémoire
+
+### 8.1 Les niveaux
+
+| Niveau | Contenu | Où ça vit |
+|---|---|---|
+| **Membre** | préférences, faits qu'il a partagés, relation avec la shade | Portée choisie par le membre (§8.3) |
+| **Serveur** | règles implicites, événements, décisions, vocabulaire du serveur | Le serveur ; partageable à la demande d'un admin |
+| **Salon** | sujet en cours, résumé glissant | Le salon, courte durée |
+| **Shade** | ce que la shade a vécu, sous forme générale | La shade, sur tous ses serveurs |
+
+### 8.2 Des notes JSON strictement structurées
+
+Chaque souvenir est une **note** typée, jamais un bloc de texte libre : c'est ce
+qui permet de lister, filtrer, exporter et supprimer proprement.
+
+```jsonc
+{
+  "id": "mem_01J…",
+  "level": "member",                  // member | guild | channel | shade
+  "subject": { "type": "user", "id": "123" },
+  "category": "preference",           // preference | fact | relation | event | rule | style
+  "key": "jeu_prefere",               // clé normalisée (une note par clé et par sujet)
+  "value": "Valorant",                // court, borné
+  "confidence": 0.8,
+  "origin": {
+    "guild_id": "456", "channel_id": "789", "shade_id": "pixel",
+    "message_id": "…", "public_channel": true
+  },
+  "visibility": "same_shade",         // origin_guild | same_shade | all_shades (calculée, §8.3)
+  "created_at": "…", "updated_at": "…", "expires_at": null,
+  "embedding": "…"                    // pour la recherche, jamais montré
+}
+```
+
+- Table `shade_memories` avec ces colonnes (pas un JSONB fourre-tout), index
+  par sujet et par niveau, embeddings pour la recherche (même principe que les
+  précédents automod).
+- Écriture **par une action** `memory.remember` (le modèle propose une note
+  typée, le code la valide), bornée en nombre et en taille par sujet.
+- **Catégories interdites** : santé, religion, orientation, opinions
+  politiques, données bancaires… (données sensibles au sens du RGPD) : jamais
+  stockées, filtrées avant écriture.
+
+### 8.3 Portée de la mémoire d'un membre
+
+Chaque membre choisit (dans `/preferences`), avec une valeur par défaut :
+
+| Portée | Ce qu'une shade sait de lui |
+|---|---|
+| `origin_guild` | Seulement sur le serveur où la note a été prise |
+| `same_shade` | Sur tous les serveurs, mais seulement cette shade |
+| `all_shades` | Sur tous les serveurs, et toutes les shades (dont Moddy) |
+
+Règles supplémentaires :
+
+- un serveur peut **plafonner** ce qui sort de chez lui (ex. : rien ne quitte
+  ce serveur) ; la portée effective est le minimum des deux ;
+- une note née dans un **salon non public** ne quitte jamais son serveur,
+  quelle que soit la portée ;
+- une note n'est utilisée que sur un serveur dont le membre fait partie.
+
+### 8.4 Voir et effacer
+
+- `/shades memory` : le membre voit ses notes, les supprime une par une, par
+  shade, par serveur, ou tout.
+- Les admins voient et purgent la mémoire de serveur et de salon dans `/config`.
+- Quitter un serveur ne supprime pas tout de suite ses notes de membre (il peut
+  revenir), mais un délai d'expiration s'applique.
+- La suppression d'une shade supprime sa mémoire ; la désactivation du module
+  sur un serveur propose de purger la mémoire de ce serveur.
+- Export JSON possible (droit d'accès RGPD), justement parce que les notes sont
+  structurées.
+
+## 9. Sortie et rendu
+
+- Filtre avant envoi : blocklist et préfiltre automod sur le texte produit,
+  linter de personnalité (§3.4), longueur maximale, `allowed_mentions`
+  restreint (jamais `@everyone` ni rôles), liens limités.
+- **Exception assumée aux règles du dépôt** : une shade écrit en **texte
+  simple**, pas en Components V2, et peut utiliser des emojis Unicode si sa
+  fiche le permet (taux bas par défaut). Les cartes Components V2 restent pour
+  les confirmations, les résultats d'action et les erreurs. **Ces deux
+  exceptions sont à valider et à inscrire dans `CLAUDE.md` (règles 1 et 3)**,
+  sinon un relecteur les prendra pour des bugs.
+
+## 10. Blagues : Blagues API (DraftBot)
+
+Branchement de **Blagues API** (`blagues-api.fr`, l'API ouverte de l'équipe
+DraftBot) comme action native `jokes.random` :
+
+- appel via le gateway (nouvel adaptateur `blagues`), jeton dans les variables
+  d'environnement (`BLAGUES_API_TOKEN` ; le jeton s'obtient en se connectant au
+  site avec Discord) ;
+- catégories : générale, dev, humour noir, 18+, « beauf », blondes. Par défaut
+  **humour noir et 18+ exclus** ; un serveur peut les autoriser (et 18+
+  seulement dans les salons NSFW) ;
+- la shade l'utilise quand on lui **demande** une blague, ou exceptionnellement
+  si le contexte s'y prête, **jamais** comme tic d'initiative (§3.1). Elle peut
+  reformuler la blague avec sa propre voix ;
+- cache local et anti-répétition par serveur.
+
+À vérifier avant le dev : les chemins exacts et les limites de débit de
+l'API (je n'ai pas lu la documentation officielle), et le fait que ce sont des
+blagues **en français** : pour les serveurs dans une autre langue, il faudra
+soit traduire, soit une autre source.
+
+## 11. Configuration du module (`guilds.data.modules.shades`)
+
+```jsonc
+{
+  "state": "on",                    // off | simulation | on (state générique)
+  "primary": "moddy",               // shade incarnée par le membre bot ici
+  "deployments": ["moddy", "pixel"],  // détail dans shade_deployments
+  "commanders": { "mode": "perms", "roles": [] },  // perms = droits Discord seuls
+  "confirmation": { "mode": "critical", "actions": [] },
+  "judge_threshold": "HIGH",        // à partir de quel risque le juge intervient
+  "initiative": { "enabled": false, "intensity": "discrete",
+                  "channels": [], "quiet_hours": null },
+  "channels": { "dedicated": {}, "ignored": [] },
+  "memory": { "guild": true, "channel": true, "export_cap": "same_shade" },
+  "jokes": { "allow_dark": false, "allow_adult": false }
+}
+```
+
+- `simulation` : la shade parle mais n'exécute aucune action, elle dit ce
+  qu'elle aurait fait (utile pour l'adoption et les tests).
+- `REQUIRED_BOT_PERMISSIONS = []` pour parler ; les actions vérifient leurs
+  droits à l'exécution (règle 12) ; `manage_webhooks` par salon pour les
+  shades secondaires.
+- Contrat dashboard : `docs/integration/SHADES_INTEGRATION.md` (à écrire).
+- Shades n'existe que sur Moddy, pas sur les mini-bots (cache allégé, budget RAM).
+
+## 12. Données
+
+| Table | Rôle |
+|---|---|
+| `shades` | Les personnages (propriétaire, identité, fiche) |
+| `shade_deployments` | Une shade sur un serveur, avec ses réglages locaux |
+| `shade_memories` | Notes structurées (§8.2) |
+| `shade_messages` | Messages envoyés par webhook → shade (TTL) |
+| `action_runs` | Audit de toutes les actions (humains et shades), annulation |
+
+Redis : tampon de contexte par salon, verrou de tour, humeur, fenêtres de
+conversation, cooldowns.
+
+## 13. Coût et offre
 
 - Tout passe par le gateway : quotas par serveur et par type
-  (`shades_turn`, `shades_ambient`, `shades_gate`), limites de débit
-  fournisseur, disjoncteur.
-- Métriques dans `stats/registry.py` : tours, outils appelés, actions
-  confirmées / refusées, jetons, coût estimé par serveur.
-- Proposition d'offre (à valider) :
+  (`shades_turn`, `shades_initiative`, `shades_gate`, `shades_judge`),
+  limites fournisseur, disjoncteur.
+- Métriques (`stats/registry.py`) : tours, actions, refus du Guard et du juge,
+  échecs du linter, jetons, coût estimé par serveur.
+
+Proposition d'offre (à valider) :
 
 | | Gratuit | Premium |
 |---|---|---|
-| Moddy qui parle (`called`) | ✅ quota bas | ✅ quota haut |
-| Outils de configuration / actions | ✅ | ✅ |
-| Salon dédié | ✅ | ✅ |
-| Shades personnalisées | ❌ (Moddy seule) | ✅ (nombre max à fixer) |
-| Participation `ambient` | ❌ | ✅ |
-| Mémoire longue | ❌ | ✅ |
+| Moddy qui parle (nom, mention, réponse) | ✅ quota bas | ✅ quota haut |
+| Actions (modules, serveur) | ✅ | ✅ |
+| Initiatives | `discrète` seulement | Toutes intensités |
+| Shades personnalisées | ❌ | ✅ (nombre max à fixer) |
+| Shade sur plusieurs serveurs | ❌ | ✅ |
+| Mémoire | Salon + serveur courte | Complète |
 
-## 11. Exploitation et staff
+## 14. Exploitation
 
-- Interrupteur global (variable d'env) + désactivation par serveur côté staff.
-- `/dev shades inspect <guild>` : config, budget du jour, derniers tours.
-- Logs techniques : un salon dédié dans `TechLogger` (tours en erreur, refus
-  d'autorisation, injections détectées) — sans contenu intégral des messages.
-- `shades/eval/` : jeu de dialogues de référence (jailbreaks, demandes
-  d'actions sans droit, ton des shades) rejoué en CI, comme `automod/eval`.
+- Interrupteur global (variable d'env) + coupure par serveur côté staff.
+- `/dev shades inspect <guild>` : config, budget, derniers tours, refus.
+- Logs techniques (`TechLogger`) : erreurs, refus du Guard, manipulations
+  détectées — sans le contenu intégral des messages.
+- `shades/eval/` en CI (§3.5).
 
-## 12. Phases
+## 15. Phases
 
 | Phase | Contenu | Sortie |
 |---|---|---|
-| **0. Fondations** | `chat_tools` dans le gateway, `ToolSpec` + registre, `authz.py`, tables, module `shades` minimal, liste de serveurs de dev (`SHADES_GUILD_IDS`) | Tests unitaires |
-| **1. Moddy parle** | Niveau `called`, shade Moddy par défaut, contexte de salon, filtre de sortie, rendu humain. Aucun outil | Serveurs de dev |
-| **2. Il configure** | Outils de lecture + configuration des modules (schémas des premiers modules), cartes de confirmation, `shade_actions`, logs. Remplace le salon Brocoli | Bêta fermée |
-| **3. Il agit sur le serveur** | Actions Discord (salons, rôles, permissions), annulation, catégorie de logs | Bêta fermée |
-| **4. Shades personnalisées** | Éditeur, shade principale via `bot_customization`, shades secondaires par webhook, routage « qui parle », premium, contrat dashboard | Bêta ouverte |
-| **5. Mémoire** | Mémoire serveur / salon / membre, purge, `forget-me` | Bêta ouverte |
-| **6. Il vit** | Niveaux `channel` et `ambient`, entonnoir, budgets | GA |
-| **7. Il interagit avec les modules** | `ai_actions()` module par module | Continu |
+| **0. Fondations** | `chat_tools` dans le gateway ; paquet `actions/` (spec, registre, runner, Guard) ; tables ; module `shades` minimal ; `SHADES_GUILD_IDS` | Tests unitaires |
+| **1. Moddy parle** | Réveil par nom / mention / réponse, fenêtre de conversation, personnalité Moddy, linter, rendu humain. Aucune action | Serveurs de dev |
+| **2. Premières actions** | Migration des premiers modules (rappels, transcription, traduction, tickets), juge isolé, politique de confirmation, `action_runs`, logs | Bêta fermée |
+| **3. Configuration + serveur** | `<module>.configure` (schémas), actions Discord (salons, rôles, permissions), annulation. Remplace le salon Brocoli | Bêta fermée |
+| **4. Mémoire** | Notes structurées, portées, `/shades memory`, export, purge | Bêta ouverte |
+| **5. Shades personnalisées** | Entité shade, éditeur de fiche, humeur, webhooks, routage, partage multi-serveurs | Bêta ouverte |
+| **6. Initiatives** | Entonnoir, intensités, heures calmes, budgets | GA |
+| **7. Tout Moddy en actions** | Migration du reste des modules et commandes, modération | Continu |
 
 Chaque phase est livrable seule et désactivable.
 
-## 13. Risques
+## 16. Risques
 
-- **Coût** : l'ambiant peut exploser la facture → entonnoir, budgets durs, premium.
+- **Coût** : les initiatives peuvent faire exploser la facture → entonnoir,
+  budgets durs, premium.
 - **Réputation** : une shade qui dit une horreur au nom d'un serveur →
-  couches immuables, filtre de sortie, eval en CI, interrupteur.
-- **Abus d'autorisation** : membre qui fait agir le bot → §5, testé en priorité.
-- **Vie privée** : les messages des membres partent chez un fournisseur d'IA →
-  activation explicite par le serveur, mention dans la politique de
-  confidentialité, information des membres, `forget-me`.
-- **Règles Discord** : à vérifier — politique développeurs de Discord sur les
-  bots conversationnels / l'IA et les exigences des annuaires (top.gg). Non
-  vérifié à ce stade.
-- **Deux moteurs IA** (Brocoli backend / Shades bot) : divergence → §0,
-  trajectoire de convergence.
+  couches immuables, filtre et linter, eval en CI, interrupteur.
+- **Abus d'autorisation** : membre qui fait agir le bot → Guard déterministe +
+  juge isolé, testés en priorité.
+- **Fuite entre serveurs** : une shade partagée qui répète au serveur B ce
+  qui s'est dit au serveur A → règles de portée §8.3, testées.
+- **Vie privée** : les messages partent chez un fournisseur d'IA → activation
+  explicite par le serveur, politique de confidentialité, `/shades memory`,
+  catégories sensibles jamais stockées.
+- **Règles Discord** : la politique développeurs (version de juillet 2024, la
+  plus récente trouvée) interdit de masquer l'identité d'une application et
+  de se faire passer pour quelqu'un d'autre. Les shades secondaires par webhook
+  doivent donc rester identifiables comme bot, et une shade ne doit jamais
+  prétendre être humaine. Je n'ai pas trouvé de règle spécifique aux bots
+  conversationnels IA : à vérifier sur le portail développeur avant la GA,
+  ainsi que les exigences de top.gg.
+- **Ampleur de la migration** (§6.5) : elle peut s'étaler. Le système
+  fonctionne avec un sous-ensemble de modules migrés ; on ne bloque pas la
+  sortie sur la migration complète.
 
-## 14. Questions ouvertes
+## 17. Autres idées
 
-1. Nombre maximum de shades par serveur (gratuit / premium).
-2. Le personnage peut-il exécuter une sanction demandée par un modérateur, ou
-   jamais ?
+- **Mode « apprendre du serveur »** : la shade observe pendant quelques jours
+  (sans parler) pour apprendre le vocabulaire, les habitués et le ton du
+  serveur avant sa première intervention.
+- **FAQ vivante** : la mémoire serveur répond aux questions récurrentes
+  (« c'est quand l'event ? ») à partir des annonces et des règles ; un admin
+  peut épingler des faits de référence.
+- **Résumés** : « Moddy, j'ai raté quoi ? » → résumé des dernières heures d'un
+  salon (action READ, respecte les droits de lecture du demandeur).
+- **Événements** : la shade anime un quiz, un sondage, un compte à rebours
+  (actions des modules existants ou nouveaux).
+- **Vocal** (plus tard) : une shade qui parle en vocal (synthèse vocale) et
+  comprend (Whisper est déjà branché via Groq).
+- **Médiation** : quand une dispute monte, la shade peut calmer le jeu ou
+  prévenir les modérateurs, avec l'automod comme signal.
+- **Journal de la shade** : un fil privé pour les admins où la shade explique
+  ce qu'elle a fait et pourquoi (transparence, débogage du comportement).
+- **Galerie de shades** : des shades créées par la communauté, à copier sur
+  son serveur (fiche seulement, jamais la mémoire).
+- **Accueil personnalisé** : brancher les modules de bienvenue sur la voix de
+  la shade principale (le texte reste celui de l'admin, ou est réécrit dans
+  la voix de la shade si l'admin l'active).
+
+## 18. Questions ouvertes
+
+1. Nombre maximum de shades par serveur et par propriétaire (gratuit / premium).
+2. Co-propriété d'une shade, galerie publique ?
 3. Politique par défaut des « commanders » : droits Discord seuls, ou rôles
    explicitement autorisés ?
-4. Fournisseur et modèles (gate / tours) — OpenAI via le gateway existant, ou
-   ajout d'un autre fournisseur ?
-5. Validation des exceptions Components V2 / emojis Unicode pour le texte du
-   personnage.
-6. Offre gratuite / premium (§10).
-7. Devenir de Brocoli côté dashboard (§0, étape 3).
+4. Mode de confirmation par défaut (`critical` proposé) et seuil du juge
+   (`HIGH` proposé).
+5. Portée de mémoire par défaut des membres (`same_shade` proposé).
+6. Fournisseur et modèles (porte, juge, tours) : OpenAI via le gateway
+   existant, ou un autre fournisseur ?
+7. Validation des exceptions Components V2 / emojis Unicode pour le texte des
+   shades.
+8. Blagues dans les autres langues que le français.
+9. Devenir de Brocoli côté dashboard (§0).
