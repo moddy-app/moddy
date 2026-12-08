@@ -158,3 +158,11 @@
   queues, per-guild isolation, pure cores, registries, typed versioned
   contracts, tests, correlation ids, feature flags).
 - Prompt/charter/model versions recorded per turn; eval gate on catalogue changes.
+
+## Eleventh pass (same day)
+- Removed every imitation of mechanical human traits: the "rhythm" setting
+  (artificial reply delay, simulated typing indicator), deliberate typos,
+  activity hours and day/night "tiredness". §4.4 is now "Envoi des réponses":
+  the shade answers as soon as its reply is ready, at any hour; naturalness
+  comes from what it says. Server "quiet hours" for initiatives are kept (a
+  server choice, not an imitation).

@@ -109,7 +109,7 @@ sur un serveur ». Trajectoire :
    logs serveur (catégorie shades) + action_runs + annulation
           │
           ▼
-   shades/render : le membre bot (identité de la shade), rythme humain, réactions
+   shades/render : le membre bot (identité de la shade), réactions
 ```
 
 ### Arborescence proposée
@@ -145,7 +145,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── abuse.py                 #   Compteur de tentatives, paliers de blocage, journal (§8.3, §8.7)
 ├── watch.py                 #   Veilleur : alertes à l'équipe sans LLM, disjoncteur par serveur (§8.7)
 ├── incarnation.py           #   Appliquer / retirer l'identité via bot_customization (§2.3)
-├── render.py                #   Envoi par le membre bot, rythme humain
+├── render.py                #   Envoi par le membre bot, découpage, réactions
 ├── native_actions.py        #   Actions propres aux shades : mémoire, blague, réaction, blocage…
 ├── skills.py                #   Index, lecture, suggestion des compétences (§5.5)
 ├── skills/                  #   Compétences communes (Markdown versionné)
@@ -402,8 +402,6 @@ ne pas donner, en plus des exemples positifs de sa fiche.
   laisser une question sans réponse.
 - Pas de réponse exhaustive quand une phrase suffit.
 - L'enthousiasme est proportionnel au sujet.
-- Les fautes de frappe volontaires sont **désactivées par défaut** (souvent
-  perçues comme fausses) ; un créateur peut les activer.
 
 #### h. Sécurité séparée du personnage
 
@@ -462,7 +460,7 @@ Chaque réglage est appliqué **là où il est le plus fiable** :
 
 | Appliqué par | Exemples | Pourquoi |
 |---|---|---|
-| **Le code** (rendu, porte, linter) | longueur max, taux d'emojis, délai de réponse, horaires d'activité, découpage en messages | Garanti : le modèle ne peut pas l'ignorer |
+| **Le code** (rendu, porte, linter) | longueur max, taux d'emojis, découpage en messages | Garanti : le modèle ne peut pas l'ignorer |
 | **Le prompt** (compilé) | chaleur, sarcasme, opinions, registre | Style : seul le modèle peut le produire |
 | **Les deux** | tutoiement, mots interdits, majuscules | Le prompt le demande, le linter vérifie |
 
@@ -515,7 +513,6 @@ questions », « jamais plus de deux phrases »), jamais en chiffre brut
 - Tendance à répondre par une simple réaction.
 - Tendance aux initiatives (multipliée par l'intensité choisie par le serveur).
 - Reste sur le sujet ↔ digresse volontiers.
-- Rythme : rapide, humain, posé (délai avant réponse, indicateur de frappe).
 - Un message ou plusieurs messages courts.
 - Répond en « reply » toujours, si ambigu, jamais.
 - Mémoire visible : discrète (s'en sert sans le dire) ou explicite (« tu
@@ -539,11 +536,8 @@ questions », « jamais plus de deux phrases »), jamais en chiffre brut
 - Si on lui demande quelque chose qu'elle ne peut pas faire : façon de refuser.
 - Si une dispute éclate : se tait, calme le jeu, prévient le staff.
 
-**Humeur et présence**
+**Humeur**
 - Stabilité : constante ↔ lunatique.
-- Rythme jour/nuit : moins active la nuit, « fatiguée » tard.
-- Horaires d'activité : en dehors, elle ne prend aucune initiative (elle répond
-  toujours si on l'appelle, sauf réglage contraire).
 
 **Rôle d'assistante**
 - Pur membre (ne propose jamais d'action) ↔ assistante (propose spontanément
@@ -727,12 +721,18 @@ redis dans 20 minutes », « je repasse à 18 h voir si le tournoi est prêt »,
 3. **Budget** : quota quotidien par serveur (`QuotaTarget.guild(gid, "shades_initiative")`).
 4. Seulement alors : tour complet.
 
-### 4.4 Rythme humain
+### 4.4 Envoi des réponses
 
-- Indicateur de frappe, délai proportionnel à la longueur.
+On ne cherche **pas** à imiter les caractéristiques mécaniques d'un humain :
+pas de délai artificiel avant de répondre, pas d'indicateur de frappe simulé,
+pas de fautes de frappe volontaires, pas d'horaires d'activité ni de rythme
+jour/nuit. Une shade répond dès que sa réponse est prête, à toute heure.
+Le naturel vient de **ce qu'elle dit** (§3.2), pas d'une mise en scène.
+
 - Réponse en `reply` quand il y a ambiguïté, sinon message simple.
 - Un long propos peut être découpé en deux ou trois messages courts.
-- Ne pas répondre instantanément à tout : un humain lit d'abord.
+- Les « heures calmes » des initiatives (§4.2) restent : c'est un choix du
+  serveur (ne pas relancer un salon en pleine nuit), pas une imitation.
 
 ### 4.5 Parler au staff comme un collègue
 
@@ -2232,7 +2232,7 @@ de 10 à 100 000 serveurs et rester lisible.
   serveur (règle 13 du dépôt).
 - **Délais partout** : chaque appel externe a un délai maximum ; un tour a un
   budget de temps total.
-- **Limites Discord** : envoi, réactions, indicateur de frappe et changement
+- **Limites Discord** : envoi, réactions et changement
   d'identité passent par des limiteurs pour rester sous les limites de
   débit, par salon et par serveur.
 
