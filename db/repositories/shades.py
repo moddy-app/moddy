@@ -23,7 +23,7 @@ from utils.compression import compress, decompress
 logger = logging.getLogger("moddy.database.shades")
 
 TURN_KINDS = ("reply", "initiative", "wakeup", "event", "trigger")
-TURN_OUTCOMES = ("reply", "silence", "refused", "blocked_output", "error")
+TURN_OUTCOMES = ("reply", "silence", "refused", "blocked_output", "error", "private")
 BLOCK_SOURCES = ("shade", "auto", "guild", "team")
 BLOCK_LEVELS = ("serious", "severe")
 #: ``play`` is never stored (info log only, PLAN §8.7 a).
@@ -160,6 +160,37 @@ class ShadesRepository:
                     LIMIT $1
                 )
             """, limit)
+        return _affected(status)
+
+    async def delete_stale_flagged_turns(self, max_age_days: float, limit: int = 1000) -> int:
+        """Flagged turns are kept for the team, but not forever (PLAN §9.6):
+        delete at most ``limit`` flagged turns created more than
+        ``max_age_days`` ago."""
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            status = await conn.execute("""
+                DELETE FROM shade_turns WHERE id IN (
+                    SELECT id FROM shade_turns
+                    WHERE flagged AND created_at < now() - make_interval(secs => $1)
+                    ORDER BY created_at
+                    LIMIT $2
+                )
+            """, float(max_age_days) * 86400, limit)
+        return _affected(status)
+
+    async def delete_user_turns(self, user_id: int, limit: int = 1000) -> int:
+        """Erasure (PLAN §9.7): delete at most ``limit`` turns where ``user_id``
+        is the requester or appears in ``participants`` (every author whose
+        words reached the prompt). Whole turns are deleted, never rewritten."""
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            status = await conn.execute("""
+                DELETE FROM shade_turns WHERE id IN (
+                    SELECT id FROM shade_turns
+                    WHERE requester_id = $1 OR participants @> ARRAY[$1]::bigint[]
+                    LIMIT $2
+                )
+            """, user_id, limit)
         return _affected(status)
 
     async def flag_turn(self, turn_id: int, reason: str) -> bool:
@@ -304,6 +335,32 @@ class ShadesRepository:
                 VALUES ($1, $2, $3, $4::jsonb, $5, $6) RETURNING id
             """, guild_id, user_id, level, _json(signals or {}), turn_id, expires_at)
 
+    async def delete_expired_attempts(self, limit: int = 1000) -> int:
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            status = await conn.execute("""
+                DELETE FROM shade_attempts WHERE id IN (
+                    SELECT id FROM shade_attempts WHERE expires_at < now()
+                    ORDER BY expires_at LIMIT $1
+                )
+            """, limit)
+        return _affected(status)
+
+    async def delete_user_attempts(self, user_id: int, *, keep_levels: Iterable[str] = ("severe",),
+                                   limit: int = 1000) -> int:
+        """Erasure: delete a member's attempts except ``keep_levels`` (kept for
+        their retention time on legitimate security grounds, PLAN §9.7)."""
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            status = await conn.execute("""
+                DELETE FROM shade_attempts WHERE id IN (
+                    SELECT id FROM shade_attempts
+                    WHERE user_id = $1 AND NOT (level = ANY($2::text[]))
+                    LIMIT $3
+                )
+            """, user_id, list(keep_levels), limit)
+        return _affected(status)
+
     # ------------------------------------------------------------------ #
     # shade_privacy (PLAN §9.7)
     # ------------------------------------------------------------------ #
@@ -329,6 +386,14 @@ class ShadesRepository:
             rows = await conn.fetch(
                 "SELECT scope_guild_id FROM shade_privacy WHERE user_id = $1", user_id)
         return {int(r["scope_guild_id"]) for r in rows}
+
+    async def all_opt_outs(self, limit: int = 200000) -> List[Dict[str, int]]:
+        """Every opt-out (Redis cache rebuild after a flush)."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT user_id, scope_guild_id FROM shade_privacy LIMIT $1", limit)
+        return [{"user_id": int(r["user_id"]), "scope_guild_id": int(r["scope_guild_id"])}
+                for r in rows]
 
 
 def _affected(status: Any) -> int:

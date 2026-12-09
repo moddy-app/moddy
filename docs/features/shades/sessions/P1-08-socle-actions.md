@@ -232,3 +232,25 @@ l'endroit exact où brancher le juge et la nouvelle politique, et les colonnes
 - `CODE_RULES` (`shades/prompt.py`) dit au modèle qu'il n'a **aucun outil** :
   à réécrire quand les outils arrivent (garder le préfixe stable, donc pas de
   liste dynamique d'outils dans le `system` sans revoir le `cache_hint`).
+
+## 11. Précisions (ajoutées par P1-07)
+
+- **Actions natives à exposer** (`shades/privacy.py`) :
+  - `await privacy.opt_out(bot, user_id, scope) -> PrivacyResult(ok, error, ring_removed, conversations)`
+    avec `scope = privacy.GLOBAL` (`"global"`) ou un `guild_id` ; la shade
+    répond **une dernière fois** pour confirmer (le tour en cours), puis le
+    membre n'est plus perçu (`is_opted_out` dans `cogs/shades.py`).
+  - `await privacy.erase_my_data(bot, user_id) -> EraseResult(ok, error, turns, attempts, ring_removed, conversations, counters, extra, kept_blocks, complete)`.
+    Irréversible : exiger la confirmation par bouton (le même
+    `utils/shades_privacy_views.ShadesEraseButton(owner_id, "ask")` que
+    `/preferences`) plutôt qu'un « oui » dans le chat.
+  - `opt_in` n'est **pas** une action de la shade (seulement `/preferences`).
+  - Uniquement pour le demandeur lui-même (`requester_id`), jamais un autre.
+- **`confidentiality.result_visible_in(audience, sensitivity) -> bool`** :
+  `audience = confidentiality.audiences.get(channel)` ; `sensitivity` = nom
+  d'un drapeau `discord.Permissions` (`"moderate_members"`…) ou `None`.
+  Faux → réponse privée (même chemin que `_private_reply` dans
+  `services/shades_service.py`) ou refus.
+- Le prompt connaît déjà le marqueur `[private]` (`prompt.PRIVATE_NOTE`,
+  `TurnInput.private_allowed`) ; un résultat d'action sensible peut réutiliser
+  ce chemin.

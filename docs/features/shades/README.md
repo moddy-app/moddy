@@ -261,7 +261,7 @@ session (avec le lien vers le compte rendu).
 | [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-04-conversations-contexte.md) |
 | [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-05-porte-cerveau.md) |
 | [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-06-securite-socle.md) |
-| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | à faire | |
+| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P1-07-confidentialite-vie-privee.md) |
 | [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | **Opus** | P1-06 | à faire | |
 | [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | à faire | |
 

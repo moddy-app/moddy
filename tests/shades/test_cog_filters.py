@@ -31,6 +31,7 @@ class ExplodingDB:
 def make_bot(redis, settings=None, enabled=True):
     if isinstance(getattr(redis, "values", None), dict):
         redis.values[blocks.LOADED_KEY] = "1"  # block caches warmed (normal state)
+        redis.values[privacy.LOADED_KEY] = "1"  # opt-out caches warmed too
     module = SimpleNamespace(enabled=enabled, settings=settings or ShadesConfig())
     spawned = []
 

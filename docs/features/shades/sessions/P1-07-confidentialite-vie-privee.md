@@ -192,14 +192,14 @@ P1-06 (sécurité du socle).
 
 ## 7. Critères de « terminé »
 
-- [ ] Aucune information ne peut passer d'un salon à un salon dont le public
+- [x] Aucune information ne peut passer d'un salon à un salon dont le public
       n'est pas inclus (tests sur les cas du plan) ; en cas de doute, bloqué.
-- [ ] Réponses privées uniquement via les notifications.
-- [ ] Opt-out effectif immédiatement, partout où la shade lit ; effacement
+- [x] Réponses privées uniquement via les notifications.
+- [x] Opt-out effectif immédiatement, partout où la shade lit ; effacement
       confirmé par le seul intéressé.
-- [ ] Les tours expirés disparaissent automatiquement ; les signalés sont
+- [x] Les tours expirés disparaissent automatiquement ; les signalés sont
       gardés le temps prévu.
-- [ ] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+- [x] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
 
 ## 8. Documentation à mettre à jour
 

@@ -133,6 +133,7 @@ class FakeRepo:
         self.blocks = []
         self.suspensions = []
         self.attempts = []
+        self.privacy = set()
 
     def _check(self):
         if self.fail:
@@ -220,6 +221,67 @@ class FakeRepo:
         return len(self.attempts)
 
 
+    # P1-07: privacy + retention ---------------------------------------- #
+
+    async def set_opt_out(self, user_id, scope):
+        self._check()
+        self.privacy.add((user_id, 0 if scope in ("global", 0) else int(scope)))
+
+    async def clear_opt_out(self, user_id, scope):
+        self._check()
+        key = (user_id, 0 if scope in ("global", 0) else int(scope))
+        had = key in self.privacy
+        self.privacy.discard(key)
+        return had
+
+    async def opted_out_scopes(self, user_id):
+        self._check()
+        return {scope for uid, scope in self.privacy if uid == user_id}
+
+    async def all_opt_outs(self, limit=200000):
+        self._check()
+        return [{"user_id": u, "scope_guild_id": g} for u, g in sorted(self.privacy)][:limit]
+
+    async def delete_user_turns(self, user_id, limit=1000):
+        self._check()
+        gone = [t for t in self.turns if t.get("requester_id") == user_id
+                or user_id in (t.get("participants") or ())][:limit]
+        self.turns = [t for t in self.turns if all(t is not g for g in gone)]
+        return len(gone)
+
+    async def delete_user_attempts(self, user_id, *, keep_levels=("severe",), limit=1000):
+        self._check()
+        gone = [a for a in self.attempts if a["user_id"] == user_id
+                and a["level"] not in keep_levels][:limit]
+        self.attempts = [a for a in self.attempts if all(a is not g for g in gone)]
+        return len(gone)
+
+    async def delete_expired_turns(self, limit=1000):
+        from datetime import datetime, timezone
+        self._check()
+        now = datetime.now(timezone.utc)
+        gone = [t for t in self.turns if t["expires_at"] < now and not t.get("flagged")][:limit]
+        self.turns = [t for t in self.turns if all(t is not g for g in gone)]
+        return len(gone)
+
+    async def delete_stale_flagged_turns(self, max_age_days, limit=1000):
+        from datetime import datetime, timedelta, timezone
+        self._check()
+        cut = datetime.now(timezone.utc) - timedelta(days=max_age_days)
+        gone = [t for t in self.turns if t.get("flagged")
+                and t.get("created_at", datetime.now(timezone.utc)) < cut][:limit]
+        self.turns = [t for t in self.turns if all(t is not g for g in gone)]
+        return len(gone)
+
+    async def delete_expired_attempts(self, limit=1000):
+        from datetime import datetime, timezone
+        self._check()
+        now = datetime.now(timezone.utc)
+        gone = [a for a in self.attempts if a["expires_at"] < now][:limit]
+        self.attempts = [a for a in self.attempts if all(a is not g for g in gone)]
+        return len(gone)
+
+
 def make_bot(redis, llm=None, *, channel=None, repo=None, available=True):
     guild = SimpleNamespace(id=GUILD, name="Test server", me=SimpleNamespace(id=BOT_ID),
                             features=[], preferred_locale="fr")
@@ -239,6 +301,7 @@ def make_bot(redis, llm=None, *, channel=None, repo=None, available=True):
                           tech_logger=FakeTechLogger(), get_cog=lambda name: None)
     if isinstance(getattr(redis, "values", None), dict):
         redis.values.setdefault("shades:blocks:loaded", "1")  # block caches warmed
+        redis.values.setdefault("shades:optout:loaded", "1")  # opt-out caches warmed
     return bot
 
 

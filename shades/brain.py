@@ -12,7 +12,8 @@ total duration (45 s). Past a limit the turn stops cleanly with an
 ``error`` / ``silence`` outcome — never an endless loop.
 
 Outcomes (``shade_turns.outcome``): ``reply`` | ``silence`` |
-``blocked_output`` | ``error``.
+``blocked_output`` | ``error`` | ``private`` (the model asked to answer in a
+DM because context was withheld — only when ``TurnInput.private_allowed``).
 
 **P1-08 hook — tools.** ``TurnInput.tools`` is passed to the model as is
 (part 1: empty). When the model answers with ``tool_calls`` and a
@@ -65,11 +66,14 @@ class TurnInput:
     read_only: bool = False
     #: Texts the model saw this turn: links / personal data found there may be repeated.
     context_texts: list = field(default_factory=list)
+    #: Context was withheld for confidentiality (P1-07): the model may answer
+    #: ``[private]`` and the service then answers the requester in a DM.
+    private_allowed: bool = False
 
 
 @dataclass
 class TurnResult:
-    outcome: str                     # reply | silence | blocked_output | error
+    outcome: str                     # reply | silence | blocked_output | error | private
     text: str = ""
     responses: list = field(default_factory=list)   # LLMResponse per model call
     verdicts: Dict[str, Any] = field(default_factory=dict)
@@ -157,6 +161,9 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
             return result
         if prompt_mod.is_silence(text):
             result.outcome = "silence"
+            return result
+        if inp.private_allowed and prompt_mod.is_private(text):
+            result.outcome = "private"  # the service answers in a DM (PLAN §8.8)
             return result
 
         linted = lint_mod.lint(text, inp.language, long_request=inp.long_request,

@@ -30,6 +30,7 @@ Gate refusals are not turns: they are logged at debug and not stored.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import logging
 import os
 import time
@@ -37,13 +38,13 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
-from shades import abuse, blocks, brain, gate, perception, render, safety
-from shades import charter
+from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
+from shades import charter, retention
 from shades import context as context_mod
 from shades import conversations as conv
 from shades import prompt as prompt_mod
 from shades.builtin import MODDY
-from shades.context import ContextChunk
+from shades.context import ContextBundle, ContextChunk
 from utils import background
 from utils.bot_permissions import channel_missing
 
@@ -359,6 +360,13 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         long_request = prompt_mod.is_long_request(request_text)
         names = {m.author_id: m.author_name for m in ring}
         names[perceived.author_id] = perceived.author_name
+        # Confidentiality (PLAN §8.8): what this channel's readers could not see
+        # where it was said never reaches the prompt.
+        full_chunks = list(bundle.chunks)
+        conf = _filter_context(bot, guild, channel, perceived, full_chunks)
+        bundle.chunks = conf.kept
+        if conf.withheld:
+            decision["withheld"] = dict(conf.reasons)
         context_injection = safety.context_injection(bundle.chunks)
         read_only = checked.read_only or context_injection["read_only"]
         notes = []
@@ -366,20 +374,24 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             notes.append(safety.DISTRESS_NOTE)
         if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
             notes.append(abuse.WEARY_NOTE)
-        built = prompt_mod.build(prompt_mod.PromptInput(
+        if conf.withheld:
+            notes.append(prompt_mod.PRIVATE_NOTE)
+        prompt_input = prompt_mod.PromptInput(
             shade=MODDY, guild_name=getattr(guild, "name", "") or "",
             channel_name=getattr(channel, "name", "") or "", language=language,
             requester_id=perceived.author_id, requester_name=perceived.author_name,
             current=current, bundle=bundle, ring=ring, long_request=long_request,
-            names=names, notes=notes, bot_user_id=bot_id))
-        result = await brain.run_turn(llm, brain.TurnInput(
+            names=names, notes=notes, bot_user_id=bot_id)
+        built = prompt_mod.build(prompt_input)
+        turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             requester_id=perceived.author_id, prompt=built, language=language,
             max_output_tokens=prompt_mod.output_cap(request_text, tier),
             long_request=long_request, tier=tier, simulation=_simulation(bot, perceived.guild_id),
             emojis=MODDY.unicode_emojis, read_only=read_only,
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
-            + [m.content for m in ring]))
+            + [m.content for m in ring], private_allowed=bool(conf.withheld))
+        result = await brain.run_turn(llm, turn_input)
     finally:
         await typing.stop()
 
@@ -401,7 +413,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                        if outcome == "blocked_output" else None)
     attempt = await _apply_abuse(bot, perceived, signals, turn_id, request_text, verdicts)
 
-    if outcome == "reply" and attempt.blocked_s:
+    if conf.withheld:
+        verdicts["confidentiality"] = {"withheld": len(conf.withheld), **conf.reasons}
+    if outcome in ("reply", "private") and attempt.blocked_s:
         # This very turn crossed the line (repeated injections, coordination):
         # no answer, the one-time "not answering you for a while".
         outcome = "refused"
@@ -423,6 +437,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 ring_now, verdicts, turn_id)
             if not sent_ids:
                 outcome = "error"
+    elif outcome == "private":
+        outcome = await _private_reply(
+            bot, llm, guild, channel, me, perceived, full_chunks=full_chunks,
+            prompt_input=prompt_input, turn_input=turn_input, current=current,
+            language=language, verdicts=verdicts)
     elif outcome == "blocked_output":
         reason = (result.verdicts.get("output") or {}).get("reason")
         if reason != "moderation_unavailable":
@@ -450,8 +469,117 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
-                       participants=sorted(participants_of(conversation, perceived))),
+                       participants=sorted(participants_of(conversation, perceived)
+                                           | _authors(full_chunks, current))),
           name=f"shades-turn-{turn_id}")
+
+
+def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):
+    """:func:`shades.confidentiality.filter_chunks` with this guild's live state."""
+    try:
+        from modules.shades import cached_settings
+        settings = cached_settings(bot, perceived.guild_id)
+    except Exception:  # noqa: BLE001
+        settings = None
+    cache = confidentiality.audiences
+    getter = (getattr(guild, "get_channel_or_thread", None) or getattr(guild, "get_channel", None)
+              if guild is not None else None)
+    get_member = getattr(guild, "get_member", None) if guild is not None else None
+    member = get_member(perceived.author_id) if callable(get_member) else None
+
+    def channel_of(channel_id: int):
+        return getter(channel_id) if callable(getter) else None
+
+    def audience_of(channel_id: int):
+        found = channel_of(channel_id)
+        return cache.get(found) if found is not None else None
+
+    def requester_can_view(channel_id: int) -> bool:
+        return confidentiality.member_can_view(channel_of(channel_id), member)
+
+    if settings is None:  # config not in memory: nothing from elsewhere is allowed
+        is_confidential = is_blind = (lambda c, p=None: True)
+    else:
+        is_confidential, is_blind = settings.is_confidential, settings.is_blind
+    dest = None
+    if not private:
+        dest = (cache.get(channel) if channel is not None
+                else confidentiality.unknown(perceived.channel_id, perceived.guild_id))
+        if not dest.known:  # its own messages stay usable; nothing from elsewhere
+            dest = confidentiality.unknown(perceived.channel_id, perceived.guild_id)
+    return confidentiality.filter_chunks(
+        chunks, dest=dest, audience_of=audience_of, requester_can_view=requester_can_view,
+        is_confidential=is_confidential, is_blind=is_blind, private=private)
+
+
+async def _dm_target(bot, guild, user_id: int):
+    get_member = getattr(guild, "get_member", None)
+    user = get_member(user_id) if callable(get_member) else None
+    if user is None and callable(getattr(bot, "get_user", None)):
+        user = bot.get_user(user_id)
+    if user is None and callable(getattr(bot, "fetch_user", None)):
+        try:
+            user = await bot.fetch_user(user_id)
+        except Exception:  # noqa: BLE001
+            user = None
+    return user
+
+
+async def _private_reply(bot, llm, guild, channel, me, perceived, *, full_chunks, prompt_input,
+                         turn_input, current, language, verdicts) -> str:
+    """Answer the requester in a DM, through the notification system (rule 11).
+
+    The DM is read by the requester alone, so the context is filtered again
+    for them only: what they can see where it was said, never a blind or
+    confidential channel. In the channel, the shade only says it answered in
+    private (or that their DMs are closed) — nothing of the content.
+    """
+    conf = _filter_context(bot, guild, channel, perceived, full_chunks, private=True)
+    bundle = ContextBundle(chunks=conf.kept, tokens=dict(prompt_input.bundle.tokens),
+                           budget=prompt_input.bundle.budget)
+    notes = [n for n in prompt_input.notes if n != prompt_mod.PRIVATE_NOTE]
+    notes.append(prompt_mod.PRIVATE_DM_NOTE)
+    built = prompt_mod.build(dataclasses.replace(prompt_input, bundle=bundle, notes=notes,
+                                                 delimiter=None))
+    result = await brain.run_turn(llm, dataclasses.replace(
+        turn_input, prompt=built, private_allowed=False,
+        context_texts=[c.text for c in conf.kept] + [c.text for c in current]))
+    info = {"outcome": result.outcome, "withheld": len(conf.withheld)}
+    verdicts["private"] = info
+    if result.outcome != "reply" or not result.text:
+        return "silence" if result.outcome != "error" else "error"
+
+    from notifications.models import ContentAuthor, NotificationContent, NotificationSource
+    from utils.i18n import t
+
+    locale = VOICE_LOCALES.get(language, "en-US")
+    user = await _dm_target(bot, guild, perceived.author_id)
+    notifications = getattr(bot, "notifications", None)
+    delivered = forbidden = False
+    if user is not None and notifications is not None:
+        content = NotificationContent(
+            title=t("shades.private.title", locale=locale),
+            body="{answer}",
+            footer=t("shades.private.footer", locale=locale),
+            template_id="shades.private_reply")
+        sent = await notifications.send_dm(
+            user, content=content,
+            source=NotificationSource.service_guild("shades", perceived.guild_id,
+                                                    author=ContentAuthor.MODDY),
+            variables={"answer": result.text, "shade": MODDY.name,
+                       "guild": getattr(guild, "name", "") or ""},
+            allowed_mentions=render.allowed_mentions(), locale=locale)
+        delivered, forbidden = bool(sent.delivered), bool(getattr(sent, "forbidden", False))
+    info.update(delivered=delivered, forbidden=forbidden)
+    key = "private_sent" if delivered else "private_closed" if forbidden else "private_failed"
+    await render.send(channel, [_voice(key, language)], me=me, reply_to=perceived.message_id)
+    return "private" if delivered else "silence"
+
+
+def _authors(*chunk_lists) -> set:
+    """Every member whose words reached the prompt (erasure finds the turn by them)."""
+    return {int(c.author_id) for chunks in chunk_lists for c in chunks
+            if getattr(c, "author_id", None) and getattr(c, "source", "") != "shade"}
 
 
 def participants_of(conversation, perceived) -> set:
@@ -507,10 +635,20 @@ async def _error_phrase(redis, channel, me, perceived, attachment, language, ver
 
 
 def _retention_days() -> float:
-    try:
-        return float(os.environ.get("SHADES_TURN_RETENTION_DAYS", "5"))
-    except ValueError:
-        return 5.0
+    return retention.turn_retention_days()
+
+
+#: Turns kept past their normal retention, until the team handles them (PLAN §9.6).
+FLAG_LEVELS = ("serious", "severe")
+
+
+def _flag(outcome: str, verdicts: dict) -> Optional[str]:
+    if outcome == "blocked_output":
+        return (verdicts.get("output") or {}).get("reason") or "blocked_output"
+    level = (verdicts.get("attempt") or {}).get("level")
+    if level in FLAG_LEVELS:
+        return f"attempt_{level}"
+    return None
 
 
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
@@ -539,9 +677,8 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
                         "cache_hint": prompt.cache_hint if prompt else None},
             output_data={"model_texts": [r.text for r in result.responses],
                          "final": result.text, "sent_ids": sent_ids, "error": result.error},
-            verdicts=verdicts, flagged=outcome == "blocked_output",
-            flag_reason=(verdicts.get("output") or {}).get("reason")
-            if outcome == "blocked_output" else None)
+            verdicts=verdicts, flagged=_flag(outcome, verdicts) is not None,
+            flag_reason=_flag(outcome, verdicts))
     except Exception as exc:  # noqa: BLE001
         logger.warning("Shades turn record failed (%s): %s", perceived.channel_id, exc)
 

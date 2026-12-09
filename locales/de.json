@@ -481,7 +481,8 @@
       "main_description": "Passe deine Moddy-Erfahrung an.",
       "buttons": {
         "manage_timezone": "Zeitzone verwalten",
-        "back": "Zurück"
+        "back": "Zurück",
+        "shades": "Shades"
       },
       "timezone": {
         "title": "### <:time:1519798202990330087> Zeitzoneneinstellungen",
@@ -508,6 +509,49 @@
       "footer": "-# Tipp: Deine Zeitzone wirkt sich auf die Erinnerungszeiten aus.",
       "errors": {
         "author_only": "<:undone:1519800313324896327> Du kannst diese Schaltflächen nicht verwenden, sie gehören einem anderen Nutzer."
+      },
+      "shades": {
+        "home": "**Shades**\n-# Was Moddy von dir liest, wenn er auf einem Server chattet, und deine Daten.",
+        "title": "Shades und deine Daten",
+        "description": "Moddy liest die Nachrichten der Kanäle, in denen er chattet, um dem Gespräch zu folgen. Du kannst ihn bitten, dich nicht mehr zu lesen, und löschen, was er über dich weiß.",
+        "failed": "Das hat nicht geklappt, versuch es gleich noch einmal.",
+        "read": {
+          "label": "Von Moddy gelesen werden",
+          "help": "Wenn du ablehnst, werden deine Nachrichten gar nicht mehr verwendet: kein Kontext, keine Zusammenfassung, keine Suche. Moddy antwortet dir auch nicht mehr.",
+          "placeholder": "Auswählen",
+          "options": {
+            "read": "Ja, Moddy darf mich lesen",
+            "guild": "Nicht auf diesem Server",
+            "global": "Nirgends"
+          },
+          "descriptions": {
+            "read": "Normales Verhalten.",
+            "guild": "Moddy ignoriert dich nur hier.",
+            "global": "Moddy ignoriert dich auf allen Servern."
+          },
+          "done": {
+            "read": "Erledigt: Moddy darf dich wieder lesen.",
+            "guild": "Erledigt: Moddy liest dich auf diesem Server nicht mehr.",
+            "global": "Erledigt: Moddy liest dich nirgends mehr."
+          }
+        },
+        "erase": {
+          "label": "Meine Shades-Daten löschen",
+          "help": "Löscht die Gespräche, in denen du vorkommst, und was Moddy kurzfristig von dir speichert. Unwiderruflich.",
+          "buttons": {
+            "ask": "Meine Daten löschen",
+            "confirm": "Ja, alles löschen",
+            "cancel": "Abbrechen"
+          },
+          "confirm_title": "Deine Shades-Daten löschen?",
+          "confirm_body": "Die Gespräche, in denen du vorkommst, deine noch gespeicherten Nachrichten und dein Versuchsverlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
+          "kept_notice": "Aus Sicherheitsgründen für die vorgesehene Zeit behalten: laufende Sperren und schwere Versuche.",
+          "scope": "Das betrifft nur Shades. Für alles andere (Moderationsfälle, Sanktionen, andere Module, dein Moddy-Konto) wende dich an den Support.",
+          "support": "Support",
+          "done": "Erledigt: `{turns}` Gespräch(e) und `{messages}` gespeicherte Nachricht(en) gelöscht.",
+          "kept": "Deine laufenden Sperren bleiben für die vorgesehene Zeit bestehen.",
+          "partial": "Ein Teil ist noch zu löschen: frag gleich noch einmal."
+        }
       }
     },
     "webhook": {
@@ -4216,7 +4260,9 @@
             "shade": "durch Moddy",
             "team": "durch das Moddy-Team"
           }
-        }
+        },
+        "staff_warning": "Diese Kanäle sehen wie Staff-Kanäle aus, aber alle können sie lesen: {channels}. Moddy behandelt sie als öffentlich, prüfe ihre Berechtigungen.",
+        "staff_warning_more": "Und {count} weitere."
       },
       "errors": {
         "invalid_shape": "Die Shades-Konfiguration ist fehlerhaft.",
@@ -5380,7 +5426,8 @@
       "moddy_team": "Moddy Team",
       "subscription": "Moddy-Abonnement",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "shades": "Shades"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -6984,7 +7031,10 @@
       "cooldown": "Langsam, ich kann nicht allen gleichzeitig antworten. Ich bin gleich wieder da.",
       "pause": "Für heute habe ich auf diesem Server genug geredet, ich bin morgen wieder da.",
       "refuse": "Nein, das mache ich nicht.",
-      "blocked": "Ich antworte dir eine Weile nicht mehr."
+      "blocked": "Ich antworte dir eine Weile nicht mehr.",
+      "private_sent": "Ich habe dir privat geantwortet.",
+      "private_closed": "Ich wollte dir privat antworten, aber deine Direktnachrichten sind geschlossen.",
+      "private_failed": "Ich erreiche dich privat nicht, sorry."
     },
     "commands": {
       "unavailable": {
@@ -7024,6 +7074,10 @@
         "body": "Das Moddy-Team hat die Sperre der KI-Funktionen auf **{guild}** aufgehoben."
       },
       "footer": "Du erhältst diese Nachricht, weil du diesen Server verwaltest."
+    },
+    "private": {
+      "title": "Meine Antwort, privat",
+      "footer": "{shade}, auf deine Bitte, aus {guild}. Nur du liest, was ich dir hier schreibe."
     }
   }
 }

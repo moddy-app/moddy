@@ -42,7 +42,8 @@ moddy/
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
 │   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake;
-│   │                          #   wires the gateway AI-suspension check (shades/blocks.py)
+│   │                          #   wires the gateway AI-suspension check (shades/blocks.py),
+│   │                          #   audience cache invalidation, hourly retention loop
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
 │   ├── reminder.py            #   /reminder command
@@ -74,7 +75,8 @@ moddy/
 │   ├── interserver_commands.py #  Inter-server commands
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
 │   ├── subscription.py        #   Premium features
-│   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language)
+│   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language,
+│   │                          #   Shades: stop being read / erase my Shades data)
 │   ├── blacklist_check.py     #   Global suspension gate for prefix commands (cases system)
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
@@ -213,7 +215,11 @@ moddy/
 │   ├── personality/lint.py    #   Minimal local linter (assistant tics per language, tics.json)
 │   ├── eval/                  #   Eval case format (README) + cases/tone.jsonl, security.jsonl (runner: P1-09)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
-│   ├── privacy.py             #   is_opted_out hook (P1-07 backs it)
+│   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
+│   │                          #   context filter before the prompt, bounded audience cache, staff-name check
+│   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
+│   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
+│   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
 │   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │                              #   gateway_check (AI calls refused for a suspended guild)
 │
@@ -374,6 +380,7 @@ moddy/
 │   ├── tool_views_registry.py #   Feeds every tools_*_views PERSISTENT_VIEWS / DYNAMIC_ITEM_CASES
 │   ├── tools_{text,security,web,lookup,media,inspect}_views.py # Tool cards + persistent items
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
+│   ├── shades_privacy_views.py #  /preferences → Shades: read-me select + erase confirm (owner-only DynamicItems)
 │   └── music_links_views.py, translate_button_views.py         # Module replies + persistent items
 │
 ├── gateway/                   # Centralized API gateway (ALL external API calls go here)
@@ -478,7 +485,9 @@ moddy/
     │                          #   conversations (attach, lifecycle, busy mode, lock), context budget, summary,
     │                          #   gate, charter, prompt, brain, lint, render, end-to-end turn (shade_fakes.py),
     │                          #   provenance / injection, safety in & out, abuse levels, blocks + gateway
-    │                          #   AI suspension, /shades + /mod shades commands, eval case format
+    │                          #   AI suspension, /shades + /mod shades commands, eval case format,
+    │                          #   confidentiality (audiences vs a Discord simulator), context filter +
+    │                          #   private answer, opt-out / erasure / preferences, retention
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

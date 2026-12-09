@@ -2458,6 +2458,36 @@ détecteur de données personnelles en sortie (§8.4 g) sert de filet. Mais ce
 jugement est un complément : **la frontière entre salons ne dépend jamais du
 modèle.**
 
+**Ce qui est construit (P1-07).** Détail dans
+[le compte rendu](../../sessions/2026-12-10_shades-P1-07-confidentialite-vie-privee.md).
+- `shades/confidentiality.py` : le public d'un salon est un ensemble de
+  **règles** (pas de liste de membres) tiré des overwrites, selon l'algorithme
+  de Discord : une **borne haute** (qui *peut* lire : `@everyone`, rôles qui
+  donnent la vue, overwrites de membre, rôles admin) et une **borne basse**
+  (qui lit *à coup sûr*). `is_included(dest, origine)` vérifie que chaque
+  « porte d'entrée » de la destination est garantie à l'origine, et répond
+  non au moindre doute (salon inconnu ou masqué, autre serveur, refus de membre
+  impossible à exclure). Un test le compare à un simulateur de Discord sur
+  400 configurations aléatoires. Fils : les lecteurs d'un fil lisent son
+  parent ; rien ne sort d'un fil privé.
+- Cache par salon en mémoire (5 000 salons, 10 min), vidé aux événements de
+  salon, de rôle, de fil et de serveur. Pas de Redis.
+- Appliqué dans `services/shades_service.py::_full_turn`, **avant**
+  `provenance.wrap` : un morceau dont l'origine n'inclut pas le salon, est
+  confidentiel, aveugle, sans origine ou que le demandeur ne voit pas est
+  retiré du prompt (et de la liste qui sert au contrôle de sortie). En partie
+  1, le contexte vient du salon courant : le filtre ne retire presque rien
+  aujourd'hui, il est prêt pour la recherche (P2-07) et la mémoire (P2-06).
+- **Réponse en privé** : quand du contexte a été retiré, le modèle peut
+  répondre `[private]` ; le code refait alors le tour pour le seul demandeur
+  (filtré sur ce qu'il voit, jamais un salon confidentiel ou aveugle),
+  l'envoie par `bot.notifications` (service `shades`, source « Shades pour ce
+  serveur ») et dit seulement dans le salon qu'il a répondu en privé (ou que
+  ses MP sont fermés).
+- `result_visible_in(audience, sensitivity)` pour P1-08 ; `/config` signale
+  les salons « staff » (mots par langue, `shades/data/staff_channel_names.json`)
+  lisibles par `@everyone`, en `<#id>`.
+
 ### 8.9 Garde-fous externes : des modèles spécialisés qui détectent les manipulations
 
 Les défenses de §8.4 sont surtout dans notre code. On ajoute une couche de
@@ -2693,6 +2723,13 @@ messages du serveur**, comme un membre qui ferait une recherche Discord.
 - Les notes de mémoire (§9.2) ne sont pas des conversations : elles suivent
   leurs propres règles d'expiration.
 
+**Ce qui est construit (P1-07) — partie 1 = suppression.** `shades/retention.py`,
+boucle horaire de `cogs/shades.py` : tours expirés (`SHADES_TURN_RETENTION_DAYS`,
+5 jours) supprimés par lots bornés ; tours **signalés** (sortie bloquée,
+tentative sérieuse ou grave) gardés jusqu'à `SHADES_FLAGGED_RETENTION_DAYS`
+(30 jours) ; tentatives à leur propre `expires_at`. L'archivage dans un serveur
+Discord et l'index d'archives arrivent en P2-20.
+
 ### 9.7 Les droits du membre : ne plus être lu, faire effacer
 
 Le membre peut le demander **directement à la shade** (« arrête de lire mes
@@ -2716,6 +2753,21 @@ et `/shades memory`.
   support existant).
 - Ces actions ne concernent **que le demandeur lui-même** : personne ne peut
   faire effacer ou masquer quelqu'un d'autre.
+
+**Ce qui est construit (P1-07).** `shades/privacy.py` : `opt_out` /
+`opt_in` (`shade_privacy` + SETs Redis `shades:optout:*`, lus pour chaque
+message sans SQL ; Redis vidé → reconstruit depuis la base, en attendant un
+cache mémoire chargé à la demande), retrait immédiat des anneaux et des
+conversations ; `erase_my_data` : tours où il est demandeur ou dont le prompt
+contenait ses mots (**supprimés entiers**, jamais réécrits), entrées des
+anneaux et des conversations (une conversation où il était seul est
+supprimée), compteurs de tentatives, tentatives non graves ; **gardés** :
+blocages en cours et tentatives `severe` (à valider juridiquement) ; point
+d'extension `register_eraser` (mémoire P2-06, archives P2-20). `/preferences`
+→ Shades : « être lu » (oui / pas sur ce serveur / nulle part) et effacement
+confirmé par un bouton que seul le membre peut cliquer
+(`moddy:shades:erase:<id>:confirm`), avec renvoi vers le support pour le
+reste. La demande à la shade elle-même (« arrête de me lire ») est P1-08.
 
 ## 10. Sortie et rendu
 
@@ -3460,6 +3512,13 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     bloqué par la perception (aucun tour n'est possible sans Redis) ; la
     suspension IA ne couvre que les appels qui portent un `QuotaTarget`
     serveur.
+
+19. Confidentialité (P1-07) : à valider — l'effacement supprime des tours
+    entiers (y compris ceux d'autres membres où ses mots apparaissent) ;
+    blocages et tentatives graves conservés (avis juridique) ; Redis coupé →
+    personne n'est vu comme « refusé » par la perception (rien n'est stocké et
+    aucun tour ne tourne sans Redis) ; liste des mots « staff » ; la réponse
+    privée refait un appel modèle (coût double sur ces tours, rares).
 
 ## Références
 

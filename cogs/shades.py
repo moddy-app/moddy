@@ -4,7 +4,7 @@ Every guild message goes through :meth:`ShadesListener.on_message`. The
 filters run **cheapest first** and the hot path makes **no SQL query**: the
 module state and config come from the module manager's memory
 (``modules.shades.cached_settings``), the opt-out / block / suspension checks
-read Redis caches (``shades/blocks.py``; opt-out: P1-07).
+read Redis caches (``shades/blocks.py``, ``shades/privacy.py``).
 
 Order (each step exits early):
 
@@ -15,7 +15,8 @@ Order (each step exits early):
 4. :func:`staff.framework.routing.claims_message` does not give it to the shade.
 5. Channel ignored or blind (thread → parent), or a Brocoli channel.
 6. Channel type not perceived (categories, DMs, …).
-7. Author opted out → nothing stored, nothing answered.
+7. Author opted out (``shades/privacy.py``, Redis SETs) → nothing stored,
+   nothing answered.
 8. Perceive + push to the channel ring buffer (Redis).
 9. Author blocked or guild suspended → stored, never woken.
 10. Wake detection → ``services.shades_service.on_wake`` in the background;
@@ -24,6 +25,10 @@ Order (each step exits early):
 
 Any exception is caught and logged: a failure here never reaches another
 listener or another guild.
+
+Also here (P1-07): the channel audiences used by the confidentiality check
+(``shades/confidentiality.py``) are dropped on channel / role / thread events,
+and an hourly loop deletes expired records (``shades/retention.py``).
 """
 
 from __future__ import annotations
@@ -32,10 +37,10 @@ import logging
 from typing import Optional
 
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from shades import is_available
-from shades import blocks, perception, privacy, wake
+from shades import blocks, confidentiality, perception, privacy, retention, wake
 from shades.builtin import MODDY
 
 logger = logging.getLogger("moddy.cogs.shades")
@@ -61,7 +66,13 @@ class ShadesListener(commands.Cog):
         if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
             gateway.set_ai_suspension_check(blocks.gateway_check(bot))
 
+    async def cog_load(self):
+        if not self.retention_loop.is_running():
+            self.retention_loop.start()
+
     async def cog_unload(self):
+        if self.retention_loop.is_running():
+            self.retention_loop.cancel()
         gateway = getattr(self.bot, "gateway", None)
         if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
             gateway.set_ai_suspension_check(None)
@@ -213,6 +224,96 @@ class ShadesListener(commands.Cog):
                                     payload.channel_id, payload.message_id)
         except Exception:  # noqa: BLE001
             logger.exception("Shades delete handling failed")
+
+
+    # ----------------------------------------------------------------- #
+    # Retention (PLAN §9.6): hourly, every iteration guarded (rule 13)
+    # ----------------------------------------------------------------- #
+
+    @tasks.loop(hours=1)
+    async def retention_loop(self):
+        try:
+            repo = getattr(getattr(self.bot, "db", None), "shades", None)
+            await retention.sweep(repo)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades retention sweep failed")
+
+    @retention_loop.before_loop
+    async def _before_retention(self):
+        wait = getattr(self.bot, "wait_until_ready", None)
+        if wait is not None:
+            await wait()
+
+    # ----------------------------------------------------------------- #
+    # Audience cache invalidation (PLAN §8.8)
+    # ----------------------------------------------------------------- #
+
+    @staticmethod
+    def _drop_guild(obj) -> None:
+        try:
+            guild = getattr(obj, "guild", None)
+            if guild is not None:
+                confidentiality.audiences.invalidate_guild(guild.id)
+        except Exception:  # noqa: BLE001
+            logger.debug("audience invalidation failed", exc_info=True)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_create(self, channel):
+        self._drop_guild(channel)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_delete(self, channel):
+        self._drop_guild(channel)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_update(self, before, after):
+        self._drop_guild(after)
+
+    @commands.Cog.listener()
+    async def on_guild_role_create(self, role):
+        self._drop_guild(role)
+
+    @commands.Cog.listener()
+    async def on_guild_role_delete(self, role):
+        self._drop_guild(role)
+
+    @commands.Cog.listener()
+    async def on_guild_role_update(self, before, after):
+        self._drop_guild(after)
+
+    @commands.Cog.listener()
+    async def on_guild_update(self, before, after):
+        try:
+            confidentiality.audiences.invalidate_guild(after.id)
+        except Exception:  # noqa: BLE001
+            pass
+
+    @commands.Cog.listener()
+    async def on_thread_update(self, before, after):
+        confidentiality.audiences.invalidate_channel(after.id)
+
+    @commands.Cog.listener()
+    async def on_thread_delete(self, thread):
+        confidentiality.audiences.invalidate_channel(thread.id)
+
+    @staticmethod
+    def _thread_id(member) -> Optional[int]:
+        thread_id = getattr(member, "thread_id", None)
+        if thread_id is None:
+            thread_id = getattr(getattr(member, "thread", None), "id", None)
+        return thread_id
+
+    @commands.Cog.listener()
+    async def on_thread_member_join(self, member):
+        thread_id = self._thread_id(member)
+        if thread_id is not None:
+            confidentiality.audiences.invalidate_channel(thread_id)
+
+    @commands.Cog.listener()
+    async def on_thread_member_remove(self, member):
+        thread_id = self._thread_id(member)
+        if thread_id is not None:
+            confidentiality.audiences.invalidate_channel(thread_id)
 
 
 async def setup(bot):

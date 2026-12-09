@@ -272,6 +272,12 @@ vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI
   (3600), `SHADES_ABUSE_SECOND_BLOCK_S` (86400), `SHADES_ABUSE_SEVERE_BLOCK_S`
   (86400), `SHADES_ABUSE_ALERTS_PER_GUILD_PER_DAY` (20). Aucune n'est requise.
 
+### Shades — confidentialité et conservation (P1-07)
+- `SHADES_TURN_RETENTION_DAYS` (défaut `5`, borné entre 1 et 30) : durée de
+  conservation des tours (`shade_turns`).
+- `SHADES_FLAGGED_RETENTION_DAYS` (défaut `30`) : plafond de conservation des
+  tours signalés (sortie bloquée, tentative sérieuse ou grave).
+
 ### Shades — couche LLM neutre (`bot.gateway.llm`)
 Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
 - `SHADES_BUDGET_FREE_MICROS` (défaut `20000` = 0,02 $/jour/serveur),

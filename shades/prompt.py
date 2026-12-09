@@ -220,6 +220,26 @@ def build(inp: PromptInput) -> Prompt:
                   version=prompt_version(inp.shade), charter_version=charter.version())
 
 
+#: Output marker for "this needs what was withheld here: answer in private"
+#: (PLAN §8.8 "Répondre en privé"). Only offered when the code withheld context.
+PRIVATE_MARKER = "[private]"
+
+PRIVATE_NOTE = (
+    "Some earlier messages were withheld: they come from a place that this "
+    "channel's readers cannot see. Never guess or hint at what they said. If "
+    "answering well needs them, answer exactly [private] and nothing else: the "
+    "code will then answer the requester privately.")
+
+PRIVATE_DM_NOTE = (
+    "You are answering privately, in a direct message that only the requester "
+    "reads. Answer their request directly; do not write [private].")
+
+
+def is_private(text: str) -> bool:
+    raw = (text or "").strip().strip(".").strip().lower()
+    return raw == PRIVATE_MARKER
+
+
 def is_silence(text: str) -> bool:
     raw = (text or "").strip().strip(".").strip()
     return not raw or raw.lower() in (SILENCE_MARKER, "silence", "[silent]")

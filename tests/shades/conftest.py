@@ -102,6 +102,9 @@ class FakeRedis:
     async def smembers(self, key):
         return set(self.sets.get(key, set()))
 
+    async def sismember(self, key, member):
+        return int(str(member) in self.sets.get(key, set()))
+
     async def srem(self, key, *members):
         st = self.sets.get(key, set())
         n = sum(1 for m in members if str(m) in st)

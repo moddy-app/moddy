@@ -134,6 +134,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:refusal:{guild_id}:{fingerprint}` | Bot (`shades/safety.py`) | Refusal cache: the same normalised request is refused again without a model call (TTL 10 min) |
 | `shades:abuse:inj:{g}:{u}`, `shades:abuse:pattern:{g}:{fp}` (SET), `shades:abuse:rate:{g}:{u}:{minute}`, `shades:abuse:last:{g}:{u}`, `shades:abuse:weary:{g}:{u}`, `shades:abuse:blocks:{g}:{u}` | Bot (`shades/abuse.py`) | Attempt classification counters: injections of a member (1 h), same technique across members (10 min), turns per minute (flood), identical request streak (10 min), "weary" flag (30 min), automatic blocks already posed (30 days) |
 | `shades:alert:dedup:{g}:{u}:{category}`, `shades:alert:count:{g}:{YYYYMMDD}` | Bot (`shades/abuse.py`) | Team alert deduplication (30 min) and per-server daily cap (TTL 48 h) |
+| `shades:bufs:{guild_id}` | Bot (`shades/perception.py`) | SET of the channel ids of a guild that have a ring (TTL 6 h, like the rings). Lets an opt-out / erasure find a member's ring entries without a SCAN |
+| `shades:optout:global`, `shades:optout:{guild_id}` | Bot (`shades/privacy.py`) | SETs of user ids not read by the shades everywhere / on that server. Cache of `shade_privacy`, read by the perception for every message (no SQL) |
+| `shades:optout:loaded`, `shades:optout:loading` | Bot (`shades/privacy.py`) | Marker: the opt-out SETs were rebuilt from the database (missing after a flush → rebuilt once, lock TTL 120 s) |
 | `shades:rate:{channel_id}:{epoch_minute}` | Bot (`shades/perception.py`) | Messages perceived in a channel during one minute (`INCR`), TTL 120 s. Busy-channel signal for the conversation engine |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 

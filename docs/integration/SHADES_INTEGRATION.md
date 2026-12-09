@@ -108,6 +108,16 @@ future). A guild lists and lifts its own `guild` / `auto` rows only; a `team`
 row is never shown as liftable. Never show `shade_attempts` excerpts to a
 server.
 
+**Opt-outs and retention (P1-07).** A row of `shade_privacy` means "this member
+is not read by any shade" (`scope_guild_id = 0`) or "not on this server". The
+dashboard may **read** it to show a member's choice; changing it goes through
+the bot (`/preferences` → Shades, or a future `moddy:tasks` task) because the
+bot also keeps the Redis SETs `shades:optout:*` and removes the member from the
+live rings and conversations at that moment. `shade_turns` rows live
+`SHADES_TURN_RETENTION_DAYS` (5 days); flagged rows until handled, at most
+`SHADES_FLAGGED_RETENTION_DAYS` (30 days); the bot deletes them every hour.
+`shade_turns.participants` lists every member whose words reached the prompt.
+
 The backend should not write these tables directly: the bot keeps Redis
 caches over blocks and suspensions (P1-06) that a direct write would bypass.
 If the dashboard needs to act (lift a block, opt a member back in), add a task

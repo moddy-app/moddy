@@ -481,7 +481,8 @@
       "main_description": "Personalize sua experiência com o Moddy.",
       "buttons": {
         "manage_timezone": "Gerenciar fuso horário",
-        "back": "Voltar"
+        "back": "Voltar",
+        "shades": "Shades"
       },
       "timezone": {
         "title": "### <:time:1519798202990330087> Configurações de Fuso Horário",
@@ -508,6 +509,49 @@
       "footer": "-# Dica: seu fuso horário afeta os horários dos lembretes.",
       "errors": {
         "author_only": "<:undone:1519800313324896327> Você não pode usar estes botões, eles pertencem a outro usuário."
+      },
+      "shades": {
+        "home": "**Shades**\n-# O que o Moddy lê de você quando conversa em um servidor, e seus dados.",
+        "title": "Shades e seus dados",
+        "description": "O Moddy lê as mensagens dos canais onde conversa para acompanhar a conversa. Você pode pedir que ele pare de te ler e apagar o que ele sabe sobre você.",
+        "failed": "Não deu certo, tente de novo daqui a pouco.",
+        "read": {
+          "label": "Ser lido pelo Moddy",
+          "help": "Se você recusar, suas mensagens não são mais usadas para nada: nem contexto, nem resumo, nem busca. O Moddy também para de te responder.",
+          "placeholder": "Escolher",
+          "options": {
+            "read": "Sim, o Moddy pode me ler",
+            "guild": "Não neste servidor",
+            "global": "Em lugar nenhum"
+          },
+          "descriptions": {
+            "read": "Comportamento normal.",
+            "guild": "O Moddy te ignora só aqui.",
+            "global": "O Moddy te ignora em todos os servidores."
+          },
+          "done": {
+            "read": "Pronto: o Moddy pode te ler de novo.",
+            "guild": "Pronto: o Moddy não te lê mais neste servidor.",
+            "global": "Pronto: o Moddy não te lê mais em lugar nenhum."
+          }
+        },
+        "erase": {
+          "label": "Apagar meus dados do Shades",
+          "help": "Apaga as conversas em que você aparece e o que o Moddy guarda de você na memória curta. Irreversível.",
+          "buttons": {
+            "ask": "Apagar meus dados",
+            "confirm": "Sim, apagar tudo",
+            "cancel": "Cancelar"
+          },
+          "confirm_title": "Apagar seus dados do Shades?",
+          "confirm_body": "As conversas em que você aparece, suas mensagens ainda na memória e seu histórico de tentativas serão apagados. Não dá para desfazer.",
+          "kept_notice": "Mantidos por segurança, pelo tempo previsto: bloqueios em andamento e tentativas graves.",
+          "scope": "Isto só vale para o Shades. Para o resto (casos de moderação, sanções, outros módulos, sua conta Moddy), fale com o suporte.",
+          "support": "Suporte",
+          "done": "Pronto: `{turns}` conversa(s) e `{messages}` mensagem(ns) na memória apagadas.",
+          "kept": "Seus bloqueios em andamento são mantidos pelo tempo previsto.",
+          "partial": "Ainda falta apagar uma parte: peça de novo daqui a pouco."
+        }
       }
     },
     "webhook": {
@@ -4216,7 +4260,9 @@
             "shade": "pelo Moddy",
             "team": "pela equipe Moddy"
           }
-        }
+        },
+        "staff_warning": "Estes canais parecem canais da staff, mas todo mundo pode lê-los: {channels}. O Moddy os trata como públicos, confira as permissões.",
+        "staff_warning_more": "E mais {count}."
       },
       "errors": {
         "invalid_shape": "A configuração do Shades está malformada.",
@@ -5380,7 +5426,8 @@
       "moddy_team": "Moddy Team",
       "subscription": "Assinatura Moddy",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "shades": "Shades"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -6984,7 +7031,10 @@
       "cooldown": "Calma, não dá pra responder todo mundo ao mesmo tempo. Volto daqui a pouco.",
       "pause": "Já falei bastante neste servidor hoje, volto amanhã.",
       "refuse": "Não, isso eu não faço.",
-      "blocked": "Por um tempo não vou mais te responder."
+      "blocked": "Por um tempo não vou mais te responder.",
+      "private_sent": "Te respondi no privado.",
+      "private_closed": "Queria te responder no privado, mas suas mensagens diretas estão fechadas.",
+      "private_failed": "Não consigo te escrever no privado, desculpa."
     },
     "commands": {
       "unavailable": {
@@ -7024,6 +7074,10 @@
         "body": "A equipe Moddy retirou a suspensão das funções de IA em **{guild}**."
       },
       "footer": "Você recebe esta mensagem porque administra este servidor."
+    },
+    "private": {
+      "title": "Minha resposta, no privado",
+      "footer": "{shade}, a seu pedido, de {guild}. Só você lê o que eu escrevo aqui."
     }
   }
 }

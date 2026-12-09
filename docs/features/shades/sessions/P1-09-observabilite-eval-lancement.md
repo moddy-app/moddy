@@ -200,3 +200,22 @@ Permissions dev ; journalisation staff ; vues persistantes si boutons.
 Pour la partie 2 : état réel du socle, écarts au plan, problèmes connus,
 chiffres mesurés (RAM, coût, latence p50 / p95), et la liste des sessions P2
 à faire en premier selon les retours des serveurs de test.
+
+## 10. Précisions (ajoutées par P1-07)
+
+- **Exclure de la télémétrie les membres qui ont refusé d'être lus** :
+  `await shades.privacy.is_opted_out(user_id, guild_id, bot=bot) -> bool`
+  (Redis, sans SQL par message). Un membre refusé n'est déjà plus perçu
+  (`cogs/shades.py`), mais un tour en cours peut contenir ses anciens messages :
+  vérifier aussi chaque auteur de `shade_turns.participants` avant d'exporter.
+- Si la télémétrie garde des données par membre (côté bot), brancher leur
+  suppression sur l'effacement : `shades.privacy.register_eraser("telemetry", fn)`
+  avec `async fn(bot, user_id) -> dict[str, int]`.
+- `shade_turns.participants` contient désormais **chaque membre dont des mots
+  sont entrés dans le prompt** ; `outcome` peut valoir `private` (réponse
+  envoyée en MP, `verdicts["private"]`) ; `verdicts["confidentiality"]` donne
+  le nombre de morceaux retirés et pourquoi (`audience`, `confidential`,
+  `blind`, `requester`, `unknown`, `no_origin`).
+- La boucle de rétention (`shades/retention.py::sweep`, horaire) renvoie un
+  `SweepResult(turns, flagged, attempts, errors)` : bon candidat pour une
+  métrique.

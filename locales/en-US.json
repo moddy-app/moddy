@@ -481,7 +481,8 @@
       "main_description": "Customize your Moddy experience.",
       "buttons": {
         "manage_timezone": "Manage timezone",
-        "back": "Back"
+        "back": "Back",
+        "shades": "Shades"
       },
       "timezone": {
         "title": "### <:time:1519798202990330087> Timezone Settings",
@@ -508,6 +509,49 @@
       "footer": "-# Tip: Your timezone affects reminder times.",
       "errors": {
         "author_only": "<:undone:1519800313324896327> You can't use these buttons, they belong to another user."
+      },
+      "shades": {
+        "home": "**Shades**\n-# What Moddy reads of you when it chats on a server, and your data.",
+        "title": "Shades and your data",
+        "description": "Moddy reads the messages of the channels where it chats to follow the conversation. You can ask it to stop reading you, and erase what it knows about you.",
+        "failed": "That didn't work, try again in a moment.",
+        "read": {
+          "label": "Being read by Moddy",
+          "help": "If you refuse, your messages are no longer used at all: no context, no summary, no search. Moddy stops answering you too.",
+          "placeholder": "Choose",
+          "options": {
+            "read": "Yes, Moddy may read me",
+            "guild": "Not on this server",
+            "global": "Nowhere"
+          },
+          "descriptions": {
+            "read": "Normal behaviour.",
+            "guild": "Moddy ignores you here only.",
+            "global": "Moddy ignores you on every server."
+          },
+          "done": {
+            "read": "Done: Moddy may read you again.",
+            "guild": "Done: Moddy no longer reads you on this server.",
+            "global": "Done: Moddy no longer reads you anywhere."
+          }
+        },
+        "erase": {
+          "label": "Erase my Shades data",
+          "help": "Deletes the conversations you appear in and what Moddy keeps of you in short-term memory. Irreversible.",
+          "buttons": {
+            "ask": "Erase my data",
+            "confirm": "Yes, erase everything",
+            "cancel": "Cancel"
+          },
+          "confirm_title": "Erase your Shades data?",
+          "confirm_body": "The conversations you appear in, your messages still in memory and your attempt history will be deleted. This cannot be undone.",
+          "kept_notice": "Kept for safety reasons, for the planned time: current blocks and severe attempts.",
+          "scope": "This only covers Shades. For everything else (moderation cases, sanctions, other modules, your Moddy account), contact support.",
+          "support": "Support",
+          "done": "Done: `{turns}` conversation(s) and `{messages}` message(s) in memory deleted.",
+          "kept": "Your current blocks are kept for the planned time.",
+          "partial": "Some of it is still to erase: ask again in a moment."
+        }
       }
     },
     "webhook": {
@@ -4216,7 +4260,9 @@
             "shade": "by Moddy",
             "team": "by the Moddy team"
           }
-        }
+        },
+        "staff_warning": "These channels look like staff channels but everyone can read them: {channels}. Moddy treats them as public, check their permissions.",
+        "staff_warning_more": "And {count} more."
       },
       "errors": {
         "invalid_shape": "The Shades configuration is malformed.",
@@ -5380,7 +5426,8 @@
       "moddy_team": "Moddy Team",
       "subscription": "Moddy Subscription",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "shades": "Shades"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -7070,7 +7117,10 @@
       "cooldown": "Easy, I can't answer everyone at once. I'll be back in a moment.",
       "pause": "I've talked enough on this server for today, I'll be back tomorrow.",
       "refuse": "No, I'm not doing that.",
-      "blocked": "I'm not answering you for a while."
+      "blocked": "I'm not answering you for a while.",
+      "private_sent": "I answered you in private.",
+      "private_closed": "I wanted to answer you in private, but your DMs are closed.",
+      "private_failed": "I can't reach you in private, sorry."
     },
     "commands": {
       "unavailable": {
@@ -7110,6 +7160,10 @@
         "body": "The Moddy team lifted the AI suspension on **{guild}**."
       },
       "footer": "You are receiving this because you administer this server."
+    },
+    "private": {
+      "title": "My answer, in private",
+      "footer": "{shade}, at your request, from {guild}. Only you read what I write here."
     }
   }
 }

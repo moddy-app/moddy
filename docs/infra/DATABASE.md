@@ -969,9 +969,13 @@ partie 2 avec leurs sessions.
 quelques jours (`expires_at`), plus longtemps s'ils sont signalés.
 
 - `guild_id`, `channel_id`, `conversation_id`, `chapter`, `turn_index`, `shade_id`
-- `requester_id` (NULL = initiative), `participants BIGINT[]`
+- `requester_id` (NULL = initiative), `participants BIGINT[]` : depuis P1-07,
+  **chaque membre dont des mots sont entrés dans le prompt** (participants de
+  la conversation, demandeur, auteurs du contexte), pour que l'effacement
+  retrouve le tour
 - `kind` (`reply`, `initiative`, `wakeup`, `event`, `trigger`),
-  `outcome` (`reply`, `silence`, `refused`, `blocked_output`, `error`) —
+  `outcome` (`reply`, `silence`, `refused`, `blocked_output`, `error`,
+  `private` — réponse envoyée en privé, P1-07) —
   vérifiés par le dépôt (pas de `CHECK`, pour ajouter des valeurs sans migration)
 - `provider`, `model`, `tier`, `prompt_version`, `charter_version`, `catalog_version`
 - `tokens_in`, `tokens_out`, `tokens_cached`, `cost_micros`, `latency_ms`
@@ -981,8 +985,12 @@ quelques jours (`expires_at`), plus longtemps s'ils sont signalés.
 - `actions`, `verdicts` (JSONB), `flagged`, `flag_reason`, `created_at`, `expires_at`
 - Index : `(guild_id, created_at)`, `(expires_at) WHERE NOT flagged`,
   `GIN (participants)`, `(requester_id)`
-- Purge : `delete_expired_turns(limit)`, par lots bornés (≤ 5000), jamais les
-  tours signalés
+- Purge (boucle horaire `shades/retention.py`, P1-07) : `delete_expired_turns(limit)`,
+  par lots bornés (≤ 5000), jamais les tours signalés ;
+  `delete_stale_flagged_turns(max_age_days, limit)` (signalés de plus de
+  `SHADES_FLAGGED_RETENTION_DAYS`, 30 j) ; effacement d'un membre :
+  `delete_user_turns(user_id, limit)` (tours entiers, jamais réécrits)
+- `flagged` : sortie bloquée, ou tentative `serious` / `severe` sur ce tour
 
 **`shade_blocks`** — membres bloqués des shades (PLAN §8.7 a / a bis).
 
@@ -1008,11 +1016,16 @@ suspendu ? » reste une lecture sur un index.
   `signals` (JSONB), `turn_id`, `created_at`, `expires_at`
 - Le niveau `play` n'est **jamais** écrit (journal `info` seulement) : le dépôt le refuse
 - Index : `(user_id, created_at DESC)`, `(expires_at)`
+- Purge : `delete_expired_attempts(limit)` ; effacement d'un membre :
+  `delete_user_attempts(user_id, keep_levels=("severe",))` (les `severe` restent
+  leur durée de conservation, motif de sécurité)
 
 **`shade_privacy`** — membres qui ont refusé d'être lus (PLAN §9.7).
 
 - `user_id`, `scope_guild_id` (`0` = partout, sinon ce serveur), `opted_out_at`
 - Clé primaire `(user_id, scope_guild_id)`
+- Écrit par `shades/privacy.py` (`opt_out` / `opt_in`), relu en entier par
+  `all_opt_outs()` pour reconstruire le cache Redis `shades:optout:*`
 
 **Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
 

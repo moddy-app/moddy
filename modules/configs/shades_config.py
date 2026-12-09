@@ -30,7 +30,7 @@ from modules.configs._common import (
     state_accent,
 )
 from shades.config import CHANNEL_LISTS, MAX_CHANNELS_PER_LIST, STATE_PAUSED, default_config
-from utils.emojis import BACK, BLACKLIST, INFO, MODDY_SQUARE_MIN, SAVE, UNDONE
+from utils.emojis import BACK, BLACKLIST, INFO, MODDY_SQUARE_MIN, SAVE, UNDONE, WARNING
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.shades_config")
@@ -127,12 +127,47 @@ class ShadesConfigView(BaseView):
             select.callback = self._channel_callback(name)
             container.add_item(ui.ActionRow(select))
 
+        warning = self._staff_warning()
+        if warning:
+            container.add_item(ui.TextDisplay(warning))
+
         if not self.has_existing_config:
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(ui.TextDisplay(f"-# {self._tc('first_save_hint')}"))
 
         self.add_item(container)
         self._add_action_buttons()
+
+    #: Staff-looking channels listed at most (the rest is counted).
+    MAX_STAFF_WARNINGS = 5
+
+    def _staff_warning(self) -> Optional[str]:
+        """Channels named like staff channels that @everyone can read (PLAN §8.8).
+
+        Mentions only (``<#id>``): never the name of a channel (rule 12).
+        """
+        if self.bot is None or self.guild_id is None:
+            return None
+        try:
+            from shades.confidentiality import staff_channels_visible_to_everyone
+
+            guild = self.bot.get_guild(self.guild_id)
+            if guild is None:
+                return None
+            channels = [c for c in getattr(guild, "channels", ())
+                        if getattr(getattr(c, "type", None), "name", None) != "category"]
+            ids = staff_channels_visible_to_everyone(channels)
+        except Exception:  # noqa: BLE001 - a warning never breaks the panel
+            logger.debug("staff channel scan failed", exc_info=True)
+            return None
+        if not ids:
+            return None
+        shown = " ".join(f"<#{i}>" for i in ids[: self.MAX_STAFF_WARNINGS])
+        more = len(ids) - self.MAX_STAFF_WARNINGS
+        text = f"{WARNING} {self._tc('staff_warning', channels=shown)}"
+        if more > 0:
+            text += " " + self._tc("staff_warning_more", count=more)
+        return f"-# {text}"
 
     def _add_action_buttons(self):
         row = ui.ActionRow()

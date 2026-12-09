@@ -71,6 +71,11 @@ def rate_key(channel_id: int, minute: int) -> str:
     return f"shades:rate:{channel_id}:{minute}"
 
 
+def guild_rings_key(guild_id: int) -> str:
+    """SET of the channel ids of a guild that have a ring (P1-07: opt-out, erasure)."""
+    return f"shades:bufs:{guild_id}"
+
+
 # --------------------------------------------------------------------------- #
 # Cleaning (pure)
 # --------------------------------------------------------------------------- #
@@ -236,6 +241,9 @@ async def push(redis: Any, msg: PerceivedMessage) -> bool:
         pipe.lpush(key, msg.to_json())
         pipe.ltrim(key, 0, RING_SIZE - 1)
         pipe.expire(key, RING_TTL)
+        gkey = guild_rings_key(msg.guild_id)
+        pipe.sadd(gkey, str(msg.channel_id))
+        pipe.expire(gkey, RING_TTL)
         rkey = rate_key(msg.channel_id, minute)
         pipe.incr(rkey)
         pipe.expire(rkey, RATE_TTL)
@@ -289,6 +297,44 @@ async def remove(redis: Any, channel_id: int, message_id: int) -> bool:
         return True
 
     return bool(await _run(_do(), "remove"))
+
+
+async def ring_channels(redis: Any, guild_id: int) -> List[int]:
+    """Channels of ``guild_id`` that may still have a ring (empty when Redis failed)."""
+    if redis is None:
+        return []
+    raw = await _run(redis.smembers(guild_rings_key(guild_id)), "ring_channels")
+    out = []
+    for value in raw or ():
+        try:
+            out.append(int(value))
+        except (TypeError, ValueError):
+            continue
+    return sorted(out)
+
+
+async def remove_author(redis: Any, channel_id: int, author_id: int) -> int:
+    """Drop every entry of ``author_id`` from a channel ring (opt-out, erasure).
+
+    Only their own messages go: a reply to them is someone else's words and
+    stays. Returns the count removed (0 when Redis failed).
+    """
+    if redis is None:
+        return 0
+
+    async def _do():
+        key = buffer_key(channel_id)
+        entries = await redis.lrange(key, 0, RING_SIZE - 1)
+        removed = 0
+        for raw in entries or ():
+            try:
+                if json.loads(raw).get("author_id") == author_id:
+                    removed += int(await redis.lrem(key, 0, raw) or 0)
+            except (TypeError, ValueError):
+                continue
+        return removed
+
+    return int(await _run(_do(), "remove_author") or 0)
 
 
 async def recent(redis: Any, channel_id: int, limit: int = RING_SIZE) -> List[PerceivedMessage]:

@@ -283,3 +283,26 @@ Modified:
 - The pre-existing `test_translate_button` failure.
 - The alert card has no buttons yet. Persistent "lift / keep" buttons are
   planned for P2-16.
+
+## API exposée (ajoutée en P1-07, README §3 c)
+
+- `shades/safety.py` : `check_input(bot, perceived) -> SafetyVerdict`,
+  `check_request(llm, redis, text, *, guild_id, user_id, correlation_id)`,
+  `check_output(llm, text, *, guild_id, user_id, correlation_id, context=())`,
+  `context_injection(chunks) -> {"score", "read_only"}`,
+  `remember_refusal(redis, guild_id, text, reason)`, `DISTRESS_NOTE`.
+- `shades/provenance.py` : `normalize(text, limit) -> Normalized(text, flags)`,
+  `new_delimiter() -> Delimiter`, `wrap(chunks, *, names, delimiter)`,
+  `safe_name(text, limit=64)`, `param_origin(value, chunks, requester_id)`.
+- `shades/injection.py` : `score(text, flags) -> InjectionScore(score, hits)`
+  (`.read_only` ≥ 0,5).
+- `shades/abuse.py` : `Signals(...)`, `classify(signals, context)`,
+  `observe(redis, *, guild_id, user_id, text)`,
+  `record(bot, *, guild_id, user_id, signals, turn_id=None, excerpt="") -> Outcome`,
+  `alert(...)`, `is_weary(redis, g, u)`, réglages `SHADES_ABUSE_*`.
+- `shades/blocks.py` : `block(bot, *, user_id, guild_id, source, ...)`,
+  `unblock(bot, *, user_id, guild_id, lifted_by, as_team=False)`,
+  `is_blocked(user_id, guild_id, *, bot)`, `is_guild_suspended(guild_id, *, bot)`,
+  `suspend` / `unsuspend`, `gateway_check(bot)`, `notice_due(bot, g, u)`.
+- Clés Redis : voir `docs/integration/REDIS_COMMUNICATION.md` (`shades:block:*`,
+  `shades:suspended:*`, `shades:refusal:*`, `shades:abuse:*`, `shades:alert:*`).

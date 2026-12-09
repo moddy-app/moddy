@@ -319,6 +319,31 @@ def record_entry(conv: Conversation, entry: TranscriptEntry,
         del ids[:-bound]
 
 
+def forget_user(conv: Conversation, user_id: int) -> str:
+    """Remove a member from a conversation (opt-out, erasure — PLAN §9.7).
+
+    Returns ``"unchanged"``, ``"edited"`` (their messages, participant entry
+    and the rolling summary — which may describe them — are gone) or
+    ``"drop"`` (they were its only participant: the caller deletes it, the
+    shade's own replies to them included).
+    """
+    involved = user_id in conv.participants or any(
+        e.author_id == user_id for e in list(conv.transcript) + list(conv.fold_queue))
+    if not involved:
+        return "unchanged"
+    others = [uid for uid in conv.participants if uid != user_id]
+    if not others:
+        return "drop"
+    gone = {e.message_id for e in list(conv.transcript) + list(conv.fold_queue)
+            if e.kind == "member" and e.author_id == user_id}
+    conv.transcript = [e for e in conv.transcript if e.message_id not in gone]
+    conv.fold_queue = [e for e in conv.fold_queue if e.message_id not in gone]
+    conv.message_ids = [i for i in conv.message_ids if i not in gone]
+    conv.participants.pop(user_id, None)
+    conv.summary = ""
+    return "edited"
+
+
 def decide(convs: Sequence[Conversation], msg: Any, signal: Any, now: float,
            settings: ConversationSettings, *, bot_user_id: Optional[int],
            names: Sequence[str] = (), busy: bool = False
@@ -620,6 +645,25 @@ async def _update(redis, channel_id: int, conv_id: str, fn,
     fn(conv)
     await save(redis, conv, settings)
     return conv
+
+
+async def forget_user_in_channel(redis, channel_id: int, user_id: int,
+                                 settings: Optional[ConversationSettings] = None) -> int:
+    """:func:`forget_user` on every conversation of a channel; returns how many changed."""
+    settings = settings or default_settings()
+    touched = 0
+    for conv in await load(redis, channel_id):
+        verdict = forget_user(conv, user_id)
+        if verdict == "drop":
+            pipe = redis.pipeline(transaction=False)
+            pipe.srem(index_key(channel_id), conv.id)
+            pipe.delete(conv_key(channel_id, conv.id))
+            await _timed(pipe.execute())
+            touched += 1
+        elif verdict == "edited":
+            await save(redis, conv, settings)
+            touched += 1
+    return touched
 
 
 async def get(redis, channel_id: int, conv_id: str) -> Optional[Conversation]:
