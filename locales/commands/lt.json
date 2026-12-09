@@ -666,6 +666,38 @@
     "about": {
       "name": "apie",
       "description": "Apie šį botą"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Valdyk, kas gali kalbėti su Moddy šiame serveryje"
+    },
+    "shades block": {
+      "name": "blokuoti",
+      "description": "Moddy nustoja atsakinėti nariui čia",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kuriam Moddy neturi atsakinėti"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko, pvz. 2h, 3d (tuščia = kol atblokuos)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (matoma serverio žurnaluose)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "atblokuoti",
+      "description": "Moddy vėl gali atsakinėti nariui čia",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kuriam Moddy vėl gali atsakinėti"
+        }
+      }
     }
   },
   "choices": {

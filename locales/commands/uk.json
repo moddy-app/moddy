@@ -666,6 +666,38 @@
     "about": {
       "name": "про-бота",
       "description": "Про цього бота"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Хто може спілкуватися з Moddy на цьому сервері"
+    },
+    "shades block": {
+      "name": "заблокувати",
+      "description": "Moddy перестає відповідати учаснику тут",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник, якому Moddy не має відповідати"
+        },
+        "duration": {
+          "name": "термін",
+          "description": "Як довго, напр. 2h, 3d (порожньо = до розблокування)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (видно в логах сервера)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "розблокувати",
+      "description": "Moddy знову може відповідати учаснику тут",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник, якому Moddy знову може відповідати"
+        }
+      }
     }
   },
   "choices": {

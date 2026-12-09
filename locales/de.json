@@ -3130,6 +3130,10 @@
         "applications": {
           "name": "Anwendungen",
           "description": "Hinzugefügte oder entfernte Bots und Anwendungen."
+        },
+        "shades": {
+          "name": "Shades",
+          "description": "Mitglieder, die für Moddy (die Shade) blockiert oder freigegeben wurden."
         }
       },
       "events": {
@@ -3331,6 +3335,10 @@
           "app_add": "Anwendung hinzugefügt",
           "app_remove": "Anwendung entfernt",
           "app_command_permission_update": "Befehlsberechtigungen"
+        },
+        "shades": {
+          "member_blocked": "Mitglied für Moddy blockiert",
+          "member_unblocked": "Mitglied für Moddy freigegeben"
         }
       },
       "titles": {
@@ -3532,6 +3540,10 @@
           "app_add": "Eine Anwendung wurde dem Server hinzugefügt",
           "app_remove": "Eine Anwendung wurde vom Server entfernt",
           "app_command_permission_update": "Die Berechtigungen eines Befehls wurden geändert"
+        },
+        "shades": {
+          "member_blocked": "Moddy antwortet einem Mitglied nicht mehr",
+          "member_unblocked": "Moddy antwortet einem Mitglied wieder"
         }
       }
     },
@@ -4188,6 +4200,22 @@
             "section_description": "Moddy darf dort sprechen, aber nichts, was dort gesagt wird, verlässt den Kanal.",
             "placeholder": "Vertrauliche Kanäle auswählen"
           }
+        },
+        "blocks": {
+          "button": "Blockierte Mitglieder",
+          "title": "Blockierte Mitglieder",
+          "description": "Mitglieder, denen Moddy auf diesem Server nicht mehr antwortet. Ihre Nachrichten bleiben für alle anderen lesbar.",
+          "empty": "Kein Mitglied blockiert.",
+          "more": "Und {count} weitere.",
+          "hint": "Blockieren: `/shades block`. Blockierungen durch das Moddy-Team werden hier nicht angezeigt.",
+          "lift": "Aufheben",
+          "permanent": "dauerhaft",
+          "source": {
+            "guild": "durch die Moderation",
+            "auto": "automatisch",
+            "shade": "durch Moddy",
+            "team": "durch das Moddy-Team"
+          }
         }
       },
       "errors": {
@@ -4818,6 +4846,27 @@
         "field_enforced": "Angewendet",
         "field_date": "Datum",
         "field_current": "Aktueller Status"
+      },
+      "shades": {
+        "invalid_title": "Ungültige Option",
+        "invalid_user": "Gib einen gültigen Nutzer an (Erwähnung oder ID).",
+        "invalid_guild": "Gib eine gültige Server-ID an.",
+        "invalid_duration": "Unlesbare Dauer (zwischen 1 Minute und 365 Tagen, leer = dauerhaft).",
+        "failed_title": "Fehlgeschlagen",
+        "failed": "Die Datenbank hat nicht geantwortet. Nichts wurde geändert.",
+        "permanent": "dauerhaft",
+        "blocked_title": "Globale Blockierung gesetzt",
+        "blocked": "{user} kann mit keiner Shade mehr sprechen ({duration}).",
+        "not_blocked_title": "Keine Blockierung",
+        "not_blocked": "Keine aktive Team-Blockierung für {user}.",
+        "unblocked_title": "Blockierung aufgehoben",
+        "unblocked": "{count} Blockierung(en) für {user} aufgehoben.",
+        "suspended_title": "Server gesperrt",
+        "suspended": "KI-Funktionen auf {guild} gesperrt ({duration}). Benachrichtigte Admins: {notified}.",
+        "not_suspended_title": "Keine Sperre",
+        "not_suspended": "Keine aktive Sperre für {guild}.",
+        "unsuspended_title": "Sperre aufgehoben",
+        "unsuspended": "KI-Funktionen auf {guild} wiederhergestellt. Benachrichtigte Admins: {notified}."
       }
     },
     "manage": {
@@ -6933,7 +6982,48 @@
     "voice": {
       "error": "Ich hab gerade einen Blackout, frag mich gleich nochmal.",
       "cooldown": "Langsam, ich kann nicht allen gleichzeitig antworten. Ich bin gleich wieder da.",
-      "pause": "Für heute habe ich auf diesem Server genug geredet, ich bin morgen wieder da."
+      "pause": "Für heute habe ich auf diesem Server genug geredet, ich bin morgen wieder da.",
+      "refuse": "Nein, das mache ich nicht.",
+      "blocked": "Ich antworte dir eine Weile nicht mehr."
+    },
+    "commands": {
+      "unavailable": {
+        "title": "Shades nicht verfügbar",
+        "text": "Shades ist auf diesem Server nicht verfügbar."
+      },
+      "inactive": "Das Shades-Modul ist hier nicht aktiviert. Aktiviere es in /config.",
+      "forbidden": {
+        "title": "Fehlende Berechtigung",
+        "text": "Du brauchst die Berechtigung **{permission}**, um festzulegen, wen Moddy ignoriert."
+      },
+      "failed": "Speichern gerade nicht möglich, versuche es gleich noch einmal.",
+      "block": {
+        "title": "Mitglied blockiert",
+        "error_title": "Blockieren nicht möglich",
+        "is_bot": "Moddy ignoriert Bots bereits.",
+        "bad_duration": "Unlesbare Dauer. Beispiele: `2h`, `3d`, `1h30` (zwischen 1 Minute und 365 Tagen).",
+        "done_for": "Moddy antwortet {user} auf diesem Server **{duration}** lang nicht mehr.",
+        "done_permanent": "Moddy antwortet {user} auf diesem Server nicht mehr, bis du die Blockierung aufhebst."
+      },
+      "unblock": {
+        "title": "Blockierung aufgehoben",
+        "error_title": "Aufheben nicht möglich",
+        "done": "Moddy darf {user} auf diesem Server wieder antworten.",
+        "team_remains": "-# Eine Blockierung durch das Moddy-Team bleibt aktiv: nur das Team kann sie aufheben.",
+        "team_only": "Dieses Mitglied wurde vom Moddy-Team blockiert: nur das Team kann diese Blockierung aufheben.",
+        "not_blocked": "{user} ist auf diesem Server nicht blockiert."
+      }
+    },
+    "notify": {
+      "suspended": {
+        "title": "KI-Funktionen gesperrt",
+        "body": "Das Moddy-Team hat Moddys KI-Funktionen auf **{guild}** gesperrt ({duration}): keine Shades und keine andere Funktion, die ein KI-Modell aufruft. Mehr erfährst du beim Moddy-Support."
+      },
+      "unsuspended": {
+        "title": "KI-Funktionen wiederhergestellt",
+        "body": "Das Moddy-Team hat die Sperre der KI-Funktionen auf **{guild}** aufgehoben."
+      },
+      "footer": "Du erhältst diese Nachricht, weil du diesen Server verwaltest."
     }
   }
 }

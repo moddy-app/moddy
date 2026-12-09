@@ -70,6 +70,8 @@ _KIND_OVERRIDES: Dict[str, str] = {
     "invites.invite_post": KIND_UPDATE,
     "automod.automod_rule_toggle": KIND_UPDATE,
     "server.onboarding_toggle": KIND_UPDATE,
+    "shades.member_blocked": KIND_MODERATION,
+    "shades.member_unblocked": KIND_MODERATION,
 }
 
 
@@ -291,6 +293,12 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         "applications", log_emoji("apps_icon"),
         ("app_add", "app_remove", "app_command_permission_update"),
     ),
+    (
+        # Shades (docs/features/shades/): a member blocked from / given back
+        # the shade, by a moderator or automatically.
+        "shades", log_emoji("bot"),
+        ("member_blocked", "member_unblocked"),
+    ),
 )
 
 
@@ -316,6 +324,7 @@ _CATEGORY_LOG_ICONS: Dict[str, str] = {
     "polls":         "questions",
     "webhooks":      "webhookupdate",
     "applications":  "connectionupdated",
+    "shades":        "blockmemberinteraction",
 }
 
 CATEGORIES: Dict[str, LogCategorySpec] = {
@@ -464,6 +473,8 @@ _EVENT_ICONS: Dict[str, str] = {
     "webhook_channel_update": "webhookupdate",
     "app_add": "connectioncreated", "app_remove": "connectiondeleted",
     "app_command_permission_update": "commandpremissionupdated",
+    # -- Shades ----------------------------------------------------------- #
+    "member_blocked": "blockmemberinteraction", "member_unblocked": "accept",
     # -- Server ---------------------------------------------------------- #
     "server_name_update": "updateserver",
     "server_description_update": "updateserver",

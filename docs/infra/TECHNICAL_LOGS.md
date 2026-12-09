@@ -38,6 +38,7 @@ Each category reads its own webhook URL. Any category left unset falls back to
 | `database` | `LOG_WEBHOOK_DATABASE` | Config changes / important DB writes |
 | `security` | `LOG_WEBHOOK_SECURITY` | Sensitive events (blacklist blocks, blacklist attribute…) |
 | `bot_customization` | `LOG_WEBHOOK_BOT_CUSTOMIZATION` | Moddy's per-guild identity changed (nickname / avatar / bio / name style) |
+| `shades_alerts` | `LOG_WEBHOOK_SHADES_ALERTS` | Shades serious safety alerts: `severe` attempt, `serious` repeated past the automatic blocks, severe output nobody asked for. No buttons in part 1 (the report card with persistent buttons is P2-16) |
 
 **Every card names its bot.** The mini-bots write to these same webhooks; the
 footer ends with ``bot `<name>` `` (Moddy's cards too), and the webhook username
@@ -65,6 +66,7 @@ Mapping lives in [`config.py`](../../config.py) (`LOG_WEBHOOK_ENV` → `LOG_WEBH
 | Attribute writes (blacklist, premium, official, verified…) | `db.set_attribute` hook | `log_attribute_change` |
 | Config / module writes | `db._update_entity_data` hook | `log_data_change` |
 | Bot identity changed on a guild | `modules/bot_customization.apply_customization` | `log_bot_customization` |
+| Shades serious alert | `shades/abuse.py::alert` (deduplicated per member + category for 30 min, at most 20 per server per day) | `log_shades_alert` |
 
 ### DB write hooks
 

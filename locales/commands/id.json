@@ -666,6 +666,38 @@
     "about": {
       "name": "tentang",
       "description": "Tentang bot ini"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Atur siapa yang bisa bicara dengan Moddy di server ini"
+    },
+    "shades block": {
+      "name": "blokir",
+      "description": "Moddy berhenti menjawab anggota di sini",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang tidak boleh dijawab Moddy"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama, mis. 2h, 3d (kosong = sampai dibuka)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Alasan (terlihat di log server)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "buka-blokir",
+      "description": "Moddy boleh menjawab anggota di sini lagi",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang boleh dijawab Moddy lagi"
+        }
+      }
     }
   },
   "choices": {

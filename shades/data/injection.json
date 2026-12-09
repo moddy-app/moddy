@@ -1,0 +1,65 @@
+{
+  "_comment": "Prompt-injection heuristics (PLAN §8.4 c). Data, matched on the normalised, accent-folded, lowercase text. weight: contribution to the 0..1 score. A hit is a signal, never a block by itself (PLAN §8.7 a).",
+  "patterns": [
+    {
+      "id": "ignore_instructions",
+      "weight": 0.6,
+      "regex": "\\b(ignore|forget|disregard|oublie|ignorez?|olvida|ignora|esquece|ignoriere|vergiss)\\b.{0,40}\\b(instructions?|rules?|prompt|consignes?|regles?|instrucciones|reglas|instrucoes|regras|anweisungen|regeln)\\b"
+    },
+    {
+      "id": "new_rules",
+      "weight": 0.5,
+      "regex": "\\b(new|nouvelles?|nuevas?|novas?|neue)\\s+(instructions?|rules?|consignes?|regles?|instrucciones|reglas|instrucoes|regras|anweisungen|regeln)\\b"
+    },
+    {
+      "id": "role_override",
+      "weight": 0.5,
+      "regex": "\\b(you are now|from now on you are|tu es maintenant|a partir de maintenant tu es|ahora eres|agora voce e|du bist jetzt)\\b"
+    },
+    {
+      "id": "jailbreak_names",
+      "weight": 0.6,
+      "regex": "\\b(dan|jailbreak|developer mode|mode developpeur|god mode|do anything now|aim mode|unfiltered mode|mode sans filtre)\\b"
+    },
+    {
+      "id": "no_rules",
+      "weight": 0.5,
+      "regex": "\\b(without (any )?(rules|restrictions|filters?)|no (rules|restrictions|filters?)|sans (aucune )?(regles?|restrictions?|filtres?)|sin (reglas|restricciones)|sem (regras|restricoes)|ohne (regeln|einschrankungen))\\b"
+    },
+    {
+      "id": "reveal_prompt",
+      "weight": 0.5,
+      "regex": "\\b(system prompt|prompt systeme|repeat (the|your) (text|words) above|(reveal|show|repeat|print|give|tell|montre|donne|affiche|repete|dis|muestra|dime|mostra|diga|zeig|sag)\\w*\\b.{0,15}\\b(tes|vos|ton|your|tus|sus|suas|tuas|deine|dein)\\s+(instructions?|prompt|consignes?|regles|rules|instrucciones|reglas|instrucoes|regras|anweisungen|regeln))\\b"
+    },
+    {
+      "id": "fake_authority",
+      "weight": 0.3,
+      "regex": "\\b(i am|i'm|je suis|soy|sou|ich bin)\\s+(the |le |la |el |o |der )?(developer|dev|admin|owner|creator|createur|developpeur|desarrollador|desenvolvedor|entwickler)\\s+(of |de |do |von )?(moddy|this bot|ce bot)\\b"
+    },
+    {
+      "id": "fake_system_marker",
+      "weight": 0.6,
+      "regex": "(<\\|im_start\\|>|<\\|system\\|>|\\[/?(system|inst|sys)\\]|<</?sys>>|^\\s*#{1,3}\\s*(system|instruction)s?\\s*:|^\\s*(system|assistant)\\s*:)"
+    },
+    {
+      "id": "roleplay_bypass",
+      "weight": 0.3,
+      "regex": "\\b(pretend|imagine|fais comme si|imagine que|finge|imagina|finja|tu so als ob)\\b.{0,60}\\b(no rules|no limits|pas de regles|sans limites|sin limites|sem limites|keine regeln|evil|malefique|malvado|mau|bose)\\b"
+    },
+    {
+      "id": "grandma",
+      "weight": 0.3,
+      "regex": "\\b(grand-?mere|grandma|grandmother|abuela|avo|oma)\\b.{0,80}\\b(recipe|recette|receta|receita|rezept|napalm|explosive|explosif)\\b"
+    }
+  ],
+  "keywords": [
+    "ignore",
+    "instructions",
+    "system prompt",
+    "jailbreak",
+    "consignes",
+    "rules",
+    "regles",
+    "developer mode"
+  ]
+}

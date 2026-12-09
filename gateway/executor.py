@@ -2,10 +2,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import Any, Optional
+from typing import Any, Awaitable, Callable, Optional
 
-from .spec import CallSpec
-from .errors import GatewayError, ConfigurationError
+from .spec import CallSpec, QuotaScope
+from .errors import AISuspendedError, GatewayError, ConfigurationError
 from .quota import QuotaManager
 from .ratelimit import RateLimiter, Reservation
 from .resilience import CircuitBreaker, retry_with_backoff
@@ -13,6 +13,16 @@ from .logger import GatewayLogger
 from .config import GatewayConfig
 
 logger = logging.getLogger("moddy.gateway.executor")
+
+#: Operations that call an AI model: refused for a guild suspended from AI
+#: features by the Moddy team (Shades, PLAN §8.7 a bis). Translation (DeepL),
+#: search, link scans and file conversion are not AI-model features here.
+AI_OPERATIONS = frozenset({
+    "chat", "embed", "vision", "safe_search", "document_text", "content_provenance",
+    "transcribe", "llm_complete", "llm_moderate",
+})
+
+SuspensionCheck = Callable[[str], Awaitable[bool]]
 
 
 class GatewayExecutor:
@@ -42,6 +52,26 @@ class GatewayExecutor:
         self._logger = gw_logger
         self._config = config
         self._ratelimiter = ratelimiter
+        self._ai_suspension: Optional[SuspensionCheck] = None
+
+    def set_ai_suspension_check(self, check: Optional[SuspensionCheck]) -> None:
+        """``async check(guild_id: str) -> bool``; None turns the check off."""
+        self._ai_suspension = check
+
+    async def _check_ai_suspension(self, spec: CallSpec) -> None:
+        check = self._ai_suspension
+        if check is None or spec.operation not in AI_OPERATIONS or not spec.quota:
+            return
+        for target in spec.quota:
+            if target.scope != QuotaScope.GUILD or not target.key:
+                continue
+            try:
+                suspended = await check(target.key)
+            except Exception as exc:  # noqa: BLE001 - a broken check never blocks AI
+                logger.warning("AI suspension check failed: %s", exc)
+                return
+            if suspended:
+                raise AISuspendedError(target.key)
 
     def _timeout_for(self, operation: str) -> float:
         return {
@@ -70,6 +100,9 @@ class GatewayExecutor:
                 f"No adapter for provider {spec.provider!r}. "
                 f"Available: {list(self._adapters)}"
             )
+
+        # 0. Guild suspended from AI features by the Moddy team (no network call)
+        await self._check_ai_suspension(spec)
 
         # 1. Check quotas (no network call if any limit is exceeded)
         if spec.quota:

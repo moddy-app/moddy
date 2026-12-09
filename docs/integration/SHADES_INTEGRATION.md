@@ -99,6 +99,15 @@ Created by the bot at startup (`db/base.py::_init_shades_tables`). Columns:
 | `shade_attempts` | bot (P1-06) | bot; team | `play` level never stored. |
 | `shade_privacy` | bot (P1-07: the member, `/preferences`) | bot | `scope_guild_id = 0` = everywhere. |
 
+**Blocks as the dashboard sees them (P1-06).** `shade_blocks.source` is one of
+`guild` (a moderator, `/shades block` or the `/config` screen), `auto` (the
+code: `level` = `serious` / `severe`, `expires_at` always set), `team`
+(`/mod shades block`, `guild_id IS NULL` = every server) or `shade`. A row is
+in force while `lifted_at IS NULL` and (`expires_at IS NULL` or in the
+future). A guild lists and lifts its own `guild` / `auto` rows only; a `team`
+row is never shown as liftable. Never show `shade_attempts` excerpts to a
+server.
+
 The backend should not write these tables directly: the bot keeps Redis
 caches over blocks and suspensions (P1-06) that a direct write would bypass.
 If the dashboard needs to act (lift a block, opt a member back in), add a task

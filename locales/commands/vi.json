@@ -666,6 +666,38 @@
     "about": {
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Quản lý ai có thể trò chuyện với Moddy trên máy chủ này"
+    },
+    "shades block": {
+      "name": "chặn",
+      "description": "Moddy ngừng trả lời một thành viên ở đây",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên mà Moddy không trả lời nữa"
+        },
+        "duration": {
+          "name": "thời-hạn",
+          "description": "Bao lâu, ví dụ 2h, 3d (để trống = đến khi bỏ chặn)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Lý do (hiển thị trong nhật ký máy chủ)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "bỏ-chặn",
+      "description": "Moddy được trả lời một thành viên ở đây trở lại",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên mà Moddy được trả lời lại"
+        }
+      }
     }
   },
   "choices": {

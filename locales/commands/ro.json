@@ -666,6 +666,38 @@
     "about": {
       "name": "despre",
       "description": "Despre acest bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Gestionează cine poate vorbi cu Moddy pe acest server"
+    },
+    "shades block": {
+      "name": "blochează",
+      "description": "Moddy nu mai răspunde unui membru aici",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul căruia Moddy nu trebuie să-i răspundă"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp, ex. 2h, 3d (gol = până la deblocare)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (vizibil în jurnalele serverului)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "deblochează",
+      "description": "Moddy poate răspunde din nou unui membru aici",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul căruia Moddy îi poate răspunde din nou"
+        }
+      }
     }
   },
   "choices": {

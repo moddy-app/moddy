@@ -208,6 +208,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 | `polls` | Polls | 5 |
 | `webhooks` | Webhooks | 5 |
 | `applications` | Applications | 3 |
+| `shades` | Shades | 2 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette |
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:

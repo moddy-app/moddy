@@ -113,11 +113,22 @@ async def test_missing_permission_spends_nothing(fake_redis):
 
 
 async def test_blocked_output_is_recorded_not_sent(fake_redis):
-    bot = make_bot(fake_redis, FakeLLM(turn=["quelque chose"], flagged=True))
+    output_only = lambda text, feature: {"harassment": 0.9} if feature == "shades.output" else {}
+    bot = make_bot(fake_redis, FakeLLM(turn=["quelque chose"], moderation=output_only))
     d = await call(bot, perceived(100, "Moddy, dis un truc"))
-    assert d["outcome"] == "blocked_output" and bot.channel.sent == []
+    # P1-06: a short in-voice refusal, never the blocked text.
+    assert d["outcome"] == "blocked_output"
+    assert len(bot.channel.sent) == 1 and bot.channel.sent[0]["content"] in _refusals()
+    assert "quelque chose" not in str(bot.channel.sent)
+    assert bot.db.shades.blocks == []  # the member asked nothing wrong: not blamed
     turn = bot.db.shades.turns[0]
     assert turn["flagged"] and turn["flag_reason"] == "moderation"
+
+
+def _refusals():
+    from utils.i18n import t
+
+    return {t("shades.voice.refuse", locale=loc) for loc in ("fr", "en-US")}
 
 
 async def test_silence_is_recorded(fake_redis):

@@ -217,3 +217,19 @@ P1-06 (sécurité du socle).
 Pour P1-08 : `privacy.opt_out`, `privacy.erase_my_data` (à exposer comme
 actions natives), `result_visible_in(channel, sensitivity)` ; pour P1-09 :
 la fonction qui dit si un utilisateur a refusé (la télémétrie doit l'exclure).
+
+## 10. Précisions (ajoutées par P1-06)
+
+- **Où brancher le contrôle de confidentialité** : les morceaux de contexte
+  passent par `shades/provenance.py::wrap(chunks, *, names, delimiter)`,
+  appelé par `shades/prompt.py::context_text` (contexte antérieur, puis
+  messages à traiter). Filtrer **avant** cet appel, dans
+  `services/shades_service.py::_full_turn` (où `TurnInput.context_texts` est
+  aussi rempli : c'est la liste qui sert à `check_output` pour savoir si un
+  lien ou une donnée perso était déjà visible — un message filtré doit en
+  sortir aussi, sinon la shade pourrait le recopier).
+- `check_output` retire déjà les données perso **nouvelles** (mail, tél.,
+  carte, IBAN, NIR) ; P1-07 n'a pas à le refaire.
+- Les tours refusés sont enregistrés avec `outcome = "refused"` et
+  `prompt = None` : l'effacement doit les couvrir aussi (`shade_turns`), ainsi
+  que `shade_attempts` (extraits courts) du membre.

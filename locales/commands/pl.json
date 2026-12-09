@@ -666,6 +666,38 @@
     "about": {
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Zarządzaj, kto może rozmawiać z Moddym na tym serwerze"
+    },
+    "shades block": {
+      "name": "zablokuj",
+      "description": "Moddy przestaje odpowiadać członkowi tutaj",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Członek, któremu Moddy ma nie odpowiadać"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Jak długo, np. 2h, 3d (puste = do odblokowania)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (widoczne w logach serwera)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "odblokuj",
+      "description": "Moddy znów może odpowiadać członkowi tutaj",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Członek, któremu Moddy może znów odpowiadać"
+        }
+      }
     }
   },
   "choices": {

@@ -666,6 +666,38 @@
     "about": {
       "name": "tietoja",
       "description": "Tietoja tästä botista"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Hallitse, kuka voi puhua Moddyn kanssa tällä palvelimella"
+    },
+    "shades block": {
+      "name": "estä",
+      "description": "Moddy lakkaa vastaamasta jäsenelle täällä",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Jäsen, jolle Moddy ei vastaa"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan, esim. 2h, 3d (tyhjä = kunnes esto poistetaan)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (näkyy palvelimen lokeissa)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "poista-esto",
+      "description": "Moddy saa taas vastata jäsenelle täällä",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Jäsen, jolle Moddy saa taas vastata"
+        }
+      }
     }
   },
   "choices": {

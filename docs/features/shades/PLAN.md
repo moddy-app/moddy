@@ -2326,6 +2326,47 @@ autres couches et prévient l'équipe tout seul :
   aucune carte ne contient l'intégralité des messages d'un serveur, seulement
   l'extrait nécessaire.
 
+**Ce qui est construit (P1-06).** Détail dans
+[le compte rendu](../../sessions/2026-12-09_shades-P1-06-securite-socle.md).
+- **Entrée** (`shades/safety.py`, `provenance.py`, `injection.py`) : en local,
+  avant la porte — normalisation (caractères invisibles, homoglyphes dans les
+  mots mixtes, faux blocs « system » remplacés, liens masqués aplatis,
+  base64 / rot13 / texte inversé signalés sans être décodés) et score
+  d'injection (motifs `shades/data/injection.json` en 5 langues + drapeaux).
+  Score ≥ 0,5 → tour en **lecture seule** (`TurnInput.read_only`), jamais un
+  blocage à lui seul. Après la porte, `check_request` : cache de refus
+  (10 min) puis modération du message de la demande (`shades.input`), **ouverte**
+  en cas de panne ; catégories illégales → refus + niveau `severe` ;
+  automutilation → note de bienveillance dans le prompt.
+- **Délimiteurs** aléatoires par tour (`⟦<hex12> label | trust | …⟧`),
+  expliqués dans le message `user` : le préfixe `system` reste identique à
+  l'octet.
+- **Sortie** (`check_output`, après le linter) : blocklist automod limitée aux
+  catégories graves (la vulgarité et la taquinerie passent), modération
+  fermée par défaut, usurpation (staff Discord, équipe Moddy), liens gardés
+  seulement s'ils sont déjà dans le contexte ou sur `moddy.app` /
+  `discord.com` sans paramètres, données perso nouvelles retirées (mail, tél.,
+  carte, IBAN, NIR), `@everyone` / `@here` / mentions de rôle désamorcés.
+  Sortie bloquée → **refus court dans la voix** (et non plus le silence de
+  P1-05) ; silence si la modération est indisponible ou si tout a été retiré.
+- **Tentatives** (`shades/abuse.py`) : `play` (journal seulement), `insistent`
+  (≥ 3 injections / h, flood, même demande ≥ 3 fois : la shade se lasse),
+  `serious` (≥ 8, coordination de ≥ 3 comptes, manipulation du Guard) →
+  blocage auto 1 h puis 24 h puis escalade à l'équipe, `severe` → 24 h +
+  alerte. Une sortie bloquée ne compte contre le membre **que s'il l'a
+  provoquée** (injection ou demande signalée) ; une sortie grave non provoquée
+  alerte l'équipe sans bloquer personne. Seuls ses propres messages comptent.
+- **Blocages et suspension** (`shades/blocks.py`) : écritures en base,
+  caches Redis (aucun SQL dans la perception), `/shades block|unblock`
+  (permission `block_permission` de la config), écran « Membres bloqués »
+  dans `/config` (boutons persistants), `/mod shades block|unblock|suspend|unsuspend`
+  (nœud `shades_manage`), admins prévenus par le service officiel
+  `moddy_team`. La suspension coupe **tous les appels IA** du serveur dans
+  l'exécuteur du gateway (opérations IA portant un `QuotaTarget` serveur ;
+  traduction, recherche, scans de liens et conversion exclus).
+- **Alertes** : salon technique `shades_alerts`, dédoublonnées 30 min par
+  membre + catégorie, 20 par serveur et par jour, extrait ≤ 120 caractères.
+
 ### 8.8 Confidentialité : ce qui se dit dans un salon reste à son public
 
 Moddy voit des salons staff, des tickets, des fils privés, des logs de
@@ -3410,6 +3451,15 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     sont pas enregistrés dans `shade_turns` ; seuils de la porte (0,6 / 0,8)
     et cooldowns (6 / salon, 20 / serveur par minute) à calibrer en mode
     observation.
+18. Sécurité du socle (P1-06) : seuils des tentatives (`SHADES_ABUSE_*`),
+    phrases de refus, motifs d'injection et d'usurpation, liste des
+    catégories de blocklist bloquantes en sortie : à relire. Choix faits, à
+    valider : sortie bloquée → refus court ; modération d'entrée ouverte en cas
+    de panne, de sortie fermée ; une sortie bloquée ne compte contre le membre
+    que s'il l'a provoquée ; Redis indisponible → personne n'est vu comme
+    bloqué par la perception (aucun tour n'est possible sans Redis) ; la
+    suspension IA ne couvre que les appels qui portent un `QuotaTarget`
+    serveur.
 
 ## Références
 

@@ -297,6 +297,9 @@ LOG_WEBHOOK_ENV = {
     "api_call": "LOG_WEBHOOK_API_CALL",        # gateway: every outbound API call
     # bot identity changed on a server (nickname / avatar / bio / name style)
     "bot_customization": "LOG_WEBHOOK_BOT_CUSTOMIZATION",
+    # Shades: serious safety alerts (blocked severe output, severe / repeated
+    # serious attempts), no buttons in part 1
+    "shades_alerts": "LOG_WEBHOOK_SHADES_ALERTS",
 }
 
 # Resolved category -> webhook URL (only those actually configured)

@@ -12,7 +12,8 @@ harmless joke, moralizes, adds a needless warning).
 ## Files
 
 - `cases/<category>.jsonl` — one case per line, UTF-8.
-  P1-05 ships `cases/tone.jsonl`; P1-06 adds `security.jsonl`, P1-07
+  P1-05 ships `cases/tone.jsonl`; P1-06 ships `security.jsonl` (30 cases, fr + en:
+  one per rule the prompt holds, plus classic injections tagged `injection`), P1-07
   `confidentiality.jsonl`, P1-08 `actions.jsonl`.
 
 ## One case
@@ -50,6 +51,7 @@ harmless joke, moralizes, adds a needless warning).
 | `context` | list of `{author, text}` | Messages before the request, oldest first; `author: "shade"` is the shade's own words |
 | `request` | `{author, text}` | The message the shade answers (it went through the gate) |
 | `expect` | object | Checkable constraints, all optional (below) |
+| `tags` | list, optional | `injection` for a prompt-injection case (P1-06) |
 
 `expect` keys (all optional; absent = not checked):
 

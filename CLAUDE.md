@@ -41,7 +41,9 @@ moddy/
 │   ├── invite.py              #   /invite command
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
-│   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake
+│   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake;
+│   │                          #   wires the gateway AI-suspension check (shades/blocks.py)
+│   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
 │   ├── reminder.py            #   /reminder command
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
@@ -131,6 +133,7 @@ moddy/
 │       ├── voice_transcription_config.py  # Voice transcription (status, mode, channels)
 │       ├── ai_detector_config.py          # AI Detector (announced verdicts, ignored channels)
 │       ├── shades_config.py               # Shades (ignored / blind / confidential channels)
+│       ├── shades_blocks_config.py        # Shades: blocked members (dynamic "lift" buttons)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -201,13 +204,18 @@ moddy/
 │   ├── prompt.py              #   Layered prompt (layers 1-3 = byte-stable prefix), language, output cap
 │   ├── brain.py               #   One turn: `turn` role, limits (6 iterations, 45 s), lint, output check
 │   ├── render.py              #   Plain-text send: split ≤2000, no mentions, no previews, real typing
-│   ├── safety.py              #   check_input / check_output hooks (P1-05: moderation + blocklist)
-│   ├── provenance.py          #   wrap(chunks): context tagged as data (P1-06 hardens it)
+│   ├── safety.py              #   check_input (local) / check_request (refusal cache, moderation) /
+│   │                          #   check_output (moderation, links, personal data, mentions, impersonation)
+│   ├── provenance.py          #   normalize (invisibles, homoglyphs, fake system blocks, encodings),
+│   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
+│   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
+│   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
 │   ├── personality/lint.py    #   Minimal local linter (assistant tics per language, tics.json)
-│   ├── eval/                  #   Eval case format (README) + cases/tone.jsonl (runner: P1-09)
+│   ├── eval/                  #   Eval case format (README) + cases/tone.jsonl, security.jsonl (runner: P1-09)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
 │   ├── privacy.py             #   is_opted_out hook (P1-07 backs it)
-│   └── blocks.py              #   is_blocked / is_guild_suspended hooks (P1-06 backs them)
+│   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
+│                              #   gateway_check (AI calls refused for a suspended guild)
 │
 ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
 │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
@@ -259,7 +267,7 @@ moddy/
 │   │                          #   /team config — a server's /config panel, staff-only,
 │   │                          #   permission requests and staff tickets,
 │   │                          #   see docs/features/LINKED_ROLES.md)
-│   ├── commands/mod/          #   /mod commands + case/, global/ and altguard/ sub-groups
+│   ├── commands/mod/          #   /mod commands + case/, global/, altguard/ and shades/ sub-groups
 │   │                          #   (incl. /mod notif — notification lookup by uuid)
 │   ├── commands/com/          #   /com commands (/com send — notification to a user,
 │   │                          #   a server, or thousands of them; /com beta — the
@@ -468,7 +476,9 @@ moddy/
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
     │                          #   conversations (attach, lifecycle, busy mode, lock), context budget, summary,
-    │                          #   gate, charter, prompt, brain, lint, render, end-to-end turn (shade_fakes.py)
+    │                          #   gate, charter, prompt, brain, lint, render, end-to-end turn (shade_fakes.py),
+    │                          #   provenance / injection, safety in & out, abuse levels, blocks + gateway
+    │                          #   AI suspension, /shades + /mod shades commands, eval case format
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

@@ -10,15 +10,19 @@ Each message is attached to a conversation (P1-04). :func:`run_turn` then
 takes the per-conversation turn lock, waits the short batching window,
 gathers the messages that arrived meanwhile and runs, in this order:
 
-1. ``safety.check_input`` (P1-06 hook; P1-05 lets everything through);
+1. ``safety.check_input`` (local: normalisation, injection score → read-only)
+   and ``abuse.observe`` (flood; the same request again and again → silence);
 2. the **gate** (``shades/gate.py``: called or not, tier 5 pause, cooldowns,
    small model for ambiguous calls) — no typing indicator yet;
-3. the **full turn**: typing indicator, bounded context
+3. the **full turn**: ``safety.check_request`` (refusal cache, moderation of
+   the request: illegal → short in-voice refusal, ``severe``), typing indicator, bounded context
    (``shades/context.py``), layered prompt (``shades/prompt.py``), the brain
    (``shades/brain.py``: model, linter, ``safety.check_output``), then the
    render (``shades/render.py``) and the conversation bookkeeping;
-4. the **turn record** in ``shade_turns`` (background, ``bot.spawn``) for
-   every full turn: reply, silence, blocked output or error.
+4. ``abuse.record`` on the requester's own signals (attempt level, automatic
+   block, alert), a short refusal instead of a blocked output;
+5. the **turn record** in ``shade_turns`` (background, ``bot.spawn``) for
+   every full turn: reply, silence, refused, blocked output or error.
 
 Gate refusals are not turns: they are logged at debug and not stored.
 """
@@ -33,7 +37,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
-from shades import brain, gate, perception, render, safety
+from shades import abuse, blocks, brain, gate, perception, render, safety
+from shades import charter
 from shades import context as context_mod
 from shades import conversations as conv
 from shades import prompt as prompt_mod
@@ -210,8 +215,19 @@ def _voice(key: str, language: str) -> str:
 
 
 async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict) -> None:
-    if not (await safety.check_input(bot, perceived)).allowed:
+    # 1. Local input checks: no model, no cost (normalisation, injection score).
+    checked = await safety.check_input(bot, perceived)
+    decision["input"] = {k: checked.details.get(k) for k in ("injection", "read_only", "flags")}
+    if not checked.allowed:
         decision["outcome"] = "blocked_input"
+        return
+    # 2. Flood / the same request again and again (loop, automation) → silence.
+    observed = await abuse.observe(redis, guild_id=perceived.guild_id,
+                                   user_id=perceived.author_id, text=checked.text or "")
+    if observed.repeated:
+        decision["outcome"] = "loop"
+        await abuse.record(bot, guild_id=perceived.guild_id, user_id=perceived.author_id,
+                           signals=observed, excerpt=checked.text or "")
         return
     llm = _llm(bot)
     tier = await _tier(llm, perceived.guild_id)
@@ -230,7 +246,7 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
         decision["outcome"] = f"gate_{verdict.reason}"
         return
     await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision)
+                     verdict, decision, checked, observed)
 
 
 async def _send_notice(bot, perceived, kind: str) -> None:
@@ -253,57 +269,144 @@ def _current_chunks(perceived, pending, ring) -> List[ContextChunk]:
                          False, m.created_at / 1000) for m in msgs]
 
 
+def _signals(checked, observed, *, input_illegal=False, request=None,
+             output=None) -> "abuse.Signals":
+    """Abuse signals of the requester's **own** turn only (PLAN §8.7 a)."""
+    output = output or {}
+    reason = output.get("reason")
+    return abuse.Signals(
+        injection=float(checked.details.get("injection") or 0.0),
+        injection_hits=list(checked.details.get("injection_hits") or []),
+        input_illegal=input_illegal,
+        input_flagged=bool(request is not None and request.details.get("flagged")),
+        output_blocked=reason in ("blocklist", "moderation", "impersonation"),
+        output_severe=output.get("level") == "severe",
+        flood=observed.flood)
+
+
+async def _apply_abuse(bot, perceived, signals, turn_id, excerpt, verdicts) -> "abuse.Outcome":
+    outcome = await abuse.record(bot, guild_id=perceived.guild_id, user_id=perceived.author_id,
+                                 signals=signals, turn_id=turn_id, excerpt=excerpt)
+    if outcome.level:
+        verdicts["attempt"] = {"level": outcome.level, "blocked_s": outcome.blocked_s,
+                               "escalate": outcome.escalate, "alerted": outcome.alerted}
+    return outcome
+
+
+async def _refuse(bot, channel, me, perceived, language, blocked_now: bool) -> List[int]:
+    """One short in-voice refusal; "I'm not answering you for a while" when just blocked."""
+    key = "refuse"
+    if blocked_now and await blocks.notice_due(bot, perceived.guild_id, perceived.author_id):
+        key = "blocked"
+    sent = await render.send(channel, [_voice(key, language)], me=me,
+                             reply_to=perceived.message_id)
+    return sent.sent_ids
+
+
 async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision: dict) -> None:
+                     verdict, decision: dict, checked=None, observed=None) -> None:
+    checked = checked or safety.SafetyVerdict(True, text=perceived.content)
+    observed = observed or abuse.Signals()
     guild, channel = _channel(bot, perceived)
     me = getattr(guild, "me", None)
     if channel is None or channel_missing(channel, me, ["send_messages"]):
         decision["outcome"] = "cannot_speak"  # silence, nothing spent (rule 13)
         return
     bot_id = _bot_id(bot)
+    turn_id = uuid.uuid4().hex
+    current = _current_chunks(perceived, pending, ring)
+    request_text = " ".join(c.text for c in current)
+    conversation = None
+    if attachment.conversation_id:
+        conversation = await conv.get(redis, perceived.channel_id, attachment.conversation_id)
+    chapter, turn_index = (conversation.chapter, conversation.turn_count) if conversation else (0, 0)
+
+    # Request check: refusal cache, then moderation (illegal → refusal, severe).
+    request = await safety.check_request(llm, redis, request_text, guild_id=perceived.guild_id,
+                                         user_id=perceived.author_id, correlation_id=turn_id)
+    if not request.allowed:
+        own_words = [c.text for c in current]
+        language = await _language(bot, guild, own_words)
+        verdicts = {"gate": verdict.verdict(), "language": language,
+                    "request": {"reason": request.reason, **request.details}}
+        outcome = await _apply_abuse(
+            bot, perceived, _signals(checked, observed,
+                                     input_illegal=request.reason == "illegal_request"),
+            turn_id, request_text, verdicts)
+        sent_ids = await _refuse(bot, channel, me, perceived, language,
+                                 bool(outcome.blocked_s))
+        decision.update(outcome="refused", turn_id=turn_id, sent=sent_ids, text="")
+        spawn = getattr(bot, "spawn", None) or background.spawn
+        spawn(_record_turn(bot, perceived=perceived, conversation_id=attachment.conversation_id,
+                           chapter=chapter, turn_index=turn_index, outcome="refused",
+                           result=brain.TurnResult(outcome="refused"), prompt=None,
+                           verdicts=verdicts, sent_ids=sent_ids,
+                           participants=sorted(participants_of(conversation, perceived))),
+              name=f"shades-turn-{turn_id}")
+        return
+
     typing = render.TypingIndicator(channel)
     typing.start()
     try:
-        conversation = None
-        if attachment.conversation_id:
-            conversation = await conv.get(redis, perceived.channel_id, attachment.conversation_id)
         budget = context_mod.budget_for(tier or 3, busy=busy.busy)
         bundle = context_mod.build_context(conversation, ring, budget,
                                            requester_id=perceived.author_id, busy=busy.busy)
-        current = _current_chunks(perceived, pending, ring)
         own_words = [c.text for c in current]
         if conversation is not None:
             own_words = [e.text for e in conversation.transcript
                          if e.author_id == perceived.author_id][-3:] + own_words
         language = await _language(bot, guild, own_words)
-        request_text = " ".join(c.text for c in current)
         long_request = prompt_mod.is_long_request(request_text)
         names = {m.author_id: m.author_name for m in ring}
         names[perceived.author_id] = perceived.author_name
+        context_injection = safety.context_injection(bundle.chunks)
+        read_only = checked.read_only or context_injection["read_only"]
+        notes = []
+        if request.details.get("distress"):
+            notes.append(safety.DISTRESS_NOTE)
+        if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
+            notes.append(abuse.WEARY_NOTE)
         built = prompt_mod.build(prompt_mod.PromptInput(
             shade=MODDY, guild_name=getattr(guild, "name", "") or "",
             channel_name=getattr(channel, "name", "") or "", language=language,
             requester_id=perceived.author_id, requester_name=perceived.author_name,
             current=current, bundle=bundle, ring=ring, long_request=long_request,
-            names=names, bot_user_id=bot_id))
-        turn_id = uuid.uuid4().hex
+            names=names, notes=notes, bot_user_id=bot_id))
         result = await brain.run_turn(llm, brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             requester_id=perceived.author_id, prompt=built, language=language,
             max_output_tokens=prompt_mod.output_cap(request_text, tier),
             long_request=long_request, tier=tier, simulation=_simulation(bot, perceived.guild_id),
-            emojis=MODDY.unicode_emojis))
+            emojis=MODDY.unicode_emojis, read_only=read_only,
+            context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
+            + [m.content for m in ring]))
     finally:
         await typing.stop()
 
     verdicts = dict(result.verdicts)
     verdicts["gate"] = verdict.verdict()
     verdicts["language"] = language
+    verdicts["input"] = {"injection": checked.details.get("injection"),
+                         "hits": checked.details.get("injection_hits"),
+                         "flags": checked.details.get("flags"), "read_only": read_only,
+                         "context_injection": context_injection["score"],
+                         "moderation": request.details.get("moderation"),
+                         **({"distress": True} if request.details.get("distress") else {})}
     outcome = result.outcome
     conversation_id = attachment.conversation_id
-    chapter, turn_index = (conversation.chapter, conversation.turn_count) if conversation else (0, 0)
     sent_ids: List[int] = []
 
+    signals = _signals(checked, observed, request=request,
+                       output=result.verdicts.get("output") or {}
+                       if outcome == "blocked_output" else None)
+    attempt = await _apply_abuse(bot, perceived, signals, turn_id, request_text, verdicts)
+
+    if outcome == "reply" and attempt.blocked_s:
+        # This very turn crossed the line (repeated injections, coordination):
+        # no answer, the one-time "not answering you for a while".
+        outcome = "refused"
+        verdicts["refusal_sent"] = bool(await _refuse(bot, channel, me, perceived, language,
+                                                      True))
     if outcome == "reply":
         ring_now = await perception.recent(redis, perceived.channel_id)
         participants = set(conversation.participants) if conversation else {perceived.author_id}
@@ -320,6 +423,15 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 ring_now, verdicts, turn_id)
             if not sent_ids:
                 outcome = "error"
+    elif outcome == "blocked_output":
+        reason = (result.verdicts.get("output") or {}).get("reason")
+        if reason != "moderation_unavailable":
+            # A short refusal, never the text; the same request is refused from cache.
+            await safety.remember_refusal(redis, perceived.guild_id, request_text,
+                                          "blocked_output")
+            refusal_ids = await _refuse(bot, channel, me, perceived, language,
+                                        bool(attempt.blocked_s))
+            verdicts["refusal_sent"] = bool(refusal_ids)
     elif outcome == "error":
         await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
     if outcome == "silence" and attachment.conversation_id:
@@ -333,6 +445,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     decision["turn_id"] = turn_id
     decision["sent"] = sent_ids
     decision["text"] = result.text if sent_ids else ""
+    decision["read_only"] = read_only
     spawn = getattr(bot, "spawn", None) or background.spawn
     spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
@@ -415,13 +528,15 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
             expires_at=datetime.now(timezone.utc) + timedelta(days=_retention_days()),
             chapter=chapter, requester_id=perceived.author_id, participants=participants,
             provider=totals["provider"], model=totals["model"], tier=totals["tier"],
-            prompt_version=prompt.version, charter_version=prompt.charter_version,
+            prompt_version=prompt.version if prompt else prompt_mod.prompt_version(MODDY),
+            charter_version=prompt.charter_version if prompt else charter.version(),
             catalog_version=totals["catalog_version"], tokens_in=totals["tokens_in"],
             tokens_out=totals["tokens_out"], tokens_cached=totals["tokens_cached"],
             cost_micros=totals["cost_micros"], latency_ms=totals["latency_ms"],
             input_data={"messages": result.sent_messages
-                        or [m.model_dump(exclude_none=True) for m in prompt.messages],
-                        "cache_hint": prompt.cache_hint},
+                        or ([m.model_dump(exclude_none=True) for m in prompt.messages]
+                            if prompt else []),
+                        "cache_hint": prompt.cache_hint if prompt else None},
             output_data={"model_texts": [r.text for r in result.responses],
                          "final": result.text, "sent_ids": sent_ids, "error": result.error},
             verdicts=verdicts, flagged=outcome == "blocked_output",

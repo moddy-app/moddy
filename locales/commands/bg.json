@@ -666,6 +666,38 @@
     "about": {
       "name": "za-bota",
       "description": "Научи повече за този бот"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Кой може да говори с Moddy на този сървър"
+    },
+    "shades block": {
+      "name": "блокирай",
+      "description": "Moddy спира да отговаря на член тук",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, на когото Moddy не трябва да отговаря"
+        },
+        "duration": {
+          "name": "срок",
+          "description": "Колко дълго, напр. 2h, 3d (празно = до отблокиране)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо (вижда се в логовете на сървъра)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "отблокирай",
+      "description": "Moddy отново може да отговаря на член тук",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, на когото Moddy отново може да отговаря"
+        }
+      }
     }
   },
   "choices": {

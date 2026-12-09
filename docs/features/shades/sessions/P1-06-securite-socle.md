@@ -225,14 +225,14 @@ message d'un autre membre). Fr + en au minimum.
 
 ## 7. Critères de « terminé »
 
-- [ ] Un membre bloqué ou un serveur suspendu ne déclenche **aucun** appel IA.
-- [ ] Aucune sortie interdite, aucun lien construit, aucune donnée perso
+- [x] Un membre bloqué ou un serveur suspendu ne déclenche **aucun** appel IA.
+- [x] Aucune sortie interdite, aucun lien construit, aucune donnée perso
       nouvelle ne peut partir (tests).
-- [ ] Une injection détectée rend le tour en lecture seule sans bloquer le
+- [x] Une injection détectée rend le tour en lecture seule sans bloquer le
       membre ; seuls `serious` / `severe` bloquent, sur ses propres messages.
-- [ ] Blocages manuels serveur + équipe, suspension, notifications aux admins,
+- [x] Blocages manuels serveur + équipe, suspension, notifications aux admins,
       logs serveur, alertes graves dédoublonnées.
-- [ ] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+- [x] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
 
 ## 8. Documentation à mettre à jour
 

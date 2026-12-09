@@ -666,6 +666,38 @@
     "about": {
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Spravuj, kdo může mluvit s Moddym na tomto serveru"
+    },
+    "shades block": {
+      "name": "zablokovat",
+      "description": "Moddy přestane odpovídat členovi zde",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterému Moddy nemá odpovídat"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho, např. 2h, 3d (prázdné = do odblokování)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (viditelné v logu serveru)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "odblokovat",
+      "description": "Moddy smí členovi zde znovu odpovídat",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterému Moddy smí znovu odpovídat"
+        }
+      }
     }
   },
   "choices": {

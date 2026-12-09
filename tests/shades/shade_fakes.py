@@ -43,7 +43,7 @@ class FakeLLM:
 
     def __init__(self, turn: Optional[List[Reply]] = None, gate: Optional[List[Reply]] = None,
                  summary: Optional[List[Reply]] = None, flagged=False, moderation_error=None,
-                 tier=1):
+                 tier=1, moderation=None):
         self.replies = {"turn": list(turn or []), "gate": list(gate or []),
                         "summary": list(summary or [])}
         self.requests = []
@@ -51,6 +51,9 @@ class FakeLLM:
         self.flagged = flagged
         self.moderation_error = moderation_error
         self.tier = tier
+        #: P1-06: ``moderation(text, feature) -> dict categories`` (flagged when not empty)
+        self.moderation = moderation
+        self.features = []
 
     def by_role(self, role):
         return [r for r in self.requests if r.role == role]
@@ -67,8 +70,13 @@ class FakeLLM:
 
     async def moderate(self, text, **kw):
         self.moderated.append(text)
+        self.features.append(kw.get("feature"))
         if self.moderation_error:
             raise self.moderation_error
+        if self.moderation is not None:
+            categories = self.moderation(text, kw.get("feature")) or {}
+            return ModerationVerdict(flagged=bool(categories), categories=categories,
+                                     provider="fake", model="mod-1")
         return ModerationVerdict(flagged=self.flagged,
                                  categories={"harassment": 0.9} if self.flagged else {},
                                  provider="fake", model="mod-1")
@@ -117,15 +125,99 @@ def http_error(cls=discord.Forbidden, status=403):
 
 
 class FakeRepo:
+    """``db.shades``: turns, blocks (P1-06), suspensions and attempts in memory."""
+
     def __init__(self, fail=False):
         self.turns = []
         self.fail = fail
+        self.blocks = []
+        self.suspensions = []
+        self.attempts = []
 
-    async def insert_turn(self, **kwargs):
+    def _check(self):
         if self.fail:
             raise RuntimeError("db down")
+
+    async def insert_turn(self, **kwargs):
+        self._check()
         self.turns.append(kwargs)
         return len(self.turns)
+
+    @staticmethod
+    def _active(row):
+        from datetime import datetime, timezone
+
+        return row["lifted_at"] is None and (
+            row["expires_at"] is None or row["expires_at"] > datetime.now(timezone.utc))
+
+    async def add_block(self, *, user_id, source, guild_id=None, level=None, reason=None,
+                        author_id=None, expires_at=None):
+        self._check()
+        if guild_id is None and source != "team":
+            raise ValueError("only the Moddy team blocks across every shade")
+        row = dict(id=len(self.blocks) + 1, user_id=user_id, guild_id=guild_id, source=source,
+                   level=level, reason=reason, author_id=author_id, expires_at=expires_at,
+                   lifted_at=None, lifted_by=None)
+        self.blocks.append(row)
+        return row["id"]
+
+    async def active_blocks_for(self, user_id, guild_id):
+        self._check()
+        return [dict(r) for r in self.blocks if r["user_id"] == user_id and self._active(r)
+                and (r["guild_id"] is None or r["guild_id"] == guild_id)]
+
+    async def active_blocks_in_guild(self, guild_id, limit=100):
+        self._check()
+        return [dict(r) for r in self.blocks if r["guild_id"] == guild_id and self._active(r)][:limit]
+
+    async def all_active_blocks(self, limit=50000):
+        self._check()
+        return [dict(r) for r in self.blocks if self._active(r)][:limit]
+
+    async def lift_block(self, block_id, lifted_by, *, guild_id=None):
+        self._check()
+        for r in self.blocks:
+            if r["id"] != block_id or r["lifted_at"] is not None:
+                continue
+            if guild_id is not None and (r["guild_id"] != guild_id or r["source"] == "team"):
+                return False
+            r["lifted_at"], r["lifted_by"] = "now", lifted_by
+            return True
+        return False
+
+    async def add_guild_suspension(self, *, guild_id, author_id, reason=None, expires_at=None):
+        self._check()
+        row = dict(id=len(self.suspensions) + 1, guild_id=guild_id, author_id=author_id,
+                   reason=reason, expires_at=expires_at, lifted_at=None)
+        self.suspensions.append(row)
+        return row["id"]
+
+    async def active_guild_suspension(self, guild_id):
+        self._check()
+        rows = [r for r in self.suspensions if r["guild_id"] == guild_id and self._active(r)]
+        return dict(rows[-1]) if rows else None
+
+    async def all_active_guild_suspensions(self):
+        self._check()
+        return [dict(r) for r in self.suspensions if self._active(r)]
+
+    async def lift_guild_suspension(self, guild_id, lifted_by):
+        self._check()
+        n = 0
+        for r in self.suspensions:
+            if r["guild_id"] == guild_id and r["lifted_at"] is None:
+                r["lifted_at"] = "now"
+                n += 1
+        return n
+
+    async def insert_attempt(self, *, guild_id, user_id, level, expires_at, signals=None,
+                             turn_id=None):
+        self._check()
+        if level == "play":
+            raise ValueError("play is not stored")
+        self.attempts.append(dict(guild_id=guild_id, user_id=user_id, level=level,
+                                  signals=signals, expires_at=expires_at))
+        return len(self.attempts)
 
 
 def make_bot(redis, llm=None, *, channel=None, repo=None, available=True):
@@ -143,10 +235,41 @@ def make_bot(redis, llm=None, *, channel=None, repo=None, available=True):
     bot = SimpleNamespace(redis=redis, user=SimpleNamespace(id=BOT_ID), gateway=gateway,
                           get_guild=lambda gid: guild if gid == GUILD else None,
                           db=SimpleNamespace(shades=repo or FakeRepo()), spawn=spawn,
-                          tasks=tasks, channel=channel, guild=guild)
+                          tasks=tasks, channel=channel, guild=guild,
+                          tech_logger=FakeTechLogger(), get_cog=lambda name: None)
+    if isinstance(getattr(redis, "values", None), dict):
+        redis.values.setdefault("shades:blocks:loaded", "1")  # block caches warmed
     return bot
+
+
+class FakeTechLogger:
+    def __init__(self):
+        self.alerts = []
+
+    async def log_shades_alert(self, title, lines):
+        self.alerts.append((title, lines))
 
 
 async def drain(bot):
     while bot.tasks:
         await bot.tasks.pop(0)
+
+
+async def _nosleep(_):
+    return None
+
+
+async def call_shade(bot, msg):
+    """Push ``msg`` to the ring, then run the service like the cog does."""
+    from services import shades_service
+    from shades import perception, wake
+    from shades.builtin import MODDY
+
+    await perception.push(bot.redis, msg)
+    signal = wake.detect(msg, MODDY.wake_names(), BOT_ID)
+    if signal is None:
+        decision = await shades_service.on_message(bot, msg, sleep=_nosleep)
+    else:
+        decision = await shades_service.on_wake(bot, msg, signal, sleep=_nosleep)
+    await drain(bot)
+    return decision

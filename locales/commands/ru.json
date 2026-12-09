@@ -666,6 +666,38 @@
     "about": {
       "name": "о-боте",
       "description": "Об этом боте"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Кто может общаться с Moddy на этом сервере"
+    },
+    "shades block": {
+      "name": "заблокировать",
+      "description": "Moddy перестаёт отвечать участнику здесь",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник, которому Moddy не должен отвечать"
+        },
+        "duration": {
+          "name": "срок",
+          "description": "Как долго, напр. 2h, 3d (пусто = до разблокировки)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Почему (видно в логах сервера)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "разблокировать",
+      "description": "Moddy снова может отвечать участнику здесь",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник, которому Moddy снова может отвечать"
+        }
+      }
     }
   },
   "choices": {

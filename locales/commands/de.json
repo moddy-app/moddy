@@ -666,6 +666,38 @@
     "about": {
       "name": "info",
       "description": "Mehr über diesen Bot erfahren"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Lege fest, wer auf diesem Server mit Moddy sprechen kann"
+    },
+    "shades block": {
+      "name": "blockieren",
+      "description": "Moddy antwortet einem Mitglied hier nicht mehr",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied, dem Moddy nicht mehr antworten soll"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Wie lange, z. B. 2h, 3d (leer = bis zur Freigabe)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum (in den Server-Logs sichtbar)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "freigeben",
+      "description": "Moddy darf einem Mitglied hier wieder antworten",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied, dem Moddy wieder antworten darf"
+        }
+      }
     }
   },
   "choices": {

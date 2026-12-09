@@ -666,6 +666,38 @@
     "about": {
       "name": "σχετικά",
       "description": "Σχετικά με αυτό το bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Ποιος μπορεί να μιλά με το Moddy σε αυτόν τον διακομιστή"
+    },
+    "shades block": {
+      "name": "αποκλεισμός",
+      "description": "Το Moddy σταματά να απαντά σε ένα μέλος εδώ",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος στο οποίο το Moddy δεν πρέπει να απαντά"
+        },
+        "duration": {
+          "name": "διάρκεια",
+          "description": "Για πόσο, π.χ. 2h, 3d (κενό = μέχρι την άρση)"
+        },
+        "reason": {
+          "name": "αιτία",
+          "description": "Γιατί (εμφανίζεται στα αρχεία του διακομιστή)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "άρση-αποκλεισμού",
+      "description": "Το Moddy μπορεί ξανά να απαντά σε ένα μέλος εδώ",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος στο οποίο το Moddy μπορεί ξανά να απαντά"
+        }
+      }
     }
   },
   "choices": {

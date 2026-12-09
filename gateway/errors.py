@@ -72,3 +72,12 @@ class ProviderError(GatewayError):
 
 class ConfigurationError(GatewayError):
     pass
+
+
+class AISuspendedError(GatewayError):
+    """The guild is suspended from AI features by the Moddy team (Shades,
+    PLAN §8.7 a bis): the call was refused before any network call."""
+
+    def __init__(self, guild_id: str):
+        self.guild_id = guild_id
+        super().__init__(f"AI features suspended for guild {guild_id}")

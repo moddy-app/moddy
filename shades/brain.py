@@ -58,9 +58,13 @@ class TurnInput:
     long_request: bool = False
     tier: Optional[int] = None
     simulation: bool = False         # module state; speech is identical in part 1 (P1-08)
-    tools: list = field(default_factory=list)
+    tools: list = field(default_factory=list)   # P1-08: none when read_only
     emojis: str = "rarely"
     temperature: float = 0.8
+    #: High injection score (``shades.safety``): P1-08 exposes no write action.
+    read_only: bool = False
+    #: Texts the model saw this turn: links / personal data found there may be repeated.
+    context_texts: list = field(default_factory=list)
 
 
 @dataclass
@@ -191,13 +195,16 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
         return result
 
     check = await safety.check_output(llm, final, guild_id=inp.guild_id,
-                                      user_id=inp.requester_id, correlation_id=inp.turn_id)
+                                      user_id=inp.requester_id, correlation_id=inp.turn_id,
+                                      context=inp.context_texts)
     result.verdicts["output"] = {"allowed": check.allowed, "reason": check.reason,
+                                 **({"level": check.level} if check.level else {}),
                                  **check.details}
     if not check.allowed:
-        result.outcome = "blocked_output"
+        # Nothing of a blocked text is ever sent; "empty" = everything was cleaned out.
+        result.outcome = "silence" if check.reason == "empty" else "blocked_output"
         result.text = ""
         return result
     result.outcome = "reply"
-    result.text = final
+    result.text = check.text if check.text is not None else final
     return result

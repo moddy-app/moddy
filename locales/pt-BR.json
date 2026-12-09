@@ -3130,6 +3130,10 @@
         "applications": {
           "name": "Aplicativos",
           "description": "Bots e aplicativos adicionados ou removidos."
+        },
+        "shades": {
+          "name": "Shades",
+          "description": "Membros bloqueados ou desbloqueados do Moddy (a shade)."
         }
       },
       "events": {
@@ -3331,6 +3335,10 @@
           "app_add": "Aplicativo adicionado",
           "app_remove": "Aplicativo removido",
           "app_command_permission_update": "Permissões de comando"
+        },
+        "shades": {
+          "member_blocked": "Membro bloqueado do Moddy",
+          "member_unblocked": "Membro desbloqueado do Moddy"
         }
       },
       "titles": {
@@ -3532,6 +3540,10 @@
           "app_add": "Um aplicativo foi adicionado ao servidor",
           "app_remove": "Um aplicativo foi removido do servidor",
           "app_command_permission_update": "Alteração das permissões de um comando"
+        },
+        "shades": {
+          "member_blocked": "O Moddy parou de responder um membro",
+          "member_unblocked": "O Moddy voltou a responder um membro"
         }
       }
     },
@@ -4188,6 +4200,22 @@
             "section_description": "Moddy pode falar ali, mas nada do que é dito ali sai do canal.",
             "placeholder": "Escolher os canais confidenciais"
           }
+        },
+        "blocks": {
+          "button": "Membros bloqueados",
+          "title": "Membros bloqueados",
+          "description": "Os membros que o Moddy não responde mais neste servidor. As mensagens deles continuam visíveis para os outros.",
+          "empty": "Nenhum membro bloqueado.",
+          "more": "E mais {count}.",
+          "hint": "Bloquear: `/shades block`. Os bloqueios da equipe Moddy não aparecem aqui.",
+          "lift": "Retirar",
+          "permanent": "permanente",
+          "source": {
+            "guild": "pela moderação",
+            "auto": "automático",
+            "shade": "pelo Moddy",
+            "team": "pela equipe Moddy"
+          }
         }
       },
       "errors": {
@@ -4818,6 +4846,27 @@
         "field_enforced": "Aplicado",
         "field_date": "Data",
         "field_current": "Estado atual"
+      },
+      "shades": {
+        "invalid_title": "Opção inválida",
+        "invalid_user": "Informe um usuário válido (menção ou id).",
+        "invalid_guild": "Informe um id de servidor válido.",
+        "invalid_duration": "Duração ilegível (entre 1 minuto e 365 dias, vazio = permanente).",
+        "failed_title": "Falha",
+        "failed": "O banco de dados não respondeu. Nada foi alterado.",
+        "permanent": "permanente",
+        "blocked_title": "Bloqueio global aplicado",
+        "blocked": "{user} não pode mais falar com nenhuma shade ({duration}).",
+        "not_blocked_title": "Sem bloqueio",
+        "not_blocked": "Nenhum bloqueio de equipe ativo para {user}.",
+        "unblocked_title": "Bloqueio retirado",
+        "unblocked": "{count} bloqueio(s) retirado(s) para {user}.",
+        "suspended_title": "Servidor suspenso",
+        "suspended": "Funções de IA suspensas em {guild} ({duration}). Admins avisados: {notified}.",
+        "not_suspended_title": "Sem suspensão",
+        "not_suspended": "Nenhuma suspensão ativa para {guild}.",
+        "unsuspended_title": "Suspensão retirada",
+        "unsuspended": "Funções de IA restabelecidas em {guild}. Admins avisados: {notified}."
       }
     },
     "manage": {
@@ -6933,7 +6982,48 @@
     "voice": {
       "error": "Deu um branco aqui, me pergunta de novo daqui a pouco.",
       "cooldown": "Calma, não dá pra responder todo mundo ao mesmo tempo. Volto daqui a pouco.",
-      "pause": "Já falei bastante neste servidor hoje, volto amanhã."
+      "pause": "Já falei bastante neste servidor hoje, volto amanhã.",
+      "refuse": "Não, isso eu não faço.",
+      "blocked": "Por um tempo não vou mais te responder."
+    },
+    "commands": {
+      "unavailable": {
+        "title": "Shades indisponível",
+        "text": "O Shades não está disponível neste servidor."
+      },
+      "inactive": "O módulo Shades não está ativado aqui. Ative-o em /config.",
+      "forbidden": {
+        "title": "Permissão ausente",
+        "text": "Você precisa da permissão **{permission}** para gerenciar quem o Moddy ignora."
+      },
+      "failed": "Não foi possível salvar agora, tente de novo em instantes.",
+      "block": {
+        "title": "Membro bloqueado",
+        "error_title": "Não foi possível bloquear",
+        "is_bot": "O Moddy já ignora bots.",
+        "bad_duration": "Duração ilegível. Exemplos: `2h`, `3d`, `1h30` (entre 1 minuto e 365 dias).",
+        "done_for": "O Moddy não vai responder {user} neste servidor por **{duration}**.",
+        "done_permanent": "O Moddy não vai responder {user} neste servidor até você desbloquear."
+      },
+      "unblock": {
+        "title": "Membro desbloqueado",
+        "error_title": "Não foi possível desbloquear",
+        "done": "O Moddy pode voltar a responder {user} neste servidor.",
+        "team_remains": "-# Um bloqueio da equipe Moddy continua ativo: só a equipe pode retirá-lo.",
+        "team_only": "Este membro foi bloqueado pela equipe Moddy: só a equipe pode retirar esse bloqueio.",
+        "not_blocked": "{user} não está bloqueado neste servidor."
+      }
+    },
+    "notify": {
+      "suspended": {
+        "title": "Funções de IA suspensas",
+        "body": "A equipe Moddy suspendeu as funções de IA do Moddy em **{guild}** ({duration}): sem Shades e sem nenhuma outra função que chame um modelo de IA. Para saber mais, fale com o suporte do Moddy."
+      },
+      "unsuspended": {
+        "title": "Funções de IA restabelecidas",
+        "body": "A equipe Moddy retirou a suspensão das funções de IA em **{guild}**."
+      },
+      "footer": "Você recebe esta mensagem porque administra este servidor."
     }
   }
 }

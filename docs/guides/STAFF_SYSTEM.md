@@ -118,6 +118,7 @@ no nodes has no command access even if it matches the type check.
 | `support_request` | Claim / reply to / close a `/bug-report` or configuration-help request ([SUPPORT_REQUESTS.md](../features/SUPPORT_REQUESTS.md)) |
 | `bump_prospect` | Invite / claim / close a bump prospect card (Communication role, [BUMP_PROSPECTS.md](../features/BUMP_PROSPECTS.md)) |
 | `automod_label` | Label automod decisions in the team queue (Moderator role) and `/mod automod` ([AUTOMOD.md §9](../features/AUTOMOD.md)) |
+| `shades_manage` | `/mod shades block\|unblock` (a user blocked from **every** shade, which no server can lift) and `/mod shades suspend\|unsuspend` (a server's AI features off: no shade, and the gateway refuses every AI call carrying that server's quota target; the server's owner and up to 4 more admins are told through the notification system, signed by the Moddy team) — [Shades PLAN §8.7](../features/shades/PLAN.md) |
 | `broadcast` | `/com send`, `/com beta` |
 
 `"common"` key in `role_permissions` = nodes available to all of the user's roles.

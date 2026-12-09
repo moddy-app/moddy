@@ -97,6 +97,7 @@ class Gateway:
         self._cb = None
         self._gw_logger = None
         self._executor = None
+        self._ai_suspension = None
 
         # Public clients (available after start())
         self.ai = None
@@ -130,6 +131,14 @@ class Gateway:
                 component._redis = redis
             if pool is not None and hasattr(component, "_pool"):
                 component._pool = pool
+
+    def set_ai_suspension_check(self, check) -> None:
+        """Refuse every AI call carrying a GUILD quota target of a guild for
+        which ``await check(guild_id: str)`` is True (``AISuspendedError``).
+        Set by Shades (``shades/blocks.py``); may be called before start()."""
+        self._ai_suspension = check
+        if self._executor is not None:
+            self._executor.set_ai_suspension_check(check)
 
     async def start(self, redis, pool, tech_logger=None, stats=None) -> None:
         """Boot the gateway. Call after Redis + DB pool are ready."""
@@ -280,6 +289,7 @@ class Gateway:
             config=self.config,
             ratelimiter=self._ratelimiter,
         )
+        self._executor.set_ai_suspension_check(self._ai_suspension)
 
         self.ai = AIClient(self._executor)
         self.translation = TranslationClient(self._executor)

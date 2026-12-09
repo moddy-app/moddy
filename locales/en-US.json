@@ -3130,6 +3130,10 @@
         "applications": {
           "name": "Applications",
           "description": "Bots and applications added or removed."
+        },
+        "shades": {
+          "name": "Shades",
+          "description": "Members blocked from or unblocked from Moddy (the shade)."
         }
       },
       "events": {
@@ -3331,6 +3335,10 @@
           "app_add": "App add",
           "app_remove": "App remove",
           "app_command_permission_update": "Command permissions"
+        },
+        "shades": {
+          "member_blocked": "Member blocked from Moddy",
+          "member_unblocked": "Member unblocked from Moddy"
         }
       },
       "titles": {
@@ -3532,6 +3540,10 @@
           "app_add": "An application was added to the server",
           "app_remove": "An application was removed from the server",
           "app_command_permission_update": "A command's permissions were updated"
+        },
+        "shades": {
+          "member_blocked": "Moddy stopped answering a member",
+          "member_unblocked": "Moddy answers a member again"
         }
       }
     },
@@ -4188,6 +4200,22 @@
             "section_description": "Moddy can talk there, but nothing said there ever leaves the channel.",
             "placeholder": "Choose confidential channels"
           }
+        },
+        "blocks": {
+          "button": "Blocked members",
+          "title": "Blocked members",
+          "description": "Members Moddy no longer answers on this server. Their messages stay readable by everyone else.",
+          "empty": "No blocked member.",
+          "more": "And {count} more.",
+          "hint": "Block someone: `/shades block`. Blocks posed by the Moddy team are not listed here.",
+          "lift": "Lift",
+          "permanent": "permanent",
+          "source": {
+            "guild": "by moderation",
+            "auto": "automatic",
+            "shade": "by Moddy",
+            "team": "by the Moddy team"
+          }
         }
       },
       "errors": {
@@ -4818,6 +4846,27 @@
         "field_enforced": "Enforced",
         "field_date": "Date",
         "field_current": "Current state"
+      },
+      "shades": {
+        "invalid_title": "Invalid option",
+        "invalid_user": "Give a valid user (mention or id).",
+        "invalid_guild": "Give a valid server id.",
+        "invalid_duration": "Unreadable duration (between 1 minute and 365 days, empty = permanent).",
+        "failed_title": "Failed",
+        "failed": "The database did not answer. Nothing was changed.",
+        "permanent": "permanent",
+        "blocked_title": "Global block posed",
+        "blocked": "{user} can no longer talk to any shade ({duration}).",
+        "not_blocked_title": "No block",
+        "not_blocked": "No active team block for {user}.",
+        "unblocked_title": "Block lifted",
+        "unblocked": "{count} block(s) lifted for {user}.",
+        "suspended_title": "Server suspended",
+        "suspended": "AI features suspended on {guild} ({duration}). Admins notified: {notified}.",
+        "not_suspended_title": "No suspension",
+        "not_suspended": "No active suspension for {guild}.",
+        "unsuspended_title": "Suspension lifted",
+        "unsuspended": "AI features restored on {guild}. Admins notified: {notified}."
       }
     },
     "manage": {
@@ -7019,7 +7068,48 @@
     "voice": {
       "error": "My mind just went blank, ask me again in a moment.",
       "cooldown": "Easy, I can't answer everyone at once. I'll be back in a moment.",
-      "pause": "I've talked enough on this server for today, I'll be back tomorrow."
+      "pause": "I've talked enough on this server for today, I'll be back tomorrow.",
+      "refuse": "No, I'm not doing that.",
+      "blocked": "I'm not answering you for a while."
+    },
+    "commands": {
+      "unavailable": {
+        "title": "Shades unavailable",
+        "text": "Shades is not available on this server."
+      },
+      "inactive": "The Shades module is not enabled here. Enable it in /config.",
+      "forbidden": {
+        "title": "Missing permission",
+        "text": "You need the **{permission}** permission to manage who Moddy ignores."
+      },
+      "failed": "Could not save right now, try again in a moment.",
+      "block": {
+        "title": "Member blocked",
+        "error_title": "Cannot block",
+        "is_bot": "Moddy already ignores bots.",
+        "bad_duration": "Unreadable duration. Examples: `2h`, `3d`, `1h30` (between 1 minute and 365 days).",
+        "done_for": "Moddy will not answer {user} on this server for **{duration}**.",
+        "done_permanent": "Moddy will not answer {user} on this server until you unblock them."
+      },
+      "unblock": {
+        "title": "Member unblocked",
+        "error_title": "Cannot unblock",
+        "done": "Moddy can answer {user} on this server again.",
+        "team_remains": "-# A block posed by the Moddy team is still active: only the team can lift it.",
+        "team_only": "This member is blocked by the Moddy team: only the team can lift that block.",
+        "not_blocked": "{user} is not blocked on this server."
+      }
+    },
+    "notify": {
+      "suspended": {
+        "title": "AI features suspended",
+        "body": "The Moddy team suspended Moddy's AI features on **{guild}** ({duration}): no Shades and no other feature that calls an AI model. To learn more, contact Moddy support."
+      },
+      "unsuspended": {
+        "title": "AI features restored",
+        "body": "The Moddy team lifted the AI suspension on **{guild}**."
+      },
+      "footer": "You are receiving this because you administer this server."
     }
   }
 }

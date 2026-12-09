@@ -666,6 +666,38 @@
     "about": {
       "name": "about",
       "description": "เกี่ยวกับบอทนี้"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "จัดการว่าใครคุยกับ Moddy ได้ในเซิร์ฟเวอร์นี้"
+    },
+    "shades block": {
+      "name": "บล็อก",
+      "description": "ให้ Moddy หยุดตอบสมาชิกคนหนึ่งที่นี่",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ Moddy ไม่ควรตอบ"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "นานเท่าใด เช่น 2h, 3d (ว่าง = จนกว่าจะเลิกบล็อก)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผล (แสดงในบันทึกของเซิร์ฟเวอร์)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "เลิกบล็อก",
+      "description": "ให้ Moddy ตอบสมาชิกคนหนึ่งที่นี่ได้อีกครั้ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ Moddy ตอบได้อีกครั้ง"
+        }
+      }
     }
   },
   "choices": {

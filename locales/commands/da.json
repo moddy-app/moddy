@@ -666,6 +666,38 @@
     "about": {
       "name": "om",
       "description": "Om denne bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Styr hvem der kan tale med Moddy på denne server"
+    },
+    "shades block": {
+      "name": "bloker",
+      "description": "Moddy holder op med at svare et medlem her",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet Moddy skal holde op med at svare"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe, f.eks. 2h, 3d (tom = indtil ophævelse)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Hvorfor (vises i serverloggene)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "fjern-blokering",
+      "description": "Moddy må svare et medlem her igen",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet Moddy må svare igen"
+        }
+      }
     }
   },
   "choices": {

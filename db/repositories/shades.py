@@ -224,6 +224,36 @@ class ShadesRepository:
                 """, block_id, lifted_by, guild_id)
         return _affected(status) > 0
 
+    async def active_blocks_in_guild(self, guild_id: int,
+                                     limit: int = 100) -> List[Dict[str, Any]]:
+        """Blocks in force posed for ``guild_id`` (not the global team ones)."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM shade_blocks
+                WHERE guild_id = $1 AND lifted_at IS NULL
+                  AND (expires_at IS NULL OR expires_at > now())
+                ORDER BY created_at DESC LIMIT $2
+            """, guild_id, limit)
+        return [dict(r) for r in rows]
+
+    async def all_active_blocks(self, limit: int = 50000) -> List[Dict[str, Any]]:
+        """Every block in force (Redis cache warm-up)."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM shade_blocks
+                WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > now())
+                ORDER BY created_at LIMIT $1
+            """, limit)
+        return [dict(r) for r in rows]
+
+    async def all_active_guild_suspensions(self) -> List[Dict[str, Any]]:
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM shade_guild_suspensions
+                WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > now())
+            """)
+        return [dict(r) for r in rows]
+
     # ------------------------------------------------------------------ #
     # shade_guild_suspensions (PLAN §8.7 a bis) — AI features off for a guild
     # ------------------------------------------------------------------ #

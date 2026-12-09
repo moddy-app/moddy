@@ -214,3 +214,21 @@ d'écriture faites via une shade.
 Pour P1-09 : où émettre les étapes `tool` de la télémétrie ; pour P2-01 :
 l'endroit exact où brancher le juge et la nouvelle politique, et les colonnes
 à ajouter à `action_runs`.
+
+## 10. Précisions (ajoutées par P1-06)
+
+- **`shades/provenance.py::param_origin(value, chunks, requester_id)`** →
+  `"requester" | "other" | "unknown"` : d'où vient un paramètre (le texte du
+  demandeur, celui d'un autre membre, ou nulle part). Un paramètre sensible
+  (cible, rôle, salon) qui vient de `"other"` doit être refusé par le Guard.
+- **`TurnInput.read_only`** (`shades/brain.py`) : vrai quand le score
+  d'injection de la demande ou du contexte dépasse 0,5. Dans un tour en
+  lecture seule, le Guard refuse toute action qui écrit (lire reste permis).
+- **Manipulation du Guard** : quand il refuse une action pour cause de
+  manipulation, appeler
+  `await abuse.record(bot, guild_id=…, user_id=…, signals=Signals(guard_manipulation=True), turn_id=…, excerpt=…)`
+  (`shades/abuse.py`) : niveau `serious`, blocage automatique, alerte si
+  récidive. Ne passer **que** l'auteur de la demande.
+- `CODE_RULES` (`shades/prompt.py`) dit au modèle qu'il n'a **aucun outil** :
+  à réécrire quand les outils arrivent (garder le préfixe stable, donc pas de
+  liste dynamique d'outils dans le `system` sans revoir le `cache_hint`).

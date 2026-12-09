@@ -4,7 +4,7 @@ Every guild message goes through :meth:`ShadesListener.on_message`. The
 filters run **cheapest first** and the hot path makes **no SQL query**: the
 module state and config come from the module manager's memory
 (``modules.shades.cached_settings``), the opt-out / block / suspension checks
-are hooks with in-memory answers (P1-06 / P1-07 back them with Redis).
+read Redis caches (``shades/blocks.py``; opt-out: P1-07).
 
 Order (each step exits early):
 
@@ -55,6 +55,16 @@ class ShadesListener(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self._warming: set[int] = set()
+        # A guild suspended by the Moddy team gets no AI call at all, from any
+        # feature: the gateway asks shades/blocks.py (PLAN §8.7 a bis).
+        gateway = getattr(bot, "gateway", None)
+        if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
+            gateway.set_ai_suspension_check(blocks.gateway_check(bot))
+
+    async def cog_unload(self):
+        gateway = getattr(self.bot, "gateway", None)
+        if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
+            gateway.set_ai_suspension_check(None)
 
     # ----------------------------------------------------------------- #
     # Helpers

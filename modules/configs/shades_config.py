@@ -30,7 +30,7 @@ from modules.configs._common import (
     state_accent,
 )
 from shades.config import CHANNEL_LISTS, MAX_CHANNELS_PER_LIST, STATE_PAUSED, default_config
-from utils.emojis import BACK, INFO, MODDY_SQUARE_MIN, SAVE, UNDONE
+from utils.emojis import BACK, BLACKLIST, INFO, MODDY_SQUARE_MIN, SAVE, UNDONE
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.shades_config")
@@ -41,6 +41,7 @@ _CID_CHANNELS = {name: f"{_CID_PREFIX}:{name}" for name in CHANNEL_LISTS}
 _CID_BACK = f"{_CID_PREFIX}:back"
 _CID_SAVE = f"{_CID_PREFIX}:save"
 _CID_CANCEL = f"{_CID_PREFIX}:cancel"
+_CID_BLOCKS = f"{_CID_PREFIX}:blocks"
 
 _CHANNEL_TYPES = [
     discord.ChannelType.text, discord.ChannelType.news, discord.ChannelType.forum,
@@ -171,6 +172,16 @@ class ShadesConfigView(BaseView):
             cancel_btn.callback = self.on_cancel
             row.add_item(cancel_btn)
 
+        if (not self.has_changes and self.has_existing_config) or is_shell:
+            blocks_btn = ui.Button(
+                emoji=discord.PartialEmoji.from_str(BLACKLIST),
+                label=self._tc("blocks.button"),
+                style=discord.ButtonStyle.secondary,
+                custom_id=_CID_BLOCKS,
+            )
+            blocks_btn.callback = self.on_blocks
+            row.add_item(blocks_btn)
+
         if not self.has_changes and self.has_existing_config:
             row.add_item(module_manage_button(_MODULE_ID, self.locale))
 
@@ -224,6 +235,16 @@ class ShadesConfigView(BaseView):
         working_config["channels"] = channels
 
         view = await self._rebuild(interaction, working_config, has_changes=True)
+        await show(interaction, view)
+
+    async def on_blocks(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_blocks_config import ShadesBlocksView
+
+        view = await ShadesBlocksView.build(interaction.client, interaction.guild_id,
+                                            i18n.get_user_locale(interaction))
         await show(interaction, view)
 
     async def on_back(self, interaction: discord.Interaction):

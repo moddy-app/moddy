@@ -666,6 +666,38 @@
     "about": {
       "name": "o-botu",
       "description": "O ovom botu"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Upravljaj tko može razgovarati s Moddyjem na ovom serveru"
+    },
+    "shades block": {
+      "name": "blokiraj",
+      "description": "Moddy prestaje odgovarati članu ovdje",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojem Moddy ne treba odgovarati"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo, npr. 2h, 3d (prazno = do odblokiranja)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (vidljivo u zapisima servera)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "odblokiraj",
+      "description": "Moddy ponovno smije odgovarati članu ovdje",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojem Moddy ponovno smije odgovarati"
+        }
+      }
     }
   },
   "choices": {

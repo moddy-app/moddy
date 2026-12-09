@@ -262,6 +262,16 @@ vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI
 - Changer l'une des deux demande un redémarrage (lues au démarrage). Aucune
   dépendance ajoutée.
 
+### Shades — sécurité (P1-06)
+- `LOG_WEBHOOK_SHADES_ALERTS` : webhook du salon d'alertes graves Shades
+  (catégorie `shades_alerts` de [TECHNICAL_LOGS.md](TECHNICAL_LOGS.md)). Vide =
+  repli sur `LOG_WEBHOOK_DEFAULT`, puis muet.
+- `SHADES_ABUSE_<CHAMP>` (optionnelles, réglages **côté équipe**, voir
+  `shades/abuse.py::AbuseSettings`) : par ex. `SHADES_ABUSE_INSISTENT_AFTER`
+  (3 injections / h), `SHADES_ABUSE_SERIOUS_AFTER` (8), `SHADES_ABUSE_FIRST_BLOCK_S`
+  (3600), `SHADES_ABUSE_SECOND_BLOCK_S` (86400), `SHADES_ABUSE_SEVERE_BLOCK_S`
+  (86400), `SHADES_ABUSE_ALERTS_PER_GUILD_PER_DAY` (20). Aucune n'est requise.
+
 ### Shades — couche LLM neutre (`bot.gateway.llm`)
 Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
 - `SHADES_BUDGET_FREE_MICROS` (défaut `20000` = 0,02 $/jour/serveur),

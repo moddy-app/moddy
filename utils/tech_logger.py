@@ -53,6 +53,7 @@ _ACCENTS = {
     "command": 0x5865F2,        # blue
     "database": 0xFEE75C,       # yellow
     "security": 0xED4245,       # red
+    "shades_alerts": 0xED4245,  # red
     "api_call": 0x99AAB5,       # grey (high-volume, neutral)
     "bot_customization": 0x245F9F,  # premium blue
 }
@@ -70,6 +71,7 @@ _USERNAMES = {
     "security": "Moddy • Security",
     "api_call": "Moddy • API Gateway",
     "bot_customization": "Moddy • Bot Customization",
+    "shades_alerts": "Moddy • Shades Alerts",
 }
 
 
@@ -615,6 +617,16 @@ class TechLogger:
             await self._dispatch("security", view)
         except Exception as exc:
             logger.warning("log_security failed: %s", exc)
+
+    async def log_shades_alert(self, title: str, lines: list[str]):
+        """Serious Shades safety alert (PLAN §8.7 b). No buttons in part 1:
+        the persistent report card arrives with P2-16. ``lines`` carry ids,
+        category, level and a minimal excerpt — never whole messages."""
+        try:
+            view = self._card("shades_alerts", BLACKLIST, title, lines)
+            await self._dispatch("shades_alerts", view)
+        except Exception as exc:
+            logger.warning("log_shades_alert failed: %s", exc)
 
     # ---------------------------------------------------------- api gateway
 
