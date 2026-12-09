@@ -6928,5 +6928,12 @@
         }
       }
     }
+  },
+  "shades": {
+    "voice": {
+      "error": "Ich hab gerade einen Blackout, frag mich gleich nochmal.",
+      "cooldown": "Langsam, ich kann nicht allen gleichzeitig antworten. Ich bin gleich wieder da.",
+      "pause": "Für heute habe ich auf diesem Server genug geredet, ich bin morgen wieder da."
+    }
   }
 }

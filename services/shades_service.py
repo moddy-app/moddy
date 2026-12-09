@@ -1,4 +1,4 @@
-"""Shades conversation entry points (PLAN §4.6, §5.2, §14.2).
+"""Shades conversation entry points (PLAN §4.3, §4.4, §4.6, §5, §14.2).
 
 ``cogs/shades.py`` spawns:
 
@@ -6,21 +6,41 @@
 - :func:`on_message` for every other perceived message;
 - :func:`on_reaction` for a reaction in a perceived channel.
 
-P1-04 attaches each message to a conversation, takes the per-conversation
-turn lock, waits the short batching window, gathers the messages that arrived
-meanwhile, and **logs the decision** (debug). Nothing is answered yet: the
-gate and the generation (P1-05) plug into :func:`run_turn`.
+Each message is attached to a conversation (P1-04). :func:`run_turn` then
+takes the per-conversation turn lock, waits the short batching window,
+gathers the messages that arrived meanwhile and runs, in this order:
+
+1. ``safety.check_input`` (P1-06 hook; P1-05 lets everything through);
+2. the **gate** (``shades/gate.py``: called or not, tier 5 pause, cooldowns,
+   small model for ambiguous calls) — no typing indicator yet;
+3. the **full turn**: typing indicator, bounded context
+   (``shades/context.py``), layered prompt (``shades/prompt.py``), the brain
+   (``shades/brain.py``: model, linter, ``safety.check_output``), then the
+   render (``shades/render.py``) and the conversation bookkeeping;
+4. the **turn record** in ``shade_turns`` (background, ``bot.spawn``) for
+   every full turn: reply, silence, blocked output or error.
+
+Gate refusals are not turns: they are logged at debug and not stored.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import time
-from typing import Awaitable, Callable, Optional
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Awaitable, Callable, List, Optional
 
+from shades import brain, gate, perception, render, safety
+from shades import context as context_mod
 from shades import conversations as conv
+from shades import prompt as prompt_mod
 from shades.builtin import MODDY
+from shades.context import ContextChunk
+from utils import background
+from utils.bot_permissions import channel_missing
 
 logger = logging.getLogger("moddy.shades.service")
 
@@ -75,13 +95,15 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
                    sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     """One turn at a time per conversation; messages during a turn join the next.
 
-    Returns the logged decision (tests), or None when another turn holds the
-    lock (the message was added to its pending list).
+    Returns the decision (logged at debug; used by tests), or None when another
+    turn holds the lock (the message was added to its pending list).
     """
     redis = getattr(bot, "redis", None)
     key = conv.turn_key(attachment, perceived.channel_id, perceived.author_id)
     if redis is None:
+        # No lock, no cooldowns, no conversation: the shade stays silent.
         decision = _decision(perceived, attachment, signal, [], busy=False)
+        decision["outcome"] = "no_redis"
         logger.debug("shades turn (no redis): %s", decision)
         return decision
     async with conv.turn(redis, key) as held:
@@ -100,10 +122,313 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             pending = []
         busy = await conv.busy_state(redis, perceived.channel_id)
         decision = _decision(perceived, attachment, signal, pending, busy=busy.busy)
-        # P1-05: gate for "maybe", then build_context + generation + send,
-        # then conv.start_or_resume / conv.record_shade_message.
+        try:
+            await _turn(bot, redis, perceived, attachment, pending, busy, decision)
+        except Exception:  # noqa: BLE001 - one broken turn costs that turn only
+            logger.exception("Shades turn failed in channel %s", perceived.channel_id)
+            decision["outcome"] = "crashed"
         logger.debug("shades turn: %s", decision)
         return decision
+
+
+# --------------------------------------------------------------------------- #
+# The turn
+# --------------------------------------------------------------------------- #
+
+#: Shade language → i18n locale of the voice phrases.
+VOICE_LOCALES = {"fr": "fr", "en": "en-US", "es": "es-ES", "pt": "pt-BR", "de": "de"}
+ERROR_NOTE_TTL_S = 3600
+
+
+def _llm(bot):
+    gateway = getattr(bot, "gateway", None)
+    llm = getattr(gateway, "llm", None)
+    if llm is None:
+        return None
+    try:
+        return llm if gateway.llm_available() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def _tier(llm, guild_id: int) -> Optional[int]:
+    if llm is None:
+        return None
+    try:
+        return (await llm.tier_state(guild_id)).tier
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("tier_state failed: %s", exc)
+        return 3
+
+
+def _simulation(bot, guild_id: int) -> bool:
+    try:
+        from modules.shades import cached_settings
+
+        settings = cached_settings(bot, guild_id)
+        return getattr(settings, "state", "") == "simulation"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _channel(bot, perceived):
+    guild = bot.get_guild(perceived.guild_id) if hasattr(bot, "get_guild") else None
+    if guild is None:
+        return None, None
+    getter = getattr(guild, "get_channel_or_thread", None) or guild.get_channel
+    return guild, getter(perceived.channel_id)
+
+
+async def _detect_language(bot, text: str) -> Optional[str]:
+    """Light local detection, sharing the translate button's model (no 2nd copy)."""
+    service = getattr(bot, "translate_button", None)
+    if service is None or not text.strip():
+        return None
+    try:
+        detection = await service.detect(text)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("language detection failed: %s", exc)
+        return None
+    return getattr(detection, "language", None)
+
+
+async def _language(bot, guild, texts) -> str:
+    from utils.guild_language import guild_locale
+
+    detected = await _detect_language(bot, " ".join(t for t in texts if t)[-1000:])
+    try:
+        fallback = await guild_locale(bot, guild)
+    except Exception:  # noqa: BLE001
+        fallback = None
+    return prompt_mod.pick_language(detected, fallback)
+
+
+def _voice(key: str, language: str) -> str:
+    from utils.i18n import t
+
+    return t(f"shades.voice.{key}", locale=VOICE_LOCALES.get(language, "en-US"))
+
+
+async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict) -> None:
+    if not (await safety.check_input(bot, perceived)).allowed:
+        decision["outcome"] = "blocked_input"
+        return
+    llm = _llm(bot)
+    tier = await _tier(llm, perceived.guild_id)
+    ring = await perception.recent(redis, perceived.channel_id)
+    bot_id = _bot_id(bot)
+    verdict = await gate.decide(llm=llm, redis=redis, perceived=perceived,
+                                attachment=attachment, ring=ring, tier=tier,
+                                name=MODDY.name, bot_user_id=bot_id)
+    decision["gate"] = verdict.verdict()
+    decision["tier"] = tier
+    if verdict.notice is not None:
+        decision["outcome"] = f"notice_{verdict.notice}"
+        await _send_notice(bot, perceived, verdict.notice)
+        return
+    if not verdict.speak:
+        decision["outcome"] = f"gate_{verdict.reason}"
+        return
+    await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
+                     verdict, decision)
+
+
+async def _send_notice(bot, perceived, kind: str) -> None:
+    guild, channel = _channel(bot, perceived)
+    if channel is None:
+        return
+    language = await _language(bot, guild, [perceived.content])
+    await render.send(channel, [_voice(kind, language)], me=getattr(guild, "me", None),
+                      reply_to=perceived.message_id)
+
+
+def _current_chunks(perceived, pending, ring) -> List[ContextChunk]:
+    """The requester's message plus their messages batched into this turn."""
+    by_id = {m.message_id: m for m in ring}
+    msgs = [by_id[i] for i in pending if i in by_id and by_id[i].author_id == perceived.author_id
+            and i != perceived.message_id]
+    msgs.append(perceived)
+    msgs.sort(key=lambda m: m.message_id)
+    return [ContextChunk("requester", m.author_id, m.channel_id, m.message_id, m.content,
+                         False, m.created_at / 1000) for m in msgs]
+
+
+async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
+                     verdict, decision: dict) -> None:
+    guild, channel = _channel(bot, perceived)
+    me = getattr(guild, "me", None)
+    if channel is None or channel_missing(channel, me, ["send_messages"]):
+        decision["outcome"] = "cannot_speak"  # silence, nothing spent (rule 13)
+        return
+    bot_id = _bot_id(bot)
+    typing = render.TypingIndicator(channel)
+    typing.start()
+    try:
+        conversation = None
+        if attachment.conversation_id:
+            conversation = await conv.get(redis, perceived.channel_id, attachment.conversation_id)
+        budget = context_mod.budget_for(tier or 3, busy=busy.busy)
+        bundle = context_mod.build_context(conversation, ring, budget,
+                                           requester_id=perceived.author_id, busy=busy.busy)
+        current = _current_chunks(perceived, pending, ring)
+        own_words = [c.text for c in current]
+        if conversation is not None:
+            own_words = [e.text for e in conversation.transcript
+                         if e.author_id == perceived.author_id][-3:] + own_words
+        language = await _language(bot, guild, own_words)
+        request_text = " ".join(c.text for c in current)
+        long_request = prompt_mod.is_long_request(request_text)
+        names = {m.author_id: m.author_name for m in ring}
+        names[perceived.author_id] = perceived.author_name
+        built = prompt_mod.build(prompt_mod.PromptInput(
+            shade=MODDY, guild_name=getattr(guild, "name", "") or "",
+            channel_name=getattr(channel, "name", "") or "", language=language,
+            requester_id=perceived.author_id, requester_name=perceived.author_name,
+            current=current, bundle=bundle, ring=ring, long_request=long_request,
+            names=names, bot_user_id=bot_id))
+        turn_id = uuid.uuid4().hex
+        result = await brain.run_turn(llm, brain.TurnInput(
+            turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
+            requester_id=perceived.author_id, prompt=built, language=language,
+            max_output_tokens=prompt_mod.output_cap(request_text, tier),
+            long_request=long_request, tier=tier, simulation=_simulation(bot, perceived.guild_id),
+            emojis=MODDY.unicode_emojis))
+    finally:
+        await typing.stop()
+
+    verdicts = dict(result.verdicts)
+    verdicts["gate"] = verdict.verdict()
+    verdicts["language"] = language
+    outcome = result.outcome
+    conversation_id = attachment.conversation_id
+    chapter, turn_index = (conversation.chapter, conversation.turn_count) if conversation else (0, 0)
+    sent_ids: List[int] = []
+
+    if outcome == "reply":
+        ring_now = await perception.recent(redis, perceived.channel_id)
+        participants = set(conversation.participants) if conversation else {perceived.author_id}
+        conv_ids = (set(conversation.message_ids) | set(conversation.shade_message_ids)
+                    if conversation else set())
+        if busy.may_drop_stale_reply and render.is_stale(
+                ring_now, perceived.message_id, participants=participants,
+                conversation_ids=conv_ids, bot_user_id=bot_id):
+            verdicts["dropped"] = "stale"
+            outcome = "silence"
+        else:
+            sent_ids, conversation_id, chapter, turn_index = await _deliver(
+                bot, redis, llm, channel, me, perceived, attachment, result, long_request,
+                ring_now, verdicts, turn_id)
+            if not sent_ids:
+                outcome = "error"
+    elif outcome == "error":
+        await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
+    if outcome == "silence" and attachment.conversation_id:
+        try:
+            await conv.put_to_sleep(redis, channel_id=perceived.channel_id,
+                                    conversation_id=attachment.conversation_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("put_to_sleep failed: %s", exc)
+
+    decision["outcome"] = outcome
+    decision["turn_id"] = turn_id
+    decision["sent"] = sent_ids
+    decision["text"] = result.text if sent_ids else ""
+    spawn = getattr(bot, "spawn", None) or background.spawn
+    spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
+                       chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
+                       prompt=built, verdicts=verdicts, sent_ids=sent_ids,
+                       participants=sorted(participants_of(conversation, perceived))),
+          name=f"shades-turn-{turn_id}")
+
+
+def participants_of(conversation, perceived) -> set:
+    out = set(conversation.participants) if conversation is not None else set()
+    out.add(perceived.author_id)
+    return out
+
+
+async def _deliver(bot, redis, llm, channel, me, perceived, attachment, result, long_request,
+                   ring_now, verdicts, turn_id):
+    """Send the answer, then start / continue the conversation."""
+    parts = render.split_for_discord(result.text, long_request=long_request)
+    reply_to = (perceived.message_id
+                if render.should_reply(ring_now, perceived, bot_user_id=_bot_id(bot)) else None)
+    sent = await render.send(channel, parts, me=me, reply_to=reply_to)
+    verdicts["send"] = {"status": sent.status, "parts": len(parts), "reply": reply_to is not None,
+                        **({"missing": sent.missing} if sent.missing else {})}
+    if not sent.sent_ids:
+        return [], attachment.conversation_id, 0, 0
+    conversation, how = await conv.start_or_resume(
+        redis, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
+        participants=[perceived.author_id], conversation_id=attachment.conversation_id)
+    verdicts["conversation"] = how
+    chapter, turn_index = conversation.chapter, conversation.turn_count
+    for message_id, part in zip(sent.sent_ids, parts):
+        await conv.record_shade_message(redis, channel_id=perceived.channel_id,
+                                        conversation_id=conversation.id, message_id=message_id,
+                                        text=part, addressed_user_ids=[perceived.author_id])
+    # Fold the rolling summary when a batch is ready (or a chapter / resume starts).
+    try:
+        fresh = await conv.get(redis, perceived.channel_id, conversation.id)
+        if fresh is not None and await context_mod.refresh_summary(
+                llm, fresh, force=how in ("chapter", "resumed"),
+                guild_id=perceived.guild_id, correlation_id=turn_id):
+            await conv.save_conversation(redis, fresh)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("summary refresh failed: %s", exc)
+    return sent.sent_ids, conversation.id, chapter, turn_index
+
+
+async def _error_phrase(redis, channel, me, perceived, attachment, language, verdicts) -> None:
+    """Provider trouble: one short in-voice phrase per conversation, then silence."""
+    scope = attachment.conversation_id or f"{perceived.author_id}"
+    try:
+        first = await redis.set(f"shades:errnote:{perceived.channel_id}:{scope}", "1",
+                                ex=ERROR_NOTE_TTL_S, nx=True)
+    except Exception:  # noqa: BLE001
+        first = False
+    verdicts["error_phrase"] = bool(first)
+    if first:
+        await render.send(channel, [_voice("error", language)], me=me,
+                          reply_to=perceived.message_id)
+
+
+def _retention_days() -> float:
+    try:
+        return float(os.environ.get("SHADES_TURN_RETENTION_DAYS", "5"))
+    except ValueError:
+        return 5.0
+
+
+async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
+                       result, prompt, verdicts, sent_ids, participants) -> None:
+    """Store the turn in ``shade_turns``; a failure is logged, never raised."""
+    repo = getattr(getattr(bot, "db", None), "shades", None)
+    if repo is None:
+        return
+    totals = result.totals()
+    try:
+        await repo.insert_turn(
+            guild_id=perceived.guild_id, channel_id=perceived.channel_id,
+            conversation_id=conversation_id or f"none-{perceived.message_id}",
+            turn_index=turn_index, shade_id=MODDY.id, kind="reply", outcome=outcome,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=_retention_days()),
+            chapter=chapter, requester_id=perceived.author_id, participants=participants,
+            provider=totals["provider"], model=totals["model"], tier=totals["tier"],
+            prompt_version=prompt.version, charter_version=prompt.charter_version,
+            catalog_version=totals["catalog_version"], tokens_in=totals["tokens_in"],
+            tokens_out=totals["tokens_out"], tokens_cached=totals["tokens_cached"],
+            cost_micros=totals["cost_micros"], latency_ms=totals["latency_ms"],
+            input_data={"messages": result.sent_messages
+                        or [m.model_dump(exclude_none=True) for m in prompt.messages],
+                        "cache_hint": prompt.cache_hint},
+            output_data={"model_texts": [r.text for r in result.responses],
+                         "final": result.text, "sent_ids": sent_ids, "error": result.error},
+            verdicts=verdicts, flagged=outcome == "blocked_output",
+            flag_reason=(verdicts.get("output") or {}).get("reason")
+            if outcome == "blocked_output" else None)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Shades turn record failed (%s): %s", perceived.channel_id, exc)
 
 
 def _decision(perceived, attachment, signal, pending, *, busy: bool) -> dict:

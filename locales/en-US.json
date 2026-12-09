@@ -7014,5 +7014,12 @@
         }
       }
     }
+  },
+  "shades": {
+    "voice": {
+      "error": "My mind just went blank, ask me again in a moment.",
+      "cooldown": "Easy, I can't answer everyone at once. I'll be back in a moment.",
+      "pause": "I've talked enough on this server for today, I'll be back tomorrow."
+    }
   }
 }

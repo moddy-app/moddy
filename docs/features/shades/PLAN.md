@@ -133,7 +133,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── personality/
 │   ├── compile.py           #   Fiche de personnalité → bloc de prompt
 │   ├── mood.py              #   Humeur / énergie (état léger qui évolue)
-│   └── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
+│   ├── lint.py              #   Détecteur de tics « IA » sur la sortie (§3.6)
+│   └── tics.json            #   Listes de tics par langue (données)
 ├── wake.py                  #   Détection du nom / alias / déclencheurs / fenêtre de conversation
 ├── quotas.py                #   Quotas du serveur : combinaison (pur) + compteurs Redis atomiques (§5.4)
 ├── telemetry.py             #   Interface de traces (étapes d'un tour) ; export Datadog optionnel (§15.1)
@@ -141,7 +142,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
 ├── context.py               #   Budget de contexte fixe par palier, résumé glissant (§4.6, §5.1)
 ├── data/closers.json        #   Formules de clôture / d'arrêt par langue (§4.6, CR-08)
-├── gate.py                  #   Faut-il parler ou intervenir (§4)
+├── gate.py                  #   Faut-il parler : appel fort, rôle gate, cooldowns, pause (§4.3)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
 ├── memory/
@@ -166,6 +167,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── events.py                #   Abonnements aux événements : liste blanche, index, déclenchement (§4.2 ter)
 ├── recurrence.py            #   Pur : prochaine échéance (fuseau, heure d'été, cas limites)
 ├── charter.md               #   Charte commune, en anglais : lignes rouges + règles (§7 bis)
+├── charter.py               #   Chargement, forme compacte, version = empreinte du fichier
 └── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
 
 gateway/llm/                 # Couche LLM neutre (§5.3)
@@ -1078,6 +1080,19 @@ injection.
 3. **Budget** : quota quotidien par serveur (`QuotaTarget.guild(gid, "shades_initiative")`).
 4. Seulement alors : tour complet.
 
+**Ce qui est construit (P1-05, partie « appelé »).** `shades/gate.py` : un
+appel fort (réglé par P1-04 : `addressed = "yes"`) passe sans IA ; un cas
+ambigu (`maybe`) appelle le rôle `gate` avec une sortie JSON
+`{"addressed", "confidence"}`, seuil 0,6, relevé à 0,8 quand exactement deux
+personnes échangent (≥ 4 messages en 2 min). La « pensée cachée » et la note
+de motivation de 1 à 5 décrites en §3.2 a sont gardées pour les initiatives
+(P2-10). Cooldowns Redis par fenêtre d'une minute : 6 tours par salon, 20 par
+serveur (`SHADES_GATE_<CHAMP>`), puis **un** message sobre par portée et par
+5 min, puis silence. Paliers 4 et 5 : un participant attentif sans appel
+n'est pas répondu ; palier 5 : un message « je reviens demain » par serveur et
+par jour UTC. Une panne du rôle `gate` donne le silence. Les refus de la
+porte ne sont pas des tours : journal `debug`, rien dans `shade_turns`.
+
 ### 4.4 Envoi des réponses
 
 On ne cherche **pas** à imiter les caractéristiques mécaniques d'un humain :
@@ -1101,6 +1116,16 @@ Le naturel vient de **ce qu'elle dit** (§3.2), pas d'une mise en scène.
 - Les **heures calmes** (§4.2) ne concernent **que les initiatives** : pendant
   ces heures, la shade ne relance rien d'elle-même. Si on l'appelle (nom,
   mention, réponse à son message), elle répond toujours, à toute heure.
+
+**Ce qui est construit (P1-05).** `shades/render.py` : `reply` quand un autre
+membre a parlé depuis la question ou que plusieurs personnes parlent dans les
+derniers messages, sinon message simple ; **la réponse ne notifie pas**
+l'auteur (`REPLY_PINGS_AUTHOR = False`, `AllowedMentions.none()` sur chaque
+envoi). L'indicateur de frappe est relancé toutes les 8 s pendant le tour
+complet et arrêté avant l'envoi. Avant de lancer le tour, le code vérifie
+`send_messages` (ou `send_messages_in_threads`) : s'il manque, rien n'est
+dépensé. Une réponse est abandonnée en salon chargé si 5 messages sans lien
+sont arrivés depuis la question.
 
 ### 4.5 Parler au staff comme un collègue
 
@@ -1332,6 +1357,23 @@ pas des consignes.
   pas un modèle : le modèle concret est choisi par le catalogue et le palier
   d'usage (§5.3, §5.4). Préfixe stable (couches 1 à 3) pour profiter du cache
   de prompt quand le fournisseur en a un.
+
+**Ce qui est construit (P1-05).** `shades/prompt.py` envoie trois messages :
+`system` (couches 1 à 3 : charte compacte, règles de code, règles Moddy,
+personnalité — **identiques à l'octet** d'un tour à l'autre, `cache_hint`
+dérivé de leur empreinte), `user` (couches 4 et 5 : mémoire vide, contexte,
+morceaux balisés par `provenance.wrap`, puis le ou les messages à traiter) et
+`system` (couche 6, rappel court). Le silence est le marqueur `[silence]`.
+`shades/brain.py::run_turn` ne prend **pas** le verrou lui-même : le service le
+tient autour de tout le tour (porte comprise), un seul endroit. Limites :
+6 itérations, 45 s au total, 30 s par appel ; plafond de sortie 400 / 350 /
+300 / 200 / 150 jetons selon le palier, 2 500 quand une demande de rédaction
+est repérée (`prompt.is_long_request`, mots-clés dans les 5 langues). Langue :
+détection locale sur les derniers messages du demandeur avec le modèle déjà
+chargé par le bouton de traduction (`bot.translate_button.detect`, pas de
+seconde copie en mémoire), à défaut `guild_locale`. Les phrases dans la voix de
+Moddy écrites par le code (erreur, cooldown, pause) sont des clés i18n
+`shades.voice.*`.
 
 ### 5.3 Intégration au gateway et indépendance du fournisseur
 
@@ -1875,6 +1917,12 @@ Un seul texte, **commun à toutes les shades** (Moddy et celles des
 serveurs), qui dit clairement ce qu'une shade ne fait jamais et comment elle
 se conduit. Ni un serveur, ni une fiche de personnalité, ni un membre ne peut
 le modifier ou le lever.
+
+> **Source de vérité : [`shades/charter.md`](../../../shades/charter.md)**
+> (v1 écrite en P1-05, en anglais, chargée par `shades/charter.py`, version =
+> empreinte du fichier). Les tableaux ci-dessous sont la version de travail en
+> français ; en cas d'écart, c'est le fichier qui fait foi. **La v1 doit être
+> relue par l'équipe avant le lancement (P1-09).**
 
 ### Forme et cycle de vie
 
@@ -2641,6 +2689,18 @@ et `/shades memory`.
   exceptions sont à valider et à inscrire dans `CLAUDE.md` (règles 1 et 3)**,
   sinon un relecteur les prendra pour des bugs.
 
+**Ce qui est construit (P1-05).** Les deux exceptions sont inscrites dans
+`CLAUDE.md` (règles 1 et 3). Filtre de sortie minimal en attendant P1-06
+(`shades/safety.py::check_output`) : blocklist automod puis
+`bot.gateway.llm.moderate` ; bloqué → **silence** (pas de refus court, pour ne
+jamais laisser deviner le contenu), `outcome = "blocked_output"`, tour marqué
+`flagged`. Si la modération ne répond pas, le texte n'est pas envoyé
+(fermé par défaut). Linter minimal (§3.6) : `shades/personality/lint.py` +
+`tics.json`. Découpage : 2 ou 3 messages pour un long propos de conversation
+(à partir de 400 caractères, aux paragraphes), sinon découpage sous 2 000
+caractères aux paragraphes, puis aux lignes, puis aux mots ; un bloc de code
+trop long est fermé et rouvert avec son langage ; 6 messages au plus.
+
 ### 10.1 Les emojis du serveur
 
 - La shade reçoit une **courte liste** d'emojis du serveur : les plus
@@ -3342,6 +3402,14 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     (`addressed = "no"`) et coupe l'attention de son auteur ; les formules de
     clôture des 5 langues sont toutes testées sur chaque message (pas de
     détection de langue).
+17. Porte et cerveau (P1-05) : la charte v1 (`shades/charter.md`) et la
+    personnalité Moddy v1 (`shades/builtin.py`) sont à relire. Choix faits, à
+    valider : sortie bloquée → silence plutôt qu'un refus court ; réponse en
+    `reply` sans notifier l'auteur ; modération de sortie indisponible → rien
+    n'est envoyé ; les refus de la porte (cooldown, pause, non adressé) ne
+    sont pas enregistrés dans `shade_turns` ; seuils de la porte (0,6 / 0,8)
+    et cooldowns (6 / salon, 20 / serveur par minute) à calibrer en mode
+    observation.
 
 ## Références
 

@@ -6928,5 +6928,12 @@
         }
       }
     }
+  },
+  "shades": {
+    "voice": {
+      "error": "Me he quedado en blanco, pregúntame otra vez en un momento.",
+      "cooldown": "Calma, no puedo responder a todos a la vez. Vuelvo en un momento.",
+      "pause": "Ya he hablado bastante en este servidor por hoy, vuelvo mañana."
+    }
   }
 }

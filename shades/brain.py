@@ -1,0 +1,203 @@
+"""The brain: one shade turn, from prompt to checked text (PLAN §5.2, §3.6, §14.2).
+
+:func:`run_turn` calls the ``turn`` role through ``bot.gateway.llm``, runs the
+local linter (one regeneration at most), then the output safety hook, and
+returns a :class:`TurnResult`. It sends nothing and holds no lock: the
+service (``services/shades_service.py``) holds the conversation's turn lock
+around it and renders the result.
+
+Limits per turn (:class:`BrainLimits`): model iterations (6, for the actions
+of P1-08), output tokens (by tier, from :func:`shades.prompt.output_cap`),
+total duration (45 s). Past a limit the turn stops cleanly with an
+``error`` / ``silence`` outcome — never an endless loop.
+
+Outcomes (``shade_turns.outcome``): ``reply`` | ``silence`` |
+``blocked_output`` | ``error``.
+
+**P1-08 hook — tools.** ``TurnInput.tools`` is passed to the model as is
+(part 1: empty). When the model answers with ``tool_calls`` and a
+``tool_handler`` is given, the handler runs them and returns one ``tool``
+message per call; the loop then calls the model again (up to
+``max_iterations``). Without a handler, ``tool_calls`` are ignored and the
+text is used.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable, Dict, List, Optional
+
+from shades import prompt as prompt_mod
+from shades import safety
+from shades.personality import lint as lint_mod
+
+logger = logging.getLogger("moddy.shades.brain")
+
+ToolHandler = Callable[[list], Awaitable[list]]
+
+
+@dataclass(frozen=True)
+class BrainLimits:
+    max_iterations: int = 6
+    total_s: float = 45.0
+    call_timeout_s: float = 30.0
+
+
+@dataclass
+class TurnInput:
+    turn_id: str
+    guild_id: int
+    channel_id: int
+    requester_id: int
+    prompt: Any                      # shades.prompt.Prompt
+    language: str = "en"
+    max_output_tokens: int = 300
+    long_request: bool = False
+    tier: Optional[int] = None
+    simulation: bool = False         # module state; speech is identical in part 1 (P1-08)
+    tools: list = field(default_factory=list)
+    emojis: str = "rarely"
+    temperature: float = 0.8
+
+
+@dataclass
+class TurnResult:
+    outcome: str                     # reply | silence | blocked_output | error
+    text: str = ""
+    responses: list = field(default_factory=list)   # LLMResponse per model call
+    verdicts: Dict[str, Any] = field(default_factory=dict)
+    error: Optional[str] = None
+    iterations: int = 0
+    sent_messages: list = field(default_factory=list)  # what the model received, last call
+
+    def totals(self) -> Dict[str, Any]:
+        """Summed usage of every model call of the turn (for ``shade_turns``)."""
+        last = self.responses[-1] if self.responses else None
+        return {
+            "provider": getattr(last, "provider", None) or None,
+            "model": getattr(last, "model", None) or None,
+            "tier": getattr(last, "tier", None),
+            "catalog_version": getattr(last, "catalog_version", None) or None,
+            "tokens_in": sum(r.usage.input_tokens for r in self.responses),
+            "tokens_out": sum(r.usage.output_tokens for r in self.responses),
+            "tokens_cached": sum(r.usage.cached_input_tokens for r in self.responses),
+            "cost_micros": sum(r.cost_micros for r in self.responses),
+            "latency_ms": sum(r.latency_ms for r in self.responses),
+        }
+
+
+def _request(inp: TurnInput, messages: list):
+    from gateway.llm.types import LLMRequest
+
+    return LLMRequest(role="turn", messages=messages, tools=list(inp.tools),
+                      temperature=inp.temperature, max_output_tokens=inp.max_output_tokens,
+                      cache_hint=inp.prompt.cache_hint, guild_id=inp.guild_id,
+                      user_id=inp.requester_id, correlation_id=inp.turn_id,
+                      feature="conversation")
+
+
+REGEN_NOTE = (
+    "Your previous answer was not sent: it sounded like an assistant ({issues}). "
+    "Write it again as yourself, in the same language, plain chat text, without "
+    "those problems. Answer exactly [silence] if you have nothing to say."
+)
+
+
+async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
+                    limits: BrainLimits, deadline: float, clock,
+                    tool_handler: Optional[ToolHandler]) -> Optional[str]:
+    """Model loop; returns the final text, or None when a limit was hit."""
+    from gateway.llm.types import LLMMessage
+
+    for _ in range(limits.max_iterations):
+        remaining = deadline - clock()
+        if remaining <= 0:
+            result.error = "deadline"
+            return None
+        result.iterations += 1
+        result.sent_messages = [m.model_dump(exclude_none=True) for m in messages]
+        resp = await asyncio.wait_for(llm.complete(_request(inp, messages)),
+                                      timeout=min(remaining, limits.call_timeout_s))
+        result.responses.append(resp)
+        if resp.tool_calls and inp.tools and tool_handler is not None:
+            messages.append(LLMMessage(role="assistant", content=resp.text or "",
+                                       tool_calls=resp.tool_calls))
+            messages.extend(await tool_handler(resp.tool_calls))
+            continue
+        return resp.text or ""
+    result.error = "max_iterations"
+    return None
+
+
+async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
+                   clock: Callable[[], float] = time.monotonic,
+                   tool_handler: Optional[ToolHandler] = None) -> TurnResult:
+    """One turn. Never raises; provider errors give ``outcome="error"``."""
+    from gateway.llm.types import LLMMessage
+
+    limits = limits or BrainLimits()
+    deadline = clock() + limits.total_s
+    result = TurnResult(outcome="error")
+    result.verdicts["simulation"] = inp.simulation
+    if llm is None:
+        result.error = "llm_unavailable"
+        return result
+    messages = list(inp.prompt.messages)
+    try:
+        text = await _generate(llm, inp, messages, result, limits, deadline, clock, tool_handler)
+        if text is None:
+            result.outcome = "error"
+            return result
+        if prompt_mod.is_silence(text):
+            result.outcome = "silence"
+            return result
+
+        linted = lint_mod.lint(text, inp.language, long_request=inp.long_request,
+                               emojis=inp.emojis)
+        verdict = {"first": linted.verdict(), "regenerated": False}
+        if linted.needs_regen and deadline - clock() > 0:
+            verdict["regenerated"] = True
+            retry = messages + [
+                LLMMessage(role="assistant", content=text),
+                LLMMessage(role="system", content=REGEN_NOTE.format(
+                    issues=", ".join(linted.issues) or "tone")),
+            ]
+            text2 = await _generate(llm, inp, retry, result, limits, deadline, clock, None)
+            if text2 is not None:
+                if prompt_mod.is_silence(text2):
+                    result.verdicts["lint"] = verdict
+                    result.outcome = "silence"
+                    return result
+                linted = lint_mod.lint(text2, inp.language, long_request=inp.long_request,
+                                       emojis=inp.emojis)
+                verdict["second"] = linted.verdict()
+            result.error = None
+        result.verdicts["lint"] = verdict
+        final = linted.text.strip()
+        if not final:
+            result.outcome = "silence"
+            return result
+    except asyncio.TimeoutError:
+        result.error = "timeout"
+        result.outcome = "error"
+        return result
+    except Exception as exc:  # noqa: BLE001 - GatewayError and anything else
+        result.error = type(exc).__name__
+        result.outcome = "error"
+        logger.info("Shades turn %s failed: %s", inp.turn_id, result.error)
+        return result
+
+    check = await safety.check_output(llm, final, guild_id=inp.guild_id,
+                                      user_id=inp.requester_id, correlation_id=inp.turn_id)
+    result.verdicts["output"] = {"allowed": check.allowed, "reason": check.reason,
+                                 **check.details}
+    if not check.allowed:
+        result.outcome = "blocked_output"
+        result.text = ""
+        return result
+    result.outcome = "reply"
+    result.text = final
+    return result

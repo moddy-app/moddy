@@ -7013,5 +7013,12 @@
         }
       }
     }
+  },
+  "shades": {
+    "voice": {
+      "error": "J'ai un trou, redemande-moi dans un instant.",
+      "cooldown": "Doucement, je réponds à tout le monde à la fois. Je reprends dans un moment.",
+      "pause": "J'ai assez parlé pour aujourd'hui sur ce serveur, je reviens demain."
+    }
   }
 }

@@ -189,12 +189,22 @@ moddy/
 ├── shades/                    # Shades core (pure; no Discord, no DB) — docs/features/shades/
 │   ├── __init__.py            #   is_available(guild_id): SHADES_ENABLED + SHADES_GUILD_IDS (the one check)
 │   ├── config.py              #   ShadesConfig (Pydantic, unknown keys kept), channel helpers
-│   ├── builtin.py             #   The built-in shade Moddy (id, name, aliases)
+│   ├── builtin.py             #   The built-in shade Moddy (id, name, aliases, personality v1 + reminder, prompt_version)
 │   ├── perception.py          #   PerceivedMessage + Redis ring buffer (50/channel) + rate counter
 │   ├── conversations.py       #   Conversations (§4.6): attach rules, attention, sleep, resume,
 │   │                          #   chapters, busy mode, turn lock + pending — Redis only, expiring
 │   ├── context.py             #   Fixed context budget per tier, ContextBundle, rolling summary
 │   ├── data/closers.json      #   Closing / stop phrases per language (fr, en, es, pt, de)
+│   ├── gate.py                #   Should it speak: strong call / gate role (JSON) / cooldowns / tier 5 pause
+│   ├── charter.md             #   Common charter v1 (English, RL-01..16, CR-01..12; compact + long forms)
+│   ├── charter.py             #   Loads charter.md once; version = file hash
+│   ├── prompt.py              #   Layered prompt (layers 1-3 = byte-stable prefix), language, output cap
+│   ├── brain.py               #   One turn: `turn` role, limits (6 iterations, 45 s), lint, output check
+│   ├── render.py              #   Plain-text send: split ≤2000, no mentions, no previews, real typing
+│   ├── safety.py              #   check_input / check_output hooks (P1-05: moderation + blocklist)
+│   ├── provenance.py          #   wrap(chunks): context tagged as data (P1-06 hardens it)
+│   ├── personality/lint.py    #   Minimal local linter (assistant tics per language, tics.json)
+│   ├── eval/                  #   Eval case format (README) + cases/tone.jsonl (runner: P1-09)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
 │   ├── privacy.py             #   is_opted_out hook (P1-07 backs it)
 │   └── blocks.py              #   is_blocked / is_guild_suspended hooks (P1-06 backs them)
@@ -397,7 +407,7 @@ moddy/
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
-│   ├── shades_service.py      #   Shades: on_wake(bot, perceived, signal) — conversation entry point (P1-04)
+│   ├── shades_service.py      #   Shades: on_wake / on_message → lock → gate → turn → send → shade_turns record
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -457,7 +467,8 @@ moddy/
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
-    │                          #   conversations (attach, lifecycle, busy mode, lock), context budget, summary
+    │                          #   conversations (attach, lifecycle, busy mode, lock), context budget, summary,
+    │                          #   gate, charter, prompt, brain, lint, render, end-to-end turn (shade_fakes.py)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -524,6 +535,10 @@ moddy/
 ### 1. Components V2 Only
 - **ALWAYS** use `ui.Container()` + `ui.TextDisplay()` — **NEVER** use `discord.Embed()`
 - Use `ui.LayoutView` or `BaseView` (which extends it)
+- **Exception — Shades conversation messages**: what a shade *says* in a
+  conversation (`shades/render.py`) is **plain text**, never a Components V2
+  card, so it reads like a member talking. Confirmations, action results and
+  errors stay Components V2. See `docs/features/shades/PLAN.md` §10.
 - See → [docs/guides/COMPONENTS_V2.md](docs/guides/COMPONENTS_V2.md)
 
 ### 2. BaseView / BaseModal Required
@@ -534,6 +549,10 @@ moddy/
 
 ### 3. Custom Emojis Only
 - **NEVER** use default Unicode emojis (except country flags)
+- **Exception — Shades conversation messages**: a shade's own chat messages may
+  use server emojis and, rarely, Unicode emojis when its personality allows it
+  (the linter caps them). Everything else Shades sends follows this rule.
+  See `docs/features/shades/PLAN.md` §10.
 - Use custom emojis from `/utils/emojis.py`
 - Full list → [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md)
 - **No "close enough" icons.** If no existing icon clearly fits what you are

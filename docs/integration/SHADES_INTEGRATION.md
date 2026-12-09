@@ -113,8 +113,24 @@ the LLM layer's budget / tier keys (P1-01), and since P1-03 the perception
 keys `shades:buf:{channel_id}` (last 50 perceived messages, TTL 6 h) and
 `shades:rate:{channel_id}:{minute}` (TTL 120 s); since P1-04 the
 conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
-`shades:pending:*`. The ring and the conversations hold message content: the
-backend and dashboard must never read them.
+`shades:pending:*`; since P1-05 the gate / turn keys `shades:cd:*`,
+`shades:pause:*`, `shades:errnote:*`. The ring and the conversations hold
+message content: the backend and dashboard must never read them.
+
+### `shade_turns` rows written by P1-05
+
+One row per **full turn** (gate refusals are not stored): `kind = "reply"`,
+`outcome` ∈ `reply | silence | blocked_output | error`, `shade_id = "moddy"`,
+`conversation_id` (or `none-{message_id}` when no conversation was started),
+versions (`prompt_version` like `moddy-v1-xxxxxxxx.pyyyyyy`, `charter_version`
+= 12-hex hash of `shades/charter.md`, `catalog_version`), summed tokens / cost /
+latency of every model call of the turn, `expires_at = now + 5 days`
+(`SHADES_TURN_RETENTION_DAYS`). `input_blob` = `{"messages": [...], "cache_hint"}`
+(exactly what the model received on its last call), `output_blob` =
+`{"model_texts", "final", "sent_ids", "error"}`. `verdicts` keys: `gate`,
+`lint`, `output`, `send`, `language`, `conversation`, `simulation`, and
+`dropped` / `error_phrase` when they apply. `flagged = true` with
+`flag_reason` for a blocked output.
 
 ---
 
