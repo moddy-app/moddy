@@ -139,6 +139,8 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── telemetry.py             #   Interface de traces (étapes d'un tour) ; export Datadog optionnel (§15.1)
 ├── triggers.py              #   Déclencheurs : validation, test de fréquence, chance, cooldowns
 ├── conversations.py         #   Début, rattachement, attention, endormissement, reprise (§4.6)
+├── context.py               #   Budget de contexte fixe par palier, résumé glissant (§4.6, §5.1)
+├── data/closers.json        #   Formules de clôture / d'arrêt par langue (§4.6, CR-08)
 ├── gate.py                  #   Faut-il parler ou intervenir (§4)
 ├── prompt.py                #   Assemblage du prompt en couches (§5)
 ├── brain.py                 #   Boucle d'agent : tours, actions, limites
@@ -1259,6 +1261,26 @@ automatiquement :
 Les chiffres (20 messages, 300 jetons, 50 messages en anneau, seuil de débit)
 sont des points de départ à mesurer : la règle importante est qu'ils soient
 **fixes**, pas qu'ils aient ces valeurs.
+
+**Ce qui est construit (P1-04).** `shades/conversations.py` (cœur pur +
+magasin Redis : `shades:conv:<salon>` = ensemble des ids, `shades:conv:<salon>:<id>`
+= JSON, `shades:busy:<salon>`, `shades:lock:<clé>`, `shades:pending:<clé>`, tout
+avec expiration) et `shades/context.py`. Valeurs de départ dans
+`ConversationSettings` (variables `SHADES_CONV_<CHAMP>`) : attention 120 s
+(30 s en salon chargé), endormie après 900 s, reprise si endormie depuis moins
+de 3600 s avec un participant commun, chapitre à 30 tours ou 7200 s, salon
+chargé à partir de 20 messages / min (sortie sous 12), fenêtre de regroupement
+1,5 s, verrou 60 s. Écarts au modèle du brief : la conversation garde aussi sa
+**transcription mot pour mot** bornée (20 entrées de 500 caractères) et une
+**file à plier** dans le résumé (les messages de la shade ne passent jamais par
+l'anneau, qui ignore les bots), plus un drapeau `silenced` (CR-08 : « stop »
+endort la conversation et coupe l'attention de tous ; seul un nouvel appel la
+reprend). Une réponse à un participant (pas à la shade) est rattachée comme
+contexte (`addressed = "no"`) et coupe l'attention de son auteur. Budgets par
+palier (jetons, parts séparées) : `shades/context.py::TIER_BUDGETS`. Les
+formules de clôture sont reconnues sur un message court (≤ 6 mots, sans « ? »),
+les demandes d'arrêter seulement si c'est tout le message (au nom et aux
+salutations près).
 
 **À quoi ça sert ailleurs**
 - **Contexte** (§5.1) : le résumé et les derniers échanges de *cette*
@@ -3312,6 +3334,14 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     provisoire), budgets quotidiens gratuit / premium / global, et si le coût
     des appels de sécurité (modération, juge) doit compter dans le budget du
     serveur (aujourd'hui oui).
+16. Conversations (P1-04) : toutes les durées et seuils de
+    `ConversationSettings` sont des points de départ à calibrer en mode
+    observation (P1-09). Choix faits, à valider : un « stop » endort la
+    conversation pour tous ses participants (pas seulement pour son auteur) ;
+    une réponse à un autre participant est du contexte de la conversation
+    (`addressed = "no"`) et coupe l'attention de son auteur ; les formules de
+    clôture des 5 langues sont toutes testées sur chaque message (pas de
+    détection de langue).
 
 ## Références
 

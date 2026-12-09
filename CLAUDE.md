@@ -191,6 +191,10 @@ moddy/
 │   ├── config.py              #   ShadesConfig (Pydantic, unknown keys kept), channel helpers
 │   ├── builtin.py             #   The built-in shade Moddy (id, name, aliases)
 │   ├── perception.py          #   PerceivedMessage + Redis ring buffer (50/channel) + rate counter
+│   ├── conversations.py       #   Conversations (§4.6): attach rules, attention, sleep, resume,
+│   │                          #   chapters, busy mode, turn lock + pending — Redis only, expiring
+│   ├── context.py             #   Fixed context budget per tier, ContextBundle, rolling summary
+│   ├── data/closers.json      #   Closing / stop phrases per language (fr, en, es, pt, de)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
 │   ├── privacy.py             #   is_opted_out hook (P1-07 backs it)
 │   └── blocks.py              #   is_blocked / is_guild_suspended hooks (P1-06 backs them)
@@ -452,7 +456,8 @@ moddy/
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
-    │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy
+    │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
+    │                          #   conversations (attach, lifecycle, busy mode, lock), context budget, summary
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

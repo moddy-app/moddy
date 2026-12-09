@@ -18,7 +18,9 @@ Order (each step exits early):
 7. Author opted out → nothing stored, nothing answered.
 8. Perceive + push to the channel ring buffer (Redis).
 9. Author blocked or guild suspended → stored, never woken.
-10. Wake detection → ``services.shades_service.on_wake`` in the background.
+10. Wake detection → ``services.shades_service.on_wake`` in the background;
+    any other stored message → ``shades_service.on_message`` (conversation
+    attachment, attention — P1-04).
 
 Any exception is caught and logged: a failure here never reaches another
 listener or another guild.
@@ -138,11 +140,14 @@ class ShadesListener(commands.Cog):
                 or await blocks.is_blocked(author.id, guild.id, bot=self.bot)):
             return "blocked"
 
+        from services import shades_service
         signal = wake.detect(perceived, MODDY.wake_names(), bot_id)
         if signal is None:
+            # Attention, conversation transcript (P1-04): Redis only.
+            self.bot.spawn(shades_service.on_message(self.bot, perceived),
+                           name=f"shades-msg-{perceived.message_id}")
             return "stored"
-        from services.shades_service import on_wake
-        self.bot.spawn(on_wake(self.bot, perceived, signal),
+        self.bot.spawn(shades_service.on_wake(self.bot, perceived, signal),
                        name=f"shades-wake-{perceived.message_id}")
         return "woken"
 
@@ -168,6 +173,25 @@ class ShadesListener(commands.Cog):
             await perception.update(getattr(self.bot, "redis", None), perceived)
         except Exception:  # noqa: BLE001
             logger.exception("Shades edit handling failed")
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_add(self, payload):
+        """A reaction on the shade's last message ends that member's attention."""
+        try:
+            guild_id = getattr(payload, "guild_id", None)
+            if guild_id is None or self._settings(guild_id) is None:
+                return
+            if payload.user_id == self._bot_user_id():
+                return
+            member = getattr(payload, "member", None)
+            if member is not None and getattr(member, "bot", False):
+                return
+            from services import shades_service
+            await shades_service.on_reaction(self.bot, channel_id=payload.channel_id,
+                                             message_id=payload.message_id,
+                                             user_id=payload.user_id)
+        except Exception:  # noqa: BLE001
+            logger.exception("Shades reaction handling failed")
 
     @commands.Cog.listener()
     async def on_raw_message_delete(self, payload):

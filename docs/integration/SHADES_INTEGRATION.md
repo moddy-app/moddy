@@ -111,8 +111,10 @@ on `moddy:tasks` in the session that needs it.
 Bot-internal, listed in [REDIS_COMMUNICATION.md](REDIS_COMMUNICATION.md):
 the LLM layer's budget / tier keys (P1-01), and since P1-03 the perception
 keys `shades:buf:{channel_id}` (last 50 perceived messages, TTL 6 h) and
-`shades:rate:{channel_id}:{minute}` (TTL 120 s). The ring holds message
-content: the backend and dashboard must never read it.
+`shades:rate:{channel_id}:{minute}` (TTL 120 s); since P1-04 the
+conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
+`shades:pending:*`. The ring and the conversations hold message content: the
+backend and dashboard must never read them.
 
 ---
 

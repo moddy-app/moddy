@@ -27,7 +27,7 @@ class FakeRedis:
     """The few redis.asyncio commands the perception uses (decode_responses=True)."""
 
     def __init__(self):
-        self.lists, self.values, self.ttls, self.calls = {}, {}, {}, []
+        self.lists, self.values, self.ttls, self.calls, self.sets = {}, {}, {}, [], {}
 
     def pipeline(self, transaction=True):
         return FakePipeline(self)
@@ -41,12 +41,12 @@ class FakeRedis:
 
     async def ltrim(self, key, start, stop):
         lst = self.lists.get(key, [])
-        self.lists[key] = lst[start:stop + 1 if stop >= 0 else None]
+        self.lists[key] = lst[start:(stop + 1) if stop >= 0 else (None if stop == -1 else stop + 1)]
         return True
 
     async def lrange(self, key, start, stop):
         lst = self.lists.get(key, [])
-        return lst[start:stop + 1 if stop >= 0 else None]
+        return lst[start:(stop + 1) if stop >= 0 else (None if stop == -1 else stop + 1)]
 
     async def lset(self, key, index, value):
         self.lists[key][index] = value
@@ -69,6 +69,53 @@ class FakeRedis:
     async def get(self, key):
         v = self.values.get(key)
         return None if v is None else str(v)
+
+    async def set(self, key, value, ex=None, px=None, nx=False):
+        if nx and key in self.values:
+            return None
+        self.values[key] = value
+        if ex is not None or px is not None:
+            self.ttls[key] = ex if ex is not None else px / 1000
+        return True
+
+    async def mget(self, *keys):
+        return [None if self.values.get(k) is None else str(self.values[k]) for k in keys]
+
+    async def delete(self, *keys):
+        n = 0
+        for k in keys:
+            for store in (self.values, self.lists, self.sets):
+                if k in store:
+                    del store[k]
+                    n += 1
+        return n
+
+    async def exists(self, *keys):
+        return sum(1 for k in keys if k in self.values or k in self.lists or k in self.sets)
+
+    async def sadd(self, key, *members):
+        st = self.sets.setdefault(key, set())
+        before = len(st)
+        st.update(str(m) for m in members)
+        return len(st) - before
+
+    async def smembers(self, key):
+        return set(self.sets.get(key, set()))
+
+    async def srem(self, key, *members):
+        st = self.sets.get(key, set())
+        n = sum(1 for m in members if str(m) in st)
+        st.difference_update(str(m) for m in members)
+        return n
+
+    async def rpush(self, key, *values):
+        lst = self.lists.setdefault(key, [])
+        lst.extend(values)
+        return len(lst)
+
+    async def pexpire(self, key, ms):
+        self.ttls[key] = ms / 1000
+        return True
 
 
 class BrokenRedis:

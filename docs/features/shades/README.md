@@ -258,7 +258,7 @@ session (avec le lien vers le compte rendu).
 | [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | **Opus** | — | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-01-gateway-llm.md) |
 | [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-02-module-donnees.md) |
 | [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | Sonnet | P1-02 | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-03-perception-aiguillage.md) |
-| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | à faire | |
+| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-04-conversations-contexte.md) |
 | [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | à faire | |
 | [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | à faire | |
 | [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | à faire | |

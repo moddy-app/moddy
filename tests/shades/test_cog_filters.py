@@ -146,10 +146,28 @@ class TestHooks:
 
 
 class TestWake:
-    async def test_plain_message_only_feeds_the_ring(self, fake_redis):
+    async def test_plain_message_feeds_the_ring_and_the_conversations(self, fake_redis):
         bot = make_bot(fake_redis)
         assert await run(bot, message("bonjour à tous")) == "stored"
-        assert fake_redis.calls == ["lpush"] and bot.spawned == []
+        assert fake_redis.calls == ["lpush"] and bot.spawned == ["shades-msg-1"]
+
+    async def test_reaction_goes_to_the_conversations(self, fake_redis, monkeypatch):
+        from services import shades_service
+        seen = []
+
+        async def on_reaction(bot, **kw):
+            seen.append(kw)
+            return True
+        monkeypatch.setattr(shades_service, "on_reaction", on_reaction)
+        listener = ShadesListener(make_bot(fake_redis))
+        payload = SimpleNamespace(guild_id=GUILD, channel_id=10, message_id=5, user_id=42,
+                                  member=SimpleNamespace(bot=False))
+        await listener.on_raw_reaction_add(payload)
+        await listener.on_raw_reaction_add(SimpleNamespace(guild_id=OTHER, channel_id=10,
+                                                           message_id=5, user_id=42, member=None))
+        await listener.on_raw_reaction_add(SimpleNamespace(guild_id=GUILD, channel_id=10,
+                                                           message_id=5, user_id=BOT_ID, member=None))
+        assert seen == [{"channel_id": 10, "message_id": 5, "user_id": 42}]
 
     async def test_name_mention_and_non_staff_staff_syntax_wake(self, fake_redis):
         bot = make_bot(fake_redis)
