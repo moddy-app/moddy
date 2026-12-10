@@ -1,0 +1,58 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "call_1",
+              "name": "get_weather",
+              "input": {
+                "city": "Paris"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+      "inputTokens": 60,
+      "outputTokens": 15,
+      "totalTokens": 75
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  },
+  "expect_request": {
+    "toolConfig": {
+      "tools": [
+        {
+          "toolSpec": {
+            "name": "get_weather",
+            "description": "Weather for a city",
+            "inputSchema": {
+              "json": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "toolChoice": {
+        "auto": {}
+      }
+    }
+  }
+}

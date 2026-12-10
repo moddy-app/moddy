@@ -297,6 +297,10 @@ class GatewayConfig:
     llm_compat_name: Optional[str] = None
     llm_compat_base_url: Optional[str] = None
     llm_compat_api_key: Optional[str] = None
+    # Amazon Bedrock (Converse API) under the provider name `bedrock`.
+    bedrock_api_key: Optional[str] = None
+    bedrock_region: str = "us-east-1"
+    bedrock_prompt_cache: bool = True
 
     # Cost estimates (USD per 1M tokens)
     cost_table: dict = field(default_factory=lambda: {
@@ -344,4 +348,8 @@ class GatewayConfig:
             llm_compat_name=os.environ.get("LLM_COMPAT_NAME") or None,
             llm_compat_base_url=os.environ.get("LLM_COMPAT_BASE_URL") or None,
             llm_compat_api_key=os.environ.get("LLM_COMPAT_API_KEY") or None,
+            bedrock_api_key=(os.environ.get("BEDROCK_API_KEY")
+                             or os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or None),
+            bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
+            bedrock_prompt_cache=os.environ.get("BEDROCK_PROMPT_CACHE", "true").lower() != "false",
         )

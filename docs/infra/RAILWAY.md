@@ -294,6 +294,10 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
 - `LLM_COMPAT_NAME`, `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` : second
   fournisseur compatible OpenAI (OpenRouter, vLLM…), désigné par son nom dans
   `gateway/llm/catalog.json`.
+- `BEDROCK_API_KEY` (ou `AWS_BEARER_TOKEN_BEDROCK`), `BEDROCK_REGION` (défaut
+  `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
+  Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération
+  reste chez OpenAI. Voir [API_GATEWAY.md](API_GATEWAY.md) § Amazon Bedrock.
 - `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
   limites locales du modèle de modération ; gratuité et limites réelles **non
   vérifiées**.

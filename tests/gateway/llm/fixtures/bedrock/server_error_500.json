@@ -1,0 +1,9 @@
+{
+  "status": 500,
+  "headers": {
+    "x-amzn-ErrorType": "InternalServerException"
+  },
+  "body": {
+    "message": "internal error"
+  }
+}

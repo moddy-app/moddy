@@ -281,6 +281,22 @@ class Gateway:
                 except Exception as exc:
                     _log.error("OpenAI-compatible adapter %r failed to start: %s", name, exc)
 
+        # Amazon Bedrock (Converse API, API key as a bearer token) for the
+        # neutral LLM layer, referred to as provider "bedrock" in the catalogue.
+        if self.config.bedrock_api_key and "bedrock" in self._adapters:
+            _log.error("LLM_COMPAT_NAME 'bedrock' collides with the Bedrock adapter — Bedrock ignored")
+        elif self.config.bedrock_api_key:
+            from .adapters.bedrock import BedrockAdapter
+            try:
+                adapter = BedrockAdapter(
+                    self.config.bedrock_api_key, self.config.bedrock_region,
+                    prompt_cache=self.config.bedrock_prompt_cache,
+                )
+                await adapter.start()
+                self._adapters["bedrock"] = adapter
+            except Exception as exc:
+                _log.error("Bedrock adapter failed to start: %s", exc)
+
         self._executor = GatewayExecutor(
             adapters=self._adapters,
             quota=self._quota,

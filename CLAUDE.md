@@ -452,10 +452,12 @@ moddy/
 │   │   ├── types.py           #     LLMRequest / LLMResponse / ToolCall / Usage (Pydantic, pure)
 │   │   ├── catalog.py + catalog.json # Catalogue, strict validation, costs in µ$, Redis override
 │   │   ├── tiers.py           #     Usage tiers (pure, hysteresis) + daily budget in Redis
-│   │   └── openai_wire.py     #     Chat Completions / moderations ⇄ neutral types (pure)
+│   │   ├── openai_wire.py     #     Chat Completions / moderations ⇄ neutral types (pure)
+│   │   └── bedrock_wire.py    #     Bedrock Converse ⇄ neutral types (pure; system notes, cachePoint, usage)
 │   ├── adapters/              #   Provider adapters
 │   │   ├── openai.py          #     embed + chat + vision + content_provenance (C2PA/SynthID) + llm_complete/llm_moderate
 │   │   ├── openai_compat.py   #     LLM ops mixin + any OpenAI-compatible endpoint (LLM_COMPAT_*)
+│   │   ├── bedrock.py         #     Amazon Bedrock Converse, API key as bearer (BEDROCK_*), llm_complete only
 │   │   ├── deepl.py           #     translate
 │   │   ├── groq.py            #     transcribe (whisper-large-v3-turbo)
 │   │   ├── google_vision.py   #     SafeSearch + document OCR (monthly free tier)

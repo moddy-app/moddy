@@ -476,6 +476,9 @@ except (APIUnavailableError, GatewayError):
 | `SHADES_BUDGET_HARD_CAP_PCT` | `150` | % of a server's budget at which it reaches tier 5 (pause) |
 | `SHADES_BUDGET_HYSTERESIS_PCT` | `5` | Points under a threshold before a server climbs back to a better tier |
 | `LLM_COMPAT_NAME` / `LLM_COMPAT_BASE_URL` / `LLM_COMPAT_API_KEY` | — | Optional second OpenAI-compatible provider (OpenRouter, vLLM, Ollama…), referred to by `LLM_COMPAT_NAME` in the LLM catalogue |
+| `BEDROCK_API_KEY` (or `AWS_BEARER_TOKEN_BEDROCK`) | — | Amazon Bedrock API key: enables the `bedrock` LLM provider (Converse API, bearer token) |
+| `BEDROCK_REGION` | `us-east-1` | Bedrock Runtime region (`bedrock-runtime.<region>.amazonaws.com`) |
+| `BEDROCK_PROMPT_CACHE` | `true` | Sends a `cachePoint` after the stable system prefix when the request has a `cache_hint`. Set `false` for a model without prompt caching if Bedrock refuses it |
 | `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` | `100` / `20000` | `omni-moderation-latest` local caps (price and real limits **not verified**) |
 
 ---
@@ -629,6 +632,52 @@ in the hook is caught and logged. P1-09 plugs the spans there.
    `fixtures/cases/` and a contract test like
    `tests/gateway/llm/test_openai_compat_contract.py`.
 4. Point catalogue entries at it — after the evaluation set passes.
+
+### Amazon Bedrock (`provider: "bedrock"`)
+
+`gateway/adapters/bedrock.py` + `gateway/llm/bedrock_wire.py` (pure). Set
+`BEDROCK_API_KEY` (a Bedrock API key, sent as `Authorization: Bearer`; no
+SigV4) and `BEDROCK_REGION`; the adapter registers as `bedrock`. One endpoint
+for every hosted model: `POST /model/<model id>/converse`. The catalogue
+`model` is the Bedrock model id or inference profile exactly as AWS lists it
+(`us.…`, `eu.…`, `global.…`, or an ARN), URL-encoded by the adapter.
+
+- `llm_complete` only. **Bedrock has no moderation endpoint**: the
+  `moderation` role stays on `openai` (so `OPENAI_API_KEY` stays required).
+- Leading system messages → Converse `system`; a later system message (the
+  Shades reminder, the linter's regeneration note) stays in place as a
+  `[System note]` text block of a user turn. Same-role messages are merged,
+  tool results become `toolResult` blocks, empty text is dropped.
+- Prompt cache: a `cachePoint` closes the system blocks when `cache_hint` is
+  set (`BEDROCK_PROMPT_CACHE=false` turns it off). Usage: Converse's
+  `inputTokens` excludes cache tokens, so ours = `inputTokens +
+  cacheReadInputTokens + cacheWriteInputTokens`; cached = cache reads.
+  Cache **writes** cost more than plain input on Bedrock; the catalogue has
+  no price for them, so a turn that writes the cache is under-estimated.
+- JSON mode: asked in the system prompt (Converse structured output is model
+  dependent and 400s on unsupported schemas); a surrounding code fence is
+  stripped.
+- `tool_choice`: `auto` / `required` (→ `any`) / a tool name. `none` drops the
+  tools unless the history already holds tool blocks (then `auto`).
+- Errors: 429 → `RateLimitError`; 408 / 424 (model timeout / model error) →
+  retried as 504 / 502; a 4xx saying "content filter" → `content_filter`
+  reply; `guardrail_intervened` / `content_filtered` stop reasons →
+  `content_filter` with no text.
+- Contract test: `tests/gateway/llm/test_bedrock_contract.py`, replies in
+  `tests/gateway/llm/fixtures/bedrock/` (written from the Converse API
+  reference, **not recorded from a real call**).
+
+Example catalogue entry (prices and model id to check on the AWS pricing page):
+
+```json
+"turn": {"*": {"provider": "bedrock", "model": "<inference profile id>",
+               "price_in_per_mtok": 0, "price_out_per_mtok": 0,
+               "price_cached_in_per_mtok": 0, "context_window": 200000,
+               "max_output_tokens": 1500,
+               "supports": {"tools": true, "json": true, "vision": false},
+               "fallback": {"provider": "openai", "model": "gpt-4.1-mini"},
+               "unverified": true}}
+```
 
 ---
 
