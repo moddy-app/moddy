@@ -242,6 +242,9 @@ moddy/
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
+│   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
+│   │                          #   202 = index pending, confidentiality filter, short untrusted excerpts
+│   ├── search_actions.py      #   server.search_messages (READ, shade only; handler in services/message_search.py)
 │   ├── data/memory_rules.json #   Memory write filters: sensitive / accusation / instruction terms (5 languages)
 │   └── memory/                #   Structured memory (P2-06, PLAN §9): schema.py (typed note, validate = the only
 │                              #   write path, pure), scopes.py (effective scope recomputed at use, pure),
@@ -513,6 +516,8 @@ moddy/
 │   │                          #   judged, never delegable) + automod.review_message (a shade submits, decides nothing)
 │   ├── moderation_actions_impl.py # Sanction handlers: Discord first, then the guild case ("via shade, ordered by"), DM
 │   ├── automod_review.py      #   review_message: isolated automod review, dedup, report limits, rejections (Redis)
+│   ├── message_search.py      #   server.search_messages I/O (P2-07): raw Search Guild Messages call, Redis cache,
+│   │                          #   202 pending, daily quota per guild; a search with results makes the turn read-only
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
@@ -571,7 +576,8 @@ moddy/
     │                          #   module configuration in a real turn (test_brain_module_config.py, P2-03),
     │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics,
     │                          #   memory (test_memory.py: schema refusals, scopes, retrieval, writes through
-    │                          #   memory.remember, recall, extraction with a fake LLM, erasure, export, panels)
+    │                          #   memory.remember, recall, extraction with a fake LLM, erasure, export, panels),
+    │                          #   message search (test_message_search.py: filter matrix, 202, cache, quota, trap)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -861,7 +867,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
-| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots); server actions + undo; **moderation** (sanctions ordered by a moderator, `automod.review_message`); **memory** (`memory.remember` / `forget` / `list`) |
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots); server actions + undo; **moderation** (sanctions ordered by a moderator, `automod.review_message`); **memory** (`memory.remember` / `forget` / `list`); **message search** (`server.search_messages`, filtered, untrusted) |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |

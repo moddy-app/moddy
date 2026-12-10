@@ -54,6 +54,14 @@ call it by name, mention it or reply to it, and it answers like a member would
    fixed share of the context, never another member's, never out of a
    private channel's server. Written when asked (`memory.remember`) and when
    a conversation falls asleep (one grouped extraction call). PLAN §9.
+8. Message search (P2-07): when it does not know ("tu te souviens du
+   tournoi ?"), the shade searches the server's messages through Discord's
+   *Search Guild Messages* (`server.search_messages`). A result is kept only
+   from a channel the requester reads **and** whose audience includes the
+   channel it answers in (never blind / confidential, never an opted-out
+   member; on an initiative, `@everyone` channels only). A few short
+   excerpts, untrusted, and the rest of the turn becomes read-only. 50
+   Discord searches per server per day. [ACTIONS.md](../guides/ACTIONS.md) § Message search, PLAN §9.5.
 
 ## What a member can do
 

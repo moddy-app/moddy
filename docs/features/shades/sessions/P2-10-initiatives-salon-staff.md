@@ -165,3 +165,20 @@ Coût réel des initiatives par serveur et seuils retenus.
   n'y a pas de demandeur : `announce` n'est **pas** `initiative=True`, à
   décider ici (au plus restrictif : la mention du rôle staff configuré,
   jamais `@everyone`, compteur `shades:mass_mentions:*`).
+
+## 12. Précisions (ajoutées par P2-07)
+
+- **Recherche en initiative** : `server.search_messages` (READ,
+  `shades/search_actions.py`) est déjà utilisable sans demandeur
+  (`ctx.initiative`, `Actor(surface="shade", user_id=None)`) : seuls les
+  salons que `@everyone` lit entièrement (`Audience.public`) et le salon où
+  elle parle sont gardés (`shades.search.Visibility.initiative`). Rien à
+  ajouter pour ça ; ne pas l'assouplir.
+- Après une recherche qui a rendu un résultat, `ctx.read_only` passe à True
+  pour le reste du tour : une initiative qui cherche puis veut épingler ou
+  annoncer dans le même tour sera refusée (`read_only`). Faire l'écriture
+  avant la recherche, ou dans un autre tour.
+- Quota partagé : 50 appels Discord par serveur et par jour
+  (`services/message_search.DAILY_LIMIT`, Redis
+  `shades:search:quota:{guild}:{YYYYMMDD}`) ; des initiatives qui cherchent
+  souvent l'épuisent pour les membres : borner leur usage.

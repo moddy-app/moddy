@@ -2868,6 +2868,36 @@ messages du serveur**, comme un membre qui ferait une recherche Discord.
 - Ce qu'elle trouve d'utile peut devenir une note de serveur (§9.2) pour ne
   pas chercher deux fois.
 
+**Ce qui est construit (P2-07).** Détail dans
+[le compte rendu](../../sessions/2026-12-10_shades-P2-07-recherche-messages.md)
+et `docs/guides/ACTIONS.md` § Message search.
+- **Statut réel de l'endpoint** (documentation officielle de Discord,
+  `discord-api-docs`, vérifiée le 2026-12-10) : documenté dans la référence
+  *Messages* comme un endpoint normal, **sans avertissement d'aperçu** ni
+  restriction aux utilisateurs ; il faut `READ_MESSAGE_HISTORY` et il dépend
+  de l'intent privilégié `MESSAGE_CONTENT` (que Moddy a) ; `limit` ≤ 25,
+  `offset` ≤ 9975 ; `202` + code `110000` + `retry_after` tant que l'index
+  n'est pas prêt ; `messages` est un tableau de tableaux (le contexte autour
+  n'est plus renvoyé) ; `total_results` peut être faux. **Aucune limite de
+  débit propre documentée** (seuls les seaux par route habituels, gérés par
+  discord.py). Pas testé sur un vrai serveur (pas d'accès réseau Discord
+  depuis la session) : coût et débit réels à mesurer sur les serveurs de test.
+- `shades/search.py` (pur), `shades/search_actions.py` (déclaration),
+  `services/message_search.py` (appel brut `bot.http.request(Route(...))`,
+  cache Redis 120 s par requête normalisée, `202` retenu 5 à 60 s, quota
+  de 50 appels Discord par serveur et par jour).
+- Le filtre est celui de P1-07 (`confidentiality.filter_chunks`) : demandeur
+  qui voit le salon **et** a « Voir les anciens messages », public de
+  destination inclus, aveugles et confidentiels exclus, membres désinscrits
+  exclus, initiative = salons entièrement publics. La liste des salons
+  autorisés est aussi envoyée à Discord (`channel_id`, ≤ 500) ; le filtre
+  repasse sur chaque résultat, y compris depuis le cache.
+- Résultats non fiables : extraits courts normalisés, extrait retenu s'il
+  ressemble à une consigne, et **le reste du tour devient en lecture seule**
+  dès qu'une recherche a rendu un résultat (aucune écriture possible après).
+- Pas de transformation automatique en note (hors périmètre) ; le compte
+  `total_results` n'est jamais transmis au modèle.
+
 ### 9.6 Conservation des conversations
 
 - Les conversations des shades (tours, contexte reçu, actions, verdicts)
@@ -3902,6 +3932,35 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       code ;
     - pas de purge proposée à la désactivation du module (hors du périmètre
       de la fiche) ; « supprimer par shade » attend P2-09.
+28. Recherche dans les messages (P2-07) : choix pris au plus restrictif, à
+    valider —
+    - surface `shade` seulement (un membre a déjà la recherche de Discord) ;
+      module `shades` ;
+    - le demandeur doit **voir** le salon **et** y avoir « Voir les anciens
+      messages » ; un salon nommé par le modèle et interdit = même refus
+      qu'un salon inconnu (`search_channel`) ;
+    - messages de membres seulement (`author_type=user`) : bots, système et
+      webhooks (relais inter-serveurs) exclus ; jamais de salon NSFW ;
+    - **lecture seule pour le reste du tour** dès qu'une recherche rend un
+      résultat (un message piégé ne peut mener à aucune écriture, même
+      demandée ensuite par le membre dans le même tour) ;
+    - extrait remplacé par « [excerpt withheld …] » quand il ressemble à une
+      consigne (seuil `injection.READ_ONLY_THRESHOLD`) ;
+    - `private_content=True` : `action_runs` ne garde que la longueur des
+      extraits (l'effacement ne couvre pas cette table) ;
+    - quota en dur (50 appels Discord / serveur / jour, compteur Redis
+      propre) plutôt que `QuotaManager` du gateway (illimité tant qu'aucune
+      ligne `quota_limits` n'existe, et la recherche n'est pas un appel au
+      gateway, §5.3) ; Redis absent ou config Shades pas en mémoire = pas de
+      recherche ;
+    - `202` : pas d'attente dans le tour, la shade dit que l'index n'est pas
+      prêt ; retenu `retry_after` borné à 5-60 s ;
+    - cache de 120 s des résultats bruts (avant filtre) : un message supprimé
+      ou un membre désinscrit peut rester au plus 2 min dans Redis, jamais
+      montré à quelqu'un qui n'y a pas droit (le filtre et l'opt-out
+      repassent à chaque usage) ;
+    - fils : un résultat d'un fil que le cache de discord.py ne connaît pas
+      (archivé) est écarté (public inconnu = exclu).
 
 ## Références
 
@@ -3921,7 +3980,9 @@ Sources consultées pour le socle naturel (§3.2) et la sécurité (§7) :
 - Guides pratiques (non scientifiques) : [actmorehuman.com](https://www.actmorehuman.com/guides/humanize-llm-prompts)
 - Personnages et contournement : [arXiv 2312.03853](https://arxiv.org/abs/2312.03853)
 - Recherche Discord : [gist « Discord Search API for Bots » (janv. 2026)](https://gist.github.com/derwells/0575f28ba87fda8ec7d239b649e1c445),
-  [annonce d'un développeur Discord](https://x.com/advaithj1/status/2035139632405651947)
+  [annonce d'un développeur Discord](https://x.com/advaithj1/status/2035139632405651947),
+  [documentation officielle, *Search Guild Messages*](https://discord.com/developers/docs/resources/message#search-guild-messages)
+  (vérifiée en P2-07, 2026-12-10)
 - Sécurité LLM : OWASP Top 10 LLM 2025 (couverture : [CrowdStrike](https://www.crowdstrike.com/en-us/cybersecurity-101/artificial-intelligence/owasp-top-10-for-large-language-model-applications/)),
   [modération OpenAI](https://developers.openai.com/api/docs/guides/moderation)
 - Injection de prompt : [CaMeL, arXiv 2503.18813](https://arxiv.org/abs/2503.18813),

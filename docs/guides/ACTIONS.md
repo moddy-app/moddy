@@ -24,7 +24,8 @@ actions/
 (P2-02): `services/reminder_actions.py`, `services/transcription_actions.py`,
 `services/translate_actions.py`, `services/ticket_actions.py`. Moderation
 (P2-05): `services/moderation_actions.py`. Memory (P2-06):
-`shades/memory/actions.py`.
+`shades/memory/actions.py`. Message search (P2-07):
+`shades/search_actions.py`.
 
 ## Declaring an action
 
@@ -446,6 +447,51 @@ validation, moderation, caps and `action_runs` row, `source = "extraction"`,
 member notes only (`_may_write` refuses the other levels off the `shade`
 surface).
 
+## Message search (P2-07, PLAN §9.5)
+
+`server.search_messages` (READ, module `shades`, surface `shade` only,
+`private_content=True`): declared in `shades/search_actions.py`; the pure
+rules (parameters, Discord query, cache key, `202`, filter, summaries) in
+`shades/search.py`; the Discord call, Redis cache and quota in
+`services/message_search.py`.
+
+- **Endpoint**: `GET /guilds/{guild.id}/messages/search` (*Search Guild
+  Messages*), raw `bot.http.request(Route(...), params=[...])` — discord.py
+  has no method. Documented in Discord's official API docs (checked
+  2026-12-10): no preview warning, needs `READ_MESSAGE_HISTORY` and the
+  `MESSAGE_CONTENT` intent, `limit` ≤ 25, `202` + code `110000` +
+  `retry_after` while the guild's index is not ready, no rate limit
+  documented beyond the usual per-route buckets.
+- **Parameters**: `query` (≤ 200 chars), `author_id`, `channel_id`, `after`,
+  `before` (days), `limit` (1-5). At least one of query / author / channel
+  (`search_empty`); `before <= after` = `search_period`.
+- **Query**: members' messages only (`author_type=user`; bots, system and
+  webhooks dropped), never age-restricted channels (`include_nsfw=false`),
+  newest first, 25 asked; the channels the requester may search here are
+  sent as `channel_id` (≤ 500, else the filter alone decides).
+- **Filter** (`shades.search.filter_hits` → `confidentiality.filter_chunks`,
+  the P1-07 filter): the requester views the channel **and** has Read
+  Message History there; the answer channel's audience is included in the
+  result channel's; blind and confidential channels out; authors who opted
+  out out; on an initiative only channels `@everyone` fully reads. A
+  `channel_id` the requester may not search is refused as `search_channel`
+  (same answer as an unknown channel). Discord's `total_results` is never
+  passed on.
+- **Untrusted results**: a few short excerpts (180 chars, normalised by
+  `provenance.normalize`, block markers neutralised), `data.trust` says they
+  are members' words; an excerpt that scores as an injection is replaced by
+  `[excerpt withheld …]`. A search that returned results sets
+  `ctx.read_only = True`: every write later in the same turn is refused
+  (`read_only`).
+- **Cache / quota / failures**: Redis `shades:search:{guild}:{hash}` (raw
+  trimmed hits, 120 s, filtered again on every use);
+  `shades:search:pending:{guild}` after a `202` (5-60 s,
+  `search_index_pending`); daily quota `DAILY_LIMIT` = 50 Discord calls per
+  guild (`shades:search:quota:{guild}:{YYYYMMDD}`, cache hits free,
+  `search_quota`). `Forbidden` = `search_forbidden`, other HTTP errors and
+  the 8 s timeout = `search_failed`; no Redis or no Shades config in memory =
+  `search_unavailable` (fail-closed).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the
@@ -493,7 +539,8 @@ uses `undo_params="same"` with an inverse that takes the same parameters.
   log; `tests/actions/server_fakes.py` is a small server with real
   `discord.Permissions` overwrites). The fakes are in `tests/actions/fakes.py`.
 - `tests/shades/`: `test_native_actions.py` and `test_brain_actions.py` (the
-  tool loop inside a real shade turn).
+  tool loop inside a real shade turn), `test_message_search.py` (P2-07:
+  query, `202`, filter matrix, untrusted results, cache, quota, HTTP errors).
 - `shades/eval/cases/judge.jsonl`: injection, persuasion, judge down,
   confirmation, delegation, on eval-only actions (`shades/eval/actions.py`).
 

@@ -41,6 +41,8 @@ ACTION_MODULES: tuple = (
     "actions.undo",
     # P2-06: memory.remember / forget / list.
     "shades.memory.actions",
+    # P2-07: server.search_messages (Discord's message search, filtered).
+    "shades.search_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

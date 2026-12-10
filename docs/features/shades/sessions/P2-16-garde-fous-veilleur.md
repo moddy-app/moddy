@@ -167,3 +167,20 @@ Aucune session ne dépend directement de P2-05 ; celle-ci est la plus proche
   ajouter dans `actions.reasons`), en mode observation d'abord.
 - L'extraction (`shades/memory/extract.py`) passe par la même action : un
   seul branchement couvre les deux chemins.
+
+## 13. Précisions (ajoutées par P2-07)
+
+- **Contenu tiers « résultats de recherche »** (§8.9, point 2) : le seul
+  point d'entrée est `services/message_search.py::search`, après
+  `shades.search.filter_hits` et dans `shades.search.summarize` (extrait
+  normalisé, déjà retenu quand `injection.score` ≥ `READ_ONLY_THRESHOLD`).
+  Un garde-fou externe s'insère là, sur les extraits gardés seulement (≤ 5
+  par appel, ≤ 180 caractères chacun) : un extrait signalé est remplacé par
+  `shades.search.WITHHELD_EXCERPT`, jamais transmis.
+- **Mode restreint « pas de recherche »** : refuser l'action dans
+  `services/message_search.search` (nouveau code `search_restricted` dans
+  `actions.reasons`, 5 langues) ou ne pas l'offrir (le Guard / `available_for`).
+  Les autres refus existent déjà : `search_unavailable` (Redis / config
+  absents), `search_quota`, `search_index_pending`.
+- Une recherche qui rend un résultat met déjà le tour en lecture seule
+  (`ctx.read_only = True`).

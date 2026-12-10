@@ -275,7 +275,7 @@ session (avec le lien vers le compte rendu).
 | [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-04-actions-serveur.md) |
 | [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-05-moderation-automod.md) |
 | [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-06-memoire-structuree.md) |
-| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | à faire | |
+| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-07-recherche-messages.md) |
 | [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | à faire | |
 | [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | à faire | |
 | [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | à faire | |
