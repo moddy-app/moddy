@@ -351,10 +351,10 @@ def _tree(tel):
 
 def test_datadog_adapter_replays_the_tree_metadata_only():
     obs = FakeLLMObs()
-    exporter = DatadogExporter.from_env({"DD_API_KEY": "k", "DD_SITE": "datadoghq.eu"},
+    exporter = DatadogExporter.from_env({"DD_API_KEY": "k", "DD_SITE": "us5.datadoghq.com"},
                                         llmobs=obs)
     assert obs.enabled_with == {"agent_service": "moddy-shades", "agentless_enabled": True,
-                                "api_key": "k", "site": "datadoghq.eu",
+                                "api_key": "k", "site": "us5.datadoghq.com",
                                 "integrations_enabled": False, "service": "moddy",
                                 "env": "production"}
     tel = install(exporter)

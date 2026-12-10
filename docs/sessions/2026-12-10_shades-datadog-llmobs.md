@@ -82,7 +82,7 @@
 1. Deploy the `shades` branch (nothing is pushed yet).
 2. On Railway, set:
    - `SHADES_TELEMETRY=datadog`;
-   - `DD_API_KEY` (a Datadog API key of the EU org);
+   - `DD_API_KEY` (a Datadog API key of the US5 org);
    - `DD_SITE=datadoghq.eu`;
    - `DD_APM_TRACING_ENABLED=false`;
    - optionally, `SHADES_TELEMETRY_CONTENT_GUILD_IDS` for the test servers.
@@ -108,3 +108,20 @@
 - `llm` spans also carry the `total_tokens` metric.
 - Trap: Datadog dashboard queries rely on the ml_app being `moddy-shades`. If
   `DD_LLMOBS_ML_APP` changes, the dashboard shows nothing.
+
+## Correction: the Datadog org is US5, not EU
+
+The team's Datadog org is on **US5** (`us5.datadoghq.com`). The first setup
+assumed EU, so:
+
+- `scripts/set_datadog_key.sh` checked keys against `api.datadoghq.eu` and
+  refused every real key (HTTP 403). It now checks against
+  `api.us5.datadoghq.com`.
+- `DD_SITE` must be `us5.datadoghq.com` (docs and tests updated). The code
+  never hard-coded a site: it reads `DD_SITE`.
+- The dashboard `eeh-fcz-ugp` was created in an **EU** org (the one the
+  Datadog MCP of that session was connected to). Its definition is exported in
+  `docs/infra/datadog/shades-dashboard.json`, to import into the US5 org.
+  Then the `DATADOG_DASHBOARD_URL` secret of the Worker `moddy-datadog-gate`
+  must point to the new shared link (`p.us5.datadoghq.com/...`), and the EU
+  copy can be deleted.

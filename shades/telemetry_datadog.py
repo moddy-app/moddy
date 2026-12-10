@@ -8,7 +8,7 @@ and :func:`shades.telemetry.configure` falls back to no export.
 
 Configuration (Datadog's own variables, read by ``LLMObs.enable``):
 
-- ``DD_API_KEY``, ``DD_SITE`` (e.g. ``datadoghq.eu``);
+- ``DD_API_KEY``, ``DD_SITE`` (``us5.datadoghq.com`` for Moddy);
 - agentless mode: ``DD_LLMOBS_AGENTLESS_ENABLED=1`` (no Datadog agent on
   Railway);
 - ``DD_LLMOBS_ML_APP`` (default ``moddy-shades``);

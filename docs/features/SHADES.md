@@ -51,7 +51,7 @@ call it by name, mention it or reply to it, and it answers like a member would
 - **Telemetry**: one trace per turn through `shades/telemetry.py` (no-op by
   default). `SHADES_TELEMETRY=datadog` exports to Datadog LLM Observability
   (`ddtrace` 4.17.2, imported only then, ≈ 24 MB of RSS; set
-  `DD_API_KEY`, `DD_SITE=datadoghq.eu`, `DD_APM_TRACING_ENABLED=false`). The
+  `DD_API_KEY`, `DD_SITE=us5.datadoghq.com`, `DD_APM_TRACING_ENABLED=false`). The
   team dashboard is at https://datadog.moddy.app (Discord login). Metadata only, except on the servers listed in
   `SHADES_TELEMETRY_CONTENT_GUILD_IDS`, and never for a member who opted out.
 - **Counters**: `shades.*` in `bot.stats` ([STATS.md](../infra/STATS.md)).

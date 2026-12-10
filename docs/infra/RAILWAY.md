@@ -306,7 +306,7 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   `ddtrace==4.17.2` est dans `requirements.txt` (ajouté le 2026-12-10) mais
   **n'est importé qu'avec `SHADES_TELEMETRY=datadog`** : sans la variable, il
   ne coûte rien en RAM.
-- `DD_API_KEY` (clé d'API Datadog, **secret**), `DD_SITE=datadoghq.eu`,
+- `DD_API_KEY` (clé d'API Datadog, **secret**), `DD_SITE=us5.datadoghq.com`,
   `DD_LLMOBS_AGENTLESS_ENABLED` (défaut `1` : pas d'agent Datadog sur
   Railway), `DD_LLMOBS_ML_APP` (défaut `moddy-shades`, le nom que le tableau de
   bord filtre), `DD_SERVICE` (défaut `moddy`), `DD_ENV` (défaut
@@ -315,8 +315,12 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   Observability est utilisé ; sans cette variable, `ddtrace` essaie aussi
   d'envoyer des traces APM (refusées, bruit dans les logs). Aucune intégration
   automatique n'est activée (`integrations_enabled=False`).
-- Tableau de bord : « Moddy — Shades (LLM Observability) » (`eeh-fcz-ugp`,
-  organisation Datadog EU), ouvert à l'équipe sur `https://datadog.moddy.app`
+- Organisation Datadog de Moddy : **US5** (`us5.datadoghq.com`). Une clé
+  d'une autre région est refusée (HTTP 403).
+- Tableau de bord : « Moddy — Shades (LLM Observability) », définition dans
+  `docs/infra/datadog/shades-dashboard.json` (à importer dans l'organisation
+  US5 : *Dashboards → New → Import dashboard JSON*). La première version
+  (`eeh-fcz-ugp`) a été créée par erreur dans une organisation EU. Ouvert à l'équipe sur `https://datadog.moddy.app`
   (Cloudflare Access, connexion Discord ; le Worker `moddy-datadog-gate`
   redirige vers le lien public du tableau, gardé en secret
   `DATADOG_DASHBOARD_URL`).
