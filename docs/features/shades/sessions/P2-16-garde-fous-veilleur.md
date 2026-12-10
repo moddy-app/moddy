@@ -126,3 +126,29 @@ Chiffres de faux positifs par détecteur, coût mensuel estimé, seuils retenus.
   voir `shades/eval/cases/security.jsonl` `security-*-901…`. Un détecteur qui
   appelle un service externe doit être remplaçable dans le harnais
   (`shades/eval/harness.py::ModelSource`) pour rester déterministe en CI.
+
+## 11. Précisions (ajoutées par P2-05)
+
+Aucune session ne dépend directement de P2-05 ; celle-ci est la plus proche
+(signalement, anti-abus).
+
+- **Ce qui existe** (`docs/guides/ACTIONS.md` § Moderation,
+  `docs/features/AUTOMOD.md` §3bis) : `automod.review_message` soumet **un
+  message** à l'automod (examen isolé, la shade ne connaît pas le verdict) ;
+  ce n'est **pas** le signalement à l'équipe Moddy de P2-16 : ne pas les
+  fusionner. Le signalement P2-16 vise une *situation* (shade attaquée,
+  abus), vers l'équipe Moddy, pas une sanction sur le serveur.
+- **Anti-abus réutilisable** : `services/automod_review.py` montre le schéma
+  Redis fail-closed (dédoublonnage `SET NX`, limite par membre et par
+  fenêtre, compteur de rejets → suspension temporaire, clés
+  `shades:report:*`). Prendre un **préfixe distinct** (ex.
+  `shades:alert:*`) pour ne pas mélanger les compteurs.
+- **Signaux pour le veilleur** : `report_suspended` (un membre a perdu le
+  droit de signaler) et une rafale de `review: "joined"` sur un même message
+  sont des signaux d'abus utiles ; ils ne sont pas encore comptés dans
+  `shades.*` (`shades/metrics.py`).
+- **Ne jamais délégable** : une action que personne ne doit pouvoir
+  *demander* (ex. couper Shades sur un serveur) se déclare
+  `@action(..., delegable=False)` — refus simple, jamais de demande
+  d'autorisation, jamais proposée à qui n'a pas les droits.
+

@@ -141,6 +141,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `actions:undo:{run_id}` | Bot (`actions/undo.py`, P2-04) | One undo at a time per action run (`SET NX EX 300`): two clicks never recreate a role twice. Kept after a successful undo until it expires (the audit row is written in the background); released when the inverse is refused. Redis down = no undo (fail-closed) |
 | `shades:pins:own:{guild}:{channel}:{YYYYMMDD}` | Bot (`services/server_actions_impl.py`, P2-04) | Pins a shade made on its own in a channel today (`INCR`, TTL 2 days), capped by the server's `pins.max_per_channel_day`. Redis down = no pin on its own |
 | `shades:mass_mentions:{guild}:{channel}:{YYYYMMDD}` | Bot (`services/server_actions_impl.py`, P2-04) | `@everyone` / `@here` / role pings sent by a shade in a channel today (`INCR`, TTL 2 days), at most 3. Redis down = no mass mention |
+| `shades:report:msg:{guild}:{message}` / `shades:report:reporters:{guild}:{message}` | Bot (`services/automod_review.py`, P2-05) | A message a shade submitted to the automod: review state (`SET NX`, `pending` → `cleared` / `decided` / `skipped`, 24 h) and the set of reporters (24 h). Ten reports = one review |
+| `shades:report:rate:{guild}:{user}:{hour}` | Bot (P2-05) | Reports by a member this hour (`INCR`, TTL 2 h), at most 5 |
+| `shades:report:rejected:{guild}:{user}` / `shades:report:suspended:{guild}:{user}` | Bot (P2-05) | Rejected reports (cleared by the automod, 7 days); at 3, the member cannot report through a shade for 24 h. Redis down = no report (fail-closed) |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

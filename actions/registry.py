@@ -35,6 +35,9 @@ ACTION_MODULES: tuple = (
     # P2-04: server actions (channels, roles, overwrites, pins, announcements)
     # and the generic undo.
     "services.server_actions",
+    # P2-05: sanctions ordered by a moderator, and the report of a message
+    # to the automod (automod.review_message).
+    "services.moderation_actions",
     "actions.undo",
 )
 
@@ -79,7 +82,7 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            always_confirm: bool = False, guild_only: bool = True,
            private_content: bool = False, always_offer: bool = False,
            undo_params: str = "run", channel_param: Optional[str] = None,
-           risk_for=None):
+           risk_for=None, delegable: bool = True):
     """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
 
     def decorate(handler):
@@ -92,7 +95,7 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
             always_confirm=always_confirm, guild_only=guild_only,
             private_content=private_content, always_offer=always_offer,
             undo_params=undo_params, channel_param=channel_param, risk_for=risk_for,
-            handler=handler))
+            delegable=delegable, handler=handler))
         return handler
 
     return decorate

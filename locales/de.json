@@ -2410,7 +2410,10 @@
           "precedents_title": "Gelernte Präzedenzfälle",
           "precedents_hint": "Moddy lernt die Kultur deines Servers aus deinen Entscheidungen (Einsprüche, Annotationen in der Simulation).",
           "precedents_count": "{n} Präzedenzfall/-fälle gelernt",
-          "precedents": "Präzedenzfälle ansehen"
+          "precedents": "Präzedenzfälle ansehen",
+          "shades_title": "Meldungen durch die Shades",
+          "shades_hint": "Eine Shade kann eine Nachricht an den Automod übergeben, der sie allein nach deinen Regeln beurteilt. Die Shade entscheidet nie über eine Sanktion.",
+          "shades": "Von einer Shade übergebene Nachrichten prüfen"
         },
         "precedents": {
           "title": "Gelernte Präzedenzfälle",
@@ -7357,7 +7360,17 @@
       "undo_nothing": "Was die Aktion geändert hat, existiert nicht mehr: nichts rückgängig zu machen.",
       "undo_channel_used": "Dieser Kanal wurde schon benutzt (Nachrichten oder Kanäle darin): Rückgängig löscht ihn nicht.",
       "undo_role_used": "Mitglieder haben diese Rolle bereits: Rückgängig löscht sie nicht.",
-      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht."
+      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht.",
+      "sanction_case_failed": "Die Verwarnung konnte nicht gespeichert werden: Es wurde nichts getan.",
+      "sanction_admin": "Discord erlaubt es nicht, ein Mitglied mit Administratorrechten stummzuschalten.",
+      "not_banned": "Dieser Nutzer ist hier nicht gebannt.",
+      "review_unavailable": "Der Automod prüft auf diesem Server gerade keine Nachrichten.",
+      "review_disabled": "Dieser Server erlaubt den Shades nicht, Nachrichten an den Automod zu übergeben.",
+      "review_not_applicable": "Der Automod beurteilt diese Nachricht nicht (Autor oder Kanal ausgenommen oder kein Text).",
+      "report_message_missing": "Diese Nachricht wurde nicht gefunden.",
+      "report_unavailable": "Meldungen sind gerade nicht verfügbar.",
+      "report_suspended": "Zu viele deiner Meldungen wurden abgelehnt: Du kannst {hours} Std. lang nicht über eine Shade melden.",
+      "report_limit": "Höchstens {max} Meldungen pro Stunde."
     },
     "slash": {
       "done": "Erledigt",
@@ -7602,6 +7615,28 @@
     "undo_notes": {
       "messages_lost": "Die alten Nachrichten des Kanals können nicht wiederhergestellt werden.",
       "role_new_id": "Die Rolle hat eine neue ID: Einstellungen, die auf die alte zeigten, müssen neu gesetzt werden."
+    },
+    "moderation": {
+      "warn": {
+        "description": "Ein Mitglied verwarnen: legt einen Verwarnungsfall an und informiert es per DM. Nur auf ausdrückliche Anweisung eines Moderators."
+      },
+      "timeout": {
+        "description": "Ein Mitglied für einige Minuten stummschalten (max. 28 Tage), als Fall erfasst. Nur auf ausdrückliche Anweisung eines Moderators."
+      },
+      "kick": {
+        "description": "Ein Mitglied vom Server werfen. Nur auf ausdrückliche Anweisung eines Moderators; immer bestätigt."
+      },
+      "ban": {
+        "description": "Ein Mitglied vom Server bannen, als Fall erfasst. Nur auf ausdrückliche Anweisung eines Moderators; immer bestätigt."
+      },
+      "unban": {
+        "description": "Den Bann eines Nutzers auf diesem Server aufheben (sein Bannfall wird widerrufen). Nur auf ausdrückliche Anweisung eines Moderators."
+      }
+    },
+    "automod": {
+      "review_message": {
+        "description": "Eine Nachricht an den Automod übergeben, wenn sie gegen die Serverregeln zu verstoßen scheint oder ein Mitglied sie meldet. Die Shade entscheidet nichts: Der Automod beurteilt die Nachricht allein."
+      }
     }
   }
 }

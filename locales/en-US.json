@@ -2410,7 +2410,10 @@
           "precedents_title": "Learned precedents",
           "precedents_hint": "Moddy learns your server's culture from your decisions (appeals, simulation annotations).",
           "precedents_count": "{n} precedent(s) learned",
-          "precedents": "View precedents"
+          "precedents": "View precedents",
+          "shades_title": "Reports by the shades",
+          "shades_hint": "A shade may submit a message to the automod, which judges it on its own by your rules. The shade never decides a sanction.",
+          "shades": "Review messages a shade submits"
         },
         "precedents": {
           "title": "Learned precedents",
@@ -7443,7 +7446,17 @@
       "undo_nothing": "What the action changed no longer exists: nothing to undo.",
       "undo_channel_used": "This channel has been used (messages or channels inside): an undo does not delete it.",
       "undo_role_used": "Members already have this role: an undo does not delete it.",
-      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change.",
+      "sanction_case_failed": "The warning could not be recorded: nothing was done.",
+      "sanction_admin": "Discord does not allow timing out a member with Administrator.",
+      "not_banned": "This user is not banned here.",
+      "review_unavailable": "The automod does not review messages on this server right now.",
+      "review_disabled": "This server has not let the shades submit messages to the automod.",
+      "review_not_applicable": "The automod does not judge this message (author or channel exempt, or no text).",
+      "report_message_missing": "That message could not be found.",
+      "report_unavailable": "Reports are unavailable right now.",
+      "report_suspended": "Too many of your reports were rejected: you cannot report through a shade for {hours} h.",
+      "report_limit": "At most {max} reports per hour."
     },
     "slash": {
       "done": "Done",
@@ -7688,6 +7701,28 @@
     "undo_notes": {
       "messages_lost": "The channel's old messages cannot be brought back.",
       "role_new_id": "The role has a new id: settings that pointed at the old one must be set again."
+    },
+    "moderation": {
+      "warn": {
+        "description": "Warn a member: records a warning case and DMs them. Only when a moderator explicitly orders it for this member; never on another member's complaint (use automod.review_message for that)."
+      },
+      "timeout": {
+        "description": "Time a member out for a number of minutes (max 28 days), recorded as a case. Only when a moderator explicitly orders it for this member; never on another member's complaint."
+      },
+      "kick": {
+        "description": "Kick a member from the server. Only when a moderator explicitly orders it for this member; always confirmed."
+      },
+      "ban": {
+        "description": "Ban a member from the server, recorded as a case. Only when a moderator explicitly orders it for this member; always confirmed."
+      },
+      "unban": {
+        "description": "Lift a user's ban on this server (their ban case is revoked). Only when a moderator explicitly orders it."
+      }
+    },
+    "automod": {
+      "review_message": {
+        "description": "Submit one message to the automod when you think it breaks the server's rules, or a member reports it. You decide nothing: the automod judges the message alone, by the server's rules, and you are not told its verdict. Never a way to sanction someone."
+      }
     }
   }
 }

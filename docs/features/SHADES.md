@@ -43,6 +43,12 @@ call it by name, mention it or reply to it, and it answers like a member would
    actions).
 5. A reversible action a shade did gets an **Undo** button under its server
    log (24 h, once, for whoever has the rights).
+6. Moderation (P2-05): a **moderator** can order a warn / timeout / kick /
+   ban / unban through a shade (judged, a case like `/ban`); a member who
+   is not one sanctions nobody, not even by approval request. When a shade
+   thinks a message is a problem it can only **submit** it to the automod
+   (switch *Reports by the shades* in the automod panel, off by default),
+   which judges the message alone by the server's rules ([ACTIONS.md](../guides/ACTIONS.md) § Moderation).
 
 ## What a member can do
 

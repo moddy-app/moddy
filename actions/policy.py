@@ -151,6 +151,8 @@ def can_delegate(spec: ActionSpec, ctx: ActionContext) -> bool:
     """An approval request may replace a ``member_perms`` refusal (§7.7)."""
     if not guarded(ctx) or not spec.writes or ctx.actor.id is None:
         return False
+    if not spec.delegable:
+        return False
     if ctx.on_pending is None or ctx.read_only:
         return False
     settings = settings_of(ctx)

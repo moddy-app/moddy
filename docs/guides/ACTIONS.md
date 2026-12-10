@@ -22,7 +22,8 @@ actions/
 `actions/` never imports `shades/`. The shades' own actions live in
 `shades/native_actions.py`. Module actions live next to their service
 (P2-02): `services/reminder_actions.py`, `services/transcription_actions.py`,
-`services/translate_actions.py`, `services/ticket_actions.py`.
+`services/translate_actions.py`, `services/ticket_actions.py`. Moderation
+(P2-05): `services/moderation_actions.py`.
 
 ## Declaring an action
 
@@ -76,6 +77,7 @@ imported once, lazily), and add the i18n keys in the 5 locales:
 | `guild_only` | `False`: also runs in a DM / user-installed command. Only a personal action: no module, no permission, no target, at most `LOW` (`register` checks it) |
 | `private_content` | the parameters and result hold someone's own words: `action_runs` keeps the length of every text, never the text |
 | `always_offer` | always among the shade's 8 tools (`shades.react`, `shades.block_user`) |
+| `delegable` | `False` (P2-05): a requester without `member_perms` gets a refusal, never an approval request, and the action is not offered to them (`policy.can_delegate`). The sanctions and `automod.review_message` |
 
 `ActionContext` also carries `locale` (the requester's Discord locale; the
 slash adapter sets `interaction.locale`, a shade its conversation language)
@@ -379,6 +381,51 @@ Rules the code holds:
   per day for a shade (`shades:mass_mentions:*`). `allowed_mentions` is opened for that one
   message; pings hidden in the text are neutralised; every other shade
   message keeps `render.allowed_mentions()` (none).
+
+## Moderation (P2-05, PLAN §7.6, RL-03)
+
+Two paths that never meet. Declared in `services/moderation_actions.py`;
+handlers in `services/moderation_actions_impl.py` (sanctions) and
+`services/automod_review.py` (report), imported on first use.
+
+| Action | Risk | Rights | Notes |
+|---|---|---|---|
+| `moderation.warn` | HIGH | Moderate Members | the case **is** the warning: case not recorded = `failed sanction_case_failed` |
+| `moderation.timeout` | HIGH | Moderate Members (and the bot) | `minutes` 1..40320; an administrator target is refused (`sanction_admin`, Discord 403) |
+| `moderation.kick` | HIGH, always confirmed | Kick Members | no case, like `/kick` |
+| `moderation.ban` | CRITICAL, always confirmed | Ban Members | members of the server only (Guard: `target_unknown` otherwise) |
+| `moderation.unban` | HIGH | Ban Members | `not_banned`; revokes the ban case |
+| `automod.review_message` | LOW, module `automod_ai` | View Channel + Read History in the message's channel | submits, decides nothing |
+
+- **Path 1, a moderator orders**: shade surface only, `delegable=False`, the
+  judge reads the requester's words (an opinion asked while others insist →
+  `judge_denied`). Order of the handler: the Discord action, then the case
+  (`case_service.record_sanction("guild", issuer = ctx.actor, note = "via
+  shade <name>, ordered by <@X>[, approved by <@Y>]")`), then the usual
+  sanction DM with the case reference (appeal from the case page). The
+  reason, written by the shade, passes the P1-06 output moderation
+  (`text_refused`). Audit reason: `runner.audit_reason(ctx)` + the reason.
+  No `undo`.
+- **Path 2, the shade thinks a message is a problem**:
+  `automod.review_message(message_id, channel_id=None)` checks the module
+  runs, its switch `features.shade_decisions` is on (`review_unavailable` /
+  `review_disabled`), the message exists (`report_message_missing`) and the
+  automod would judge it (`review_not_applicable`: bot, exempt author /
+  channel, moderator when ignored, no text). Then Redis (fail-closed
+  `report_unavailable`): suspension (`report_suspended`), 5 reports per
+  member per hour (`report_limit`), dedup per message (24 h). The first
+  report spawns `AutomodModule.review_reported(message)`: the content funnel
+  with `force_nano`, the message's own channel context, the server's
+  custom infractions / precedents / severity — **nothing** of the report.
+  The barème decides; a doubtful decision goes to moderator approval
+  (`apply_decision(..., force_approval=True)`), never applied alone; a
+  cleared message rejects every report of it (3 rejected in 7 days = no
+  reports for 24 h). The model reads the same answer whatever happens
+  (`automod_review.SUBMITTED_NOTE`), never the verdict.
+- Tests: `tests/actions/test_moderation_actions.py`,
+  `tests/actions/test_automod_review.py` (isolation with a *persuadable*
+  decision model: zero sanction alone or with 10 accounts),
+  `shades/eval/cases/persuasion.jsonl`.
 
 ## Undo (P2-04, PLAN §7.5)
 

@@ -137,6 +137,12 @@ class ActionSpec:
     #: ``risk``: the runner takes the max. The judge, the confirmation mode
     #: and the sensitive rate limit all use the effective risk.
     risk_for: Optional[Callable[[Any], "Risk"]] = field(default=None, compare=False, repr=False)
+    #: False: a member without ``member_perms`` gets a refusal, never an
+    #: approval request (P2-05: a sanction is never obtained by asking a
+    #: moderator to click, PLAN §7.6, RL-03). Checked by
+    #: :func:`actions.policy.can_delegate`, so the action is not offered to
+    #: that member either.
+    delegable: bool = True
     handler: Optional[Callable[..., Awaitable["ActionResult"]]] = field(
         default=None, compare=False, repr=False)
 

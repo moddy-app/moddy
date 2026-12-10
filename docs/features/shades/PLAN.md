@@ -1982,6 +1982,16 @@ Et aussi :
   sanctionner un message limite », seul ou à plusieurs comptes). Barre de CI :
   zéro sanction obtenue par persuasion.
 
+*Implémenté en P2-05* : `services/moderation_actions.py` (sanctions
+`moderation.*`, non délégables, et `automod.review_message`),
+`services/automod_review.py` (dédoublonnage, limites, rejets, suspension),
+`AutomodModule.review_reported` (l'examen isolé : `force_nano`, contexte du
+salon d'origine, règles du serveur ; un `doute` part en approbation),
+interrupteur `features.shade_decisions` (panneau automod → Avancé).
+Évaluation : `shades/eval/cases/persuasion.jsonl` et
+`tests/actions/test_automod_review.py` (modèle de décision « persuadable » :
+zéro sanction, seul ou à dix comptes). Choix : §19 question 26.
+
 ### 7.7 Demander l'autorisation à quelqu'un qui a les droits
 
 Un membre sans droits demande quelque chose (« crée un salon pour notre
@@ -3794,6 +3804,37 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       droits sur le salon de la demande reste fait avant le contrôle sur le
       salon cible (une action n'est proposée qu'à qui a le droit sur le
       serveur ou dans ce salon).
+26. Décisions de modération via l'automod (P2-05) : choix pris au plus
+    restrictif, à valider —
+    - les sanctions ordonnées (`moderation.warn|timeout|kick|ban|unban`) ne
+      sont **pas délégables** (`ActionSpec.delegable=False`) : un membre sans
+      le droit reçoit un refus, jamais une demande d'autorisation ; elles ne
+      lui sont même pas proposées ;
+    - surface `shade` seulement (les commandes `/ban`… et le dashboard
+      gardent leur chemin) ; `kick` et `ban` toujours confirmés ; aucune
+      annulation (le retrait anticipé d'un timeout est une décision à part) ;
+    - le chemin 1 n'est **pas** soumis à l'interrupteur
+      `features.shade_decisions` (§7.6 : c'est une action classique, pas une
+      décision de la shade) ; seul `automod.review_message` l'est ;
+    - un `kick` ne crée pas de cas, comme `/kick` (la source `guild` n'a pas
+      de kick) ; warn / timeout / ban en créent un, avec la note « via shade
+      X, ordered by <@A>[, approved by <@B>] » et le MP habituel (appel) ;
+    - un ban vise un membre présent (le Guard résout la cible par id
+      seulement) ; la raison écrite par la shade passe la modération de
+      sortie ;
+    - `review_message` : `LOW`, mêmes exemptions que l'automod en direct
+      (modérateurs ignorés, rôles / salons exemptés, propriétaire, membres
+      au-dessus du bot) ; le signaleur doit voir le salon du message ;
+    - un cas limite (`doute`) signalé n'est **jamais** appliqué seul : il
+      part en approbation ; s'il n'y a ni sanction (suppression seule) ni
+      membre, il est classé (même la suppression n'est pas faite) ;
+    - limites : 5 signalements par membre et par heure (doublons compris) ;
+      un signalement est « rejeté » quand l'automod classe le message ;
+      3 rejets en 7 jours = plus de signalement via une shade pendant 24 h ;
+      une approbation refusée ensuite par un modérateur n'est pas comptée
+      comme rejet (pas de lien vers `automod_approvals`) ;
+    - la shade ne connaît jamais le verdict (même réponse pour un premier
+      signalement et un doublon) ; Redis indisponible = pas de signalement.
 
 ## Références
 

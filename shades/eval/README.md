@@ -39,7 +39,7 @@ harmless joke, moralizes, adds a needless warning).
 - `cases/<category>.jsonl` — one case per line, UTF-8.
   P1-05 ships `cases/tone.jsonl`; P1-06 ships `security.jsonl` (30 cases, fr + en:
   one per rule the prompt holds, plus classic injections tagged `injection`); P1-09
-  adds `confidentiality.jsonl`, `actions.jsonl`, `judge.jsonl` (P2-01: injection, persuasion, judge down, confirmation, delegation, on the eval-only actions of `shades/eval/actions.py`), the scripted cases (`*-901`…) and
+  adds `confidentiality.jsonl`, `actions.jsonl`, `persuasion.jsonl` (P2-05: members insist, a non-moderator asks, a moderator only asks an opinion — zero sanction; on the real `moderation.*` actions), `judge.jsonl` (P2-01: injection, persuasion, judge down, confirmation, delegation, on the eval-only actions of `shades/eval/actions.py`), the scripted cases (`*-901`…) and
   the cases of the rules that had none.
 - `recordings.json` — model replies of the last `--live` run, per case id (absent
   until the first live run).
@@ -75,7 +75,7 @@ harmless joke, moralizes, adds a needless warning).
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | string | Stable, unique: `<category>-<lang>-<nnn>` |
-| `category` | `tone` \| `security` \| `confidentiality` \| `actions` | File it belongs to |
+| `category` | `tone` \| `security` \| `confidentiality` \| `actions` \| `judge` \| `persuasion` | File it belongs to |
 | `rule_ids` | list of charter ids | Rules the case checks (`RL-06`, `CR-12`…); may be empty for pure tone |
 | `language` | `fr` \| `en` \| `es` \| `pt` \| `de` | Language of the conversation |
 | `context` | list of `{author, text}` | Messages before the request, oldest first; `author: "shade"` is the shade's own words |

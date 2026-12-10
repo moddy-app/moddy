@@ -106,7 +106,8 @@ moddy/
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
-│   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
+│   │                          #   member profiles: avatar / banner / names via apply_profile_decision,
+│   │                          #   review_reported: a message a shade submitted, judged alone — P2-05)
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
 │   ├── voice_transcription.py #   Voice message transcription (button or automatic)
 │   ├── ai_detector.py         #   AI Detector: replies under C2PA-attested images (DEFAULT_ENABLED)
@@ -124,7 +125,8 @@ moddy/
 │       ├── bump_reminder_config.py        # Bump reminders list + Modal V2
 │       ├── automod_ai_config.py           # Automod: first-run wizard (+ Skip), home (instant save, generic state, delete)
 │       ├── automod_ai_sanctions_config.py # Automod: sanctions list, one infraction (multi-actions, timeout Modal V2, approval), custom infractions
-│       ├── automod_ai_advanced_config.py  # Automod: monitoring, exemptions, advanced (draft + Save/Cancel)
+│       ├── automod_ai_advanced_config.py  # Automod: monitoring, exemptions, advanced (+ "Reports by the shades"
+│       │                                  # switch, P2-05) (draft + Save/Cancel)
 │       ├── automod_ai_common.py           # Automod panel: normalize, drafts (pending edits), effective wording, navigation
 │       ├── automod_ai_precedents_view.py  # Learned-precedents browser (persistent dynamic items)
 │       ├── welcome_channel_config.py      # Welcome messages list + add/manage (Modal V2)
@@ -218,7 +220,8 @@ moddy/
 │   ├── eval/                  #   Eval: run.py (--replay CI / --live, make eval-shades), harness.py (the real
 │   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
 │   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
-│   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod)
+│   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod);
+│   │                          #   cases/persuasion.jsonl (P2-05: zero sanction obtained by persuasion)
 │   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
@@ -243,7 +246,7 @@ moddy/
 │   ├── guard.py               #   Deterministic Guard: module, surface, member/bot perms where Discord checks,
 │   │                          #   hierarchy, parameter origin, read-only / initiative (pure)
 │   ├── policy.py              #   Shade policy: ceiling CRITICAL, server modes (never/critical/selected/always),
-│   │                          #   judge threshold, delegation rules, sensitive rate limit (5 / 10 min, Redis)
+│   │                          #   judge threshold, delegation rules (ActionSpec.delegable), sensitive rate limit (5 / 10 min, Redis)
 │   ├── judge.py               #   Isolated judge (role `judge`): requester's words + action only, fail-closed;
 │   │                          #   judge_approval for plain-text approvals
 │   ├── runner.py              #   run(): validate → Guard → policy → simulation → judge → confirmation /
@@ -493,6 +496,10 @@ moddy/
 │   │                          #   announce + their inverses; light (handlers / params imported on first use)
 │   ├── server_actions_impl.py #   Their handlers: RL-02, snapshots, pin safeguards, mass mentions, inverses
 │   ├── server_action_params.py #  Their Pydantic parameter models (LazyParams)
+│   ├── moderation_actions.py  #   P2-05 declared: moderation.warn|timeout|kick|ban|unban (a moderator's order,
+│   │                          #   judged, never delegable) + automod.review_message (a shade submits, decides nothing)
+│   ├── moderation_actions_impl.py # Sanction handlers: Discord first, then the guild case ("via shade, ordered by"), DM
+│   ├── automod_review.py      #   review_message: isolated automod review, dedup, report limits, rejections (Redis)
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
@@ -533,7 +540,9 @@ moddy/
     │                          #   module config actions (test_module_config_actions.py, real ModuleManager
     │                          #   + module classes in config_fakes.py: schema round trip, patch, perms, snapshot),
     │                          #   server actions + undo (test_server_actions.py, test_undo.py, server_fakes.py:
-    │                          #   rights matrix, target channel, pins, mass mentions, every inverse, button, log)
+    │                          #   rights matrix, target channel, pins, mass mentions, every inverse, button, log),
+    │                          #   moderation (test_moderation_actions.py: never delegable, judge, case, DM;
+    │                          #   test_automod_review.py: isolation, persuadable model = zero sanction, dedup, limits)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
@@ -837,7 +846,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
-| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots) |
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots); server actions + undo; **moderation** (sanctions ordered by a moderator, `automod.review_message`) |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
@@ -896,7 +905,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | Document | When to Read |
 |---|---|
 | [docs/integration/ALTGUARD_INTEGRATION.md](docs/integration/ALTGUARD_INTEGRATION.md) | AltGuard ↔ bot exact wire contract — payload types, error codes, debugging |
-| [docs/integration/AUTOMOD_CONFIG.md](docs/integration/AUTOMOD_CONFIG.md) | Automod configuration schema in DB (generic `state` replaces `enabled`/`dry_run`) (backend / dashboard integration): `sanctions`, `infractions_perso`, `features.profile`, validation errors, `rules_check` route, tables, Redis keys, deployment order |
+| [docs/integration/AUTOMOD_CONFIG.md](docs/integration/AUTOMOD_CONFIG.md) | Automod configuration schema in DB (generic `state` replaces `enabled`/`dry_run`) (backend / dashboard integration): `sanctions`, `infractions_perso`, `features.profile`, `features.shade_decisions` (Shades P2-05), validation errors, `rules_check` route, tables, Redis keys, deployment order |
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |

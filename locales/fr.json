@@ -2409,7 +2409,10 @@
           "precedents_title": "Précédents appris",
           "precedents_hint": "Moddy apprend la culture de ton serveur à partir de tes décisions (appels, annotations en simulation).",
           "precedents_count": "{n} précédent(s) appris",
-          "precedents": "Voir les précédents"
+          "precedents": "Voir les précédents",
+          "shades_title": "Signalements par les shades",
+          "shades_hint": "Une shade peut soumettre un message à l'automod, qui le juge seul selon tes règles. La shade ne décide jamais d'une sanction.",
+          "shades": "Examiner les messages soumis par une shade"
         },
         "precedents": {
           "title": "Précédents appris",
@@ -7442,7 +7445,17 @@
       "undo_nothing": "Ce que l'action avait changé n'existe plus : rien à annuler.",
       "undo_channel_used": "Ce salon a déjà servi (messages ou salons dedans) : il n'est pas supprimé par une annulation.",
       "undo_role_used": "Des membres ont déjà ce rôle : il n'est pas supprimé par une annulation.",
-      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement."
+      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement.",
+      "sanction_case_failed": "L'avertissement n'a pas pu être enregistré : rien n'a été fait.",
+      "sanction_admin": "Discord ne permet pas d'exclure temporairement un membre administrateur.",
+      "not_banned": "Cet utilisateur n'est pas banni ici.",
+      "review_unavailable": "L'automod n'examine pas les messages sur ce serveur en ce moment.",
+      "review_disabled": "Ce serveur n'a pas autorisé les shades à soumettre des messages à l'automod.",
+      "review_not_applicable": "L'automod ne juge pas ce message (auteur ou salon exempté, ou pas de texte).",
+      "report_message_missing": "Ce message est introuvable.",
+      "report_unavailable": "Les signalements sont indisponibles pour le moment.",
+      "report_suspended": "Trop de tes signalements ont été rejetés : tu ne peux plus signaler via une shade pendant {hours} h.",
+      "report_limit": "{max} signalements par heure au maximum."
     },
     "slash": {
       "done": "C'est fait",
@@ -7687,6 +7700,28 @@
     "undo_notes": {
       "messages_lost": "Les anciens messages du salon ne peuvent pas être récupérés.",
       "role_new_id": "Le rôle a un nouvel identifiant : les réglages qui visaient l'ancien sont à refaire."
+    },
+    "moderation": {
+      "warn": {
+        "description": "Avertir un membre : enregistre un cas d'avertissement et le prévient en MP. Seulement sur l'ordre explicite d'un modérateur."
+      },
+      "timeout": {
+        "description": "Exclure temporairement un membre pendant un nombre de minutes (28 jours au plus), tracé en cas. Seulement sur l'ordre explicite d'un modérateur."
+      },
+      "kick": {
+        "description": "Expulser un membre du serveur. Seulement sur l'ordre explicite d'un modérateur ; toujours confirmé."
+      },
+      "ban": {
+        "description": "Bannir un membre du serveur, tracé en cas. Seulement sur l'ordre explicite d'un modérateur ; toujours confirmé."
+      },
+      "unban": {
+        "description": "Lever le bannissement d'un utilisateur sur ce serveur (son cas de bannissement est révoqué). Seulement sur l'ordre explicite d'un modérateur."
+      }
+    },
+    "automod": {
+      "review_message": {
+        "description": "Soumettre un message à l'automod quand il semble enfreindre les règles du serveur ou qu'un membre le signale. La shade ne décide rien : l'automod juge le message seul."
+      }
     }
   }
 }

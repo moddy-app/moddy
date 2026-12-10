@@ -154,6 +154,14 @@ welcome text).
 The dashboard may show these rows but must not resolve them: the bot re-runs
 the Guard for whoever approves, and the card in Discord is the only way in.
 
+**Moderation (P2-05).** `action_runs` also holds `moderation.warn|timeout|
+kick|ban|unban` (a moderator's order, judged, `kick`/`ban` always
+confirmed, never delegable) and `automod.review_message` (a report; the
+row's `done.review` is `started` or `joined`, never a verdict). The
+sanction itself is a guild case (`note` = "via shade X, ordered by <@A>").
+The automod switch is `guilds.data.modules.automod.features.shade_decisions`
+(`docs/integration/AUTOMOD_CONFIG.md`).
+
 **Server actions and undo (P2-04).** Shades (and humans, through the same
 actions) now run `channels.*`, `roles.*`, `messages.pin|unpin` and
 `messages.announce` (list and risks: `docs/guides/ACTIONS.md` § Server
@@ -206,7 +214,9 @@ conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
 (5 sensitive shade actions per 10 min); since P2-04 `actions:undo:{run_id}`
 (one undo at a time, 5 min), `shades:pins:own:{guild}:{channel}:{YYYYMMDD}`
 (pins on its own, 2 days) and `shades:mass_mentions:{guild}:{channel}:{YYYYMMDD}`
-(mass mentions by a shade, 2 days). The ring and the conversations hold
+(mass mentions by a shade, 2 days); since P2-05 `shades:report:*` (reports
+to the automod: per-message review state and reporters, per-member rate,
+rejections, suspension — `docs/integration/REDIS_COMMUNICATION.md`). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05

@@ -2410,7 +2410,10 @@
           "precedents_title": "Precedentes aprendidos",
           "precedents_hint": "Moddy aprende la cultura de tu servidor a partir de tus decisiones (apelaciones, anotaciones en simulación).",
           "precedents_count": "{n} precedente(s) aprendido(s)",
-          "precedents": "Ver precedentes"
+          "precedents": "Ver precedentes",
+          "shades_title": "Denuncias de las shades",
+          "shades_hint": "Una shade puede enviar un mensaje al automod, que lo juzga solo según tus reglas. La shade nunca decide una sanción.",
+          "shades": "Revisar los mensajes que envía una shade"
         },
         "precedents": {
           "title": "Precedentes aprendidos",
@@ -7357,7 +7360,17 @@
       "undo_nothing": "Lo que cambió la acción ya no existe: nada que deshacer.",
       "undo_channel_used": "Este canal ya se usó (mensajes o canales dentro): deshacer no lo elimina.",
       "undo_role_used": "Algunos miembros ya tienen este rol: deshacer no lo elimina.",
-      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio."
+      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio.",
+      "sanction_case_failed": "No se pudo registrar la advertencia: no se hizo nada.",
+      "sanction_admin": "Discord no permite aislar a un miembro con Administrador.",
+      "not_banned": "Este usuario no está baneado aquí.",
+      "review_unavailable": "El automod no revisa mensajes en este servidor ahora mismo.",
+      "review_disabled": "Este servidor no permite que las shades envíen mensajes al automod.",
+      "review_not_applicable": "El automod no juzga este mensaje (autor o canal exento, o sin texto).",
+      "report_message_missing": "No se encontró ese mensaje.",
+      "report_unavailable": "Las denuncias no están disponibles ahora mismo.",
+      "report_suspended": "Se rechazaron demasiadas de tus denuncias: no puedes denunciar a través de una shade durante {hours} h.",
+      "report_limit": "Como máximo {max} denuncias por hora."
     },
     "slash": {
       "done": "Hecho",
@@ -7602,6 +7615,28 @@
     "undo_notes": {
       "messages_lost": "Los mensajes antiguos del canal no se pueden recuperar.",
       "role_new_id": "El rol tiene un nuevo id: hay que rehacer los ajustes que apuntaban al antiguo."
+    },
+    "moderation": {
+      "warn": {
+        "description": "Advertir a un miembro: registra un caso de advertencia y le avisa por MD. Solo por orden explícita de un moderador."
+      },
+      "timeout": {
+        "description": "Aislar temporalmente a un miembro durante unos minutos (máx. 28 días), registrado como caso. Solo por orden explícita de un moderador."
+      },
+      "kick": {
+        "description": "Expulsar a un miembro del servidor. Solo por orden explícita de un moderador; siempre confirmado."
+      },
+      "ban": {
+        "description": "Banear a un miembro del servidor, registrado como caso. Solo por orden explícita de un moderador; siempre confirmado."
+      },
+      "unban": {
+        "description": "Levantar el baneo de un usuario en este servidor (su caso se revoca). Solo por orden explícita de un moderador."
+      }
+    },
+    "automod": {
+      "review_message": {
+        "description": "Enviar un mensaje al automod cuando parece romper las reglas del servidor o un miembro lo denuncia. La shade no decide nada: el automod juzga el mensaje solo."
+      }
     }
   }
 }
