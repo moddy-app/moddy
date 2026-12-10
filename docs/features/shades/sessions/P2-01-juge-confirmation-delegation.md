@@ -110,3 +110,32 @@ rendu + tableau d'avancement.
 
 L'API pour qu'une action déclare « toujours confirmer » ; comment P2-10
 déplacera les demandes vers le salon staff.
+
+## 10. Précisions (ajoutées par P1-08)
+
+- **Où brancher la nouvelle politique et le juge** : `actions/runner.py::_run`
+  appelle, dans l'ordre, `guard.check(spec, ctx, params)` puis
+  `policy.decide(spec, ctx) -> Optional[ActionResult]` (None = exécuter).
+  Remplacer `actions/policy.py::decide` (aujourd'hui : refus au-dessus de
+  `SHADES_MAX_RISK = Risk.LOW` pour la surface `shade`) ; le juge se place
+  entre les deux (il reçoit `ctx.request_text` = les seuls mots du demandeur,
+  `spec`, `params`). Le plafond des outils proposés vient de
+  `policy.max_risk_for(ctx.actor.group)` (utilisé par
+  `actions/adapters/ai_tools.py::tools_for`) : le relever en même temps.
+- **Origine des paramètres** : aujourd'hui `foreign_param` est un **refus**
+  (`actions/guard.py::check_params`, `ActionResult.manipulation = True`) ; la
+  confirmation prévue (§8.4 e) remplace ce refus. Le service compte la
+  manipulation contre le demandeur (`native_actions.TurnState.guard_manipulation`
+  → `Signals.guard_manipulation`).
+- **Colonnes à ajouter à `action_runs`** (`db/base.py::_init_shades_tables`,
+  `ADD COLUMN IF NOT EXISTS`) : verdict du juge, confirmation demandée /
+  donnée (par qui, quand), délégation (qui a autorisé), et l'écrire dans
+  `actions/runner.py::_audit` (dict `row`) + `db/repositories/actions.py::insert_run`.
+  `turn_id` est un **TEXT** (identifiant de corrélation du tour), pas un
+  `BIGINT`.
+- **Limite de débit par demandeur** (§7.2 « pas 40 bans en une minute ») :
+  absente en partie 1 ; à mettre dans le Guard ou la politique.
+- Le bouton **Annuler** (`undo`) : `ActionSpec.undo` existe, rien ne s'en sert.
+- Un tour sans demandeur : `ActionContext.initiative` (acteur `shade` sans
+  `id`) ; seules les actions `initiative=True` écrivent
+  (`shades.block_user`, qui refuse lui-même sans demandeur en partie 1).

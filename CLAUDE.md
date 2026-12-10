@@ -220,8 +220,20 @@ moddy/
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
 │   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
 │   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
+│   ├── native_actions.py      #   Shade actions (P1-08, all LOW): shades.react, privacy.opt_out,
+│   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
 │   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │                              #   gateway_check (AI calls refused for a suspended guild)
+│
+├── actions/                   # One declaration, every surface (human / shade / dashboard) — docs/guides/ACTIONS.md
+│   ├── spec.py                #   Risk, ActionSpec, Actor, ActionContext, ActionResult (never imports shades/)
+│   ├── registry.py            #   @action, explicit ACTION_MODULES, available_for (filtered tools), select_relevant
+│   ├── guard.py               #   Deterministic Guard: module, surface, member/bot perms where Discord checks,
+│   │                          #   hierarchy, parameter origin, read-only / initiative (pure)
+│   ├── policy.py              #   Part 1 policy: SHADES_MAX_RISK = LOW (P2-01 replaces decide())
+│   ├── runner.py              #   run(): validate → Guard → policy → simulation → handler → action_runs + log
+│   ├── builtin.py             #   server.info, modules.status (READ)
+│   └── adapters/              #   ai_tools.py (ToolSpec / ToolCall / tool results), slash.py (run_from_interaction)
 │
 ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
 │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
@@ -293,6 +305,7 @@ moddy/
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
 │       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
+│       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
 │       ├── eval_candidates.py   #   Automod eval/annotation corpus (automod_eval_candidates)
@@ -479,6 +492,8 @@ moddy/
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
+    ├── actions/               #   Actions: registry + schemas, Guard matrix, runner (validation, simulation,
+    │                          #   Discord refusal → failed, audit), AI tools adapter, slash adapter (fakes.py)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
@@ -487,7 +502,8 @@ moddy/
     │                          #   provenance / injection, safety in & out, abuse levels, blocks + gateway
     │                          #   AI suspension, /shades + /mod shades commands, eval case format,
     │                          #   confidentiality (audiences vs a Discord simulator), context filter +
-    │                          #   private answer, opt-out / erasure / preferences, retention
+    │                          #   private answer, opt-out / erasure / preferences, retention,
+    │                          #   native actions, actions inside a turn (tool loop, no false "done")
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -777,6 +793,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit) |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |

@@ -550,7 +550,8 @@
           "support": "Support",
           "done": "Done: `{turns}` conversation(s) and `{messages}` message(s) in memory deleted.",
           "kept": "Your current blocks are kept for the planned time.",
-          "partial": "Some of it is still to erase: ask again in a moment."
+          "partial": "Some of it is still to erase: ask again in a moment.",
+          "prompt": "{user}, click below to erase what Moddy knows about you. You will be asked to confirm; only you can click."
         }
       }
     },
@@ -2944,7 +2945,10 @@
         "uses": "Uses",
         "volume": "Volume",
         "votes": "Votes",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "shade": "Shade",
+        "requester": "Asked by",
+        "result": "Result"
       },
       "values": {
         "yes": "Yes",
@@ -3382,7 +3386,8 @@
         },
         "shades": {
           "member_blocked": "Member blocked from Moddy",
-          "member_unblocked": "Member unblocked from Moddy"
+          "member_unblocked": "Member unblocked from Moddy",
+          "action_run": "Action done by Moddy"
         }
       },
       "titles": {
@@ -3587,7 +3592,8 @@
         },
         "shades": {
           "member_blocked": "Moddy stopped answering a member",
-          "member_unblocked": "Moddy answers a member again"
+          "member_unblocked": "Moddy answers a member again",
+          "action_run": "Moddy did an action for a member"
         }
       }
     },
@@ -7164,6 +7170,74 @@
     "private": {
       "title": "My answer, in private",
       "footer": "{shade}, at your request, from {guild}. Only you read what I write here."
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "This action does not exist.",
+      "module_inactive": "The module {module} is not active on this server.",
+      "invalid_params": "Some parameters are invalid.",
+      "guild_only": "This action only works on a server.",
+      "surface": "This action cannot be used from here.",
+      "member_perms": "You are missing permissions: {permissions}.",
+      "bot_perms": "Moddy is missing permissions: {permissions}.",
+      "read_only": "Nothing can be changed in this turn (read-only).",
+      "initiative": "Nothing can be changed without a request from a member.",
+      "target_unknown": "The target ({param}) could not be found.",
+      "target_owner": "The server owner cannot be targeted.",
+      "target_bot": "Moddy cannot target itself.",
+      "target_self": "You cannot target yourself with this action.",
+      "hierarchy_member": "The target ({param}) is not below your highest role.",
+      "hierarchy_bot": "The target ({param}) is not below Moddy's highest role.",
+      "foreign_param": "The value of {param} comes from someone else's message, not from the request.",
+      "risk": "This action is too sensitive to be done here.",
+      "timeout": "The action took too long and was stopped.",
+      "discord_forbidden": "Discord refused: Moddy is not allowed to do this.",
+      "discord_not_found": "Discord could not find what this action targets.",
+      "discord_error": "Discord returned an error; nothing was done.",
+      "internal": "Something went wrong; nothing was done.",
+      "too_many_calls": "Too many actions at once.",
+      "message_missing": "There is no message to react to.",
+      "emoji_invalid": "This emoji cannot be used here (a standard emoji or one of this server).",
+      "not_requester": "Only the member who asked can do this, for themselves.",
+      "privacy_failed": "The change could not be saved; try again from /preferences.",
+      "block_not_allowed": "Blocking is decided by Moddy's code, not on request.",
+      "block_escalated": "Moderators or the Moddy team decide from here."
+    },
+    "slash": {
+      "done": "Done",
+      "refused": "Not allowed",
+      "failed": "Not done",
+      "simulated_title": "Simulation",
+      "simulated": "The module is in simulation: nothing was done."
+    },
+    "shades": {
+      "react": {
+        "description": "Add a reaction (emoji) to the member's message or the last message. Often better than a reply."
+      },
+      "block_user": {
+        "description": "Stop answering the member you are talking to for a while. Only accepted when Moddy's code already sees a serious attack from their own messages; never for someone else."
+      }
+    },
+    "privacy": {
+      "opt_out": {
+        "description": "The member asks you to stop reading their messages, on this server or everywhere. Only for themselves."
+      },
+      "erase_my_data": {
+        "description": "The member asks to erase what you know about them. Posts a button only they can click; nothing is erased before."
+      }
+    },
+    "server": {
+      "info": {
+        "description": "Basic facts about this server: name, members, creation date, channels the member can see.",
+        "human": "**{name}**: {members} members."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "The Moddy modules active on this server and what they do.",
+        "human": "{count} active module(s)."
+      }
     }
   }
 }

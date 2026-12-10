@@ -98,6 +98,15 @@ Created by the bot at startup (`db/base.py::_init_shades_tables`). Columns:
 | `shade_guild_suspensions` | bot (staff `/mod shades suspend`, P1-06) | bot | AI features off for a guild. |
 | `shade_attempts` | bot (P1-06) | bot; team | `play` level never stored. |
 | `shade_privacy` | bot (P1-07: the member, `/preferences`) | bot | `scope_guild_id = 0` = everywhere. |
+| `action_runs` | bot (P1-08, `actions/runner.py`) | bot; **dashboard may read a guild's own rows** | Every action run, refusals included. `params` cleaned (no secret), `result.done` = what really happened. Write nothing: the bot is the only writer. |
+
+**Action history (P1-08).** `action_runs` is the dashboard's "what did the
+shade do here" list: filter on `guild_id`, order by `created_at`. Show
+`action_id`, `actor_id` (who asked), `surface`, `via_shade`, `status` and
+`refusal_reason` (translate it with the bot's `actions.reasons.<code>` keys).
+`turn_id` is the turn's correlation id (text): it links the runs of one turn,
+not a `shade_turns` row. Do not show `result.data` to non-moderators (it may
+hold what the model read).
 
 **Blocks as the dashboard sees them (P1-06).** `shade_blocks.source` is one of
 `guild` (a moderator, `/shades block` or the `/config` screen), `auto` (the
@@ -160,5 +169,5 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P1-03 | Perception: Redis context buffer per channel (done) |
 | P1-06 | Redis caches `shades:blocked:*`, `shades:suspended:*`; staff commands |
 | P1-07 | `/preferences` opt-out, erasure, retention purge |
-| P1-08 | `action_runs` table (actions package) |
+| P1-08 | `action_runs` table (actions package) (done) |
 | P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, `delegation`, `confirmation`, …) |

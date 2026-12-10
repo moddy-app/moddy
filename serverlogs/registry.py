@@ -72,6 +72,7 @@ _KIND_OVERRIDES: Dict[str, str] = {
     "server.onboarding_toggle": KIND_UPDATE,
     "shades.member_blocked": KIND_MODERATION,
     "shades.member_unblocked": KIND_MODERATION,
+    "shades.action_run": KIND_UPDATE,
 }
 
 
@@ -295,9 +296,10 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
     ),
     (
         # Shades (docs/features/shades/): a member blocked from / given back
-        # the shade, by a moderator or automatically.
+        # the shade, by a moderator or automatically; a write action a shade
+        # did for a member (actions/runner.py, P1-08).
         "shades", log_emoji("bot"),
-        ("member_blocked", "member_unblocked"),
+        ("member_blocked", "member_unblocked", "action_run"),
     ),
 )
 
@@ -475,6 +477,7 @@ _EVENT_ICONS: Dict[str, str] = {
     "app_command_permission_update": "commandpremissionupdated",
     # -- Shades ----------------------------------------------------------- #
     "member_blocked": "blockmemberinteraction", "member_unblocked": "accept",
+    "action_run": "bot",
     # -- Server ---------------------------------------------------------- #
     "server_name_update": "updateserver",
     "server_description_update": "updateserver",

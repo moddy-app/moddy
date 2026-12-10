@@ -1,0 +1,126 @@
+"""The action registry: the single source of truth (PLAN §6.2, §6.4, P1-08).
+
+Actions register with the :func:`action` decorator when their module is
+imported. :func:`load` imports the explicit list :data:`ACTION_MODULES` once
+(no scan of the tree at startup); every lookup calls it lazily.
+
+:func:`available_for` is what a shade shows the model: only the actions this
+requester may call here (PLAN §8.4 d — the model never sees what it cannot
+call), filtered with the same static checks the Guard runs.
+"""
+
+from __future__ import annotations
+
+import importlib
+import logging
+import re
+from typing import Dict, Iterable, List, Optional, Sequence
+
+from actions.spec import ALL_SURFACES, ActionContext, ActionSpec, Risk
+
+logger = logging.getLogger("moddy.actions.registry")
+
+#: Modules that declare actions. Add yours here (explicit, cheap, no scan).
+ACTION_MODULES: tuple = (
+    "actions.builtin",
+    "shades.native_actions",
+)
+
+_ACTIONS: Dict[str, ActionSpec] = {}
+_loaded = False
+
+_ID = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$")
+
+
+class DuplicateAction(ValueError):
+    pass
+
+
+def register(spec: ActionSpec) -> ActionSpec:
+    if not _ID.match(spec.id):
+        raise ValueError(f"invalid action id {spec.id!r} (expected 'module.verb')")
+    if spec.id in _ACTIONS and _ACTIONS[spec.id].handler is not spec.handler:
+        raise DuplicateAction(spec.id)
+    if not spec.surfaces or not spec.surfaces <= ALL_SURFACES:
+        raise ValueError(f"{spec.id}: unknown surfaces {set(spec.surfaces) - ALL_SURFACES}")
+    _ACTIONS[spec.id] = spec
+    return spec
+
+
+def action(action_id: str, *, module: Optional[str], params, risk: Risk,
+           member_perms: Sequence[str] = (), bot_perms: Sequence[str] = (),
+           scope: str = "guild", targets: Sequence[str] = (), describe_key: str = "",
+           undo: Optional[str] = None, sensitivity: Optional[str] = None,
+           surfaces: Iterable[str] = ALL_SURFACES, initiative: bool = False,
+           keywords: Sequence[str] = (), timeout_s: float = 10.0):
+    """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
+
+    def decorate(handler):
+        register(ActionSpec(
+            id=action_id, module=module, params=params, risk=Risk(risk),
+            member_perms=tuple(member_perms), bot_perms=tuple(bot_perms), scope=scope,
+            targets=tuple(targets), describe_key=describe_key or f"actions.{action_id}.description",
+            undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
+            initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
+            handler=handler))
+        return handler
+
+    return decorate
+
+
+def load() -> None:
+    """Import :data:`ACTION_MODULES` once. A broken module costs its actions only."""
+    global _loaded
+    if _loaded:
+        return
+    _loaded = True
+    for name in ACTION_MODULES:
+        try:
+            importlib.import_module(name)
+        except Exception:  # noqa: BLE001 - rule 13
+            logger.exception("Could not load the actions of %s", name)
+
+
+def get(action_id: str) -> Optional[ActionSpec]:
+    load()
+    return _ACTIONS.get(action_id)
+
+
+def all_specs() -> List[ActionSpec]:
+    load()
+    return sorted(_ACTIONS.values(), key=lambda s: s.id)
+
+
+def available_for(ctx: ActionContext, *, max_risk: Risk) -> List[ActionSpec]:
+    """Actions ``ctx.actor`` may call here, up to ``max_risk`` (static checks only)."""
+    from actions import guard
+
+    out = []
+    for spec in all_specs():
+        if spec.risk > max_risk:
+            continue
+        if guard.check_static(spec, ctx) is None:
+            out.append(spec)
+    return out
+
+
+def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[ActionSpec]:
+    """At most ``k`` actions, the ones whose keywords appear in ``message`` first (§14.2).
+
+    Part 1 has few actions and sends them all; this is the hook for later
+    (keywords now, embeddings later). Order is otherwise kept.
+    """
+    if len(specs) <= k:
+        return list(specs)
+    text = (message or "").casefold()
+
+    def hits(spec: ActionSpec) -> int:
+        return sum(1 for word in spec.keywords if word.casefold() in text)
+
+    ranked = sorted(enumerate(specs), key=lambda p: (-hits(p[1]), p[0]))
+    return [spec for _, spec in ranked[:k]]
+
+
+def _reset_for_tests() -> None:  # pragma: no cover - test helper
+    global _loaded
+    _loaded = False

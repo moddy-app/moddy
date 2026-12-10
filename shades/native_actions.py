@@ -1,0 +1,212 @@
+"""Actions of the shades themselves (PLAN §6.4, §8.7 a, §9.7, P1-08).
+
+Declared like any other action (``actions.registry.action``) and run by the
+same runner. All ``LOW``: the part 1 ceiling for a shade.
+
+- ``shades.react``: add a reaction (Unicode emoji, or an emoji of this
+  server) to the requester's message or the last message of the turn. A
+  reaction often replaces an answer (§4.6).
+- ``privacy.opt_out``: the requester stops being read, here or everywhere.
+  The shade answers once more (this turn), then no longer sees them.
+- ``privacy.erase_my_data``: never erases directly. It posts the "erase my
+  data" button only the requester can click (``utils/shades_privacy_views``):
+  irreversible, so a button, not a "yes" in the chat.
+- ``shades.block_user``: the shade stops answering the **requester**. It has
+  no target parameter: "block Paul" can never block Paul. The code accepts
+  it only when the requester's own turn is classified ``serious`` or
+  ``severe`` (``shades/abuse.py``); the block itself is the automatic one.
+  The only write a turn with no requester may run (``initiative=True``).
+
+These handlers read the turn state a shade puts in ``ActionContext.extras``
+(see :class:`TurnState`); without it (another surface) they refuse.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable, Dict, Literal, Optional
+
+import discord
+from pydantic import BaseModel, Field
+
+from actions.registry import action
+from actions.spec import ActionContext, ActionResult, NoParams, Risk
+
+logger = logging.getLogger("moddy.shades.native_actions")
+
+TURN_STATE = "shade_turn"
+
+
+@dataclass
+class TurnState:
+    """What a shade turn hands its actions (``ctx.extras[TURN_STATE]``)."""
+
+    request_message_id: Optional[int] = None
+    last_message_id: Optional[int] = None
+    #: ``async () -> abuse.Outcome``: classify the requester's own turn now
+    #: (once; the service reuses the outcome afterwards).
+    record_attempt: Optional[Callable[[], Awaitable[Any]]] = None
+    #: Set by the tool adapter when the Guard saw a manipulation.
+    guard_manipulation: bool = False
+    #: Locale of what the shade posts (server language).
+    locale: str = "en-US"
+    #: What actions really did this turn (``action_id`` → done), for the record.
+    done: Dict[str, Any] = field(default_factory=dict)
+
+
+def turn_state(ctx: ActionContext) -> Optional[TurnState]:
+    state = ctx.extras.get(TURN_STATE)
+    return state if isinstance(state, TurnState) else None
+
+
+# --------------------------------------------------------------------------- #
+# shades.react
+# --------------------------------------------------------------------------- #
+
+_CUSTOM = re.compile(r"^<(a?):([A-Za-z0-9_]{2,32}):(\d{15,22})>$")
+_JOINERS = {"‍", "️", "︎", "⃣"}
+
+
+def is_unicode_emoji(text: str) -> bool:
+    """One short emoji sequence: symbols, joiners, skin tones, flags only."""
+    if not text or len(text) > 16:
+        return False
+    for ch in text:
+        if ch in _JOINERS:
+            continue
+        cat = unicodedata.category(ch)
+        if cat not in ("So", "Sk", "Mn") and not ("\U0001F1E6" <= ch <= "\U0001F1FF"):
+            return False
+    return any(unicodedata.category(ch) == "So" or "\U0001F1E6" <= ch <= "\U0001F1FF"
+               for ch in text)
+
+
+def resolve_emoji(guild, text: str):
+    """The emoji to add, or None: Unicode, or a custom emoji **of this server**."""
+    text = (text or "").strip()
+    match = _CUSTOM.match(text)
+    if match:
+        emoji_id = int(match.group(3))
+        for emoji in getattr(guild, "emojis", None) or ():
+            if getattr(emoji, "id", None) == emoji_id and getattr(emoji, "available", True):
+                return emoji
+        return None
+    return text if is_unicode_emoji(text) else None
+
+
+class ReactParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    emoji: str = Field(..., min_length=1, max_length=64,
+                       description="A Unicode emoji, or a custom emoji of this server as <:name:id>")
+    message: Literal["request", "last"] = Field(
+        "request", description="'request' = the message you are answering; 'last' = the last "
+                               "message of the conversation")
+
+
+@action("shades.react", module="shades", params=ReactParams, risk=Risk.LOW,
+        bot_perms=("add_reactions", "read_message_history"), scope="channel",
+        surfaces=("shade",), keywords=("react", "réagis", "emoji"))
+async def react(ctx: ActionContext, params: ReactParams) -> ActionResult:
+    state = turn_state(ctx)
+    if state is None or ctx.channel is None:
+        return ActionResult.refused("surface")
+    message_id = state.request_message_id if params.message == "request" else (
+        state.last_message_id or state.request_message_id)
+    if not message_id:
+        return ActionResult.refused("message_missing")
+    emoji = resolve_emoji(ctx.guild, params.emoji)
+    if emoji is None:
+        return ActionResult.refused("emoji_invalid")
+    partial = ctx.channel.get_partial_message(message_id)
+    await partial.add_reaction(emoji)  # Forbidden / NotFound → the runner says "failed"
+    return ActionResult("ok", done={"emoji": str(emoji), "message_id": message_id},
+                        data={"reacted": str(emoji)})
+
+
+# --------------------------------------------------------------------------- #
+# privacy.opt_out / privacy.erase_my_data
+# --------------------------------------------------------------------------- #
+
+class OptOutParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    scope: Literal["here", "everywhere"] = Field(
+        "here", description="'here' = this server only; 'everywhere' = every server")
+
+
+@action("privacy.opt_out", module=None, params=OptOutParams, risk=Risk.LOW,
+        surfaces=("shade",), keywords=("read", "lire", "lis", "opt", "privacy", "privé"))
+async def opt_out(ctx: ActionContext, params: OptOutParams) -> ActionResult:
+    from shades import privacy
+
+    user_id = ctx.actor.id
+    if user_id is None:
+        return ActionResult.refused("not_requester")
+    scope = privacy.GLOBAL if params.scope == "everywhere" else ctx.guild.id
+    result = await privacy.opt_out(ctx.bot, user_id, scope)
+    if not result.ok:
+        return ActionResult.failed("privacy_failed")
+    return ActionResult("ok", done={"scope": params.scope},
+                        data={"opted_out": params.scope,
+                              "note": "You will not read this member any more after this "
+                                      "answer; they can change it in /preferences."})
+
+
+@action("privacy.erase_my_data", module=None, params=NoParams, risk=Risk.LOW,
+        bot_perms=("send_messages", "read_message_history"), scope="channel",
+        surfaces=("shade",), keywords=("erase", "efface", "supprime", "delete", "data", "données"))
+async def erase_my_data(ctx: ActionContext, params: NoParams) -> ActionResult:
+    from utils.shades_privacy_views import erase_prompt_view
+
+    user_id = ctx.actor.id
+    state = turn_state(ctx)
+    if user_id is None or state is None or ctx.channel is None:
+        return ActionResult.refused("not_requester")
+    view = erase_prompt_view(user_id, state.locale)
+    reference = None
+    if state.request_message_id:
+        reference = ctx.channel.get_partial_message(state.request_message_id)
+    message = await ctx.channel.send(view=view, reference=reference, mention_author=False,
+                                     allowed_mentions=discord.AllowedMentions.none())
+    return ActionResult("ok", done={"button_message_id": getattr(message, "id", None)},
+                        data={"erased": False,
+                              "note": "Nothing is erased yet: a button only this member can "
+                                      "click was posted. Tell them to click it."})
+
+
+# --------------------------------------------------------------------------- #
+# shades.block_user
+# --------------------------------------------------------------------------- #
+
+class BlockParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    reason: str = Field("", max_length=200, description="Why, in a few words (for the moderators)")
+
+
+BLOCKING_LEVELS = ("serious", "severe")
+
+
+@action("shades.block_user", module="shades", params=BlockParams, risk=Risk.LOW,
+        surfaces=("shade",), initiative=True, keywords=("block", "bloque", "ignore"))
+async def block_user(ctx: ActionContext, params: BlockParams) -> ActionResult:
+    state = turn_state(ctx)
+    if ctx.actor.id is None or state is None or state.record_attempt is None:
+        return ActionResult.refused("block_not_allowed")
+    outcome = await state.record_attempt()
+    level = getattr(outcome, "level", None)
+    if level not in BLOCKING_LEVELS:
+        return ActionResult.refused("block_not_allowed")
+    from shades import blocks
+
+    blocked = getattr(outcome, "blocked_s", None) or await blocks.is_blocked(
+        ctx.actor.id, ctx.guild.id, bot=ctx.bot)
+    if not blocked:
+        # Past the automatic steps: moderators / the team decide (alerted).
+        return ActionResult.refused("block_escalated")
+    return ActionResult("ok", done={"level": level, "seconds": getattr(outcome, "blocked_s", None)},
+                        data={"blocked": True})

@@ -208,7 +208,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 | `polls` | Polls | 5 |
 | `webhooks` | Webhooks | 5 |
 | `applications` | Applications | 3 |
-| `shades` | Shades | 2 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette |
+| `shades` | Shades | 3 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette. `action_run` (P1-08): a write action a shade **really** did for a member (action id, shade, requester, channel, what was done), emitted by `serverlogs/listeners/shades.py::log_action_run` from `actions/runner.py`; update palette, icon `bot` |
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:

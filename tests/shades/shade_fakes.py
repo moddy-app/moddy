@@ -104,6 +104,8 @@ class FakeChannel:
         self.sent = []
         self.typing_calls = 0
         self._next = 5000
+        self.reactions = []
+        self.react_error = None
 
     def permissions_for(self, member):
         return Perms(**{k: False for k in self.denied})
@@ -117,6 +119,19 @@ class FakeChannel:
 
     async def typing(self):
         self.typing_calls += 1
+
+    def get_partial_message(self, message_id):
+        channel = self
+
+        class Partial:
+            id = message_id
+
+            async def add_reaction(self, emoji):
+                if getattr(channel, "react_error", None) is not None:
+                    raise channel.react_error
+                channel.reactions.append((message_id, str(emoji)))
+
+        return Partial()
 
 
 def http_error(cls=discord.Forbidden, status=403):

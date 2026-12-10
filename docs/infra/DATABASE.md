@@ -962,8 +962,9 @@ Créées par `ModdyDatabase._init_shades_tables()` (`db/base.py`), lues et
 écrites par `bot.db.shades` (`db/repositories/shades.py`, un **espace de
 noms**, pas un mixin : ses noms ne peuvent masquer aucun autre dépôt). Contrat
 backend / dashboard → [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md).
-`action_runs` arrive avec le paquet `actions/` (P1-08), les tables de la
-partie 2 avec leurs sessions.
+`action_runs` (paquet `actions/`, P1-08) est créée au même endroit mais lue et
+écrite par `bot.db.actions` (`db/repositories/actions.py`) ; les tables de la
+partie 2 arrivent avec leurs sessions.
 
 **`shade_turns`** — tours récents d'une conversation (PLAN §9.6), conservés
 quelques jours (`expires_at`), plus longtemps s'ils sont signalés.
@@ -1028,6 +1029,28 @@ suspendu ? » reste une lecture sur un index.
   `all_opt_outs()` pour reconstruire le cache Redis `shades:optout:*`
 
 **Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
+
+**`action_runs`** — chaque exécution d'une action, refus compris (PLAN §7.5,
+P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
+
+- `action_id`, `guild_id`, `channel_id`, `actor_id` (celui qui **demande**),
+  `surface` (`slash` / `button` / `shade` / `dashboard` / `system`),
+  `via_shade` (shade qui exécute), `risk` (0 `READ` … 4 `CRITICAL`)
+- `turn_id TEXT` : l'identifiant de corrélation du tour de shade (le même que
+  celui des appels LLM), **pas** un `shade_turns.id` : l'action s'exécute
+  avant l'écriture du tour (le tour garde la liste dans `shade_turns.actions`)
+- `params JSONB` : paramètres validés, nettoyés (clés contenant `token`,
+  `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300)
+- `status` (`ok` / `refused` / `failed` / `simulated`), `refusal_reason` (code
+  de `actions.reasons.*`), `result JSONB` (`done` = ce qui a vraiment été
+  fait, `data` = ce que le modèle a lu), `undo_of` (P2-04), `created_at`
+- Index : `(guild_id, created_at)`, `(actor_id)`
+- Écrit en tâche de fond par `actions/runner.py` ; aucune purge en partie 1
+  (à décider, voir le compte rendu P1-08). P2-01 ajoute les colonnes de
+  délégation / confirmation par `ADD COLUMN IF NOT EXISTS`.
+
+**Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`) :
+`insert_run(...)`, `recent_runs(guild_id, limit)`, `runs_of_turn(turn_id)`
 
 ---
 

@@ -39,7 +39,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
-from shades import charter, retention
+from shades import charter, native_actions, provenance, retention
 from shades import context as context_mod
 from shades import conversations as conv
 from shades import prompt as prompt_mod
@@ -346,6 +346,19 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
               name=f"shades-turn-{turn_id}")
         return
 
+    attempt_box: dict = {}
+
+    async def _attempt_once(output=None, blocked=False) -> "abuse.Outcome":
+        """Classify the requester's own turn once (``shades.block_user`` may ask early)."""
+        if "outcome" not in attempt_box:
+            signals = _signals(checked, observed, request=request, output=output)
+            signals.guard_manipulation = tooling_state.guard_manipulation
+            attempt_box["outcome"] = await _apply_abuse(bot, perceived, signals, turn_id,
+                                                        request_text, attempt_box.setdefault(
+                                                            "verdicts", {}))
+        return attempt_box["outcome"]
+
+    tooling_state = native_actions.TurnState()
     typing = render.TypingIndicator(channel)
     typing.start()
     try:
@@ -383,6 +396,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             current=current, bundle=bundle, ring=ring, long_request=long_request,
             names=names, notes=notes, bot_user_id=bot_id)
         built = prompt_mod.build(prompt_input)
+        tooling = _Tooling.build(bot, guild, channel, perceived, current=current,
+                                 chunks=list(bundle.chunks) + current, read_only=read_only,
+                                 request_text=request_text, turn_id=turn_id, language=language,
+                                 ring=ring, state=tooling_state)
+        tooling_state.record_attempt = _attempt_once
         turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             requester_id=perceived.author_id, prompt=built, language=language,
@@ -390,8 +408,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             long_request=long_request, tier=tier, simulation=_simulation(bot, perceived.guild_id),
             emojis=MODDY.unicode_emojis, read_only=read_only,
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
-            + [m.content for m in ring], private_allowed=bool(conf.withheld))
-        result = await brain.run_turn(llm, turn_input)
+            + [m.content for m in ring], private_allowed=bool(conf.withheld),
+            tools=tooling.tools)
+        result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
     finally:
         await typing.stop()
 
@@ -408,10 +427,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     conversation_id = attachment.conversation_id
     sent_ids: List[int] = []
 
-    signals = _signals(checked, observed, request=request,
-                       output=result.verdicts.get("output") or {}
-                       if outcome == "blocked_output" else None)
-    attempt = await _apply_abuse(bot, perceived, signals, turn_id, request_text, verdicts)
+    attempt = await _attempt_once(output=result.verdicts.get("output") or {}
+                                  if outcome == "blocked_output" else None)
+    verdicts.update(attempt_box.get("verdicts") or {})
+    if tooling.results:
+        verdicts["actions"] = tooling.summary()
 
     if conf.withheld:
         verdicts["confidentiality"] = {"withheld": len(conf.withheld), **conf.reasons}
@@ -441,7 +461,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         outcome = await _private_reply(
             bot, llm, guild, channel, me, perceived, full_chunks=full_chunks,
             prompt_input=prompt_input, turn_input=turn_input, current=current,
-            language=language, verdicts=verdicts)
+            language=language, verdicts=verdicts, tooling=tooling)
     elif outcome == "blocked_output":
         reason = (result.verdicts.get("output") or {}).get("reason")
         if reason != "moderation_unavailable":
@@ -470,8 +490,94 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
                        participants=sorted(participants_of(conversation, perceived)
-                                           | _authors(full_chunks, current))),
+                                           | _authors(full_chunks, current)),
+                       actions=tooling.summary() or None),
           name=f"shades-turn-{turn_id}")
+
+
+class _Tooling:
+    """The actions of one turn (P1-08): the tools offered, the runner calls, the results.
+
+    The model only sees what this requester may call here
+    (``actions.registry.available_for`` under ``policy.SHADES_MAX_RISK``); a
+    parameter found only in someone else's words is refused by the Guard and
+    counts as a manipulation of the requester's own turn (PLAN §8.4 e, §8.7 a).
+    """
+
+    def __init__(self, ctx, tools, *, channel, member, private: bool = False):
+        self.ctx = ctx
+        self.tools = tools
+        self.channel = channel
+        self.member = member
+        self.is_private = private
+        self.results: list = []
+
+    @classmethod
+    def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
+              turn_id, language, ring, state) -> "_Tooling":
+        from actions.adapters import ai_tools
+        from actions.spec import ActionContext, Actor
+
+        get_member = getattr(guild, "get_member", None)
+        member = get_member(perceived.author_id) if callable(get_member) else None
+        state.request_message_id = perceived.message_id
+        state.last_message_id = max((m.message_id for m in ring), default=perceived.message_id)
+        state.locale = VOICE_LOCALES.get(language, "en-US")
+        ctx = ActionContext(
+            bot=bot, guild=guild, channel=channel,
+            actor=Actor(surface="shade", member=member, user_id=perceived.author_id),
+            via_shade=MODDY.id, request_text=request_text, turn_id=turn_id,
+            read_only=read_only, chunks=tuple(chunks),
+            origin=lambda value: provenance.param_origin(value, chunks, perceived.author_id),
+            extras={native_actions.TURN_STATE: state})
+        tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text)
+        return cls(ctx, tools, channel=channel, member=member)
+
+    def private(self) -> "_Tooling":
+        """Read-only tools for the DM turn: the writes already ran in the channel."""
+        from actions import registry
+        from actions.adapters import ai_tools
+
+        names = {t.name for t in self.tools}
+        reads = [ai_tools.to_tool(spec) for spec in registry.all_specs()
+                 if not spec.writes and ai_tools.tool_name(spec.id) in names]
+        other = _Tooling(self.ctx, reads, channel=self.channel, member=self.member, private=True)
+        other.results = self.results
+        return other
+
+    def _visible(self, spec) -> bool:
+        if self.is_private:  # the requester alone reads it
+            perms = None
+            try:
+                perms = self.channel.permissions_for(self.member) if self.member else None
+            except Exception:  # noqa: BLE001
+                perms = None
+            return bool(perms is not None and getattr(perms, spec.sensitivity, False))
+        audience = confidentiality.audiences.get(self.channel) if self.channel else None
+        return confidentiality.result_visible_in(audience, spec.sensitivity)
+
+    async def _on_result(self, result) -> None:
+        self.results.append(result)
+        if result.manipulation:
+            native_actions.turn_state(self.ctx).guard_manipulation = True
+
+    def handler(self):
+        if not self.tools:
+            return None
+        from actions.adapters import ai_tools
+
+        offered = [t.name for t in self.tools]
+
+        async def handle(calls):
+            return await ai_tools.handle_calls(calls, self.ctx, result_visible=self._visible,
+                                               on_result=self._on_result, offered=offered)
+
+        return handle
+
+    def summary(self) -> list:
+        return [{"action": r.action_id, "status": r.status,
+                 **({"reason": r.reason_code} if r.reason else {}),
+                 **({"done": r.done} if r.done else {})} for r in self.results]
 
 
 def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):
@@ -526,7 +632,7 @@ async def _dm_target(bot, guild, user_id: int):
 
 
 async def _private_reply(bot, llm, guild, channel, me, perceived, *, full_chunks, prompt_input,
-                         turn_input, current, language, verdicts) -> str:
+                         turn_input, current, language, verdicts, tooling=None) -> str:
     """Answer the requester in a DM, through the notification system (rule 11).
 
     The DM is read by the requester alone, so the context is filtered again
@@ -541,9 +647,14 @@ async def _private_reply(bot, llm, guild, channel, me, perceived, *, full_chunks
     notes.append(prompt_mod.PRIVATE_DM_NOTE)
     built = prompt_mod.build(dataclasses.replace(prompt_input, bundle=bundle, notes=notes,
                                                  delimiter=None))
+    # Writes already ran in the channel turn: the DM turn may only read, and a
+    # sensitive result is shown when the requester alone may see it.
+    private_tools = tooling.private() if tooling is not None else None
     result = await brain.run_turn(llm, dataclasses.replace(
         turn_input, prompt=built, private_allowed=False,
-        context_texts=[c.text for c in conf.kept] + [c.text for c in current]))
+        context_texts=[c.text for c in conf.kept] + [c.text for c in current],
+        tools=private_tools.tools if private_tools else []),
+        tool_handler=private_tools.handler() if private_tools else None)
     info = {"outcome": result.outcome, "withheld": len(conf.withheld)}
     verdicts["private"] = info
     if result.outcome != "reply" or not result.text:
@@ -652,7 +763,8 @@ def _flag(outcome: str, verdicts: dict) -> Optional[str]:
 
 
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
-                       result, prompt, verdicts, sent_ids, participants) -> None:
+                       result, prompt, verdicts, sent_ids, participants,
+                       actions=None) -> None:
     """Store the turn in ``shade_turns``; a failure is logged, never raised."""
     repo = getattr(getattr(bot, "db", None), "shades", None)
     if repo is None:
@@ -677,7 +789,8 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
                         "cache_hint": prompt.cache_hint if prompt else None},
             output_data={"model_texts": [r.text for r in result.responses],
                          "final": result.text, "sent_ids": sent_ids, "error": result.error},
-            verdicts=verdicts, flagged=_flag(outcome, verdicts) is not None,
+            actions=actions, verdicts=verdicts,
+            flagged=_flag(outcome, verdicts) is not None,
             flag_reason=_flag(outcome, verdicts))
     except Exception as exc:  # noqa: BLE001
         logger.warning("Shades turn record failed (%s): %s", perceived.channel_id, exc)

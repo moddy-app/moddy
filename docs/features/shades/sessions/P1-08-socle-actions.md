@@ -186,15 +186,15 @@ d'écriture faites via une shade.
 
 ## 7. Critères de « terminé »
 
-- [ ] Une action se déclare une fois et s'appelle depuis un slash ou une shade
+- [x] Une action se déclare une fois et s'appelle depuis un slash ou une shade
       par le même runner.
-- [ ] Une shade ne voit et ne peut appeler que des actions `READ` / `LOW`
+- [x] Une shade ne voit et ne peut appeler que des actions `READ` / `LOW`
       autorisées pour son demandeur.
-- [ ] Aucune action refusée par Discord n'est annoncée comme faite.
-- [ ] `action_runs` rempli pour chaque exécution, refus compris.
-- [ ] « Arrête de lire mes messages » dit à la shade → opt-out effectif ;
+- [x] Aucune action refusée par Discord n'est annoncée comme faite.
+- [x] `action_runs` rempli pour chaque exécution, refus compris.
+- [x] « Arrête de lire mes messages » dit à la shade → opt-out effectif ;
       « efface ce que tu sais sur moi » → bouton de confirmation.
-- [ ] `python3 -m pytest -q` vert.
+- [x] `python3 -m pytest -q` vert.
 
 ## 8. Documentation à mettre à jour
 

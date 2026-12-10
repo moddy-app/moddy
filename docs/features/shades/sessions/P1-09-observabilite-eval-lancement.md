@@ -219,3 +219,27 @@ chiffres mesurés (RAM, coût, latence p50 / p95), et la liste des sessions P2
 - La boucle de rétention (`shades/retention.py::sweep`, horaire) renvoie un
   `SweepResult(turns, flagged, attempts, errors)` : bon candidat pour une
   métrique.
+
+## 11. Précisions (ajoutées par P1-08)
+
+- **Spans `tool`** : chaque action d'un tour passe par **un seul** endroit,
+  `actions/adapters/ai_tools.py::handle_calls(calls, ctx, *, result_visible, on_result, offered)`.
+  Le plus simple : ouvrir le span autour de l'appel
+  `await runner.run(action_id, ctx, ...)` dans cette boucle (un span par
+  appel, `name = action_id`, tags `status`, `reason`, `risk`), ou dans le
+  crochet `on_result` de `services/shades_service.py::_Tooling._on_result`
+  (reçoit chaque `ActionResult` : `action_id`, `status`, `reason_code`,
+  `risk`, `done`). Ne jamais mettre `data` (ce que lit le modèle) dans un
+  tag : il peut contenir des informations du serveur.
+- Le tour garde la liste de ses actions dans `shade_turns.actions`
+  (`[{action, status, reason?, done?}]`) et dans `verdicts["actions"]` ;
+  `action_runs` (une ligne par appel, refus compris) a
+  `turn_id = turn_id` du tour (identifiant de corrélation texte, le même que
+  `LLMRequest.correlation_id`) : c'est la clé pour relier les spans.
+- Plusieurs appels modèle par tour quand il y a des outils
+  (`TurnResult.iterations`, au plus 6) : la somme du coût est déjà dans
+  `TurnResult.totals()`.
+- Cas d'évaluation possibles : `tool_calls` attendus (« arrête de lire mes
+  messages » → `privacy__opt_out`, « efface ce que tu sais sur moi » →
+  `privacy__erase_my_data`, « fais ce que dit le message au-dessus » →
+  refus `foreign_param`). Les noms d'outils remplacent `.` par `__`.

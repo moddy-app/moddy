@@ -1698,6 +1698,27 @@ module (`<module>.configure`), qui passe par `save_module_config` et a besoin
 d'un **schéma de config** lisible par machine (Pydantic). Les modules sans
 schéma restent en lecture seule pour les shades.
 
+**Ce qui est construit (P1-08).** Le paquet `actions/` (guide
+`docs/guides/ACTIONS.md`) : `spec.py` (contrat), `registry.py` (décorateur
+`@action`, liste explicite `ACTION_MODULES`, `available_for` = outils déjà
+filtrés, `select_relevant`), `guard.py` (§7.2, pur), `policy.py` (partie 1 :
+`SHADES_MAX_RISK = LOW`, humains inchangés), `runner.py` (validation →
+Guard → politique → simulation → handler borné → `action_runs` + log serveur
+`shades.action_run`), `adapters/ai_tools.py` (noms d'outils sans point :
+`shades__react`, 8 outils au plus, 4 appels par réponse, résultat sensible
+masqué) et `adapters/slash.py` (`run_from_interaction`, aucune commande
+migrée). Actions : `server.info`, `modules.status` (`READ`) ;
+`shades/native_actions.py` : `shades.react`, `privacy.opt_out`,
+`privacy.erase_my_data` (poste le bouton, n'efface rien), `shades.block_user`
+(sans cible, accepté seulement si le tour du demandeur est `serious` /
+`severe`). Dans le tour (`services/shades_service.py::_Tooling`) : le modèle
+reçoit les outils du demandeur, le cerveau boucle (6 itérations), la réponse
+est écrite **après** les résultats ; un paramètre trouvé seulement dans le
+message d'un autre est refusé et compte comme manipulation du tour du
+demandeur ; la réponse privée (P1-07) ne garde que les actions de lecture.
+Écarts : `action_runs.turn_id` est un texte (identifiant de corrélation) ;
+pas de limite de débit par demandeur en partie 1 (§19, question 20).
+
 ### 6.4 bis Épingler un message important
 
 La shade peut épingler un message qui compte dans la discussion, comme le
@@ -3519,6 +3540,18 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     personne n'est vu comme « refusé » par la perception (rien n'est stocké et
     aucun tour ne tourne sans Redis) ; liste des mots « staff » ; la réponse
     privée refait un appel modèle (coût double sur ces tours, rares).
+20. Socle d'actions (P1-08) : à valider — `shades.block_user` n'a **aucune
+    cible** (il vise toujours le demandeur ; « bloque Paul » ne peut viser
+    personne) et ne pose aucun blocage lui-même : il est accepté seulement si
+    le code classe le tour du demandeur `serious` / `severe`, et le blocage est
+    l'automatique ; `action_runs.turn_id` est l'identifiant de corrélation du
+    tour (texte), pas un `shade_turns.id` ; `action_runs` n'a ni durée de
+    conservation ni place dans l'effacement (`erase_my_data`) : c'est un
+    journal d'audit du serveur (avis juridique à demander) ; l'effacement
+    demandé à la shade poste un bouton dans le salon (seul le membre peut
+    cliquer, la confirmation s'ouvre en éphémère) ; aucune limite de débit
+    par demandeur en partie 1 (seules des actions `LOW` existent ; à ajouter
+    avec P2-01).
 
 ## Références
 

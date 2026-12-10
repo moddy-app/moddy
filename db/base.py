@@ -50,6 +50,7 @@ from db.repositories.announcement_verifications import AnnouncementVerificationR
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.shades import ShadesRepository
+from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -205,6 +206,8 @@ class ModdyDatabase(
         # Shades tables (part 1): a namespace, not a mixin — see
         # db/repositories/shades.py. Uses self.pool lazily (set by connect()).
         self.shades = ShadesRepository(self)
+        # action_runs (actions/runner.py): same namespace pattern.
+        self.actions = ActionsRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2244,8 +2247,8 @@ class ModdyDatabase(
     async def _init_shades_tables(self, conn) -> None:
         """Shades tables of part 1 (docs/features/shades/PLAN.md §13).
 
-        ``action_runs`` comes with the actions package (P1-08); the part 2
-        tables (shades, shade_deployments, shade_memories...) with their own
+        ``action_runs`` belongs to the actions package (P1-08, ``bot.db.actions``)
+        but is created here with the other part 1 tables; the part 2 tables (shades, shade_deployments, shade_memories...) with their own
         sessions. See docs/infra/DATABASE.md and SHADES_INTEGRATION.md.
         """
         # Recent conversation turns (PLAN §9.6): kept a few days (expires_at),
@@ -2384,6 +2387,39 @@ class ModdyDatabase(
                 opted_out_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
                 PRIMARY KEY (user_id, scope_guild_id)
             )
+        """)
+
+        # Every action run, refusals included (PLAN §7.5, P1-08): who asked,
+        # through which surface / shade, what, and what really happened.
+        # turn_id is the shade turn's correlation id (the LLM calls carry the
+        # same one), not a shade_turns row id: the run happens before the turn
+        # row is written. P2-01 adds the delegation / confirmation columns
+        # with ADD COLUMN IF NOT EXISTS.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS action_runs (
+                id             BIGSERIAL PRIMARY KEY,
+                action_id      TEXT        NOT NULL,
+                guild_id       BIGINT,
+                channel_id     BIGINT,
+                actor_id       BIGINT,
+                surface        TEXT        NOT NULL,
+                via_shade      TEXT,
+                turn_id        TEXT,
+                risk           SMALLINT,
+                params         JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                status         TEXT        NOT NULL,
+                refusal_reason TEXT,
+                result         JSONB,
+                undo_of        BIGINT,
+                created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_guild
+            ON action_runs (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_actor ON action_runs (actor_id)
         """)
 
     async def cleanup_old_errors(self, days: int = 30):

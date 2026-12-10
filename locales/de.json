@@ -550,7 +550,8 @@
           "support": "Support",
           "done": "Erledigt: `{turns}` Gespräch(e) und `{messages}` gespeicherte Nachricht(en) gelöscht.",
           "kept": "Deine laufenden Sperren bleiben für die vorgesehene Zeit bestehen.",
-          "partial": "Ein Teil ist noch zu löschen: frag gleich noch einmal."
+          "partial": "Ein Teil ist noch zu löschen: frag gleich noch einmal.",
+          "prompt": "{user}, klicke unten, um zu löschen, was Moddy über dich weiß. Du wirst um Bestätigung gebeten; nur du kannst klicken."
         }
       }
     },
@@ -2944,7 +2945,10 @@
         "uses": "Nutzungen",
         "volume": "Lautstärke",
         "votes": "Stimmen",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "shade": "Shade",
+        "requester": "Angefragt von",
+        "result": "Ergebnis"
       },
       "values": {
         "yes": "Ja",
@@ -3382,7 +3386,8 @@
         },
         "shades": {
           "member_blocked": "Mitglied für Moddy blockiert",
-          "member_unblocked": "Mitglied für Moddy freigegeben"
+          "member_unblocked": "Mitglied für Moddy freigegeben",
+          "action_run": "Aktion von Moddy"
         }
       },
       "titles": {
@@ -3587,7 +3592,8 @@
         },
         "shades": {
           "member_blocked": "Moddy antwortet einem Mitglied nicht mehr",
-          "member_unblocked": "Moddy antwortet einem Mitglied wieder"
+          "member_unblocked": "Moddy antwortet einem Mitglied wieder",
+          "action_run": "Moddy hat eine Aktion für ein Mitglied ausgeführt"
         }
       }
     },
@@ -7078,6 +7084,74 @@
     "private": {
       "title": "Meine Antwort, privat",
       "footer": "{shade}, auf deine Bitte, aus {guild}. Nur du liest, was ich dir hier schreibe."
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "Diese Aktion gibt es nicht.",
+      "module_inactive": "Das Modul {module} ist auf diesem Server nicht aktiv.",
+      "invalid_params": "Einige Parameter sind ungültig.",
+      "guild_only": "Diese Aktion funktioniert nur auf einem Server.",
+      "surface": "Diese Aktion kann hier nicht verwendet werden.",
+      "member_perms": "Dir fehlen Berechtigungen: {permissions}.",
+      "bot_perms": "Moddy fehlen Berechtigungen: {permissions}.",
+      "read_only": "In diesem Durchgang kann nichts geändert werden (nur lesen).",
+      "initiative": "Ohne Anfrage eines Mitglieds kann nichts geändert werden.",
+      "target_unknown": "Das Ziel ({param}) wurde nicht gefunden.",
+      "target_owner": "Der Serverbesitzer kann nicht das Ziel sein.",
+      "target_bot": "Moddy kann sich nicht selbst als Ziel nehmen.",
+      "target_self": "Du kannst dich mit dieser Aktion nicht selbst treffen.",
+      "hierarchy_member": "Das Ziel ({param}) steht nicht unter deiner höchsten Rolle.",
+      "hierarchy_bot": "Das Ziel ({param}) steht nicht unter Moddys höchster Rolle.",
+      "foreign_param": "Der Wert von {param} stammt aus der Nachricht von jemand anderem, nicht aus der Anfrage.",
+      "risk": "Diese Aktion ist zu heikel, um sie hier auszuführen.",
+      "timeout": "Die Aktion hat zu lange gedauert und wurde abgebrochen.",
+      "discord_forbidden": "Discord hat abgelehnt: Moddy darf das nicht.",
+      "discord_not_found": "Discord hat das Ziel dieser Aktion nicht gefunden.",
+      "discord_error": "Discord hat einen Fehler gemeldet; nichts wurde getan.",
+      "internal": "Etwas ist schiefgelaufen; nichts wurde getan.",
+      "too_many_calls": "Zu viele Aktionen auf einmal.",
+      "message_missing": "Es gibt keine Nachricht, auf die reagiert werden kann.",
+      "emoji_invalid": "Dieses Emoji kann hier nicht verwendet werden (ein Standard-Emoji oder eines dieses Servers).",
+      "not_requester": "Nur das fragende Mitglied kann das tun, für sich selbst.",
+      "privacy_failed": "Die Änderung konnte nicht gespeichert werden; versuche es erneut in /preferences.",
+      "block_not_allowed": "Über Sperren entscheidet Moddys Code, nicht eine Anfrage.",
+      "block_escalated": "Ab hier entscheiden die Moderatoren oder das Moddy-Team."
+    },
+    "slash": {
+      "done": "Erledigt",
+      "refused": "Nicht erlaubt",
+      "failed": "Nicht erledigt",
+      "simulated_title": "Simulation",
+      "simulated": "Das Modul ist im Simulationsmodus: Es wurde nichts getan."
+    },
+    "shades": {
+      "react": {
+        "description": "Eine Reaktion (Emoji) zur Nachricht des Mitglieds oder zur letzten Nachricht hinzufügen."
+      },
+      "block_user": {
+        "description": "Dem Mitglied, mit dem die Shade spricht, eine Weile nicht mehr antworten, nur wenn Moddys Code in dessen eigenen Nachrichten bereits einen ernsten Angriff sieht."
+      }
+    },
+    "privacy": {
+      "opt_out": {
+        "description": "Das Mitglied bittet darum, seine Nachrichten nicht mehr zu lesen, auf diesem Server oder überall."
+      },
+      "erase_my_data": {
+        "description": "Das Mitglied bittet darum zu löschen, was Moddy über es weiß: ein Button, den nur es anklicken kann."
+      }
+    },
+    "server": {
+      "info": {
+        "description": "Grundlegende Infos zum Server: Name, Mitglieder, Erstellungsdatum, Kanäle, die das Mitglied sehen kann.",
+        "human": "**{name}**: {members} Mitglieder."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "Die auf diesem Server aktiven Moddy-Module und was sie tun.",
+        "human": "{count} aktive(s) Modul(e)."
+      }
     }
   }
 }

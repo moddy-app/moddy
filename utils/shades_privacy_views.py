@@ -11,7 +11,11 @@ Custom ids:
 - ``moddy:pref:shades:read:<owner>:<guild>`` — the "read me" select
   (``guild`` = the server the panel was opened in, ``0`` in DMs);
 - ``moddy:shades:erase:<owner>:ask|confirm|cancel`` — erasure, confirmed by a
-  second button only the owner can click.
+  second button only the owner can click;
+- ``moddy:shades:erase:<owner>:start`` — the same "erase my data" button,
+  posted in a channel by the ``privacy.erase_my_data`` action (P1-08): it
+  opens the confirmation page as an **ephemeral** message instead of editing
+  the public one (:func:`erase_prompt_view`).
 """
 
 from __future__ import annotations
@@ -25,13 +29,14 @@ from discord import ui
 
 import config
 from shades import is_available, privacy
+from cogs.error_handler import BaseView
 from utils.errors import NotYours
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.utils.shades_privacy_views")
 
 _READ_TEMPLATE = r"moddy:pref:shades:read:(?P<owner>\d{1,22}):(?P<guild>\d{1,22})"
-_ERASE_TEMPLATE = r"moddy:shades:erase:(?P<owner>\d{1,22}):(?P<action>ask|confirm|cancel)"
+_ERASE_TEMPLATE = r"moddy:shades:erase:(?P<owner>\d{1,22}):(?P<action>ask|start|confirm|cancel)"
 
 READ_CHOICES = ("read", "guild", "global")
 
@@ -84,17 +89,25 @@ async def apply_choice(bot, user_id: int, guild_id: int, choice: str) -> bool:
     return all(r.ok for r in results)
 
 
-async def _show(interaction: discord.Interaction, page: str, *, note: Optional[str] = None):
+async def _show(interaction: discord.Interaction, page: str, *, note: Optional[str] = None,
+                new_ephemeral: bool = False):
+    """Edit the clicked message into ``page`` (or answer with a new ephemeral one)."""
     from cogs.preferences import PreferencesView
 
     bot = interaction.client
     locale = i18n.get_user_locale(interaction)
     if not interaction.response.is_done():
-        await interaction.response.defer()
+        if new_ephemeral:
+            await interaction.response.defer(ephemeral=True, thinking=True)
+        else:
+            await interaction.response.defer()
     user_data = await bot.db.get_user(interaction.user.id)
     view = await PreferencesView.build(bot, interaction.user.id, locale, user_data, page=page,
                                        guild_id=interaction.guild_id or 0, note=note)
-    await interaction.edit_original_response(view=view)
+    if new_ephemeral:
+        await interaction.followup.send(view=view, ephemeral=True)
+    else:
+        await interaction.edit_original_response(view=view)
 
 
 class ShadesReadSelect(ui.DynamicItem[ui.Select], template=_READ_TEMPLATE):
@@ -134,14 +147,17 @@ class ShadesReadSelect(ui.DynamicItem[ui.Select], template=_READ_TEMPLATE):
 class ShadesEraseButton(ui.DynamicItem[ui.Button], template=_ERASE_TEMPLATE):
     """Erase my Shades data: ask → confirm / cancel. Auth: owner only."""
 
-    _STYLE = {"ask": discord.ButtonStyle.danger, "confirm": discord.ButtonStyle.danger,
-              "cancel": discord.ButtonStyle.secondary}
+    _STYLE = {"ask": discord.ButtonStyle.danger, "start": discord.ButtonStyle.danger,
+              "confirm": discord.ButtonStyle.danger, "cancel": discord.ButtonStyle.secondary}
+    #: ``start`` reads like ``ask``.
+    _LABEL = {"start": "ask"}
 
     def __init__(self, owner_id: int, action: str = "ask", *, locale: str = "en-US"):
         from utils.emojis import BACK, DELETE
 
         super().__init__(ui.Button(
-            label=_tp(f"erase.buttons.{action}", locale)[:80], style=self._STYLE[action],
+            label=_tp(f"erase.buttons.{self._LABEL.get(action, action)}", locale)[:80],
+            style=self._STYLE[action],
             emoji=discord.PartialEmoji.from_str(BACK if action == "cancel" else DELETE),
             custom_id=f"moddy:shades:erase:{owner_id}:{action}"))
         self.owner_id = owner_id
@@ -158,6 +174,9 @@ class ShadesEraseButton(ui.DynamicItem[ui.Button], template=_ERASE_TEMPLATE):
         _check_owner(interaction, self.owner_id)
         if self.action == "ask":
             await _show(interaction, "shades_erase")
+            return
+        if self.action == "start":
+            await _show(interaction, "shades_erase", new_ephemeral=True)
             return
         if self.action == "cancel":
             await _show(interaction, "shades")
@@ -215,6 +234,28 @@ def add_erase_confirmation(container: ui.Container, *, owner_id: int, locale: st
         label=_tp("erase.support", locale)[:80], style=discord.ButtonStyle.link,
         url=getattr(config, "SUPPORT_URL", "https://moddy.app/support"),
         emoji=discord.PartialEmoji.from_str(SUPPORT))))
+
+
+class ErasePromptView(BaseView):
+    """What the ``privacy.erase_my_data`` action posts in a channel (P1-08).
+
+    Components V2, persistent through its :class:`ShadesEraseButton`
+    (``start``), which only the member who asked can click.
+    """
+
+    def __init__(self, owner_id: int = 0, *, locale: str = "en-US"):
+        super().__init__(timeout=None)
+        from utils.emojis import DELETE
+
+        container = ui.Container()
+        container.add_item(ui.TextDisplay(f"### {DELETE} {_tp('erase.confirm_title', locale)}"))
+        container.add_item(ui.TextDisplay(_tp("erase.prompt", locale, user=f"<@{owner_id}>")))
+        container.add_item(ui.ActionRow(ShadesEraseButton(owner_id, "start", locale=locale)))
+        self.add_item(container)
+
+
+def erase_prompt_view(owner_id: int, locale: str) -> "ErasePromptView":
+    return ErasePromptView(owner_id, locale=locale)
 
 
 DYNAMIC_ITEMS = (ShadesReadSelect, ShadesEraseButton)

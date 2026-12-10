@@ -48,3 +48,37 @@ async def log_block_event(bot, guild: Optional[discord.Guild], *, blocked: bool,
         await service.submit(guild, entry)
     except Exception as exc:  # noqa: BLE001 - a log never breaks the action
         logger.debug("[Logs] Could not log shades event %s: %s", event, exc)
+
+
+def _summary(done: dict) -> str:
+    parts = []
+    for key, value in list((done or {}).items())[:8]:
+        parts.append(f"{key}: `{escape(truncate(str(value), 80))}`")
+    return "\n".join(parts)
+
+
+async def log_action_run(bot, guild: Optional[discord.Guild], *, action_id: str, shade: str,
+                         requester_id: Optional[int], channel_id: Optional[int] = None,
+                         done: Optional[dict] = None) -> None:
+    """A write action a shade really did (``actions/runner.py``, P1-08). Never raises."""
+    try:
+        cog = bot.get_cog("ServerLogs") if bot is not None and guild is not None else None
+        service = getattr(cog, "service", None)
+        if service is None:
+            return
+        entry = await service.open(guild, "action_run")
+        if entry is None:
+            return
+        entry.line("action", f"`{escape(action_id)}`")
+        entry.line("shade", f"`{escape(shade)}`")
+        if requester_id:
+            entry.line("requester", f"<@{requester_id}> (`{requester_id}`)")
+            entry.subject_id = int(requester_id)
+        if channel_id:
+            entry.line("channel", f"<#{channel_id}>")
+        summary = _summary(done or {})
+        if summary:
+            entry.block("result", summary)
+        await service.submit(guild, entry)
+    except Exception as exc:  # noqa: BLE001 - a log never breaks the action
+        logger.debug("[Logs] Could not log shades action %s: %s", action_id, exc)
