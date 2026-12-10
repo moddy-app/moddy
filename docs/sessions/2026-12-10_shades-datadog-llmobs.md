@@ -125,3 +125,12 @@ assumed EU, so:
   Then the `DATADOG_DASHBOARD_URL` secret of the Worker `moddy-datadog-gate`
   must point to the new shared link (`p.us5.datadoghq.com/...`), and the EU
   copy can be deleted.
+
+Done the same day: the dashboard was recreated in the US5 org as
+**`3p2-tm9-iu8`** (open shared link), the Worker secret
+`DATADOG_DASHBOARD_URL` now points to it (checked: `datadog.moddy.app` without
+login still gives a 302 to the Access login), and the EU copy `eeh-fcz-ugp`
+was deleted. Railway `MODDY` (production) now has `DD_API_KEY`,
+`DD_SITE=us5.datadoghq.com`, `SHADES_TELEMETRY=datadog` and
+`DD_APM_TRACING_ENABLED=false`, set without a redeploy. Spans start once the
+`shades` branch is deployed.

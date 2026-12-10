@@ -317,10 +317,10 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   automatique n'est activée (`integrations_enabled=False`).
 - Organisation Datadog de Moddy : **US5** (`us5.datadoghq.com`). Une clé
   d'une autre région est refusée (HTTP 403).
-- Tableau de bord : « Moddy — Shades (LLM Observability) », définition dans
-  `docs/infra/datadog/shades-dashboard.json` (à importer dans l'organisation
-  US5 : *Dashboards → New → Import dashboard JSON*). La première version
-  (`eeh-fcz-ugp`) a été créée par erreur dans une organisation EU. Ouvert à l'équipe sur `https://datadog.moddy.app`
+- Tableau de bord : « Moddy — Shades (LLM Observability) », `3p2-tm9-iu8`
+  dans l'organisation US5 (définition versionnée dans
+  `docs/infra/datadog/shades-dashboard.json`, à réimporter si besoin :
+  *Dashboards → New → Import dashboard JSON*). Ouvert à l'équipe sur `https://datadog.moddy.app`
   (Cloudflare Access, connexion Discord ; le Worker `moddy-datadog-gate`
   redirige vers le lien public du tableau, gardé en secret
   `DATADOG_DASHBOARD_URL`).

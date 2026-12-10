@@ -3470,7 +3470,7 @@ crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
   fermé à sa vraie fin (`finish(finish_time=…)`) ; vérifié avec le vrai SDK
   (spans capturés avant envoi), **pas encore vu dans le compte Datadog** (aucun
   envoi réel tant que la branche n'est pas déployée avec `DD_API_KEY`).
-  Tableau de bord dans l'organisation US5 (`docs/infra/datadog/shades-dashboard.json` ; la copie `eeh-fcz-ugp` est dans une organisation EU, par erreur) derrière
+  Tableau de bord `3p2-tm9-iu8` (organisation US5, définition dans `docs/infra/datadog/shades-dashboard.json`) derrière
   `datadog.moddy.app`.
 - Compteurs `shades.*` (`docs/infra/STATS.md`), salon technique
   `shades_errors`, mode observation, `/dev shades inspect|tier|catalog`.
