@@ -16,11 +16,22 @@ Configuration (Datadog's own variables, read by ``LLMObs.enable``):
   exported. Turns on servers listed in ``SHADES_TELEMETRY_CONTENT_GUILD_IDS``
   are always exported.
 
+- ``DD_SERVICE`` (default ``moddy``), ``DD_ENV`` (default ``production``);
+- ``DD_APM_TRACING_ENABLED=false``: **required** on Railway. Only LLM
+  Observability is used; without it ``ddtrace`` also tries to send APM traces.
+
+``LLMObs.enable`` is called with ``integrations_enabled=False``: nothing is
+patched (Moddy's LLM calls go through ``aiohttp`` in the gateway, not a
+provider SDK); every span comes from :mod:`shades.telemetry`.
+
 Spans are replayed after the turn (the export runs in a worker thread, off the
-critical path). The real start and duration are set on the Datadog span when
-the SDK allows it, and are always present as the ``duration_ms`` metric.
-**Not verified against a real Datadog account** (no ``ddtrace`` installed here):
-the tests use a fake ``LLMObs`` with the same method names.
+critical path). Each Datadog span gets the real start (``start_ns``) and is
+finished at the real end (``finish(finish_time=...)``), so durations are the
+turn's, not the replay's. Checked against ``ddtrace`` 4.17.2 (spans captured
+before sending, P1-09 follow-up); not yet seen in a real Datadog account.
+
+Measured cost: about 24 MB of RSS for ``import ddtrace.llmobs`` +
+``LLMObs.enable`` (macOS, Python 3.11, docs/infra/RAILWAY.md).
 """
 
 from __future__ import annotations
@@ -35,6 +46,8 @@ from shades.telemetry import Span
 logger = logging.getLogger("moddy.shades.telemetry.datadog")
 
 DEFAULT_ML_APP = "moddy-shades"
+DEFAULT_SERVICE = "moddy"
+DEFAULT_ENV = "production"
 
 
 def _sampled(trace_id: str, rate: float) -> bool:
@@ -63,11 +76,15 @@ class DatadogExporter:
 
             llmobs = LLMObs
         llmobs.enable(
-            ml_app=env.get("DD_LLMOBS_ML_APP") or DEFAULT_ML_APP,
+            # ``agent_service`` is ddtrace 4's name for the former ``ml_app``.
+            agent_service=env.get("DD_LLMOBS_ML_APP") or DEFAULT_ML_APP,
             agentless_enabled=(env.get("DD_LLMOBS_AGENTLESS_ENABLED", "1").lower()
                                in ("1", "true", "yes")),
             api_key=env.get("DD_API_KEY") or None,
             site=env.get("DD_SITE") or None,
+            integrations_enabled=False,
+            service=env.get("DD_SERVICE") or DEFAULT_SERVICE,
+            env=env.get("DD_ENV") or DEFAULT_ENV,
         )
         try:
             rate = float(env.get("SHADES_TELEMETRY_SAMPLE_RATE", "1") or 1)
@@ -103,14 +120,18 @@ class DatadogExporter:
         return getattr(self.llmobs, kind)(name=span.name)
 
     def _emit(self, span: Span, wall_offset_ns: int) -> None:
-        with self._open(span) as dd:
-            if hasattr(dd, "start_ns"):
-                try:
-                    dd.start_ns = span.start_ns + wall_offset_ns
-                except Exception:  # noqa: BLE001 - the timing is best effort
-                    pass
+        """One span and its children, opened at the real start, finished at the real end."""
+        dd = self._open(span)
+        try:
+            try:
+                dd.start_ns = span.start_ns + wall_offset_ns
+            except Exception:  # noqa: BLE001 - the timing is best effort
+                pass
             metrics: Dict[str, float] = dict(span.metrics)
             metrics["duration_ms"] = span.duration_ms
+            if span.kind == "llm" and ("input_tokens" in metrics or "output_tokens" in metrics):
+                metrics["total_tokens"] = (metrics.get("input_tokens", 0)
+                                           + metrics.get("output_tokens", 0))
             tags = {k: str(v) for k, v in span.tags.items() if v is not None}
             tags["trace_id"] = span.trace_id
             if span.error:
@@ -125,11 +146,23 @@ class DatadogExporter:
             self.llmobs.annotate(**annotation)
             for child in span.children:
                 self._emit(child, wall_offset_ns)
-            if span.error and hasattr(dd, "error"):
+            if span.error:
                 try:
                     dd.error = 1
                 except Exception:  # noqa: BLE001
                     pass
+        finally:
+            end_ns = (span.end_ns or span.start_ns) + wall_offset_ns
+            finish = getattr(dd, "finish", None)
+            if callable(finish):
+                try:
+                    finish(finish_time=end_ns / 1e9)
+                except TypeError:
+                    finish()
+            else:  # a context manager without finish() (fakes)
+                exit_ = getattr(dd, "__exit__", None)
+                if callable(exit_):
+                    exit_(None, None, None)
 
 
 def flush(llmobs: Optional[Any] = None) -> None:

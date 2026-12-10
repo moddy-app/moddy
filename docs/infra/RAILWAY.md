@@ -302,13 +302,24 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
 
 ### Shades — observabilité, observation (P1-09)
 - `SHADES_TELEMETRY` (défaut vide = `none`) : `datadog` active l'export des
-  traces vers Datadog LLM Observability (`shades/telemetry_datadog.py`). **Il
-  faut alors installer `ddtrace`**, qui n'est **pas** dans `requirements.txt`
-  (coût RAM non mesuré, accord de Jules requis, prix non vérifié). Sans
-  `ddtrace`, un avertissement est journalisé et rien n'est exporté.
-- `DD_API_KEY`, `DD_SITE` (ex. `datadoghq.eu`), `DD_LLMOBS_AGENTLESS_ENABLED`
-  (défaut `1` : pas d'agent Datadog sur Railway), `DD_LLMOBS_ML_APP` (défaut
-  `moddy-shades`) : lus par `LLMObs.enable`.
+  traces vers Datadog LLM Observability (`shades/telemetry_datadog.py`).
+  `ddtrace==4.17.2` est dans `requirements.txt` (ajouté le 2026-12-10) mais
+  **n'est importé qu'avec `SHADES_TELEMETRY=datadog`** : sans la variable, il
+  ne coûte rien en RAM.
+- `DD_API_KEY` (clé d'API Datadog, **secret**), `DD_SITE=datadoghq.eu`,
+  `DD_LLMOBS_AGENTLESS_ENABLED` (défaut `1` : pas d'agent Datadog sur
+  Railway), `DD_LLMOBS_ML_APP` (défaut `moddy-shades`, le nom que le tableau de
+  bord filtre), `DD_SERVICE` (défaut `moddy`), `DD_ENV` (défaut
+  `production`) : lus par `LLMObs.enable`.
+- `DD_APM_TRACING_ENABLED=false` : **obligatoire** avec `datadog`. Seul LLM
+  Observability est utilisé ; sans cette variable, `ddtrace` essaie aussi
+  d'envoyer des traces APM (refusées, bruit dans les logs). Aucune intégration
+  automatique n'est activée (`integrations_enabled=False`).
+- Tableau de bord : « Moddy — Shades (LLM Observability) » (`eeh-fcz-ugp`,
+  organisation Datadog EU), ouvert à l'équipe sur `https://datadog.moddy.app`
+  (Cloudflare Access, connexion Discord ; le Worker `moddy-datadog-gate`
+  redirige vers le lien public du tableau, gardé en secret
+  `DATADOG_DASHBOARD_URL`).
 - `SHADES_TELEMETRY_SAMPLE_RATE` (0..1, défaut `1`) : part des tours exportés ;
   une fraction en production.
 - `SHADES_TELEMETRY_CONTENT_GUILD_IDS` (identifiants séparés par des virgules) :
@@ -340,7 +351,9 @@ presque pas avec le nombre de serveurs actifs. Ces chiffres sont un **plancher**
 processus). **Budget retenu** : import ≤ 16 Mo, mémoire gardée ≤ 32 Ko par
 serveur actif ; vérifié à chaque `pytest` (`tests/shades/test_ram_budget.py`).
 Avec `SHADES_TELEMETRY=datadog`, la file d'export garde au plus 500 traces
-(quelques centaines de Ko) ; le coût de `ddtrace` lui-même n'est **pas mesuré**.
+(quelques centaines de Ko), et `ddtrace` ajoute **≈ 24 Mo de RSS**
+(`import ddtrace.llmobs` + `LLMObs.enable`, mesuré le 2026-12-10 sous macOS,
+Python 3.11 ; à revérifier sur l'image Railway).
 
 ### SAUCENAO_API_KEY / TRACEMOE_API_KEY
 **Valeur :** clés gratuites SauceNAO et trace.moe. `/sauce` et le menu « Trouver

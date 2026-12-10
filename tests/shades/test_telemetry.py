@@ -166,14 +166,35 @@ def test_content_is_dropped_unless_allowed():
     assert not tel.content_allowed(999, opted_out=False)
 
 
-def test_configure_without_ddtrace_falls_back_to_noop():
+def test_configure_without_ddtrace_falls_back_to_noop(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "ddtrace.llmobs", None)   # import fails
     tel = telemetry.configure({"SHADES_TELEMETRY": "datadog"})
-    try:
-        import ddtrace  # noqa: F401
-        pytest.skip("ddtrace installed here")
-    except ImportError:
-        assert not tel.enabled
+    assert not tel.enabled
     assert not telemetry.configure({}).enabled
+
+
+def test_exporter_calls_match_the_installed_ddtrace():
+    """Contract with the real SDK (no network: signatures only)."""
+    import inspect
+
+    llmobs = pytest.importorskip("ddtrace.llmobs")
+    from ddtrace.trace import Span as DDSpan
+
+    LLMObs = llmobs.LLMObs
+    obs = FakeLLMObs()
+    DatadogExporter.from_env({"DD_API_KEY": "k"}, llmobs=obs)
+    inspect.signature(LLMObs.enable).bind(**obs.enabled_with)
+    for kind in ("workflow", "task", "tool", "retrieval"):
+        inspect.signature(getattr(LLMObs, kind)).bind(name="x")
+    for kind in ("llm", "embedding"):
+        inspect.signature(getattr(LLMObs, kind)).bind(model_name="m", model_provider="p",
+                                                      name="x")
+    inspect.signature(LLMObs.annotate).bind(span=None, metrics={}, tags={}, metadata={},
+                                           input_data="", output_data="")
+    assert "finish_time" in inspect.signature(DDSpan.finish).parameters
+    assert hasattr(DDSpan, "start_ns")
 
 
 # ------------------------------------------------------------ one real turn
@@ -281,9 +302,15 @@ async def test_observation_mode_never_speaks(fake_redis, monkeypatch):
 class FakeDDSpan:
     def __init__(self, kind, kw):
         self.kind, self.kw, self.start_ns, self.error = kind, kw, None, 0
+        self.finish_time = None
+
+    def finish(self, finish_time=None):
+        self.finish_time = finish_time
 
 
 class FakeLLMObs:
+    """Same shape as ``ddtrace.llmobs.LLMObs``: span methods return a started span."""
+
     def __init__(self):
         self.enabled_with = None
         self.opened = []
@@ -292,31 +319,22 @@ class FakeLLMObs:
     def enable(self, **kw):
         self.enabled_with = kw
 
-    def _cm(self, kind, **kw):
-        obs = self
-
-        class CM:
-            def __enter__(self_inner):
-                span = FakeDDSpan(kind, kw)
-                obs.opened.append(span)
-                return span
-
-            def __exit__(self_inner, *exc):
-                return False
-
-        return CM()
+    def _start(self, kind, **kw):
+        span = FakeDDSpan(kind, kw)
+        self.opened.append(span)
+        return span
 
     def workflow(self, **kw):
-        return self._cm("workflow", **kw)
+        return self._start("workflow", **kw)
 
     def task(self, **kw):
-        return self._cm("task", **kw)
+        return self._start("task", **kw)
 
     def tool(self, **kw):
-        return self._cm("tool", **kw)
+        return self._start("tool", **kw)
 
     def llm(self, **kw):
-        return self._cm("llm", **kw)
+        return self._start("llm", **kw)
 
     def annotate(self, **kw):
         self.annotations.append(kw)
@@ -335,8 +353,10 @@ def test_datadog_adapter_replays_the_tree_metadata_only():
     obs = FakeLLMObs()
     exporter = DatadogExporter.from_env({"DD_API_KEY": "k", "DD_SITE": "datadoghq.eu"},
                                         llmobs=obs)
-    assert obs.enabled_with == {"ml_app": "moddy-shades", "agentless_enabled": True,
-                                "api_key": "k", "site": "datadoghq.eu"}
+    assert obs.enabled_with == {"agent_service": "moddy-shades", "agentless_enabled": True,
+                                "api_key": "k", "site": "datadoghq.eu",
+                                "integrations_enabled": False, "service": "moddy",
+                                "env": "production"}
     tel = install(exporter)
     root = _tree(tel)
     root.content(input=SECRET)               # not allowed: dropped
@@ -346,6 +366,10 @@ def test_datadog_adapter_replays_the_tree_metadata_only():
     assert all("input_data" not in a for a in obs.annotations)
     assert "duration_ms" in obs.annotations[0]["metrics"]
     assert obs.annotations[0]["tags"]["trace_id"] == "t-1"
+    # Every span is finished at its real end, never at replay time.
+    for dd, span in zip(obs.opened, root.walk()):
+        assert dd.finish_time is not None and dd.start_ns is not None
+        assert abs((dd.finish_time * 1e9 - dd.start_ns) - (span.end_ns - span.start_ns)) < 1e4
 
 
 def test_datadog_sampling_keeps_test_servers():

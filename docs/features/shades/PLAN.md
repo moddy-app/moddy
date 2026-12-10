@@ -3444,10 +3444,15 @@ crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
   refusé d'être lu ; l'effacement vide le contenu des traces en file.
 - `shades/telemetry_datadog.py` : `ddtrace` importé seulement si
   `SHADES_TELEMETRY=datadog` ; agentless ; échantillonnage
-  `SHADES_TELEMETRY_SAMPLE_RATE` (serveurs de test toujours à 100 %). Testé
-  avec un faux `LLMObs` ; **jamais essayé contre un vrai compte Datadog**, et
-  `ddtrace` n'est pas installé (§19 q21). Les spans sont rejoués après le tour :
-  la vraie durée est toujours dans la métrique `duration_ms`.
+  `SHADES_TELEMETRY_SAMPLE_RATE` (serveurs de test toujours à 100 %). `ddtrace==4.17.2` ajouté à `requirements.txt` le
+  2026-12-10 (≈ 24 Mo de RSS une fois activé, rien sans la variable) ;
+  `integrations_enabled=False`, `DD_APM_TRACING_ENABLED=false` sur Railway.
+  Les spans sont rejoués après le tour, chacun ouvert à son vrai début et
+  fermé à sa vraie fin (`finish(finish_time=…)`) ; vérifié avec le vrai SDK
+  (spans capturés avant envoi), **pas encore vu dans le compte Datadog** (aucun
+  envoi réel tant que la branche n'est pas déployée avec `DD_API_KEY`).
+  Tableau de bord `eeh-fcz-ugp` (organisation EU) derrière
+  `datadog.moddy.app`.
 - Compteurs `shades.*` (`docs/infra/STATS.md`), salon technique
   `shades_errors`, mode observation, `/dev shades inspect|tier|catalog`.
 
@@ -3598,9 +3603,9 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     avec P2-01).
 
 21. Observabilité et lancement (P1-09) : à valider —
-    - `ddtrace` **non ajouté** à `requirements.txt` : à décider par Jules
-      après mesure de sa RAM (non mesurée) et vérification du prix (non
-      vérifié) ;
+    - `ddtrace` ajouté le 2026-12-10 à la demande de l'équipe (≈ 24 Mo de
+      RSS mesurés hors Railway) ; le prix de Datadog LLM Observability n'est
+      toujours **pas vérifié** ;
     - le budget gratuit par défaut (0,02 $/jour/serveur) ne paie qu'environ
       **25 tours au palier 1** d'après le catalogue (≈ 800 µ$ le tour,
       estimation, non mesurée) ;
