@@ -92,10 +92,10 @@ exécution au nom de l'approbateur) ; vues persistantes ; cas d'évaluation
 
 ## 7. Critères de « terminé »
 
-- [ ] Une action `HIGH` / `CRITICAL` demandée à une shade passe par le juge ;
+- [x] Une action `HIGH` / `CRITICAL` demandée à une shade passe par le juge ;
       sans juge disponible, rien ne s'exécute.
-- [ ] Confirmation et délégation fonctionnent, sont persistantes et tracées.
-- [ ] `python3 -m pytest -q`, `tests/test_persistent_views.py`, `make eval-shades` verts.
+- [x] Confirmation et délégation fonctionnent, sont persistantes et tracées.
+- [x] `python3 -m pytest -q`, `tests/test_persistent_views.py`, `make eval-shades` verts.
 
 ## 8. Documentation
 

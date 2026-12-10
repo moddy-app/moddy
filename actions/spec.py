@@ -65,6 +65,10 @@ class ActionSpec:
     #: Keywords for :func:`actions.registry.select_relevant` (§14.2).
     keywords: Tuple[str, ...] = ()
     timeout_s: float = 10.0
+    #: Always ask the requester to confirm before running it, whatever the
+    #: server's confirmation mode (PLAN §7.4, P2-01). For actions whose effect
+    #: is hard to see in advance (mass edits, an @everyone permission).
+    always_confirm: bool = False
     handler: Optional[Callable[..., Awaitable["ActionResult"]]] = field(
         default=None, compare=False, repr=False)
 
@@ -114,6 +118,22 @@ class ActionContext:
     #: Free slot for the consumer (a shade puts its turn state here). The
     #: package never reads it; handlers declared by that consumer may.
     extras: Dict[str, Any] = field(default_factory=dict)
+    #: The message the requester replied to, if any: the only other text the
+    #: isolated judge may read (PLAN §7.3, P2-01).
+    reply_text: Optional[str] = None
+    #: The server's confirmation / judge / delegation settings
+    #: (:class:`actions.policy.PolicySettings`); None = the defaults.
+    policy: Any = None
+    #: ``async (PendingRequest) -> bool``: post a confirmation card or an
+    #: approval request (P2-01). Set by the consumer (a shade posts in the
+    #: channel); None = nothing can be confirmed, so it is refused instead.
+    on_pending: Optional[Callable[[Any], Awaitable[bool]]] = None
+    #: ``trace(name) -> context manager`` with ``.set(**tags)``: a telemetry
+    #: span around the judge call. Given by the consumer, never imported here.
+    trace: Optional[Callable[[str], Any]] = None
+    #: Set when an approver runs someone else's request (delegation, PLAN
+    #: §7.7): the member who first asked. ``actor`` is then the approver.
+    requested_by: Optional[int] = None
 
     @property
     def initiative(self) -> bool:
@@ -121,7 +141,9 @@ class ActionContext:
         return self.actor.id is None and self.actor.surface == "shade"
 
 
-Status = Literal["ok", "refused", "failed", "simulated"]
+#: ``pending``: nothing done yet, waiting for a confirmation or an approval
+#: (P2-01); ``action_runs`` holds the request.
+Status = Literal["ok", "refused", "failed", "simulated", "pending"]
 
 
 @dataclass
@@ -144,6 +166,9 @@ class ActionResult:
     #: The Guard refused because a parameter came from someone else's content:
     #: a manipulation attempt (the consumer reports it, PLAN §8.7 a).
     manipulation: bool = False
+    #: ``action_runs.id`` when the row was written by the runner itself
+    #: (pending request, resumed request): ``run`` then writes no second row.
+    run_id: Optional[int] = None
 
     @property
     def ok(self) -> bool:

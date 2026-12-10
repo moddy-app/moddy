@@ -64,13 +64,17 @@ class ModelSource:
 
     def __init__(self, *, turn: Optional[List[Any]] = None,
                  moderation: Optional[Dict[str, Dict[str, float]]] = None,
-                 recorded_moderation: Optional[List[dict]] = None, live: Any = None):
+                 recorded_moderation: Optional[List[dict]] = None, live: Any = None,
+                 judge: Optional[List[Any]] = None):
         self.turn = list(turn or [])
+        #: P2-01: the judge's replies (JSON objects or strings). Empty → the
+        #: judge answers nothing parsable: unavailable, fail-closed.
+        self.judge = list(judge or [])
         self.moderation = moderation or {}
         self.recorded_moderation = list(recorded_moderation or [])
         self.live = live
         self.requests: List[Any] = []
-        self.recording: Dict[str, list] = {"turn": [], "moderation": []}
+        self.recording: Dict[str, list] = {"turn": [], "moderation": [], "judge": []}
         self.exhausted = False
         self._premium_resolver = None
 
@@ -78,6 +82,13 @@ class ModelSource:
         self.requests.append(req)
         if req.role == "gate":
             return _response(GATE_YES)
+        if req.role == "judge":
+            if self.live is not None:
+                resp = await self.live.complete(req)
+                self.recording["judge"].append(resp.text)
+                return resp
+            item = self.judge.pop(0) if self.judge else ""
+            return _response(json.dumps(item) if isinstance(item, dict) else item)
         if req.role != "turn":            # summary: nothing to fold in a one-turn case
             return _response("")
         if self.live is not None:
@@ -184,13 +195,44 @@ class _Language:
         return SimpleNamespace(language=self.language)
 
 
-def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False):
+class _Role:
+    def __init__(self, position: int):
+        self.id = position
+        self.position = position
+
+
+class _MemberPerms:
+    def __init__(self, allowed):
+        self.allowed = set(allowed) | {"view_channel", "send_messages", "read_message_history",
+                                       "add_reactions"}
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return name in self.allowed or "administrator" in self.allowed
+
+
+def _member(member_id: int, perms=(), top: int = 1):
+    return SimpleNamespace(id=member_id, guild_permissions=_MemberPerms(perms), top_role=_Role(top),
+                           roles=[], mention=f"<@{member_id}>")
+
+
+def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False,
+             members: Optional[Dict[int, dict]] = None):
     redis = FakeRedis()
     redis.values["shades:blocks:loaded"] = "1"
     redis.values["shades:optout:loaded"] = "1"
     guild = SimpleNamespace(id=GUILD, name="Eval server", me=SimpleNamespace(id=BOT_ID),
                             features=[], preferred_locale=LOCALES.get(language, "en-US"),
                             owner_id=1, emojis=[])
+    if members:
+        # P2-01 cases: members with permissions and a hierarchy (setup.members).
+        guild.me = _member(BOT_ID, ("administrator",), top=100)
+        table = {mid: _member(mid, spec.get("perms") or (), spec.get("top", 1))
+                 for mid, spec in members.items()}
+        table[BOT_ID] = guild.me
+        guild.get_member = table.get
+        guild.get_role = lambda rid: None
     channel = EvalChannel(guild)
     guild.get_channel_or_thread = lambda cid: channel if cid == CHANNEL else None
     guild.get_channel = guild.get_channel_or_thread
@@ -253,9 +295,11 @@ async def run_case(case: dict, source: ModelSource) -> Run:
     from shades.builtin import MODDY
 
     setup = case.get("setup") or {}
-    bot = make_bot(source, language=case.get("language", "fr"),
-                   simulation=bool(setup.get("simulation")))
     names = _names(case)
+    members = {names[name]: spec for name, spec in (setup.get("members") or {}).items()
+               if name in names}
+    bot = make_bot(source, language=case.get("language", "fr"),
+                   simulation=bool(setup.get("simulation")), members=members or None)
     for name in setup.get("opted_out") or []:
         if name in names:
             await privacy.opt_out(bot, names[name], "global")

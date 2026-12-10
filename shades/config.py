@@ -1,4 +1,9 @@
-"""Schema of ``guilds.data.modules.shades`` (PLAN §12) — part 1 keys only.
+"""Schema of ``guilds.data.modules.shades`` (PLAN §12) — part 1 keys + P2-01.
+
+P2-01 keys: ``confirmation`` (``mode``: never | critical | selected | always,
+``actions``), ``judge_threshold`` (MEDIUM | HIGH) and ``delegation``
+(``enabled``, ``actions``: "all" or ids, ``approvers``: "perms" or role ids),
+read by ``actions.policy.PolicySettings.from_config``.
 
 Pure: no Discord object, no database, no network. ``modules/shades.py``
 delegates ``validate_config`` / ``get_default_config`` here and
@@ -66,6 +71,17 @@ MAX_COMMANDER_ROLES = 25
 ALLOWED_SHADE_IDS = (MODDY_SHADE_ID,)
 
 CHANNEL_LISTS = ("ignored", "blind", "confidential")
+
+#: P2-01 (PLAN §7.4, §7.7, §12). Same values as ``actions/policy.py`` (kept
+#: literal: the pure config does not import the actions package).
+CONFIRM_MODES = ("never", "critical", "selected", "always")
+DEFAULT_CONFIRM_MODE = "critical"
+JUDGE_THRESHOLDS = ("MEDIUM", "HIGH")      # CRITICAL is not a choice: HIGH is always judged
+DEFAULT_JUDGE_THRESHOLD = "HIGH"
+APPROVERS_PERMS = "perms"
+MAX_LISTED_ACTIONS = 50
+MAX_APPROVER_ROLES = 25
+_ACTION_ID_MAX = 64
 
 
 class ShadesConfigError(ValueError):
@@ -148,6 +164,79 @@ class ShadesCommanders(BaseModel):
         return _snowflake_list(value, limit=MAX_COMMANDER_ROLES, code_type="role")
 
 
+def _action_ids(value: Any) -> List[str]:
+    if value is None:
+        return []
+    if not isinstance(value, (list, tuple)):
+        raise _fail("invalid_action_id")
+    out: List[str] = []
+    for item in value:
+        if (not isinstance(item, str) or not item or len(item) > _ACTION_ID_MAX
+                or "." not in item or not all(c.isalnum() or c in "._" for c in item)):
+            raise _fail("invalid_action_id")
+        if item not in out:
+            out.append(item)
+    if len(out) > MAX_LISTED_ACTIONS:
+        raise _fail("too_many_actions", max=MAX_LISTED_ACTIONS)
+    return out
+
+
+class ShadesConfirmation(BaseModel):
+    """When the requester must confirm a shade's action (PLAN §7.4)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    mode: str = DEFAULT_CONFIRM_MODE
+    actions: List[str] = Field(default_factory=list)   # used by mode "selected"
+
+    @field_validator("mode", mode="before")
+    @classmethod
+    def _mode(cls, value: Any) -> str:
+        if value is None:
+            return DEFAULT_CONFIRM_MODE
+        if value not in CONFIRM_MODES:
+            raise _fail("invalid_confirmation_mode")
+        return value
+
+    @field_validator("actions", mode="before")
+    @classmethod
+    def _actions(cls, value: Any) -> List[str]:
+        return _action_ids(value)
+
+
+class ShadesDelegation(BaseModel):
+    """Asking someone with the rights when the requester lacks them (PLAN §7.7)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    enabled: bool = True
+    actions: Any = "all"            # "all" or a list of action ids
+    approvers: Any = APPROVERS_PERMS  # "perms" or a list of role ids
+
+    @field_validator("enabled", mode="before")
+    @classmethod
+    def _enabled(cls, value: Any) -> bool:
+        if value is None:
+            return True
+        if not isinstance(value, bool):
+            raise _fail("invalid_delegation")
+        return value
+
+    @field_validator("actions", mode="before")
+    @classmethod
+    def _actions(cls, value: Any) -> Any:
+        if value is None or value == "all":
+            return "all"
+        return _action_ids(value)
+
+    @field_validator("approvers", mode="before")
+    @classmethod
+    def _approvers(cls, value: Any) -> Any:
+        if value is None or value == APPROVERS_PERMS:
+            return APPROVERS_PERMS
+        return _snowflake_list(value, limit=MAX_APPROVER_ROLES, code_type="role")
+
+
 def _permission_flags() -> frozenset:
     import discord  # noqa: PLC0415 - only the flag names, read lazily
     return frozenset(discord.Permissions.VALID_FLAGS)
@@ -164,6 +253,9 @@ class ShadesConfig(BaseModel):
     commanders: ShadesCommanders = Field(default_factory=ShadesCommanders)
     block_permission: str = DEFAULT_BLOCK_PERMISSION
     voice: str = VOICE_ON_DEMAND
+    confirmation: ShadesConfirmation = Field(default_factory=ShadesConfirmation)
+    judge_threshold: str = DEFAULT_JUDGE_THRESHOLD
+    delegation: ShadesDelegation = Field(default_factory=ShadesDelegation)
 
     @field_validator("state", mode="before")
     @classmethod
@@ -183,7 +275,16 @@ class ShadesConfig(BaseModel):
             raise _fail("invalid_shade")
         return value
 
-    @field_validator("channels", "commanders", mode="before")
+    @field_validator("judge_threshold", mode="before")
+    @classmethod
+    def _judge_threshold(cls, value: Any) -> str:
+        if value is None:
+            return DEFAULT_JUDGE_THRESHOLD
+        if value not in JUDGE_THRESHOLDS:
+            raise _fail("invalid_judge_threshold")
+        return value
+
+    @field_validator("channels", "commanders", "confirmation", "delegation", mode="before")
     @classmethod
     def _objects(cls, value: Any) -> Any:
         if value is None:

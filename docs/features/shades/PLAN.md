@@ -1848,6 +1848,12 @@ Google DeepMind) suivent l'origine de chaque donnée ; c'est hors de portée pou
 nous, mais le principe « le juge ne voit que la demande » en reprend l'idée.
 `automod/injection.py` fournit un signal supplémentaire.
 
+*Implémenté en P2-01* : seuil `judge_threshold` réglable à `MEDIUM` ou `HIGH`
+seulement (`HIGH` et `CRITICAL` sont toujours jugés) ; juge en panne, délai
+ou réponse illisible → refus `judge_unavailable` ; un « doute » du juge →
+carte de confirmation. Les actions sensibles (`HIGH`+) d'une shade sont en
+plus limitées à 5 par membre et par 10 minutes (Redis, fermé si Redis tombe).
+
 ### 7.4 Étape 3 : la politique de confirmation du serveur (`actions/policy.py`)
 
 | Mode | Comportement |
@@ -1862,6 +1868,11 @@ Une confirmation, quand elle a lieu, est une carte avec deux boutons
 cliquables **uniquement par le demandeur**, état relu depuis `action_runs`.
 Quand le juge doute (ni clairement oui, ni clairement non), la carte de
 confirmation est le repli, quel que soit le mode.
+
+*Implémenté en P2-01* : `LOW` n'est jamais confirmé (même en `always`) ; une
+action peut se déclarer « toujours confirmée » (`always_confirm=True`) ; un
+paramètre cible venu d'un message tiers (§8.4 e) donne une confirmation au
+lieu d'un refus. Une confirmation expire après 10 minutes.
 
 ### 7.5 Traçabilité et annulation
 
@@ -1953,6 +1964,14 @@ demande à quelqu'un qui a les droits.
   pour les actions que le serveur a exclues de la délégation.
 - Réglages serveur : délégation activée ou non, actions concernées, qui peut
   approuver (droits Discord seuls ou rôles précis).
+
+*Implémenté en P2-01* : la demande est créée automatiquement quand le Guard
+refuse pour `member_perms` et que le serveur le permet (pas besoin que la
+shade « décide » de demander) ; le juge n'est **pas** relancé à
+l'approbation (il a lu les mots du demandeur ; l'accord de l'approbateur est
+la nouvelle décision, une réponse écrite passant par `judge_approval`) ; le
+demandeur est prévenu par la mise à jour de la carte, pas par un message de
+la shade ; le demandeur peut retirer sa demande avec « Refuser ».
 
 ## 7 bis. La charte commune : lignes rouges et règles de toutes les shades
 
@@ -3616,6 +3635,21 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       chez Datadog s'efface côté Datadog (procédure à écrire) ;
     - durées de conversation : valeurs de départ assumées (§4.6), aucune
       donnée d'observation encore.
+
+22. Juge, confirmation, délégation (P2-01) : à valider —
+    - `LOW` n'est jamais confirmé, quel que soit le mode ;
+    - `judge_threshold` ne peut pas valoir `CRITICAL` (`HIGH` est toujours jugé) ;
+    - la demande d'autorisation est créée automatiquement sur un refus
+      `member_perms` (délégation activée par défaut, approbateurs = « ceux qui
+      ont les droits ») ;
+    - limite de 5 actions sensibles par membre et par 10 minutes ;
+    - le juge n'est pas relancé quand on confirme ou approuve ;
+    - le demandeur est prévenu par la carte mise à jour ;
+    - au **panneau** `/config` : mode de confirmation, seuil du juge,
+      délégation oui / non ; listes d'actions et rôles approbateurs seulement
+      par le dashboard pour l'instant ;
+    - aucune action `HIGH` / `CRITICAL` réelle n'existe encore (P2-02 à
+      P2-05) : le chemin est testé sur des actions d'évaluation.
 
 ## Références
 

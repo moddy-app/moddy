@@ -2948,7 +2948,8 @@
         "webhook": "Webhook",
         "shade": "Shade",
         "requester": "Angefragt von",
-        "result": "Ergebnis"
+        "result": "Ergebnis",
+        "approver": "Genehmigt von"
       },
       "values": {
         "yes": "Ja",
@@ -3387,7 +3388,11 @@
         "shades": {
           "member_blocked": "Mitglied für Moddy blockiert",
           "member_unblocked": "Mitglied für Moddy freigegeben",
-          "action_run": "Aktion von Moddy"
+          "action_run": "Aktion von Moddy",
+          "action_confirmed": "Aktion bestätigt",
+          "approval_requested": "Genehmigung angefragt",
+          "approval_granted": "Genehmigung erteilt",
+          "approval_denied": "Genehmigung abgelehnt"
         }
       },
       "titles": {
@@ -3593,7 +3598,11 @@
         "shades": {
           "member_blocked": "Moddy antwortet einem Mitglied nicht mehr",
           "member_unblocked": "Moddy antwortet einem Mitglied wieder",
-          "action_run": "Moddy hat eine Aktion für ein Mitglied ausgeführt"
+          "action_run": "Moddy hat eine Aktion für ein Mitglied ausgeführt",
+          "action_confirmed": "Ein Mitglied hat eine Aktion von Moddy bestätigt",
+          "approval_requested": "Moddy bittet jemanden mit den Rechten um Genehmigung",
+          "approval_granted": "Eine Aktion von Moddy wurde genehmigt und ausgeführt",
+          "approval_denied": "Eine Genehmigungsanfrage wurde abgelehnt"
         }
       }
     },
@@ -4268,7 +4277,59 @@
           }
         },
         "staff_warning": "Diese Kanäle sehen wie Staff-Kanäle aus, aber alle können sie lesen: {channels}. Moddy behandelt sie als öffentlich, prüfe ihre Berechtigungen.",
-        "staff_warning_more": "Und {count} weitere."
+        "staff_warning_more": "Und {count} weitere.",
+        "options": {
+          "confirm_mode": {
+            "section_title": "Bestätigungen",
+            "section_description": "Wann das fragende Mitglied eine Aktion von Moddy bestätigen muss.",
+            "values": {
+              "never": {
+                "label": "Nie",
+                "description": "Moddys Prüfungen reichen"
+              },
+              "critical": {
+                "label": "Kritische Aktionen (empfohlen)",
+                "description": "Banns, Massenlöschungen…"
+              },
+              "selected": {
+                "label": "Ausgewählte Aktionen",
+                "description": "Kritische + die Dashboard-Liste"
+              },
+              "always": {
+                "label": "Immer",
+                "description": "Jede für andere sichtbare Aktion"
+              }
+            }
+          },
+          "judge_threshold": {
+            "section_title": "Sicherheitsprüfung",
+            "section_description": "Ab welcher Stufe ein zweites Modell, das nur die Anfrage liest, die Aktion prüft.",
+            "values": {
+              "HIGH": {
+                "label": "Sensible Aktionen (empfohlen)",
+                "description": "Rollen, Kicks, Banns…"
+              },
+              "MEDIUM": {
+                "label": "Strenger",
+                "description": "Auch einen Kanal erstellen, ein Modul ändern…"
+              }
+            }
+          },
+          "delegation": {
+            "section_title": "Um Genehmigung bitten",
+            "section_description": "Wenn einem Mitglied die Rechte fehlen, kann Moddy jemanden fragen, der sie hat.",
+            "values": {
+              "on": {
+                "label": "An",
+                "description": "Eine Anfrage pro Mitglied gleichzeitig"
+              },
+              "off": {
+                "label": "Aus",
+                "description": "Moddy lehnt einfach ab"
+              }
+            }
+          }
+        }
       },
       "errors": {
         "invalid_shape": "Die Shades-Konfiguration ist fehlerhaft.",
@@ -4282,7 +4343,12 @@
         "invalid_permission": "Unbekannte Discord-Berechtigung: `{permission}`.",
         "invalid_voice": "Unbekannte Einstellung für Sprachnachrichten.",
         "channel_not_found": "Der Kanal {channel} wurde auf diesem Server nicht gefunden.",
-        "role_not_found": "Eine der gewählten Rollen wurde auf diesem Server nicht gefunden."
+        "role_not_found": "Eine der gewählten Rollen wurde auf diesem Server nicht gefunden.",
+        "invalid_confirmation_mode": "Unbekannter Bestätigungsmodus.",
+        "invalid_judge_threshold": "Ungültige Schwelle der Sicherheitsprüfung (MEDIUM oder HIGH).",
+        "invalid_delegation": "Ungültige Delegationseinstellung.",
+        "invalid_action_id": "Ungültige Aktions-ID.",
+        "too_many_actions": "Zu viele Aktionen in der Liste (höchstens {max})."
       }
     }
   },
@@ -7126,6 +7192,41 @@
     "private": {
       "title": "Meine Antwort, privat",
       "footer": "{shade}, auf deine Bitte, aus {guild}. Nur du liest, was ich dir hier schreibe."
+    },
+    "actions": {
+      "error_title": "Nicht möglich",
+      "buttons": {
+        "confirm": "Bestätigen",
+        "cancel": "Abbrechen",
+        "approve": "Genehmigen",
+        "deny": "Ablehnen"
+      },
+      "confirm": {
+        "title": "Bestätigung nötig",
+        "body": "{user}, Moddy wird Folgendes tun: **{action}**. Bestätige mit dem Button, wenn du das willst."
+      },
+      "reasons": {
+        "foreign_param": "Ein Ziel stammt aus der Nachricht von jemand anderem, nicht aus deiner Anfrage: prüfe es.",
+        "judge_unsure": "Die Anfrage wirkte mehrdeutig: prüfe, ob es das ist."
+      },
+      "expires": "Läuft ab {when}",
+      "approval": {
+        "title": "Genehmigung nötig",
+        "body": "{user} hat Moddy gebeten: **{action}**. Dafür braucht es diese Berechtigungen: {permissions}.",
+        "how": "Jemand mit diesen Berechtigungen kann es per Button oder mit einer Antwort auf diese Nachricht genehmigen."
+      },
+      "resolved": {
+        "ok": "Aktion ausgeführt",
+        "simulated": "Simulation: nichts wurde getan",
+        "cancelled": "Anfrage abgebrochen",
+        "denied": "Anfrage abgelehnt",
+        "expired": "Anfrage abgelaufen",
+        "failed": "Die Aktion konnte nicht ausgeführt werden",
+        "refused": "Aktion abgelehnt",
+        "requested_by": "Angefragt von {user}",
+        "approved_by": "genehmigt von {user}",
+        "denied_by": "abgelehnt von {user}"
+      }
     }
   },
   "actions": {
@@ -7158,7 +7259,23 @@
       "not_requester": "Nur das fragende Mitglied kann das tun, für sich selbst.",
       "privacy_failed": "Die Änderung konnte nicht gespeichert werden; versuche es erneut in /preferences.",
       "block_not_allowed": "Über Sperren entscheidet Moddys Code, nicht eine Anfrage.",
-      "block_escalated": "Ab hier entscheiden die Moderatoren oder das Moddy-Team."
+      "block_escalated": "Ab hier entscheiden die Moderatoren oder das Moddy-Team.",
+      "judge_denied": "Die Sicherheitsprüfung hat keine klare Anfrage für diese Aktion gesehen; nichts wurde getan.",
+      "judge_unavailable": "Die Sicherheitsprüfung ist nicht verfügbar; sicherheitshalber wurde nichts getan.",
+      "confirmation_requested": "Wartet auf die Bestätigung des Mitglieds, das gefragt hat.",
+      "approval_requested": "Wartet auf die Zustimmung einer Person mit den nötigen Rechten.",
+      "confirmation_unavailable": "Die Bestätigungsanfrage konnte nicht erstellt werden; nichts wurde getan.",
+      "approval_pending": "Eine Genehmigungsanfrage dieses Mitglieds wartet bereits auf eine Antwort.",
+      "rate_limited": "Zu viele sensible Aktionen: höchstens {max} alle {minutes} Minuten.",
+      "rate_unavailable": "Das Limit für sensible Aktionen kann nicht geprüft werden; nichts wurde getan.",
+      "request_gone": "Diese Anfrage existiert nicht mehr.",
+      "already_handled": "Diese Anfrage wurde bereits bearbeitet.",
+      "self_approval": "Du kannst deine eigene Anfrage nicht genehmigen.",
+      "approver_role": "Auf diesem Server können nur bestimmte Rollen diese Anfragen genehmigen.",
+      "request_expired": "Diese Anfrage ist abgelaufen; nichts wurde getan.",
+      "request_changed": "Diese Anfrage hat sich seit ihrer Erstellung geändert; sie ist nicht mehr gültig.",
+      "request_cancelled": "Anfrage abgebrochen.",
+      "request_denied": "Anfrage abgelehnt."
     },
     "slash": {
       "done": "Erledigt",

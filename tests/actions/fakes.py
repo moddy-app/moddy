@@ -97,13 +97,7 @@ class Guild:
         return self.roles.get(role_id)
 
 
-class FakeActionsRepo:
-    def __init__(self):
-        self.runs = []
-
-    async def insert_run(self, **row):
-        self.runs.append(row)
-        return len(self.runs)
+from shades.eval.memdb import FakeActionsRepo  # noqa: E402,F401 - shared with the eval harness
 
 
 def make_bot(*, modules: Optional[dict] = None, repo=None):

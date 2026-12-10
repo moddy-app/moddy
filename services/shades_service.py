@@ -39,7 +39,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
-from shades import charter, native_actions, provenance, retention, telemetry
+from shades import charter, delegation, native_actions, provenance, retention, telemetry
 from shades import errors as shade_errors
 from shades import metrics as shade_metrics
 from shades import context as context_mod
@@ -644,7 +644,13 @@ class _Tooling:
             via_shade=MODDY.id, request_text=request_text, turn_id=turn_id,
             read_only=read_only, chunks=tuple(chunks),
             origin=lambda value: provenance.param_origin(value, chunks, perceived.author_id),
-            extras={native_actions.TURN_STATE: state})
+            extras={native_actions.TURN_STATE: state},
+            # P2-01: the judge, the confirmation mode and delegation.
+            reply_text=_replied_text(ring, perceived),
+            policy=_policy_settings(bot, perceived.guild_id),
+            on_pending=delegation.make_poster(bot, locale=state.locale,
+                                              request_message_id=perceived.message_id),
+            trace=lambda name: telemetry.get().span("task", name))
         tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text)
         return cls(ctx, tools, channel=channel, member=member)
 
@@ -697,6 +703,28 @@ class _Tooling:
         return [{"action": r.action_id, "status": r.status,
                  **({"reason": r.reason_code} if r.reason else {}),
                  **({"done": r.done} if r.done else {})} for r in self.results]
+
+
+def _replied_text(ring, perceived) -> Optional[str]:
+    """The message the requester replied to, if it is in the ring (the judge may read it)."""
+    reply_to = getattr(perceived, "reply_to_id", None)
+    if not reply_to:
+        return None
+    for message in ring or ():
+        if getattr(message, "message_id", None) == reply_to:
+            return getattr(message, "content", None)
+    return None
+
+
+def _policy_settings(bot, guild_id):
+    """The server's confirmation / judge / delegation settings (memory only)."""
+    from actions.policy import PolicySettings
+
+    try:
+        from modules.shades import cached_settings
+        return PolicySettings.from_config(cached_settings(bot, guild_id))
+    except Exception:  # noqa: BLE001 - the defaults are the strict side
+        return PolicySettings()
 
 
 def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):

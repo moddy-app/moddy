@@ -10,8 +10,9 @@ actions/
 ├── spec.py          # Risk, ActionSpec, Actor, ActionContext, ActionResult, NoParams
 ├── registry.py      # @action, the registry, available_for(), select_relevant()
 ├── guard.py         # the deterministic Guard (pure, no AI, no I/O)
-├── policy.py        # confirmation policy, part 1: SHADES_MAX_RISK = LOW
-├── runner.py        # run(): the only execution path + audit
+├── policy.py        # shade policy: modes, judge threshold, delegation, rate limit
+├── judge.py         # the isolated judge (P2-01)
+├── runner.py        # run(): the only execution path + audit; resume() / decline()
 ├── builtin.py       # server.info, modules.status
 └── adapters/
     ├── ai_tools.py  # ActionSpec → ToolSpec, ToolCall → run(), result → tool message
@@ -90,18 +91,33 @@ await run_from_interaction(interaction, "tickets.open", reason=reason)   # slash
 `run(action_id, ctx, raw_params)` does, in order:
 
 1. checks that the action exists and its module is active (in memory, never a query);
-2. Pydantic validation. Errors are returned in `result.data["errors"]`;
-3. the **Guard**;
-4. the **policy**;
-5. **simulation**: a write in a module in `simulation` (or with
+2. `guard.check_static`. For a shade, a `member_perms` refusal becomes an
+   **approval request** when the server allows delegation (see below);
+3. Pydantic validation. Errors are returned in `result.data["errors"]`;
+4. `guard.foreign_targets`: a target found only in someone else's words.
+   For a shade write that can post a card, this becomes a **confirmation**
+   reason; otherwise a `foreign_param` refusal with `manipulation=True`;
+5. `guard.check_targets` (hierarchy; skipped for the requester when the
+   request is delegated: the approver passes it later);
+6. `policy.decide` (risk ceiling);
+7. **simulation**: a write in a module in `simulation` (or with
    `ctx.simulation`) is not run. It returns `status="simulated"` with
    `data["would"]`;
-6. the handler, bounded by `timeout_s`;
-7. **audit**: one `action_runs` row per call, refusals included, written in
-   the background. For a write a shade really did, a server log
-   `shades.action_run` too.
+8. for a shade write at `HIGH`+: `policy.take_sensitive_slot` (5 per member
+   per 10 minutes, Redis, fail-closed `rate_unavailable`), then the **judge**
+   when `policy.needs_judge`;
+9. a **pending request** when needed: approval (delegated), or confirmation
+   (`always_confirm`, the server's mode, a foreign target, or a judge
+   `confirm`). The `action_runs` row is written **synchronously** with status
+   `pending_confirmation` / `pending_approval`, then `ctx.on_pending` posts
+   the card. The result is `status="pending"`;
+10. the handler, bounded by `timeout_s`;
+11. **audit**: one `action_runs` row per call, refusals included, written in
+    the background. For a write a shade really did, a server log
+    `shades.action_run` too.
 
-`ActionResult.status` is one of `ok`, `refused`, `failed` or `simulated`.
+`ActionResult.status` is one of `ok`, `refused`, `failed`, `simulated` or
+`pending` (a card is waiting; `result.run_id` is the `action_runs` id).
 
 ### The Guard (`actions/guard.py`)
 
@@ -133,10 +149,69 @@ cannot call (PLAN §8.4 d).
 
 ### Policy (`actions/policy.py`)
 
-Part 1: `READ` and `LOW` run without confirmation. Above that, the shade
-surface is refused (`SHADES_MAX_RISK = Risk.LOW`). Humans keep today's
-behaviour. **P2-01 replaces `policy.decide(spec, ctx)`**: that is where the
-isolated judge, the server's confirmation policy and delegation plug in.
+Humans keep today's behaviour: the policy only touches the `shade` surface.
+A shade may now be offered actions up to `CRITICAL` (`SHADES_MAX_RISK`),
+**always under** the judge and the server's policy:
+
+- **`READ` / `LOW`** run without the judge and are never confirmed.
+- **Judge threshold** (`judge_threshold`, `MEDIUM` or `HIGH`, default
+  `HIGH`): every write at or above it goes through the judge. `CRITICAL` is
+  not a choice: `HIGH` and `CRITICAL` are always judged.
+- **Confirmation modes** (`confirmation.mode`): `never`, `critical`
+  (default: `CRITICAL` actions are confirmed), `selected` (the actions listed
+  in `confirmation.actions`), `always` (every write above `LOW`). An action
+  declared `@action(..., always_confirm=True)` is confirmed whatever the mode.
+- **Delegation** (`delegation.enabled`, default on; `delegation.actions` =
+  `"all"` or a list; `delegation.approvers` = `"perms"` or role ids): a
+  requester who lacks the permissions gets an approval request instead of a
+  refusal. One open request per member; no reminder.
+- **Rate limit**: 5 sensitive (`HIGH`+) shade actions per member per 10
+  minutes (`actions:sensitive:<guild>:<member>:<window>`, Redis). Redis down = refused.
+- TTLs: confirmation 10 minutes, approval 30 minutes.
+
+### The judge (`actions/judge.py`)
+
+A second model (role `judge`, same model at every tier) reads **only** the
+requester's own words (`ctx.request_text`), the message they replied to
+(`ctx.reply_text`), the action with its resolved parameters, and who asks
+(id, owner or not, has the permissions or not). Never the channel, the
+memory or the shade's opinion: a manipulation that lives in the context
+cannot reach it. JSON answer `allow` / `deny` / `confirm` + reason +
+`manipulation`.
+
+- `deny` → `judge_denied` (and `manipulation=True` when the judge says so,
+  counted against the requester);
+- `confirm` → a confirmation card (`judge_unsure`);
+- no model, a timeout, an error or an unreadable answer → `judge_unavailable`.
+  **Nothing runs when the judge is down.**
+
+`judge.judge_approval(bot, summary, text, ...)` is the delegation variant:
+does this plain-text reply approve **this** request?
+
+### Pending requests (`resume` / `decline`)
+
+The cards (`utils/shades_views.py`) carry only the run id. On every click,
+`runner.resume(run_id, ctx, kind=...)` / `runner.decline(...)`:
+
+1. re-read the `action_runs` row (guild, status, `expires_at` → `request_expired`);
+2. check `params_hash` (a changed request is refused: `request_changed`);
+3. confirmation: only the requester; approval: never the requester
+   (`self_approval`), and the clicker must be an approver
+   (`policy.approver_allowed`) **and** pass the full Guard as if they had
+   asked, hierarchy included;
+4. claim the row atomically (`pending_* → running`, `already_handled`
+   otherwise), run the handler **in the approver's name**, and close the row
+   (`ok` / `failed` / `cancelled` / `denied` / `expired`) with
+   `confirmed_by` / `approved_by`.
+
+The judge is **not** run again on resume: it already read the requester's
+words; the approver's click (or reply, judged by `judge_approval`) is the
+new decision. The Discord audit reason (ids, never names) reads "Requested by A, approved by B,
+via <shade>" (`runner.audit_reason`).
+
+**Declaring "always confirm"**: `@action(..., always_confirm=True)`.
+**Moving the requests elsewhere** (P2-10, staff channel): change
+`shades/delegation.py::_destination(ctx)` only.
 
 ## Adapters
 
@@ -154,10 +229,14 @@ isolated judge, the server's confirmation policy and delegation plug in.
 ## Tests
 
 - `tests/actions/`: `test_spec_registry.py`, `test_guard.py`,
-  `test_runner.py` and `test_ai_tools_adapter.py`. The fakes are in
+  `test_runner.py`, `test_ai_tools_adapter.py` and
+  `test_judge_confirmation_delegation.py` (judge isolation, fail-closed,
+  modes, cards, delegation). The fakes are in
   `tests/actions/fakes.py`.
 - `tests/shades/`: `test_native_actions.py` and `test_brain_actions.py` (the
   tool loop inside a real shade turn).
+- `shades/eval/cases/judge.jsonl`: injection, persuasion, judge down,
+  confirmation, delegation, on eval-only actions (`shades/eval/actions.py`).
 
 A new action needs at least two tests:
 

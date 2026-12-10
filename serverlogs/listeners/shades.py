@@ -82,3 +82,41 @@ async def log_action_run(bot, guild: Optional[discord.Guild], *, action_id: str,
         await service.submit(guild, entry)
     except Exception as exc:  # noqa: BLE001 - a log never breaks the action
         logger.debug("[Logs] Could not log shades action %s: %s", action_id, exc)
+
+
+async def log_approval_event(bot, guild: Optional[discord.Guild], *, event: str, action_id: str,
+                             shade: str, requester_id: Optional[int],
+                             approver_id: Optional[int] = None,
+                             channel_id: Optional[int] = None, done: Optional[dict] = None,
+                             missing: Optional[list] = None) -> None:
+    """A confirmation or an approval request of a shade's action (P2-01). Never raises.
+
+    ``event``: ``action_confirmed`` (the requester confirmed, the action ran),
+    ``approval_requested``, ``approval_granted`` (it ran on the approver's
+    behalf), ``approval_denied``.
+    """
+    try:
+        cog = bot.get_cog("ServerLogs") if bot is not None and guild is not None else None
+        service = getattr(cog, "service", None)
+        if service is None:
+            return
+        entry = await service.open(guild, event)
+        if entry is None:
+            return
+        entry.line("action", f"`{escape(action_id)}`")
+        entry.line("shade", f"`{escape(shade)}`")
+        if requester_id:
+            entry.line("requester", f"<@{requester_id}> (`{requester_id}`)")
+            entry.subject_id = int(requester_id)
+        if approver_id:
+            entry.line("approver", f"<@{approver_id}> (`{approver_id}`)")
+        if channel_id:
+            entry.line("channel", f"<#{channel_id}>")
+        if missing:
+            entry.line("permissions", ", ".join(f"`{escape(str(p))}`" for p in missing[:8]))
+        summary = _summary(done or {})
+        if summary:
+            entry.block("result", summary)
+        await service.submit(guild, entry)
+    except Exception as exc:  # noqa: BLE001 - a log never breaks the action
+        logger.debug("[Logs] Could not log shades event %s: %s", event, exc)

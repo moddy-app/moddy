@@ -49,6 +49,16 @@ the bot like any module config (`docs/guides/MODULE_SYSTEM.md` § 3 bis).
   "commanders": { "mode": "perms", "roles": [] },  // mode: perms | roles; roles: max 25 ids
   "block_permission": "moderate_members",          // a discord.Permissions flag name
   "voice": "on_demand",              // on_demand | off (used from P2-21)
+  "confirmation": {                  // P2-01: when the requester confirms first
+    "mode": "critical",              // never | critical | selected | always
+    "actions": []                    // action ids, for mode "selected"; max 50
+  },
+  "judge_threshold": "HIGH",         // P2-01: MEDIUM | HIGH (HIGH and CRITICAL are always judged)
+  "delegation": {                    // P2-01: approval requests
+    "enabled": true,
+    "actions": "all",                // "all" or a list of action ids; max 50
+    "approvers": "perms"             // "perms" (whoever has the rights) or role ids; max 25
+  },
   "app": "…"                         // ownership key, absent = Moddy (never a mini-bot here)
 }
 ```
@@ -68,7 +78,14 @@ Rules (validated by `shades/config.py::ShadesConfig`):
 - Error codes (i18n `modules.shades.errors.<code>`): `invalid_shape`,
   `invalid_state`, `invalid_shade`, `invalid_channel_id`, `too_many_channels`,
   `invalid_role_id`, `too_many_roles`, `invalid_commanders_mode`,
-  `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`.
+  `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`,
+  and since P2-01 `invalid_confirmation_mode`, `invalid_action_id`,
+  `too_many_actions`, `invalid_judge_threshold`, `invalid_delegation`.
+- `confirmation`, `judge_threshold` and `delegation` only affect what a
+  **shade** does; a moderator's own slash command is never confirmed.
+  `/config` → Shades exposes `confirmation.mode`, `judge_threshold` and
+  `delegation.enabled`; the action lists and approver roles are dashboard-only
+  for now.
 
 Channel lists:
 
@@ -108,6 +125,17 @@ shade do here" list: filter on `guild_id`, order by `created_at`. Show
 not a `shade_turns` row. Do not show `result.data` to non-moderators (it may
 hold what the model read).
 
+**Pending requests (P2-01).** A shade action can wait for a click:
+`status = pending_confirmation` (the requester confirms) or
+`pending_approval` (someone with the rights approves), with `expires_at`,
+`requested_by` and, for an approval, `approval_message_id`. It then becomes
+`running` and is closed as `ok`, `failed`, `cancelled` (the requester said
+no), `denied` (an approver said no) or `expired`, with `approved_by` /
+`confirmed_by` and `resolved_at`. `judge_verdict` (`allow` / `deny` /
+`confirm` / `error`) and `judge_reason` say what the isolated judge decided.
+The dashboard may show these rows but must not resolve them: the bot re-runs
+the Guard for whoever approves, and the card in Discord is the only way in.
+
 **Blocks as the dashboard sees them (P1-06).** `shade_blocks.source` is one of
 `guild` (a moderator, `/shades block` or the `/config` screen), `auto` (the
 code: `level` = `serious` / `severe`, `expires_at` always set), `team`
@@ -142,7 +170,9 @@ keys `shades:buf:{channel_id}` (last 50 perceived messages, TTL 6 h) and
 `shades:rate:{channel_id}:{minute}` (TTL 120 s); since P1-04 the
 conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
 `shades:pending:*`; since P1-05 the gate / turn keys `shades:cd:*`,
-`shades:pause:*`, `shades:errnote:*`. The ring and the conversations hold
+`shades:pause:*`, `shades:errnote:*`; since P2-01 `shades:approval:{message_id}`
+(approval card → run id, 30 min) and `actions:sensitive:{guild}:{member}:{window}`
+(5 sensitive shade actions per 10 min). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05
@@ -170,4 +200,5 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P1-06 | Redis caches `shades:blocked:*`, `shades:suspended:*`; staff commands |
 | P1-07 | `/preferences` opt-out, erasure, retention purge |
 | P1-08 | `action_runs` table (actions package) (done) |
-| P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, `delegation`, `confirmation`, …) |
+| P2-01 | `action_runs` pending statuses + delegation columns; `confirmation`, `judge_threshold`, `delegation` keys (done) |
+| P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

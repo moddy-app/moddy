@@ -176,6 +176,15 @@ class ShadesListener(commands.Cog):
                 or await blocks.is_blocked(author.id, guild.id, bot=self.bot)):
             return "blocked"
 
+        # A reply to an approval request (P2-01): approved / refused in plain
+        # words, checked by the isolated judge; not a turn of its own.
+        if perceived.reply_to_id and perceived.reply_to_author_id == bot_id:
+            from shades import delegation
+            if (await delegation.is_request_message(getattr(self.bot, "redis", None),
+                                                    perceived.reply_to_id)
+                    and await delegation.on_reply(self.bot, guild, channel, perceived)):
+                return "approval"
+
         from services import shades_service
         signal = wake.detect(perceived, MODDY.wake_names(), bot_id)
         if signal is None:

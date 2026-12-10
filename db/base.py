@@ -2421,6 +2421,19 @@ class ModdyDatabase(
         await conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_action_runs_actor ON action_runs (actor_id)
         """)
+        # P2-01: judge verdict, confirmation and delegation (PLAN §7.3-7.7).
+        for column, kind in (("requested_by", "BIGINT"), ("approved_by", "BIGINT"),
+                             ("confirmed_by", "BIGINT"), ("approval_message_id", "BIGINT"),
+                             ("expires_at", "TIMESTAMPTZ"), ("params_hash", "TEXT"),
+                             ("judge_verdict", "TEXT"), ("judge_reason", "TEXT"),
+                             ("confirmation", "TEXT"), ("resolved_at", "TIMESTAMPTZ")):
+            await conn.execute(
+                f"ALTER TABLE action_runs ADD COLUMN IF NOT EXISTS {column} {kind}")
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_open
+            ON action_runs (guild_id, requested_by)
+            WHERE status IN ('pending_confirmation', 'pending_approval')
+        """)
 
     async def cleanup_old_errors(self, days: int = 30):
         """Nettoie les erreurs de plus de X jours"""

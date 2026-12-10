@@ -108,7 +108,7 @@ moddy/
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
 │   ├── voice_transcription.py #   Voice message transcription (button or automatic)
 │   ├── ai_detector.py         #   AI Detector: replies under C2PA-attested images (DEFAULT_ENABLED)
-│   ├── logs.py                #   Advanced server logs (config + routing, 163 events)
+│   ├── logs.py                #   Advanced server logs (config + routing, 170 events)
 │   ├── music_links.py         #   Music links: alternatives under Spotify links (DEFAULT_ENABLED)
 │   ├── translate_button.py    #   Translate button under foreign-language messages (opt-in)
 │   ├── shades.py              #   Shades module (state, config, get_settings); test servers only (available_in)
@@ -216,6 +216,7 @@ moddy/
 │   ├── eval/                  #   Eval: run.py (--replay CI / --live, make eval-shades), harness.py (the real
 │   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
 │   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
+│   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod)
 │   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
@@ -226,6 +227,8 @@ moddy/
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
 │   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
 │   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
+│   ├── delegation.py          #   Posts confirmation / approval cards (on_pending), approval by plain reply
+│   │                          #   (judge_approval), Redis shades:approval:<message id>
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW): shades.react, privacy.opt_out,
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
 │   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
@@ -236,8 +239,13 @@ moddy/
 │   ├── registry.py            #   @action, explicit ACTION_MODULES, available_for (filtered tools), select_relevant
 │   ├── guard.py               #   Deterministic Guard: module, surface, member/bot perms where Discord checks,
 │   │                          #   hierarchy, parameter origin, read-only / initiative (pure)
-│   ├── policy.py              #   Part 1 policy: SHADES_MAX_RISK = LOW (P2-01 replaces decide())
-│   ├── runner.py              #   run(): validate → Guard → policy → simulation → handler → action_runs + log
+│   ├── policy.py              #   Shade policy: ceiling CRITICAL, server modes (never/critical/selected/always),
+│   │                          #   judge threshold, delegation rules, sensitive rate limit (5 / 10 min, Redis)
+│   ├── judge.py               #   Isolated judge (role `judge`): requester's words + action only, fail-closed;
+│   │                          #   judge_approval for plain-text approvals
+│   ├── runner.py              #   run(): validate → Guard → policy → simulation → judge → confirmation /
+│   │                          #   approval request (pending action_runs row) → handler → audit + log;
+│   │                          #   resume() / decline() for the cards (state re-read, params_hash, Guard again)
 │   ├── builtin.py             #   server.info, modules.status (READ)
 │   └── adapters/              #   ai_tools.py (ToolSpec / ToolCall / tool results), slash.py (run_from_interaction)
 │
@@ -400,6 +408,8 @@ moddy/
 │   ├── tool_views_registry.py #   Feeds every tools_*_views PERSISTENT_VIEWS / DYNAMIC_ITEM_CASES
 │   ├── tools_{text,security,web,lookup,media,inspect}_views.py # Tool cards + persistent items
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
+│   ├── shades_views.py        #   Shades action cards: confirmation, approval request, resolved (DynamicItems
+│   │                          #   moddy:shades:confirm|approve|deny:<run_id>)
 │   ├── shades_privacy_views.py #  /preferences → Shades: read-me select + erase confirm (owner-only DynamicItems)
 │   └── music_links_views.py, translate_button_views.py         # Module replies + persistent items
 │
@@ -500,7 +510,8 @@ moddy/
     │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── actions/               #   Actions: registry + schemas, Guard matrix, runner (validation, simulation,
-    │                          #   Discord refusal → failed, audit), AI tools adapter, slash adapter (fakes.py)
+    │                          #   Discord refusal → failed, audit), AI tools adapter, slash adapter (fakes.py),
+    │                          #   judge isolation / fail-closed, confirmation, delegation, cards
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
@@ -838,7 +849,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
-| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
+| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 170 events, registry, rendering, webhook delivery, stored config & dashboard contract |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |

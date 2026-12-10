@@ -22,6 +22,10 @@ def test_defaults_are_paused_moddy_with_nothing_excluded():
         "commanders": {"mode": "perms", "roles": []},
         "block_permission": "moderate_members",
         "voice": "on_demand",
+        # P2-01 (PLAN §7.4, §7.7, §12)
+        "confirmation": {"mode": "critical", "actions": []},
+        "judge_threshold": "HIGH",
+        "delegation": {"enabled": True, "actions": "all", "approvers": "perms"},
     }
     assert parse_config(None).to_storage() == default_config()
     assert parse_config({}).to_storage() == default_config()
@@ -142,3 +146,41 @@ def test_importing_the_core_pulls_nothing_heavy():
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                          check=True)
     assert out.stdout.strip() == ""
+
+
+# --------------------------------------------------------------------------- #
+# P2-01: confirmation, judge threshold, delegation
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("raw,code", [
+    ({"confirmation": {"mode": "sometimes"}}, "invalid_confirmation_mode"),
+    ({"confirmation": {"actions": ["no dots"]}}, "invalid_action_id"),
+    ({"judge_threshold": "CRITICAL"}, "invalid_judge_threshold"),   # HIGH is always judged
+    ({"judge_threshold": "LOW"}, "invalid_judge_threshold"),
+    ({"delegation": {"enabled": "yes"}}, "invalid_delegation"),
+    ({"delegation": {"approvers": ["abc"]}}, "invalid_role_id"),
+    ({"confirmation": {"actions": [f"a.b{i}" for i in range(51)]}}, "too_many_actions"),
+])
+def test_p2_01_keys_are_validated(raw, code):
+    from shades.config import ShadesConfigError
+
+    with pytest.raises(ShadesConfigError) as exc:
+        parse_config(raw)
+    assert exc.value.code == code
+
+
+def test_p2_01_keys_reach_the_policy():
+    from actions.policy import PolicySettings
+    from actions.spec import Risk
+
+    config = parse_config({"confirmation": {"mode": "selected", "actions": ["roles.add"]},
+                           "judge_threshold": "MEDIUM",
+                           "delegation": {"enabled": False, "approvers": ["123"],
+                                          "actions": ["channels.create"], "later": 1}})
+    settings = PolicySettings.from_config(config)
+    assert settings.confirm_mode == "selected" and settings.confirm_actions == {"roles.add"}
+    assert settings.judge_threshold == Risk.MEDIUM
+    assert settings.delegation is False and settings.approvers == (123,)
+    assert settings.delegation_actions == {"channels.create"}
+    assert config.to_storage()["delegation"]["later"] == 1              # unknown key kept
+    assert PolicySettings.from_config(None) == PolicySettings()        # broken → defaults

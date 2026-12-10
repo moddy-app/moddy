@@ -171,9 +171,63 @@ class FakeRepo:
 
 
 class FakeActionsRepo:
+    """In-memory ``bot.db.actions`` (same methods as ``db/repositories/actions.py``)."""
+
+    PENDING = ("pending_confirmation", "pending_approval")
+
     def __init__(self):
         self.runs = []
 
     async def insert_run(self, **row):
+        row = dict(row)
+        row["id"] = len(self.runs) + 1
         self.runs.append(row)
-        return len(self.runs)
+        return row["id"]
+
+    def _get(self, run_id):
+        for row in self.runs:
+            if row.get("id") == run_id:
+                return row
+        return None
+
+    async def get_run(self, run_id):
+        row = self._get(run_id)
+        return dict(row) if row is not None else None
+
+    async def claim_run(self, run_id, from_status):
+        row = self._get(run_id)
+        if row is None or from_status not in self.PENDING or row.get("status") != from_status:
+            return None
+        row["status"] = "running"
+        return dict(row)
+
+    async def finish_run(self, run_id, *, status, result=None, refusal_reason=None,
+                         approved_by=None, confirmed_by=None):
+        row = self._get(run_id)
+        if row is None:
+            return
+        row["status"] = status
+        if result is not None:
+            row["result"] = result
+        row["refusal_reason"] = refusal_reason
+        if approved_by is not None:
+            row["approved_by"] = approved_by
+        if confirmed_by is not None:
+            row["confirmed_by"] = confirmed_by
+        row["resolved"] = True
+
+    async def open_request_of(self, guild_id, user_id):
+        from datetime import datetime, timezone
+
+        now = datetime.now(timezone.utc)
+        for row in reversed(self.runs):
+            if (row.get("guild_id") == guild_id and row.get("requested_by") == user_id
+                    and row.get("status") == "pending_approval"
+                    and (row.get("expires_at") is None or row["expires_at"] > now)):
+                return dict(row)
+        return None
+
+    async def set_approval_message(self, run_id, message_id):
+        row = self._get(run_id)
+        if row is not None:
+            row["approval_message_id"] = message_id

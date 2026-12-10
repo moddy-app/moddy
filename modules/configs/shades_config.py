@@ -2,8 +2,10 @@
 Configuration UI for the Shades module (P1-02: minimal panel).
 
 Three channel lists (ignored, blind, confidential — see shades/config.py for
-the exact difference) plus the generic Manage panel for the state (paused /
-simulation / active). The module only exists on the test servers, which the
+the exact difference), the P2-01 action settings (confirmation mode, judge
+threshold, delegation on/off) plus the generic Manage panel for the state
+(paused / simulation / active). The ``selected`` mode's action list, the
+delegated actions and the approver roles are dashboard-only for now. The module only exists on the test servers, which the
 panel says in one line.
 
 Persistent (rule 8): stable ``moddy:shades:config:<action>`` custom ids,
@@ -29,7 +31,14 @@ from modules.configs._common import (
     show,
     state_accent,
 )
-from shades.config import CHANNEL_LISTS, MAX_CHANNELS_PER_LIST, STATE_PAUSED, default_config
+from shades.config import (
+    CHANNEL_LISTS,
+    CONFIRM_MODES,
+    JUDGE_THRESHOLDS,
+    MAX_CHANNELS_PER_LIST,
+    STATE_PAUSED,
+    default_config,
+)
 from utils.emojis import BACK, BLACKLIST, INFO, MODDY_SQUARE_MIN, SAVE, UNDONE, WARNING
 from utils.i18n import i18n, t
 
@@ -42,6 +51,13 @@ _CID_BACK = f"{_CID_PREFIX}:back"
 _CID_SAVE = f"{_CID_PREFIX}:save"
 _CID_CANCEL = f"{_CID_PREFIX}:cancel"
 _CID_BLOCKS = f"{_CID_PREFIX}:blocks"
+#: P2-01 settings (PLAN §7.4, §7.7): one select each, current option marked default.
+_OPTIONS = {
+    "confirm_mode": CONFIRM_MODES,
+    "judge_threshold": JUDGE_THRESHOLDS,
+    "delegation": ("on", "off"),
+}
+_CID_OPTIONS = {name: f"{_CID_PREFIX}:{name}" for name in _OPTIONS}
 
 _CHANNEL_TYPES = [
     discord.ChannelType.text, discord.ChannelType.news, discord.ChannelType.forum,
@@ -50,14 +66,38 @@ _CHANNEL_TYPES = [
 
 
 def _merge(saved: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Defaults + the stored config (unknown keys kept, nested ``channels`` merged)."""
+    """Defaults + the stored config (unknown keys kept, nested objects merged)."""
     config = default_config()
+    nested = ("channels", "confirmation", "delegation")
     if saved:
-        config.update({k: v for k, v in saved.items() if k != "channels"})
-        channels = dict(config["channels"])
-        if isinstance(saved.get("channels"), dict):
-            channels.update(saved["channels"])
-        config["channels"] = channels
+        config.update({k: v for k, v in saved.items() if k not in nested})
+        for key in nested:
+            merged = dict(config[key])
+            if isinstance(saved.get(key), dict):
+                merged.update(saved[key])
+            config[key] = merged
+    return config
+
+
+def option_value(config: Dict[str, Any], name: str) -> str:
+    """The current value of a P2-01 select, read from a merged config."""
+    if name == "confirm_mode":
+        return (config.get("confirmation") or {}).get("mode") or "critical"
+    if name == "judge_threshold":
+        return config.get("judge_threshold") or "HIGH"
+    return "on" if (config.get("delegation") or {}).get("enabled", True) else "off"
+
+
+def apply_option(config: Dict[str, Any], name: str, value: str) -> Dict[str, Any]:
+    """Write a P2-01 select's value into ``config`` (returns it). Unknown values ignored."""
+    if value not in _OPTIONS.get(name, ()):
+        return config
+    if name == "confirm_mode":
+        config["confirmation"] = {**(config.get("confirmation") or {}), "mode": value}
+    elif name == "judge_threshold":
+        config["judge_threshold"] = value
+    else:
+        config["delegation"] = {**(config.get("delegation") or {}), "enabled": value == "on"}
     return config
 
 
@@ -125,6 +165,21 @@ class ShadesConfigView(BaseView):
                 if defaults:
                     select.default_values = defaults[:MAX_CHANNELS_PER_LIST]
             select.callback = self._channel_callback(name)
+            container.add_item(ui.ActionRow(select))
+
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        for name, values in _OPTIONS.items():
+            container.add_item(ui.TextDisplay(
+                f"**{self._tc(f'options.{name}.section_title')}**\n"
+                f"-# {self._tc(f'options.{name}.section_description')}"))
+            current = option_value(self.working_config, name)
+            select = ui.Select(
+                custom_id=_CID_OPTIONS[name], min_values=1, max_values=1,
+                options=[discord.SelectOption(
+                    label=self._tc(f"options.{name}.values.{v}.label")[:100],
+                    description=self._tc(f"options.{name}.values.{v}.description")[:100],
+                    value=v, default=(v == current)) for v in values])
+            select.callback = self._option_callback(name)
             container.add_item(ui.ActionRow(select))
 
         warning = self._staff_warning()
@@ -269,6 +324,23 @@ class ShadesConfigView(BaseView):
         channels[name] = [int(v) for v in values if str(v).isdigit()]
         working_config["channels"] = channels
 
+        view = await self._rebuild(interaction, working_config, has_changes=True)
+        await show(interaction, view)
+
+    def _option_callback(self, name: str):
+        async def callback(interaction: discord.Interaction):
+            await self.on_option_select(interaction, name)
+        return callback
+
+    async def on_option_select(self, interaction: discord.Interaction, name: str):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+
+        values: List[str] = interaction.data.get("values") or []
+        working_config = await self._fresh_working_config(interaction)
+        if values:
+            apply_option(working_config, name, values[0])
         view = await self._rebuild(interaction, working_config, has_changes=True)
         await show(interaction, view)
 

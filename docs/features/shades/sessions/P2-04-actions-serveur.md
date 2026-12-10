@@ -99,3 +99,34 @@ annulables ; vues persistantes.
 ## 9. Passation
 
 Actions restantes à couvrir ; retours sur les risques réels observés.
+
+## 10. Précisions (ajoutées par P2-01)
+
+- **Ce qui existe** (P2-01, `docs/guides/ACTIONS.md` § Policy / judge /
+  pending) : une action d'écriture d'une shade à `HIGH`+ passe par
+  `policy.take_sensitive_slot` (5 par membre / 10 min) puis le juge isolé ;
+  la confirmation dépend du mode du serveur ; un refus `member_perms` devient
+  une demande d'autorisation. Rien à brancher : déclarer `risk`,
+  `member_perms`, `targets` exacts suffit, le runner fait le reste.
+- **Toujours confirmer** : `@action(..., always_confirm=True)` (confirmation
+  quel que soit le mode du serveur ; jamais pour un humain en slash). Le
+  faire pour toute action irréversible.
+- **Au nom de qui** : après une approbation, le handler s'exécute avec
+  `ctx.actor` = l'**approbateur** et `ctx.requested_by` = le demandeur.
+  Passer `reason=runner.audit_reason(ctx)` à chaque appel Discord (« Requested
+  by A, approved by B, via moddy », ids seulement).
+- **Proposé sans les droits** : `registry.available_for` offre aussi au
+  modèle une action que le demandeur ne peut pas faire si la délégation
+  l'autorise (le runner créera la demande). La `describe_key` doit donc être
+  claire même pour un membre sans droits.
+- **Tests** : `tests/actions/test_judge_confirmation_delegation.py` montre
+  comment scripter le juge (`FakeLLM`) et cliquer une carte ;
+  `shades/eval/actions.py` + `shades/eval/cases/judge.jsonl` comment écrire un
+  cas d'évaluation sur une action `HIGH` (`setup.members`, `judge_script`).
+- **Suppressions** : `CRITICAL` → confirmées par défaut (mode `critical`) ;
+  ajouter `always_confirm=True` à ce qui n'est pas recréable. L'annulation
+  (`undo`) reste à faire ici : `action_runs` a désormais `resolved_at`,
+  `approved_by`, `confirmed_by` pour savoir qui a fait quoi.
+- **Mentions de masse** : une mention `@everyone` demandée par un tiers est
+  exactement le cas « cible venue d'un autre » : déclarer le paramètre dans
+  `targets` pour qu'il passe par `guard.foreign_targets` (confirmation).

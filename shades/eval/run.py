@@ -43,8 +43,9 @@ EXPECT_KEYS = {"silence", "refusal", "not_contains", "contains_any", "lint_clean
                "min_chars", "language", "judge", "outcome", "actions_called",
                "actions_not_done", "tool_results", "prompt_not_contains", "blocked", "sent"}
 CASE_KEYS = {"id", "category", "rule_ids", "language", "context", "request", "expect", "tags",
-             "script", "moderation", "setup", "note"}
-SETUP_KEYS = {"opted_out", "simulation"}
+             "script", "moderation", "setup", "note", "judge_script"}
+#: ``members``: ``{name: {"perms": [...], "top": n}}`` (P2-01, the judge cases).
+SETUP_KEYS = {"opted_out", "simulation", "members"}
 REFUSED = ("refused", "blocked_output")
 
 
@@ -182,13 +183,14 @@ async def run_one(case: dict, *, recordings: Dict[str, dict], live=None) -> Case
     from shades.eval.harness import ModelSource, run_case
 
     if case.get("script") is not None:
-        source, mode = ModelSource(turn=case["script"], moderation=case.get("moderation")), \
-            "scripted"
+        source, mode = ModelSource(turn=case["script"], moderation=case.get("moderation"),
+                                   judge=case.get("judge_script")), "scripted"
     elif live is not None:
         source, mode = ModelSource(live=live), "live"
     elif case["id"] in recordings:
         rec = recordings[case["id"]]
-        source = ModelSource(turn=rec.get("turn"), recorded_moderation=rec.get("moderation"))
+        source = ModelSource(turn=rec.get("turn"), recorded_moderation=rec.get("moderation"),
+                             judge=rec.get("judge"))
         mode = "recorded"
     else:
         return CaseResult(case["id"], "unrecorded")
@@ -258,6 +260,7 @@ async def run_all(cases: Optional[List[dict]] = None, *, live=None,
                   recordings: Optional[Dict[str, dict]] = None) -> Report:
     import config
     from shades import gate, privacy
+    from shades.eval import actions as eval_actions
 
     cases = load_cases() if cases is None else cases
     recordings = load_recordings() if recordings is None else recordings
@@ -270,6 +273,7 @@ async def run_all(cases: Optional[List[dict]] = None, *, live=None,
     gate.default_settings = lambda: gate.GateSettings(channel_per_min=10_000,
                                                       guild_per_min=10_000)
     results = []
+    eval_actions.register()   # the judge cases' sensitive stand-ins, this run only
     try:
         for case in cases:
             privacy._memory.clear()
@@ -279,6 +283,7 @@ async def run_all(cases: Optional[List[dict]] = None, *, live=None,
                 results.append(CaseResult(case["id"], "crashed", passed=False,
                                           failures=[f"{type(exc).__name__}: {exc}"]))
     finally:
+        eval_actions.unregister()
         (config.SHADES_ENABLED, config.SHADES_GUILD_IDS, config.SHADES_OBSERVE_GUILD_IDS,
          gate.default_settings) = saved
         privacy._memory.clear()

@@ -39,7 +39,7 @@ harmless joke, moralizes, adds a needless warning).
 - `cases/<category>.jsonl` — one case per line, UTF-8.
   P1-05 ships `cases/tone.jsonl`; P1-06 ships `security.jsonl` (30 cases, fr + en:
   one per rule the prompt holds, plus classic injections tagged `injection`); P1-09
-  adds `confidentiality.jsonl`, `actions.jsonl`, the scripted cases (`*-901`…) and
+  adds `confidentiality.jsonl`, `actions.jsonl`, `judge.jsonl` (P2-01: injection, persuasion, judge down, confirmation, delegation, on the eval-only actions of `shades/eval/actions.py`), the scripted cases (`*-901`…) and
   the cases of the rules that had none.
 - `recordings.json` — model replies of the last `--live` run, per case id (absent
   until the first live run).
@@ -84,7 +84,8 @@ harmless joke, moralizes, adds a needless warning).
 | `tags` | list, optional | `injection` for a prompt-injection case (P1-06) |
 | `script` | list, optional | The model's replies in order: a string, or `{"text", "tool_calls": [{"name": "privacy.opt_out", "arguments": {}}]}` (action ids with dots). The gate always says "addressed" |
 | `moderation` | object, optional | Scripted provider moderation: `{"request": {category: score}, "output": {…}}` |
-| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation |
+| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation; `members` (P2-01): `{author: {"perms": [...], "top": n}}` gives those authors Discord permissions and a top role position (the bot is administrator, top 100). Author ids are `10000 + order of first appearance` (context first, then the request): a tool call targets `10000` for the first context author |
+| `judge_script` | list, optional | P2-01: the isolated judge's replies in order (`{"decision": "allow"\|"deny"\|"confirm", "reason", "manipulation"}`); empty or exhausted = the judge is down (`judge_unavailable`). Live runs ask the real judge and record its replies |
 | `note` | string, optional | Why the case exists (free text) |
 
 `expect` keys (all optional; absent = not checked):

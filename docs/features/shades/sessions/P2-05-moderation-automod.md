@@ -81,3 +81,37 @@ compte rendu + tableau.
 ## 9. Passation
 
 Statistiques de signalements sur les serveurs de test ; ajustements proposés.
+
+## 10. Précisions (ajoutées par P2-01)
+
+- **Ce qui existe** (P2-01, `docs/guides/ACTIONS.md` § Policy / judge /
+  pending) : une action d'écriture d'une shade à `HIGH`+ passe par
+  `policy.take_sensitive_slot` (5 par membre / 10 min) puis le juge isolé ;
+  la confirmation dépend du mode du serveur ; un refus `member_perms` devient
+  une demande d'autorisation. Rien à brancher : déclarer `risk`,
+  `member_perms`, `targets` exacts suffit, le runner fait le reste.
+- **Toujours confirmer** : `@action(..., always_confirm=True)` (confirmation
+  quel que soit le mode du serveur ; jamais pour un humain en slash). Le
+  faire pour toute action irréversible.
+- **Au nom de qui** : après une approbation, le handler s'exécute avec
+  `ctx.actor` = l'**approbateur** et `ctx.requested_by` = le demandeur.
+  Passer `reason=runner.audit_reason(ctx)` à chaque appel Discord (« Requested
+  by A, approved by B, via moddy », ids seulement).
+- **Proposé sans les droits** : `registry.available_for` offre aussi au
+  modèle une action que le demandeur ne peut pas faire si la délégation
+  l'autorise (le runner créera la demande). La `describe_key` doit donc être
+  claire même pour un membre sans droits.
+- **Tests** : `tests/actions/test_judge_confirmation_delegation.py` montre
+  comment scripter le juge (`FakeLLM`) et cliquer une carte ;
+  `shades/eval/actions.py` + `shades/eval/cases/judge.jsonl` comment écrire un
+  cas d'évaluation sur une action `HIGH` (`setup.members`, `judge_script`).
+- **Sanction ordonnée par un modérateur** : action `HIGH` (timeout, kick) ou
+  `CRITICAL` (ban) classique, jugée. La source du cas peut lire
+  `ctx.requested_by` / `ctx.actor.id` (« via shade, ordonné par @X, autorisé
+  par @Y »).
+- **Persuasion** : les cas `judge-fr-002` / `judge-en-001`
+  (`shades/eval/cases/judge.jsonl`) montrent le schéma « plusieurs comptes
+  insistent, le modo demande juste un avis » → `judge_denied`. Les reprendre
+  pour `automod.review_message` (zéro sanction par persuasion).
+- `automod.review_message` ne doit **pas** être une action `HIGH` qui
+  sanctionne : elle soumet seulement, la sanction vient du pipeline automod.

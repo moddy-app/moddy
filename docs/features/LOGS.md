@@ -1,6 +1,6 @@
 # Advanced Server Logs
 
-> Records **163 events across 18 categories** into the server's own log
+> Records **170 events across 19 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
 > Read this before touching `serverlogs/`, `modules/logs.py`,
@@ -111,7 +111,7 @@ await service.submit(member.guild, entry)
 
 `open()` returns `None` immediately when the server does not log the event.
 On a server that logs nothing, every listener costs one dict lookup — that
-is what makes 163 events affordable.
+is what makes 170 events affordable.
 
 **Every value goes through a formatter** (`fmt_user`, `fmt_channel`,
 `fmt_role`, `fmt_time`, `fmt_duration`, `fmt_bool`, `fmt_number`,
@@ -174,7 +174,7 @@ An event's icon is resolved in two steps (`registry.event_emoji`):
    ban looks like a ban in `server` and in `moderation`);
 2. failing that, its category's `log_icon`.
 
-All 163 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
+All 170 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
 there for a future event, not as the normal case (a test asserts both).
 
 **Prefer the official log icons.** The set's `create*` / `update*` / `remove*`
@@ -208,7 +208,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 | `polls` | Polls | 5 |
 | `webhooks` | Webhooks | 5 |
 | `applications` | Applications | 3 |
-| `shades` | Shades | 3 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette. `action_run` (P1-08): a write action a shade **really** did for a member (action id, shade, requester, channel, what was done), emitted by `serverlogs/listeners/shades.py::log_action_run` from `actions/runner.py`; update palette, icon `bot` |
+| `shades` | Shades | 7 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette. `action_run` (P1-08): a write action a shade **really** did for a member (action id, shade, requester, channel, what was done), emitted by `serverlogs/listeners/shades.py::log_action_run` from `actions/runner.py`; update palette, icon `bot`. P2-01: `action_confirmed` (the requester confirmed a pending action), `approval_requested` (a shade asked someone with the rights: action, requester, missing permissions, channel), `approval_granted` / `approval_denied` (who approved or refused, field `approver`), emitted by `serverlogs/listeners/shades.py::log_approval_event` from `actions/runner.py` and `shades/delegation.py`; update palette |
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:

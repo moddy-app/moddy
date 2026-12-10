@@ -108,7 +108,9 @@ async def test_module_inactive_unknown_action_and_shade_ceiling():
 
     try:
         result = await runner.run("tests.big", ctx, {"text": "x"})
-        assert result.reason_code == "risk"                         # SHADES_MAX_RISK = LOW
+        # P2-01: a shade may reach HIGH, under control. No Redis for the
+        # per-requester limit → refused before the judge (fail-closed).
+        assert result.reason_code == "rate_unavailable"
         human = context(bot, guild, guild.get_member(ALICE), surface="slash")
         assert (await runner.run("tests.big", human, {"text": "x"})).ok
     finally:

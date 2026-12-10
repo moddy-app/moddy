@@ -2948,7 +2948,8 @@
         "webhook": "Webhook",
         "shade": "Shade",
         "requester": "Asked by",
-        "result": "Result"
+        "result": "Result",
+        "approver": "Approved by"
       },
       "values": {
         "yes": "Yes",
@@ -3387,7 +3388,11 @@
         "shades": {
           "member_blocked": "Member blocked from Moddy",
           "member_unblocked": "Member unblocked from Moddy",
-          "action_run": "Action done by Moddy"
+          "action_run": "Action done by Moddy",
+          "action_confirmed": "Action confirmed",
+          "approval_requested": "Approval requested",
+          "approval_granted": "Approval granted",
+          "approval_denied": "Approval refused"
         }
       },
       "titles": {
@@ -3593,7 +3598,11 @@
         "shades": {
           "member_blocked": "Moddy stopped answering a member",
           "member_unblocked": "Moddy answers a member again",
-          "action_run": "Moddy did an action for a member"
+          "action_run": "Moddy did an action for a member",
+          "action_confirmed": "A member confirmed an action by Moddy",
+          "approval_requested": "Moddy asks someone with the rights to approve",
+          "approval_granted": "An action by Moddy was approved and done",
+          "approval_denied": "An approval request was refused"
         }
       }
     },
@@ -4268,7 +4277,59 @@
           }
         },
         "staff_warning": "These channels look like staff channels but everyone can read them: {channels}. Moddy treats them as public, check their permissions.",
-        "staff_warning_more": "And {count} more."
+        "staff_warning_more": "And {count} more.",
+        "options": {
+          "confirm_mode": {
+            "section_title": "Confirmations",
+            "section_description": "When the member who asks must confirm an action by Moddy.",
+            "values": {
+              "never": {
+                "label": "Never",
+                "description": "Moddy's checks are enough"
+              },
+              "critical": {
+                "label": "Critical actions (recommended)",
+                "description": "Bans, mass deletions…"
+              },
+              "selected": {
+                "label": "Chosen actions",
+                "description": "Critical ones + the dashboard list"
+              },
+              "always": {
+                "label": "Always",
+                "description": "Any action others can see"
+              }
+            }
+          },
+          "judge_threshold": {
+            "section_title": "Safety check",
+            "section_description": "From which level a second model, which only reads the request, checks the action.",
+            "values": {
+              "HIGH": {
+                "label": "Sensitive actions (recommended)",
+                "description": "Roles, kicks, bans…"
+              },
+              "MEDIUM": {
+                "label": "Stricter",
+                "description": "Also creating a channel, changing a module…"
+              }
+            }
+          },
+          "delegation": {
+            "section_title": "Asking for approval",
+            "section_description": "When a member lacks the rights, Moddy can ask someone who has them.",
+            "values": {
+              "on": {
+                "label": "On",
+                "description": "One request at a time per member"
+              },
+              "off": {
+                "label": "Off",
+                "description": "Moddy simply refuses"
+              }
+            }
+          }
+        }
       },
       "errors": {
         "invalid_shape": "The Shades configuration is malformed.",
@@ -4282,7 +4343,12 @@
         "invalid_permission": "Unknown Discord permission: `{permission}`.",
         "invalid_voice": "Unknown voice message setting.",
         "channel_not_found": "The channel {channel} cannot be found in this server.",
-        "role_not_found": "One of the selected roles cannot be found in this server."
+        "role_not_found": "One of the selected roles cannot be found in this server.",
+        "invalid_confirmation_mode": "Unknown confirmation mode.",
+        "invalid_judge_threshold": "Invalid safety check threshold (MEDIUM or HIGH).",
+        "invalid_delegation": "Invalid delegation setting.",
+        "invalid_action_id": "Invalid action id.",
+        "too_many_actions": "Too many actions in the list (at most {max})."
       }
     }
   },
@@ -7212,6 +7278,41 @@
     "private": {
       "title": "My answer, in private",
       "footer": "{shade}, at your request, from {guild}. Only you read what I write here."
+    },
+    "actions": {
+      "error_title": "Not possible",
+      "buttons": {
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "approve": "Approve",
+        "deny": "Refuse"
+      },
+      "confirm": {
+        "title": "Confirmation needed",
+        "body": "{user}, Moddy is about to do this: **{action}**. Confirm with the button if that is what you want."
+      },
+      "reasons": {
+        "foreign_param": "A target comes from someone else's message, not from your request: check it.",
+        "judge_unsure": "The request looked ambiguous: check that this is right."
+      },
+      "expires": "Expires {when}",
+      "approval": {
+        "title": "Approval needed",
+        "body": "{user} asked Moddy: **{action}**. It needs these permissions: {permissions}.",
+        "how": "Someone who has these permissions can approve it with the button, or by replying to this message."
+      },
+      "resolved": {
+        "ok": "Action done",
+        "simulated": "Simulation: nothing was done",
+        "cancelled": "Request cancelled",
+        "denied": "Request refused",
+        "expired": "Request expired",
+        "failed": "The action could not be done",
+        "refused": "Action refused",
+        "requested_by": "Requested by {user}",
+        "approved_by": "approved by {user}",
+        "denied_by": "refused by {user}"
+      }
     }
   },
   "actions": {
@@ -7244,7 +7345,23 @@
       "not_requester": "Only the member who asked can do this, for themselves.",
       "privacy_failed": "The change could not be saved; try again from /preferences.",
       "block_not_allowed": "Blocking is decided by Moddy's code, not on request.",
-      "block_escalated": "Moderators or the Moddy team decide from here."
+      "block_escalated": "Moderators or the Moddy team decide from here.",
+      "judge_denied": "The safety check did not see a clear request for this action; nothing was done.",
+      "judge_unavailable": "The safety check is unavailable; to be safe, nothing was done.",
+      "confirmation_requested": "Waiting for the member who asked to confirm.",
+      "approval_requested": "Waiting for approval from someone who has the rights.",
+      "confirmation_unavailable": "The confirmation request could not be created; nothing was done.",
+      "approval_pending": "An approval request from this member is already waiting for an answer.",
+      "rate_limited": "Too many sensitive actions asked for: at most {max} every {minutes} minutes.",
+      "rate_unavailable": "The limit on sensitive actions cannot be checked; nothing was done.",
+      "request_gone": "This request no longer exists.",
+      "already_handled": "This request was already handled.",
+      "self_approval": "You cannot approve your own request.",
+      "approver_role": "On this server, only some roles can approve these requests.",
+      "request_expired": "This request expired; nothing was done.",
+      "request_changed": "This request changed since it was made; it is no longer valid.",
+      "request_cancelled": "Request cancelled.",
+      "request_denied": "Request refused."
     },
     "slash": {
       "done": "Done",

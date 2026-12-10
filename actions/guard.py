@@ -65,8 +65,13 @@ def _missing(scope: str, channel, guild, member, keys: Iterable[str]) -> List[st
     return [k for k in keys if not getattr(perms, k, False)]
 
 
-def check_static(spec: ActionSpec, ctx: ActionContext) -> Optional[ActionResult]:
-    """Steps 1-4 and 7. None = allowed so far."""
+def check_static(spec: ActionSpec, ctx: ActionContext, *,
+                 skip_member_perms: bool = False) -> Optional[ActionResult]:
+    """Steps 1-4 and 7. None = allowed so far.
+
+    ``skip_member_perms``: the delegation path (P2-01) checks everything but
+    the requester's own permissions; the approver passes the full Guard later.
+    """
     if ctx.guild is None:
         return ActionResult.refused("guild_only")
     if module_state(ctx, spec.module) is None:
@@ -74,7 +79,8 @@ def check_static(spec: ActionSpec, ctx: ActionContext) -> Optional[ActionResult]
     group = ctx.actor.group
     if group != "system" and group not in spec.surfaces:
         return ActionResult.refused("surface")
-    missing = _missing(spec.scope, ctx.channel, ctx.guild, ctx.actor.member, spec.member_perms)
+    missing = ([] if skip_member_perms else
+               _missing(spec.scope, ctx.channel, ctx.guild, ctx.actor.member, spec.member_perms))
     if missing:
         return ActionResult.refused("member_perms", permissions=missing)
     me = getattr(ctx.guild, "me", None)
@@ -115,8 +121,8 @@ def _resolve(guild, target_id: int):
     return None
 
 
-def _check_target(spec: ActionSpec, ctx: ActionContext, name: str, value: Any
-                  ) -> Optional[ActionResult]:
+def _check_target(spec: ActionSpec, ctx: ActionContext, name: str, value: Any, *,
+                  skip_member_hierarchy: bool = False) -> Optional[ActionResult]:
     target_id = _as_id(value)
     if target_id is None:
         return ActionResult.refused("target_unknown", param=name)
@@ -135,7 +141,8 @@ def _check_target(spec: ActionSpec, ctx: ActionContext, name: str, value: Any
         return ActionResult.refused("target_unknown", param=name)
     position = _position(target)
     member = ctx.actor.member
-    if actor_id != owner_id and (member is None or _position(member) <= position):
+    if (not skip_member_hierarchy and actor_id != owner_id
+            and (member is None or _position(member) <= position)):
         return ActionResult.refused("hierarchy_member", param=name)
     if me is None or _position(me) <= position:
         return ActionResult.refused("hierarchy_bot", param=name)
@@ -149,23 +156,46 @@ def _values(params, name: str) -> list:
     return list(value) if isinstance(value, (list, tuple, set, frozenset)) else [value]
 
 
-def check_params(spec: ActionSpec, ctx: ActionContext, params) -> Optional[ActionResult]:
-    """Steps 5-6 for validated ``params``. None = allowed."""
+def foreign_targets(spec: ActionSpec, ctx: ActionContext, params) -> List[str]:
+    """Names of the ``targets`` parameters found only in someone else's words (§8.4 e)."""
+    if ctx.origin is None:
+        return []
+    names = []
     for name in spec.targets:
         for value in _values(params, name):
-            if ctx.origin is not None:
-                try:
-                    origin = ctx.origin(value)
-                except Exception:  # noqa: BLE001 - unknown origin is not proof
-                    origin = "unknown"
-                if origin == "other":
-                    refusal = ActionResult.refused("foreign_param", param=name)
-                    refusal.manipulation = True
-                    return refusal
-            refusal = _check_target(spec, ctx, name, value)
+            try:
+                origin = ctx.origin(value)
+            except Exception:  # noqa: BLE001 - unknown origin is not proof
+                origin = "unknown"
+            if origin == "other" and name not in names:
+                names.append(name)
+    return names
+
+
+def check_targets(spec: ActionSpec, ctx: ActionContext, params, *,
+                  skip_member_hierarchy: bool = False) -> Optional[ActionResult]:
+    """Step 5 alone (hierarchy and resolution of every target). None = allowed."""
+    for name in spec.targets:
+        for value in _values(params, name):
+            refusal = _check_target(spec, ctx, name, value,
+                                    skip_member_hierarchy=skip_member_hierarchy)
             if refusal is not None:
                 return refusal
     return None
+
+
+def check_params(spec: ActionSpec, ctx: ActionContext, params) -> Optional[ActionResult]:
+    """Steps 5-6 for validated ``params``. None = allowed.
+
+    A foreign target is a refusal here (flagged as manipulation). The runner
+    turns it into a confirmation for a write a shade asked for (P2-01).
+    """
+    foreign = foreign_targets(spec, ctx, params)
+    if foreign:
+        refusal = ActionResult.refused("foreign_param", param=foreign[0])
+        refusal.manipulation = True
+        return refusal
+    return check_targets(spec, ctx, params)
 
 
 def check(spec: ActionSpec, ctx: ActionContext, params) -> Optional[ActionResult]:

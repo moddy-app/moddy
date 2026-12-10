@@ -26,11 +26,18 @@ call it by name, mention it or reply to it, and it answers like a member would
 2. `services/shades_service.py`: conversation (Redis), local input checks,
    the **gate** (should it speak at all), request moderation, bounded context
    with the confidentiality filter, the layered prompt, the **brain** (model,
-   linter, output checks), the tools (`actions/`, `READ` / `LOW` only), the
+   linter, output checks), the tools (`actions/`), the
    send, the `shade_turns` record.
 3. Everything a model writes is checked by code before it is sent: forbidden
    content, links, personal data, mentions, impersonation. A refused or
    failed action is never reported as done.
+4. A sensitive action (P2-01) goes through the **isolated judge** (it reads
+   only the requester's words and the action; down = refused), then the
+   server's confirmation policy (`/config` → Shades: never / critical only /
+   selected / always). A member without the rights gets an **approval
+   request** that someone with them approves with a button or a plain reply.
+   Today only `READ` / `LOW` actions exist; the real sensitive ones come with
+   P2-02 to P2-05.
 
 ## What a member can do
 

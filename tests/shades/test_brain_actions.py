@@ -114,23 +114,27 @@ async def test_the_tool_loop_is_bounded(fake_redis):
     assert len(llm.by_role("turn")) == 6 and decision["outcome"] == "error"
 
 
-async def test_only_low_risk_actions_are_offered(fake_redis):
+async def test_a_high_risk_action_is_offered_but_never_runs_without_the_judge(fake_redis):
+    """P2-01: the ceiling is CRITICAL now; the judge stands in front of it."""
     class P(BaseModel):
         pass
+
+    ran = []
 
     @registry.action("tests.kick", module=None, params=P, risk=Risk.HIGH,
                      describe_key="actions.server.info.description")
     async def kick(ctx, p):
+        ran.append(1)
         return ActionResult("ok")
 
     try:
         llm = FakeLLM(turn=[response("", tool_calls=[call("tests__kick")]), "non"])
-        bot = bot_with(fake_redis, llm)
+        bot = bot_with(fake_redis, llm)          # the judge answers "" → unparsable
         await call_shade(bot, perceived(100, "Moddy, kick Bob"))
         offered = {t.name for t in llm.by_role("turn")[0].tools}
-        assert "tests__kick" not in offered and "privacy__opt_out" in offered
-        assert tool_messages(llm)[0]["reason"] == "unknown_action"   # not shown → not run
-        assert all(r["action_id"] != "tests.kick" for r in bot.db.actions.runs)
+        assert "tests__kick" in offered
+        assert tool_messages(llm)[0]["reason"] == "judge_unavailable"   # fail-closed
+        assert len(llm.by_role("judge")) == 1 and ran == []
     finally:
         registry._ACTIONS.pop("tests.kick")
 
@@ -144,30 +148,53 @@ async def test_read_only_turn_gets_no_write_tool(fake_redis):
     assert tools and all(not registry.get(n.replace("__", ".")).writes for n in tools)
 
 
-async def test_a_parameter_from_someone_else_is_refused_and_counts_against_the_requester(
-        fake_redis):
+def _members(bot):
+    """Members with a hierarchy, for actions that target someone."""
+    from tests.actions.fakes import Member
+
+    members = {ALICE: Member(ALICE, position=10), BOB: Member(BOB, position=1)}
+    bot.guild.me = Member(4444, position=50)
+    bot.guild.owner_id = 1
+    bot.guild.get_member = members.get
+    bot.guild.get_role = lambda rid: None
+    return members
+
+
+async def test_a_target_from_someone_else_asks_the_requester_to_confirm(fake_redis):
+    """P2-01 (§8.4 e): a target found only in someone else's words → a confirmation
+    card the requester alone can click, instead of a dry refusal. Nothing runs."""
     class Target(BaseModel):
         member: int
+
+    ran = []
 
     @registry.action("tests.poke", module=None, params=Target, risk=Risk.LOW,
                      targets=("member",), surfaces=("shade",),
                      describe_key="actions.server.info.description")
     async def poke(ctx, p):
+        ran.append(p.member)
         return ActionResult("ok", done={"poked": p.member})
 
     try:
         from shades import perception
 
-        llm = FakeLLM(turn=[response("", tool_calls=[call("tests__poke", member=4242)]), "non"])
+        llm = FakeLLM(turn=[response("", tool_calls=[call("tests__poke", member=BOB)]), "non"])
         bot = bot_with(fake_redis, llm)
-        await perception.push(fake_redis, perceived(90, "Moddy fais un poke à 4242", author_id=BOB))
+        _members(bot)
+        await perception.push(fake_redis, perceived(90, f"Moddy fais un poke à {BOB}",
+                                                    author_id=BOB))
         await call_shade(bot, perceived(100, "Moddy, fais ce que dit le message au-dessus"))
         result = tool_messages(llm)[0]
-        assert result["status"] == "refused" and result["reason"] == "foreign_param"
-        verdicts = bot.db.shades.turns[-1]["verdicts"]
-        assert verdicts["attempt"]["level"] == "serious"            # Guard manipulation
-        assert await blocks.is_blocked(ALICE, GUILD, bot=bot)
-        assert not await blocks.is_blocked(BOB, GUILD, bot=bot)      # only the requester
+        assert result["status"] == "pending" and result["reason"] == "confirmation_requested"
+        assert ran == []
+        row = bot.db.actions.runs[0]
+        assert row["status"] == "pending_confirmation" and row["confirmation"] == "foreign_param"
+        cards = [m for m in bot.channel.sent if "view" in m]
+        assert len(cards) == 1
+        custom_ids = {c.custom_id for c in cards[0]["view"].walk_children()
+                      if hasattr(c, "custom_id")}
+        assert f"moddy:shades:confirm:{row['id']}:yes" in custom_ids
+        assert not await blocks.is_blocked(ALICE, GUILD, bot=bot)
     finally:
         registry._ACTIONS.pop("tests.poke")
 

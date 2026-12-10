@@ -1041,16 +1041,30 @@ P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
   avant l'écriture du tour (le tour garde la liste dans `shade_turns.actions`)
 - `params JSONB` : paramètres validés, nettoyés (clés contenant `token`,
   `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300)
-- `status` (`ok` / `refused` / `failed` / `simulated`), `refusal_reason` (code
+- `status` (`ok` / `refused` / `failed` / `simulated`, et depuis P2-01
+  `pending_confirmation` / `pending_approval` / `running` / `cancelled` /
+  `denied` / `expired`), `refusal_reason` (code
   de `actions.reasons.*`), `result JSONB` (`done` = ce qui a vraiment été
   fait, `data` = ce que le modèle a lu), `undo_of` (P2-04), `created_at`
-- Index : `(guild_id, created_at)`, `(actor_id)`
-- Écrit en tâche de fond par `actions/runner.py` ; aucune purge en partie 1
-  (à décider, voir le compte rendu P1-08). P2-01 ajoute les colonnes de
-  délégation / confirmation par `ADD COLUMN IF NOT EXISTS`.
+- **P2-01** (ajoutées par `ADD COLUMN IF NOT EXISTS`) : `requested_by`
+  (le membre qui a demandé), `approved_by` (délégation : qui a autorisé),
+  `confirmed_by` (qui a confirmé), `approval_message_id` (la carte de
+  demande), `expires_at` (fin de validité d'une demande en attente),
+  `params_hash` (empreinte des paramètres : la demande ne doit pas changer),
+  `judge_verdict` (`allow` / `deny` / `confirm` / `error`), `judge_reason`,
+  `confirmation` (raisons de la confirmation demandée, JSONB), `resolved_at`
+- Index : `(guild_id, created_at)`, `(actor_id)`, et l'index partiel
+  `idx_action_runs_open (guild_id, requested_by) WHERE status IN
+  ('pending_confirmation', 'pending_approval')` (une demande ouverte par membre)
+- Une exécution normale est écrite en tâche de fond par `actions/runner.py` ;
+  une demande en attente est écrite **tout de suite** (la carte porte son id),
+  puis `claim_run` la passe à `running` de façon atomique et `finish_run` la
+  ferme. Aucune purge pour l'instant (à décider, voir le compte rendu P1-08).
 
 **Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`) :
-`insert_run(...)`, `recent_runs(guild_id, limit)`, `runs_of_turn(turn_id)`
+`insert_run(...)`, `recent_runs(guild_id, limit)`, `runs_of_turn(turn_id)`,
+`get_run(run_id)`, `claim_run(run_id, from_status)`, `finish_run(run_id, *, status, ...)`,
+`open_request_of(guild_id, user_id)`, `set_approval_message(run_id, message_id)`
 
 ---
 

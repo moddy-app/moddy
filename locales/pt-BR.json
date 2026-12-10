@@ -2948,7 +2948,8 @@
         "webhook": "Webhook",
         "shade": "Shade",
         "requester": "Pedido por",
-        "result": "Resultado"
+        "result": "Resultado",
+        "approver": "Autorizado por"
       },
       "values": {
         "yes": "Sim",
@@ -3387,7 +3388,11 @@
         "shades": {
           "member_blocked": "Membro bloqueado do Moddy",
           "member_unblocked": "Membro desbloqueado do Moddy",
-          "action_run": "Ação feita pelo Moddy"
+          "action_run": "Ação feita pelo Moddy",
+          "action_confirmed": "Ação confirmada",
+          "approval_requested": "Autorização solicitada",
+          "approval_granted": "Autorização concedida",
+          "approval_denied": "Autorização recusada"
         }
       },
       "titles": {
@@ -3593,7 +3598,11 @@
         "shades": {
           "member_blocked": "O Moddy parou de responder um membro",
           "member_unblocked": "O Moddy voltou a responder um membro",
-          "action_run": "O Moddy fez uma ação para um membro"
+          "action_run": "O Moddy fez uma ação para um membro",
+          "action_confirmed": "Um membro confirmou uma ação do Moddy",
+          "approval_requested": "O Moddy pede a aprovação de alguém com permissões",
+          "approval_granted": "Uma ação do Moddy foi autorizada e feita",
+          "approval_denied": "Um pedido de autorização foi recusado"
         }
       }
     },
@@ -4268,7 +4277,59 @@
           }
         },
         "staff_warning": "Estes canais parecem canais da staff, mas todo mundo pode lê-los: {channels}. O Moddy os trata como públicos, confira as permissões.",
-        "staff_warning_more": "E mais {count}."
+        "staff_warning_more": "E mais {count}.",
+        "options": {
+          "confirm_mode": {
+            "section_title": "Confirmações",
+            "section_description": "Quando o membro que pede deve confirmar uma ação do Moddy.",
+            "values": {
+              "never": {
+                "label": "Nunca",
+                "description": "As verificações do Moddy bastam"
+              },
+              "critical": {
+                "label": "Ações críticas (recomendado)",
+                "description": "Banimentos, exclusões em massa…"
+              },
+              "selected": {
+                "label": "Ações escolhidas",
+                "description": "As críticas + a lista do painel"
+              },
+              "always": {
+                "label": "Sempre",
+                "description": "Toda ação visível para os outros"
+              }
+            }
+          },
+          "judge_threshold": {
+            "section_title": "Verificação de segurança",
+            "section_description": "A partir de qual nível um segundo modelo, que só lê o pedido, verifica a ação.",
+            "values": {
+              "HIGH": {
+                "label": "Ações sensíveis (recomendado)",
+                "description": "Cargos, expulsões, banimentos…"
+              },
+              "MEDIUM": {
+                "label": "Mais rígido",
+                "description": "Também criar um canal, mudar um módulo…"
+              }
+            }
+          },
+          "delegation": {
+            "section_title": "Pedir autorização",
+            "section_description": "Quando um membro não tem as permissões, o Moddy pode pedir a alguém que tenha.",
+            "values": {
+              "on": {
+                "label": "Ativado",
+                "description": "Um pedido por vez por membro"
+              },
+              "off": {
+                "label": "Desativado",
+                "description": "O Moddy simplesmente recusa"
+              }
+            }
+          }
+        }
       },
       "errors": {
         "invalid_shape": "A configuração do Shades está malformada.",
@@ -4282,7 +4343,12 @@
         "invalid_permission": "Permissão do Discord desconhecida: `{permission}`.",
         "invalid_voice": "Configuração de mensagens de voz desconhecida.",
         "channel_not_found": "O canal {channel} não foi encontrado neste servidor.",
-        "role_not_found": "Um dos cargos escolhidos não foi encontrado neste servidor."
+        "role_not_found": "Um dos cargos escolhidos não foi encontrado neste servidor.",
+        "invalid_confirmation_mode": "Modo de confirmação desconhecido.",
+        "invalid_judge_threshold": "Limite da verificação de segurança inválido (MEDIUM ou HIGH).",
+        "invalid_delegation": "Configuração de delegação inválida.",
+        "invalid_action_id": "Identificador de ação inválido.",
+        "too_many_actions": "Ações demais na lista (no máximo {max})."
       }
     }
   },
@@ -7126,6 +7192,41 @@
     "private": {
       "title": "Minha resposta, no privado",
       "footer": "{shade}, a seu pedido, de {guild}. Só você lê o que eu escrevo aqui."
+    },
+    "actions": {
+      "error_title": "Não é possível",
+      "buttons": {
+        "confirm": "Confirmar",
+        "cancel": "Cancelar",
+        "approve": "Autorizar",
+        "deny": "Recusar"
+      },
+      "confirm": {
+        "title": "Confirmação necessária",
+        "body": "{user}, o Moddy vai fazer isto: **{action}**. Confirme com o botão se é isso que você quer."
+      },
+      "reasons": {
+        "foreign_param": "Um alvo vem da mensagem de outra pessoa, não do seu pedido: confira.",
+        "judge_unsure": "O pedido parecia ambíguo: confira se é isso mesmo."
+      },
+      "expires": "Expira {when}",
+      "approval": {
+        "title": "Autorização necessária",
+        "body": "{user} pediu ao Moddy: **{action}**. São necessárias estas permissões: {permissions}.",
+        "how": "Alguém com essas permissões pode autorizar pelo botão ou respondendo a esta mensagem."
+      },
+      "resolved": {
+        "ok": "Ação feita",
+        "simulated": "Simulação: nada foi feito",
+        "cancelled": "Pedido cancelado",
+        "denied": "Pedido recusado",
+        "expired": "Pedido expirado",
+        "failed": "Não foi possível fazer a ação",
+        "refused": "Ação recusada",
+        "requested_by": "Pedido por {user}",
+        "approved_by": "autorizado por {user}",
+        "denied_by": "recusado por {user}"
+      }
     }
   },
   "actions": {
@@ -7158,7 +7259,23 @@
       "not_requester": "Só o membro que pede pode fazer isso, para si mesmo.",
       "privacy_failed": "Não foi possível salvar a alteração; tente de novo em /preferences.",
       "block_not_allowed": "O bloqueio é decidido pelo código do Moddy, não a pedido.",
-      "block_escalated": "A partir daqui, os moderadores ou a equipe do Moddy decidem."
+      "block_escalated": "A partir daqui, os moderadores ou a equipe do Moddy decidem.",
+      "judge_denied": "A verificação de segurança não viu um pedido claro para esta ação; nada foi feito.",
+      "judge_unavailable": "A verificação de segurança está indisponível; por precaução, nada foi feito.",
+      "confirmation_requested": "Aguardando a confirmação do membro que pediu.",
+      "approval_requested": "Aguardando a aprovação de alguém que tenha as permissões.",
+      "confirmation_unavailable": "Não foi possível criar o pedido de confirmação; nada foi feito.",
+      "approval_pending": "Já existe um pedido de autorização deste membro aguardando resposta.",
+      "rate_limited": "Ações sensíveis demais: no máximo {max} a cada {minutes} minutos.",
+      "rate_unavailable": "Não é possível verificar o limite de ações sensíveis; nada foi feito.",
+      "request_gone": "Este pedido não existe mais.",
+      "already_handled": "Este pedido já foi tratado.",
+      "self_approval": "Você não pode autorizar o seu próprio pedido.",
+      "approver_role": "Neste servidor, só alguns cargos podem autorizar estes pedidos.",
+      "request_expired": "Este pedido expirou; nada foi feito.",
+      "request_changed": "Este pedido mudou desde que foi feito; não é mais válido.",
+      "request_cancelled": "Pedido cancelado.",
+      "request_denied": "Pedido recusado."
     },
     "slash": {
       "done": "Feito",

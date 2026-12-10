@@ -52,7 +52,8 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            scope: str = "guild", targets: Sequence[str] = (), describe_key: str = "",
            undo: Optional[str] = None, sensitivity: Optional[str] = None,
            surfaces: Iterable[str] = ALL_SURFACES, initiative: bool = False,
-           keywords: Sequence[str] = (), timeout_s: float = 10.0):
+           keywords: Sequence[str] = (), timeout_s: float = 10.0,
+           always_confirm: bool = False):
     """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
 
     def decorate(handler):
@@ -62,7 +63,7 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
             targets=tuple(targets), describe_key=describe_key or f"actions.{action_id}.description",
             undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
             initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
-            handler=handler))
+            always_confirm=always_confirm, handler=handler))
         return handler
 
     return decorate
@@ -92,15 +93,24 @@ def all_specs() -> List[ActionSpec]:
 
 
 def available_for(ctx: ActionContext, *, max_risk: Risk) -> List[ActionSpec]:
-    """Actions ``ctx.actor`` may call here, up to ``max_risk`` (static checks only)."""
-    from actions import guard
+    """Actions ``ctx.actor`` may call here, up to ``max_risk`` (static checks only).
+
+    An action the requester lacks the Discord permissions for is still offered
+    when the server lets it be **delegated** (PLAN §7.7, P2-01): calling it
+    posts an approval request instead of running it.
+    """
+    from actions import guard, policy
 
     out = []
     for spec in all_specs():
         if spec.risk > max_risk:
             continue
-        if guard.check_static(spec, ctx) is None:
+        refusal = guard.check_static(spec, ctx)
+        if refusal is None:
             out.append(spec)
+        elif refusal.reason_code == "member_perms" and policy.can_delegate(spec, ctx):
+            if guard.check_static(spec, ctx, skip_member_perms=True) is None:
+                out.append(spec)
     return out
 
 
@@ -119,6 +129,11 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[A
 
     ranked = sorted(enumerate(specs), key=lambda p: (-hits(p[1]), p[0]))
     return [spec for _, spec in ranked[:k]]
+
+
+def unregister(action_id: str) -> None:
+    """Remove an action (evaluation-only actions, tests). Never used at runtime."""
+    _ACTIONS.pop(action_id, None)
 
 
 def _reset_for_tests() -> None:  # pragma: no cover - test helper
