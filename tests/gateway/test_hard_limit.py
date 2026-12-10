@@ -177,6 +177,12 @@ async def test_success_charges_the_real_cost_and_frees_the_reservation():
     assert spent == hardlimit.served_cost(spec(), (1000, 200, 400))
 
 
+async def test_missing_usage_is_charged_at_the_worst_case():
+    lim = limiter(10**9)
+    await make_executor({"fake": FakeAdapter(usage=(0, 0, 0))}, hard_limit=lim).execute(spec())
+    assert counters(lim) == (attempt_bound(spec()), 0)
+
+
 async def test_timeout_is_charged_at_the_worst_case():
     lim = limiter(10**9)
     with pytest.raises(errors.GatewayTimeoutError):

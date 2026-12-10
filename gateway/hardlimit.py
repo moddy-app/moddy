@@ -262,5 +262,13 @@ class AttemptLedger:
     def total(self, spec, served_usage: Optional[tuple[int, int, int]]) -> int:
         cost = self.unseen_billable * self.per_attempt
         if served_usage is not None:
-            cost += served_cost(spec, served_usage)
+            prompt = served_usage[0]
+            if not isinstance(prompt, int) or prompt <= 0:
+                # A served call always reads some input: no usage (or a broken
+                # adapter) is not trusted, the attempt costs its worst case.
+                logger.error("LLM hard limit: %s:%s reported no usage — charged at the worst case",
+                             spec.provider, spec.model)
+                cost += self.per_attempt
+            else:
+                cost += served_cost(spec, served_usage)
         return cost

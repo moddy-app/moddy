@@ -650,7 +650,8 @@ The usage tiers *degrade*; this *refuses*.
 3. After the call the reservation is released and the cost added: the real
    cost of a served attempt (uncached input at 2× on Bedrock), the **full worst
    case** of an attempt that may have been billed unseen (timeout, cut
-   connection, 5xx, cancelled caller); 4xx / 429 cost nothing.
+   connection, 5xx, cancelled caller), and of a served attempt that reports no
+   input tokens (missing usage is never trusted); 4xx / 429 cost nothing.
 4. Fail closed: no limiter, no Redis, Redis error, limit 0, no price or a zero
    price in the catalogue, no `max_output_tokens` → refused. A settlement that
    cannot be written leaves the reservation counted for the rest of the day.
