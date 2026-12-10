@@ -476,6 +476,7 @@ except (APIUnavailableError, GatewayError):
 | `SHADES_BUDGET_HARD_CAP_PCT` | `150` | % of a server's budget at which it reaches tier 5 (pause) |
 | `SHADES_BUDGET_HYSTERESIS_PCT` | `5` | Points under a threshold before a server climbs back to a better tier |
 | `LLM_COMPAT_NAME` / `LLM_COMPAT_BASE_URL` / `LLM_COMPAT_API_KEY` | — | Optional second OpenAI-compatible provider (OpenRouter, vLLM, Ollama…), referred to by `LLM_COMPAT_NAME` in the LLM catalogue |
+| `LLM_HARD_LIMIT_USD_PER_DAY` | `20` | **Hard** daily spend limit on paid LLM calls (USD, UTC day, every process). Past it every `llm_complete` is refused. `0` or an invalid value refuses everything; there is no "off". See § Hard spend limit |
 | `BEDROCK_API_KEY` (or `AWS_BEARER_TOKEN_BEDROCK`) | — | Amazon Bedrock API key: enables the `bedrock` LLM provider (Converse API, bearer token) |
 | `BEDROCK_REGION` | `us-east-1` | Bedrock Runtime region (`bedrock-runtime.<region>.amazonaws.com`) |
 | `BEDROCK_PROMPT_CACHE` | `true` | Sends a `cachePoint` after the stable system prefix when the request has a `cache_hint`. Set `false` for a model without prompt caching if Bedrock refuses it |
@@ -632,6 +633,39 @@ in the hook is caught and logged. P1-09 plugs the spans there.
    `fixtures/cases/` and a contract test like
    `tests/gateway/llm/test_openai_compat_contract.py`.
 4. Point catalogue entries at it — after the evaluation set passes.
+
+### Hard spend limit (`LLM_HARD_LIMIT_USD_PER_DAY`)
+
+`gateway/hardlimit.py`, enforced in `GatewayExecutor.execute()` — the single
+path of every provider call — for every `llm_complete`, whatever the caller.
+The usage tiers *degrade*; this *refuses*.
+
+1. Before the call, the **worst case** of every attempt the executor may make
+   (`GATEWAY_MAX_RETRIES + 1`) is reserved: input tokens bounded by the UTF-8
+   bytes of the serialized request + 2,000, priced at `max(input, cached) × 2`
+   (cache writes); output = `max_output_tokens` at the output price.
+2. A Lua script checks and reserves atomically in Redis:
+   `spent + reserved + worst case <= limit`, or `HardLimitError` before any
+   network call. Shared by all processes and concurrent calls.
+3. After the call the reservation is released and the cost added: the real
+   cost of a served attempt (uncached input at 2× on Bedrock), the **full worst
+   case** of an attempt that may have been billed unseen (timeout, cut
+   connection, 5xx, cancelled caller); 4xx / 429 cost nothing.
+4. Fail closed: no limiter, no Redis, Redis error, limit 0, no price or a zero
+   price in the catalogue, no `max_output_tokens` → refused. A settlement that
+   cannot be written leaves the reservation counted for the rest of the day.
+5. The Bedrock adapter also refuses any `llm_complete` without the
+   reservation id the executor puts in `spec.metadata["hard_limit_reservation"]`.
+
+Keys: `llm:hardlimit:spent:<YYYYMMDD>`, `llm:hardlimit:reserved:<YYYYMMDD>`
+(48 h TTL). `HardSpendLimit.snapshot()` reads them.
+
+Limits of the guarantee: it counts with the **catalogue prices** (a price set
+below the real one lets the real bill pass the limit); it covers calls made
+by Moddy's code only (the same key used anywhere else is not seen — keep an
+AWS Budgets alert / action as an independent net); `llm_moderate` (OpenAI's
+free endpoint) is not counted. Tests: `tests/gateway/test_hard_limit.py`
+(200 parallel calls never pass the limit, timeouts, retries, Redis down).
 
 ### Amazon Bedrock (`provider: "bedrock"`)
 

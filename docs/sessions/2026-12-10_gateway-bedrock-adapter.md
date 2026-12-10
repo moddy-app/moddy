@@ -34,3 +34,16 @@
   no price for them, so those turns are slightly under-estimated.
 - Before pointing a role at Bedrock: real model id / inference profile and
   prices in `catalog.json`, then `make eval-shades` (and `--live`).
+
+## Follow-up: hard spend limit
+- `gateway/hardlimit.py` + `GatewayExecutor`: `LLM_HARD_LIMIT_USD_PER_DAY`
+  (default 20 USD). Worst-case reservation of every attempt, atomic Lua check
+  in Redis, settlement after the call (timeouts charged at the worst case),
+  fail closed (no Redis, zero price, no output cap, limit 0). Bedrock adapter
+  refuses a call without the reservation id.
+- Why: with an unlimited key, the usage tiers only degrade quality; Redis
+  down made them fail open and the global budget never stopped anything.
+- Tests: `tests/gateway/test_hard_limit.py`; contract tests now pass prices
+  and an output cap (the limiter refuses unpriced calls).
+- Still open from the audit: the tiers themselves (Redis down → tier 3, tier 5
+  only enforced by the gate) are unchanged; the hard limit is the backstop.

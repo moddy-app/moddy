@@ -294,6 +294,11 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
 - `LLM_COMPAT_NAME`, `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` : second
   fournisseur compatible OpenAI (OpenRouter, vLLM…), désigné par son nom dans
   `gateway/llm/catalog.json`.
+- `LLM_HARD_LIMIT_USD_PER_DAY` (défaut `20`) : limite **dure** de dépense IA
+  par jour UTC, tous processus confondus. Au-delà, plus aucun appel payant ne
+  part. `0` ou une valeur invalide = tout est refusé (pas de valeur « off »).
+  Redis indisponible = tout est refusé. Voir [API_GATEWAY.md](API_GATEWAY.md)
+  § Hard spend limit.
 - `BEDROCK_API_KEY` (ou `AWS_BEARER_TOKEN_BEDROCK`), `BEDROCK_REGION` (défaut
   `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
   Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération

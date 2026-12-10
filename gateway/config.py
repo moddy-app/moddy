@@ -234,6 +234,11 @@ def _llm_timeouts_from_env() -> Dict[str, float]:
     return out
 
 
+def _hard_limit_from_env() -> int:
+    from .hardlimit import ENV_NAME, parse_limit_usd
+    return parse_limit_usd(os.environ.get(ENV_NAME))
+
+
 @dataclass
 class GatewayConfig:
     openai_api_key: Optional[str] = None
@@ -301,6 +306,9 @@ class GatewayConfig:
     bedrock_api_key: Optional[str] = None
     bedrock_region: str = "us-east-1"
     bedrock_prompt_cache: bool = True
+    # Hard daily spend limit on paid LLM calls, micro-dollars (gateway/hardlimit.py).
+    # 0 = every paid LLM call refused. Never "off".
+    llm_hard_limit_micros: int = 20_000_000
 
     # Cost estimates (USD per 1M tokens)
     cost_table: dict = field(default_factory=lambda: {
@@ -352,4 +360,5 @@ class GatewayConfig:
                              or os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or None),
             bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
             bedrock_prompt_cache=os.environ.get("BEDROCK_PROMPT_CACHE", "true").lower() != "false",
+            llm_hard_limit_micros=_hard_limit_from_env(),
         )

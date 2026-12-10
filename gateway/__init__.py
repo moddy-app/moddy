@@ -124,6 +124,9 @@ class Gateway:
         llm = getattr(self, "llm", None)
         if redis is not None and llm is not None:
             llm.set_redis(redis)
+        hard = getattr(self, "_hard_limit", None)
+        if redis is not None and hard is not None:
+            hard.set_redis(redis)
         for component in (self._quota, self._ratelimiter, self._gw_logger):
             if component is None:
                 continue
@@ -297,6 +300,10 @@ class Gateway:
             except Exception as exc:
                 _log.error("Bedrock adapter failed to start: %s", exc)
 
+        from .hardlimit import HardSpendLimit
+        self._hard_limit = HardSpendLimit(redis, self.config.llm_hard_limit_micros)
+        _log.info("LLM hard spend limit: %.2f USD/day",
+                  self.config.llm_hard_limit_micros / 1_000_000)
         self._executor = GatewayExecutor(
             adapters=self._adapters,
             quota=self._quota,
@@ -304,6 +311,7 @@ class Gateway:
             gw_logger=self._gw_logger,
             config=self.config,
             ratelimiter=self._ratelimiter,
+            hard_limit=self._hard_limit,
         )
         self._executor.set_ai_suspension_check(self._ai_suspension)
 

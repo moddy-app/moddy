@@ -33,6 +33,7 @@ import aiohttp
 
 from .base import AdapterResult, BaseAdapter
 from ..errors import ConfigurationError, ProviderError, RateLimitError
+from ..hardlimit import METADATA_KEY, HardLimitError
 from ..llm import bedrock_wire as wire
 from ..llm.types import LLMRequest, ProviderReply
 from ..spec import CallSpec
@@ -75,6 +76,10 @@ class BedrockAdapter(BaseAdapter):
 
     async def execute(self, spec: CallSpec) -> AdapterResult:
         if spec.operation == OP_COMPLETE:
+            # Second lock behind the executor: no reservation id from the hard
+            # spend limit (gateway/hardlimit.py), no call to the paid API.
+            if not (spec.metadata or {}).get(METADATA_KEY):
+                raise HardLimitError("bedrock call without a hard-limit reservation — refused")
             return await self._complete(spec)
         if spec.operation == "llm_moderate":
             raise ConfigurationError(

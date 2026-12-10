@@ -169,8 +169,51 @@ def subset_match(expected: Any, actual: Any) -> bool:
     return expected == actual
 
 
+class HardLimitRedis:
+    """In-memory Redis for gateway/hardlimit.py: runs its two Lua scripts in Python."""
+
+    def __init__(self, broken: bool = False):
+        self.kv: dict[str, int] = {}
+        self.broken = broken
+        self.evals = 0
+
+    async def eval(self, script, numkeys, *args):
+        from gateway import hardlimit
+        if self.broken:
+            raise ConnectionError("redis down")
+        self.evals += 1
+        spent_k, reserved_k = args[0], args[1]
+        if script == hardlimit.RESERVE_LUA:
+            amount, limit = int(args[2]), int(args[3])
+            spent, reserved = self.kv.get(spent_k, 0), self.kv.get(reserved_k, 0)
+            if amount <= 0 or limit <= 0 or spent + reserved + amount > limit:
+                return 0
+            self.kv[reserved_k] = reserved + amount
+            return 1
+        if script == hardlimit.SETTLE_LUA:
+            amount, cost = int(args[2]), int(args[3])
+            self.kv[reserved_k] = max(0, self.kv.get(reserved_k, 0) - amount)
+            self.kv[spent_k] = self.kv.get(spent_k, 0) + cost
+            return 1
+        raise AssertionError("unknown script")
+
+    async def mget(self, keys):
+        if self.broken:
+            raise ConnectionError("redis down")
+        return [self.kv.get(k) for k in keys]
+
+
+def make_hard_limit(limit_micros: int = 10**12, redis=None):
+    from gateway.hardlimit import HardSpendLimit
+    return HardSpendLimit(redis if redis is not None else HardLimitRedis(), limit_micros,
+                          today=lambda: "20261210")
+
+
+_DEFAULT = object()
+
+
 def make_executor(adapters: dict, *, max_retries: int = 0, log: Optional[RecordingLog] = None,
-                  cb=None):
+                  cb=None, hard_limit=_DEFAULT):
     from gateway.config import GatewayConfig
     from gateway.executor import GatewayExecutor
     from gateway.resilience import CircuitBreaker
@@ -183,4 +226,5 @@ def make_executor(adapters: dict, *, max_retries: int = 0, log: Optional[Recordi
         gw_logger=log or RecordingLog(),
         config=config,
         ratelimiter=None,
+        hard_limit=make_hard_limit() if hard_limit is _DEFAULT else hard_limit,
     )

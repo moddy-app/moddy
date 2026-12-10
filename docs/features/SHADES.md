@@ -15,6 +15,7 @@ call it by name, mention it or reply to it, and it answers like a member would
 |---|---|
 | `SHADES_ENABLED` | global switch (default off) |
 | `SHADES_GUILD_IDS` | the test servers where the module exists at all |
+| `LLM_HARD_LIMIT_USD_PER_DAY` | hard daily spend limit (default 20 USD): past it, no paid AI call leaves, whatever happens; Redis down = refused |
 | `SHADES_OBSERVE_GUILD_IDS` | observation: perceives and decides, **never speaks**; decisions logged without content |
 | `/config` → Shades | per server: paused / simulation / active, ignored / blind / confidential channels |
 | `/mod shades suspend` | the Moddy team cuts every AI feature of a server |

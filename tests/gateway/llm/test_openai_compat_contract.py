@@ -34,6 +34,7 @@ from tests.gateway.llm.llm_fakes import (
     subset_match,
 )
 
+PRICING = {"in": 400_000, "out": 1_600_000, "cached_in": 100_000}
 MODEL = "test-model"
 
 
@@ -52,12 +53,13 @@ def _spec(adapter, req: LLMRequest) -> CallSpec:
         operation="llm_complete",
         model=MODEL,
         payload={"request": req.model_dump(mode="json"),
-                 "max_output_tokens": req.max_output_tokens},
+                 "max_output_tokens": req.max_output_tokens or 500},
         quota=[],
         call_type="llm_turn",
         correlation_id="cid",
         timeout=0.05,
         log_content=False,
+        metadata={"pricing": PRICING},
     )
 
 

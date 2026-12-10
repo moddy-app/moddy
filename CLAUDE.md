@@ -455,6 +455,8 @@ moddy/
 │   ├── spec.py                #   CallSpec, QuotaTarget, QuotaScope
 │   ├── quota.py               #   QuotaManager (Redis daily counters + PG limits)
 │   ├── ratelimit.py           #   RateLimiter (provider-account windows: rpm, audio sec/h…)
+│   ├── hardlimit.py           #   Hard daily spend limit on llm_complete (LLM_HARD_LIMIT_USD_PER_DAY): worst-case
+│   │                          #   reservation, atomic Lua in Redis, fail-closed, settled after the call
 │   ├── resilience.py          #   CircuitBreaker + retry/backoff
 │   ├── logger.py              #   Buffered PG logging + staff webhook per call
 │   ├── executor.py            #   GatewayExecutor (single execution path)

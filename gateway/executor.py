@@ -8,6 +8,8 @@ from .spec import CallSpec, QuotaScope
 from .errors import AISuspendedError, GatewayError, ConfigurationError
 from .quota import QuotaManager
 from .ratelimit import RateLimiter, Reservation
+from .hardlimit import (AttemptLedger, HardLimitError, HardSpendLimit,
+                        LIMITED_OPERATIONS, METADATA_KEY)
 from .resilience import CircuitBreaker, retry_with_backoff
 from .logger import GatewayLogger
 from .config import GatewayConfig
@@ -45,8 +47,11 @@ class GatewayExecutor:
         gw_logger: GatewayLogger,
         config: GatewayConfig,
         ratelimiter: Optional[RateLimiter] = None,
+        hard_limit: Optional[HardSpendLimit] = None,
     ):
         self._adapters = adapters
+        # Paid LLM calls are refused when this is None (fail closed).
+        self._hard_limit = hard_limit
         self._quota = quota
         self._cb = circuit_breaker
         self._logger = gw_logger
@@ -108,16 +113,42 @@ class GatewayExecutor:
         if spec.quota:
             await self._quota.check_all(spec.quota)
 
+        # 1 bis. Hard daily spend limit on paid LLM calls: the worst case of
+        #    every possible attempt is reserved atomically, or the call is
+        #    refused here, before any network call (gateway/hardlimit.py).
+        hard = None
+        ledger: Optional[AttemptLedger] = None
+        if spec.operation in LIMITED_OPERATIONS:
+            if self._hard_limit is None:
+                raise HardLimitError("no hard limit configured — paid LLM calls refused")
+            hard = await self._hard_limit.reserve(spec, self._config.max_retries + 1)
+            ledger = AttemptLedger(hard.per_attempt)
+            spec.metadata = {**(spec.metadata or {}), METADATA_KEY: hard.id}
+
         # 2. Reserve against our provider-account rate limits. Debited up front
         #    so concurrent calls cannot collectively overshoot; released below
         #    if the call ends up failing. A retried call is billed once, not
         #    once per attempt — retries only happen on 429/5xx, where the
         #    provider itself did not serve the request.
         reservation = Reservation()
-        if spec.rate_cost and self._ratelimiter is not None:
-            reservation = await self._ratelimiter.acquire(
-                spec.provider, spec.model, spec.rate_cost
-            )
+        try:
+            if spec.rate_cost and self._ratelimiter is not None:
+                reservation = await self._ratelimiter.acquire(
+                    spec.provider, spec.model, spec.rate_cost
+                )
+        except BaseException:
+            if hard is not None:
+                await self._hard_limit.settle(hard, 0)
+            raise
+
+        async def _attempt():
+            if ledger is None:
+                return await adapter.execute(spec)
+            try:
+                return await adapter.execute(spec)
+            except BaseException as exc:  # incl. the timeout's cancellation
+                ledger.failed(exc)
+                raise
 
         start = time.monotonic()
         attempts = 0
@@ -128,7 +159,7 @@ class GatewayExecutor:
 
         try:
             adapter_result, attempts = await retry_with_backoff(
-                lambda: adapter.execute(spec),
+                _attempt,
                 max_retries=self._config.max_retries,
                 base_delay=self._config.retry_base_delay,
                 provider=spec.provider,
@@ -144,6 +175,11 @@ class GatewayExecutor:
             )
             tokens_cached = getattr(adapter_result, "tokens_cached", 0) or 0
             response_data = adapter_result.data
+            if hard is not None:
+                # Settled first: nothing below may lose the served cost.
+                await self._hard_limit.settle(hard, ledger.total(
+                    spec, (tokens[0], tokens[1], tokens_cached)))
+                hard = None
 
             # Consume quotas on success, and correct the rate-limit reservation
             # now that the provider has reported what the call really cost.
@@ -162,6 +198,9 @@ class GatewayExecutor:
             await reservation.release()
             raise
         finally:
+            if hard is not None:
+                # Failed (or cancelled) call: what may have been billed unseen.
+                await self._hard_limit.settle(hard, ledger.total(spec, None))
             latency_ms = int((time.monotonic() - start) * 1000)
             try:
                 await self._logger.record(

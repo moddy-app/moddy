@@ -29,6 +29,7 @@ from tests.gateway.llm.llm_fakes import (
     subset_match,
 )
 
+PRICING = {"in": 400_000, "out": 1_600_000, "cached_in": 100_000}
 MODEL = "us.anthropic.claude-test-v1:0"
 
 
@@ -44,12 +45,13 @@ def _spec(req: LLMRequest, operation: str = "llm_complete") -> CallSpec:
         operation=operation,
         model=MODEL,
         payload={"request": req.model_dump(mode="json"),
-                 "max_output_tokens": req.max_output_tokens},
+                 "max_output_tokens": req.max_output_tokens or 500},
         quota=[],
         call_type="llm_turn",
         correlation_id="cid",
         timeout=0.05,
         log_content=False,
+        metadata={"pricing": PRICING},
     )
 
 
