@@ -667,12 +667,16 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   `tests/gateway/llm/fixtures/bedrock/` (written from the Converse API
   reference, **not recorded from a real call**).
 
-Example catalogue entry (prices and model id to check on the AWS pricing page):
+Example catalogue entry. **The prices are what the daily budget counts: a
+zero or too-low price means that model is never limited.** Put the real AWS
+prices (USD per million tokens) before pointing a role at it:
 
 ```json
 "turn": {"*": {"provider": "bedrock", "model": "<inference profile id>",
-               "price_in_per_mtok": 0, "price_out_per_mtok": 0,
-               "price_cached_in_per_mtok": 0, "context_window": 200000,
+               "price_in_per_mtok": "<real input price>",
+               "price_out_per_mtok": "<real output price>",
+               "price_cached_in_per_mtok": "<real cache-read price>",
+               "context_window": 200000,
                "max_output_tokens": 1500,
                "supports": {"tools": true, "json": true, "vision": false},
                "fallback": {"provider": "openai", "model": "gpt-4.1-mini"},
