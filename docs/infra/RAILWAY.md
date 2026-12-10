@@ -300,6 +300,48 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
 - Mémoire : aucune dépendance ajoutée (Pydantic et aiohttp déjà présents, pas
   de SDK de fournisseur) ; le catalogue validé tient en quelques Ko.
 
+### Shades — observabilité, observation (P1-09)
+- `SHADES_TELEMETRY` (défaut vide = `none`) : `datadog` active l'export des
+  traces vers Datadog LLM Observability (`shades/telemetry_datadog.py`). **Il
+  faut alors installer `ddtrace`**, qui n'est **pas** dans `requirements.txt`
+  (coût RAM non mesuré, accord de Jules requis, prix non vérifié). Sans
+  `ddtrace`, un avertissement est journalisé et rien n'est exporté.
+- `DD_API_KEY`, `DD_SITE` (ex. `datadoghq.eu`), `DD_LLMOBS_AGENTLESS_ENABLED`
+  (défaut `1` : pas d'agent Datadog sur Railway), `DD_LLMOBS_ML_APP` (défaut
+  `moddy-shades`) : lus par `LLMObs.enable`.
+- `SHADES_TELEMETRY_SAMPLE_RATE` (0..1, défaut `1`) : part des tours exportés ;
+  une fraction en production.
+- `SHADES_TELEMETRY_CONTENT_GUILD_IDS` (identifiants séparés par des virgules) :
+  seuls serveurs dont le **contenu** (demande, réponse) peut partir, toujours
+  exportés (100 %). Jamais pour un membre qui a refusé d'être lu. Ailleurs :
+  métadonnées seulement (durées, jetons, coûts, modèles, décisions).
+- `SHADES_OBSERVE_GUILD_IDS` (identifiants séparés par des virgules) : mode
+  observation. Perception, conversations et porte tournent, la shade **ne parle
+  jamais** ; seules les décisions sont journalisées (`shades observe …`, sans
+  contenu) et comptées (`shades.observed`).
+- `LOG_WEBHOOK_SHADES_ERRORS` : salon technique `shades_errors` (tour planté,
+  boucle détectée, échecs répétés d'un fournisseur ; sans contenu).
+
+### Shades — budget mémoire (P1-09)
+Mesuré avec `python -m shades.eval.bench_ram` (`tracemalloc`, allocations
+Python seulement, Python 3.11, 2026-12-10) :
+
+| Mesure | Résultat |
+|---|---|
+| Import de Shades + `actions` + couche LLM (en plus de discord.py, pydantic, config, i18n) | ≈ 7,4 Mo |
+| Mémoire **gardée** par le processus après 10 serveurs × 3 salons × 4 tours | 47 Ko au total |
+| Idem après 100 serveurs | 67 Ko au total, soit ≈ 0,2 Ko par serveur de plus |
+| Pic transitoire pendant les tours (avant ramasse-miettes) | 2,4 à 8 Mo |
+| Côté Redis, par serveur simulé (anneau, conversations, compteurs) | ≈ 45 Ko |
+
+L'état par serveur vit dans Redis, par conception : la RAM du bot ne grandit
+presque pas avec le nombre de serveurs actifs. Ces chiffres sont un **plancher**
+(pas de cache discord.py, pas de tampons du client Redis réel, pas la RSS du
+processus). **Budget retenu** : import ≤ 16 Mo, mémoire gardée ≤ 32 Ko par
+serveur actif ; vérifié à chaque `pytest` (`tests/shades/test_ram_budget.py`).
+Avec `SHADES_TELEMETRY=datadog`, la file d'export garde au plus 500 traces
+(quelques centaines de Ko) ; le coût de `ddtrace` lui-même n'est **pas mesuré**.
+
 ### SAUCENAO_API_KEY / TRACEMOE_API_KEY
 **Valeur :** clés gratuites SauceNAO et trace.moe. `/sauce` et le menu « Trouver
 la source ». Sans SauceNAO, seule la recherche anime ; sans trace.moe la limite

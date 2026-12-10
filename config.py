@@ -179,6 +179,15 @@ SHADES_GUILD_IDS: list[int] = [
     if part.strip().isdigit()
 ]
 
+# Observation mode (P1-09): on these servers the shade perceives, follows
+# conversations and runs its gate, but never speaks. Only decisions are logged
+# (no content). Railway variable SHADES_OBSERVE_GUILD_IDS (comma-separated).
+SHADES_OBSERVE_GUILD_IDS: list[int] = [
+    int(part.strip())
+    for part in os.environ.get("SHADES_OBSERVE_GUILD_IDS", "").split(",")
+    if part.strip().isdigit()
+]
+
 # =============================================================================
 # BROCOLI — salon de conversation avec l'assistant IA
 # =============================================================================
@@ -300,6 +309,7 @@ LOG_WEBHOOK_ENV = {
     # Shades: serious safety alerts (blocked severe output, severe / repeated
     # serious attempts), no buttons in part 1
     "shades_alerts": "LOG_WEBHOOK_SHADES_ALERTS",
+    "shades_errors": "LOG_WEBHOOK_SHADES_ERRORS",
 }
 
 # Resolved category -> webhook URL (only those actually configured)

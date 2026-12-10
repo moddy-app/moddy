@@ -1,0 +1,144 @@
+"""Datadog LLM Observability exporter for Shades telemetry (P1-09, PLAN §15.1).
+
+Optional. Only imported when ``SHADES_TELEMETRY=datadog``; ``ddtrace`` is
+imported lazily here and nowhere else. **``ddtrace`` is not in
+``requirements.txt``**: adding it waits for a RAM measurement and Jules'
+approval (PLAN §15.1, price not verified). Without it, :func:`from_env` raises
+and :func:`shades.telemetry.configure` falls back to no export.
+
+Configuration (Datadog's own variables, read by ``LLMObs.enable``):
+
+- ``DD_API_KEY``, ``DD_SITE`` (e.g. ``datadoghq.eu``);
+- agentless mode: ``DD_LLMOBS_AGENTLESS_ENABLED=1`` (no Datadog agent on
+  Railway);
+- ``DD_LLMOBS_ML_APP`` (default ``moddy-shades``);
+- ``SHADES_TELEMETRY_SAMPLE_RATE`` (0..1, default 1.0): fraction of turns
+  exported. Turns on servers listed in ``SHADES_TELEMETRY_CONTENT_GUILD_IDS``
+  are always exported.
+
+Spans are replayed after the turn (the export runs in a worker thread, off the
+critical path). The real start and duration are set on the Datadog span when
+the SDK allows it, and are always present as the ``duration_ms`` metric.
+**Not verified against a real Datadog account** (no ``ddtrace`` installed here):
+the tests use a fake ``LLMObs`` with the same method names.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import time
+from typing import Any, Dict, List, Optional
+
+from shades.telemetry import Span
+
+logger = logging.getLogger("moddy.shades.telemetry.datadog")
+
+DEFAULT_ML_APP = "moddy-shades"
+
+
+def _sampled(trace_id: str, rate: float) -> bool:
+    if rate >= 1.0:
+        return True
+    if rate <= 0.0:
+        return False
+    digest = hashlib.blake2b(trace_id.encode(), digest_size=4).digest()
+    return int.from_bytes(digest, "big") / 0xFFFFFFFF < rate
+
+
+class DatadogExporter:
+    accepts_content = True
+
+    def __init__(self, llmobs: Any, *, sample_rate: float = 1.0,
+                 always_guild_ids: frozenset = frozenset()):
+        self.llmobs = llmobs
+        self.sample_rate = sample_rate
+        self.always_guild_ids = always_guild_ids
+        self.skipped = 0
+
+    @classmethod
+    def from_env(cls, env: Dict[str, str], *, llmobs: Any = None) -> "DatadogExporter":
+        if llmobs is None:
+            from ddtrace.llmobs import LLMObs  # lazy: only with SHADES_TELEMETRY=datadog
+
+            llmobs = LLMObs
+        llmobs.enable(
+            ml_app=env.get("DD_LLMOBS_ML_APP") or DEFAULT_ML_APP,
+            agentless_enabled=(env.get("DD_LLMOBS_AGENTLESS_ENABLED", "1").lower()
+                               in ("1", "true", "yes")),
+            api_key=env.get("DD_API_KEY") or None,
+            site=env.get("DD_SITE") or None,
+        )
+        try:
+            rate = float(env.get("SHADES_TELEMETRY_SAMPLE_RATE", "1") or 1)
+        except ValueError:
+            rate = 1.0
+        from shades.telemetry import _guild_ids
+
+        return cls(llmobs, sample_rate=max(0.0, min(1.0, rate)), always_guild_ids=frozenset(
+            _guild_ids(env.get("SHADES_TELEMETRY_CONTENT_GUILD_IDS", ""))))
+
+    # -------------------------------------------------------------- export
+
+    def export(self, roots: List[Span]) -> None:
+        now_wall, now_mono = time.time_ns(), time.monotonic_ns()
+        for root in roots:
+            guild = root.tags.get("guild_id")
+            always = guild is not None and int(guild) in self.always_guild_ids
+            if not always and not _sampled(root.trace_id, self.sample_rate):
+                self.skipped += 1
+                continue
+            self._emit(root, now_wall - now_mono)
+
+    def _open(self, span: Span):
+        kind = span.kind
+        if kind == "llm":
+            return self.llmobs.llm(model_name=span.tags.get("model") or "unknown",
+                                   model_provider=span.tags.get("provider") or "unknown",
+                                   name=span.name)
+        if kind == "embedding":
+            return self.llmobs.embedding(model_name=span.tags.get("model") or "unknown",
+                                         model_provider=span.tags.get("provider") or "unknown",
+                                         name=span.name)
+        return getattr(self.llmobs, kind)(name=span.name)
+
+    def _emit(self, span: Span, wall_offset_ns: int) -> None:
+        with self._open(span) as dd:
+            if hasattr(dd, "start_ns"):
+                try:
+                    dd.start_ns = span.start_ns + wall_offset_ns
+                except Exception:  # noqa: BLE001 - the timing is best effort
+                    pass
+            metrics: Dict[str, float] = dict(span.metrics)
+            metrics["duration_ms"] = span.duration_ms
+            tags = {k: str(v) for k, v in span.tags.items() if v is not None}
+            tags["trace_id"] = span.trace_id
+            if span.error:
+                tags["error"] = span.error
+            annotation: Dict[str, Any] = {"span": dd, "metrics": metrics, "tags": tags,
+                                          "metadata": {"kind": span.kind}}
+            if span.content_ok:
+                if span.input is not None:
+                    annotation["input_data"] = span.input
+                if span.output is not None:
+                    annotation["output_data"] = span.output
+            self.llmobs.annotate(**annotation)
+            for child in span.children:
+                self._emit(child, wall_offset_ns)
+            if span.error and hasattr(dd, "error"):
+                try:
+                    dd.error = 1
+                except Exception:  # noqa: BLE001
+                    pass
+
+
+def flush(llmobs: Optional[Any] = None) -> None:
+    """Ask the SDK to send what it buffered (shutdown)."""
+    try:
+        if llmobs is None:
+            from ddtrace.llmobs import LLMObs
+
+            llmobs = LLMObs
+        llmobs.flush()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("LLMObs flush failed: %s", exc)

@@ -1,0 +1,70 @@
+# Shades — what it does today
+
+Short version for a reader in a hurry. The full design is in
+[shades/PLAN.md](shades/PLAN.md), the session list and status in
+[shades/README.md](shades/README.md).
+
+**Shades** makes Moddy a character that takes part in a server's conversations:
+call it by name, mention it or reply to it, and it answers like a member would
+(plain text, the server's language, short). Part 1 (the core) is built on the
+`shades` branch and runs **only on test servers**.
+
+## Switches
+
+| Variable | Effect |
+|---|---|
+| `SHADES_ENABLED` | global switch (default off) |
+| `SHADES_GUILD_IDS` | the test servers where the module exists at all |
+| `SHADES_OBSERVE_GUILD_IDS` | observation: perceives and decides, **never speaks**; decisions logged without content |
+| `/config` → Shades | per server: paused / simulation / active, ignored / blind / confidential channels |
+| `/mod shades suspend` | the Moddy team cuts every AI feature of a server |
+
+## One turn
+
+1. `cogs/shades.py` filters the message (no SQL): bots, staff commands,
+   ignored channels, members who opted out, blocks.
+2. `services/shades_service.py`: conversation (Redis), local input checks,
+   the **gate** (should it speak at all), request moderation, bounded context
+   with the confidentiality filter, the layered prompt, the **brain** (model,
+   linter, output checks), the tools (`actions/`, `READ` / `LOW` only), the
+   send, the `shade_turns` record.
+3. Everything a model writes is checked by code before it is sent: forbidden
+   content, links, personal data, mentions, impersonation. A refused or
+   failed action is never reported as done.
+
+## What a member can do
+
+- "Moddy, stop reading my messages" / `/preferences` → opt-out (here or
+  everywhere).
+- "Moddy, erase what you know about me" / `/preferences` → an owner-only
+  confirmation button, then erasure of their Shades data.
+
+## Operating it (P1-09)
+
+- **Telemetry**: one trace per turn through `shades/telemetry.py` (no-op by
+  default). `SHADES_TELEMETRY=datadog` exports to Datadog LLM Observability
+  (needs `ddtrace`, **not installed**: waiting for a RAM measurement and the
+  team's approval). Metadata only, except on the servers listed in
+  `SHADES_TELEMETRY_CONTENT_GUILD_IDS`, and never for a member who opted out.
+- **Counters**: `shades.*` in `bot.stats` ([STATS.md](../infra/STATS.md)).
+- **Technical errors**: the `shades_errors` webhook channel
+  ([TECHNICAL_LOGS.md](../infra/TECHNICAL_LOGS.md)); safety alerts go to
+  `shades_alerts`.
+- **Staff**: `/dev shades inspect <guild>` (no content), `/dev shades tier`
+  (force a tier, always expires), `/dev shades catalog`
+  ([STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md)).
+- **Evaluation**: `make eval-shades` (CI, also run by `pytest`) and
+  `make eval-shades-live` (real models, manual). Every model, catalogue or
+  prompt change goes through it ([shades/eval/README.md](../../shades/eval/README.md)).
+- **RAM**: about 7 MB to import, about 0.2 KB kept per extra active server
+  (state is in Redis) — [RAILWAY.md](../infra/RAILWAY.md).
+
+## Not done yet (part 1 launch)
+
+- The charter review by Jules.
+- The "break it" session on a real test server (the offline scripted attack
+  cases stand in for it until then).
+- A live evaluation run (no `recordings.json` yet) and the LLM judge.
+- Calibration of conversation durations from observation data.
+- Cost per turn measured on real turns (only an estimate from the catalogue
+  prices: about $0.0008 per turn at tier 1).

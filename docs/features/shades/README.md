@@ -263,7 +263,7 @@ session (avec le lien vers le compte rendu).
 | [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-06-securite-socle.md) |
 | [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P1-07-confidentialite-vie-privee.md) |
 | [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | **Opus** | P1-06 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P1-08-socle-actions.md) |
-| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | à faire | |
+| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | faite (code) — **lancement à faire par l'équipe** : relecture de la charte, session « cassez-la », éval `--live`, coût réel | [2026-12-10](../../sessions/2026-12-10_shades-P1-09-observabilite-eval-lancement.md) |
 
 ### Partie 2 — facultatif
 

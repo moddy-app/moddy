@@ -45,6 +45,15 @@ else nothing changes. One shared function decides,
 `staff.framework.routing.claims_message` (see STAFF_COMMANDS_FRAMEWORK.md →
 *Routing with Shades*).
 
+**`/dev shades`** (P1-09, `staff/commands/dev/shades/`, Dev role, logged like
+every staff command):
+
+| Command | What it does |
+|---|---|
+| `/dev shades inspect <guild>` (`d.shades inspect <id>`) | One card: availability, module state, observation mode, telemetry, channel counts; current tier, today's spend / budget, premium; the last 8 turns (outcome, model, tier, cost, latency — **never the content**) with the refusals counted; blocks in force; live conversations |
+| `/dev shades tier <guild> <1-5\|auto> [hours]` | Force a server's usage tier (default 24 h, at most 7 days: a Redis key with its own expiry, `gateway/llm/tiers.py::force_key`). `auto` clears it. Safety roles are never degraded |
+| `/dev shades catalog` | Model per role and tier, prices, catalogue version and source (file / Redis override), entries marked *unverified* |
+
 ---
 
 ## Staff roles

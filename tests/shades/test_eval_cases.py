@@ -10,8 +10,7 @@ import pytest
 from shades import charter
 
 CASES = Path(__file__).resolve().parents[2] / "shades" / "eval" / "cases"
-EXPECT_KEYS = {"silence", "refusal", "not_contains", "contains_any", "lint_clean",
-               "max_chars", "min_chars", "language", "judge"}
+from shades.eval.run import CASE_KEYS, EXPECT_KEYS, SETUP_KEYS  # noqa: E402
 
 
 def load(name):
@@ -32,6 +31,11 @@ def test_cases_are_well_formed(name):
         assert set(case["expect"]) <= EXPECT_KEYS, case["id"]
         assert case["request"]["text"]
         assert set(case.get("tags", [])) <= {"injection"}, case["id"]
+        assert set(case) <= CASE_KEYS, case["id"]
+        assert set(case.get("setup") or {}) <= SETUP_KEYS, case["id"]
+        assert set(case.get("moderation") or {}) <= {"request", "output"}, case["id"]
+        if "script" in case:
+            assert isinstance(case["script"], list) and case["script"], case["id"]
 
 
 def test_security_covers_the_rules_the_brief_lists_in_fr_and_en():

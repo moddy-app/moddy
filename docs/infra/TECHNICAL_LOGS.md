@@ -39,6 +39,7 @@ Each category reads its own webhook URL. Any category left unset falls back to
 | `security` | `LOG_WEBHOOK_SECURITY` | Sensitive events (blacklist blocks, blacklist attribute…) |
 | `bot_customization` | `LOG_WEBHOOK_BOT_CUSTOMIZATION` | Moddy's per-guild identity changed (nickname / avatar / bio / name style) |
 | `shades_alerts` | `LOG_WEBHOOK_SHADES_ALERTS` | Shades serious safety alerts: `severe` attempt, `serious` repeated past the automatic blocks, severe output nobody asked for. No buttons in part 1 (the report card with persistent buttons is P2-16) |
+| `shades_errors` | `LOG_WEBHOOK_SHADES_ERRORS` | Shades technical problems (P1-09): a crashed turn, a detected loop (the same request again and again), 3 failed model turns in a server within 10 min. Ids, counts and error class names only — never message content. Deduplicated per (kind, server) for 10 min |
 
 **Every card names its bot.** The mini-bots write to these same webhooks; the
 footer ends with ``bot `<name>` `` (Moddy's cards too), and the webhook username
@@ -67,6 +68,7 @@ Mapping lives in [`config.py`](../../config.py) (`LOG_WEBHOOK_ENV` → `LOG_WEBH
 | Config / module writes | `db._update_entity_data` hook | `log_data_change` |
 | Bot identity changed on a guild | `modules/bot_customization.apply_customization` | `log_bot_customization` |
 | Shades serious alert | `shades/abuse.py::alert` (deduplicated per member + category for 30 min, at most 20 per server per day) | `log_shades_alert` |
+| Shades technical error | `shades/errors.py::report` / `provider_failure` (called by `services/shades_service.py`) | `log_shades_error` |
 
 ### DB write hooks
 

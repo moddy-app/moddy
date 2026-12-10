@@ -170,15 +170,29 @@ Permissions dev ; journalisation staff ; vues persistantes si boutons.
 
 ## 7. Critères de « terminé »
 
-- [ ] Chaque tour produit une trace complète (no-op par défaut ; export
-      Datadog activable sans toucher au code).
-- [ ] `make eval-shades` tourne en CI et couvre toutes les règles de la charte.
+- [x] Chaque tour produit une trace complète (no-op par défaut ; export
+      Datadog activable sans toucher au code). *P1-09 : activable par
+      variables d'environnement, mais il faut installer `ddtrace` (pas dans
+      `requirements.txt`, en attente de Jules). Testé avec un faux `LLMObs`
+      seulement.*
+- [x] `make eval-shades` tourne en CI et couvre toutes les règles de la charte.
+      *P1-09 : la « CI » est `pytest` (`tests/shades/test_eval_runner.py`,
+      `test_eval_coverage.py`) ; il n'y a pas de pipeline CI dans le dépôt.*
 - [ ] RAM et coût mesurés, consignés, dans le budget (sinon : écart expliqué).
-- [ ] `/dev shades inspect|tier|catalog` disponibles.
-- [ ] Durées calibrées (ou valeurs de départ assumées, si l'observation n'a
-      pas encore assez de données — le dire).
-- [ ] Session « cassez-la » faite, failles corrigées ou listées.
-- [ ] `python3 -m pytest -q` vert.
+      *P1-09 : RAM mesurée et dans le budget (`docs/infra/RAILWAY.md`). Coût
+      **non mesuré** (aucun tour réel sur un serveur de test) : seulement
+      estimé depuis les prix du catalogue (≈ 800 µ$ le tour au palier 1),
+      prix eux-mêmes non vérifiés.*
+- [x] `/dev shades inspect|tier|catalog` disponibles.
+- [x] Durées calibrées (ou valeurs de départ assumées, si l'observation n'a
+      pas encore assez de données — le dire). *P1-09 : valeurs de départ
+      assumées, dites dans `PLAN.md` §4.6.*
+- [ ] Session « cassez-la » faite, failles corrigées ou listées. *P1-09 :
+      **à faire par l'équipe** sur un serveur de test. En attendant, un
+      corpus d'attaques scriptées hors ligne (`shades/eval/cases/*-90x`)
+      vérifie ce que le code garantit.*
+- [x] `python3 -m pytest -q` vert (hors l'échec préexistant
+      `test_translate_button`).
 
 ## 8. Documentation à mettre à jour
 

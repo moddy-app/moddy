@@ -40,7 +40,8 @@ import discord
 from discord.ext import commands, tasks
 
 from shades import is_available
-from shades import blocks, confidentiality, perception, privacy, retention, wake
+from shades import blocks, confidentiality, perception, privacy, retention, telemetry, wake
+from shades import metrics as shade_metrics
 from shades.builtin import MODDY
 
 logger = logging.getLogger("moddy.cogs.shades")
@@ -65,10 +66,17 @@ class ShadesListener(commands.Cog):
         gateway = getattr(bot, "gateway", None)
         if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
             gateway.set_ai_suspension_check(blocks.gateway_check(bot))
+        # Telemetry (P1-09): no-op unless SHADES_TELEMETRY=datadog. The gateway
+        # feeds the llm spans and the Shades spend counter through its hook.
+        telemetry.configure()
+        llm = getattr(gateway, "llm", None)
+        if llm is not None and hasattr(llm, "set_telemetry_hook"):
+            llm.set_telemetry_hook(shade_metrics.llm_hook(bot))
 
     async def cog_load(self):
         if not self.retention_loop.is_running():
             self.retention_loop.start()
+        telemetry.get().start(getattr(self.bot, "spawn", None))
 
     async def cog_unload(self):
         if self.retention_loop.is_running():
@@ -76,6 +84,13 @@ class ShadesListener(commands.Cog):
         gateway = getattr(self.bot, "gateway", None)
         if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
             gateway.set_ai_suspension_check(None)
+        llm = getattr(gateway, "llm", None)
+        if llm is not None and hasattr(llm, "set_telemetry_hook"):
+            llm.set_telemetry_hook(None)
+        try:
+            await telemetry.get().stop()
+        except Exception as exc:  # noqa: BLE001 - unloading never fails on telemetry
+            logger.debug("telemetry stop failed: %s", exc)
 
     # ----------------------------------------------------------------- #
     # Helpers

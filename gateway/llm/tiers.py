@@ -127,6 +127,7 @@ class TierState:
     global_pressure: int      # level 0/1/2, before premium is taken into account
     premium: bool
     degraded_reason: Optional[str] = None  # "redis_unavailable" when the fallback tier is used
+    forced: bool = False      # set by the team (/dev shades tier), expires on its own
 
 
 def _today() -> str:
@@ -139,6 +140,15 @@ def budget_key(guild_id: int | str, day: str) -> str:
 
 def global_budget_key(day: str) -> str:
     return f"shades:budget:global:{day}"
+
+
+def force_key(guild_id: int | str) -> str:
+    """A tier forced by the team (``/dev shades tier``), with its own expiry."""
+    return f"shades:tier_force:{guild_id}"
+
+
+#: Longest a forced tier may last (it always expires).
+MAX_FORCE_SECONDS = 7 * 86400
 
 
 def tier_key(guild_id: int | str, day: str) -> str:
@@ -196,11 +206,15 @@ class BudgetTracker:
                 spent, previous, global_spent = 0, None, _to_int(values[0])
             else:
                 values = await self._redis.mget(
-                    [budget_key(guild_id, day), tier_key(guild_id, day), global_budget_key(day)]
+                    [budget_key(guild_id, day), tier_key(guild_id, day), global_budget_key(day),
+                     force_key(guild_id)]
                 )
                 spent = _to_int(values[0])
                 previous = _to_int(values[1]) or None
                 global_spent = _to_int(values[2])
+                forced = _to_int(values[3]) if len(values) > 3 else 0
+                if TIER_FULL <= forced <= TIER_PAUSE:
+                    return TierState(forced, spent, budget, 0, premium, forced=True)
         except Exception as exc:
             logger.warning("LLM budget unreadable (Redis error: %s) — prudent tier %d",
                            exc, FALLBACK_TIER)
@@ -223,6 +237,32 @@ class BudgetTracker:
             except Exception as exc:
                 logger.debug("LLM tier not remembered for guild %s: %s", guild_id, exc)
         return TierState(tier, spent, budget, level, premium)
+
+    async def force(self, guild_id: int, tier: Optional[int], ttl_seconds: int) -> bool:
+        """Force ``tier`` for ``ttl_seconds`` (capped), or clear it (``tier=None``)."""
+        if self._redis is None:
+            return False
+        try:
+            if tier is None:
+                await self._redis.delete(force_key(guild_id))
+            else:
+                tier = min(max(int(tier), TIER_FULL), TIER_PAUSE)
+                ttl = min(max(int(ttl_seconds), 60), MAX_FORCE_SECONDS)
+                await self._redis.set(force_key(guild_id), tier, ex=ttl)
+            return True
+        except Exception as exc:
+            logger.warning("LLM tier force failed for guild %s: %s", guild_id, exc)
+            return False
+
+    async def forced_ttl(self, guild_id: int) -> Optional[int]:
+        """Seconds left on a forced tier, None when none (or unreadable)."""
+        if self._redis is None:
+            return None
+        try:
+            ttl = await self._redis.ttl(force_key(guild_id))
+        except Exception:
+            return None
+        return int(ttl) if ttl is not None and int(ttl) > 0 else None
 
     async def add_spend(self, guild_id: Optional[int], cost_micros: int) -> None:
         """Add a call's cost to the server's day and the global day. Never raises."""

@@ -4531,6 +4531,48 @@
           "restart": "{app} se va a reconectar.",
           "reload": "{app} volverá a leer sus módulos para el servidor {guild}."
         }
+      },
+      "shades": {
+        "inspect": {
+          "title": "Shades — inspección de un servidor",
+          "footer": "Solo metadatos: aquí nunca se muestra el contenido de los mensajes.",
+          "config_title": "Configuración",
+          "available": "Disponible aquí: {value}",
+          "state": "Estado del módulo: {value}",
+          "not_loaded": "no cargado",
+          "observe": "Modo observación: {value}",
+          "telemetry": "Telemetría: {value} · contenido: {content}",
+          "channels": "Canales ignorados {ignored} · ciegos {blind} · confidenciales {confidential}",
+          "tier_title": "Nivel y presupuesto",
+          "tier": "Nivel actual: {tier}{forced}",
+          "forced": "forzado, quedan {minutes} min",
+          "budget": "Gastado hoy: {spent} de {budget} · premium {premium}",
+          "llm_unavailable": "La capa LLM no está disponible.",
+          "read_failed": "No se pudo leer ({error}).",
+          "turns_title": "Últimos turnos ({refusals} rechazados)",
+          "no_turns": "Ningún turno registrado.",
+          "no_database": "Sin base de datos.",
+          "flagged": "marcado",
+          "blocks_title": "Bloqueos vigentes",
+          "no_blocks": "Ninguno.",
+          "permanent": "permanente",
+          "conversations_title": "Conversaciones",
+          "conversations": "{count} conversación(es) en curso."
+        },
+        "tier": {
+          "title": "Nivel forzado",
+          "forced": "El servidor {guild} está en el nivel {tier} durante {hours} h y luego vuelve a su presupuesto.",
+          "cleared": "El servidor {guild} vuelve al nivel de su presupuesto.",
+          "failed_title": "Nivel sin cambios",
+          "failed": "Redis no respondió. No se cambió nada."
+        },
+        "catalog": {
+          "title": "Shades — catálogo de modelos",
+          "version": "Versión {version} · origen {source}",
+          "price": "{input} de entrada / {output} de salida por M de tokens",
+          "unverified": "sin verificar",
+          "footer": "Todo cambio de modelo o de catálogo pasa por la evaluación (make eval-shades-live)."
+        }
       }
     },
     "team": {

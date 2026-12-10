@@ -4531,6 +4531,48 @@
           "restart": "{app} will reconnect.",
           "reload": "{app} will re-read its modules for server {guild}."
         }
+      },
+      "shades": {
+        "inspect": {
+          "title": "Shades — server inspection",
+          "footer": "Metadata only: no message content is ever shown here.",
+          "config_title": "Configuration",
+          "available": "Available here: {value}",
+          "state": "Module state: {value}",
+          "not_loaded": "not loaded",
+          "observe": "Observation mode: {value}",
+          "telemetry": "Telemetry: {value} · content: {content}",
+          "channels": "Ignored {ignored} · blind {blind} · confidential {confidential} channels",
+          "tier_title": "Tier and budget",
+          "tier": "Current tier: {tier}{forced}",
+          "forced": "forced, {minutes} min left",
+          "budget": "Spent today: {spent} of {budget} · premium {premium}",
+          "llm_unavailable": "The LLM layer is unavailable.",
+          "read_failed": "Could not read it ({error}).",
+          "turns_title": "Last turns ({refusals} refused)",
+          "no_turns": "No turn recorded.",
+          "no_database": "No database.",
+          "flagged": "flagged",
+          "blocks_title": "Blocks in force",
+          "no_blocks": "None.",
+          "permanent": "permanent",
+          "conversations_title": "Conversations",
+          "conversations": "{count} live conversation(s)."
+        },
+        "tier": {
+          "title": "Tier forced",
+          "forced": "Server {guild} is on tier {tier} for {hours} h, then back to its budget.",
+          "cleared": "Server {guild} is back to its budget tier.",
+          "failed_title": "Tier not changed",
+          "failed": "Redis did not answer. Nothing was changed."
+        },
+        "catalog": {
+          "title": "Shades — model catalogue",
+          "version": "Version {version} · source {source}",
+          "price": "{input} in / {output} out per M tokens",
+          "unverified": "unverified",
+          "footer": "Every model or catalogue change goes through the evaluation (make eval-shades-live)."
+        }
       }
     },
     "team": {

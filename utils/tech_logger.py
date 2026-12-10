@@ -54,6 +54,7 @@ _ACCENTS = {
     "database": 0xFEE75C,       # yellow
     "security": 0xED4245,       # red
     "shades_alerts": 0xED4245,  # red
+    "shades_errors": 0xFEE75C,  # yellow
     "api_call": 0x99AAB5,       # grey (high-volume, neutral)
     "bot_customization": 0x245F9F,  # premium blue
 }
@@ -72,6 +73,7 @@ _USERNAMES = {
     "api_call": "Moddy • API Gateway",
     "bot_customization": "Moddy • Bot Customization",
     "shades_alerts": "Moddy • Shades Alerts",
+    "shades_errors": "Moddy • Shades Errors",
 }
 
 
@@ -627,6 +629,16 @@ class TechLogger:
             await self._dispatch("shades_alerts", view)
         except Exception as exc:
             logger.warning("log_shades_alert failed: %s", exc)
+
+    async def log_shades_error(self, title: str, lines: list[str]):
+        """Shades technical problem (P1-09): a crashed turn, a detected loop,
+        repeated provider failures. Ids, counts and error class names only —
+        never message content (``shades/errors.py`` deduplicates)."""
+        try:
+            view = self._card("shades_errors", BUG, title, lines)
+            await self._dispatch("shades_errors", view)
+        except Exception as exc:
+            logger.warning("log_shades_error failed: %s", exc)
 
     # ---------------------------------------------------------- api gateway
 

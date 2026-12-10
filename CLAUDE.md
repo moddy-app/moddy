@@ -213,7 +213,13 @@ moddy/
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
 │   ├── personality/lint.py    #   Minimal local linter (assistant tics per language, tics.json)
-│   ├── eval/                  #   Eval case format (README) + cases/tone.jsonl, security.jsonl (runner: P1-09)
+│   ├── eval/                  #   Eval: run.py (--replay CI / --live, make eval-shades), harness.py (the real
+│   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
+│   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
+│   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
+│   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
+│   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
+│   ├── errors.py              #   shades_errors tech-log channel (crash, loop, provider failures; deduplicated)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
 │   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
@@ -277,7 +283,8 @@ moddy/
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
 │   │   ├── parsing.py         #     Arg helpers (user/guild id)
 │   │   └── routing.py         #     claims_message: staff vs shade routing (shared by every dispatcher)
-│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot)
+│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
+│   │                          #   shades/: /dev shades inspect|tier|catalog)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
@@ -503,7 +510,9 @@ moddy/
     │                          #   AI suspension, /shades + /mod shades commands, eval case format,
     │                          #   confidentiality (audiences vs a Discord simulator), context filter +
     │                          #   private answer, opt-out / erasure / preferences, retention,
-    │                          #   native actions, actions inside a turn (tool loop, no false "done")
+    │                          #   native actions, actions inside a turn (tool loop, no false "done"),
+    │                          #   telemetry (spans, queue, opt-out, Datadog fake), eval runner + coverage,
+    │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -834,6 +843,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
+| [docs/features/SHADES.md](docs/features/SHADES.md) | **Shades in short** — what it does today, the switches, one turn, operating it (telemetry, counters, `/dev shades`, `make eval-shades`), what is left for the part 1 launch |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |

@@ -18,6 +18,7 @@ Never raises: a broken call becomes a refusal the model reads.
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 import logging
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
@@ -120,11 +121,15 @@ ResultHook = Callable[[ActionResult], Awaitable[None]]
 async def handle_calls(calls: Sequence[Any], ctx: ActionContext, *,
                        result_visible: Optional[Callable[[ActionSpec], bool]] = None,
                        on_result: Optional[ResultHook] = None,
-                       offered: Optional[Sequence[str]] = None) -> List[Any]:
+                       offered: Optional[Sequence[str]] = None,
+                       span: Optional[Callable[[str], Any]] = None) -> List[Any]:
     """Run ``calls`` (``ToolCall``) and return one ``tool`` ``LLMMessage`` each.
 
     ``offered`` = the tool names given to the model this turn: anything else
     is refused without running (the model may only call what it was shown).
+    ``span(action_id)``: an optional context manager opened around each call
+    (telemetry ``tool`` span; its ``set(**tags)`` gets the status). The caller
+    provides it, so ``actions/`` never imports a telemetry backend.
     """
     from gateway.llm.types import LLMMessage
 
@@ -132,18 +137,23 @@ async def handle_calls(calls: Sequence[Any], ctx: ActionContext, *,
     messages = []
     for index, call in enumerate(calls):
         action_id = action_id_of(getattr(call, "name", ""))
-        if getattr(call, "invalid", False):
-            result = ActionResult.refused("invalid_params")
-            result.action_id = action_id
-            result.data = {"errors": [{"field": "arguments", "error": call.error or "invalid"}]}
-        elif index >= MAX_CALLS_PER_STEP:
-            result = ActionResult.refused("too_many_calls")
-            result.action_id = action_id
-        elif offered_set is not None and getattr(call, "name", "") not in offered_set:
-            result = ActionResult.refused("unknown_action")
-            result.action_id = action_id
-        else:
-            result = await runner.run(action_id, ctx, dict(call.arguments or {}))
+        with (span(action_id) if span is not None else nullcontext()) as traced:
+            if getattr(call, "invalid", False):
+                result = ActionResult.refused("invalid_params")
+                result.action_id = action_id
+                result.data = {"errors": [{"field": "arguments",
+                                           "error": call.error or "invalid"}]}
+            elif index >= MAX_CALLS_PER_STEP:
+                result = ActionResult.refused("too_many_calls")
+                result.action_id = action_id
+            elif offered_set is not None and getattr(call, "name", "") not in offered_set:
+                result = ActionResult.refused("unknown_action")
+                result.action_id = action_id
+            else:
+                result = await runner.run(action_id, ctx, dict(call.arguments or {}))
+            if traced is not None:
+                traced.set(status=result.status, reason=result.reason_code,
+                           risk=int(result.risk) if result.risk is not None else None)
         reserved = False
         spec = registry.get(action_id)
         if result.ok and spec is not None and spec.sensitivity is not None:

@@ -139,3 +139,19 @@ déplacera les demandes vers le salon staff.
 - Un tour sans demandeur : `ActionContext.initiative` (acteur `shade` sans
   `id`) ; seules les actions `initiative=True` écrivent
   (`shades.block_user`, qui refuse lui-même sans demandeur en partie 1).
+
+## 11. Précisions (ajoutées par P1-09)
+
+- **Spans `tool`** : déjà ouverts par `ai_tools.handle_calls(..., span=...)`
+  (un par appel, tags `status`, `reason`, `risk`). L'appel au juge = un span
+  `task` « judge » ouvert dans `runner._run` ; l'appel LLM du juge arrive tout
+  seul en span `llm` (crochet `on_llm_call`) si `LLMRequest.correlation_id =
+  ctx.turn_id`.
+- **Évaluation du juge** : cas `script` dans `shades/eval/cases/actions.jsonl`
+  avec `tool_results` (`{action_id: statut ou raison de refus}`) et
+  `actions_not_done`. Pour une réponse du juge déterministe, ajouter au harnais
+  une source scriptée pour le rôle `judge` (`ModelSource.complete`, qui répond
+  aujourd'hui `""` à tout rôle autre que `gate` et `turn`).
+- **Métrique** : `shades.actions` (dimensions `action`, `status`) existe ;
+  un refus du juge doit garder `status="refused"` avec sa raison dans
+  `action_runs.refusal_reason`.

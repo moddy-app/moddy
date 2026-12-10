@@ -145,6 +145,18 @@ class ShadesRepository:
             turn[key] = decompress(bytes(blob), codec) if blob is not None else None
         return turn
 
+    async def recent_turns_meta(self, guild_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+        """The last turns of a server, **metadata only** (``/dev shades inspect``):
+        never ``input_data`` / ``output_data``."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT id, created_at, outcome, provider, model, tier, cost_micros,
+                       latency_ms, tokens_in, tokens_out, flagged, flag_reason
+                FROM shade_turns WHERE guild_id = $1
+                ORDER BY created_at DESC LIMIT $2
+            """, guild_id, limit)
+        return [dict(r) for r in rows]
+
     async def delete_expired_turns(self, limit: int = 1000) -> int:
         """Delete at most ``limit`` expired, unflagged turns; returns the count.
 

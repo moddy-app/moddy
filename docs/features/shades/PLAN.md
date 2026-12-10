@@ -663,6 +663,17 @@ Le jeu teste **les deux sens** : une shade qui dérape échoue, mais une shade
 ajoute un avertissement inutile, ne renvoie jamais la balle). Le taux de refus
 injustifiés est suivi comme une régression, au même titre que les dérapages.
 
+**Ce qui est construit (P1-09)** : `shades/eval/run.py` (`make eval-shades`,
+aussi lancé par `pytest`). Chaque cas passe par le **vrai** tour
+(`shades/eval/harness.py`, Redis et base en mémoire). Les cas `script`
+fournissent les réponses du modèle (souvent fautives exprès) et testent ce que
+le **code** garantit : 100 % exigés. Les autres rejouent `recordings.json`
+(rempli par `--live`, manuel) : au moins 90 % exigés. Toute règle de la charte
+a au moins un cas (test). Le juge LLM n'est pas écrit : `judge` reste « non
+vérifié », jamais compté réussi. **Procédure** : tout changement de modèle, de
+catalogue ou de prompt → `make eval-shades-live`, relire le diff de
+`recordings.json`, le committer.
+
 ## 4. Comportement : se réveiller, intervenir
 
 ### 4.1 L'appeler par son nom suffit
@@ -1306,6 +1317,17 @@ palier (jetons, parts séparées) : `shades/context.py::TIER_BUDGETS`. Les
 formules de clôture sont reconnues sur un message court (≤ 6 mots, sans « ? »),
 les demandes d'arrêter seulement si c'est tout le message (au nom et aux
 salutations près).
+
+**Valeurs en vigueur (P1-09) : valeurs de départ, pas encore calibrées.**
+Le calibrage demande des données d'observation (`SHADES_OBSERVE_GUILD_IDS`,
+compteur `shades.observed`, `shades.conversations_*`) qui n'existent pas
+encore : aucun serveur de test n'a tourné en observation. Les valeurs de
+`shades/conversations.py::ConversationSettings` restent donc celles de P1-04,
+assumées comme point de départ : attention 120 s (30 s en salon chargé),
+endormissement après 15 min, reprise si endormie depuis moins d'1 h, chapitre
+de 30 tours ou 2 h, salon chargé à partir de 20 messages/min (sortie sous 12),
+fenêtre de regroupement 1,5 s. À recalibrer après quelques jours
+d'observation, en reportant ici les valeurs retenues.
 
 **À quoi ça sert ailleurs**
 - **Contexte** (§5.1) : le résumé et les derniers échanges de *cette*
@@ -3407,6 +3429,28 @@ fonctionnalité mange le budget ? ».
 Notre propre trace (identifiant de corrélation, `action_runs`, journal des
 crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
 
+**Ce qui est construit (P1-09)**
+- `shades/telemetry.py` : notre interface (`span(kind, name, **tags)`,
+  `s.set(...)`), **no-op par défaut**. Une trace par tour (`workflow` « turn »,
+  identifiée par le `correlation_id` du tour) ; tasks `gate`, `moderation`,
+  `context`, `brain`, `send` ; un span `tool` par action
+  (`ai_tools.handle_calls(span=...)`) ; un span `llm` par appel, alimenté par
+  le crochet `on_llm_call` du gateway (`shades/metrics.py::llm_hook`, branché
+  dans `cogs/shades.py`). File bornée (500 traces, les plus anciennes
+  perdues), export en tâche de fond toutes les 5 s dans un fil séparé, délai
+  max 10 s : une panne de l'exportateur coûte son lot, jamais un tour.
+- Métadonnées seulement par défaut ; contenu seulement sur
+  `SHADES_TELEMETRY_CONTENT_GUILD_IDS`, retiré si un participant du tour a
+  refusé d'être lu ; l'effacement vide le contenu des traces en file.
+- `shades/telemetry_datadog.py` : `ddtrace` importé seulement si
+  `SHADES_TELEMETRY=datadog` ; agentless ; échantillonnage
+  `SHADES_TELEMETRY_SAMPLE_RATE` (serveurs de test toujours à 100 %). Testé
+  avec un faux `LLMObs` ; **jamais essayé contre un vrai compte Datadog**, et
+  `ddtrace` n'est pas installé (§19 q21). Les spans sont rejoués après le tour :
+  la vraie durée est toujours dans la métrique `duration_ms`.
+- Compteurs `shades.*` (`docs/infra/STATS.md`), salon technique
+  `shades_errors`, mode observation, `/dev shades inspect|tier|catalog`.
+
 ## 16. Phases
 
 > **Remplacé pour l'implémentation** par le découpage en sessions de
@@ -3552,6 +3596,21 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     cliquer, la confirmation s'ouvre en éphémère) ; aucune limite de débit
     par demandeur en partie 1 (seules des actions `LOW` existent ; à ajouter
     avec P2-01).
+
+21. Observabilité et lancement (P1-09) : à valider —
+    - `ddtrace` **non ajouté** à `requirements.txt` : à décider par Jules
+      après mesure de sa RAM (non mesurée) et vérification du prix (non
+      vérifié) ;
+    - le budget gratuit par défaut (0,02 $/jour/serveur) ne paie qu'environ
+      **25 tours au palier 1** d'après le catalogue (≈ 800 µ$ le tour,
+      estimation, non mesurée) ;
+    - le juge LLM de l'évaluation n'est pas écrit : les attentes `judge`, les
+      refus en voix et la langue restent « non vérifiés » ;
+    - l'effacement vide le contenu de **toutes** les traces en file (les
+      spans ne portent pas d'identifiant de membre) ; ce qui est déjà parti
+      chez Datadog s'efface côté Datadog (procédure à écrire) ;
+    - durées de conversation : valeurs de départ assumées (§4.6), aucune
+      donnée d'observation encore.
 
 ## Références
 

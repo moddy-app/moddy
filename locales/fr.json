@@ -4530,6 +4530,48 @@
           "restart": "{app} va se reconnecter.",
           "reload": "{app} relira ses modules pour le serveur {guild}."
         }
+      },
+      "shades": {
+        "inspect": {
+          "title": "Shades — inspection d'un serveur",
+          "footer": "Métadonnées seulement : aucun contenu de message n'est affiché ici.",
+          "config_title": "Configuration",
+          "available": "Disponible ici : {value}",
+          "state": "État du module : {value}",
+          "not_loaded": "non chargé",
+          "observe": "Mode observation : {value}",
+          "telemetry": "Télémétrie : {value} · contenu : {content}",
+          "channels": "Salons ignorés {ignored} · aveugles {blind} · confidentiels {confidential}",
+          "tier_title": "Palier et budget",
+          "tier": "Palier actuel : {tier}{forced}",
+          "forced": "forcé, encore {minutes} min",
+          "budget": "Dépensé aujourd'hui : {spent} sur {budget} · premium {premium}",
+          "llm_unavailable": "La couche LLM est indisponible.",
+          "read_failed": "Lecture impossible ({error}).",
+          "turns_title": "Derniers tours ({refusals} refusés)",
+          "no_turns": "Aucun tour enregistré.",
+          "no_database": "Pas de base de données.",
+          "flagged": "signalé",
+          "blocks_title": "Blocages en cours",
+          "no_blocks": "Aucun.",
+          "permanent": "permanent",
+          "conversations_title": "Conversations",
+          "conversations": "{count} conversation(s) en cours."
+        },
+        "tier": {
+          "title": "Palier forcé",
+          "forced": "Le serveur {guild} est au palier {tier} pendant {hours} h, puis revient à son budget.",
+          "cleared": "Le serveur {guild} revient au palier de son budget.",
+          "failed_title": "Palier inchangé",
+          "failed": "Redis n'a pas répondu. Rien n'a changé."
+        },
+        "catalog": {
+          "title": "Shades — catalogue des modèles",
+          "version": "Version {version} · source {source}",
+          "price": "{input} en entrée / {output} en sortie par M de jetons",
+          "unverified": "non vérifié",
+          "footer": "Tout changement de modèle ou de catalogue passe par l'évaluation (make eval-shades-live)."
+        }
       }
     },
     "team": {

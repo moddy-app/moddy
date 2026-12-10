@@ -108,3 +108,21 @@ compte rendu + tableau.
 ## 9. Passation
 
 Chiffres de faux positifs par détecteur, coût mensuel estimé, seuils retenus.
+
+## 10. Précisions (ajoutées par P1-09)
+
+- **Salon technique `shades_errors`** (`LOG_WEBHOOK_SHADES_ERRORS`) :
+  `shades/errors.py::report(bot, kind, guild_id, **fields)` (dédoublonné
+  10 min par type et serveur, borné, sans contenu). Types aujourd'hui :
+  `crash`, `loop`, `provider`. Les alertes de sécurité restent dans
+  `shades_alerts` (`log_shades_alert`) ; ne pas mélanger les deux.
+- **Spans** : un détecteur externe = un span `task` dans la trace du tour
+  (`with telemetry.get().span("task", "guardrail", provider=...) as s:`), sous
+  le span racine déjà ouvert par `run_turn`. Jamais le texte en tag.
+- **Métriques** : ajouter les compteurs du veilleur dans `stats/registry.py`
+  (bloc Shades), émis via `shades/metrics.py::_incr`.
+- **Évaluation** : un garde-fou se teste par un cas `script` (réponse fautive
+  du modèle) et `moderation` scriptée (`{"request"|"output": {catégorie: score}}`),
+  voir `shades/eval/cases/security.jsonl` `security-*-901…`. Un détecteur qui
+  appelle un service externe doit être remplaçable dans le harnais
+  (`shades/eval/harness.py::ModelSource`) pour rester déterministe en CI.

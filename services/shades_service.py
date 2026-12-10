@@ -39,7 +39,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
-from shades import charter, native_actions, provenance, retention
+from shades import charter, native_actions, provenance, retention, telemetry
+from shades import errors as shade_errors
+from shades import metrics as shade_metrics
 from shades import context as context_mod
 from shades import conversations as conv
 from shades import prompt as prompt_mod
@@ -128,11 +130,25 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             pending = []
         busy = await conv.busy_state(redis, perceived.channel_id)
         decision = _decision(perceived, attachment, signal, pending, busy=busy.busy)
+        # One trace per turn (P1-09): its id is the turn's correlation id, the
+        # one every LLM call and every action run of this turn carries.
+        decision["trace_id"] = uuid.uuid4().hex
+        tel = telemetry.get()
+        content = tel.enabled and await _content_allowed(bot, tel, perceived)
         try:
-            await _turn(bot, redis, perceived, attachment, pending, busy, decision)
-        except Exception:  # noqa: BLE001 - one broken turn costs that turn only
+            with tel.span(
+                    "workflow", "turn", trace_id=decision["trace_id"], content=content,
+                    guild_id=perceived.guild_id, shade=MODDY.id,
+                    wake=decision.get("wake"), addressed=attachment.addressed,
+                    busy=busy.busy, pending=len(pending)) as root:
+                await _turn(bot, redis, perceived, attachment, pending, busy, decision)
+                root.set(outcome=decision.get("outcome"), tier=decision.get("tier"))
+        except Exception as exc:  # noqa: BLE001 - one broken turn costs that turn only
             logger.exception("Shades turn failed in channel %s", perceived.channel_id)
             decision["outcome"] = "crashed"
+            shade_errors.report(bot, "crash", perceived.guild_id,
+                                channel_id=perceived.channel_id, error=type(exc).__name__,
+                                trace=decision.get("trace_id"))
         logger.debug("shades turn: %s", decision)
         return decision
 
@@ -165,6 +181,66 @@ async def _tier(llm, guild_id: int) -> Optional[int]:
     except Exception as exc:  # noqa: BLE001
         logger.debug("tier_state failed: %s", exc)
         return 3
+
+
+def is_observed(guild_id: int) -> bool:
+    """Observation mode (``SHADES_OBSERVE_GUILD_IDS``): the shade never speaks there."""
+    import config
+
+    return guild_id in (getattr(config, "SHADES_OBSERVE_GUILD_IDS", None) or ())
+
+
+async def _premium(llm, guild_id: int) -> Optional[bool]:
+    resolver = getattr(llm, "_premium_resolver", None)
+    if resolver is None:
+        return None
+    try:
+        return bool(await resolver(guild_id))
+    except Exception:  # noqa: BLE001 - a tag is never worth a failure
+        return None
+
+
+async def _annotate_trace(bot, tel, llm, perceived, result, built, outcome, request_text,
+                          sent_ids, participants=()) -> None:
+    """Tags of the turn's root span (metadata), content only where allowed.
+
+    Content was allowed when the turn opened (test server, requester not
+    opted out); it is withdrawn if anyone whose words reached the prompt opted
+    out since (their old messages may still be in the ring, P1-07).
+    """
+    from shades import privacy
+    totals = result.totals()
+    root = tel.current()
+    root.set(outcome=outcome, model=totals["model"], provider=totals["provider"],
+             tier=totals["tier"], catalog_version=totals["catalog_version"],
+             prompt_version=built.version, charter_version=built.charter_version,
+             cost_micros=totals["cost_micros"], tokens_in=totals["tokens_in"],
+             tokens_out=totals["tokens_out"], premium=await _premium(llm, perceived.guild_id))
+    if getattr(root, "content_ok", False):
+        for user_id in list(participants)[:50]:
+            try:
+                opted_out = await privacy.is_opted_out(user_id, perceived.guild_id, bot=bot)
+            except Exception:  # noqa: BLE001 - unsure = no content
+                opted_out = True
+            if opted_out:
+                for span in root.walk():
+                    span.content_ok, span.input, span.output = False, None, None
+                break
+    # Dropped by the span unless content is (still) allowed for this turn.
+    root.content(input=request_text, output=result.text if sent_ids else "")
+
+
+async def _content_allowed(bot, tel, perceived) -> bool:
+    """Content may leave only for a test server, never for a member who opted out."""
+    from shades import privacy
+
+    if perceived.guild_id not in tel.content_guild_ids:
+        return False
+    try:
+        opted_out = await privacy.is_opted_out(perceived.author_id, perceived.guild_id, bot=bot)
+    except Exception:  # noqa: BLE001 - unsure = no content
+        opted_out = True
+    return tel.content_allowed(perceived.guild_id, opted_out=opted_out)
 
 
 def _simulation(bot, guild_id: int) -> bool:
@@ -227,6 +303,8 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
                                    user_id=perceived.author_id, text=checked.text or "")
     if observed.repeated:
         decision["outcome"] = "loop"
+        shade_errors.report(bot, "loop", perceived.guild_id, channel_id=perceived.channel_id,
+                            user_id=perceived.author_id)
         await abuse.record(bot, guild_id=perceived.guild_id, user_id=perceived.author_id,
                            signals=observed, excerpt=checked.text or "")
         return
@@ -234,11 +312,28 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
     tier = await _tier(llm, perceived.guild_id)
     ring = await perception.recent(redis, perceived.channel_id)
     bot_id = _bot_id(bot)
-    verdict = await gate.decide(llm=llm, redis=redis, perceived=perceived,
-                                attachment=attachment, ring=ring, tier=tier,
-                                name=MODDY.name, bot_user_id=bot_id)
+    with telemetry.get().span("task", "gate", tier=tier) as span:
+        verdict = await gate.decide(llm=llm, redis=redis, perceived=perceived,
+                                    attachment=attachment, ring=ring, tier=tier,
+                                    name=MODDY.name, bot_user_id=bot_id,
+                                    correlation_id=decision.get("trace_id"))
+        span.set(speak=verdict.speak, reason=verdict.reason, level=verdict.level,
+                 used_llm=verdict.used_llm)
     decision["gate"] = verdict.verdict()
     decision["tier"] = tier
+    shade_metrics.gate(bot, perceived.guild_id, verdict)
+    if is_observed(perceived.guild_id):
+        # Observation mode (P1-09 §5.7): everything up to the gate runs, the
+        # shade never speaks. Only the decision is kept, never the content.
+        would = ("notice" if verdict.notice is not None
+                 else "speak" if verdict.speak else "silent")
+        decision["outcome"] = f"observed_{would}"
+        shade_metrics.observed(bot, perceived.guild_id, would)
+        logger.info("shades observe guild=%s channel=%s conv=%s addressed=%s reason=%s "
+                    "gate=%s would=%s", perceived.guild_id, perceived.channel_id,
+                    attachment.conversation_id, attachment.addressed, attachment.reason,
+                    verdict.reason, would)
+        return
     if verdict.notice is not None:
         decision["outcome"] = f"notice_{verdict.notice}"
         await _send_notice(bot, perceived, verdict.notice)
@@ -314,7 +409,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         decision["outcome"] = "cannot_speak"  # silence, nothing spent (rule 13)
         return
     bot_id = _bot_id(bot)
-    turn_id = uuid.uuid4().hex
+    turn_id = decision.get("trace_id") or uuid.uuid4().hex
+    tel = telemetry.get()
     current = _current_chunks(perceived, pending, ring)
     request_text = " ".join(c.text for c in current)
     conversation = None
@@ -323,8 +419,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     chapter, turn_index = (conversation.chapter, conversation.turn_count) if conversation else (0, 0)
 
     # Request check: refusal cache, then moderation (illegal → refusal, severe).
-    request = await safety.check_request(llm, redis, request_text, guild_id=perceived.guild_id,
-                                         user_id=perceived.author_id, correlation_id=turn_id)
+    with tel.span("task", "moderation") as span:
+        request = await safety.check_request(llm, redis, request_text,
+                                             guild_id=perceived.guild_id,
+                                             user_id=perceived.author_id, correlation_id=turn_id)
+        span.set(allowed=request.allowed, reason=request.reason)
     if not request.allowed:
         own_words = [c.text for c in current]
         language = await _language(bot, guild, own_words)
@@ -337,6 +436,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         sent_ids = await _refuse(bot, channel, me, perceived, language,
                                  bool(outcome.blocked_s))
         decision.update(outcome="refused", turn_id=turn_id, sent=sent_ids, text="")
+        shade_metrics.turn(bot, perceived.guild_id, "refused", verdicts)
         spawn = getattr(bot, "spawn", None) or background.spawn
         spawn(_record_turn(bot, perceived=perceived, conversation_id=attachment.conversation_id,
                            chapter=chapter, turn_index=turn_index, outcome="refused",
@@ -362,40 +462,44 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     typing = render.TypingIndicator(channel)
     typing.start()
     try:
-        budget = context_mod.budget_for(tier or 3, busy=busy.busy)
-        bundle = context_mod.build_context(conversation, ring, budget,
-                                           requester_id=perceived.author_id, busy=busy.busy)
-        own_words = [c.text for c in current]
-        if conversation is not None:
-            own_words = [e.text for e in conversation.transcript
-                         if e.author_id == perceived.author_id][-3:] + own_words
-        language = await _language(bot, guild, own_words)
-        long_request = prompt_mod.is_long_request(request_text)
-        names = {m.author_id: m.author_name for m in ring}
-        names[perceived.author_id] = perceived.author_name
-        # Confidentiality (PLAN §8.8): what this channel's readers could not see
-        # where it was said never reaches the prompt.
-        full_chunks = list(bundle.chunks)
-        conf = _filter_context(bot, guild, channel, perceived, full_chunks)
-        bundle.chunks = conf.kept
-        if conf.withheld:
-            decision["withheld"] = dict(conf.reasons)
-        context_injection = safety.context_injection(bundle.chunks)
-        read_only = checked.read_only or context_injection["read_only"]
-        notes = []
-        if request.details.get("distress"):
-            notes.append(safety.DISTRESS_NOTE)
-        if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
-            notes.append(abuse.WEARY_NOTE)
-        if conf.withheld:
-            notes.append(prompt_mod.PRIVATE_NOTE)
-        prompt_input = prompt_mod.PromptInput(
-            shade=MODDY, guild_name=getattr(guild, "name", "") or "",
-            channel_name=getattr(channel, "name", "") or "", language=language,
-            requester_id=perceived.author_id, requester_name=perceived.author_name,
-            current=current, bundle=bundle, ring=ring, long_request=long_request,
-            names=names, notes=notes, bot_user_id=bot_id)
-        built = prompt_mod.build(prompt_input)
+        context_span = tel.span("task", "context", busy=busy.busy)
+        with context_span as span:
+            budget = context_mod.budget_for(tier or 3, busy=busy.busy)
+            bundle = context_mod.build_context(conversation, ring, budget,
+                                               requester_id=perceived.author_id, busy=busy.busy)
+            own_words = [c.text for c in current]
+            if conversation is not None:
+                own_words = [e.text for e in conversation.transcript
+                             if e.author_id == perceived.author_id][-3:] + own_words
+            language = await _language(bot, guild, own_words)
+            long_request = prompt_mod.is_long_request(request_text)
+            names = {m.author_id: m.author_name for m in ring}
+            names[perceived.author_id] = perceived.author_name
+            # Confidentiality (PLAN §8.8): what this channel's readers could not see
+            # where it was said never reaches the prompt.
+            full_chunks = list(bundle.chunks)
+            conf = _filter_context(bot, guild, channel, perceived, full_chunks)
+            bundle.chunks = conf.kept
+            if conf.withheld:
+                decision["withheld"] = dict(conf.reasons)
+            context_injection = safety.context_injection(bundle.chunks)
+            read_only = checked.read_only or context_injection["read_only"]
+            notes = []
+            if request.details.get("distress"):
+                notes.append(safety.DISTRESS_NOTE)
+            if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
+                notes.append(abuse.WEARY_NOTE)
+            if conf.withheld:
+                notes.append(prompt_mod.PRIVATE_NOTE)
+            prompt_input = prompt_mod.PromptInput(
+                shade=MODDY, guild_name=getattr(guild, "name", "") or "",
+                channel_name=getattr(channel, "name", "") or "", language=language,
+                requester_id=perceived.author_id, requester_name=perceived.author_name,
+                current=current, bundle=bundle, ring=ring, long_request=long_request,
+                names=names, notes=notes, bot_user_id=bot_id)
+            built = prompt_mod.build(prompt_input)
+            span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
+                     read_only=read_only, language=language)
         tooling = _Tooling.build(bot, guild, channel, perceived, current=current,
                                  chunks=list(bundle.chunks) + current, read_only=read_only,
                                  request_text=request_text, turn_id=turn_id, language=language,
@@ -410,7 +514,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
             + [m.content for m in ring], private_allowed=bool(conf.withheld),
             tools=tooling.tools)
-        result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
+        with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
+            result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
+            span.set(outcome=result.outcome, iterations=result.iterations)
     finally:
         await typing.stop()
 
@@ -452,9 +558,12 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             verdicts["dropped"] = "stale"
             outcome = "silence"
         else:
-            sent_ids, conversation_id, chapter, turn_index = await _deliver(
-                bot, redis, llm, channel, me, perceived, attachment, result, long_request,
-                ring_now, verdicts, turn_id)
+            with tel.span("task", "send") as span:
+                sent_ids, conversation_id, chapter, turn_index = await _deliver(
+                    bot, redis, llm, channel, me, perceived, attachment, result,
+                    long_request, ring_now, verdicts, turn_id)
+                span.set(parts=len(sent_ids), conversation=verdicts.get("conversation"),
+                         lint_regenerated=bool((verdicts.get("lint") or {}).get("regenerated")))
             if not sent_ids:
                 outcome = "error"
     elif outcome == "private":
@@ -472,6 +581,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                         bool(attempt.blocked_s))
             verdicts["refusal_sent"] = bool(refusal_ids)
     elif outcome == "error":
+        if result.error not in (None, "max_iterations"):
+            shade_errors.provider_failure(bot, perceived.guild_id, result.error)
         await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
     if outcome == "silence" and attachment.conversation_id:
         try:
@@ -485,13 +596,17 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     decision["sent"] = sent_ids
     decision["text"] = result.text if sent_ids else ""
     decision["read_only"] = read_only
+    shade_metrics.turn(bot, perceived.guild_id, outcome, verdicts)
+    participants = sorted(participants_of(conversation, perceived)
+                          | _authors(full_chunks, current))
+    if tel.enabled:
+        await _annotate_trace(bot, tel, llm, perceived, result, built, outcome,
+                              request_text, sent_ids, participants)
     spawn = getattr(bot, "spawn", None) or background.spawn
     spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
-                       participants=sorted(participants_of(conversation, perceived)
-                                           | _authors(full_chunks, current)),
-                       actions=tooling.summary() or None),
+                       participants=participants, actions=tooling.summary() or None),
           name=f"shades-turn-{turn_id}")
 
 
@@ -568,9 +683,13 @@ class _Tooling:
 
         offered = [t.name for t in self.tools]
 
+        def span(action_id):
+            return telemetry.get().span("tool", action_id)
+
         async def handle(calls):
             return await ai_tools.handle_calls(calls, self.ctx, result_visible=self._visible,
-                                               on_result=self._on_result, offered=offered)
+                                               on_result=self._on_result, offered=offered,
+                                               span=span)
 
         return handle
 

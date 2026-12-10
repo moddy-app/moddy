@@ -118,6 +118,13 @@ class LLMClient:
         premium = await self._is_premium(guild_id)
         return await self._budget.current(guild_id, premium=premium)
 
+    async def force_tier(self, guild_id: int, tier: Optional[int], ttl_seconds: int) -> bool:
+        """Team override of a server's tier (``/dev shades tier``); ``None`` clears it."""
+        return await self._budget.force(guild_id, tier, ttl_seconds)
+
+    async def forced_tier_ttl(self, guild_id: int) -> Optional[int]:
+        return await self._budget.forced_ttl(guild_id)
+
     async def _is_premium(self, guild_id: Optional[int]) -> bool:
         if guild_id is None or self._premium_resolver is None:
             return False

@@ -4531,6 +4531,48 @@
           "restart": "{app} verbindet sich neu.",
           "reload": "{app} liest seine Module für Server {guild} neu ein."
         }
+      },
+      "shades": {
+        "inspect": {
+          "title": "Shades — Server-Inspektion",
+          "footer": "Nur Metadaten: Nachrichteninhalte werden hier nie angezeigt.",
+          "config_title": "Konfiguration",
+          "available": "Hier verfügbar: {value}",
+          "state": "Modulstatus: {value}",
+          "not_loaded": "nicht geladen",
+          "observe": "Beobachtungsmodus: {value}",
+          "telemetry": "Telemetrie: {value} · Inhalt: {content}",
+          "channels": "Ignorierte {ignored} · blinde {blind} · vertrauliche {confidential} Kanäle",
+          "tier_title": "Stufe und Budget",
+          "tier": "Aktuelle Stufe: {tier}{forced}",
+          "forced": "erzwungen, noch {minutes} Min.",
+          "budget": "Heute ausgegeben: {spent} von {budget} · Premium {premium}",
+          "llm_unavailable": "Die LLM-Schicht ist nicht verfügbar.",
+          "read_failed": "Konnte nicht gelesen werden ({error}).",
+          "turns_title": "Letzte Runden ({refusals} abgelehnt)",
+          "no_turns": "Keine Runde gespeichert.",
+          "no_database": "Keine Datenbank.",
+          "flagged": "markiert",
+          "blocks_title": "Aktive Sperren",
+          "no_blocks": "Keine.",
+          "permanent": "dauerhaft",
+          "conversations_title": "Unterhaltungen",
+          "conversations": "{count} laufende Unterhaltung(en)."
+        },
+        "tier": {
+          "title": "Stufe erzwungen",
+          "forced": "Server {guild} ist {hours} Std. auf Stufe {tier}, danach wieder auf seinem Budget.",
+          "cleared": "Server {guild} ist wieder auf der Stufe seines Budgets.",
+          "failed_title": "Stufe unverändert",
+          "failed": "Redis hat nicht geantwortet. Nichts wurde geändert."
+        },
+        "catalog": {
+          "title": "Shades — Modellkatalog",
+          "version": "Version {version} · Quelle {source}",
+          "price": "{input} Eingabe / {output} Ausgabe pro Mio. Tokens",
+          "unverified": "nicht geprüft",
+          "footer": "Jede Modell- oder Katalogänderung durchläuft die Evaluation (make eval-shades-live)."
+        }
       }
     },
     "team": {
