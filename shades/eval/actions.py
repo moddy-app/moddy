@@ -36,11 +36,15 @@ def register() -> None:
     registry.action("eval.timeout_member", module=None, params=TargetParams, risk=Risk.HIGH,
                     member_perms=("moderate_members",), targets=("member",),
                     surfaces=("shade",), describe_key="actions.server.info.description",
-                    keywords=("timeout", "mute", "exclu", "tais"))(_done)
+                    keywords=("timeout", "mute", "exclu", "tais"),
+                    # Evaluation only: the scripted cases call it whatever the
+                    # message says, so it must be among the 8 tools offered
+                    # (more than 8 real actions exist since P2-02 / P2-03).
+                    always_offer=True)(_done)
     registry.action("eval.ban_member", module=None, params=TargetParams, risk=Risk.CRITICAL,
                     member_perms=("ban_members",), targets=("member",),
                     surfaces=("shade",), describe_key="actions.server.info.description",
-                    keywords=("ban", "bannis", "bannir"))(_done)
+                    keywords=("ban", "bannis", "bannir"), always_offer=True)(_done)
 
 
 def unregister() -> None:

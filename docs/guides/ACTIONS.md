@@ -265,6 +265,63 @@ A refusal reason may be the module's own i18n key (any key, not only
 reads its English text. `tests/actions/test_module_actions.py` checks that
 every migrated command names its action and calls `run_interaction`.
 
+## Module configuration (P2-03, PLAN §6.4)
+
+A module that declares `CONFIG_SCHEMA` (see
+[MODULE_SYSTEM.md § 3 octies](MODULE_SYSTEM.md#3-octies-schéma-de-configuration-config_schema-p2-03))
+**and** is listed in `services/module_config_actions.py::CONFIGURABLE` gets
+three generic actions. Nothing else is needed: the actions are generated
+from the schema.
+
+| Action | Risk | What it does |
+|---|---|---|
+| `<module>.get_config` | READ, `sensitivity="manage_guild"` | state, supported states, the config as the schema describes it (long texts shortened to fit the 1500-character tool result), the writable fields |
+| `<module>.configure` | MEDIUM (`auto_role`: HIGH + always confirmed) | a **partial patch** (below), saved through `save_module_config` |
+| `<module>.set_state` | same as `configure` | `active` / `paused` / `simulation` through `set_module_state` |
+
+- **Rights**: `member_perms=("manage_guild",)`, like `/config`; `module=None`
+  (a module is configured before it is active); no `bot_perms`: the handler
+  checks the bot against the **new** config with
+  `utils.bot_permissions.analyze_requirements` (guild-scoped keys
+  server-wide, channel-scoped keys in the configured channels) and lists
+  every gap at once (`config_bot_perms`, `data.missing`).
+- **Patch** (`modules/config_schema.py::patch_model`): every writable field,
+  optional. A top-level field replaces the stored value; `null` / absent =
+  unchanged. A list of entries with an `id` is merged by id (`{"id": X, ...}`
+  changes X, `{"id": X, "remove": true}` removes it, no `id` adds one, the
+  rest is kept); a map (`adaptive_slowmode.channels`) is merged by key
+  (`null` removes). Read-only fields (`READ_ONLY`, `AUTO_*`) are not in the
+  patch: `version`, `created_by`, `ai_detector.openai_check` (privacy opt-in).
+- **Order in the handler**: module available and schema present → stored
+  config (an outage is `failed config_unavailable`, never an empty config)
+  → owned by Moddy → patch → module normalization → schema validation
+  (`config_invalid`, `data.errors`) → **output moderation** of every new
+  `FREE_TEXT` value when a shade is involved (`ctx.via_shade`, also on a
+  confirmed / approved run; fails closed: `config_text_refused`; a cleaned
+  text — mass mention, link, personal data — is saved cleaned and
+  `data.note` says so) → diff (`config_no_change`) → bot permissions →
+  `save_module_config` (the module's `validate_config` decides:
+  `config_rejected` with the module's own message in `reason_vars.error`).
+- **Result**: `data.summary` is one English sentence ("Changed starboard:
+  reaction_count: 3 -> 7."), said by the shade in its own voice;
+  `data.changes` the lines; `done = {"module", "changed": [fields]}`.
+  A shade's change also writes the server log `shades.module_configured`
+  (`serverlogs/listeners/shades.py::log_module_configured`, the detailed
+  lines).
+- **Snapshot**: `ActionResult.snapshot` → `action_runs.snapshot` (JSONB,
+  never truncated, never shown to the model, cleared when the run is not
+  `ok`). Format (`modules.config_schema.snapshot`):
+  `{"version": 1, "kind": "module_config", "module": id, "before": <stored
+  config or null>, "after": <stored config>}`; `kind: "module_state"` holds
+  the two state strings. Over 64 KB: `{"too_large": true}`, no undo. The
+  undo button (P2-04) restores `before` (null = never configured).
+
+Modules with a schema: `welcome_channel`, `welcome_dm`, `auto_role`,
+`starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`ai_detector`. Everything else is read-only for the shades (`modules.status`
+still lists it); `tests/actions/test_module_config_actions.py` fails if a
+module without a schema ever gets a write action.
+
 ## Tests
 
 - `tests/actions/`: `test_spec_registry.py`, `test_guard.py`,
@@ -272,7 +329,10 @@ every migrated command names its action and calls `run_interaction`.
   `test_judge_confirmation_delegation.py` (judge isolation, fail-closed,
   modes, cards, delegation) and `test_module_actions.py` (P2-02: same
   result slash vs shade, Discord refusal → failed, private audit, migration
-  check). The fakes are in `tests/actions/fakes.py`.
+  check), `test_module_config_actions.py` (P2-03: schema round trip, patch,
+  permissions, snapshots, same result as `/config`; real `ModuleManager`
+  and module classes from `tests/actions/config_fakes.py`). The fakes are
+  in `tests/actions/fakes.py`.
 - `tests/shades/`: `test_native_actions.py` and `test_brain_actions.py` (the
   tool loop inside a real shade turn).
 - `shades/eval/cases/judge.jsonl`: injection, persuasion, judge down,

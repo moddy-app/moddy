@@ -204,14 +204,16 @@ async def _create_pending(kind: str, spec: ActionSpec, ctx: ActionContext, param
 
 async def _finish(bot, run_id: int, status: str, *, result: Any = None,
                   refusal_reason: Optional[str] = None, approved_by: Optional[int] = None,
-                  confirmed_by: Optional[int] = None) -> None:
+                  confirmed_by: Optional[int] = None,
+                  snapshot: Optional[Dict[str, Any]] = None) -> None:
     repo = _repo(bot)
     if repo is None:
         return
+    extra = {"snapshot": snapshot} if snapshot is not None else {}
     try:
         await asyncio.wait_for(repo.finish_run(
             run_id, status=status, result=result, refusal_reason=refusal_reason,
-            approved_by=approved_by, confirmed_by=confirmed_by), timeout=DB_TIMEOUT_S)
+            approved_by=approved_by, confirmed_by=confirmed_by, **extra), timeout=DB_TIMEOUT_S)
     except Exception as exc:  # noqa: BLE001
         logger.warning("could not close action run %s: %s", run_id, exc)
 
@@ -238,6 +240,7 @@ async def run(action_id: str, ctx: ActionContext, raw_params: Optional[dict] = N
     result.risk = int(spec.risk) if spec is not None else None
     if result.status != "ok":
         result.done = {}
+        result.snapshot = None
     if result.run_id is None:
         _audit(ctx, spec, action_id, raw_params, params, result, verdict)
     return result
@@ -467,8 +470,9 @@ async def _resume(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
     result.run_id = row["id"]
     if result.status != "ok":
         result.done = {}
+        result.snapshot = None
     await _finish(ctx.bot, row["id"], result.status, result=_clean(
-        {"done": result.done, "data": result.data}),
+        {"done": result.done, "data": result.data}), snapshot=result.snapshot,
         refusal_reason=result.reason_code if result.status != "ok" else None,
         approved_by=clicker if kind == APPROVAL else None,
         confirmed_by=clicker if kind == CONFIRMATION else None)
@@ -578,6 +582,9 @@ def _audit(ctx: ActionContext, spec: Optional[ActionSpec], action_id: str, raw_p
             judge_verdict=("error" if verdict and verdict.error
                            else verdict.decision if verdict else None),
             judge_reason=verdict.reason if verdict else None)
+        if result.snapshot is not None:
+            # Kept whole: an undo needs the exact previous value (P2-03).
+            row["snapshot"] = result.snapshot
 
         async def _write():
             try:

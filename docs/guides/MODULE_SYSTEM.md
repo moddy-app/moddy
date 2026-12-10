@@ -364,6 +364,44 @@ Une erreur dans `available_in` vaut « indisponible ». Exemple : Shades
 (`modules/shades.py`), visible seulement si `SHADES_ENABLED` est vrai, sur les
 serveurs de `SHADES_GUILD_IDS`, et jamais dans un mini-bot (`app`).
 
+### 3 octies. Schéma de configuration (`CONFIG_SCHEMA`, P2-03)
+
+Un module peut décrire sa configuration stockée par un modèle Pydantic :
+`CONFIG_SCHEMA = MaConfig` sur la classe. C'est ce qui permet à une shade de la
+lire et de la modifier (actions `<module>.get_config` / `configure` /
+`set_state`, voir [ACTIONS.md § Module configuration](ACTIONS.md#module-configuration-p2-03-plan-64)).
+Sans schéma, le module reste **en lecture seule** pour les shades.
+
+Règles :
+
+- le schéma **décrit le JSON existant** de `guilds.data.modules.<id>` (mêmes
+  clés, mêmes types ; `model_config = {"extra": "allow"}` pour ne rien
+  perdre). Il ne remplace pas `validate_config`, qui reste l'autorité finale
+  au moment de `save_module_config` ;
+- `config_for_schema(stored)` (méthode de `ModuleBase`) donne la config telle
+  que le schéma la décrit : valeurs par défaut complétées, ancienne forme
+  migrée, clés génériques `state` / `app` retirées. Un module qui a un
+  `normalize_config` la surcharge pour l'utiliser ;
+- marqueurs de champ (`modules/config_schema.py`) : `READ_ONLY` (jamais
+  modifiable par une shade : `version`, un consentement comme
+  `ai_detector.openai_check`), `FREE_TEXT` (texte lu par les membres :
+  passe la modération de sortie quand une shade l'écrit), `AUTO_ACTOR` /
+  `AUTO_NOW` (rempli pour une nouvelle entrée, comme `/config`) ;
+- une liste d'entrées avec un champ `id` est fusionnée par id, un
+  `Dict[clé, Modèle]` par clé ; tout le reste est remplacé ;
+- les limites (`max_length`, `ge`, `le`, `Literal`) sont celles du module :
+  le modèle les lit dans le schéma JSON de l'outil ;
+- pour activer les actions, ajouter le module à
+  `services/module_config_actions.py::CONFIGURABLE` (mots-clés multilingues,
+  risque : `MEDIUM` au minimum, `HIGH` + `always_confirm` si la config donne
+  des rôles ou touche des permissions). Le test
+  `test_the_schema_describes_the_stored_config` doit couvrir le module.
+
+Modules avec schéma : `welcome_channel`, `welcome_dm`, `auto_role`,
+`starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`ai_detector`. Sans schéma pour l'instant : `automod_ai` (session à part),
+`tickets`, `logs` (configs riches, vague suivante), et les autres modules.
+
 ### 4. Stockage en base de données
 
 Les configurations sont stockées dans PostgreSQL :

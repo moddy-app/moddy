@@ -77,6 +77,7 @@ _KIND_OVERRIDES: Dict[str, str] = {
     "shades.approval_requested": KIND_UPDATE,
     "shades.approval_granted": KIND_UPDATE,
     "shades.approval_denied": KIND_UPDATE,
+    "shades.module_configured": KIND_UPDATE,
 }
 
 
@@ -302,10 +303,11 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         # Shades (docs/features/shades/): a member blocked from / given back
         # the shade, by a moderator or automatically; a write action a shade
         # did for a member (actions/runner.py, P1-08); confirmations and
-        # approval requests of its sensitive actions (P2-01).
+        # approval requests of its sensitive actions (P2-01); a module it
+        # configured, with the detailed diff (P2-03).
         "shades", log_emoji("bot"),
         ("member_blocked", "member_unblocked", "action_run", "action_confirmed",
-         "approval_requested", "approval_granted", "approval_denied"),
+         "approval_requested", "approval_granted", "approval_denied", "module_configured"),
     ),
 )
 
@@ -484,7 +486,7 @@ _EVENT_ICONS: Dict[str, str] = {
     # -- Shades ----------------------------------------------------------- #
     "member_blocked": "blockmemberinteraction", "member_unblocked": "accept",
     "action_run": "bot", "action_confirmed": "accept", "approval_requested": "bot",
-    "approval_granted": "accept", "approval_denied": "deny",
+    "approval_granted": "accept", "approval_denied": "deny", "module_configured": "bot",
     # -- Server ---------------------------------------------------------- #
     "server_name_update": "updateserver",
     "server_description_update": "updateserver",

@@ -191,6 +191,11 @@ class ActionResult:
     #: transcription, the rows of a list), so a slash command renders its
     #: own card exactly as before. Never stored, never shown to the model.
     native: Any = field(default=None, compare=False, repr=False)
+    #: Before / after record of what the action changed, stored as is in
+    #: ``action_runs.snapshot`` (never truncated, never shown to the model):
+    #: what an undo restores (P2-03 writes it, P2-04 reads it). See
+    #: ``modules/config_schema.py::snapshot`` for the module config format.
+    snapshot: Optional[Dict[str, Any]] = field(default=None, compare=False, repr=False)
 
     @property
     def ok(self) -> bool:

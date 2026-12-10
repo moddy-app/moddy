@@ -26,7 +26,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
+from pydantic import BaseModel, Field
 
+from modules.config_schema import AUTO_ACTOR, AUTO_NOW, FREE_TEXT, READ_ONLY
 from modules.module_manager import ModuleBase
 from notifications.models import NotificationContent, NotificationSource
 from utils.emojis import WAVING_HAND
@@ -229,6 +231,34 @@ def build_welcome_view(entry: Dict[str, Any], member: discord.Member,
 
 
 # --------------------------------------------------------------------------- #
+# Config schema (P2-03): the stored JSON, for the shades
+# --------------------------------------------------------------------------- #
+class WelcomeDmEntry(BaseModel):
+    model_config = {"extra": "allow"}
+
+    id: str = Field(json_schema_extra=READ_ONLY)
+    message: str = Field(
+        "", max_length=MAX_MESSAGE_LENGTH, json_schema_extra=FREE_TEXT,
+        description="The private message. Placeholders: " + ", ".join(PLACEHOLDERS) + ".")
+    accent_color: Optional[int] = Field(
+        None, ge=0, le=0xFFFFFF, description="Colour of the bar, as an integer (0xRRGGBB).")
+    enabled: bool = Field(True, description="false pauses this message only.")
+    created_by: Optional[int] = Field(None, json_schema_extra=AUTO_ACTOR)
+    created_at: Optional[str] = Field(None, json_schema_extra=AUTO_NOW)
+
+
+class WelcomeDmConfig(BaseModel):
+    """``guilds.data.modules.welcome_dm`` (see docs/features/WELCOME_DM.md)."""
+
+    model_config = {"extra": "allow"}
+
+    version: int = Field(CONFIG_VERSION, json_schema_extra=READ_ONLY)
+    messages: List[WelcomeDmEntry] = Field(
+        default_factory=list, max_length=MAX_WELCOME_DMS,
+        description=f"Private messages sent to a member who joins (at most {MAX_WELCOME_DMS}).")
+
+
+# --------------------------------------------------------------------------- #
 # Module
 # --------------------------------------------------------------------------- #
 class WelcomeDmModule(ModuleBase):
@@ -239,6 +269,7 @@ class WelcomeDmModule(ModuleBase):
     MODULE_DESCRIPTION = "Welcome messages sent in private to new members"
     MODULE_EMOJI = WAVING_HAND
     MODULE_ORDER = 50
+    CONFIG_SCHEMA = WelcomeDmConfig
     # DMs only (through bot.notifications): nothing to do in any channel.
     SENDS_MESSAGES = False
 
@@ -288,6 +319,9 @@ class WelcomeDmModule(ModuleBase):
 
     def get_default_config(self) -> Dict[str, Any]:
         return {'version': CONFIG_VERSION, 'messages': []}
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        return normalize_config(stored)
 
     async def _locale(self) -> str:
         """Server language (/config -> Server settings), used for validation

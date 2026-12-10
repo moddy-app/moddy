@@ -202,13 +202,15 @@ class FakeActionsRepo:
         return dict(row)
 
     async def finish_run(self, run_id, *, status, result=None, refusal_reason=None,
-                         approved_by=None, confirmed_by=None):
+                         approved_by=None, confirmed_by=None, snapshot=None):
         row = self._get(run_id)
         if row is None:
             return
         row["status"] = status
         if result is not None:
             row["result"] = result
+        if snapshot is not None:
+            row["snapshot"] = snapshot
         row["refusal_reason"] = refusal_reason
         if approved_by is not None:
             row["approved_by"] = approved_by

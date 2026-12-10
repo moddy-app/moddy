@@ -120,3 +120,34 @@ async def log_approval_event(bot, guild: Optional[discord.Guild], *, event: str,
         await service.submit(guild, entry)
     except Exception as exc:  # noqa: BLE001 - a log never breaks the action
         logger.debug("[Logs] Could not log shades event %s: %s", event, exc)
+
+
+async def log_module_configured(bot, guild: Optional[discord.Guild], *, module_id: str,
+                                shade: str, requester_id: Optional[int],
+                                channel_id: Optional[int] = None,
+                                changes: Optional[list] = None) -> None:
+    """A module a shade configured, with the detailed diff (P2-03). Never raises.
+
+    ``changes``: the English lines of ``modules.config_schema.change_lines``.
+    """
+    try:
+        cog = bot.get_cog("ServerLogs") if bot is not None and guild is not None else None
+        service = getattr(cog, "service", None)
+        if service is None:
+            return
+        entry = await service.open(guild, "module_configured")
+        if entry is None:
+            return
+        entry.line("module", f"`{escape(module_id)}`")
+        entry.line("shade", f"`{escape(shade)}`")
+        if requester_id:
+            entry.line("requester", f"<@{requester_id}> (`{requester_id}`)")
+            entry.subject_id = int(requester_id)
+        if channel_id:
+            entry.line("channel", f"<#{channel_id}>")
+        lines = [f"`{escape(truncate(str(line), 180))}`" for line in (changes or [])[:12]]
+        if lines:
+            entry.block("changes", "\n".join(lines))
+        await service.submit(guild, entry)
+    except Exception as exc:  # noqa: BLE001 - a log never breaks the action
+        logger.debug("[Logs] Could not log shades module config %s: %s", module_id, exc)

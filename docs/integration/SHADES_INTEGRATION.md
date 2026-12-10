@@ -133,6 +133,19 @@ hold what the model read).
 no), `denied` (an approver said no) or `expired`, with `approved_by` /
 `confirmed_by` and `resolved_at`. `judge_verdict` (`allow` / `deny` /
 `confirm` / `error`) and `judge_reason` say what the isolated judge decided.
+
+**Module configuration by a shade (P2-03).** A shade (or a human through the
+same action) changes a module with `<module>.configure` / `set_state`: the
+row's `action_id` is e.g. `welcome_channel.configure`, `result.done` =
+`{"module", "changed": [fields]}` (or `{"module", "state"}`), and the new
+`snapshot JSONB` column holds the exact before / after:
+`{"version": 1, "kind": "module_config" | "module_state", "module": "<id>",
+"before": …, "after": …}` (`before` null = the module had never been
+configured; `{"too_large": true}` above 64 KB). The config itself is saved
+in `guilds.data.modules.<id>` exactly like a `/config` save (same keys, same
+`state` / `app` handling), so the dashboard needs no change to read it.
+Show the snapshot to moderators only (it holds the module's config, e.g. the
+welcome text).
 The dashboard may show these rows but must not resolve them: the bot re-runs
 the Guard for whoever approves, and the card in Discord is the only way in.
 
@@ -202,4 +215,5 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P1-08 | `action_runs` table (actions package) (done) |
 | P2-01 | `action_runs` pending statuses + delegation columns; `confirmation`, `judge_threshold`, `delegation` keys (done) |
 | P2-02 | Module actions (reminders, translation, transcription, tickets): human commands now write `action_runs` rows too (`surface` `slash` / `button`); `private_content` actions store text lengths only; `guild_id` NULL for a DM run (done) |
+| P2-03 | `<module>.get_config` / `configure` / `set_state` for 8 modules; `action_runs.snapshot` column (before / after); server log `shades.module_configured` (done) |
 | P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

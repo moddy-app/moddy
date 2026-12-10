@@ -135,6 +135,14 @@ class ModuleBase(ABC):
     # loading, /config statuses, the Manage panel and dashboard pushes. See
     # docs/guides/MODULE_SYSTEM.md -> "3 quinquies. Modules actifs par défaut".
     DEFAULT_ENABLED: bool = False
+    # Machine-readable description of the stored config (a Pydantic model,
+    # PLAN §6.4, P2-03). Set it and a shade can read and change the module
+    # through `<module>.get_config` / `configure` / `set_state`
+    # (services/module_config_actions.py, which must also list the module).
+    # None = read-only for the shades. The schema describes the same JSON as
+    # the database; `validate_config` stays the final authority. See
+    # modules/config_schema.py and docs/guides/MODULE_SYSTEM.md.
+    CONFIG_SCHEMA: Optional[Type[Any]] = None
 
     def __init_subclass__(cls, **kwargs):
         """Wrap every subclass ``load_config`` so the generic state is applied
@@ -226,6 +234,15 @@ class ModuleBase(ABC):
     async def before_config_delete(cls, bot, guild_id: int) -> None:
         """Run by /config -> Manage right before the stored config is deleted
         (take down what the config owns outside the database). No-op by default."""
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """The stored config as ``CONFIG_SCHEMA`` describes it: defaults filled
+        in, legacy shapes migrated, the generic keys (``state``, ``app``) left
+        out. Modules with a ``normalize_config`` override it to use it. Pure."""
+        config = dict(self.get_default_config())
+        config.update({k: v for k, v in (stored or {}).items()
+                       if k not in (STATE_KEY, APP_KEY)})
+        return config
 
     @classmethod
     def stored_state(cls, config_data: Optional[Dict[str, Any]]) -> str:

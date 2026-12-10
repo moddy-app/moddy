@@ -49,7 +49,8 @@ class ActionsRepository:
                          params_hash: Optional[str] = None,
                          judge_verdict: Optional[str] = None,
                          judge_reason: Optional[str] = None,
-                         confirmation: Optional[str] = None) -> int:
+                         confirmation: Optional[str] = None,
+                         snapshot: Any = None) -> int:
         if status not in RUN_STATUSES:
             raise ValueError(f"unknown action run status {status!r}")
         if surface not in SURFACES:
@@ -60,14 +61,14 @@ class ActionsRepository:
                                          via_shade, turn_id, risk, params, status,
                                          refusal_reason, result, undo_of, requested_by,
                                          expires_at, params_hash, judge_verdict, judge_reason,
-                                         confirmation)
+                                         confirmation, snapshot)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12::jsonb, $13,
-                        $14, $15, $16, $17, $18, $19)
+                        $14, $15, $16, $17, $18, $19, $20::jsonb)
                 RETURNING id
             """, action_id, guild_id, channel_id, actor_id, surface, via_shade, turn_id, risk,
                 _json(params or {}), status, refusal_reason, _json(result), undo_of,
                 requested_by, expires_at, params_hash, judge_verdict, judge_reason,
-                confirmation)
+                confirmation, _json(snapshot))
 
     async def recent_runs(self, guild_id: int, *, limit: int = 50) -> List[Dict[str, Any]]:
         limit = max(1, min(int(limit), 500))
@@ -126,7 +127,7 @@ class ActionsRepository:
     async def finish_run(self, run_id: int, *, status: str, result: Any = None,
                          refusal_reason: Optional[str] = None,
                          approved_by: Optional[int] = None,
-                         confirmed_by: Optional[int] = None) -> None:
+                         confirmed_by: Optional[int] = None, snapshot: Any = None) -> None:
         if status not in RUN_STATUSES or status in PENDING_STATUSES + ("running",):
             raise ValueError(f"not a final action run status {status!r}")
         async with self._pool.acquire() as conn:
@@ -136,9 +137,11 @@ class ActionsRepository:
                     refusal_reason = $4,
                     approved_by = COALESCE($5, approved_by),
                     confirmed_by = COALESCE($6, confirmed_by),
+                    snapshot = COALESCE($7::jsonb, snapshot),
                     resolved_at = now()
                 WHERE id = $1
-            """, run_id, status, _json(result), refusal_reason, approved_by, confirmed_by)
+            """, run_id, status, _json(result), refusal_reason, approved_by, confirmed_by,
+                _json(snapshot))
 
     async def open_request_of(self, guild_id: Optional[int],
                               user_id: int) -> Optional[Dict[str, Any]]:

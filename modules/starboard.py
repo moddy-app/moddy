@@ -11,6 +11,9 @@ from typing import Dict, Any, Optional
 import discord
 
 from cogs.error_handler import BaseView
+from pydantic import BaseModel, Field
+
+from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import STAR, is_standard_discord_emoji
@@ -260,6 +263,21 @@ async def _fetch_link_preview_image(url: str) -> Optional[str]:
     return candidate
 
 
+class StarboardConfig(BaseModel):
+    """``guilds.data.modules.starboard`` (P2-03 schema)."""
+
+    model_config = {"extra": "allow"}
+
+    channel_id: Optional[Snowflake] = Field(
+        None, description="Text channel id where popular messages are reposted.")
+    reaction_count: int = Field(
+        5, ge=1, le=100, description="Reactions a message needs to reach the starboard.")
+    emoji: str = Field(
+        "\u2b50", min_length=1, max_length=32,
+        description="The reaction that counts: a standard Unicode emoji only, never a "
+                    "server emoji.")
+
+
 class StarboardModule(ModuleBase):
     """
     Module de starboard (tableau d'honneur)
@@ -283,6 +301,7 @@ class StarboardModule(ModuleBase):
     MODULE_DESCRIPTION = "Tableau d'honneur des messages populaires"
     MODULE_EMOJI = STAR
     MODULE_ORDER = 90
+    CONFIG_SCHEMA = StarboardConfig
 
     def __init__(self, bot, guild_id: int):
         super().__init__(bot, guild_id)

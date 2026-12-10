@@ -130,3 +130,29 @@ Actions restantes à couvrir ; retours sur les risques réels observés.
 - **Mentions de masse** : une mention `@everyone` demandée par un tiers est
   exactement le cas « cible venue d'un autre » : déclarer le paramètre dans
   `targets` pour qu'il passe par `guard.foreign_targets` (confirmation).
+
+## 11. Précisions (ajoutées par P2-03)
+
+- **Instantanés de config** : chaque `<module>.configure` / `set_state`
+  réussi remplit `ActionResult.snapshot`, que le runner écrit dans
+  `action_runs.snapshot` (JSONB ; vidé sur tout statut autre que `ok`, aussi
+  après une reprise). Format (`modules/config_schema.snapshot`) :
+  `{"version": 1, "kind": "module_config" | "module_state", "module": "<id>",
+  "before": …, "after": …}` ; au-delà de 64 Ko, `{"too_large": true, ...}`
+  sans contenu (pas d'annulation possible : le dire).
+- **Restaurer** : `module_config` → `before` est la config **stockée** brute
+  (avec `state`) ; `before: null` = module jamais configuré → supprimer la
+  config (ou la remettre aux défauts). Passer par
+  `ModuleManager.save_module_config` (recharge le module, `validate_config`
+  décide) — jamais une écriture SQL directe. `module_state` → `before` /
+  `after` sont des états (`active`…) : `set_module_state(before)`.
+- **Vérifier avant d'annuler** : comparer la config actuelle à `after` ; si
+  quelqu'un l'a modifiée depuis (`/config`, dashboard), refuser ou demander
+  confirmation plutôt qu'écraser.
+- **`ActionSpec.undo` est vide** sur les actions de config : c'est à P2-04 de
+  le brancher (ou d'écrire un `undo` générique qui lit le snapshot).
+- **Log** : `serverlogs.listeners.shades.log_module_configured(bot, guild, *,
+  module_id, shade, requester_id, channel_id=None, changes=None)` — réutiliser
+  pour tracer une annulation (lignes « champ: avant -> après »).
+- **Choix restrictifs** déjà pris : PLAN §19 q24 (droits = `/config`,
+  `auto_role` HIGH + toujours confirmé, textes modérés).

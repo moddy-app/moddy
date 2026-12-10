@@ -2949,7 +2949,9 @@
         "shade": "Shade",
         "requester": "Angefragt von",
         "result": "Ergebnis",
-        "approver": "Genehmigt von"
+        "approver": "Genehmigt von",
+        "module": "Modul",
+        "changes": "Änderungen"
       },
       "values": {
         "yes": "Ja",
@@ -3392,7 +3394,8 @@
           "action_confirmed": "Aktion bestätigt",
           "approval_requested": "Genehmigung angefragt",
           "approval_granted": "Genehmigung erteilt",
-          "approval_denied": "Genehmigung abgelehnt"
+          "approval_denied": "Genehmigung abgelehnt",
+          "module_configured": "Modul von Moddy konfiguriert"
         }
       },
       "titles": {
@@ -3602,7 +3605,8 @@
           "action_confirmed": "Ein Mitglied hat eine Aktion von Moddy bestätigt",
           "approval_requested": "Moddy bittet jemanden mit den Rechten um Genehmigung",
           "approval_granted": "Eine Aktion von Moddy wurde genehmigt und ausgeführt",
-          "approval_denied": "Eine Genehmigungsanfrage wurde abgelehnt"
+          "approval_denied": "Eine Genehmigungsanfrage wurde abgelehnt",
+          "module_configured": "Moddy hat ein Modul für ein Mitglied konfiguriert"
         }
       }
     },
@@ -7276,7 +7280,16 @@
       "request_changed": "Diese Anfrage hat sich seit ihrer Erstellung geändert; sie ist nicht mehr gültig.",
       "request_cancelled": "Anfrage abgebrochen.",
       "request_denied": "Anfrage abgelehnt.",
-      "ticket_category_needed": "Für dieses Mitglied kommen mehrere Ticket-Kategorien infrage: frag, welche, und öffne sie dann mit ihrem Kategoriewert."
+      "ticket_category_needed": "Für dieses Mitglied kommen mehrere Ticket-Kategorien infrage: frag, welche, und öffne sie dann mit ihrem Kategoriewert.",
+      "config_unavailable": "Das Modul {module} kann hier gerade nicht konfiguriert werden; nichts wurde geändert.",
+      "config_read_only": "Das Modul {module} hat keine für Shades lesbare Konfiguration: es wird nur in /config eingestellt.",
+      "config_foreign_app": "Das Modul {module} wird hier von einer anderen Moddy-Anwendung verwaltet: dort einstellen.",
+      "config_no_change": "In {module} gibt es nichts zu ändern: das ist bereits die aktuelle Konfiguration.",
+      "config_invalid": "Diese Konfiguration von {module} ist ungültig; nichts wurde geändert.",
+      "config_text_refused": "Der für {module} vorgeschlagene Text hat die Moderation nicht bestanden; nichts wurde geändert.",
+      "config_bot_perms": "Moddy fehlen Berechtigungen für diese Konfiguration von {module}: {permissions}. Nichts wurde geändert.",
+      "config_rejected": "Das Modul {module} hat diese Konfiguration abgelehnt: {error}",
+      "config_not_configured": "Das Modul {module} ist noch nicht konfiguriert; zuerst konfigurieren."
     },
     "slash": {
       "done": "Erledigt",
@@ -7349,6 +7362,102 @@
       },
       "claim": {
         "description": "Übernimmt das Ticket dieses Kanals für die anfragende Person. Nur für Teammitglieder, die Tickets übernehmen dürfen."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Willkommenskanal lesen (Willkommensnachrichten in einem Kanal, wenn ein Mitglied beitritt): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Willkommenskanal ändern (Willkommensnachrichten in einem Kanal, wenn ein Mitglied beitritt), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Willkommenskanal pausieren, fortsetzen oder in die Simulation versetzen (Willkommensnachrichten in einem Kanal, wenn ein Mitglied beitritt). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Willkommens-DM lesen (private Willkommensnachrichten an neue Mitglieder): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Willkommens-DM ändern (private Willkommensnachrichten an neue Mitglieder), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Willkommens-DM pausieren, fortsetzen oder in die Simulation versetzen (private Willkommensnachrichten an neue Mitglieder). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Auto-Rolle lesen (Rollen, die beitretende Mitglieder und Bots automatisch erhalten; immer bestätigt): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Auto-Rolle ändern (Rollen, die beitretende Mitglieder und Bots automatisch erhalten; immer bestätigt), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Auto-Rolle pausieren, fortsetzen oder in die Simulation versetzen (Rollen, die beitretende Mitglieder und Bots automatisch erhalten; immer bestätigt). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Starboard lesen (beliebte Nachrichten, die in einem Kanal erneut gepostet werden): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Starboard ändern (beliebte Nachrichten, die in einem Kanal erneut gepostet werden), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Starboard pausieren, fortsetzen oder in die Simulation versetzen (beliebte Nachrichten, die in einem Kanal erneut gepostet werden). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Adaptiver Langsam-Modus lesen (Slowmode, der an die Aktivität ausgewählter Kanäle angepasst wird): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Adaptiver Langsam-Modus ändern (Slowmode, der an die Aktivität ausgewählter Kanäle angepasst wird), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Adaptiver Langsam-Modus pausieren, fortsetzen oder in die Simulation versetzen (Slowmode, der an die Aktivität ausgewählter Kanäle angepasst wird). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Musik-Links lesen (andere Plattformen unter Spotify-Links): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Musik-Links ändern (andere Plattformen unter Spotify-Links), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Musik-Links pausieren, fortsetzen oder in die Simulation versetzen (andere Plattformen unter Spotify-Links). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Übersetzen-Button lesen (Übersetzen-Button unter Nachrichten in einer anderen Sprache): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Übersetzen-Button ändern (Übersetzen-Button unter Nachrichten in einer anderen Sprache), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Übersetzen-Button pausieren, fortsetzen oder in die Simulation versetzen (Übersetzen-Button unter Nachrichten in einer anderen Sprache). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls KI-Detektor lesen (Antworten auf Bilder mit signierter KI-Herkunft (C2PA)): Status, Einstellungen und was geändert werden darf. Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls KI-Detektor ändern (Antworten auf Bilder mit signierter KI-Herkunft (C2PA)), mit denselben Prüfungen wie /config. Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul KI-Detektor pausieren, fortsetzen oder in die Simulation versetzen (Antworten auf Bilder mit signierter KI-Herkunft (C2PA)). Für Mitglieder mit „Server verwalten“."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Modul `{module}` konfiguriert."
+      },
+      "set_state": {
+        "human": "Das Modul `{module}` ist jetzt `{state}`."
       }
     }
   }

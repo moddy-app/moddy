@@ -2426,7 +2426,10 @@ class ModdyDatabase(
                              ("confirmed_by", "BIGINT"), ("approval_message_id", "BIGINT"),
                              ("expires_at", "TIMESTAMPTZ"), ("params_hash", "TEXT"),
                              ("judge_verdict", "TEXT"), ("judge_reason", "TEXT"),
-                             ("confirmation", "TEXT"), ("resolved_at", "TIMESTAMPTZ")):
+                             ("confirmation", "TEXT"), ("resolved_at", "TIMESTAMPTZ"),
+                             # P2-03: before / after of what the run changed
+                             # (module config, state), for the undo of P2-04.
+                             ("snapshot", "JSONB")):
             await conn.execute(
                 f"ALTER TABLE action_runs ADD COLUMN IF NOT EXISTS {column} {kind}")
         await conn.execute("""

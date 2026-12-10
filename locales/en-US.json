@@ -2949,7 +2949,9 @@
         "shade": "Shade",
         "requester": "Asked by",
         "result": "Result",
-        "approver": "Approved by"
+        "approver": "Approved by",
+        "module": "Module",
+        "changes": "Changes"
       },
       "values": {
         "yes": "Yes",
@@ -3392,7 +3394,8 @@
           "action_confirmed": "Action confirmed",
           "approval_requested": "Approval requested",
           "approval_granted": "Approval granted",
-          "approval_denied": "Approval refused"
+          "approval_denied": "Approval refused",
+          "module_configured": "Module configured by Moddy"
         }
       },
       "titles": {
@@ -3602,7 +3605,8 @@
           "action_confirmed": "A member confirmed an action by Moddy",
           "approval_requested": "Moddy asks someone with the rights to approve",
           "approval_granted": "An action by Moddy was approved and done",
-          "approval_denied": "An approval request was refused"
+          "approval_denied": "An approval request was refused",
+          "module_configured": "Moddy configured a module for a member"
         }
       }
     },
@@ -7362,7 +7366,16 @@
       "request_changed": "This request changed since it was made; it is no longer valid.",
       "request_cancelled": "Request cancelled.",
       "request_denied": "Request refused.",
-      "ticket_category_needed": "Several ticket categories are open to this member: ask which one, then open it with its category value."
+      "ticket_category_needed": "Several ticket categories are open to this member: ask which one, then open it with its category value.",
+      "config_unavailable": "The {module} module cannot be configured here right now; nothing was changed.",
+      "config_read_only": "The {module} module has no machine-readable config: it can only be changed in /config.",
+      "config_foreign_app": "The {module} module is run by another Moddy application here: change it from there.",
+      "config_no_change": "Nothing to change in {module}: the requested config is already the current one.",
+      "config_invalid": "This config for {module} is not valid; nothing was changed.",
+      "config_text_refused": "The text proposed for {module} did not pass the moderation; nothing was changed.",
+      "config_bot_perms": "Moddy lacks permissions for this {module} config: {permissions}. Nothing was changed.",
+      "config_rejected": "The {module} module refused this config: {error}",
+      "config_not_configured": "The {module} module is not configured yet; configure it first."
     },
     "slash": {
       "done": "Done",
@@ -7435,6 +7448,102 @@
       },
       "claim": {
         "description": "Take the ticket of this channel in charge, for the requester. Only for the staff members the server lets claim tickets."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Read the Welcome Channel module's settings on this server (welcome messages posted in a channel when a member joins): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Welcome Channel module's settings (welcome messages posted in a channel when a member joins). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Welcome Channel module (welcome messages posted in a channel when a member joins), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Read the Welcome DM module's settings on this server (private welcome messages sent to a member who joins): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Welcome DM module's settings (private welcome messages sent to a member who joins). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Welcome DM module (private welcome messages sent to a member who joins), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Read the Auto Role module's settings on this server (roles given automatically to members and bots who join; always confirmed by the requester): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Auto Role module's settings (roles given automatically to members and bots who join; always confirmed by the requester). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Auto Role module (roles given automatically to members and bots who join; always confirmed by the requester), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Read the Starboard module's settings on this server (popular messages reposted in a channel): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Starboard module's settings (popular messages reposted in a channel). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Starboard module (popular messages reposted in a channel), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Read the Adaptive Slowmode module's settings on this server (slowmode adjusted to the activity of chosen channels): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Adaptive Slowmode module's settings (slowmode adjusted to the activity of chosen channels). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Adaptive Slowmode module (slowmode adjusted to the activity of chosen channels), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Read the Music links module's settings on this server (other platforms offered under Spotify links): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Music links module's settings (other platforms offered under Spotify links). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Music links module (other platforms offered under Spotify links), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Read the Translate Button module's settings on this server (a Translate button under messages written in another language): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Translate Button module's settings (a Translate button under messages written in another language). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Translate Button module (a Translate button under messages written in another language), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Read the AI Detector module's settings on this server (answers to images whose AI origin is signed (C2PA)): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the AI Detector module's settings (answers to images whose AI origin is signed (C2PA)). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the AI Detector module (answers to images whose AI origin is signed (C2PA)), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Module `{module}` configured."
+      },
+      "set_state": {
+        "human": "Module `{module}` is now `{state}`."
       }
     }
   }

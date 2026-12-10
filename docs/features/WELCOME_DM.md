@@ -256,3 +256,12 @@ The entry's manage screen and the "created" confirmation carry a **Send a
 test** button (`modules/configs/_test_send.py`, sender `send_test` in the
 module file). It DMs the entry to the clicker through `bot.notifications.send_dm` (recorded and attributed to the server like a real one); closed DMs are reported. A `-#` line under the card says it is a test and who
 sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
+
+## Configuration by a shade (P2-03)
+
+`WelcomeDmConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. A
+shade reads it with `welcome_dm.get_config` and changes it with
+`welcome_dm.configure` (a partial patch) or `welcome_dm.set_state`, for a requester
+with Manage Server, through `save_module_config` like `/config` (see
+[ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration-p2-03-plan-64)).
+Writable fields: `messages` (merged by `id`; `message` is `FREE_TEXT`, moderated when a shade writes it). Read-only: `version`, `id`, `created_by` / `created_at`.

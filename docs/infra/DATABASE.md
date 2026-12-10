@@ -1057,6 +1057,13 @@ P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
   `params_hash` (empreinte des paramètres : la demande ne doit pas changer),
   `judge_verdict` (`allow` / `deny` / `confirm` / `error`), `judge_reason`,
   `confirmation` (raisons de la confirmation demandée, JSONB), `resolved_at`
+- **P2-03** : `snapshot JSONB` — l'avant / après de ce que l'exécution a
+  changé, gardé **entier** (pas de troncature, jamais montré au modèle), pour
+  l'annulation (P2-04). Écrit seulement pour une exécution `ok` : configuration
+  d'un module `{"version": 1, "kind": "module_config", "module": "<id>",
+  "before": <config stockée ou null>, "after": <config stockée>}` ou état
+  `{"kind": "module_state", "before": "active", "after": "paused", …}` ;
+  au-delà de 64 Ko : `{"too_large": true}` (pas d'annulation possible)
 - Index : `(guild_id, created_at)`, `(actor_id)`, et l'index partiel
   `idx_action_runs_open (guild_id, requested_by) WHERE status IN
   ('pending_confirmation', 'pending_approval')` (une demande ouverte par membre)

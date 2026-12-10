@@ -55,8 +55,29 @@ def _strip_titles(node: Any) -> Any:
     return node
 
 
+def _inline_refs(node: Any, defs: Dict[str, Any], depth: int = 0) -> Any:
+    """Replace local ``$ref`` by their definition (nested models, P2-03).
+
+    Not every provider resolves ``$defs`` in a tool schema; a flat schema
+    reads the same everywhere. Bounded (no recursive models here).
+    """
+    if depth > 8:
+        return {}
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$defs/"):
+            target = defs.get(ref.rsplit("/", 1)[-1], {})
+            merged = {**target, **{k: v for k, v in node.items() if k != "$ref"}}
+            return _inline_refs(merged, defs, depth + 1)
+        return {k: _inline_refs(v, defs, depth) for k, v in node.items() if k != "$defs"}
+    if isinstance(node, list):
+        return [_inline_refs(v, defs, depth) for v in node]
+    return node
+
+
 def schema_of(spec: ActionSpec) -> dict:
-    schema = _strip_titles(spec.params.model_json_schema())
+    raw = spec.params.model_json_schema()
+    schema = _strip_titles(_inline_refs(raw, raw.get("$defs") or {}))
     schema.pop("description", None)  # the model class docstring: tokens for nothing
     schema["type"] = "object"
     schema.setdefault("properties", {})

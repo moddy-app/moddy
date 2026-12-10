@@ -90,7 +90,9 @@ moddy/
 │   └── subscription.py        #   /subscription command (user subscription status)
 │
 ├── modules/                   # Server-level configurable features
-│   ├── module_manager.py      #   ModuleManager + ModuleBase class
+│   ├── module_manager.py      #   ModuleManager + ModuleBase class (CONFIG_SCHEMA, config_for_schema)
+│   ├── config_schema.py       #   Machine-readable module config (P2-03): patch model, merge by id/key,
+│   │                          #   validation, diff + summary, free-text paths, snapshot (pure)
 │   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2)
 │   ├── welcome_dm.py          #   Welcome DMs to new members (up to 3, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
@@ -481,6 +483,8 @@ moddy/
 │   ├── transcription_actions.py # Action transcription.transcribe (menu, module button, shades)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu, shades)
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket, shades)
+│   ├── module_config_actions.py # Actions <module>.get_config/configure/set_state for the 8 modules
+│   │                          #   with a CONFIG_SCHEMA (P2-03; CONFIGURABLE list, snapshot, server log)
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
@@ -517,7 +521,9 @@ moddy/
     ├── actions/               #   Actions: registry + schemas, Guard matrix, runner (validation, simulation,
     │                          #   Discord refusal → failed, audit), AI tools adapter, slash adapter (fakes.py),
     │                          #   judge isolation / fail-closed, confirmation, delegation, cards,
-    │                          #   module actions (test_module_actions.py: slash = shade, migration check)
+    │                          #   module actions (test_module_actions.py: slash = shade, migration check),
+    │                          #   module config actions (test_module_config_actions.py, real ModuleManager
+    │                          #   + module classes in config_fakes.py: schema round trip, patch, perms, snapshot)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
@@ -530,6 +536,7 @@ moddy/
     │                          #   native actions, actions inside a turn (tool loop, no false "done"),
     │                          #   telemetry (spans, queue, opt-out, Datadog fake), eval runner + coverage,
     │                          #   module actions in a real turn (test_brain_module_actions.py, P2-02),
+    │                          #   module configuration in a real turn (test_brain_module_config.py, P2-03),
     │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
@@ -820,7 +827,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
-| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction` |
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots) |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
@@ -831,7 +838,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ICON_THEME.md](docs/guides/ICON_THEME.md) | **Icon theme** — light-theme users get the black `_dark` icons; how the send-time swap works, adding an icon, discord.py upgrade guard |
 | [docs/guides/MODALS_V2.md](docs/guides/MODALS_V2.md) | Any code that builds a Modal (Label / TextDisplay / Select in modals) |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
-| [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules |
+| [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules (incl. § 3 octies: the `CONFIG_SCHEMA` contract that lets a shade configure a module) |
 | [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/com send`, `/mod notif` |
 | [docs/guides/PERSISTENT_VIEWS.md](docs/guides/PERSISTENT_VIEWS.md) | Any view that should survive a bot restart (most views) |
 | [docs/guides/DISCORD_PERMISSIONS.md](docs/guides/DISCORD_PERMISSIONS.md) | **Discord permission rules, quoted from the official docs** — computation, implicit denies, threads, timeouts, 2FA, per-endpoint "where is it checked", channel obfuscation (2026-11-16). Read before writing ANY permission check |
@@ -939,6 +946,8 @@ Server features are implemented as modules in `modules/`:
 - Opt-in by default; `DEFAULT_ENABLED = True` makes a module run everywhere with
   its defaults until a server pauses it (absent / `{}` config = defaults, active)
 - Config UI lives in `modules/configs/`
+- `CONFIG_SCHEMA` (a Pydantic model of the stored JSON) makes a module configurable by a
+  shade (`services/module_config_actions.py`); without it, read-only for the shades
 - A module restricted to some servers overrides `ModuleBase.available_in(guild_id, app)`;
   `ModuleManager.is_available()` then hides it from /config and refuses loads, saves,
   state changes and dashboard pushes elsewhere (Shades: test servers only)

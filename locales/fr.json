@@ -2948,7 +2948,9 @@
         "shade": "Shade",
         "requester": "Demandé par",
         "result": "Résultat",
-        "approver": "Autorisé par"
+        "approver": "Autorisé par",
+        "module": "Module",
+        "changes": "Changements"
       },
       "values": {
         "yes": "Oui",
@@ -3391,7 +3393,8 @@
           "action_confirmed": "Action confirmée",
           "approval_requested": "Autorisation demandée",
           "approval_granted": "Autorisation accordée",
-          "approval_denied": "Autorisation refusée"
+          "approval_denied": "Autorisation refusée",
+          "module_configured": "Module configuré par Moddy"
         }
       },
       "titles": {
@@ -3601,7 +3604,8 @@
           "action_confirmed": "Un membre a confirmé une action de Moddy",
           "approval_requested": "Moddy demande l'accord de quelqu'un qui a les droits",
           "approval_granted": "Une action de Moddy a été autorisée et faite",
-          "approval_denied": "Une demande d'autorisation a été refusée"
+          "approval_denied": "Une demande d'autorisation a été refusée",
+          "module_configured": "Moddy a configuré un module pour un membre"
         }
       }
     },
@@ -7361,7 +7365,16 @@
       "request_changed": "Cette demande a changé depuis qu'elle a été faite ; elle n'est plus valable.",
       "request_cancelled": "Demande annulée.",
       "request_denied": "Demande refusée.",
-      "ticket_category_needed": "Plusieurs catégories de tickets sont possibles pour ce membre : demande laquelle, puis ouvre-la avec sa valeur de catégorie."
+      "ticket_category_needed": "Plusieurs catégories de tickets sont possibles pour ce membre : demande laquelle, puis ouvre-la avec sa valeur de catégorie.",
+      "config_unavailable": "Le module {module} ne peut pas être configuré ici pour l'instant ; rien n'a été modifié.",
+      "config_read_only": "Le module {module} n'a pas de configuration lisible par une shade : il se règle seulement dans /config.",
+      "config_foreign_app": "Le module {module} est géré ici par une autre application Moddy : il se règle depuis celle-ci.",
+      "config_no_change": "Rien à changer dans {module} : c'est déjà la configuration actuelle.",
+      "config_invalid": "Cette configuration de {module} n'est pas valide ; rien n'a été modifié.",
+      "config_text_refused": "Le texte proposé pour {module} n'a pas passé la modération ; rien n'a été modifié.",
+      "config_bot_perms": "Il manque des permissions à Moddy pour cette configuration de {module} : {permissions}. Rien n'a été modifié.",
+      "config_rejected": "Le module {module} a refusé cette configuration : {error}",
+      "config_not_configured": "Le module {module} n'est pas encore configuré ; il faut d'abord le configurer."
     },
     "slash": {
       "done": "C'est fait",
@@ -7434,6 +7447,102 @@
       },
       "claim": {
         "description": "Prend en charge le ticket de ce salon, au nom du demandeur. Seulement pour les membres du staff autorisés à prendre des tickets."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Lire la configuration du module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Lire la configuration du module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Lire la configuration du module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Lire la configuration du module Starboard (messages populaires republiés dans un salon) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Starboard (messages populaires republiés dans un salon), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Starboard (messages populaires republiés dans un salon). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Lire la configuration du module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Lire la configuration du module Liens musique (autres plateformes proposées sous les liens Spotify) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Liens musique (autres plateformes proposées sous les liens Spotify), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Liens musique (autres plateformes proposées sous les liens Spotify). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Lire la configuration du module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Lire la configuration du module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Module `{module}` configuré."
+      },
+      "set_state": {
+        "human": "Le module `{module}` est maintenant `{state}`."
       }
     }
   }

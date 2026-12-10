@@ -74,12 +74,12 @@ enregistrés ; mêmes résultats qu'en passant par `/config`.
 
 ## 7. Critères de « terminé »
 
-- [ ] « Active la bienvenue dans #accueil avec ce message » configure le
+- [x] « Active la bienvenue dans #accueil avec ce message » configure le
       module comme `/config` l'aurait fait, avec trace et diff.
-- [ ] Aucun module sans schéma n'est modifiable par une shade.
-- [ ] Recommandation écrite sur le salon Brocoli (garder / remplacer), sans
+- [x] Aucun module sans schéma n'est modifiable par une shade.
+- [x] Recommandation écrite sur le salon Brocoli (garder / remplacer), sans
       l'avoir supprimé.
-- [ ] Tests verts.
+- [x] Tests verts.
 
 ## 8. Documentation
 

@@ -192,3 +192,11 @@ per-click limit in `translate_button_service.py`) and the re-translate menu of
 the `/translate` card (`TranslateView`) still call DeepL directly. Planned for
 a later wave.
 
+## Configuration by a shade (P2-03)
+
+`TranslateButtonConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. A
+shade reads it with `translate_button.get_config` and changes it with
+`translate_button.configure` (a partial patch) or `translate_button.set_state`, for a requester
+with Manage Server, through `save_module_config` like `/config` (see
+[ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration-p2-03-plan-64)).
+Writable fields: `ignored_channel_ids`, `extra_languages` (codes of `tools/langdetect.SUPPORTED_LANGUAGES`), `delete_after` (one of `DELETE_AFTER_OPTIONS`).

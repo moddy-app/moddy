@@ -29,6 +29,9 @@ ACTION_MODULES: tuple = (
     "services.transcription_actions",
     "services.translate_actions",
     "services.ticket_actions",
+    # P2-03: <module>.get_config / configure / set_state for the modules
+    # with a CONFIG_SCHEMA.
+    "services.module_config_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

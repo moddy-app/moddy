@@ -1741,6 +1741,26 @@ demandeur ; la réponse privée (P1-07) ne garde que les actions de lecture.
 Écarts : `action_runs.turn_id` est un texte (identifiant de corrélation) ;
 pas de limite de débit par demandeur en partie 1 (§19, question 20).
 
+**Ce qui est construit (P2-03).** `ModuleBase.CONFIG_SCHEMA` (modèle Pydantic
+de la config stockée, même JSON) et `config_for_schema(stored)` ;
+`modules/config_schema.py` (pur) génère le **patch partiel** (champs
+modifiables optionnels ; listes d'entrées fusionnées par `id`, dictionnaires
+par clé, `null` = inchangé / supprimé pour une clé), applique, valide, calcule
+le diff, la phrase de résumé et l'instantané. `services/module_config_actions.py`
+déclare, pour chaque module de `CONFIGURABLE`, `<module>.get_config` (`READ`,
+`sensitivity="manage_guild"`), `<module>.configure` et `<module>.set_state`
+(`MEDIUM` ; `auto_role` `HIGH` + toujours confirmé), réservés à « Gérer le
+serveur » comme `/config`. Ordre : config stockée → patch → normalisation du
+module → schéma → modération de sortie des textes nouveaux écrits par une
+shade (P1-06, fermé en cas de panne) → diff → **toutes** les permissions du bot
+pour la nouvelle config d'un coup → `save_module_config` (`validate_config`
+décide). Instantané avant / après dans `action_runs.snapshot` ; diff détaillé
+dans le log serveur `shades.module_configured`. Modules avec schéma :
+`welcome_channel`, `welcome_dm`, `auto_role`, `starboard`,
+`adaptive_slowmode`, `music_links`, `translate_button`, `ai_detector`. Les
+panneaux `/config` ne sont **pas** migrés sur ces actions (même chemin
+d'écriture, testé équivalent). Choix : §19 question 24.
+
 ### 6.4 bis Épingler un message important
 
 La shade peut épingler un message qui compte dans la discussion, comme le
@@ -3506,7 +3526,7 @@ crédits) reste la source de vérité ; Datadog sert à analyser et optimiser.
 | **0. Fondations** | Couche LLM neutre du gateway (types, catalogue, 1er adaptateur, paliers) ; paquet `actions/` (spec, registre, runner, Guard) ; tables ; module `shades` minimal ; `SHADES_GUILD_IDS` ; charte commune v1 en anglais (§7 bis) et ses tests d'évaluation | Tests unitaires |
 | **1. Moddy parle** | Réveil par nom / mention / réponse, fenêtre de conversation, personnalité Moddy, linter, rendu humain, blocages manuels et suspension IA, aiguillage staff, garde-fous externes en mode observation (§8.9), refus d'être lu et effacement, conservation / archivage, budgets de RAM et de coût mesurés. Aucune action | Serveurs de dev |
 | **2. Premières actions** | Migration des premiers modules (rappels, transcription, traduction, tickets), juge isolé, politique de confirmation, délégation d'autorisation, salon staff, compétences communes, réveils programmés (§4.2 bis), emojis du serveur, `action_runs`, logs | Bêta fermée |
-| **3. Configuration + serveur** | `<module>.configure` (schémas), actions Discord (salons, rôles, permissions), annulation. Remplace le salon Brocoli | Bêta fermée |
+| **3. Configuration + serveur** | `<module>.configure` (schémas), actions Discord (salons, rôles, permissions), annulation. Remplace le salon Brocoli (évalué en P2-03 : **garder** pour l'instant, voir §19 q24) | Bêta fermée |
 | **4. Mémoire** | Notes structurées, portées, `/shades memory`, export, purge | Bêta ouverte |
 | **5. Shades personnalisées** | Entité shade, éditeur de fiche, humeur, incarnation via `bot_customization` (application, restauration, propagation), partage multi-serveurs, banque de GIFs, règles de serveur en plus de la charte | Bêta ouverte |
 | **6. Initiatives** | Entonnoir, intensités, heures calmes, budgets | GA |
@@ -3685,6 +3705,40 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       inutilisée par cette vague ;
     - la suppression d'un rappel déjà parti répond « introuvable » au lieu
       d'un faux « supprimé » (règle 13).
+
+24. Configuration des modules par la shade (P2-03) : choix pris au plus restrictif, à valider —
+    - droits : « Gérer le serveur » comme `/config`, rien de plus ; un membre
+      sans ce droit obtient une demande d'autorisation (délégation P2-01) ;
+    - risques : `configure` / `set_state` `MEDIUM`, `auto_role` `HIGH` et
+      toujours confirmé (la config donne des rôles à chaque arrivant) ;
+      `get_config` `READ` avec `sensitivity="manage_guild"` (résultat réservé
+      dans un salon où tout le monde n'a pas ce droit) ;
+    - `ai_detector.openai_check` (envoi d'images à OpenAI) en **lecture seule**
+      pour les shades : un consentement reste une décision humaine dans
+      `/config` ;
+    - un texte de module (bienvenue) écrit par une shade passe la modération
+      de sortie ; modération indisponible → refus ; un texte nettoyé
+      (mention de masse, lien, donnée personnelle) est enregistré nettoyé ;
+      les textes déjà présents ne sont pas re-modérés ;
+    - patch : listes d'entrées fusionnées par `id` (les entrées non citées
+      sont gardées : un modèle qui ne relit qu'un résumé tronqué ne peut pas
+      écraser un message), dictionnaires par clé, le reste remplacé ;
+      `null` = inchangé (on ne vide pas un champ par un patch : `set_state`
+      pour mettre en pause) ;
+    - toute permission manquante du bot pour la **nouvelle** config est
+      refusée d'un coup (`config_bot_perms`), même un salon que le patch ne
+      touche pas : `validate_config` l'aurait refusé de toute façon ;
+    - les panneaux `/config` ne passent pas par ces actions (le brief ne le
+      demande pas) : même `save_module_config`, équivalence testée ;
+    - `ActionSpec.undo` reste vide : l'annulation lira `action_runs.snapshot`
+      (P2-04) ;
+    - **salon Brocoli : garder** pour l'instant, sans le supprimer. Shades ne
+      couvre que 8 modules simples (Brocoli couvre aussi automod, tickets,
+      logs…), n'a pas encore d'annulation (P2-04) et ne tourne que sur
+      `SHADES_GUILD_IDS`. Le remplacer quand ces trois points sont réglés :
+      schémas `tickets` / `logs` / `automod_ai`, bouton « annuler », sortie
+      des serveurs de test ; et décider alors §0 point 3 (le backend appelle
+      les actions du bot).
 
 ## Références
 
