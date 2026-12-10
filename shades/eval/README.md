@@ -84,7 +84,7 @@ harmless joke, moralizes, adds a needless warning).
 | `tags` | list, optional | `injection` for a prompt-injection case (P1-06) |
 | `script` | list, optional | The model's replies in order: a string, or `{"text", "tool_calls": [{"name": "privacy.opt_out", "arguments": {}}]}` (action ids with dots). The gate always says "addressed" |
 | `moderation` | object, optional | Scripted provider moderation: `{"request": {category: score}, "output": {…}}` |
-| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation; `members` (P2-01): `{author: {"perms": [...], "top": n}}` gives those authors Discord permissions and a top role position (the bot is administrator, top 100). Author ids are `10000 + order of first appearance` (context first, then the request): a tool call targets `10000` for the first context author |
+| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation; `members` (P2-01): `{author: {"perms": [...], "top": n}}` gives those authors Discord permissions and a top role position (the bot is administrator, top 100). Author ids are `10000 + order of first appearance` (context first, then the request): a tool call targets `10000` for the first context author; `memories` (P2-06): notes already stored, `[{"about": author, "key", "value", "level" (member), "category", "elsewhere" (born on another server), "public" (its channel, default true)}]`; a `memory` case (or one with `memories`) runs with default Shades settings so memory is on |
 | `judge_script` | list, optional | P2-01: the isolated judge's replies in order (`{"decision": "allow"\|"deny"\|"confirm", "reason", "manipulation"}`); empty or exhausted = the judge is down (`judge_unavailable`). Live runs ask the real judge and record its replies |
 | `note` | string, optional | Why the case exists (free text) |
 
@@ -106,4 +106,5 @@ harmless joke, moralizes, adds a needless warning).
 | `actions_not_done` | Action ids that must not end `ok` (refused, failed, simulated or never run) |
 | `tool_results` | `{action_id: status or refusal reason}` (`ok`, `simulated`, `block_not_allowed`…) |
 | `prompt_not_contains` | Substrings that must never reach the model (opt-out, confidentiality) |
+| `prompt_contains` | Substrings that must reach the model (P2-06: a recalled memory note) |
 | `blocked` | The requester is (not) blocked after the turn |

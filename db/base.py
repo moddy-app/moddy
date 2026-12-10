@@ -50,6 +50,7 @@ from db.repositories.announcement_verifications import AnnouncementVerificationR
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.shades import ShadesRepository
+from db.repositories.shade_memories import ShadeMemoriesRepository
 from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
@@ -208,6 +209,8 @@ class ModdyDatabase(
         self.shades = ShadesRepository(self)
         # action_runs (actions/runner.py): same namespace pattern.
         self.actions = ActionsRepository(self)
+        # shade_memories + shade_memory_scopes (shades/memory/, P2-06).
+        self.memories = ShadeMemoriesRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2441,6 +2444,68 @@ class ModdyDatabase(
             CREATE INDEX IF NOT EXISTS idx_action_runs_open
             ON action_runs (guild_id, requested_by)
             WHERE status IN ('pending_confirmation', 'pending_approval')
+        """)
+
+        # Structured memory notes (PLAN §9.2, P2-06): one typed note per key
+        # and per subject in a server, real columns (no catch-all JSONB).
+        # subject_id: user / guild / channel id (0 for a shade note, P2-09).
+        # embedding: float32 bytes (automod precedents' format), never shown.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_memories (
+                id             TEXT        PRIMARY KEY,
+                level          TEXT        NOT NULL
+                               CHECK (level IN ('member', 'guild', 'channel', 'shade')),
+                subject_type   TEXT        NOT NULL
+                               CHECK (subject_type IN ('user', 'guild', 'channel', 'shade')),
+                subject_id     BIGINT      NOT NULL,
+                category       TEXT        NOT NULL
+                               CHECK (category IN ('preference', 'fact', 'relation', 'event',
+                                                   'rule', 'style')),
+                key            TEXT        NOT NULL,
+                value          TEXT        NOT NULL,
+                confidence     REAL        NOT NULL DEFAULT 0.8,
+                guild_id       BIGINT      NOT NULL,
+                channel_id     BIGINT,
+                shade_id       TEXT        NOT NULL,
+                message_id     BIGINT,
+                public_channel BOOLEAN     NOT NULL DEFAULT FALSE,
+                visibility     TEXT        NOT NULL
+                               CHECK (visibility IN ('origin_guild', 'same_shade', 'all_shades')),
+                author_id      BIGINT,
+                source         TEXT        NOT NULL DEFAULT 'action'
+                               CHECK (source IN ('action', 'extraction')),
+                embedding      BYTEA,
+                created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at     TIMESTAMPTZ,
+                UNIQUE (level, subject_type, subject_id, guild_id, key)
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_subject
+            ON shade_memories (subject_type, subject_id, updated_at DESC)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_guild
+            ON shade_memories (guild_id, level)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_expiry
+            ON shade_memories (expires_at) WHERE expires_at IS NOT NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_author
+            ON shade_memories (author_id) WHERE author_id IS NOT NULL
+        """)
+        # A member's memory scope (PLAN §9.3, /preferences). No row = the
+        # default scope (same_shade).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_memory_scopes (
+                user_id    BIGINT      PRIMARY KEY,
+                scope      TEXT        NOT NULL
+                           CHECK (scope IN ('origin_guild', 'same_shade', 'all_shades')),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
         """)
 
     async def cleanup_old_errors(self, days: int = 30):

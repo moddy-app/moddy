@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Bu sunucuda Moddy ile kimin konuşabileceğini yönet"
+      "description": "Bu sunucuda Moddy: kime cevap verir, senin hakkında neyi hatırlar"
     },
     "shades block": {
       "name": "engelle",
@@ -698,6 +698,10 @@
           "description": "Moddy'nin yeniden yanıt verebileceği üye"
         }
       }
+    },
+    "shades memory": {
+      "name": "hafiza",
+      "description": "Moddy'nin senin hakkında hatırladıklarını gör, sil veya dışa aktar"
     }
   },
   "choices": {

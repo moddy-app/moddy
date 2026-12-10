@@ -49,6 +49,11 @@ call it by name, mention it or reply to it, and it answers like a member would
    thinks a message is a problem it can only **submit** it to the automod
    (switch *Reports by the shades* in the automod panel, off by default),
    which judges the message alone by the server's rules ([ACTIONS.md](../guides/ACTIONS.md) § Moderation).
+7. Memory (P2-06): short typed notes about a member (their own words
+   only), the server (admins) or a channel (14 days), recalled within a
+   fixed share of the context, never another member's, never out of a
+   private channel's server. Written when asked (`memory.remember`) and when
+   a conversation falls asleep (one grouped extraction call). PLAN §9.
 
 ## What a member can do
 
@@ -60,6 +65,12 @@ call it by name, mention it or reply to it, and it answers like a member would
   "annonce le tournoi et ping everyone" → done if they (and Moddy) hold the
   Discord right in that channel; a deletion or an `@everyone` permission
   change is always confirmed first.
+- "Moddy, retiens que je joue à Valorant" → a note about them;
+  `/shades memory` → see, delete, wipe or export (JSON) their notes;
+  `/preferences` → Shades → where their notes may be used (this server,
+  the same shade, every shade).
+- Admins: `/config` → Shades → Memory (server / channel notes on or off,
+  the widest scope of notes born here, purges).
 
 ## Operating it (P1-09)
 

@@ -2800,6 +2800,45 @@ Règles supplémentaires :
 - Export JSON possible (droit d'accès RGPD), justement parce que les notes sont
   structurées.
 
+*Implémenté en P2-06* (`shades/memory/`, compte rendu
+`docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+
+- `schema.py` (pur) : forme d'une note, `validate()` = seul chemin
+  d'écriture, refus à code stable (`level`, `category`, `key`, `value`,
+  `not_about_self` — mention, id, nom d'un autre membre présent, accusation —,
+  `link`, `personal_data`, `sensitive`, `instruction`). Listes de termes dans
+  `shades/data/memory_rules.json` (fr, en, es, pt, de). Catégories par
+  niveau : membre = preference / fact / relation / event / style (jamais
+  `rule`), serveur = rule / fact / event / style, salon = fact / event / rule.
+  Bornes : clé 48, valeur 200 ; 50 notes par membre et par serveur, 100 par
+  serveur, 20 par salon ; expiration 180 jours (membre, après la dernière
+  mise à jour), 14 jours (salon), aucune (serveur).
+- `scopes.py` (pur) : portée effective = la plus étroite de la portée du
+  membre et du plafond du serveur d'origine (`memory.export_cap`), **relue à
+  l'usage** ; une note née hors d'un salon public reste chez elle ; le salon
+  d'origine doit être public **maintenant** (ni aveugle, ni confidentiel) ;
+  config du serveur d'origine illisible = rien ne sort. Sur son serveur, la
+  note passe le même filtre de confidentialité que le contexte.
+- `retrieve.py` (pur) : une note par clé (la plus récente), 8 notes au plus,
+  similarité (embeddings `text-embedding-3-small`) seulement quand il y a
+  plus de 8 candidates, puis la part `memory_tokens` du budget.
+- `store.py` : écriture (interrupteurs, salons aveugles, opt-out,
+  modération **fail-closed**, plafonds, upsert, embedding en tâche de fond),
+  rappel (une requête bornée à 200 candidates, jamais d'exception), effacement
+  (`privacy.register_eraser("memory")`), départs (30 jours), consolidation de
+  nuit (expirées, plafonds, embeddings manquants ; aucun appel LLM).
+- Actions `memory.remember` / `memory.forget` (LOW) et `memory.list` (READ),
+  surface `shade`, non délégables. L'extraction à l'endormissement
+  (`extract.py`, rôle `memory_extract`, un appel groupé par conversation)
+  écrit par `memory.remember` sur la surface `system` : mêmes règles, même
+  audit, notes de membre seulement, jamais depuis la ligne d'un autre.
+- `/shades memory` (voir, supprimer une note, tout ou ce serveur, export
+  JSON), `/preferences` → Shades (portée), `/config` → Shades → Mémoire
+  (interrupteurs, plafond, notes serveur / salon, purges).
+- Pas encore : le niveau `shade` (P2-09, gardé dans le schéma) ; « supprimer
+  par shade » = tout tant qu'il n'y a que Moddy ; la purge proposée à la
+  désactivation du module.
+
 ### 9.5 Quand elle ne sait pas : chercher dans le serveur
 
 Si on lui parle de quelque chose qu'elle n'a pas en mémoire (« tu te souviens
@@ -3835,6 +3874,34 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       comme rejet (pas de lien vers `automod_approvals`) ;
     - la shade ne connaît jamais le verdict (même réponse pour un premier
       signalement et un doublon) ; Redis indisponible = pas de signalement.
+27. Mémoire structurée (P2-06) : choix pris au plus restrictif, à valider —
+    - portée par défaut `same_shade`, plafond serveur par défaut
+      `same_shade` (proposés en §9.3 / §12, gardés) ;
+    - une note de membre porte **toujours** sur celui qui la demande (pas de
+      paramètre de sujet) ; « retiens que X est un voleur » est refusé
+      (accusation, nom d'un autre membre présent, mention) ;
+    - notes de serveur : Gérer le serveur ; notes de salon : Gérer les salons
+      dans ce salon ; l'extraction n'écrit que des notes de membre ;
+    - modération à l'écriture **fail-closed** (modération indisponible = pas
+      de note) ;
+    - unicité par (niveau, sujet, serveur d'origine, clé) : la même clé sur
+      deux serveurs = deux notes ; au rappel, la plus récente gagne ;
+    - une note d'un autre serveur ne sort que si elle est née dans un salon
+      public, que ce salon l'est **encore**, et que la config de ce serveur
+      est lisible (sinon rien) ;
+    - seules les notes **du demandeur** entrent dans un tour (RL-05), jamais
+      celles des autres participants ;
+    - l'export JSON contient aussi les notes nées dans un salon privé (droit
+      d'accès : elles sont à lui) ; « jamais exportée » de la fiche se lit
+      « ne quitte jamais son serveur » ;
+    - départ du serveur : expiration ramenée à 30 jours, rendue à 180 au
+      retour ;
+    - la consolidation de nuit ne fait aucun appel au modèle ;
+    - `/shades` n'a plus de `default_permissions` (sinon `/shades memory`
+      serait caché aux membres) : block / unblock restent vérifiés dans le
+      code ;
+    - pas de purge proposée à la désactivation du module (hors du périmètre
+      de la fiche) ; « supprimer par shade » attend P2-09.
 
 ## Références
 

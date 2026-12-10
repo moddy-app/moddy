@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Manage who can talk with Moddy on this server"
+      "description": "Moddy on this server: who it answers, what it remembers about you"
     },
     "shades block": {
       "name": "block",
@@ -698,6 +698,10 @@
           "description": "The member Moddy may answer again"
         }
       }
+    },
+    "shades memory": {
+      "name": "memory",
+      "description": "See, delete or export what Moddy remembers about you"
     }
   },
   "choices": {

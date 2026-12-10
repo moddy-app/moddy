@@ -130,3 +130,14 @@ class FakeRedis:
     async def pexpire(self, key, ms):
         self.ttls[key] = ms / 1000
         return True
+
+
+    def __getattr__(self, name):
+        # Sorted sets (P2-06, the memory extraction queue), loaded on first use:
+        # this module counts in the Shades import budget (bench_ram.py).
+        if name.startswith(("z", "_z")):
+            from shades.eval import memredis_zset
+            fn = getattr(memredis_zset, name, None)
+            if fn is not None:
+                return fn.__get__(self)
+        raise AttributeError(name)

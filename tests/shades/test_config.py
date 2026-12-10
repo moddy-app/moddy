@@ -28,6 +28,8 @@ def test_defaults_are_paused_moddy_with_nothing_excluded():
         "delegation": {"enabled": True, "actions": "all", "approvers": "perms"},
         # P2-04 (PLAN §6.4 bis)
         "pins": {"on_own": True, "max_per_channel_day": 3},
+        # P2-06 (PLAN §9.3, §12)
+        "memory": {"guild": True, "channel": True, "export_cap": "same_shade"},
     }
     assert parse_config(None).to_storage() == default_config()
     assert parse_config({}).to_storage() == default_config()

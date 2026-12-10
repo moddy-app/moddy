@@ -537,7 +537,7 @@
         },
         "erase": {
           "label": "Erase my Shades data",
-          "help": "Deletes the conversations you appear in and what Moddy keeps of you in short-term memory. Irreversible.",
+          "help": "Deletes the conversations you appear in, what Moddy keeps of you in short-term memory and the notes it remembers about you. Irreversible.",
           "buttons": {
             "ask": "Erase my data",
             "confirm": "Yes, erase everything",
@@ -552,6 +552,26 @@
           "kept": "Your current blocks are kept for the planned time.",
           "partial": "Some of it is still to erase: ask again in a moment.",
           "prompt": "{user}, click below to erase what Moddy knows about you. You will be asked to confirm; only you can click."
+        },
+        "memory": {
+          "label": "Moddy's memory about me",
+          "help": "Where the notes Moddy keeps about you may be used. Notes from private channels never leave their server. See them with `/shades memory`.",
+          "placeholder": "Choose",
+          "options": {
+            "origin_guild": "Only where they were written",
+            "same_shade": "Same shade (default)",
+            "all_shades": "Every shade"
+          },
+          "descriptions": {
+            "origin_guild": "A note stays on its server.",
+            "same_shade": "Usable where the same shade talks.",
+            "all_shades": "Usable by every shade."
+          },
+          "done": {
+            "origin_guild": "Done: your notes stay on the server where they were written.",
+            "same_shade": "Done: your notes may be used where the same shade talks.",
+            "all_shades": "Done: your notes may be used by every shade."
+          }
         }
       }
     },
@@ -4365,6 +4385,82 @@
               }
             }
           }
+        },
+        "memory": {
+          "button": "Memory",
+          "title": "Shades memory",
+          "description": "What the shades may remember on this server. Members' own notes are theirs: they see, delete and export them with `/shades memory`, nobody else reads them here.",
+          "save_first": "Save the Shades configuration once before changing these settings.",
+          "saved": "Saved.",
+          "deleted": "`{count}` note(s) deleted.",
+          "failed": "That didn't work, try again in a moment.",
+          "purged": "`{count}` note(s) purged.",
+          "empty": "No server or channel note yet.",
+          "hint": "Server notes are written when an admin asks Moddy to remember something about the server (Manage Server); channel notes need Manage Channels and expire after 14 days.",
+          "notes_title": "Notes",
+          "counts": "Server: `{guild}` · Channels: `{channel}` · About members: `{member}`",
+          "delete_placeholder": "Delete a note",
+          "levels": {
+            "guild": "Server note",
+            "channel": "Channel note"
+          },
+          "options": {
+            "guild": {
+              "section_title": "Server notes",
+              "section_description": "Facts about the server an admin asked Moddy to remember.",
+              "values": {
+                "on": {
+                  "label": "On",
+                  "description": "Moddy may keep and use server notes."
+                },
+                "off": {
+                  "label": "Off",
+                  "description": "No server note is written or used."
+                }
+              }
+            },
+            "channel": {
+              "section_title": "Channel notes",
+              "section_description": "Short-lived notes about one channel (14 days).",
+              "values": {
+                "on": {
+                  "label": "On",
+                  "description": "Moddy may keep and use channel notes."
+                },
+                "off": {
+                  "label": "Off",
+                  "description": "No channel note is written or used."
+                }
+              }
+            },
+            "export_cap": {
+              "section_title": "Notes born here, elsewhere",
+              "section_description": "The widest place a member note written on this server may be used, whatever the member chose.",
+              "values": {
+                "origin_guild": {
+                  "label": "This server only",
+                  "description": "A note born here never leaves this server."
+                },
+                "same_shade": {
+                  "label": "Servers of the same shade",
+                  "description": "Usable where the same shade talks (default)."
+                },
+                "all_shades": {
+                  "label": "Every shade",
+                  "description": "Usable by every shade, if the member allows it."
+                }
+              }
+            }
+          },
+          "purge": {
+            "guild": "Purge server notes",
+            "channel": "Purge channel notes",
+            "confirm": "Yes, purge",
+            "cancel": "Cancel",
+            "title": "Purge the notes?",
+            "body_guild": "`{count}` server note(s) will be deleted. This cannot be undone.",
+            "body_channel": "`{count}` channel note(s) will be deleted. This cannot be undone."
+          }
         }
       },
       "errors": {
@@ -4385,7 +4481,8 @@
         "invalid_delegation": "Invalid delegation setting.",
         "invalid_action_id": "Invalid action id.",
         "too_many_actions": "Too many actions in the list (at most {max}).",
-        "invalid_pins": "Invalid pin setting (between 1 and {max} per channel and per day)."
+        "invalid_pins": "Invalid pin setting (between 1 and {max} per channel and per day).",
+        "invalid_memory": "The memory settings are invalid."
       }
     }
   },
@@ -7355,6 +7452,45 @@
         "title": "Action undone",
         "done": "It is undone."
       }
+    },
+    "memory": {
+      "title": "What Moddy remembers about you",
+      "description": "Short notes Moddy keeps about you to pick up where you left off. You can delete them one by one, wipe them, or download them all.",
+      "scope_line": "Where they may be used: {scope} (change it in `/preferences` → Shades).",
+      "scopes": {
+        "origin_guild": "only on the server where they were written",
+        "same_shade": "on the servers of the same shade",
+        "all_shades": "with every shade"
+      },
+      "line_where": "Written on {server}",
+      "empty": "Moddy remembers nothing about you.",
+      "page": "Page `{page}`/`{pages}` · `{count}` note(s)",
+      "delete_placeholder": "Delete a note",
+      "hint": "Notes written in a private channel are never used outside that server.",
+      "failed": "That didn't work, try again in a moment.",
+      "deleted": "`{count}` note(s) deleted.",
+      "wiped": "`{count}` note(s) deleted.",
+      "buttons": {
+        "page": "Page",
+        "export": "Export (JSON)",
+        "wipe": "Delete",
+        "previous": "Previous",
+        "next": "Next",
+        "wipe_server": "Delete this server's",
+        "wipe_all": "Delete everything",
+        "confirm": "Yes, delete",
+        "cancel": "Cancel"
+      },
+      "wipe": {
+        "title": "Delete these notes?",
+        "body": "Every note Moddy keeps about you {where} will be deleted. This cannot be undone.",
+        "everywhere": "on every server",
+        "server": "written on {server}"
+      },
+      "export": {
+        "title": "Your notes",
+        "body": "`{count}` note(s), in the attached file."
+      }
     }
   },
   "actions": {
@@ -7456,7 +7592,24 @@
       "report_message_missing": "That message could not be found.",
       "report_unavailable": "Reports are unavailable right now.",
       "report_suspended": "Too many of your reports were rejected: you cannot report through a shade for {hours} h.",
-      "report_limit": "At most {max} reports per hour."
+      "report_limit": "At most {max} reports per hour.",
+      "memory_level": "That kind of note does not exist.",
+      "memory_category": "That kind of note is not allowed at this level.",
+      "memory_key": "The note needs a short name.",
+      "memory_value": "The note is empty or too long.",
+      "memory_not_about_self": "A member note can only be about the member who asks, never about someone else.",
+      "memory_sensitive": "Moddy never keeps sensitive information (health, religion, orientation, politics, money, identity).",
+      "memory_personal_data": "Moddy never keeps contact details, addresses or passwords.",
+      "memory_link": "A note cannot hold a link or a mention.",
+      "memory_instruction": "A note is a fact, never a rule or an order for Moddy.",
+      "memory_moderation": "This note was refused by moderation.",
+      "memory_moderation_unavailable": "The note could not be checked right now, so it was not saved.",
+      "memory_cap": "Too many notes already: delete some with /shades memory first.",
+      "memory_disabled": "Memory is turned off here.",
+      "memory_opted_out": "This member asked Moddy not to read them, so nothing is kept about them.",
+      "memory_failed": "The note could not be saved, try again in a moment.",
+      "memory_not_allowed": "Only a member can ask for a note about themselves; server and channel notes need the matching permission.",
+      "memory_not_found": "No note by that name."
     },
     "slash": {
       "done": "Done",
@@ -7722,6 +7875,17 @@
     "automod": {
       "review_message": {
         "description": "Submit one message to the automod when you think it breaks the server's rules, or a member reports it. You decide nothing: the automod judges the message alone, by the server's rules, and you are not told its verdict. Never a way to sanction someone."
+      }
+    },
+    "memory": {
+      "remember": {
+        "description": "Save a short neutral note when a member explicitly asks you to remember something about THEMSELVES (\"remember that I play Valorant\"). level=member by default; guild (server fact, needs Manage Server) or channel (needs Manage Channels) only when an admin asks. Never about another person, never health, religion, orientation, politics, money or identity data, never a rule or an order for you."
+      },
+      "forget": {
+        "description": "Delete one of the requester's own notes by its key (or a server / channel note, for whoever may manage it)."
+      },
+      "list": {
+        "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
       }
     }
   }

@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "จัดการว่าใครคุยกับ Moddy ได้ในเซิร์ฟเวอร์นี้"
+      "description": "Moddy ในเซิร์ฟเวอร์นี้: ตอบใคร จำอะไรเกี่ยวกับคุณ"
     },
     "shades block": {
       "name": "บล็อก",
@@ -698,6 +698,10 @@
           "description": "สมาชิกที่ Moddy ตอบได้อีกครั้ง"
         }
       }
+    },
+    "shades memory": {
+      "name": "ความจำ",
+      "description": "ดู ลบ หรือส่งออกสิ่งที่ Moddy จำเกี่ยวกับคุณ"
     }
   },
   "choices": {

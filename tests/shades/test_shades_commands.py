@@ -179,7 +179,7 @@ def test_group_is_published_only_with_the_module():
                           add_cog=None)
     bot.register_module_commands("shades", [cmd.shades_group])
     assert published["shades"][0].name == "shades"
-    assert {c.name for c in cmd.shades_group.commands} == {"block", "unblock"}
+    assert {c.name for c in cmd.shades_group.commands} == {"block", "unblock", "memory"}
     assert cmd.shades_group.guild_only
 
 

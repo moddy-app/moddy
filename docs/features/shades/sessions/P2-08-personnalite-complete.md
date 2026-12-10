@@ -104,3 +104,20 @@ Schéma final de la fiche et des réglages pour l'éditeur (P2-09).
   `iterations` ; ajouter un tag de version de fiche sur le span racine
   (`services/shades_service.py::_annotate_trace`) si la fiche devient
   versionnée à part du prompt.
+
+## 11. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Relations légères** : catégorie `relation` des notes de membre (déjà
+  permise, `schema.CATEGORIES_BY_LEVEL["member"]`), clé stable (ex.
+  `relation_with_shade`) : une note par clé et par sujet, la réécrire la met
+  à jour. Ne jamais stocker un jugement sur le membre (« pénible ») : les
+  filtres d'accusation ne le voient pas toujours, la fiche de personnalité
+  doit le dire.
+- Le bloc `MEMORY` du prompt (`shades/prompt.py::context_text`) est dans la
+  couche 4 (non stable) : ne pas y mettre la fiche.

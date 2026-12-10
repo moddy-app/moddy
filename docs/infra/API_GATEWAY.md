@@ -496,7 +496,7 @@ budget.
 from gateway.llm import LLMRequest, LLMMessage, ToolSpec
 
 resp = await bot.gateway.llm.complete(LLMRequest(
-    role="turn",                       # gate | turn | summary | judge
+    role="turn",                       # gate | turn | summary | judge | memory_extract
     messages=[LLMMessage(role="system", content=prefix),
               LLMMessage(role="user", content=text)],
     tools=[ToolSpec(name="react", description="…", parameters={...})],  # JSON Schema
@@ -545,6 +545,11 @@ entry for every tier.
 - **Validation** at load: unknown role, missing tier, missing field, negative
   price, wrong schema → `CatalogError`. An invalid shipped file disables
   `bot.gateway.llm` (error logged); a test keeps the file valid.
+- **`memory_extract`** (Shades P2-06): one grouped JSON call per conversation
+  that fell asleep, small model, 400 output tokens at most
+  (`shades/memory/extract.py`). The memory embeddings do not go through the
+  LLM layer: `bot.gateway.ai.embed(model="text-embedding-3-small",
+  call_type="shades.memory_embed")`, cached 1 h in Redis by text fingerprint.
 - **Safety roles** (`moderation`, `judge`) must use the same model at every
   tier — a catalogue that degrades them is refused. They also skip the tier
   lookup at call time.

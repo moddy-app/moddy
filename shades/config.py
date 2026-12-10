@@ -1,5 +1,9 @@
 """Schema of ``guilds.data.modules.shades`` (PLAN §12) — part 1 keys + P2-01.
 
+P2-06 key: ``memory`` (``guild`` / ``channel``: server and channel notes on,
+default on; ``export_cap``: origin_guild | same_shade | all_shades, default
+same_shade), read by ``shades/memory/``.
+
 P2-04 key: ``pins`` (``on_own``: the shade may pin on its own, default on;
 ``max_per_channel_day``: 1-10, default 3), read by
 ``services/server_actions.py``.
@@ -275,6 +279,43 @@ class ShadesPins(BaseModel):
         return value
 
 
+MEMORY_VISIBILITIES = ("origin_guild", "same_shade", "all_shades")
+DEFAULT_MEMORY_EXPORT_CAP = "same_shade"
+
+
+class ShadesMemory(BaseModel):
+    """Memory switches of the server (PLAN §9.3, §12, P2-06).
+
+    ``guild`` / ``channel``: server and channel notes may be written and used.
+    ``export_cap``: the widest scope a member note born here may have
+    elsewhere (``origin_guild`` = nothing leaves this server).
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    guild: bool = True
+    channel: bool = True
+    export_cap: str = DEFAULT_MEMORY_EXPORT_CAP
+
+    @field_validator("guild", "channel", mode="before")
+    @classmethod
+    def _switch(cls, value: Any) -> bool:
+        if value is None:
+            return True
+        if not isinstance(value, bool):
+            raise _fail("invalid_memory")
+        return value
+
+    @field_validator("export_cap", mode="before")
+    @classmethod
+    def _cap(cls, value: Any) -> str:
+        if value is None:
+            return DEFAULT_MEMORY_EXPORT_CAP
+        if value not in MEMORY_VISIBILITIES:
+            raise _fail("invalid_memory")
+        return value
+
+
 def _permission_flags() -> frozenset:
     import discord  # noqa: PLC0415 - only the flag names, read lazily
     return frozenset(discord.Permissions.VALID_FLAGS)
@@ -295,6 +336,7 @@ class ShadesConfig(BaseModel):
     judge_threshold: str = DEFAULT_JUDGE_THRESHOLD
     delegation: ShadesDelegation = Field(default_factory=ShadesDelegation)
     pins: ShadesPins = Field(default_factory=ShadesPins)
+    memory: ShadesMemory = Field(default_factory=ShadesMemory)
 
     @field_validator("state", mode="before")
     @classmethod
@@ -324,7 +366,7 @@ class ShadesConfig(BaseModel):
         return value
 
     @field_validator("channels", "commanders", "confirmation", "delegation", "pins",
-                     mode="before")
+                     "memory", mode="before")
     @classmethod
     def _objects(cls, value: Any) -> Any:
         if value is None:

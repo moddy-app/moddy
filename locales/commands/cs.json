@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Spravuj, kdo může mluvit s Moddym na tomto serveru"
+      "description": "Moddy na tomto serveru: komu odpovídá, co si o tobě pamatuje"
     },
     "shades block": {
       "name": "zablokovat",
@@ -698,6 +698,10 @@
           "description": "Člen, kterému Moddy smí znovu odpovídat"
         }
       }
+    },
+    "shades memory": {
+      "name": "pamet",
+      "description": "Zobraz, smaž nebo exportuj, co si o tobě Moddy pamatuje"
     }
   },
   "choices": {

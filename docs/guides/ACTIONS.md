@@ -23,7 +23,8 @@ actions/
 `shades/native_actions.py`. Module actions live next to their service
 (P2-02): `services/reminder_actions.py`, `services/transcription_actions.py`,
 `services/translate_actions.py`, `services/ticket_actions.py`. Moderation
-(P2-05): `services/moderation_actions.py`.
+(P2-05): `services/moderation_actions.py`. Memory (P2-06):
+`shades/memory/actions.py`.
 
 ## Declaring an action
 
@@ -426,6 +427,24 @@ handlers in `services/moderation_actions_impl.py` (sanctions) and
   `tests/actions/test_automod_review.py` (isolation with a *persuadable*
   decision model: zero sanction alone or with 10 accounts),
   `shades/eval/cases/persuasion.jsonl`.
+
+## Memory (P2-06, PLAN §9)
+
+Declared in `shades/memory/actions.py` (light; handlers in
+`shades/memory/handlers.py`, parameter models in `shades/memory/params.py`
+through `LazyParams`). Module `shades`, surface `shade`, not delegable.
+
+| Action | Risk | What |
+|---|---|---|
+| `memory.remember` | LOW | One typed note: `level` (`member` default, `guild`, `channel`), `category`, `key`, `value`. A member note is always about the **requester** (no subject parameter). `guild` needs Manage Server, `channel` Manage Channels in the channel. Validation in `shades/memory/schema.py` (refusal codes `memory_<code>`, an instruction is flagged as a manipulation), a value found only in someone else's words = `foreign_param` |
+| `memory.forget` | LOW | Delete one key: the requester's own note (every server) or, with the same permissions, a server / channel note; `memory_not_found` when nothing matched |
+| `memory.list` | READ | The requester's notes usable here (scopes and confidentiality applied) plus this server's and channel's notes, at most 20 |
+
+The sleep-time extraction (`shades/memory/extract.py`) calls
+`memory.remember` with `Actor(surface="system", user_id=<author>)`: the same
+validation, moderation, caps and `action_runs` row, `source = "extraction"`,
+member notes only (`_may_write` refuses the other levels off the `shade`
+surface).
 
 ## Undo (P2-04, PLAN §7.5)
 

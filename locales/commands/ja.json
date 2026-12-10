@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "このサーバーでModdyと話せる人を管理します"
+      "description": "このサーバーのModdy：誰に返信するか、あなたについて覚えていること"
     },
     "shades block": {
       "name": "ブロック",
@@ -698,6 +698,10 @@
           "description": "Moddyが再び返信できるメンバー"
         }
       }
+    },
+    "shades memory": {
+      "name": "メモリー",
+      "description": "Moddyがあなたについて覚えていることを確認・削除・エクスポート"
     }
   },
   "choices": {

@@ -94,3 +94,28 @@ les noms de la shade ; vues persistantes.
 ## 9. Passation
 
 Questions restées ouvertes (co-propriété, galerie) ajoutées à §19.
+
+## 10. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Niveau `shade`** : prévu dans le schéma (`LEVELS`, `SUBJECT_TYPE`,
+  `MAX_PER_SUBJECT["shade"] = 100`, catégories fact / event / relation) mais
+  **refusé à l'écriture** (`WRITABLE_LEVELS`) et jamais rappelé
+  (`scopes.usable_here` → False). L'ouvrir : l'ajouter à `WRITABLE_LEVELS`
+  et à `params.Level`, définir le sujet (`subject_type="shade"`,
+  `subject_id` = id numérique de la shade ?) et la règle de rappel.
+- **`shade_id`** : chaque note porte `shade_id` (aujourd'hui toujours
+  `moddy`, `ctx.via_shade`). La portée `same_shade` compare ce champ : une
+  shade personnalisée doit avoir un id stable, jamais réutilisé.
+- **Supprimer par shade** (`/shades memory`) n'existe pas encore (une seule
+  shade) : ajouter un bouton `moddy:shades:mem:<owner>:wipe_shade:<…>` et
+  `repo.delete_user_notes(..., shade_id=)` ; la suppression d'une shade doit
+  supprimer ses notes (PLAN §9.4).
+- Plafond serveur `memory.export_cap` déjà en config ; les règles plus
+  strictes (`shade_guild_rules`) devront s'y combiner par le plus étroit
+  (`schema.narrowest`).

@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Upravljaj tko može razgovarati s Moddyjem na ovom serveru"
+      "description": "Moddy ovdje: kome odgovara, što pamti o tebi"
     },
     "shades block": {
       "name": "blokiraj",
@@ -698,6 +698,10 @@
           "description": "Član kojem Moddy ponovno smije odgovarati"
         }
       }
+    },
+    "shades memory": {
+      "name": "memorija",
+      "description": "Pogledaj, izbriši ili izvezi što Moddy pamti o tebi"
     }
   },
   "choices": {

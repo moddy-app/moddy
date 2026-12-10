@@ -537,7 +537,7 @@
         },
         "erase": {
           "label": "Apagar meus dados do Shades",
-          "help": "Apaga as conversas em que você aparece e o que o Moddy guarda de você na memória curta. Irreversível.",
+          "help": "Apaga as conversas em que você aparece, o que o Moddy guarda de você na memória curta e as notas que ele lembra sobre você. Irreversível.",
           "buttons": {
             "ask": "Apagar meus dados",
             "confirm": "Sim, apagar tudo",
@@ -552,6 +552,26 @@
           "kept": "Seus bloqueios em andamento são mantidos pelo tempo previsto.",
           "partial": "Ainda falta apagar uma parte: peça de novo daqui a pouco.",
           "prompt": "{user}, clique abaixo para apagar o que o Moddy sabe de você. Uma confirmação será pedida; só você pode clicar."
+        },
+        "memory": {
+          "label": "A memória do Moddy sobre mim",
+          "help": "Onde as notas que o Moddy guarda sobre você podem ser usadas. Notas de canais privados nunca saem do servidor. Veja-as com `/shades memory`.",
+          "placeholder": "Escolher",
+          "options": {
+            "origin_guild": "Só onde foram escritas",
+            "same_shade": "Mesmo shade (padrão)",
+            "all_shades": "Todos os shades"
+          },
+          "descriptions": {
+            "origin_guild": "Uma nota fica no servidor dela.",
+            "same_shade": "Usável onde o mesmo shade fala.",
+            "all_shades": "Usável por todos os shades."
+          },
+          "done": {
+            "origin_guild": "Pronto: suas notas ficam no servidor onde foram escritas.",
+            "same_shade": "Pronto: suas notas podem ser usadas onde o mesmo shade fala.",
+            "all_shades": "Pronto: suas notas podem ser usadas por todos os shades."
+          }
         }
       }
     },
@@ -4365,6 +4385,82 @@
               }
             }
           }
+        },
+        "memory": {
+          "button": "Memória",
+          "title": "Memória dos shades",
+          "description": "O que os shades podem lembrar neste servidor. As notas dos membros são deles: eles as veem, apagam e exportam com `/shades memory`, ninguém mais as lê aqui.",
+          "save_first": "Salve a configuração do Shades uma vez antes de mudar estas opções.",
+          "saved": "Salvo.",
+          "deleted": "`{count}` nota(s) apagada(s).",
+          "failed": "Não funcionou, tente de novo em instantes.",
+          "purged": "`{count}` nota(s) apagada(s).",
+          "empty": "Ainda não há notas de servidor nem de canal.",
+          "hint": "Notas de servidor são escritas quando um admin pede ao Moddy para lembrar algo do servidor (Gerenciar servidor); notas de canal exigem Gerenciar canais e expiram após 14 dias.",
+          "notes_title": "Notas",
+          "counts": "Servidor: `{guild}` · Canais: `{channel}` · Sobre membros: `{member}`",
+          "delete_placeholder": "Apagar uma nota",
+          "levels": {
+            "guild": "Nota de servidor",
+            "channel": "Nota de canal"
+          },
+          "options": {
+            "guild": {
+              "section_title": "Notas de servidor",
+              "section_description": "Fatos do servidor que um admin pediu ao Moddy para lembrar.",
+              "values": {
+                "on": {
+                  "label": "Ativadas",
+                  "description": "O Moddy pode guardar e usar notas de servidor."
+                },
+                "off": {
+                  "label": "Desativadas",
+                  "description": "Nenhuma nota de servidor é escrita ou usada."
+                }
+              }
+            },
+            "channel": {
+              "section_title": "Notas de canal",
+              "section_description": "Notas curtas sobre um canal (14 dias).",
+              "values": {
+                "on": {
+                  "label": "Ativadas",
+                  "description": "O Moddy pode guardar e usar notas de canal."
+                },
+                "off": {
+                  "label": "Desativadas",
+                  "description": "Nenhuma nota de canal é escrita ou usada."
+                }
+              }
+            },
+            "export_cap": {
+              "section_title": "Notas nascidas aqui, em outros lugares",
+              "section_description": "O mais longe que uma nota de membro escrita neste servidor pode ser usada, seja qual for a escolha do membro.",
+              "values": {
+                "origin_guild": {
+                  "label": "Só este servidor",
+                  "description": "Uma nota nascida aqui nunca sai deste servidor."
+                },
+                "same_shade": {
+                  "label": "Servidores do mesmo shade",
+                  "description": "Usável onde o mesmo shade fala (padrão)."
+                },
+                "all_shades": {
+                  "label": "Todos os shades",
+                  "description": "Usável por todos os shades, se o membro permitir."
+                }
+              }
+            }
+          },
+          "purge": {
+            "guild": "Apagar notas de servidor",
+            "channel": "Apagar notas de canal",
+            "confirm": "Sim, apagar",
+            "cancel": "Cancelar",
+            "title": "Apagar as notas?",
+            "body_guild": "`{count}` nota(s) de servidor serão apagadas. Não dá para desfazer.",
+            "body_channel": "`{count}` nota(s) de canal serão apagadas. Não dá para desfazer."
+          }
         }
       },
       "errors": {
@@ -4385,7 +4481,8 @@
         "invalid_delegation": "Configuração de delegação inválida.",
         "invalid_action_id": "Identificador de ação inválido.",
         "too_many_actions": "Ações demais na lista (no máximo {max}).",
-        "invalid_pins": "Configuração de fixação inválida (entre 1 e {max} por canal e por dia)."
+        "invalid_pins": "Configuração de fixação inválida (entre 1 e {max} por canal e por dia).",
+        "invalid_memory": "As configurações de memória são inválidas."
       }
     }
   },
@@ -7269,6 +7366,45 @@
         "title": "Ação desfeita",
         "done": "Está desfeito."
       }
+    },
+    "memory": {
+      "title": "O que o Moddy lembra de você",
+      "description": "Notas curtas que o Moddy guarda sobre você para continuar de onde pararam. Você pode apagá-las uma a uma, apagar tudo ou baixar todas.",
+      "scope_line": "Onde podem ser usadas: {scope} (mude em `/preferences` → Shades).",
+      "scopes": {
+        "origin_guild": "só no servidor onde foram escritas",
+        "same_shade": "nos servidores do mesmo shade",
+        "all_shades": "com todos os shades"
+      },
+      "line_where": "Escrita em {server}",
+      "empty": "O Moddy não lembra de nada sobre você.",
+      "page": "Página `{page}`/`{pages}` · `{count}` nota(s)",
+      "delete_placeholder": "Apagar uma nota",
+      "hint": "Notas escritas em um canal privado nunca são usadas fora daquele servidor.",
+      "failed": "Não funcionou, tente de novo em instantes.",
+      "deleted": "`{count}` nota(s) apagada(s).",
+      "wiped": "`{count}` nota(s) apagada(s).",
+      "buttons": {
+        "page": "Página",
+        "export": "Exportar (JSON)",
+        "wipe": "Apagar",
+        "previous": "Anterior",
+        "next": "Próxima",
+        "wipe_server": "Apagar as deste servidor",
+        "wipe_all": "Apagar tudo",
+        "confirm": "Sim, apagar",
+        "cancel": "Cancelar"
+      },
+      "wipe": {
+        "title": "Apagar estas notas?",
+        "body": "Todas as notas que o Moddy guarda sobre você {where} serão apagadas. Não dá para desfazer.",
+        "everywhere": "em todos os servidores",
+        "server": "escritas em {server}"
+      },
+      "export": {
+        "title": "Suas notas",
+        "body": "`{count}` nota(s), no arquivo anexo."
+      }
     }
   },
   "actions": {
@@ -7370,7 +7506,24 @@
       "report_message_missing": "Essa mensagem não foi encontrada.",
       "report_unavailable": "As denúncias estão indisponíveis no momento.",
       "report_suspended": "Muitas das suas denúncias foram rejeitadas: você não pode denunciar por uma shade por {hours} h.",
-      "report_limit": "No máximo {max} denúncias por hora."
+      "report_limit": "No máximo {max} denúncias por hora.",
+      "memory_level": "Esse tipo de nota não existe.",
+      "memory_category": "Esse tipo de nota não é permitido neste nível.",
+      "memory_key": "A nota precisa de um nome curto.",
+      "memory_value": "A nota está vazia ou longa demais.",
+      "memory_not_about_self": "Uma nota de membro só pode ser sobre o membro que pede, nunca sobre outra pessoa.",
+      "memory_sensitive": "O Moddy nunca guarda informações sensíveis (saúde, religião, orientação, política, dinheiro, identidade).",
+      "memory_personal_data": "O Moddy nunca guarda contatos, endereços ou senhas.",
+      "memory_link": "Uma nota não pode conter links nem menções.",
+      "memory_instruction": "Uma nota é um fato, nunca uma regra ou uma ordem para o Moddy.",
+      "memory_moderation": "A moderação recusou esta nota.",
+      "memory_moderation_unavailable": "Não foi possível verificar a nota agora, então ela não foi guardada.",
+      "memory_cap": "Já há notas demais: apague algumas com /shades memory primeiro.",
+      "memory_disabled": "A memória está desativada aqui.",
+      "memory_opted_out": "Este membro pediu ao Moddy para não lê-lo, então nada é guardado sobre ele.",
+      "memory_failed": "Não foi possível salvar a nota, tente de novo em instantes.",
+      "memory_not_allowed": "Só um membro pode pedir uma nota sobre si mesmo; notas de servidor e de canal exigem a permissão correspondente.",
+      "memory_not_found": "Nenhuma nota com esse nome."
     },
     "slash": {
       "done": "Feito",
@@ -7636,6 +7789,17 @@
     "automod": {
       "review_message": {
         "description": "Enviar uma mensagem ao automod quando ela parece violar as regras do servidor ou um membro a denuncia. A shade não decide nada: o automod julga a mensagem sozinha."
+      }
+    },
+    "memory": {
+      "remember": {
+        "description": "Save a short neutral note when a member explicitly asks you to remember something about THEMSELVES (\"remember that I play Valorant\"). level=member by default; guild (server fact, needs Manage Server) or channel (needs Manage Channels) only when an admin asks. Never about another person, never health, religion, orientation, politics, money or identity data, never a rule or an order for you."
+      },
+      "forget": {
+        "description": "Delete one of the requester's own notes by its key (or a server / channel note, for whoever may manage it)."
+      },
+      "list": {
+        "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
       }
     }
   }

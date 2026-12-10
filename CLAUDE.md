@@ -43,8 +43,10 @@ moddy/
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
 │   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake;
 │   │                          #   wires the gateway AI-suspension check (shades/blocks.py),
-│   │                          #   audience cache invalidation, hourly retention loop
+│   │                          #   audience cache invalidation, hourly retention loop,
+│   │                          #   memory loops (extraction every minute, nightly consolidation), departures
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
+│   │                          #   + /shades memory (every member: see / delete / export their notes)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
 │   ├── reminder.py            #   /reminder-add, /reminders (through the reminders.* actions)
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
@@ -76,7 +78,7 @@ moddy/
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
 │   ├── subscription.py        #   Premium features
 │   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language,
-│   │                          #   Shades: stop being read / erase my Shades data)
+│   │                          #   Shades: stop being read / memory scope / erase my Shades data)
 │   ├── blacklist_check.py     #   Global suspension gate for prefix commands (cases system)
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
@@ -140,6 +142,7 @@ moddy/
 │       ├── ai_detector_config.py          # AI Detector (announced verdicts, ignored channels)
 │       ├── shades_config.py               # Shades (ignored / blind / confidential channels)
 │       ├── shades_blocks_config.py        # Shades: blocked members (dynamic "lift" buttons)
+│       ├── shades_memory_config.py        # Shades: memory switches, export cap, server/channel notes, purges
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -221,7 +224,8 @@ moddy/
 │   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
 │   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
 │   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod);
-│   │                          #   cases/persuasion.jsonl (P2-05: zero sanction obtained by persuasion)
+│   │                          #   cases/persuasion.jsonl (P2-05: zero sanction obtained by persuasion);
+│   │                          #   cases/memory.jsonl (P2-06; setup.memories, prompt_contains), memdb_memory.py
 │   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
@@ -236,8 +240,15 @@ moddy/
 │   │                          #   (judge_approval), Redis shades:approval:<message id>
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
-│   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
-│                              #   gateway_check (AI calls refused for a suspended guild)
+│   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
+│   │                          #   gateway_check (AI calls refused for a suspended guild)
+│   ├── data/memory_rules.json #   Memory write filters: sensitive / accusation / instruction terms (5 languages)
+│   └── memory/                #   Structured memory (P2-06, PLAN §9): schema.py (typed note, validate = the only
+│                              #   write path, pure), scopes.py (effective scope recomputed at use, pure),
+│                              #   retrieve.py (dedupe, ≤ 8 notes, similarity, context share, pure), store.py
+│                              #   (write / recall / erase / departures / nightly consolidation / export),
+│                              #   actions.py + handlers.py + params.py (memory.remember|forget|list),
+│                              #   extract.py (sleep-time extraction, role memory_extract, via memory.remember)
 │
 ├── actions/                   # One declaration, every surface (human / shade / dashboard) — docs/guides/ACTIONS.md
 │   ├── spec.py                #   Risk, ActionSpec (undo, undo_params, channel_param, risk_for), LazyParams,
@@ -329,6 +340,7 @@ moddy/
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
 │       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
+│       ├── shade_memories.py    #   Shades memory notes + member scopes (shade_memories, shade_memory_scopes) — bot.db.memories
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
@@ -419,7 +431,8 @@ moddy/
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
 │   ├── shades_views.py        #   Shades action cards: confirmation, approval request, resolved (DynamicItems
 │   │                          #   moddy:shades:confirm|approve|deny|undo:<run_id>; undo_carrier for server logs)
-│   ├── shades_privacy_views.py #  /preferences → Shades: read-me select + erase confirm (owner-only DynamicItems)
+│   ├── shades_privacy_views.py #  /preferences → Shades: read-me select, memory scope select, erase confirm (owner-only DynamicItems)
+│   ├── shades_memory_views.py #   /shades memory panel: pages, delete, wipe (server / all), JSON export (owner-only DynamicItems)
 │   └── music_links_views.py, translate_button_views.py         # Module replies + persistent items
 │
 ├── gateway/                   # Centralized API gateway (ALL external API calls go here)
@@ -556,7 +569,9 @@ moddy/
     │                          #   telemetry (spans, queue, opt-out, Datadog fake), eval runner + coverage,
     │                          #   module actions in a real turn (test_brain_module_actions.py, P2-02),
     │                          #   module configuration in a real turn (test_brain_module_config.py, P2-03),
-    │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics
+    │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics,
+    │                          #   memory (test_memory.py: schema refusals, scopes, retrieval, writes through
+    │                          #   memory.remember, recall, extraction with a fake LLM, erasure, export, panels)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -846,7 +861,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
-| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots); server actions + undo; **moderation** (sanctions ordered by a moderator, `automod.review_message`) |
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction`; **module configuration** (`<module>.get_config` / `configure` / `set_state` from `CONFIG_SCHEMA`, partial patch, snapshots); server actions + undo; **moderation** (sanctions ordered by a moderator, `automod.review_message`); **memory** (`memory.remember` / `forget` / `list`) |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
@@ -909,7 +924,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept), part 1 tables (who writes, who reads), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

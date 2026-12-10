@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Gestionează cine poate vorbi cu Moddy pe acest server"
+      "description": "Moddy aici: cui răspunde, ce își amintește despre tine"
     },
     "shades block": {
       "name": "blochează",
@@ -698,6 +698,10 @@
           "description": "Membrul căruia Moddy îi poate răspunde din nou"
         }
       }
+    },
+    "shades memory": {
+      "name": "memorie",
+      "description": "Vezi, șterge sau exportă ce își amintește Moddy despre tine"
     }
   },
   "choices": {

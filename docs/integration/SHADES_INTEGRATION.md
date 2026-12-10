@@ -63,6 +63,11 @@ the bot like any module config (`docs/guides/MODULE_SYSTEM.md` § 3 bis).
     "on_own": true,                  // false = only when someone asks
     "max_per_channel_day": 3         // 1..10, per channel and per UTC day
   },
+  "memory": {                        // P2-06: structured memory (PLAN §9, §12)
+    "guild": true,                   // server notes written / used
+    "channel": true,                 // channel notes written / used
+    "export_cap": "same_shade"       // origin_guild | same_shade | all_shades: the widest
+  },                                 //   scope a member note born here may have elsewhere
   "app": "…"                         // ownership key, absent = Moddy (never a mini-bot here)
 }
 ```
@@ -85,7 +90,7 @@ Rules (validated by `shades/config.py::ShadesConfig`):
   `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`,
   and since P2-01 `invalid_confirmation_mode`, `invalid_action_id`,
   `too_many_actions`, `invalid_judge_threshold`, `invalid_delegation`, and
-  since P2-04 `invalid_pins`.
+  since P2-04 `invalid_pins`, and since P2-06 `invalid_memory`.
 - `confirmation`, `judge_threshold` and `delegation` only affect what a
   **shade** does; a moderator's own slash command is never confirmed.
   `/config` → Shades exposes `confirmation.mode`, `judge_threshold` and
@@ -100,8 +105,10 @@ Channel lists:
 | `blind` | As `ignored`, **and** never a source of anything: context, search, memory, summaries. |
 | `confidential` | The shade may talk there; nothing said there leaves the channel. |
 
-A thread follows its parent channel. In part 1 (no search, no memory),
-`ignored` and `blind` behave the same; both are kept for part 2.
+A thread follows its parent channel. `blind` differs from `ignored` since
+P2-06: no memory note is ever written from a blind channel, and a note from
+another server whose origin channel became blind (or confidential) is not
+used any more.
 
 `commanders.mode = "roles"` is stored but its exact meaning is an open
 question (PLAN §19, question 3); nothing reads it in P1-02.
@@ -153,6 +160,35 @@ Show the snapshot to moderators only (it holds the module's config, e.g. the
 welcome text).
 The dashboard may show these rows but must not resolve them: the bot re-runs
 the Guard for whoever approves, and the card in Discord is the only way in.
+
+**Memory (P2-06, PLAN §9).** Two tables, written by the bot only (the
+member side goes through `/shades memory` and `/preferences`, the admin side
+through `/config` → Shades → Memory):
+
+- `shade_memories` — one typed note per row, the PLAN §9.2 columns: `id`
+  (`mem_` + 24 hex), `level` (`member | guild | channel | shade`; `shade` not
+  written before P2-09), `subject_type` (`user | guild | channel | shade`) +
+  `subject_id`, `category`, `key` (normalised snake case, ≤ 48), `value`
+  (≤ 200), `confidence`, origin (`guild_id`, `channel_id`, `shade_id`,
+  `message_id`, `public_channel`), `visibility` (computed at write: the
+  narrowest of the member's scope, the server's `export_cap`, and
+  `origin_guild` for a non-public channel — **recomputed at use**, never
+  trust it alone), `author_id` (who asked; NULL after their erasure),
+  `source` (`action | extraction`), `embedding` (float32 BYTEA, never
+  shown), `created_at`, `updated_at`, `expires_at`. Unique on
+  `(level, subject_type, subject_id, guild_id, key)`: writing the same key
+  updates the note.
+- `shade_memory_scopes` — `user_id` PK, `scope`
+  (`origin_guild | same_shade | all_shades`), `updated_at`. No row = the
+  default `same_shade`.
+
+A dashboard may **read** a member's own notes (same shape as the JSON
+export: `shades.memory.schema.Note.export`) and a server's `guild` /
+`channel` notes for its admins, never a member's notes for an admin. Writes
+and deletions go through the bot (validation, moderation, caps, the Redis
+embedding cache). The erasure of `/preferences` deletes every note about the
+member, their scope row, and clears `author_id` on the server notes they
+wrote.
 
 **Moderation (P2-05).** `action_runs` also holds `moderation.warn|timeout|
 kick|ban|unban` (a moderator's order, judged, `kick`/`ban` always
@@ -216,7 +252,10 @@ conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
 (pins on its own, 2 days) and `shades:mass_mentions:{guild}:{channel}:{YYYYMMDD}`
 (mass mentions by a shade, 2 days); since P2-05 `shades:report:*` (reports
 to the automod: per-message review state and reporters, per-member rate,
-rejections, suspension — `docs/integration/REDIS_COMMUNICATION.md`). The ring and the conversations hold
+rejections, suspension — `docs/integration/REDIS_COMMUNICATION.md`); since
+P2-06 `shades:mem:extract` (sorted set of conversations to extract once
+asleep), `shades:mem:done:{conversation_id}` (turn count already extracted,
+3 days) and `shades:mem:emb:{sha256[:32]}` (embedding cache, 1 h). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05
@@ -247,4 +286,7 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P2-01 | `action_runs` pending statuses + delegation columns; `confirmation`, `judge_threshold`, `delegation` keys (done) |
 | P2-02 | Module actions (reminders, translation, transcription, tickets): human commands now write `action_runs` rows too (`surface` `slash` / `button`); `private_content` actions store text lengths only; `guild_id` NULL for a DM run (done) |
 | P2-03 | `<module>.get_config` / `configure` / `set_state` for 8 modules; `action_runs.snapshot` column (before / after); server log `shades.module_configured` (done) |
-| P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |
+| P2-04 | Server actions + undo (`action_runs.undo_of`) (done) |
+| P2-05 | Moderation actions, `automod.review_message`, `shades:report:*` (done) |
+| P2-06 | `shade_memories`, `shade_memory_scopes`, the `memory` config key, `shades:mem:*` (done) |
+| P2-xx | `shades`, `shade_deployments`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

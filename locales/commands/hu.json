@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Kezeld, ki beszélhet Moddyval ezen a szerveren"
+      "description": "Moddy itt: kinek válaszol, mire emlékszik rólad"
     },
     "shades block": {
       "name": "letiltás",
@@ -698,6 +698,10 @@
           "description": "A tag, akinek Moddy újra válaszolhat"
         }
       }
+    },
+    "shades memory": {
+      "name": "memoria",
+      "description": "Nézd meg, töröld vagy exportáld, mire emlékszik rólad Moddy"
     }
   },
   "choices": {

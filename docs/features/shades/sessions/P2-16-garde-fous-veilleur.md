@@ -152,3 +152,18 @@ Aucune session ne dépend directement de P2-05 ; celle-ci est la plus proche
   `@action(..., delegable=False)` — refus simple, jamais de demande
   d'autorisation, jamais proposée à qui n'a pas les droits.
 
+## 12. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Branchement « écriture en mémoire »** (§8.9) : le point d'entrée unique
+  est `shades/memory/store.py::write`, après `validate()` et avant la
+  modération (`_moderate`, fail-closed, `feature="shades.memory_write"`).
+  Le veilleur s'y insère comme un refus de plus (code `memory_guard` à
+  ajouter dans `actions.reasons`), en mode observation d'abord.
+- L'extraction (`shades/memory/extract.py`) passe par la même action : un
+  seul branchement couvre les deux chemins.

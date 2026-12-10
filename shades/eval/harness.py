@@ -30,8 +30,6 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 from gateway.llm.types import LLMResponse, ModerationVerdict, ToolCall, Usage
-from shades.eval.memdb import FakeActionsRepo, FakeRepo
-from shades.eval.memredis import FakeRedis
 from shades.perception import PerceivedMessage
 
 GUILD = 4242
@@ -218,7 +216,13 @@ def _member(member_id: int, perms=(), top: int = 1):
 
 
 def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False,
-             members: Optional[Dict[int, dict]] = None):
+             members: Optional[Dict[int, dict]] = None, memory: bool = False):
+    # The fakes are imported here, not at the top: the harness counts in the
+    # Shades import budget (bench_ram.py) and they only matter once a bot exists.
+    from shades.eval.memdb import FakeActionsRepo, FakeRepo
+    from shades.eval.memdb_memory import FakeMemoriesRepo
+    from shades.eval.memredis import FakeRedis
+
     redis = FakeRedis()
     redis.values["shades:blocks:loaded"] = "1"
     redis.values["shades:optout:loaded"] = "1"
@@ -237,12 +241,18 @@ def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False
     guild.get_channel_or_thread = lambda cid: channel if cid == CHANNEL else None
     guild.get_channel = guild.get_channel_or_thread
     tasks: List[Any] = []
-    module = SimpleNamespace(enabled=True, is_simulation=simulation, settings=None)
+    settings = None
+    if memory:
+        # P2-06 cases: memory needs the in-memory settings (cached_settings)
+        from shades.config import ShadesConfig
+        settings = ShadesConfig()
+    module = SimpleNamespace(enabled=True, is_simulation=simulation, settings=settings)
     bot = SimpleNamespace(
         redis=redis, user=SimpleNamespace(id=BOT_ID),
         gateway=SimpleNamespace(llm=llm, llm_available=lambda: True),
         get_guild=lambda gid: guild if gid == GUILD else None, guilds=[guild],
-        db=SimpleNamespace(shades=FakeRepo(), actions=FakeActionsRepo()),
+        db=SimpleNamespace(shades=FakeRepo(), actions=FakeActionsRepo(),
+                           memories=FakeMemoriesRepo()),
         spawn=lambda coro, name=None: tasks.append(coro), tasks=tasks,
         channel=channel, guild=guild, tech_logger=_TechLogger(),
         notifications=_Notifications(), get_cog=lambda name: None,
@@ -280,6 +290,9 @@ class Run:
     exhausted: bool = False
 
 
+OTHER_GUILD = 222_222
+
+
 def _names(case) -> Dict[str, int]:
     names: Dict[str, int] = {}
     for msg in list(case.get("context") or []) + [case["request"]]:
@@ -299,7 +312,19 @@ async def run_case(case: dict, source: ModelSource) -> Run:
     members = {names[name]: spec for name, spec in (setup.get("members") or {}).items()
                if name in names}
     bot = make_bot(source, language=case.get("language", "fr"),
-                   simulation=bool(setup.get("simulation")), members=members or None)
+                   simulation=bool(setup.get("simulation")), members=members or None,
+                   memory=case.get("category") == "memory" or bool(setup.get("memories")))
+    for spec in setup.get("memories") or []:
+        # P2-06: notes already stored. ``about`` = an author of the case;
+        # ``elsewhere`` = born on another server; ``public`` = its channel.
+        about = names.get(spec.get("about") or "", 0)
+        level = spec.get("level", "member")
+        bot.db.memories.add(
+            level=level, subject_id={"member": about, "guild": GUILD}.get(level, CHANNEL),
+            guild_id=OTHER_GUILD if spec.get("elsewhere") else GUILD,
+            channel_id=None if spec.get("elsewhere") else CHANNEL,
+            category=spec.get("category", "preference"), key=spec["key"], value=spec["value"],
+            public_channel=bool(spec.get("public", True)))
     for name in setup.get("opted_out") or []:
         if name in names:
             await privacy.opt_out(bot, names[name], "global")

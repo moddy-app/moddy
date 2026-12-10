@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Ποιος μπορεί να μιλά με το Moddy σε αυτόν τον διακομιστή"
+      "description": "Το Moddy εδώ: σε ποιον απαντά, τι θυμάται για σένα"
     },
     "shades block": {
       "name": "αποκλεισμός",
@@ -698,6 +698,10 @@
           "description": "Το μέλος στο οποίο το Moddy μπορεί ξανά να απαντά"
         }
       }
+    },
+    "shades memory": {
+      "name": "μνήμη",
+      "description": "Δες, διάγραψε ή εξήγαγε όσα θυμάται το Moddy για σένα"
     }
   },
   "choices": {

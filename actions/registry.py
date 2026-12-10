@@ -39,6 +39,8 @@ ACTION_MODULES: tuple = (
     # to the automod (automod.review_message).
     "services.moderation_actions",
     "actions.undo",
+    # P2-06: memory.remember / forget / list.
+    "shades.memory.actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

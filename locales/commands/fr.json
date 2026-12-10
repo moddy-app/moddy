@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Gérer qui peut parler avec Moddy sur ce serveur"
+      "description": "Moddy sur ce serveur : à qui il répond, ce qu'il retient de toi"
     },
     "shades block": {
       "name": "bloquer",
@@ -698,6 +698,10 @@
           "description": "Le membre à qui Moddy peut de nouveau répondre"
         }
       }
+    },
+    "shades memory": {
+      "name": "mémoire",
+      "description": "Voir, supprimer ou exporter ce que Moddy retient de toi"
     }
   },
   "choices": {

@@ -86,3 +86,18 @@ rendu + tableau.
 ## 9. Passation
 
 Volume d'archives par jour ; coût de l'effacement dans les archives.
+
+## 10. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Archives et mémoire** : les notes ne sont pas archivées (exclu par la
+  fiche) ; l'effacement des archives doit s'ajouter à côté de l'eraser
+  `memory` (`register_eraser("archives", ...)`), sans le remplacer.
+- Une note garde `message_id` (le message d'origine) : si l'archive le
+  conserve, l'export JSON du membre (`store.export`) pourrait y renvoyer ;
+  ne pas exposer l'archive d'un salon privé par ce biais.

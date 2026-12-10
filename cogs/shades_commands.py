@@ -1,11 +1,13 @@
-"""``/shades block|unblock`` — a server blocks a member from its shade (PLAN §8.7 a).
+"""``/shades block|unblock|memory`` — blocks (PLAN §8.7 a) and the member's memory (§9.4).
 
 Published only where the ``shades`` module is enabled
 (:meth:`ModdyBot.register_module_commands`), and answering "unavailable"
 outside the test servers (``shades.is_available``). Who may use it: the
 member needs the config's ``block_permission`` (default
-``moderate_members``), checked here on every call; the group's
-``default_permissions`` only hides it from the others.
+``moderate_members``) for block / unblock, checked here on every call.
+``/shades memory`` is for every member (what the shades remember about
+them, P2-06), so the group carries no ``default_permissions`` any more:
+block / unblock were always checked in code, never by Discord.
 
 A server can never lift a block posed by the Moddy team (``shades/blocks.py``).
 Every block / unblock goes to the server logs (category ``shades``).
@@ -34,9 +36,8 @@ MAX_BLOCK_S = 365 * 86400
 
 shades_group = app_commands.Group(
     name="shades",
-    description="Manage who can talk with Moddy on this server",
+    description="Moddy on this server: who it answers, what it remembers about you",
     guild_only=True,
-    default_permissions=discord.Permissions(moderate_members=True),
 )
 
 
@@ -180,6 +181,24 @@ async def shades_unblock(interaction: discord.Interaction, member: discord.User)
         view = create_error_message(t("shades.commands.unblock.error_title", locale=locale),
                                     t("shades.commands.unblock.not_blocked", locale=locale,
                                       user=member.mention))
+    await interaction.followup.send(view=view, ephemeral=True)
+
+
+@shades_group.command(name="memory", description="See, delete or export what Moddy remembers about you")
+async def shades_memory(interaction: discord.Interaction):
+    from utils.i18n import i18n
+    from utils.shades_memory_views import MemoryView
+
+    locale = i18n.get_user_locale(interaction)
+    guild = interaction.guild
+    if guild is None or not is_available(guild.id):
+        await interaction.response.send_message(view=create_error_message(
+            t("shades.commands.unavailable.title", locale=locale),
+            t("shades.commands.unavailable.text", locale=locale)), ephemeral=True)
+        return
+    await interaction.response.defer(ephemeral=True)
+    view = await MemoryView.build(interaction.client, interaction.user.id, locale,
+                                  guild_id=guild.id)
     await interaction.followup.send(view=view, ephemeral=True)
 
 

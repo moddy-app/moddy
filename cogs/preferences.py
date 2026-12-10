@@ -318,7 +318,8 @@ class PreferencesView(BaseView):
 
     def __init__(self, bot=None, user_id: Optional[int] = None, locale: str = "en-US",
                  user_data: Optional[dict] = None, page: str = "home", *,
-                 guild_id: int = 0, shades_scopes=None, note: Optional[str] = None):
+                 guild_id: int = 0, shades_scopes=None, note: Optional[str] = None,
+                 memory_scope: Optional[str] = "same_shade"):
         super().__init__()  # timeout=None
         self.bot = bot
         self.user_id = user_id
@@ -327,6 +328,7 @@ class PreferencesView(BaseView):
         self.current_page = page
         self.guild_id = guild_id or 0
         self.shades_scopes = shades_scopes
+        self.memory_scope = memory_scope
         self.note = note
 
         self._build_view()
@@ -337,11 +339,14 @@ class PreferencesView(BaseView):
                     note: Optional[str] = None) -> "PreferencesView":
         """The view, with the Shades opt-out scopes read when the page needs them."""
         scopes = None
+        memory_scope = "same_shade"
         if page == "shades":
             from shades import privacy
+            from shades.memory import store as memory_store
             scopes = await privacy.scopes(bot, user_id)
+            memory_scope = await memory_store.get_scope(bot, user_id)  # None = unreadable
         return cls(bot, user_id, locale, user_data, page=page, guild_id=guild_id,
-                   shades_scopes=scopes, note=note)
+                   shades_scopes=scopes, note=note, memory_scope=memory_scope)
 
     def _build_view(self):
         # Clear existing items
@@ -447,7 +452,7 @@ class PreferencesView(BaseView):
         else:
             shades_views.add_shades_page(container, owner_id=owner, guild_id=self.guild_id,
                                          locale=self.locale, scopes=self.shades_scopes,
-                                         note=self.note)
+                                         note=self.note, memory_scope=self.memory_scope)
             container.add_item(Separator(spacing=SeparatorSpacing.small))
             back_row = discord.ui.ActionRow()
             back_row.add_item(PreferencesManageButton("back", owner, locale=self.locale))

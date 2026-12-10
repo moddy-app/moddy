@@ -537,7 +537,7 @@
         },
         "erase": {
           "label": "Meine Shades-Daten löschen",
-          "help": "Löscht die Gespräche, in denen du vorkommst, und was Moddy kurzfristig von dir speichert. Unwiderruflich.",
+          "help": "Löscht die Gespräche, in denen du vorkommst, was Moddy kurzfristig von dir speichert und die Notizen, die es sich über dich merkt. Unwiderruflich.",
           "buttons": {
             "ask": "Meine Daten löschen",
             "confirm": "Ja, alles löschen",
@@ -552,6 +552,26 @@
           "kept": "Deine laufenden Sperren bleiben für die vorgesehene Zeit bestehen.",
           "partial": "Ein Teil ist noch zu löschen: frag gleich noch einmal.",
           "prompt": "{user}, klicke unten, um zu löschen, was Moddy über dich weiß. Du wirst um Bestätigung gebeten; nur du kannst klicken."
+        },
+        "memory": {
+          "label": "Moddys Gedächtnis über mich",
+          "help": "Wo die Notizen, die Moddy über dich behält, genutzt werden dürfen. Notizen aus privaten Kanälen verlassen ihren Server nie. Sieh sie dir mit `/shades memory` an.",
+          "placeholder": "Auswählen",
+          "options": {
+            "origin_guild": "Nur dort, wo sie geschrieben wurden",
+            "same_shade": "Derselbe Shade (Standard)",
+            "all_shades": "Alle Shades"
+          },
+          "descriptions": {
+            "origin_guild": "Eine Notiz bleibt auf ihrem Server.",
+            "same_shade": "Nutzbar, wo derselbe Shade spricht.",
+            "all_shades": "Nutzbar für alle Shades."
+          },
+          "done": {
+            "origin_guild": "Erledigt: deine Notizen bleiben auf dem Server, auf dem sie geschrieben wurden.",
+            "same_shade": "Erledigt: deine Notizen dürfen genutzt werden, wo derselbe Shade spricht.",
+            "all_shades": "Erledigt: deine Notizen dürfen von allen Shades genutzt werden."
+          }
         }
       }
     },
@@ -4365,6 +4385,82 @@
               }
             }
           }
+        },
+        "memory": {
+          "button": "Gedächtnis",
+          "title": "Gedächtnis der Shades",
+          "description": "Was sich die Shades auf diesem Server merken dürfen. Die Notizen der Mitglieder gehören ihnen: sie sehen, löschen und exportieren sie mit `/shades memory`, niemand sonst liest sie hier.",
+          "save_first": "Speichere die Shades-Konfiguration einmal, bevor du diese Einstellungen änderst.",
+          "saved": "Gespeichert.",
+          "deleted": "`{count}` Notiz(en) gelöscht.",
+          "failed": "Das hat nicht geklappt, versuch es gleich noch einmal.",
+          "purged": "`{count}` Notiz(en) entfernt.",
+          "empty": "Noch keine Server- oder Kanalnotiz.",
+          "hint": "Servernotizen entstehen, wenn ein Admin Moddy bittet, sich etwas über den Server zu merken (Server verwalten); Kanalnotizen brauchen Kanäle verwalten und laufen nach 14 Tagen ab.",
+          "notes_title": "Notizen",
+          "counts": "Server: `{guild}` · Kanäle: `{channel}` · Über Mitglieder: `{member}`",
+          "delete_placeholder": "Eine Notiz löschen",
+          "levels": {
+            "guild": "Servernotiz",
+            "channel": "Kanalnotiz"
+          },
+          "options": {
+            "guild": {
+              "section_title": "Servernotizen",
+              "section_description": "Fakten über den Server, die sich Moddy auf Wunsch eines Admins merkt.",
+              "values": {
+                "on": {
+                  "label": "An",
+                  "description": "Moddy darf Servernotizen speichern und nutzen."
+                },
+                "off": {
+                  "label": "Aus",
+                  "description": "Keine Servernotiz wird geschrieben oder genutzt."
+                }
+              }
+            },
+            "channel": {
+              "section_title": "Kanalnotizen",
+              "section_description": "Kurzlebige Notizen zu einem Kanal (14 Tage).",
+              "values": {
+                "on": {
+                  "label": "An",
+                  "description": "Moddy darf Kanalnotizen speichern und nutzen."
+                },
+                "off": {
+                  "label": "Aus",
+                  "description": "Keine Kanalnotiz wird geschrieben oder genutzt."
+                }
+              }
+            },
+            "export_cap": {
+              "section_title": "Hier entstandene Notizen, anderswo",
+              "section_description": "Wie weit eine auf diesem Server geschriebene Mitgliedsnotiz höchstens genutzt werden darf, egal was das Mitglied wählt.",
+              "values": {
+                "origin_guild": {
+                  "label": "Nur dieser Server",
+                  "description": "Eine hier entstandene Notiz verlässt diesen Server nie."
+                },
+                "same_shade": {
+                  "label": "Server desselben Shades",
+                  "description": "Nutzbar, wo derselbe Shade spricht (Standard)."
+                },
+                "all_shades": {
+                  "label": "Alle Shades",
+                  "description": "Nutzbar für alle Shades, wenn das Mitglied es erlaubt."
+                }
+              }
+            }
+          },
+          "purge": {
+            "guild": "Servernotizen entfernen",
+            "channel": "Kanalnotizen entfernen",
+            "confirm": "Ja, entfernen",
+            "cancel": "Abbrechen",
+            "title": "Notizen entfernen?",
+            "body_guild": "`{count}` Servernotiz(en) werden gelöscht. Das lässt sich nicht rückgängig machen.",
+            "body_channel": "`{count}` Kanalnotiz(en) werden gelöscht. Das lässt sich nicht rückgängig machen."
+          }
         }
       },
       "errors": {
@@ -4385,7 +4481,8 @@
         "invalid_delegation": "Ungültige Delegationseinstellung.",
         "invalid_action_id": "Ungültige Aktions-ID.",
         "too_many_actions": "Zu viele Aktionen in der Liste (höchstens {max}).",
-        "invalid_pins": "Ungültige Anheft-Einstellung (zwischen 1 und {max} pro Kanal und Tag)."
+        "invalid_pins": "Ungültige Anheft-Einstellung (zwischen 1 und {max} pro Kanal und Tag).",
+        "invalid_memory": "Die Gedächtnis-Einstellungen sind ungültig."
       }
     }
   },
@@ -7269,6 +7366,45 @@
         "title": "Aktion rückgängig gemacht",
         "done": "Es ist rückgängig gemacht."
       }
+    },
+    "memory": {
+      "title": "Was sich Moddy über dich merkt",
+      "description": "Kurze Notizen, die Moddy über dich behält, um dort weiterzumachen, wo ihr aufgehört habt. Du kannst sie einzeln löschen, alle löschen oder alle herunterladen.",
+      "scope_line": "Wo sie genutzt werden dürfen: {scope} (änderbar in `/preferences` → Shades).",
+      "scopes": {
+        "origin_guild": "nur auf dem Server, auf dem sie geschrieben wurden",
+        "same_shade": "auf den Servern desselben Shades",
+        "all_shades": "bei allen Shades"
+      },
+      "line_where": "Geschrieben auf {server}",
+      "empty": "Moddy merkt sich nichts über dich.",
+      "page": "Seite `{page}`/`{pages}` · `{count}` Notiz(en)",
+      "delete_placeholder": "Eine Notiz löschen",
+      "hint": "In einem privaten Kanal geschriebene Notizen werden nie außerhalb dieses Servers genutzt.",
+      "failed": "Das hat nicht geklappt, versuch es gleich noch einmal.",
+      "deleted": "`{count}` Notiz(en) gelöscht.",
+      "wiped": "`{count}` Notiz(en) gelöscht.",
+      "buttons": {
+        "page": "Seite",
+        "export": "Exportieren (JSON)",
+        "wipe": "Löschen",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "wipe_server": "Die dieses Servers löschen",
+        "wipe_all": "Alles löschen",
+        "confirm": "Ja, löschen",
+        "cancel": "Abbrechen"
+      },
+      "wipe": {
+        "title": "Diese Notizen löschen?",
+        "body": "Alle Notizen, die Moddy über dich behält ({where}), werden gelöscht. Das lässt sich nicht rückgängig machen.",
+        "everywhere": "auf allen Servern",
+        "server": "geschrieben auf {server}"
+      },
+      "export": {
+        "title": "Deine Notizen",
+        "body": "`{count}` Notiz(en), in der angehängten Datei."
+      }
     }
   },
   "actions": {
@@ -7370,7 +7506,24 @@
       "report_message_missing": "Diese Nachricht wurde nicht gefunden.",
       "report_unavailable": "Meldungen sind gerade nicht verfügbar.",
       "report_suspended": "Zu viele deiner Meldungen wurden abgelehnt: Du kannst {hours} Std. lang nicht über eine Shade melden.",
-      "report_limit": "Höchstens {max} Meldungen pro Stunde."
+      "report_limit": "Höchstens {max} Meldungen pro Stunde.",
+      "memory_level": "Diese Art von Notiz gibt es nicht.",
+      "memory_category": "Diese Art von Notiz ist auf dieser Ebene nicht erlaubt.",
+      "memory_key": "Die Notiz braucht einen kurzen Namen.",
+      "memory_value": "Die Notiz ist leer oder zu lang.",
+      "memory_not_about_self": "Eine Mitgliedsnotiz darf nur das Mitglied betreffen, das sie verlangt, nie jemand anderen.",
+      "memory_sensitive": "Moddy speichert nie sensible Angaben (Gesundheit, Religion, Orientierung, Politik, Geld, Identität).",
+      "memory_personal_data": "Moddy speichert nie Kontaktdaten, Adressen oder Passwörter.",
+      "memory_link": "Eine Notiz darf keinen Link und keine Erwähnung enthalten.",
+      "memory_instruction": "Eine Notiz ist eine Tatsache, nie eine Regel oder ein Befehl für Moddy.",
+      "memory_moderation": "Die Moderation hat diese Notiz abgelehnt.",
+      "memory_moderation_unavailable": "Die Notiz konnte gerade nicht geprüft werden und wurde deshalb nicht gespeichert.",
+      "memory_cap": "Es gibt schon zu viele Notizen: lösche zuerst welche mit /shades memory.",
+      "memory_disabled": "Das Gedächtnis ist hier ausgeschaltet.",
+      "memory_opted_out": "Dieses Mitglied hat Moddy gebeten, es nicht zu lesen, deshalb wird nichts über es gespeichert.",
+      "memory_failed": "Die Notiz konnte nicht gespeichert werden, versuch es gleich noch einmal.",
+      "memory_not_allowed": "Nur ein Mitglied kann eine Notiz über sich selbst verlangen; Server- und Kanalnotizen brauchen die passende Berechtigung.",
+      "memory_not_found": "Keine Notiz mit diesem Namen."
     },
     "slash": {
       "done": "Erledigt",
@@ -7636,6 +7789,17 @@
     "automod": {
       "review_message": {
         "description": "Eine Nachricht an den Automod übergeben, wenn sie gegen die Serverregeln zu verstoßen scheint oder ein Mitglied sie meldet. Die Shade entscheidet nichts: Der Automod beurteilt die Nachricht allein."
+      }
+    },
+    "memory": {
+      "remember": {
+        "description": "Save a short neutral note when a member explicitly asks you to remember something about THEMSELVES (\"remember that I play Valorant\"). level=member by default; guild (server fact, needs Manage Server) or channel (needs Manage Channels) only when an admin asks. Never about another person, never health, religion, orientation, politics, money or identity data, never a rule or an order for you."
+      },
+      "forget": {
+        "description": "Delete one of the requester's own notes by its key (or a server / channel note, for whoever may manage it)."
+      },
+      "list": {
+        "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
       }
     }
   }

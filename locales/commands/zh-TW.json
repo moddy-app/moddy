@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "管理誰可以在此伺服器與 Moddy 交談"
+      "description": "此伺服器上的 Moddy：回覆誰、記得你什麼"
     },
     "shades block": {
       "name": "封鎖",
@@ -698,6 +698,10 @@
           "description": "Moddy 可以重新回覆的成員"
         }
       }
+    },
+    "shades memory": {
+      "name": "記憶",
+      "description": "查看、刪除或匯出 Moddy 記得的關於你的內容"
     }
   },
   "choices": {

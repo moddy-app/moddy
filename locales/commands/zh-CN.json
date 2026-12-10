@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "管理谁可以在此服务器与 Moddy 交谈"
+      "description": "此服务器上的 Moddy：回复谁、记得你什么"
     },
     "shades block": {
       "name": "屏蔽",
@@ -698,6 +698,10 @@
           "description": "Moddy 可以重新回复的成员"
         }
       }
+    },
+    "shades memory": {
+      "name": "记忆",
+      "description": "查看、删除或导出 Moddy 记得的关于你的内容"
     }
   },
   "choices": {

@@ -52,6 +52,7 @@ _CID_BACK = f"{_CID_PREFIX}:back"
 _CID_SAVE = f"{_CID_PREFIX}:save"
 _CID_CANCEL = f"{_CID_PREFIX}:cancel"
 _CID_BLOCKS = f"{_CID_PREFIX}:blocks"
+_CID_MEMORY = f"{_CID_PREFIX}:memory"
 #: P2-01 settings (PLAN §7.4, §7.7): one select each, current option marked default.
 _OPTIONS = {
     "confirm_mode": CONFIRM_MODES,
@@ -71,7 +72,7 @@ _CHANNEL_TYPES = [
 def _merge(saved: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """Defaults + the stored config (unknown keys kept, nested objects merged)."""
     config = default_config()
-    nested = ("channels", "confirmation", "delegation", "pins")
+    nested = ("channels", "confirmation", "delegation", "pins", "memory")
     if saved:
         config.update({k: v for k, v in saved.items() if k not in nested})
         for key in nested:
@@ -288,6 +289,17 @@ class ShadesConfigView(BaseView):
             blocks_btn.callback = self.on_blocks
             row.add_item(blocks_btn)
 
+        # P2-06: memory switches + server / channel notes (purge).
+        if (not self.has_changes and self.has_existing_config) or is_shell:
+            memory_btn = ui.Button(
+                emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                label=self._tc("memory.button"),
+                style=discord.ButtonStyle.secondary,
+                custom_id=_CID_MEMORY,
+            )
+            memory_btn.callback = self.on_memory
+            row.add_item(memory_btn)
+
         if not self.has_changes and self.has_existing_config:
             row.add_item(module_manage_button(_MODULE_ID, self.locale))
 
@@ -367,6 +379,16 @@ class ShadesConfigView(BaseView):
         from modules.configs.shades_blocks_config import ShadesBlocksView
 
         view = await ShadesBlocksView.build(interaction.client, interaction.guild_id,
+                                            i18n.get_user_locale(interaction))
+        await show(interaction, view)
+
+    async def on_memory(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_memory_config import ShadesMemoryView
+
+        view = await ShadesMemoryView.build(interaction.client, interaction.guild_id,
                                             i18n.get_user_locale(interaction))
         await show(interaction, view)
 

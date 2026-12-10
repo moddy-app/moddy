@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "이 서버에서 Moddy와 대화할 수 있는 사람을 관리합니다"
+      "description": "이 서버의 Moddy: 누구에게 답하는지, 당신에 대해 기억하는 것"
     },
     "shades block": {
       "name": "차단",
@@ -698,6 +698,10 @@
           "description": "Moddy가 다시 답할 수 있는 멤버"
         }
       }
+    },
+    "shades memory": {
+      "name": "기억",
+      "description": "Moddy가 당신에 대해 기억하는 내용을 보기, 삭제 또는 내보내기"
     }
   },
   "choices": {

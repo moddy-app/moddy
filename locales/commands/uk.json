@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Хто може спілкуватися з Moddy на цьому сервері"
+      "description": "Moddy тут: кому відповідає, що пам'ятає про тебе"
     },
     "shades block": {
       "name": "заблокувати",
@@ -698,6 +698,10 @@
           "description": "Учасник, якому Moddy знову може відповідати"
         }
       }
+    },
+    "shades memory": {
+      "name": "памʼять",
+      "description": "Переглянь, видали або експортуй те, що Moddy пам'ятає про тебе"
     }
   },
   "choices": {

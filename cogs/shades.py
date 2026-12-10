@@ -36,13 +36,21 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
+import datetime
+
 import discord
 from discord.ext import commands, tasks
+
+import config
+from utils import background
 
 from shades import is_available
 from shades import blocks, confidentiality, perception, privacy, retention, telemetry, wake
 from shades import metrics as shade_metrics
 from shades.builtin import MODDY
+
+#: Nightly memory consolidation (UTC), a quiet hour.
+MEMORY_NIGHT_TIME = datetime.time(hour=4, minute=10, tzinfo=datetime.timezone.utc)
 
 logger = logging.getLogger("moddy.cogs.shades")
 
@@ -76,11 +84,17 @@ class ShadesListener(commands.Cog):
     async def cog_load(self):
         if not self.retention_loop.is_running():
             self.retention_loop.start()
+        for loop in (self.memory_extract_loop, self.memory_night_loop):
+            if not loop.is_running():
+                loop.start()
         telemetry.get().start(getattr(self.bot, "spawn", None))
 
     async def cog_unload(self):
         if self.retention_loop.is_running():
             self.retention_loop.cancel()
+        for loop in (self.memory_extract_loop, self.memory_night_loop):
+            if loop.is_running():
+                loop.cancel()
         gateway = getattr(self.bot, "gateway", None)
         if gateway is not None and hasattr(gateway, "set_ai_suspension_check"):
             gateway.set_ai_suspension_check(None)
@@ -267,6 +281,57 @@ class ShadesListener(commands.Cog):
         wait = getattr(self.bot, "wait_until_ready", None)
         if wait is not None:
             await wait()
+
+    # ----------------------------------------------------------------- #
+    # Memory (PLAN §4.6, §9.4, §14.2, P2-06)
+    # ----------------------------------------------------------------- #
+
+    @tasks.loop(minutes=1)
+    async def memory_extract_loop(self):
+        """Notes of the conversations that fell asleep (one grouped call each)."""
+        if not getattr(config, "SHADES_ENABLED", False):
+            return
+        try:
+            from shades.memory import extract
+            await extract.run_due(self.bot)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades memory extraction loop failed")
+
+    @tasks.loop(time=MEMORY_NIGHT_TIME)
+    async def memory_night_loop(self):
+        """Nightly consolidation: expired notes, caps, missing embeddings."""
+        try:
+            from shades.memory import store
+            result = await store.consolidate(self.bot)
+            logger.info("Shades memory consolidation: %s", result)
+        except Exception:  # noqa: BLE001
+            logger.exception("Shades memory consolidation failed")
+
+    @memory_extract_loop.before_loop
+    @memory_night_loop.before_loop
+    async def _before_memory(self):
+        wait = getattr(self.bot, "wait_until_ready", None)
+        if wait is not None:
+            await wait()
+
+    @commands.Cog.listener()
+    async def on_raw_member_remove(self, payload):
+        """Leaving a server shortens the life of the notes born there (PLAN §9.4)."""
+        if not is_available(payload.guild_id):
+            return
+        from shades.memory import store
+        spawn = getattr(self.bot, "spawn", None) or background.spawn
+        spawn(store.member_left(self.bot, payload.guild_id, payload.user.id),
+              name="shades-memory-left")
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member):
+        guild_id = getattr(getattr(member, "guild", None), "id", None)
+        if guild_id is None or not is_available(guild_id) or getattr(member, "bot", False):
+            return
+        from shades.memory import store
+        spawn = getattr(self.bot, "spawn", None) or background.spawn
+        spawn(store.member_returned(self.bot, guild_id, member.id), name="shades-memory-back")
 
     # ----------------------------------------------------------------- #
     # Audience cache invalidation (PLAN §8.8)

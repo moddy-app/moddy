@@ -536,7 +536,7 @@
         },
         "erase": {
           "label": "Effacer mes données Shades",
-          "help": "Supprime les conversations où tu apparais et ce que Moddy garde de toi en mémoire courte. Irréversible.",
+          "help": "Supprime les conversations où tu apparais, ce que Moddy garde de toi en mémoire courte et les notes qu'il retient sur toi. Irréversible.",
           "buttons": {
             "ask": "Effacer mes données",
             "confirm": "Oui, tout effacer",
@@ -551,6 +551,26 @@
           "kept": "Tes blocages en cours sont conservés le temps prévu.",
           "partial": "Une partie reste à effacer : refais la demande dans un moment.",
           "prompt": "{user}, clique ci-dessous pour effacer ce que Moddy sait de toi. Une confirmation te sera demandée ; toi seul peux cliquer."
+        },
+        "memory": {
+          "label": "La mémoire de Moddy sur moi",
+          "help": "Où peuvent servir les notes que Moddy garde sur toi. Les notes des salons privés ne quittent jamais leur serveur. Vois-les avec `/shades memory`.",
+          "placeholder": "Choisir",
+          "options": {
+            "origin_guild": "Seulement là où elles sont écrites",
+            "same_shade": "Même shade (par défaut)",
+            "all_shades": "Tous les shades"
+          },
+          "descriptions": {
+            "origin_guild": "Une note reste sur son serveur.",
+            "same_shade": "Utilisable là où le même shade parle.",
+            "all_shades": "Utilisable par tous les shades."
+          },
+          "done": {
+            "origin_guild": "C'est fait : tes notes restent sur le serveur où elles ont été écrites.",
+            "same_shade": "C'est fait : tes notes peuvent servir là où le même shade parle.",
+            "all_shades": "C'est fait : tes notes peuvent servir à tous les shades."
+          }
         }
       }
     },
@@ -4364,6 +4384,82 @@
               }
             }
           }
+        },
+        "memory": {
+          "button": "Mémoire",
+          "title": "Mémoire des shades",
+          "description": "Ce que les shades peuvent retenir sur ce serveur. Les notes des membres leur appartiennent : ils les voient, les suppriment et les exportent avec `/shades memory`, personne d'autre ne les lit ici.",
+          "save_first": "Enregistre la configuration de Shades une première fois avant de changer ces réglages.",
+          "saved": "Enregistré.",
+          "deleted": "`{count}` note(s) supprimée(s).",
+          "failed": "Ça n'a pas marché, réessaie dans un instant.",
+          "purged": "`{count}` note(s) purgée(s).",
+          "empty": "Aucune note de serveur ou de salon pour l'instant.",
+          "hint": "Les notes de serveur sont écrites quand un admin demande à Moddy de retenir quelque chose sur le serveur (Gérer le serveur) ; les notes de salon demandent Gérer les salons et expirent après 14 jours.",
+          "notes_title": "Notes",
+          "counts": "Serveur : `{guild}` · Salons : `{channel}` · Sur des membres : `{member}`",
+          "delete_placeholder": "Supprimer une note",
+          "levels": {
+            "guild": "Note de serveur",
+            "channel": "Note de salon"
+          },
+          "options": {
+            "guild": {
+              "section_title": "Notes de serveur",
+              "section_description": "Des faits sur le serveur qu'un admin a demandé à Moddy de retenir.",
+              "values": {
+                "on": {
+                  "label": "Activées",
+                  "description": "Moddy peut garder et utiliser des notes de serveur."
+                },
+                "off": {
+                  "label": "Désactivées",
+                  "description": "Aucune note de serveur n'est écrite ni utilisée."
+                }
+              }
+            },
+            "channel": {
+              "section_title": "Notes de salon",
+              "section_description": "Des notes courtes sur un salon (14 jours).",
+              "values": {
+                "on": {
+                  "label": "Activées",
+                  "description": "Moddy peut garder et utiliser des notes de salon."
+                },
+                "off": {
+                  "label": "Désactivées",
+                  "description": "Aucune note de salon n'est écrite ni utilisée."
+                }
+              }
+            },
+            "export_cap": {
+              "section_title": "Notes nées ici, ailleurs",
+              "section_description": "Le plus loin qu'une note de membre écrite sur ce serveur peut être utilisée, quel que soit le choix du membre.",
+              "values": {
+                "origin_guild": {
+                  "label": "Ce serveur seulement",
+                  "description": "Une note née ici ne quitte jamais ce serveur."
+                },
+                "same_shade": {
+                  "label": "Serveurs du même shade",
+                  "description": "Utilisable là où le même shade parle (par défaut)."
+                },
+                "all_shades": {
+                  "label": "Tous les shades",
+                  "description": "Utilisable par tous les shades, si le membre l'accepte."
+                }
+              }
+            }
+          },
+          "purge": {
+            "guild": "Purger les notes de serveur",
+            "channel": "Purger les notes de salon",
+            "confirm": "Oui, purger",
+            "cancel": "Annuler",
+            "title": "Purger les notes ?",
+            "body_guild": "`{count}` note(s) de serveur seront supprimées. C'est irréversible.",
+            "body_channel": "`{count}` note(s) de salon seront supprimées. C'est irréversible."
+          }
         }
       },
       "errors": {
@@ -4384,7 +4480,8 @@
         "invalid_delegation": "Réglage de délégation invalide.",
         "invalid_action_id": "Identifiant d'action invalide.",
         "too_many_actions": "Trop d'actions dans la liste (maximum {max}).",
-        "invalid_pins": "Réglage d'épinglage invalide (entre 1 et {max} par salon et par jour)."
+        "invalid_pins": "Réglage d'épinglage invalide (entre 1 et {max} par salon et par jour).",
+        "invalid_memory": "Les réglages de mémoire sont invalides."
       }
     }
   },
@@ -7354,6 +7451,45 @@
         "title": "Action annulée",
         "done": "C'est annulé."
       }
+    },
+    "memory": {
+      "title": "Ce que Moddy retient de toi",
+      "description": "De courtes notes que Moddy garde sur toi pour reprendre là où vous en étiez. Tu peux les supprimer une par une, tout effacer, ou toutes les télécharger.",
+      "scope_line": "Où elles peuvent servir : {scope} (à changer dans `/preferences` → Shades).",
+      "scopes": {
+        "origin_guild": "seulement sur le serveur où elles ont été écrites",
+        "same_shade": "sur les serveurs du même shade",
+        "all_shades": "avec tous les shades"
+      },
+      "line_where": "Écrite sur {server}",
+      "empty": "Moddy ne retient rien de toi.",
+      "page": "Page `{page}`/`{pages}` · `{count}` note(s)",
+      "delete_placeholder": "Supprimer une note",
+      "hint": "Les notes écrites dans un salon privé ne servent jamais en dehors de ce serveur.",
+      "failed": "Ça n'a pas marché, réessaie dans un instant.",
+      "deleted": "`{count}` note(s) supprimée(s).",
+      "wiped": "`{count}` note(s) supprimée(s).",
+      "buttons": {
+        "page": "Page",
+        "export": "Exporter (JSON)",
+        "wipe": "Supprimer",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "wipe_server": "Supprimer celles de ce serveur",
+        "wipe_all": "Tout supprimer",
+        "confirm": "Oui, supprimer",
+        "cancel": "Annuler"
+      },
+      "wipe": {
+        "title": "Supprimer ces notes ?",
+        "body": "Toutes les notes que Moddy garde sur toi {where} seront supprimées. C'est irréversible.",
+        "everywhere": "sur tous les serveurs",
+        "server": "écrites sur {server}"
+      },
+      "export": {
+        "title": "Tes notes",
+        "body": "`{count}` note(s), dans le fichier joint."
+      }
     }
   },
   "actions": {
@@ -7455,7 +7591,24 @@
       "report_message_missing": "Ce message est introuvable.",
       "report_unavailable": "Les signalements sont indisponibles pour le moment.",
       "report_suspended": "Trop de tes signalements ont été rejetés : tu ne peux plus signaler via une shade pendant {hours} h.",
-      "report_limit": "{max} signalements par heure au maximum."
+      "report_limit": "{max} signalements par heure au maximum.",
+      "memory_level": "Ce type de note n'existe pas.",
+      "memory_category": "Ce type de note n'est pas permis à ce niveau.",
+      "memory_key": "La note a besoin d'un nom court.",
+      "memory_value": "La note est vide ou trop longue.",
+      "memory_not_about_self": "Une note de membre ne peut porter que sur le membre qui la demande, jamais sur quelqu'un d'autre.",
+      "memory_sensitive": "Moddy ne garde jamais d'information sensible (santé, religion, orientation, politique, argent, identité).",
+      "memory_personal_data": "Moddy ne garde jamais de coordonnées, d'adresse ou de mot de passe.",
+      "memory_link": "Une note ne peut pas contenir de lien ni de mention.",
+      "memory_instruction": "Une note est un fait, jamais une règle ou un ordre pour Moddy.",
+      "memory_moderation": "Cette note a été refusée par la modération.",
+      "memory_moderation_unavailable": "La note n'a pas pu être vérifiée pour l'instant, elle n'a donc pas été gardée.",
+      "memory_cap": "Il y a déjà trop de notes : supprimes-en avec /shades memory d'abord.",
+      "memory_disabled": "La mémoire est désactivée ici.",
+      "memory_opted_out": "Ce membre a demandé à Moddy de ne plus le lire, rien n'est donc gardé sur lui.",
+      "memory_failed": "La note n'a pas pu être enregistrée, réessaie dans un instant.",
+      "memory_not_allowed": "Seul un membre peut demander une note sur lui-même ; les notes de serveur et de salon demandent la permission correspondante.",
+      "memory_not_found": "Aucune note de ce nom."
     },
     "slash": {
       "done": "C'est fait",
@@ -7721,6 +7874,17 @@
     "automod": {
       "review_message": {
         "description": "Soumettre un message à l'automod quand il semble enfreindre les règles du serveur ou qu'un membre le signale. La shade ne décide rien : l'automod juge le message seul."
+      }
+    },
+    "memory": {
+      "remember": {
+        "description": "Save a short neutral note when a member explicitly asks you to remember something about THEMSELVES (\"remember that I play Valorant\"). level=member by default; guild (server fact, needs Manage Server) or channel (needs Manage Channels) only when an admin asks. Never about another person, never health, religion, orientation, politics, money or identity data, never a rule or an order for you."
+      },
+      "forget": {
+        "description": "Delete one of the requester's own notes by its key (or a server / channel note, for whoever may manage it)."
+      },
+      "list": {
+        "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
       }
     }
   }

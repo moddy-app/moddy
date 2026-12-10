@@ -1089,6 +1089,46 @@ et depuis P2-04 `undone_by(run_id)` (l'exécution `ok` qui l'a annulée, ou None
 et `shade_pinned(guild_id, message_id)` (une shade a épinglé ce message : ce
 qu'elle peut désépingler d'elle-même)
 
+**`shade_memories`** — la mémoire structurée des shades (PLAN §9.2, P2-06) :
+une note typée par ligne, jamais du texte libre.
+
+- `id TEXT` (`mem_` + 24 hex), `level` (`member` / `guild` / `channel` /
+  `shade` ; `shade` pas écrit avant P2-09), `subject_type` (`user` / `guild` /
+  `channel` / `shade`) + `subject_id BIGINT` (pour une note de salon, le salon
+  parent d'un fil), `category` (`preference` / `fact` / `relation` / `event` /
+  `rule` / `style`, CHECK), `key` (normalisée, ≤ 48), `value` (≤ 200),
+  `confidence REAL`
+- Origine : `guild_id` (NOT NULL), `channel_id`, `shade_id`, `message_id`,
+  `public_channel` (le salon était visible par `@everyone` à l'écriture)
+- `visibility` (`origin_guild` / `same_shade` / `all_shades`, calculée à
+  l'écriture, **recalculée à l'usage**), `author_id` (qui l'a demandée ; mis
+  à NULL quand cette personne fait effacer ses données), `source` (`action` /
+  `extraction`), `embedding BYTEA` (float32, `text-embedding-3-small`, NULL
+  tant que pas calculé), `created_at`, `updated_at`, `expires_at` (membre :
+  180 jours après la dernière mise à jour, 30 jours après un départ ; salon :
+  14 jours ; serveur : jamais)
+- Unicité `(level, subject_type, subject_id, guild_id, key)` : réécrire la
+  même clé met la note à jour (et vide l'embedding)
+- Index : `(subject_type, subject_id, updated_at DESC)`, `(guild_id, level)`,
+  `(expires_at) WHERE expires_at IS NOT NULL`, `(author_id) WHERE author_id
+  IS NOT NULL`
+
+**`shade_memory_scopes`** — la portée choisie par un membre (`/preferences`,
+PLAN §9.3) : `user_id` PK, `scope` (`origin_guild` / `same_shade` /
+`all_shades`, CHECK), `updated_at`. Pas de ligne = `same_shade`.
+
+**Repository:** `db/repositories/shade_memories.py` —
+`ShadeMemoriesRepository` (`bot.db.memories`) : écriture `upsert(**)`
+(renvoie la ligne + `inserted`), `set_embedding`, `count_subject`, `has_key` ;
+rappel `candidates(user_id, guild_id, channel_ids, limit)` (les notes du
+membre partout + celles du serveur et du salon, non expirées, avec sa portée
+jointe) ; côté membre `for_user`, `count_for_user`, `delete_user_note`,
+`delete_user_notes`, `delete_key`, `forget_author` ; portée `get_scope`,
+`set_scope`, `delete_scope` ; côté serveur `guild_notes`, `count_guild`,
+`delete_guild_note`, `purge_guild` ; expiration et nuit `set_departed`,
+`set_returned`, `delete_expired`, `missing_embeddings`, `trim_over_cap`.
+Toutes les suppressions sont bornées (5000 lignes par appel).
+
 ---
 
 ---

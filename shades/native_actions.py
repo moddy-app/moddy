@@ -55,6 +55,9 @@ class TurnState:
     locale: str = "en-US"
     #: What actions really did this turn (``action_id`` → done), for the record.
     done: Dict[str, Any] = field(default_factory=dict)
+    #: Display names of the authors in this turn's context (``memory.remember``
+    #: refuses a member note naming someone else, P2-06).
+    names: Dict[int, str] = field(default_factory=dict)
 
 
 def turn_state(ctx: ActionContext) -> Optional[TurnState]:

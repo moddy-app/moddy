@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Hallitse, kuka voi puhua Moddyn kanssa tällä palvelimella"
+      "description": "Moddy täällä: kenelle se vastaa, mitä se muistaa sinusta"
     },
     "shades block": {
       "name": "estä",
@@ -698,6 +698,10 @@
           "description": "Jäsen, jolle Moddy saa taas vastata"
         }
       }
+    },
+    "shades memory": {
+      "name": "muisti",
+      "description": "Katso, poista tai vie, mitä Moddy muistaa sinusta"
     }
   },
   "choices": {

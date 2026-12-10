@@ -482,6 +482,16 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             bundle.chunks = conf.kept
             if conf.withheld:
                 decision["withheld"] = dict(conf.reasons)
+            tooling_state.names = dict(names)
+            # Memory (PLAN §9, P2-06): the requester's notes and this server's /
+            # channel's, scopes recomputed now, through the same confidentiality
+            # filter (withheld notes never ask for a private answer).
+            memory_chunks = await _recall_memory(bot, guild, channel, perceived,
+                                                 request_text, budget.memory_tokens)
+            if memory_chunks:
+                bundle.chunks = memory_chunks + bundle.chunks
+                bundle.tokens["memory"] = sum(context_mod.chunk_tokens(c.text)
+                                              for c in memory_chunks)
             context_injection = safety.context_injection(bundle.chunks)
             read_only = checked.read_only or context_injection["read_only"]
             notes = []
@@ -590,6 +600,15 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                     conversation_id=attachment.conversation_id)
         except Exception as exc:  # noqa: BLE001
             logger.debug("put_to_sleep failed: %s", exc)
+        from shades.memory import extract as memory_extract
+        await memory_extract.schedule(redis, perceived.channel_id, attachment.conversation_id,
+                                      time.time() + memory_extract.SLEEP_MARGIN_S)
+    elif outcome == "reply" and conversation_id:
+        # Extract its notes once it falls asleep (PLAN §4.6, one grouped call).
+        from shades.memory import extract as memory_extract
+        await memory_extract.schedule(
+            redis, perceived.channel_id, conversation_id,
+            time.time() + conv.default_settings().sleep_after_s + memory_extract.SLEEP_MARGIN_S)
 
     decision["outcome"] = outcome
     decision["turn_id"] = turn_id
@@ -727,6 +746,21 @@ def _policy_settings(bot, guild_id):
         return PolicySettings.from_config(cached_settings(bot, guild_id))
     except Exception:  # noqa: BLE001 - the defaults are the strict side
         return PolicySettings()
+
+
+async def _recall_memory(bot, guild, channel, perceived, request_text, max_tokens):
+    """Memory chunks of this turn (``shades.memory.store.recall``); [] on any failure."""
+    if max_tokens <= 0 or guild is None or channel is None:
+        return []
+    from shades.memory import store as memory_store
+
+    def local(chunks):
+        return _filter_context(bot, guild, channel, perceived, chunks).kept
+
+    return await memory_store.recall(bot, guild=guild, channel=channel,
+                                     requester_id=perceived.author_id,
+                                     request_text=request_text, max_tokens=max_tokens,
+                                     shade_id=MODDY.id, local_filter=local)
 
 
 def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):

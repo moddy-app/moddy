@@ -10,6 +10,8 @@ Custom ids:
 
 - ``moddy:pref:shades:read:<owner>:<guild>`` — the "read me" select
   (``guild`` = the server the panel was opened in, ``0`` in DMs);
+- ``moddy:pref:shades:memscope:<owner>`` — the memory scope select (P2-06:
+  origin_guild / same_shade / all_shades, PLAN §9.3);
 - ``moddy:shades:erase:<owner>:ask|confirm|cancel`` — erasure, confirmed by a
   second button only the owner can click;
 - ``moddy:shades:erase:<owner>:start`` — the same "erase my data" button,
@@ -36,6 +38,7 @@ from utils.i18n import i18n, t
 logger = logging.getLogger("moddy.utils.shades_privacy_views")
 
 _READ_TEMPLATE = r"moddy:pref:shades:read:(?P<owner>\d{1,22}):(?P<guild>\d{1,22})"
+_SCOPE_TEMPLATE = r"moddy:pref:shades:memscope:(?P<owner>\d{1,22})"
 _ERASE_TEMPLATE = r"moddy:shades:erase:(?P<owner>\d{1,22}):(?P<action>ask|start|confirm|cancel)"
 
 READ_CHOICES = ("read", "guild", "global")
@@ -144,6 +147,40 @@ class ShadesReadSelect(ui.DynamicItem[ui.Select], template=_READ_TEMPLATE):
                     note=_tp(f"read.done.{choice}" if ok else "failed", locale))
 
 
+MEMORY_SCOPES = ("origin_guild", "same_shade", "all_shades")
+
+
+class ShadesMemoryScopeSelect(ui.DynamicItem[ui.Select], template=_SCOPE_TEMPLATE):
+    """Where the shades may use what they remember about me (PLAN §9.3). Owner only."""
+
+    def __init__(self, owner_id: int, *, locale: str = "en-US", current: str = "same_shade"):
+        options = [discord.SelectOption(
+            label=_tp(f"memory.options.{c}", locale)[:100],
+            description=_tp(f"memory.descriptions.{c}", locale)[:100],
+            value=c, default=(c == current)) for c in MEMORY_SCOPES]
+        super().__init__(ui.Select(
+            placeholder=_tp("memory.placeholder", locale)[:150], options=options,
+            custom_id=f"moddy:pref:shades:memscope:{owner_id}"))
+        self.owner_id = owner_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Select,
+                             match: "re.Match"):
+        return cls(int(match["owner"]), locale=i18n.get_user_locale(interaction))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        _check_owner(interaction, self.owner_id)
+        await interaction.response.defer()  # ack first: DB write
+        from shades.memory import store
+
+        choice = self.item.values[0] if self.item.values else "same_shade"
+        ok = await store.set_scope(interaction.client, self.owner_id, choice)
+        locale = i18n.get_user_locale(interaction)
+        await _show(interaction, "shades",
+                    note=_tp(f"memory.done.{choice}" if ok else "failed", locale))
+
+
 class ShadesEraseButton(ui.DynamicItem[ui.Button], template=_ERASE_TEMPLATE):
     """Erase my Shades data: ask → confirm / cancel. Auth: owner only."""
 
@@ -197,7 +234,8 @@ class ShadesEraseButton(ui.DynamicItem[ui.Button], template=_ERASE_TEMPLATE):
 
 
 def add_shades_page(container: ui.Container, *, owner_id: int, guild_id: int, locale: str,
-                    scopes: Optional[Set[int]], note: Optional[str] = None) -> None:
+                    scopes: Optional[Set[int]], note: Optional[str] = None,
+                    memory_scope: Optional[str] = "same_shade") -> None:
     """The Shades page of /preferences (owner_id = the panel's owner)."""
     from utils.emojis import INFO, MODDY_SQUARE_MIN
 
@@ -213,6 +251,14 @@ def add_shades_page(container: ui.Container, *, owner_id: int, guild_id: int, lo
     else:
         container.add_item(ui.ActionRow(ShadesReadSelect(
             owner_id, guild_id, locale=locale, current=current_choice(scopes, guild_id))))
+    container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+    container.add_item(ui.TextDisplay(f"**{_tp('memory.label', locale)}**\n"
+                                      f"-# {_tp('memory.help', locale)}"))
+    if memory_scope is None:
+        container.add_item(ui.TextDisplay(f"-# {_tp('failed', locale)}"))
+    else:
+        container.add_item(ui.ActionRow(ShadesMemoryScopeSelect(
+            owner_id, locale=locale, current=memory_scope)))
     container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
     container.add_item(ui.TextDisplay(f"**{_tp('erase.label', locale)}**\n"
                                       f"-# {_tp('erase.help', locale)}"))
@@ -258,4 +304,4 @@ def erase_prompt_view(owner_id: int, locale: str) -> "ErasePromptView":
     return ErasePromptView(owner_id, locale=locale)
 
 
-DYNAMIC_ITEMS = (ShadesReadSelect, ShadesEraseButton)
+DYNAMIC_ITEMS = (ShadesReadSelect, ShadesMemoryScopeSelect, ShadesEraseButton)

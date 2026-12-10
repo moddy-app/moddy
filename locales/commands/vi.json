@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Quản lý ai có thể trò chuyện với Moddy trên máy chủ này"
+      "description": "Moddy ở đây: trả lời ai, nhớ gì về bạn"
     },
     "shades block": {
       "name": "chặn",
@@ -698,6 +698,10 @@
           "description": "Thành viên mà Moddy được trả lời lại"
         }
       }
+    },
+    "shades memory": {
+      "name": "trí-nhớ",
+      "description": "Xem, xóa hoặc xuất những gì Moddy nhớ về bạn"
     }
   },
   "choices": {

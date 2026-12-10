@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Atur siapa yang bisa bicara dengan Moddy di server ini"
+      "description": "Moddy di sini: siapa yang dijawab, apa yang diingat tentangmu"
     },
     "shades block": {
       "name": "blokir",
@@ -698,6 +698,10 @@
           "description": "Anggota yang boleh dijawab Moddy lagi"
         }
       }
+    },
+    "shades memory": {
+      "name": "memori",
+      "description": "Lihat, hapus, atau ekspor apa yang diingat Moddy tentangmu"
     }
   },
   "choices": {

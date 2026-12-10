@@ -373,3 +373,14 @@ async def erase_my_data(bot, user_id: int) -> EraseResult:
     logger.info("Shades erasure for %s: %d turns, %d attempts, %d ring entries",
                 user_id, result.turns, result.attempts, result.ring_removed)
     return result
+
+
+async def _memory_eraser(bot, user_id: int) -> Dict[str, int]:
+    """Memory notes (P2-06): every note about the member, their scope, their
+    name on the server notes they wrote (``shades/memory/store.py``)."""
+    from shades.memory import store
+
+    return await store.erase_user(bot, user_id)
+
+
+register_eraser("memory", _memory_eraser)

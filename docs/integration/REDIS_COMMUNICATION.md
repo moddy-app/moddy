@@ -144,6 +144,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:report:msg:{guild}:{message}` / `shades:report:reporters:{guild}:{message}` | Bot (`services/automod_review.py`, P2-05) | A message a shade submitted to the automod: review state (`SET NX`, `pending` → `cleared` / `decided` / `skipped`, 24 h) and the set of reporters (24 h). Ten reports = one review |
 | `shades:report:rate:{guild}:{user}:{hour}` | Bot (P2-05) | Reports by a member this hour (`INCR`, TTL 2 h), at most 5 |
 | `shades:report:rejected:{guild}:{user}` / `shades:report:suspended:{guild}:{user}` | Bot (P2-05) | Rejected reports (cleared by the automod, 7 days); at 3, the member cannot report through a shade for 24 h. Redis down = no report (fail-closed) |
+| `shades:mem:extract` | Bot (`shades/memory/extract.py`, P2-06) | Sorted set of conversations to extract memory notes from once asleep (member `{channel}:{conversation}`, score = when it should be asleep); at most 5000 (the oldest go); claimed with `ZREM` |
+| `shades:mem:done:{conversation_id}` | Bot (P2-06) | Turn count already extracted for that conversation (TTL 3 days): one extraction per conversation state |
+| `shades:mem:emb:{sha256[:32]}` | Bot (`shades/memory/store.py`, P2-06) | Memory embedding cache (base64 float32), TTL 1 h. Fingerprint of the text only, no content stored as key |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

@@ -669,7 +669,7 @@
     },
     "shades": {
       "name": "shades",
-      "description": "Hantera vem som kan prata med Moddy på den här servern"
+      "description": "Moddy här: vem den svarar, vad den minns om dig"
     },
     "shades block": {
       "name": "blockera",
@@ -698,6 +698,10 @@
           "description": "Medlemmen Moddy får svara igen"
         }
       }
+    },
+    "shades memory": {
+      "name": "minne",
+      "description": "Se, radera eller exportera vad Moddy minns om dig"
     }
   },
   "choices": {

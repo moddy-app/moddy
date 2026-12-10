@@ -3,7 +3,7 @@ conversation", §5.1 layer 5, §5.4, §14.2).
 
 - :class:`ContextBudget` — a fixed token budget per usage tier, split in parts
   that never overflow into each other: recent exchanges (verbatim), rolling
-  summary, channel preview, memory notes (reserved, empty in part 1).
+  summary, channel preview, memory notes (filled by the service, P2-06).
 - :func:`build_context` — conversation + ring → :class:`ContextBundle`, whose
   size is bounded by the budget whatever the input size.
 - :func:`refresh_summary` — folds the oldest messages into the rolling summary
@@ -63,7 +63,7 @@ class ContextBudget:
     summary_tokens: int
     preview_tokens: int
     preview_max_messages: int
-    memory_tokens: int  # reserved for P2-06; nothing fills it in part 1
+    memory_tokens: int  # filled by the service with shades.memory.recall (P2-06)
 
     @property
     def total_tokens(self) -> int:
@@ -168,7 +168,8 @@ def build_context(conversation: Optional[Conversation], ring: Sequence[Any],
         conv_ids = set(conversation.message_ids) | set(conversation.shade_message_ids)
         participants = set(conversation.participants)
 
-    # Memory notes: reserved share, empty in part 1 (P2-06).
+    # Memory notes: reserved share, filled by the service after the
+    # confidentiality filter (shades.memory.store.recall, P2-06).
     bundle.tokens["memory"] = 0
 
     # Rolling summary.
