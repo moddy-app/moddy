@@ -175,3 +175,20 @@ Resident set size, Python 3.13, Linux, fresh process each (`python -I`):
 `options.<seconds>`, `channels.*`), `prompt.{detected,button}`, `loading`,
 `card.{title,jump}`, `errors.*`, and `languages.<code>` for the 25 language
 names. Parity and placeholders are checked by `tests/test_translate_button.py`.
+
+## Actions (Shades P2-02)
+
+`/translate` and the **Translate** message menu (`cogs/translate.py`) now run
+the actions `translate.text` / `translate.message`
+(`services/translate_actions.py`, `LOW`, DMs too, `private_content`), the
+same ones a shade calls ("translate that into English" in reply to a
+message). The rules stay the command's: 20 translations a minute per user
+(shared by every surface), 3000 characters, mentions neutralised, DeepL via
+the gateway, the requester's language by default. The loading message is
+posted by the `before_call` hook, after the local checks.
+
+**Not migrated**: this module's button (a burst of several messages, its own
+per-click limit in `translate_button_service.py`) and the re-translate menu of
+the `/translate` card (`TranslateView`) still call DeepL directly. Planned for
+a later wave.
+

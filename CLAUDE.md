@@ -46,13 +46,13 @@ moddy/
 │   │                          #   audience cache invalidation, hourly retention loop
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
-│   ├── reminder.py            #   /reminder command
+│   ├── reminder.py            #   /reminder-add, /reminders (through the reminders.* actions)
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
 │   ├── member_applications.py #   Discord join requests: gateway parser hook + reconciliation poll
 │   ├── stats_events.py        #   Statistics emitters (commands, members, guild joins)
 │   ├── saved_messages.py      #   Message bookmarking
-│   ├── translate.py           #   /translate (DeepL)
+│   ├── translate.py           #   /translate + Translate menu (DeepL, through the translate.* actions)
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
 │   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
@@ -229,7 +229,7 @@ moddy/
 │   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
 │   ├── delegation.py          #   Posts confirmation / approval cards (on_pending), approval by plain reply
 │   │                          #   (judge_approval), Redis shades:approval:<message id>
-│   ├── native_actions.py      #   Shade actions (P1-08, all LOW): shades.react, privacy.opt_out,
+│   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
 │   └── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │                              #   gateway_check (AI calls refused for a suspended guild)
@@ -247,7 +247,8 @@ moddy/
 │   │                          #   approval request (pending action_runs row) → handler → audit + log;
 │   │                          #   resume() / decline() for the cards (state re-read, params_hash, Guard again)
 │   ├── builtin.py             #   server.info, modules.status (READ)
-│   └── adapters/              #   ai_tools.py (ToolSpec / ToolCall / tool results), slash.py (run_from_interaction)
+│   └── adapters/              #   ai_tools.py (ToolSpec / ToolCall / tool results), slash.py
+│                              #   (run_from_interaction; run_interaction = same runner, the command answers)
 │
 ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
 │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
@@ -476,6 +477,10 @@ moddy/
 │   ├── module_transfer.py     #   Mini-bot → Moddy handoff (lock, release, ownership CAS, adopt, logs)
 │   ├── bump_suggestion_service.py # DMs a one-pick Bump Reminder activation when a directory joins
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
+│   ├── reminder_actions.py    #   Actions reminders.create/list/delete (P2-02; /reminder-add, /reminders, shades)
+│   ├── transcription_actions.py # Action transcription.transcribe (menu, module button, shades)
+│   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu, shades)
+│   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket, shades)
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
@@ -511,7 +516,8 @@ moddy/
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── actions/               #   Actions: registry + schemas, Guard matrix, runner (validation, simulation,
     │                          #   Discord refusal → failed, audit), AI tools adapter, slash adapter (fakes.py),
-    │                          #   judge isolation / fail-closed, confirmation, delegation, cards
+    │                          #   judge isolation / fail-closed, confirmation, delegation, cards,
+    │                          #   module actions (test_module_actions.py: slash = shade, migration check)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,
@@ -523,6 +529,7 @@ moddy/
     │                          #   private answer, opt-out / erasure / preferences, retention,
     │                          #   native actions, actions inside a turn (tool loop, no false "done"),
     │                          #   telemetry (spans, queue, opt-out, Datadog fake), eval runner + coverage,
+    │                          #   module actions in a real turn (test_brain_module_actions.py, P2-02),
     │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
@@ -813,7 +820,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
-| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit) |
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declare a feature once (`@action`, Pydantic params, risk, permissions, scope) and run it from a slash command, a button or a shade through one runner (Guard, policy, simulation, `action_runs` audit); migrated modules (reminders, transcription, translation, tickets) and `run_interaction` |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |

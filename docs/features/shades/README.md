@@ -270,7 +270,7 @@ session (avec le lien vers le compte rendu).
 | Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
 |---|---|---|---|---|---|
 | [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | **Opus** | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-01-juge-confirmation-delegation.md) |
-| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | Sonnet | P2-01 | à faire | |
+| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-02-modules-en-actions.md) |
 | [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | Sonnet | P2-02 | à faire | |
 | [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | Sonnet | P2-01 | à faire | |
 | [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | Sonnet | P2-01 | à faire | |

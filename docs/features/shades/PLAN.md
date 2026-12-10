@@ -1793,6 +1793,24 @@ Ordre proposé : rappels, transcription, traduction, tickets, OCR, outils
 (`/define`, `/dns`…), configuration des modules, cas et modération, le reste.
 Un test vérifie que chaque commande slash migrée passe par le runner.
 
+**Avancement (P2-02, 1re vague faite).** Dix actions, déclarées à côté des
+services (`services/reminder_actions.py`, `transcription_actions.py`,
+`translate_actions.py`, `ticket_actions.py`) : `reminders.create` /
+`list` / `delete`, `transcription.transcribe`, `translate.text` /
+`message`, `tickets.open` / `close` / `add_participant` / `claim`. Les
+commandes et boutons appellent `actions.adapters.slash.run_interaction`
+(même runner, aucune réponse envoyée) puis rendent **leur propre carte**,
+identique à avant (`ActionResult.native` porte l'objet brut ; les crochets
+`extras["before_call"]` / `["before_delete"]` gardent le message de
+chargement et la réponse avant suppression du salon). Ajouts au contrat :
+`ActionSpec.guild_only` (actions personnelles aussi en MP),
+`private_content` (l'audit ne garde que la longueur des textes),
+`always_offer` (réagir et bloquer restent toujours parmi les 8 outils),
+`ActionContext.locale` et `reply_to_id`, `ActionResult.native`. Pas encore
+migrés : le bouton de traduction (rafale), le menu de re-traduction, le
+bouton « prendre » des tickets (bascule), `/ticket unclaim` et les autres
+sous-commandes, l'OCR. Prochaines vagues : voir le compte rendu P2-02.
+
 ## 7. Autorisations : pas de popup, un filet de sécurité
 
 ### 7.1 Le principe
@@ -3650,6 +3668,23 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       par le dashboard pour l'instant ;
     - aucune action `HIGH` / `CRITICAL` réelle n'existe encore (P2-02 à
       P2-05) : le chemin est testé sur des actions d'évaluation.
+
+23. Modules en actions, 1re vague (P2-02) : choix pris au plus restrictif, à valider —
+    - risques : `tickets.close` `HIGH` + toujours confirmé (le salon est
+      supprimé), `tickets.add_participant` `HIGH` (la personne lit tout le
+      ticket), `tickets.open` / `claim` `MEDIUM`, le reste `LOW` / `READ` ;
+    - aucune permission Discord déclarée sur les actions tickets (le service
+      vérifie là où Discord vérifie) ; pas de `targets` sur
+      `add_participant` (la hiérarchie refuserait ce que `/ticket add`
+      permet), l'origine de la cible est vérifiée dans le handler ;
+    - les textes des rappels, traductions et transcriptions ne sont jamais
+      écrits dans `action_runs` (longueur seulement) ;
+    - les commandes humaines écrivent désormais une ligne `action_runs` à
+      chaque appel (sans rétention : voir q20) ;
+    - pas d'action de lecture de ticket (pas demandée) : `sensitivity` reste
+      inutilisée par cette vague ;
+    - la suppression d'un rappel déjà parti répond « introuvable » au lieu
+      d'un faux « supprimé » (règle 13).
 
 ## Références
 

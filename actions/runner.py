@@ -76,6 +76,17 @@ def _clean(value: Any, depth: int = 0) -> Any:
     return _clean(str(value), depth + 1)
 
 
+def _redact(value: Any) -> Any:
+    """Every text replaced by its length (``ActionSpec.private_content``, P2-02)."""
+    if isinstance(value, dict):
+        return {k: _redact(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact(v) for v in value]
+    if isinstance(value, str):
+        return f"[{len(value)} chars]"
+    return value
+
+
 def _validation_errors(exc: ValidationError) -> list:
     return [{"field": ".".join(str(p) for p in err.get("loc", ())) or "params",
              "error": err.get("msg", "invalid")} for err in exc.errors()[:10]]
@@ -290,7 +301,10 @@ async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
     if delegated:
         return (await _create_pending(APPROVAL, spec, ctx, params, reasons=["member_perms"],
                                       missing=missing, verdict=verdict), params, verdict)
-    if spec.always_confirm:
+    if spec.always_confirm and policy.guarded(ctx):
+        # A shade's request only: a human in a slash command or on a button
+        # asked for it themselves and never gets a confirmation (P2-01 rule,
+        # enforced here since P2-02 declares the first always_confirm action).
         confirm_reasons.append("always")
     elif policy.needs_confirmation(spec, ctx):
         confirm_reasons.append("mode")
@@ -547,6 +561,11 @@ def _audit(ctx: ActionContext, spec: Optional[ActionSpec], action_id: str, raw_p
     repo = _repo(ctx.bot)
     stored_params = (_clean(params.model_dump(mode="json")) if params is not None
                      else _clean(raw_params or {}))
+    result_record = _clean({"done": result.done, "data": result.data})
+    if spec is not None and spec.private_content:
+        # Someone's own words (a reminder, a text to translate): kept out of
+        # the audit, only their length remains (P2-02).
+        stored_params, result_record = _redact(stored_params), _redact(result_record)
     if repo is not None:
         row = dict(
             action_id=action_id, guild_id=getattr(ctx.guild, "id", None),
@@ -554,7 +573,7 @@ def _audit(ctx: ActionContext, spec: Optional[ActionSpec], action_id: str, raw_p
             surface=ctx.actor.surface, via_shade=ctx.via_shade, turn_id=ctx.turn_id,
             risk=result.risk, params=stored_params, status=result.status,
             refusal_reason=result.reason_code if result.status != "ok" else None,
-            result=_clean({"done": result.done, "data": result.data}),
+            result=result_record,
             requested_by=ctx.requested_by or ctx.actor.id,
             judge_verdict=("error" if verdict and verdict.error
                            else verdict.decision if verdict else None),

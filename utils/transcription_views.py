@@ -300,21 +300,23 @@ class TranscribeButton(
             await self._restore(interaction, ErrorCode.NO_AUDIO)
             return
 
-        service = getattr(bot, "transcription", None)
-        if service is None:
-            await self._restore(interaction, ErrorCode.UNAVAILABLE)
-            return
+        # The transcription.transcribe action (P2-02): the same path as the
+        # message menu and a shade, with every rule of the service.
+        from actions.adapters.slash import run_interaction
 
-        try:
-            result = await service.transcribe_message(
-                message, requester_id=interaction.user.id
-            )
-        except TranscriptionError as exc:
-            await self._restore(interaction, exc.code, **exc.params)
+        result = await run_interaction(
+            interaction, "transcription.transcribe", message_id=message.id,
+            extras={"message": message})
+        if not result.ok:
+            exc = result.native
+            if isinstance(exc, TranscriptionError):
+                await self._restore(interaction, exc.code, **exc.params)
+            else:
+                await self._restore(interaction, ErrorCode.FAILED)
             return
 
         view, files = build_transcription_message(
-            result, locale=public_locale, requester_id=interaction.user.id
+            result.native, locale=public_locale, requester_id=interaction.user.id
         )
         await interaction.edit_original_response(
             view=view, attachments=files, allowed_mentions=NO_MENTIONS,

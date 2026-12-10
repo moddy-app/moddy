@@ -17,5 +17,12 @@ async def run_from_interaction(interaction, action_id: str, **params):
     return await _run(interaction, action_id, **params)
 
 
+async def run_interaction(interaction, action_id: str, *, extras=None, **params):
+    """Slash / button adapter that sends no answer (``actions/adapters/slash.py``)."""
+    from actions.adapters.slash import run_interaction as _run
+
+    return await _run(interaction, action_id, extras=extras, **params)
+
+
 __all__ = ["ActionContext", "ActionResult", "ActionSpec", "Actor", "NoParams", "Risk", "action",
-           "all_specs", "available_for", "get", "run", "run_from_interaction", "select_relevant"]
+           "all_specs", "available_for", "get", "run", "run_from_interaction", "run_interaction", "select_relevant"]

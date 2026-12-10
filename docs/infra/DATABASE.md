@@ -1040,7 +1040,11 @@ P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
   celui des appels LLM), **pas** un `shade_turns.id` : l'action s'exécute
   avant l'écriture du tour (le tour garde la liste dans `shade_turns.actions`)
 - `params JSONB` : paramètres validés, nettoyés (clés contenant `token`,
-  `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300)
+  `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300).
+  **P2-02** : pour une action déclarée `private_content` (rappels,
+  traductions, transcription), chaque texte de `params` et de `result` est
+  remplacé par sa longueur (`"[14 chars]"`) ; `guild_id` est NULL pour une
+  action lancée en message privé
 - `status` (`ok` / `refused` / `failed` / `simulated`, et depuis P2-01
   `pending_confirmation` / `pending_approval` / `running` / `cancelled` /
   `denied` / `expired`), `refusal_reason` (code

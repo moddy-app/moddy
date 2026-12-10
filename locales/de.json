@@ -7275,7 +7275,8 @@
       "request_expired": "Diese Anfrage ist abgelaufen; nichts wurde getan.",
       "request_changed": "Diese Anfrage hat sich seit ihrer Erstellung geändert; sie ist nicht mehr gültig.",
       "request_cancelled": "Anfrage abgebrochen.",
-      "request_denied": "Anfrage abgelehnt."
+      "request_denied": "Anfrage abgelehnt.",
+      "ticket_category_needed": "Für dieses Mitglied kommen mehrere Ticket-Kategorien infrage: frag, welche, und öffne sie dann mit ihrem Kategoriewert."
     },
     "slash": {
       "done": "Erledigt",
@@ -7310,6 +7311,44 @@
       "status": {
         "description": "Die auf diesem Server aktiven Moddy-Module und was sie tun.",
         "human": "{count} aktive(s) Modul(e)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Erstellt eine Erinnerung nur für die anfragende Person: Moddy schickt ihr die Nachricht zur angegebenen Zeit per Privatnachricht (oder in diesem Kanal, wenn gewünscht). Ihre Zeitzone wird verwendet."
+      },
+      "list": {
+        "description": "Listet die offenen Erinnerungen der anfragenden Person auf (ID, Text, Zeit). Nie die von jemand anderem."
+      },
+      "delete": {
+        "description": "Löscht eine offene Erinnerung der anfragenden Person anhand ihrer ID (aus der Liste der Erinnerungen)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Wandelt eine Sprachnachricht oder Audiodatei dieses Kanals in Text um: die, auf die die anfragende Person geantwortet hat, oder die angegebene Nachricht. Gibt den Text zurück."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Übersetzt einen Text mit DeepL in eine Sprache (standardmäßig die der anfragenden Person). Gibt die Übersetzung und die erkannte Ausgangssprache zurück."
+      },
+      "message": {
+        "description": "Übersetzt eine Nachricht dieses Kanals mit DeepL: die, auf die die anfragende Person geantwortet hat, oder die angegebene Nachricht. Gleiche Regeln wie beim Übersetzen eines Textes."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Öffnet ein Ticket für die anfragende Person (ein privater Kanal mit dem Team) in einer Ticket-Kategorie des Servers. Die Regeln des Servers entscheiden, wer welche Kategorie öffnen darf."
+      },
+      "close": {
+        "description": "Schließt das Ticket dieses Kanals. Der Kanal wird danach meist gelöscht (vorher archiviert, wenn der Server Transkripte speichert). Nur für Mitglieder, die der Server lässt; wird immer bestätigt."
+      },
+      "add_participant": {
+        "description": "Gibt einem Mitglied oder einer Rolle Zugriff auf das Ticket dieses Kanals (es kann alles lesen). Nur für Mitglieder, die Teilnehmer verwalten dürfen."
+      },
+      "claim": {
+        "description": "Übernimmt das Ticket dieses Kanals für die anfragende Person. Nur für Teammitglieder, die Tickets übernehmen dürfen."
       }
     }
   }

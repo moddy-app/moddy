@@ -72,7 +72,7 @@ def check_static(spec: ActionSpec, ctx: ActionContext, *,
     ``skip_member_perms``: the delegation path (P2-01) checks everything but
     the requester's own permissions; the approver passes the full Guard later.
     """
-    if ctx.guild is None:
+    if ctx.guild is None and spec.guild_only:
         return ActionResult.refused("guild_only")
     if module_state(ctx, spec.module) is None:
         return ActionResult.refused("module_inactive", module=spec.module or "")

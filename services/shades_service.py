@@ -647,6 +647,8 @@ class _Tooling:
             extras={native_actions.TURN_STATE: state},
             # P2-01: the judge, the confirmation mode and delegation.
             reply_text=_replied_text(ring, perceived),
+            # P2-02: the module actions' defaults and "translate / transcribe this".
+            locale=state.locale, reply_to_id=getattr(perceived, "reply_to_id", None) or None,
             policy=_policy_settings(bot, perceived.guild_id),
             on_pending=delegation.make_poster(bot, locale=state.locale,
                                               request_message_id=perceived.message_id),

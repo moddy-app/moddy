@@ -24,6 +24,11 @@ logger = logging.getLogger("moddy.actions.registry")
 ACTION_MODULES: tuple = (
     "actions.builtin",
     "shades.native_actions",
+    # P2-02, first wave of module actions (PLAN §6.5).
+    "services.reminder_actions",
+    "services.transcription_actions",
+    "services.translate_actions",
+    "services.ticket_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}
@@ -43,6 +48,11 @@ def register(spec: ActionSpec) -> ActionSpec:
         raise DuplicateAction(spec.id)
     if not spec.surfaces or not spec.surfaces <= ALL_SURFACES:
         raise ValueError(f"{spec.id}: unknown surfaces {set(spec.surfaces) - ALL_SURFACES}")
+    if not spec.guild_only and (spec.module is not None or spec.member_perms or spec.bot_perms
+                                or spec.targets or spec.risk > Risk.LOW):
+        # Outside a server nothing can be checked: personal actions only.
+        raise ValueError(f"{spec.id}: guild_only=False needs no module, no permission, "
+                         "no target and a risk of at most LOW")
     _ACTIONS[spec.id] = spec
     return spec
 
@@ -53,7 +63,8 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            undo: Optional[str] = None, sensitivity: Optional[str] = None,
            surfaces: Iterable[str] = ALL_SURFACES, initiative: bool = False,
            keywords: Sequence[str] = (), timeout_s: float = 10.0,
-           always_confirm: bool = False):
+           always_confirm: bool = False, guild_only: bool = True,
+           private_content: bool = False, always_offer: bool = False):
     """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
 
     def decorate(handler):
@@ -63,7 +74,8 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
             targets=tuple(targets), describe_key=describe_key or f"actions.{action_id}.description",
             undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
             initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
-            always_confirm=always_confirm, handler=handler))
+            always_confirm=always_confirm, guild_only=guild_only,
+            private_content=private_content, always_offer=always_offer, handler=handler))
         return handler
 
     return decorate
@@ -115,10 +127,11 @@ def available_for(ctx: ActionContext, *, max_risk: Risk) -> List[ActionSpec]:
 
 
 def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[ActionSpec]:
-    """At most ``k`` actions, the ones whose keywords appear in ``message`` first (§14.2).
+    """At most ``k`` actions (§14.2): the ``always_offer`` ones, then the ones
+    whose keywords appear in ``message``, then the rest. Order is otherwise kept.
 
-    Part 1 has few actions and sends them all; this is the hook for later
-    (keywords now, embeddings later). Order is otherwise kept.
+    Keywords now, embeddings later. ``always_offer`` keeps the shade's core
+    actions (react, block) in reach however many module actions exist (P2-02).
     """
     if len(specs) <= k:
         return list(specs)
@@ -127,7 +140,8 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[A
     def hits(spec: ActionSpec) -> int:
         return sum(1 for word in spec.keywords if word.casefold() in text)
 
-    ranked = sorted(enumerate(specs), key=lambda p: (-hits(p[1]), p[0]))
+    ranked = sorted(enumerate(specs),
+                    key=lambda p: (not p[1].always_offer, -hits(p[1]), p[0]))
     return [spec for _, spec in ranked[:k]]
 
 

@@ -121,8 +121,10 @@ async def test_a_high_risk_action_is_offered_but_never_runs_without_the_judge(fa
 
     ran = []
 
+    # always_offer: since P2-02 there are more than 8 actions, and this test
+    # is about the judge, not about which 8 tools a message selects.
     @registry.action("tests.kick", module=None, params=P, risk=Risk.HIGH,
-                     describe_key="actions.server.info.description")
+                     describe_key="actions.server.info.description", always_offer=True)
     async def kick(ctx, p):
         ran.append(1)
         return ActionResult("ok")
@@ -170,7 +172,8 @@ async def test_a_target_from_someone_else_asks_the_requester_to_confirm(fake_red
 
     @registry.action("tests.poke", module=None, params=Target, risk=Risk.LOW,
                      targets=("member",), surfaces=("shade",),
-                     describe_key="actions.server.info.description")
+                     describe_key="actions.server.info.description",
+                     always_offer=True)  # > 8 actions since P2-02: keep it offered
     async def poke(ctx, p):
         ran.append(p.member)
         return ActionResult("ok", done={"poked": p.member})

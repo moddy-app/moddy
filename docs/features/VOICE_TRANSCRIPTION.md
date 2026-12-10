@@ -194,6 +194,21 @@ pattern (Manage Server re-checked on every click). See
 
 ---
 
+## Action (Shades P2-02)
+
+`transcription.transcribe` (`services/transcription_actions.py`, `LOW`,
+works in DMs, `private_content`) is what the **Transcribe** menu (audio
+branch), the module's persistent button and a shade run. One designated
+message only: the one the surface hands over (`extras["message"]`), an id in
+the **current** channel, or the message the requester replied to
+(`ActionContext.reply_to_id`). The service keeps every rule (caps, throttle,
+anti-duplicate, gateway quotas). The menu passes `extras["before_call"]` to
+post its public loading card only after every local check, as before; a
+`TranscriptionError` comes back in `ActionResult.native` and is rendered with
+`render_error_card`. The OCR branch of the menu is not an action yet.
+
+---
+
 ## Environment
 
 | Variable | Required | Description |

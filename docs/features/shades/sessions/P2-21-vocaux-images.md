@@ -79,3 +79,22 @@ compte rendu + tableau.
 ## 9. Passation
 
 Coût réel par vocal et par image ; recommandation pour la suite.
+
+## 10. Précisions (ajoutées par P2-02)
+
+- **Action existante** : `transcription.transcribe`
+  (`services/transcription_actions.py`, `LOW`, `guild_only=False`,
+  `private_content=True`, `timeout_s=120`). Paramètre `message_id` (optionnel,
+  un message **du salon courant**) ; sans lui, le message auquel le demandeur
+  a répondu (`ActionContext.reply_to_id`, rempli par
+  `services/shades_service.py::_Tooling.build`). `ctx.extras["message"]`
+  évite un `fetch_message` quand l'objet est déjà connu.
+- **Résultat** : `data = {"text" ≤ 1200 car., "language", "duration_s",
+  "truncated"?}` ; `native` = `TranscriptionResult` (ou `TranscriptionError`
+  en cas d'échec, raison `transcription.errors.<code>`). Le service garde les
+  plafonds, le throttle et les quotas du gateway.
+- **Ce qui reste pour P2-21** : la perception à la demande (lire un vocal
+  sans qu'on le désigne) n'existe pas ; l'OCR (`services/ocr_service.py`)
+  n'est pas encore une action (le menu *Transcribe* sur une image l'appelle
+  directement). `target_message(ctx, message_id)`
+  (`services/translate_actions.py`) est réutilisable pour désigner une image.

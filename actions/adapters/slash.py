@@ -8,13 +8,18 @@ A command becomes a thin adapter::
 
 The answer is ephemeral (Components V2): the human line of the result on
 success, an expected-error card (``build_error_card``) with the translated
-reason on refusal or failure. Part 1 migrates no command (P2-02).
+reason on refusal or failure.
+
+A command that keeps its own answer (its own card, a public reply, a
+loading message, P2-02) calls :func:`run_interaction` instead: the same
+runner, no answer sent, the :class:`~actions.spec.ActionResult` back (with
+``native``, the raw object to render).
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Optional
 
 import discord
 from discord import ui
@@ -26,11 +31,40 @@ logger = logging.getLogger("moddy.actions.slash")
 
 
 def context_from_interaction(interaction: discord.Interaction) -> ActionContext:
-    surface = "button" if interaction.type == discord.InteractionType.component else "slash"
+    surface = ("button" if getattr(interaction, "type", None) in
+               (discord.InteractionType.component, discord.InteractionType.modal_submit)
+               else "slash")
     user = interaction.user
+    locale = getattr(interaction, "locale", None)
     return ActionContext(bot=interaction.client, guild=interaction.guild,
                          channel=interaction.channel,
-                         actor=Actor(surface=surface, member=user, user_id=getattr(user, "id", None)))
+                         actor=Actor(surface=surface, member=user, user_id=getattr(user, "id", None)),
+                         locale=str(locale) if locale is not None else None)
+
+
+async def run_interaction(interaction: discord.Interaction, action_id: str, *,
+                          extras: Optional[dict] = None, **params: Any) -> ActionResult:
+    """Run ``action_id`` for whoever clicked / typed and send **nothing** (P2-02).
+
+    The caller answers the interaction itself. ``extras`` goes to
+    ``ActionContext.extras``: what the surface already holds (the message a
+    context menu was opened on, a hook to post a loading card before the slow
+    part). ``None`` parameters are dropped, as in :func:`run_from_interaction`.
+    """
+    ctx = context_from_interaction(interaction)
+    if extras:
+        ctx.extras.update(extras)
+    return await runner.run(action_id, ctx, {k: v for k, v in params.items() if v is not None})
+
+
+def reason_text(result: ActionResult, locale: str, *, ticks: bool = False) -> str:
+    """The translated reason of a refusal / failure (``actions.reasons.internal`` by default)."""
+    from utils.i18n import t
+
+    values = _vars(result.reason_vars) if ticks else {
+        k: (", ".join(str(x) for x in v) if isinstance(v, (list, tuple)) else v)
+        for k, v in result.reason_vars.items()}
+    return t(result.reason or "actions.reasons.internal", locale=locale, **values)
 
 
 def _vars(values: dict) -> dict:
@@ -65,8 +99,7 @@ async def run_from_interaction(interaction: discord.Interaction, action_id: str,
 
     if not interaction.response.is_done():
         await interaction.response.defer(ephemeral=True, thinking=True)
-    ctx = context_from_interaction(interaction)
-    result = await runner.run(action_id, ctx, {k: v for k, v in params.items() if v is not None})
+    result = await run_interaction(interaction, action_id, **params)
     locale = i18n.get_user_locale(interaction)
     try:
         await interaction.followup.send(view=result_view(result, locale), ephemeral=True)

@@ -7361,7 +7361,8 @@
       "request_expired": "This request expired; nothing was done.",
       "request_changed": "This request changed since it was made; it is no longer valid.",
       "request_cancelled": "Request cancelled.",
-      "request_denied": "Request refused."
+      "request_denied": "Request refused.",
+      "ticket_category_needed": "Several ticket categories are open to this member: ask which one, then open it with its category value."
     },
     "slash": {
       "done": "Done",
@@ -7396,6 +7397,44 @@
       "status": {
         "description": "The Moddy modules active on this server and what they do.",
         "human": "{count} active module(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Create a reminder for the requester only: Moddy sends them their message at the given time, in a private message (or in this channel if they ask). Their timezone is used."
+      },
+      "list": {
+        "description": "List the requester's own pending reminders (id, text, time). Never anyone else's."
+      },
+      "delete": {
+        "description": "Delete one of the requester's own pending reminders, by its id (get it from reminders.list)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcribe one voice message or audio file of this channel into text: the one the requester replied to, or the given message id. Returns the text to tell them."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Translate a given text with DeepL into a language (by default the requester's own). Returns the translation and the detected source language."
+      },
+      "message": {
+        "description": "Translate a message of this channel with DeepL: the one the requester replied to, or the given message id. Same rules as translate.text."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Open a support ticket for the requester (a private channel with the staff), in a ticket category of this server. The server's rules decide who may open which category."
+      },
+      "close": {
+        "description": "Close the ticket of this channel. The channel is usually deleted afterwards (archived first if the server keeps transcripts). Only for members the server lets close tickets; always confirmed."
+      },
+      "add_participant": {
+        "description": "Give a member or a role access to the ticket of this channel (they can read all of it). Only for members the server lets manage participants."
+      },
+      "claim": {
+        "description": "Take the ticket of this channel in charge, for the requester. Only for the staff members the server lets claim tickets."
       }
     }
   }

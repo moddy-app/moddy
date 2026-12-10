@@ -7275,7 +7275,8 @@
       "request_expired": "Esta solicitud caducó; no se hizo nada.",
       "request_changed": "Esta solicitud cambió desde que se hizo; ya no es válida.",
       "request_cancelled": "Solicitud cancelada.",
-      "request_denied": "Solicitud rechazada."
+      "request_denied": "Solicitud rechazada.",
+      "ticket_category_needed": "Hay varias categorías de tickets posibles para este miembro: pregunta cuál y ábrela con su valor de categoría."
     },
     "slash": {
       "done": "Hecho",
@@ -7310,6 +7311,44 @@
       "status": {
         "description": "Los módulos de Moddy activos en este servidor y lo que hacen.",
         "human": "{count} módulo(s) activo(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Crea un recordatorio solo para quien lo pide: Moddy le envía su mensaje a la hora indicada, por mensaje privado (o en este canal si lo pide). Se usa su zona horaria."
+      },
+      "list": {
+        "description": "Muestra los recordatorios pendientes de quien lo pide (id, texto, hora). Nunca los de otra persona."
+      },
+      "delete": {
+        "description": "Elimina uno de los recordatorios pendientes de quien lo pide, por su id (de la lista de recordatorios)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcribe a texto un mensaje de voz o un archivo de audio de este canal: el que respondió quien lo pide, o el mensaje indicado. Devuelve el texto."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduce un texto dado con DeepL a un idioma (por defecto el de quien lo pide). Devuelve la traducción y el idioma de origen detectado."
+      },
+      "message": {
+        "description": "Traduce con DeepL un mensaje de este canal: el que respondió quien lo pide, o el mensaje indicado. Mismas reglas que la traducción de un texto."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Abre un ticket para quien lo pide (un canal privado con el staff), en una categoría de tickets del servidor. Las reglas del servidor deciden quién puede abrir cada categoría."
+      },
+      "close": {
+        "description": "Cierra el ticket de este canal. Normalmente el canal se elimina después (se archiva antes si el servidor guarda transcripciones). Solo para miembros autorizados por el servidor; siempre se confirma."
+      },
+      "add_participant": {
+        "description": "Da a un miembro o a un rol acceso al ticket de este canal (puede leerlo todo). Solo para miembros autorizados a gestionar participantes."
+      },
+      "claim": {
+        "description": "Se hace cargo del ticket de este canal, a nombre de quien lo pide. Solo para el staff autorizado a reclamar tickets."
       }
     }
   }

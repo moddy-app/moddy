@@ -201,4 +201,5 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P1-07 | `/preferences` opt-out, erasure, retention purge |
 | P1-08 | `action_runs` table (actions package) (done) |
 | P2-01 | `action_runs` pending statuses + delegation columns; `confirmation`, `judge_threshold`, `delegation` keys (done) |
+| P2-02 | Module actions (reminders, translation, transcription, tickets): human commands now write `action_runs` rows too (`surface` `slash` / `button`); `private_content` actions store text lengths only; `guild_id` NULL for a DM run (done) |
 | P2-xx | `shades`, `shade_deployments`, `shade_memories`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

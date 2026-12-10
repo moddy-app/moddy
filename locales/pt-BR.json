@@ -7275,7 +7275,8 @@
       "request_expired": "Este pedido expirou; nada foi feito.",
       "request_changed": "Este pedido mudou desde que foi feito; não é mais válido.",
       "request_cancelled": "Pedido cancelado.",
-      "request_denied": "Pedido recusado."
+      "request_denied": "Pedido recusado.",
+      "ticket_category_needed": "Há várias categorias de tickets possíveis para este membro: pergunte qual e abra com o valor da categoria."
     },
     "slash": {
       "done": "Feito",
@@ -7310,6 +7311,44 @@
       "status": {
         "description": "Os módulos do Moddy ativos neste servidor e o que fazem.",
         "human": "{count} módulo(s) ativo(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Cria um lembrete só para quem pede: o Moddy envia a mensagem na hora indicada, por mensagem privada (ou neste canal, se pedir). O fuso horário da pessoa é usado."
+      },
+      "list": {
+        "description": "Lista os lembretes pendentes de quem pede (id, texto, hora). Nunca os de outra pessoa."
+      },
+      "delete": {
+        "description": "Apaga um dos lembretes pendentes de quem pede, pelo id (da lista de lembretes)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcreve em texto uma mensagem de voz ou um arquivo de áudio deste canal: aquele que a pessoa respondeu, ou a mensagem indicada. Devolve o texto."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduz um texto com o DeepL para um idioma (por padrão, o de quem pede). Devolve a tradução e o idioma de origem detectado."
+      },
+      "message": {
+        "description": "Traduz com o DeepL uma mensagem deste canal: aquela que a pessoa respondeu, ou a mensagem indicada. Mesmas regras da tradução de um texto."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Abre um ticket para quem pede (um canal privado com a equipe), em uma categoria de tickets do servidor. As regras do servidor decidem quem pode abrir cada categoria."
+      },
+      "close": {
+        "description": "Fecha o ticket deste canal. O canal costuma ser apagado depois (arquivado antes se o servidor guarda transcrições). Só para membros autorizados pelo servidor; sempre confirmado."
+      },
+      "add_participant": {
+        "description": "Dá a um membro ou cargo acesso ao ticket deste canal (pode ler tudo). Só para membros autorizados a gerenciar participantes."
+      },
+      "claim": {
+        "description": "Assume o ticket deste canal, em nome de quem pede. Só para a equipe autorizada a assumir tickets."
       }
     }
   }

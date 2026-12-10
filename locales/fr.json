@@ -7360,7 +7360,8 @@
       "request_expired": "Cette demande a expiré ; rien n'a été fait.",
       "request_changed": "Cette demande a changé depuis qu'elle a été faite ; elle n'est plus valable.",
       "request_cancelled": "Demande annulée.",
-      "request_denied": "Demande refusée."
+      "request_denied": "Demande refusée.",
+      "ticket_category_needed": "Plusieurs catégories de tickets sont possibles pour ce membre : demande laquelle, puis ouvre-la avec sa valeur de catégorie."
     },
     "slash": {
       "done": "C'est fait",
@@ -7395,6 +7396,44 @@
       "status": {
         "description": "Les modules Moddy actifs sur ce serveur et ce qu'ils font.",
         "human": "{count} module(s) actif(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Crée un rappel pour le demandeur seulement : Moddy lui renvoie son message à l'heure dite, en message privé (ou dans ce salon s'il le demande). Son fuseau horaire est utilisé."
+      },
+      "list": {
+        "description": "Liste les rappels en attente du demandeur (identifiant, texte, heure). Jamais ceux de quelqu'un d'autre."
+      },
+      "delete": {
+        "description": "Supprime un des rappels en attente du demandeur, par son identifiant (obtenu avec la liste des rappels)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcrit en texte un message vocal ou un fichier audio de ce salon : celui auquel le demandeur a répondu, ou le message indiqué. Renvoie le texte."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduit un texte donné avec DeepL dans une langue (par défaut celle du demandeur). Renvoie la traduction et la langue d'origine détectée."
+      },
+      "message": {
+        "description": "Traduit avec DeepL un message de ce salon : celui auquel le demandeur a répondu, ou le message indiqué. Mêmes règles que la traduction d'un texte."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Ouvre un ticket pour le demandeur (un salon privé avec le staff), dans une catégorie de tickets du serveur. Les règles du serveur décident qui peut ouvrir quelle catégorie."
+      },
+      "close": {
+        "description": "Ferme le ticket de ce salon. Le salon est en général supprimé ensuite (archivé avant si le serveur garde les transcriptions). Seulement pour les membres autorisés par le serveur ; toujours confirmé."
+      },
+      "add_participant": {
+        "description": "Donne à un membre ou à un rôle l'accès au ticket de ce salon (il peut tout lire). Seulement pour les membres autorisés à gérer les participants."
+      },
+      "claim": {
+        "description": "Prend en charge le ticket de ce salon, au nom du demandeur. Seulement pour les membres du staff autorisés à prendre des tickets."
       }
     }
   }

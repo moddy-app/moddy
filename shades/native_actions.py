@@ -109,7 +109,7 @@ class ReactParams(BaseModel):
 
 @action("shades.react", module="shades", params=ReactParams, risk=Risk.LOW,
         bot_perms=("add_reactions", "read_message_history"), scope="channel",
-        surfaces=("shade",), keywords=("react", "réagis", "emoji"))
+        surfaces=("shade",), keywords=("react", "réagis", "emoji"), always_offer=True)
 async def react(ctx: ActionContext, params: ReactParams) -> ActionResult:
     state = turn_state(ctx)
     if state is None or ctx.channel is None:
@@ -192,7 +192,8 @@ BLOCKING_LEVELS = ("serious", "severe")
 
 
 @action("shades.block_user", module="shades", params=BlockParams, risk=Risk.LOW,
-        surfaces=("shade",), initiative=True, keywords=("block", "bloque", "ignore"))
+        surfaces=("shade",), initiative=True, keywords=("block", "bloque", "ignore"),
+        always_offer=True)
 async def block_user(ctx: ActionContext, params: BlockParams) -> ActionResult:
     state = turn_state(ctx)
     if ctx.actor.id is None or state is None or state.record_attempt is None:

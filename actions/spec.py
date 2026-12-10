@@ -69,6 +69,17 @@ class ActionSpec:
     #: server's confirmation mode (PLAN §7.4, P2-01). For actions whose effect
     #: is hard to see in advance (mass edits, an @everyone permission).
     always_confirm: bool = False
+    #: False: the action also runs outside a server (a DM, a user-installed
+    #: command). Only for a personal action: no module, no permission, no
+    #: target, at most ``LOW`` (checked by :func:`actions.registry.register`).
+    guild_only: bool = True
+    #: The parameters and the result hold someone's own content (a reminder,
+    #: a text to translate, a transcription): ``action_runs`` stores the
+    #: length of every text, never the text itself (P2-02).
+    private_content: bool = False
+    #: Always among the tools offered to a shade, whatever the message
+    #: (:func:`actions.registry.select_relevant`): the shade's core actions.
+    always_offer: bool = False
     handler: Optional[Callable[..., Awaitable["ActionResult"]]] = field(
         default=None, compare=False, repr=False)
 
@@ -134,6 +145,13 @@ class ActionContext:
     #: Set when an approver runs someone else's request (delegation, PLAN
     #: §7.7): the member who first asked. ``actor`` is then the approver.
     requested_by: Optional[int] = None
+    #: The requester's language as a Discord locale code (``fr``, ``en-US``):
+    #: the slash adapter sets ``interaction.locale``, a shade its conversation
+    #: language. Handlers use it for defaults (a timezone, a target language).
+    locale: Optional[str] = None
+    #: Id of the message the requester replied to, if any (a shade's "translate
+    #: this", "transcribe this"). Handlers fetch it from ``channel`` only.
+    reply_to_id: Optional[int] = None
 
     @property
     def initiative(self) -> bool:
@@ -169,6 +187,10 @@ class ActionResult:
     #: ``action_runs.id`` when the row was written by the runner itself
     #: (pending request, resumed request): ``run`` then writes no second row.
     run_id: Optional[int] = None
+    #: The raw object for the surface that called (a channel, a
+    #: transcription, the rows of a list), so a slash command renders its
+    #: own card exactly as before. Never stored, never shown to the model.
+    native: Any = field(default=None, compare=False, repr=False)
 
     @property
     def ok(self) -> bool:

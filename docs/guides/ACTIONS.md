@@ -20,7 +20,9 @@ actions/
 ```
 
 `actions/` never imports `shades/`. The shades' own actions live in
-`shades/native_actions.py`.
+`shades/native_actions.py`. Module actions live next to their service
+(P2-02): `services/reminder_actions.py`, `services/transcription_actions.py`,
+`services/translate_actions.py`, `services/ticket_actions.py`.
 
 ## Declaring an action
 
@@ -67,6 +69,16 @@ imported once, lazily), and add the i18n keys in the 5 locales:
 | `undo` | id of the inverse action (P2-04) |
 | `keywords` | for `select_relevant` (PLAN §14.2) |
 | `timeout_s` | the runner stops the handler after this (default 10 s) |
+| `always_confirm` | a shade's request is always confirmed (never a human's) |
+| `guild_only` | `False`: also runs in a DM / user-installed command. Only a personal action: no module, no permission, no target, at most `LOW` (`register` checks it) |
+| `private_content` | the parameters and result hold someone's own words: `action_runs` keeps the length of every text, never the text |
+| `always_offer` | always among the shade's 8 tools (`shades.react`, `shades.block_user`) |
+
+`ActionContext` also carries `locale` (the requester's Discord locale; the
+slash adapter sets `interaction.locale`, a shade its conversation language)
+and `reply_to_id` (the message the requester replied to). `ActionResult.native`
+is the raw object for the surface that called (a channel, a transcription, the
+rows of a list): never stored, never shown to the model.
 
 ### The handler
 
@@ -225,14 +237,42 @@ via <shade>" (`runner.audit_reason`).
 - **Slash** (`run_from_interaction`): defers ephemerally and runs the same
   runner. It answers with the `human` line on success, or a `build_error_card`
   with the translated reason.
+- **Slash, own answer** (`run_interaction(interaction, action_id, *, extras=None, **params)`,
+  P2-02): the same runner, **nothing sent**. A migrated command keeps its
+  exact answer: it renders `result.native` on success, and the refusal's
+  reason (`slash.reason_text(result, locale)`) in its usual card. `extras`
+  passes what the surface already holds (`"message"`, `"target"`,
+  `"service"`) and hooks the handler calls at the right moment
+  (`"before_call"`: post a loading card after the local checks;
+  `"before_delete"`: answer before a ticket channel is deleted).
+
+## Migrated modules (P2-02, PLAN §6.5)
+
+| Action | Risk | Surfaces wired | Refusal keys |
+|---|---|---|---|
+| `reminders.create` | LOW, DMs, private | `/reminder-add`, the *Add* form of `/reminders` | `commands.reminder.errors.*` |
+| `reminders.list` | READ, DMs, private | `/reminders` (the card renders `native` rows) | — |
+| `reminders.delete` | LOW, DMs, private | the *Delete* menu of `/reminders` | `not_found` |
+| `transcription.transcribe` | LOW, DMs, private | *Transcribe* menu (audio), the module's button | `transcription.errors.*` |
+| `translate.text` / `translate.message` | LOW, DMs, private | `/translate`, *Translate* menu | `commands.translate.errors.*` |
+| `tickets.open` | MEDIUM, module `tickets` | panel buttons / menu | `modules.tickets.errors.*`, `ticket_category_needed` |
+| `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
+| `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
+| `tickets.claim` | MEDIUM | `/ticket claim` | idem |
+
+A refusal reason may be the module's own i18n key (any key, not only
+`actions.reasons.*`): the human sees the message they always saw, the model
+reads its English text. `tests/actions/test_module_actions.py` checks that
+every migrated command names its action and calls `run_interaction`.
 
 ## Tests
 
 - `tests/actions/`: `test_spec_registry.py`, `test_guard.py`,
   `test_runner.py`, `test_ai_tools_adapter.py` and
   `test_judge_confirmation_delegation.py` (judge isolation, fail-closed,
-  modes, cards, delegation). The fakes are in
-  `tests/actions/fakes.py`.
+  modes, cards, delegation) and `test_module_actions.py` (P2-02: same
+  result slash vs shade, Discord refusal → failed, private audit, migration
+  check). The fakes are in `tests/actions/fakes.py`.
 - `tests/shades/`: `test_native_actions.py` and `test_brain_actions.py` (the
   tool loop inside a real shade turn).
 - `shades/eval/cases/judge.jsonl`: injection, persuasion, judge down,
