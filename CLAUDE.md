@@ -201,7 +201,10 @@ moddy/
 ├── shades/                    # Shades core (pure; no Discord, no DB) — docs/features/shades/
 │   ├── __init__.py            #   is_available(guild_id): SHADES_ENABLED + SHADES_GUILD_IDS (the one check)
 │   ├── config.py              #   ShadesConfig (Pydantic, unknown keys kept), channel helpers
-│   ├── builtin.py             #   The built-in shade Moddy (id, name, aliases, personality v1 + reminder, prompt_version)
+│   ├── model.py               #   PersonalitySheet (P2-08, Pydantic, schema v1, bounded): every setting (SETTINGS:
+│   │                          #   code / prompt / both), SIMPLE_SETTINGS, non_default, merged, check_complete, json_schema
+│   ├── builtin.py             #   The built-in shade Moddy: official sheet (MODDY_SHEET_DATA, parsed on first use),
+│   │                          #   compiled block / reminder / policy, prompt_version (sheet digest + compiled hash)
 │   ├── perception.py          #   PerceivedMessage + Redis ring buffer (50/channel) + rate counter
 │   ├── conversations.py       #   Conversations (§4.6): attach rules, attention, sleep, resume,
 │   │                          #   chapters, busy mode, turn lock + pending — Redis only, expiring
@@ -219,13 +222,20 @@ moddy/
 │   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
-│   ├── personality/lint.py    #   Minimal local linter (assistant tics per language, tics.json)
+│   ├── personality/           #   Personality (P2-08, PLAN §3): lint.py (tics per language + the sheet's VoicePolicy:
+│   │                          #   never_says, lowercase, tu/vous, emojis, exclamations, length window, regular lengths),
+│   │                          #   compile.py (sheet → English instructions, non-default only, cached; VoicePolicy;
+│   │                          #   drift reminder after DRIFT_TURNS), mood.py (Redis mood per shade × server, bounded,
+│   │                          #   decays), relations.py (newcomer / known / staff line), presets.py (archivist,
+│   │                          #   big sister, bartender, captain)
 │   ├── eval/                  #   Eval: run.py (--replay CI / --live, make eval-shades), harness.py (the real
 │   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
 │   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
 │   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod);
 │   │                          #   cases/persuasion.jsonl (P2-05: zero sanction obtained by persuasion);
-│   │                          #   cases/memory.jsonl (P2-06; setup.memories, prompt_contains), memdb_memory.py
+│   │                          #   cases/memory.jsonl (P2-06; setup.memories, prompt_contains), memdb_memory.py;
+│   │                          #   cases/personality.jsonl (P2-08: one scripted + one live case per sheet setting,
+│   │                          #   setup.sheet / setup.mood, settings coverage gate)
 │   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
@@ -577,7 +587,9 @@ moddy/
     │                          #   light imports, RAM budget, /dev shades commands, shades.* metrics,
     │                          #   memory (test_memory.py: schema refusals, scopes, retrieval, writes through
     │                          #   memory.remember, recall, extraction with a fake LLM, erasure, export, panels),
-    │                          #   message search (test_message_search.py: filter matrix, 202, cache, quota, trap)
+    │                          #   message search (test_message_search.py: filter matrix, 202, cache, quota, trap),
+    │                          #   personality (test_personality.py: sheet bounds, compilation, prefix, drift reminder,
+    │                          #   mood, relations, full linter; test_personality_eval.py: every setting has its cases)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -930,7 +942,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08, for the P2-09 editor), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

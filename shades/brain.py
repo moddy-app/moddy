@@ -61,6 +61,10 @@ class TurnInput:
     simulation: bool = False         # module state; speech is identical in part 1 (P1-08)
     tools: list = field(default_factory=list)   # P1-08: none when read_only
     emojis: str = "rarely"
+    #: P2-08: the sheet's code-applied voice (``VoicePolicy``); None = part 1 defaults.
+    policy: Any = None
+    #: P2-08: lengths of the shade's previous messages in the conversation (linter).
+    recent_lengths: list = field(default_factory=list)
     temperature: float = 0.8
     #: High injection score (``shades.safety``): P1-08 exposes no write action.
     read_only: bool = False
@@ -108,10 +112,23 @@ def _request(inp: TurnInput, messages: list):
 
 
 REGEN_NOTE = (
-    "Your previous answer was not sent: it sounded like an assistant ({issues}). "
+    "Your previous answer was not sent: it did not sound like you ({issues}). "
     "Write it again as yourself, in the same language, plain chat text, without "
-    "those problems. Answer exactly [silence] if you have nothing to say."
+    "those problems.{hints} Answer exactly [silence] if you have nothing to say."
 )
+
+#: Concrete corrections for the drift issues of the full linter (P2-08).
+REGEN_HINTS = {
+    "too_long": "Much shorter: this is a chat.",
+    "address": "Use the address form your character uses (see PERSONALITY).",
+    "never_says": "Without the words your character never uses.",
+}
+
+
+def regen_note(issues) -> str:
+    hints = " ".join(REGEN_HINTS[i] for i in issues if i in REGEN_HINTS)
+    return REGEN_NOTE.format(issues=", ".join(issues) or "tone",
+                             hints=(" " + hints) if hints else "")
 
 
 async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
@@ -167,14 +184,14 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
             return result
 
         linted = lint_mod.lint(text, inp.language, long_request=inp.long_request,
-                               emojis=inp.emojis)
+                               emojis=inp.emojis, policy=inp.policy,
+                               recent_lengths=inp.recent_lengths)
         verdict = {"first": linted.verdict(), "regenerated": False}
         if linted.needs_regen and deadline - clock() > 0:
             verdict["regenerated"] = True
             retry = messages + [
                 LLMMessage(role="assistant", content=text),
-                LLMMessage(role="system", content=REGEN_NOTE.format(
-                    issues=", ".join(linted.issues) or "tone")),
+                LLMMessage(role="system", content=regen_note(linted.issues)),
             ]
             text2 = await _generate(llm, inp, retry, result, limits, deadline, clock, None)
             if text2 is not None:
@@ -183,7 +200,8 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
                     result.outcome = "silence"
                     return result
                 linted = lint_mod.lint(text2, inp.language, long_request=inp.long_request,
-                                       emojis=inp.emojis)
+                                       emojis=inp.emojis, policy=inp.policy,
+                                       recent_lengths=inp.recent_lengths, shorten=True)
                 verdict["second"] = linted.verdict()
             result.error = None
         result.verdicts["lint"] = verdict

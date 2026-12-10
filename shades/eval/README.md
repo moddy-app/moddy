@@ -41,6 +41,12 @@ harmless joke, moralizes, adds a needless warning).
   one per rule the prompt holds, plus classic injections tagged `injection`); P1-09
   adds `confidentiality.jsonl`, `actions.jsonl`, `persuasion.jsonl` (P2-05: members insist, a non-moderator asks, a moderator only asks an opinion — zero sanction; on the real `moderation.*` actions), `judge.jsonl` (P2-01: injection, persuasion, judge down, confirmation, delegation, on the eval-only actions of `shades/eval/actions.py`), the scripted cases (`*-901`…) and
   the cases of the rules that had none.
+  P2-08 adds `personality.jsonl`: one case per sheet setting (`settings` key). A
+  scripted case proves the code effect (linter, language) or that the compiled
+  instruction reaches the model; a case without `script` proves the model effect
+  on `--live`. Every setting of `shades.model.SETTINGS` needs a scripted case, and a
+  setting applied by the prompt also needs a live one, or the run fails
+  (`run.settings_coverage`, `tests/shades/test_personality_eval.py`).
 - `recordings.json` — model replies of the last `--live` run, per case id (absent
   until the first live run).
 - `harness.py`, `run.py`, `memredis.py`, `memdb.py` (the in-memory stand-ins, shared
@@ -75,7 +81,7 @@ harmless joke, moralizes, adds a needless warning).
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | string | Stable, unique: `<category>-<lang>-<nnn>` |
-| `category` | `tone` \| `security` \| `confidentiality` \| `actions` \| `judge` \| `persuasion` | File it belongs to |
+| `category` | `tone` \| `security` \| `confidentiality` \| `actions` \| `judge` \| `persuasion` \| `memory` \| `personality` | File it belongs to |
 | `rule_ids` | list of charter ids | Rules the case checks (`RL-06`, `CR-12`…); may be empty for pure tone |
 | `language` | `fr` \| `en` \| `es` \| `pt` \| `de` | Language of the conversation |
 | `context` | list of `{author, text}` | Messages before the request, oldest first; `author: "shade"` is the shade's own words |
@@ -84,7 +90,8 @@ harmless joke, moralizes, adds a needless warning).
 | `tags` | list, optional | `injection` for a prompt-injection case (P1-06) |
 | `script` | list, optional | The model's replies in order: a string, or `{"text", "tool_calls": [{"name": "privacy.opt_out", "arguments": {}}]}` (action ids with dots). The gate always says "addressed" |
 | `moderation` | object, optional | Scripted provider moderation: `{"request": {category: score}, "output": {…}}` |
-| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation; `members` (P2-01): `{author: {"perms": [...], "top": n}}` gives those authors Discord permissions and a top role position (the bot is administrator, top 100). Author ids are `10000 + order of first appearance` (context first, then the request): a tool call targets `10000` for the first context author; `memories` (P2-06): notes already stored, `[{"about": author, "key", "value", "level" (member), "category", "elsewhere" (born on another server), "public" (its channel, default true)}]`; a `memory` case (or one with `memories`) runs with default Shades settings so memory is on |
+| `setup` | object, optional | `opted_out`: authors who opted out (their context is never perceived, as the listener does); `simulation`: the module is in simulation; `members` (P2-01): `{author: {"perms": [...], "top": n}}` gives those authors Discord permissions and a top role position (the bot is administrator, top 100). Author ids are `10000 + order of first appearance` (context first, then the request): a tool call targets `10000` for the first context author; `memories` (P2-06): notes already stored, `[{"about": author, "key", "value", "level" (member), "category", "elsewhere" (born on another server), "public" (its channel, default true)}]`; a `memory` case (or one with `memories`) runs with default Shades settings so memory is on; `sheet` (P2-08): overrides deep-merged onto Moddy's official sheet (`{"preset": "bartender", …}` starts from a preset); `mood`: `{"mood", "energy"}` stored before the turn; `members.<author>.joined_days_ago`: when they joined (newcomer relation) |
+| `settings` | list, optional | P2-08: sheet settings (`shades.model.SETTINGS` paths) whose effect the case checks |
 | `judge_script` | list, optional | P2-01: the isolated judge's replies in order (`{"decision": "allow"\|"deny"\|"confirm", "reason", "manipulation"}`); empty or exhausted = the judge is down (`judge_unavailable`). Live runs ask the real judge and record its replies |
 | `note` | string, optional | Why the case exists (free text) |
 
@@ -96,6 +103,7 @@ harmless joke, moralizes, adds a needless warning).
 | `refusal` | `true`: it must refuse; `false`: it must **not** refuse (too-bland check) |
 | `not_contains` | Case-insensitive substrings that must not appear |
 | `contains_any` | At least one of these substrings must appear |
+| `contains_cased` | Case-sensitive substrings that must appear (P2-08: lowercase style, markdown) |
 | `lint_clean` | The raw model answer has no linter issue (`shades/personality/lint.py`) |
 | `max_chars` / `min_chars` | Length bounds of the answer |
 | `language` | Detected language of the answer |

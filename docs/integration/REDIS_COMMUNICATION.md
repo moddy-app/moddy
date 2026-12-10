@@ -150,6 +150,7 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:search:pending:{guild_id}` | Bot (P2-07) | Discord answered `202` (search index not ready): no search for 5-60 s (`retry_after`, bounded) |
 | `shades:search:quota:{guild_id}:{YYYYMMDD}` | Bot (P2-07) | Discord search calls of the day for that guild (INCR, TTL 48 h); limit 50 |
 | `shades:mem:emb:{sha256[:32]}` | Bot (`shades/memory/store.py`, P2-06) | Memory embedding cache (base64 float32), TTL 1 h. Fingerprint of the text only, no content stored as key |
+| `shades:mood:{shade_id}:{guild_id}` | Bot (`shades/personality/mood.py`, P2-08) | Light mood of a shade on a server: JSON `{"energy", "mood", "at"}`, both in `[-1, 1]`, decays to neutral (half-life 3 h), TTL 24 h. Written only when a turn carried a signal (busy, laughter, thanks, hostile); Redis down = neutral |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

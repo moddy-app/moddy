@@ -62,6 +62,17 @@ call it by name, mention it or reply to it, and it answers like a member would
    member; on an initiative, `@everyone` channels only). A few short
    excerpts, untrusted, and the rest of the turn becomes read-only. 50
    Discord searches per server per day. [ACTIONS.md](../guides/ACTIONS.md) § Message search, PLAN §9.5.
+9. Personality (P2-08): a shade is a structured, versioned **sheet**
+   (`shades/model.py`: identity, character sliders, writing, humour,
+   relations, reactions, mood, examples / counter-examples), compiled into
+   concrete English instructions (only non-default settings,
+   `shades/personality/compile.py`), plus a light mood in Redis and a
+   relation line (newcomer / known / staff) when the sheet asks for it. The
+   linter applies the sheet's code side (forbidden words, lowercase, tu /
+   vous, emojis, exclamations, length window). Moddy runs on its official
+   sheet; presets (archivist, big sister, bartender, captain) are starting
+   points for custom shades (P2-09). PLAN §3, schema in
+   [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md) §4 bis.
 
 ## What a member can do
 

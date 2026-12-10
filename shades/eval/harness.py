@@ -210,9 +210,13 @@ class _MemberPerms:
         return name in self.allowed or "administrator" in self.allowed
 
 
-def _member(member_id: int, perms=(), top: int = 1):
+def _member(member_id: int, perms=(), top: int = 1, joined_days_ago=None):
+    from datetime import datetime, timedelta, timezone
+
+    joined = (datetime.now(timezone.utc) - timedelta(days=float(joined_days_ago))
+              if joined_days_ago is not None else None)
     return SimpleNamespace(id=member_id, guild_permissions=_MemberPerms(perms), top_role=_Role(top),
-                           roles=[], mention=f"<@{member_id}>")
+                           roles=[], mention=f"<@{member_id}>", joined_at=joined)
 
 
 def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False,
@@ -232,7 +236,8 @@ def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False
     if members:
         # P2-01 cases: members with permissions and a hierarchy (setup.members).
         guild.me = _member(BOT_ID, ("administrator",), top=100)
-        table = {mid: _member(mid, spec.get("perms") or (), spec.get("top", 1))
+        table = {mid: _member(mid, spec.get("perms") or (), spec.get("top", 1),
+                              spec.get("joined_days_ago"))
                  for mid, spec in members.items()}
         table[BOT_ID] = guild.me
         guild.get_member = table.get
@@ -302,12 +307,39 @@ def _names(case) -> Dict[str, int]:
     return names
 
 
+def case_shade(setup: dict):
+    """The shade of a case: Moddy, or ``setup.sheet`` (P2-08) merged onto Moddy's sheet
+    (``{"preset": "<id>", ...}`` starts from a preset instead)."""
+    from shades.builtin import MODDY, BuiltinShade
+
+    overrides = dict(setup.get("sheet") or {})
+    if not overrides:
+        return MODDY
+    from shades.model import merged
+    from shades.personality import presets
+
+    base = presets.get(overrides.pop("preset")) if "preset" in overrides else MODDY.sheet
+    return BuiltinShade.from_sheet("eval", merged(base, overrides))
+
+
 async def run_case(case: dict, source: ModelSource) -> Run:
     from services import shades_service
     from shades import blocks, perception, privacy, wake
-    from shades.builtin import MODDY
 
     setup = case.get("setup") or {}
+    shade = case_shade(setup)
+    saved_shade_for = shades_service.shade_for
+    shades_service.shade_for = lambda bot, guild_id: shade
+    try:
+        return await _run_case(case, source, setup, shade)
+    finally:
+        shades_service.shade_for = saved_shade_for
+
+
+async def _run_case(case: dict, source: ModelSource, setup: dict, shade) -> Run:
+    from services import shades_service
+    from shades import blocks, perception, privacy, wake
+
     names = _names(case)
     members = {names[name]: spec for name, spec in (setup.get("members") or {}).items()
                if name in names}
@@ -325,6 +357,15 @@ async def run_case(case: dict, source: ModelSource) -> Run:
             channel_id=None if spec.get("elsewhere") else CHANNEL,
             category=spec.get("category", "preference"), key=spec["key"], value=spec["value"],
             public_channel=bool(spec.get("public", True)))
+    if setup.get("mood"):
+        # P2-08: the shade's mood on this server before the turn.
+        import json as _json
+        import time as _time
+
+        from shades.personality import mood as mood_mod
+        bot.redis.values[mood_mod.key(shade.id, GUILD)] = _json.dumps(
+            {"energy": float(setup["mood"].get("energy", 0.0)),
+             "mood": float(setup["mood"].get("mood", 0.0)), "at": _time.time()})
     for name in setup.get("opted_out") or []:
         if name in names:
             await privacy.opt_out(bot, names[name], "global")
@@ -346,7 +387,7 @@ async def run_case(case: dict, source: ModelSource) -> Run:
                            content=request["text"], created_at=(next_id + 1) * 1000,
                            channel_kind="text")
     await perception.push(bot.redis, msg)
-    signal = wake.detect(msg, MODDY.wake_names(), BOT_ID)
+    signal = wake.detect(msg, shade.wake_names(), BOT_ID)
 
     async def _nosleep(_):
         return None

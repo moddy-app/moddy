@@ -360,6 +360,12 @@ déjà monté l'import à ≈ 16,3 Mo). Les actions serveur ne chargent à l'imp
 que leurs déclarations ; handlers et modèles Pydantic sont importés au premier
 appel (`services/server_actions_impl.py`, `services/server_action_params.py`,
 `actions.spec.LazyParams`). Une prochaine vague d'actions devra faire de même.
+**Après P2-08** (fiche de personnalité) : import ≈ **16 350 Ko** (34 Ko sous
+le budget). Les modèles Pydantic de la fiche (`shades/model.py`) et le
+compilateur coûtent ≈ **0,55 Mo** : ils ne sont chargés qu'au **premier tour
+Shades** (`BuiltinShade.sheet` valide la fiche à la première lecture), donc
+rien sur un bot dont aucun serveur n'utilise Shades ; un processus qui sert
+Shades les paie une fois. Le bloc compilé est en cache (64 fiches au plus).
 Avec `SHADES_TELEMETRY=datadog`, la file d'export garde au plus 500 traces
 (quelques centaines de Ko), et `ddtrace` ajoute **≈ 24 Mo de RSS**
 (`import ddtrace.llmobs` + `LLMObs.enable`, mesuré le 2026-12-10 sous macOS,

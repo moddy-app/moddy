@@ -624,6 +624,64 @@ shade choisit selon le contexte)
   (`shades/model.py`), avec des bornes sur chaque champ et une taille maximale
   pour les textes libres.
 
+#### Ce qui est construit (P2-08)
+
+- **Schéma** : `shades/model.py` (`PersonalitySheet`, version de schéma 1,
+  `extra="forbid"`, bornes sur chaque champ, textes libres sur une ligne sans
+  marqueurs de prompt). Schéma JSON pour l'éditeur :
+  `docs/integration/SHADES_INTEGRATION.md` §4 bis. Une fiche est utilisable
+  quand elle a un nom, 3 traits et 3 exemples (`check_complete`).
+- **Liste réelle des réglages** (`shades.model.SETTINGS`, 57 réglages ; entre
+  parenthèses : appliqué par le code, le prompt, ou les deux) :
+  - *Identité* : `identity.name`, `aliases` (les deux : réveil + fiche),
+    `pronouns`, `age_feel`, `role` (member / regular / elder / host /
+    assistant), `interests`, `expertise` ; `backstory`, `traits`, `values`,
+    `opinions` (adore → déteste), `avoids` (sujets évités) — prompt ;
+  - *Caractère* (0-10, prompt) : `warmth`, `talkativeness`, `levity`
+    (sérieuse ↔ légère), `frankness`, `confidence`, `curiosity`, `patience`,
+    `optimism`, `teasing`, `sarcasm` ;
+  - *Écriture* : `address` (tu / vous / suit, les deux), `formality`
+    (registre, prompt), `length` (fenêtre, les deux : consigne + linter),
+    `capitalization` (les deux), `punctuation` (prompt), `max_exclamations`
+    (les deux), `slang` (prompt), `emoji_rate` 0-3 (les deux),
+    `markdown` (les deux), `verbal_tics` (prompt), `never_says` (les deux),
+    `preferred_language` et `follow_language` (code : choix de la langue) ;
+  - *Humour* (prompt) : `frequency`, `styles`, `bite` (mordant 0-10, défaut
+    4), `roast` (jamais / soi seulement / participants), `off_limits` ;
+  - *Conversation* (prompt) : `digression`, `memory_visibility` (discrète /
+    explicite), `assistant` (pur membre ↔ assistante) ;
+  - *Relations* (les deux : le code dit qui est nouveau / connu / staff, la
+    fiche dit comment le traiter) : `newcomers`, `regulars`, `staff` ;
+  - *Réactions aux situations* (prompt, jusqu'à 3 choix) : `insult`,
+    `provocation`, `cannot_do`, `dispute`, `mocked`, `compliment`,
+    `challenge`, `silly_claim` ;
+  - *Humeur* : `mood.stability` (code : amplitude de l'humeur Redis, 0 = pas
+    d'humeur) ;
+  - *Exemples* : `examples`, `counter_examples` (prompt).
+- **Pas encore exposés** (pas d'effet vérifiable aujourd'hui, ou la
+  fonctionnalité n'existe pas encore) : avatar (P2-09), GIFs et emojis du
+  serveur favoris / exclus et sources de blagues (P2-14), tendance aux
+  initiatives (P2-10), tendance à réagir par un emoji, un ou plusieurs
+  messages, réponse en « reply », surnoms appris, humour noir (réglage du
+  serveur), running gags (mémoire de serveur), « prévient les modérateurs »
+  dans les réactions (salon staff, P2-10), base de connaissances (P2-15),
+  versions et bac à sable (P2-09).
+- **Compilation** : `shades/personality/compile.py`, consignes concrètes en
+  anglais, seulement les réglages non par défaut, déterministe, en cache par
+  empreinte (64 fiches). La fiche compilée est un bloc délimité
+  (`<<<SHEET … SHEET>>>`) dans le préfixe stable : il ne change que si la
+  fiche change.
+- **Un réglage = un effet vérifiable** : chaque réglage a un cas `script`
+  dans `shades/eval/cases/personality.jsonl` (effet du code, ou consigne qui
+  atteint le modèle : 100 % exigés) et, s'il passe par le prompt, un cas sans
+  `script` (effet sur le modèle, vérifié par `--live` + juge). Un réglage sans
+  ses cas fait échouer `make eval-shades` (`settings_coverage`).
+- **Modèles prédéfinis** : `shades/personality/presets.py` (archiviste
+  « Archie », grande sœur « Nora », barman « Sam », capitaine « Captain
+  Rook ») ; points de départ pour P2-09, pas des shades sélectionnables.
+- **Moddy** tourne sur sa fiche officielle (`shades/builtin.py`,
+  `MODDY_SHEET_DATA`, en code, non modifiable par un serveur).
+
 ### 3.5 Humeur et relations
 
 - **Humeur** (`mood.py`) : un petit état (énergie, humeur) qui évolue avec les
@@ -633,6 +691,20 @@ shade choisit selon le contexte)
 - **Relations** : la mémoire membre (§9) donne à la shade une idée de qui elle
   connaît bien, qui est nouveau, avec qui elle a l'habitude de plaisanter. Elle
   ne parle pas pareil à un habitué et à quelqu'un qui arrive.
+
+**Ce qui est construit (P2-08)** : humeur dans Redis par shade **et par
+serveur** (`shades:mood:{shade}:{guild}`, pas par déploiement : il n'y a pas
+encore de déploiements, P2-09), deux valeurs (énergie, humeur) bornées à
+[-1, 1], qui bougent avec des signaux simples du tour (salon animé, rires,
+remerciements, hostilité : injection ou demande signalée), sans appel IA, et
+reviennent au neutre (demi-vie 3 h). Amplitude = `mood.stability` / 5. Une
+ligne en couche 5 seulement quand l'humeur est nettement hors du neutre.
+Relations : `shades/personality/relations.py` — **staff** (permissions
+`manage_guild`, `moderate_members`, `kick_members`, `ban_members`), **connu**
+(une note `relation` ou au moins deux notes de membre rappelées ce tour,
+P2-06), **nouveau** (arrivé il y a moins de 7 jours) ; une ligne en couche 5
+seulement si la fiche traite ce cas autrement que par défaut. La fiche
+compilée dit de ne jamais retenir ni dire de jugement sur un membre.
 
 ### 3.6 Garder le ton dans la durée : le linter de sortie
 
@@ -651,6 +723,19 @@ Les modèles retombent naturellement dans le ton d'assistant. Un contrôle
 En cas d'échec : une régénération (une seule) avec la consigne corrigée, sinon
 une version raccourcie. Le taux d'échec par shade est une métrique : s'il
 monte, c'est la compilation de la fiche qu'il faut corriger.
+
+**Ce qui est construit (P2-08)** : en plus des tics par langue (P1-05), le
+linter reçoit la politique de la fiche (`VoicePolicy`) : `never_says`
+(phrase retirée), style en minuscules (corrigé sur place), tutoiement /
+vouvoiement contraire à la fiche (marqueurs sans ambiguïté seulement ;
+régénération), budget d'emojis et maximum de points d'exclamation de la
+fiche, markdown permis si la fiche le dit, réponse de discussion au-delà de
+la fenêtre de longueur (400 / 800 / 1 400 caractères ; régénération, puis
+raccourcie à une fin de phrase au second passage), longueurs trop régulières
+d'un message à l'autre (signalé seulement). Toujours **une** régénération au
+plus. Contre la dérive : après `DRIFT_TURNS` = 10 échanges, le rappel de la
+couche 6 devient plus long (relire la fiche, garder sa voix). Métrique :
+`shades.lint_regenerations` (existante).
 
 ### 3.7 Évaluation
 
@@ -3961,6 +4046,28 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       repassent à chaque usage) ;
     - fils : un résultat d'un fil que le cache de discord.py ne connaît pas
       (archivé) est écarté (public inconnu = exclu).
+29. Personnalité complète (P2-08) : choix pris au plus restrictif, à
+    valider —
+    - réglages exposés : seulement ceux qui ont un effet vérifiable
+      aujourd'hui (liste en §3.4 « Ce qui est construit ») ; les autres
+      attendent leur fonctionnalité ;
+    - curseurs : la valeur par défaut ne compile rien ; un écart de 1-2 donne
+      une consigne modérée, au-delà une consigne forte (jamais de chiffre) ;
+    - fiche incomplète acceptée par le schéma (brouillon), mais une shade ne
+      tourne que sur une fiche complète (nom, 3 traits, 3 exemples) ;
+    - tutoiement / vouvoiement : le linter ne décide que sur des marqueurs
+      sans ambiguïté (« vous » français compté, même pluriel ; « sie » /
+      « você » jamais) ;
+    - points d'exclamation au-delà du maximum : il en reste un (aucun à 0) ;
+    - humeur par shade et par serveur (pas encore de déploiement), aucun
+      signal horaire (le fuseau du serveur n'est pas connu) ;
+    - relations : « staff » = permissions de modération / gestion (pour le
+      ton seulement, jamais pour un droit) ; « nouveau » = moins de 7 jours ;
+    - longueurs trop régulières : signalées, jamais régénérées ;
+    - les modèles Pydantic de la fiche sont chargés au premier tour Shades
+      (budget RAM d'import, `docs/infra/RAILWAY.md`) ;
+    - le juge LLM d'évaluation n'est pas écrit : l'effet des réglages de
+      prompt sur le modèle reste à vérifier par `make eval-shades-live`.
 
 ## Références
 
