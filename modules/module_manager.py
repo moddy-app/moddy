@@ -377,6 +377,12 @@ class ModuleBase(ABC):
         """Hook appelé quand le module est activé"""
         pass
 
+    async def on_config_deleted(self) -> None:
+        """Hook: the stored config is being deleted from /config
+        (:meth:`ModuleManager.delete_module_config`), before the instance is
+        disabled. Default: nothing. A failure is logged, never blocks the deletion."""
+        pass
+
     async def on_disable(self):
         """Hook appelé quand le module est désactivé"""
         pass
@@ -1169,6 +1175,11 @@ class ModuleManager:
             # Désactive le module s'il est actif
             if guild_id in self.active_modules and module_id in self.active_modules[guild_id]:
                 module_instance = self.active_modules[guild_id][module_id]
+                try:
+                    await module_instance.on_config_deleted()
+                except Exception as hook_error:
+                    logger.warning(f"on_config_deleted failed for {module_id} in guild "
+                                   f"{guild_id}: {hook_error}")
                 await module_instance.disable()
                 del self.active_modules[guild_id][module_id]
 

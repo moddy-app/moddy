@@ -143,6 +143,7 @@ moddy/
 │       ├── shades_config.py               # Shades (ignored / blind / confidential channels)
 │       ├── shades_blocks_config.py        # Shades: blocked members (dynamic "lift" buttons)
 │       ├── shades_memory_config.py        # Shades: memory switches, export cap, server/channel notes, purges
+│       ├── shades_shade_config.py         # Shades: server shade editor (presets, sheet / avatar / rules Modals V2, deploy)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -255,6 +256,12 @@ moddy/
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
 │   │                          #   202 = index pending, confidentiality filter, short untrusted excerpts
 │   ├── search_actions.py      #   server.search_messages (READ, shade only; handler in services/message_search.py)
+│   ├── incarnation.py         #   Custom shade identity (P2-09): apply / restore the nickname + avatar through
+│   │                          #   bot_customization.apply_customization (source "shade"), propagate server by server
+│   ├── custom/                #   Custom shades (P2-09): review.py (sheet / rules / avatar checks: heuristics,
+│   │                          #   moderation, bypass judge, SafeSearch, fail-closed), manage.py (create / edit / deploy /
+│   │                          #   undeploy / delete / rules, rights + premium), resolve.py (server's shade + rules:
+│   │                          #   LRU → Redis → one fill, no SQL per message), rules.py (stricter server rules)
 │   ├── data/memory_rules.json #   Memory write filters: sensitive / accusation / instruction terms (5 languages)
 │   └── memory/                #   Structured memory (P2-06, PLAN §9): schema.py (typed note, validate = the only
 │                              #   write path, pure), scopes.py (effective scope recomputed at use, pure),
@@ -354,6 +361,7 @@ moddy/
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
 │       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
 │       ├── shade_memories.py    #   Shades memory notes + member scopes (shade_memories, shade_memory_scopes) — bot.db.memories
+│       ├── custom_shades.py     #   Custom shades (shades, shade_deployments, shade_guild_rules) — bot.db.custom_shades
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
@@ -593,7 +601,9 @@ moddy/
     │                          #   memory.remember, recall, extraction with a fake LLM, erasure, export, panels),
     │                          #   message search (test_message_search.py: filter matrix, 202, cache, quota, trap),
     │                          #   personality (test_personality.py: sheet bounds, compilation, prefix, drift reminder,
-    │                          #   mood, relations, full linter; test_personality_eval.py: every setting has its cases)
+    │                          #   mood, relations, full linter; test_personality_eval.py: every setting has its cases),
+    │                          #   custom shades (test_custom_shades.py + custom_fakes.py: schema, checks, rights, premium,
+    │                          #   incarnation + propagation, rules, wake by name, the « Pixel » scenario)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -946,7 +956,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08, for the P2-09 editor), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

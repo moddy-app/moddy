@@ -2529,7 +2529,8 @@
         "banner_description": "PNG, JPEG, GIF ou WEBP — 8 Mo maximum",
         "attribution_note": "-# La bio se termine toujours par la ligne <a:Rocket:1535783839870353499> Powered by @**Moddy**, elle ne peut pas être retirée.",
         "edit": "Modifier l'identité",
-        "reset": "Réinitialiser"
+        "reset": "Réinitialiser",
+        "managed_by_shade": "Le pseudo et l'avatar sont gérés par la shade {shade}. Retire-la depuis Shades pour les modifier ici."
       },
       "premium": {
         "title": "Fonctionnalité premium",
@@ -2598,7 +2599,8 @@
         "rate_limited": "Trop de modifications d'affilée, réessaie dans quelques instants.",
         "rejected_by_discord": "Discord a refusé ces valeurs.",
         "discord_error": "Discord n'a pas pu appliquer ce changement.",
-        "save_failed": "Le changement a été appliqué mais n'a pas pu être enregistré."
+        "save_failed": "Le changement a été appliqué mais n'a pas pu être enregistré.",
+        "managed_by_shade": "Le pseudo et l'avatar sont gérés par une shade."
       }
     },
     "altguard": {
@@ -4460,6 +4462,95 @@
             "body_guild": "`{count}` note(s) de serveur seront supprimées. C'est irréversible.",
             "body_channel": "`{count}` note(s) de salon seront supprimées. C'est irréversible."
           }
+        },
+        "shade": {
+          "button": "Shade",
+          "title": "Shade du serveur",
+          "description": "La shade est le personnage qui parle ici. Par défaut c'est Moddy ; un serveur premium peut avoir sa propre shade, qui prend le nom et l'avatar du bot sur ce serveur.",
+          "failed": "Impossible de lire les shades pour le moment. Réessaie dans un instant.",
+          "current_title": "Shade active",
+          "current_custom": "{name}, créée par {owner}",
+          "current_moddy": "Moddy (shade officielle)",
+          "premium_locked": "Les shades personnalisées sont réservées aux serveurs premium : sans premium, le serveur garde Moddy.",
+          "identity": {
+            "pending": "Identité : en cours d'application.",
+            "ok": "Identité : appliquée.",
+            "failed": "Identité : échec, réessaie plus tard.",
+            "rate_limited": "Identité : Discord limite les changements, réessaie dans quelques minutes.",
+            "no_access": "Identité : le serveur n'a plus l'accès premium, il garde Moddy.",
+            "missing_permissions": "Identité : il manque à Moddy la permission « Changer le pseudo »."
+          },
+          "rules_title": "Règles du serveur",
+          "rules_description": "Des limites en plus de la charte commune (« ne parle jamais de… »). Elles ne peuvent que restreindre la shade, jamais lever une règle.",
+          "rules_version": "Version {version}",
+          "rules_none": "Aucune règle ajoutée.",
+          "mine_title": "Mes shades",
+          "mine_description": "Les shades que tu as créées ({max} au plus). Toi seul peux les modifier ; tu peux les déployer sur chaque serveur où tu as « Gérer le serveur ».",
+          "pick_placeholder": "Choisir une de mes shades",
+          "chosen_meta": "version {version}",
+          "chosen_here": "(déployée ici)",
+          "no_avatar": "Pas d'avatar : l'avatar actuel du bot est gardé.",
+          "delete_confirm": "Supprimer cette shade ? Chaque serveur retrouve Moddy et son identité précédente, et la mémoire de la shade est effacée.",
+          "create_title": "Créer une shade à partir d'un modèle",
+          "create_placeholder": "Choisir un modèle de départ",
+          "presets": {
+            "archivist": {
+              "label": "Archiviste",
+              "description": "Calme, précise, se souvient de tout"
+            },
+            "big_sister": {
+              "label": "Grande sœur",
+              "description": "Chaleureuse, protectrice, un peu taquine"
+            },
+            "bartender": {
+              "label": "Barman",
+              "description": "Détendu, à l'écoute, toujours une réplique"
+            },
+            "captain": {
+              "label": "Capitaine",
+              "description": "Directe, organisée, garde le cap"
+            }
+          },
+          "buttons": {
+            "undeploy": "Revenir à Moddy",
+            "retry": "Réappliquer l'identité",
+            "rules": "Modifier les règles",
+            "edit": "Modifier la fiche",
+            "avatar": "Avatar",
+            "deploy": "Déployer ici",
+            "delete_ask": "Supprimer",
+            "delete_confirm": "Oui, supprimer"
+          },
+          "create_modal_title": "Nouvelle shade",
+          "edit_modal_title": "Fiche de la shade",
+          "avatar_modal_title": "Avatar de la shade",
+          "rules_modal_title": "Règles du serveur",
+          "fields": {
+            "name": "Nom",
+            "name_description": "Le pseudo du bot sur les serveurs de la shade, et le nom qui la réveille.",
+            "aliases": "Surnoms",
+            "aliases_description": "Séparés par des virgules (5 au plus). Ils la réveillent aussi.",
+            "backstory": "Histoire",
+            "backstory_description": "D'où elle vient, ce qu'elle fait ici (court).",
+            "traits": "Traits de caractère",
+            "traits_description": "Un par ligne, de 3 à 6.",
+            "examples": "Répliques d'exemple",
+            "examples_description": "Une par ligne : situation => réplique (3 au moins).",
+            "avatar": "Image",
+            "avatar_description": "PNG, JPEG, WebP ou GIF, 2 Mo au plus. Vérifiée avant d'être enregistrée.",
+            "rules": "Règles",
+            "rules_description": "Une par ligne, {max} au plus. Uniquement des interdits ou des limites."
+          },
+          "done_title": "C'est fait",
+          "error_title": "Refusé",
+          "created": "La shade est créée. Déploie-la pour qu'elle parle ici.",
+          "edited": "La fiche est enregistrée. Ses serveurs sont mis à jour en arrière-plan.",
+          "avatar_set": "L'avatar est enregistré. Ses serveurs sont mis à jour en arrière-plan.",
+          "deployed": "La shade est déployée : le bot prend son nom et son avatar sur ce serveur.",
+          "undeployed": "Moddy est de retour : l'identité précédente du bot est restaurée.",
+          "retried": "L'identité a été réappliquée.",
+          "rules_saved": "Les règles sont enregistrées.",
+          "deleted": "La shade est supprimée."
         }
       },
       "errors": {
@@ -4482,6 +4573,36 @@
         "too_many_actions": "Trop d'actions dans la liste (maximum {max}).",
         "invalid_pins": "Réglage d'épinglage invalide (entre 1 et {max} par salon et par jour).",
         "invalid_memory": "Les réglages de mémoire sont invalides."
+      },
+      "shade": {
+        "errors": {
+          "invalid": "La fiche n'est pas valide.",
+          "incomplete": "La fiche est incomplète : il faut un nom, 3 traits et 3 répliques d'exemple.",
+          "reserved_name": "Ce nom est réservé (Moddy, Discord, staff…) : choisis-en un autre.",
+          "too_long": "Le texte est trop long pour être vérifié.",
+          "bypass": "Refusé : ce texte cherche à contourner les règles des shades.",
+          "moderation": "Refusé : ce texte enfreint les règles de contenu.",
+          "unavailable": "La vérification est indisponible pour le moment, rien n'a été enregistré. Réessaie plus tard.",
+          "invalid_image_type": "Format d'image non accepté (PNG, JPEG, WebP ou GIF).",
+          "image_too_large": "L'image dépasse 2 Mo.",
+          "invalid_image": "Cette image ne peut pas être lue.",
+          "image_refused": "Refusé : cette image n'est pas acceptable comme avatar.",
+          "premium_required": "Les shades personnalisées sont réservées aux serveurs premium.",
+          "too_many": "Tu as déjà le nombre maximum de shades.",
+          "not_found": "Cette shade n'existe plus.",
+          "not_owner": "Seul le créateur de cette shade peut faire ça.",
+          "missing_manage_guild": "Il faut la permission « Gérer le serveur » sur ce serveur.",
+          "save_first": "Enregistre d'abord la configuration Shades de ce serveur.",
+          "save_failed": "La configuration n'a pas pu être enregistrée.",
+          "restore_failed": "L'identité d'un serveur n'a pas pu être restaurée : rien n'a été supprimé. Réessaie plus tard.",
+          "rule_too_long": "Une règle dépasse 200 caractères.",
+          "too_many_rules": "Il y a trop de règles (10 au plus).",
+          "identity_failed": "L'identité n'a pas pu être appliquée.",
+          "identity_rate_limited": "Discord limite les changements d'identité : réessaie dans quelques minutes.",
+          "identity_no_access": "Le serveur n'a pas l'accès premium : il garde Moddy.",
+          "identity_missing_permissions": "Il manque à Moddy la permission « Changer le pseudo ».",
+          "identity_pending": "La shade n'est pas active sur ce serveur."
+        }
       }
     }
   },

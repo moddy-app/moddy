@@ -51,6 +51,7 @@ from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.shades import ShadesRepository
 from db.repositories.shade_memories import ShadeMemoriesRepository
+from db.repositories.custom_shades import CustomShadesRepository
 from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
@@ -211,6 +212,8 @@ class ModdyDatabase(
         self.actions = ActionsRepository(self)
         # shade_memories + shade_memory_scopes (shades/memory/, P2-06).
         self.memories = ShadeMemoriesRepository(self)
+        # shades + shade_deployments + shade_guild_rules (P2-09).
+        self.custom_shades = CustomShadesRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2505,6 +2508,70 @@ class ModdyDatabase(
                 scope      TEXT        NOT NULL
                            CHECK (scope IN ('origin_guild', 'same_shade', 'all_shades')),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+
+        # Custom shades (PLAN §2, §13, P2-09). The id is never reused
+        # (BIGSERIAL): it is the shade_id stored in the module config and in
+        # every memory note (as text). The avatar is kept as bytes — Discord
+        # attachment URLs expire, and the image is re-applied on each server.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shades (
+                id            BIGSERIAL   PRIMARY KEY,
+                owner_user_id BIGINT      NOT NULL,
+                name          TEXT        NOT NULL,
+                aliases       JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                personality   JSONB       NOT NULL,
+                sheet_digest  TEXT        NOT NULL,
+                avatar        BYTEA,
+                avatar_type   TEXT,
+                version       INTEGER     NOT NULL DEFAULT 1,
+                created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shades_owner ON shades (owner_user_id)
+        """)
+        # One deployment per server (guild_id is the key): a server has one
+        # shade, a shade may be on several servers. previous_* is the identity
+        # the server had before the shade, restored when it leaves;
+        # identity_applied = Discord currently shows the shade's identity.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_deployments (
+                guild_id             BIGINT      PRIMARY KEY,
+                shade_id             BIGINT      NOT NULL REFERENCES shades (id) ON DELETE CASCADE,
+                deployed_by          BIGINT      NOT NULL,
+                active               BOOLEAN     NOT NULL DEFAULT TRUE,
+                settings             JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                previous_identity    JSONB,
+                previous_avatar      BYTEA,
+                previous_avatar_type TEXT,
+                identity_applied     BOOLEAN     NOT NULL DEFAULT FALSE,
+                identity_status      TEXT        NOT NULL DEFAULT 'pending'
+                                     CHECK (identity_status IN ('pending', 'ok', 'failed',
+                                            'rate_limited', 'no_access',
+                                            'missing_permissions')),
+                identity_error       TEXT,
+                applied_version      INTEGER,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_deployments_shade
+            ON shade_deployments (shade_id)
+        """)
+        # Stricter rules a server adds to the charter (PLAN §7 bis): every
+        # save is a new version, the highest one is in force.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_guild_rules (
+                guild_id   BIGINT      NOT NULL,
+                version    INTEGER     NOT NULL CHECK (version > 0),
+                rules      JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                created_by BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (guild_id, version)
             )
         """)
 

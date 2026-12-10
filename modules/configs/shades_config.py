@@ -53,6 +53,7 @@ _CID_SAVE = f"{_CID_PREFIX}:save"
 _CID_CANCEL = f"{_CID_PREFIX}:cancel"
 _CID_BLOCKS = f"{_CID_PREFIX}:blocks"
 _CID_MEMORY = f"{_CID_PREFIX}:memory"
+_CID_SHADE = f"{_CID_PREFIX}:shade"
 #: P2-01 settings (PLAN §7.4, §7.7): one select each, current option marked default.
 _OPTIONS = {
     "confirm_mode": CONFIRM_MODES,
@@ -305,6 +306,18 @@ class ShadesConfigView(BaseView):
 
         self.add_item(row)
 
+        # P2-09: the server's shade (custom shades, rules). A second row: the
+        # first one is full in the registration shell.
+        if (not self.has_changes and self.has_existing_config) or is_shell:
+            shade_btn = ui.Button(
+                emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                label=self._tc("shade.button"),
+                style=discord.ButtonStyle.secondary,
+                custom_id=_CID_SHADE,
+            )
+            shade_btn.callback = self.on_shade
+            self.add_item(ui.ActionRow(shade_btn))
+
     # ----------------------------------------------------------------- #
     # Persistence helpers
     # ----------------------------------------------------------------- #
@@ -390,6 +403,16 @@ class ShadesConfigView(BaseView):
 
         view = await ShadesMemoryView.build(interaction.client, interaction.guild_id,
                                             i18n.get_user_locale(interaction))
+        await show(interaction, view)
+
+    async def on_shade(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_shade_config import ShadesShadeView
+
+        view = await ShadesShadeView.build(interaction.client, interaction.guild_id,
+                                           interaction.user.id, i18n.get_user_locale(interaction))
         await show(interaction, view)
 
     async def on_back(self, interaction: discord.Interaction):

@@ -87,3 +87,11 @@ qui écrit quelles colonnes, événements de recharge) ajouté à l'index de
 ## 9. Passation
 
 Décisions produit encore ouvertes.
+
+## 10. Précisions (ajoutées par P2-09)
+
+L'accès aux shades personnalisées suit `has_identity_access` (premium ou
+attribut `BOT_CUSTOMIZATION`), vérifié à la création, au déploiement et à la
+reconstruction du cache (`shades/custom/resolve.py` : accès perdu = Moddy et
+restauration de l'identité). Si les crédits seuls doivent ouvrir les shades
+personnalisées (§19 question 14), c'est ce contrôle qu'il faut étendre.

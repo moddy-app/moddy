@@ -256,7 +256,8 @@ rejections, suspension — `docs/integration/REDIS_COMMUNICATION.md`); since
 P2-06 `shades:mem:extract` (sorted set of conversations to extract once
 asleep), `shades:mem:done:{conversation_id}` (turn count already extracted,
 3 days) and `shades:mem:emb:{sha256[:32]}` (embedding cache, 1 h); since P2-08
-`shades:mood:{shade_id}:{guild_id}` (light mood, JSON, 24 h). The ring and the conversations hold
+`shades:mood:{shade_id}:{guild_id}` (light mood, JSON, 24 h); since P2-09
+`shades:guild_shade:{guild_id}` and `shades:sheet_refusals:{user_id}` (§4 ter). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05
@@ -346,6 +347,44 @@ arrive with P2-09.
 
 ---
 
+## 4 ter. Custom shades (P2-09)
+
+**Config**: `guilds.data.modules.shades.shade_id` is `"moddy"` or the
+decimal text of `shades.id` (e.g. `"12"`). The bot only accepts a custom id
+when an active `shade_deployments` row for that server points to it
+(`validate_config`): the dashboard must deploy through the bot, never write
+the id itself.
+
+**Tables** (bot writes, backend may read; schema in `docs/infra/DATABASE.md`
+§21): `shades` (owner, name, aliases, `personality` = the §4 bis sheet,
+`avatar` bytes, `version`), `shade_deployments` (one row per server,
+`identity_status` for the editor's status line), `shade_guild_rules`
+(versioned stricter rules).
+
+**Editor contract** (what a dashboard editor must reproduce, through a bot
+task, never directly in SQL — `shades/custom/manage.py` is the one path):
+
+| Operation | Who | Checks |
+|---|---|---|
+| create (from a preset + changes) | *Manage Server* on a server with identity access | ≤ 5 shades per owner, complete sheet, `review_sheet` |
+| edit sheet / avatar, delete | owner | `review_sheet` / `review_avatar` (SafeSearch) |
+| deploy on a server | owner + *Manage Server* there | identity access, complete sheet, Shades config saved |
+| undeploy, rules, retry identity | *Manage Server* | `review_rules` for the rules |
+
+Refusal codes (i18n `modules.shades.shade.errors.*`): `invalid`,
+`incomplete`, `reserved_name`, `too_long`, `bypass`, `moderation`,
+`unavailable`, `invalid_image_type`, `image_too_large`, `invalid_image`,
+`image_refused`, `premium_required`, `too_many`, `not_found`, `not_owner`,
+`missing_manage_guild`, `save_first`, `save_failed`, `restore_failed`,
+`rule_too_long`, `too_many_rules`, `identity_<status>`.
+
+**`bot_customization`**: while the shade's identity is applied, a dashboard
+task carrying `nickname` / `avatar_url` gets `error: "managed_by_shade"`.
+
+**Redis** (bot-internal): `shades:guild_shade:{guild_id}` (the server's
+shade + rules, JSON, 1 day, rebuilt after a change) and
+`shades:sheet_refusals:{user_id}` (refusal counter, 24 h).
+
 ## 5. Coming next
 
 | Session | Adds |
@@ -361,4 +400,5 @@ arrive with P2-09.
 | P2-05 | Moderation actions, `automod.review_message`, `shades:report:*` (done) |
 | P2-06 | `shade_memories`, `shade_memory_scopes`, the `memory` config key, `shades:mem:*` (done) |
 | P2-08 | Personality sheet schema (§4 bis), `shades:mood:*`, new `prompt_version` format (done) |
-| P2-xx | `shades`, `shade_deployments`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |
+| P2-09 | `shades`, `shade_deployments`, `shade_guild_rules`, custom `shade_id`, `managed_by_shade` (§4 ter) (done) |
+| P2-xx | `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

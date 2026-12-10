@@ -19,12 +19,19 @@ import logging
 from typing import Any, Dict, Optional
 
 from minibots.ownership import MODDY_APP
-from modules.module_manager import ALL_STATES, STATE_KEY, STATE_PAUSED, ModuleBase
+from modules.module_manager import (
+    ALL_STATES,
+    EXTERNAL_DELETED,
+    STATE_KEY,
+    STATE_PAUSED,
+    ModuleBase,
+)
 from shades import is_available
 from shades.config import (
     ShadesConfig,
     ShadesConfigError,
     default_config,
+    is_custom_shade_id,
     load_config,
     parse_config,
 )
@@ -103,6 +110,20 @@ class ShadesModule(ModuleBase):
         except ShadesConfigError as exc:
             return False, t(f"modules.shades.errors.{exc.code}", locale=locale, **exc.params)
 
+        if is_custom_shade_id(settings.shade_id):
+            # A custom shade only through a deployment made by its owner
+            # (shades/custom/manage.py): never by writing an id here.
+            repo = getattr(getattr(self.bot, "db", None), "custom_shades", None)
+            deployment = None
+            if repo is not None:
+                try:
+                    deployment = await repo.deployment(self.guild_id)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning(f"shade deployment unreadable in {self.guild_id}: {exc}")
+            if not (deployment and deployment.get("active")
+                    and str(deployment.get("shade_id")) == settings.shade_id):
+                return False, t("modules.shades.errors.invalid_shade", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None
@@ -123,10 +144,27 @@ class ShadesModule(ModuleBase):
     async def on_state_change(self, old: str, new: str) -> None:
         logger.info(f"Shades state {old} -> {new} in guild {self.guild_id}")
         await self.invalidate_caches()
+        # A custom shade (P2-09): paused = the server's own identity is back;
+        # running again = the shade's identity. Background, never blocks.
+        if self.bot is not None and is_custom_shade_id(self.settings.shade_id):
+            from shades.custom import manage
+
+            _spawn(self.bot, manage.on_module_state(self.bot, self.guild_id, new),
+                   f"shades-identity-{self.guild_id}")
 
     async def on_external_config_change(self, action: str) -> Dict[str, Any]:
         await self.invalidate_caches()
+        if action == EXTERNAL_DELETED:
+            await self.on_config_deleted()
         return {}
+
+    async def on_config_deleted(self) -> None:
+        """The Shades config is deleted: a custom shade leaves the server (P2-09)."""
+        if self.bot is not None and is_custom_shade_id(self.settings.shade_id):
+            from shades.custom import manage
+
+            _spawn(self.bot, manage.on_module_deleted(self.bot, self.guild_id),
+                   f"shades-identity-{self.guild_id}")
 
     async def invalidate_caches(self) -> None:
         """Drop the Redis state derived from this guild's config.
@@ -134,6 +172,16 @@ class ShadesModule(ModuleBase):
         Nothing is cached yet in part 1 (P1-02); the perception and
         conversation sessions (P1-03, P1-04) hook their invalidation here.
         """
+
+
+def _spawn(bot, coro, name: str) -> None:
+    spawn = getattr(bot, "spawn", None)
+    if spawn is not None:
+        spawn(coro, name=name)
+    else:
+        from utils import background
+
+        background.spawn(coro, name=name)
 
 
 async def get_settings(bot, guild_id: Optional[int]) -> Optional[ShadesConfig]:

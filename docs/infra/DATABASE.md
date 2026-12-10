@@ -1128,6 +1128,33 @@ jointe) ; côté membre `for_user`, `count_for_user`, `delete_user_note`,
 `delete_guild_note`, `purge_guild` ; expiration et nuit `set_departed`,
 `set_returned`, `delete_expired`, `missing_embeddings`, `trim_over_cap`.
 Toutes les suppressions sont bornées (5000 lignes par appel).
+`delete_shade_notes(shade_id)` (P2-09) efface les notes d'une shade supprimée.
+
+**Shades personnalisées (P2-09)** — `db/repositories/custom_shades.py`
+(`CustomShadesRepository`, `bot.db.custom_shades`) :
+
+- **`shades`** : `id BIGSERIAL` PK (jamais réutilisé ; c'est le `shade_id`
+  de la config, en texte décimal), `owner_user_id`, `name`, `aliases JSONB`,
+  `personality JSONB` (la fiche P2-08 validée), `sheet_digest`, `avatar
+  BYTEA` (≤ 2 Mio) + `avatar_type`, `version` (+1 à chaque modification),
+  `created_at`, `updated_at`. Index `(owner_user_id)`.
+- **`shade_deployments`** : `guild_id` **PK** (une shade par serveur),
+  `shade_id` → `shades(id) ON DELETE CASCADE`, `deployed_by`, `active`,
+  `settings JSONB`, l'identité d'avant (`previous_identity JSONB` : surnom,
+  hash et source de l'avatar, `avatar_saved` ; `previous_avatar BYTEA` +
+  type), `identity_applied`, `identity_status` (CHECK `pending` / `ok` /
+  `failed` / `rate_limited` / `no_access` / `missing_permissions`),
+  `identity_error`, `applied_version`, `created_at`, `updated_at`. Index
+  `(shade_id)`.
+- **`shade_guild_rules`** : `(guild_id, version)` PK, `rules JSONB` (liste
+  de phrases), `created_by`, `created_at` ; 20 versions gardées par serveur.
+
+Méthodes : `create_shade`, `get_shade(with_avatar)`, `shades_of`,
+`count_owned`, `update_sheet` / `set_avatar` / `delete_shade` (propriétaire
+dans le `WHERE`), `deployment`, `previous_avatar`, `deployments_of`,
+`upsert_deployment` (`ON CONFLICT (guild_id)`, garde l'identité d'avant),
+`save_previous_identity`, `set_identity_state`, `deactivate`,
+`delete_deployment`, `current_rules`, `save_rules`.
 
 ---
 

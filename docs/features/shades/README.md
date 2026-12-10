@@ -277,7 +277,7 @@ session (avec le lien vers le compte rendu).
 | [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-06-memoire-structuree.md) |
 | [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-07-recherche-messages.md) |
 | [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | faite (code) — **`--live` à faire par l'équipe** | [2026-12-10](../../sessions/2026-12-10_shades-P2-08-personnalite-complete.md) |
-| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | à faire | |
+| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-09-shades-personnalisees.md) |
 | [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | à faire | |
 | [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | à faire | |
 | [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | à faire | |

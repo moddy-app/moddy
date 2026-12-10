@@ -266,6 +266,18 @@ surnom, avatar, bannière, bio, style du nom) :
   (`change_nickname`) au moment du dev, en suivant
   `docs/guides/DISCORD_PERMISSIONS.md`.
 
+*Implémenté en P2-09* : tables `shades`, `shade_deployments` (une ligne par
+serveur, clé `guild_id`) et `shade_guild_rules` (`db/repositories/custom_shades.py`,
+`bot.db.custom_shades`) ; `shades/custom/` (contrôle de la fiche, des règles et
+de l'avatar : `review.py` ; droits et opérations : `manage.py` ; cache par
+serveur sans SQL par message : `resolve.py` ; règles plus strictes :
+`rules.py`) ; `shades/incarnation.py` (application, restauration,
+propagation) ; éditeur dans `/config` → Shades → *Shade du serveur*
+(`modules/configs/shades_shade_config.py`). Seuls le **surnom** et
+l'**avatar** sont gérés par la shade ; bannière, bio et style du nom restent
+au serveur. Le surnom demande `change_nickname` (vérifié, *Modify Current
+Member*) ; l'avatar rien. Choix : §19 question 30.
+
 Plus tard, si le besoin se confirme, plusieurs shades par serveur restent
 possibles par webhook (nom et avatar à chaque message), au prix de limites
 réelles (pas de mention `@`, pas de réaction en leur nom). Hors périmètre pour
@@ -4068,6 +4080,45 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       (budget RAM d'import, `docs/infra/RAILWAY.md`) ;
     - le juge LLM d'évaluation n'est pas écrit : l'effet des réglages de
       prompt sur le modèle reste à vérifier par `make eval-shades-live`.
+30. Shades personnalisées (P2-09) : choix pris au plus restrictif, à
+    valider —
+    - au plus 5 shades par propriétaire (question 1 : même plafond gratuit /
+      premium pour l'instant, la création demande déjà un serveur avec accès
+      à l'identité) ;
+    - pas de co-propriété ni de galerie publique (question 2 toujours
+      ouverte) : seul le propriétaire modifie, déploie ou supprime ; un
+      admin (*Gérer le serveur*) d'un serveur peut seulement la **retirer**
+      de son serveur et y écrire des règles ;
+    - déployer demande *Gérer le serveur* **sur chaque serveur**, l'accès à
+      l'identité (premium ou attribut `BOT_CUSTOMIZATION`) et une fiche
+      complète ; sans accès, le serveur garde Moddy (la shade n'y tourne
+      pas et son identité est restaurée) ;
+    - l'avatar est stocké en octets (≤ 2 Mio, PNG / JPEG / GIF / WebP), pas
+      en URL : les URL de pièces jointes Discord expirent ; il passe par
+      SafeSearch (`profile=True`), indisponible = refusé ;
+    - fiche : refus local (heuristiques d'injection) avant tout appel, puis
+      modération, puis un contrôle « contournement » par le rôle `judge`
+      (pas de nouveau rôle au catalogue) ; tout échec = refus (fail-closed) ;
+      une fiche refusée n'est jamais enregistrée ; une série de refus (3 en
+      24 h) est journalisée (`logger.warning`), le signalement à l'équipe
+      attend P2-16 ;
+    - noms réservés : contenant « moddy », « discord » ou « clyde », ou
+      exactement « staff », « admin », « system », … ;
+    - l'avatar de la shade ne remplace celui du serveur que si l'ancien a pu
+      être sauvegardé (sinon seul le surnom change) ;
+    - module en pause = identité du serveur restaurée (le déploiement reste),
+      reprise = réappliquée ; retrait, suppression de la config ou de la
+      shade = restauration puis suppression de la ligne ; une suppression de
+      shade dont une restauration échoue s'arrête (rien n'est perdu) ;
+    - règles du serveur : texte libre, ≤ 10 × 200 caractères, contrôlées
+      (seulement des restrictions), versionnées (20 versions gardées),
+      placées après les règles du code et avant la fiche ; pas encore
+      combinées avec `memory.export_cap` ;
+    - mémoire : le niveau `shade` n'est toujours pas ouvert ; les notes
+      portent l'id de la shade du serveur ; supprimer la shade supprime ses
+      notes ;
+    - un id de shade inconnu dans la config (cache vide, shade supprimée) =
+      silence, jamais Moddy à sa place.
 
 ## Références
 

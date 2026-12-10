@@ -151,6 +151,8 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:search:quota:{guild_id}:{YYYYMMDD}` | Bot (P2-07) | Discord search calls of the day for that guild (INCR, TTL 48 h); limit 50 |
 | `shades:mem:emb:{sha256[:32]}` | Bot (`shades/memory/store.py`, P2-06) | Memory embedding cache (base64 float32), TTL 1 h. Fingerprint of the text only, no content stored as key |
 | `shades:mood:{shade_id}:{guild_id}` | Bot (`shades/personality/mood.py`, P2-08) | Light mood of a shade on a server: JSON `{"energy", "mood", "at"}`, both in `[-1, 1]`, decays to neutral (half-life 3 h), TTL 24 h. Written only when a turn carried a signal (busy, laughter, thanks, hostile); Redis down = neutral |
+| `shades:guild_shade:{guild_id}` | Bot (`shades/custom/resolve.py`, P2-09) | The server's shade (custom sheet or Moddy) + its stricter rules, JSON schema 1, TTL 1 day, refreshed after 1 h, rebuilt on every change; read on the wake path instead of SQL (process LRU 60 s in front) |
+| `shades:sheet_refusals:{user_id}` | Bot (`shades/custom/review.py`, P2-09) | Refused shade sheets / rules / avatars by a member, counter, TTL 24 h; 3+ = warning log |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

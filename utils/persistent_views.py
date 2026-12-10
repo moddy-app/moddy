@@ -88,6 +88,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.shades_config import ShadesConfigView
     from modules.configs.shades_blocks_config import ShadesBlocksView
     from modules.configs.shades_memory_config import ShadesMemoryView
+    from modules.configs.shades_shade_config import ShadesShadeView
     from utils.shades_memory_views import MemoryView
     from utils.shades_views import ShadesActionsPersistence
     from utils.ai_detector_views import AiDetectorPersistence
@@ -199,6 +200,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # P2-06: /config → Shades → Memory (guild permission auth), and the
         # member's own /shades memory panel (dynamic items keyed by owner id)
         ShadesMemoryView,
+        ShadesShadeView,
         MemoryView,
         # Shades action confirmations / approval requests (P2-01): dynamic
         # items keyed by the action_runs id, state re-read on every click

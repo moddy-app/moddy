@@ -56,12 +56,23 @@ Sleeper = Callable[[float], Awaitable[None]]
 
 
 def shade_for(bot, guild_id: int) -> BuiltinShade:
-    """The shade that speaks in ``guild_id``: Moddy and its official sheet (P2-08).
+    """The shade that speaks in ``guild_id`` (P2-09): its deployed custom shade, else Moddy.
 
-    Custom shades (P2-09) resolve here. The evaluation harness replaces this
-    function for a case's ``setup.sheet``.
+    Memory only (``shades.custom.resolve.cached``): the listener refreshed the
+    entry before spawning the turn (``cogs/shades.py``), so no SQL here. The
+    evaluation harness replaces this function for a case's ``setup.sheet``.
     """
-    return MODDY
+    from shades.custom import resolve
+
+    entry = resolve.cached(guild_id)
+    return entry.shade if entry is not None and entry.shade is not None else MODDY
+
+
+def rules_for(bot, guild_id: int) -> tuple:
+    """The server's stricter rules in force (P2-09), from memory."""
+    from shades.custom import resolve
+
+    return resolve.rules_for(guild_id)
 
 
 def _bot_id(bot) -> Optional[int]:
@@ -72,7 +83,8 @@ async def on_wake(bot, perceived, signal, *, now: Optional[float] = None,
                   sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     """The shade was called by ``perceived`` (``signal``: ``shades.wake.WakeSignal``)."""
     attachment = await conv.attach(getattr(bot, "redis", None), perceived, signal,
-                                   now=now, bot_user_id=_bot_id(bot), names=MODDY.wake_names())
+                                   now=now, bot_user_id=_bot_id(bot),
+                                   names=shade_for(bot, perceived.guild_id).wake_names())
     return await run_turn(bot, perceived, attachment, signal=signal, sleep=sleep)
 
 
@@ -80,7 +92,8 @@ async def on_message(bot, perceived, *, now: Optional[float] = None,
                      sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     """A perceived message that did not call the shade."""
     attachment = await conv.attach(getattr(bot, "redis", None), perceived, None,
-                                   now=now, bot_user_id=_bot_id(bot), names=MODDY.wake_names())
+                                   now=now, bot_user_id=_bot_id(bot),
+                                   names=shade_for(bot, perceived.guild_id).wake_names())
     if attachment.conversation_id is None:
         return None
     if attachment.addressed == "no":
@@ -147,7 +160,7 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
         try:
             with tel.span(
                     "workflow", "turn", trace_id=decision["trace_id"], content=content,
-                    guild_id=perceived.guild_id, shade=MODDY.id,
+                    guild_id=perceived.guild_id, shade=shade_for(bot, perceived.guild_id).id,
                     wake=decision.get("wake"), addressed=attachment.addressed,
                     busy=busy.busy, pending=len(pending)) as root:
                 await _turn(bot, redis, perceived, attachment, pending, busy, decision)
@@ -327,7 +340,7 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
     with telemetry.get().span("task", "gate", tier=tier) as span:
         verdict = await gate.decide(llm=llm, redis=redis, perceived=perceived,
                                     attachment=attachment, ring=ring, tier=tier,
-                                    name=MODDY.name, bot_user_id=bot_id,
+                                    name=shade_for(bot, perceived.guild_id).name, bot_user_id=bot_id,
                                     correlation_id=decision.get("trace_id"))
         span.set(speak=verdict.speak, reason=verdict.reason, level=verdict.level,
                  used_llm=verdict.used_llm)
@@ -525,7 +538,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 requester_id=perceived.author_id, requester_name=perceived.author_name,
                 current=current, bundle=bundle, ring=ring, long_request=long_request,
                 names=names, notes=notes, bot_user_id=bot_id, turn_index=turn_index,
-                mood_line=mood_line, relation_line=relation_line)
+                mood_line=mood_line, relation_line=relation_line,
+                guild_rules=rules_for(bot, perceived.guild_id))
             built = prompt_mod.build(prompt_input)
             span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
                      read_only=read_only, language=language)
@@ -682,7 +696,8 @@ class _Tooling:
         ctx = ActionContext(
             bot=bot, guild=guild, channel=channel,
             actor=Actor(surface="shade", member=member, user_id=perceived.author_id),
-            via_shade=MODDY.id, request_text=request_text, turn_id=turn_id,
+            via_shade=shade_for(bot, perceived.guild_id).id, request_text=request_text,
+            turn_id=turn_id,
             read_only=read_only, chunks=tuple(chunks),
             origin=lambda value: provenance.param_origin(value, chunks, perceived.author_id),
             extras={native_actions.TURN_STATE: state},
@@ -808,7 +823,7 @@ async def _recall_memory(bot, guild, channel, perceived, request_text, max_token
     return await memory_store.recall(bot, guild=guild, channel=channel,
                                      requester_id=perceived.author_id,
                                      request_text=request_text, max_tokens=max_tokens,
-                                     shade_id=MODDY.id, local_filter=local)
+                                     shade_id=shade_for(bot, perceived.guild_id).id, local_filter=local)
 
 
 def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):
@@ -908,7 +923,7 @@ async def _private_reply(bot, llm, guild, channel, me, perceived, *, full_chunks
             user, content=content,
             source=NotificationSource.service_guild("shades", perceived.guild_id,
                                                     author=ContentAuthor.MODDY),
-            variables={"answer": result.text, "shade": MODDY.name,
+            variables={"answer": result.text, "shade": shade_for(bot, perceived.guild_id).name,
                        "guild": getattr(guild, "name", "") or ""},
             allowed_mentions=render.allowed_mentions(), locale=locale)
         delivered, forbidden = bool(sent.delivered), bool(getattr(sent, "forbidden", False))
@@ -1005,11 +1020,13 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
         await repo.insert_turn(
             guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             conversation_id=conversation_id or f"none-{perceived.message_id}",
-            turn_index=turn_index, shade_id=MODDY.id, kind="reply", outcome=outcome,
+            turn_index=turn_index, shade_id=shade_for(bot, perceived.guild_id).id, kind="reply",
+            outcome=outcome,
             expires_at=datetime.now(timezone.utc) + timedelta(days=_retention_days()),
             chapter=chapter, requester_id=perceived.author_id, participants=participants,
             provider=totals["provider"], model=totals["model"], tier=totals["tier"],
-            prompt_version=prompt.version if prompt else prompt_mod.prompt_version(MODDY),
+            prompt_version=(prompt.version if prompt
+                            else prompt_mod.prompt_version(shade_for(bot, perceived.guild_id))),
             charter_version=prompt.charter_version if prompt else charter.version(),
             catalog_version=totals["catalog_version"], tokens_in=totals["tokens_in"],
             tokens_out=totals["tokens_out"], tokens_cached=totals["tokens_cached"],

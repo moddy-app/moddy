@@ -184,3 +184,11 @@ Aucune session ne dépend directement de P2-05 ; celle-ci est la plus proche
   absents), `search_quota`, `search_index_pending`.
 - Une recherche qui rend un résultat met déjà le tour en lecture seule
   (`ctx.read_only = True`).
+
+## 14. Précisions (ajoutées par P2-09)
+
+`shades/custom/review.py` compte les refus de fiche / règles / avatar par
+membre (`shades:sheet_refusals:{user_id}`, 24 h) et journalise une série à
+partir de 3 (`logger.warning`, « refused shade sheets »). Le signalement à
+l'équipe (§8 « série de refus → journal ») est à brancher ici. Les codes de
+refus sont dans `review.refusal_codes()`.

@@ -47,7 +47,6 @@ from utils import background
 from shades import is_available
 from shades import blocks, confidentiality, perception, privacy, retention, telemetry, wake
 from shades import metrics as shade_metrics
-from shades.builtin import MODDY
 
 #: Nightly memory consolidation (UTC), a quiet hour.
 MEMORY_NIGHT_TIME = datetime.time(hour=4, minute=10, tzinfo=datetime.timezone.utc)
@@ -199,8 +198,16 @@ class ShadesListener(commands.Cog):
                     and await delegation.on_reply(self.bot, guild, channel, perceived)):
                 return "approval"
 
+        # The server's shade (P2-09): its name and aliases wake it up. Memory,
+        # then Redis; Postgres only when Redis has no entry (once a day).
+        from shades.custom import resolve
+        shade = resolve.shade_in(await resolve.get(self.bot, guild.id), settings.shade_id)
+        if shade is None:
+            # A custom shade not known yet: silence rather than the wrong identity.
+            return "shade_unknown"
+
         from services import shades_service
-        signal = wake.detect(perceived, MODDY.wake_names(), bot_id)
+        signal = wake.detect(perceived, shade.wake_names(), bot_id)
         if signal is None:
             # Attention, conversation transcript (P1-04): Redis only.
             self.bot.spawn(shades_service.on_message(self.bot, perceived),
