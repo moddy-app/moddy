@@ -57,10 +57,29 @@ def _summary(done: dict) -> str:
     return "\n".join(parts)
 
 
+def _with_undo(entry, run_id: Optional[int], undoable: bool) -> None:
+    """The persistent "Undo" button under the log (P2-04, ``moddy:shades:undo:<run_id>``).
+
+    The button carries the run id only: on click the run is re-read and the
+    inverse action runs through the Guard for whoever clicked.
+    """
+    if not undoable or not run_id:
+        return
+    from utils.shades_views import undo_carrier
+
+    locale = entry.locale
+    entry.line("run", f"`{int(run_id)}`")
+    entry.view_factory = lambda: undo_carrier(int(run_id), locale=locale)
+
+
 async def log_action_run(bot, guild: Optional[discord.Guild], *, action_id: str, shade: str,
                          requester_id: Optional[int], channel_id: Optional[int] = None,
-                         done: Optional[dict] = None) -> None:
-    """A write action a shade really did (``actions/runner.py``, P1-08). Never raises."""
+                         done: Optional[dict] = None, run_id: Optional[int] = None,
+                         undoable: bool = False) -> None:
+    """A write action a shade really did (``actions/runner.py``, P1-08). Never raises.
+
+    ``undoable`` (the action declares an inverse, P2-04) adds the undo button.
+    """
     try:
         cog = bot.get_cog("ServerLogs") if bot is not None and guild is not None else None
         service = getattr(cog, "service", None)
@@ -79,6 +98,7 @@ async def log_action_run(bot, guild: Optional[discord.Guild], *, action_id: str,
         summary = _summary(done or {})
         if summary:
             entry.block("result", summary)
+        _with_undo(entry, run_id, undoable)
         await service.submit(guild, entry)
     except Exception as exc:  # noqa: BLE001 - a log never breaks the action
         logger.debug("[Logs] Could not log shades action %s: %s", action_id, exc)
@@ -88,7 +108,8 @@ async def log_approval_event(bot, guild: Optional[discord.Guild], *, event: str,
                              shade: str, requester_id: Optional[int],
                              approver_id: Optional[int] = None,
                              channel_id: Optional[int] = None, done: Optional[dict] = None,
-                             missing: Optional[list] = None) -> None:
+                             missing: Optional[list] = None, run_id: Optional[int] = None,
+                             undoable: bool = False) -> None:
     """A confirmation or an approval request of a shade's action (P2-01). Never raises.
 
     ``event``: ``action_confirmed`` (the requester confirmed, the action ran),
@@ -117,9 +138,41 @@ async def log_approval_event(bot, guild: Optional[discord.Guild], *, event: str,
         summary = _summary(done or {})
         if summary:
             entry.block("result", summary)
+        if event in ("action_confirmed", "approval_granted"):
+            _with_undo(entry, run_id, undoable)
         await service.submit(guild, entry)
     except Exception as exc:  # noqa: BLE001 - a log never breaks the action
         logger.debug("[Logs] Could not log shades event %s: %s", event, exc)
+
+
+async def log_action_undone(bot, guild: Optional[discord.Guild], *, action_id: str,
+                            run_id: int, undo_run_id: Optional[int] = None,
+                            by_id: Optional[int] = None, channel_id: Optional[int] = None,
+                            done: Optional[dict] = None, note: Optional[str] = None) -> None:
+    """A run reversed with ``actions.undo`` (P2-04, ``shades.action_undone``). Never raises."""
+    try:
+        cog = bot.get_cog("ServerLogs") if bot is not None and guild is not None else None
+        service = getattr(cog, "service", None)
+        if service is None:
+            return
+        entry = await service.open(guild, "action_undone")
+        if entry is None:
+            return
+        entry.line("action", f"`{escape(action_id)}`")
+        entry.line("run", f"`{int(run_id)}`")
+        if by_id:
+            entry.line("moderator", f"<@{by_id}> (`{by_id}`)")
+            entry.subject_id = int(by_id)
+        if channel_id:
+            entry.line("channel", f"<#{channel_id}>")
+        summary = _summary(done or {})
+        if summary:
+            entry.block("result", summary)
+        if note:
+            entry.block("note", escape(truncate(note, 900)))
+        await service.submit(guild, entry)
+    except Exception as exc:  # noqa: BLE001 - a log never breaks the action
+        logger.debug("[Logs] Could not log the undo of run %s: %s", run_id, exc)
 
 
 async def log_module_configured(bot, guild: Optional[discord.Guild], *, module_id: str,

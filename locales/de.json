@@ -2951,7 +2951,8 @@
         "result": "Ergebnis",
         "approver": "Genehmigt von",
         "module": "Modul",
-        "changes": "Änderungen"
+        "changes": "Änderungen",
+        "run": "Ausführung"
       },
       "values": {
         "yes": "Ja",
@@ -3395,7 +3396,8 @@
           "approval_requested": "Genehmigung angefragt",
           "approval_granted": "Genehmigung erteilt",
           "approval_denied": "Genehmigung abgelehnt",
-          "module_configured": "Modul von Moddy konfiguriert"
+          "module_configured": "Modul von Moddy konfiguriert",
+          "action_undone": "Moddy-Aktion rückgängig gemacht"
         }
       },
       "titles": {
@@ -3606,7 +3608,8 @@
           "approval_requested": "Moddy bittet jemanden mit den Rechten um Genehmigung",
           "approval_granted": "Eine Aktion von Moddy wurde genehmigt und ausgeführt",
           "approval_denied": "Eine Genehmigungsanfrage wurde abgelehnt",
-          "module_configured": "Moddy hat ein Modul für ein Mitglied konfiguriert"
+          "module_configured": "Moddy hat ein Modul für ein Mitglied konfiguriert",
+          "action_undone": "Eine Aktion von Moddy wurde rückgängig gemacht"
         }
       }
     },
@@ -4332,6 +4335,32 @@
                 "description": "Moddy lehnt einfach ab"
               }
             }
+          },
+          "pins": {
+            "section_title": "Von sich aus anheften",
+            "section_description": "Moddy kann eine Entscheidung oder wichtige Info ungefragt anheften, mit einem Limit pro Kanal und Tag.",
+            "values": {
+              "off": {
+                "label": "Aus",
+                "description": "Nur auf Anfrage"
+              },
+              "1": {
+                "label": "1 pro Tag",
+                "description": "Pro Kanal"
+              },
+              "3": {
+                "label": "3 pro Tag (empfohlen)",
+                "description": "Pro Kanal"
+              },
+              "5": {
+                "label": "5 pro Tag",
+                "description": "Pro Kanal"
+              },
+              "10": {
+                "label": "10 pro Tag",
+                "description": "Pro Kanal"
+              }
+            }
           }
         }
       },
@@ -4352,7 +4381,8 @@
         "invalid_judge_threshold": "Ungültige Schwelle der Sicherheitsprüfung (MEDIUM oder HIGH).",
         "invalid_delegation": "Ungültige Delegationseinstellung.",
         "invalid_action_id": "Ungültige Aktions-ID.",
-        "too_many_actions": "Zu viele Aktionen in der Liste (höchstens {max})."
+        "too_many_actions": "Zu viele Aktionen in der Liste (höchstens {max}).",
+        "invalid_pins": "Ungültige Anheft-Einstellung (zwischen 1 und {max} pro Kanal und Tag)."
       }
     }
   },
@@ -7203,7 +7233,8 @@
         "confirm": "Bestätigen",
         "cancel": "Abbrechen",
         "approve": "Genehmigen",
-        "deny": "Ablehnen"
+        "deny": "Ablehnen",
+        "undo": "Rückgängig"
       },
       "confirm": {
         "title": "Bestätigung nötig",
@@ -7230,6 +7261,10 @@
         "requested_by": "Angefragt von {user}",
         "approved_by": "genehmigt von {user}",
         "denied_by": "abgelehnt von {user}"
+      },
+      "undo": {
+        "title": "Aktion rückgängig gemacht",
+        "done": "Es ist rückgängig gemacht."
       }
     }
   },
@@ -7289,7 +7324,40 @@
       "config_text_refused": "Der für {module} vorgeschlagene Text hat die Moderation nicht bestanden; nichts wurde geändert.",
       "config_bot_perms": "Moddy fehlen Berechtigungen für diese Konfiguration von {module}: {permissions}. Nichts wurde geändert.",
       "config_rejected": "Das Modul {module} hat diese Konfiguration abgelehnt: {error}",
-      "config_not_configured": "Das Modul {module} ist noch nicht konfiguriert; zuerst konfigurieren."
+      "config_not_configured": "Das Modul {module} ist noch nicht konfiguriert; zuerst konfigurieren.",
+      "channel_unknown": "Dieser Kanal wurde auf dem Server nicht gefunden.",
+      "not_a_category": "Das ist keine Kategorie (oder eine Kategorie kann nicht in eine andere).",
+      "text_refused": "Dieser Text hat die Moderation nicht bestanden.",
+      "no_change": "Nichts zu ändern: Es ist bereits so.",
+      "perms_not_held": "Du kannst keine Berechtigung vergeben oder entziehen, die du nicht hast: {permissions}.",
+      "role_everyone": "Die Rolle @everyone kann mit dieser Aktion nicht geändert oder vergeben werden.",
+      "role_managed": "Diese Rolle wird von einer Integration verwaltet (Bot, Boost): Discord erlaubt keine Änderung.",
+      "role_unassignable": "Moddy kann diese Rolle nicht vergeben (`{problem}`): Prüfe, dass sie unter Moddys Rolle liegt.",
+      "pin_restricted_channel": "In einem Staff-, vertraulichen oder privaten Kanal kann nur das Team eine Nachricht anheften lassen.",
+      "pin_link": "Diese Nachricht enthält einen Link oder eine Einladung: Nur Team-Nachrichten mit Link werden angeheftet.",
+      "pin_moderation": "Diese Nachricht hat die Moderation nicht bestanden: Sie wird nicht angeheftet.",
+      "pin_own_disabled": "Dieser Server erlaubt Moddy nicht, von sich aus anzuheften.",
+      "pin_own_limit": "Moddy hat heute in diesem Kanal schon {max} Nachricht(en) von sich aus angeheftet.",
+      "limit_unavailable": "Das Limit kann gerade nicht geprüft werden: Es wurde nichts getan.",
+      "pins_full": "Dieser Kanal hat schon so viele angeheftete Nachrichten, wie Discord erlaubt: Das Team sollte aufräumen.",
+      "unpin_not_own": "Von sich aus löst Moddy nur Nachrichten, die er selbst angeheftet hat.",
+      "mention_not_explicit": "Eine Massen-Erwähnung muss ausdrücklich in deiner Nachricht stehen (z. B. „ping @everyone“).",
+      "mention_member_perms": "Du darfst @everyone, @here oder diese Rolle in diesem Kanal nicht erwähnen.",
+      "mention_bot_perms": "Moddy fehlt in diesem Kanal die Berechtigung, @everyone, @here und alle Rollen zu erwähnen: Der Ping würde nicht funktionieren.",
+      "mention_limit": "Heute schon {max} Massen-Erwähnungen in diesem Kanal.",
+      "undo_unavailable": "Rückgängig ist gerade nicht verfügbar: Es wurde nichts geändert.",
+      "undo_unknown": "Diese Aktion wurde auf dem Server nicht gefunden.",
+      "undo_not_supported": "Diese Aktion kann nicht rückgängig gemacht werden.",
+      "undo_not_done": "Diese Aktion wurde nicht ausgeführt: nichts rückgängig zu machen.",
+      "undo_of_undo": "Ein Rückgängig kann nicht rückgängig gemacht werden: Führe die Aktion bei Bedarf erneut aus.",
+      "undo_expired": "Zu spät: Eine Aktion kann innerhalb von {hours} Stunden rückgängig gemacht werden.",
+      "undo_no_snapshot": "Kein brauchbarer Schnappschuss: Sie kann nicht rückgängig gemacht werden.",
+      "undo_already": "Diese Aktion wurde bereits rückgängig gemacht.",
+      "undo_in_progress": "Jemand macht diese Aktion bereits rückgängig.",
+      "undo_nothing": "Was die Aktion geändert hat, existiert nicht mehr: nichts rückgängig zu machen.",
+      "undo_channel_used": "Dieser Kanal wurde schon benutzt (Nachrichten oder Kanäle darin): Rückgängig löscht ihn nicht.",
+      "undo_role_used": "Mitglieder haben diese Rolle bereits: Rückgängig löscht sie nicht.",
+      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht."
     },
     "slash": {
       "done": "Erledigt",
@@ -7458,7 +7526,82 @@
       },
       "set_state": {
         "human": "Das Modul `{module}` ist jetzt `{state}`."
+      },
+      "restore": {
+        "description": "Die Konfiguration eines Moduls zurücksetzen."
       }
+    },
+    "channels": {
+      "create": {
+        "description": "Einen Kanal erstellen (Text, Sprache oder Kategorie), optional in einer Kategorie, deren Berechtigungen er übernimmt."
+      },
+      "edit": {
+        "description": "Einen Kanal bearbeiten: Name, Thema, Slowmode, NSFW oder Kategorie."
+      },
+      "delete": {
+        "description": "Einen Kanal löschen. Seine Nachrichten sind für immer verloren; immer bestätigt."
+      },
+      "set_permissions": {
+        "description": "Die Berechtigungen einer Rolle, eines Mitglieds oder von @everyone (die Server-ID) in einem Kanal ändern: erlauben, verweigern oder neutral setzen. Für @everyone immer bestätigt."
+      },
+      "undo_create": {
+        "description": "Kanalerstellung rückgängig machen (nur wenn leer)."
+      },
+      "revert_edit": {
+        "description": "Einen Kanal auf den Stand vor der Bearbeitung zurücksetzen."
+      },
+      "restore": {
+        "description": "Einen gelöschten Kanal mit Einstellungen und Berechtigungen neu erstellen (ohne Nachrichten)."
+      },
+      "revert_permissions": {
+        "description": "Die Berechtigungen eines Kanals zurücksetzen."
+      }
+    },
+    "roles": {
+      "create": {
+        "description": "Eine Rolle erstellen (Name, Farbe, getrennt angezeigt, erwähnbar) ohne jede Berechtigung."
+      },
+      "edit": {
+        "description": "Eine Rolle bearbeiten: Name, Farbe, Anzeige, Erwähnbarkeit, Berechtigungen hinzufügen oder entfernen."
+      },
+      "delete": {
+        "description": "Eine Rolle löschen. Immer bestätigt; Rückgängig erstellt sie mit neuer ID neu."
+      },
+      "assign": {
+        "description": "Einem Mitglied eine Rolle geben."
+      },
+      "remove": {
+        "description": "Einem Mitglied eine Rolle entziehen."
+      },
+      "undo_create": {
+        "description": "Rollenerstellung rückgängig machen (nur wenn niemand sie hat)."
+      },
+      "revert_edit": {
+        "description": "Eine Rolle auf den Stand vor der Bearbeitung zurücksetzen."
+      },
+      "restore": {
+        "description": "Eine gelöschte Rolle mit Berechtigungen, Mitgliedern und Kanalrechten neu erstellen."
+      }
+    },
+    "messages": {
+      "pin": {
+        "description": "Eine wichtige Nachricht anheften (Entscheidung, Referenzinfo, Zusammenfassung)."
+      },
+      "unpin": {
+        "description": "Eine Nachricht loslösen."
+      },
+      "announce": {
+        "description": "Eine Ankündigung in einem Kanal senden, mit Massen-Erwähnung nur auf ausdrücklichen Wunsch."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Eine erledigte Aktion rückgängig machen."
+      }
+    },
+    "undo_notes": {
+      "messages_lost": "Die alten Nachrichten des Kanals können nicht wiederhergestellt werden.",
+      "role_new_id": "Die Rolle hat eine neue ID: Einstellungen, die auf die alte zeigten, müssen neu gesetzt werden."
     }
   }
 }

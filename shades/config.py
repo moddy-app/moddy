@@ -1,5 +1,9 @@
 """Schema of ``guilds.data.modules.shades`` (PLAN §12) — part 1 keys + P2-01.
 
+P2-04 key: ``pins`` (``on_own``: the shade may pin on its own, default on;
+``max_per_channel_day``: 1-10, default 3), read by
+``services/server_actions.py``.
+
 P2-01 keys: ``confirmation`` (``mode``: never | critical | selected | always,
 ``actions``), ``judge_threshold`` (MEDIUM | HIGH) and ``delegation``
 (``enabled``, ``actions``: "all" or ids, ``approvers``: "perms" or role ids),
@@ -237,6 +241,40 @@ class ShadesDelegation(BaseModel):
         return _snowflake_list(value, limit=MAX_APPROVER_ROLES, code_type="role")
 
 
+#: P2-04 (PLAN §6.4 bis): pins a shade makes on its own.
+DEFAULT_PINS_PER_CHANNEL_DAY = 3
+MAX_PINS_PER_CHANNEL_DAY = 10
+
+
+class ShadesPins(BaseModel):
+    """Pins the shade makes **on its own** (PLAN §6.4 bis, §12). Requested pins
+    only need the requester's Pin Messages permission."""
+
+    model_config = ConfigDict(extra="allow")
+
+    on_own: bool = True
+    max_per_channel_day: int = DEFAULT_PINS_PER_CHANNEL_DAY
+
+    @field_validator("on_own", mode="before")
+    @classmethod
+    def _on_own(cls, value: Any) -> bool:
+        if value is None:
+            return True
+        if not isinstance(value, bool):
+            raise _fail("invalid_pins")
+        return value
+
+    @field_validator("max_per_channel_day", mode="before")
+    @classmethod
+    def _max(cls, value: Any) -> int:
+        if value is None:
+            return DEFAULT_PINS_PER_CHANNEL_DAY
+        if isinstance(value, bool) or not isinstance(value, int) or not (
+                1 <= value <= MAX_PINS_PER_CHANNEL_DAY):
+            raise _fail("invalid_pins", max=MAX_PINS_PER_CHANNEL_DAY)
+        return value
+
+
 def _permission_flags() -> frozenset:
     import discord  # noqa: PLC0415 - only the flag names, read lazily
     return frozenset(discord.Permissions.VALID_FLAGS)
@@ -256,6 +294,7 @@ class ShadesConfig(BaseModel):
     confirmation: ShadesConfirmation = Field(default_factory=ShadesConfirmation)
     judge_threshold: str = DEFAULT_JUDGE_THRESHOLD
     delegation: ShadesDelegation = Field(default_factory=ShadesDelegation)
+    pins: ShadesPins = Field(default_factory=ShadesPins)
 
     @field_validator("state", mode="before")
     @classmethod
@@ -284,7 +323,8 @@ class ShadesConfig(BaseModel):
             raise _fail("invalid_judge_threshold")
         return value
 
-    @field_validator("channels", "commanders", "confirmation", "delegation", mode="before")
+    @field_validator("channels", "commanders", "confirmation", "delegation", "pins",
+                     mode="before")
     @classmethod
     def _objects(cls, value: Any) -> Any:
         if value is None:

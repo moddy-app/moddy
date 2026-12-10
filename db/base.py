@@ -2432,6 +2432,11 @@ class ModdyDatabase(
                              ("snapshot", "JSONB")):
             await conn.execute(
                 f"ALTER TABLE action_runs ADD COLUMN IF NOT EXISTS {column} {kind}")
+        # P2-04: "was this run undone?" (actions/undo.py).
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_undo_of
+            ON action_runs (undo_of) WHERE undo_of IS NOT NULL
+        """)
         await conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_action_runs_open
             ON action_runs (guild_id, requested_by)

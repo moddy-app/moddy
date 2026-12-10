@@ -37,6 +37,7 @@ logger = logging.getLogger("moddy.utils.shades_views")
 _CONFIRM_TEMPLATE = r"moddy:shades:confirm:(?P<run>\d{1,20}):(?P<choice>yes|no)"
 _APPROVE_TEMPLATE = r"moddy:shades:approve:(?P<run>\d{1,20})"
 _DENY_TEMPLATE = r"moddy:shades:deny:(?P<run>\d{1,20})"
+_UNDO_TEMPLATE = r"moddy:shades:undo:(?P<run>\d{1,20})"
 
 PARAM_LINES_MAX = 8
 VALUE_MAX = 120
@@ -251,6 +252,80 @@ class DenyButton(ui.DynamicItem[ui.Button], template=_DENY_TEMPLATE):
         await _handle(interaction, self.run_id, APPROVAL, False)
 
 
+class UndoButton(ui.DynamicItem[ui.Button], template=_UNDO_TEMPLATE):
+    """Undo a shade's action from its server log (P2-04, PLAN §7.5).
+
+    Auth: whoever clicks must pass the Guard of the **inverse** action
+    (``actions.undo`` runs it through the runner): a member without the rights
+    gets the refusal and the button stays. Nothing is trusted from the log:
+    the run is re-read from ``action_runs`` on every click.
+    """
+
+    def __init__(self, run_id: int, *, locale: str = "en-US"):
+        from utils.emojis import UNDONE
+
+        super().__init__(ui.Button(
+            label=_tv("buttons.undo", locale)[:80], style=discord.ButtonStyle.secondary,
+            emoji=discord.PartialEmoji.from_str(UNDONE),
+            custom_id=f"moddy:shades:undo:{run_id}"))
+        self.run_id = int(run_id)
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: "re.Match"):
+        return cls(int(match["run"]))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await handle_undo(interaction, self.run_id)
+
+
+async def handle_undo(interaction: discord.Interaction, run_id: int) -> None:
+    from actions import runner
+    from actions.spec import ActionContext, Actor
+    from utils.components_v2 import create_error_message, create_success_message
+
+    guild = interaction.guild
+    if guild is None:
+        return
+    locale = i18n.get_user_locale(interaction)
+    await interaction.response.defer()  # update ack: the run may take a few seconds
+    member = guild.get_member(interaction.user.id) or interaction.user
+    ctx = ActionContext(bot=interaction.client, guild=guild, channel=interaction.channel,
+                        actor=Actor(surface="button", member=member,
+                                    user_id=interaction.user.id), locale=locale)
+    result = await runner.run("actions.undo", ctx, {"run_id": int(run_id)})
+    if result.ok:
+        try:
+            await interaction.edit_original_response(view=None)  # the log loses its button
+        except discord.HTTPException:
+            logger.debug("could not remove the undo button of run %s", run_id)
+        text = _tv("undo.done", locale)
+        note = (result.data or {}).get("note_key")
+        if note:
+            text += "\n-# " + t(note, locale=locale)
+        await interaction.followup.send(
+            view=create_success_message(_tv("undo.title", locale), text), ephemeral=True)
+        return
+    text = t(result.reason or "actions.reasons.internal", locale=locale,
+             **_flat(result.reason_vars))
+    await interaction.followup.send(
+        view=create_error_message(_tv("error_title", locale), text), ephemeral=True)
+
+
+def undo_carrier(run_id: int, *, locale: str = "en-US") -> ui.View:
+    """The undo button under a server log.
+
+    Server logs are embeds sent by Moddy's own webhook (``serverlogs/``), and an
+    embed cannot share a message with a Components V2 layout: the button rides
+    on a plain ``ui.View``. The button itself is the persistent
+    :class:`UndoButton` (registered at startup), so the carrier never needs to
+    survive anything (docs/guides/PERSISTENT_VIEWS.md, "Deliberate exclusions").
+    """
+    view = ui.View(timeout=None)
+    view.add_item(UndoButton(run_id, locale=locale))
+    return view
+
+
 # --------------------------------------------------------------------------- #
 # Cards
 # --------------------------------------------------------------------------- #
@@ -361,4 +436,4 @@ class ShadesActionsPersistence(BaseView):
         bot.add_dynamic_items(*DYNAMIC_ITEMS)
 
 
-DYNAMIC_ITEMS = (ConfirmButton, ApproveButton, DenyButton)
+DYNAMIC_ITEMS = (ConfirmButton, ApproveButton, DenyButton, UndoButton)

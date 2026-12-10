@@ -65,13 +65,37 @@ def _missing(scope: str, channel, guild, member, keys: Iterable[str]) -> List[st
     return [k for k in keys if not getattr(perms, k, False)]
 
 
+def _missing_static(spec: ActionSpec, ctx: ActionContext, member, keys) -> List[str]:
+    """Static permission check (no parameters yet).
+
+    For an action whose channel is a parameter (``channel_param``, P2-04),
+    the real check happens on that channel once the parameters are known
+    (:func:`check_channel`); here it is enough to hold the permission
+    server-wide **or** in the channel of the request, so the action is not
+    hidden from someone Discord would let do it (never stricter).
+    """
+    if spec.channel_param is None:
+        return _missing(spec.scope, ctx.channel, ctx.guild, member, keys)
+    guild_level = _missing("guild", None, ctx.guild, member, keys)
+    if not guild_level or ctx.channel is None:
+        return guild_level
+    here = _missing("channel", ctx.channel, ctx.guild, member, keys)
+    return here if len(here) < len(guild_level) else guild_level
+
+
 def check_static(spec: ActionSpec, ctx: ActionContext, *,
                  skip_member_perms: bool = False) -> Optional[ActionResult]:
     """Steps 1-4 and 7. None = allowed so far.
 
     ``skip_member_perms``: the delegation path (P2-01) checks everything but
     the requester's own permissions; the approver passes the full Guard later.
+    A turn nobody asked for (initiative) has no requester to check: only an
+    action declared ``initiative=True`` may run then, with the bot's own
+    permissions, and its handler applies the server's own limits (P2-04,
+    ``messages.pin`` and ``pins.on_own``).
     """
+    if ctx.initiative and spec.initiative:
+        skip_member_perms = True
     if ctx.guild is None and spec.guild_only:
         return ActionResult.refused("guild_only")
     if module_state(ctx, spec.module) is None:
@@ -80,17 +104,68 @@ def check_static(spec: ActionSpec, ctx: ActionContext, *,
     if group != "system" and group not in spec.surfaces:
         return ActionResult.refused("surface")
     missing = ([] if skip_member_perms else
-               _missing(spec.scope, ctx.channel, ctx.guild, ctx.actor.member, spec.member_perms))
+               _missing_static(spec, ctx, ctx.actor.member, spec.member_perms))
     if missing:
         return ActionResult.refused("member_perms", permissions=missing)
     me = getattr(ctx.guild, "me", None)
-    missing = _missing(spec.scope, ctx.channel, ctx.guild, me, spec.bot_perms)
+    missing = _missing_static(spec, ctx, me, spec.bot_perms)
     if missing:
         return ActionResult.refused("bot_perms", permissions=missing)
     if spec.writes and ctx.read_only:
         return ActionResult.refused("read_only")
     if spec.writes and ctx.initiative and not spec.initiative:
         return ActionResult.refused("initiative")
+    return None
+
+
+def target_channel(spec: ActionSpec, ctx: ActionContext, params):
+    """``(channel, refusal)``: where ``channel_param`` points (P2-04).
+
+    ``(None, None)``: no channel parameter, or it is empty (fall back to the
+    action's ``scope``). A channel resolved by id only, in this guild only,
+    never a thread for a guild channel action.
+    """
+    if spec.channel_param is None or params is None:
+        return None, None
+    value = getattr(params, spec.channel_param, None)
+    if value is None:
+        return None, None
+    channel_id = _as_id(value)
+    getter = getattr(ctx.guild, "get_channel", None)
+    channel = getter(channel_id) if channel_id is not None and callable(getter) else None
+    if channel is None:
+        return None, ActionResult.refused("channel_unknown", param=spec.channel_param)
+    return channel, None
+
+
+def check_channel(spec: ActionSpec, ctx: ActionContext, params, *,
+                  skip_member_perms: bool = False) -> Optional[ActionResult]:
+    """The permissions checked where Discord checks them, once the channel is known.
+
+    No ``channel_param``: nothing more than :func:`check_static`. A channel
+    given: requester and bot, in that channel. A ``None`` value: the action's
+    ``scope`` (the request's channel, or the guild for a channel created
+    outside any category).
+    """
+    if spec.channel_param is None:
+        return None
+    channel, refusal = target_channel(spec, ctx, params)
+    if refusal is not None:
+        return refusal
+    if channel is None:
+        # No channel given: the action's own scope (the request's channel for
+        # a pin, the guild for a channel created outside any category).
+        channel, scope = ctx.channel, spec.scope
+    else:
+        scope = "channel"
+    if not (skip_member_perms or (ctx.initiative and spec.initiative)):
+        missing = _missing(scope, channel, ctx.guild, ctx.actor.member, spec.member_perms)
+        if missing:
+            return ActionResult.refused("member_perms", permissions=missing)
+    me = getattr(ctx.guild, "me", None)
+    missing = _missing(scope, channel, ctx.guild, me, spec.bot_perms)
+    if missing:
+        return ActionResult.refused("bot_perms", permissions=missing)
     return None
 
 
@@ -195,7 +270,7 @@ def check_params(spec: ActionSpec, ctx: ActionContext, params) -> Optional[Actio
         refusal = ActionResult.refused("foreign_param", param=foreign[0])
         refusal.manipulation = True
         return refusal
-    return check_targets(spec, ctx, params)
+    return check_channel(spec, ctx, params) or check_targets(spec, ctx, params)
 
 
 def check(spec: ActionSpec, ctx: ActionContext, params) -> Optional[ActionResult]:

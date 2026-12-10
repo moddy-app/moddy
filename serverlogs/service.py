@@ -148,7 +148,16 @@ class LogService:
             # discord.File objects are single-use streams; re-read them for
             # every destination so a fan-out doesn't send empty attachments.
             files = entry.files if index == 0 else _clone_files(entry.files)
-            self.dispatcher.enqueue(channel_id, embed, files)
+            view = None
+            if entry.view_factory is not None:
+                try:
+                    view = entry.view_factory()
+                except Exception as e:  # noqa: BLE001 - the log still goes out, bare
+                    logger.debug(f"[Logs] Could not build the view of {entry.event}: {e}")
+            if view is not None:
+                self.dispatcher.enqueue(channel_id, embed, files, view=view)
+            else:
+                self.dispatcher.enqueue(channel_id, embed, files)
 
     # ------------------------------------------------------------------ #
     # Merging one act told several times

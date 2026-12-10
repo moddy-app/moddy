@@ -16,7 +16,7 @@ import logging
 import re
 from typing import Dict, Iterable, List, Optional, Sequence
 
-from actions.spec import ALL_SURFACES, ActionContext, ActionSpec, Risk
+from actions.spec import ALL_SURFACES, ActionContext, ActionSpec, LazyParams, Risk
 
 logger = logging.getLogger("moddy.actions.registry")
 
@@ -32,6 +32,10 @@ ACTION_MODULES: tuple = (
     # P2-03: <module>.get_config / configure / set_state for the modules
     # with a CONFIG_SCHEMA.
     "services.module_config_actions",
+    # P2-04: server actions (channels, roles, overwrites, pins, announcements)
+    # and the generic undo.
+    "services.server_actions",
+    "actions.undo",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}
@@ -56,6 +60,12 @@ def register(spec: ActionSpec) -> ActionSpec:
         # Outside a server nothing can be checked: personal actions only.
         raise ValueError(f"{spec.id}: guild_only=False needs no module, no permission, "
                          "no target and a risk of at most LOW")
+    if spec.undo_params not in ("run", "same"):
+        raise ValueError(f"{spec.id}: undo_params must be 'run' or 'same'")
+    # A LazyParams model is checked by the tests, not imported here.
+    if (spec.channel_param is not None and not isinstance(spec.params, LazyParams)
+            and spec.channel_param not in spec.params.model_fields):
+        raise ValueError(f"{spec.id}: channel_param {spec.channel_param!r} is not a parameter")
     _ACTIONS[spec.id] = spec
     return spec
 
@@ -67,7 +77,9 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            surfaces: Iterable[str] = ALL_SURFACES, initiative: bool = False,
            keywords: Sequence[str] = (), timeout_s: float = 10.0,
            always_confirm: bool = False, guild_only: bool = True,
-           private_content: bool = False, always_offer: bool = False):
+           private_content: bool = False, always_offer: bool = False,
+           undo_params: str = "run", channel_param: Optional[str] = None,
+           risk_for=None):
     """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
 
     def decorate(handler):
@@ -78,7 +90,9 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
             undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
             initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
             always_confirm=always_confirm, guild_only=guild_only,
-            private_content=private_content, always_offer=always_offer, handler=handler))
+            private_content=private_content, always_offer=always_offer,
+            undo_params=undo_params, channel_param=channel_param, risk_for=risk_for,
+            handler=handler))
         return handler
 
     return decorate

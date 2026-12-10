@@ -46,18 +46,60 @@ class NoParams(BaseModel):
     model_config = {"extra": "forbid"}
 
 
+class LazyParams:
+    """A parameter model imported on its first use (P2-04).
+
+    Stands for the Pydantic class in :attr:`ActionSpec.params`: every
+    attribute (``model_validate``, ``model_fields``, ``model_json_schema``...)
+    is read from ``module.name``, imported the first time. Keeps rarely used
+    actions out of the import cost (Shades RAM budget, docs/infra/RAILWAY.md).
+    """
+
+    __slots__ = ("module", "name", "_model")
+
+    def __init__(self, module: str, name: str) -> None:
+        self.module = module
+        self.name = name
+        self._model = None
+
+    def load(self) -> Type[BaseModel]:
+        if self._model is None:
+            import importlib
+
+            self._model = getattr(importlib.import_module(self.module), self.name)
+        return self._model
+
+    def __getattr__(self, attr: str):
+        if attr.startswith("__") and attr.endswith("__") and attr != "__name__":
+            raise AttributeError(attr)
+        return getattr(self.load(), attr)
+
+    def __call__(self, *args, **kwargs):
+        return self.load()(*args, **kwargs)
+
+    def __repr__(self) -> str:
+        return f"LazyParams({self.module}.{self.name})"
+
+
+def params_model(params) -> Type[BaseModel]:
+    """The real Pydantic class behind ``ActionSpec.params``."""
+    return params.load() if isinstance(params, LazyParams) else params
+
+
 @dataclass(frozen=True)
 class ActionSpec:
     id: str                              # "shades.react", "server.info"
     module: Optional[str]                # module that must be active, or None (base feature)
-    params: Type[BaseModel]              # Pydantic 2 → JSON Schema for the model
+    params: Type[BaseModel]              # Pydantic 2 → JSON Schema (or a LazyParams)
     risk: Risk
     member_perms: Tuple[str, ...] = ()   # Discord permissions of whoever ASKS
     bot_perms: Tuple[str, ...] = ()      # Discord permissions of the bot
     scope: Scope = "guild"               # where Discord checks those permissions
     targets: Tuple[str, ...] = ()        # params naming a member / role (hierarchy, origin)
     describe_key: str = ""               # i18n key: description for the model and the dashboard
-    undo: Optional[str] = None           # id of the inverse action, if any
+    #: Id of the inverse action, if any (P2-04): ``actions.undo(run_id)``
+    #: runs it for whoever clicks, through the runner (full Guard).
+    undo: Optional[str] = None
     sensitivity: Optional[str] = None    # permission needed to SEE the result (§8.8)
     surfaces: FrozenSet[str] = ALL_SURFACES
     #: The only write actions a turn with no requester (initiative) may run (§7.2).
@@ -80,6 +122,21 @@ class ActionSpec:
     #: Always among the tools offered to a shade, whatever the message
     #: (:func:`actions.registry.select_relevant`): the shade's core actions.
     always_offer: bool = False
+    #: What the inverse action (``undo``) receives (P2-04): ``"run"`` = only
+    #: ``{"run_id": <the run being undone>}`` (it reads its snapshot);
+    #: ``"same"`` = the run's own parameters, plus ``channel_id`` (where the
+    #: run happened) when the inverse takes one (assign ↔ remove, pin ↔ unpin).
+    undo_params: str = "run"
+    #: The parameter naming the channel where Discord checks ``member_perms``
+    #: / ``bot_perms`` (P2-04): a channel scope is then checked in **that**
+    #: channel, not the one the request was made in; a ``None`` value falls
+    #: back to ``scope`` (``channels.create`` without a category: the guild).
+    channel_param: Optional[str] = None
+    #: ``risk_for(ctx, params) -> Risk``: a higher risk for these exact
+    #: parameters (a mass mention, a dangerous permission). Never lower than
+    #: ``risk``: the runner takes the max. The judge, the confirmation mode
+    #: and the sensitive rate limit all use the effective risk.
+    risk_for: Optional[Callable[[Any], "Risk"]] = field(default=None, compare=False, repr=False)
     handler: Optional[Callable[..., Awaitable["ActionResult"]]] = field(
         default=None, compare=False, repr=False)
 
@@ -152,6 +209,9 @@ class ActionContext:
     #: Id of the message the requester replied to, if any (a shade's "translate
     #: this", "transcribe this"). Handlers fetch it from ``channel`` only.
     reply_to_id: Optional[int] = None
+    #: ``action_runs.id`` of the run this one reverses (``actions.undo``,
+    #: P2-04): written as ``action_runs.undo_of``.
+    undo_of: Optional[int] = None
 
     @property
     def initiative(self) -> bool:

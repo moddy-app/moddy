@@ -118,3 +118,37 @@ Le mécanisme de « tour déclenché sans message » réutilisable par P2-13.
 - Pas de carte possible au déclenchement si personne n'est là : laisser
   `ctx.on_pending = None` ; une action qui demanderait confirmation est alors
   refusée (`confirmation_unavailable`), jamais exécutée.
+
+## 11. Précisions (ajoutées par P2-04)
+
+- **Ce qui existe** (`docs/guides/ACTIONS.md` § Server actions et § Undo) :
+  `ActionSpec` a désormais `undo` + `undo_params` (`"run"` : l'inverse reçoit
+  `{"run_id"}` et relit `action_runs.snapshot` avec `actions.undo.load_run` ;
+  `"same"` : les mêmes paramètres, ex. `roles.assign` ↔ `roles.remove`),
+  `channel_param` (les droits sont vérifiés **dans ce salon** après
+  validation, `guard.check_channel`) et `risk_for(ctx, params)` (risque plus
+  haut pour ces paramètres ; monté à `CRITICAL` = toujours confirmé).
+- **Modèles de paramètres** : `actions.spec.LazyParams("pkg.mod", "Nom")` pour
+  ne pas charger un module rarement utilisé à l'import ; le test
+  `tests/shades/test_ram_budget.py` est à **44 Ko** sous la limite de 16 Mo
+  après P2-04 : séparer déclarations / handlers / modèles comme
+  `services/server_actions*.py` si une vague d'actions le dépasse.
+- **Annulation** : déclarer `undo=` suffit pour avoir le bouton « Annuler » (exécution par une shade)
+  sous le log serveur (`log_action_run(..., run_id=, undoable=)` est appelé
+  par le runner) ; l'inverse est une action normale (surfaces
+  `actions.undo.UNDO_SURFACES`, sans `member_perms` : il vérifie lui-même
+  avec ce qu'il lit dans l'instantané) et doit refuser si la chose a changé
+  depuis (`undo_changed_since`). Fenêtre 24 h, une fois (PLAN §19 q25).
+- **Tests** : `tests/actions/server_fakes.py` est un petit serveur avec de
+  vrais `discord.Permissions` / overwrites, rôles, salons, messages ;
+  `tests/actions/test_server_actions.py::test_rights_matrix` montre la
+  matrice droits par action.
+- **Ping dans un réveil** : utiliser `messages.announce(ping=…)` ; le droit
+  est vérifié dans le handler **pour `ctx.actor`** sur le salon cible
+  (`mention_everyone`, ou rôle mentionnable) : au déclenchement, construire
+  le contexte avec le **créateur du réveil** comme acteur pour que le droit
+  soit revérifié à chaque fois (PLAN §10.2 bis). La demande explicite passe
+  par `ctx.origin` : au déclenchement il n'y a pas de texte du demandeur,
+  `origin=None` (le paramètre a été posé par un humain à la création) —
+  refaire ce choix explicitement et le tester. Plafond : 3 mentions de masse
+  par salon et par jour pour une shade (`MASS_MENTIONS_PER_CHANNEL_DAY`).

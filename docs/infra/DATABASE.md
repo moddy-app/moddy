@@ -1064,9 +1064,18 @@ P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
   "before": <config stockée ou null>, "after": <config stockée>}` ou état
   `{"kind": "module_state", "before": "active", "after": "paused", …}` ;
   au-delà de 64 Ko : `{"too_large": true}` (pas d'annulation possible)
-- Index : `(guild_id, created_at)`, `(actor_id)`, et l'index partiel
+- **P2-04** : `undo_of BIGINT` est rempli par l'exécution **inverse** lancée
+  par `actions.undo` (bouton « Annuler ») : l'id de l'exécution annulée. Une
+  exécution est annulée quand une ligne `ok` a `undo_of = son id` (une seule
+  fois, au plus 24 h après). Nouveaux `snapshot.kind` des actions serveur :
+  `channel_create`, `channel_edit`, `channel_delete` (nom, type, position,
+  catégorie, sujet, overwrites ≤ 100), `channel_overwrite` (`before` /
+  `after` = `[allow, deny]` ou null), `role_create`, `role_edit`,
+  `role_delete` (permissions, couleur, position, membres ≤ 250, overwrites ≤ 100)
+- Index : `(guild_id, created_at)`, `(actor_id)`, l'index partiel
   `idx_action_runs_open (guild_id, requested_by) WHERE status IN
   ('pending_confirmation', 'pending_approval')` (une demande ouverte par membre)
+  et, depuis P2-04, `idx_action_runs_undo_of (undo_of) WHERE undo_of IS NOT NULL`
 - Une exécution normale est écrite en tâche de fond par `actions/runner.py` ;
   une demande en attente est écrite **tout de suite** (la carte porte son id),
   puis `claim_run` la passe à `running` de façon atomique et `finish_run` la
@@ -1075,7 +1084,10 @@ P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
 **Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`) :
 `insert_run(...)`, `recent_runs(guild_id, limit)`, `runs_of_turn(turn_id)`,
 `get_run(run_id)`, `claim_run(run_id, from_status)`, `finish_run(run_id, *, status, ...)`,
-`open_request_of(guild_id, user_id)`, `set_approval_message(run_id, message_id)`
+`open_request_of(guild_id, user_id)`, `set_approval_message(run_id, message_id)`,
+et depuis P2-04 `undone_by(run_id)` (l'exécution `ok` qui l'a annulée, ou None)
+et `shade_pinned(guild_id, message_id)` (une shade a épinglé ce message : ce
+qu'elle peut désépingler d'elle-même)
 
 ---
 

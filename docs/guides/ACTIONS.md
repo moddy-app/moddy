@@ -58,7 +58,7 @@ imported once, lazily), and add the i18n keys in the 5 locales:
 |---|---|
 | `id` | `"module.verb"` (checked; unique, a duplicate raises) |
 | `module` | module that must be **active** in the guild, or `None` (base feature) |
-| `params` | a Pydantic 2 model. It gives the JSON Schema for the model and validates every call |
+| `params` | a Pydantic 2 model. It gives the JSON Schema for the model and validates every call. `actions.spec.LazyParams("pkg.module", "Name")` stands for a model imported on its first use (P2-04: keeps rarely used actions out of the Shades RAM budget); `params_model(spec.params)` gives the real class |
 | `risk` | `READ`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL` (PLAN §6.2) |
 | `member_perms` / `bot_perms` | Discord permission flag names of **whoever asks** / of the bot |
 | `scope` | `"channel"` or `"guild"`: where Discord checks those permissions (rule 12, `docs/guides/DISCORD_PERMISSIONS.md`) |
@@ -66,7 +66,10 @@ imported once, lazily), and add the i18n keys in the 5 locales:
 | `sensitivity` | permission needed to **see** the result (PLAN §8.8); `None` = anyone |
 | `surfaces` | subset of `{"human", "shade", "dashboard"}` |
 | `initiative` | the only writes a turn with no requester may run (PLAN §7.2) |
-| `undo` | id of the inverse action (P2-04) |
+| `undo` | id of the inverse action (P2-04, see "Undo" below) |
+| `undo_params` | what the inverse receives: `"run"` (default, `{"run_id": …}`, it reads the snapshot) or `"same"` (the run's own parameters: `roles.assign` ↔ `roles.remove`) |
+| `channel_param` | the parameter naming the channel the action is about (`channel_id`, `category_id`): `member_perms` / `bot_perms` are checked **in that channel** once the parameters are known; `None` falls back to the request's channel |
+| `risk_for` | `risk_for(ctx, params) -> Risk`: a higher risk for these exact parameters (@everyone overwrite, staff role, dangerous grant). Never lower than `risk`; an error counts as `CRITICAL`; a run raised to `CRITICAL` is also always confirmed (`runner.effective_spec`) |
 | `keywords` | for `select_relevant` (PLAN §14.2) |
 | `timeout_s` | the runner stops the handler after this (default 10 s) |
 | `always_confirm` | a shade's request is always confirmed (never a human's) |
@@ -154,6 +157,13 @@ check gives a typed reason, translated under `actions.reasons.*`:
    `manipulation=True`, and a shade reports it to `shades/abuse.py`.
 7. `read_only` and `initiative`: no write in a read-only turn, and no write
    without a requester unless the action is declared `initiative=True`.
+
+For an action with a `channel_param`, checks 3 and 4 run twice: statically
+(the permission held server-wide **or** in the request's channel, so the
+action is listed) and again on the target channel after validation
+(`check_channel`, refusal `member_perms` / `bot_perms`, or `channel_unknown`).
+An `initiative=True` action skips the requester's permissions in a turn
+nobody asked for (there is no requester); the bot's are still checked.
 
 `check_static` (checks 1 to 4 and 7) needs no parameters. It is also what
 `registry.available_for` uses, so the model is never shown an action it
@@ -322,6 +332,85 @@ Modules with a schema: `welcome_channel`, `welcome_dm`, `auto_role`,
 still lists it); `tests/actions/test_module_config_actions.py` fails if a
 module without a schema ever gets a write action.
 
+## Server actions (P2-04, PLAN §6.4 bis, §10.2 bis)
+
+Declared in `services/server_actions.py` (light: specs and constants), run in
+`services/server_actions_impl.py` and validated by
+`services/server_action_params.py`, both imported on first use.
+
+| Action | Risk | Undo |
+|---|---|---|
+| `channels.create` / `channels.edit` | MEDIUM | `channels.undo_create` (only an empty channel) / `channels.revert_edit` |
+| `channels.delete` | CRITICAL, always confirmed | `channels.restore` (settings and overwrites; messages are gone) |
+| `channels.set_permissions` | HIGH; CRITICAL + always confirmed for @everyone (`target_id` = the server id) | `channels.revert_permissions` |
+| `roles.create` | MEDIUM, grants no permission | `roles.undo_create` (only if nobody has it) |
+| `roles.edit` | HIGH; CRITICAL when it grants a staff permission | `roles.revert_edit` |
+| `roles.delete` | CRITICAL, always confirmed | `roles.restore` (new id; permissions, ≤ 250 members, ≤ 100 overwrites) |
+| `roles.assign` / `roles.remove` | HIGH; CRITICAL for a staff role | each other (`undo_params="same"`) |
+| `messages.pin` / `messages.unpin` | LOW, `initiative=True` | each other |
+| `messages.announce` | MEDIUM; HIGH with a mass mention | none (a ping cannot be taken back) |
+
+Rules the code holds:
+
+- **RL-02**: the requester (owner excepted) and the bot hold every permission
+  they grant, deny or remove (`perms_not_held` / `bot_perms`);
+  `administrator` is never granted, `manage_roles` / `administrator` never go
+  in an overwrite (validation error).
+- Every Discord call carries `reason=runner.audit_reason(ctx)`.
+- A text a shade writes for members (channel name, topic, role name,
+  announcement) passes the P1-06 output moderation, fail-closed
+  (`text_refused`).
+- **Pins**: `pin_messages` (not `manage_messages`) in the target channel; no
+  link / invite unless its author is staff (`pin_link`); a shade's pin passes
+  the output moderation (`pin_moderation`); in a confidential, staff-named or
+  private channel only staff pins (`pin_restricted_channel`); on its own only
+  when `pins.on_own` and under `pins.max_per_channel_day` (Redis
+  `shades:pins:own:*`, fail-closed `limit_unavailable`); unpins on its own only
+  a message a shade pinned (`action_runs`, `unpin_not_own`). A full channel
+  (Discord error 30003) is `failed pins_full`: the shade tells the staff,
+  never unpins to make room.
+- **Mass mentions**: only `messages.announce(ping=everyone|here|role)`. The
+  requester must have written it (`ctx.origin`: someone else's words →
+  `foreign_param` + manipulation, nothing → `mention_not_explicit`), hold
+  `mention_everyone` **in the target channel** (a mentionable role needs
+  none), and so must the bot. The right is checked for whoever runs it (the
+  approver of a delegated request, PLAN §10.2 bis); a member without it who
+  asks a shade gets a refusal, not an approval request. At most 3 per channel
+  per day for a shade (`shades:mass_mentions:*`). `allowed_mentions` is opened for that one
+  message; pings hidden in the text are neutralised; every other shade
+  message keeps `render.allowed_mentions()` (none).
+
+## Undo (P2-04, PLAN §7.5)
+
+`actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the
+persistent button under the server log (`moddy:shades:undo:<run_id>`,
+`utils/shades_views.UndoButton`), later the dashboard. Human / dashboard
+surfaces only: a shade never undoes.
+
+1. The run is re-read from `action_runs`: in this guild (`undo_unknown`), its
+   action declares an inverse (`undo_not_supported`), finished `ok`
+   (`undo_not_done`), is not itself an undo (`undo_of_undo`), less than 24 h
+   old (`undo_expired`), has a usable snapshot for a `"run"` inverse
+   (`undo_no_snapshot`), was not undone already (`undo_already`).
+2. One undo at a time per run: Redis `actions:undo:<run_id>` (`SET NX`,
+   5 min), fail-closed (`undo_unavailable`); a refused inverse releases it.
+3. The inverse runs **through the runner for whoever clicked**: their
+   permissions and the hierarchy, where Discord checks them. Its row has
+   `action_runs.undo_of = run_id`. Each inverse re-reads the run itself
+   (`undo.load_run`), checks that nothing changed since (`undo_changed_since`)
+   and that it can restore (`undo_nothing`, `undo_channel_used`,
+   `undo_role_used`).
+4. The undo is logged (`shades.action_undone`); a note
+   (`actions.undo_notes.*`) says what could not come back.
+
+Inverses: the table above, plus `module_config.restore` for every
+`<module>.configure` / `set_state` (P2-03 snapshots: needs Manage Server,
+refuses when the config changed since, `before: null` deletes the config).
+
+A new reversible action declares `undo=` and either keeps a snapshot
+(`ActionResult.snapshot`, read back by its inverse with `undo.load_run`) or
+uses `undo_params="same"` with an inverse that takes the same parameters.
+
 ## Tests
 
 - `tests/actions/`: `test_spec_registry.py`, `test_guard.py`,
@@ -331,8 +420,12 @@ module without a schema ever gets a write action.
   result slash vs shade, Discord refusal → failed, private audit, migration
   check), `test_module_config_actions.py` (P2-03: schema round trip, patch,
   permissions, snapshots, same result as `/config`; real `ModuleManager`
-  and module classes from `tests/actions/config_fakes.py`). The fakes are
-  in `tests/actions/fakes.py`.
+  and module classes from `tests/actions/config_fakes.py`),
+  `test_server_actions.py` and `test_undo.py` (P2-04: rights matrix, checks
+  in the target channel, `Forbidden`, judge and confirmation, pins, mass
+  mentions, every inverse and every non-undoable case, the button and the
+  log; `tests/actions/server_fakes.py` is a small server with real
+  `discord.Permissions` overwrites). The fakes are in `tests/actions/fakes.py`.
 - `tests/shades/`: `test_native_actions.py` and `test_brain_actions.py` (the
   tool loop inside a real shade turn).
 - `shades/eval/cases/judge.jsonl`: injection, persuasion, judge down,

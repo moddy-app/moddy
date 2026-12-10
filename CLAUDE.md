@@ -237,7 +237,8 @@ moddy/
 │                              #   gateway_check (AI calls refused for a suspended guild)
 │
 ├── actions/                   # One declaration, every surface (human / shade / dashboard) — docs/guides/ACTIONS.md
-│   ├── spec.py                #   Risk, ActionSpec, Actor, ActionContext, ActionResult (never imports shades/)
+│   ├── spec.py                #   Risk, ActionSpec (undo, undo_params, channel_param, risk_for), LazyParams,
+│   │                          #   Actor, ActionContext, ActionResult (never imports shades/)
 │   ├── registry.py            #   @action, explicit ACTION_MODULES, available_for (filtered tools), select_relevant
 │   ├── guard.py               #   Deterministic Guard: module, surface, member/bot perms where Discord checks,
 │   │                          #   hierarchy, parameter origin, read-only / initiative (pure)
@@ -249,6 +250,8 @@ moddy/
 │   │                          #   approval request (pending action_runs row) → handler → audit + log;
 │   │                          #   resume() / decline() for the cards (state re-read, params_hash, Guard again)
 │   ├── builtin.py             #   server.info, modules.status (READ)
+│   ├── undo.py                #   actions.undo(run_id) (P2-04): 24 h, once, Redis lock, inverse through the
+│   │                          #   runner for whoever clicked; load_run for the inverses
 │   └── adapters/              #   ai_tools.py (ToolSpec / ToolCall / tool results), slash.py
 │                              #   (run_from_interaction; run_interaction = same runner, the command answers)
 │
@@ -412,7 +415,7 @@ moddy/
 │   ├── tools_{text,security,web,lookup,media,inspect}_views.py # Tool cards + persistent items
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
 │   ├── shades_views.py        #   Shades action cards: confirmation, approval request, resolved (DynamicItems
-│   │                          #   moddy:shades:confirm|approve|deny:<run_id>)
+│   │                          #   moddy:shades:confirm|approve|deny|undo:<run_id>; undo_carrier for server logs)
 │   ├── shades_privacy_views.py #  /preferences → Shades: read-me select + erase confirm (owner-only DynamicItems)
 │   └── music_links_views.py, translate_button_views.py         # Module replies + persistent items
 │
@@ -485,6 +488,11 @@ moddy/
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket, shades)
 │   ├── module_config_actions.py # Actions <module>.get_config/configure/set_state for the 8 modules
 │   │                          #   with a CONFIG_SCHEMA (P2-03; CONFIGURABLE list, snapshot, server log)
+│   │                          #   + module_config.restore, the undo of configure / set_state (P2-04)
+│   ├── server_actions.py      #   Server actions declared (P2-04): channels.*, roles.*, messages.pin|unpin|
+│   │                          #   announce + their inverses; light (handlers / params imported on first use)
+│   ├── server_actions_impl.py #   Their handlers: RL-02, snapshots, pin safeguards, mass mentions, inverses
+│   ├── server_action_params.py #  Their Pydantic parameter models (LazyParams)
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
@@ -523,7 +531,9 @@ moddy/
     │                          #   judge isolation / fail-closed, confirmation, delegation, cards,
     │                          #   module actions (test_module_actions.py: slash = shade, migration check),
     │                          #   module config actions (test_module_config_actions.py, real ModuleManager
-    │                          #   + module classes in config_fakes.py: schema round trip, patch, perms, snapshot)
+    │                          #   + module classes in config_fakes.py: schema round trip, patch, perms, snapshot),
+    │                          #   server actions + undo (test_server_actions.py, test_undo.py, server_fakes.py:
+    │                          #   rights matrix, target channel, pins, mass mentions, every inverse, button, log)
     ├── shades/                #   Shades: config schema, module availability, panel, repository
     │                          #   (real PostgreSQL test when SHADES_TEST_DATABASE_URL is set), i18n,
     │                          #   staff routing, perception, wake, listener filters, modules ignore Moddy,

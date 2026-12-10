@@ -138,6 +138,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:optout:global`, `shades:optout:{guild_id}` | Bot (`shades/privacy.py`) | SETs of user ids not read by the shades everywhere / on that server. Cache of `shade_privacy`, read by the perception for every message (no SQL) |
 | `shades:optout:loaded`, `shades:optout:loading` | Bot (`shades/privacy.py`) | Marker: the opt-out SETs were rebuilt from the database (missing after a flush → rebuilt once, lock TTL 120 s) |
 | `shades:rate:{channel_id}:{epoch_minute}` | Bot (`shades/perception.py`) | Messages perceived in a channel during one minute (`INCR`), TTL 120 s. Busy-channel signal for the conversation engine |
+| `actions:undo:{run_id}` | Bot (`actions/undo.py`, P2-04) | One undo at a time per action run (`SET NX EX 300`): two clicks never recreate a role twice. Kept after a successful undo until it expires (the audit row is written in the background); released when the inverse is refused. Redis down = no undo (fail-closed) |
+| `shades:pins:own:{guild}:{channel}:{YYYYMMDD}` | Bot (`services/server_actions_impl.py`, P2-04) | Pins a shade made on its own in a channel today (`INCR`, TTL 2 days), capped by the server's `pins.max_per_channel_day`. Redis down = no pin on its own |
+| `shades:mass_mentions:{guild}:{channel}:{YYYYMMDD}` | Bot (`services/server_actions_impl.py`, P2-04) | `@everyone` / `@here` / role pings sent by a shade in a channel today (`INCR`, TTL 2 days), at most 3. Redis down = no mass mention |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---

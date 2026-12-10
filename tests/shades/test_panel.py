@@ -122,3 +122,20 @@ async def test_channel_select_marks_changes():
     new_view = inter.edit_original_response.await_args.kwargs["view"]
     assert new_view.has_changes
     assert new_view.working_config["channels"]["confidential"] == [9, 10]
+
+
+# --------------------------------------------------------------------------- #
+# P2-04: pins on its own (PLAN §6.4 bis)
+# --------------------------------------------------------------------------- #
+
+def test_the_pins_option_reads_and_writes_the_config():
+    from modules.configs import shades_config as panel
+    from shades.config import parse_config
+
+    assert panel.option_value({}, "pins") == "3"                       # the default
+    off = panel.apply_option({}, "pins", "off")
+    assert off["pins"]["on_own"] is False and panel.option_value(off, "pins") == "off"
+    five = panel.apply_option(off, "pins", "5")
+    assert five["pins"] == {"on_own": True, "max_per_channel_day": 5}
+    assert parse_config(five).pins.max_per_channel_day == 5
+    assert panel.option_value(five, "pins") == "5"

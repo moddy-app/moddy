@@ -36,8 +36,13 @@ call it by name, mention it or reply to it, and it answers like a member would
    server's confirmation policy (`/config` → Shades: never / critical only /
    selected / always). A member without the rights gets an **approval
    request** that someone with them approves with a button or a plain reply.
-   Today only `READ` / `LOW` actions exist; the real sensitive ones come with
-   P2-02 to P2-05.
+   Since P2-04 a shade can create / edit / delete channels and roles, change
+   channel permissions, give roles, pin, and post an announcement that pings
+   `@everyone` / `@here` / a role only when the requester wrote it and holds
+   the right in that channel ([ACTIONS.md](../guides/ACTIONS.md) § Server
+   actions).
+5. A reversible action a shade did gets an **Undo** button under its server
+   log (24 h, once, for whoever has the rights).
 
 ## What a member can do
 
@@ -45,6 +50,10 @@ call it by name, mention it or reply to it, and it answers like a member would
   everywhere).
 - "Moddy, erase what you know about me" / `/preferences` → an owner-only
   confirmation button, then erasure of their Shades data.
+- "Moddy, crée un salon #annonces-jeux dans la catégorie Jeux", "épingle ça",
+  "annonce le tournoi et ping everyone" → done if they (and Moddy) hold the
+  Discord right in that channel; a deletion or an `@everyone` permission
+  change is always confirmed first.
 
 ## Operating it (P1-09)
 

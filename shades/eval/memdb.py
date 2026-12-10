@@ -179,8 +179,11 @@ class FakeActionsRepo:
         self.runs = []
 
     async def insert_run(self, **row):
+        from datetime import datetime, timezone
+
         row = dict(row)
         row["id"] = len(self.runs) + 1
+        row.setdefault("created_at", datetime.now(timezone.utc))
         self.runs.append(row)
         return row["id"]
 
@@ -233,3 +236,18 @@ class FakeActionsRepo:
         row = self._get(run_id)
         if row is not None:
             row["approval_message_id"] = message_id
+
+    async def undone_by(self, run_id):
+        for row in self.runs:
+            if row.get("undo_of") == run_id and row.get("status") == "ok":
+                return dict(row)
+        return None
+
+    async def shade_pinned(self, guild_id, message_id):
+        for row in self.runs:
+            done = (row.get("result") or {}).get("done") or {}
+            if (row.get("guild_id") == guild_id and row.get("action_id") == "messages.pin"
+                    and row.get("status") == "ok" and row.get("via_shade")
+                    and str(done.get("message_id")) == str(message_id)):
+                return True
+        return False

@@ -3,7 +3,8 @@ Configuration UI for the Shades module (P1-02: minimal panel).
 
 Three channel lists (ignored, blind, confidential — see shades/config.py for
 the exact difference), the P2-01 action settings (confirmation mode, judge
-threshold, delegation on/off) plus the generic Manage panel for the state
+threshold, delegation on/off), the P2-04 pins-on-its-own setting (off or a
+daily cap per channel) plus the generic Manage panel for the state
 (paused / simulation / active). The ``selected`` mode's action list, the
 delegated actions and the approver roles are dashboard-only for now. The module only exists on the test servers, which the
 panel says in one line.
@@ -56,6 +57,8 @@ _OPTIONS = {
     "confirm_mode": CONFIRM_MODES,
     "judge_threshold": JUDGE_THRESHOLDS,
     "delegation": ("on", "off"),
+    # P2-04 (PLAN §6.4 bis): pins on its own, off or a daily cap per channel.
+    "pins": ("off", "1", "3", "5", "10"),
 }
 _CID_OPTIONS = {name: f"{_CID_PREFIX}:{name}" for name in _OPTIONS}
 
@@ -68,7 +71,7 @@ _CHANNEL_TYPES = [
 def _merge(saved: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """Defaults + the stored config (unknown keys kept, nested objects merged)."""
     config = default_config()
-    nested = ("channels", "confirmation", "delegation")
+    nested = ("channels", "confirmation", "delegation", "pins")
     if saved:
         config.update({k: v for k, v in saved.items() if k not in nested})
         for key in nested:
@@ -85,6 +88,12 @@ def option_value(config: Dict[str, Any], name: str) -> str:
         return (config.get("confirmation") or {}).get("mode") or "critical"
     if name == "judge_threshold":
         return config.get("judge_threshold") or "HIGH"
+    if name == "pins":
+        pins = config.get("pins") or {}
+        if not pins.get("on_own", True):
+            return "off"
+        value = str(pins.get("max_per_channel_day") or 3)
+        return value if value in _OPTIONS["pins"] else "3"
     return "on" if (config.get("delegation") or {}).get("enabled", True) else "off"
 
 
@@ -96,6 +105,13 @@ def apply_option(config: Dict[str, Any], name: str, value: str) -> Dict[str, Any
         config["confirmation"] = {**(config.get("confirmation") or {}), "mode": value}
     elif name == "judge_threshold":
         config["judge_threshold"] = value
+    elif name == "pins":
+        pins = dict(config.get("pins") or {})
+        if value == "off":
+            pins["on_own"] = False
+        else:
+            pins.update(on_own=True, max_per_channel_day=int(value))
+        config["pins"] = pins
     else:
         config["delegation"] = {**(config.get("delegation") or {}), "enabled": value == "on"}
     return config

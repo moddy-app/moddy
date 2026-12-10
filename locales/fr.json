@@ -2950,7 +2950,8 @@
         "result": "Résultat",
         "approver": "Autorisé par",
         "module": "Module",
-        "changes": "Changements"
+        "changes": "Changements",
+        "run": "Exécution"
       },
       "values": {
         "yes": "Oui",
@@ -3394,7 +3395,8 @@
           "approval_requested": "Autorisation demandée",
           "approval_granted": "Autorisation accordée",
           "approval_denied": "Autorisation refusée",
-          "module_configured": "Module configuré par Moddy"
+          "module_configured": "Module configuré par Moddy",
+          "action_undone": "Action de Moddy annulée"
         }
       },
       "titles": {
@@ -3605,7 +3607,8 @@
           "approval_requested": "Moddy demande l'accord de quelqu'un qui a les droits",
           "approval_granted": "Une action de Moddy a été autorisée et faite",
           "approval_denied": "Une demande d'autorisation a été refusée",
-          "module_configured": "Moddy a configuré un module pour un membre"
+          "module_configured": "Moddy a configuré un module pour un membre",
+          "action_undone": "Une action de Moddy a été annulée"
         }
       }
     },
@@ -4331,6 +4334,32 @@
                 "description": "Moddy refuse simplement"
               }
             }
+          },
+          "pins": {
+            "section_title": "Épingler de lui-même",
+            "section_description": "Moddy peut épingler une décision ou une info importante sans qu'on le lui demande, avec un plafond par salon et par jour.",
+            "values": {
+              "off": {
+                "label": "Désactivé",
+                "description": "Seulement sur demande"
+              },
+              "1": {
+                "label": "1 par jour",
+                "description": "Par salon"
+              },
+              "3": {
+                "label": "3 par jour (conseillé)",
+                "description": "Par salon"
+              },
+              "5": {
+                "label": "5 par jour",
+                "description": "Par salon"
+              },
+              "10": {
+                "label": "10 par jour",
+                "description": "Par salon"
+              }
+            }
           }
         }
       },
@@ -4351,7 +4380,8 @@
         "invalid_judge_threshold": "Seuil du contrôle de sécurité invalide (MEDIUM ou HIGH).",
         "invalid_delegation": "Réglage de délégation invalide.",
         "invalid_action_id": "Identifiant d'action invalide.",
-        "too_many_actions": "Trop d'actions dans la liste (maximum {max})."
+        "too_many_actions": "Trop d'actions dans la liste (maximum {max}).",
+        "invalid_pins": "Réglage d'épinglage invalide (entre 1 et {max} par salon et par jour)."
       }
     }
   },
@@ -7288,7 +7318,8 @@
         "confirm": "Confirmer",
         "cancel": "Annuler",
         "approve": "Autoriser",
-        "deny": "Refuser"
+        "deny": "Refuser",
+        "undo": "Annuler l'action"
       },
       "confirm": {
         "title": "Confirmation demandée",
@@ -7315,6 +7346,10 @@
         "requested_by": "Demandé par {user}",
         "approved_by": "autorisé par {user}",
         "denied_by": "refusé par {user}"
+      },
+      "undo": {
+        "title": "Action annulée",
+        "done": "C'est annulé."
       }
     }
   },
@@ -7374,7 +7409,40 @@
       "config_text_refused": "Le texte proposé pour {module} n'a pas passé la modération ; rien n'a été modifié.",
       "config_bot_perms": "Il manque des permissions à Moddy pour cette configuration de {module} : {permissions}. Rien n'a été modifié.",
       "config_rejected": "Le module {module} a refusé cette configuration : {error}",
-      "config_not_configured": "Le module {module} n'est pas encore configuré ; il faut d'abord le configurer."
+      "config_not_configured": "Le module {module} n'est pas encore configuré ; il faut d'abord le configurer.",
+      "channel_unknown": "Ce salon est introuvable sur ce serveur.",
+      "not_a_category": "Ce n'est pas une catégorie (ou une catégorie ne peut pas aller dans une autre).",
+      "text_refused": "Ce texte n'a pas passé la modération.",
+      "no_change": "Rien à changer : c'est déjà le cas.",
+      "perms_not_held": "Vous ne pouvez pas donner ou retirer une permission que vous n'avez pas : {permissions}.",
+      "role_everyone": "Le rôle @everyone ne peut pas être modifié ni donné par cette action.",
+      "role_managed": "Ce rôle est géré par une intégration (bot, boost) : Discord ne permet pas d'y toucher.",
+      "role_unassignable": "Moddy ne peut pas donner ce rôle (`{problem}`) : vérifiez qu'il est sous le rôle de Moddy.",
+      "pin_restricted_channel": "Dans un salon staff, confidentiel ou privé, seul le staff peut faire épingler un message.",
+      "pin_link": "Ce message contient un lien ou une invitation : seul un message du staff avec un lien peut être épinglé.",
+      "pin_moderation": "Ce message n'a pas passé la modération : il ne sera pas épinglé.",
+      "pin_own_disabled": "Ce serveur n'autorise pas Moddy à épingler de lui-même.",
+      "pin_own_limit": "Moddy a déjà épinglé {max} message(s) de lui-même dans ce salon aujourd'hui.",
+      "limit_unavailable": "Impossible de vérifier la limite pour l'instant : rien n'a été fait.",
+      "pins_full": "Ce salon a déjà autant de messages épinglés que Discord le permet : au staff de faire le tri.",
+      "unpin_not_own": "De lui-même, Moddy ne désépingle que les messages qu'il a épinglés.",
+      "mention_not_explicit": "Une mention de masse doit être demandée explicitement dans votre message (par exemple « ping @everyone »).",
+      "mention_member_perms": "Vous n'avez pas le droit de mentionner @everyone, @here ou ce rôle dans ce salon.",
+      "mention_bot_perms": "Moddy n'a pas la permission de mentionner @everyone, @here et tous les rôles dans ce salon : le ping ne marcherait pas.",
+      "mention_limit": "Déjà {max} mentions de masse dans ce salon aujourd'hui.",
+      "undo_unavailable": "L'annulation est indisponible pour l'instant : rien n'a été changé.",
+      "undo_unknown": "Cette action est introuvable sur ce serveur.",
+      "undo_not_supported": "Cette action ne peut pas être annulée.",
+      "undo_not_done": "Cette action n'a pas été faite : rien à annuler.",
+      "undo_of_undo": "Une annulation ne s'annule pas : refaites l'action si besoin.",
+      "undo_expired": "Trop tard : une action s'annule dans les {hours} heures.",
+      "undo_no_snapshot": "Pas d'instantané utilisable pour cette action : elle ne peut pas être annulée.",
+      "undo_already": "Cette action a déjà été annulée.",
+      "undo_in_progress": "Quelqu'un est déjà en train d'annuler cette action.",
+      "undo_nothing": "Ce que l'action avait changé n'existe plus : rien à annuler.",
+      "undo_channel_used": "Ce salon a déjà servi (messages ou salons dedans) : il n'est pas supprimé par une annulation.",
+      "undo_role_used": "Des membres ont déjà ce rôle : il n'est pas supprimé par une annulation.",
+      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement."
     },
     "slash": {
       "done": "C'est fait",
@@ -7543,7 +7611,82 @@
       },
       "set_state": {
         "human": "Le module `{module}` est maintenant `{state}`."
+      },
+      "restore": {
+        "description": "Remettre la configuration d'un module comme avant."
       }
+    },
+    "channels": {
+      "create": {
+        "description": "Créer un salon (texte, vocal ou catégorie), éventuellement dans une catégorie dont il reprend les permissions."
+      },
+      "edit": {
+        "description": "Modifier un salon : nom, sujet, mode lent, NSFW ou catégorie."
+      },
+      "delete": {
+        "description": "Supprimer un salon. Ses messages sont perdus pour toujours ; toujours confirmé."
+      },
+      "set_permissions": {
+        "description": "Changer les permissions d'un rôle, d'un membre ou de @everyone (l'id du serveur) dans un salon : autoriser, refuser, remettre au neutre. Pour @everyone, toujours confirmé."
+      },
+      "undo_create": {
+        "description": "Annuler la création d'un salon (seulement s'il est vide)."
+      },
+      "revert_edit": {
+        "description": "Remettre un salon comme avant sa modification."
+      },
+      "restore": {
+        "description": "Recréer un salon supprimé avec ses réglages et permissions (sans ses messages)."
+      },
+      "revert_permissions": {
+        "description": "Remettre les permissions d'un salon comme avant."
+      }
+    },
+    "roles": {
+      "create": {
+        "description": "Créer un rôle (nom, couleur, affiché à part, mentionnable), sans aucune permission."
+      },
+      "edit": {
+        "description": "Modifier un rôle : nom, couleur, affichage, mention, permissions ajoutées ou retirées."
+      },
+      "delete": {
+        "description": "Supprimer un rôle. Toujours confirmé ; une annulation le recrée avec un nouvel identifiant."
+      },
+      "assign": {
+        "description": "Donner un rôle à un membre."
+      },
+      "remove": {
+        "description": "Retirer un rôle à un membre."
+      },
+      "undo_create": {
+        "description": "Annuler la création d'un rôle (seulement si personne ne l'a)."
+      },
+      "revert_edit": {
+        "description": "Remettre un rôle comme avant sa modification."
+      },
+      "restore": {
+        "description": "Recréer un rôle supprimé avec ses permissions, ses membres et ses permissions de salons."
+      }
+    },
+    "messages": {
+      "pin": {
+        "description": "Épingler un message qui compte (décision, info de référence, récap). Jamais une blague, un message perso ou une donnée personnelle."
+      },
+      "unpin": {
+        "description": "Désépingler un message."
+      },
+      "announce": {
+        "description": "Envoyer une annonce dans un salon, avec une mention de masse seulement si le demandeur l'a demandée lui-même."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Annuler une action déjà faite, à partir de son instantané."
+      }
+    },
+    "undo_notes": {
+      "messages_lost": "Les anciens messages du salon ne peuvent pas être récupérés.",
+      "role_new_id": "Le rôle a un nouvel identifiant : les réglages qui visaient l'ancien sont à refaire."
     }
   }
 }

@@ -128,3 +128,40 @@ Coût réel des initiatives par serveur et seuils retenus.
 - Une initiative n'a pas de demandeur : le juge refuse (`no requester
   message`) toute écriture jugée ; seules les actions `initiative=True`
   peuvent écrire.
+
+## 11. Précisions (ajoutées par P2-04)
+
+- **Ce qui existe** (`docs/guides/ACTIONS.md` § Server actions et § Undo) :
+  `ActionSpec` a désormais `undo` + `undo_params` (`"run"` : l'inverse reçoit
+  `{"run_id"}` et relit `action_runs.snapshot` avec `actions.undo.load_run` ;
+  `"same"` : les mêmes paramètres, ex. `roles.assign` ↔ `roles.remove`),
+  `channel_param` (les droits sont vérifiés **dans ce salon** après
+  validation, `guard.check_channel`) et `risk_for(ctx, params)` (risque plus
+  haut pour ces paramètres ; monté à `CRITICAL` = toujours confirmé).
+- **Modèles de paramètres** : `actions.spec.LazyParams("pkg.mod", "Nom")` pour
+  ne pas charger un module rarement utilisé à l'import ; le test
+  `tests/shades/test_ram_budget.py` est à **44 Ko** sous la limite de 16 Mo
+  après P2-04 : séparer déclarations / handlers / modèles comme
+  `services/server_actions*.py` si une vague d'actions le dépasse.
+- **Annulation** : déclarer `undo=` suffit pour avoir le bouton « Annuler » (exécution par une shade)
+  sous le log serveur (`log_action_run(..., run_id=, undoable=)` est appelé
+  par le runner) ; l'inverse est une action normale (surfaces
+  `actions.undo.UNDO_SURFACES`, sans `member_perms` : il vérifie lui-même
+  avec ce qu'il lit dans l'instantané) et doit refuser si la chose a changé
+  depuis (`undo_changed_since`). Fenêtre 24 h, une fois (PLAN §19 q25).
+- **Tests** : `tests/actions/server_fakes.py` est un petit serveur avec de
+  vrais `discord.Permissions` / overwrites, rôles, salons, messages ;
+  `tests/actions/test_server_actions.py::test_rights_matrix` montre la
+  matrice droits par action.
+- **Épinglage d'elle-même** : `messages.pin|unpin` sont `initiative=True`,
+  avec `pins.on_own` / `pins.max_per_channel_day` (config Shades, panneau) ;
+  désépingler d'elle-même = seulement ses épinglages
+  (`bot.db.actions.shade_pinned`). Un salon « restreint » pour l'épinglage
+  (`services/server_actions_impl._restricted`) = liste `confidential`, nom de
+  salon staff (`shades.confidentiality.looks_like_staff`) ou salon que
+  `@everyone` ne voit pas : à réutiliser pour reconnaître le salon staff.
+- **Mention du rôle à solliciter** : passer par `messages.announce(ping="role",
+  role_id=…)` (seul chemin qui ouvre `allowed_mentions`) ; en initiative il
+  n'y a pas de demandeur : `announce` n'est **pas** `initiative=True`, à
+  décider ici (au plus restrictif : la mention du rôle staff configuré,
+  jamais `@everyone`, compteur `shades:mass_mentions:*`).

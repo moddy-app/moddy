@@ -95,7 +95,7 @@ class ActionsRepository:
         if row is None:
             return None
         data = dict(row)
-        for key in ("params", "result"):
+        for key in ("params", "result", "snapshot"):
             if isinstance(data.get(key), str):
                 try:
                     data[key] = json.loads(data[key])
@@ -160,3 +160,31 @@ class ActionsRepository:
             await conn.execute("""
                 UPDATE action_runs SET approval_message_id = $2 WHERE id = $1
             """, run_id, message_id)
+
+    # ------------------------------------------------------------------ #
+    # Undo and pins (P2-04)
+    # ------------------------------------------------------------------ #
+
+    async def undone_by(self, run_id: int) -> Optional[Dict[str, Any]]:
+        """The successful run that reversed ``run_id`` (``undo_of``), if any."""
+        async with self._pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                SELECT * FROM action_runs WHERE undo_of = $1 AND status = 'ok'
+                ORDER BY id LIMIT 1
+            """, run_id)
+        return self._row(row)
+
+    async def shade_pinned(self, guild_id: int, message_id: int) -> bool:
+        """A shade pinned this message (a ``messages.pin`` it ran, ``ok``).
+
+        What a shade may unpin on its own (PLAN §6.4 bis): only its own pins.
+        """
+        async with self._pool.acquire() as conn:
+            found = await conn.fetchval("""
+                SELECT 1 FROM action_runs
+                WHERE guild_id = $1 AND action_id = 'messages.pin' AND status = 'ok'
+                  AND via_shade IS NOT NULL
+                  AND result -> 'done' ->> 'message_id' = $2
+                LIMIT 1
+            """, guild_id, str(int(message_id)))
+        return bool(found)

@@ -26,6 +26,8 @@ def test_defaults_are_paused_moddy_with_nothing_excluded():
         "confirmation": {"mode": "critical", "actions": []},
         "judge_threshold": "HIGH",
         "delegation": {"enabled": True, "actions": "all", "approvers": "perms"},
+        # P2-04 (PLAN §6.4 bis)
+        "pins": {"on_own": True, "max_per_channel_day": 3},
     }
     assert parse_config(None).to_storage() == default_config()
     assert parse_config({}).to_storage() == default_config()

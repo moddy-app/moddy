@@ -98,6 +98,30 @@ def describe(spec: ActionSpec, params) -> Dict[str, Any]:
     return {"action": spec.id, "params": _clean(dumped)}
 
 
+def effective_spec(spec: ActionSpec, params, ctx: Optional[ActionContext] = None) -> ActionSpec:
+    """``spec`` with the risk of these exact parameters (``ActionSpec.risk_for``, P2-04).
+
+    Never lower than the declared risk; a ``risk_for`` that fails counts as
+    ``CRITICAL`` (unsure = the most guarded path). A run raised to
+    ``CRITICAL`` is also always confirmed, like the actions declared
+    ``CRITICAL`` (an @everyone overwrite, a staff role, a dangerous grant).
+    """
+    from dataclasses import replace
+
+    from actions.spec import Risk
+
+    if spec.risk_for is None or params is None:
+        return spec
+    try:
+        risk = Risk(max(int(spec.risk), int(spec.risk_for(ctx, params))))
+    except Exception:  # noqa: BLE001
+        logger.exception("risk_for of %s failed", spec.id)
+        risk = Risk.CRITICAL
+    if risk == spec.risk:
+        return spec
+    return replace(spec, risk=risk, always_confirm=spec.always_confirm or risk >= Risk.CRITICAL)
+
+
 def params_hash(action_id: str, params) -> str:
     """Stable hash of an action and its exact parameters (a request must not change)."""
     dumped = params.model_dump(mode="json") if hasattr(params, "model_dump") else (params or {})
@@ -236,6 +260,8 @@ async def run(action_id: str, ctx: ActionContext, raw_params: Optional[dict] = N
         except Exception:  # noqa: BLE001 - the runner contains everything
             logger.exception("Action %s crashed outside its handler", action_id)
             result = ActionResult.failed("internal")
+        # The risk of these exact parameters (a mass mention, P2-04).
+        spec = effective_spec(spec, params, ctx)
     result.action_id = action_id
     result.risk = int(spec.risk) if spec is not None else None
     if result.status != "ok":
@@ -265,6 +291,18 @@ async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
         refusal = ActionResult.refused("invalid_params")
         refusal.data = {"errors": _validation_errors(exc)}
         return refusal, None, None
+    spec = effective_spec(spec, params, ctx)
+    # The channel named by the parameters (P2-04): permissions where Discord
+    # checks them. A requester without them there may still ask an approver.
+    refusal = guard.check_channel(spec, ctx, params, skip_member_perms=delegated)
+    if refusal is not None:
+        if (not delegated and refusal.reason_code == "member_perms"
+                and policy.can_delegate(spec, ctx)
+                and guard.check_channel(spec, ctx, params, skip_member_perms=True) is None):
+            delegated = True
+            missing = list(refusal.reason_vars.get("permissions") or [])
+        else:
+            return refusal, params, None
 
     confirm_reasons: List[str] = []
     foreign = guard.foreign_targets(spec, ctx, params)
@@ -447,6 +485,7 @@ async def _resume(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
     except ValidationError:
         await _claim_and_close(ctx.bot, row, kind, "failed", "request_changed")
         return Resolution(ActionResult.refused("request_changed"), row, closed=True)
+    spec = effective_spec(spec, params, ctx)
     if row.get("params_hash") and row["params_hash"] != params_hash(spec.id, params):
         await _claim_and_close(ctx.bot, row, kind, "failed", "request_changed")
         return Resolution(ActionResult.refused("request_changed"), row, closed=True)
@@ -585,23 +624,30 @@ def _audit(ctx: ActionContext, spec: Optional[ActionSpec], action_id: str, raw_p
         if result.snapshot is not None:
             # Kept whole: an undo needs the exact previous value (P2-03).
             row["snapshot"] = result.snapshot
+        if ctx.undo_of is not None:
+            row["undo_of"] = int(ctx.undo_of)
+    logged = (result.ok and spec is not None and spec.writes and ctx.via_shade
+              and ctx.guild is not None)
 
-        async def _write():
+    async def _write():
+        run_id = None
+        if repo is not None:
             try:
-                await repo.insert_run(**row)
+                run_id = await repo.insert_run(**row)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("action_runs write failed (%s): %s", action_id, exc)
+        if logged:
+            # After the row: the log's undo button carries its id (P2-04).
+            from serverlogs.listeners.shades import log_action_run
 
+            await log_action_run(ctx.bot, ctx.guild, action_id=action_id,
+                                 shade=ctx.via_shade, requester_id=ctx.actor.id,
+                                 channel_id=getattr(ctx.channel, "id", None),
+                                 done=result.done, run_id=run_id,
+                                 undoable=bool(spec.undo) and run_id is not None)
+
+    if repo is not None or logged:
         _spawn(ctx.bot, _write(), f"action-run-{action_id}")
-    if (result.ok and spec is not None and spec.writes and ctx.via_shade
-            and ctx.guild is not None):
-        from serverlogs.listeners.shades import log_action_run
-
-        _spawn(ctx.bot, log_action_run(ctx.bot, ctx.guild, action_id=action_id,
-                                       shade=ctx.via_shade, requester_id=ctx.actor.id,
-                                       channel_id=getattr(ctx.channel, "id", None),
-                                       done=result.done),
-               f"action-log-{action_id}")
 
 
 def _log_resolution(ctx: ActionContext, spec: ActionSpec, row, kind: str,
@@ -611,16 +657,17 @@ def _log_resolution(ctx: ActionContext, spec: ActionSpec, row, kind: str,
     from serverlogs.listeners import shades as logs
 
     requester = row.get("requested_by") or row.get("actor_id")
+    undo = {"run_id": row.get("id"), "undoable": bool(spec.undo)}
     if kind == APPROVAL:
         coro = logs.log_approval_event(
             ctx.bot, ctx.guild, event="approval_granted", action_id=spec.id,
             shade=ctx.via_shade or "moddy", requester_id=requester, approver_id=ctx.actor.id,
-            channel_id=row.get("channel_id"), done=result.done)
+            channel_id=row.get("channel_id"), done=result.done, **undo)
     else:
         coro = logs.log_approval_event(
             ctx.bot, ctx.guild, event="action_confirmed", action_id=spec.id,
             shade=ctx.via_shade or "moddy", requester_id=requester,
-            channel_id=row.get("channel_id"), done=result.done)
+            channel_id=row.get("channel_id"), done=result.done, **undo)
     _spawn(ctx.bot, coro, f"action-log-{spec.id}")
 
 

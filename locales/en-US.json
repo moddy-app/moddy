@@ -2951,7 +2951,8 @@
         "result": "Result",
         "approver": "Approved by",
         "module": "Module",
-        "changes": "Changes"
+        "changes": "Changes",
+        "run": "Run"
       },
       "values": {
         "yes": "Yes",
@@ -3395,7 +3396,8 @@
           "approval_requested": "Approval requested",
           "approval_granted": "Approval granted",
           "approval_denied": "Approval refused",
-          "module_configured": "Module configured by Moddy"
+          "module_configured": "Module configured by Moddy",
+          "action_undone": "Moddy action undone"
         }
       },
       "titles": {
@@ -3606,7 +3608,8 @@
           "approval_requested": "Moddy asks someone with the rights to approve",
           "approval_granted": "An action by Moddy was approved and done",
           "approval_denied": "An approval request was refused",
-          "module_configured": "Moddy configured a module for a member"
+          "module_configured": "Moddy configured a module for a member",
+          "action_undone": "An action by Moddy was undone"
         }
       }
     },
@@ -4332,6 +4335,32 @@
                 "description": "Moddy simply refuses"
               }
             }
+          },
+          "pins": {
+            "section_title": "Pin on its own",
+            "section_description": "Moddy may pin a decision or an important piece of info without being asked, with a cap per channel and per day.",
+            "values": {
+              "off": {
+                "label": "Off",
+                "description": "Only when asked"
+              },
+              "1": {
+                "label": "1 per day",
+                "description": "Per channel"
+              },
+              "3": {
+                "label": "3 per day (recommended)",
+                "description": "Per channel"
+              },
+              "5": {
+                "label": "5 per day",
+                "description": "Per channel"
+              },
+              "10": {
+                "label": "10 per day",
+                "description": "Per channel"
+              }
+            }
           }
         }
       },
@@ -4352,7 +4381,8 @@
         "invalid_judge_threshold": "Invalid safety check threshold (MEDIUM or HIGH).",
         "invalid_delegation": "Invalid delegation setting.",
         "invalid_action_id": "Invalid action id.",
-        "too_many_actions": "Too many actions in the list (at most {max})."
+        "too_many_actions": "Too many actions in the list (at most {max}).",
+        "invalid_pins": "Invalid pin setting (between 1 and {max} per channel and per day)."
       }
     }
   },
@@ -7289,7 +7319,8 @@
         "confirm": "Confirm",
         "cancel": "Cancel",
         "approve": "Approve",
-        "deny": "Refuse"
+        "deny": "Refuse",
+        "undo": "Undo"
       },
       "confirm": {
         "title": "Confirmation needed",
@@ -7316,6 +7347,10 @@
         "requested_by": "Requested by {user}",
         "approved_by": "approved by {user}",
         "denied_by": "refused by {user}"
+      },
+      "undo": {
+        "title": "Action undone",
+        "done": "It is undone."
       }
     }
   },
@@ -7375,7 +7410,40 @@
       "config_text_refused": "The text proposed for {module} did not pass the moderation; nothing was changed.",
       "config_bot_perms": "Moddy lacks permissions for this {module} config: {permissions}. Nothing was changed.",
       "config_rejected": "The {module} module refused this config: {error}",
-      "config_not_configured": "The {module} module is not configured yet; configure it first."
+      "config_not_configured": "The {module} module is not configured yet; configure it first.",
+      "channel_unknown": "This channel cannot be found on this server.",
+      "not_a_category": "That is not a category (or a category cannot go inside another).",
+      "text_refused": "This text did not pass the moderation.",
+      "no_change": "Nothing to change: it is already so.",
+      "perms_not_held": "You cannot give or take away a permission you do not hold: {permissions}.",
+      "role_everyone": "The @everyone role cannot be changed or given by this action.",
+      "role_managed": "This role is managed by an integration (bot, boost): Discord does not allow touching it.",
+      "role_unassignable": "Moddy cannot give this role (`{problem}`): check that it is below Moddy's role.",
+      "pin_restricted_channel": "In a staff, confidential or private channel, only the staff can have a message pinned.",
+      "pin_link": "This message holds a link or an invite: only a staff message with a link can be pinned.",
+      "pin_moderation": "This message did not pass the moderation: it will not be pinned.",
+      "pin_own_disabled": "This server does not let Moddy pin on its own.",
+      "pin_own_limit": "Moddy already pinned {max} message(s) on its own in this channel today.",
+      "limit_unavailable": "The limit cannot be checked right now: nothing was done.",
+      "pins_full": "This channel already has as many pins as Discord allows: the staff should sort them.",
+      "unpin_not_own": "On its own, Moddy only unpins the messages it pinned itself.",
+      "mention_not_explicit": "A mass mention must be asked for explicitly in your own message (for example \"ping @everyone\").",
+      "mention_member_perms": "You may not mention @everyone, @here or this role in this channel.",
+      "mention_bot_perms": "Moddy lacks the Mention @everyone, @here and All Roles permission in this channel: the ping would not work.",
+      "mention_limit": "Already {max} mass mentions in this channel today.",
+      "undo_unavailable": "Undo is unavailable right now: nothing was changed.",
+      "undo_unknown": "This action cannot be found on this server.",
+      "undo_not_supported": "This action cannot be undone.",
+      "undo_not_done": "This action was not done: nothing to undo.",
+      "undo_of_undo": "An undo cannot be undone: do the action again if needed.",
+      "undo_expired": "Too late: an action can be undone within {hours} hours.",
+      "undo_no_snapshot": "No usable snapshot for this action: it cannot be undone.",
+      "undo_already": "This action was already undone.",
+      "undo_in_progress": "Someone is already undoing this action.",
+      "undo_nothing": "What the action changed no longer exists: nothing to undo.",
+      "undo_channel_used": "This channel has been used (messages or channels inside): an undo does not delete it.",
+      "undo_role_used": "Members already have this role: an undo does not delete it.",
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
     },
     "slash": {
       "done": "Done",
@@ -7544,7 +7612,82 @@
       },
       "set_state": {
         "human": "Module `{module}` is now `{state}`."
+      },
+      "restore": {
+        "description": "Put a module's configuration back as it was."
       }
+    },
+    "channels": {
+      "create": {
+        "description": "Create a channel (text, voice or category), optionally inside a category whose permissions it takes. Use only when the requester asks for a new channel."
+      },
+      "edit": {
+        "description": "Edit a channel: name, topic, slowmode, NSFW or category. Only the fields given change."
+      },
+      "delete": {
+        "description": "Delete one channel. Its messages are lost for good; always confirmed by the requester. One call per channel."
+      },
+      "set_permissions": {
+        "description": "Change the permissions of one role, member or @everyone (the server id) in one channel: allow, deny, or back to neutral. Always confirmed for @everyone."
+      },
+      "undo_create": {
+        "description": "Undo a channel creation (only if it is still empty)."
+      },
+      "revert_edit": {
+        "description": "Put a channel back as it was before an edit."
+      },
+      "restore": {
+        "description": "Recreate a deleted channel with its settings and permissions (not its messages)."
+      },
+      "revert_permissions": {
+        "description": "Put a channel's permissions back as they were."
+      }
+    },
+    "roles": {
+      "create": {
+        "description": "Create a role (name, colour, shown separately, mentionable) with no permission at all. Permissions are added with roles.edit."
+      },
+      "edit": {
+        "description": "Edit a role: name, colour, hoist, mentionable, permissions to add or remove. The requester must hold every permission they change; administrator is never granted."
+      },
+      "delete": {
+        "description": "Delete one role. Always confirmed; an undo recreates it with a new id."
+      },
+      "assign": {
+        "description": "Give a role to a member."
+      },
+      "remove": {
+        "description": "Take a role away from a member."
+      },
+      "undo_create": {
+        "description": "Undo a role creation (only if nobody has it)."
+      },
+      "revert_edit": {
+        "description": "Put a role back as it was before an edit."
+      },
+      "restore": {
+        "description": "Recreate a deleted role with its permissions, members and channel overwrites."
+      }
+    },
+    "messages": {
+      "pin": {
+        "description": "Pin a message that matters (a decision, reference info from the staff, your own recap, an answer to a recurring question). Never a joke, a personal message or personal data."
+      },
+      "unpin": {
+        "description": "Unpin a message. On your own, only a message you pinned yourself and that no longer serves."
+      },
+      "announce": {
+        "description": "Send an announcement in a channel. ping (everyone / here / role) ONLY when the requester explicitly asked for that ping in their own message; otherwise ping=none."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Undo a finished action from its snapshot."
+      }
+    },
+    "undo_notes": {
+      "messages_lost": "The channel's old messages cannot be brought back.",
+      "role_new_id": "The role has a new id: settings that pointed at the old one must be set again."
     }
   }
 }

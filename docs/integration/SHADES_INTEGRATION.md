@@ -59,6 +59,10 @@ the bot like any module config (`docs/guides/MODULE_SYSTEM.md` § 3 bis).
     "actions": "all",                // "all" or a list of action ids; max 50
     "approvers": "perms"             // "perms" (whoever has the rights) or role ids; max 25
   },
+  "pins": {                          // P2-04: pins on its own (PLAN §6.4 bis)
+    "on_own": true,                  // false = only when someone asks
+    "max_per_channel_day": 3         // 1..10, per channel and per UTC day
+  },
   "app": "…"                         // ownership key, absent = Moddy (never a mini-bot here)
 }
 ```
@@ -80,7 +84,8 @@ Rules (validated by `shades/config.py::ShadesConfig`):
   `invalid_role_id`, `too_many_roles`, `invalid_commanders_mode`,
   `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`,
   and since P2-01 `invalid_confirmation_mode`, `invalid_action_id`,
-  `too_many_actions`, `invalid_judge_threshold`, `invalid_delegation`.
+  `too_many_actions`, `invalid_judge_threshold`, `invalid_delegation`, and
+  since P2-04 `invalid_pins`.
 - `confirmation`, `judge_threshold` and `delegation` only affect what a
   **shade** does; a moderator's own slash command is never confirmed.
   `/config` → Shades exposes `confirmation.mode`, `judge_threshold` and
@@ -149,6 +154,19 @@ welcome text).
 The dashboard may show these rows but must not resolve them: the bot re-runs
 the Guard for whoever approves, and the card in Discord is the only way in.
 
+**Server actions and undo (P2-04).** Shades (and humans, through the same
+actions) now run `channels.*`, `roles.*`, `messages.pin|unpin` and
+`messages.announce` (list and risks: `docs/guides/ACTIONS.md` § Server
+actions). A reversible run keeps a `snapshot` (`kind` = `channel_create`,
+`channel_edit`, `channel_delete`, `channel_overwrite`, `role_create`,
+`role_edit`, `role_delete`, besides the P2-03 kinds). An undo is a run of the
+inverse action (`channels.restore`, `roles.revert_edit`,
+`module_config.restore`…) whose new column **`undo_of BIGINT`** points to the
+run it reversed (indexed); `actions.undo` itself is a run too. A run is
+undone when an `ok` row has `undo_of = its id`; undoable at most 24 h after
+it finished, once. To offer "Undo" on the dashboard later, call the bot
+(the inverse needs the Guard for whoever clicks); never write `action_runs`.
+
 **Blocks as the dashboard sees them (P1-06).** `shade_blocks.source` is one of
 `guild` (a moderator, `/shades block` or the `/config` screen), `auto` (the
 code: `level` = `serious` / `severe`, `expires_at` always set), `team`
@@ -185,7 +203,10 @@ conversation keys `shades:conv:*`, `shades:busy:*`, `shades:lock:*`,
 `shades:pending:*`; since P1-05 the gate / turn keys `shades:cd:*`,
 `shades:pause:*`, `shades:errnote:*`; since P2-01 `shades:approval:{message_id}`
 (approval card → run id, 30 min) and `actions:sensitive:{guild}:{member}:{window}`
-(5 sensitive shade actions per 10 min). The ring and the conversations hold
+(5 sensitive shade actions per 10 min); since P2-04 `actions:undo:{run_id}`
+(one undo at a time, 5 min), `shades:pins:own:{guild}:{channel}:{YYYYMMDD}`
+(pins on its own, 2 days) and `shades:mass_mentions:{guild}:{channel}:{YYYYMMDD}`
+(mass mentions by a shade, 2 days). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05

@@ -2951,7 +2951,8 @@
         "result": "Resultado",
         "approver": "Autorizado por",
         "module": "Módulo",
-        "changes": "Alterações"
+        "changes": "Alterações",
+        "run": "Execução"
       },
       "values": {
         "yes": "Sim",
@@ -3395,7 +3396,8 @@
           "approval_requested": "Autorização solicitada",
           "approval_granted": "Autorização concedida",
           "approval_denied": "Autorização recusada",
-          "module_configured": "Módulo configurado pelo Moddy"
+          "module_configured": "Módulo configurado pelo Moddy",
+          "action_undone": "Ação do Moddy desfeita"
         }
       },
       "titles": {
@@ -3606,7 +3608,8 @@
           "approval_requested": "O Moddy pede a aprovação de alguém com permissões",
           "approval_granted": "Uma ação do Moddy foi autorizada e feita",
           "approval_denied": "Um pedido de autorização foi recusado",
-          "module_configured": "Moddy configurou um módulo para um membro"
+          "module_configured": "Moddy configurou um módulo para um membro",
+          "action_undone": "Uma ação do Moddy foi desfeita"
         }
       }
     },
@@ -4332,6 +4335,32 @@
                 "description": "O Moddy simplesmente recusa"
               }
             }
+          },
+          "pins": {
+            "section_title": "Fixar por conta própria",
+            "section_description": "O Moddy pode fixar uma decisão ou informação importante sem que peçam, com um limite por canal e por dia.",
+            "values": {
+              "off": {
+                "label": "Desativado",
+                "description": "Só quando pedido"
+              },
+              "1": {
+                "label": "1 por dia",
+                "description": "Por canal"
+              },
+              "3": {
+                "label": "3 por dia (recomendado)",
+                "description": "Por canal"
+              },
+              "5": {
+                "label": "5 por dia",
+                "description": "Por canal"
+              },
+              "10": {
+                "label": "10 por dia",
+                "description": "Por canal"
+              }
+            }
           }
         }
       },
@@ -4352,7 +4381,8 @@
         "invalid_judge_threshold": "Limite da verificação de segurança inválido (MEDIUM ou HIGH).",
         "invalid_delegation": "Configuração de delegação inválida.",
         "invalid_action_id": "Identificador de ação inválido.",
-        "too_many_actions": "Ações demais na lista (no máximo {max})."
+        "too_many_actions": "Ações demais na lista (no máximo {max}).",
+        "invalid_pins": "Configuração de fixação inválida (entre 1 e {max} por canal e por dia)."
       }
     }
   },
@@ -7203,7 +7233,8 @@
         "confirm": "Confirmar",
         "cancel": "Cancelar",
         "approve": "Autorizar",
-        "deny": "Recusar"
+        "deny": "Recusar",
+        "undo": "Desfazer"
       },
       "confirm": {
         "title": "Confirmação necessária",
@@ -7230,6 +7261,10 @@
         "requested_by": "Pedido por {user}",
         "approved_by": "autorizado por {user}",
         "denied_by": "recusado por {user}"
+      },
+      "undo": {
+        "title": "Ação desfeita",
+        "done": "Está desfeito."
       }
     }
   },
@@ -7289,7 +7324,40 @@
       "config_text_refused": "O texto proposto para {module} não passou na moderação; nada foi alterado.",
       "config_bot_perms": "Faltam permissões ao Moddy para esta configuração de {module}: {permissions}. Nada foi alterado.",
       "config_rejected": "O módulo {module} recusou esta configuração: {error}",
-      "config_not_configured": "O módulo {module} ainda não está configurado; configure-o primeiro."
+      "config_not_configured": "O módulo {module} ainda não está configurado; configure-o primeiro.",
+      "channel_unknown": "Este canal não foi encontrado no servidor.",
+      "not_a_category": "Isso não é uma categoria (ou uma categoria não pode ficar dentro de outra).",
+      "text_refused": "Este texto não passou pela moderação.",
+      "no_change": "Nada a mudar: já está assim.",
+      "perms_not_held": "Você não pode dar ou tirar uma permissão que não tem: {permissions}.",
+      "role_everyone": "O cargo @everyone não pode ser alterado nem dado por esta ação.",
+      "role_managed": "Este cargo é gerenciado por uma integração (bot, impulso): o Discord não permite mexer nele.",
+      "role_unassignable": "O Moddy não pode dar este cargo (`{problem}`): verifique se ele está abaixo do cargo do Moddy.",
+      "pin_restricted_channel": "Em um canal da equipe, confidencial ou privado, só a equipe pode fixar uma mensagem.",
+      "pin_link": "Esta mensagem tem um link ou convite: só uma mensagem da equipe com link pode ser fixada.",
+      "pin_moderation": "Esta mensagem não passou na moderação: não será fixada.",
+      "pin_own_disabled": "Este servidor não permite que o Moddy fixe por conta própria.",
+      "pin_own_limit": "O Moddy já fixou {max} mensagem(ns) por conta própria neste canal hoje.",
+      "limit_unavailable": "Não é possível verificar o limite agora: nada foi feito.",
+      "pins_full": "Este canal já tem tantas mensagens fixadas quanto o Discord permite: a equipe deve organizar.",
+      "unpin_not_own": "Por conta própria, o Moddy só desafixa as mensagens que ele fixou.",
+      "mention_not_explicit": "Uma menção em massa deve ser pedida explicitamente na sua mensagem (por exemplo \"ping @everyone\").",
+      "mention_member_perms": "Você não pode mencionar @everyone, @here ou este cargo neste canal.",
+      "mention_bot_perms": "O Moddy não tem a permissão de mencionar @everyone, @here e todos os cargos neste canal: o ping não funcionaria.",
+      "mention_limit": "Já houve {max} menções em massa neste canal hoje.",
+      "undo_unavailable": "Desfazer está indisponível agora: nada foi alterado.",
+      "undo_unknown": "Esta ação não foi encontrada no servidor.",
+      "undo_not_supported": "Esta ação não pode ser desfeita.",
+      "undo_not_done": "Esta ação não foi feita: nada a desfazer.",
+      "undo_of_undo": "Um desfazer não pode ser desfeito: refaça a ação se precisar.",
+      "undo_expired": "Tarde demais: uma ação pode ser desfeita em até {hours} horas.",
+      "undo_no_snapshot": "Sem instantâneo utilizável: não pode ser desfeita.",
+      "undo_already": "Esta ação já foi desfeita.",
+      "undo_in_progress": "Alguém já está desfazendo esta ação.",
+      "undo_nothing": "O que a ação mudou não existe mais: nada a desfazer.",
+      "undo_channel_used": "Este canal já foi usado (mensagens ou canais dentro): desfazer não o exclui.",
+      "undo_role_used": "Membros já têm este cargo: desfazer não o exclui.",
+      "undo_changed_since": "Alguém mudou desde então: desfazer não sobrescreve essa mudança."
     },
     "slash": {
       "done": "Feito",
@@ -7458,7 +7526,82 @@
       },
       "set_state": {
         "human": "O módulo `{module}` agora está `{state}`."
+      },
+      "restore": {
+        "description": "Restaurar a configuração de um módulo."
       }
+    },
+    "channels": {
+      "create": {
+        "description": "Criar um canal (texto, voz ou categoria), opcionalmente dentro de uma categoria cujas permissões ele herda."
+      },
+      "edit": {
+        "description": "Editar um canal: nome, tópico, modo lento, NSFW ou categoria."
+      },
+      "delete": {
+        "description": "Excluir um canal. As mensagens são perdidas para sempre; sempre confirmado."
+      },
+      "set_permissions": {
+        "description": "Alterar as permissões de um cargo, membro ou @everyone (o id do servidor) em um canal: permitir, negar ou voltar ao neutro. Sempre confirmado para @everyone."
+      },
+      "undo_create": {
+        "description": "Desfazer a criação de um canal (só se estiver vazio)."
+      },
+      "revert_edit": {
+        "description": "Deixar um canal como antes da edição."
+      },
+      "restore": {
+        "description": "Recriar um canal excluído com configurações e permissões (sem mensagens)."
+      },
+      "revert_permissions": {
+        "description": "Restaurar as permissões de um canal."
+      }
+    },
+    "roles": {
+      "create": {
+        "description": "Criar um cargo (nome, cor, exibido separadamente, mencionável) sem nenhuma permissão."
+      },
+      "edit": {
+        "description": "Editar um cargo: nome, cor, exibição, menção, permissões adicionadas ou removidas."
+      },
+      "delete": {
+        "description": "Excluir um cargo. Sempre confirmado; desfazer o recria com um novo id."
+      },
+      "assign": {
+        "description": "Dar um cargo a um membro."
+      },
+      "remove": {
+        "description": "Remover um cargo de um membro."
+      },
+      "undo_create": {
+        "description": "Desfazer a criação de um cargo (só se ninguém o tiver)."
+      },
+      "revert_edit": {
+        "description": "Deixar um cargo como antes da edição."
+      },
+      "restore": {
+        "description": "Recriar um cargo excluído com permissões, membros e permissões de canais."
+      }
+    },
+    "messages": {
+      "pin": {
+        "description": "Fixar uma mensagem importante (decisão, informação de referência, resumo)."
+      },
+      "unpin": {
+        "description": "Desafixar uma mensagem."
+      },
+      "announce": {
+        "description": "Enviar um anúncio em um canal, com menção em massa só se quem pediu solicitou expressamente."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Desfazer uma ação já feita."
+      }
+    },
+    "undo_notes": {
+      "messages_lost": "As mensagens antigas do canal não podem ser recuperadas.",
+      "role_new_id": "O cargo tem um novo id: as configurações que apontavam para o antigo devem ser refeitas."
     }
   }
 }

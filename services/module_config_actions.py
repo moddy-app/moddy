@@ -399,9 +399,100 @@ def _register(item: Configurable) -> None:
     action(f"{module_id}.get_config", params=NoParams, risk=Risk.READ,
            sensitivity="manage_guild", **common)(_get)
     action(f"{module_id}.configure", params=patch, risk=item.risk,
-           always_confirm=item.always_confirm, timeout_s=30.0, **common)(_configure)
+           always_confirm=item.always_confirm, timeout_s=30.0,
+           undo="module_config.restore", **common)(_configure)
     action(f"{module_id}.set_state", params=StateParams, risk=item.risk,
-           always_confirm=item.always_confirm, timeout_s=30.0, **common)(_state)
+           always_confirm=item.always_confirm, timeout_s=30.0,
+           undo="module_config.restore", **common)(_state)
+
+
+# --------------------------------------------------------------------------- #
+# Undo (P2-04): put a module's config / state back from the run's snapshot
+# --------------------------------------------------------------------------- #
+
+def _configurable(module_id: Optional[str]) -> Optional[Configurable]:
+    return next((c for c in CONFIGURABLE if c.module_id == module_id), None)
+
+
+async def restore(ctx: ActionContext, run_id: int) -> ActionResult:
+    """The inverse of ``<module>.configure`` / ``set_state`` (``actions.undo``).
+
+    Refuses when the config changed since the run (``/config``, the
+    dashboard, another shade): an undo never overwrites someone else's work
+    (P2-03 Précisions). Saves through the module manager, never SQL.
+    """
+    from actions.undo import load_run, usable_snapshot
+
+    ids = [f"{c.module_id}.{verb}" for c in CONFIGURABLE for verb in ("configure", "set_state")]
+    row, refusal = await load_run(ctx, run_id, ids)
+    if refusal is not None:
+        return refusal
+    snap = usable_snapshot(row)
+    module_id = snap.get("module")
+    item = _configurable(module_id)
+    if item is None or not str(row.get("action_id", "")).startswith(f"{module_id}."):
+        return _refused("undo_unknown")
+    # The same rights as the change itself (Manage Server, like /config).
+    missing = [k for k in ("manage_guild",)
+               if not getattr(getattr(ctx.actor.member, "guild_permissions", None), k, False)]
+    if missing and getattr(ctx.actor.member, "id", None) != getattr(ctx.guild, "owner_id", None):
+        return ActionResult.refused("member_perms", permissions=missing)
+    manager, module_class, refusal = _module(ctx, module_id)
+    if refusal is not None:
+        return refusal
+    guild_id = ctx.guild.id
+    actor_id = ctx.actor.id
+    if snap.get("kind") == "module_state":
+        try:
+            current = await asyncio.wait_for(manager.get_module_state(guild_id, module_id),
+                                             timeout=DB_TIMEOUT_S)
+        except Exception:  # noqa: BLE001
+            return ActionResult.failed("config_unavailable", module=module_id)
+        if current != snap.get("after"):
+            return _refused("undo_changed_since")
+        ok, error = await manager.set_module_state(guild_id, module_id, snap.get("before"),
+                                                   actor_id=actor_id)
+        if not ok:
+            return _refused(_STATE_REFUSALS.get(error or "", "config_unavailable"),
+                            module=module_id)
+        return ActionResult("ok", done={"module": module_id, "state": snap.get("before")},
+                            data={"module": module_id, "state": snap.get("before")})
+    try:
+        stored = await _stored(manager, guild_id, module_id)
+    except Exception:  # noqa: BLE001
+        return ActionResult.failed("config_unavailable", module=module_id)
+    if not manager.owns(stored):
+        return _refused("config_foreign_app", module=module_id)
+    if stored != snap.get("after"):
+        return _refused("undo_changed_since")
+    before = snap.get("before")
+    if before is None:
+        # Never configured before the run: the module goes back to nothing.
+        if not await manager.delete_module_config(guild_id, module_id):
+            return ActionResult.failed("config_unavailable", module=module_id)
+        return ActionResult("ok", done={"module": module_id, "deleted": True},
+                            data={"module": module_id, "config": "removed"})
+    flat, detail = missing_permissions(ctx.guild, module_class, before)
+    if flat:
+        result = _refused("config_bot_perms", module=module_id, permissions=flat)
+        result.data = {"missing": detail}
+        return result
+    ok, error = await manager.save_module_config(guild_id, module_id, before,
+                                                 actor_id=actor_id, locale=ctx.locale)
+    if not ok:
+        return _refused("config_rejected", module=module_id, error=error or "")
+    return ActionResult("ok", done={"module": module_id, "restored": True},
+                        data={"module": module_id, "config": "restored"})
+
+
+def _register_restore() -> None:
+    from actions.undo import UNDO_SURFACES, UndoParams
+
+    async def _restore(ctx: ActionContext, params: UndoParams) -> ActionResult:
+        return await restore(ctx, params.run_id)
+
+    action("module_config.restore", module=None, params=UndoParams, risk=Risk.MEDIUM,
+           surfaces=UNDO_SURFACES, timeout_s=30.0)(_restore)
 
 
 def configurable_ids() -> List[str]:
@@ -413,7 +504,8 @@ for _item in CONFIGURABLE:
         _register(_item)
     except Exception:  # noqa: BLE001 - rule 13: one broken module costs its actions only
         logger.exception("Could not declare the config actions of %s", _item.module_id)
+_register_restore()
 
 
 __all__ = ["CONFIGURABLE", "Configurable", "StateParams", "get_config", "configure",
-           "set_state", "missing_permissions", "configurable_ids"]
+           "set_state", "restore", "missing_permissions", "configurable_ids"]

@@ -1798,6 +1798,14 @@ ferait un membre du staff attentif.
   propose au staff de faire le tri.
 - **Traçabilité** : chaque épinglage est dans `action_runs` et les logs du
   serveur, annulable.
+- **Construit (P2-04)** : `messages.pin|unpin` (`services/server_actions.py`).
+  « Staff » = le propriétaire ou `manage_messages` dans le salon ; salon
+  restreint = liste `confidential`, nom de salon staff ou salon que
+  `@everyone` ne voit pas. Un message épinglé par une shade passe la
+  modération de sortie (P1-06) en plus de l'automod. Plafond d'elle-même :
+  `pins.max_per_channel_day` (3 par défaut, 1 à 10, compteur Redis, Redis
+  indisponible = pas d'épinglage d'elle-même). Salon plein : l'erreur
+  Discord 30003 est lue, aucun chiffre codé.
 
 ### 6.5 Migration (le gros chantier)
 
@@ -1920,8 +1928,13 @@ Pas de popup ne veut pas dire pas de trace :
   verdicts du Guard et du juge, résultat) ;
 - log serveur dans une nouvelle catégorie `shades` (`serverlogs/registry.py`) ;
 - raison dans le journal d'audit Discord : « Demandé par @x via <shade> » ;
-- un bouton **Annuler** sur le message de la shade quand l'action a un inverse
-  (`undo`), pendant un temps limité ;
+- un bouton **Annuler** quand l'action a un inverse (`undo`), pendant un
+  temps limité. **Construit (P2-04)** : le bouton est sous le **log serveur**
+  de l'action (`moddy:shades:undo:<run_id>`, brief P2-04), pas sous le
+  message de la shade (le salon public n'est pas l'endroit d'un bouton que
+  seul le staff peut utiliser) ; fenêtre de 24 h, une seule annulation par
+  exécution, l'inverse repasse le Guard pour celui qui clique
+  (`actions.undo`, `docs/guides/ACTIONS.md` § Undo ; §19 question 25) ;
 - les sanctions passent par le système de cas existant (`case_service`).
 
 ### 7.6 Décisions de modération : jamais sous influence
@@ -2950,6 +2963,14 @@ trop long est fermé et rouvert avec son langage ; 6 messages au plus.
   Le droit du demandeur est revérifié à chaque déclenchement.
 - Plafond de mentions de masse par salon et par jour, et chaque ping de masse
   est tracé dans `action_runs` et les logs du serveur.
+- **Construit (P2-04)** : seule l'action `messages.announce(ping=…)` peut
+  pinger ; la demande explicite est contrôlée par le code (`ctx.origin` : le
+  mot doit venir du demandeur, un texte tiers = manipulation) en plus du
+  juge (`HIGH`). Plafond : 3 mentions de masse par salon et par jour pour une
+  shade. Un membre sans le droit qui demande à une shade reçoit un refus, pas
+  une demande d'autorisation (le droit est vérifié dans le handler, sur le
+  salon cible, pour celui qui exécute : l'approbateur d'une demande
+  déléguée). Toute autre réponse garde `AllowedMentions.none()`.
 
 ### 10.3 Longueur : une fenêtre conseillée, pas une limite
 
@@ -3739,6 +3760,40 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       schémas `tickets` / `logs` / `automod_ai`, bouton « annuler », sortie
       des serveurs de test ; et décider alors §0 point 3 (le backend appelle
       les actions du bot).
+
+25. Actions serveur, épinglage, mentions, annulation (P2-04) : choix pris au plus restrictif, à valider —
+    - annulation possible **24 h** après l'exécution, **une seule fois**, jamais
+      l'annulation d'une annulation ; un verrou Redis par exécution (Redis
+      indisponible = pas d'annulation) ; jamais par une shade (surfaces
+      humain / dashboard) ; le bouton est sous le log serveur ;
+    - l'inverse refuse si la chose a changé depuis (`undo_changed_since`), si
+      un salon créé a déjà des messages, si un rôle créé est déjà attribué ;
+      un rôle recréé a un nouvel id (membres ≤ 250, overwrites ≤ 100 remis) ;
+      un salon recréé n'a plus ses messages (dit dans la note) ;
+    - `channels.delete` et `roles.delete` `CRITICAL` et toujours confirmés ;
+      une exécution montée à `CRITICAL` par ses paramètres (`risk_for` :
+      overwrite `@everyone`, rôle staff donné, permission staff accordée)
+      est aussi toujours confirmée ;
+    - `roles.create` ne donne aucune permission (elles passent par
+      `roles.edit`, `HIGH`, jugé) ; `administrator` jamais accordé ;
+      `manage_roles` jamais mis dans un overwrite ;
+    - RL-02 : le demandeur (sauf le propriétaire) et le bot doivent avoir
+      chaque permission qu'ils accordent, refusent ou retirent, aussi pour
+      un overwrite et pour une restauration ;
+    - la hiérarchie est vérifiée aussi pour la cible d'un overwrite (plus
+      strict que Discord, qui ne l'exige pas) ;
+    - un salon créé dans une catégorie en reprend les overwrites (une
+      catégorie privée reste privée) ;
+    - noms, sujets, annonces et messages à épingler écrits par une shade
+      passent la modération de sortie (indisponible = refus) ;
+    - mentions de masse : 3 par salon et par jour, pas d'annulation
+      (un ping ne se reprend pas), pas de demande d'autorisation pour un
+      membre sans le droit (refus) ;
+    - une action `initiative=True` (épingler) d'elle-même ne vérifie que les
+      droits du bot (il n'y a pas de demandeur) ; un contrôle statique des
+      droits sur le salon de la demande reste fait avant le contrôle sur le
+      salon cible (une action n'est proposée qu'à qui a le droit sur le
+      serveur ou dans ce salon).
 
 ## Références
 

@@ -354,6 +354,12 @@ presque pas avec le nombre de serveurs actifs. Ces chiffres sont un **plancher**
 (pas de cache discord.py, pas de tampons du client Redis réel, pas la RSS du
 processus). **Budget retenu** : import ≤ 16 Mo, mémoire gardée ≤ 32 Ko par
 serveur actif ; vérifié à chaque `pytest` (`tests/shades/test_ram_budget.py`).
+**Après P2-04** (même mesure, `--guilds 10 --channels 2 --turns 2`) : import
+≈ **16 340 Ko**, soit 44 Ko sous le budget (les vagues P2-02 / P2-03 avaient
+déjà monté l'import à ≈ 16,3 Mo). Les actions serveur ne chargent à l'import
+que leurs déclarations ; handlers et modèles Pydantic sont importés au premier
+appel (`services/server_actions_impl.py`, `services/server_action_params.py`,
+`actions.spec.LazyParams`). Une prochaine vague d'actions devra faire de même.
 Avec `SHADES_TELEMETRY=datadog`, la file d'export garde au plus 500 traces
 (quelques centaines de Ko), et `ddtrace` ajoute **≈ 24 Mo de RSS**
 (`import ddtrace.llmobs` + `LLMObs.enable`, mesuré le 2026-12-10 sous macOS,
