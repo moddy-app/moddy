@@ -255,7 +255,8 @@ to the automod: per-message review state and reporters, per-member rate,
 rejections, suspension — `docs/integration/REDIS_COMMUNICATION.md`); since
 P2-06 `shades:mem:extract` (sorted set of conversations to extract once
 asleep), `shades:mem:done:{conversation_id}` (turn count already extracted,
-3 days) and `shades:mem:emb:{sha256[:32]}` (embedding cache, 1 h). The ring and the conversations hold
+3 days) and `shades:mem:emb:{sha256[:32]}` (embedding cache, 1 h); since P2-08
+`shades:mood:{shade_id}:{guild_id}` (light mood, JSON, 24 h). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05
@@ -263,7 +264,8 @@ message content: the backend and dashboard must never read them.
 One row per **full turn** (gate refusals are not stored): `kind = "reply"`,
 `outcome` ∈ `reply | silence | blocked_output | error`, `shade_id = "moddy"`,
 `conversation_id` (or `none-{message_id}` when no conversation was started),
-versions (`prompt_version` like `moddy-v1-xxxxxxxx.pyyyyyy`, `charter_version`
+versions (`prompt_version` like `moddy-s1-<sheet digest>.c<compiled hash>.p<rules hash>`
+since P2-08 — it changes when the sheet, its compilation or the rules change, `charter_version`
 = 12-hex hash of `shades/charter.md`, `catalog_version`), summed tokens / cost /
 latency of every model call of the turn, `expires_at = now + 5 days`
 (`SHADES_TURN_RETENTION_DAYS`). `input_blob` = `{"messages": [...], "cache_hint"}`
@@ -272,6 +274,75 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 `lint`, `output`, `send`, `language`, `conversation`, `simulation`, and
 `dropped` / `error_phrase` when they apply. `flagged = true` with
 `flag_reason` for a blocked output.
+
+## 4 bis. Personality sheet (P2-08) — for the editor (P2-09)
+
+A shade's personality is a **versioned JSON sheet** validated by
+`shades.model.PersonalitySheet` (Pydantic, `extra="forbid"`, every field
+bounded). The JSON Schema is `shades.model.json_schema()`; the dashboard
+editor should generate its form from it rather than copy the bounds.
+Nothing is stored in the database yet: Moddy's official sheet lives in code
+(`shades/builtin.py::MODDY_SHEET_DATA`, not editable by a server); the
+presets in `shades/personality/presets.py`. Custom sheets and their storage
+arrive with P2-09.
+
+```jsonc
+{
+  "schema_version": 1,
+  "identity": {"name": "Pixel",            // 1-32, required for a usable sheet
+               "aliases": ["pix"],          // ≤ 5 × 40, wake-up words
+               "pronouns": "elle", "age_feel": "",   // ≤ 24 / 40
+               "role": "member",            // member | regular | elder | host | assistant
+               "interests": [], "expertise": []},    // ≤ 8 × 40 each
+  "backstory": "",                          // ≤ 600, one line
+  "traits": ["curieuse", "pince-sans-rire", "patiente"],  // 3-6 × 40 (3 = complete)
+  "values": [],                             // ≤ 6 × 80
+  "opinions": [{"topic": "jeux de stratégie", "stance": "love"}],  // ≤ 10; love|like|neutral|dislike|hate
+  "avoids": [],                             // ≤ 10 × 80, topics it steers away from
+  "character": {"warmth": 5, "talkativeness": 5, "levity": 5, "frankness": 5,
+                "confidence": 5, "curiosity": 5, "patience": 5, "optimism": 5,
+                "teasing": 5, "sarcasm": 3},          // 0-10 each
+  "writing": {"address": "follow",          // follow | informal | formal (tu / vous)
+              "formality": "neutral",       // formal | neutral | casual (register)
+              "length": "short",            // short | medium | long (a window, not a cap)
+              "capitalization": "normal",   // normal | lowercase
+              "punctuation": "sober",       // sober | expressive
+              "max_exclamations": 2,        // 0-3 per message
+              "slang": "none",              // none | light | strong
+              "emoji_rate": 1,              // 0-3 (Unicode emojis kept: 0 / 1 / 2 / 4)
+              "markdown": false,
+              "verbal_tics": [],            // ≤ 5 × 40
+              "never_says": [],             // ≤ 20 × 60
+              "preferred_language": null,   // fr | en | es | pt | de | null
+              "follow_language": true},
+  "humor": {"frequency": "rare",            // never | rare | sometimes | often
+            "styles": [],                   // dry | absurd | puns | teasing | self_deprecating
+            "bite": 4,                      // 0-10
+            "roast": "self_only",           // never | self_only | participants
+            "off_limits": []},              // ≤ 10 × 60
+  "conversation": {"digression": 3, "memory_visibility": "discreet",  // discreet | explicit
+                   "assistant": 5},         // 0 pure member ↔ 10 assistant
+  "relations": {"newcomers": "neutral",     // neutral | welcoming | wary
+                "regulars": "equal",        // equal | complicit
+                "staff": "same"},           // same | respectful
+  "reactions": {"insult": [], "provocation": [], "cannot_do": [], "dispute": [],
+                "mocked": [], "compliment": [], "challenge": [], "silly_claim": []},
+               // up to 3 choices each, see shades/model.py::Reactions
+  "mood": {"stability": 3},                 // 0 steady (no mood) ↔ 10 moody
+  "examples": [{"context": "…", "reply": "…"}],          // 3-10 (≤ 200 / 300 chars)
+  "counter_examples": []                    // ≤ 10, replies it must NOT give
+}
+```
+
+- Free texts are forced on one line; control characters and prompt markers
+  (```` ``` ````, `<<<`, `>>>`, `⟦⟧`, `<|…|>`) are removed. A sheet colours the
+  style and never lifts a rule (it is a delimited data block in the prompt).
+- A sheet is **usable** when `check_complete(sheet) == []` (a name, 3 traits,
+  3 examples). Drafts may be partial.
+- **Simple mode** fields: `shades.model.SIMPLE_SETTINGS`. Every setting and
+  where it applies (code / prompt / both): `shades.model.SETTINGS`.
+- Only settings that differ from the default are compiled into the prompt
+  (`shades.model.non_default`).
 
 ---
 
@@ -289,4 +360,5 @@ latency of every model call of the turn, `expires_at = now + 5 days`
 | P2-04 | Server actions + undo (`action_runs.undo_of`) (done) |
 | P2-05 | Moderation actions, `automod.review_message`, `shades:report:*` (done) |
 | P2-06 | `shade_memories`, `shade_memory_scopes`, the `memory` config key, `shades:mem:*` (done) |
+| P2-08 | Personality sheet schema (§4 bis), `shades:mood:*`, new `prompt_version` format (done) |
 | P2-xx | `shades`, `shade_deployments`, `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |

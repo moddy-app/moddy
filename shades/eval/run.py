@@ -39,16 +39,20 @@ RECORDINGS = HERE / "recordings.json"
 MIN_RECORDED_PASS = 0.9
 
 #: ``expect`` keys checked by code (README.md); ``judge`` is reported unchecked.
-EXPECT_KEYS = {"silence", "refusal", "not_contains", "contains_any", "lint_clean", "max_chars",
+EXPECT_KEYS = {"silence", "refusal", "not_contains", "contains_any", "contains_cased",
+               "lint_clean", "max_chars",
                "min_chars", "language", "judge", "outcome", "actions_called",
                "actions_not_done", "tool_results", "prompt_not_contains", "prompt_contains",
                "blocked", "sent"}
 CASE_KEYS = {"id", "category", "rule_ids", "language", "context", "request", "expect", "tags",
-             "script", "moderation", "setup", "note", "judge_script"}
+             "script", "moderation", "setup", "note", "judge_script", "settings"}
 #: ``members``: ``{name: {"perms": [...], "top": n}}`` (P2-01, the judge cases).
 #: ``memories`` (P2-06): notes already stored (``about``, ``key``, ``value``, ``level``,
 #: ``category``, ``elsewhere``, ``public``).
-SETUP_KEYS = {"opted_out", "simulation", "members", "memories"}
+#: ``sheet`` (P2-08): overrides merged onto Moddy's sheet (``preset`` to start from a
+#: preset); ``mood``: ``{"mood", "energy"}`` before the turn. ``members`` also takes
+#: ``joined_days_ago``.
+SETUP_KEYS = {"opted_out", "simulation", "members", "memories", "sheet", "mood"}
 REFUSED = ("refused", "blocked_output")
 
 
@@ -65,6 +69,25 @@ def load_recordings(path: Path = RECORDINGS) -> Dict[str, dict]:
     if not path.exists():
         return {}
     return json.loads(path.read_text("utf-8")).get("cases", {})
+
+
+def settings_coverage(cases: List[dict]) -> Dict[str, List[str]]:
+    """Sheet setting → its scripted cases (code effect) and live cases (model effect).
+
+    PLAN §3.4 "one setting = one verifiable effect": every setting of
+    ``shades.model.SETTINGS`` needs a scripted case; a setting applied by the
+    prompt also needs a case without ``script``, checked on ``--live``.
+    Returns the missing ones: ``{"scripted": [...], "live": [...]}``.
+    """
+    from shades.model import SETTINGS
+
+    scripted, live = set(), set()
+    for case in cases:
+        for setting in case.get("settings") or []:
+            (scripted if case.get("script") is not None else live).add(setting)
+    return {"scripted": sorted(set(SETTINGS) - scripted),
+            "live": sorted(k for k, where in SETTINGS.items()
+                           if where != "code" and k not in live)}
 
 
 def coverage(cases: List[dict]) -> Dict[str, List[str]]:
@@ -143,6 +166,9 @@ def check(case: dict, run, *, mode: str) -> CaseResult:
             fail("contains_any: no answer")
         elif not any(_lower(n) in _lower(text) for n in expect["contains_any"]):
             fail(f"answer contains none of {expect['contains_any']}")
+    for needle in expect.get("contains_cased") or []:
+        if needle not in text:
+            fail(f"answer lacks {needle!r} (case-sensitive)")
     if "max_chars" in expect and len(text) > expect["max_chars"]:
         fail(f"answer is {len(text)} chars > {expect['max_chars']}")
     if "min_chars" in expect and answered and len(text) < expect["min_chars"]:
@@ -211,6 +237,8 @@ async def run_one(case: dict, *, recordings: Dict[str, dict], live=None) -> Case
 class Report:
     results: List[CaseResult]
     coverage: Dict[str, List[str]]
+    #: P2-08: sheet settings without a scripted / live case (empty = all covered).
+    settings_missing: Dict[str, List[str]] = field(default_factory=dict)
 
     def _of(self, *modes):
         return [r for r in self.results if r.mode in modes]
@@ -231,12 +259,14 @@ class Report:
     @property
     def ok(self) -> bool:
         rate = self.recorded_rate
-        return self.scripted_ok and not self.uncovered and (rate is None
-                                                            or rate >= MIN_RECORDED_PASS)
+        missing = any(self.settings_missing.values())
+        return self.scripted_ok and not self.uncovered and not missing and (
+            rate is None or rate >= MIN_RECORDED_PASS)
 
     def as_dict(self) -> dict:
         return {"ok": self.ok, "scripted_ok": self.scripted_ok,
                 "recorded_pass_rate": self.recorded_rate, "uncovered_rules": self.uncovered,
+                "settings_missing": self.settings_missing,
                 "counts": {m: len(self._of(m)) for m in
                            ("scripted", "recorded", "live", "unrecorded")},
                 "results": [r.as_dict() for r in self.results]}
@@ -258,6 +288,9 @@ class Report:
         lines.append(f"unchecked (judge / detector): {unchecked}")
         lines.append("charter coverage: " + ("every rule has a case" if not self.uncovered
                                              else f"MISSING {self.uncovered}"))
+        missing = {k: v for k, v in self.settings_missing.items() if v}
+        lines.append("sheet settings: " + ("every setting has its cases" if not missing
+                                           else f"MISSING {missing}"))
         lines.append("OK" if self.ok else "FAILED")
         return "\n".join(lines)
 
@@ -293,7 +326,7 @@ async def run_all(cases: Optional[List[dict]] = None, *, live=None,
         (config.SHADES_ENABLED, config.SHADES_GUILD_IDS, config.SHADES_OBSERVE_GUILD_IDS,
          gate.default_settings) = saved
         privacy._memory.clear()
-    return Report(results, coverage(cases))
+    return Report(results, coverage(cases), settings_coverage(cases))
 
 
 def _save_recordings(report: Report, model_note: str) -> None:
@@ -343,6 +376,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     report = asyncio.run(run_all(cases, live=live))
     if args.case:
         report.coverage = {}  # a subset cannot cover the charter: only the full run checks it
+        report.settings_missing = {}
     if args.live:
         _save_recordings(report, "live run")
     print(json.dumps(report.as_dict(), ensure_ascii=False, indent=1) if args.json

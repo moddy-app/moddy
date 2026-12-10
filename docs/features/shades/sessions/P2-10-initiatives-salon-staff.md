@@ -182,3 +182,25 @@ Coût réel des initiatives par serveur et seuils retenus.
   (`services/message_search.DAILY_LIMIT`, Redis
   `shades:search:quota:{guild}:{YYYYMMDD}`) ; des initiatives qui cherchent
   souvent l'épuisent pour les membres : borner leur usage.
+
+## 13. Précisions (ajoutées par P2-08)
+
+- Le prompt d'une initiative passe par `shades.prompt.build` : la fiche
+  compilée est déjà dans le préfixe stable (bloc `<<<SHEET … SHEET>>>`), le
+  rappel de la couche 6 est `shades.prompt.reminder_for(shade, turn_index)`.
+  La shade du serveur : `services/shades_service.py::shade_for(bot,
+  guild_id)`.
+- Humeur : `shades.personality.mood.read(redis, shade.id, guild_id)` rend
+  l'état courant (neutre si Redis est absent), `describe(state)` la ligne de
+  contexte (ou None). Une initiative peut s'en servir pour moduler la
+  fréquence (énergie basse = moins d'initiatives) sans appel IA ;
+  `shade.policy.mood_stability` = 0 veut dire « pas d'humeur ».
+- Réglages qui n'existent pas encore et relèvent de P2-10 : tendance aux
+  initiatives (multipliée par l'intensité du serveur), et le choix
+  « prévient les modérateurs » dans `reactions.insult` / `reactions.dispute`
+  (il faut le salon staff). Les ajouter à `shades/model.py::SETTINGS` et
+  `Reactions`, à la compilation, avec leurs deux cas d'évaluation
+  (`shades/eval/cases/personality.jsonl`, clé `settings`).
+- `conversation.assistant` (0-10) existe déjà : « propose spontanément
+  d'aider avec les modules ». Une initiative d'aide devrait rester rare
+  quand il est bas.

@@ -45,7 +45,7 @@ from shades import metrics as shade_metrics
 from shades import context as context_mod
 from shades import conversations as conv
 from shades import prompt as prompt_mod
-from shades.builtin import MODDY
+from shades.builtin import MODDY, BuiltinShade
 from shades.context import ContextBundle, ContextChunk
 from utils import background
 from utils.bot_permissions import channel_missing
@@ -53,6 +53,15 @@ from utils.bot_permissions import channel_missing
 logger = logging.getLogger("moddy.shades.service")
 
 Sleeper = Callable[[float], Awaitable[None]]
+
+
+def shade_for(bot, guild_id: int) -> BuiltinShade:
+    """The shade that speaks in ``guild_id``: Moddy and its official sheet (P2-08).
+
+    Custom shades (P2-09) resolve here. The evaluation harness replaces this
+    function for a case's ``setup.sheet``.
+    """
+    return MODDY
 
 
 def _bot_id(bot) -> Optional[int]:
@@ -214,6 +223,7 @@ async def _annotate_trace(bot, tel, llm, perceived, result, built, outcome, requ
     root.set(outcome=outcome, model=totals["model"], provider=totals["provider"],
              tier=totals["tier"], catalog_version=totals["catalog_version"],
              prompt_version=built.version, charter_version=built.charter_version,
+             sheet_version=getattr(built, "sheet_version", "") or None,
              cost_micros=totals["cost_micros"], tokens_in=totals["tokens_in"],
              tokens_out=totals["tokens_out"], premium=await _premium(llm, perceived.guild_id))
     if getattr(root, "content_ok", False):
@@ -274,7 +284,7 @@ async def _detect_language(bot, text: str) -> Optional[str]:
     return getattr(detection, "language", None)
 
 
-async def _language(bot, guild, texts) -> str:
+async def _language(bot, guild, texts, policy=None) -> str:
     from utils.guild_language import guild_locale
 
     detected = await _detect_language(bot, " ".join(t for t in texts if t)[-1000:])
@@ -282,7 +292,9 @@ async def _language(bot, guild, texts) -> str:
         fallback = await guild_locale(bot, guild)
     except Exception:  # noqa: BLE001
         fallback = None
-    return prompt_mod.pick_language(detected, fallback)
+    return prompt_mod.pick_language(
+        detected, fallback, preferred=getattr(policy, "preferred_language", None),
+        follow=getattr(policy, "follow_language", True))
 
 
 def _voice(key: str, language: str) -> str:
@@ -409,6 +421,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         decision["outcome"] = "cannot_speak"  # silence, nothing spent (rule 13)
         return
     bot_id = _bot_id(bot)
+    shade = shade_for(bot, perceived.guild_id)
     turn_id = decision.get("trace_id") or uuid.uuid4().hex
     tel = telemetry.get()
     current = _current_chunks(perceived, pending, ring)
@@ -471,7 +484,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             if conversation is not None:
                 own_words = [e.text for e in conversation.transcript
                              if e.author_id == perceived.author_id][-3:] + own_words
-            language = await _language(bot, guild, own_words)
+            language = await _language(bot, guild, own_words, shade.policy)
             long_request = prompt_mod.is_long_request(request_text)
             names = {m.author_id: m.author_name for m in ring}
             names[perceived.author_id] = perceived.author_name
@@ -501,12 +514,18 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 notes.append(abuse.WEARY_NOTE)
             if conf.withheld:
                 notes.append(prompt_mod.PRIVATE_NOTE)
+            # Personality (P2-08): light mood (Redis, simple signals) and relation.
+            mood_line, relation_line = await _mood_and_relation(
+                bot, redis, shade, guild, perceived, request_text, memory_chunks,
+                busy=busy.busy, hostile=bool(checked.details.get("injection")
+                                             or request.details.get("flagged")))
             prompt_input = prompt_mod.PromptInput(
-                shade=MODDY, guild_name=getattr(guild, "name", "") or "",
+                shade=shade, guild_name=getattr(guild, "name", "") or "",
                 channel_name=getattr(channel, "name", "") or "", language=language,
                 requester_id=perceived.author_id, requester_name=perceived.author_name,
                 current=current, bundle=bundle, ring=ring, long_request=long_request,
-                names=names, notes=notes, bot_user_id=bot_id)
+                names=names, notes=notes, bot_user_id=bot_id, turn_index=turn_index,
+                mood_line=mood_line, relation_line=relation_line)
             built = prompt_mod.build(prompt_input)
             span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
                      read_only=read_only, language=language)
@@ -520,7 +539,10 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             requester_id=perceived.author_id, prompt=built, language=language,
             max_output_tokens=prompt_mod.output_cap(request_text, tier),
             long_request=long_request, tier=tier, simulation=_simulation(bot, perceived.guild_id),
-            emojis=MODDY.unicode_emojis, read_only=read_only,
+            emojis=shade.unicode_emojis, policy=shade.policy,
+            recent_lengths=[len(e.text) for e in (conversation.transcript if conversation
+                                                  else []) if e.kind == "shade"][-3:],
+            read_only=read_only,
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
             + [m.content for m in ring], private_allowed=bool(conf.withheld),
             tools=tooling.tools)
@@ -746,6 +768,32 @@ def _policy_settings(bot, guild_id):
         return PolicySettings.from_config(cached_settings(bot, guild_id))
     except Exception:  # noqa: BLE001 - the defaults are the strict side
         return PolicySettings()
+
+
+async def _mood_and_relation(bot, redis, shade, guild, perceived, request_text, memory_chunks,
+                             *, busy: bool, hostile: bool):
+    """Mood line (after this turn's signals) and relation line; (None, None) on failure."""
+    from shades.personality import mood as mood_mod
+    from shades.personality import relations
+
+    mood_line = relation_line = None
+    try:
+        state = await mood_mod.update(
+            redis, shade.id, perceived.guild_id,
+            mood_mod.signals_of(request_text, busy=busy, hostile=hostile),
+            stability=shade.policy.mood_stability)
+        mood_line = mood_mod.describe(state)
+    except Exception as exc:  # noqa: BLE001 - the mood is decoration, never a failure
+        logger.debug("Shades mood failed: %s", exc)
+    try:
+        get_member = getattr(guild, "get_member", None)
+        member = get_member(perceived.author_id) if callable(get_member) else None
+        kind = relations.kind(member, memory_chunks or [], perceived.author_id)
+        relation_line = relations.note(shade.sheet, kind,
+                                       provenance.safe_name(perceived.author_name))
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Shades relation failed: %s", exc)
+    return mood_line, relation_line
 
 
 async def _recall_memory(bot, guild, channel, perceived, request_text, max_tokens):
