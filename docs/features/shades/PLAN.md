@@ -1000,6 +1000,24 @@ anneau Redis `shades:buf:<salon>` de 50 entrées, TTL 6 h ; compteur
 écouteurs ; correction faite au starboard. Les logs serveur gardent les
 éditions / suppressions de messages de Moddy (audit des modérateurs).
 
+**Ce qui est construit (P2-21, étape 1).** `shades/voice.py` (importé
+seulement pour un message vocal) : dans `services/shades_service.run_turn`,
+un vocal qui répond à la shade (signal) ou rattaché à sa conversation
+(`conversation_id` et `addressed != "no"`) est transcrit par
+`bot.transcription` ; tout autre vocal ne l'est jamais (`on_message` le
+laisse en contexte, sans appel). Le cas « que dit ce vocal ? » est l'action
+`transcription.transcribe`, qui, lancée par une shade, applique les mêmes
+règles. Réglage `voice` (`on_demand` / `off`, `off` refuse aussi l'action
+par la shade) ; auteur ayant refusé d'être lu = jamais transcrit ; plafond
+par serveur `DAILY_CAP = 60` par jour UTC (Redis, panne = pas de
+transcription) en plus des quotas du gateway ; texte ≤ 1200 caractères,
+étiqueté comme donnée, passé par les contrôles d'entrée du tour et par
+`guardrails.screen` (`third_party`). Non transcrit = le tour voit
+`[voice message, not transcribed]`. Compteurs `shades.voice` /
+`shades.voice_seconds`. **Étape 2 (images) reportée** : le brief la
+conditionne à l'accord de Jules sur le budget ; aucune analyse d'image,
+aucun rôle `vision` dans le catalogue (§19).
+
 ### 4.2 Les initiatives
 
 Un humain ne parle pas seulement quand on lui demande. Une shade peut :
@@ -4627,6 +4645,21 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     vers une archive (aucun lien n'est stocké côté notes) ; (h) les archives
     passent par des webhooks Discord comme `utils/tech_logger.py`, pas par le
     gateway (Discord n'est pas un fournisseur externe facturé).
+42. Vocaux et images (P2-21) : **étape 1 (vocaux) faite, étape 2 (images)
+    reportée** faute d'accord de Jules sur un budget image. Choix pris au plus
+    restrictif, à valider : (a) plafond propre `shades.voice.DAILY_CAP` = 60
+    vocaux par serveur et jour UTC (les trois cas confondus), en plus des
+    quotas `voice_transcription` du gateway ; Redis en panne = pas de
+    transcription ; (b) `voice: off` refuse aussi l'action
+    `transcription.transcribe` lancée par une shade (le menu et le module de
+    transcription ne changent pas) ; (c) dans une conversation, seul un vocal
+    rattaché avec `addressed` `yes` / `maybe` est transcrit, pas celui adressé
+    à un autre membre ; (d) un vocal non transcrit est montré au modèle comme
+    `[voice message, not transcribed]` (la shade sait qu'il y a un vocal) ;
+    (e) la transcription est écrite dans l'anneau du salon (6 h) pour les
+    tours suivants, jamais l'audio ni l'URL ; (f) un détecteur de garde-fou
+    configuré mais en panne, ou une détection (mode `active`) = transcription
+    écartée.
 
 ## Références
 

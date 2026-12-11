@@ -6070,6 +6070,10 @@
     "error_title": "Transkription fehlgeschlagen",
     "errors": {
       "no_audio": "Diese Nachricht enthält weder Audio noch ein Bild zum Transkribieren.",
+      "shade_off": "Dieser Server hat das Anhören von Sprachnachrichten durch die Shade deaktiviert.",
+      "opted_out": "Der Autor dieser Sprachnachricht möchte nicht von der Shade gelesen werden.",
+      "shade_quota": "Die Shade hat heute auf diesem Server genug Sprachnachrichten angehört.",
+      "shade_guard": "Diese Transkription hat die Sicherheitsprüfungen nicht bestanden und wird nicht verwendet.",
       "too_large": "Diese Audiodatei ist zu groß (maximal {size} MB).",
       "too_long": "Dieses Audio ist zu lang (maximal {minutes} Minuten).",
       "unavailable": "Die Transkription ist momentan nicht verfügbar, versuche es gleich noch einmal.",

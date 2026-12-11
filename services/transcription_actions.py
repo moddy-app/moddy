@@ -61,6 +61,13 @@ async def transcribe(ctx: ActionContext, p: TranscribeParams) -> ActionResult:
         service.preflight(message, requester_id=ctx.actor.id)
     except TranscriptionError as exc:
         return _error(exc, "refused")
+    if ctx.via_shade:
+        # P2-21: the server's ``voice`` setting, opt-out of the voice's author,
+        # the shade's daily cap (shades/voice.py, imported only for a shade).
+        from shades import voice
+        reason = await voice.action_refusal(ctx, message)
+        if reason is not None:
+            return ActionResult("refused", reason=reason)
 
     hook = ctx.extras.get("before_call")
     if hook is not None:
@@ -71,6 +78,11 @@ async def transcribe(ctx: ActionContext, p: TranscribeParams) -> ActionResult:
         return _error(exc, "failed")
 
     text = transcription.full_text or transcription.text
+    if ctx.via_shade:
+        from shades import voice
+        if not await voice.action_screen(ctx, text, transcription.duration or 0):
+            # Third-party content a guard flagged, or a detector down (§8.9).
+            return ActionResult("refused", reason="transcription.errors.shade_guard")
     result = ActionResult(
         "ok", done={"message_id": message.id, "duration_s": round(transcription.duration or 0)},
         data={"text": text[:MODEL_TEXT_MAX], "language": transcription.language,

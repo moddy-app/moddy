@@ -6070,6 +6070,10 @@
     "error_title": "Transcription failed",
     "errors": {
       "no_audio": "This message has no audio or image to transcribe.",
+      "shade_off": "This server turned off voice messages for the shade.",
+      "opted_out": "The author of this voice message asked not to be read by the shade.",
+      "shade_quota": "The shade has listened to enough voice messages on this server today.",
+      "shade_guard": "This transcript did not pass the safety checks, so it is not used.",
       "too_large": "This audio file is too heavy (maximum {size} MB).",
       "too_long": "This audio is too long (maximum {minutes} minutes).",
       "unavailable": "Transcription is momentarily unavailable, try again in a moment.",

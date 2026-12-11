@@ -143,3 +143,18 @@ Coût réel par vocal et par image ; recommandation pour la suite.
 - Les auteurs dont les mots entrent dans le prompt doivent être dans
   `participants` : c'est ce que l'index d'archives (`shade_archive_index`)
   et l'effacement utilisent.
+
+## 14. Précisions (ajoutées par P2-21, pour reprendre l'étape 2)
+
+- Étape 1 faite (`shades/voice.py`, compte rendu
+  `docs/sessions/2026-12-11_shades-P2-21-vocaux.md`). Étape 2 non commencée :
+  aucun rôle `vision` dans `gateway/llm/catalog.py::KNOWN_ROLES` ni dans
+  `catalog.json`, aucune analyse d'image dans le tour.
+- Point d'accroche prévu : le même que les vocaux, dans
+  `services/shades_service.run_turn` (`if perceived.has_image:` → module
+  paresseux), avec les mêmes garde-fous (`voice.opted_out`, `voice.screened`,
+  texte étiqueté seulement, anneau mis à jour sans URL ni octets).
+- Plafond : copier `voice.take_quota` avec sa propre clé
+  (`shades:vision:<guild>:<jour>`) et son budget, à fixer avec Jules.
+- OCR à réutiliser : `services/ocr_service.py` (Google Vision, gratuité
+  mensuelle) ; modération d'image : `services/shades_gifs.py::moderate`.

@@ -563,6 +563,11 @@ entry for every tier.
 - **Safety roles** (`moderation`, `judge`) must use the same model at every
   tier — a catalogue that degrades them is refused. They also skip the tier
   lookup at call time.
+- **No `vision` role yet** (Shades P2-21, step 2 deferred until the team
+  agrees on an image budget): when it comes, it is a new role whose entries
+  must all have `supports.vision: true`, with its own per-server budget. Voice
+  messages a shade hears go through `bot.gateway.transcription` (call type
+  `voice_transcription`), not through the LLM layer.
 - **Version** = first 12 hex chars of the SHA-256 of the canonical JSON;
   recorded on every call (`catalog_version`).
 - **Override without redeploy**: put a full catalogue (same JSON) in the Redis

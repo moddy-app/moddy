@@ -167,6 +167,11 @@ _ALL: Tuple[Metric, ...] = (
            doc="Watcher (P2-16): a signal crossed a threshold (warning / grave / breaker)."),
     Metric("shades.team_reports", dimensions=("source", "status"),
            doc="Reports to the Moddy team (P2-16): posted, deduplicated, capped, failed."),
+    Metric("shades.voice", dimensions=("source", "outcome"),
+           doc="Voice messages a shade heard (P2-21): source turn / action; ok, off, quota, "
+               "opted_out, guard, failed… (no content)."),
+    Metric("shades.voice_seconds", dimensions=("source",),
+           doc="Seconds of audio a shade had transcribed (P2-21, cost follow-up)."),
     # -- The bot's own footprint ------------------------------------------- #
     Metric("guild.join", scope=SCOPE_GLOBAL, dimensions=("source",), raw=False,
            doc="Moddy was added to a server. guild_events keeps the per-server row."),

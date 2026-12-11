@@ -6070,6 +6070,10 @@
     "error_title": "No se pudo transcribir",
     "errors": {
       "no_audio": "Este mensaje no contiene audio ni imagen para transcribir.",
+      "shade_off": "Este servidor desactivó la escucha de mensajes de voz por la shade.",
+      "opted_out": "El autor de este mensaje de voz pidió que la shade no lo lea.",
+      "shade_quota": "La shade ya escuchó suficientes mensajes de voz hoy en este servidor.",
+      "shade_guard": "Esta transcripción no pasó los controles de seguridad, así que no se usa.",
       "too_large": "Este archivo de audio es demasiado pesado (máximo {size} MB).",
       "too_long": "Este audio es demasiado largo (máximo {minutes} minutos).",
       "unavailable": "La transcripción no está disponible ahora mismo, inténtalo en unos instantes.",

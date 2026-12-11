@@ -6069,6 +6069,10 @@
     "error_title": "Transcription impossible",
     "errors": {
       "no_audio": "Ce message ne contient ni audio ni image à transcrire.",
+      "shade_off": "Ce serveur a désactivé l'écoute des vocaux par la shade.",
+      "opted_out": "L'auteur de ce vocal a demandé à ne pas être lu par la shade.",
+      "shade_quota": "La shade a écouté assez de vocaux pour aujourd'hui sur ce serveur.",
+      "shade_guard": "Cette transcription n'a pas passé les contrôles de sécurité, elle n'est pas utilisée.",
       "too_large": "Ce fichier audio est trop lourd (maximum {size} Mo).",
       "too_long": "Cet audio est trop long (maximum {minutes} minutes).",
       "unavailable": "La transcription est momentanément indisponible, réessaye dans quelques instants.",

@@ -166,6 +166,11 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             pending = await conv.take_pending(redis, key)
         except Exception:  # noqa: BLE001
             pending = []
+        if perceived.has_voice:
+            # P2-21: a voice message replying to the shade / in its conversation
+            # is transcribed on demand (labelled data), else marked "not heard".
+            from shades import voice
+            perceived = await voice.hear(bot, perceived, attachment, signal)
         busy = await conv.busy_state(redis, perceived.channel_id)
         decision = _decision(perceived, attachment, signal, pending, busy=busy.busy)
         # One trace per turn (P1-09): its id is the turn's correlation id, the

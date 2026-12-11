@@ -297,6 +297,9 @@ moddy/
 │   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
+│   ├── voice.py               #   Voice messages heard on demand (P2-21, lazy): reply to the shade / its conversation /
+│   │                          #   transcription.transcribe by a shade only, `voice` setting, opt-out, daily cap (Redis),
+│   │                          #   labelled transcript screened as third-party data, shades.voice counters
 │   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
 │   ├── archive.py             #   Discord archive (P2-20, lazy; off without SHADES_ARCHIVE_WEBHOOK_*): batches of whole
 │   │                          #   conversations ≤ 8 MiB compressed per type → team webhook, shade_archive_index, delete
@@ -739,6 +742,8 @@ moddy/
     │                          #   non-billed roles, caps + fallback, alerts once, rebuild, top-up, fail-closed, panel),
     │                          #   Discord archive (test_archive.py, P2-20: archive then delete, failed post, index,
     │                          #   cap, size limits, erasure rewrite / delete / concurrent, loop errors),
+    │                          #   voice on demand (test_voice.py, P2-21: the three cases only, off, opt-out, cap,
+    │                          #   trapped transcript, action through a shade),
     │                          #   skills (test_skills.py, P2-15: files, idempotent sync, index, read, staff audience,
     │                          #   suggestion with cached fake embeddings, critical injection, review + limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
