@@ -92,3 +92,15 @@
   tests now click Confirm. Full suite: 6196 passed; failures are the stale
   translate_button test and a timing-flaky perception test that passes alone.
 - Not verified live: posting a real ticket panel from a shade on Discord.
+
+## Follow-up — staff commands on the test bot, provider error detail
+- On the test application (Noddy) `@Noddy d.jsk` went to the shade: the staff
+  prefix was Moddy's hard-coded mention. Where both bots are present, the real
+  Moddy answered `@Moddy d.jsk` too. `parse_staff_command` now defaults to the
+  running bot's own mention (Moddy in production is unchanged; mini-bots
+  already passed theirs). Test: `tests/shades/test_staff_routing.py`.
+- Every shade turn has failed with `ProviderError` since 18:58 UTC (before the
+  Tickets deploy). The log only gave the class name; `shades/brain.py` now logs
+  the HTTP status and the start of the provider's body (warning). Root cause
+  not known yet: needs that log line or a direct test call.
+- `utils/staff_help_view.py` still prints Moddy's mention in its help text.

@@ -216,7 +216,13 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
     except Exception as exc:  # noqa: BLE001 - GatewayError and anything else
         result.error = type(exc).__name__
         result.outcome = "error"
-        logger.info("Shades turn %s failed: %s", inp.turn_id, result.error)
+        # The provider's own answer (status + start of the body) says why: a
+        # refused key, a model not enabled, a malformed request. Bodies never
+        # carry our key; the gateway errors already cap them at 500 chars.
+        status = getattr(exc, "status", None)
+        detail = str(getattr(exc, "body", "") or exc)[:300].replace("\n", " ")
+        logger.warning("Shades turn %s failed: %s%s %s", inp.turn_id, result.error,
+                       f" (HTTP {status})" if status else "", detail)
         return result
 
     check = await safety.check_output(llm, final, guild_id=inp.guild_id,

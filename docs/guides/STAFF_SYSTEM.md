@@ -20,7 +20,7 @@ Available only on **OFFICIAL** Moddy servers:
 ```
 
 ### Message commands
-Available everywhere Moddy is present (bot mention prefix):
+Available everywhere Moddy is present (bot mention prefix — the mention of the bot actually running the code: the same branch deployed under a test application answers `@ThatBot d.jsk`, `utils/staff_permissions.py::parse_staff_command`):
 
 ```
 @Moddy d.reload all

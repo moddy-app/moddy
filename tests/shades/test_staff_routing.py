@@ -171,3 +171,15 @@ class TestDispatchersDefer:
                 pass
             cases.append(bool(began))
         assert cases == [reached] * 3
+
+
+def test_a_test_bot_answers_its_own_mention_never_moddys():
+    """The same code deployed under another application (a test bot)."""
+    perms = StaffPermissionManager(SimpleNamespace(user=SimpleNamespace(id=4242)))
+    assert perms.parse_staff_command("<@4242> d.jsk print(1)")[1] == "jsk"
+    assert perms.parse_staff_command("<@!4242> d.jsk") is not None
+    assert perms.parse_staff_command(f"{PREFIX} d.jsk") is None
+    # Moddy itself: its mention, as before; no bot user yet: the historical one.
+    moddy = StaffPermissionManager(SimpleNamespace(user=SimpleNamespace(id=1373916203814490194)))
+    assert moddy.parse_staff_command(f"{PREFIX} d.jsk") is not None
+    assert StaffPermissionManager(None).parse_staff_command(f"{PREFIX} d.jsk") is not None
