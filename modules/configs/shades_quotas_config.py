@@ -34,7 +34,7 @@ logger = logging.getLogger("moddy.modules.shades_quotas_config")
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:quotacfg"
 CID = {name: f"{_PREFIX}:{name}" for name in ("period", "exempt", "default", "role", "back",
-                                               "own_key")}
+                                               "own_key", "credits")}
 
 PERIOD_VALUES = ("day", "hour")
 RULE_KINDS = {"individual": "per_member_by_role", "cap": "role_caps", "pool": "role_pools"}
@@ -47,6 +47,13 @@ def _tq(key: str, locale: str, **kwargs) -> str:
 # --------------------------------------------------------------------------- #
 # Pure config edits (tested)
 # --------------------------------------------------------------------------- #
+
+def _credits_shown() -> bool:
+    import os
+
+    return os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+        "1", "true", "yes", "on")
+
 
 def _quotas(config: Dict[str, Any]) -> Dict[str, Any]:
     from shades.quotas import DEFAULTS
@@ -263,7 +270,15 @@ class ShadesQuotasView(BaseView):
         own_key_btn = ui.Button(label=_tq("own_key_button", locale)[:80],
                                 style=discord.ButtonStyle.secondary, custom_id=CID["own_key"])
         own_key_btn.callback = self.on_own_key
-        container.add_item(ui.ActionRow(edit_default, edit_role, own_key_btn))
+        row = [edit_default, edit_role, own_key_btn]
+        if bot is None or _credits_shown():
+            # P2-19: pay-as-you-go credits (read-only screen), only when switched on.
+            credits_btn = ui.Button(label=_tq("credits_button", locale)[:80],
+                                    style=discord.ButtonStyle.secondary,
+                                    custom_id=CID["credits"])
+            credits_btn.callback = self.on_credits
+            row.append(credits_btn)
+        container.add_item(ui.ActionRow(*row))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         self._section(container, "period")
@@ -349,6 +364,14 @@ class ShadesQuotasView(BaseView):
         from modules.configs.shades_own_key_config import ShadesOwnKeyView
 
         await show(interaction, await ShadesOwnKeyView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
+
+    async def on_credits(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_credits_config import ShadesCreditsView
+        await show(interaction, await ShadesCreditsView.build(
             interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):

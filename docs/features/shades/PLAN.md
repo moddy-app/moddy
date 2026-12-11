@@ -3800,6 +3800,21 @@ eux-mêmes (§14.3).
   qualité, payeur, recharge automatique) : qui écrit quelles colonnes est à
   fixer dans le contrat.
 
+**Ce qui est construit (P2-19, partie bot, interrupteur coupé)** :
+`shades/credits.py` (importé au premier usage), tables `guild_credit_accounts`
+et `shade_usage_ledger` (ajout seul, déclencheur qui refuse UPDATE / DELETE),
+dépôt `bot.db.credits`, compteur du tour `gateway.clients.llm.CREDIT_METER`
+(variable de contexte : les rôles facturables du tour payé passent au palier
+du niveau de qualité et leur coût va sur le compteur, pas sur le budget
+gratuit), réservation puis règlement en Lua (solde, plafond du jour, du mois),
+alertes 50 / 80 / 100 % et solde bas au payeur, reconstruction depuis le
+journal (événement du backend, cache absent, vérification horaire), écran
+`/config` en lecture seule. Le tour payé se branche dans
+`services/shades_service.py::_turn` après les quotas. Tout échoue fermé :
+sans Redis, sans compte en cache, sans tarif, le serveur garde son
+comportement gratuit. Contrat : `docs/integration/SHADES_CREDITS.md`.
+Décisions restantes : §19 question 40.
+
 **À valider** : tarif et marge, montant minimum, expiration éventuelle des
 crédits, remboursement, TVA et règles de consommation européennes pour du
 prépayé (avec un juriste), et si les shades personnalisées sont accessibles
@@ -4538,6 +4553,37 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     muette (aucun message d'erreur), y compris les initiatives et réveils dont
     l'appel échoue ; (h) la clé maîtresse ne tourne pas (pas de rotation
     prévue : la changer oblige les serveurs à ressaisir leur clé).
+40. Paiement à la consommation (P2-19) : **partie bot faite, interrupteur
+    coupé** (`SHADES_CREDITS_ENABLED`, et sans `SHADES_CREDITS_RATE` rien ne
+    se facture). Décisions produit manquantes (à prendre par l'équipe, avec un
+    juriste pour la TVA et le droit de la consommation) : (a) **tarif public**
+    = `SHADES_CREDITS_RATE` (crédits par micro-dollar fournisseur) et marge ;
+    prix d'un crédit en euros ; (b) **montant minimum** de recharge ;
+    (c) **expiration** éventuelle des crédits ; (d) **remboursement** (le
+    contrat prévoit des lignes `refund` du backend) ; (e) **TVA** et règles
+    européennes du prépayé ; (f) shades personnalisées avec crédits seuls
+    (proposé et appliqué : **non, réservées au premium**, `has_identity_access`
+    inchangé) ; (g) estimation « environ N échanges pour 5 € » (attend le
+    tarif). Choix pris au plus restrictif, à valider : (h) le serveur paie
+    seulement quand son palier gratuit est **moins bon** que celui de son niveau
+    de qualité (`economy` → 3, `balanced` → 2, `maximum` → 1) ; (i) facturés :
+    les rôles `turn` (actions comprises), `memory_extract`, `summary`,
+    `joke_adapt` **pendant un tour payé** ; jamais : modération, juge,
+    garde-fous, porte, initiatives, réveils, répliques, clé du serveur ; les
+    appels lancés en tâche de fond après le tour sont gratuits ; (j) réserve
+    du pire cas = 8 appels × (16 000 jetons d'entrée + sortie maximale de
+    l'entrée `turn`), débit réel plafonné à la réservation (Moddy absorbe un
+    dépassement) ; un appel en échec n'est pas facturé ; (k) un tour payé ne
+    compte pas dans le budget gratuit du serveur ni dans le budget global
+    (la limite dure de Moddy s'applique toujours) ; (l) plafonds et journées
+    en **UTC** ; (m) l'écran `/config` est **en lecture seule** : solde,
+    plafonds, qualité, payeur et recharge automatique se règlent côté
+    tableau de bord (backend) ; (n) alertes au **payeur seul**, en DM ; (o) en
+    cas d'écriture du journal impossible : plus de tour payé pendant 10 min,
+    la vérification suivante rend les crédits (en faveur du serveur) ;
+    (p) le journal n'est jamais supprimé (pas de rétention ni d'effacement
+    Shades : registre financier) ; (q) signal veilleur `cost` « crédits » non
+    branché.
 
 ## Références
 

@@ -4889,7 +4889,8 @@
               }
             }
           },
-          "own_key_button": "Clave API del servidor"
+          "own_key_button": "Clave API del servidor",
+          "credits_button": "Créditos"
         },
         "own_key": {
           "title": "Clave API del servidor",
@@ -4954,6 +4955,36 @@
             "unavailable": "No se pudo comprobar la clave ahora mismo. No se ha guardado nada, inténtalo más tarde.",
             "save_first": "Guarda primero una vez la configuración de Shades antes de introducir una clave.",
             "invalid_own_key": "Estos ajustes no son válidos."
+          }
+        },
+        "credits": {
+          "title": "Créditos por consumo",
+          "description": "Créditos prepagados del servidor, cobrados al coste real después del presupuesto gratuito (o premium). El pagador gestiona el saldo, los límites y el nivel de calidad en el panel.",
+          "unavailable": "Los créditos no están disponibles por ahora.",
+          "none": "Este servidor no tiene cuenta de créditos.",
+          "suspended": "La cuenta de créditos está suspendida: la shade sigue en el nivel gratuito.",
+          "balance": "**Saldo:** `{value}` créditos",
+          "quality": "**Nivel de calidad:** `{value}`",
+          "quality_values": {
+            "economy": "económico",
+            "balanced": "equilibrado",
+            "maximum": "máximo"
+          },
+          "cap_day": "**Hoy:** `{spent}` / `{cap}`",
+          "cap_month": "**Este mes:** `{spent}` / `{cap}`",
+          "no_cap": "sin límite",
+          "payer": "**Pagador:** {user}",
+          "average": "**Coste medio por intercambio (30 días):** `{value}`",
+          "empty": "Nada por ahora.",
+          "per_day_title": "Últimos 7 días",
+          "per_day_line": "`{day}`: `{value}` créditos, `{turns}` intercambios",
+          "per_usage_title": "Por uso (30 días)",
+          "per_usage_line": "{usage}: `{value}` créditos",
+          "usages": {
+            "conversation": "Conversación y acciones",
+            "memory": "Memoria",
+            "summary": "Resúmenes",
+            "jokes": "Chistes"
           }
         }
       },
@@ -8020,6 +8051,15 @@
         "then_fallback": "La shade vuelve al presupuesto gratuito de Moddy, con sus niveles. Introduce una nueva clave en /config, Shades, Cuotas de miembros, Clave API del servidor.",
         "then_pause": "La shade está en pausa, como elegiste: calla hasta que se introduzca una nueva clave válida en /config, Shades, Cuotas de miembros, Clave API del servidor.",
         "footer": "Solo se muestran los 4 últimos caracteres de una clave. Moddy nunca te pedirá tu clave por mensaje privado."
+      }
+    },
+    "credits": {
+      "alert": {
+        "title": "Créditos Shades de {guild}",
+        "cap_day": "El servidor ha usado el {pct} % de su límite diario de créditos. Al 100 %, la shade vuelve al nivel gratuito hasta mañana.",
+        "cap_month": "El servidor ha usado el {pct} % de su límite mensual de créditos. Al 100 %, la shade vuelve al nivel gratuito hasta el mes que viene.",
+        "low": "El saldo de créditos del servidor es bajo. Cuando esté vacío, la shade vuelve al nivel gratuito, sin detenerse.",
+        "footer": "Recibes este mensaje porque eres el pagador de los créditos de este servidor."
       }
     }
   },

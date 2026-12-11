@@ -28,10 +28,16 @@ or provider-account rate limit; server quotas still apply. An auth / credit
 failure is reported once to the provider, then the call is replayed on Moddy
 (``on_failure="fallback"``) or refused (``"pause"``, ``GuildKeyPausedError``).
 Safety roles never use a server key. Existing AI features keep ``AIClient`` (``gateway/clients/ai.py``).
+
+Paid credits (Shades P2-19, ``shades/credits.py``): while a paid turn runs, the
+context variable :data:`CREDIT_METER` holds its meter. A billable role of that
+server then runs at the meter's tier (the server's quality level) and its cost
+goes on the meter instead of Moddy's free budget. Nothing set = unchanged.
 """
 
 from __future__ import annotations
 
+import contextvars
 import logging
 import time
 import uuid
@@ -74,6 +80,9 @@ OP_COMPLETE = "llm_complete"
 OP_MODERATE = "llm_moderate"
 OP_KEY_CHECK = "llm_key_check"
 _DEFAULT_TIMEOUT = 30.0
+
+#: Shades P2-19: the paid turn in progress (``shades.credits.Meter``), None = Moddy pays.
+CREDIT_METER: contextvars.ContextVar = contextvars.ContextVar("llm_credit_meter", default=None)
 
 PremiumResolver = Callable[[int], Awaitable[bool]]
 TelemetryHook = Callable[[LLMCallRecord], None]
@@ -206,6 +215,11 @@ class LLMClient:
             return TIER_FULL  # same model at every tier, never degraded
         if override is not None:
             return min(max(int(override), TIERS[0]), TIERS[-1])
+        meter = CREDIT_METER.get()
+        if meter is not None:
+            paid = meter.tier_for(role, guild_id)
+            if paid is not None:
+                return paid
         return (await self.tier_state(guild_id)).tier
 
     # ------------------------------------------------------------ calls
@@ -378,7 +392,11 @@ class LLMClient:
 
         # A server key costs Moddy nothing: no Moddy spend, no Moddy budget.
         cost = 0 if secret else estimate_cost(used, reply.usage)
-        if not secret:
+        meter = None if secret or req.tier_override is not None else CREDIT_METER.get()
+        if meter is not None and meter.charge(req.role, req.guild_id, tier, used.model,
+                                              reply.usage, cost):
+            pass  # paid by the server's credits (P2-19): not Moddy's free budget
+        elif not secret:
             await self._budget.add_spend(req.guild_id, cost)
         latency_ms = int((time.monotonic() - start) * 1000)
         response = LLMResponse(

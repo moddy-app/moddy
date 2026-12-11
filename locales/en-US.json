@@ -4889,7 +4889,8 @@
               }
             }
           },
-          "own_key_button": "Own API key"
+          "own_key_button": "Own API key",
+          "credits_button": "Credits"
         },
         "own_key": {
           "title": "Server API key",
@@ -4954,6 +4955,36 @@
             "unavailable": "The key could not be checked right now. Nothing was saved, try again later.",
             "save_first": "Save the Shades configuration once before setting a key.",
             "invalid_own_key": "These settings are invalid."
+          }
+        },
+        "credits": {
+          "title": "Pay-as-you-go credits",
+          "description": "The server's prepaid credits, charged at real cost after the free (or premium) budget. The payer manages the balance, caps and quality level on the dashboard.",
+          "unavailable": "Credits are unavailable right now.",
+          "none": "This server has no credit account.",
+          "suspended": "The credit account is suspended: the shade stays on the free level.",
+          "balance": "**Balance:** `{value}` credits",
+          "quality": "**Quality level:** `{value}`",
+          "quality_values": {
+            "economy": "economy",
+            "balanced": "balanced",
+            "maximum": "maximum"
+          },
+          "cap_day": "**Today:** `{spent}` / `{cap}`",
+          "cap_month": "**This month:** `{spent}` / `{cap}`",
+          "no_cap": "no cap",
+          "payer": "**Payer:** {user}",
+          "average": "**Average cost per exchange (30 days):** `{value}`",
+          "empty": "Nothing yet.",
+          "per_day_title": "Last 7 days",
+          "per_day_line": "`{day}`: `{value}` credits, `{turns}` exchanges",
+          "per_usage_title": "By usage (30 days)",
+          "per_usage_line": "{usage}: `{value}` credits",
+          "usages": {
+            "conversation": "Conversation and actions",
+            "memory": "Memory",
+            "summary": "Summaries",
+            "jokes": "Jokes"
           }
         }
       },
@@ -8106,6 +8137,15 @@
         "then_fallback": "The shade is back on Moddy's free budget, with its usage tiers. Enter a new key in /config, Shades, Member quotas, Own API key.",
         "then_pause": "The shade is paused as you chose: it stays silent until a new valid key is entered in /config, Shades, Member quotas, Own API key.",
         "footer": "Only the last 4 characters of a key are ever shown. Moddy never asks for your key by DM."
+      }
+    },
+    "credits": {
+      "alert": {
+        "title": "Shades credits of {guild}",
+        "cap_day": "The server has used {pct}% of its daily credit cap. At 100%, the shade goes back to the free level until tomorrow.",
+        "cap_month": "The server has used {pct}% of its monthly credit cap. At 100%, the shade goes back to the free level until next month.",
+        "low": "The server's credit balance is low. When it is empty, the shade goes back to the free level, without stopping.",
+        "footer": "You receive this message because you are the payer of this server's credits."
       }
     }
   },

@@ -250,6 +250,15 @@ class ModdyDatabase(
             repo = self.__dict__["_ai_keys"] = GuildAIKeysRepository(self)
         return repo
 
+    @property
+    def credits(self):
+        """guild_credit_accounts + shade_usage_ledger (pay-as-you-go, P2-19), lazy."""
+        repo = self.__dict__.get("_credits")
+        if repo is None:
+            from db.repositories.shade_credits import ShadeCreditsRepository
+            repo = self.__dict__["_credits"] = ShadeCreditsRepository(self)
+        return repo
+
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
         if not value:
@@ -2685,6 +2694,73 @@ class ModdyDatabase(
                 created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
                 updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
             )
+        """)
+
+        # Pay-as-you-go credits (PLAN §14.5, P2-19; contract in
+        # docs/integration/SHADES_CREDITS.md). The backend writes the account
+        # (payer, status, quality, caps, auto recharge) and the top-up / refund /
+        # adjustment rows; the bot appends debits and writes balance_micros /
+        # verified_at. The ledger is append-only (trigger) and is the truth.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS guild_credit_accounts (
+                guild_id           BIGINT      PRIMARY KEY,
+                payer_user_id      BIGINT      NOT NULL,
+                status             TEXT        NOT NULL DEFAULT 'active'
+                                   CHECK (status IN ('active', 'suspended')),
+                quality            TEXT        NOT NULL DEFAULT 'balanced'
+                                   CHECK (quality IN ('economy', 'balanced', 'maximum')),
+                daily_cap_micros   BIGINT      CHECK (daily_cap_micros >= 0),
+                monthly_cap_micros BIGINT      CHECK (monthly_cap_micros >= 0),
+                low_balance_micros BIGINT      CHECK (low_balance_micros >= 0),
+                auto_recharge      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                balance_micros     BIGINT      NOT NULL DEFAULT 0,
+                verified_at        TIMESTAMPTZ,
+                created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_usage_ledger (
+                id                   BIGSERIAL   PRIMARY KEY,
+                guild_id             BIGINT      NOT NULL,
+                kind                 TEXT        NOT NULL
+                                     CHECK (kind IN ('topup', 'debit', 'refund', 'adjustment')),
+                credits_micros       BIGINT      NOT NULL,
+                provider_cost_micros BIGINT      NOT NULL DEFAULT 0,
+                turn_id              TEXT,
+                model                TEXT,
+                tokens_in            INTEGER     NOT NULL DEFAULT 0,
+                tokens_out           INTEGER     NOT NULL DEFAULT 0,
+                usage                JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                external_id          TEXT        UNIQUE,
+                payer_user_id        BIGINT,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CHECK ((kind = 'debit' AND credits_micros <= 0)
+                       OR (kind = 'topup' AND credits_micros > 0 AND external_id IS NOT NULL)
+                       OR (kind = 'refund' AND credits_micros <= 0 AND external_id IS NOT NULL)
+                       OR kind = 'adjustment')
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_usage_ledger_guild
+            ON shade_usage_ledger (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE OR REPLACE FUNCTION shade_usage_ledger_append_only() RETURNS trigger AS $$
+            BEGIN
+                RAISE EXCEPTION 'shade_usage_ledger is append-only';
+            END
+            $$ LANGUAGE plpgsql
+        """)
+        await conn.execute("""
+            DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_trigger
+                               WHERE tgname = 'shade_usage_ledger_no_change') THEN
+                    CREATE TRIGGER shade_usage_ledger_no_change
+                    BEFORE UPDATE OR DELETE ON shade_usage_ledger
+                    FOR EACH ROW EXECUTE FUNCTION shade_usage_ledger_append_only();
+                END IF;
+            END $$
         """)
 
         # Custom shades (PLAN §2, §13, P2-09). The id is never reused

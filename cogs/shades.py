@@ -313,6 +313,14 @@ class ShadesListener(commands.Cog):
             await retention.sweep(repo)
         except Exception:  # noqa: BLE001 - an iteration never stops the loop
             logger.exception("Shades retention sweep failed")
+        if os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+                "1", "true", "yes", "on"):
+            # P2-19: rebuild / verify the cached credit balances from the ledger.
+            try:
+                from shades import credits
+                await credits.verify_all(self.bot)
+            except Exception:  # noqa: BLE001 - an iteration never stops the loop
+                logger.exception("Shades credits verification failed")
 
     @retention_loop.before_loop
     async def _before_retention(self):

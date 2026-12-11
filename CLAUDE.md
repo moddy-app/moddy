@@ -154,6 +154,7 @@ moddy/
 │       │                                  # usage, period, exempt roles, default limit / role rule Modals V2 (P2-17)
 │       ├── shades_own_key_config.py       # Shades: server API key (from the quotas screen): state (last 4 chars only),
 │       │                                  # enter (Modal V2) / remove, on / off, on_failure (owner only, P2-18)
+│       ├── shades_credits_config.py       # Shades: credits overview (from the quotas screen, read-only; P2-19)
 │       ├── shades_triggers_config.py      # Shades: triggers list (chance, cooldowns, note), remove, "replies on its own" (P2-11)
 │       ├── shades_wakeups_config.py       # Shades: scheduled wake-ups (from the triggers screen): list, pause / resume, delete (P2-12)
 │       ├── shades_events_config.py        # Shades: event subscriptions (from the triggers screen): list, pause / resume,
@@ -307,6 +308,9 @@ moddy/
 │   ├── quotas.py              #   Server quotas (P2-17, lazy): member_quotas settings, pure combination rule,
 │   │                          #   atomic Lua reserve / release (member + role pools + total), periods in the
 │   │                          #   server zone, bounded memory fallback, once-per-period notice, exceptions, quota.left
+│   ├── credits.py             #   Pay-as-you-go credits (P2-19, lazy, off: SHADES_CREDITS_ENABLED + _RATE): quality →
+│   │                          #   tier, meter (CREDIT_METER), atomic Lua reserve / settle (balance + day / month caps),
+│   │                          #   ledger debit, alerts 50/80/100 % + low balance, rebuild / verify, backend events
 │   ├── own_key.py             #   Server API key, shade side (P2-18, lazy; imported at start only with
 │   │                          #   GUILD_AI_KEYS_MASTER_KEY): own_key settings, owner-only save (gateway check,
 │   │                          #   encrypt, store) / remove / options, GuildKeyStore (LLM client lookup, 60 s
@@ -437,6 +441,7 @@ moddy/
 │       ├── shade_wakeups.py     #   Scheduled wake-ups (shade_wakeups, claim_due FOR UPDATE SKIP LOCKED) — bot.db.wakeups
 │       ├── shade_gifs.py        #   GIF banks (shade_gifs: moddy / guild, pending / approved / rejected) — bot.db.gifs
 │       ├── guild_ai_keys.py     #   Server API keys, encrypted (guild_ai_keys) — bot.db.ai_keys (lazy, P2-18)
+│       ├── shade_credits.py     #   Credits (guild_credit_accounts, append-only shade_usage_ledger) — bot.db.credits (lazy, P2-19)
 │       ├── shade_skills.py      #   Skills (shade_skills: common copy + server skills) — bot.db.skills (lazy)
 │       ├── shade_event_subscriptions.py # Event subscriptions (shade_event_subscriptions) — bot.db.event_subscriptions (lazy)
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
@@ -573,7 +578,8 @@ moddy/
 │   └── clients/               #   High-level clients
 │       ├── ai.py              #     bot.gateway.ai
 │       ├── llm.py             #     bot.gateway.llm (complete, moderate, tier_state, fallback, telemetry hook,
-│       │                      #     server keys: set_guild_key_provider, check_key, guild_key_paused)
+│       │                      #     server keys: set_guild_key_provider, check_key, guild_key_paused;
+│       │                      #     CREDIT_METER context variable for paid credit turns, P2-19)
 │       ├── translation.py     #     bot.gateway.translation
 │       ├── transcription.py   #     bot.gateway.transcription
 │       ├── vision.py          #     bot.gateway.vision
@@ -725,6 +731,8 @@ moddy/
     │                          #   server API keys (test_own_key.py, P2-18: encryption, masking across logs /
     │                          #   traces / errors, validation, revocation → fallback / pause + one notice,
     │                          #   safety on Moddy, no tier with a key, own breaker, panel),
+    │                          #   credits (test_credits.py, P2-19: concurrent reserve / settle, free → credits,
+    │                          #   non-billed roles, caps + fallback, alerts once, rebuild, top-up, fail-closed, panel),
     │                          #   skills (test_skills.py, P2-15: files, idempotent sync, index, read, staff audience,
     │                          #   suggestion with cached fake embeddings, critical injection, review + limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
@@ -1080,6 +1088,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
 | [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), **`events` + `shade_event_subscriptions`** (P2-13), **`server_emojis` / `gifs` / `jokes` + `shade_gifs`** (P2-14), **skills + `shade_skills`** (P2-15), **`member_quotas` + period usage** (P2-17), **`own_key` + `guild_ai_keys`, dashboard entry contract** (P2-18), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_CREDITS.md](docs/integration/SHADES_CREDITS.md) | **Shades pay-as-you-go credits** (P2-19, bot side, switched off) — `guild_credit_accounts` + append-only `shade_usage_ledger` (who writes which column), `shades_credits_topup` / `shades_credits_account` events, units, switches, what the backend must still provide |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

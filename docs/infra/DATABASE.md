@@ -1202,6 +1202,25 @@ stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
 La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
 `state = 'approved'`).
 
+**`guild_credit_accounts`** et **`shade_usage_ledger`** — crédits à la
+consommation (PLAN §14.5, P2-19, interrupteur `SHADES_CREDITS_ENABLED` coupé
+par défaut), `db/repositories/shade_credits.py` (`ShadeCreditsRepository`,
+`bot.db.credits`, construit au premier accès). Compte : `guild_id` PK,
+`payer_user_id`, `status` (`active` / `suspended`), `quality` (`economy` /
+`balanced` / `maximum`), `daily_cap_micros`, `monthly_cap_micros`,
+`low_balance_micros` (NULL = aucun), `auto_recharge` JSONB, `balance_micros` +
+`verified_at` (seules colonnes écrites par le bot). Journal **en ajout seul**
+(déclencheur `shade_usage_ledger_no_change` qui refuse UPDATE / DELETE, source
+de vérité du solde = `SUM(credits_micros)`) : `id` BIGSERIAL, `guild_id`,
+`kind` (`topup` / `refund` / `adjustment` par le backend, `debit` par le bot),
+`credits_micros` signé, `provider_cost_micros`, `turn_id`, `model`,
+`tokens_in`, `tokens_out`, `usage` JSONB (crédits par usage), `external_id`
+UNIQUE (id de paiement, idempotence), `payer_user_id`, `created_at` ; index
+`(guild_id, created_at)`. Méthodes : `get_account`, `active_guilds`,
+`set_reference_balance`, `append_debit`, `append_topup` (ON CONFLICT DO
+NOTHING), `totals` (solde, débits du jour / mois UTC), `per_day`, `per_usage`,
+`average_debit`. Contrat : `docs/integration/SHADES_CREDITS.md`.
+
 **`guild_ai_keys`** — clés API des serveurs (PLAN §14.3, P2-18),
 `db/repositories/guild_ai_keys.py` (`GuildAIKeysRepository`, `bot.db.ai_keys`,
 construit au premier accès) : `guild_id` PK (une clé par serveur),

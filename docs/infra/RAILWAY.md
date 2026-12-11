@@ -322,6 +322,10 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   À ne jamais changer sans migration : les clés déjà enregistrées ne se
   déchiffreraient plus (les serveurs repassent alors sur Moddy et doivent
   ressaisir leur clé). Voir [API_GATEWAY.md](API_GATEWAY.md) § Server API keys.
+- `SHADES_CREDITS_ENABLED` (Shades P2-19, **désactivé par défaut**) et
+  `SHADES_CREDITS_RATE` (crédits par micro-dollar fournisseur, décimal positif :
+  le tarif public, **décision produit en attente**). Sans les deux, aucun
+  crédit n'est débité. Voir [SHADES_CREDITS.md](../integration/SHADES_CREDITS.md).
 - `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
   limites locales du modèle de modération ; gratuité et limites réelles **non
   vérifiées**.

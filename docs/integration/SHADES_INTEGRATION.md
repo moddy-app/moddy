@@ -609,6 +609,14 @@ The key must never transit through Redis, a log or a stored notification.
 **Rights**: the server **owner** only (entry, removal, options); Manage Server
 to look at the screen.
 
+## 4 quinquies. Pay-as-you-go credits (P2-19)
+
+Bot side built, switched off (`SHADES_CREDITS_ENABLED`, `SHADES_CREDITS_RATE`).
+Tables `guild_credit_accounts` / `shade_usage_ledger`, events and who writes
+what: [SHADES_CREDITS.md](SHADES_CREDITS.md). No key in
+`guilds.data.modules.shades`: the money settings live in the account row,
+written by the backend.
+
 ## 5. Coming next
 
 | Session | Adds |

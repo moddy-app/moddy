@@ -578,6 +578,14 @@ class ModdyBot(ModdyFrameworkBot):
             await invalidate_cache(self, user_id)
             await self.invoices.handle(data)
 
+        elif event_type in ("shades_credits_topup", "shades_credits_account"):
+            # Shades P2-19: the backend recorded a credit top-up / changed an
+            # account (docs/integration/SHADES_CREDITS.md). Off by default.
+            if os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+                    "1", "true", "yes", "on"):
+                from shades import credits
+                await credits.handle_event(self, data)
+
         else:
             logger.debug(f"[SubPubSub] Unknown subscription event type: {event_type}")
 

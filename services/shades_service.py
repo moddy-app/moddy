@@ -375,6 +375,12 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
         decision["outcome"] = "own_key_paused"
         return
     tier = await _tier(llm, perceived.guild_id)
+    free_tier = tier
+    if tier is not None and tier > 1 and _credits_on():
+        # P2-19: credits the server bought may lift its degraded free tier
+        # (a hint for the gate; the turn reserves below or stays free).
+        from shades import credits
+        tier = await credits.paid_tier(redis, perceived.guild_id, tier) or tier
     ring = await perception.recent(redis, perceived.channel_id)
     bot_id = _bot_id(bot)
     with telemetry.get().span("task", "gate", tier=tier) as span:
@@ -411,13 +417,43 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
     quota = await _reserve_quota(bot, redis, perceived)
     if quota is not None:
         decision["quota"] = quota.record()
+    paid, meter_token = None, None
     try:
+        if tier != free_tier:
+            # P2-19: free first, then credits — reserve the turn's worst case.
+            from shades import credits
+            from gateway.clients.llm import CREDIT_METER
+            paid = await credits.reserve_turn(bot, redis, llm, perceived.guild_id, free_tier,
+                                              turn_id=decision.get("trace_id"))
+            if paid is None:
+                tier = free_tier   # back to the free behaviour, never a hard stop
+                if free_tier is not None and free_tier >= 5:
+                    decision["outcome"] = "gate_pause"
+                    return
+            else:
+                tier = paid.tier
+                decision["credits"] = paid.record()
+                meter_token = CREDIT_METER.set(paid.meter)
         await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
                          verdict, decision, checked, observed, quota=quota)
     finally:
+        if meter_token is not None:
+            from gateway.clients.llm import CREDIT_METER
+            CREDIT_METER.reset(meter_token)
+        if paid is not None:
+            from shades import credits
+            decision["credits"]["charged"] = await credits.settle(bot, redis, paid)
         if quota is not None:
             from shades import quotas
             await quotas.settle(redis, quota, decision.get("outcome"))
+
+
+def _credits_on() -> bool:
+    """P2-19 switch, read without importing ``shades/credits.py`` (RAM)."""
+    import os
+
+    return os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+        "1", "true", "yes", "on")
 
 
 async def _reserve_quota(bot, redis, perceived):

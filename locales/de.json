@@ -4889,7 +4889,8 @@
               }
             }
           },
-          "own_key_button": "Eigener API-Schlüssel"
+          "own_key_button": "Eigener API-Schlüssel",
+          "credits_button": "Guthaben"
         },
         "own_key": {
           "title": "API-Schlüssel des Servers",
@@ -4954,6 +4955,36 @@
             "unavailable": "Der Schlüssel konnte gerade nicht geprüft werden. Nichts wurde gespeichert, versuche es später erneut.",
             "save_first": "Speichere die Shades-Konfiguration einmal, bevor du einen Schlüssel einträgst.",
             "invalid_own_key": "Diese Einstellungen sind ungültig."
+          }
+        },
+        "credits": {
+          "title": "Nutzungsbasiertes Guthaben",
+          "description": "Das Prepaid-Guthaben des Servers, nach dem kostenlosen (oder Premium-) Budget zum tatsächlichen Preis abgerechnet. Der Zahler verwaltet Guthaben, Limits und Qualitätsstufe im Dashboard.",
+          "unavailable": "Das Guthaben ist gerade nicht verfügbar.",
+          "none": "Dieser Server hat kein Guthabenkonto.",
+          "suspended": "Das Guthabenkonto ist gesperrt: Die Shade bleibt auf der kostenlosen Stufe.",
+          "balance": "**Guthaben:** `{value}` Credits",
+          "quality": "**Qualitätsstufe:** `{value}`",
+          "quality_values": {
+            "economy": "sparsam",
+            "balanced": "ausgewogen",
+            "maximum": "maximal"
+          },
+          "cap_day": "**Heute:** `{spent}` / `{cap}`",
+          "cap_month": "**Diesen Monat:** `{spent}` / `{cap}`",
+          "no_cap": "kein Limit",
+          "payer": "**Zahler:** {user}",
+          "average": "**Durchschnittskosten pro Austausch (30 Tage):** `{value}`",
+          "empty": "Noch nichts.",
+          "per_day_title": "Letzte 7 Tage",
+          "per_day_line": "`{day}`: `{value}` Credits, `{turns}` Austausche",
+          "per_usage_title": "Nach Nutzung (30 Tage)",
+          "per_usage_line": "{usage}: `{value}` Credits",
+          "usages": {
+            "conversation": "Unterhaltung und Aktionen",
+            "memory": "Gedächtnis",
+            "summary": "Zusammenfassungen",
+            "jokes": "Witze"
           }
         }
       },
@@ -8020,6 +8051,15 @@
         "then_fallback": "Die Shade nutzt wieder Moddys Gratisbudget mit seinen Nutzungsstufen. Trage einen neuen Schlüssel ein unter /config, Shades, Mitgliederkontingente, Eigener API-Schlüssel.",
         "then_pause": "Die Shade ist wie gewählt pausiert: Sie schweigt, bis ein neuer gültiger Schlüssel eingetragen wird unter /config, Shades, Mitgliederkontingente, Eigener API-Schlüssel.",
         "footer": "Von einem Schlüssel werden nur die letzten 4 Zeichen angezeigt. Moddy fragt dich nie per Privatnachricht nach deinem Schlüssel."
+      }
+    },
+    "credits": {
+      "alert": {
+        "title": "Shades-Guthaben von {guild}",
+        "cap_day": "Der Server hat {pct} % seines Tageslimits verbraucht. Bei 100 % kehrt die Shade bis morgen zur kostenlosen Stufe zurück.",
+        "cap_month": "Der Server hat {pct} % seines Monatslimits verbraucht. Bei 100 % kehrt die Shade bis zum nächsten Monat zur kostenlosen Stufe zurück.",
+        "low": "Das Guthaben des Servers ist niedrig. Ist es leer, kehrt die Shade zur kostenlosen Stufe zurück, ohne anzuhalten.",
+        "footer": "Du erhältst diese Nachricht, weil du der Zahler des Guthabens dieses Servers bist."
       }
     }
   },
