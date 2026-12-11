@@ -124,9 +124,29 @@ class ShadesModule(ModuleBase):
                     and str(deployment.get("shade_id")) == settings.shade_id):
                 return False, t("modules.shades.errors.invalid_shade", locale=locale)
 
+        initiative_settings = None
+        if any(config_data.get(k) is not None for k in ("initiative", "staff_channel", "ask_role")):
+            # P2-10 keys, validated only when present (the module is imported then).
+            from shades import initiative
+            try:
+                initiative_settings = initiative.parse(config_data)
+            except initiative.SettingsError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale, **exc.params)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None
+        if initiative_settings is not None:
+            ids = list(initiative_settings.channels) + (
+                [initiative_settings.staff_channel_id] if initiative_settings.staff_channel_id
+                else [])
+            for channel_id in ids:
+                if guild.get_channel_or_thread(channel_id) is None:
+                    return False, t("modules.shades.errors.channel_not_found", locale=locale,
+                                    channel=f"<#{channel_id}>")
+            role_id = initiative_settings.ask_role_id
+            if role_id is not None and (guild.get_role(role_id) is None or role_id == guild.id):
+                return False, t("modules.shades.errors.role_not_found", locale=locale)
         for name in ("ignored", "blind", "confidential"):
             for channel_id in getattr(settings.channels, name):
                 if guild.get_channel_or_thread(channel_id) is None:

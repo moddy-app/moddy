@@ -157,6 +157,9 @@ _ALL: Tuple[Metric, ...] = (
            doc="The local linter asked for one regeneration."),
     Metric("shades.observed", dimensions=("would",),
            doc="Observation mode: what the shade would have done (no content)."),
+    Metric("shades.initiatives", dimensions=("step",),
+           doc="Initiatives (P2-10): where the funnel stopped (quiet_hours, busy, cooldown, "
+               "score_low, budget…), 'evaluated' per model call, 'kind_<kind>' per act."),
     # -- The bot's own footprint ------------------------------------------- #
     Metric("guild.join", scope=SCOPE_GLOBAL, dimensions=("source",), raw=False,
            doc="Moddy was added to a server. guild_events keeps the per-server row."),

@@ -152,6 +152,12 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:mem:emb:{sha256[:32]}` | Bot (`shades/memory/store.py`, P2-06) | Memory embedding cache (base64 float32), TTL 1 h. Fingerprint of the text only, no content stored as key |
 | `shades:mood:{shade_id}:{guild_id}` | Bot (`shades/personality/mood.py`, P2-08) | Light mood of a shade on a server: JSON `{"energy", "mood", "at"}`, both in `[-1, 1]`, decays to neutral (half-life 3 h), TTL 24 h. Written only when a turn carried a signal (busy, laughter, thanks, hostile); Redis down = neutral |
 | `shades:guild_shade:{guild_id}` | Bot (`shades/custom/resolve.py`, P2-09) | The server's shade (custom sheet or Moddy) + its stricter rules, JSON schema 1, TTL 1 day, refreshed after 1 h, rebuilt on every change; read on the wake path instead of SQL (process LRU 60 s in front) |
+| `shades:init:cd:c:{channel_id}` / `shades:init:cd:g:{guild_id}` | Bot (`shades/initiative.py`, P2-10) | Initiative cooldowns per channel / per server (intensity: 20 min – 4 h / 5 min – 1 h), `SET NX` claimed when an initiative is taken |
+| `shades:init:eval:{channel_id}`, `shades:init:evals:{guild_id}:{YYYYMMDD}` | Bot (P2-10) | One `gate_initiative` evaluation per channel per 2–15 min; daily evaluations per server (26 h) |
+| `shades:init:seen:{guild_id}:{user_id}` | Bot (P2-10) | A member's last message time (epoch s), **only on servers with initiatives on**, TTL 90 days: the "back after a long absence" kind |
+| `shades:init:revive:{channel_id}` | Bot (P2-10) | "Revive a dead channel" at most once a day per channel |
+| `quota:guild:{guild_id}:shades_initiative:{YYYYMMDD}` | Bot (P2-10) | Initiative daily budget, same key as the gateway quota manager (`QuotaTarget.guild(gid, "shades_initiative")`), 48 h; capped by the intensity |
+| `shades:staff:rate:{guild_id}:{hour}`, `shades:staff:topic:{guild_id}:{sha16}[:n]`, `shades:staff:mention:{guild_id}`, `shades:staff:msg:{message_id}` | Bot (`shades/staff_channel.py`, P2-10) | Staff channel: 4 messages / hour, topic grouping 30 min (+ folded count), role mention once per 6 h, the shade's staff message ids (7 days) |
 | `shades:sheet_refusals:{user_id}` | Bot (`shades/custom/review.py`, P2-09) | Refused shade sheets / rules / avatars by a member, counter, TTL 24 h; 3+ = warning log |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 

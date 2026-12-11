@@ -278,7 +278,7 @@ session (avec le lien vers le compte rendu).
 | [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-07-recherche-messages.md) |
 | [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | faite (code) — **`--live` à faire par l'équipe** | [2026-12-10](../../sessions/2026-12-10_shades-P2-08-personnalite-complete.md) |
 | [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-09-shades-personnalisees.md) |
-| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | à faire | |
+| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | faite (code) — **l'équipe doit mesurer sur un serveur de test** (quelques interventions utiles par jour en `discrete`, coût réel, seuils) | [2026-12-11](../../sessions/2026-12-11_shades-P2-10-initiatives-salon-staff.md) |
 | [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | à faire | |
 | [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | à faire | |
 | [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | à faire | |

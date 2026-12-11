@@ -4552,6 +4552,74 @@
           "retried": "A identidade foi reaplicada.",
           "rules_saved": "As regras foram salvas.",
           "deleted": "A shade foi excluída."
+        },
+        "initiative": {
+          "button": "Iniciativas e canal da staff",
+          "title": "Iniciativas e canal da staff",
+          "description": "A shade pode falar por conta própria quando realmente tem algo a acrescentar, e conversar com a staff em um canal dedicado. Desativado por padrão. Chamada pelo nome, ela sempre responde.",
+          "save_first": "Salve primeiro a configuração do Shades.",
+          "saved": "Salvo.",
+          "intensity": {
+            "section_title": "Intensidade das iniciativas",
+            "section_description": "Quanto mais falante, menor o limite de motivação e maior o orçamento diário.",
+            "values": {
+              "off": {
+                "label": "Desativadas",
+                "description": "Ela só fala quando é chamada."
+              },
+              "discrete": {
+                "label": "Discreta",
+                "description": "Algumas por dia, só quando claramente vale a pena."
+              },
+              "normal": {
+                "label": "Normal",
+                "description": "Ela entra nas conversas com mais frequência."
+              },
+              "chatty": {
+                "label": "Falante",
+                "description": "Ela participa à vontade, com um orçamento maior."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Canais das iniciativas",
+            "section_description": "Nenhum canal escolhido = todos os canais que ela lê, exceto os confidenciais e o canal da staff.",
+            "placeholder": "Todos os canais"
+          },
+          "revive": {
+            "section_title": "Reanimar um canal parado",
+            "section_description": "Só nos canais escolhidos acima, no máximo uma vez por dia por canal.",
+            "values": {
+              "off": "Não",
+              "on": "Sim"
+            }
+          },
+          "quiet": {
+            "section_title": "Horário silencioso",
+            "section_description": "Durante esse horário ela nunca fala por conta própria; chamada, ela responde mesmo assim.",
+            "none": "Sem horário silencioso.",
+            "current": "De `{start}` a `{end}` (`{tz}`).",
+            "button": "Definir horário silencioso",
+            "modal_title": "Horário silencioso",
+            "fields": {
+              "start": "Início",
+              "start_description": "HH:MM. Deixe início e fim vazios para remover o horário silencioso.",
+              "end": "Fim",
+              "end_description": "HH:MM, pode ser no dia seguinte (23:00 → 08:00).",
+              "tz": "Fuso horário do servidor",
+              "tz_description": "Por exemplo America/Sao_Paulo (UTC se vazio)."
+            }
+          },
+          "staff": {
+            "section_title": "Canal da staff da shade",
+            "section_description": "Lá ela faz perguntas, sinaliza problemas e envia os pedidos de autorização. Poucas mensagens por hora no máximo; ela só relata o que os leitores do canal já podem ler.",
+            "placeholder": "Nenhum canal da staff"
+          },
+          "role": {
+            "section_title": "Cargo a chamar",
+            "section_description": "Mencionado só para o que é urgente, no máximo uma vez a cada 6 horas.",
+            "placeholder": "Nenhum cargo"
+          }
         }
       },
       "errors": {
@@ -4573,7 +4641,10 @@
         "invalid_action_id": "Identificador de ação inválido.",
         "too_many_actions": "Ações demais na lista (no máximo {max}).",
         "invalid_pins": "Configuração de fixação inválida (entre 1 e {max} por canal e por dia).",
-        "invalid_memory": "As configurações de memória são inválidas."
+        "invalid_memory": "As configurações de memória são inválidas.",
+        "invalid_initiative": "As configurações das iniciativas são inválidas.",
+        "invalid_quiet_hours": "Horário silencioso inválido: início e fim no formato `HH:MM`, diferentes.",
+        "invalid_timezone": "Fuso horário desconhecido (exemplo: `America/Sao_Paulo`)."
       },
       "shade": {
         "errors": {
@@ -7526,6 +7597,9 @@
         "title": "Suas notas",
         "body": "`{count}` nota(s), no arquivo anexo."
       }
+    },
+    "staff": {
+      "dispute": "O clima está esquentando em {channel}, querem dar uma olhada? {link}"
     }
   },
   "actions": {
@@ -7652,7 +7726,12 @@
       "search_index_pending": "O Discord ainda está preparando o índice de pesquisa deste servidor, tente de novo daqui a pouco.",
       "search_forbidden": "O Discord não me deixa pesquisar neste servidor.",
       "search_failed": "A pesquisa não deu certo, tente de novo em um instante.",
-      "search_unavailable": "A pesquisa não está disponível agora."
+      "search_unavailable": "A pesquisa não está disponível agora.",
+      "staff_no_channel": "Nenhum canal da staff está configurado para a shade (ou ela não pode escrever nele).",
+      "staff_confidential": "O canal da staff não pode receber o que é dito aqui: nem todos os seus leitores veem este canal.",
+      "staff_rate_limited": "Mensagens suficientes para a staff por enquanto: tente mais tarde.",
+      "staff_cannot_send": "O Moddy não pode escrever no canal da staff.",
+      "staff_failed": "Não foi possível enviar a mensagem para a staff."
     },
     "slash": {
       "done": "Feito",
@@ -7667,6 +7746,9 @@
       },
       "block_user": {
         "description": "Parar de responder por um tempo o membro com quem a shade fala, só quando o código do Moddy já vê um ataque sério nas próprias mensagens dele."
+      },
+      "tell_staff": {
+        "description": "Escrever para a staff no canal da staff da shade: fazer uma pergunta ou tirar uma dúvida, sinalizar um problema (permissão faltando, módulo mal configurado, um membro em dificuldade), relatar uma ação importante. Uma ou duas frases curtas; \"urgente\" só se não puder esperar."
       }
     },
     "privacy": {

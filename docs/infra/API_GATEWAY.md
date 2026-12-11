@@ -500,7 +500,7 @@ budget.
 from gateway.llm import LLMRequest, LLMMessage, ToolSpec
 
 resp = await bot.gateway.llm.complete(LLMRequest(
-    role="turn",                       # gate | turn | summary | judge | memory_extract
+    role="turn",                       # gate | turn | summary | judge | memory_extract | gate_initiative
     messages=[LLMMessage(role="system", content=prefix),
               LLMMessage(role="user", content=text)],
     tools=[ToolSpec(name="react", description="…", parameters={...})],  # JSON Schema
@@ -554,6 +554,12 @@ entry for every tier.
   (`shades/memory/extract.py`). The memory embeddings do not go through the
   LLM layer: `bot.gateway.ai.embed(model="text-embedding-3-small",
   call_type="shades.memory_embed")`, cached 1 h in Redis by text fingerprint.
+- **`gate_initiative`** (Shades P2-10): the initiative evaluation (hidden
+  thought + motivation score 1-5 + kind, JSON, 160 output tokens), small
+  model, `user_id=None`. Its calls are bounded by the evaluation cooldowns
+  of `shades/initiative.py`; the initiatives themselves by the daily budget
+  `QuotaTarget.guild(gid, "shades_initiative")` (a `quota_overrides` /
+  `quota_limits` row can only lower the intensity's cap).
 - **Safety roles** (`moderation`, `judge`) must use the same model at every
   tier — a catalogue that degrades them is refused. They also skip the tier
   lookup at call time.

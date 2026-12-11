@@ -4552,6 +4552,74 @@
           "retried": "La identidad se ha vuelto a aplicar.",
           "rules_saved": "Las reglas están guardadas.",
           "deleted": "La shade está eliminada."
+        },
+        "initiative": {
+          "button": "Iniciativas y canal del staff",
+          "title": "Iniciativas y canal del staff",
+          "description": "La shade puede hablar por iniciativa propia cuando de verdad tiene algo que aportar, y hablar con el staff en un canal dedicado. Desactivado por defecto. Si la llaman por su nombre, siempre responde.",
+          "save_first": "Guarda primero la configuración de Shades.",
+          "saved": "Guardado.",
+          "intensity": {
+            "section_title": "Intensidad de las iniciativas",
+            "section_description": "Cuanto más charlatana, más bajo el umbral de motivación y más alto el presupuesto diario.",
+            "values": {
+              "off": {
+                "label": "Desactivadas",
+                "description": "Solo habla cuando la llaman."
+              },
+              "discrete": {
+                "label": "Discreta",
+                "description": "Unas pocas al día, solo si claramente vale la pena."
+              },
+              "normal": {
+                "label": "Normal",
+                "description": "Se une más a menudo a las conversaciones."
+              },
+              "chatty": {
+                "label": "Charlatana",
+                "description": "Interviene con gusto, con un presupuesto mayor."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Canales de las iniciativas",
+            "section_description": "Ningún canal elegido = todos los canales que lee, salvo los confidenciales y el canal del staff.",
+            "placeholder": "Todos los canales"
+          },
+          "revive": {
+            "section_title": "Reanimar un canal muerto",
+            "section_description": "Solo en los canales elegidos arriba, como mucho una vez al día por canal.",
+            "values": {
+              "off": "No",
+              "on": "Sí"
+            }
+          },
+          "quiet": {
+            "section_title": "Horas tranquilas",
+            "section_description": "Durante estas horas nunca habla por iniciativa propia; si la llaman, responde igual.",
+            "none": "Sin horas tranquilas.",
+            "current": "De `{start}` a `{end}` (`{tz}`).",
+            "button": "Ajustar las horas tranquilas",
+            "modal_title": "Horas tranquilas",
+            "fields": {
+              "start": "Inicio",
+              "start_description": "HH:MM. Deja inicio y fin vacíos para quitar las horas tranquilas.",
+              "end": "Fin",
+              "end_description": "HH:MM, puede ser al día siguiente (23:00 → 08:00).",
+              "tz": "Zona horaria del servidor",
+              "tz_description": "Por ejemplo Europe/Madrid (UTC si está vacío)."
+            }
+          },
+          "staff": {
+            "section_title": "Canal del staff de la shade",
+            "section_description": "Allí hace sus preguntas, señala los problemas y envía las solicitudes de autorización. Pocos mensajes por hora como máximo; solo informa de lo que sus lectores ya pueden leer.",
+            "placeholder": "Ningún canal del staff"
+          },
+          "role": {
+            "section_title": "Rol a avisar",
+            "section_description": "Mencionado solo para lo urgente, como mucho una vez cada 6 horas.",
+            "placeholder": "Ningún rol"
+          }
         }
       },
       "errors": {
@@ -4573,7 +4641,10 @@
         "invalid_action_id": "Identificador de acción no válido.",
         "too_many_actions": "Demasiadas acciones en la lista (máximo {max}).",
         "invalid_pins": "Ajuste de fijado inválido (entre 1 y {max} por canal y día).",
-        "invalid_memory": "Los ajustes de memoria no son válidos."
+        "invalid_memory": "Los ajustes de memoria no son válidos.",
+        "invalid_initiative": "Los ajustes de las iniciativas no son válidos.",
+        "invalid_quiet_hours": "Horas tranquilas no válidas: inicio y fin en formato `HH:MM`, distintos.",
+        "invalid_timezone": "Zona horaria desconocida (ejemplo: `Europe/Madrid`)."
       },
       "shade": {
         "errors": {
@@ -7526,6 +7597,9 @@
         "title": "Tus notas",
         "body": "`{count}` nota(s), en el archivo adjunto."
       }
+    },
+    "staff": {
+      "dispute": "Se está calentando un poco el ambiente en {channel}, ¿le echáis un vistazo? {link}"
     }
   },
   "actions": {
@@ -7652,7 +7726,12 @@
       "search_index_pending": "Discord todavía está preparando el índice de búsqueda de este servidor, vuelve a intentarlo dentro de un rato.",
       "search_forbidden": "Discord no me deja buscar en este servidor.",
       "search_failed": "La búsqueda no ha funcionado, vuelve a intentarlo en un momento.",
-      "search_unavailable": "La búsqueda no está disponible ahora mismo."
+      "search_unavailable": "La búsqueda no está disponible ahora mismo.",
+      "staff_no_channel": "No hay ningún canal del staff configurado para la shade (o no puede escribir en él).",
+      "staff_confidential": "El canal del staff no puede recibir lo que se dice aquí: no todos sus lectores ven este canal.",
+      "staff_rate_limited": "Suficientes mensajes al staff por ahora: inténtalo más tarde.",
+      "staff_cannot_send": "Moddy no puede escribir en el canal del staff.",
+      "staff_failed": "No se pudo enviar el mensaje al staff."
     },
     "slash": {
       "done": "Hecho",
@@ -7667,6 +7746,9 @@
       },
       "block_user": {
         "description": "Dejar de responder un tiempo al miembro con quien habla la shade, solo cuando el código de Moddy ya ve un ataque serio en sus propios mensajes."
+      },
+      "tell_staff": {
+        "description": "Escribir al staff en el canal del staff de la shade: hacer una pregunta o plantear una duda, señalar un problema (permiso faltante, módulo mal configurado, un miembro en apuros), informar de una acción importante. Una o dos frases cortas; «urgente» solo si no puede esperar."
       }
     },
     "privacy": {

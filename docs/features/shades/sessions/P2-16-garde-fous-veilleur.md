@@ -192,3 +192,21 @@ membre (`shades:sheet_refusals:{user_id}`, 24 h) et journalise une série à
 partir de 3 (`logger.warning`, « refused shade sheets »). Le signalement à
 l'équipe (§8 « série de refus → journal ») est à brancher ici. Les codes de
 refus sont dans `review.refusal_codes()`.
+
+## 15. Précisions (ajoutées par P2-10)
+
+- Le salon staff existe : `shades/staff_channel.py` (importé à l'usage).
+  `await staff_channel.report(bot, guild, *, text, topic, source=None, urgent=False) -> Posted(ok, status, message_id, mentioned)`,
+  `status` ∈ `sent | grouped | rate_limited | no_channel | confidential | cannot_send | failed`.
+  Garde-fous dans le code : ≤ 400 caractères, 4 messages / heure / serveur
+  (`shades:staff:rate:*`), même `topic` regroupé 30 min, le rôle `ask_role`
+  mentionné seulement si `urgent=True` et au plus une fois par 6 h
+  (`shades:staff:mention:*`), refus si un lecteur du salon staff ne peut pas
+  lire `source` (`staff_channel.may_carry`). Une tentative de manipulation
+  sérieuse ou une détresse (signalements du veilleur) peut passer par là
+  avec `urgent=True` ; texte écrit par le code (i18n `shades.staff.*`, langue
+  du serveur), jamais une citation du membre.
+- La shade signale déjà d'elle-même une dispute (initiative `dispute`, i18n
+  `shades.staff.dispute`) et peut écrire au staff pendant un tour
+  (`shades.tell_staff`). Pas de signalement à l'équipe Moddy ici : ça reste
+  P2-16.

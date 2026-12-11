@@ -4551,6 +4551,74 @@
           "retried": "L'identité a été réappliquée.",
           "rules_saved": "Les règles sont enregistrées.",
           "deleted": "La shade est supprimée."
+        },
+        "initiative": {
+          "button": "Initiatives et salon staff",
+          "title": "Initiatives et salon staff",
+          "description": "La shade peut prendre la parole d'elle-même quand elle a vraiment quelque chose à apporter, et parler au staff dans un salon dédié. Désactivé par défaut. Appelée par son nom, elle répond toujours.",
+          "save_first": "Enregistre d'abord la configuration de Shades.",
+          "saved": "Enregistré.",
+          "intensity": {
+            "section_title": "Intensité des initiatives",
+            "section_description": "Plus c'est bavard, plus le seuil de motivation est bas et le budget quotidien élevé.",
+            "values": {
+              "off": {
+                "label": "Désactivées",
+                "description": "Elle ne parle que quand on l'appelle."
+              },
+              "discrete": {
+                "label": "Discrète",
+                "description": "Quelques interventions par jour, seulement si c'est clairement utile."
+              },
+              "normal": {
+                "label": "Normale",
+                "description": "Elle se joint plus souvent aux conversations."
+              },
+              "chatty": {
+                "label": "Bavarde",
+                "description": "Elle intervient volontiers, avec un budget plus large."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Salons des initiatives",
+            "section_description": "Aucun salon choisi = tous les salons qu'elle lit, sauf les salons confidentiels et le salon staff.",
+            "placeholder": "Tous les salons"
+          },
+          "revive": {
+            "section_title": "Relancer un salon mort",
+            "section_description": "Seulement dans les salons choisis ci-dessus, au plus une fois par jour et par salon.",
+            "values": {
+              "off": "Non",
+              "on": "Oui"
+            }
+          },
+          "quiet": {
+            "section_title": "Heures calmes",
+            "section_description": "Pendant ces heures, elle ne prend jamais la parole d'elle-même ; appelée, elle répond quand même.",
+            "none": "Aucune heure calme.",
+            "current": "De `{start}` à `{end}` (`{tz}`).",
+            "button": "Régler les heures calmes",
+            "modal_title": "Heures calmes",
+            "fields": {
+              "start": "Début",
+              "start_description": "HH:MM. Laisser début et fin vides pour retirer les heures calmes.",
+              "end": "Fin",
+              "end_description": "HH:MM, peut être le lendemain (23:00 → 08:00).",
+              "tz": "Fuseau horaire du serveur",
+              "tz_description": "Par exemple Europe/Paris (UTC si vide)."
+            }
+          },
+          "staff": {
+            "section_title": "Salon staff de la shade",
+            "section_description": "Elle y pose ses questions, y signale les problèmes et y envoie les demandes d'autorisation. Quelques messages par heure au plus ; elle n'y rapporte que ce que son public peut déjà lire.",
+            "placeholder": "Aucun salon staff"
+          },
+          "role": {
+            "section_title": "Rôle à solliciter",
+            "section_description": "Mentionné seulement pour ce qui est urgent, au plus une fois toutes les 6 heures.",
+            "placeholder": "Aucun rôle"
+          }
         }
       },
       "errors": {
@@ -4572,7 +4640,10 @@
         "invalid_action_id": "Identifiant d'action invalide.",
         "too_many_actions": "Trop d'actions dans la liste (maximum {max}).",
         "invalid_pins": "Réglage d'épinglage invalide (entre 1 et {max} par salon et par jour).",
-        "invalid_memory": "Les réglages de mémoire sont invalides."
+        "invalid_memory": "Les réglages de mémoire sont invalides.",
+        "invalid_initiative": "Les réglages des initiatives sont invalides.",
+        "invalid_quiet_hours": "Heures calmes invalides : début et fin au format `HH:MM`, différents.",
+        "invalid_timezone": "Fuseau horaire inconnu (exemple : `Europe/Paris`)."
       },
       "shade": {
         "errors": {
@@ -7611,6 +7682,9 @@
         "title": "Tes notes",
         "body": "`{count}` note(s), dans le fichier joint."
       }
+    },
+    "staff": {
+      "dispute": "Ça chauffe un peu dans {channel}, vous voulez jeter un œil ? {link}"
     }
   },
   "actions": {
@@ -7737,7 +7811,12 @@
       "search_index_pending": "Discord prépare encore l'index de recherche de ce serveur, réessaie dans un moment.",
       "search_forbidden": "Discord ne me laisse pas chercher dans ce serveur.",
       "search_failed": "La recherche n'a pas abouti, réessaie dans un instant.",
-      "search_unavailable": "La recherche n'est pas disponible pour le moment."
+      "search_unavailable": "La recherche n'est pas disponible pour le moment.",
+      "staff_no_channel": "Aucun salon staff n'est configuré pour la shade (ou elle ne peut pas y écrire).",
+      "staff_confidential": "Le salon staff ne doit pas recevoir ce qui se dit ici : tout son public ne voit pas ce salon.",
+      "staff_rate_limited": "Assez de messages au staff pour l'instant : réessayer plus tard.",
+      "staff_cannot_send": "Moddy ne peut pas écrire dans le salon staff.",
+      "staff_failed": "Le message au staff n'a pas pu être envoyé."
     },
     "slash": {
       "done": "C'est fait",
@@ -7752,6 +7831,9 @@
       },
       "block_user": {
         "description": "Ne plus répondre pendant un moment au membre avec qui la shade parle, seulement quand le code de Moddy voit déjà une attaque sérieuse dans ses propres messages."
+      },
+      "tell_staff": {
+        "description": "Écrire au staff dans le salon staff de la shade : poser une question ou un doute, signaler un problème (permission manquante, module mal réglé, membre en détresse), rendre compte d'une action importante. Une ou deux phrases courtes ; « urgent » seulement si ça ne peut pas attendre."
       }
     },
     "privacy": {

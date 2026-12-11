@@ -57,6 +57,15 @@
         "fallback": null, "unverified": true
       }
     },
+    "gate_initiative": {
+      "*": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 200,
+        "supports": {"tools": false, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
     "memory_extract": {
       "*": {
         "provider": "openai", "model": "gpt-5.6-luna",

@@ -81,3 +81,10 @@ interrupteur `on_own`, pause automatique.
 ## 9. Passation
 
 Événements les plus demandés, à ajouter ou non à la liste blanche.
+
+## 10. Précisions (ajoutées par P2-10)
+
+- Un tour **sans demandeur** se lance comme une initiative : `services/shades_initiative.py::_speak` montre comment appeler `services/shades_service._full_turn(..., initiative=Evaluation)` sous le verrou de tour (`conv.turn`). Avec `initiative=` : `Actor(surface="shade", user_id=None)` (`ctx.initiative`), outils limités aux `READ` + `shades.block_user` (`shades_service._initiative_tools` / `INITIATIVE_WRITES`), pas de mémoire, pas de réponse privée, ni phrase d'erreur ni refus, `shade_turns.kind = "initiative"`. La note de code passée au prompt vient de `shades.initiative.note_for(evaluation)` (`Evaluation(thought, score, kind, emoji)`) : écrire sa propre note si le réveil a son texte.
+- Les **heures calmes** (`shades.initiative.in_quiet_hours(settings.quiet_hours, now)`, `initiative.from_config(cfg)`) ne concernent que les initiatives non planifiées ; à trancher ici si un réveil programmé les respecte (le plan dit : initiatives seulement).
+- Le budget `QuotaTarget.guild(gid, "shades_initiative")` (clé `quota:guild:{gid}:shades_initiative:{jour}`) est celui des initiatives spontanées : ne pas le consommer pour un réveil demandé par un membre (il a son propre mécanisme).
+- Salon staff : `shades.staff_channel.report(bot, guild, text=, topic=, source=, urgent=)` (jamais de mention hors `urgent`, 4 par heure, regroupement par `topic`).

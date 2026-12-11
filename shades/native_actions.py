@@ -33,7 +33,7 @@ import discord
 from pydantic import BaseModel, Field
 
 from actions.registry import action
-from actions.spec import ActionContext, ActionResult, NoParams, Risk
+from actions.spec import ActionContext, ActionResult, LazyParams, NoParams, Risk
 
 logger = logging.getLogger("moddy.shades.native_actions")
 
@@ -214,3 +214,28 @@ async def block_user(ctx: ActionContext, params: BlockParams) -> ActionResult:
         return ActionResult.refused("block_escalated")
     return ActionResult("ok", done={"level": level, "seconds": getattr(outcome, "blocked_s", None)},
                         data={"blocked": True})
+
+
+# --------------------------------------------------------------------------- #
+# shades.tell_staff (P2-10, PLAN §4.5)
+# --------------------------------------------------------------------------- #
+
+@action("shades.tell_staff", module="shades",
+        params=LazyParams("shades.staff_channel", "TellStaffParams"), risk=Risk.LOW,
+        surfaces=("shade",), keywords=("staff", "modérateur", "moderator", "admin", "modo"))
+async def tell_staff(ctx: ActionContext, params) -> ActionResult:
+    """Ask the staff, flag a problem or report an action, in the shade's staff
+    channel. Rate-limited, grouped, the role mentioned only when urgent, and
+    refused when the staff channel's readers could not read this channel."""
+    from shades import staff_channel
+
+    posted = await staff_channel.report(
+        ctx.bot, ctx.guild, text=params.message, topic=f"{params.kind}:{params.topic or ''}",
+        source=ctx.channel, urgent=params.urgent)
+    if posted.status == "grouped":   # the same topic was raised a moment ago
+        return ActionResult("ok", done={"kind": params.kind, "grouped": True},
+                            data={"posted": False, "grouped": True})
+    if not posted.ok:
+        return ActionResult.refused(f"staff_{posted.status}")
+    return ActionResult("ok", done={"kind": params.kind, "mentioned": posted.mentioned},
+                        data={"posted": True, "grouped": False})

@@ -492,6 +492,25 @@ rules (parameters, Discord query, cache key, `202`, filter, summaries) in
   the 8 s timeout = `search_failed`; no Redis or no Shades config in memory =
   `search_unavailable` (fail-closed).
 
+## Staff channel and initiatives (P2-10, PLAN §4.2, §4.5, §8.4 d)
+
+- `shades.tell_staff` (`shades/native_actions.py`, LOW, shade only, params
+  `LazyParams("shades.staff_channel", "TellStaffParams")`: `kind` ask |
+  problem | report, `message` ≤ 400, `topic`, `urgent`): a short message in
+  the shade's staff channel through `shades.staff_channel.report` (4 per
+  hour, same topic grouped 30 min → `ok` with `grouped`, the `ask_role`
+  mentioned only when `urgent` and once per 6 h). Refusal reasons:
+  `staff_no_channel`, `staff_confidential` (a staff reader could not read
+  this channel), `staff_rate_limited`, `staff_cannot_send`, `staff_failed`.
+  Not `initiative=True`: an initiative turn can never call it.
+- An initiative turn (`services/shades_initiative.py`) runs with
+  `Actor(surface="shade", user_id=None)` (`ctx.initiative`): the model is
+  offered only `READ` actions and `shades.block_user`
+  (`services/shades_service.py::INITIATIVE_WRITES`), and the Guard refuses
+  any other write (`initiative`).
+- Approval requests (not confirmations) are posted in the staff channel
+  when set and allowed (`shades/delegation.py::_destination(ctx, kind)`).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

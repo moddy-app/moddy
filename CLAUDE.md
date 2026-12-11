@@ -44,7 +44,8 @@ moddy/
 │   ├── shades.py              #   Shades listener: filters (no SQL), perception → ring buffer, wake → on_wake;
 │   │                          #   wires the gateway AI-suspension check (shades/blocks.py),
 │   │                          #   audience cache invalidation, hourly retention loop,
-│   │                          #   memory loops (extraction every minute, nightly consolidation), departures
+│   │                          #   memory loops (extraction every minute, nightly consolidation), departures,
+│   │                          #   initiative sweep every 5 min (P2-10, imports nothing unless a server has them on)
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   │                          #   + /shades memory (every member: see / delete / export their notes)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
@@ -144,6 +145,8 @@ moddy/
 │       ├── shades_blocks_config.py        # Shades: blocked members (dynamic "lift" buttons)
 │       ├── shades_memory_config.py        # Shades: memory switches, export cap, server/channel notes, purges
 │       ├── shades_shade_config.py         # Shades: server shade editor (presets, sheet / avatar / rules Modals V2, deploy)
+│       ├── shades_initiative_config.py    # Shades: initiatives (intensity, channels, revive, quiet hours Modal V2),
+│       │                                  # staff channel + role to call (P2-10)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -248,9 +251,16 @@ moddy/
 │   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
 │   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
 │   ├── delegation.py          #   Posts confirmation / approval cards (on_pending), approval by plain reply
-│   │                          #   (judge_approval), Redis shades:approval:<message id>
+│   │                          #   (judge_approval), Redis shades:approval:<message id>; approval requests go
+│   │                          #   to the staff channel when allowed (_destination, P2-10)
+│   ├── initiative.py          #   Initiatives (P2-10, lazy): settings (initiative / staff_channel / ask_role), quiet hours,
+│   │                          #   intensities → thresholds / budgets, local funnel, role gate_initiative (hidden thought +
+│   │                          #   score 1-5), daily budget QuotaTarget.guild(gid, "shades_initiative"), sweep candidates
+│   ├── staff_channel.py       #   The shade's staff channel (P2-10, lazy): report (rate limit, grouping, ask_role only when
+│   │                          #   urgent), confidentiality (may_carry), approval destination, TellStaffParams
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
-│   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user
+│   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user,
+│   │                          #   shades.tell_staff (P2-10: a short message in the staff channel)
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
@@ -500,6 +510,8 @@ moddy/
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
 │   ├── shades_service.py      #   Shades: on_wake / on_message → lock → gate → turn → send → shade_turns record
+│   ├── shades_initiative.py   #   Initiatives wired (P2-10, lazy): consider() per message, sweep() (unanswered question,
+│   │                          #   dead channel), act: reaction / staff report / full turn with no write
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -603,7 +615,9 @@ moddy/
     │                          #   personality (test_personality.py: sheet bounds, compilation, prefix, drift reminder,
     │                          #   mood, relations, full linter; test_personality_eval.py: every setting has its cases),
     │                          #   custom shades (test_custom_shades.py + custom_fakes.py: schema, checks, rights, premium,
-    │                          #   incarnation + propagation, rules, wake by name, the « Pixel » scenario)
+    │                          #   incarnation + propagation, rules, wake by name, the « Pixel » scenario),
+    │                          #   initiatives + staff channel (test_initiatives.py, P2-10: funnel steps, quiet hours,
+    │                          #   thresholds, budget, no write, react, dispute, sweep, intrusion rate, staff limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

@@ -4552,6 +4552,74 @@
           "retried": "Die Identität wurde neu angewendet.",
           "rules_saved": "Die Regeln sind gespeichert.",
           "deleted": "Die Shade ist gelöscht."
+        },
+        "initiative": {
+          "button": "Initiativen und Team-Kanal",
+          "title": "Initiativen und Team-Kanal",
+          "description": "Die Shade kann von sich aus sprechen, wenn sie wirklich etwas beizutragen hat, und in einem eigenen Kanal mit dem Team reden. Standardmäßig aus. Beim Namen gerufen, antwortet sie immer.",
+          "save_first": "Speichere zuerst die Shades-Konfiguration.",
+          "saved": "Gespeichert.",
+          "intensity": {
+            "section_title": "Intensität der Initiativen",
+            "section_description": "Je gesprächiger, desto niedriger die Motivationsschwelle und desto höher das Tagesbudget.",
+            "values": {
+              "off": {
+                "label": "Aus",
+                "description": "Sie spricht nur, wenn man sie ruft."
+              },
+              "discrete": {
+                "label": "Zurückhaltend",
+                "description": "Ein paar pro Tag, nur wenn es eindeutig lohnt."
+              },
+              "normal": {
+                "label": "Normal",
+                "description": "Sie mischt sich öfter in Gespräche ein."
+              },
+              "chatty": {
+                "label": "Gesprächig",
+                "description": "Sie mischt sich gern ein, mit größerem Budget."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Kanäle der Initiativen",
+            "section_description": "Kein Kanal gewählt = alle Kanäle, die sie liest, außer vertraulichen Kanälen und dem Team-Kanal.",
+            "placeholder": "Alle Kanäle"
+          },
+          "revive": {
+            "section_title": "Einen toten Kanal beleben",
+            "section_description": "Nur in den oben gewählten Kanälen, höchstens einmal pro Tag und Kanal.",
+            "values": {
+              "off": "Nein",
+              "on": "Ja"
+            }
+          },
+          "quiet": {
+            "section_title": "Ruhezeiten",
+            "section_description": "In diesen Stunden spricht sie nie von sich aus; gerufen antwortet sie trotzdem.",
+            "none": "Keine Ruhezeiten.",
+            "current": "Von `{start}` bis `{end}` (`{tz}`).",
+            "button": "Ruhezeiten festlegen",
+            "modal_title": "Ruhezeiten",
+            "fields": {
+              "start": "Beginn",
+              "start_description": "HH:MM. Beginn und Ende leer lassen, um die Ruhezeiten zu entfernen.",
+              "end": "Ende",
+              "end_description": "HH:MM, darf am nächsten Tag sein (23:00 → 08:00).",
+              "tz": "Zeitzone des Servers",
+              "tz_description": "Zum Beispiel Europe/Berlin (UTC, wenn leer)."
+            }
+          },
+          "staff": {
+            "section_title": "Team-Kanal der Shade",
+            "section_description": "Dort stellt sie ihre Fragen, meldet Probleme und schickt Freigabeanfragen. Höchstens ein paar Nachrichten pro Stunde; sie berichtet nur, was die Leser des Kanals schon lesen können.",
+            "placeholder": "Kein Team-Kanal"
+          },
+          "role": {
+            "section_title": "Zu rufende Rolle",
+            "section_description": "Nur bei Dringendem erwähnt, höchstens einmal alle 6 Stunden.",
+            "placeholder": "Keine Rolle"
+          }
         }
       },
       "errors": {
@@ -4573,7 +4641,10 @@
         "invalid_action_id": "Ungültige Aktions-ID.",
         "too_many_actions": "Zu viele Aktionen in der Liste (höchstens {max}).",
         "invalid_pins": "Ungültige Anheft-Einstellung (zwischen 1 und {max} pro Kanal und Tag).",
-        "invalid_memory": "Die Gedächtnis-Einstellungen sind ungültig."
+        "invalid_memory": "Die Gedächtnis-Einstellungen sind ungültig.",
+        "invalid_initiative": "Die Einstellungen der Initiativen sind ungültig.",
+        "invalid_quiet_hours": "Ungültige Ruhezeiten: Beginn und Ende im Format `HH:MM`, unterschiedlich.",
+        "invalid_timezone": "Unbekannte Zeitzone (Beispiel: `Europe/Berlin`)."
       },
       "shade": {
         "errors": {
@@ -7526,6 +7597,9 @@
         "title": "Deine Notizen",
         "body": "`{count}` Notiz(en), in der angehängten Datei."
       }
+    },
+    "staff": {
+      "dispute": "In {channel} wird es gerade etwas hitzig, wollt ihr mal reinschauen? {link}"
     }
   },
   "actions": {
@@ -7652,7 +7726,12 @@
       "search_index_pending": "Discord baut den Suchindex dieses Servers noch auf, versuch es später noch einmal.",
       "search_forbidden": "Discord lässt mich auf diesem Server nicht suchen.",
       "search_failed": "Die Suche hat nicht geklappt, versuch es gleich noch einmal.",
-      "search_unavailable": "Die Suche ist gerade nicht verfügbar."
+      "search_unavailable": "Die Suche ist gerade nicht verfügbar.",
+      "staff_no_channel": "Für die Shade ist kein Team-Kanal eingerichtet (oder sie kann dort nicht schreiben).",
+      "staff_confidential": "Der Team-Kanal darf nicht erhalten, was hier gesagt wird: nicht alle seine Leser sehen diesen Kanal.",
+      "staff_rate_limited": "Vorerst genug Nachrichten an das Team: später erneut versuchen.",
+      "staff_cannot_send": "Moddy kann nicht in den Team-Kanal schreiben.",
+      "staff_failed": "Die Nachricht an das Team konnte nicht gesendet werden."
     },
     "slash": {
       "done": "Erledigt",
@@ -7667,6 +7746,9 @@
       },
       "block_user": {
         "description": "Dem Mitglied, mit dem die Shade spricht, eine Weile nicht mehr antworten, nur wenn Moddys Code in dessen eigenen Nachrichten bereits einen ernsten Angriff sieht."
+      },
+      "tell_staff": {
+        "description": "Dem Team im Team-Kanal der Shade schreiben: eine Frage oder einen Zweifel teilen, ein Problem melden (fehlende Berechtigung, falsch eingestelltes Modul, ein Mitglied in Not), über eine wichtige Aktion berichten. Ein oder zwei kurze Sätze; „dringend“ nur, wenn es nicht warten kann."
       }
     },
     "privacy": {

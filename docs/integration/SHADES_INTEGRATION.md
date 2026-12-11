@@ -68,6 +68,16 @@ the bot like any module config (`docs/guides/MODULE_SYSTEM.md` § 3 bis).
     "channel": true,                 // channel notes written / used
     "export_cap": "same_shade"       // origin_guild | same_shade | all_shades: the widest
   },                                 //   scope a member note born here may have elsewhere
+  "initiative": {                    // P2-10: the shade speaks on its own (PLAN §4.2)
+    "enabled": false,                // OFF by default
+    "intensity": "discrete",         // off | discrete | normal | chatty
+    "channels": [],                  // channel ids (strings); max 25; [] = every channel it
+                                     //   reads, except confidential ones and the staff channel
+    "revive": false,                 // "revive a dead channel" (listed channels only)
+    "quiet_hours": null              // or {"start": "23:00", "end": "08:00", "tz": "Europe/Paris"}
+  },                                 //   initiatives only; may span midnight; tz = IANA, default UTC
+  "staff_channel": null,             // P2-10: the shade's staff channel id (string), or null
+  "ask_role": null,                  // P2-10: role mentioned for urgent matters only, or null
   "app": "…"                         // ownership key, absent = Moddy (never a mini-bot here)
 }
 ```
@@ -90,7 +100,12 @@ Rules (validated by `shades/config.py::ShadesConfig`):
   `invalid_permission`, `invalid_voice`, `channel_not_found`, `role_not_found`,
   and since P2-01 `invalid_confirmation_mode`, `invalid_action_id`,
   `too_many_actions`, `invalid_judge_threshold`, `invalid_delegation`, and
-  since P2-04 `invalid_pins`, and since P2-06 `invalid_memory`.
+  since P2-04 `invalid_pins`, and since P2-06 `invalid_memory`, and since
+  P2-10 `invalid_initiative`, `invalid_quiet_hours`, `invalid_timezone`
+  (the P2-10 keys are validated by `shades/initiative.py::parse`; the stored
+  `staff_channel` / initiative channels must exist, `ask_role` must exist
+  and is never `@everyone`). An invalid P2-10 value read at runtime means
+  initiatives **off** and no staff channel.
 - `confirmation`, `judge_threshold` and `delegation` only affect what a
   **shade** does; a moderator's own slash command is never confirmed.
   `/config` → Shades exposes `confirmation.mode`, `judge_threshold` and
@@ -257,12 +272,19 @@ P2-06 `shades:mem:extract` (sorted set of conversations to extract once
 asleep), `shades:mem:done:{conversation_id}` (turn count already extracted,
 3 days) and `shades:mem:emb:{sha256[:32]}` (embedding cache, 1 h); since P2-08
 `shades:mood:{shade_id}:{guild_id}` (light mood, JSON, 24 h); since P2-09
-`shades:guild_shade:{guild_id}` and `shades:sheet_refusals:{user_id}` (§4 ter). The ring and the conversations hold
+`shades:guild_shade:{guild_id}` and `shades:sheet_refusals:{user_id}` (§4 ter); since
+P2-10 `shades:init:*` (initiative cooldowns, evaluation cooldown and daily
+count, members' last-message time on servers with initiatives on — 90 days,
+revive marks), the initiative budget
+`quota:guild:{guild_id}:shades_initiative:{YYYYMMDD}` (same key as the
+gateway quota manager) and `shades:staff:*` (staff channel hourly rate,
+topic grouping, urgent-mention cooldown, the shade's staff message ids). The ring and the conversations hold
 message content: the backend and dashboard must never read them.
 
 ### `shade_turns` rows written by P1-05
 
-One row per **full turn** (gate refusals are not stored): `kind = "reply"`,
+One row per **full turn** (gate refusals are not stored): `kind = "reply"`
+(`"initiative"` for a turn nobody asked for, P2-10),
 `outcome` ∈ `reply | silence | blocked_output | error`, `shade_id = "moddy"`,
 `conversation_id` (or `none-{message_id}` when no conversation was started),
 versions (`prompt_version` like `moddy-s1-<sheet digest>.c<compiled hash>.p<rules hash>`

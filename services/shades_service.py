@@ -94,14 +94,30 @@ async def on_message(bot, perceived, *, now: Optional[float] = None,
     attachment = await conv.attach(getattr(bot, "redis", None), perceived, None,
                                    now=now, bot_user_id=_bot_id(bot),
                                    names=shade_for(bot, perceived.guild_id).wake_names())
-    if attachment.conversation_id is None:
-        return None
     if attachment.addressed == "no":
         # Part of the conversation, not for the shade. If a turn is running it
         # joins the next one as context.
-        await _note_pending(bot, perceived, attachment)
+        if attachment.conversation_id is not None:
+            await _note_pending(bot, perceived, attachment)
+        if _initiatives_on(bot, perceived.guild_id):
+            # P2-10: off by default; the module is imported only where they are on.
+            from services import shades_initiative
+            return await shades_initiative.consider(bot, perceived, attachment, now=now)
+        return None
+    if attachment.conversation_id is None:
         return None
     return await run_turn(bot, perceived, attachment, signal=None, sleep=sleep)
+
+
+def _initiatives_on(bot, guild_id: int) -> bool:
+    """``initiative.enabled`` in the cached config (P2-10). No import, no I/O."""
+    try:
+        from modules.shades import cached_settings
+        cfg = cached_settings(bot, guild_id)
+    except Exception:  # noqa: BLE001
+        return False
+    init = (getattr(cfg, "model_extra", None) or {}).get("initiative") if cfg else None
+    return isinstance(init, dict) and init.get("enabled") is True
 
 
 async def on_reaction(bot, *, channel_id: int, message_id: int, user_id: int) -> bool:
@@ -425,7 +441,11 @@ async def _refuse(bot, channel, me, perceived, language, blocked_now: bool) -> L
 
 
 async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision: dict, checked=None, observed=None) -> None:
+                     verdict, decision: dict, checked=None, observed=None,
+                     initiative=None) -> None:
+    """One full turn. ``initiative`` (``shades.initiative.Evaluation``, P2-10): nobody
+    asked — no requester, no write action but blocking, the current channel's
+    context only (no memory), no refusal / error phrase, no DM."""
     checked = checked or safety.SafetyVerdict(True, text=perceived.content)
     observed = observed or abuse.Signals()
     guild, channel = _channel(bot, perceived)
@@ -450,6 +470,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                              guild_id=perceived.guild_id,
                                              user_id=perceived.author_id, correlation_id=turn_id)
         span.set(allowed=request.allowed, reason=request.reason)
+    if not request.allowed and initiative is not None:
+        decision.update(outcome="initiative_refused", turn_id=turn_id, sent=[], text="")
+        return
     if not request.allowed:
         own_words = [c.text for c in current]
         language = await _language(bot, guild, own_words)
@@ -476,6 +499,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
 
     async def _attempt_once(output=None, blocked=False) -> "abuse.Outcome":
         """Classify the requester's own turn once (``shades.block_user`` may ask early)."""
+        if initiative is not None:  # nobody asked: there is no requester's turn to classify
+            return abuse.Outcome(level=None)
         if "outcome" not in attempt_box:
             signals = _signals(checked, observed, request=request, output=output)
             signals.guard_manipulation = tooling_state.guard_manipulation
@@ -512,8 +537,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             # Memory (PLAN §9, P2-06): the requester's notes and this server's /
             # channel's, scopes recomputed now, through the same confidentiality
             # filter (withheld notes never ask for a private answer).
-            memory_chunks = await _recall_memory(bot, guild, channel, perceived,
-                                                 request_text, budget.memory_tokens)
+            memory_chunks = [] if initiative is not None else await _recall_memory(
+                bot, guild, channel, perceived, request_text, budget.memory_tokens)
             if memory_chunks:
                 bundle.chunks = memory_chunks + bundle.chunks
                 bundle.tokens["memory"] = sum(context_mod.chunk_tokens(c.text)
@@ -525,8 +550,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 notes.append(safety.DISTRESS_NOTE)
             if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
                 notes.append(abuse.WEARY_NOTE)
-            if conf.withheld:
+            if conf.withheld and initiative is None:
                 notes.append(prompt_mod.PRIVATE_NOTE)
+            if initiative is not None:
+                from shades import initiative as initiative_mod
+                notes.append(initiative_mod.note_for(initiative))
             # Personality (P2-08): light mood (Redis, simple signals) and relation.
             mood_line, relation_line = await _mood_and_relation(
                 bot, redis, shade, guild, perceived, request_text, memory_chunks,
@@ -546,7 +574,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         tooling = _Tooling.build(bot, guild, channel, perceived, current=current,
                                  chunks=list(bundle.chunks) + current, read_only=read_only,
                                  request_text=request_text, turn_id=turn_id, language=language,
-                                 ring=ring, state=tooling_state)
+                                 ring=ring, state=tooling_state,
+                                 initiative=initiative is not None)
         tooling_state.record_attempt = _attempt_once
         turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
@@ -558,7 +587,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                                   else []) if e.kind == "shade"][-3:],
             read_only=read_only,
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
-            + [m.content for m in ring], private_allowed=bool(conf.withheld),
+            + [m.content for m in ring],
+            private_allowed=bool(conf.withheld) and initiative is None,
             tools=tooling.tools)
         with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
             result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
@@ -612,12 +642,14 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                          lint_regenerated=bool((verdicts.get("lint") or {}).get("regenerated")))
             if not sent_ids:
                 outcome = "error"
+    elif outcome == "private" and initiative is not None:
+        outcome = "silence"
     elif outcome == "private":
         outcome = await _private_reply(
             bot, llm, guild, channel, me, perceived, full_chunks=full_chunks,
             prompt_input=prompt_input, turn_input=turn_input, current=current,
             language=language, verdicts=verdicts, tooling=tooling)
-    elif outcome == "blocked_output":
+    elif outcome == "blocked_output" and initiative is None:
         reason = (result.verdicts.get("output") or {}).get("reason")
         if reason != "moderation_unavailable":
             # A short refusal, never the text; the same request is refused from cache.
@@ -629,7 +661,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     elif outcome == "error":
         if result.error not in (None, "max_iterations"):
             shade_errors.provider_failure(bot, perceived.guild_id, result.error)
-        await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
+        if initiative is None:
+            await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
     if outcome == "silence" and attachment.conversation_id:
         try:
             await conv.put_to_sleep(redis, channel_id=perceived.channel_id,
@@ -661,7 +694,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
-                       participants=participants, actions=tooling.summary() or None),
+                       participants=participants, actions=tooling.summary() or None,
+                       kind="initiative" if initiative is not None else "reply"),
           name=f"shades-turn-{turn_id}")
 
 
@@ -684,7 +718,7 @@ class _Tooling:
 
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
-              turn_id, language, ring, state) -> "_Tooling":
+              turn_id, language, ring, state, initiative: bool = False) -> "_Tooling":
         from actions.adapters import ai_tools
         from actions.spec import ActionContext, Actor
 
@@ -695,7 +729,10 @@ class _Tooling:
         state.locale = VOICE_LOCALES.get(language, "en-US")
         ctx = ActionContext(
             bot=bot, guild=guild, channel=channel,
-            actor=Actor(surface="shade", member=member, user_id=perceived.author_id),
+            # An initiative (P2-10) has no requester: ``ctx.initiative`` is True
+            # and the Guard refuses every write not declared ``initiative=True``.
+            actor=(Actor(surface="shade", member=None, user_id=None) if initiative
+                   else Actor(surface="shade", member=member, user_id=perceived.author_id)),
             via_shade=shade_for(bot, perceived.guild_id).id, request_text=request_text,
             turn_id=turn_id,
             read_only=read_only, chunks=tuple(chunks),
@@ -710,7 +747,9 @@ class _Tooling:
                                               request_message_id=perceived.message_id),
             trace=lambda name: telemetry.get().span("task", name))
         tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text)
-        return cls(ctx, tools, channel=channel, member=member)
+        if initiative:
+            tools = _initiative_tools(tools)
+        return cls(ctx, tools, channel=channel, member=None if initiative else member)
 
     def private(self) -> "_Tooling":
         """Read-only tools for the DM turn: the writes already ran in the channel."""
@@ -761,6 +800,20 @@ class _Tooling:
         return [{"action": r.action_id, "status": r.status,
                  **({"reason": r.reason_code} if r.reason else {}),
                  **({"done": r.done} if r.done else {})} for r in self.results]
+
+
+#: The one write an initiative may offer (PLAN §8.4 d): blocking.
+INITIATIVE_WRITES = ("shades.block_user",)
+
+
+def _initiative_tools(tools: list) -> list:
+    """Read actions + blocking only (a pin is ``initiative=True`` but not offered)."""
+    from actions import registry
+    from actions.adapters import ai_tools
+
+    allowed = {ai_tools.tool_name(spec.id) for spec in registry.all_specs()
+               if not spec.writes or spec.id in INITIATIVE_WRITES}
+    return [t for t in tools if t.name in allowed]
 
 
 def _replied_text(ring, perceived) -> Optional[str]:
@@ -1010,7 +1063,7 @@ def _flag(outcome: str, verdicts: dict) -> Optional[str]:
 
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
                        result, prompt, verdicts, sent_ids, participants,
-                       actions=None) -> None:
+                       actions=None, kind: str = "reply") -> None:
     """Store the turn in ``shade_turns``; a failure is logged, never raised."""
     repo = getattr(getattr(bot, "db", None), "shades", None)
     if repo is None:
@@ -1020,7 +1073,7 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
         await repo.insert_turn(
             guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             conversation_id=conversation_id or f"none-{perceived.message_id}",
-            turn_index=turn_index, shade_id=shade_for(bot, perceived.guild_id).id, kind="reply",
+            turn_index=turn_index, shade_id=shade_for(bot, perceived.guild_id).id, kind=kind,
             outcome=outcome,
             expires_at=datetime.now(timezone.utc) + timedelta(days=_retention_days()),
             chapter=chapter, requester_id=perceived.author_id, participants=participants,

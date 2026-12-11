@@ -101,6 +101,7 @@ path's SQL; `bot.stats.incr` aggregates in memory).
 | `shades.actions` | `action`, `status` | an action a shade ran |
 | `shades.lint_regenerations` | — | the linter asked for its one regeneration |
 | `shades.observed` | `would` (speak, silent, notice) | observation mode (`SHADES_OBSERVE_GUILD_IDS`) |
+| `shades.initiatives` | `step` | initiatives (P2-10): where the funnel stopped (`busy`, `quiet_hours`, `cooldown`, `eval_cooldown`, `score_low`, `budget`, `exchange`, `tier`, `sensitive`, …; the common free refusals `off` / `channel` / `direct_exchange` are not counted), `evaluated` per model call, `kind_<kind>` per initiative taken |
 
 ---
 

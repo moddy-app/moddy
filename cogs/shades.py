@@ -83,7 +83,7 @@ class ShadesListener(commands.Cog):
     async def cog_load(self):
         if not self.retention_loop.is_running():
             self.retention_loop.start()
-        for loop in (self.memory_extract_loop, self.memory_night_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop):
             if not loop.is_running():
                 loop.start()
         telemetry.get().start(getattr(self.bot, "spawn", None))
@@ -91,7 +91,7 @@ class ShadesListener(commands.Cog):
     async def cog_unload(self):
         if self.retention_loop.is_running():
             self.retention_loop.cancel()
-        for loop in (self.memory_extract_loop, self.memory_night_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop):
             if loop.is_running():
                 loop.cancel()
         gateway = getattr(self.bot, "gateway", None)
@@ -314,8 +314,25 @@ class ShadesListener(commands.Cog):
         except Exception:  # noqa: BLE001
             logger.exception("Shades memory consolidation failed")
 
+    @tasks.loop(minutes=5)
+    async def initiative_loop(self):
+        """Initiatives the sweep finds (P2-10): a question left unanswered, a dead
+        channel. Imports nothing unless a server has initiatives on."""
+        if not getattr(config, "SHADES_ENABLED", False):
+            return
+        try:
+            from services import shades_service
+            if not any(shades_service._initiatives_on(self.bot, gid)
+                       for gid in (getattr(config, "SHADES_GUILD_IDS", ()) or ())):
+                return
+            from services import shades_initiative
+            await shades_initiative.sweep(self.bot)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades initiative sweep failed")
+
     @memory_extract_loop.before_loop
     @memory_night_loop.before_loop
+    @initiative_loop.before_loop
     async def _before_memory(self):
         wait = getattr(self.bot, "wait_until_ready", None)
         if wait is not None:

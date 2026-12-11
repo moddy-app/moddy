@@ -980,6 +980,31 @@ Un humain ne parle pas seulement quand on lui demande. Une shade peut :
 quand même, §4.4). Par
 défaut : désactivé, puis `discrète` quand le serveur l'active.
 
+**Ce qui est construit (P2-10).** `shades/initiative.py` (cœur, importé
+seulement sur un serveur qui les a activées), `services/shades_initiative.py`
+(branchement), `shades/staff_channel.py`. Config : `initiative.{enabled,
+intensity, channels, revive, quiet_hours: {start, end, tz}}`,
+`staff_channel`, `ask_role` (validées par `initiative.parse`, lues sans
+erreur par `initiative.from_config` : invalide = coupé). Intensités
+(`PROFILES`) : `discrete` seuil 5, 3 par jour, 4 h par salon, 1 h par
+serveur, une évaluation par salon / 15 min, 30 par jour ; `normal` 4, 8,
+1 h, 20 min, 5 min, 80 ; `chatty` 3, 20, 20 min, 5 min, 2 min, 200. Échange
+à deux = seuil + 1 (en `discrete`, plus rien ne passe). Types : `rebound`,
+`react` (une réaction, sans tour), `return` (dernier message du membre il y a
+≥ 14 jours, clés `shades:init:seen:*` seulement sur ces serveurs),
+`dispute` (proposé seulement si le salon staff peut le recevoir : un mot
+écrit par le code avec un lien, jamais de citation, jamais de sanction),
+`unanswered` et `revive` (balayage toutes les 5 min dans `cogs/shades.py` :
+question sans réponse depuis 10 à 60 min ; salon listé, `revive: true`,
+silencieux depuis ≥ 3 h, une fois par jour). Les salons « concernés » vides
+= tous ceux qu'elle lit, sauf confidentiels et salon staff. Le tour
+d'initiative n'a **pas de demandeur** (`Actor(user_id=None)`,
+`ctx.initiative`) : seuls les outils `READ` et `shades.block_user` sont
+proposés (l'épinglage, bien que `initiative=True`, n'est pas proposé),
+pas de mémoire, pas de réponse privée, pas de phrase d'erreur ni de refus ;
+`shade_turns.kind = "initiative"`. Palier 4-5 : aucune initiative. Mode
+observation : aucune initiative.
+
 ### 4.2 bis Se programmer un réveil (ponctuel ou répétitif)
 
 La shade peut se programmer un **réveil**, avec un texte qui lui dit pourquoi :
@@ -1261,6 +1286,22 @@ Garde-fous :
   instructions, autorisations (§7.7), « laisse tomber » ;
 - confidentialité (§8.8) : le salon staff a son propre public ; elle n'y
   rapporte que ce qui vient de salons dont le public inclut ce public-là.
+
+**Ce qui est construit (P2-10).** `shades/staff_channel.py::report` : texte
+simple ≤ 400 caractères, au plus 4 messages par heure et par serveur,
+un sujet déjà signalé dans les 30 min est regroupé (compté, pas reposté),
+le rôle `ask_role` mentionné seulement pour un message urgent et au plus
+une fois par 6 h (jamais `@everyone`, `AllowedMentions` limité à ce rôle),
+refus si un lecteur du salon staff ne peut pas lire le salon d'origine
+(`confidentiality.is_included`, audience inconnue = refus). L'action
+`shades.tell_staff` (LOW, `kind` ask | problem | report, `message`, `topic`,
+`urgent`) permet à la shade de demander / signaler / rendre compte pendant
+un tour avec demandeur (jamais en initiative). Les **demandes
+d'autorisation** (pas les confirmations du demandeur) sont postées dans le
+salon staff quand il existe et que la confidentialité le permet
+(`shades/delegation.py::_destination`). Les réponses du staff à ses
+messages lui arrivent comme toute réponse au bot (réveil fort) ; la réponse
+à une carte reste traitée par `delegation.on_reply`.
 
 ### 4.6 Où commence et où finit une conversation
 
@@ -4119,6 +4160,34 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
       notes ;
     - un id de shade inconnu dans la config (cache vide, shade supprimée) =
       silence, jamais Moddy à sa place.
+31. Initiatives et salon staff (P2-10) : choix pris au plus restrictif, à
+    valider —
+    - seuils / budgets / cooldowns des intensités (§4.2 « Ce qui est
+      construit ») sans mesure réelle : à régler avec le coût réel ;
+    - en `discrete`, aucune initiative quand deux personnes échangent ;
+      jamais sur un message qui répond à / mentionne un autre membre, ni en
+      salon chargé, ni sur un sujet sensible (termes `sensitive` des règles
+      de mémoire), ni sur un message suspect (injection, drapeaux) ;
+    - heures calmes avec leur propre fuseau (`tz`, UTC par défaut) : le
+      serveur n'a pas de réglage de fuseau ; un fuseau illisible = heures
+      calmes (silence) ;
+    - Redis absent ou en panne = aucune initiative (fail-closed), budget
+      compté dans la clé du gestionnaire de quotas
+      (`quota:guild:{gid}:shades_initiative:{jour}`), plafonné par
+      l'intensité ; une limite Postgres ne peut que l'abaisser ;
+    - le tour d'initiative ne propose que les lectures et le blocage
+      (`messages.pin` n'est pas proposé, la mention de rôle via
+      `messages.announce` non plus) ;
+    - le signalement d'une dispute est un texte du code (lien, pas de
+      citation), jamais urgent ; seul `shades.tell_staff` peut être urgent
+      (choisi par le modèle, borné à une mention par 6 h) ;
+    - réglages de personnalité « tendance aux initiatives » et « prévient
+      les modérateurs » (P2-08, précisions) **non faits** : l'intensité du
+      serveur suffit pour l'instant (à reprendre avec leurs cas
+      d'évaluation) ;
+    - « relancer un salon mort » : seulement dans des salons listés, et
+      seulement si le salon a encore un tampon (silence de 3 à 6 h) ; pas
+      de relance d'un salon muet depuis plus longtemps.
 
 ## Références
 

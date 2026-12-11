@@ -4552,6 +4552,74 @@
           "retried": "The identity was re-applied.",
           "rules_saved": "The rules are saved.",
           "deleted": "The shade is deleted."
+        },
+        "initiative": {
+          "button": "Initiatives and staff channel",
+          "title": "Initiatives and staff channel",
+          "description": "The shade can speak on its own when it really has something to add, and talk to the staff in a dedicated channel. Off by default. Called by name, it always answers.",
+          "save_first": "Save the Shades configuration first.",
+          "saved": "Saved.",
+          "intensity": {
+            "section_title": "Initiative intensity",
+            "section_description": "The chattier, the lower the motivation threshold and the higher the daily budget.",
+            "values": {
+              "off": {
+                "label": "Off",
+                "description": "It only speaks when called."
+              },
+              "discrete": {
+                "label": "Discreet",
+                "description": "A few per day, only when clearly worth it."
+              },
+              "normal": {
+                "label": "Normal",
+                "description": "It joins conversations more often."
+              },
+              "chatty": {
+                "label": "Chatty",
+                "description": "It joins in freely, with a larger budget."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Initiative channels",
+            "section_description": "No channel chosen = every channel it reads, except confidential channels and the staff channel.",
+            "placeholder": "All channels"
+          },
+          "revive": {
+            "section_title": "Revive a dead channel",
+            "section_description": "Only in the channels chosen above, at most once a day per channel.",
+            "values": {
+              "off": "No",
+              "on": "Yes"
+            }
+          },
+          "quiet": {
+            "section_title": "Quiet hours",
+            "section_description": "During these hours it never speaks on its own; called, it still answers.",
+            "none": "No quiet hours.",
+            "current": "From `{start}` to `{end}` (`{tz}`).",
+            "button": "Set quiet hours",
+            "modal_title": "Quiet hours",
+            "fields": {
+              "start": "Start",
+              "start_description": "HH:MM. Leave start and end empty to remove quiet hours.",
+              "end": "End",
+              "end_description": "HH:MM, may be the next day (23:00 → 08:00).",
+              "tz": "Server time zone",
+              "tz_description": "For example Europe/Paris (UTC if empty)."
+            }
+          },
+          "staff": {
+            "section_title": "The shade's staff channel",
+            "section_description": "It asks its questions there, flags problems and sends approval requests there. A few messages per hour at most; it only reports what the channel's readers can already read.",
+            "placeholder": "No staff channel"
+          },
+          "role": {
+            "section_title": "Role to call",
+            "section_description": "Mentioned only for what is urgent, at most once every 6 hours.",
+            "placeholder": "No role"
+          }
         }
       },
       "errors": {
@@ -4573,7 +4641,10 @@
         "invalid_action_id": "Invalid action id.",
         "too_many_actions": "Too many actions in the list (at most {max}).",
         "invalid_pins": "Invalid pin setting (between 1 and {max} per channel and per day).",
-        "invalid_memory": "The memory settings are invalid."
+        "invalid_memory": "The memory settings are invalid.",
+        "invalid_initiative": "The initiative settings are invalid.",
+        "invalid_quiet_hours": "Invalid quiet hours: start and end as `HH:MM`, different from each other.",
+        "invalid_timezone": "Unknown time zone (example: `Europe/Paris`)."
       },
       "shade": {
         "errors": {
@@ -7612,6 +7683,9 @@
         "title": "Your notes",
         "body": "`{count}` note(s), in the attached file."
       }
+    },
+    "staff": {
+      "dispute": "Things are heating up a bit in {channel}, want to take a look? {link}"
     }
   },
   "actions": {
@@ -7738,7 +7812,12 @@
       "search_index_pending": "Discord is still building this server's search index, try again in a while.",
       "search_forbidden": "Discord does not let me search this server.",
       "search_failed": "The search did not go through, try again in a moment.",
-      "search_unavailable": "Search is not available right now."
+      "search_unavailable": "Search is not available right now.",
+      "staff_no_channel": "No staff channel is set for the shade (or it cannot write there).",
+      "staff_confidential": "The staff channel may not receive what is said here: not all of its readers can see this channel.",
+      "staff_rate_limited": "Enough messages to the staff for now: try again later.",
+      "staff_cannot_send": "Moddy cannot write in the staff channel.",
+      "staff_failed": "The message to the staff could not be sent."
     },
     "slash": {
       "done": "Done",
@@ -7753,6 +7832,9 @@
       },
       "block_user": {
         "description": "Stop answering the member you are talking to for a while. Only accepted when Moddy's code already sees a serious attack from their own messages; never for someone else."
+      },
+      "tell_staff": {
+        "description": "Write to the staff in the shade's staff channel: ask a question or share a doubt, flag a problem (missing permission, misconfigured module, a member in distress), report an important action. One or two short sentences; 'urgent' only if it cannot wait."
       }
     },
     "privacy": {
