@@ -130,3 +130,5 @@
   tiers 1-2, context window 100000). Sonnet values kept in the `_comment`.
 - Caveat: the 403 seen earlier denied `inference-profile/global.anthropic.claude-haiku-5-5`
   itself, so the allowed Haiku id must still be confirmed before deploying.
+
+- Redeploy of `bcccb59` (Railway did not pick up the previous push).
