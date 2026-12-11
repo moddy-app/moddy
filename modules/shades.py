@@ -167,9 +167,23 @@ class ShadesModule(ModuleBase):
             except expression.ExpressionError as exc:
                 return False, t(f"modules.shades.errors.invalid_{exc.key}", locale=locale)
 
+        quota_settings = None
+        if config_data.get("member_quotas") is not None:
+            # P2-17 key, validated only when present (the module is imported then).
+            from shades import quotas
+            try:
+                quota_settings = quotas.parse(config_data["member_quotas"])
+            except quotas.QuotaError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None
+        if quota_settings is not None:
+            for role_id in {*quota_settings.per_member_by_role, *quota_settings.role_caps,
+                            *quota_settings.role_pools, *quota_settings.exempt_roles}:
+                if guild.get_role(role_id) is None:
+                    return False, t("modules.shades.errors.role_not_found", locale=locale)
         if initiative_settings is not None:
             ids = list(initiative_settings.channels) + (
                 [initiative_settings.staff_channel_id] if initiative_settings.staff_channel_id

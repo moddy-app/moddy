@@ -4818,6 +4818,77 @@
           },
           "removed": "Fähigkeit entfernt.",
           "failed": "Diese Fähigkeit konnte nicht entfernt werden."
+        },
+        "quotas": {
+          "button": "Mitglieder-Kontingente",
+          "title": "Mitglieder-Kontingente",
+          "description": "Lege fest, wie sich deine Mitglieder die Shade teilen: ein **Austausch** ist ein Zug, in dem sie einem Mitglied antwortet. Initiativen, automatische Antworten und geplante Weckrufe zählen nicht.",
+          "save_first": "Speichere zuerst die Modulkonfiguration.",
+          "saved": "Kontingente gespeichert.",
+          "rules": "Regeln: Ein Mitglied muss innerhalb all seiner Grenzen bleiben. Mehrere Rollengrenzen → die großzügigste ersetzt die Standardgrenze. Eine Einschränkungsobergrenze gewinnt immer (0 = gesperrt). Jeder Austausch zählt im geteilten Kontingent jeder seiner Rollen. Der Eigentümer und befreite Rollen haben kein Kontingent. Notlagen, Meldungen und Datenschutzanfragen gehen immer durch.",
+          "current": {
+            "default": "**Standardgrenze:** `{value}` pro Mitglied",
+            "unlimited": "keine",
+            "timezone": "**Zeitzone des Zurücksetzens:** `{value}`",
+            "individual": "**Individuelle Grenzen pro Rolle:** {roles}",
+            "caps": "**Einschränkungsobergrenzen:** {roles}",
+            "pools": "**Geteilte Kontingente pro Rolle:** {roles}",
+            "none": "keine"
+          },
+          "usage": {
+            "total": "**Austausche im aktuellen Zeitraum:** `{count}`",
+            "pool": "-# {role}: `{used}` / `{limit}`",
+            "unavailable": "-# Die Nutzung des Zeitraums ist gerade nicht verfügbar."
+          },
+          "period": {
+            "section_title": "Zeitraum",
+            "section_description": "Zurücksetzen um Mitternacht (gewählte Zeitzone) oder jede Stunde.",
+            "values": {
+              "day": "Pro Tag",
+              "hour": "Pro Stunde"
+            }
+          },
+          "exempt": {
+            "section_title": "Befreite Rollen",
+            "section_description": "Keine gewählt = wer die Shade konfigurieren darf. Der Eigentümer ist immer befreit.",
+            "placeholder": "Rollen ohne Kontingent"
+          },
+          "default": {
+            "button": "Standardgrenze und Zeitzone",
+            "modal_title": "Standardgrenze",
+            "fields": {
+              "limit": "Austausche pro Mitglied",
+              "limit_description": "Eine ganze Zahl. Leer = keine Standardgrenze.",
+              "timezone": "Zeitzone",
+              "timezone_description": "Zeitzone des Zurücksetzens, zum Beispiel Europe/Berlin."
+            }
+          },
+          "role": {
+            "button": "Regel einer Rolle",
+            "modal_title": "Regel einer Rolle",
+            "fields": {
+              "role": "Rolle",
+              "role_description": "Die betroffene Rolle.",
+              "kind": "Regeltyp",
+              "kind_description": "Individuelle Grenze, Obergrenze oder geteiltes Kontingent.",
+              "limit": "Anzahl der Austausche",
+              "limit_description": "Eine ganze Zahl. Leer = diese Regel entfernen."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Individuelle Grenze",
+                "description": "Jedes Mitglied der Rolle hat seine eigene Grenze"
+              },
+              "cap": {
+                "label": "Einschränkungsobergrenze",
+                "description": "Gewinnt immer, 0 = gesperrt"
+              },
+              "pool": {
+                "label": "Geteiltes Kontingent",
+                "description": "Alle Mitglieder der Rolle zusammen"
+              }
+            }
+          }
         }
       },
       "errors": {
@@ -4848,7 +4919,8 @@
         "invalid_events": "Ungültige Abonnement-Einstellungen (enabled, on_own, max_subscriptions 0–50).",
         "invalid_server_emojis": "Die Einstellung der Server-Emojis ist ungültig.",
         "invalid_gifs": "Die GIF-Einstellung ist ungültig.",
-        "invalid_jokes": "Die Witz-Einstellung ist ungültig."
+        "invalid_jokes": "Die Witz-Einstellung ist ungültig.",
+        "invalid_member_quotas": "Ungültige Kontingente: ganze Zahlen von 0 bis 100000, höchstens 25 Rollen pro Liste, Zeitraum „Tag“ oder „Stunde“."
       },
       "shade": {
         "errors": {
@@ -7679,7 +7751,9 @@
       "private_sent": "Ich habe dir privat geantwortet.",
       "private_closed": "Ich wollte dir privat antworten, aber deine Direktnachrichten sind geschlossen.",
       "private_failed": "Ich erreiche dich privat nicht, sorry.",
-      "stop": "Ich höre hier erst mal auf."
+      "stop": "Ich höre hier erst mal auf.",
+      "quota_day": "Ich habe für heute genug mit dir geredet, morgen geht's weiter.",
+      "quota_hour": "Ich habe fürs Erste genug mit dir geredet, komm gleich wieder."
     },
     "commands": {
       "unavailable": {
@@ -8076,7 +8150,8 @@
       "memory_guard": "Die Notiz wurde nicht gespeichert: die Sicherheitsprüfung hat sie abgelehnt oder konnte sie nicht prüfen.",
       "team_report_capped": "Genug Meldungen an das Moddy-Team für heute auf diesem Server.",
       "team_report_unavailable": "Meldungen an das Moddy-Team sind gerade nicht verfügbar.",
-      "team_report_failed": "Die Meldung an das Moddy-Team konnte nicht gesendet werden."
+      "team_report_failed": "Die Meldung an das Moddy-Team konnte nicht gesendet werden.",
+      "quota_unavailable": "Die Kontingente können gerade nicht gelesen werden."
     },
     "slash": {
       "done": "Erledigt",
@@ -8430,6 +8505,11 @@
     "skills": {
       "read": {
         "description": "Eine deiner Fähigkeiten (Wissen von Moddy oder des Servers) über ihren Namen im Fähigkeiten-Index lesen, bevor du in der Situation handelst, die sie abdeckt."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Dem Mitglied, das mit dir spricht, sagen, wie viele Austausche es auf diesem Server noch mit dir hat (Serverkontingente) und wann sie zurückgesetzt werden."
       }
     }
   }

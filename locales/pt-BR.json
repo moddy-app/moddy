@@ -4818,6 +4818,77 @@
           },
           "removed": "Habilidade removida.",
           "failed": "Não foi possível remover esta habilidade."
+        },
+        "quotas": {
+          "button": "Cotas dos membros",
+          "title": "Cotas dos membros",
+          "description": "Decida como seus membros dividem a shade: uma **troca** é um turno em que ela responde a um membro. Iniciativas, respostas automáticas e despertares programados não contam.",
+          "save_first": "Salve primeiro a configuração do módulo.",
+          "saved": "Cotas salvas.",
+          "rules": "Regras: um membro precisa estar dentro de todos os seus limites. Vários limites de cargo → o mais generoso substitui o limite padrão. Um teto de restrição sempre vence (0 = cortado). Cada troca conta na cota compartilhada de cada um dos seus cargos. O dono e os cargos isentos não têm cota. Angústia, denúncias e pedidos de privacidade sempre passam.",
+          "current": {
+            "default": "**Limite padrão:** `{value}` por membro",
+            "unlimited": "nenhum",
+            "timezone": "**Fuso horário do reinício:** `{value}`",
+            "individual": "**Limites individuais por cargo:** {roles}",
+            "caps": "**Tetos de restrição:** {roles}",
+            "pools": "**Cotas compartilhadas por cargo:** {roles}",
+            "none": "nenhum"
+          },
+          "usage": {
+            "total": "**Trocas no período atual:** `{count}`",
+            "pool": "-# {role}: `{used}` / `{limit}`",
+            "unavailable": "-# O uso do período está indisponível no momento."
+          },
+          "period": {
+            "section_title": "Período",
+            "section_description": "Reinício à meia-noite (fuso escolhido) ou a cada hora.",
+            "values": {
+              "day": "Por dia",
+              "hour": "Por hora"
+            }
+          },
+          "exempt": {
+            "section_title": "Cargos isentos",
+            "section_description": "Nenhum escolhido = quem pode configurar a shade. O dono é sempre isento.",
+            "placeholder": "Cargos sem cota"
+          },
+          "default": {
+            "button": "Limite padrão e fuso",
+            "modal_title": "Limite padrão",
+            "fields": {
+              "limit": "Trocas por membro",
+              "limit_description": "Um número inteiro. Vazio = sem limite padrão.",
+              "timezone": "Fuso horário",
+              "timezone_description": "Fuso do reinício, por exemplo America/Sao_Paulo."
+            }
+          },
+          "role": {
+            "button": "Regra de um cargo",
+            "modal_title": "Regra de um cargo",
+            "fields": {
+              "role": "Cargo",
+              "role_description": "O cargo em questão.",
+              "kind": "Tipo de regra",
+              "kind_description": "Limite individual, teto ou cota compartilhada.",
+              "limit": "Número de trocas",
+              "limit_description": "Um número inteiro. Vazio = remover esta regra."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Limite individual",
+                "description": "Cada membro do cargo tem seu próprio limite"
+              },
+              "cap": {
+                "label": "Teto de restrição",
+                "description": "Sempre vence, 0 = cortado"
+              },
+              "pool": {
+                "label": "Cota compartilhada",
+                "description": "Todos os membros do cargo juntos"
+              }
+            }
+          }
         }
       },
       "errors": {
@@ -4848,7 +4919,8 @@
         "invalid_events": "Configurações de inscrições inválidas (enabled, on_own, max_subscriptions de 0 a 50).",
         "invalid_server_emojis": "A configuração dos emojis do servidor é inválida.",
         "invalid_gifs": "A configuração dos GIFs é inválida.",
-        "invalid_jokes": "A configuração das piadas é inválida."
+        "invalid_jokes": "A configuração das piadas é inválida.",
+        "invalid_member_quotas": "Cotas inválidas: números inteiros de 0 a 100000, no máximo 25 cargos por lista, período \"dia\" ou \"hora\"."
       },
       "shade": {
         "errors": {
@@ -7679,7 +7751,9 @@
       "private_sent": "Te respondi no privado.",
       "private_closed": "Queria te responder no privado, mas suas mensagens diretas estão fechadas.",
       "private_failed": "Não consigo te escrever no privado, desculpa.",
-      "stop": "Vou parar por aqui por enquanto."
+      "stop": "Vou parar por aqui por enquanto.",
+      "quota_day": "Já conversei bastante com você hoje, a gente se fala amanhã.",
+      "quota_hour": "Já conversei bastante com você por agora, volte daqui a pouco."
     },
     "commands": {
       "unavailable": {
@@ -8076,7 +8150,8 @@
       "memory_guard": "A nota não foi guardada: o controle de segurança a recusou ou não conseguiu verificá-la.",
       "team_report_capped": "Alertas suficientes para a equipe do Moddy hoje neste servidor.",
       "team_report_unavailable": "O alerta para a equipe do Moddy não está disponível no momento.",
-      "team_report_failed": "Não foi possível enviar o alerta para a equipe do Moddy."
+      "team_report_failed": "Não foi possível enviar o alerta para a equipe do Moddy.",
+      "quota_unavailable": "As cotas não podem ser lidas no momento."
     },
     "slash": {
       "done": "Feito",
@@ -8430,6 +8505,11 @@
     "skills": {
       "read": {
         "description": "Ler uma das suas habilidades (conhecimento do Moddy ou do servidor) pelo nome no índice de habilidades, antes de agir na situação que ela cobre."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Dizer ao membro que fala com você quantas trocas ainda restam com você neste servidor (cotas do servidor) e quando reinicia."
       }
     }
   }

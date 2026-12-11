@@ -4818,6 +4818,77 @@
           },
           "removed": "Skill removed.",
           "failed": "Could not remove this skill."
+        },
+        "quotas": {
+          "button": "Member quotas",
+          "title": "Member quotas",
+          "description": "Decide how your members share the shade: an **exchange** is a turn where it answers a member. Initiatives, canned replies and scheduled wake-ups do not count.",
+          "save_first": "Save the module configuration first.",
+          "saved": "Quotas saved.",
+          "rules": "Rules: a member must be within all of their limits. Several role limits → the most generous one replaces the default limit. A restriction cap always wins (0 = cut off). Every exchange counts in the shared quota of each of their roles. The owner and exempted roles have no quota. Distress, reports and privacy requests always go through.",
+          "current": {
+            "default": "**Default limit:** `{value}` per member",
+            "unlimited": "none",
+            "timezone": "**Reset time zone:** `{value}`",
+            "individual": "**Individual limits by role:** {roles}",
+            "caps": "**Restriction caps:** {roles}",
+            "pools": "**Shared quotas by role:** {roles}",
+            "none": "none"
+          },
+          "usage": {
+            "total": "**Exchanges in the current period:** `{count}`",
+            "pool": "-# {role}: `{used}` / `{limit}`",
+            "unavailable": "-# This period's usage is unavailable right now."
+          },
+          "period": {
+            "section_title": "Period",
+            "section_description": "Reset at midnight (chosen time zone) or every hour.",
+            "values": {
+              "day": "Per day",
+              "hour": "Per hour"
+            }
+          },
+          "exempt": {
+            "section_title": "Exempted roles",
+            "section_description": "None chosen = whoever can configure the shade. The owner is always exempted.",
+            "placeholder": "Roles without a quota"
+          },
+          "default": {
+            "button": "Default limit and time zone",
+            "modal_title": "Default limit",
+            "fields": {
+              "limit": "Exchanges per member",
+              "limit_description": "A whole number. Empty = no default limit.",
+              "timezone": "Time zone",
+              "timezone_description": "Time zone of the reset, for example Europe/Paris."
+            }
+          },
+          "role": {
+            "button": "Role rule",
+            "modal_title": "Role rule",
+            "fields": {
+              "role": "Role",
+              "role_description": "The role concerned.",
+              "kind": "Rule type",
+              "kind_description": "Individual limit, cap or shared quota.",
+              "limit": "Number of exchanges",
+              "limit_description": "A whole number. Empty = remove this rule."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Individual limit",
+                "description": "Each member of the role has their own limit"
+              },
+              "cap": {
+                "label": "Restriction cap",
+                "description": "Always wins, 0 = cut off"
+              },
+              "pool": {
+                "label": "Shared quota",
+                "description": "All members of the role together"
+              }
+            }
+          }
         }
       },
       "errors": {
@@ -4848,7 +4919,8 @@
         "invalid_events": "Invalid event subscription settings (enabled, on_own, max_subscriptions 0-50).",
         "invalid_server_emojis": "The server emojis setting is invalid.",
         "invalid_gifs": "The GIF setting is invalid.",
-        "invalid_jokes": "The jokes setting is invalid."
+        "invalid_jokes": "The jokes setting is invalid.",
+        "invalid_member_quotas": "Invalid quotas: whole numbers from 0 to 100000, at most 25 roles per list, period \"day\" or \"hour\"."
       },
       "shade": {
         "errors": {
@@ -7765,7 +7837,9 @@
       "private_sent": "I answered you in private.",
       "private_closed": "I wanted to answer you in private, but your DMs are closed.",
       "private_failed": "I can't reach you in private, sorry.",
-      "stop": "I'm going to stop here for now."
+      "stop": "I'm going to stop here for now.",
+      "quota_day": "I've talked with you enough for today, let's pick this up tomorrow.",
+      "quota_hour": "I've talked with you enough for now, come back in a bit."
     },
     "commands": {
       "unavailable": {
@@ -8162,7 +8236,8 @@
       "memory_guard": "The note was not kept: the safety check refused it or could not check it.",
       "team_report_capped": "Enough reports to the Moddy team for today on this server.",
       "team_report_unavailable": "Reporting to the Moddy team is not available right now.",
-      "team_report_failed": "The report to the Moddy team could not be sent."
+      "team_report_failed": "The report to the Moddy team could not be sent.",
+      "quota_unavailable": "The quotas cannot be read right now."
     },
     "slash": {
       "done": "Done",
@@ -8516,6 +8591,11 @@
     "skills": {
       "read": {
         "description": "Read one of your skills (Moddy's know-how or this server's) by its name from the skills index, before acting in the situation it covers."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Tell the member talking to you how many exchanges they have left with you on this server (server quotas), and when it resets."
       }
     }
   }

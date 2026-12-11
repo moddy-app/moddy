@@ -253,6 +253,33 @@ adaptation, 90 days, shared by every server).
 
 ---
 
+### `member_quotas` (P2-17, PLAN §5.4)
+
+```jsonc
+"member_quotas": {
+  "period": "day",                 // day | hour
+  "default_per_member": 30,        // null = no default limit; 0..100000
+  "per_member_by_role": {"<role id>": 100},  // own limit; the most generous one replaces the default
+  "role_caps": {"<role id>": 0},   // restriction cap, always wins (0 = cut off)
+  "role_pools": {"<role id>": 500},// shared by every member of the role
+  "exempt_roles": ["<role id>"],   // empty = the commanders (+ the owner, always)
+  "timezone": "UTC"                // IANA zone of the daily reset (added by P2-17)
+}
+```
+
+- ≤ 25 roles per map / list, ids as text. Absent key = the defaults above
+  (30 exchanges a day per member). Not declared in `ShadesConfig` (read
+  through `model_extra`), validated by `shades.quotas.parse` in
+  `ShadesModule.validate_config` (errors `invalid_member_quotas`,
+  `invalid_timezone`, `role_not_found`).
+- **Usage of the period** (dashboard): `MGET shades:q:{guild}:t:{period}` (total
+  exchanges) and `shades:q:{guild}:r:{role}:{period}` per pool, `{period}` =
+  `YYYYMMDD` (or `YYYYMMDDHH`) in `timezone`. Missing = 0. Never write them.
+- Rules (show them as `/config` does): a member must be within every limit;
+  several role limits → the most generous; a cap always wins; an exchange
+  counts in each pool of the member's roles; distress, reports and privacy
+  requests always pass.
+
 ### Skills — table `shade_skills` (P2-15, PLAN §5.5)
 
 Not a module-config key: skills live in their own table (columns:

@@ -4817,6 +4817,77 @@
           },
           "removed": "Compétence supprimée.",
           "failed": "Impossible de supprimer cette compétence."
+        },
+        "quotas": {
+          "button": "Quotas des membres",
+          "title": "Quotas des membres",
+          "description": "Décidez comment vos membres se partagent la shade : un **échange** est un tour où elle répond à un membre. Les initiatives, répliques et réveils programmés ne comptent pas.",
+          "save_first": "Enregistrez d'abord la configuration du module.",
+          "saved": "Quotas enregistrés.",
+          "rules": "Règles : un membre doit être dans toutes ses limites. Plusieurs limites de rôle → la plus généreuse remplace la limite par défaut. Un plafond de restriction gagne toujours (0 = coupé). Chaque échange compte dans le quota partagé de chacun de ses rôles. Le propriétaire et les rôles exemptés n'ont pas de quota. Une détresse, un signalement ou une demande de confidentialité passent toujours.",
+          "current": {
+            "default": "**Limite par défaut :** `{value}` par membre",
+            "unlimited": "aucune",
+            "timezone": "**Fuseau de remise à zéro :** `{value}`",
+            "individual": "**Limites individuelles par rôle :** {roles}",
+            "caps": "**Plafonds de restriction :** {roles}",
+            "pools": "**Quotas partagés par rôle :** {roles}",
+            "none": "aucun"
+          },
+          "usage": {
+            "total": "**Échanges sur la période en cours :** `{count}`",
+            "pool": "-# {role} : `{used}` / `{limit}`",
+            "unavailable": "-# Usage de la période indisponible pour le moment."
+          },
+          "period": {
+            "section_title": "Période",
+            "section_description": "Remise à zéro à minuit (fuseau choisi) ou chaque heure.",
+            "values": {
+              "day": "Par jour",
+              "hour": "Par heure"
+            }
+          },
+          "exempt": {
+            "section_title": "Rôles exemptés",
+            "section_description": "Aucun choisi = ceux qui peuvent configurer la shade. Le propriétaire est toujours exempté.",
+            "placeholder": "Rôles sans quota"
+          },
+          "default": {
+            "button": "Limite par défaut et fuseau",
+            "modal_title": "Limite par défaut",
+            "fields": {
+              "limit": "Échanges par membre",
+              "limit_description": "Un nombre entier. Vide = pas de limite par défaut.",
+              "timezone": "Fuseau horaire",
+              "timezone_description": "Fuseau de la remise à zéro, par exemple Europe/Paris."
+            }
+          },
+          "role": {
+            "button": "Règle d'un rôle",
+            "modal_title": "Règle d'un rôle",
+            "fields": {
+              "role": "Rôle",
+              "role_description": "Le rôle concerné.",
+              "kind": "Type de règle",
+              "kind_description": "Limite individuelle, plafond ou quota partagé.",
+              "limit": "Nombre d'échanges",
+              "limit_description": "Un nombre entier. Vide = retirer cette règle."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Limite individuelle",
+                "description": "Chaque membre du rôle a sa propre limite"
+              },
+              "cap": {
+                "label": "Plafond de restriction",
+                "description": "Gagne toujours, 0 = coupé"
+              },
+              "pool": {
+                "label": "Quota partagé",
+                "description": "Tous les membres du rôle ensemble"
+              }
+            }
+          }
         }
       },
       "errors": {
@@ -4847,7 +4918,8 @@
         "invalid_events": "Réglages des abonnements invalides (enabled, on_own, max_subscriptions de 0 à 50).",
         "invalid_server_emojis": "Le réglage des emojis du serveur est invalide.",
         "invalid_gifs": "Le réglage des GIFs est invalide.",
-        "invalid_jokes": "Le réglage des blagues est invalide."
+        "invalid_jokes": "Le réglage des blagues est invalide.",
+        "invalid_member_quotas": "Quotas invalides : des nombres entiers entre 0 et 100000, au plus 25 rôles par liste, période « jour » ou « heure »."
       },
       "shade": {
         "errors": {
@@ -7764,7 +7836,9 @@
       "private_sent": "Je t'ai répondu en privé.",
       "private_closed": "Je voulais te répondre en privé, mais tes messages privés sont fermés.",
       "private_failed": "Je n'arrive pas à t'écrire en privé, désolé.",
-      "stop": "Je vais m'arrêter là pour l'instant."
+      "stop": "Je vais m'arrêter là pour l'instant.",
+      "quota_day": "J'ai assez parlé avec toi pour aujourd'hui, on se reparle demain.",
+      "quota_hour": "J'ai assez parlé avec toi pour l'instant, reviens dans un moment."
     },
     "commands": {
       "unavailable": {
@@ -8161,7 +8235,8 @@
       "memory_guard": "La note n'a pas été gardée : le contrôle de sécurité l'a refusée ou n'a pas pu la vérifier.",
       "team_report_capped": "Assez de signalements à l'équipe Moddy pour aujourd'hui sur ce serveur.",
       "team_report_unavailable": "Le signalement à l'équipe Moddy n'est pas disponible pour le moment.",
-      "team_report_failed": "Le signalement à l'équipe Moddy n'a pas pu être envoyé."
+      "team_report_failed": "Le signalement à l'équipe Moddy n'a pas pu être envoyé.",
+      "quota_unavailable": "Les quotas ne sont pas lisibles pour le moment."
     },
     "slash": {
       "done": "C'est fait",
@@ -8515,6 +8590,11 @@
     "skills": {
       "read": {
         "description": "Lire une de tes compétences (savoir-faire de Moddy ou du serveur) par son nom dans l'index des compétences, avant d'agir dans la situation qu'elle couvre."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Dire au membre qui te parle combien d'échanges il lui reste avec toi sur ce serveur (quotas du serveur), et quand ça se remet à zéro."
       }
     }
   }

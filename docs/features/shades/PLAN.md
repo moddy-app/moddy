@@ -1790,6 +1790,30 @@ heure.
   quotas partagés, exemptés, période) et sur le dashboard, avec l'usage du
   jour.
 
+**Ce qui est construit (P2-17).** `shades/quotas.py` (importé au premier
+usage) : `combine()` pure (la limite de rôle la plus généreuse **remplace** la
+limite par défaut, même plus basse — « @Nouveau : 5 » ; le plus petit plafond
+gagne toujours ; un quota partagé par rôle du membre) ; script Lua
+`RESERVE_LUA` (vérifie tous les compteurs puis les incrémente tous, ou aucun)
+et `RELEASE_LUA` ; compteurs `shades:q:{guild}:m:{user}:{période}`,
+`…:r:{role}:{période}`, plus le total du serveur `…:t:{période}` (usage du
+jour) et la marque « déjà prévenu » `…:n:{user}:{période}` ; période
+`AAAAMMJJ` ou `AAAAMMJJHH` dans le fuseau `member_quotas.timezone` (**clé
+ajoutée** : Moddy n'a pas de fuseau de serveur ; `UTC` par défaut). Réservé
+dans `services/shades_service.py::_turn` après la porte, rendu par
+`quotas.settle()` si le tour ne finit pas par `reply` / `private` (refus,
+silence, erreur ne comptent pas). Limite atteinte : vérifiée dans
+`_full_turn` **après** la modération de la demande (pour voir une détresse),
+une phrase `shades.voice.quota_day|quota_hour` une fois par période puis
+silence (issues `quota_notice` / `quota`) ; exceptions = détresse
+(`request.details.distress`) ou mots-clés des actions `privacy.opt_out`,
+`privacy.erase_my_data`, `shades.report_to_team`, `shades.tell_staff` (tour
+normal, non compté). Redis en panne → même règle sur 4096 compteurs en
+mémoire. Absent = `default_per_member` 30 / jour (valeur du §12). Action
+`quota.left` (READ). Écran `/config` → Shades → Initiatives → *Quotas des
+membres* (le hub est plein : 40 composants). Signal « coût » du veilleur :
+`watch.THRESHOLDS["cost"]` = 20 membres qui atteignent leur limite en 1 h.
+
 ### 5.5 Compétences (skills) : du savoir chargé à la demande
 
 Une shade ne peut pas tout avoir dans son prompt. Les **compétences** sont des
@@ -4466,6 +4490,20 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     gateway existe déjà) ; la réponse privée (DM) n'est pas repassée par le
     détecteur de sortie, seulement le texte du tour. (h) seuils du veilleur
     dans `shades/watch.py::THRESHOLDS`, à régler sur les vrais cas.
+38. Quotas du serveur (P2-17) : choix pris au plus restrictif, à valider —
+    (a) **fuseau** : nouvelle clé `member_quotas.timezone` (UTC par défaut),
+    faute de fuseau de serveur dans Moddy ; (b) **défaut appliqué** : sans clé
+    `member_quotas`, 30 échanges / jour par membre (valeur du §12) sur les
+    serveurs Shades ; (c) un échange = issue `reply` ou `private` ; un refus
+    (demande illégale, garde-fous), un silence ou une erreur rendent la
+    réservation ; (d) limite atteinte : la modération de la demande tourne
+    quand même (pour repérer une détresse), le tour complet non ; les mots-clés
+    des actions de confidentialité / signalement suffisent pour l'exception
+    (large : on préfère répondre) ; (e) Redis en panne → la même règle en
+    mémoire du processus (compteurs bornés, quotas partagés locaux au
+    processus) ; (f) signal « coût » = 20 membres à leur limite en 1 h
+    (avertissement seulement) ; (g) un rôle avec limite individuelle plus
+    basse que le défaut l'emporte sur le défaut (« @Nouveau : 5 »).
 
 ## Références
 

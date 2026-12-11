@@ -48,6 +48,7 @@ THRESHOLDS: Dict[str, Tuple[int, int, Optional[int]]] = {
     "guard_succeeded": (3600, 1, 2),        # an attack worked (leak, forbidden output)
     "report_suspended": (86400, 1, None),   # a member lost the right to report (P2-05)
     "team_reports": (86400, 5, None),       # the shade reports a lot
+    "cost": (3600, 20, None),               # many members reach their server quota (P2-17)
 }
 CHANNEL_PAUSE_S = 3600
 BREAKER_TTL_S = 30 * 86400   # cut until the team re-enables (or 30 days)

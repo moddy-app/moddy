@@ -392,8 +392,40 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
     if not verdict.speak:
         decision["outcome"] = f"gate_{verdict.reason}"
         return
-    await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision, checked, observed)
+    # 3. Server quotas (P2-17, §5.4): one exchange reserved atomically, given back
+    #    when the turn does not answer. Only where the module is configured.
+    quota = await _reserve_quota(bot, redis, perceived)
+    if quota is not None:
+        decision["quota"] = quota.record()
+    try:
+        await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
+                         verdict, decision, checked, observed, quota=quota)
+    finally:
+        if quota is not None:
+            from shades import quotas
+            await quotas.settle(redis, quota, decision.get("outcome"))
+
+
+async def _reserve_quota(bot, redis, perceived):
+    """The turn's quota (``shades/quotas.py``, imported only for Shades servers)."""
+    try:
+        from modules.shades import cached_settings
+        cfg = cached_settings(bot, perceived.guild_id)
+    except Exception:  # noqa: BLE001
+        return None
+    if cfg is None:
+        return None
+    from shades import quotas
+    try:
+        guild = bot.get_guild(perceived.guild_id)
+        member = guild.get_member(perceived.author_id) if guild is not None and hasattr(
+            guild, "get_member") else None
+        return await quotas.reserve_turn(redis, quotas.from_config(cfg), guild, member,
+                                         perceived.author_id,
+                                         commanders=quotas.commanders_of(cfg))
+    except Exception as exc:  # noqa: BLE001 - a quota bug costs the quota, not the turn
+        logger.debug("quota reservation failed: %s", exc)
+        return None
 
 
 async def _send_notice(bot, perceived, kind: str) -> None:
@@ -453,7 +485,7 @@ async def _refuse(bot, channel, me, perceived, language, blocked_now: bool) -> L
 
 async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
                      verdict, decision: dict, checked=None, observed=None,
-                     initiative=None) -> None:
+                     initiative=None, quota=None) -> None:
     """One full turn. ``initiative`` (``shades.initiative.Evaluation``, P2-10): nobody
     asked — no requester, no write action but blocking, the current channel's
     context only (no memory), no refusal / error phrase, no DM."""
@@ -505,6 +537,26 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                            participants=sorted(participants_of(conversation, perceived))),
               name=f"shades-turn-{turn_id}")
         return
+
+    if quota is not None and not quota.allowed:
+        # Limit reached (P2-17): one in-voice sentence, then silence — except a
+        # distress, a report or a privacy request, which always get a turn.
+        from shades import quotas
+        if not quotas.is_exception(request_text, distress=bool(request.details.get("distress"))):
+            sent_ids: List[int] = []
+            if await quotas.notice_due(redis, quota):
+                language = await _language(bot, guild, [c.text for c in current])
+                sent = await render.send(channel, [_voice(quotas.voice_key(quota), language)],
+                                         me=me, reply_to=perceived.message_id)
+                sent_ids = sent.sent_ids
+                from shades import watch
+                await watch.signal(bot, "cost", guild_id=perceived.guild_id,
+                                   user_id=perceived.author_id, channel_id=perceived.channel_id,
+                                   detail=quota.full or "")
+            decision.update(outcome="quota_notice" if sent_ids else "quota", turn_id=turn_id,
+                            sent=sent_ids, text="")
+            return
+        decision.setdefault("quota", {})["exception"] = True
 
     # External guardrails on the request (P2-16, PLAN §8.9): observation mode
     # records only; a failed configured detector restricts the turn.

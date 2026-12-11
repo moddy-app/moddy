@@ -110,3 +110,11 @@ Fournisseurs effectivement pris en charge pour les clés.
   adaptateurs du compte Moddy (`bedrock_guardrails`, `azure_content_safety`)
   choisis par `gateway/guard/catalog.py` (équipe seulement). Une clé de
   serveur ne doit ni remplacer ces adaptateurs ni changer le catalogue.
+
+## Précisions (ajoutées par P2-17)
+
+- Les quotas du serveur (`shades/quotas.py`, clé `member_quotas`) sont
+  réservés dans `services/shades_service.py::_turn` **sans regarder** le
+  palier ni la clé utilisée : avec une clé du serveur, ne pas les contourner
+  (PLAN §5.4 : « ses quotas continuent de s'appliquer »). Seuls les paliers
+  de Moddy (`tier_state`) sont à ignorer.

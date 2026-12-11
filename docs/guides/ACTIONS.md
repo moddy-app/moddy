@@ -585,6 +585,12 @@ skill outside a staff channel (every reader has Manage Messages) is refused as
 the `k` selected tools, and its result may be up to 7 000 characters
 (`LONG_RESULTS`). Handler and rules: `shades/skills.py` (lazy).
 
+`quota.left` (READ, module `shades`, surface `shade` only, `NoParams`, P2-17):
+the requester's own remaining exchanges under the server quotas
+(`shades/quotas.py::left_action` → `{period, resets_in_minutes, member{used,limit,left},
+pools[{role_id,used,limit,left}], left}` or `{unlimited, exempt}`); refusal
+`quota_unavailable` when there is no member (initiative).
+
 ## Report to the Moddy team (P2-16, PLAN §8.7 b)
 
 `shades.report_to_team` (LOW, shade surface only, `shades/native_actions.py`):

@@ -8,7 +8,9 @@ One screen, every change saved at once (like the memory screen):
   confidential ones and the staff channel);
 - quiet hours (initiatives only): a button opening a Modal (start, end, time
   zone); the stored value is printed since the button shows nothing (rule 9);
-- the shade's staff channel and the role to call for urgent matters.
+- the shade's staff channel and the role to call for urgent matters;
+- a "Member quotas" button next to Back (P2-17, ``shades_quotas_config.py``):
+  the Shades hub is full (40 components).
 
 Persistent (rule 8): stable ``moddy:shades:initcfg:<item>`` custom ids on a
 ``timeout=None`` view registered in ``utils/persistent_views.py``; Manage
@@ -34,7 +36,7 @@ logger = logging.getLogger("moddy.modules.shades_initiative_config")
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:initcfg"
 CID = {name: f"{_PREFIX}:{name}" for name in
-       ("intensity", "revive", "channels", "staff", "role", "quiet", "back")}
+       ("intensity", "revive", "channels", "staff", "role", "quiet", "back", "quotas")}
 
 INTENSITY_VALUES = ("off", "discrete", "normal", "chatty")
 REVIVE_VALUES = ("off", "on")
@@ -246,7 +248,12 @@ class ShadesInitiativeView(BaseView):
                          label=t("modules.config.buttons.back", locale=locale),
                          style=discord.ButtonStyle.secondary, custom_id=CID["back"])
         back.callback = self.on_back
-        self.add_item(ui.ActionRow(back))
+        # P2-17: member and role quotas (the hub has no room left: 40 components).
+        quotas = ui.Button(emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                           label=t("modules.shades.config.quotas.button", locale=locale)[:80],
+                           style=discord.ButtonStyle.secondary, custom_id=CID["quotas"])
+        quotas.callback = self.on_quotas
+        self.add_item(ui.ActionRow(back, quotas))
 
     def _section(self, container, name: str) -> None:
         container.add_item(ui.TextDisplay(
@@ -303,6 +310,15 @@ class ShadesInitiativeView(BaseView):
         config = await interaction.client.module_manager.get_module_config(
             interaction.guild_id, _MODULE_ID) or {}
         await interaction.response.send_modal(QuietHoursModal(locale, config))
+
+    async def on_quotas(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_quotas_config import ShadesQuotasView
+
+        await show(interaction, await ShadesQuotasView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

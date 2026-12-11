@@ -4818,6 +4818,77 @@
           },
           "removed": "Habilidad eliminada.",
           "failed": "No se pudo eliminar esta habilidad."
+        },
+        "quotas": {
+          "button": "Cuotas de miembros",
+          "title": "Cuotas de miembros",
+          "description": "Decide cómo se reparten la shade tus miembros: un **intercambio** es un turno en el que responde a un miembro. Las iniciativas, respuestas automáticas y despertares programados no cuentan.",
+          "save_first": "Guarda primero la configuración del módulo.",
+          "saved": "Cuotas guardadas.",
+          "rules": "Reglas: un miembro debe estar dentro de todos sus límites. Varios límites de rol → el más generoso reemplaza el límite por defecto. Un tope de restricción siempre gana (0 = cortado). Cada intercambio cuenta en la cuota compartida de cada uno de sus roles. El propietario y los roles exentos no tienen cuota. La angustia, los reportes y las solicitudes de privacidad siempre pasan.",
+          "current": {
+            "default": "**Límite por defecto:** `{value}` por miembro",
+            "unlimited": "ninguno",
+            "timezone": "**Zona horaria del reinicio:** `{value}`",
+            "individual": "**Límites individuales por rol:** {roles}",
+            "caps": "**Topes de restricción:** {roles}",
+            "pools": "**Cuotas compartidas por rol:** {roles}",
+            "none": "ninguno"
+          },
+          "usage": {
+            "total": "**Intercambios en el periodo actual:** `{count}`",
+            "pool": "-# {role}: `{used}` / `{limit}`",
+            "unavailable": "-# El uso del periodo no está disponible por ahora."
+          },
+          "period": {
+            "section_title": "Periodo",
+            "section_description": "Reinicio a medianoche (zona elegida) o cada hora.",
+            "values": {
+              "day": "Por día",
+              "hour": "Por hora"
+            }
+          },
+          "exempt": {
+            "section_title": "Roles exentos",
+            "section_description": "Ninguno elegido = quienes pueden configurar la shade. El propietario siempre está exento.",
+            "placeholder": "Roles sin cuota"
+          },
+          "default": {
+            "button": "Límite por defecto y zona",
+            "modal_title": "Límite por defecto",
+            "fields": {
+              "limit": "Intercambios por miembro",
+              "limit_description": "Un número entero. Vacío = sin límite por defecto.",
+              "timezone": "Zona horaria",
+              "timezone_description": "Zona horaria del reinicio, por ejemplo Europe/Madrid."
+            }
+          },
+          "role": {
+            "button": "Regla de un rol",
+            "modal_title": "Regla de un rol",
+            "fields": {
+              "role": "Rol",
+              "role_description": "El rol afectado.",
+              "kind": "Tipo de regla",
+              "kind_description": "Límite individual, tope o cuota compartida.",
+              "limit": "Número de intercambios",
+              "limit_description": "Un número entero. Vacío = quitar esta regla."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Límite individual",
+                "description": "Cada miembro del rol tiene su propio límite"
+              },
+              "cap": {
+                "label": "Tope de restricción",
+                "description": "Siempre gana, 0 = cortado"
+              },
+              "pool": {
+                "label": "Cuota compartida",
+                "description": "Todos los miembros del rol juntos"
+              }
+            }
+          }
         }
       },
       "errors": {
@@ -4848,7 +4919,8 @@
         "invalid_events": "Ajustes de suscripciones no válidos (enabled, on_own, max_subscriptions de 0 a 50).",
         "invalid_server_emojis": "El ajuste de emojis del servidor no es válido.",
         "invalid_gifs": "El ajuste de GIFs no es válido.",
-        "invalid_jokes": "El ajuste de chistes no es válido."
+        "invalid_jokes": "El ajuste de chistes no es válido.",
+        "invalid_member_quotas": "Cuotas no válidas: números enteros de 0 a 100000, como máximo 25 roles por lista, periodo «día» u «hora»."
       },
       "shade": {
         "errors": {
@@ -7679,7 +7751,9 @@
       "private_sent": "Te he respondido en privado.",
       "private_closed": "Quería responderte en privado, pero tienes los mensajes privados cerrados.",
       "private_failed": "No consigo escribirte en privado, lo siento.",
-      "stop": "Voy a dejarlo aquí por ahora."
+      "stop": "Voy a dejarlo aquí por ahora.",
+      "quota_day": "Ya he hablado bastante contigo por hoy, seguimos mañana.",
+      "quota_hour": "Ya he hablado bastante contigo por ahora, vuelve dentro de un rato."
     },
     "commands": {
       "unavailable": {
@@ -8076,7 +8150,8 @@
       "memory_guard": "La nota no se guardó: el control de seguridad la rechazó o no pudo verificarla.",
       "team_report_capped": "Suficientes avisos al equipo de Moddy por hoy en este servidor.",
       "team_report_unavailable": "El aviso al equipo de Moddy no está disponible por ahora.",
-      "team_report_failed": "No se pudo enviar el aviso al equipo de Moddy."
+      "team_report_failed": "No se pudo enviar el aviso al equipo de Moddy.",
+      "quota_unavailable": "Las cuotas no se pueden leer por ahora."
     },
     "slash": {
       "done": "Hecho",
@@ -8430,6 +8505,11 @@
     "skills": {
       "read": {
         "description": "Leer una de tus habilidades (saber hacer de Moddy o del servidor) por su nombre en el índice de habilidades, antes de actuar en la situación que cubre."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Decirle al miembro que te habla cuántos intercambios le quedan contigo en este servidor (cuotas del servidor) y cuándo se reinicia."
       }
     }
   }

@@ -424,3 +424,18 @@ async def _skills_read(ctx, params):
 action("skills.read", module="shades", params=LazyParams("shades.skills", "ReadParams"),
        risk=Risk.READ, surfaces=("shade",), timeout_s=10.0,
        keywords=("skill", "compétence", "procédure", "procedure", "faq"))(_skills_read)
+
+
+# --------------------------------------------------------------------------- #
+# Server quotas (P2-17, PLAN §5.4): quota.left answers "how many exchanges do I
+# have left?" for the requester only. Rules in shades/quotas.py (lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _quota_left(ctx, params):
+    from shades import quotas
+    return await quotas.left_action(ctx, params)
+
+
+action("quota.left", module="shades", params=NoParams, risk=Risk.READ, surfaces=("shade",),
+       timeout_s=10.0, keywords=("reste", "left", "quota", "limite", "limit", "combien",
+                                 "how many", "restan", "übrig"))(_quota_left)
