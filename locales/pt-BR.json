@@ -4648,6 +4648,27 @@
             "enable": "Permitir",
             "disable": "Proibir"
           }
+        },
+        "wakeups": {
+          "button": "Despertares",
+          "title": "Despertares programados",
+          "description": "Os despertares que a shade programou, a pedido de um membro ou por conta própria. Crie e altere pedindo à shade; aqui você pode pausar, retomar ou apagar.",
+          "empty": "Nenhum despertar programado.",
+          "unavailable": "A lista está indisponível agora.",
+          "once": "único",
+          "author_shade": "a shade por conta própria",
+          "line": "**{id}** · {channel} · {next} · {repeat} · {status}",
+          "note": "Texto: {note} — por {author}",
+          "toggle_placeholder": "Pausar / retomar um despertar",
+          "delete_placeholder": "Apagar um despertar",
+          "saved": "Salvo.",
+          "failed": "Não foi possível alterar este despertar.",
+          "status": {
+            "active": "ativo",
+            "paused": "pausado",
+            "done": "concluído",
+            "cancelled": "apagado"
+          }
         }
       },
       "errors": {
@@ -4673,7 +4694,8 @@
         "invalid_initiative": "As configurações das iniciativas são inválidas.",
         "invalid_quiet_hours": "Horário silencioso inválido: início e fim no formato `HH:MM`, diferentes.",
         "invalid_timezone": "Fuso horário desconhecido (exemplo: `America/Sao_Paulo`).",
-        "invalid_triggers": "Os gatilhos são inválidos."
+        "invalid_triggers": "Os gatilhos são inválidos.",
+        "invalid_wakeups": "Configurações de despertares inválidas (enabled, max_pending de 0 a 50)."
       },
       "shade": {
         "errors": {
@@ -7629,6 +7651,20 @@
     },
     "staff": {
       "dispute": "O clima está esquentando em {channel}, querem dar uma olhada? {link}"
+    },
+    "wakeups": {
+      "paused_staff": "O despertar {id} em {channel} está pausado: {reason}. Retome ou apague em /config → Shades → Gatilhos → Despertares.",
+      "reasons": {
+        "shade_off": "a shade está desativada ou os despertares desligados",
+        "suspended": "o servidor está suspenso",
+        "channel": "o canal não está mais acessível",
+        "requester_gone": "o autor saiu do servidor",
+        "requester_blocked": "o autor está bloqueado ou pediu para não ser lido",
+        "requester_rights": "o autor não tem mais as permissões",
+        "quiet_hours": "horas de silêncio",
+        "budget": "orçamento de iniciativas esgotado",
+        "admin": "pausado por um administrador"
+      }
     }
   },
   "actions": {
@@ -7778,7 +7814,34 @@
       "trigger_save_failed": "Não foi possível salvar os gatilhos.",
       "trigger_not_found": "Esse gatilho não existe neste servidor.",
       "trigger_name_fixed": "O nome da shade, sua menção e as respostas às mensagens dela não podem ser removidos.",
-      "trigger_own_not_allowed": "A shade não pode adicionar este gatilho por conta própria aqui."
+      "trigger_own_not_allowed": "A shade não pode adicionar este gatilho por conta própria aqui.",
+      "wakeup_unavailable": "Os despertares programados estão indisponíveis agora.",
+      "wakeup_disabled": "Os despertares programados estão desativados neste servidor.",
+      "wakeup_channel": "Este canal não pode receber um despertar.",
+      "wakeup_channel_rights": "Você não pode escrever neste canal.",
+      "wakeup_channel_bot": "O Moddy não pode escrever neste canal.",
+      "wakeup_recurring_rights": "Um despertar recorrente exige a permissão Gerenciar servidor.",
+      "wakeup_when": "Indique um só horário: em N minutos, uma data e hora, ou uma repetição.",
+      "wakeup_too_soon": "Um despertar deve estar pelo menos um minuto no futuro.",
+      "wakeup_too_far": "Um despertar único não pode passar de um ano.",
+      "wakeup_ended": "Esta repetição não tem mais ocorrências.",
+      "wakeup_timezone": "Fuso horário desconhecido.",
+      "wakeup_time": "Hora inválida (HH:MM).",
+      "wakeup_date": "Data inválida (AAAA-MM-DD).",
+      "wakeup_recurrence": "Repetição inválida.",
+      "wakeup_interval": "Intervalo inválido.",
+      "wakeup_days": "Escolha pelo menos um dia da semana.",
+      "wakeup_month_day": "Dia do mês inválido.",
+      "wakeup_month": "Mês inválido.",
+      "wakeup_until": "A data de fim é anterior ao início.",
+      "wakeup_count": "Número de vezes inválido.",
+      "wakeup_guild_cap": "Este servidor já tem o máximo de despertares.",
+      "wakeup_channel_cap": "Este canal já tem o máximo de despertares.",
+      "wakeup_moderation_unavailable": "Não foi possível verificar o texto do despertar, tente mais tarde.",
+      "wakeup_text_refused": "Este texto de despertar não é aceito.",
+      "wakeup_not_found": "Este despertar não existe ou não está mais ativo.",
+      "wakeup_not_yours": "Só o autor ou alguém que gerencia o servidor pode alterá-lo.",
+      "wakeup_nothing_to_change": "Nada para alterar."
     },
     "slash": {
       "done": "Feito",
@@ -8086,6 +8149,20 @@
       },
       "remove": {
         "description": "Stop answering to a nickname (remove a wake word) on this server."
+      }
+    },
+    "wakeup": {
+      "schedule": {
+        "description": "Programar um despertar da shade (único ou recorrente) com um texto dizendo o que fazer ao acordar. Não é um lembrete pessoal (reminders.create)."
+      },
+      "update": {
+        "description": "Alterar um despertar programado: hora, repetição, canal ou texto."
+      },
+      "cancel": {
+        "description": "Cancelar um despertar programado."
+      },
+      "list": {
+        "description": "Listar os despertares programados do servidor."
       }
     }
   }

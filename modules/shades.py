@@ -143,6 +143,14 @@ class ShadesModule(ModuleBase):
             if not isinstance(config_data.get("triggers_on_own", False), bool):
                 return False, t("modules.shades.errors.invalid_triggers", locale=locale)
 
+        if config_data.get("wakeups") is not None:
+            # P2-12 key {enabled, max_pending}, validated only when present.
+            from shades import wakeups
+            try:
+                wakeups.validate_settings(config_data["wakeups"])
+            except wakeups.WakeupError:
+                return False, t("modules.shades.errors.invalid_wakeups", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None

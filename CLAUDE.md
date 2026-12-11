@@ -46,7 +46,8 @@ moddy/
 │   │                          #   audience cache invalidation, hourly retention loop,
 │   │                          #   memory loops (extraction every minute, nightly consolidation), departures,
 │   │                          #   initiative sweep every 5 min (P2-10, imports nothing unless a server has them on),
-│   │                          #   server triggers → services/shades_triggers.py (P2-11, only where `triggers` is set)
+│   │                          #   server triggers → services/shades_triggers.py (P2-11, only where `triggers` is set),
+│   │                          #   scheduled wake-ups sweep every 30 s → services/shades_wakeups.py (P2-12)
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   │                          #   + /shades memory (every member: see / delete / export their notes)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
@@ -149,6 +150,7 @@ moddy/
 │       ├── shades_initiative_config.py    # Shades: initiatives (intensity, channels, revive, quiet hours Modal V2),
 │       │                                  # staff channel + role to call (P2-10)
 │       ├── shades_triggers_config.py      # Shades: triggers list (chance, cooldowns, note), remove, "replies on its own" (P2-11)
+│       ├── shades_wakeups_config.py       # Shades: scheduled wake-ups (from the triggers screen): list, pause / resume, delete (P2-12)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -251,6 +253,10 @@ moddy/
 │   │                          #   per server, positions, chance drawn in code, frequency test, cooldowns / hourly
 │   │                          #   cap / serious flag (Redis), nickname counting, note line (data), action params
 │   ├── data/trigger_stopwords.json # Common words never accepted as a wake word (5 languages)
+│   ├── recurrence.py          #   Wake-up recurrence rules (P2-12, pure, zoneinfo): daily / weekly / monthly / yearly,
+│   │                          #   interval, until / count, DST (gap → next minute, fold → first), day 31 / 29 Feb
+│   ├── wakeups.py             #   Scheduled wake-ups (P2-12, lazy): settings, action params, limits, plan_new,
+│   │                          #   plan_after_fire (late one-shot < 1 h, recurring never catches up), note line (data)
 │   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
@@ -267,7 +273,8 @@ moddy/
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user,
 │   │                          #   shades.tell_staff (P2-10: a short message in the staff channel),
-│   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only)
+│   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only),
+│   │                          #   wakeup.schedule|update|cancel|list (P2-12, declared only)
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
@@ -379,6 +386,7 @@ moddy/
 │       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
 │       ├── shade_memories.py    #   Shades memory notes + member scopes (shade_memories, shade_memory_scopes) — bot.db.memories
 │       ├── custom_shades.py     #   Custom shades (shades, shade_deployments, shade_guild_rules) — bot.db.custom_shades
+│       ├── shade_wakeups.py     #   Scheduled wake-ups (shade_wakeups, claim_due FOR UPDATE SKIP LOCKED) — bot.db.wakeups
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
@@ -521,6 +529,8 @@ moddy/
 │   │                          #   dead channel), act: reaction / staff report / full turn with no write
 │   ├── shades_triggers.py     #   Triggers wired (P2-11, lazy): on_candidate (fire a wake word / send a canned reply,
 │   │                          #   excluded channels), on_call (nickname counting), the trigger action handlers + undo
+│   ├── shades_wakeups.py      #   Scheduled wake-ups wired (P2-12, lazy): wakeup.* handlers, sweep (claim once), fire
+│   │                          #   (rights re-checked, auto pause + staff notice, own = initiative), turn with no requester
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -628,7 +638,9 @@ moddy/
     │                          #   initiatives + staff channel (test_initiatives.py, P2-10: funnel steps, quiet hours,
     │                          #   thresholds, budget, no write, react, dispute, sweep, intrusion rate, staff limits, panel),
     │                          #   triggers (test_triggers.py, P2-11: positions, chance, cooldowns, caps, validation,
-    │                          #   frequency test, note as data, rights, own initiative, excluded channels, undo, panel)
+    │                          #   frequency test, note as data, rights, own initiative, excluded channels, undo, panel),
+    │                          #   wake-ups (test_wakeups.py, P2-12: recurrence edge cases + DST, limits, late fires,
+    │                          #   concurrent sweep, restart, rights re-checked, pauses, quiet hours by author, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -981,7 +993,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

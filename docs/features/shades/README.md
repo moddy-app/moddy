@@ -280,7 +280,7 @@ session (avec le lien vers le compte rendu).
 | [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-09-shades-personnalisees.md) |
 | [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | faite (code) — **l'équipe doit mesurer sur un serveur de test** (quelques interventions utiles par jour en `discrete`, coût réel, seuils) | [2026-12-11](../../sessions/2026-12-11_shades-P2-10-initiatives-salon-staff.md) |
 | [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | faite (code) — **l'équipe doit régler sur un serveur de test** (seuils du test de fréquence, délais, chances par défaut) | [2026-12-11](../../sessions/2026-12-11_shades-P2-11-declencheurs.md) |
-| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | à faire | |
+| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | faite (code) — **l'équipe doit valider les choix de la question 33** (droit = Gérer le serveur, tour sans écriture) et tester sur un serveur de test | [2026-12-11](../../sessions/2026-12-11_shades-P2-12-reveils-programmes.md) |
 | [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | à faire | |
 | [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | à faire | |
 | [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | Sonnet | P1 | à faire | |

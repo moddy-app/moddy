@@ -29,7 +29,7 @@ logger = logging.getLogger("moddy.modules.shades_triggers_config")
 
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:trigcfg"
-CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back")}
+CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back", "wakeups")}
 
 
 def _tc(key: str, locale: str, **kwargs) -> str:
@@ -140,7 +140,13 @@ class ShadesTriggersView(BaseView):
                          label=t("modules.config.buttons.back", locale=locale),
                          style=discord.ButtonStyle.secondary, custom_id=CID["back"])
         back.callback = self.on_back
-        self.add_item(ui.ActionRow(back))
+        # P2-12: scheduled wake-ups live next door (the main Shades panel is at
+        # Discord's 40-component limit).
+        wakeups = ui.Button(emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                            label=t("modules.shades.config.wakeups.button", locale=locale)[:80],
+                            style=discord.ButtonStyle.secondary, custom_id=CID["wakeups"])
+        wakeups.callback = self.on_wakeups
+        self.add_item(ui.ActionRow(back, wakeups))
 
     @classmethod
     async def build(cls, bot, guild_id: int, locale: str, *,
@@ -170,6 +176,15 @@ class ShadesTriggersView(BaseView):
 
     async def on_own(self, interaction: discord.Interaction):
         await self._apply(interaction, apply_own)
+
+    async def on_wakeups(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_wakeups_config import ShadesWakeupsView
+
+        await show(interaction, await ShadesWakeupsView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

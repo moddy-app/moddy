@@ -83,7 +83,8 @@ class ShadesListener(commands.Cog):
     async def cog_load(self):
         if not self.retention_loop.is_running():
             self.retention_loop.start()
-        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop,
+                     self.wakeup_loop):
             if not loop.is_running():
                 loop.start()
         telemetry.get().start(getattr(self.bot, "spawn", None))
@@ -91,7 +92,8 @@ class ShadesListener(commands.Cog):
     async def cog_unload(self):
         if self.retention_loop.is_running():
             self.retention_loop.cancel()
-        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop,
+                     self.wakeup_loop):
             if loop.is_running():
                 loop.cancel()
         gateway = getattr(self.bot, "gateway", None)
@@ -342,9 +344,22 @@ class ShadesListener(commands.Cog):
         except Exception:  # noqa: BLE001 - an iteration never stops the loop
             logger.exception("Shades initiative sweep failed")
 
+    @tasks.loop(seconds=30)
+    async def wakeup_loop(self):
+        """Scheduled wake-ups due now (P2-12): one indexed query, rows claimed once."""
+        if not getattr(config, "SHADES_ENABLED", False) or getattr(
+                getattr(self.bot, "db", None), "wakeups", None) is None:
+            return
+        try:
+            from services import shades_wakeups
+            await shades_wakeups.sweep(self.bot)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades wake-up sweep failed")
+
     @memory_extract_loop.before_loop
     @memory_night_loop.before_loop
     @initiative_loop.before_loop
+    @wakeup_loop.before_loop
     async def _before_memory(self):
         wait = getattr(self.bot, "wait_until_ready", None)
         if wait is not None:

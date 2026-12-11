@@ -271,3 +271,26 @@ for _id, _params, _name, _perms, _surfaces in (
            member_perms=("manage_guild",) if _perms else (), delegable=_perms,
            keywords=_TRIGGER_KW if _params else (),
            undo="triggers.restore" if _params else None)(_trigger_handler(_name))
+
+
+# --------------------------------------------------------------------------- #
+# Scheduled wake-ups (P2-12, PLAN §4.2 bis): wakeup.schedule|update|cancel|list.
+# Rights are checked by the handler (the creator or Manage Server); rules in
+# shades/wakeups.py, handlers in services/shades_wakeups.py (lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _wakeup_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_wakeups
+        return await getattr(shades_wakeups, name)(ctx, params)
+    return handle
+
+
+for _id, _params, _risk in (("schedule", "ScheduleParams", Risk.LOW),
+                            ("update", "UpdateParams", Risk.LOW),
+                            ("cancel", "IdParams", Risk.LOW),
+                            ("list", "ListParams", Risk.READ)):
+    action(f"wakeup.{_id}", module="shades", risk=_risk, surfaces=("shade",), timeout_s=20.0,
+           params=LazyParams("shades.wakeups", _params),
+           keywords=("réveil", "wake", "rappel", "programme", "schedule", "tous les", "every",
+                     "demain", "tomorrow"))(_wakeup_handler(_id))

@@ -52,6 +52,7 @@ from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.shades import ShadesRepository
 from db.repositories.shade_memories import ShadeMemoriesRepository
 from db.repositories.custom_shades import CustomShadesRepository
+from db.repositories.shade_wakeups import ShadeWakeupsRepository
 from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
@@ -214,6 +215,8 @@ class ModdyDatabase(
         self.memories = ShadeMemoriesRepository(self)
         # shades + shade_deployments + shade_guild_rules (P2-09).
         self.custom_shades = CustomShadesRepository(self)
+        # shade_wakeups (scheduled wake-ups, P2-12).
+        self.wakeups = ShadeWakeupsRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2509,6 +2512,43 @@ class ModdyDatabase(
                            CHECK (scope IN ('origin_guild', 'same_shade', 'all_shades')),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
             )
+        """)
+
+        # Scheduled wake-ups (PLAN §4.2 bis, P2-12): the date is stored, never a
+        # countdown (next_fire_at in UTC + IANA timezone + recurrence rule, see
+        # shades/recurrence.py). created_by = 0 when the shade set it on its own.
+        # The sweep reads the partial index with FOR UPDATE SKIP LOCKED.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_wakeups (
+                id              BIGSERIAL   PRIMARY KEY,
+                guild_id        BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                shade_id        TEXT        NOT NULL,
+                created_by      BIGINT      NOT NULL,
+                requested_by    BIGINT,
+                note            TEXT        NOT NULL,
+                kind            TEXT        NOT NULL CHECK (kind IN ('once', 'recurring')),
+                next_fire_at    TIMESTAMPTZ NOT NULL,
+                timezone        TEXT        NOT NULL DEFAULT 'UTC',
+                recurrence      JSONB,
+                last_fired_at   TIMESTAMPTZ,
+                fire_count      INT         NOT NULL DEFAULT 0,
+                status          TEXT        NOT NULL DEFAULT 'active'
+                                CHECK (status IN ('active', 'paused', 'done', 'cancelled')),
+                paused_reason   TEXT,
+                last_outcome    TEXT,
+                conversation_id TEXT,
+                created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_wakeups_due
+            ON shade_wakeups (next_fire_at) WHERE status = 'active'
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_wakeups_guild
+            ON shade_wakeups (guild_id, status)
         """)
 
         # Custom shades (PLAN §2, §13, P2-09). The id is never reused

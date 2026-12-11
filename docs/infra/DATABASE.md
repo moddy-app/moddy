@@ -1156,6 +1156,21 @@ dans le `WHERE`), `deployment`, `previous_avatar`, `deployments_of`,
 `save_previous_identity`, `set_identity_state`, `deactivate`,
 `delete_deployment`, `current_rules`, `save_rules`.
 
+**`shade_wakeups`** — réveils programmés des shades (PLAN §4.2 bis, P2-12),
+`db/repositories/shade_wakeups.py` (`ShadeWakeupsRepository`,
+`bot.db.wakeups`) : `id BIGSERIAL` PK, `guild_id`, `channel_id`, `shade_id`,
+`created_by` (membre, ou `0` = la shade d'elle-même), `requested_by`, `note`
+(≤ 500, modérée), `kind` (CHECK `once` / `recurring`), `next_fire_at
+TIMESTAMPTZ` (UTC), `timezone` (IANA), `recurrence JSONB` (nul si ponctuel,
+format dans `SHADES_INTEGRATION.md`), `last_fired_at`, `fire_count`, `status`
+(CHECK `active` / `paused` / `done` / `cancelled`), `paused_reason`,
+`last_outcome` (`fired` / `missed` / `skipped` / raison de pause),
+`conversation_id`, `created_at`, `updated_at`. Index partiel
+`idx_shade_wakeups_due (next_fire_at) WHERE status = 'active'`, index
+`(guild_id, status)`. Méthodes : `create`, `get`, `list_guild`,
+`count_active`, `update`, `claim_due(now, limit, plan)` (`FOR UPDATE SKIP
+LOCKED`, nouvel état écrit dans la même transaction), `pause_guild`.
+
 ---
 
 ---

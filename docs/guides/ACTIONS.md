@@ -541,6 +541,21 @@ word + replies + note (fails closed, a cleaned text is refused). Reasons:
 `actions.<id>.description` — the registry no longer stores the derived key
 on every spec (RAM); read `description_key`, not `describe_key`.
 
+## Scheduled wake-ups (P2-12, PLAN §4.2 bis)
+
+`wakeup.schedule` / `update` / `cancel` (LOW) and `wakeup.list` (READ),
+shade surface only, never from an initiative turn; declared in a loop in
+`shades/native_actions.py` (params `LazyParams("shades.wakeups", …)`),
+handlers in `services/shades_wakeups.py`. No `member_perms`: the handler
+decides — *Manage Server* makes a wake-up **requested** (recurring allowed,
+fires during quiet hours); anyone else gets a one-shot **of the shade's own**
+(`created_by = 0`, quiet hours + initiative budget). Changing / cancelling:
+its author or *Manage Server*. The note is moderated (`safety.check_output`,
+fail-closed, a cleaned text is refused). Refusal codes
+`actions.reasons.wakeup_*`. The result's `data.understood` is the local time
++ timezone the shade must repeat. At fire time the turn has no requester
+(reads only): a wake-up never runs a write action.
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

@@ -559,7 +559,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 notes.append(prompt_mod.PRIVATE_NOTE)
             if initiative is not None:
                 from shades import initiative as initiative_mod
-                notes.append(initiative_mod.note_for(initiative))
+                # A scheduled wake-up (P2-12) carries its own code note.
+                notes.append(getattr(initiative, "note", None)
+                             or initiative_mod.note_for(initiative))
             # Personality (P2-08): light mood (Redis, simple signals) and relation.
             mood_line, relation_line = await _mood_and_relation(
                 bot, redis, shade, guild, perceived, request_text, memory_chunks,
@@ -703,7 +705,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
                        participants=participants, actions=tooling.summary() or None,
-                       kind="initiative" if initiative is not None else "reply"),
+                       kind=(getattr(initiative, "turn_kind", "initiative")
+                             if initiative is not None else "reply")),
           name=f"shades-turn-{turn_id}")
 
 

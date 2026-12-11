@@ -160,6 +160,37 @@ validation, frequency test, moderation, undo) and `/config` → Shades →
 key must keep the same bounds; it should not write a reply text that did
 not go through moderation.
 
+### `wakeups` (P2-12, PLAN §4.2 bis)
+
+`{"enabled": true, "max_pending": 20}` (defaults; `max_pending` 0-50). Not
+declared in `ShadesConfig` (read through `model_extra`); validated by
+`shades/wakeups.py::validate_settings` when present (error
+`invalid_wakeups`). `enabled: false` refuses new wake-ups and pauses the due
+ones (`paused_reason = "shade_off"`).
+
+**Table `shade_wakeups`** (bot writes; the dashboard may list them and set
+`status` to `paused` / `cancelled`, or back to `active` after recomputing
+`next_fire_at`): see `docs/infra/DATABASE.md`. `next_fire_at` is UTC, always
+recomputed from the local rule; `created_by = 0` means the shade set it on
+its own (counts as an initiative). **`recurrence`** (null for a one-shot):
+
+```jsonc
+{
+  "freq": "weekly",          // daily | weekly | monthly | yearly
+  "interval": 1,             // 1-52, every N periods counted from "start"
+  "days": ["fri"],           // weekly only: mon..sun
+  "month_day": 12,           // monthly / yearly: 1-31 (31 → last day; 29 Feb → 28 Feb)
+  "month": 3,                // yearly: 1-12
+  "time": "18:00",           // local HH:MM in the row's timezone (DST gap → next existing minute)
+  "start": "2026-12-11",     // local date the rule started (interval anchor)
+  "until": null,             // last local date (inclusive) or null
+  "count": null              // number of fires or null
+}
+```
+
+A subset of RFC 5545 RRULE (`FREQ`, `INTERVAL`, `BYDAY`, `BYMONTHDAY`,
+`BYMONTH`, `UNTIL`, `COUNT`, time from `DTSTART`).
+
 ---
 
 ## 3. Tables (part 1)

@@ -77,6 +77,15 @@ def register(spec: ActionSpec) -> ActionSpec:
     return spec
 
 
+#: Identical tuples / frozensets shared by every spec (~90 specs live for the
+#: whole process; most repeat the same few surfaces / permissions: RAM, P2-12).
+_SHARED: Dict[object, object] = {}
+
+
+def _shared(value):
+    return _SHARED.setdefault(value, value)
+
+
 def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            member_perms: Sequence[str] = (), bot_perms: Sequence[str] = (),
            scope: str = "guild", targets: Sequence[str] = (), describe_key: str = "",
@@ -92,10 +101,10 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
     def decorate(handler):
         register(ActionSpec(
             id=action_id, module=module, params=params, risk=Risk(risk),
-            member_perms=tuple(member_perms), bot_perms=tuple(bot_perms), scope=scope,
-            targets=tuple(targets), describe_key=describe_key,
-            undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
-            initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
+            member_perms=_shared(tuple(member_perms)), bot_perms=_shared(tuple(bot_perms)),
+            scope=scope, targets=_shared(tuple(targets)), describe_key=describe_key,
+            undo=undo, sensitivity=sensitivity, surfaces=_shared(frozenset(surfaces)),
+            initiative=initiative, keywords=_shared(tuple(keywords)), timeout_s=timeout_s,
             always_confirm=always_confirm, guild_only=guild_only,
             private_content=private_content, always_offer=always_offer,
             undo_params=undo_params, channel_param=channel_param, risk_for=risk_for,

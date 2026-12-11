@@ -1148,6 +1148,21 @@ garde-fous à l'enregistrement, auteur gardé, marqué dans le prompt (§8.4).
   auteur), et la shade peut modifier ou annuler les siens si on le lui
   demande.
 
+**Ce qui est construit (P2-12).** `shades/recurrence.py` (pur, `zoneinfo`),
+`shades/wakeups.py` (paramètres, limites, `plan_after_fire`, note de code),
+table `shade_wakeups` (+ `paused_reason`, `last_outcome`, `updated_at` ;
+`created_by = 0` = la shade d'elle-même), `bot.db.wakeups`
+(`claim_due` : `FOR UPDATE SKIP LOCKED` et nouvel état écrit **dans la même
+transaction**, avant le tour : au plus une fois), `services/shades_wakeups.py`
+(actions, balayage, déclenchement), boucle de 30 s dans `cogs/shades.py`,
+liste dans `/config` → Shades → *Déclencheurs* → *Réveils* (le panneau
+principal est à la limite de 40 composants). Écarts : le tour d'un réveil est
+un tour **sans demandeur** (lectures seulement) — l'action au déclenchement
+(« dans une heure, ferme le ticket ») n'est pas branchée ; un répétitif
+exige *Gérer le serveur* ; la porte d'un réveil n'appelle pas le rôle `gate`
+(appel planifié = appel fort ; le modèle peut répondre `[silence]`). Voir
+§19 question 33.
+
 **À ne pas confondre** avec le rappel qu'un membre demande pour lui-même
 (« rappelle-moi dans 10 minutes ») : celui-là passe par l'action du module de
 rappels existant (`/reminder`), comme le ferait un humain.
@@ -4237,6 +4252,19 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     répliques muettes 1 h après une détresse ou une sanction ; un texte
     nettoyé par la modération (lien, mention, donnée personnelle) est refusé
     plutôt que modifié.
+33. Réveils programmés (P2-12) : choix pris au plus restrictif, à valider —
+    « quelqu'un qui en a le droit » = la permission *Gérer le serveur*
+    (revérifiée à chaque déclenchement) ; un membre sans ce droit n'obtient
+    qu'un réveil **ponctuel**, compté comme réveil de la shade elle-même
+    (`created_by = 0` : heures calmes + budget des initiatives, profil
+    `discrete` quand les initiatives sont coupées) ; un répétitif exige ce
+    droit ; le tour du réveil est un tour **sans demandeur** (lectures
+    seulement, comme une initiative) : un réveil ne mène à aucune action
+    d'écriture pour l'instant ; la « porte » d'un réveil = palier 5 (pause)
+    + la consigne « réponds [silence] si c'est réglé » ; un répétitif en
+    retard de plus de 10 min est sauté ; fuseau du serveur = celui des heures
+    calmes (aucun autre n'existe), sinon UTC ; 5 réveils actifs par salon,
+    `max_pending` (20, ≤ 50) par serveur.
 
 ## Références
 

@@ -4647,6 +4647,27 @@
             "enable": "Autoriser",
             "disable": "Interdire"
           }
+        },
+        "wakeups": {
+          "button": "Réveils",
+          "title": "Réveils programmés",
+          "description": "Les réveils que la shade s'est programmés, à la demande d'un membre ou d'elle-même. On les crée et modifie en le demandant à la shade ; ici, tu peux les mettre en pause, les reprendre ou les supprimer.",
+          "empty": "Aucun réveil programmé.",
+          "unavailable": "La liste est indisponible pour le moment.",
+          "once": "ponctuel",
+          "author_shade": "la shade d'elle-même",
+          "line": "**{id}** · {channel} · {next} · {repeat} · {status}",
+          "note": "Texte : {note} — par {author}",
+          "toggle_placeholder": "Mettre en pause / reprendre un réveil",
+          "delete_placeholder": "Supprimer un réveil",
+          "saved": "Enregistré.",
+          "failed": "Impossible de modifier ce réveil.",
+          "status": {
+            "active": "actif",
+            "paused": "en pause",
+            "done": "terminé",
+            "cancelled": "supprimé"
+          }
         }
       },
       "errors": {
@@ -4672,7 +4693,8 @@
         "invalid_initiative": "Les réglages des initiatives sont invalides.",
         "invalid_quiet_hours": "Heures calmes invalides : début et fin au format `HH:MM`, différents.",
         "invalid_timezone": "Fuseau horaire inconnu (exemple : `Europe/Paris`).",
-        "invalid_triggers": "Les déclencheurs sont invalides."
+        "invalid_triggers": "Les déclencheurs sont invalides.",
+        "invalid_wakeups": "Réglages des réveils invalides (enabled, max_pending de 0 à 50)."
       },
       "shade": {
         "errors": {
@@ -7714,6 +7736,20 @@
     },
     "staff": {
       "dispute": "Ça chauffe un peu dans {channel}, vous voulez jeter un œil ? {link}"
+    },
+    "wakeups": {
+      "paused_staff": "Le réveil {id} dans {channel} est en pause : {reason}. Reprends-le ou supprime-le dans /config → Shades → Déclencheurs → Réveils.",
+      "reasons": {
+        "shade_off": "la shade est désactivée ou les réveils coupés",
+        "suspended": "le serveur est suspendu",
+        "channel": "le salon n'est plus accessible",
+        "requester_gone": "son auteur a quitté le serveur",
+        "requester_blocked": "son auteur est bloqué ou a refusé d'être lu",
+        "requester_rights": "son auteur n'a plus les droits nécessaires",
+        "quiet_hours": "heures calmes",
+        "budget": "budget des initiatives épuisé",
+        "admin": "mis en pause par un administrateur"
+      }
     }
   },
   "actions": {
@@ -7863,7 +7899,34 @@
       "trigger_save_failed": "Les déclencheurs n'ont pas pu être enregistrés.",
       "trigger_not_found": "Ce déclencheur n'existe pas sur ce serveur.",
       "trigger_name_fixed": "Le nom de la shade, sa mention et les réponses à ses messages ne peuvent pas être retirés.",
-      "trigger_own_not_allowed": "La shade ne peut pas ajouter ce déclencheur d'elle-même ici."
+      "trigger_own_not_allowed": "La shade ne peut pas ajouter ce déclencheur d'elle-même ici.",
+      "wakeup_unavailable": "Les réveils programmés sont indisponibles pour le moment.",
+      "wakeup_disabled": "Les réveils programmés sont désactivés sur ce serveur.",
+      "wakeup_channel": "Ce salon ne peut pas recevoir de réveil.",
+      "wakeup_channel_rights": "Tu ne peux pas écrire dans ce salon.",
+      "wakeup_channel_bot": "Moddy ne peut pas écrire dans ce salon.",
+      "wakeup_recurring_rights": "Un réveil répétitif demande la permission Gérer le serveur.",
+      "wakeup_when": "Donne une seule heure : dans N minutes, une date et une heure, ou une répétition.",
+      "wakeup_too_soon": "Un réveil doit être au moins une minute dans le futur.",
+      "wakeup_too_far": "Un réveil ponctuel ne peut pas dépasser un an.",
+      "wakeup_ended": "Cette répétition n'a plus aucune occurrence.",
+      "wakeup_timezone": "Fuseau horaire inconnu.",
+      "wakeup_time": "Heure invalide (HH:MM).",
+      "wakeup_date": "Date invalide (AAAA-MM-JJ).",
+      "wakeup_recurrence": "Répétition invalide.",
+      "wakeup_interval": "Intervalle invalide.",
+      "wakeup_days": "Choisis au moins un jour de la semaine.",
+      "wakeup_month_day": "Jour du mois invalide.",
+      "wakeup_month": "Mois invalide.",
+      "wakeup_until": "La date de fin est avant le début.",
+      "wakeup_count": "Nombre de fois invalide.",
+      "wakeup_guild_cap": "Ce serveur a déjà atteint son nombre maximum de réveils.",
+      "wakeup_channel_cap": "Ce salon a déjà atteint son nombre maximum de réveils.",
+      "wakeup_moderation_unavailable": "Le texte du réveil n'a pas pu être vérifié, réessaie plus tard.",
+      "wakeup_text_refused": "Ce texte de réveil n'est pas accepté.",
+      "wakeup_not_found": "Ce réveil n'existe pas ou n'est plus actif.",
+      "wakeup_not_yours": "Seul son auteur ou quelqu'un qui peut gérer le serveur peut le modifier.",
+      "wakeup_nothing_to_change": "Rien à modifier."
     },
     "slash": {
       "done": "C'est fait",
@@ -8171,6 +8234,20 @@
       },
       "remove": {
         "description": "Retirer un surnom qui réveille la shade sur ce serveur."
+      }
+    },
+    "wakeup": {
+      "schedule": {
+        "description": "Programmer un réveil de la shade (ponctuel ou répétitif) avec un texte qui dit quoi faire au réveil. Pas un rappel personnel (reminders.create)."
+      },
+      "update": {
+        "description": "Modifier un réveil programmé : heure, répétition, salon ou texte."
+      },
+      "cancel": {
+        "description": "Annuler un réveil programmé."
+      },
+      "list": {
+        "description": "Lister les réveils programmés du serveur."
       }
     }
   }

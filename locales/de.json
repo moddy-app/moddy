@@ -4648,6 +4648,27 @@
             "enable": "Erlauben",
             "disable": "Verbieten"
           }
+        },
+        "wakeups": {
+          "button": "Weckrufe",
+          "title": "Geplante Weckrufe",
+          "description": "Die Weckrufe, die die Shade geplant hat, auf Wunsch eines Mitglieds oder von sich aus. Erstellen und ändern über die Shade; hier kannst du sie pausieren, fortsetzen oder löschen.",
+          "empty": "Kein geplanter Weckruf.",
+          "unavailable": "Die Liste ist gerade nicht verfügbar.",
+          "once": "einmalig",
+          "author_shade": "die Shade von sich aus",
+          "line": "**{id}** · {channel} · {next} · {repeat} · {status}",
+          "note": "Text: {note} — von {author}",
+          "toggle_placeholder": "Weckruf pausieren / fortsetzen",
+          "delete_placeholder": "Weckruf löschen",
+          "saved": "Gespeichert.",
+          "failed": "Dieser Weckruf konnte nicht geändert werden.",
+          "status": {
+            "active": "aktiv",
+            "paused": "pausiert",
+            "done": "erledigt",
+            "cancelled": "gelöscht"
+          }
         }
       },
       "errors": {
@@ -4673,7 +4694,8 @@
         "invalid_initiative": "Die Einstellungen der Initiativen sind ungültig.",
         "invalid_quiet_hours": "Ungültige Ruhezeiten: Beginn und Ende im Format `HH:MM`, unterschiedlich.",
         "invalid_timezone": "Unbekannte Zeitzone (Beispiel: `Europe/Berlin`).",
-        "invalid_triggers": "Die Auslöser sind ungültig."
+        "invalid_triggers": "Die Auslöser sind ungültig.",
+        "invalid_wakeups": "Ungültige Weckruf-Einstellungen (enabled, max_pending 0 bis 50)."
       },
       "shade": {
         "errors": {
@@ -7629,6 +7651,20 @@
     },
     "staff": {
       "dispute": "In {channel} wird es gerade etwas hitzig, wollt ihr mal reinschauen? {link}"
+    },
+    "wakeups": {
+      "paused_staff": "Weckruf {id} in {channel} ist pausiert: {reason}. Fortsetzen oder löschen unter /config → Shades → Auslöser → Weckrufe.",
+      "reasons": {
+        "shade_off": "die Shade ist aus oder Weckrufe sind deaktiviert",
+        "suspended": "der Server ist gesperrt",
+        "channel": "der Kanal ist nicht mehr erreichbar",
+        "requester_gone": "der Ersteller hat den Server verlassen",
+        "requester_blocked": "der Ersteller ist blockiert oder hat widersprochen",
+        "requester_rights": "der Ersteller hat die Rechte nicht mehr",
+        "quiet_hours": "Ruhezeiten",
+        "budget": "Initiativ-Budget aufgebraucht",
+        "admin": "von einem Admin pausiert"
+      }
     }
   },
   "actions": {
@@ -7778,7 +7814,34 @@
       "trigger_save_failed": "Die Auslöser konnten nicht gespeichert werden.",
       "trigger_not_found": "Diesen Auslöser gibt es auf diesem Server nicht.",
       "trigger_name_fixed": "Der Name der Shade, ihre Erwähnung und Antworten auf ihre Nachrichten lassen sich nicht entfernen.",
-      "trigger_own_not_allowed": "Die Shade kann diesen Auslöser hier nicht von sich aus hinzufügen."
+      "trigger_own_not_allowed": "Die Shade kann diesen Auslöser hier nicht von sich aus hinzufügen.",
+      "wakeup_unavailable": "Geplante Weckrufe sind gerade nicht verfügbar.",
+      "wakeup_disabled": "Geplante Weckrufe sind auf diesem Server deaktiviert.",
+      "wakeup_channel": "Dieser Kanal kann keinen Weckruf erhalten.",
+      "wakeup_channel_rights": "Du kannst in diesem Kanal nicht schreiben.",
+      "wakeup_channel_bot": "Moddy kann in diesem Kanal nicht schreiben.",
+      "wakeup_recurring_rights": "Ein wiederkehrender Weckruf erfordert die Berechtigung Server verwalten.",
+      "wakeup_when": "Gib genau eine Zeit an: in N Minuten, ein Datum mit Uhrzeit oder eine Wiederholung.",
+      "wakeup_too_soon": "Ein Weckruf muss mindestens eine Minute in der Zukunft liegen.",
+      "wakeup_too_far": "Ein einmaliger Weckruf darf höchstens ein Jahr entfernt sein.",
+      "wakeup_ended": "Diese Wiederholung hat keinen Termin mehr.",
+      "wakeup_timezone": "Unbekannte Zeitzone.",
+      "wakeup_time": "Ungültige Uhrzeit (HH:MM).",
+      "wakeup_date": "Ungültiges Datum (JJJJ-MM-TT).",
+      "wakeup_recurrence": "Ungültige Wiederholung.",
+      "wakeup_interval": "Ungültiges Intervall.",
+      "wakeup_days": "Wähle mindestens einen Wochentag.",
+      "wakeup_month_day": "Ungültiger Tag des Monats.",
+      "wakeup_month": "Ungültiger Monat.",
+      "wakeup_until": "Das Enddatum liegt vor dem Beginn.",
+      "wakeup_count": "Ungültige Anzahl.",
+      "wakeup_guild_cap": "Dieser Server hat bereits die maximale Anzahl an Weckrufen.",
+      "wakeup_channel_cap": "Dieser Kanal hat bereits die maximale Anzahl an Weckrufen.",
+      "wakeup_moderation_unavailable": "Der Text des Weckrufs konnte nicht geprüft werden, versuche es später.",
+      "wakeup_text_refused": "Dieser Weckruf-Text wird nicht akzeptiert.",
+      "wakeup_not_found": "Dieser Weckruf existiert nicht oder ist nicht mehr aktiv.",
+      "wakeup_not_yours": "Nur der Ersteller oder jemand, der den Server verwalten darf, kann ihn ändern.",
+      "wakeup_nothing_to_change": "Nichts zu ändern."
     },
     "slash": {
       "done": "Erledigt",
@@ -8086,6 +8149,20 @@
       },
       "remove": {
         "description": "Stop answering to a nickname (remove a wake word) on this server."
+      }
+    },
+    "wakeup": {
+      "schedule": {
+        "description": "Einen Weckruf der Shade planen (einmalig oder wiederkehrend) mit einem Text, was beim Aufwachen zu tun ist. Keine persönliche Erinnerung (reminders.create)."
+      },
+      "update": {
+        "description": "Einen geplanten Weckruf ändern: Zeit, Wiederholung, Kanal oder Text."
+      },
+      "cancel": {
+        "description": "Einen geplanten Weckruf löschen."
+      },
+      "list": {
+        "description": "Die geplanten Weckrufe des Servers auflisten."
       }
     }
   }

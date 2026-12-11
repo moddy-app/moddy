@@ -4648,6 +4648,27 @@
             "enable": "Allow",
             "disable": "Disallow"
           }
+        },
+        "wakeups": {
+          "button": "Wake-ups",
+          "title": "Scheduled wake-ups",
+          "description": "The wake-ups the shade scheduled, at a member's request or on its own. Create and change them by asking the shade; here you can pause, resume or delete them.",
+          "empty": "No scheduled wake-up.",
+          "unavailable": "The list is unavailable right now.",
+          "once": "one-shot",
+          "author_shade": "the shade on its own",
+          "line": "**{id}** · {channel} · {next} · {repeat} · {status}",
+          "note": "Text: {note} — by {author}",
+          "toggle_placeholder": "Pause / resume a wake-up",
+          "delete_placeholder": "Delete a wake-up",
+          "saved": "Saved.",
+          "failed": "Could not change this wake-up.",
+          "status": {
+            "active": "active",
+            "paused": "paused",
+            "done": "done",
+            "cancelled": "deleted"
+          }
         }
       },
       "errors": {
@@ -4673,7 +4694,8 @@
         "invalid_initiative": "The initiative settings are invalid.",
         "invalid_quiet_hours": "Invalid quiet hours: start and end as `HH:MM`, different from each other.",
         "invalid_timezone": "Unknown time zone (example: `Europe/Paris`).",
-        "invalid_triggers": "The triggers are invalid."
+        "invalid_triggers": "The triggers are invalid.",
+        "invalid_wakeups": "Invalid wake-up settings (enabled, max_pending from 0 to 50)."
       },
       "shade": {
         "errors": {
@@ -7715,6 +7737,20 @@
     },
     "staff": {
       "dispute": "Things are heating up a bit in {channel}, want to take a look? {link}"
+    },
+    "wakeups": {
+      "paused_staff": "Wake-up {id} in {channel} is paused: {reason}. Resume or delete it in /config → Shades → Triggers → Wake-ups.",
+      "reasons": {
+        "shade_off": "the shade is off or wake-ups are turned off",
+        "suspended": "the server is suspended",
+        "channel": "the channel is no longer reachable",
+        "requester_gone": "its author left the server",
+        "requester_blocked": "its author is blocked or opted out",
+        "requester_rights": "its author no longer has the rights",
+        "quiet_hours": "quiet hours",
+        "budget": "initiative budget used up",
+        "admin": "paused by an admin"
+      }
     }
   },
   "actions": {
@@ -7864,7 +7900,34 @@
       "trigger_save_failed": "The triggers could not be saved.",
       "trigger_not_found": "No such trigger on this server.",
       "trigger_name_fixed": "The shade's name, its mention and replies to it cannot be removed.",
-      "trigger_own_not_allowed": "The shade cannot add this trigger on its own here."
+      "trigger_own_not_allowed": "The shade cannot add this trigger on its own here.",
+      "wakeup_unavailable": "Scheduled wake-ups are unavailable right now.",
+      "wakeup_disabled": "Scheduled wake-ups are turned off on this server.",
+      "wakeup_channel": "This channel cannot get a wake-up.",
+      "wakeup_channel_rights": "You cannot write in this channel.",
+      "wakeup_channel_bot": "Moddy cannot write in this channel.",
+      "wakeup_recurring_rights": "A recurring wake-up needs the Manage Server permission.",
+      "wakeup_when": "Give one time only: in N minutes, a date and time, or a repetition.",
+      "wakeup_too_soon": "A wake-up must be at least one minute ahead.",
+      "wakeup_too_far": "A one-shot wake-up cannot be more than a year ahead.",
+      "wakeup_ended": "This repetition has no occurrence left.",
+      "wakeup_timezone": "Unknown timezone.",
+      "wakeup_time": "Invalid time (HH:MM).",
+      "wakeup_date": "Invalid date (YYYY-MM-DD).",
+      "wakeup_recurrence": "Invalid repetition.",
+      "wakeup_interval": "Invalid interval.",
+      "wakeup_days": "Pick at least one weekday.",
+      "wakeup_month_day": "Invalid day of the month.",
+      "wakeup_month": "Invalid month.",
+      "wakeup_until": "The end date is before the start.",
+      "wakeup_count": "Invalid number of times.",
+      "wakeup_guild_cap": "This server already has its maximum number of wake-ups.",
+      "wakeup_channel_cap": "This channel already has its maximum number of wake-ups.",
+      "wakeup_moderation_unavailable": "The wake-up text could not be checked, try again later.",
+      "wakeup_text_refused": "This wake-up text is not accepted.",
+      "wakeup_not_found": "This wake-up does not exist or is no longer active.",
+      "wakeup_not_yours": "Only its author or someone who can manage the server may change it.",
+      "wakeup_nothing_to_change": "Nothing to change."
     },
     "slash": {
       "done": "Done",
@@ -8172,6 +8235,20 @@
       },
       "remove": {
         "description": "Stop answering to a nickname (remove a wake word) on this server."
+      }
+    },
+    "wakeup": {
+      "schedule": {
+        "description": "Schedule a wake-up of the shade (one-shot or recurring) with a text saying what to do when it wakes up. Not a personal reminder (reminders.create)."
+      },
+      "update": {
+        "description": "Change a scheduled wake-up: time, repetition, channel or text."
+      },
+      "cancel": {
+        "description": "Cancel a scheduled wake-up."
+      },
+      "list": {
+        "description": "List the server's scheduled wake-ups."
       }
     }
   }
