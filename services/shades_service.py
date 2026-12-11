@@ -548,6 +548,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             notes = []
             if request.details.get("distress"):
                 notes.append(safety.DISTRESS_NOTE)
+                from shades.triggers import mark_serious   # P2-11: no canned replies now
+                await mark_serious(redis, perceived.channel_id)
+            if decision.get("trigger_note"):   # P2-11: data, never an instruction
+                from shades import triggers as triggers_mod
+                notes.append(triggers_mod.note_line(*decision["trigger_note"]))
             if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
                 notes.append(abuse.WEARY_NOTE)
             if conf.withheld and initiative is None:
@@ -596,6 +601,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     finally:
         await typing.stop()
 
+    if any(r.ok and str(r.action_id).startswith("moderation.") for r in tooling.results):
+        from shades.triggers import mark_serious   # a sanction: no canned replies (P2-11)
+        await mark_serious(redis, perceived.channel_id)
     verdicts = dict(result.verdicts)
     verdicts["gate"] = verdict.verdict()
     verdicts["language"] = language
@@ -1105,4 +1113,6 @@ def _decision(perceived, attachment, signal, pending, *, busy: bool) -> dict:
         "reason": attachment.reason, "wake": getattr(signal, "kind", None),
         "strength": getattr(signal, "strength", None), "pending": pending, "busy": busy,
         "at": time.time(),
+        **({"trigger_note": (signal.matched, signal.note, signal.note_author)}
+           if getattr(signal, "note", "") or getattr(signal, "kind", None) == "trigger" else {}),
     }

@@ -158,7 +158,7 @@ def test_descriptions_and_reasons_exist_in_the_five_locales():
     for locale in LOCALES:
         data = json.loads(Path(f"locales/{locale}.json").read_text())
         for action_id in list(SERVER_ACTIONS) + list(INVERSES) + ["actions.undo"]:
-            key = registry.get(action_id).describe_key
+            key = registry.get(action_id).description_key
             node = data
             for part in key.split("."):
                 node = node[part]

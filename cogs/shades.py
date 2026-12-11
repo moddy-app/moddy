@@ -208,6 +208,18 @@ class ShadesListener(commands.Cog):
 
         from services import shades_service
         signal = wake.detect(perceived, shade.wake_names(), bot_id)
+        # Server triggers (P2-11): wake words / canned replies, imported only here.
+        if signal is None and (settings.model_extra or {}).get("triggers"):
+            from services import shades_triggers
+            self.bot.spawn(shades_triggers.on_candidate(self.bot, perceived),
+                           name=f"shades-trig-{perceived.message_id}")
+            return "trigger_check"
+        if signal is not None and signal.kind != wake.KIND_NAME:
+            # A mention / reply: count the nickname used, if any (P2-11).
+            from services import shades_triggers
+            self.bot.spawn(shades_triggers.on_call(self.bot, perceived, signal),
+                           name=f"shades-wake-{perceived.message_id}")
+            return "woken"
         if signal is None:
             # Attention, conversation transcript (P1-04): Redis only.
             self.bot.spawn(shades_service.on_message(self.bot, perceived),

@@ -4620,6 +4620,34 @@
             "section_description": "Mencionado solo para lo urgente, como mucho una vez cada 6 horas.",
             "placeholder": "Ningún rol"
           }
+        },
+        "triggers": {
+          "button": "Disparadores",
+          "title": "Disparadores",
+          "description": "Las palabras de activación llaman a la shade como su nombre; las respuestas automáticas las envía el código con una probabilidad, sin IA. Los miembros con permisos las añaden pidiéndoselo a la shade.",
+          "empty": "Aún no hay disparadores.",
+          "save_first": "Guarda primero la configuración de Shades.",
+          "saved": "Guardado.",
+          "line_wake": "**Activación** {word} · {position} · probabilidad {chance} % · esperas {channel} min / {member} min por miembro",
+          "line_reply": "**Respuesta** {word} · {position} · probabilidad {chance} % · esperas {channel} min / {member} min por miembro",
+          "positions": {
+            "anywhere": "en cualquier parte",
+            "end": "final del mensaje",
+            "start": "inicio del mensaje",
+            "whole": "mensaje entero"
+          },
+          "replies": "Respuestas: {replies}",
+          "note": "Nota de {author}: {note}",
+          "author_shade": "la shade",
+          "remove_placeholder": "Quitar un disparador",
+          "own": {
+            "section_title": "Respuestas por su cuenta",
+            "section_description": "La shade puede añadir por sí misma una respuesta de broma recurrente. Los apodos que usan varios miembros siguen permitidos.",
+            "on": "Permitido.",
+            "off": "No permitido.",
+            "enable": "Permitir",
+            "disable": "Prohibir"
+          }
         }
       },
       "errors": {
@@ -4644,7 +4672,8 @@
         "invalid_memory": "Los ajustes de memoria no son válidos.",
         "invalid_initiative": "Los ajustes de las iniciativas no son válidos.",
         "invalid_quiet_hours": "Horas tranquilas no válidas: inicio y fin en formato `HH:MM`, distintos.",
-        "invalid_timezone": "Zona horaria desconocida (ejemplo: `Europe/Madrid`)."
+        "invalid_timezone": "Zona horaria desconocida (ejemplo: `Europe/Madrid`).",
+        "invalid_triggers": "Los disparadores no son válidos."
       },
       "shade": {
         "errors": {
@@ -7731,7 +7760,25 @@
       "staff_confidential": "El canal del staff no puede recibir lo que se dice aquí: no todos sus lectores ven este canal.",
       "staff_rate_limited": "Suficientes mensajes al staff por ahora: inténtalo más tarde.",
       "staff_cannot_send": "Moddy no puede escribir en el canal del staff.",
-      "staff_failed": "No se pudo enviar el mensaje al staff."
+      "staff_failed": "No se pudo enviar el mensaje al staff.",
+      "trigger_unavailable": "Los disparadores no se pueden cambiar ahora.",
+      "trigger_commander_role": "Solo los roles autorizados a configurar la shade pueden cambiar sus disparadores.",
+      "trigger_word_invalid": "Esta palabra no puede ser un disparador (sin mención, enlace, emoji ni símbolo).",
+      "trigger_word_short": "Esta palabra es demasiado corta para un disparador.",
+      "trigger_is_name": "Ya es el nombre de la shade.",
+      "trigger_member_name": "Es el nombre de un miembro o de un bot: no puede ser un disparador.",
+      "trigger_common_word": "Esta palabra es demasiado común para despertar a la shade.",
+      "trigger_reply_invalid": "Las respuestas no son válidas (de 1 a 5 respuestas cortas, sin mención ni enlace).",
+      "trigger_note_invalid": "La nota no es válida (300 caracteres como máximo, sin mención ni enlace).",
+      "trigger_cap": "Este servidor ya tiene el máximo de disparadores de este tipo.",
+      "trigger_exists": "Este disparador ya existe.",
+      "trigger_too_common": "Esta palabra aparece demasiado en los mensajes recientes para este disparador.",
+      "trigger_moderation_unavailable": "El texto no se ha podido comprobar ahora.",
+      "trigger_text_refused": "La moderación ha rechazado el texto de este disparador.",
+      "trigger_save_failed": "No se han podido guardar los disparadores.",
+      "trigger_not_found": "Ese disparador no existe en este servidor.",
+      "trigger_name_fixed": "El nombre de la shade, su mención y las respuestas a sus mensajes no se pueden quitar.",
+      "trigger_own_not_allowed": "La shade no puede añadir este disparador por su cuenta aquí."
     },
     "slash": {
       "done": "Hecho",
@@ -8014,6 +8061,31 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Add a server trigger: a wake word (it calls you) or a short canned reply the code sends with a chance (e.g. \"feur\" after \"quoi\"). Use when a member with the rights asks for it. Optional note explaining it."
+      },
+      "update": {
+        "description": "Change a server trigger's settings: chance, position, replies, cooldowns, note."
+      },
+      "remove": {
+        "description": "Remove a server trigger (wake word or canned reply). Your name, mention and replies to you always stay."
+      },
+      "add_own": {
+        "description": "Add a trigger on your own: a nickname several members call you (wake), or a running-gag reply if the server allows replies on your own. Write your own note."
+      },
+      "restore": {
+        "description": "Undo a change to the server's triggers."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Add a nickname that calls you (a wake word) on this server."
+      },
+      "remove": {
+        "description": "Stop answering to a nickname (remove a wake word) on this server."
       }
     }
   }

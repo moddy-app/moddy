@@ -89,7 +89,7 @@ def schema_of(spec: ActionSpec) -> dict:
 def describe(spec: ActionSpec) -> str:
     from utils.i18n import t
 
-    text = t(spec.describe_key, locale=MODEL_LOCALE)
+    text = t(spec.description_key, locale=MODEL_LOCALE)
     return spec.id if not text or text.startswith("[") else text
 
 

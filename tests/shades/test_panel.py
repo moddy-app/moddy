@@ -100,7 +100,9 @@ async def test_first_save_stores_paused_and_keeps_unknown_keys():
 
 
 async def test_a_later_save_never_writes_the_state():
-    bot = _bot({"shades": {"state": "paused", "triggers": [{"word": "quoi"}]}})
+    # P2-11 validates ``triggers``: a valid entry, still kept untouched by this panel.
+    trig = {"word": "quoi", "kind": "reply", "replies": ["feur"]}
+    bot = _bot({"shades": {"state": "paused", "triggers": [trig]}})
     view = ShadesConfigView(bot, GUILD, 2, "fr",
                             current_config=dict(bot.db.modules["shades"]))
     # Meanwhile the state is changed from the Manage panel.
@@ -111,7 +113,7 @@ async def test_a_later_save_never_writes_the_state():
     stored = bot.db.modules["shades"]
     assert stored["state"] == "active"  # not reverted by the open panel
     assert stored["channels"]["ignored"] == [7]
-    assert stored["triggers"] == [{"word": "quoi"}]  # unknown key kept
+    assert stored["triggers"] == [trig]  # key of another screen kept
 
 
 async def test_channel_select_marks_changes():

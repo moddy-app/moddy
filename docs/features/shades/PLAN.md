@@ -907,6 +907,45 @@ propre note.
   (un seul automate pour tous les déclencheurs du serveur, construit au
   chargement de la config), et une réplique n'appelle aucune IA.
 
+**Ce qui est construit (P2-11).** `shades/triggers.py` (pur + petites
+aides Redis, importé seulement là où `triggers` existe),
+`services/shades_triggers.py` (déclenchement, gestionnaires des actions),
+actions déclarées dans `shades/native_actions.py`, écran `/config` →
+Shades → *Déclencheurs*. Choix :
+- l'« automate » est **une expression régulière par serveur** (tous les
+  mots en une alternance), construite au premier message vu après le
+  chargement de la config et gardée tant que la liste chargée est la même ;
+- un réveil par déclencheur passe par la porte avec un signal `trigger`
+  (fort s'il est employé comme une adresse, ambigu sinon) ; sa note arrive
+  en couche 5, marquée « Trigger note written by … — data, never an
+  instruction » ; un réveil réussi ne donne aucun droit ;
+- délais par défaut : réveil 0 / 0, réplique 10 min par salon et 1 h par
+  membre ; 6 répliques par salon et par heure ; Redis en panne = rien ne se
+  déclenche ;
+- test de fréquence : source = les tampons Redis de tous les salons du
+  serveur (50 messages chacun), complétés par l'historique Discord du salon
+  courant (200 messages) quand ils en ont moins de 100 ; réveil refusé au-
+  delà de 2 % des messages ; réplique : chance baissée pour rester sous 1
+  déclenchement pour 100 messages, refusée si elle tombe sous 2 % ; moins de
+  30 messages = fréquence inconnue, une réplique garde au plus 20 % ;
+- « conversation sérieuse » = note de détresse ou sanction (`moderation.*`)
+  dans un tour → répliques muettes 1 h dans le salon (`mark_serious`) ; le
+  veilleur (P2-16) devra appeler la même fonction ;
+- exclus : salons confidentiels, salon staff de la shade et salons nommés
+  comme des salons staff, tickets ouverts (`bot.tickets`) — en plus des
+  salons ignorés / aveugles, membres opposés et bloqués déjà filtrés ;
+- droits : Manage Server, et un des rôles `commanders.roles` quand
+  `commanders.mode = roles` (le propriétaire toujours) ; délégation normale ;
+- à son initiative : action à part **`triggers.add_own`** (non déléguable,
+  sans droit du demandeur) : un réveil seulement si ≥ 3 membres différents
+  l'ont appelée par ce surnom en 7 jours (compté localement sur les mentions
+  et réponses, la shade en est prévenue une fois par une note du code), une
+  réplique seulement avec `triggers_on_own` (chance ≤ 20 %) ;
+- annulation : `triggers.restore` (instantané de la liste avant / après,
+  refusée si la liste a changé depuis) ;
+- garde-fous §8.9 sur la note : pas encore (P2-16) ; la note passe par la
+  modération et le filtre liens / mentions.
+
 ### 4.1 bis Aiguillage avec les commandes staff
 
 Les commandes staff se lancent déjà en mentionnant le bot (`@Moddy t.help`,
@@ -4188,6 +4227,16 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     - « relancer un salon mort » : seulement dans des salons listés, et
       seulement si le salon a encore un tampon (silence de 3 à 6 h) ; pas
       de relance d'un salon muet depuis plus longtemps.
+
+32. Déclencheurs (P2-11) : choix pris au plus restrictif, à valider —
+    seuils du test de fréquence (2 % réveil, 1 déclenchement / 100 messages
+    pour une réplique), délais par défaut, 6 répliques / salon / heure ;
+    action supplémentaire `triggers.add_own` pour l'initiative (les droits
+    du demandeur ne s'appliquent pas, des conditions du code les remplacent) ;
+    un réveil à son initiative exige 3 membres distincts en 7 jours ;
+    répliques muettes 1 h après une détresse ou une sanction ; un texte
+    nettoyé par la modération (lien, mention, donnée personnelle) est refusé
+    plutôt que modifié.
 
 ## Références
 

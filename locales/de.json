@@ -4620,6 +4620,34 @@
             "section_description": "Nur bei Dringendem erwähnt, höchstens einmal alle 6 Stunden.",
             "placeholder": "Keine Rolle"
           }
+        },
+        "triggers": {
+          "button": "Auslöser",
+          "title": "Auslöser",
+          "description": "Weckwörter rufen die Shade wie ihren Namen; feste Antworten schickt der Code mit einer Wahrscheinlichkeit, ohne KI. Mitglieder mit den Rechten fügen sie hinzu, indem sie die Shade darum bitten.",
+          "empty": "Noch keine Auslöser.",
+          "save_first": "Speichere zuerst die Shades-Konfiguration.",
+          "saved": "Gespeichert.",
+          "line_wake": "**Weckwort** {word} · {position} · Chance {chance} % · Pausen {channel} Min. / {member} Min. pro Mitglied",
+          "line_reply": "**Antwort** {word} · {position} · Chance {chance} % · Pausen {channel} Min. / {member} Min. pro Mitglied",
+          "positions": {
+            "anywhere": "überall",
+            "end": "Ende der Nachricht",
+            "start": "Anfang der Nachricht",
+            "whole": "ganze Nachricht"
+          },
+          "replies": "Antworten: {replies}",
+          "note": "Notiz von {author}: {note}",
+          "author_shade": "der Shade",
+          "remove_placeholder": "Auslöser entfernen",
+          "own": {
+            "section_title": "Antworten aus eigenem Antrieb",
+            "section_description": "Die Shade darf selbst eine Running-Gag-Antwort hinzufügen. Spitznamen, die mehrere Mitglieder nutzen, bleiben erlaubt.",
+            "on": "Erlaubt.",
+            "off": "Nicht erlaubt.",
+            "enable": "Erlauben",
+            "disable": "Verbieten"
+          }
         }
       },
       "errors": {
@@ -4644,7 +4672,8 @@
         "invalid_memory": "Die Gedächtnis-Einstellungen sind ungültig.",
         "invalid_initiative": "Die Einstellungen der Initiativen sind ungültig.",
         "invalid_quiet_hours": "Ungültige Ruhezeiten: Beginn und Ende im Format `HH:MM`, unterschiedlich.",
-        "invalid_timezone": "Unbekannte Zeitzone (Beispiel: `Europe/Berlin`)."
+        "invalid_timezone": "Unbekannte Zeitzone (Beispiel: `Europe/Berlin`).",
+        "invalid_triggers": "Die Auslöser sind ungültig."
       },
       "shade": {
         "errors": {
@@ -7731,7 +7760,25 @@
       "staff_confidential": "Der Team-Kanal darf nicht erhalten, was hier gesagt wird: nicht alle seine Leser sehen diesen Kanal.",
       "staff_rate_limited": "Vorerst genug Nachrichten an das Team: später erneut versuchen.",
       "staff_cannot_send": "Moddy kann nicht in den Team-Kanal schreiben.",
-      "staff_failed": "Die Nachricht an das Team konnte nicht gesendet werden."
+      "staff_failed": "Die Nachricht an das Team konnte nicht gesendet werden.",
+      "trigger_unavailable": "Die Auslöser können gerade nicht geändert werden.",
+      "trigger_commander_role": "Nur Rollen, die die Shade konfigurieren dürfen, können ihre Auslöser ändern.",
+      "trigger_word_invalid": "Dieses Wort kann kein Auslöser sein (keine Erwähnung, kein Link, Emoji oder Symbol).",
+      "trigger_word_short": "Dieses Wort ist für einen Auslöser zu kurz.",
+      "trigger_is_name": "Das ist bereits der Name der Shade.",
+      "trigger_member_name": "Das ist der Name eines Mitglieds oder Bots: kein Auslöser möglich.",
+      "trigger_common_word": "Dieses Wort ist zu häufig, um die Shade zu wecken.",
+      "trigger_reply_invalid": "Die Antworten sind ungültig (1 bis 5 kurze Antworten, ohne Erwähnung oder Link).",
+      "trigger_note_invalid": "Die Notiz ist ungültig (höchstens 300 Zeichen, ohne Erwähnung oder Link).",
+      "trigger_cap": "Dieser Server hat schon die Höchstzahl an Auslösern dieser Art.",
+      "trigger_exists": "Diesen Auslöser gibt es schon.",
+      "trigger_too_common": "Dieses Wort kommt in den letzten Nachrichten zu oft vor.",
+      "trigger_moderation_unavailable": "Der Text konnte gerade nicht geprüft werden.",
+      "trigger_text_refused": "Die Moderation hat den Text dieses Auslösers abgelehnt.",
+      "trigger_save_failed": "Die Auslöser konnten nicht gespeichert werden.",
+      "trigger_not_found": "Diesen Auslöser gibt es auf diesem Server nicht.",
+      "trigger_name_fixed": "Der Name der Shade, ihre Erwähnung und Antworten auf ihre Nachrichten lassen sich nicht entfernen.",
+      "trigger_own_not_allowed": "Die Shade kann diesen Auslöser hier nicht von sich aus hinzufügen."
     },
     "slash": {
       "done": "Erledigt",
@@ -8014,6 +8061,31 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Add a server trigger: a wake word (it calls you) or a short canned reply the code sends with a chance (e.g. \"feur\" after \"quoi\"). Use when a member with the rights asks for it. Optional note explaining it."
+      },
+      "update": {
+        "description": "Change a server trigger's settings: chance, position, replies, cooldowns, note."
+      },
+      "remove": {
+        "description": "Remove a server trigger (wake word or canned reply). Your name, mention and replies to you always stay."
+      },
+      "add_own": {
+        "description": "Add a trigger on your own: a nickname several members call you (wake), or a running-gag reply if the server allows replies on your own. Write your own note."
+      },
+      "restore": {
+        "description": "Undo a change to the server's triggers."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Add a nickname that calls you (a wake word) on this server."
+      },
+      "remove": {
+        "description": "Stop answering to a nickname (remove a wake word) on this server."
       }
     }
   }

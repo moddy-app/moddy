@@ -164,8 +164,8 @@ def test_the_five_sanctions_are_declared_as_the_brief_says():
         assert spec.undo is None, action_id
         for locale in LOCALES:
             from utils.i18n import t
-            text = t(spec.describe_key, locale=locale)
-            assert text and text != spec.describe_key, (action_id, locale)
+            text = t(spec.description_key, locale=locale)
+            assert text and text != spec.description_key, (action_id, locale)
 
 
 @pytest.mark.parametrize("action_id", sorted(SANCTIONS))

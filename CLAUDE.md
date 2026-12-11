@@ -45,7 +45,8 @@ moddy/
 │   │                          #   wires the gateway AI-suspension check (shades/blocks.py),
 │   │                          #   audience cache invalidation, hourly retention loop,
 │   │                          #   memory loops (extraction every minute, nightly consolidation), departures,
-│   │                          #   initiative sweep every 5 min (P2-10, imports nothing unless a server has them on)
+│   │                          #   initiative sweep every 5 min (P2-10, imports nothing unless a server has them on),
+│   │                          #   server triggers → services/shades_triggers.py (P2-11, only where `triggers` is set)
 │   ├── shades_commands.py     #   /shades block|unblock (module-gated group, config block_permission)
 │   │                          #   + /shades memory (every member: see / delete / export their notes)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
@@ -147,6 +148,7 @@ moddy/
 │       ├── shades_shade_config.py         # Shades: server shade editor (presets, sheet / avatar / rules Modals V2, deploy)
 │       ├── shades_initiative_config.py    # Shades: initiatives (intensity, channels, revive, quiet hours Modal V2),
 │       │                                  # staff channel + role to call (P2-10)
+│       ├── shades_triggers_config.py      # Shades: triggers list (chance, cooldowns, note), remove, "replies on its own" (P2-11)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -244,7 +246,11 @@ moddy/
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
 │   ├── errors.py              #   shades_errors tech-log channel (crash, loop, provider failures; deduplicated)
-│   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous)
+│   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous; kind "trigger" P2-11)
+│   ├── triggers.py            #   Server triggers (P2-11, lazy): wake words + canned replies, validation, one regex
+│   │                          #   per server, positions, chance drawn in code, frequency test, cooldowns / hourly
+│   │                          #   cap / serious flag (Redis), nickname counting, note line (data), action params
+│   ├── data/trigger_stopwords.json # Common words never accepted as a wake word (5 languages)
 │   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
@@ -260,7 +266,8 @@ moddy/
 │   │                          #   urgent), confidentiality (may_carry), approval destination, TellStaffParams
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user,
-│   │                          #   shades.tell_staff (P2-10: a short message in the staff channel)
+│   │                          #   shades.tell_staff (P2-10: a short message in the staff channel),
+│   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only)
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
@@ -512,6 +519,8 @@ moddy/
 │   ├── shades_service.py      #   Shades: on_wake / on_message → lock → gate → turn → send → shade_turns record
 │   ├── shades_initiative.py   #   Initiatives wired (P2-10, lazy): consider() per message, sweep() (unanswered question,
 │   │                          #   dead channel), act: reaction / staff report / full turn with no write
+│   ├── shades_triggers.py     #   Triggers wired (P2-11, lazy): on_candidate (fire a wake word / send a canned reply,
+│   │                          #   excluded channels), on_call (nickname counting), the trigger action handlers + undo
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -617,7 +626,9 @@ moddy/
     │                          #   custom shades (test_custom_shades.py + custom_fakes.py: schema, checks, rights, premium,
     │                          #   incarnation + propagation, rules, wake by name, the « Pixel » scenario),
     │                          #   initiatives + staff channel (test_initiatives.py, P2-10: funnel steps, quiet hours,
-    │                          #   thresholds, budget, no write, react, dispute, sweep, intrusion rate, staff limits, panel)
+    │                          #   thresholds, budget, no write, react, dispute, sweep, intrusion rate, staff limits, panel),
+    │                          #   triggers (test_triggers.py, P2-11: positions, chance, cooldowns, caps, validation,
+    │                          #   frequency test, note as data, rights, own initiative, excluded channels, undo, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)

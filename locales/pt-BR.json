@@ -4620,6 +4620,34 @@
             "section_description": "Mencionado só para o que é urgente, no máximo uma vez a cada 6 horas.",
             "placeholder": "Nenhum cargo"
           }
+        },
+        "triggers": {
+          "button": "Gatilhos",
+          "title": "Gatilhos",
+          "description": "As palavras de despertar chamam a shade como o nome dela; as respostas prontas são enviadas pelo código com uma chance, sem IA. Membros com permissão as adicionam pedindo à shade.",
+          "empty": "Nenhum gatilho ainda.",
+          "save_first": "Salve primeiro a configuração do Shades.",
+          "saved": "Salvo.",
+          "line_wake": "**Despertar** {word} · {position} · chance {chance} % · intervalos {channel} min / {member} min por membro",
+          "line_reply": "**Resposta** {word} · {position} · chance {chance} % · intervalos {channel} min / {member} min por membro",
+          "positions": {
+            "anywhere": "em qualquer lugar",
+            "end": "fim da mensagem",
+            "start": "início da mensagem",
+            "whole": "mensagem inteira"
+          },
+          "replies": "Respostas: {replies}",
+          "note": "Nota de {author}: {note}",
+          "author_shade": "a shade",
+          "remove_placeholder": "Remover um gatilho",
+          "own": {
+            "section_title": "Respostas por conta própria",
+            "section_description": "A shade pode adicionar sozinha uma resposta de piada interna. Apelidos usados por vários membros continuam permitidos.",
+            "on": "Permitido.",
+            "off": "Não permitido.",
+            "enable": "Permitir",
+            "disable": "Proibir"
+          }
         }
       },
       "errors": {
@@ -4644,7 +4672,8 @@
         "invalid_memory": "As configurações de memória são inválidas.",
         "invalid_initiative": "As configurações das iniciativas são inválidas.",
         "invalid_quiet_hours": "Horário silencioso inválido: início e fim no formato `HH:MM`, diferentes.",
-        "invalid_timezone": "Fuso horário desconhecido (exemplo: `America/Sao_Paulo`)."
+        "invalid_timezone": "Fuso horário desconhecido (exemplo: `America/Sao_Paulo`).",
+        "invalid_triggers": "Os gatilhos são inválidos."
       },
       "shade": {
         "errors": {
@@ -7731,7 +7760,25 @@
       "staff_confidential": "O canal da staff não pode receber o que é dito aqui: nem todos os seus leitores veem este canal.",
       "staff_rate_limited": "Mensagens suficientes para a staff por enquanto: tente mais tarde.",
       "staff_cannot_send": "O Moddy não pode escrever no canal da staff.",
-      "staff_failed": "Não foi possível enviar a mensagem para a staff."
+      "staff_failed": "Não foi possível enviar a mensagem para a staff.",
+      "trigger_unavailable": "Os gatilhos não podem ser alterados agora.",
+      "trigger_commander_role": "Só os cargos autorizados a configurar a shade podem mudar seus gatilhos.",
+      "trigger_word_invalid": "Esta palavra não pode ser um gatilho (sem menção, link, emoji ou símbolo).",
+      "trigger_word_short": "Esta palavra é curta demais para um gatilho.",
+      "trigger_is_name": "Este já é o nome da shade.",
+      "trigger_member_name": "É o nome de um membro ou de um bot: não pode ser um gatilho.",
+      "trigger_common_word": "Esta palavra é comum demais para acordar a shade.",
+      "trigger_reply_invalid": "As respostas são inválidas (1 a 5 respostas curtas, sem menção nem link).",
+      "trigger_note_invalid": "A nota é inválida (no máximo 300 caracteres, sem menção nem link).",
+      "trigger_cap": "Este servidor já tem o número máximo de gatilhos deste tipo.",
+      "trigger_exists": "Este gatilho já existe.",
+      "trigger_too_common": "Esta palavra aparece demais nas mensagens recentes para este gatilho.",
+      "trigger_moderation_unavailable": "O texto não pôde ser verificado agora.",
+      "trigger_text_refused": "A moderação recusou o texto deste gatilho.",
+      "trigger_save_failed": "Não foi possível salvar os gatilhos.",
+      "trigger_not_found": "Esse gatilho não existe neste servidor.",
+      "trigger_name_fixed": "O nome da shade, sua menção e as respostas às mensagens dela não podem ser removidos.",
+      "trigger_own_not_allowed": "A shade não pode adicionar este gatilho por conta própria aqui."
     },
     "slash": {
       "done": "Feito",
@@ -8014,6 +8061,31 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Add a server trigger: a wake word (it calls you) or a short canned reply the code sends with a chance (e.g. \"feur\" after \"quoi\"). Use when a member with the rights asks for it. Optional note explaining it."
+      },
+      "update": {
+        "description": "Change a server trigger's settings: chance, position, replies, cooldowns, note."
+      },
+      "remove": {
+        "description": "Remove a server trigger (wake word or canned reply). Your name, mention and replies to you always stay."
+      },
+      "add_own": {
+        "description": "Add a trigger on your own: a nickname several members call you (wake), or a running-gag reply if the server allows replies on your own. Write your own note."
+      },
+      "restore": {
+        "description": "Undo a change to the server's triggers."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Add a nickname that calls you (a wake word) on this server."
+      },
+      "remove": {
+        "description": "Stop answering to a nickname (remove a wake word) on this server."
       }
     }
   }

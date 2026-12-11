@@ -155,6 +155,10 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:init:cd:c:{channel_id}` / `shades:init:cd:g:{guild_id}` | Bot (`shades/initiative.py`, P2-10) | Initiative cooldowns per channel / per server (intensity: 20 min – 4 h / 5 min – 1 h), `SET NX` claimed when an initiative is taken |
 | `shades:init:eval:{channel_id}`, `shades:init:evals:{guild_id}:{YYYYMMDD}` | Bot (P2-10) | One `gate_initiative` evaluation per channel per 2–15 min; daily evaluations per server (26 h) |
 | `shades:init:seen:{guild_id}:{user_id}` | Bot (P2-10) | A member's last message time (epoch s), **only on servers with initiatives on**, TTL 90 days: the "back after a long absence" kind |
+| `shades:trig:cd:c:{channel_id}:{word}`, `shades:trig:cd:m:{guild_id}:{user_id}:{word}` | Bot (`shades/triggers.py`, P2-11) | Trigger cooldowns per channel / per member (`SET NX EX`, the trigger's own seconds), claimed after the draw |
+| `shades:trig:hour:{channel_id}:{epoch_hour}` | Bot (P2-11) | Canned replies sent in the channel this hour (`INCR`, cap 6, ~1 h) |
+| `shades:trig:serious:{channel_id}` | Bot (P2-11) | Serious conversation (distress note, a sanction in a turn): canned replies silent 1 h |
+| `shades:trig:nick:{guild_id}:{word}` (SET), `shades:trig:nicknoted:{guild_id}:{word}` | Bot (P2-11) | Members who called the shade by this nickname (7 days); the "suggest it" note given once |
 | `shades:init:revive:{channel_id}` | Bot (P2-10) | "Revive a dead channel" at most once a day per channel |
 | `quota:guild:{guild_id}:shades_initiative:{YYYYMMDD}` | Bot (P2-10) | Initiative daily budget, same key as the gateway quota manager (`QuotaTarget.guild(gid, "shades_initiative")`), 48 h; capped by the intensity |
 | `shades:staff:rate:{guild_id}:{hour}`, `shades:staff:topic:{guild_id}:{sha16}[:n]`, `shades:staff:mention:{guild_id}`, `shades:staff:msg:{message_id}` | Bot (`shades/staff_channel.py`, P2-10) | Staff channel: 4 messages / hour, topic grouping 30 min (+ folded count), role mention once per 6 h, the shade's staff message ids (7 days) |

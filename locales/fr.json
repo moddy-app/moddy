@@ -4619,6 +4619,34 @@
             "section_description": "Mentionné seulement pour ce qui est urgent, au plus une fois toutes les 6 heures.",
             "placeholder": "Aucun rôle"
           }
+        },
+        "triggers": {
+          "button": "Déclencheurs",
+          "title": "Déclencheurs",
+          "description": "Les mots de réveil appellent la shade comme son nom ; les répliques sont envoyées par le code avec une chance, sans IA. Les membres qui ont les droits les ajoutent en le demandant à la shade.",
+          "empty": "Aucun déclencheur pour l'instant.",
+          "save_first": "Enregistrez d'abord la configuration de Shades.",
+          "saved": "Enregistré.",
+          "line_wake": "**Réveil** {word} · {position} · chance {chance} % · délais {channel} min / {member} min par membre",
+          "line_reply": "**Réplique** {word} · {position} · chance {chance} % · délais {channel} min / {member} min par membre",
+          "positions": {
+            "anywhere": "n'importe où",
+            "end": "fin de message",
+            "start": "début de message",
+            "whole": "message entier"
+          },
+          "replies": "Répliques : {replies}",
+          "note": "Note de {author} : {note}",
+          "author_shade": "la shade",
+          "remove_placeholder": "Retirer un déclencheur",
+          "own": {
+            "section_title": "Répliques à son initiative",
+            "section_description": "La shade peut ajouter elle-même une réplique de running gag. Les surnoms utilisés par plusieurs membres restent permis.",
+            "on": "Autorisé.",
+            "off": "Non autorisé.",
+            "enable": "Autoriser",
+            "disable": "Interdire"
+          }
         }
       },
       "errors": {
@@ -4643,7 +4671,8 @@
         "invalid_memory": "Les réglages de mémoire sont invalides.",
         "invalid_initiative": "Les réglages des initiatives sont invalides.",
         "invalid_quiet_hours": "Heures calmes invalides : début et fin au format `HH:MM`, différents.",
-        "invalid_timezone": "Fuseau horaire inconnu (exemple : `Europe/Paris`)."
+        "invalid_timezone": "Fuseau horaire inconnu (exemple : `Europe/Paris`).",
+        "invalid_triggers": "Les déclencheurs sont invalides."
       },
       "shade": {
         "errors": {
@@ -7816,7 +7845,25 @@
       "staff_confidential": "Le salon staff ne doit pas recevoir ce qui se dit ici : tout son public ne voit pas ce salon.",
       "staff_rate_limited": "Assez de messages au staff pour l'instant : réessayer plus tard.",
       "staff_cannot_send": "Moddy ne peut pas écrire dans le salon staff.",
-      "staff_failed": "Le message au staff n'a pas pu être envoyé."
+      "staff_failed": "Le message au staff n'a pas pu être envoyé.",
+      "trigger_unavailable": "Les déclencheurs ne peuvent pas être modifiés pour le moment.",
+      "trigger_commander_role": "Seuls les rôles autorisés à configurer la shade peuvent changer ses déclencheurs.",
+      "trigger_word_invalid": "Ce mot ne peut pas être un déclencheur (pas de mention, lien, emoji ou symbole).",
+      "trigger_word_short": "Ce mot est trop court pour un déclencheur.",
+      "trigger_is_name": "C'est déjà le nom de la shade.",
+      "trigger_member_name": "C'est le nom d'un membre ou d'un bot : il ne peut pas servir de déclencheur.",
+      "trigger_common_word": "Ce mot est trop courant pour réveiller la shade.",
+      "trigger_reply_invalid": "Les répliques sont invalides (1 à 5 répliques courtes, sans mention ni lien).",
+      "trigger_note_invalid": "La note est invalide (300 caractères au plus, sans mention ni lien).",
+      "trigger_cap": "Ce serveur a déjà le nombre maximum de déclencheurs de ce type.",
+      "trigger_exists": "Ce déclencheur existe déjà.",
+      "trigger_too_common": "Ce mot apparaît trop souvent dans les messages récents pour ce déclencheur.",
+      "trigger_moderation_unavailable": "Le texte n'a pas pu être vérifié pour le moment.",
+      "trigger_text_refused": "Le texte de ce déclencheur a été refusé par la modération.",
+      "trigger_save_failed": "Les déclencheurs n'ont pas pu être enregistrés.",
+      "trigger_not_found": "Ce déclencheur n'existe pas sur ce serveur.",
+      "trigger_name_fixed": "Le nom de la shade, sa mention et les réponses à ses messages ne peuvent pas être retirés.",
+      "trigger_own_not_allowed": "La shade ne peut pas ajouter ce déclencheur d'elle-même ici."
     },
     "slash": {
       "done": "C'est fait",
@@ -8099,6 +8146,31 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Ajouter un déclencheur du serveur : un mot de réveil ou une réplique courte envoyée par le code avec une chance."
+      },
+      "update": {
+        "description": "Modifier un déclencheur : chance, position, répliques, délais, note."
+      },
+      "remove": {
+        "description": "Retirer un déclencheur (réveil ou réplique)."
+      },
+      "add_own": {
+        "description": "Ajouter un déclencheur de sa propre initiative (surnom utilisé par plusieurs membres, ou réplique si le serveur l'autorise)."
+      },
+      "restore": {
+        "description": "Annuler une modification des déclencheurs."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Ajouter un surnom qui réveille la shade sur ce serveur."
+      },
+      "remove": {
+        "description": "Retirer un surnom qui réveille la shade sur ce serveur."
       }
     }
   }

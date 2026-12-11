@@ -55,6 +55,7 @@ _CID_BLOCKS = f"{_CID_PREFIX}:blocks"
 _CID_MEMORY = f"{_CID_PREFIX}:memory"
 _CID_SHADE = f"{_CID_PREFIX}:shade"
 _CID_INITIATIVE = f"{_CID_PREFIX}:initiative"
+_CID_TRIGGERS = f"{_CID_PREFIX}:triggers"
 #: P2-01 settings (PLAN §7.4, §7.7): one select each, current option marked default.
 _OPTIONS = {
     "confirm_mode": CONFIRM_MODES,
@@ -325,7 +326,15 @@ class ShadesConfigView(BaseView):
                 custom_id=_CID_INITIATIVE,
             )
             initiative_btn.callback = self.on_initiative
-            self.add_item(ui.ActionRow(shade_btn, initiative_btn))
+            # P2-11: wake words and canned replies.
+            triggers_btn = ui.Button(
+                emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                label=self._tc("triggers.button"),
+                style=discord.ButtonStyle.secondary,
+                custom_id=_CID_TRIGGERS,
+            )
+            triggers_btn.callback = self.on_triggers
+            self.add_item(ui.ActionRow(shade_btn, initiative_btn, triggers_btn))
 
     # ----------------------------------------------------------------- #
     # Persistence helpers
@@ -432,6 +441,16 @@ class ShadesConfigView(BaseView):
 
         view = await ShadesInitiativeView.build(interaction.client, interaction.guild_id,
                                                 i18n.get_user_locale(interaction))
+        await show(interaction, view)
+
+    async def on_triggers(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_triggers_config import ShadesTriggersView
+
+        view = await ShadesTriggersView.build(interaction.client, interaction.guild_id,
+                                              i18n.get_user_locale(interaction))
         await show(interaction, view)
 
     async def on_back(self, interaction: discord.Interaction):

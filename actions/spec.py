@@ -150,6 +150,12 @@ class ActionSpec:
     def writes(self) -> bool:
         return self.risk > Risk.READ
 
+    @property
+    def description_key(self) -> str:
+        """The i18n key of the description: ``describe_key``, else derived from the id
+        (not stored per spec: ~80 specs live for the whole process, RAM budget, P2-11)."""
+        return self.describe_key or f"actions.{self.id}.description"
+
 
 @dataclass(frozen=True)
 class Actor:

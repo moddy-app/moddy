@@ -133,6 +133,16 @@ class ShadesModule(ModuleBase):
             except initiative.SettingsError as exc:
                 return False, t(f"modules.shades.errors.{exc.code}", locale=locale, **exc.params)
 
+        if config_data.get("triggers") is not None or "triggers_on_own" in config_data:
+            # P2-11 keys, validated only when present (the module is imported then).
+            from shades import triggers
+            try:
+                triggers.parse_stored(config_data.get("triggers"))
+            except triggers.TriggerError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale)
+            if not isinstance(config_data.get("triggers_on_own", False), bool):
+                return False, t("modules.shades.errors.invalid_triggers", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None

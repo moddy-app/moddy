@@ -93,7 +93,7 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
         register(ActionSpec(
             id=action_id, module=module, params=params, risk=Risk(risk),
             member_perms=tuple(member_perms), bot_perms=tuple(bot_perms), scope=scope,
-            targets=tuple(targets), describe_key=describe_key or f"actions.{action_id}.description",
+            targets=tuple(targets), describe_key=describe_key,
             undo=undo, sensitivity=sensitivity, surfaces=frozenset(surfaces),
             initiative=initiative, keywords=tuple(keywords), timeout_s=timeout_s,
             always_confirm=always_confirm, guild_only=guild_only,

@@ -210,3 +210,23 @@ refus sont dans `review.refusal_codes()`.
   `shades.staff.dispute`) et peut écrire au staff pendant un tour
   (`shades.tell_staff`). Pas de signalement à l'équipe Moddy ici : ça reste
   P2-16.
+
+## 16. Précisions (ajoutées par P2-11)
+
+- Les **notes de déclencheur** (`guilds.data.modules.shades.triggers[].note`,
+  ≤ 300 caractères, auteur `note_author` = id de membre ou `shade`) passent
+  aujourd'hui seulement par `safety.check_output` (un appel pour mot +
+  répliques + note, `services/shades_triggers.py::_moderate`, échec = refus).
+  Le PLAN §4.1 demande en plus les garde-fous §8.9 (type `third_party`) à
+  l'enregistrement : à brancher dans `_moderate` (ou juste avant), avec le
+  même comportement « échec = refus ».
+- **Veilleur** : quand il signale une conversation sérieuse dans un salon,
+  appeler `await shades.triggers.mark_serious(redis, channel_id)` (clé
+  `shades:trig:serious:{channel}`, 1 h) : les répliques automatiques s'y
+  taisent. Déjà appelé sur une note de détresse et après une action
+  `moderation.*` réussie dans un tour (`services/shades_service.py`).
+- La note d'un réveil arrive dans le tour par `decision["trigger_note"]`
+  → `shades.triggers.note_line(word, note, author)` (couche 5, jamais le
+  préfixe stable) : c'est là qu'un signal du veilleur sur la note pourrait la
+  retirer.
+

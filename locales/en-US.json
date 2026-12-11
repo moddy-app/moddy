@@ -4620,6 +4620,34 @@
             "section_description": "Mentioned only for what is urgent, at most once every 6 hours.",
             "placeholder": "No role"
           }
+        },
+        "triggers": {
+          "button": "Triggers",
+          "title": "Triggers",
+          "description": "Wake words call the shade like its name; canned replies are sent by the code with a chance, without AI. Members with the rights add them by asking the shade.",
+          "empty": "No trigger yet.",
+          "save_first": "Save the Shades configuration first.",
+          "saved": "Saved.",
+          "line_wake": "**Wake** {word} · {position} · chance {chance} % · cooldowns {channel} min / {member} min per member",
+          "line_reply": "**Reply** {word} · {position} · chance {chance} % · cooldowns {channel} min / {member} min per member",
+          "positions": {
+            "anywhere": "anywhere",
+            "end": "end of message",
+            "start": "start of message",
+            "whole": "whole message"
+          },
+          "replies": "Replies: {replies}",
+          "note": "Note by {author}: {note}",
+          "author_shade": "the shade",
+          "remove_placeholder": "Remove a trigger",
+          "own": {
+            "section_title": "Replies on its own",
+            "section_description": "The shade may add a running-gag reply by itself. Nicknames several members use stay allowed.",
+            "on": "Allowed.",
+            "off": "Not allowed.",
+            "enable": "Allow",
+            "disable": "Disallow"
+          }
         }
       },
       "errors": {
@@ -4644,7 +4672,8 @@
         "invalid_memory": "The memory settings are invalid.",
         "invalid_initiative": "The initiative settings are invalid.",
         "invalid_quiet_hours": "Invalid quiet hours: start and end as `HH:MM`, different from each other.",
-        "invalid_timezone": "Unknown time zone (example: `Europe/Paris`)."
+        "invalid_timezone": "Unknown time zone (example: `Europe/Paris`).",
+        "invalid_triggers": "The triggers are invalid."
       },
       "shade": {
         "errors": {
@@ -7817,7 +7846,25 @@
       "staff_confidential": "The staff channel may not receive what is said here: not all of its readers can see this channel.",
       "staff_rate_limited": "Enough messages to the staff for now: try again later.",
       "staff_cannot_send": "Moddy cannot write in the staff channel.",
-      "staff_failed": "The message to the staff could not be sent."
+      "staff_failed": "The message to the staff could not be sent.",
+      "trigger_unavailable": "The triggers cannot be changed right now.",
+      "trigger_commander_role": "Only the roles allowed to configure the shade can change its triggers.",
+      "trigger_word_invalid": "This word cannot be a trigger (no mention, link, emoji or symbol).",
+      "trigger_word_short": "This word is too short for a trigger.",
+      "trigger_is_name": "This is already the shade's name.",
+      "trigger_member_name": "This is a member's or a bot's name: it cannot be a trigger.",
+      "trigger_common_word": "This word is too common to wake the shade.",
+      "trigger_reply_invalid": "The replies are invalid (1 to 5 short replies, no mention or link).",
+      "trigger_note_invalid": "The note is invalid (300 characters at most, no mention or link).",
+      "trigger_cap": "This server already has the maximum number of triggers of this kind.",
+      "trigger_exists": "This trigger already exists.",
+      "trigger_too_common": "This word appears too often in recent messages for this trigger.",
+      "trigger_moderation_unavailable": "The text could not be checked right now.",
+      "trigger_text_refused": "The text of this trigger was refused by moderation.",
+      "trigger_save_failed": "The triggers could not be saved.",
+      "trigger_not_found": "No such trigger on this server.",
+      "trigger_name_fixed": "The shade's name, its mention and replies to it cannot be removed.",
+      "trigger_own_not_allowed": "The shade cannot add this trigger on its own here."
     },
     "slash": {
       "done": "Done",
@@ -8100,6 +8147,31 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Add a server trigger: a wake word (it calls you) or a short canned reply the code sends with a chance (e.g. \"feur\" after \"quoi\"). Use when a member with the rights asks for it. Optional note explaining it."
+      },
+      "update": {
+        "description": "Change a server trigger's settings: chance, position, replies, cooldowns, note."
+      },
+      "remove": {
+        "description": "Remove a server trigger (wake word or canned reply). Your name, mention and replies to you always stay."
+      },
+      "add_own": {
+        "description": "Add a trigger on your own: a nickname several members call you (wake), or a running-gag reply if the server allows replies on your own. Write your own note."
+      },
+      "restore": {
+        "description": "Undo a change to the server's triggers."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Add a nickname that calls you (a wake word) on this server."
+      },
+      "remove": {
+        "description": "Stop answering to a nickname (remove a wake word) on this server."
       }
     }
   }

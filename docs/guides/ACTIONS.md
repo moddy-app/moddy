@@ -511,6 +511,36 @@ rules (parameters, Discord query, cache key, `202`, filter, summaries) in
 - Approval requests (not confirmations) are posted in the staff channel
   when set and allowed (`shades/delegation.py::_destination(ctx, kind)`).
 
+## Triggers (P2-11, PLAN §4.1)
+
+Declared in `shades/native_actions.py` (a loop, RAM budget), params
+`LazyParams("shades.triggers", …)`, handlers in `services/shades_triggers.py`;
+all `LOW`, shade surface, `undo="triggers.restore"` (snapshot
+`{"kind": "shade_triggers", "before", "after"}`).
+
+| Action | Params | Rights |
+|---|---|---|
+| `triggers.add` | `word`, `kind`, `position`, `replies`, `chance`, `cooldown_channel_min`, `cooldown_member_min`, `reply_to_message`, `note` | Manage Server (+ `commanders.roles` when `mode = roles`), delegable |
+| `triggers.update` | `word` + any field (None = unchanged) | same |
+| `triggers.remove`, `wake_words.remove` | `word` | same; the shade's name / aliases → `trigger_name_fixed` |
+| `wake_words.add` | `word`, `note` | same |
+| `triggers.add_own` | as `triggers.add` | none, not delegable: a wake word only if ≥ 3 members called the shade so (Redis count), a reply only with `triggers_on_own`; note author `shade` |
+| `triggers.restore` | `run_id` | human / dashboard, Manage Server; refused if the list changed since |
+
+Checks, in the code: word validation (`shades/triggers.py::check_word`:
+no mention / link / emoji, min 3 letters wake / 2 reply, not the shade's
+name, not a member's or bot's name, not a common word for a wake word —
+`shades/data/trigger_stopwords.json`), caps (10 / 15), the **frequency
+test** (rings of the server + current channel history ≤ 200 when the rings
+hold < 100 messages; wake refused above 2 %, reply chance lowered to keep
+≤ 1 firing per 100 messages, refused under 2 %), one moderation call for
+word + replies + note (fails closed, a cleaned text is refused). Reasons:
+`trigger_*` in `actions.reasons`.
+
+`ActionSpec.description_key` (P2-11): `describe_key`, else
+`actions.<id>.description` — the registry no longer stores the derived key
+on every spec (RAM); read `description_key`, not `describe_key`.
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

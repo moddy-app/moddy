@@ -29,6 +29,7 @@ from automod.normalize import fold_accents
 KIND_MENTION = "mention"
 KIND_REPLY = "reply"
 KIND_NAME = "name"
+KIND_TRIGGER = "trigger"  # a server wake word (P2-11, shades/triggers.py)
 
 STRONG = "strong"
 AMBIGUOUS = "ambiguous"
@@ -57,6 +58,9 @@ class WakeSignal:
     kind: str       # mention | reply | name
     strength: str   # strong | ambiguous
     matched: str = ""  # the name that matched (kind "name")
+    #: P2-11: a server trigger's note (kind "trigger"), or a note from the code.
+    note: str = ""
+    note_author: str = ""  # member id, "shade" or "code"
 
 
 def fold(text: str) -> str:

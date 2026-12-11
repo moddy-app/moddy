@@ -239,3 +239,35 @@ async def tell_staff(ctx: ActionContext, params) -> ActionResult:
         return ActionResult.refused(f"staff_{posted.status}")
     return ActionResult("ok", done={"kind": params.kind, "mentioned": posted.mentioned},
                         data={"posted": True, "grouped": False})
+
+
+# --------------------------------------------------------------------------- #
+# Server triggers (P2-11, PLAN §4.1): triggers.add|update|remove, wake_words.add|
+# remove (Manage Server; commanders roles re-checked by the handler; delegable),
+# triggers.add_own (the shade on its own: code conditions, no requester right)
+# and the undo triggers.restore. Rules: shades/triggers.py; handlers:
+# services/shades_triggers.py (both imported on first use, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _trigger_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_triggers
+        return await getattr(shades_triggers, name)(ctx, params)
+    return handle
+
+
+_TRIGGER_KW = ("trigger", "déclencheur", "réplique", "surnom", "nickname")
+for _id, _params, _name, _perms, _surfaces in (
+        ("triggers.add", "AddParams", "add", True, ("shade",)),
+        ("triggers.update", "UpdateParams", "update", True, ("shade",)),
+        ("triggers.remove", "WordParams", "remove", True, ("shade",)),
+        ("wake_words.add", "WakeAddParams", "wake_add", True, ("shade",)),
+        ("wake_words.remove", "WordParams", "wake_remove", True, ("shade",)),
+        ("triggers.add_own", "AddParams", "add_own", False, ("shade",)),
+        ("triggers.restore", None, "restore", True, ("human", "dashboard"))):
+    action(_id, module="shades", risk=Risk.LOW, surfaces=_surfaces, timeout_s=30.0,
+           params=(LazyParams("shades.triggers", _params) if _params
+                   else LazyParams("actions.undo", "UndoParams")),
+           member_perms=("manage_guild",) if _perms else (), delegable=_perms,
+           keywords=_TRIGGER_KW if _params else (),
+           undo="triggers.restore" if _params else None)(_trigger_handler(_name))

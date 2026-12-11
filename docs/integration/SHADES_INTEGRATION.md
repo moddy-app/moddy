@@ -126,7 +126,39 @@ another server whose origin channel became blind (or confidential) is not
 used any more.
 
 `commanders.mode = "roles"` is stored but its exact meaning is an open
-question (PLAN §19, question 3); nothing reads it in P1-02.
+question (PLAN §19, question 3); nothing reads it in P1-02. Since P2-11 the
+trigger actions read it: Manage Server **and** one of `commanders.roles`
+(the owner always may).
+
+### `triggers` / `triggers_on_own` (P2-11, PLAN §4.1)
+
+Not declared in `ShadesConfig` (read through `model_extra`, RAM budget);
+validated by `shades/triggers.py::parse_stored` when present (error
+`invalid_triggers`). `triggers_on_own` (bool, default `false`): the shade may
+add a canned reply on its own. `triggers` is a list (≤ 10 `wake` + ≤ 15
+`reply`, words unique once folded) of:
+
+```jsonc
+{
+  "word": "quoi",              // ≤ 32 chars, letters/digits/space/'/- only, folded match, whole words
+  "kind": "reply",             // wake | reply
+  "position": "end",           // anywhere | end | start | whole (only punctuation / emojis around)
+  "replies": ["feur"],         // reply only: 1-5 texts ≤ 100 chars, moderated once when saved
+  "chance": 15,                // 0-100, default 100 wake / 20 reply (lowered by the frequency test)
+  "cooldown_channel_s": 600,   // default 0 wake / 600 reply
+  "cooldown_member_s": 3600,   // default 0 wake / 3600 reply
+  "reply_to_message": true,
+  "note": "running gag",       // optional, ≤ 300, moderated; data for the shade
+  "note_author": "123",        // member id, or "shade"
+  "added_by": "123"            // member id, or "shade"
+}
+```
+
+Writers: the actions `triggers.*` / `wake_words.*` (through the shade, with
+validation, frequency test, moderation, undo) and `/config` → Shades →
+*Triggers* (remove one, switch `triggers_on_own`). A dashboard writing this
+key must keep the same bounds; it should not write a reply text that did
+not go through moderation.
 
 ---
 

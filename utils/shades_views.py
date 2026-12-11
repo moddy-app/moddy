@@ -65,7 +65,7 @@ def action_label(action_id: str, locale: str) -> str:
     spec = registry.get(action_id)
     if spec is None:
         return f"`{action_id}`"
-    text = t(spec.describe_key, locale=locale)
+    text = t(spec.description_key, locale=locale)
     return f"`{action_id}`" if not text or text.startswith("[") else text
 
 
