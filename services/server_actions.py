@@ -84,6 +84,9 @@ DANGEROUS_PERMISSIONS = frozenset({
 
 CHANNEL_KEYWORDS = ("salon", "channel", "canal", "kanal", "catégorie", "categorie",
                     "category", "categoría", "kategorie", "vocal", "voice")
+#: A channel's own slowmode is a channel edit (channels.edit, slowmode_seconds).
+SLOWMODE_KEYWORDS = ("slowmode", "slow mode", "slow-mode", "mode lent", "modo lento",
+                     "langsam", "cooldown", "délai entre", "delai entre")
 ROLE_KEYWORDS = ("rôle", "role", "rol ", "rolle", "função", "cargo")
 PERM_KEYWORDS = ("permission", "permiso", "permissão", "berechtigung", "privé", "private",
                  "accès", "access", "acceso", "acesso", "zugriff")
@@ -158,7 +161,8 @@ action("channels.undo_create", params=UndoParams, risk=Risk.MEDIUM,
         surfaces=UNDO_SURFACES, **_CHANNEL)(_lazy("undo_create_channel"))
 action("channels.edit", params=EditChannelParams, risk=Risk.MEDIUM,
         member_perms=("manage_channels",), bot_perms=("manage_channels",), scope="channel",
-        channel_param="channel_id", undo="channels.revert_edit", **_CHANNEL)(_lazy("edit_channel"))
+        channel_param="channel_id", undo="channels.revert_edit", module=None,
+        keywords=CHANNEL_KEYWORDS + SLOWMODE_KEYWORDS)(_lazy("edit_channel"))
 action("channels.revert_edit", params=UndoParams, risk=Risk.MEDIUM,
         surfaces=UNDO_SURFACES, **_CHANNEL)(_lazy("revert_channel_edit"))
 action("channels.delete", params=ChannelParams, risk=Risk.CRITICAL, always_confirm=True,

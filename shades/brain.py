@@ -31,6 +31,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
+from shades import leak as leak_mod
 from shades import prompt as prompt_mod
 from shades import safety
 from shades.personality import lint as lint_mod
@@ -73,6 +74,8 @@ class TurnInput:
     #: Context was withheld for confidentiality (P1-07): the model may answer
     #: ``[private]`` and the service then answers the requester in a DM.
     private_allowed: bool = False
+    #: Names the requester goes by (leak check: "Jules asks…" is reasoning).
+    requester_names: list = field(default_factory=list)
 
 
 @dataclass
@@ -153,12 +156,44 @@ async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
         result.responses.append(resp)
         if resp.tool_calls and inp.tools and tool_handler is not None:
             messages.append(LLMMessage(role="assistant", content=resp.text or "",
-                                       tool_calls=resp.tool_calls))
+                                       tool_calls=resp.tool_calls,
+                                       reasoning=list(getattr(resp, "reasoning", None) or [])
+                                       or None))
             messages.extend(await tool_handler(resp.tool_calls))
             continue
         return resp.text or ""
     result.error = "max_iterations"
     return None
+
+
+async def _without_leak(llm, inp: TurnInput, messages: list, text: str, result: TurnResult,
+                        limits: BrainLimits, deadline: float, clock) -> Optional[str]:
+    """``text`` when it is clean; else one regeneration, then the quoted draft
+    it contained (when clean), else None (silence). Records ``verdicts["leak"]``."""
+    from gateway.llm.types import LLMMessage
+
+    first = leak_mod.check(text, requester_names=inp.requester_names)
+    if not first.leak:
+        return text
+    verdict = {"first": first.verdict(), "regenerated": False}
+    result.verdicts["leak"] = verdict
+    logger.info("Shades turn %s: leaked reasoning held back (%s)", inp.turn_id,
+                ", ".join(first.markers[:4]))
+    if deadline - clock() > 0:
+        verdict["regenerated"] = True
+        retry = messages + [LLMMessage(role="assistant", content=text),
+                            LLMMessage(role="system", content=leak_mod.LEAK_NOTE)]
+        text2 = await _generate(llm, inp, retry, result, limits, deadline, clock, None)
+        if text2 is not None:
+            second = leak_mod.check(text2, requester_names=inp.requester_names)
+            verdict["second"] = second.verdict()
+            if not second.leak:
+                result.error = None
+                return text2
+    salvaged = leak_mod.salvage(text, requester_names=inp.requester_names)
+    verdict["salvaged"] = bool(salvaged)
+    result.error = None
+    return salvaged
 
 
 async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
@@ -185,6 +220,16 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
             return result
         if inp.private_allowed and prompt_mod.is_private(text):
             result.outcome = "private"  # the service answers in a DM (PLAN §8.8)
+            return result
+
+        # Reasoning or instructions written into the answer: never sent.
+        text = await _without_leak(llm, inp, messages, text, result, limits, deadline,
+                                   clock)
+        if text is None:
+            result.outcome = "silence"
+            return result
+        if prompt_mod.is_silence(text):
+            result.outcome = "silence"
             return result
 
         linted = lint_mod.lint(text, inp.language, long_request=inp.long_request,

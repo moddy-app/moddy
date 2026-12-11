@@ -91,7 +91,10 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
                  ("starboard", "étoile", "etoile", "hall of fame", "estrella",
                   "estrela", "stern")),
     Configurable("adaptive_slowmode", "modules.adaptive_slowmode", "AdaptiveSlowmodeModule",
-                 ("slowmode", "slow mode", "mode lent", "modo lento", "langsam")),
+                 # Never "slowmode" alone: a channel's own slowmode is channels.edit,
+                 # this module is the one that adjusts it automatically.
+                 ("adaptive", "adaptatif", "adaptative", "adaptativo", "adaptiv",
+                  "slowmode auto", "auto slowmode", "automatic slowmode")),
     Configurable("music_links", "modules.music_links", "MusicLinksModule",
                  ("music", "musique", "spotify", "deezer", "apple music", "youtube music",
                   "música", "musik")),

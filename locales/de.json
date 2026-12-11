@@ -5338,6 +5338,13 @@
           "price": "{input} Eingabe / {output} Ausgabe pro Mio. Tokens",
           "unverified": "nicht geprüft",
           "footer": "Jede Modell- oder Katalogänderung durchläuft die Evaluation (make eval-shades-live)."
+        },
+        "export": {
+          "title": "Shades — Debug-Export",
+          "body": "{channel}: {turns} Durchgänge, {messages} letzte Nachrichten. Schick die `.md`-Datei (und auf Nachfrage die `.json`) an die Person, die debuggt.",
+          "problems": "Nicht lesbar: {items}.",
+          "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur für das Moddy-Team.",
+          "use_slash": "Dieser Export enthält Nachrichten von Mitgliedern und den vollständigen Prompt und wird daher nie in einem Serverkanal gepostet. Nutze `/dev shades export` (private Antwort)."
         }
       }
     },

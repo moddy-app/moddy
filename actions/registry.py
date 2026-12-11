@@ -173,8 +173,19 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[A
     def hits(spec: ActionSpec) -> int:
         return sum(1 for word in spec.keywords if word.casefold() in text)
 
+    # Within the same number of hits, one action per family first (the part
+    # before the dot): a single word must not let one module fill the slots
+    # and push out the action that does what was asked.
+    seen: Dict[str, int] = {}
+    family_rank: Dict[int, int] = {}
+    for index, spec in sorted(enumerate(specs), key=lambda p: (-hits(p[1]), p[0])):
+        family = spec.id.split(".", 1)[0]
+        family_rank[index] = seen.get(family, 0)
+        seen[family] = family_rank[index] + 1
+
     ranked = sorted(enumerate(specs),
-                    key=lambda p: (not p[1].always_offer, -hits(p[1]), p[0]))
+                    key=lambda p: (not p[1].always_offer, -hits(p[1]),
+                                   family_rank[p[0]] if hits(p[1]) else 0, p[0]))
     return [spec for _, spec in ranked[:k]]
 
 

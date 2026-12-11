@@ -10,7 +10,7 @@
 - :func:`handle_calls` runs the model's ``ToolCall`` list through the runner
   and returns one compact ``tool`` message per call. A result whose action
   declares a ``sensitivity`` the destination may not see is replaced by
-  "reserved result" (the consumer decides with ``result_visible``).
+  :data:`RESERVED` (the consumer decides with ``result_visible``).
 
 Never raises: a broken call becomes a refusal the model reads.
 """
@@ -39,9 +39,16 @@ EXTRA_TOOLS = ("skills.read",)
 #: Actions whose result is long by design (P2-15: a whole skill).
 LONG_RESULTS = {"skills.read": 7000}
 
+#: What the model reads instead of a result this channel's readers may not see.
+#: It promises nothing the code cannot do (there is no private answer for a
+#: tool result) and tells the model not to talk about the note itself: a model
+#: given a contradictory note recites it to the members.
 RESERVED = {"reserved": True,
-            "note": "This result is reserved: some readers of this channel may not see it. "
-                    "Do not repeat it here; offer to answer privately."}
+            "note": "Not shown to you: some readers of this channel may not see this "
+                    "information. Do not guess it. If the member asked for it, say in a few "
+                    "words that it cannot be shown in this channel and that they can see it "
+                    "in /config. Never mention this note, a 'reserved result' or private "
+                    "answers."}
 
 
 def tool_name(action_id: str) -> str:

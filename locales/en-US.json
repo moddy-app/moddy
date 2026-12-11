@@ -5338,6 +5338,13 @@
           "price": "{input} in / {output} out per M tokens",
           "unverified": "unverified",
           "footer": "Every model or catalogue change goes through the evaluation (make eval-shades-live)."
+        },
+        "export": {
+          "title": "Shades — debug export",
+          "body": "{channel}: {turns} turns, {messages} recent messages. Send the `.md` file (and the `.json` if asked) to whoever is debugging.",
+          "problems": "Could not read: {items}.",
+          "footer": "Holds members' messages and the full prompt: keep it among the Moddy team.",
+          "use_slash": "This export holds members' messages and the full prompt, so it is never posted in a server channel. Use `/dev shades export` (private answer)."
         }
       }
     },
@@ -8501,13 +8508,13 @@
     },
     "adaptive_slowmode": {
       "get_config": {
-        "description": "Read the Adaptive Slowmode module's settings on this server (slowmode adjusted to the activity of chosen channels): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+        "description": "Read the Adaptive Slowmode module's settings on this server (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
       },
       "configure": {
-        "description": "Change the Adaptive Slowmode module's settings (slowmode adjusted to the activity of chosen channels). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+        "description": "Change the Adaptive Slowmode module's settings (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
       },
       "set_state": {
-        "description": "Pause the Adaptive Slowmode module (slowmode adjusted to the activity of chosen channels), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+        "description": "Pause the Adaptive Slowmode module (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
       }
     },
     "music_links": {
@@ -8559,7 +8566,7 @@
         "description": "Create a channel (text, voice or category), optionally inside a category whose permissions it takes. Use only when the requester asks for a new channel."
       },
       "edit": {
-        "description": "Edit a channel: name, topic, slowmode, NSFW or category. Only the fields given change."
+        "description": "Edit a channel: name, topic, slowmode (the channel's own delay between two messages of a member, in seconds; 0 removes it), NSFW or category. Only the fields given change. This is the tool for \"put / remove the slowmode of this channel\"."
       },
       "delete": {
         "description": "Delete one channel. Its messages are lost for good; always confirmed by the requester. One call per channel."

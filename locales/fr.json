@@ -5337,6 +5337,13 @@
           "price": "{input} en entrée / {output} en sortie par M de jetons",
           "unverified": "non vérifié",
           "footer": "Tout changement de modèle ou de catalogue passe par l'évaluation (make eval-shades-live)."
+        },
+        "export": {
+          "title": "Shades — export de debug",
+          "body": "{channel} : {turns} tours, {messages} messages récents. Envoie le fichier `.md` (et le `.json` si on te le demande) à qui débogue.",
+          "problems": "Lecture impossible : {items}.",
+          "footer": "Contient des messages de membres et le prompt complet : à garder dans l'équipe Moddy.",
+          "use_slash": "Cet export contient des messages de membres et le prompt complet : il n'est jamais posté dans un salon de serveur. Utilise `/dev shades export` (réponse privée)."
         }
       }
     },

@@ -116,24 +116,31 @@ class StaffContext:
     # --- responding --------------------------------------------------------
 
     async def send(self, view: Optional[ui.LayoutView] = None,
-                   content: Optional[str] = None) -> Optional[discord.Message]:
-        """Send the first/follow-up response and return the message."""
+                   content: Optional[str] = None,
+                   files: Optional[list] = None) -> Optional[discord.Message]:
+        """Send the first/follow-up response and return the message.
+
+        ``files``: attachments (``discord.File``); with Components V2 the view
+        must show each one with a ``ui.File("attachment://<name>")``.
+        """
+        extra = {"files": files} if files else {}
         if self.is_slash:
             if self.interaction.response.is_done():
                 return await self.interaction.followup.send(
-                    content=content, view=view, ephemeral=self.incognito, wait=True
+                    content=content, view=view, ephemeral=self.incognito, wait=True, **extra
                 )
             await self.interaction.response.send_message(
-                content=content, view=view, ephemeral=self.incognito
+                content=content, view=view, ephemeral=self.incognito, **extra
             )
             try:
                 return await self.interaction.original_response()
             except discord.HTTPException:
                 return None
         # message transport
-        if self.cog is not None and hasattr(self.cog, "reply_with_tracking"):
+        if self.cog is not None and hasattr(self.cog, "reply_with_tracking") and not files:
             return await self.cog.reply_with_tracking(self.message, view=view, content=content)
-        return await self.message.reply(content=content, view=view, mention_author=False)
+        return await self.message.reply(content=content, view=view, mention_author=False,
+                                        **extra)
 
     async def defer(self, thinking: bool = True):
         if self.is_slash and not self.interaction.response.is_done():

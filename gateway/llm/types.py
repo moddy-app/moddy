@@ -70,6 +70,11 @@ class LLMMessage(BaseModel):
     name: Optional[str] = None
     tool_call_id: Optional[str] = None
     tool_calls: Optional[list[ToolCall]] = None
+    #: Opaque provider reasoning blocks of an assistant message (Bedrock
+    #: ``reasoningContent``), replayed unchanged before its tool calls: a model
+    #: that thought before calling a tool expects to see that thought again.
+    #: Other providers ignore it.
+    reasoning: Optional[list[dict]] = None
 
 
 class ToolSpec(BaseModel):
@@ -150,6 +155,8 @@ class LLMResponse(BaseModel):
     catalog_version: str = ""
     # True when the call went to the catalogue's fallback provider.
     fallback_used: bool = False
+    #: Opaque reasoning blocks of this answer, to replay with its tool calls.
+    reasoning: list[dict] = Field(default_factory=list)
 
 
 class ModerationVerdict(BaseModel):
@@ -173,6 +180,8 @@ class ProviderReply(BaseModel):
     usage: Usage = Field(default_factory=Usage)
     finish_reason: FinishReason = "stop"
     model: str = ""
+    #: Opaque reasoning blocks (see ``LLMMessage.reasoning``); never shown.
+    reasoning: list[dict] = Field(default_factory=list)
 
 
 class LLMCallRecord(BaseModel):

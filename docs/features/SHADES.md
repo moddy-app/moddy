@@ -130,6 +130,26 @@ call it by name, mention it or reply to it, and it answers like a member would
 - **Staff**: `/dev shades inspect <guild>` (no content), `/dev shades tier`
   (force a tier, always expires), `/dev shades catalog`
   ([STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md)).
+- **Debugging a conversation**: `/dev shades export [channel] [count]` (dev
+  only, private answer; refused as a message command in a server channel)
+  sends a readable `.md` and a complete `.json` of the channel's last turns:
+  verdicts (gate, language, lint, leak, output check, guardrails), tool calls
+  and results, each model call's answer, what was sent, the full prompt, the
+  recent channel messages and live conversations, the switches in force
+  (`shades/debug_export.py`, `bot.db.shades.channel_turns`). It holds members'
+  messages: Moddy team only. Hand-test list:
+  [shades/TEST_REQUESTS.md](shades/TEST_REQUESTS.md).
+- **Leaked reasoning** (`shades/leak.py`): a model writing its reasoning or
+  its instructions into the answer ("X asks…", `Reply: "…"`, "reserved
+  result") is caught locally before the linter: one regeneration with a
+  correction note, then the last clean quoted draft, else silence. Never sent.
+  The `turn` role thinks in a separate block (catalogue `reasoning`, see
+  [API_GATEWAY.md](../infra/API_GATEWAY.md)); the prompt and the reminder say
+  only the message is posted.
+- **Reply language**: the strict translate-button verdict, then the message's
+  short chat words (`tools/langdetect.chat_words_language`), then a lenient
+  ranking among the five languages (names removed), then the channel's last
+  messages, then the sheet's / server's language. "Moddy ça vaaa ?" is French.
 - **Evaluation**: `make eval-shades` (CI, also run by `pytest`) and
   `make eval-shades-live` (real models, manual). Every model, catalogue or
   prompt change goes through it ([shades/eval/README.md](../../shades/eval/README.md)).

@@ -5338,6 +5338,13 @@
           "price": "{input} de entrada / {output} de saída por M de tokens",
           "unverified": "não verificado",
           "footer": "Toda mudança de modelo ou de catálogo passa pela avaliação (make eval-shades-live)."
+        },
+        "export": {
+          "title": "Shades — exportação de depuração",
+          "body": "{channel}: {turns} turnos, {messages} mensagens recentes. Envie o arquivo `.md` (e o `.json` se pedirem) para quem estiver depurando.",
+          "problems": "Não foi possível ler: {items}.",
+          "footer": "Contém mensagens de membros e o prompt completo: só para a equipe Moddy.",
+          "use_slash": "Esta exportação contém mensagens de membros e o prompt completo, então nunca é postada em um canal de servidor. Use `/dev shades export` (resposta privada)."
         }
       }
     },

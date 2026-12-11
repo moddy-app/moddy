@@ -25,6 +25,11 @@ Translation rules (the parts that are not a 1:1 rename):
   a tool name -> ``{"tool": {"name": …}}``. ``none`` has no Converse
   equivalent: the tools are left out, unless the history already holds tool
   blocks (Converse then demands ``toolConfig``), in which case ``auto`` is sent.
+- **Thinking.** The catalogue entry's ``reasoning`` setting can turn the
+  model's own thinking on (``adaptive``) where the model rules turn it off.
+  The thought comes back as ``reasoningContent`` blocks: never in the text,
+  kept opaque on the reply and replayed unchanged before the tool calls of
+  the same assistant message on the next request.
 - **Usage.** Converse's ``inputTokens`` excludes cached tokens; ours includes
   them: ``input_tokens = inputTokens + cacheReadInputTokens +
   cacheWriteInputTokens``, ``cached_input_tokens = cacheReadInputTokens``.
@@ -93,6 +98,10 @@ def _blocks_for(msg: LLMMessage, *, as_note: bool = False) -> tuple[str, list[di
         block = _text_block(SYSTEM_NOTE_PREFIX + msg.content) if msg.content.strip() else None
         return "user", [block] if block else []
     blocks: list[dict] = []
+    if msg.role == "assistant" and msg.tool_calls and msg.reasoning:
+        # The thought that led to these tool calls, replayed unchanged first.
+        blocks.extend(dict(b) for b in msg.reasoning
+                      if isinstance(b, dict) and "reasoningContent" in b)
     text = _text_block(msg.content)
     if text:
         blocks.append(text)
@@ -123,12 +132,31 @@ _MODEL_RULES: tuple[tuple[str, dict], ...] = (
 _DEFAULT_RULES = {"sampling": True, "forced_tools": True, "fields": None}
 
 
-def model_rules(model: Optional[str]) -> dict:
-    """The request rules for a Bedrock model id (defaults: no restriction)."""
+def model_rules(model: Optional[str], reasoning: Optional[dict] = None) -> dict:
+    """The request rules for a Bedrock model id (defaults: no restriction).
+
+    ``reasoning`` (the catalogue entry's, ``{"mode": …, "effort": …}``) overrides
+    the model's thinking default: ``adaptive`` leaves the model's own thinking on
+    (no ``thinking`` field: these models think adaptively by default), with an
+    optional effort; ``off`` sends the model's way of turning it off. Thinking
+    on: a forced tool choice is downgraded to ``auto`` (Anthropic refuses forced
+    tool use while thinking).
+    """
+    base = _DEFAULT_RULES
     for marker, rules in _MODEL_RULES:
         if model and marker in model:
-            return rules
-    return _DEFAULT_RULES
+            base = rules
+            break
+    mode = (reasoning or {}).get("mode", "default")
+    if mode == "default" or base is _DEFAULT_RULES:
+        return base
+    if mode == "off":
+        return base
+    fields = {k: v for k, v in (base["fields"] or {}).items() if k != "thinking"}
+    effort = (reasoning or {}).get("effort")
+    if effort:
+        fields["output_config"] = {"effort": effort}
+    return {**base, "forced_tools": False, "fields": fields or None, "thinking": True}
 
 
 def build_converse_body(
@@ -137,10 +165,11 @@ def build_converse_body(
     max_output_tokens: Optional[int],
     prompt_cache: bool = True,
     model: Optional[str] = None,
+    reasoning: Optional[dict] = None,
 ) -> dict:
     """Converse request body for ``request`` (the model id goes in the URL;
-    ``model`` only selects the per-model rules, see ``model_rules``)."""
-    rules = model_rules(model)
+    ``model`` and ``reasoning`` only select the rules, see ``model_rules``)."""
+    rules = model_rules(model, reasoning)
     msgs = list(request.messages)
     system: list[dict] = []
     while msgs and msgs[0].role == "system":
@@ -235,8 +264,14 @@ def parse_converse_response(data: Any, *, json_mode: bool = False) -> ProviderRe
 
     texts: list[str] = []
     calls: list[ToolCall] = []
+    reasoning: list[dict] = []
     for index, block in enumerate(message["content"]):
         if not isinstance(block, dict):
+            continue
+        if isinstance(block.get("reasoningContent"), dict):
+            # The model's separate thought: never part of the answer, kept
+            # (opaque) to replay with the tool calls it led to.
+            reasoning.append({"reasoningContent": block["reasoningContent"]})
             continue
         if isinstance(block.get("text"), str):
             texts.append(block["text"])
@@ -265,7 +300,8 @@ def parse_converse_response(data: Any, *, json_mode: bool = False) -> ProviderRe
         text, calls = "", []
 
     return ProviderReply(text=text, tool_calls=calls,
-                         usage=parse_usage(data.get("usage")), finish_reason=finish)
+                         usage=parse_usage(data.get("usage")), finish_reason=finish,
+                         reasoning=reasoning if calls else [])
 
 
 def error_message(body_text: str) -> str:

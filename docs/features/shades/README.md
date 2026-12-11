@@ -9,6 +9,7 @@ agents IA, session par session.
 | [`PLAN.md`](PLAN.md) | Le plan général : stratégie, architecture, toutes les décisions. **La référence.** |
 | `README.md` (ce fichier) | Règles communes à toutes les sessions + tableau d'avancement |
 | [`sessions/`](sessions/) | Un fichier par session d'implémentation (`P1-xx` = socle, `P2-xx` = facultatif) |
+| [`TEST_REQUESTS.md`](TEST_REQUESTS.md) | Requêtes à essayer à la main sur un serveur de test, avec le bon résultat attendu ; `/dev shades export` pour envoyer le debug d'un salon |
 
 ---
 

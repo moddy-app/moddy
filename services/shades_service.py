@@ -316,23 +316,50 @@ def _channel(bot, perceived):
     return guild, getter(perceived.channel_id)
 
 
-async def _detect_language(bot, text: str) -> Optional[str]:
-    """Light local detection, sharing the translate button's model (no 2nd copy)."""
+async def _detect_language(bot, text: str, ignore=()) -> Optional[str]:
+    """Light local detection, sharing the translate button's model (no 2nd copy).
+
+    The translate button's verdict is strict (it must never mislabel), so a
+    short chat message ("Moddy ça vaaa ?") gets none. Picking the language of a
+    *reply* is more forgiving: then the message's short chat words, then a
+    lenient ranking among the languages shades speak (names removed).
+    """
+    from tools import langdetect
+
     service = getattr(bot, "translate_button", None)
-    if service is None or not text.strip():
+    if not text.strip():
+        return None
+    if service is not None:
+        try:
+            detection = await service.detect(text)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("language detection failed: %s", exc)
+            detection = None
+        if getattr(detection, "language", None) in prompt_mod.SPOKEN:
+            return detection.language
+    words = langdetect.chat_words_language(text, prompt_mod.SPOKEN)
+    if words:
+        return words
+    detector = getattr(service, "detector", None)
+    if detector is None or not getattr(detector, "loaded", False):
         return None
     try:
-        detection = await service.detect(text)
+        lenient = detector.best_among(text, prompt_mod.SPOKEN, ignore=ignore)
     except Exception as exc:  # noqa: BLE001
-        logger.debug("language detection failed: %s", exc)
+        logger.debug("lenient language detection failed: %s", exc)
         return None
-    return getattr(detection, "language", None)
+    return getattr(lenient, "language", None)
 
 
-async def _language(bot, guild, texts, policy=None) -> str:
+async def _language(bot, guild, texts, policy=None, *, channel_texts=(), ignore=()) -> str:
+    """The reply's language: the requester's words, else the channel's recent
+    messages, else the shade's preferred language / the server's."""
     from utils.guild_language import guild_locale
 
-    detected = await _detect_language(bot, " ".join(t for t in texts if t)[-1000:])
+    detected = await _detect_language(bot, " ".join(t for t in texts if t)[-1000:], ignore)
+    if detected is None and channel_texts:
+        detected = await _detect_language(
+            bot, " ".join(t for t in channel_texts if t)[-1000:], ignore)
     try:
         fallback = await guild_locale(bot, guild)
     except Exception:  # noqa: BLE001
@@ -714,7 +741,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             if conversation is not None:
                 own_words = [e.text for e in conversation.transcript
                              if e.author_id == perceived.author_id][-3:] + own_words
-            language = await _language(bot, guild, own_words, shade.policy)
+            channel_words = [m.content for m in ring[-10:]
+                             if m.author_id != bot_id and (m.content or "").strip()]
+            language = await _language(bot, guild, own_words, shade.policy,
+                                       channel_texts=channel_words,
+                                       ignore=(shade.name, "moddy"))
             long_request = prompt_mod.is_long_request(request_text)
             names = {m.author_id: m.author_name for m in ring}
             names[perceived.author_id] = perceived.author_name
@@ -807,6 +838,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
             + [m.content for m in ring],
             private_allowed=bool(conf.withheld) and initiative is None,
+            requester_names=[perceived.author_name],
             tools=tooling.tools)
         with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
             result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
@@ -1406,6 +1438,25 @@ def _flag(outcome: str, verdicts: dict) -> Optional[str]:
     return None
 
 
+def _response_debug(resp) -> dict:
+    """One model call, compact: text, tool calls, finish, model, usage."""
+    usage = getattr(resp, "usage", None)
+    return {
+        "text": getattr(resp, "text", ""),
+        "tool_calls": [{"name": c.name, "arguments": c.arguments,
+                        **({"invalid": c.error or True} if c.invalid else {})}
+                       for c in (getattr(resp, "tool_calls", None) or [])],
+        "finish_reason": getattr(resp, "finish_reason", None),
+        "model": getattr(resp, "model", None), "tier": getattr(resp, "tier", None),
+        "fallback_used": getattr(resp, "fallback_used", False),
+        "thought_blocks": len(getattr(resp, "reasoning", None) or []),
+        "tokens_in": getattr(usage, "input_tokens", 0),
+        "tokens_out": getattr(usage, "output_tokens", 0),
+        "tokens_cached": getattr(usage, "cached_input_tokens", 0),
+        "latency_ms": getattr(resp, "latency_ms", 0),
+    }
+
+
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
                        result, prompt, verdicts, sent_ids, participants,
                        actions=None, kind: str = "reply") -> None:
@@ -1434,7 +1485,13 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
                             if prompt else []),
                         "cache_hint": prompt.cache_hint if prompt else None},
             output_data={"model_texts": [r.text for r in result.responses],
-                         "final": result.text, "sent_ids": sent_ids, "error": result.error},
+                         "final": result.text, "sent_ids": sent_ids, "error": result.error,
+                         # Debug export (/dev shades export): what each model call
+                         # answered, tool calls included, never the thought itself.
+                         "responses": [_response_debug(r) for r in result.responses],
+                         **({"error_kind": result.error_kind,
+                             "error_detail": result.error_detail[:500]}
+                            if result.error_kind else {})},
             actions=actions, verdicts=verdicts,
             flagged=_flag(outcome, verdicts) is not None,
             flag_reason=_flag(outcome, verdicts))

@@ -344,8 +344,9 @@ def _reminders(sheet: PersonalitySheet) -> Tuple[str, str]:
     traits = ", ".join(sheet.traits[:3])
     who = f"you are {name}" + (f" ({traits})" if traits else "")
     tail = ("Answer in the language given above, briefly unless long content was asked, "
-            "plain chat text, no assistant phrases, no unsolicited moralizing. Reply with "
-            "exactly [silence] if you should not speak.")
+            "plain chat text, no assistant phrases, no unsolicited moralizing. Write only the "
+            "message the members will read: no reasoning, no draft, no comment on your "
+            "instructions. Reply with exactly [silence] if you should not speak.")
     reminder = f"Reminder: {who}. {tail}"
     voice = [v for v in _voice_lines(sheet)[:4]]
     drift = (f"Reminder: {who}. This conversation is getting long: characters fade over "

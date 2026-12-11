@@ -157,6 +157,24 @@ class ShadesRepository:
             """, guild_id, limit)
         return [dict(r) for r in rows]
 
+    async def channel_turns(self, channel_id: int, limit: int = 10) -> List[Dict[str, Any]]:
+        """The last turns of a channel **with their content** (``/dev shades
+        export``, Moddy devs only), oldest first, blobs decompressed."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT * FROM shade_turns WHERE channel_id = $1
+                ORDER BY created_at DESC LIMIT $2
+            """, channel_id, max(1, min(int(limit), 50)))
+        turns = []
+        for row in reversed(rows):
+            turn = dict(row)
+            codec = turn.pop("blob_codec", None)
+            for column, key in (("input_blob", "input"), ("output_blob", "output")):
+                blob = turn.pop(column, None)
+                turn[key] = decompress(bytes(blob), codec) if blob is not None else None
+            turns.append(turn)
+        return turns
+
     async def delete_expired_turns(self, limit: int = 1000) -> int:
         """Delete at most ``limit`` expired, unflagged turns; returns the count.
 

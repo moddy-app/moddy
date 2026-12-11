@@ -370,7 +370,14 @@ class LLMClient:
         }
 
         def build(e: CatalogEntry) -> CallSpec:
-            return self._spec(entry=e, operation=OP_COMPLETE, payload=payload, role=req.role,
+            # Thinking settings belong to the entry that serves the call (the
+            # fallback may have none); their headroom raises the hard cap the
+            # spend limit reserves on, so the bound stays true.
+            entry_payload = payload
+            if e.reasoning is not None:
+                entry_payload = {**payload, "reasoning": e.reasoning.payload(),
+                                 "max_output_tokens": max_out + e.reasoning.headroom_tokens}
+            return self._spec(entry=e, operation=OP_COMPLETE, payload=entry_payload, role=req.role,
                               tier=tier, version=catalog.version, guild_id=req.guild_id,
                               user_id=req.user_id, correlation_id=correlation_id,
                               feature=req.feature, secret=secret)
@@ -411,6 +418,7 @@ class LLMClient:
             tier=tier,
             catalog_version=catalog.version,
             fallback_used=fallback_used,
+            reasoning=list(reply.reasoning or []),
         )
         self._emit(LLMCallRecord(
             **record, provider=response.provider, model=response.model,

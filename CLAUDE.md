@@ -249,6 +249,8 @@ moddy/
 │   ├── provenance.py          #   normalize (invisibles, homoglyphs, fake system blocks, encodings),
 │   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
+│   ├── leak.py                #   Reasoning / instruction leaks in an answer (local): check, salvage, regen note
+│   ├── debug_export.py        #   /dev shades export: a channel's turns → readable .md + complete .json (pure)
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
 │   ├── guardrails.py          #   External guardrails, shade side (P2-16, lazy): SHADES_GUARD_MODE observe / active / off,
 │   │                          #   input / third-party / output / memory checks, effects per level, restricted mode on failure,
@@ -414,7 +416,7 @@ moddy/
 │   │   ├── parsing.py         #     Arg helpers (user/guild id)
 │   │   └── routing.py         #     claims_message: staff vs shade routing (shared by every dispatcher)
 │   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
-│   │                          #   shades/: /dev shades inspect|tier|catalog)
+│   │                          #   shades/: /dev shades inspect|tier|catalog|export)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the

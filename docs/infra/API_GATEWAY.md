@@ -541,10 +541,22 @@ bot.gateway.llm_available()           # valid catalogue + one of its providers c
 
 `(role, tier) → {provider, model, price_in_per_mtok, price_out_per_mtok,
 price_cached_in_per_mtok, context_window, max_output_tokens, supports:{tools,
-json, vision}, fallback: {provider, model} | null, unverified}`. Prices are USD
+json, vision}, fallback: {provider, model} | null, unverified, reasoning?}`. Prices are USD
 per million tokens in the JSON and become integer **micro-dollars** at load;
 every cost is an integer number of micro-dollars, rounded up. `"*"` gives one
 entry for every tier.
+
+Optional `reasoning: {mode, effort?, headroom_tokens}` (`catalog.Reasoning`):
+`mode` = `default` (the adapter's per-model rules decide), `adaptive` (the
+model thinks in a separate block that is never part of the text) or `off`;
+`effort` = `low` / `medium` / `high` (sent as `output_config.effort`, not yet
+seen working on Bedrock: leave it out unless tested); `headroom_tokens` (0 to
+16000) is added to the call's output cap, because thinking tokens count
+against it — the hard spend limit reserves on the raised cap. The `turn`
+entries use `{"mode": "adaptive", "headroom_tokens": 2000}`: with Haiku 5.5's
+thinking off, the model wrote its reasoning into the answer members read
+(2026-12-11). A Redis catalogue override can switch it back to `off` without
+a deploy.
 
 - **Validation** at load: unknown role, missing tier, missing field, negative
   price, wrong schema → `CatalogError`. An invalid shipped file disables
@@ -761,7 +773,15 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   against `maxTokens` (a 200-token gate would come back empty):
   `additionalModelRequestFields.thinking` is `disabled` on Haiku 5.5 and
   `between_tools` on Sonnet 5.5 (which rejects `disabled`). Other models are
-  sent untouched.
+  sent untouched. An entry's `reasoning.mode = adaptive` overrides that: no
+  `thinking` field (these models think adaptively by default), an optional
+  effort, and a forced tool choice downgraded to `auto` (forced tool use is
+  refused while thinking).
+- **Thought blocks**: `reasoningContent` blocks are never added to the text;
+  when the answer carries tool calls they are kept opaque on
+  `ProviderReply.reasoning` / `LLMResponse.reasoning`, and the brain puts them
+  on the assistant message (`LLMMessage.reasoning`) so they are replayed
+  unchanged before its `toolUse` blocks on the next call.
 - Errors: 429 → `RateLimitError`; 408 / 424 (model timeout / model error) →
   retried as 504 / 502; a 4xx saying "content filter" → `content_filter`
   reply; `guardrail_intervened` / `content_filtered` stop reasons →

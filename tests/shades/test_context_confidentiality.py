@@ -206,7 +206,9 @@ async def test_private_marker_is_ignored_when_nothing_was_withheld(fake_redis):
     bot = make_bot(fake_redis, llm)
     bot.notifications = Notifications()
     d = await call_shade(bot, perceived(100, "Moddy, ça va ?"))
-    assert d["outcome"] == "reply" and not bot.notifications.sent
+    # No DM, and the bare marker is never posted in the channel either (leak check).
+    assert d["outcome"] != "private" and not bot.notifications.sent
+    assert "[private]" not in (d.get("text") or "")
 
 
 async def test_turn_record_lists_every_author_whose_words_reached_the_prompt(fake_redis,

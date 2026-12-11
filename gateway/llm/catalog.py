@@ -60,6 +60,46 @@ class ModelRef:
     model: str
 
 
+REASONING_MODES = ("default", "adaptive", "off")
+REASONING_EFFORTS = ("low", "medium", "high")
+
+
+@dataclass(frozen=True)
+class Reasoning:
+    """How much the model may think before answering (optional entry field).
+
+    ``mode``: ``default`` (the provider rules in the adapter decide),
+    ``adaptive`` (the model thinks when it needs to, in a separate block that is
+    never sent), ``off``. ``effort``: optional depth hint. ``headroom_tokens``:
+    added to the output cap, because thinking tokens count against it — without
+    it a short cap is eaten by the thought and the answer comes back empty.
+    """
+
+    mode: str = "default"
+    effort: Optional[str] = None
+    headroom_tokens: int = 0
+
+    def payload(self) -> dict:
+        return {"mode": self.mode, **({"effort": self.effort} if self.effort else {})}
+
+
+def _parse_reasoning(raw: Any, where: str) -> Optional[Reasoning]:
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise CatalogError(f"{where}: must be an object or null")
+    mode = raw.get("mode", "default")
+    if mode not in REASONING_MODES:
+        raise CatalogError(f"{where}.mode: one of {', '.join(REASONING_MODES)}")
+    effort = raw.get("effort")
+    if effort is not None and effort not in REASONING_EFFORTS:
+        raise CatalogError(f"{where}.effort: one of {', '.join(REASONING_EFFORTS)}")
+    headroom = raw.get("headroom_tokens", 0)
+    if isinstance(headroom, bool) or not isinstance(headroom, int) or not 0 <= headroom <= 16000:
+        raise CatalogError(f"{where}.headroom_tokens: an integer from 0 to 16000")
+    return Reasoning(mode=mode, effort=effort, headroom_tokens=headroom)
+
+
 @dataclass(frozen=True)
 class CatalogEntry:
     role: str
@@ -77,6 +117,7 @@ class CatalogEntry:
     supports_vision: bool
     fallback: Optional[ModelRef]
     unverified: bool
+    reasoning: Optional[Reasoning] = None
 
     @property
     def ref(self) -> ModelRef:
@@ -95,6 +136,7 @@ class CatalogEntry:
             context_window=self.context_window, max_output_tokens=self.max_output_tokens,
             supports_tools=self.supports_tools, supports_json=self.supports_json,
             supports_vision=self.supports_vision, fallback=None, unverified=self.unverified,
+            reasoning=self.reasoning,
         )
 
 
@@ -158,6 +200,7 @@ def _parse_entry(role: str, tier: int, raw: Any) -> CatalogEntry:
         supports_vision=bool(supports.get("vision", False)),
         fallback=fb_ref,
         unverified=bool(raw.get("unverified", False)),
+        reasoning=_parse_reasoning(raw.get("reasoning"), f"{where}.reasoning"),
     )
 
 

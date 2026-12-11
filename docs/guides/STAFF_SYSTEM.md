@@ -53,6 +53,7 @@ every staff command):
 | `/dev shades inspect <guild>` (`d.shades inspect <id>`) | One card: availability, module state, observation mode, telemetry, channel counts; current tier, today's spend / budget, premium; the last 8 turns (outcome, model, tier, cost, latency — **never the content**) with the refusals counted; blocks in force; live conversations |
 | `/dev shades tier <guild> <1-5\|auto> [hours]` | Force a server's usage tier (default 24 h, at most 7 days: a Redis key with its own expiry, `gateway/llm/tiers.py::force_key`). `auto` clears it. Safety roles are never degraded |
 | `/dev shades catalog` | Model per role and tier, prices, catalogue version and source (file / Redis override), entries marked *unverified* |
+| `/dev shades export [channel] [count]` | A channel's last shade turns (10 by default, 30 max) **with their content**, as two files: a readable `.md` and the complete `.json` (verdicts, tool calls and results, each model call's answer, what was sent, the full prompt, recent channel messages, live conversations, switches). Private answer; as a message command it is refused in a server channel. Members' messages inside: Moddy team only |
 
 ---
 
