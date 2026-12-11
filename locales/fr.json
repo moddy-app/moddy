@@ -4523,7 +4523,8 @@
             "avatar": "Avatar",
             "deploy": "Déployer ici",
             "delete_ask": "Supprimer",
-            "delete_confirm": "Oui, supprimer"
+            "delete_confirm": "Oui, supprimer",
+            "skills": "Compétences"
           },
           "create_modal_title": "Nouvelle shade",
           "edit_modal_title": "Fiche de la shade",
@@ -4770,6 +4771,52 @@
               "gif_duplicate": "Ce GIF est déjà dans la banque du serveur."
             }
           }
+        },
+        "skills": {
+          "title": "Compétences",
+          "description": "Du savoir-faire que la shade lit quand la situation se présente : procédures, FAQ, règles d'un jeu, lore, traitement des candidatures… Seuls le nom et la description d'une ligne sont toujours dans son prompt. Une compétence est une information, pas un ordre : elle ne peut lever aucune règle de Moddy. Chacune est vérifiée à l'enregistrement.",
+          "own_title": "Compétences du serveur",
+          "count": "{count} compétences sur {limit}",
+          "empty": "Aucune compétence pour l'instant. Ajoutes-en une avec le bouton ci-dessous.",
+          "remove_placeholder": "Supprimer une compétence",
+          "common_title": "Compétences de l'équipe Moddy",
+          "common_description": "Toujours disponibles, écrites et mises à jour par l'équipe Moddy (non modifiables).",
+          "skill_line": "{name} · {audience} · {size} caractères\n-# {description}",
+          "audiences": {
+            "public": "Tous les salons",
+            "staff": "Salons staff seulement"
+          },
+          "add": {
+            "button": "Ajouter ou remplacer",
+            "modal_title": "Compétence du serveur",
+            "fields": {
+              "name": "Nom",
+              "name_description": "Minuscules, chiffres et tirets. Même nom = remplacée.",
+              "description": "Description",
+              "description_description": "Une ligne que la shade voit à chaque tour.",
+              "when": "Quand la lire",
+              "when_description": "La situation dans laquelle la shade doit la lire.",
+              "audience": "Où elle peut être lue",
+              "audience_description": "Staff : seulement dans les salons dont tous les lecteurs sont staff.",
+              "content": "Contenu",
+              "content_description": "Ce que la shade doit savoir. Des informations, pas des ordres."
+            }
+          },
+          "results": {
+            "saved": "Compétence enregistrée.",
+            "skill_name": "Nom invalide : 2 à 32 minuscules, chiffres ou tirets.",
+            "skill_reserved": "Ce nom appartient à une compétence de l'équipe Moddy. Choisis-en un autre.",
+            "skill_empty": "La description et le contenu sont obligatoires.",
+            "skill_too_long": "Trop long : description 150, quand 200, contenu 3000 caractères au plus.",
+            "skill_audience": "Public inconnu.",
+            "skill_limit": "Ce serveur a atteint son nombre de compétences. Supprimes-en une d'abord (les serveurs premium en ont plus).",
+            "too_long": "Cette compétence est trop longue.",
+            "bypass": "Refusée : ce texte cherche à changer les règles de la shade ou ce qu'elle peut faire. Une compétence peut seulement décrire comment aider dans le respect des règles.",
+            "moderation": "Refusée : ce texte contient un contenu que les shades n'utilisent jamais.",
+            "unavailable": "La vérification est indisponible pour le moment, rien n'a été enregistré. Réessaie dans un instant."
+          },
+          "removed": "Compétence supprimée.",
+          "failed": "Impossible de supprimer cette compétence."
         }
       },
       "errors": {
@@ -8070,7 +8117,8 @@
       "gif_redis": "Les GIFs sont indisponibles pour le moment.",
       "gif_none": "Aucun GIF disponible pour cette étiquette.",
       "joke_category": "Ce type de blague n'est pas autorisé ici.",
-      "joke_unavailable": "Aucune blague disponible pour le moment."
+      "joke_unavailable": "Aucune blague disponible pour le moment.",
+      "skill_unknown": "Aucune compétence de ce nom n'est lisible ici."
     },
     "slash": {
       "done": "C'est fait",
@@ -8416,6 +8464,11 @@
     "jokes": {
       "random": {
         "description": "Raconter une vraie blague dans la langue de la conversation, quand on te demande une blague."
+      }
+    },
+    "skills": {
+      "read": {
+        "description": "Lire une de tes compétences (savoir-faire de Moddy ou du serveur) par son nom dans l'index des compétences, avant d'agir dans la situation qu'elle couvre."
       }
     }
   }

@@ -1202,6 +1202,18 @@ stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
 La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
 `state = 'approved'`).
 
+**`shade_skills`** — compétences des shades (PLAN §5.5, P2-15),
+`db/repositories/shade_skills.py` (`ShadeSkillsRepository`, `bot.db.skills`,
+construit au premier accès) : `id BIGSERIAL` PK, `guild_id` (NULL = compétence
+commune, copie de `shades/skills/*.md` synchronisée au démarrage), `name`,
+`description` (≤ 150), `when_text` (≤ 200), `audience` (CHECK `public` /
+`staff`), `language`, `content` (≤ 3 000 pour un serveur), `version`
+(empreinte), `author_id` (NULL pour une commune), `created_at`, `updated_at`.
+Index unique `((COALESCE(guild_id, 0)), name)`. Lue par serveur au plus une fois
+toutes les 5 min (cache), jamais par message. Méthodes : `list_common`,
+`upsert_common`, `delete_common`, `list_guild`, `upsert_guild`, `delete_guild`,
+`get`.
+
 ---
 
 ---

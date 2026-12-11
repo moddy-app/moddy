@@ -66,10 +66,11 @@ du serveur ; confidentialité `audience: staff` ; cas d'évaluation.
 
 ## 7. Critères de « terminé »
 
-- [ ] Face à un raid simulé, la shade lit la compétence et propose les bonnes
-      mesures.
-- [ ] Un admin ajoute une FAQ en compétence et la shade s'en sert.
-- [ ] Tests et `make eval-shades` verts.
+- [x] Face à un raid simulé, la shade lit la compétence et propose les bonnes
+      mesures. (cas `skills-fr-001`, scripté ; à enregistrer en `--live`)
+- [x] Un admin ajoute une FAQ en compétence et la shade s'en sert. (cas
+      `skills-fr-005` + `tests/shades/test_skills.py`)
+- [x] Tests et `make eval-shades` verts.
 
 ## 8. Documentation
 

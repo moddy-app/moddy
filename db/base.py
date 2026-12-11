@@ -232,6 +232,15 @@ class ModdyDatabase(
             repo = self.__dict__["_event_subscriptions"] = ShadeEventSubscriptionsRepository(self)
         return repo
 
+    @property
+    def skills(self):
+        """shade_skills (common + server skills, P2-15), built on first access."""
+        repo = self.__dict__.get("_skills")
+        if repo is None:
+            from db.repositories.shade_skills import ShadeSkillsRepository
+            repo = self.__dict__["_skills"] = ShadeSkillsRepository(self)
+        return repo
+
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
         if not value:
@@ -2622,6 +2631,32 @@ class ModdyDatabase(
         await conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_shade_event_subscriptions_guild
             ON shade_event_subscriptions (guild_id, status)
+        """)
+
+        # Shade skills (PLAN §5.5, P2-15). guild_id NULL = a common skill, copied
+        # from shades/skills/*.md at startup (the files are the source of truth);
+        # otherwise one server's skill (data, checked when saved). One name per
+        # scope; the common names are reserved.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_skills (
+                id          BIGSERIAL   PRIMARY KEY,
+                guild_id    BIGINT,
+                name        TEXT        NOT NULL,
+                description TEXT        NOT NULL,
+                when_text   TEXT        NOT NULL DEFAULT '',
+                audience    TEXT        NOT NULL DEFAULT 'public'
+                            CHECK (audience IN ('public', 'staff')),
+                language    TEXT        NOT NULL DEFAULT '',
+                content     TEXT        NOT NULL,
+                version     TEXT        NOT NULL,
+                author_id   BIGINT,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_shade_skills_name
+            ON shade_skills ((COALESCE(guild_id, 0)), name)
         """)
 
         # Custom shades (PLAN §2, §13, P2-09). The id is never reused

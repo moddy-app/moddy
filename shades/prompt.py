@@ -145,7 +145,9 @@ def stable_prefix(shade: BuiltinShade, guild_rules: Sequence[str] = ()) -> str:
     """Layers 1-3, byte-identical from one turn to the next (changes with the sheet
     or the server's rules only). The server's stricter rules (P2-09) come after
     the code rules and before the sheet: charter > server rules > sheet."""
-    parts = [charter.compact(), CODE_RULES, MODDY_RULES]
+    from shades import skills   # P2-15: the common skills' index (layer 2, byte-stable)
+
+    parts = [charter.compact(), CODE_RULES, MODDY_RULES, skills.prefix_block()]
     if guild_rules:
         from shades.custom.rules import prompt_block
 
@@ -157,7 +159,9 @@ def stable_prefix(shade: BuiltinShade, guild_rules: Sequence[str] = ()) -> str:
 def prompt_version(shade: BuiltinShade, guild_rules: Sequence[str] = ()) -> str:
     """Version of everything we write except the charter (stored per turn);
     ``.r<hash>`` when the server has stricter rules."""
-    raw = (CODE_RULES + MODDY_RULES + PERSONALITY_HEADER).encode("utf-8")
+    from shades import skills
+
+    raw = (CODE_RULES + MODDY_RULES + skills.prefix_block() + PERSONALITY_HEADER).encode("utf-8")
     version = f"{shade_prompt_version(shade)}.p{hashlib.sha256(raw).hexdigest()[:6]}"
     if guild_rules:
         rules_raw = "\n".join(guild_rules).encode("utf-8")
@@ -200,6 +204,9 @@ class PromptInput:
     relation_line: Optional[str] = None
     #: P2-09: the server's stricter rules (``shade_guild_rules``), data.
     guild_rules: Tuple[str, ...] = ()
+    #: P2-15: a critical common skill given whole (``shades.skills.injected_text``),
+    #: a system message right before the reminder (never the stable prefix).
+    skill_text: Optional[str] = None
 
 
 @dataclass
@@ -276,8 +283,10 @@ def build(inp: PromptInput) -> Prompt:
     messages = [
         LLMMessage(role="system", content=prefix),
         LLMMessage(role="user", content=context_text(inp)),
-        LLMMessage(role="system", content=reminder_for(inp.shade, inp.turn_index)),
     ]
+    if inp.skill_text:
+        messages.append(LLMMessage(role="system", content=inp.skill_text))
+    messages.append(LLMMessage(role="system", content=reminder_for(inp.shade, inp.turn_index)))
     return Prompt(messages=messages, prefix=prefix, cache_hint=cache_hint(prefix),
                   version=prompt_version(inp.shade, inp.guild_rules),
                   charter_version=charter.version(),

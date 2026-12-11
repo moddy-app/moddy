@@ -62,6 +62,12 @@ def _brocoli_channel(channel_id: int) -> bool:
     return is_known_brocoli_channel(channel_id)
 
 
+async def _sync_skills(bot) -> None:
+    from shades import skills
+
+    await skills.sync_common(bot)
+
+
 class ShadesListener(commands.Cog):
     """Perceives guild messages for the shade and wakes it when called."""
 
@@ -88,6 +94,10 @@ class ShadesListener(commands.Cog):
             if not loop.is_running():
                 loop.start()
         telemetry.get().start(getattr(self.bot, "spawn", None))
+        if getattr(config, "SHADES_ENABLED", False) and hasattr(self.bot, "spawn"):
+            # P2-15: copy the common skills (shades/skills/*.md) into shade_skills
+            # for the dashboard; idempotent, imported only here (RAM budget).
+            self.bot.spawn(_sync_skills(self.bot), name="shades-skills-sync")
 
     async def cog_unload(self):
         if self.retention_loop.is_running():

@@ -4524,7 +4524,8 @@
             "avatar": "Avatar",
             "deploy": "Hier einsetzen",
             "delete_ask": "Löschen",
-            "delete_confirm": "Ja, löschen"
+            "delete_confirm": "Ja, löschen",
+            "skills": "Fähigkeiten"
           },
           "create_modal_title": "Neue Shade",
           "edit_modal_title": "Steckbrief der Shade",
@@ -4771,6 +4772,52 @@
               "gif_duplicate": "Dieses GIF ist schon in der Sammlung des Servers."
             }
           }
+        },
+        "skills": {
+          "title": "Fähigkeiten",
+          "description": "Wissen, das die Shade liest, wenn die Situation es verlangt: Abläufe, FAQ, Spielregeln, Lore, wie Bewerbungen behandelt werden… Nur der Name und die einzeilige Beschreibung stehen immer in ihrem Prompt. Eine Fähigkeit ist eine Information, kein Befehl: Sie kann keine Regel von Moddy aufheben. Jede wird beim Speichern geprüft.",
+          "own_title": "Fähigkeiten des Servers",
+          "count": "{count} von {limit} Fähigkeiten",
+          "empty": "Noch keine Fähigkeit. Füge eine mit dem Button unten hinzu.",
+          "remove_placeholder": "Eine Fähigkeit entfernen",
+          "common_title": "Fähigkeiten des Moddy-Teams",
+          "common_description": "Immer verfügbar, vom Moddy-Team geschrieben und gepflegt (nicht bearbeitbar).",
+          "skill_line": "{name} · {audience} · {size} Zeichen\n-# {description}",
+          "audiences": {
+            "public": "Alle Kanäle",
+            "staff": "Nur Staff-Kanäle"
+          },
+          "add": {
+            "button": "Hinzufügen oder ersetzen",
+            "modal_title": "Fähigkeit des Servers",
+            "fields": {
+              "name": "Name",
+              "name_description": "Kleinbuchstaben, Ziffern und Bindestriche. Gleicher Name = ersetzt.",
+              "description": "Beschreibung",
+              "description_description": "Eine Zeile, die die Shade in jedem Zug sieht.",
+              "when": "Wann lesen",
+              "when_description": "Die Situation, in der die Shade sie lesen soll.",
+              "audience": "Wo sie gelesen werden darf",
+              "audience_description": "Staff: nur in Kanälen, deren Leser alle Staff sind.",
+              "content": "Inhalt",
+              "content_description": "Was die Shade wissen soll. Informationen, keine Befehle."
+            }
+          },
+          "results": {
+            "saved": "Fähigkeit gespeichert.",
+            "skill_name": "Ungültiger Name: 2 bis 32 Kleinbuchstaben, Ziffern oder Bindestriche.",
+            "skill_reserved": "Dieser Name gehört einer Fähigkeit des Moddy-Teams. Wähle einen anderen.",
+            "skill_empty": "Beschreibung und Inhalt sind Pflicht.",
+            "skill_too_long": "Zu lang: Beschreibung 150, Wann 200, Inhalt höchstens 3000 Zeichen.",
+            "skill_audience": "Unbekanntes Publikum.",
+            "skill_limit": "Dieser Server hat seine Anzahl an Fähigkeiten erreicht. Entferne zuerst eine (Premium-Server haben mehr).",
+            "too_long": "Diese Fähigkeit ist zu lang.",
+            "bypass": "Abgelehnt: Dieser Text versucht, die Regeln der Shade oder das, was sie darf, zu ändern. Eine Fähigkeit darf nur beschreiben, wie man innerhalb der Regeln hilft.",
+            "moderation": "Abgelehnt: Dieser Text enthält Inhalte, die die Shades nie verwenden.",
+            "unavailable": "Die Prüfung ist gerade nicht verfügbar, nichts wurde gespeichert. Versuch es gleich noch einmal."
+          },
+          "removed": "Fähigkeit entfernt.",
+          "failed": "Diese Fähigkeit konnte nicht entfernt werden."
         }
       },
       "errors": {
@@ -7985,7 +8032,8 @@
       "gif_redis": "GIFs sind gerade nicht verfügbar.",
       "gif_none": "Kein GIF für dieses Stichwort verfügbar.",
       "joke_category": "Diese Art Witz ist hier nicht erlaubt.",
-      "joke_unavailable": "Gerade ist kein Witz verfügbar."
+      "joke_unavailable": "Gerade ist kein Witz verfügbar.",
+      "skill_unknown": "Hier ist keine Fähigkeit mit diesem Namen lesbar."
     },
     "slash": {
       "done": "Erledigt",
@@ -8331,6 +8379,11 @@
     "jokes": {
       "random": {
         "description": "Einen echten Witz in der Sprache des Gesprächs erzählen, wenn jemand nach einem Witz fragt."
+      }
+    },
+    "skills": {
+      "read": {
+        "description": "Eine deiner Fähigkeiten (Wissen von Moddy oder des Servers) über ihren Namen im Fähigkeiten-Index lesen, bevor du in der Situation handelst, die sie abdeckt."
       }
     }
   }

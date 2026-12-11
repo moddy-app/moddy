@@ -253,6 +253,32 @@ adaptation, 90 days, shared by every server).
 
 ---
 
+### Skills — table `shade_skills` (P2-15, PLAN §5.5)
+
+Not a module-config key: skills live in their own table (columns:
+`docs/infra/DATABASE.md`). **The bot owns the table and its migrations.**
+
+- **Common skills** (`guild_id` NULL): a copy of `shades/skills/*.md`,
+  rewritten by the bot at every start when a file's `version` changes. The
+  dashboard may **list** them (read-only); never write them.
+- **Server skills** (`guild_id` = the server): name (`^[a-z0-9][a-z0-9-]{1,31}$`,
+  not a common name), `description` (≤ 150, one line in every prompt),
+  `when_text` (≤ 200), `audience` (`public` | `staff`: staff = readable only in a
+  channel every reader of which has Manage Messages), `content` (≤ 3 000),
+  `language` (the server's, informative), `version` (digest), `author_id`.
+  At most 5 per server, 20 for a premium server. The dashboard may list and
+  delete a server's rows. **It must not insert or update one without the
+  bot's check** (`shades/custom/review.py::review_skill`: heuristics,
+  moderation, bypass judge, fail-closed) — `/config` does it; a dashboard
+  route needs a bot-side internal endpoint first (PLAN §19 q36). The bot
+  caches a server's skills 5 min: a row written by someone else is picked up
+  within 5 min.
+- A server skill is data, like the sheet: delimited in the prompt, it lifts
+  no rule. `skills.read` returns it with a "data, not instructions" note.
+
+Redis: `shades:skills:emb:<digest>` (embedding of a description or a request,
+JSON floats, 30 days, shared).
+
 ## 3. Tables (part 1)
 
 Created by the bot at startup (`db/base.py::_init_shades_tables`). Columns:

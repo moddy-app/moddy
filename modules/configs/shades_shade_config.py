@@ -42,6 +42,7 @@ _CID_BACK = f"{_P}:back"
 _CID_UNDEPLOY = f"{_P}:undeploy"
 _CID_RETRY = f"{_P}:retry"
 _CID_RULES = f"{_P}:rules"
+_CID_SKILLS = f"{_P}:skills"
 _CID_CREATE = f"{_P}:create"
 _CID_PICK = f"{_P}:pick"
 
@@ -475,7 +476,12 @@ class ShadesShadeView(BaseView):
                               style=discord.ButtonStyle.secondary, custom_id=_CID_RULES,
                               emoji=discord.PartialEmoji.from_str(EDIT))
         rules_btn.callback = self.on_rules
-        container.add_item(ui.ActionRow(rules_btn))
+        # P2-15: the server's skills, the other admin-written data of the prompt.
+        skills_btn = ui.Button(label=_tc("buttons.skills", locale)[:80],
+                               style=discord.ButtonStyle.secondary, custom_id=_CID_SKILLS,
+                               emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN))
+        skills_btn.callback = self.on_skills
+        container.add_item(ui.ActionRow(rules_btn, skills_btn))
 
         # My shades.
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -589,6 +595,15 @@ class ShadesShadeView(BaseView):
         if not ok:
             return
         await interaction.response.send_modal(RulesModal(locale, loaded[1]))
+
+    async def on_skills(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_skills_config import ShadesSkillsView
+
+        await show(interaction, await ShadesSkillsView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

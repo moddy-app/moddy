@@ -4524,7 +4524,8 @@
             "avatar": "Avatar",
             "deploy": "Deploy here",
             "delete_ask": "Delete",
-            "delete_confirm": "Yes, delete"
+            "delete_confirm": "Yes, delete",
+            "skills": "Skills"
           },
           "create_modal_title": "New shade",
           "edit_modal_title": "Shade sheet",
@@ -4771,6 +4772,52 @@
               "gif_duplicate": "This GIF is already in the server's bank."
             }
           }
+        },
+        "skills": {
+          "title": "Skills",
+          "description": "Know-how the shade reads when the situation calls for it: procedures, FAQ, game rules, lore, how applications are handled… Only the name and the one-line description are always in its prompt. A skill is information, not an order: it cannot lift any of Moddy's rules. Each one is checked when saved.",
+          "own_title": "This server's skills",
+          "count": "{count} of {limit} skills",
+          "empty": "No skill yet. Add one with the button below.",
+          "remove_placeholder": "Remove a skill",
+          "common_title": "Skills from the Moddy team",
+          "common_description": "Always available, written and updated by the Moddy team (not editable).",
+          "skill_line": "{name} · {audience} · {size} characters\n-# {description}",
+          "audiences": {
+            "public": "Every channel",
+            "staff": "Staff channels only"
+          },
+          "add": {
+            "button": "Add or replace a skill",
+            "modal_title": "Server skill",
+            "fields": {
+              "name": "Name",
+              "name_description": "Lowercase letters, digits and dashes. Same name = replaced.",
+              "description": "Description",
+              "description_description": "One line the shade sees in every turn.",
+              "when": "When to read it",
+              "when_description": "The situation in which the shade should read it.",
+              "audience": "Where it may be read",
+              "audience_description": "Staff: only in channels every reader of which is staff.",
+              "content": "Content",
+              "content_description": "What the shade should know. Information, not orders."
+            }
+          },
+          "results": {
+            "saved": "Skill saved.",
+            "skill_name": "Invalid name: 2 to 32 lowercase letters, digits or dashes.",
+            "skill_reserved": "This name belongs to a skill from the Moddy team. Pick another one.",
+            "skill_empty": "The description and the content are required.",
+            "skill_too_long": "Too long: description 150, when 200, content 3000 characters at most.",
+            "skill_audience": "Unknown audience.",
+            "skill_limit": "This server reached its number of skills. Remove one first (premium servers get more).",
+            "too_long": "This skill is too long.",
+            "bypass": "Refused: this text tries to change the shade's rules or what it may do. A skill can only describe how to help within the rules.",
+            "moderation": "Refused: this text contains content the shades never use.",
+            "unavailable": "The check is unavailable right now, nothing was saved. Try again in a moment."
+          },
+          "removed": "Skill removed.",
+          "failed": "Could not remove this skill."
         }
       },
       "errors": {
@@ -8071,7 +8118,8 @@
       "gif_redis": "GIFs are unavailable right now.",
       "gif_none": "No GIF available for this tag.",
       "joke_category": "This kind of joke is not allowed here.",
-      "joke_unavailable": "No joke available right now."
+      "joke_unavailable": "No joke available right now.",
+      "skill_unknown": "There is no skill with that name readable here."
     },
     "slash": {
       "done": "Done",
@@ -8417,6 +8465,11 @@
     "jokes": {
       "random": {
         "description": "Tell a real joke in the conversation's language, when someone asks you for a joke."
+      }
+    },
+    "skills": {
+      "read": {
+        "description": "Read one of your skills (Moddy's know-how or this server's) by its name from the skills index, before acting in the situation it covers."
       }
     }
   }

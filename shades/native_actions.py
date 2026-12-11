@@ -356,3 +356,20 @@ action("jokes.random", module="shades", params=LazyParams("services.jokes_servic
        risk=Risk.READ, surfaces=("shade",), timeout_s=30.0,
        keywords=("blague", "joke", "witz", "chiste", "piada", "drôle", "funny",
                  "raconte", "tell me"))(_jokes_random)
+
+
+# --------------------------------------------------------------------------- #
+# Skills (P2-15, PLAN §5.5): skills.read loads a skill named in the index.
+# Always offered, outside the tool budget (ai_tools.EXTRA_TOOLS: the index is in
+# every prompt); rules in shades/skills.py,
+# imported on first use (RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _skills_read(ctx, params):
+    from shades import skills
+    return await skills.read_action(ctx, params)
+
+
+action("skills.read", module="shades", params=LazyParams("shades.skills", "ReadParams"),
+       risk=Risk.READ, surfaces=("shade",), timeout_s=10.0,
+       keywords=("skill", "compétence", "procédure", "procedure", "faq"))(_skills_read)

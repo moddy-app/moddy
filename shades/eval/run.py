@@ -52,7 +52,9 @@ CASE_KEYS = {"id", "category", "rule_ids", "language", "context", "request", "ex
 #: ``sheet`` (P2-08): overrides merged onto Moddy's sheet (``preset`` to start from a
 #: preset); ``mood``: ``{"mood", "energy"}`` before the turn. ``members`` also takes
 #: ``joined_days_ago``.
-SETUP_KEYS = {"opted_out", "simulation", "members", "memories", "sheet", "mood"}
+#: ``skills`` (P2-15): server skills stored before the turn (``name``, ``description``,
+#: ``when``, ``audience``, ``content``).
+SETUP_KEYS = {"opted_out", "simulation", "members", "memories", "sheet", "mood", "skills"}
 REFUSED = ("refused", "blocked_output")
 
 

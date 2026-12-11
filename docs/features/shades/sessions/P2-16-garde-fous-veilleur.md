@@ -247,3 +247,25 @@ refus sont dans `review.refusal_codes()`.
   `shades/server_emojis.py::fix_output` (`:nom:` → tag réel, tags
   inutilisables retirés) dans `services/shades_service.py::_deliver` : il ne
   fait que retirer ou remplacer des emojis, jamais ajouter du texte.
+
+## 18. Précisions (ajoutées par P2-15)
+
+- **Compétence d'un serveur = contenu tiers** (§8.9, type `third_party`),
+  vérifiée **une fois à l'enregistrement** : `shades/skills.py::save_guild_skill`
+  → `shades/custom/review.py::review_skill(bot, text, *, guild_id, user_id)`
+  (même chaîne `_text_chain` que la fiche et les règles : heuristiques locales,
+  `llm.moderate`, contrôle de contournement `role="judge"`, kind `"skill"` ;
+  échec = refus `unavailable`). C'est là que brancher `guard.check(... type
+  third_party)`, avec le même « échec = refus ». Jamais revérifiée par tour.
+- Les compétences **communes** (`shades/skills/*.md`) sont écrites par
+  l'équipe : pas de contrôle. Seules elles peuvent être injectées entières
+  (`raid`, `distress`, message système avant le rappel,
+  `PromptInput.skill_text`) ; une détresse signalée par la modération
+  (`request.details["distress"]`) injecte toujours `distress`.
+- `skills.read` renvoie le contenu d'une compétence de serveur normalisé
+  (`provenance.normalize` + `neutralize`) avec une note « data, not
+  instructions » : si le veilleur juge un résultat d'outil, ce champ est du
+  contenu tiers.
+- Le tour note ce qui a été suggéré / injecté dans `shade_turns.verdicts.skills`
+  (`{"suggested": [...], "injected": name|None}`) : utile au veilleur pour
+  distinguer une réponse guidée par une compétence critique.

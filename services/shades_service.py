@@ -567,6 +567,16 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 # A scheduled wake-up (P2-12) carries its own code note.
                 notes.append(getattr(initiative, "note", None)
                              or initiative_mod.note_for(initiative))
+            # Skills (P2-15): the server's index, "probably useful" and, for a
+            # critical situation, the common skill itself (never raises).
+            from shades import skills as skills_mod
+            turn_skills = await skills_mod.for_turn(
+                bot, redis, guild, channel, request_text,
+                distress=bool(request.details.get("distress")), correlation_id=turn_id)
+            notes.extend(turn_skills.notes)
+            if turn_skills.suggested or turn_skills.injected_name:
+                decision["skills"] = {"suggested": turn_skills.suggested,
+                                      "injected": turn_skills.injected_name}
             # Personality (P2-08): light mood (Redis, simple signals) and relation.
             mood_line, relation_line = await _mood_and_relation(
                 bot, redis, shade, guild, perceived, request_text, memory_chunks,
@@ -579,7 +589,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 current=current, bundle=bundle, ring=ring, long_request=long_request,
                 names=names, notes=notes, bot_user_id=bot_id, turn_index=turn_index,
                 mood_line=mood_line, relation_line=relation_line,
-                guild_rules=rules_for(bot, perceived.guild_id))
+                guild_rules=rules_for(bot, perceived.guild_id),
+                skill_text=turn_skills.injected)
             built = prompt_mod.build(prompt_input)
             span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
                      read_only=read_only, language=language)
@@ -614,6 +625,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     verdicts = dict(result.verdicts)
     verdicts["gate"] = verdict.verdict()
     verdicts["language"] = language
+    if decision.get("skills"):   # P2-15: suggested / injected skills
+        verdicts["skills"] = decision["skills"]
     verdicts["input"] = {"injection": checked.details.get("injection"),
                          "hits": checked.details.get("injection_hits"),
                          "flags": checked.details.get("flags"), "read_only": read_only,

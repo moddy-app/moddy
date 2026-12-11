@@ -154,6 +154,8 @@ moddy/
 │       ├── shades_wakeups_config.py       # Shades: scheduled wake-ups (from the triggers screen): list, pause / resume, delete (P2-12)
 │       ├── shades_events_config.py        # Shades: event subscriptions (from the triggers screen): list, pause / resume,
 │       │                                  # delete, "on its own" switch (P2-13)
+│       ├── shades_skills_config.py        # Shades: server skills (from the server shade screen): list, add / replace
+│       │                                  # (Modal V2, checked), remove; common skills listed (P2-15)
 │       ├── shades_expression_config.py    # Shades: emojis, GIFs & jokes (from the triggers screen): favourite / excluded
 │       │                                  # emojis, GIF frequency, server GIF bank (add Modal V2 + SafeSearch, remove),
 │       │                                  # dark / 18+ joke switches (P2-14)
@@ -226,6 +228,12 @@ moddy/
 │   ├── context.py             #   Fixed context budget per tier, ContextBundle, rolling summary
 │   ├── data/closers.json      #   Closing / stop phrases per language (fr, en, es, pt, de)
 │   ├── gate.py                #   Should it speak: strong call / gate role (JSON) / cooldowns / tier 5 pause
+│   ├── skills.py              #   Skills (P2-15, lazy): common files parsed once + startup sync to shade_skills,
+│   │                          #   index (prefix: common public; layer 5: server + staff, data), skills.read,
+│   │                          #   suggestion (keywords, then cached embeddings), critical injection (raid, distress),
+│   │                          #   server skills (validation, review, limits 5 / 20, LRU cache), staff audience
+│   ├── skills/                #   Common skills, English Markdown + header (raid, distress, dispute, lost-member,
+│   │                          #   event, moddy-modules, rules-writing, server-building)
 │   ├── charter.md             #   Common charter v1 (English, RL-01..16, CR-01..12; compact + long forms)
 │   ├── charter.py             #   Loads charter.md once; version = file hash
 │   ├── prompt.py              #   Layered prompt (layers 1-3 = byte-stable prefix), language, output cap
@@ -291,7 +299,8 @@ moddy/
 │   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only),
 │   │                          #   wakeup.schedule|update|cancel|list (P2-12, declared only),
 │   │                          #   events.subscribe|update|unsubscribe|list (P2-13, declared only),
-│   │                          #   gif.send + jokes.random (P2-14, declared only); react accepts :name: of a server emoji
+│   │                          #   gif.send + jokes.random (P2-14, declared only); react accepts :name: of a server emoji;
+│   │                          #   skills.read (P2-15, declared only, offered outside the tool budget)
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
@@ -405,6 +414,7 @@ moddy/
 │       ├── custom_shades.py     #   Custom shades (shades, shade_deployments, shade_guild_rules) — bot.db.custom_shades
 │       ├── shade_wakeups.py     #   Scheduled wake-ups (shade_wakeups, claim_due FOR UPDATE SKIP LOCKED) — bot.db.wakeups
 │       ├── shade_gifs.py        #   GIF banks (shade_gifs: moddy / guild, pending / approved / rejected) — bot.db.gifs
+│       ├── shade_skills.py      #   Skills (shade_skills: common copy + server skills) — bot.db.skills (lazy)
 │       ├── shade_event_subscriptions.py # Event subscriptions (shade_event_subscriptions) — bot.db.event_subscriptions (lazy)
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
@@ -674,7 +684,9 @@ moddy/
     │                          #   summary + trapped name, chance / cooldown / grouping, index without SQL, on_own, pauses),
     │                          #   expression (test_expression.py, P2-14: bounded emoji counter, usable emojis, GIF pick
     │                          #   without repetition / moderation / frequency, joke order, cached adaptation, categories,
-    │                          #   anti-repetition, recorded responses of both joke adapters, panel)
+    │                          #   anti-repetition, recorded responses of both joke adapters, panel),
+    │                          #   skills (test_skills.py, P2-15: files, idempotent sync, index, read, staff audience,
+    │                          #   suggestion with cached fake embeddings, critical injection, review + limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -1027,7 +1039,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), **`events` + `shade_event_subscriptions`** (P2-13), **`server_emojis` / `gifs` / `jokes` + `shade_gifs`** (P2-14), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), **`events` + `shade_event_subscriptions`** (P2-13), **`server_emojis` / `gifs` / `jokes` + `shade_gifs`** (P2-14), **skills + `shade_skills`** (P2-15), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

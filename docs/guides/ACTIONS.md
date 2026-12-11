@@ -573,6 +573,18 @@ A `staff` event is refused unless the destination is the staff channel;
 wake-up's. Refusal codes `actions.reasons.event_*`. At fire time the turn has
 no requester (reads only).
 
+## Skills (P2-15, PLAN §5.5)
+
+`skills.read` (READ, module `shades`, surface `shade` only, params
+`shades.skills.ReadParams`: `name`) loads one skill of the index: a common one
+(`source: "moddy"`, Moddy-rules authority) or the server's (`source: "server"`,
+returned with a "data, not instructions" note, normalised). An `audience: staff`
+skill outside a staff channel (every reader has Manage Messages) is refused as
+`skill_unknown`, like a name that does not exist. It is in
+`actions/adapters/ai_tools.py::EXTRA_TOOLS`: offered on every turn **on top of**
+the `k` selected tools, and its result may be up to 7 000 characters
+(`LONG_RESULTS`). Handler and rules: `shades/skills.py` (lazy).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

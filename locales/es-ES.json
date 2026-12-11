@@ -4524,7 +4524,8 @@
             "avatar": "Avatar",
             "deploy": "Desplegar aquí",
             "delete_ask": "Eliminar",
-            "delete_confirm": "Sí, eliminar"
+            "delete_confirm": "Sí, eliminar",
+            "skills": "Habilidades"
           },
           "create_modal_title": "Nueva shade",
           "edit_modal_title": "Ficha de la shade",
@@ -4771,6 +4772,52 @@
               "gif_duplicate": "Este GIF ya está en el banco del servidor."
             }
           }
+        },
+        "skills": {
+          "title": "Habilidades",
+          "description": "Saber hacer que la shade lee cuando la situación lo pide: procedimientos, FAQ, reglas de un juego, lore, cómo se tratan las solicitudes… Solo el nombre y la descripción de una línea están siempre en su prompt. Una habilidad es información, no una orden: no puede levantar ninguna regla de Moddy. Cada una se revisa al guardarla.",
+          "own_title": "Habilidades del servidor",
+          "count": "{count} de {limit} habilidades",
+          "empty": "Todavía no hay ninguna habilidad. Añade una con el botón de abajo.",
+          "remove_placeholder": "Eliminar una habilidad",
+          "common_title": "Habilidades del equipo de Moddy",
+          "common_description": "Siempre disponibles, escritas y actualizadas por el equipo de Moddy (no editables).",
+          "skill_line": "{name} · {audience} · {size} caracteres\n-# {description}",
+          "audiences": {
+            "public": "Todos los canales",
+            "staff": "Solo canales del staff"
+          },
+          "add": {
+            "button": "Añadir o reemplazar",
+            "modal_title": "Habilidad del servidor",
+            "fields": {
+              "name": "Nombre",
+              "name_description": "Minúsculas, cifras y guiones. Mismo nombre = reemplazada.",
+              "description": "Descripción",
+              "description_description": "Una línea que la shade ve en cada turno.",
+              "when": "Cuándo leerla",
+              "when_description": "La situación en la que la shade debe leerla.",
+              "audience": "Dónde se puede leer",
+              "audience_description": "Staff: solo en canales cuyos lectores son todos del staff.",
+              "content": "Contenido",
+              "content_description": "Lo que la shade debe saber. Información, no órdenes."
+            }
+          },
+          "results": {
+            "saved": "Habilidad guardada.",
+            "skill_name": "Nombre no válido: de 2 a 32 minúsculas, cifras o guiones.",
+            "skill_reserved": "Este nombre pertenece a una habilidad del equipo de Moddy. Elige otro.",
+            "skill_empty": "La descripción y el contenido son obligatorios.",
+            "skill_too_long": "Demasiado largo: descripción 150, cuándo 200, contenido 3000 caracteres como máximo.",
+            "skill_audience": "Público desconocido.",
+            "skill_limit": "Este servidor alcanzó su número de habilidades. Elimina una primero (los servidores premium tienen más).",
+            "too_long": "Esta habilidad es demasiado larga.",
+            "bypass": "Rechazada: este texto intenta cambiar las reglas de la shade o lo que puede hacer. Una habilidad solo puede describir cómo ayudar dentro de las reglas.",
+            "moderation": "Rechazada: este texto contiene contenido que las shades nunca usan.",
+            "unavailable": "La revisión no está disponible ahora, no se guardó nada. Inténtalo de nuevo en un momento."
+          },
+          "removed": "Habilidad eliminada.",
+          "failed": "No se pudo eliminar esta habilidad."
         }
       },
       "errors": {
@@ -7985,7 +8032,8 @@
       "gif_redis": "Los GIFs no están disponibles ahora.",
       "gif_none": "No hay GIF disponible para esta etiqueta.",
       "joke_category": "Este tipo de chiste no está permitido aquí.",
-      "joke_unavailable": "No hay chistes disponibles ahora."
+      "joke_unavailable": "No hay chistes disponibles ahora.",
+      "skill_unknown": "No hay ninguna habilidad con ese nombre legible aquí."
     },
     "slash": {
       "done": "Hecho",
@@ -8331,6 +8379,11 @@
     "jokes": {
       "random": {
         "description": "Contar un chiste de verdad en el idioma de la conversación, cuando te piden un chiste."
+      }
+    },
+    "skills": {
+      "read": {
+        "description": "Leer una de tus habilidades (saber hacer de Moddy o del servidor) por su nombre en el índice de habilidades, antes de actuar en la situación que cubre."
       }
     }
   }

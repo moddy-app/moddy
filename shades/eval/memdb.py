@@ -252,3 +252,46 @@ class FakeActionsRepo:
                 return True
         return False
 
+
+
+class FakeSkillsRepo:
+    """In-memory ``bot.db.skills`` (same methods as ``db/repositories/shade_skills.py``).
+    Also used by the tests (P2-15)."""
+
+    def __init__(self):
+        self.rows: dict = {}   # (guild_id or 0, name) -> row
+        self.writes = 0
+
+    def _put(self, guild_id, name, **fields):
+        key = (int(guild_id or 0), name)
+        row = dict(self.rows.get(key) or {"id": len(self.rows) + 1})
+        row.update(guild_id=guild_id, name=name, **fields)
+        self.rows[key] = row
+        self.writes += 1
+
+    async def list_common(self):
+        return [dict(r) for (g, _), r in sorted(self.rows.items()) if g == 0]
+
+    async def upsert_common(self, *, name, description, when, audience, language, content,
+                            version):
+        self._put(None, name, description=description, when_text=when, audience=audience,
+                  language=language, content=content, version=version, author_id=None)
+
+    async def delete_common(self, name):
+        self.rows.pop((0, name), None)
+        self.writes += 1
+
+    async def list_guild(self, guild_id):
+        return [dict(r) for (g, _), r in sorted(self.rows.items()) if g == int(guild_id)]
+
+    async def upsert_guild(self, *, guild_id, name, description, when, audience, content,
+                           version, author_id, language=""):
+        self._put(guild_id, name, description=description, when_text=when, audience=audience,
+                  language=language, content=content, version=version, author_id=author_id)
+
+    async def delete_guild(self, guild_id, name):
+        return self.rows.pop((int(guild_id), name), None) is not None
+
+    async def get(self, guild_id, name):
+        row = self.rows.get((int(guild_id or 0), name))
+        return dict(row) if row else None
