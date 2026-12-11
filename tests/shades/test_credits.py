@@ -241,8 +241,12 @@ async def test_client_runs_paid_calls_at_the_meter_tier_off_the_free_budget():
 
 
 async def test_caps_fall_back_to_free_and_alert_once():
-    redis, repo = CreditRedis(), FakeCreditsRepo(account(daily_cap_micros=120_000,
-                                                         monthly_cap_micros=10_000_000))
+    # Caps derived from the catalogue's worst case (rate 1: credits = micro-dollars),
+    # so the test does not depend on which models the catalogue names.
+    bound = await credits.turn_bound(CatalogLLM(), credits.quality_tier(account()["quality"]))
+    day_cap = bound * 10 // 7                      # one turn fits, at 70 % of the cap
+    redis, repo = CreditRedis(), FakeCreditsRepo(account(daily_cap_micros=day_cap,
+                                                         monthly_cap_micros=day_cap * 100))
     bot = await funded(redis, repo)
     notifier = Notifier()
     bot.notifications = notifier
@@ -258,7 +262,7 @@ async def test_caps_fall_back_to_free_and_alert_once():
         llm = CatalogLLM()
         res = await credits.reserve_turn(bot, redis, llm, GUILD, 4)
         assert res is not None
-        res.meter.provider_cost = 70_000                        # 58 % of the day cap
+        res.meter.provider_cost = day_cap * 58 // 100           # 58 % of the day cap
         await credits.settle(bot, redis, res)
         await _drain()
         assert [s[0] for s in notifier.sent] == ["shades.credits.cap_day"]

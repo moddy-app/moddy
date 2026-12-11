@@ -106,13 +106,41 @@ def _has_tool_blocks(messages: list[dict]) -> bool:
                for m in messages for b in m["content"])
 
 
+# Per-model request rules (Claude 5.5 family on bedrock-runtime). Matched on
+# the base id inside the inference profile id (``global.anthropic.claude-…``).
+# - sampling: these models reject a non-default ``temperature`` (400);
+# - forced tool choice (``any`` / ``tool``) is a 400 on Sonnet 5.5;
+# - thinking is ON by default and its tokens count against ``maxTokens``:
+#   short caps (gate: 200) would come back empty. Haiku 5.5 accepts
+#   ``disabled`` (default effort ``medium``); Sonnet 5.5 rejects ``disabled``
+#   and takes ``between_tools`` instead.
+_MODEL_RULES: tuple[tuple[str, dict], ...] = (
+    ("claude-sonnet-5-5", {"sampling": False, "forced_tools": False,
+                           "fields": {"thinking": {"type": "between_tools"}}}),
+    ("claude-haiku-5-5", {"sampling": False, "forced_tools": True,
+                          "fields": {"thinking": {"type": "disabled"}}}),
+)
+_DEFAULT_RULES = {"sampling": True, "forced_tools": True, "fields": None}
+
+
+def model_rules(model: Optional[str]) -> dict:
+    """The request rules for a Bedrock model id (defaults: no restriction)."""
+    for marker, rules in _MODEL_RULES:
+        if model and marker in model:
+            return rules
+    return _DEFAULT_RULES
+
+
 def build_converse_body(
     request: LLMRequest,
     *,
     max_output_tokens: Optional[int],
     prompt_cache: bool = True,
+    model: Optional[str] = None,
 ) -> dict:
-    """Converse request body for ``request`` (the model id goes in the URL)."""
+    """Converse request body for ``request`` (the model id goes in the URL;
+    ``model`` only selects the per-model rules, see ``model_rules``)."""
+    rules = model_rules(model)
     msgs = list(request.messages)
     system: list[dict] = []
     while msgs and msgs[0].role == "system":
@@ -147,7 +175,7 @@ def build_converse_body(
     inference: dict[str, Any] = {}
     if max_output_tokens:
         inference["maxTokens"] = max_output_tokens
-    if request.temperature is not None:
+    if request.temperature is not None and rules["sampling"]:
         inference["temperature"] = request.temperature
     if inference:
         body["inferenceConfig"] = inference
@@ -159,13 +187,18 @@ def build_converse_body(
                           "inputSchema": {"json": t.parameters}}}
             for t in request.tools
         ]}
-        if choice == "required":
+        if choice not in ("auto", "none") and not rules["forced_tools"]:
+            # The model refuses a forced choice: ask, do not force.
+            tool_config["toolChoice"] = {"auto": {}}
+        elif choice == "required":
             tool_config["toolChoice"] = {"any": {}}
         elif choice in ("auto", "none"):
             tool_config["toolChoice"] = {"auto": {}}
         else:
             tool_config["toolChoice"] = {"tool": {"name": choice}}
         body["toolConfig"] = tool_config
+    if rules["fields"]:
+        body["additionalModelRequestFields"] = json.loads(json.dumps(rules["fields"]))
     return body
 
 

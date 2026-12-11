@@ -754,6 +754,14 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   stripped.
 - `tool_choice`: `auto` / `required` (→ `any`) / a tool name. `none` drops the
   tools unless the history already holds tool blocks (then `auto`).
+- **Per-model rules** (`bedrock_wire.model_rules`, matched on the base id
+  inside the profile id): Claude Sonnet 5.5 and Haiku 5.5 reject a
+  non-default `temperature` (dropped), Sonnet 5.5 rejects a forced tool choice
+  (sent as `auto`), and both think by default, the thinking tokens counting
+  against `maxTokens` (a 200-token gate would come back empty):
+  `additionalModelRequestFields.thinking` is `disabled` on Haiku 5.5 and
+  `between_tools` on Sonnet 5.5 (which rejects `disabled`). Other models are
+  sent untouched.
 - Errors: 429 → `RateLimitError`; 408 / 424 (model timeout / model error) →
   retried as 504 / 502; a 4xx saying "content filter" → `content_filter`
   reply; `guardrail_intervened` / `content_filtered` stop reasons →
@@ -761,6 +769,15 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
 - Contract test: `tests/gateway/llm/test_bedrock_contract.py`, replies in
   `tests/gateway/llm/fixtures/bedrock/` (written from the Converse API
   reference, **not recorded from a real call**).
+
+**Current catalogue (2026-12-11)**: every Shades role except `moderation` is
+on Bedrock, global endpoint — Claude Sonnet 5.5 (`turn` tiers 1-2, `judge`)
+and Claude Haiku 5.5 (`turn` tiers 3-5, `gate`, `gate_initiative`, `summary`,
+`memory_extract`, `joke_adapt`). Prices = Anthropic list price + 10 % (the
+regional premium) so the hard limit errs on the safe side; the AWS pricing
+page could not be read when they were set (`unverified`). Haiku 5.5 costs 5×
+more above 100K input tokens: its `context_window` is 100000. Needs
+`BEDROCK_API_KEY`: without it every Shades call fails (no adapter).
 
 Example catalogue entry. **The prices are what the daily budget counts: a
 zero or too-low price means that model is never limited.** Put the real AWS

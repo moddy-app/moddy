@@ -246,3 +246,44 @@ async def test_content_is_never_sent_to_the_staff_webhook():
     await make_executor({"bedrock": adapter}, log=log).execute(_spec(req))
     assert log.calls[0]["request_payload"] is None
     assert log.calls[0]["tokens_cached"] == 12
+
+
+# --------------------------------------------------------------------------- #
+# Per-model rules (Claude 5.5 family)
+# --------------------------------------------------------------------------- #
+
+def _rules_request(**over):
+    from gateway.llm.types import LLMMessage, LLMRequest, ToolSpec
+    base = dict(role="turn", temperature=0.3, tool_choice="required",
+                messages=[LLMMessage(role="user", content="hi")],
+                tools=[ToolSpec(name="t", description="d",
+                                parameters={"type": "object", "properties": {}})])
+    base.update(over)
+    return LLMRequest(**base)
+
+
+def test_sonnet_5_5_rules():
+    from gateway.llm.bedrock_wire import build_converse_body
+    body = build_converse_body(_rules_request(), max_output_tokens=200,
+                               model="global.anthropic.claude-sonnet-5-5")
+    assert "temperature" not in body["inferenceConfig"]
+    assert body["toolConfig"]["toolChoice"] == {"auto": {}}
+    assert body["additionalModelRequestFields"] == {"thinking": {"type": "between_tools"}}
+
+
+def test_haiku_5_5_rules():
+    from gateway.llm.bedrock_wire import build_converse_body
+    body = build_converse_body(_rules_request(), max_output_tokens=200,
+                               model="global.anthropic.claude-haiku-5-5")
+    assert "temperature" not in body["inferenceConfig"]
+    assert body["toolConfig"]["toolChoice"] == {"any": {}}
+    assert body["additionalModelRequestFields"] == {"thinking": {"type": "disabled"}}
+
+
+def test_other_models_untouched():
+    from gateway.llm.bedrock_wire import build_converse_body
+    body = build_converse_body(_rules_request(), max_output_tokens=200,
+                               model="amazon.nova-lite-v1:0")
+    assert body["inferenceConfig"]["temperature"] == 0.3
+    assert body["toolConfig"]["toolChoice"] == {"any": {}}
+    assert "additionalModelRequestFields" not in body

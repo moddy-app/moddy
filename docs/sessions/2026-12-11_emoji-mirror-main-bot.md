@@ -30,3 +30,18 @@
 - The name "Moddy" in texts is not rebranded (the mini-bots' `branding` is not wired).
 - Pre-existing failures, untouched: `tests/test_translate_button.py::TestDefaultEnabled`
   (module made opt-in in #426, test not updated), `tests/shades/test_ram_budget.py`.
+
+## Follow-up — Shades on Claude through Bedrock
+- `gateway/llm/catalog.json`: roles moved to Bedrock (Sonnet 5.5 for turn tiers
+  1-2 + judge, Haiku 5.5 for the rest; moderation stays on OpenAI). Prices =
+  list + 10 %, unverified on the AWS page (its tables did not load).
+- `gateway/llm/bedrock_wire.py`: per-model rules (no temperature, no forced
+  tool choice on Sonnet 5.5, thinking off / between_tools so short caps are
+  not eaten by thinking tokens). Tests in `test_bedrock_contract.py`.
+- `tests/shades/test_credits.py`: the cap test derived its caps from the old
+  OpenAI prices; caps now computed from the catalogue's worst case.
+- Railway (`shades` environment, MODDY service): `LLM_HARD_LIMIT_USD_PER_DAY=20`,
+  `SHADES_BUDGET_GLOBAL_MICROS=15000000`, `EMOJI_MIRROR=1` (skipDeploys).
+  Missing: `DISCORD_TOKEN`, `BEDROCK_API_KEY`.
+- Not verified against a real Bedrock call: that Converse accepts
+  `additionalModelRequestFields.thinking` with these values on the 5.5 models.

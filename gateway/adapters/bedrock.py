@@ -115,6 +115,7 @@ class BedrockAdapter(BaseAdapter):
             request,
             max_output_tokens=spec.payload.get("max_output_tokens"),
             prompt_cache=self._prompt_cache,
+            model=spec.model,
         )
         status, data, text = await self._post(spec.model, body)
         if status >= 400:
