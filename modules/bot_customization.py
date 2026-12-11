@@ -251,6 +251,29 @@ async def has_identity_access(bot, guild_id: int) -> bool:
     return await bot.db.has_attribute("guild", guild_id, "BOT_CUSTOMIZATION")
 
 
+async def managing_shade(bot, guild_id: int) -> Optional[str]:
+    """Name of the custom shade that owns the nickname and avatar here, or None.
+
+    While a custom shade (Shades, P2-09) is deployed and its identity applied,
+    the nickname and the avatar are the shade's: ``/config`` and the dashboard
+    may not change them (banner, bio and name style stay free). The shade's
+    own changes go through :meth:`BotCustomizationModule.apply_customization`
+    with ``source="shade"`` (``shades/incarnation.py``). Unreadable = None.
+    """
+    repo = getattr(getattr(bot, "db", None), "custom_shades", None)
+    if repo is None:
+        return None
+    try:
+        deployment = await repo.deployment(guild_id)
+        if not deployment or not deployment.get("identity_applied"):
+            return None
+        shade = await repo.get_shade(int(deployment["shade_id"]))
+    except Exception as exc:  # noqa: BLE001 - never block the panel over this
+        logger.debug(f"managing shade lookup failed for {guild_id}: {exc}")
+        return None
+    return (shade or {}).get("name") or None
+
+
 async def download_image(url: str) -> Tuple[bytes, str]:
     """Fetch an image URL, enforcing the type and size guard rails."""
     try:
@@ -536,6 +559,9 @@ class BotCustomizationModule(ModuleBase):
         )
         if wants_premium and not await has_identity_access(self.bot, self.guild_id):
             return {"ok": False, "error": "premium_required"}
+        if (("nickname" in payload or "avatar_url" in payload)
+                and await managing_shade(self.bot, self.guild_id)):
+            return {"ok": False, "error": "managed_by_shade"}
 
         if "nickname" in payload:
             kwargs["nickname"] = payload["nickname"]

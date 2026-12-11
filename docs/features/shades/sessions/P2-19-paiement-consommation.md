@@ -87,3 +87,68 @@ qui écrit quelles colonnes, événements de recharge) ajouté à l'index de
 ## 9. Passation
 
 Décisions produit encore ouvertes.
+
+## 10. Précisions (ajoutées par P2-09)
+
+L'accès aux shades personnalisées suit `has_identity_access` (premium ou
+attribut `BOT_CUSTOMIZATION`), vérifié à la création, au déploiement et à la
+reconstruction du cache (`shades/custom/resolve.py` : accès perdu = Moddy et
+restauration de l'identité). Si les crédits seuls doivent ouvrir les shades
+personnalisées (§19 question 14), c'est ce contrôle qu'il faut étendre.
+
+## 11. Précisions (ajoutées par P2-17)
+
+Faits tirés du code de `shades/quotas.py` (importé au premier usage, à garder
+paresseux : budget RAM).
+
+- **Réservation atomique réutilisable** :
+  `await quotas.reserve(redis, keys, limits, *, ttl, amount=1) -> (code, in_memory)`
+  exécute `quotas.RESERVE_LUA` : `KEYS` = compteurs, `ARGV` = `amount`, `ttl`
+  (0 = ne pas toucher l'expiration — à utiliser pour un solde de crédits qui
+  ne se remet pas à zéro), puis **une limite par clé** (`-1` = compté sans
+  limite). Tout est vérifié puis tout est incrémenté, ou rien ; `code` = 1
+  (réservé) ou `-i` (la i-ème clé, à partir de 1, est pleine).
+  `await quotas.release(redis, keys, *, amount=1, in_memory=False)` exécute
+  `RELEASE_LUA` (DECRBY, jamais sous 0, garde le TTL). Miroirs Python pour les
+  tests : `quotas.apply_reserve(values, keys, limits, amount)` /
+  `apply_release(...)`.
+- **Attention crédits** : en cas d'erreur Redis, `reserve()` retombe sur un
+  magasin **en mémoire du processus** (`quotas._MEMORY`, 4096 compteurs). C'est
+  voulu pour les quotas (règle prudente), **pas pour de l'argent** : pour les
+  crédits, appeler `redis.eval(quotas.RESERVE_LUA, ...)` directement et
+  refuser (fail-closed, comme `gateway/hardlimit.py`) si Redis ne répond pas.
+  Le motif « réserver le pire cas puis régler le coût réel » est celui de
+  `gateway/hardlimit.py` (`RESERVE_LUA` / `SETTLE_LUA`), plus proche d'un
+  solde en micro-dollars.
+- **Point d'accroche du tour** : `services/shades_service.py::_turn` appelle
+  `_reserve_quota(bot, redis, perceived)` juste avant `_full_turn(...,
+  quota=quota)`, puis dans un `finally` `quotas.settle(redis, quota,
+  decision.get("outcome"))` (rendu si l'issue n'est pas dans
+  `quotas.COUNTED = ("reply", "private")`). Une réservation de crédits se
+  branche au même endroit (même `try/finally`), **après** les quotas du
+  serveur : ordre plan « gratuit → crédits ».
+- Les quotas du serveur ne comptent que les échanges (pas de coût) ; ils
+  s'appliquent aussi avec des crédits et avec une clé du serveur.
+- Clés : `shades:q:{guild}:m:{user}:{période}`, `shades:q:{guild}:r:{role}:{période}`,
+  `shades:q:{guild}:t:{période}`, `shades:q:{guild}:n:{user}:{période}` (ne pas
+  réutiliser le préfixe `shades:q:` pour les crédits).
+- Veilleur : le signal `cost` existe (`watch.THRESHOLDS["cost"]`, 20 en 1 h,
+  émis quand un membre atteint sa limite) ; une consommation anormale de
+  crédits peut émettre le même signal avec `detail="credits"`.
+
+## Précisions (ajoutées par P2-18)
+
+- Un tour sur la **clé du serveur** ne coûte rien à Moddy : `LLMResponse.cost_micros
+  == 0`, `LLMCallRecord.cost_micros == 0`, rien n'est ajouté à
+  `shades:budget:*` ni à la limite dure, et `spec.metadata["own_key"] is True`
+  (prix à 0 dans `api_calls`). **Ne pas débiter de crédits** pour ces appels ;
+  le repérer par `metadata["own_key"]` ou `cost_micros == 0` +
+  `tier_state(guild).degraded_reason == "own_key"`.
+- Les rôles de sécurité (`moderation`, `judge`) restent sur Moddy même avec une
+  clé : leur coût continue de compter dans le budget du serveur (choix P1-01).
+- Quand la clé bascule (`on_failure="fallback"`), le serveur repasse sur le
+  budget gratuit de Moddy et ses paliers : c'est là que les crédits (P2-19)
+  doivent reprendre la main. `bot.gateway.llm.guild_key_paused(guild_id)` dit
+  si le serveur a choisi la pause.
+- Code : `gateway/llm/keys.py`, `gateway/clients/llm.py` (`_complete_own`),
+  `shades/own_key.py`.

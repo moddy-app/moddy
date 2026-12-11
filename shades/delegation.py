@@ -5,9 +5,9 @@ stores it in ``action_runs``; this module is the shade side:
 
 - :func:`make_poster` → the ``ActionContext.on_pending`` of a turn: posts the
   confirmation card or the approval request under the requester's message
-  (``utils/shades_views.py``), in the **current** channel. P2-10 will move
-  approval requests to the shade's staff channel (``staff_channel``,
-  PLAN §4.5) when the server set one: change :func:`_destination` only.
+  (``utils/shades_views.py``), in the current channel; an approval request
+  goes to the shade's staff channel when the server set one and
+  confidentiality allows it (:func:`_destination`, P2-10).
 - an approval request is also answered by **replying** to it in plain words:
   :func:`is_request_message` (one Redis ``GET``, only for a reply to the bot)
   and :func:`on_reply`. The reply goes to the isolated judge with the request
@@ -42,9 +42,26 @@ async def _redis(coro):
     return await asyncio.wait_for(coro, timeout=REDIS_TIMEOUT_S)
 
 
-def _destination(ctx) -> Any:
-    """Where a request is posted: the current channel (P2-10: the staff channel)."""
-    return ctx.channel
+def _destination(ctx, kind: Optional[str] = None) -> Any:
+    """Where a request is posted. An **approval request** goes to the shade's staff
+    channel when the server set one and every reader of it can read the current
+    channel (PLAN §4.5, §8.8, P2-10); a confirmation (the requester's own click)
+    and everything else stay in the current channel. ``shades.staff_channel`` is
+    imported only then."""
+    from actions.runner import APPROVAL
+
+    if kind != APPROVAL:
+        return ctx.channel
+    try:
+        from modules.shades import cached_settings
+        cfg = cached_settings(ctx.bot, getattr(ctx.guild, "id", None))
+        if cfg is None or not (getattr(cfg, "model_extra", None) or {}).get("staff_channel"):
+            return ctx.channel
+        from shades import staff_channel
+        return staff_channel.destination(ctx.bot, ctx)
+    except Exception:  # noqa: BLE001 - the current channel is always a valid place
+        logger.debug("staff channel destination failed", exc_info=True)
+        return ctx.channel
 
 
 def make_poster(bot, *, locale: str, request_message_id: Optional[int]):
@@ -56,7 +73,7 @@ def make_poster(bot, *, locale: str, request_message_id: Optional[int]):
         from utils import shades_views
 
         ctx = request.ctx
-        channel = _destination(ctx)
+        channel = _destination(ctx, request.kind)
         if channel is None:
             return False
         if request.kind == APPROVAL:

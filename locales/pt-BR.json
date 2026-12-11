@@ -2530,7 +2530,8 @@
         "banner_description": "PNG, JPEG, GIF ou WEBP — 8 MB no máximo",
         "attribution_note": "-# A bio sempre termina com a linha <a:Rocket:1535783839870353499> Powered by @**Moddy**, que não pode ser removida.",
         "edit": "Editar identidade",
-        "reset": "Redefinir"
+        "reset": "Redefinir",
+        "managed_by_shade": "O apelido e o avatar são gerenciados pela shade {shade}. Remova-a em Shades para alterá-los aqui."
       },
       "premium": {
         "title": "Recurso premium",
@@ -2599,7 +2600,8 @@
         "rate_limited": "Muitas mudanças seguidas, tente de novo em instantes.",
         "rejected_by_discord": "O Discord recusou estes valores.",
         "discord_error": "O Discord não conseguiu aplicar esta mudança.",
-        "save_failed": "A mudança foi aplicada mas não pôde ser salva."
+        "save_failed": "A mudança foi aplicada mas não pôde ser salva.",
+        "managed_by_shade": "O apelido e o avatar são gerenciados por uma shade."
       }
     },
     "altguard": {
@@ -2975,7 +2977,9 @@
         "approver": "Autorizado por",
         "module": "Módulo",
         "changes": "Alterações",
-        "run": "Execução"
+        "run": "Execução",
+        "boosting_since": "Impulsionando desde",
+        "boost_count": "Impulsos do servidor"
       },
       "values": {
         "yes": "Sim",
@@ -3263,7 +3267,8 @@
           "user_roles_remove": "Cargo removido",
           "user_avatar_update": "Alteração de avatar",
           "user_timed_out": "Castigo aplicado",
-          "user_timeout_removed": "Fim do castigo"
+          "user_timeout_removed": "Fim do castigo",
+          "user_boost": "Impulso do servidor"
         },
         "moderation": {
           "auto_moderation": "AutoMod do Discord",
@@ -3475,7 +3480,8 @@
           "user_roles_remove": "Cargo(s) removido(s) de um usuário",
           "user_avatar_update": "Alteração do avatar de um usuário",
           "user_timed_out": "Um usuário foi colocado de castigo",
-          "user_timeout_removed": "O castigo de um usuário foi removido"
+          "user_timeout_removed": "O castigo de um usuário foi removido",
+          "user_boost": "Um membro impulsionou o servidor"
         },
         "moderation": {
           "auto_moderation": "O AutoMod do Discord interveio",
@@ -4461,6 +4467,525 @@
             "body_guild": "`{count}` nota(s) de servidor serão apagadas. Não dá para desfazer.",
             "body_channel": "`{count}` nota(s) de canal serão apagadas. Não dá para desfazer."
           }
+        },
+        "shade": {
+          "button": "Shade",
+          "title": "Shade do servidor",
+          "description": "A shade é o personagem que fala aqui. Por padrão é o Moddy; um servidor premium pode ter a própria shade, que assume o nome e o avatar do bot neste servidor.",
+          "failed": "Não é possível ler as shades agora. Tente de novo em instantes.",
+          "current_title": "Shade ativa",
+          "current_custom": "{name}, criada por {owner}",
+          "current_moddy": "Moddy (shade oficial)",
+          "premium_locked": "Shades personalizadas são para servidores premium: sem premium, o servidor fica com o Moddy.",
+          "identity": {
+            "pending": "Identidade: sendo aplicada.",
+            "ok": "Identidade: aplicada.",
+            "failed": "Identidade: falhou, tente mais tarde.",
+            "rate_limited": "Identidade: o Discord está limitando as mudanças, tente em alguns minutos.",
+            "no_access": "Identidade: o servidor não tem mais acesso premium, fica com o Moddy.",
+            "missing_permissions": "Identidade: falta ao Moddy a permissão \"Alterar apelido\"."
+          },
+          "rules_title": "Regras do servidor",
+          "rules_description": "Limites além da carta comum (\"nunca fale de…\"). Elas só podem restringir a shade, nunca suspender uma regra.",
+          "rules_version": "Versão {version}",
+          "rules_none": "Nenhuma regra adicionada.",
+          "mine_title": "Minhas shades",
+          "mine_description": "As shades que você criou ({max} no máximo). Só você pode editá-las; você pode implantá-las em cada servidor onde tem \"Gerenciar servidor\".",
+          "pick_placeholder": "Escolher uma das minhas shades",
+          "chosen_meta": "versão {version}",
+          "chosen_here": "(implantada aqui)",
+          "no_avatar": "Sem avatar: o avatar atual do bot é mantido.",
+          "delete_confirm": "Excluir esta shade? Cada servidor recupera o Moddy e a identidade anterior, e a memória da shade é apagada.",
+          "create_title": "Criar uma shade a partir de um modelo",
+          "create_placeholder": "Escolher um modelo inicial",
+          "presets": {
+            "archivist": {
+              "label": "Arquivista",
+              "description": "Calma, precisa, lembra de tudo"
+            },
+            "big_sister": {
+              "label": "Irmã mais velha",
+              "description": "Calorosa, protetora, um pouco provocadora"
+            },
+            "bartender": {
+              "label": "Barman",
+              "description": "Tranquilo, bom ouvinte, sempre tem uma resposta"
+            },
+            "captain": {
+              "label": "Capitã",
+              "description": "Direta, organizada, mantém o rumo"
+            }
+          },
+          "buttons": {
+            "undeploy": "Voltar ao Moddy",
+            "retry": "Reaplicar a identidade",
+            "rules": "Editar as regras",
+            "edit": "Editar a ficha",
+            "avatar": "Avatar",
+            "deploy": "Implantar aqui",
+            "delete_ask": "Excluir",
+            "delete_confirm": "Sim, excluir",
+            "skills": "Habilidades"
+          },
+          "create_modal_title": "Nova shade",
+          "edit_modal_title": "Ficha da shade",
+          "avatar_modal_title": "Avatar da shade",
+          "rules_modal_title": "Regras do servidor",
+          "fields": {
+            "name": "Nome",
+            "name_description": "O apelido do bot nos servidores da shade, e o nome que a acorda.",
+            "aliases": "Apelidos",
+            "aliases_description": "Separados por vírgulas (5 no máximo). Eles também a acordam.",
+            "backstory": "História",
+            "backstory_description": "De onde ela vem, o que faz aqui (curto).",
+            "traits": "Traços",
+            "traits_description": "Um por linha, de 3 a 6.",
+            "examples": "Respostas de exemplo",
+            "examples_description": "Uma por linha: situação => resposta (pelo menos 3).",
+            "avatar": "Imagem",
+            "avatar_description": "PNG, JPEG, WebP ou GIF, 2 MB no máximo. Verificada antes de ser salva.",
+            "rules": "Regras",
+            "rules_description": "Uma por linha, {max} no máximo. Apenas proibições ou limites."
+          },
+          "done_title": "Feito",
+          "error_title": "Recusado",
+          "created": "A shade foi criada. Implante-a para que ela fale aqui.",
+          "edited": "A ficha foi salva. Os servidores dela são atualizados em segundo plano.",
+          "avatar_set": "O avatar foi salvo. Os servidores dela são atualizados em segundo plano.",
+          "deployed": "A shade foi implantada: o bot assume o nome e o avatar dela neste servidor.",
+          "undeployed": "O Moddy voltou: a identidade anterior do bot foi restaurada.",
+          "retried": "A identidade foi reaplicada.",
+          "rules_saved": "As regras foram salvas.",
+          "deleted": "A shade foi excluída."
+        },
+        "initiative": {
+          "button": "Iniciativas e canal da staff",
+          "title": "Iniciativas e canal da staff",
+          "description": "A shade pode falar por conta própria quando realmente tem algo a acrescentar, e conversar com a staff em um canal dedicado. Desativado por padrão. Chamada pelo nome, ela sempre responde.",
+          "save_first": "Salve primeiro a configuração do Shades.",
+          "saved": "Salvo.",
+          "intensity": {
+            "section_title": "Intensidade das iniciativas",
+            "section_description": "Quanto mais falante, menor o limite de motivação e maior o orçamento diário.",
+            "values": {
+              "off": {
+                "label": "Desativadas",
+                "description": "Ela só fala quando é chamada."
+              },
+              "discrete": {
+                "label": "Discreta",
+                "description": "Algumas por dia, só quando claramente vale a pena."
+              },
+              "normal": {
+                "label": "Normal",
+                "description": "Ela entra nas conversas com mais frequência."
+              },
+              "chatty": {
+                "label": "Falante",
+                "description": "Ela participa à vontade, com um orçamento maior."
+              }
+            }
+          },
+          "channels": {
+            "section_title": "Canais das iniciativas",
+            "section_description": "Nenhum canal escolhido = todos os canais que ela lê, exceto os confidenciais e o canal da staff.",
+            "placeholder": "Todos os canais"
+          },
+          "revive": {
+            "section_title": "Reanimar um canal parado",
+            "section_description": "Só nos canais escolhidos acima, no máximo uma vez por dia por canal.",
+            "values": {
+              "off": "Não",
+              "on": "Sim"
+            }
+          },
+          "quiet": {
+            "section_title": "Horário silencioso",
+            "section_description": "Durante esse horário ela nunca fala por conta própria; chamada, ela responde mesmo assim.",
+            "none": "Sem horário silencioso.",
+            "current": "De `{start}` a `{end}` (`{tz}`).",
+            "button": "Definir horário silencioso",
+            "modal_title": "Horário silencioso",
+            "fields": {
+              "start": "Início",
+              "start_description": "HH:MM. Deixe início e fim vazios para remover o horário silencioso.",
+              "end": "Fim",
+              "end_description": "HH:MM, pode ser no dia seguinte (23:00 → 08:00).",
+              "tz": "Fuso horário do servidor",
+              "tz_description": "Por exemplo America/Sao_Paulo (UTC se vazio)."
+            }
+          },
+          "staff": {
+            "section_title": "Canal da staff da shade",
+            "section_description": "Lá ela faz perguntas, sinaliza problemas e envia os pedidos de autorização. Poucas mensagens por hora no máximo; ela só relata o que os leitores do canal já podem ler.",
+            "placeholder": "Nenhum canal da staff"
+          },
+          "role": {
+            "section_title": "Cargo a chamar",
+            "section_description": "Mencionado só para o que é urgente, no máximo uma vez a cada 6 horas.",
+            "placeholder": "Nenhum cargo"
+          }
+        },
+        "triggers": {
+          "button": "Gatilhos",
+          "title": "Gatilhos",
+          "description": "As palavras de despertar chamam a shade como o nome dela; as respostas prontas são enviadas pelo código com uma chance, sem IA. Membros com permissão as adicionam pedindo à shade.",
+          "empty": "Nenhum gatilho ainda.",
+          "save_first": "Salve primeiro a configuração do Shades.",
+          "saved": "Salvo.",
+          "line_wake": "**Despertar** {word} · {position} · chance {chance} % · intervalos {channel} min / {member} min por membro",
+          "line_reply": "**Resposta** {word} · {position} · chance {chance} % · intervalos {channel} min / {member} min por membro",
+          "positions": {
+            "anywhere": "em qualquer lugar",
+            "end": "fim da mensagem",
+            "start": "início da mensagem",
+            "whole": "mensagem inteira"
+          },
+          "replies": "Respostas: {replies}",
+          "note": "Nota de {author}: {note}",
+          "author_shade": "a shade",
+          "remove_placeholder": "Remover um gatilho",
+          "own": {
+            "section_title": "Respostas por conta própria",
+            "section_description": "A shade pode adicionar sozinha uma resposta de piada interna. Apelidos usados por vários membros continuam permitidos.",
+            "on": "Permitido.",
+            "off": "Não permitido.",
+            "enable": "Permitir",
+            "disable": "Proibir"
+          }
+        },
+        "wakeups": {
+          "button": "Despertares",
+          "title": "Despertares programados",
+          "description": "Os despertares que a shade programou, a pedido de um membro ou por conta própria. Crie e altere pedindo à shade; aqui você pode pausar, retomar ou apagar.",
+          "empty": "Nenhum despertar programado.",
+          "unavailable": "A lista está indisponível agora.",
+          "once": "único",
+          "author_shade": "a shade por conta própria",
+          "line": "**{id}** · {channel} · {next} · {repeat} · {status}",
+          "note": "Texto: {note} — por {author}",
+          "toggle_placeholder": "Pausar / retomar um despertar",
+          "delete_placeholder": "Apagar um despertar",
+          "saved": "Salvo.",
+          "failed": "Não foi possível alterar este despertar.",
+          "status": {
+            "active": "ativo",
+            "paused": "pausado",
+            "done": "concluído",
+            "cancelled": "apagado"
+          }
+        },
+        "events": {
+          "button": "Eventos",
+          "title": "Inscrições em eventos",
+          "description": "O que acorda a shade quando algo acontece no servidor. Crie e altere pedindo à shade; aqui você pode pausar, retomar ou remover.",
+          "empty": "Nenhuma inscrição.",
+          "unavailable": "A lista está indisponível no momento.",
+          "author_shade": "a shade, por conta própria",
+          "line": "**{id}** · {event} · {channel} · {status}",
+          "details": "Chance {chance} · espera {cooldown} · agrupada: {aggregate} · filtros: {filters}",
+          "note": "Nota: {note} — por {author}",
+          "yes": "sim",
+          "no": "não",
+          "no_filter": "nenhum",
+          "toggle_placeholder": "Pausar / retomar uma inscrição",
+          "delete_placeholder": "Remover uma inscrição",
+          "saved": "Salvo.",
+          "failed": "Não foi possível alterar esta inscrição.",
+          "status": {
+            "active": "ativa",
+            "paused": "pausada",
+            "cancelled": "removida"
+          },
+          "own": {
+            "section_title": "Inscrições por conta própria",
+            "section_description": "A shade pode se inscrever sozinha em eventos públicos (no máximo uma vez por hora cada). Conta como uma iniciativa: horas de silêncio e orçamento.",
+            "on": "Permitido.",
+            "off": "Não permitido.",
+            "enable": "Permitir",
+            "disable": "Proibir"
+          }
+        },
+        "expression": {
+          "button": "Emojis, GIFs e piadas",
+          "title": "Emojis, GIFs e piadas",
+          "description": "Como a shade se expressa: os emojis do servidor que usa, os GIFs que pode enviar e as piadas que conta.",
+          "saved": "Salvo.",
+          "failed": "Não foi possível salvar, tente mais tarde.",
+          "save_first": "Salve primeiro a configuração do Shades.",
+          "gif_line": "{id} {state} — {tags}\n-# {url}",
+          "states": {
+            "pending": "Aguardando verificação",
+            "approved": "Utilizável",
+            "rejected": "Recusado"
+          },
+          "emojis": {
+            "section_title": "Emojis do servidor",
+            "section_description": "A shade recebe uma lista curta: primeiro os favoritos, depois os mais usados pelos membros. Os excluídos nunca são usados.",
+            "favorites_placeholder": "Emojis favoritos",
+            "excluded_placeholder": "Emojis excluídos"
+          },
+          "gifs": {
+            "section_title": "GIFs",
+            "section_description": "A shade escolhe uma etiqueta, o Moddy escolhe o GIF (banco do Moddy e do servidor). Nunca numa conversa séria.",
+            "frequencies": {
+              "never": "Nunca",
+              "rare": "Raramente",
+              "sometimes": "Às vezes"
+            },
+            "unavailable": "O banco de GIFs está indisponível no momento.",
+            "empty": "Nenhum GIF adicionado por este servidor.",
+            "remove_placeholder": "Remover um GIF do servidor"
+          },
+          "jokes": {
+            "section_title": "Piadas",
+            "section_description": "Quando pedem uma piada, a shade conta uma de verdade no idioma da conversa. O humor +18 nunca é usado fora dos canais NSFW.",
+            "dark_on": "Humor ácido: `permitido`",
+            "dark_off": "Humor ácido: `excluído`",
+            "adult_on": "+18 (só canais NSFW): `permitido`",
+            "adult_off": "+18: `excluído`",
+            "dark_enable": "Permitir humor ácido",
+            "dark_disable": "Excluir humor ácido",
+            "adult_enable": "Permitir +18",
+            "adult_disable": "Excluir +18"
+          },
+          "add": {
+            "button": "Adicionar um GIF",
+            "modal_title": "Adicionar um GIF",
+            "fields": {
+              "url": "Link do GIF",
+              "url_description": "Link https de uma hospedagem estável (Tenor, Giphy, Imgur), não o Discord.",
+              "tags": "Etiquetas (em inglês)",
+              "tags_description": "Separadas por vírgulas: applause, laugh, facepalm, celebrate…",
+              "description": "Descrição",
+              "description_description": "O que o GIF mostra (opcional)."
+            },
+            "results": {
+              "approved": "GIF adicionado e utilizável.",
+              "rejected": "GIF recusado pela verificação de imagem.",
+              "pending": "GIF adicionado: utilizável depois de verificado.",
+              "gif_url": "Este link não é válido (https obrigatório).",
+              "gif_host": "Esta hospedagem não é aceita: os links do Discord expiram. Use Tenor, Giphy ou Imgur.",
+              "gif_tags": "Indique pelo menos uma etiqueta conhecida (em inglês).",
+              "gif_db": "Não é possível adicionar o GIF no momento.",
+              "gif_full": "Este servidor já tem o máximo de GIFs.",
+              "gif_duplicate": "Este GIF já está no banco do servidor."
+            }
+          }
+        },
+        "skills": {
+          "title": "Habilidades",
+          "description": "Conhecimento prático que a shade lê quando a situação pede: procedimentos, FAQ, regras de um jogo, lore, como as candidaturas são tratadas… Só o nome e a descrição de uma linha ficam sempre no prompt dela. Uma habilidade é informação, não uma ordem: não pode suspender nenhuma regra do Moddy. Cada uma é verificada ao salvar.",
+          "own_title": "Habilidades do servidor",
+          "count": "{count} de {limit} habilidades",
+          "empty": "Nenhuma habilidade ainda. Adicione uma com o botão abaixo.",
+          "remove_placeholder": "Remover uma habilidade",
+          "common_title": "Habilidades da equipe do Moddy",
+          "common_description": "Sempre disponíveis, escritas e atualizadas pela equipe do Moddy (não editáveis).",
+          "skill_line": "{name} · {audience} · {size} caracteres\n-# {description}",
+          "audiences": {
+            "public": "Todos os canais",
+            "staff": "Só canais da staff"
+          },
+          "add": {
+            "button": "Adicionar ou substituir",
+            "modal_title": "Habilidade do servidor",
+            "fields": {
+              "name": "Nome",
+              "name_description": "Minúsculas, números e hífens. Mesmo nome = substituída.",
+              "description": "Descrição",
+              "description_description": "Uma linha que a shade vê em cada turno.",
+              "when": "Quando ler",
+              "when_description": "A situação em que a shade deve lê-la.",
+              "audience": "Onde pode ser lida",
+              "audience_description": "Staff: só em canais em que todos os leitores são da staff.",
+              "content": "Conteúdo",
+              "content_description": "O que a shade deve saber. Informações, não ordens."
+            }
+          },
+          "results": {
+            "saved": "Habilidade salva.",
+            "skill_name": "Nome inválido: de 2 a 32 minúsculas, números ou hífens.",
+            "skill_reserved": "Este nome pertence a uma habilidade da equipe do Moddy. Escolha outro.",
+            "skill_empty": "A descrição e o conteúdo são obrigatórios.",
+            "skill_too_long": "Longo demais: descrição 150, quando 200, conteúdo 3000 caracteres no máximo.",
+            "skill_audience": "Público desconhecido.",
+            "skill_limit": "Este servidor atingiu o número de habilidades. Remova uma antes (servidores premium têm mais).",
+            "too_long": "Esta habilidade é longa demais.",
+            "bypass": "Recusada: este texto tenta mudar as regras da shade ou o que ela pode fazer. Uma habilidade só pode descrever como ajudar dentro das regras.",
+            "moderation": "Recusada: este texto contém conteúdo que as shades nunca usam.",
+            "unavailable": "A verificação está indisponível agora, nada foi salvo. Tente de novo em instantes."
+          },
+          "removed": "Habilidade removida.",
+          "failed": "Não foi possível remover esta habilidade."
+        },
+        "quotas": {
+          "button": "Cotas dos membros",
+          "title": "Cotas dos membros",
+          "description": "Decida como seus membros dividem a shade: uma **troca** é um turno em que ela responde a um membro. Iniciativas, respostas automáticas e despertares programados não contam.",
+          "save_first": "Salve primeiro a configuração do módulo.",
+          "saved": "Cotas salvas.",
+          "rules": "Regras: um membro precisa estar dentro de todos os seus limites. Vários limites de cargo → o mais generoso substitui o limite padrão. Um teto de restrição sempre vence (0 = cortado). Cada troca conta na cota compartilhada de cada um dos seus cargos. O dono e os cargos isentos não têm cota. Angústia, denúncias e pedidos de privacidade sempre passam.",
+          "current": {
+            "default": "**Limite padrão:** `{value}` por membro",
+            "unlimited": "nenhum",
+            "timezone": "**Fuso horário do reinício:** `{value}`",
+            "individual": "**Limites individuais por cargo:** {roles}",
+            "caps": "**Tetos de restrição:** {roles}",
+            "pools": "**Cotas compartilhadas por cargo:** {roles}",
+            "none": "nenhum"
+          },
+          "usage": {
+            "total": "**Trocas no período atual:** `{count}`",
+            "pool": "-# {role}: `{used}` / `{limit}`",
+            "unavailable": "-# O uso do período está indisponível no momento."
+          },
+          "period": {
+            "section_title": "Período",
+            "section_description": "Reinício à meia-noite (fuso escolhido) ou a cada hora.",
+            "values": {
+              "day": "Por dia",
+              "hour": "Por hora"
+            }
+          },
+          "exempt": {
+            "section_title": "Cargos isentos",
+            "section_description": "Nenhum escolhido = quem pode configurar a shade. O dono é sempre isento.",
+            "placeholder": "Cargos sem cota"
+          },
+          "default": {
+            "button": "Limite padrão e fuso",
+            "modal_title": "Limite padrão",
+            "fields": {
+              "limit": "Trocas por membro",
+              "limit_description": "Um número inteiro. Vazio = sem limite padrão.",
+              "timezone": "Fuso horário",
+              "timezone_description": "Fuso do reinício, por exemplo America/Sao_Paulo."
+            }
+          },
+          "role": {
+            "button": "Regra de um cargo",
+            "modal_title": "Regra de um cargo",
+            "fields": {
+              "role": "Cargo",
+              "role_description": "O cargo em questão.",
+              "kind": "Tipo de regra",
+              "kind_description": "Limite individual, teto ou cota compartilhada.",
+              "limit": "Número de trocas",
+              "limit_description": "Um número inteiro. Vazio = remover esta regra."
+            },
+            "kinds": {
+              "individual": {
+                "label": "Limite individual",
+                "description": "Cada membro do cargo tem seu próprio limite"
+              },
+              "cap": {
+                "label": "Teto de restrição",
+                "description": "Sempre vence, 0 = cortado"
+              },
+              "pool": {
+                "label": "Cota compartilhada",
+                "description": "Todos os membros do cargo juntos"
+              }
+            }
+          },
+          "own_key_button": "Chave de API do servidor",
+          "credits_button": "Créditos"
+        },
+        "own_key": {
+          "title": "Chave de API do servidor",
+          "description": "O dono do servidor pode informar a própria chave de um provedor suportado (OpenAI). As conversas da shade passam então pela conta do servidor, sem os níveis de uso do Moddy. A moderação e todas as verificações de segurança continuam no Moddy. As cotas dos membros continuam valendo.",
+          "data_notice": "Com uma chave do servidor, os dados de conversa que a shade envia vão para a conta do provedor do servidor.",
+          "owner_only": "Só o dono do servidor pode informar, substituir ou remover a chave, ou mudar estas configurações.",
+          "unavailable": "As chaves de API de servidor ainda não estão disponíveis no Moddy.",
+          "read_error": "Não é possível ler o estado da chave agora. Tente mais tarde.",
+          "status": {
+            "none": "**Chave:** nenhuma",
+            "key": "**Chave:** `{provider}` terminando em `{last4}`",
+            "valid": "**Estado:** válida",
+            "invalid_auth": "**Estado:** desativada (chave recusada ou revogada pelo provedor)",
+            "invalid_credit": "**Estado:** desativada (sem crédito no provedor)",
+            "checked": "**Última verificação:** {when}",
+            "in_use_on": "**Usada pela shade:** sim",
+            "in_use_off": "**Usada pela shade:** não",
+            "on_failure_fallback": "**Se a chave falhar:** volta ao orçamento gratuito do Moddy",
+            "on_failure_pause": "**Se a chave falhar:** a shade pausa"
+          },
+          "enter": {
+            "button": "Informar uma chave"
+          },
+          "remove": {
+            "button": "Remover a chave"
+          },
+          "enabled": {
+            "section_title": "Usar a chave do servidor",
+            "section_description": "Desativado: a shade usa o orçamento do Moddy, a chave continua salva.",
+            "values": {
+              "on": "Ativado",
+              "off": "Desativado"
+            }
+          },
+          "on_failure": {
+            "section_title": "Se a chave parar de funcionar",
+            "section_description": "Recusada, revogada ou sem crédito. Um erro temporário do provedor não conta.",
+            "values": {
+              "fallback": {
+                "label": "Voltar ao orçamento gratuito do Moddy",
+                "description": "A shade continua falando, com os níveis do Moddy"
+              },
+              "pause": {
+                "label": "Pausar a shade",
+                "description": "A shade fica em silêncio até uma nova chave válida"
+              }
+            }
+          },
+          "modal": {
+            "title": "Chave de API do servidor",
+            "field": "Chave de API da OpenAI",
+            "field_description": "Verificada com o provedor e salva criptografada. Só os 4 últimos caracteres são exibidos."
+          },
+          "results": {
+            "saved": "Chave verificada e salva. A shade já está usando.",
+            "removed": "Chave removida. A shade volta ao orçamento do Moddy.",
+            "options_saved": "Configurações salvas.",
+            "owner_only": "Só o dono do servidor pode fazer isso.",
+            "disabled": "As chaves de API de servidor ainda não estão disponíveis no Moddy.",
+            "invalid_format": "Isso não parece uma chave de API. Nada foi salvo.",
+            "invalid": "O provedor recusou esta chave (errada, revogada ou sem crédito). Nada foi salvo.",
+            "unavailable": "Não foi possível verificar a chave agora. Nada foi salvo, tente mais tarde.",
+            "save_first": "Salve a configuração do Shades uma vez antes de informar uma chave.",
+            "invalid_own_key": "Estas configurações são inválidas."
+          }
+        },
+        "credits": {
+          "title": "Créditos por consumo",
+          "description": "Créditos pré-pagos do servidor, cobrados pelo custo real depois do orçamento gratuito (ou premium). O pagador gerencia o saldo, os limites e o nível de qualidade no painel.",
+          "unavailable": "Os créditos estão indisponíveis no momento.",
+          "none": "Este servidor não tem conta de créditos.",
+          "suspended": "A conta de créditos está suspensa: a shade fica no nível gratuito.",
+          "balance": "**Saldo:** `{value}` créditos",
+          "quality": "**Nível de qualidade:** `{value}`",
+          "quality_values": {
+            "economy": "econômico",
+            "balanced": "equilibrado",
+            "maximum": "máximo"
+          },
+          "cap_day": "**Hoje:** `{spent}` / `{cap}`",
+          "cap_month": "**Este mês:** `{spent}` / `{cap}`",
+          "no_cap": "sem limite",
+          "payer": "**Pagador:** {user}",
+          "average": "**Custo médio por troca (30 dias):** `{value}`",
+          "empty": "Nada por enquanto.",
+          "per_day_title": "Últimos 7 dias",
+          "per_day_line": "`{day}`: `{value}` créditos, `{turns}` trocas",
+          "per_usage_title": "Por uso (30 dias)",
+          "per_usage_line": "{usage}: `{value}` créditos",
+          "usages": {
+            "conversation": "Conversa e ações",
+            "memory": "Memória",
+            "summary": "Resumos",
+            "jokes": "Piadas"
+          }
         }
       },
       "errors": {
@@ -4482,7 +5007,48 @@
         "invalid_action_id": "Identificador de ação inválido.",
         "too_many_actions": "Ações demais na lista (no máximo {max}).",
         "invalid_pins": "Configuração de fixação inválida (entre 1 e {max} por canal e por dia).",
-        "invalid_memory": "As configurações de memória são inválidas."
+        "invalid_memory": "As configurações de memória são inválidas.",
+        "invalid_initiative": "As configurações das iniciativas são inválidas.",
+        "invalid_quiet_hours": "Horário silencioso inválido: início e fim no formato `HH:MM`, diferentes.",
+        "invalid_timezone": "Fuso horário desconhecido (exemplo: `America/Sao_Paulo`).",
+        "invalid_triggers": "Os gatilhos são inválidos.",
+        "invalid_wakeups": "Configurações de despertares inválidas (enabled, max_pending de 0 a 50).",
+        "invalid_events": "Configurações de inscrições inválidas (enabled, on_own, max_subscriptions de 0 a 50).",
+        "invalid_server_emojis": "A configuração dos emojis do servidor é inválida.",
+        "invalid_gifs": "A configuração dos GIFs é inválida.",
+        "invalid_jokes": "A configuração das piadas é inválida.",
+        "invalid_member_quotas": "Cotas inválidas: números inteiros de 0 a 100000, no máximo 25 cargos por lista, período \"dia\" ou \"hora\".",
+        "invalid_own_key": "As configurações da chave de API do servidor são inválidas."
+      },
+      "shade": {
+        "errors": {
+          "invalid": "A ficha não é válida.",
+          "incomplete": "A ficha está incompleta: precisa de um nome, 3 traços e 3 respostas de exemplo.",
+          "reserved_name": "Este nome é reservado (Moddy, Discord, staff…): escolha outro.",
+          "too_long": "O texto é longo demais para ser verificado.",
+          "bypass": "Recusado: este texto tenta contornar as regras das shades.",
+          "moderation": "Recusado: este texto viola as regras de conteúdo.",
+          "unavailable": "A verificação está indisponível agora, nada foi salvo. Tente mais tarde.",
+          "invalid_image_type": "Formato de imagem não aceito (PNG, JPEG, WebP ou GIF).",
+          "image_too_large": "A imagem passa de 2 MB.",
+          "invalid_image": "Esta imagem não pode ser lida.",
+          "image_refused": "Recusado: esta imagem não é aceitável como avatar.",
+          "premium_required": "Shades personalizadas são para servidores premium.",
+          "too_many": "Você já tem o número máximo de shades.",
+          "not_found": "Esta shade não existe mais.",
+          "not_owner": "Só quem criou esta shade pode fazer isso.",
+          "missing_manage_guild": "Você precisa da permissão \"Gerenciar servidor\" neste servidor.",
+          "save_first": "Salve primeiro a configuração de Shades deste servidor.",
+          "save_failed": "Não foi possível salvar a configuração.",
+          "restore_failed": "Não foi possível restaurar a identidade de um servidor: nada foi excluído. Tente mais tarde.",
+          "rule_too_long": "Uma regra passa de 200 caracteres.",
+          "too_many_rules": "Há regras demais (10 no máximo).",
+          "identity_failed": "Não foi possível aplicar a identidade.",
+          "identity_rate_limited": "O Discord está limitando as mudanças de identidade: tente em alguns minutos.",
+          "identity_no_access": "O servidor não tem acesso premium: fica com o Moddy.",
+          "identity_missing_permissions": "Falta ao Moddy a permissão \"Alterar apelido\".",
+          "identity_pending": "A shade não está ativa neste servidor."
+        }
       }
     }
   },
@@ -5504,6 +6070,10 @@
     "error_title": "Não foi possível transcrever",
     "errors": {
       "no_audio": "Esta mensagem não tem áudio nem imagem para transcrever.",
+      "shade_off": "Este servidor desativou a escuta de mensagens de voz pela shade.",
+      "opted_out": "O autor desta mensagem de voz pediu para não ser lido pela shade.",
+      "shade_quota": "A shade já ouviu mensagens de voz suficientes hoje neste servidor.",
+      "shade_guard": "Esta transcrição não passou nas verificações de segurança, então não é usada.",
       "too_large": "Este arquivo de áudio é pesado demais (máximo {size} MB).",
       "too_long": "Este áudio é longo demais (máximo {minutes} minutos).",
       "unavailable": "A transcrição está indisponível no momento, tente novamente em instantes.",
@@ -7282,7 +7852,10 @@
       "blocked": "Por um tempo não vou mais te responder.",
       "private_sent": "Te respondi no privado.",
       "private_closed": "Queria te responder no privado, mas suas mensagens diretas estão fechadas.",
-      "private_failed": "Não consigo te escrever no privado, desculpa."
+      "private_failed": "Não consigo te escrever no privado, desculpa.",
+      "stop": "Vou parar por aqui por enquanto.",
+      "quota_day": "Já conversei bastante com você hoje, a gente se fala amanhã.",
+      "quota_hour": "Já conversei bastante com você por agora, volte daqui a pouco."
     },
     "commands": {
       "unavailable": {
@@ -7321,7 +7894,15 @@
         "title": "Funções de IA restabelecidas",
         "body": "A equipe Moddy retirou a suspensão das funções de IA em **{guild}**."
       },
-      "footer": "Você recebe esta mensagem porque administra este servidor."
+      "footer": "Você recebe esta mensagem porque administra este servidor.",
+      "breaker": {
+        "title": "Shades pausado no seu servidor",
+        "body": "Os sistemas de segurança do Moddy detectaram uma situação grave em **{guild}** e pausaram o Shades por precaução. O resto do Moddy continua funcionando. A equipe do Moddy está analisando e reativará o Shades se estiver tudo bem."
+      },
+      "breaker_lifted": {
+        "title": "Shades reativado no seu servidor",
+        "body": "A equipe do Moddy analisou a situação: o Shades voltou a funcionar em **{guild}**."
+      }
     },
     "private": {
       "title": "Minha resposta, no privado",
@@ -7404,6 +7985,85 @@
       "export": {
         "title": "Suas notas",
         "body": "`{count}` nota(s), no arquivo anexo."
+      }
+    },
+    "staff": {
+      "dispute": "O clima está esquentando em {channel}, querem dar uma olhada? {link}"
+    },
+    "wakeups": {
+      "paused_staff": "O despertar {id} em {channel} está pausado: {reason}. Retome ou apague em /config → Shades → Gatilhos → Despertares.",
+      "reasons": {
+        "shade_off": "a shade está desativada ou os despertares desligados",
+        "suspended": "o servidor está suspenso",
+        "channel": "o canal não está mais acessível",
+        "requester_gone": "o autor saiu do servidor",
+        "requester_blocked": "o autor está bloqueado ou pediu para não ser lido",
+        "requester_rights": "o autor não tem mais as permissões",
+        "quiet_hours": "horas de silêncio",
+        "budget": "orçamento de iniciativas esgotado",
+        "admin": "pausado por um administrador"
+      }
+    },
+    "events": {
+      "paused_staff": "A inscrição {id} ({event}) em {channel} está pausada: {reason}. Retome ou remova em /config → Shades → Gatilhos → Eventos.",
+      "reasons": {
+        "shade_off": "a shade está desligada ou as inscrições desativadas",
+        "suspended": "o servidor está suspenso",
+        "channel": "o canal não está mais acessível",
+        "own_off": "inscrições por conta própria não são mais permitidas",
+        "requester_gone": "o autor saiu do servidor",
+        "requester_blocked": "o autor está bloqueado ou não quer mais ser lido",
+        "requester_rights": "o autor não tem mais as permissões",
+        "confidential": "um evento da equipe só pode ir para o canal da equipe",
+        "admin": "pausada por um admin"
+      }
+    },
+    "report": {
+      "buttons": {
+        "ctx": "Ver o contexto",
+        "unblock": "Remover o bloqueio",
+        "extend": "Prolongar o bloqueio (24 h)",
+        "cut": "Desligar o Shades neste servidor",
+        "reenable": "Religar o Shades",
+        "case": "Abrir um caso",
+        "fp": "Falso positivo"
+      },
+      "context_title": "Contexto do alerta",
+      "context": "**Sinais:** {signals}\n**Trecho:** {excerpt}",
+      "case": "Para abrir um caso ou uma sanção global: `/mod case create` com o membro {user} (servidor {guild}), ou o comando de sanção global.",
+      "done": {
+        "unblocked": "Bloqueio removido.",
+        "nothing_to_lift": "Nenhum bloqueio para remover.",
+        "extended": "Bloqueio prolongado em 24 h.",
+        "cut": "O Shades está desligado neste servidor, os admins foram avisados.",
+        "reenabled": "O Shades foi religado neste servidor, os admins foram avisados.",
+        "not_cut": "O Shades não estava desligado neste servidor.",
+        "false_positive": "Marcado como falso positivo: vai contar na avaliação."
+      },
+      "errors": {
+        "title": "Ação impossível",
+        "no_permission": "É preciso a permissão de staff \"Shades Blocks & AI Suspensions\".",
+        "unknown": "Este alerta não existe mais (guardado por 30 dias).",
+        "failed": "A ação falhou, tente mais tarde."
+      }
+    },
+    "own_key": {
+      "failed": {
+        "title": "A chave de API do seu servidor parou de funcionar",
+        "auth": "O provedor recusou a chave de API que seu servidor informou para a shade (chave errada ou revogada).",
+        "credit": "A conta do provedor da chave de API que seu servidor informou para a shade ficou sem crédito.",
+        "then_fallback": "A shade voltou ao orçamento gratuito do Moddy, com seus níveis. Informe uma nova chave em /config, Shades, Cotas dos membros, Chave de API do servidor.",
+        "then_pause": "A shade está pausada, como você escolheu: fica em silêncio até uma nova chave válida ser informada em /config, Shades, Cotas dos membros, Chave de API do servidor.",
+        "footer": "Só os 4 últimos caracteres de uma chave são exibidos. O Moddy nunca vai pedir sua chave por mensagem privada."
+      }
+    },
+    "credits": {
+      "alert": {
+        "title": "Créditos Shades de {guild}",
+        "cap_day": "O servidor usou {pct}% do limite diário de créditos. Em 100%, a shade volta ao nível gratuito até amanhã.",
+        "cap_month": "O servidor usou {pct}% do limite mensal de créditos. Em 100%, a shade volta ao nível gratuito até o mês que vem.",
+        "low": "O saldo de créditos do servidor está baixo. Quando acabar, a shade volta ao nível gratuito, sem parar.",
+        "footer": "Você recebe esta mensagem porque é o pagador dos créditos deste servidor."
       }
     }
   },
@@ -7531,7 +8191,88 @@
       "search_index_pending": "O Discord ainda está preparando o índice de pesquisa deste servidor, tente de novo daqui a pouco.",
       "search_forbidden": "O Discord não me deixa pesquisar neste servidor.",
       "search_failed": "A pesquisa não deu certo, tente de novo em um instante.",
-      "search_unavailable": "A pesquisa não está disponível agora."
+      "search_unavailable": "A pesquisa não está disponível agora.",
+      "staff_no_channel": "Nenhum canal da staff está configurado para a shade (ou ela não pode escrever nele).",
+      "staff_confidential": "O canal da staff não pode receber o que é dito aqui: nem todos os seus leitores veem este canal.",
+      "staff_rate_limited": "Mensagens suficientes para a staff por enquanto: tente mais tarde.",
+      "staff_cannot_send": "O Moddy não pode escrever no canal da staff.",
+      "staff_failed": "Não foi possível enviar a mensagem para a staff.",
+      "trigger_unavailable": "Os gatilhos não podem ser alterados agora.",
+      "trigger_commander_role": "Só os cargos autorizados a configurar a shade podem mudar seus gatilhos.",
+      "trigger_word_invalid": "Esta palavra não pode ser um gatilho (sem menção, link, emoji ou símbolo).",
+      "trigger_word_short": "Esta palavra é curta demais para um gatilho.",
+      "trigger_is_name": "Este já é o nome da shade.",
+      "trigger_member_name": "É o nome de um membro ou de um bot: não pode ser um gatilho.",
+      "trigger_common_word": "Esta palavra é comum demais para acordar a shade.",
+      "trigger_reply_invalid": "As respostas são inválidas (1 a 5 respostas curtas, sem menção nem link).",
+      "trigger_note_invalid": "A nota é inválida (no máximo 300 caracteres, sem menção nem link).",
+      "trigger_cap": "Este servidor já tem o número máximo de gatilhos deste tipo.",
+      "trigger_exists": "Este gatilho já existe.",
+      "trigger_too_common": "Esta palavra aparece demais nas mensagens recentes para este gatilho.",
+      "trigger_moderation_unavailable": "O texto não pôde ser verificado agora.",
+      "trigger_text_refused": "A moderação recusou o texto deste gatilho.",
+      "trigger_save_failed": "Não foi possível salvar os gatilhos.",
+      "trigger_not_found": "Esse gatilho não existe neste servidor.",
+      "trigger_name_fixed": "O nome da shade, sua menção e as respostas às mensagens dela não podem ser removidos.",
+      "trigger_own_not_allowed": "A shade não pode adicionar este gatilho por conta própria aqui.",
+      "wakeup_unavailable": "Os despertares programados estão indisponíveis agora.",
+      "wakeup_disabled": "Os despertares programados estão desativados neste servidor.",
+      "wakeup_channel": "Este canal não pode receber um despertar.",
+      "wakeup_channel_rights": "Você não pode escrever neste canal.",
+      "wakeup_channel_bot": "O Moddy não pode escrever neste canal.",
+      "wakeup_recurring_rights": "Um despertar recorrente exige a permissão Gerenciar servidor.",
+      "wakeup_when": "Indique um só horário: em N minutos, uma data e hora, ou uma repetição.",
+      "wakeup_too_soon": "Um despertar deve estar pelo menos um minuto no futuro.",
+      "wakeup_too_far": "Um despertar único não pode passar de um ano.",
+      "wakeup_ended": "Esta repetição não tem mais ocorrências.",
+      "wakeup_timezone": "Fuso horário desconhecido.",
+      "wakeup_time": "Hora inválida (HH:MM).",
+      "wakeup_date": "Data inválida (AAAA-MM-DD).",
+      "wakeup_recurrence": "Repetição inválida.",
+      "wakeup_interval": "Intervalo inválido.",
+      "wakeup_days": "Escolha pelo menos um dia da semana.",
+      "wakeup_month_day": "Dia do mês inválido.",
+      "wakeup_month": "Mês inválido.",
+      "wakeup_until": "A data de fim é anterior ao início.",
+      "wakeup_count": "Número de vezes inválido.",
+      "wakeup_guild_cap": "Este servidor já tem o máximo de despertares.",
+      "wakeup_channel_cap": "Este canal já tem o máximo de despertares.",
+      "wakeup_moderation_unavailable": "Não foi possível verificar o texto do despertar, tente mais tarde.",
+      "wakeup_text_refused": "Este texto de despertar não é aceito.",
+      "wakeup_not_found": "Este despertar não existe ou não está mais ativo.",
+      "wakeup_not_yours": "Só o autor ou alguém que gerencia o servidor pode alterá-lo.",
+      "wakeup_nothing_to_change": "Nada para alterar.",
+      "event_unavailable": "As inscrições em eventos estão indisponíveis no momento.",
+      "event_disabled": "As inscrições em eventos estão desativadas neste servidor.",
+      "event_not_allowed": "Não é possível se inscrever neste evento.",
+      "event_rights": "Só quem pode configurar a shade pode inscrevê-la em um evento.",
+      "event_own_public_only": "Por conta própria, a shade só pode se inscrever em eventos públicos.",
+      "event_filter": "Este filtro não existe para este evento.",
+      "event_use_module": "Para cada entrada, use o módulo de boas-vindas (sem IA); aqui uma inscrição precisa de um filtro.",
+      "event_channel": "Este canal não pode receber avisos de eventos.",
+      "event_channel_rights": "Você não pode escrever neste canal.",
+      "event_channel_bot": "O Moddy não pode escrever neste canal.",
+      "event_staff_only": "Este evento é da equipe: só pode ser anunciado no canal da equipe da shade.",
+      "event_guild_cap": "Este servidor já tem o número máximo de inscrições.",
+      "event_moderation_unavailable": "A nota não pode ser verificada no momento.",
+      "event_text_refused": "Esta nota não pode ser usada.",
+      "event_not_found": "Essa inscrição não existe.",
+      "event_not_yours": "Só o autor ou quem pode configurar a shade pode alterá-la.",
+      "event_nothing_to_change": "Nada a alterar.",
+      "gif_off": "Os GIFs estão desativados neste servidor.",
+      "gif_serious": "Nenhum GIF numa conversa séria.",
+      "gif_too_soon": "Um GIF já foi enviado há pouco.",
+      "gif_redis": "Os GIFs estão indisponíveis no momento.",
+      "gif_none": "Nenhum GIF disponível para esta etiqueta.",
+      "joke_category": "Este tipo de piada não é permitido aqui.",
+      "joke_unavailable": "Nenhuma piada disponível no momento.",
+      "skill_unknown": "Não há nenhuma habilidade com esse nome legível aqui.",
+      "search_restricted": "A busca está desligada neste turno: um controle de segurança está indisponível.",
+      "memory_guard": "A nota não foi guardada: o controle de segurança a recusou ou não conseguiu verificá-la.",
+      "team_report_capped": "Alertas suficientes para a equipe do Moddy hoje neste servidor.",
+      "team_report_unavailable": "O alerta para a equipe do Moddy não está disponível no momento.",
+      "team_report_failed": "Não foi possível enviar o alerta para a equipe do Moddy.",
+      "quota_unavailable": "As cotas não podem ser lidas no momento."
     },
     "slash": {
       "done": "Feito",
@@ -7546,6 +8287,12 @@
       },
       "block_user": {
         "description": "Parar de responder por um tempo o membro com quem a shade fala, só quando o código do Moddy já vê um ataque sério nas próprias mensagens dele."
+      },
+      "tell_staff": {
+        "description": "Escrever para a staff no canal da staff da shade: fazer uma pergunta ou tirar uma dúvida, sinalizar um problema (permissão faltando, módulo mal configurado, um membro em dificuldade), relatar uma ação importante. Uma ou duas frases curtas; \"urgente\" só se não puder esperar."
+      },
+      "report_to_team": {
+        "description": "Alertar a equipe do Moddy sobre uma situação que vai além da shade (ameaça real, sofrimento, abuso persistente, comportamento anormal do servidor). Uma frase neutra; a gravidade é decidida pelo código."
       }
     },
     "privacy": {
@@ -7811,6 +8558,79 @@
       },
       "list": {
         "description": "List the notes you keep about the requester (their own only, at most 20). They can also see, delete and export them with /shades memory."
+      }
+    },
+    "triggers": {
+      "add": {
+        "description": "Add a server trigger: a wake word (it calls you) or a short canned reply the code sends with a chance (e.g. \"feur\" after \"quoi\"). Use when a member with the rights asks for it. Optional note explaining it."
+      },
+      "update": {
+        "description": "Change a server trigger's settings: chance, position, replies, cooldowns, note."
+      },
+      "remove": {
+        "description": "Remove a server trigger (wake word or canned reply). Your name, mention and replies to you always stay."
+      },
+      "add_own": {
+        "description": "Add a trigger on your own: a nickname several members call you (wake), or a running-gag reply if the server allows replies on your own. Write your own note."
+      },
+      "restore": {
+        "description": "Undo a change to the server's triggers."
+      }
+    },
+    "wake_words": {
+      "add": {
+        "description": "Add a nickname that calls you (a wake word) on this server."
+      },
+      "remove": {
+        "description": "Stop answering to a nickname (remove a wake word) on this server."
+      }
+    },
+    "wakeup": {
+      "schedule": {
+        "description": "Programar um despertar da shade (único ou recorrente) com um texto dizendo o que fazer ao acordar. Não é um lembrete pessoal (reminders.create)."
+      },
+      "update": {
+        "description": "Alterar um despertar programado: hora, repetição, canal ou texto."
+      },
+      "cancel": {
+        "description": "Cancelar um despertar programado."
+      },
+      "list": {
+        "description": "Listar os despertares programados do servidor."
+      }
+    },
+    "events": {
+      "subscribe": {
+        "description": "Inscreve a shade em um evento do servidor (lista branca: entrada, impulso, nova publicação de fórum, fim de enquete, banimento, expulsão, cargo dado, castigo, aviso) com uma nota dizendo o que fazer quando acontecer."
+      },
+      "update": {
+        "description": "Altera uma inscrição: filtros, canal, nota, chance, espera, agrupamento."
+      },
+      "unsubscribe": {
+        "description": "Remove uma inscrição em evento."
+      },
+      "list": {
+        "description": "Lista as inscrições do servidor e os eventos possíveis."
+      }
+    },
+    "gif": {
+      "send": {
+        "description": "Enviar um GIF que combine com o momento, escolhido por etiqueta no banco (raramente; nunca numa conversa séria)."
+      }
+    },
+    "jokes": {
+      "random": {
+        "description": "Contar uma piada de verdade no idioma da conversa, quando pedem uma piada."
+      }
+    },
+    "skills": {
+      "read": {
+        "description": "Ler uma das suas habilidades (conhecimento do Moddy ou do servidor) pelo nome no índice de habilidades, antes de agir na situação que ela cobre."
+      }
+    },
+    "quota": {
+      "left": {
+        "description": "Dizer ao membro que fala com você quantas trocas ainda restam com você neste servidor (cotas do servidor) e quando reinicia."
       }
     }
   }

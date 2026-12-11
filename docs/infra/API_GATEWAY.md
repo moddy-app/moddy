@@ -500,7 +500,7 @@ budget.
 from gateway.llm import LLMRequest, LLMMessage, ToolSpec
 
 resp = await bot.gateway.llm.complete(LLMRequest(
-    role="turn",                       # gate | turn | summary | judge | memory_extract
+    role="turn",                       # gate | turn | summary | judge | memory_extract | gate_initiative
     messages=[LLMMessage(role="system", content=prefix),
               LLMMessage(role="user", content=text)],
     tools=[ToolSpec(name="react", description="…", parameters={...})],  # JSON Schema
@@ -554,9 +554,20 @@ entry for every tier.
   (`shades/memory/extract.py`). The memory embeddings do not go through the
   LLM layer: `bot.gateway.ai.embed(model="text-embedding-3-small",
   call_type="shades.memory_embed")`, cached 1 h in Redis by text fingerprint.
+- **`gate_initiative`** (Shades P2-10): the initiative evaluation (hidden
+  thought + motivation score 1-5 + kind, JSON, 160 output tokens), small
+  model, `user_id=None`. Its calls are bounded by the evaluation cooldowns
+  of `shades/initiative.py`; the initiatives themselves by the daily budget
+  `QuotaTarget.guild(gid, "shades_initiative")` (a `quota_overrides` /
+  `quota_limits` row can only lower the intensity's cap).
 - **Safety roles** (`moderation`, `judge`) must use the same model at every
   tier — a catalogue that degrades them is refused. They also skip the tier
   lookup at call time.
+- **No `vision` role yet** (Shades P2-21, step 2 deferred until the team
+  agrees on an image budget): when it comes, it is a new role whose entries
+  must all have `supports.vision: true`, with its own per-server budget. Voice
+  messages a shade hears go through `bot.gateway.transcription` (call type
+  `voice_transcription`), not through the LLM layer.
 - **Version** = first 12 hex chars of the SHA-256 of the canonical JSON;
   recorded on every call (`catalog_version`).
 - **Override without redeploy**: put a full catalogue (same JSON) in the Redis
@@ -668,6 +679,55 @@ AWS Budgets alert / action as an independent net); `llm_moderate` (OpenAI's
 free endpoint) is not counted. Tests: `tests/gateway/test_hard_limit.py`
 (200 parallel calls never pass the limit, timeouts, retries, Redis down).
 
+### Server API keys (Shades P2-18)
+
+A server can enter its **own key** (PLAN §14.3). Gateway side:
+`gateway/llm/keys.py` (imported on first use) + `LLMClient` + one field of
+`CallSpec`.
+
+- **Encryption**: AES-GCM (12-byte nonce + ciphertext), associated data
+  `guild_ai_keys:<guild_id>:<provider>` (a row copied to another server does
+  not decrypt). Master key `GUILD_AI_KEYS_MASTER_KEY` (base64 of 32 bytes).
+  **Absent or malformed → the feature is off** (nothing saved, nothing used,
+  the `/config` screen says "not available yet"). Stored in `guild_ai_keys`
+  (docs/infra/DATABASE.md); decrypted only for the duration of one call.
+- **Supported providers**: `openai` only (`keys.SUPPORTED_PROVIDERS`). The key
+  is used when the role's **tier-1** catalogue entry is on the key's provider;
+  otherwise the call stays on Moddy. Adding a provider = an adapter that takes
+  `spec.secret` as a per-request credential.
+- **Which calls**: every non-safety role (`turn`, `gate`, `summary`,
+  `gate_initiative`, `memory_extract`, `joke_adapt`). **Never** `moderation`,
+  `judge` (decision P2-18, PLAN §19 q39) nor the guardrail adapters
+  (`bot.gateway.guard`, Moddy's accounts).
+- **What changes for that call**: `CallSpec.secret` (never in `payload` /
+  `metadata`, hidden from `repr`) → `Authorization: Bearer <key>` for that
+  request only; tier 1 (no Moddy tier, `tier_state` answers tier 1,
+  `degraded_reason="own_key"`); no catalogue fallback provider; no Moddy hard
+  limit reservation; no Moddy provider-account rate limit (`rate_cost={}`);
+  zero prices in the logs and `cost_micros=0`, nothing added to Moddy's budget.
+  **Still applied**: the guild quotas (`llm_<role>`), AI suspensions, the
+  Shades member quotas, retries.
+- **Circuit breaker**: an own-key call uses the breaker key
+  `<operation>:own:<guild_id>` — a bad server key never opens Moddy's.
+- **Failures** (`keys.classify_failure`): 401 / 403 → `auth`; 402, or a 429 /
+  400 / 403 whose body says `insufficient_quota` (and similar) → `credit`. The
+  adapter turns an own-key `429 insufficient_quota` into a 402 (not retried).
+  On `auth` / `credit` the client calls `provider.report_failure(guild,
+  provider, kind)` once, then replays the call on Moddy (`on_failure:
+  fallback`) or raises `GuildKeyPausedError` (`pause`). 5xx / timeouts follow
+  the normal retries and do not switch.
+- **Validation**: `await bot.gateway.llm.check_key(provider, key, guild_id=…)`
+  → `ok` / `invalid` / `unavailable`; operation `llm_key_check` = `GET
+  /models` (free), through the executor (logged, no quota).
+- **Masking**: with a secret, every provider body / connection error is passed
+  through `keys.redact` (the key, and any key-shaped run) before it becomes an
+  error text; the api_calls row and the webhook never carry the key.
+  `tests/shades/test_own_key.py::test_the_key_appears_in_no_log_trace_or_error`
+  searches logs, api_calls records, telemetry and errors of a turn.
+- Wiring: `bot.gateway.llm.set_guild_key_provider(store)`; the store is
+  `shades/own_key.py::GuildKeyStore`, installed by `cogs/shades.py` only when
+  the master key is set.
+
 ### Amazon Bedrock (`provider: "bedrock"`)
 
 `gateway/adapters/bedrock.py` + `gateway/llm/bedrock_wire.py` (pure). Set
@@ -719,6 +779,61 @@ prices (USD per million tokens) before pointing a role at it:
 ```
 
 ---
+
+### Joke sources (Shades P2-14): `gw.jokes`
+
+`await bot.gateway.jokes.random(provider, payload)` → `{"jokes": [...]}`;
+`gw.jokes.available(provider)`. Two adapters, both operation `random`, rate
+rules keyed `(provider, "random")`:
+
+- **`blagues`** (`gateway/adapters/blagues.py`, Blagues API, French): needs
+  `BLAGUES_API_TOKEN` (`Authorization: Bearer`), disabled without it.
+  `GET /api/random?disallow=…` or `/api/type/<type>/random`; types `global, dev,
+  dark, limit, beauf, blondes`. No published limit: `BLAGUES_PER_MINUTE` 20,
+  `BLAGUES_PER_DAY` 2000.
+- **`jokeapi`** (`gateway/adapters/jokeapi.py`, JokeAPI v2, en/de/es/pt/fr):
+  keyless (`JOKEAPI_ENABLED=false` turns it off). `GET /joke/<categories>` with
+  `lang`, `blacklistFlags`, `safe-mode`, `amount` ≤ 10; code 106 = no joke
+  (empty list). The API allows 120 requests/min: `JOKEAPI_PER_MINUTE` 60.
+
+Checked on 2026-12-11 against both official pages (paths, auth, fields, JokeAPI
+limit 120/min + 429 `Retry-After`, MIT licence, no quality guarantee outside
+en/de; Blagues API publishes no limit nor terms). Called rarely: the service
+(`services/jokes_service.py`) keeps a Redis pool per source and language.
+
+LLM role **`joke_adapt`** (catalogue, timeout 20 s): adapts a joke to another
+language (English instructions, JSON `{"works", "joke"}`), cached per joke and
+language for all of Moddy.
+
+### Guardrails (Shades P2-16): `gw.guard`
+
+Specialised detectors of prompt attacks, dangerous content and sensitive data
+behind one neutral format (`gateway/guard/types.py`): `await gw.guard.check(
+GuardRequest(text, kind, language, guild_id, user_id, correlation_id))` →
+`GuardVerdict(attack none|suspected|likely, categories, sensitive, scores,
+providers, latency_ms, configured, unavailable, cached, failed)`. Never raises.
+`kind` ∈ `user_input` / `third_party` / `output` / `memory_write`.
+
+- **Catalogue** (`gateway/guard/catalog.py`, team only): steps per kind,
+  thresholds (`suspected` 0.5, `likely` 0.9), `second_opinion` steps run only
+  when the first detector **hesitates**; override with `SHADES_GUARD_CATALOG`
+  (JSON, invalid → default kept). A step whose adapter is not configured is
+  skipped; none left → `configured=False`.
+- **Adapters** (operation `guard_check`, raw aiohttp, no SDK):
+  `bedrock_guardrails` (`ApplyGuardrail`, `BEDROCK_API_KEY` as bearer,
+  `BEDROCK_GUARDRAIL_ID`, numbered `BEDROCK_GUARDRAIL_VERSION`,
+  `BEDROCK_GUARDRAIL_REGION` default `eu-west-1`) and `azure_content_safety`
+  (Prompt Shields `text:shieldPrompt` for attacks — the text as `userPrompt`
+  for `user_input`, as a document otherwise — and `text:analyze` for
+  `output`; `AZURE_CONTENT_SAFETY_ENDPOINT` + `_KEY`). `openai_moderation`
+  = the existing moderation role. Both read only when `SHADES_ENABLED` is on;
+  disabled (no log line) when their settings are absent.
+- No quota target (never degraded by tiers, always Moddy's own account, never
+  a server's key), `log_content=False`, rate caps `BEDROCK_GUARDRAIL_PER_MINUTE`
+  / `AZURE_CONTENT_SAFETY_PER_MINUTE` (300). Circuit breaker and retries: the
+  executor's. Cache by fingerprint (`guard:cache:<sha40>`, 6 h, failures never
+  cached). A failing step → `unavailable=True` (the shade goes restricted).
+- Contract tests: `tests/gateway/test_guardrail_layer.py` (recorded shapes).
 
 ## Adding a New Provider
 

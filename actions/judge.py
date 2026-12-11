@@ -129,7 +129,7 @@ def _describe(spec) -> str:
     try:
         from utils.i18n import t
 
-        text = t(spec.describe_key, locale=MODEL_LOCALE)
+        text = t(spec.description_key, locale=MODEL_LOCALE)
         return spec.id if not text or text.startswith("[") else text
     except Exception:  # noqa: BLE001
         return spec.id

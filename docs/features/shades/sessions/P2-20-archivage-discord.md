@@ -73,9 +73,9 @@ robuste aux erreurs.
 
 ## 7. Critères de « terminé »
 
-- [ ] Les conversations expirées sont archivées puis supprimées de la base.
-- [ ] Une demande d'effacement atteint aussi les archives.
-- [ ] Tests verts.
+- [x] Les conversations expirées sont archivées puis supprimées de la base.
+- [x] Une demande d'effacement atteint aussi les archives.
+- [x] Tests verts.
 
 ## 8. Documentation
 
@@ -101,3 +101,23 @@ Volume d'archives par jour ; coût de l'effacement dans les archives.
 - Une note garde `message_id` (le message d'origine) : si l'archive le
   conserve, l'export JSON du membre (`store.export`) pourrait y renvoyer ;
   ne pas exposer l'archive d'un salon privé par ce biais.
+
+## 11. Précisions (ajoutées par P2-16)
+
+- Garde-fous externes (`shades/guardrails.py`, importé à l'usage) :
+  `await guardrails.check(bot, text, kind, *, guild_id, user_id=None, language=None,
+  correlation_id=None) -> GuardVerdict | None` (None = mode `off` ou aucun
+  détecteur configuré), `refusal(bot, text, kind, *, guild_id, user_id=None)
+  -> "unavailable" | "guard" | None` (contrôle à l'enregistrement : panne =
+  refus dans les deux modes, détection = refus en mode `active`),
+  `screen(bot, texts, *, guild_id, ...) -> [bool]` (contenu tiers à garder).
+  `SHADES_GUARD_MODE` = `observe` par défaut.
+- Veilleur : `await shades.watch.signal(bot, name, *, guild_id, user_id=None,
+  channel_id=None, detail="", weight=1)` ; signaux et seuils dans
+  `watch.THRESHOLDS` (ajouter le sien là). Disjoncteur par serveur
+  `shades:watch:breaker:{guild}` vérifié au début de `_turn`.
+- Les signalements à l'équipe (`shades/reports.py`) vivent dans Redis 30 jours
+  (`shades:teamreport:{id}`, extrait ≤ 200 caractères) : pas de table à
+  archiver. Les verdicts des garde-fous d'un tour sont dans
+  `shade_turns.verdicts.guard` (`input` / `output` : `attack`, `providers`,
+  `effect`, `applied`, `restricted`, jamais le texte).

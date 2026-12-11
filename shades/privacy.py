@@ -384,3 +384,14 @@ async def _memory_eraser(bot, user_id: int) -> Dict[str, int]:
 
 
 register_eraser("memory", _memory_eraser)
+
+
+async def _archive_eraser(bot, user_id: int) -> Dict[str, int]:
+    """Discord archives (P2-20): rewrite or delete every archive message the
+    index lists for the member (``shades/archive.py``, imported on use)."""
+    from shades import archive
+
+    return await archive.erase_user(bot, user_id)
+
+
+register_eraser("archives", _archive_eraser)

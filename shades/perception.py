@@ -247,6 +247,9 @@ async def push(redis: Any, msg: PerceivedMessage) -> bool:
         rkey = rate_key(msg.channel_id, minute)
         pipe.incr(rkey)
         pipe.expire(rkey, RATE_TTL)
+        if "<" in msg.content and ":" in msg.content:   # server emoji counting (P2-14)
+            from shades import server_emojis
+            server_emojis.add_to_pipe(pipe, msg.guild_id, msg.content)
         await pipe.execute()
         return True
 

@@ -204,3 +204,13 @@ Coût réel des initiatives par serveur et seuils retenus.
 - `conversation.assistant` (0-10) existe déjà : « propose spontanément
   d'aider avec les modules ». Une initiative d'aide devrait rester rare
   quand il est bas.
+
+## 14. Précisions (ajoutées par P2-09)
+
+La shade d'un serveur n'est plus toujours Moddy : `services/shades_service.py`
+appelle `shade_for(bot, guild_id)` (lu dans le cache `shades/custom/resolve.py`,
+jamais de SQL par message) et `rules_for(bot, guild_id)` pour les règles plus
+strictes du serveur (`PromptInput.guild_rules`, dans le préfixe stable). Une
+initiative doit passer par les mêmes fonctions (nom, fiche, humeur
+`shades:mood:{shade_id}:{guild_id}` avec l'id de la shade du serveur) et
+respecter ces règles. Une shade inconnue dans le cache = rien (pas d'initiative).

@@ -205,6 +205,127 @@ class ShadesRepository:
             """, user_id, limit)
         return _affected(status)
 
+    # Discord archive (PLAN §9.6, P2-20). "Due" = an unflagged turn past its
+    # ``expires_at``, or a flagged turn older than the flagged retention.
+
+    _DUE = """((NOT flagged AND expires_at < now())
+               OR (flagged AND created_at < now() - make_interval(secs => $1)))"""
+
+    async def archivable_turns(self, *, flagged_age_days: float, conversations: int = 200,
+                               limit: int = 2000) -> List[Dict[str, Any]]:
+        """Due turns of at most ``conversations`` conversations (whole: every
+        due turn of each), blobs decompressed (``input`` / ``output`` bytes)."""
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch(f"""
+                WITH due AS (
+                    SELECT conversation_id FROM shade_turns WHERE {self._DUE}
+                    GROUP BY conversation_id ORDER BY min(created_at) LIMIT $2
+                )
+                SELECT t.* FROM shade_turns t JOIN due USING (conversation_id)
+                WHERE ((NOT t.flagged AND t.expires_at < now())
+                       OR (t.flagged AND t.created_at < now() - make_interval(secs => $1)))
+                ORDER BY t.conversation_id, t.chapter, t.turn_index, t.id
+                LIMIT $3
+            """, float(flagged_age_days) * 86400, max(1, int(conversations)), limit)
+        out = []
+        for row in rows:
+            turn = dict(row)
+            codec = turn.pop("blob_codec", None)
+            for column, key in (("input_blob", "input"), ("output_blob", "output")):
+                blob = turn.pop(column, None)
+                turn[key] = decompress(bytes(blob), codec) if blob is not None else None
+            out.append(turn)
+        return out
+
+    async def delete_turns(self, ids: Iterable[int]) -> List[int]:
+        """Delete these turns; returns the ids really deleted (an erasure may
+        have removed some meanwhile)."""
+        ids = sorted({int(i) for i in ids})
+        if not ids:
+            return []
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch(
+                "DELETE FROM shade_turns WHERE id = ANY($1::bigint[]) RETURNING id", ids)
+        return [int(r["id"]) for r in rows]
+
+    async def delete_overdue_turns(self, *, flagged_age_days: float, cap_hours: float,
+                                   limit: int = 1000) -> int:
+        """Turns still not archived ``cap_hours`` after they became due: deleted
+        anyway (privacy wins over debugging)."""
+        limit = max(1, min(int(limit), MAX_DELETE_BATCH))
+        async with self._pool.acquire() as conn:
+            status = await conn.execute("""
+                DELETE FROM shade_turns WHERE id IN (
+                    SELECT id FROM shade_turns
+                    WHERE (NOT flagged AND expires_at < now() - make_interval(secs => $2))
+                       OR (flagged AND created_at < now() - make_interval(secs => $1 + $2))
+                    LIMIT $3
+                )
+            """, float(flagged_age_days) * 86400, float(cap_hours) * 3600, limit)
+        return _affected(status)
+
+    async def add_archive_index(self, rows: Iterable[Dict[str, Any]]) -> int:
+        """``shade_archive_index`` rows: user_id, message_id, channel_id, kind,
+        conversation_id, guild_id."""
+        values = _index_values(rows)
+        if not values:
+            return 0
+        async with self._pool.acquire() as conn:
+            await conn.executemany("""
+                INSERT INTO shade_archive_index
+                    (user_id, message_id, channel_id, kind, conversation_id, guild_id,
+                     archived_at)
+                VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, now()))
+            """, values)
+        return len(values)
+
+    async def archive_messages_for_user(self, user_id: int) -> List[Dict[str, Any]]:
+        """Distinct archive messages where ``user_id`` appears."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT DISTINCT message_id, channel_id, kind FROM shade_archive_index
+                WHERE user_id = $1 AND user_id <> 0
+            """, int(user_id))
+        return [dict(r) for r in rows]
+
+    async def archive_index_for_message(self, message_id: int) -> List[Dict[str, Any]]:
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT user_id, message_id, channel_id, kind, conversation_id, guild_id,
+                       archived_at
+                FROM shade_archive_index WHERE message_id = $1
+            """, int(message_id))
+        return [dict(r) for r in rows]
+
+    async def replace_archive_message(self, old_message_id: int,
+                                      rows: Iterable[Dict[str, Any]] = ()) -> None:
+        """Drop every index row of ``old_message_id`` and insert ``rows`` (the
+        republished message), in one transaction."""
+        values = _index_values(rows)
+        async with self._pool.acquire() as conn:
+            async with conn.transaction():
+                await conn.execute("DELETE FROM shade_archive_index WHERE message_id = $1",
+                                   int(old_message_id))
+                if values:
+                    await conn.executemany("""
+                        INSERT INTO shade_archive_index
+                            (user_id, message_id, channel_id, kind, conversation_id,
+                             guild_id, archived_at)
+                        VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, now()))
+                    """, values)
+
+    async def expired_archive_messages(self, max_age_days: float,
+                                       limit: int = 100) -> List[Dict[str, Any]]:
+        """Archive messages older than ``max_age_days`` (marker rows, user 0)."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT DISTINCT message_id, channel_id, kind FROM shade_archive_index
+                WHERE user_id = 0 AND archived_at < now() - make_interval(secs => $1)
+                LIMIT $2
+            """, float(max_age_days) * 86400, max(1, int(limit)))
+        return [dict(r) for r in rows]
+
     async def flag_turn(self, turn_id: int, reason: str) -> bool:
         async with self._pool.acquire() as conn:
             status = await conn.execute("""
@@ -406,6 +527,13 @@ class ShadesRepository:
                 "SELECT user_id, scope_guild_id FROM shade_privacy LIMIT $1", limit)
         return [{"user_id": int(r["user_id"]), "scope_guild_id": int(r["scope_guild_id"])}
                 for r in rows]
+
+
+def _index_values(rows: Iterable[Dict[str, Any]]) -> List[tuple]:
+    """``shade_archive_index`` tuples; ``archived_at`` kept on a rewrite so the
+    archive retention clock never restarts."""
+    return [(int(r["user_id"]), int(r["message_id"]), int(r["channel_id"]), str(r["kind"]),
+             str(r["conversation_id"]), r.get("guild_id"), r.get("archived_at")) for r in rows]
 
 
 def _affected(status: Any) -> int:

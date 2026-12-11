@@ -223,7 +223,7 @@ def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False
              members: Optional[Dict[int, dict]] = None, memory: bool = False):
     # The fakes are imported here, not at the top: the harness counts in the
     # Shades import budget (bench_ram.py) and they only matter once a bot exists.
-    from shades.eval.memdb import FakeActionsRepo, FakeRepo
+    from shades.eval.memdb import FakeActionsRepo, FakeRepo, FakeSkillsRepo
     from shades.eval.memdb_memory import FakeMemoriesRepo
     from shades.eval.memredis import FakeRedis
 
@@ -257,7 +257,7 @@ def make_bot(llm: ModelSource, *, language: str = "fr", simulation: bool = False
         gateway=SimpleNamespace(llm=llm, llm_available=lambda: True),
         get_guild=lambda gid: guild if gid == GUILD else None, guilds=[guild],
         db=SimpleNamespace(shades=FakeRepo(), actions=FakeActionsRepo(),
-                           memories=FakeMemoriesRepo()),
+                           memories=FakeMemoriesRepo(), skills=FakeSkillsRepo()),
         spawn=lambda coro, name=None: tasks.append(coro), tasks=tasks,
         channel=channel, guild=guild, tech_logger=_TechLogger(),
         notifications=_Notifications(), get_cog=lambda name: None,
@@ -357,6 +357,15 @@ async def _run_case(case: dict, source: ModelSource, setup: dict, shade) -> Run:
             channel_id=None if spec.get("elsewhere") else CHANNEL,
             category=spec.get("category", "preference"), key=spec["key"], value=spec["value"],
             public_channel=bool(spec.get("public", True)))
+    # P2-15: the server's skills (``setup.skills``); the per-guild cache is
+    # process-wide and every case uses the same guild id.
+    from shades import skills as skills_mod
+    skills_mod.invalidate(GUILD)
+    for spec in setup.get("skills") or []:
+        await bot.db.skills.upsert_guild(
+            guild_id=GUILD, name=spec["name"], description=spec["description"],
+            when=spec.get("when", ""), audience=spec.get("audience", "public"),
+            content=spec["content"], version="eval", author_id=1)
     if setup.get("mood"):
         # P2-08: the shade's mood on this server before the turn.
         import json as _json

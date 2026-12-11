@@ -282,10 +282,30 @@ vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI
   (86400), `SHADES_ABUSE_ALERTS_PER_GUILD_PER_DAY` (20). Aucune n'est requise.
 
 ### Shades — confidentialité et conservation (P1-07)
+- `BLAGUES_API_TOKEN` (optionnelle, P2-14) : jeton Blagues API (blagues en
+  français, obtenu en se connectant avec Discord sur blagues-api.fr, page de
+  profil). Absent = l'adaptateur est désactivé et les blagues françaises
+  viennent de JokeAPI ou de l'adaptation par LLM. **À fournir par l'équipe.**
+  Plafonds : `BLAGUES_PER_MINUTE` (20), `BLAGUES_PER_DAY` (2000).
+- `JOKEAPI_ENABLED` (défaut `true`) : JokeAPI (sans clé) ; `JOKEAPI_PER_MINUTE`
+  (60, l'API en permet 120).
+  Les deux sources ne démarrent que si `SHADES_ENABLED` est vrai.
+- `SHADES_GIF_HOSTS` (optionnelle, P2-14) : hébergeurs de GIFs acceptés,
+  séparés par des virgules (défaut `media.tenor.com, c.tenor.com,
+  media.giphy.com, i.giphy.com, i.imgur.com`). Les liens du CDN Discord sont
+  toujours refusés.
 - `SHADES_TURN_RETENTION_DAYS` (défaut `5`, borné entre 1 et 30) : durée de
   conservation des tours (`shade_turns`).
 - `SHADES_FLAGGED_RETENTION_DAYS` (défaut `30`) : plafond de conservation des
   tours signalés (sortie bloquée, tentative sérieuse ou grave).
+- `SHADES_ARCHIVE_WEBHOOK_REPLY`, `_INITIATIVE`, `_WAKEUP`, `_EVENT`,
+  `_TRIGGER` (P2-20, optionnelles, **secrets**) : URL du webhook du salon
+  d'archives de l'équipe pour ce type de conversation ;
+  `SHADES_ARCHIVE_WEBHOOK_DEFAULT` sert aux types sans URL propre. **Aucune
+  définie = archivage coupé** (les tours expirés sont supprimés sans archive,
+  comme en partie 1). Voir [TECHNICAL_LOGS.md](TECHNICAL_LOGS.md).
+- `SHADES_ARCHIVE_RETENTION_DAYS` (défaut `180`, `0` = garder) : durée de vie
+  d'un message d'archive sur Discord (P2-20).
 
 ### Shades — couche LLM neutre (`bot.gateway.llm`)
 Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
@@ -312,6 +332,17 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
   Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération
   reste chez OpenAI. Voir [API_GATEWAY.md](API_GATEWAY.md) § Amazon Bedrock.
+- `GUILD_AI_KEYS_MASTER_KEY` (Shades P2-18, **à fournir par l'équipe**) : clé
+  maîtresse du chiffrement des clés API des serveurs (AES-GCM), base64 de
+  32 octets (`python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`).
+  Absente ou invalide = la fonction « clé API du serveur » est **désactivée**.
+  À ne jamais changer sans migration : les clés déjà enregistrées ne se
+  déchiffreraient plus (les serveurs repassent alors sur Moddy et doivent
+  ressaisir leur clé). Voir [API_GATEWAY.md](API_GATEWAY.md) § Server API keys.
+- `SHADES_CREDITS_ENABLED` (Shades P2-19, **désactivé par défaut**) et
+  `SHADES_CREDITS_RATE` (crédits par micro-dollar fournisseur, décimal positif :
+  le tarif public, **décision produit en attente**). Sans les deux, aucun
+  crédit n'est débité. Voir [SHADES_CREDITS.md](../integration/SHADES_CREDITS.md).
 - `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
   limites locales du modèle de modération ; gratuité et limites réelles **non
   vérifiées**.
@@ -352,6 +383,25 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   observation. Perception, conversations et porte tournent, la shade **ne parle
   jamais** ; seules les décisions sont journalisées (`shades observe …`, sans
   contenu) et comptées (`shades.observed`).
+- **Garde-fous Shades (P2-16)**, lus seulement si `SHADES_ENABLED` est actif,
+  éteints quand absents :
+  - `SHADES_GUARD_MODE` : `observe` (défaut : verdicts enregistrés, sans
+    effet), `active` (effets appliqués, décision de l'équipe sur les faux
+    positifs), `off`.
+  - `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION` (numérotée, jamais
+    `DRAFT`), `BEDROCK_GUARDRAIL_REGION` (défaut `eu-west-1`) : un guardrail
+    créé dans la console AWS (filtre d'attaques de prompt + filtres de
+    contenu + données sensibles) ; la clé est `BEDROCK_API_KEY` (sa politique
+    doit permettre `bedrock:ApplyGuardrail`).
+  - `AZURE_CONTENT_SAFETY_ENDPOINT` (ressource dans une région européenne),
+    `AZURE_CONTENT_SAFETY_KEY`.
+  - `SHADES_GUARD_CATALOG` : catalogue JSON (équipe seulement), défaut dans
+    `gateway/guard/catalog.py`.
+  - `BEDROCK_GUARDRAIL_PER_MINUTE`, `AZURE_CONTENT_SAFETY_PER_MINUTE` (300).
+  - `MODDY_SHADES_REPORTS_CHANNEL_ID` : salon de l'équipe pour les
+    signalements (cartes à boutons postées par le bot) ;
+    `MODDY_SHADES_ONCALL_ROLE_ID` : rôle d'astreinte mentionné sur les cas
+    graves. Sans salon, les signalements vont dans `shades_alerts`.
 - `LOG_WEBHOOK_SHADES_ERRORS` : salon technique `shades_errors` (tour planté,
   boucle détectée, échecs répétés d'un fournisseur ; sans contenu).
 

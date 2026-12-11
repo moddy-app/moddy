@@ -69,6 +69,19 @@ class FakeRedis:
         self.values[key] = int(self.values.get(key, 0)) + 1
         return self.values[key]
 
+    async def incrby(self, key, amount):
+        self.values[key] = int(self.values.get(key, 0)) + int(amount)
+        return self.values[key]
+
+    async def hincrby(self, key, field, amount=1):
+        h = self.values.setdefault(key, {})
+        h[field] = int(h.get(field, 0)) + int(amount)
+        return h[field]
+
+    async def hgetall(self, key):
+        h = self.values.get(key)
+        return {k: str(v) for k, v in h.items()} if isinstance(h, dict) else {}
+
     async def get(self, key):
         v = self.values.get(key)
         return None if v is None else str(v)

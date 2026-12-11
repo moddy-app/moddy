@@ -1028,6 +1028,22 @@ suspendu ? » reste une lecture sur un index.
 - Écrit par `shades/privacy.py` (`opt_out` / `opt_in`), relu en entier par
   `all_opt_outs()` pour reconstruire le cache Redis `shades:optout:*`
 
+**`shade_archive_index`** — quel membre apparaît dans quel message d'archive
+Discord (PLAN §9.6, P2-20).
+
+- `id`, `user_id` (`0` = ligne repère, une par conversation et par message,
+  pour la rétention des archives), `message_id`, `channel_id` (salon d'archives
+  de l'équipe), `kind` (type de conversation = webhook), `conversation_id`,
+  `guild_id`, `archived_at` (conservé lors d'une réécriture)
+- Index : `user_id`, `message_id`, `archived_at` (lignes repères)
+- Une ligne par (membre, conversation, message). Écrit par `shades/archive.py`
+  **avant** la suppression des tours ; réécrit en bloc (transaction) quand
+  l'effacement republie un fichier (`replace_archive_message`)
+- Méthodes : `archivable_turns`, `delete_turns` (renvoie les ids supprimés),
+  `delete_overdue_turns` (plafond 72 h), `add_archive_index`,
+  `archive_messages_for_user`, `archive_index_for_message`,
+  `replace_archive_message`, `expired_archive_messages`
+
 **Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
 
 **`action_runs`** — chaque exécution d'une action, refus compris (PLAN §7.5,
@@ -1128,6 +1144,123 @@ jointe) ; côté membre `for_user`, `count_for_user`, `delete_user_note`,
 `delete_guild_note`, `purge_guild` ; expiration et nuit `set_departed`,
 `set_returned`, `delete_expired`, `missing_embeddings`, `trim_over_cap`.
 Toutes les suppressions sont bornées (5000 lignes par appel).
+`delete_shade_notes(shade_id)` (P2-09) efface les notes d'une shade supprimée.
+
+**Shades personnalisées (P2-09)** — `db/repositories/custom_shades.py`
+(`CustomShadesRepository`, `bot.db.custom_shades`) :
+
+- **`shades`** : `id BIGSERIAL` PK (jamais réutilisé ; c'est le `shade_id`
+  de la config, en texte décimal), `owner_user_id`, `name`, `aliases JSONB`,
+  `personality JSONB` (la fiche P2-08 validée), `sheet_digest`, `avatar
+  BYTEA` (≤ 2 Mio) + `avatar_type`, `version` (+1 à chaque modification),
+  `created_at`, `updated_at`. Index `(owner_user_id)`.
+- **`shade_deployments`** : `guild_id` **PK** (une shade par serveur),
+  `shade_id` → `shades(id) ON DELETE CASCADE`, `deployed_by`, `active`,
+  `settings JSONB`, l'identité d'avant (`previous_identity JSONB` : surnom,
+  hash et source de l'avatar, `avatar_saved` ; `previous_avatar BYTEA` +
+  type), `identity_applied`, `identity_status` (CHECK `pending` / `ok` /
+  `failed` / `rate_limited` / `no_access` / `missing_permissions`),
+  `identity_error`, `applied_version`, `created_at`, `updated_at`. Index
+  `(shade_id)`.
+- **`shade_guild_rules`** : `(guild_id, version)` PK, `rules JSONB` (liste
+  de phrases), `created_by`, `created_at` ; 20 versions gardées par serveur.
+
+Méthodes : `create_shade`, `get_shade(with_avatar)`, `shades_of`,
+`count_owned`, `update_sheet` / `set_avatar` / `delete_shade` (propriétaire
+dans le `WHERE`), `deployment`, `previous_avatar`, `deployments_of`,
+`upsert_deployment` (`ON CONFLICT (guild_id)`, garde l'identité d'avant),
+`save_previous_identity`, `set_identity_state`, `deactivate`,
+`delete_deployment`, `current_rules`, `save_rules`.
+
+**`shade_wakeups`** — réveils programmés des shades (PLAN §4.2 bis, P2-12),
+`db/repositories/shade_wakeups.py` (`ShadeWakeupsRepository`,
+`bot.db.wakeups`) : `id BIGSERIAL` PK, `guild_id`, `channel_id`, `shade_id`,
+`created_by` (membre, ou `0` = la shade d'elle-même), `requested_by`, `note`
+(≤ 500, modérée), `kind` (CHECK `once` / `recurring`), `next_fire_at
+TIMESTAMPTZ` (UTC), `timezone` (IANA), `recurrence JSONB` (nul si ponctuel,
+format dans `SHADES_INTEGRATION.md`), `last_fired_at`, `fire_count`, `status`
+(CHECK `active` / `paused` / `done` / `cancelled`), `paused_reason`,
+`last_outcome` (`fired` / `missed` / `skipped` / raison de pause),
+`conversation_id`, `created_at`, `updated_at`. Index partiel
+`idx_shade_wakeups_due (next_fire_at) WHERE status = 'active'`, index
+`(guild_id, status)`. Méthodes : `create`, `get`, `list_guild`,
+`count_active`, `update`, `claim_due(now, limit, plan)` (`FOR UPDATE SKIP
+LOCKED`, nouvel état écrit dans la même transaction), `pause_guild`.
+
+**`shade_event_subscriptions`** — abonnements des shades aux événements
+Discord (PLAN §4.2 ter, P2-13), `db/repositories/shade_event_subscriptions.py`
+(`ShadeEventSubscriptionsRepository`, `bot.db.event_subscriptions`, construit
+au premier accès) : `id BIGSERIAL` PK, `guild_id`, `shade_id`, `event` (clé
+du registre des logs sur la liste blanche de `shades/events.py`), `filters
+JSONB` (`channel_ids`, `role_ids`, `bots`), `channel_id` (où elle parle),
+`note` (≤ 500, modérée), `chance` (CHECK 1-100), `cooldown` (secondes),
+`aggregate`, `created_by` (membre, ou `0` = la shade d'elle-même),
+`requested_by`, `status` (CHECK `active` / `paused` / `cancelled`),
+`paused_reason`, `last_fired_at`, `fire_count`, `last_outcome`, `created_at`,
+`updated_at`. Index `(guild_id, status)`. Jamais lue par événement : un index
+en mémoire (`services/shades_events.py`) est construit au démarrage
+(`list_active`) et rafraîchi par serveur à chaque changement. Méthodes :
+`create`, `get`, `list_guild`, `list_active(guild_ids)`, `count_active`,
+`update`, `mark_fired` (une écriture par réveil).
+
+**`shade_gifs`** — banques de GIFs des shades (PLAN §10.2, P2-14),
+`db/repositories/shade_gifs.py` (`ShadeGifsRepository`, `bot.db.gifs`) :
+`id BIGSERIAL` PK, `bank` (CHECK `moddy` / `guild`), `guild_id` (NULL pour la
+banque Moddy, obligatoire pour `guild` — CHECK), `url` (https, hébergeur
+stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
+`shades/gifs.py::TAGS`), `description` (≤ 200), `state` (CHECK `pending` /
+`approved` / `rejected`), `moderation JSONB` (vraisemblances SafeSearch),
+`added_by`, `created_at`. Index unique `(COALESCE(guild_id, 0), url)`, index
+`(guild_id, state)`. Seules les lignes `approved` sont utilisées ; une ligne
+`guild` ne sert que sur son serveur. Lue seulement quand la shade appelle
+`gif.send` (jamais par message). Méthodes : `add_guild`, `set_state`,
+`list_guild`, `count_guild`, `delete_guild`, `candidates(guild_id, tag, banks)`.
+La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
+`state = 'approved'`).
+
+**`guild_credit_accounts`** et **`shade_usage_ledger`** — crédits à la
+consommation (PLAN §14.5, P2-19, interrupteur `SHADES_CREDITS_ENABLED` coupé
+par défaut), `db/repositories/shade_credits.py` (`ShadeCreditsRepository`,
+`bot.db.credits`, construit au premier accès). Compte : `guild_id` PK,
+`payer_user_id`, `status` (`active` / `suspended`), `quality` (`economy` /
+`balanced` / `maximum`), `daily_cap_micros`, `monthly_cap_micros`,
+`low_balance_micros` (NULL = aucun), `auto_recharge` JSONB, `balance_micros` +
+`verified_at` (seules colonnes écrites par le bot). Journal **en ajout seul**
+(déclencheur `shade_usage_ledger_no_change` qui refuse UPDATE / DELETE, source
+de vérité du solde = `SUM(credits_micros)`) : `id` BIGSERIAL, `guild_id`,
+`kind` (`topup` / `refund` / `adjustment` par le backend, `debit` par le bot),
+`credits_micros` signé, `provider_cost_micros`, `turn_id`, `model`,
+`tokens_in`, `tokens_out`, `usage` JSONB (crédits par usage), `external_id`
+UNIQUE (id de paiement, idempotence), `payer_user_id`, `created_at` ; index
+`(guild_id, created_at)`. Méthodes : `get_account`, `active_guilds`,
+`set_reference_balance`, `append_debit`, `append_topup` (ON CONFLICT DO
+NOTHING), `totals` (solde, débits du jour / mois UTC), `per_day`, `per_usage`,
+`average_debit`. Contrat : `docs/integration/SHADES_CREDITS.md`.
+
+**`guild_ai_keys`** — clés API des serveurs (PLAN §14.3, P2-18),
+`db/repositories/guild_ai_keys.py` (`GuildAIKeysRepository`, `bot.db.ai_keys`,
+construit au premier accès) : `guild_id` PK (une clé par serveur),
+`provider`, `encrypted_key BYTEA` (nonce 12 octets + chiffré AES-GCM,
+`gateway/llm/keys.py`, clé maîtresse `GUILD_AI_KEYS_MASTER_KEY`), `last4`
+(seule partie en clair, pour l'affichage), `status` (CHECK `valid` /
+`invalid`), `failure_kind` (`auth` / `credit`), `last_validated_at`,
+`author_id`, `created_at`, `updated_at`. Méthodes : `get`, `upsert` (clé
+validée → `valid`), `mark_invalid` (UPDATE atomique `valid → invalid`, vrai
+seulement pour l'appel qui bascule : une notification par bascule), `delete`.
+Lue au plus une fois par minute et par serveur (cache mémoire du processus, le
+chiffré seulement), jamais pour un serveur sans Shades ni `own_key.enabled`.
+
+**`shade_skills`** — compétences des shades (PLAN §5.5, P2-15),
+`db/repositories/shade_skills.py` (`ShadeSkillsRepository`, `bot.db.skills`,
+construit au premier accès) : `id BIGSERIAL` PK, `guild_id` (NULL = compétence
+commune, copie de `shades/skills/*.md` synchronisée au démarrage), `name`,
+`description` (≤ 150), `when_text` (≤ 200), `audience` (CHECK `public` /
+`staff`), `language`, `content` (≤ 3 000 pour un serveur), `version`
+(empreinte), `author_id` (NULL pour une commune), `created_at`, `updated_at`.
+Index unique `((COALESCE(guild_id, 0)), name)`. Lue par serveur au plus une fois
+toutes les 5 min (cache), jamais par message. Méthodes : `list_common`,
+`upsert_common`, `delete_common`, `list_guild`, `upsert_guild`, `delete_guild`,
+`get`.
 
 ---
 

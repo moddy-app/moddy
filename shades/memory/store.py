@@ -230,6 +230,13 @@ async def write(bot, *, guild, channel, author_id: int, draft: Draft, shade_id: 
                                  user_id=author_id)
     if moderation:
         return WriteResult(False, moderation)
+    # External guardrails (P2-16, PLAN §8.9 point 4): a note that looks like a
+    # disguised instruction is refused (active mode); a failed configured
+    # detector refuses too (restricted: no memory write), in both modes.
+    from shades import guardrails
+    if await guardrails.refusal(bot, f"{checked.key}: {checked.value}", "memory_write",
+                                guild_id=guild.id, user_id=author_id):
+        return WriteResult(False, "guard")
 
     # A thread's channel note belongs to its parent channel.
     subject_id = {"member": author_id, "guild": guild.id,

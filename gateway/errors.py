@@ -81,3 +81,12 @@ class AISuspendedError(GatewayError):
     def __init__(self, guild_id: str):
         self.guild_id = guild_id
         super().__init__(f"AI features suspended for guild {guild_id}")
+
+
+class GuildKeyPausedError(GatewayError):
+    """The server's own API key failed and its ``own_key.on_failure`` is
+    ``pause`` (Shades P2-18): no call is made until a new valid key."""
+
+    def __init__(self, guild_id):
+        self.guild_id = guild_id
+        super().__init__(f"Own API key of guild {guild_id} unusable (paused)")

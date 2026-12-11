@@ -110,8 +110,12 @@ class Gateway:
         self.urlscan = None
         self.cloudconvert = None
         self.provenance = None
+        # Joke sources for Shades (P2-14): Blagues API (token) + JokeAPI (keyless).
+        self.jokes = None
         # Neutral LLM layer (gateway/llm/): None when the catalogue is invalid.
         self.llm = None
+        self._guard = None   # Shades guardrails (P2-16): built on first use
+        self._redis = None
 
     def rebind(self, redis=None, pool=None) -> None:
         """Hand the gateway a Redis client / DB pool that came up after start().
@@ -124,6 +128,10 @@ class Gateway:
         llm = getattr(self, "llm", None)
         if redis is not None and llm is not None:
             llm.set_redis(redis)
+        if redis is not None:
+            self._redis = redis
+            if getattr(self, "_guard", None) is not None:
+                self._guard._redis = redis
         hard = getattr(self, "_hard_limit", None)
         if redis is not None and hard is not None:
             hard.set_redis(redis)
@@ -300,6 +308,29 @@ class Gateway:
             except Exception as exc:
                 _log.error("Bedrock adapter failed to start: %s", exc)
 
+        # Joke sources (Shades P2-14). Blagues API needs a token tied to a Discord
+        # account (BLAGUES_API_TOKEN, disabled without it); JokeAPI needs no key.
+        if self.config.blagues_api_token:
+            from .adapters.blagues import BlaguesAdapter
+            try:
+                adapter = BlaguesAdapter(self.config.blagues_api_token)
+                await adapter.start()
+                self._adapters["blagues"] = adapter
+            except Exception as exc:
+                _log.error("Blagues API adapter failed to start: %s", exc)
+        if self.config.jokeapi_enabled:
+            from .adapters.jokeapi import JokeAPIAdapter
+            try:
+                adapter = JokeAPIAdapter()
+                await adapter.start()
+                self._adapters["jokeapi"] = adapter
+            except Exception as exc:
+                _log.error("JokeAPI adapter failed to start: %s", exc)
+
+        # Shades guardrail detectors (P2-16, PLAN §8.9): off without their
+        # settings (only read when SHADES_ENABLED is on), no log line otherwise.
+        await self._start_guard_adapters()
+
         from .hardlimit import HardSpendLimit
         self._hard_limit = HardSpendLimit(redis, self.config.llm_hard_limit_micros)
         _log.info("LLM hard spend limit: %.2f USD/day",
@@ -326,7 +357,11 @@ class Gateway:
         self.cloudconvert = CloudConvertClient(self._executor)
         # OpenAI's C2PA + SynthID check (AI detector). Same OpenAI adapter.
         self.provenance = ProvenanceClient(self._executor)
+        from .clients.jokes import JokesClient
+        self.jokes = JokesClient(self._executor)
         self.llm = self._build_llm_client(redis)
+        self._redis = redis
+        self._guard = None
 
         self._gw_logger.start()
         self._started = True
@@ -334,6 +369,37 @@ class Gateway:
             "Gateway started — adapters: %s",
             list(self._adapters) or ["none"],
         )
+
+    async def _start_guard_adapters(self) -> None:
+        cfg = self.config
+        if cfg.bedrock_guardrail_id:
+            from .adapters.bedrock_guardrails import BedrockGuardrailsAdapter
+            try:
+                adapter = BedrockGuardrailsAdapter(
+                    cfg.bedrock_api_key, cfg.bedrock_guardrail_id,
+                    cfg.bedrock_guardrail_version, cfg.bedrock_guardrail_region)
+                await adapter.start()
+                self._adapters["bedrock_guardrails"] = adapter
+            except Exception as exc:
+                _log.error("Bedrock Guardrails adapter failed to start: %s", exc)
+        if cfg.azure_content_safety_endpoint:
+            from .adapters.azure_content_safety import AzureContentSafetyAdapter
+            try:
+                adapter = AzureContentSafetyAdapter(cfg.azure_content_safety_endpoint,
+                                                    cfg.azure_content_safety_key)
+                await adapter.start()
+                self._adapters["azure_content_safety"] = adapter
+            except Exception as exc:
+                _log.error("Azure Content Safety adapter failed to start: %s", exc)
+
+    @property
+    def guard(self):
+        """``bot.gateway.guard`` (Shades P2-16): built on first use, None before start."""
+        if getattr(self, "_guard", None) is None and getattr(self, "_executor", None) is not None:
+            from .clients.guard import GuardClient
+            self._guard = GuardClient(self._executor, redis=getattr(self, "_redis", None),
+                                      llm=getattr(self, "llm", None))
+        return self._guard
 
     def _build_llm_client(self, redis):
         """The neutral LLM client, or None (logged) if the catalogue is invalid."""

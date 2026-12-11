@@ -76,7 +76,7 @@ def test_every_action_has_a_description_in_the_five_locales(action_id):
 
     spec = registry.get(action_id)
     for locale in LOCALES:
-        text = t(spec.describe_key, locale=locale)
+        text = t(spec.description_key, locale=locale)
         assert text and not text.startswith("["), (action_id, locale)
     tool = ai_tools.to_tool(spec)            # the schema the model reads builds
     assert tool.name == action_id.replace(".", "__")

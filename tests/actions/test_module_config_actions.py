@@ -130,7 +130,7 @@ def test_descriptions_in_the_five_locales_and_a_flat_tool_schema(module_id):
     for verb in VERBS:
         spec = registry.get(f"{module_id}.{verb}")
         for locale in LOCALES:
-            text = t(spec.describe_key, locale=locale)
+            text = t(spec.description_key, locale=locale)
             assert text and not text.startswith("["), (module_id, verb, locale)
         tool = ai_tools.to_tool(spec)
         assert tool.parameters["additionalProperties"] is False

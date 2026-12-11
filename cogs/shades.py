@@ -34,6 +34,7 @@ and an hourly loop deletes expired records (``shades/retention.py``).
 from __future__ import annotations
 
 import logging
+import os
 from typing import Optional
 
 import datetime
@@ -47,7 +48,6 @@ from utils import background
 from shades import is_available
 from shades import blocks, confidentiality, perception, privacy, retention, telemetry, wake
 from shades import metrics as shade_metrics
-from shades.builtin import MODDY
 
 #: Nightly memory consolidation (UTC), a quiet hour.
 MEMORY_NIGHT_TIME = datetime.time(hour=4, minute=10, tzinfo=datetime.timezone.utc)
@@ -61,6 +61,12 @@ def _brocoli_channel(channel_id: int) -> bool:
     except Exception:  # noqa: BLE001 - Brocoli not loadable: nothing to skip
         return False
     return is_known_brocoli_channel(channel_id)
+
+
+async def _sync_skills(bot) -> None:
+    from shades import skills
+
+    await skills.sync_common(bot)
 
 
 class ShadesListener(commands.Cog):
@@ -80,19 +86,29 @@ class ShadesListener(commands.Cog):
         llm = getattr(gateway, "llm", None)
         if llm is not None and hasattr(llm, "set_telemetry_hook"):
             llm.set_telemetry_hook(shade_metrics.llm_hook(bot))
+        # P2-18: server API keys exist only with a master key (imported only then).
+        if llm is not None and os.environ.get("GUILD_AI_KEYS_MASTER_KEY"):
+            from shades import own_key
+            own_key.install(bot)
 
     async def cog_load(self):
         if not self.retention_loop.is_running():
             self.retention_loop.start()
-        for loop in (self.memory_extract_loop, self.memory_night_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop,
+                     self.wakeup_loop):
             if not loop.is_running():
                 loop.start()
         telemetry.get().start(getattr(self.bot, "spawn", None))
+        if getattr(config, "SHADES_ENABLED", False) and hasattr(self.bot, "spawn"):
+            # P2-15: copy the common skills (shades/skills/*.md) into shade_skills
+            # for the dashboard; idempotent, imported only here (RAM budget).
+            self.bot.spawn(_sync_skills(self.bot), name="shades-skills-sync")
 
     async def cog_unload(self):
         if self.retention_loop.is_running():
             self.retention_loop.cancel()
-        for loop in (self.memory_extract_loop, self.memory_night_loop):
+        for loop in (self.memory_extract_loop, self.memory_night_loop, self.initiative_loop,
+                     self.wakeup_loop):
             if loop.is_running():
                 loop.cancel()
         gateway = getattr(self.bot, "gateway", None)
@@ -101,6 +117,8 @@ class ShadesListener(commands.Cog):
         llm = getattr(gateway, "llm", None)
         if llm is not None and hasattr(llm, "set_telemetry_hook"):
             llm.set_telemetry_hook(None)
+        if llm is not None and hasattr(llm, "set_guild_key_provider"):
+            llm.set_guild_key_provider(None)
         try:
             await telemetry.get().stop()
         except Exception as exc:  # noqa: BLE001 - unloading never fails on telemetry
@@ -199,8 +217,28 @@ class ShadesListener(commands.Cog):
                     and await delegation.on_reply(self.bot, guild, channel, perceived)):
                 return "approval"
 
+        # The server's shade (P2-09): its name and aliases wake it up. Memory,
+        # then Redis; Postgres only when Redis has no entry (once a day).
+        from shades.custom import resolve
+        shade = resolve.shade_in(await resolve.get(self.bot, guild.id), settings.shade_id)
+        if shade is None:
+            # A custom shade not known yet: silence rather than the wrong identity.
+            return "shade_unknown"
+
         from services import shades_service
-        signal = wake.detect(perceived, MODDY.wake_names(), bot_id)
+        signal = wake.detect(perceived, shade.wake_names(), bot_id)
+        # Server triggers (P2-11): wake words / canned replies, imported only here.
+        if signal is None and (settings.model_extra or {}).get("triggers"):
+            from services import shades_triggers
+            self.bot.spawn(shades_triggers.on_candidate(self.bot, perceived),
+                           name=f"shades-trig-{perceived.message_id}")
+            return "trigger_check"
+        if signal is not None and signal.kind != wake.KIND_NAME:
+            # A mention / reply: count the nickname used, if any (P2-11).
+            from services import shades_triggers
+            self.bot.spawn(shades_triggers.on_call(self.bot, perceived, signal),
+                           name=f"shades-wake-{perceived.message_id}")
+            return "woken"
         if signal is None:
             # Attention, conversation transcript (P1-04): Redis only.
             self.bot.spawn(shades_service.on_message(self.bot, perceived),
@@ -272,9 +310,17 @@ class ShadesListener(commands.Cog):
     async def retention_loop(self):
         try:
             repo = getattr(getattr(self.bot, "db", None), "shades", None)
-            await retention.sweep(repo)
+            await retention.sweep(repo, self.bot)
         except Exception:  # noqa: BLE001 - an iteration never stops the loop
             logger.exception("Shades retention sweep failed")
+        if os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+                "1", "true", "yes", "on"):
+            # P2-19: rebuild / verify the cached credit balances from the ledger.
+            try:
+                from shades import credits
+                await credits.verify_all(self.bot)
+            except Exception:  # noqa: BLE001 - an iteration never stops the loop
+                logger.exception("Shades credits verification failed")
 
     @retention_loop.before_loop
     async def _before_retention(self):
@@ -307,8 +353,46 @@ class ShadesListener(commands.Cog):
         except Exception:  # noqa: BLE001
             logger.exception("Shades memory consolidation failed")
 
+    @tasks.loop(minutes=5)
+    async def initiative_loop(self):
+        """Initiatives the sweep finds (P2-10): a question left unanswered, a dead
+        channel. Imports nothing unless a server has initiatives on."""
+        if not getattr(config, "SHADES_ENABLED", False):
+            return
+        try:
+            from services import shades_service
+            if not any(shades_service._initiatives_on(self.bot, gid)
+                       for gid in (getattr(config, "SHADES_GUILD_IDS", ()) or ())):
+                return
+            from services import shades_initiative
+            await shades_initiative.sweep(self.bot)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades initiative sweep failed")
+
+    @tasks.loop(seconds=30)
+    async def wakeup_loop(self):
+        """Scheduled wake-ups due now (P2-12): one indexed query, rows claimed once."""
+        if not getattr(config, "SHADES_ENABLED", False) or getattr(
+                getattr(self.bot, "db", None), "wakeups", None) is None:
+            return
+        try:
+            from services import shades_wakeups
+            await shades_wakeups.sweep(self.bot)
+        except Exception:  # noqa: BLE001 - an iteration never stops the loop
+            logger.exception("Shades wake-up sweep failed")
+        if not getattr(self, "_event_index_loaded", False):
+            # P2-13: the in-memory index of event subscriptions, built once (one
+            # query); retried on the next iteration while the database is down.
+            try:
+                from services import shades_events
+                self._event_index_loaded = await shades_events.load_index(self.bot) is not None
+            except Exception:  # noqa: BLE001
+                logger.exception("Shades event index load failed")
+
     @memory_extract_loop.before_loop
     @memory_night_loop.before_loop
+    @initiative_loop.before_loop
+    @wakeup_loop.before_loop
     async def _before_memory(self):
         wait = getattr(self.bot, "wait_until_ready", None)
         if wait is not None:

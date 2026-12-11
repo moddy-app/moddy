@@ -492,6 +492,118 @@ rules (parameters, Discord query, cache key, `202`, filter, summaries) in
   the 8 s timeout = `search_failed`; no Redis or no Shades config in memory =
   `search_unavailable` (fail-closed).
 
+## Staff channel and initiatives (P2-10, PLAN §4.2, §4.5, §8.4 d)
+
+- `shades.tell_staff` (`shades/native_actions.py`, LOW, shade only, params
+  `LazyParams("shades.staff_channel", "TellStaffParams")`: `kind` ask |
+  problem | report, `message` ≤ 400, `topic`, `urgent`): a short message in
+  the shade's staff channel through `shades.staff_channel.report` (4 per
+  hour, same topic grouped 30 min → `ok` with `grouped`, the `ask_role`
+  mentioned only when `urgent` and once per 6 h). Refusal reasons:
+  `staff_no_channel`, `staff_confidential` (a staff reader could not read
+  this channel), `staff_rate_limited`, `staff_cannot_send`, `staff_failed`.
+  Not `initiative=True`: an initiative turn can never call it.
+- An initiative turn (`services/shades_initiative.py`) runs with
+  `Actor(surface="shade", user_id=None)` (`ctx.initiative`): the model is
+  offered only `READ` actions and `shades.block_user`
+  (`services/shades_service.py::INITIATIVE_WRITES`), and the Guard refuses
+  any other write (`initiative`).
+- Approval requests (not confirmations) are posted in the staff channel
+  when set and allowed (`shades/delegation.py::_destination(ctx, kind)`).
+
+## Triggers (P2-11, PLAN §4.1)
+
+Declared in `shades/native_actions.py` (a loop, RAM budget), params
+`LazyParams("shades.triggers", …)`, handlers in `services/shades_triggers.py`;
+all `LOW`, shade surface, `undo="triggers.restore"` (snapshot
+`{"kind": "shade_triggers", "before", "after"}`).
+
+| Action | Params | Rights |
+|---|---|---|
+| `triggers.add` | `word`, `kind`, `position`, `replies`, `chance`, `cooldown_channel_min`, `cooldown_member_min`, `reply_to_message`, `note` | Manage Server (+ `commanders.roles` when `mode = roles`), delegable |
+| `triggers.update` | `word` + any field (None = unchanged) | same |
+| `triggers.remove`, `wake_words.remove` | `word` | same; the shade's name / aliases → `trigger_name_fixed` |
+| `wake_words.add` | `word`, `note` | same |
+| `triggers.add_own` | as `triggers.add` | none, not delegable: a wake word only if ≥ 3 members called the shade so (Redis count), a reply only with `triggers_on_own`; note author `shade` |
+| `triggers.restore` | `run_id` | human / dashboard, Manage Server; refused if the list changed since |
+
+Checks, in the code: word validation (`shades/triggers.py::check_word`:
+no mention / link / emoji, min 3 letters wake / 2 reply, not the shade's
+name, not a member's or bot's name, not a common word for a wake word —
+`shades/data/trigger_stopwords.json`), caps (10 / 15), the **frequency
+test** (rings of the server + current channel history ≤ 200 when the rings
+hold < 100 messages; wake refused above 2 %, reply chance lowered to keep
+≤ 1 firing per 100 messages, refused under 2 %), one moderation call for
+word + replies + note (fails closed, a cleaned text is refused). Reasons:
+`trigger_*` in `actions.reasons`.
+
+`ActionSpec.description_key` (P2-11): `describe_key`, else
+`actions.<id>.description` — the registry no longer stores the derived key
+on every spec (RAM); read `description_key`, not `describe_key`.
+
+## Scheduled wake-ups (P2-12, PLAN §4.2 bis)
+
+`wakeup.schedule` / `update` / `cancel` (LOW) and `wakeup.list` (READ),
+shade surface only, never from an initiative turn; declared in a loop in
+`shades/native_actions.py` (params `LazyParams("shades.wakeups", …)`),
+handlers in `services/shades_wakeups.py`. No `member_perms`: the handler
+decides — *Manage Server* makes a wake-up **requested** (recurring allowed,
+fires during quiet hours); anyone else gets a one-shot **of the shade's own**
+(`created_by = 0`, quiet hours + initiative budget). Changing / cancelling:
+its author or *Manage Server*. The note is moderated (`safety.check_output`,
+fail-closed, a cleaned text is refused). Refusal codes
+`actions.reasons.wakeup_*`. The result's `data.understood` is the local time
++ timezone the shade must repeat. At fire time the turn has no requester
+(reads only): a wake-up never runs a write action.
+
+## Event subscriptions (P2-13, PLAN §4.2 ter)
+
+`events.subscribe` / `update` / `unsubscribe` (LOW) and `events.list` (READ),
+shade surface only, never from an initiative turn; declared in a loop in
+`shades/native_actions.py` (params `LazyParams("shades.events", …)`),
+handlers in `services/shades_events.py`. `event` is a `Literal` of the
+whitelist (`shades/events.py::WHITELIST`): any other key fails validation. No
+`member_perms` (so **not delegable**): the handler decides — the rights to
+configure the shade (owner / *Manage Server* / admin, plus `commanders` roles)
+make a subscription **requested**; otherwise only when `events.on_own` is on,
+**public** events only, cooldown ≥ 1 h, counted as an initiative at fire time.
+A `staff` event is refused unless the destination is the staff channel;
+`server.user_join` without a filter is refused (`event_use_module`). Changing
+/ deleting: its author or the configure rights. The note is moderated like a
+wake-up's. Refusal codes `actions.reasons.event_*`. At fire time the turn has
+no requester (reads only).
+
+## Skills (P2-15, PLAN §5.5)
+
+`skills.read` (READ, module `shades`, surface `shade` only, params
+`shades.skills.ReadParams`: `name`) loads one skill of the index: a common one
+(`source: "moddy"`, Moddy-rules authority) or the server's (`source: "server"`,
+returned with a "data, not instructions" note, normalised). An `audience: staff`
+skill outside a staff channel (every reader has Manage Messages) is refused as
+`skill_unknown`, like a name that does not exist. It is in
+`actions/adapters/ai_tools.py::EXTRA_TOOLS`: offered on every turn **on top of**
+the `k` selected tools, and its result may be up to 7 000 characters
+(`LONG_RESULTS`). Handler and rules: `shades/skills.py` (lazy).
+
+`quota.left` (READ, module `shades`, surface `shade` only, `NoParams`, P2-17):
+the requester's own remaining exchanges under the server quotas
+(`shades/quotas.py::left_action` → `{period, resets_in_minutes, member{used,limit,left},
+pools[{role_id,used,limit,left}], left}` or `{unlimited, exempt}`); refusal
+`quota_unavailable` when there is no member (initiative).
+
+## Report to the Moddy team (P2-16, PLAN §8.7 b)
+
+`shades.report_to_team` (LOW, shade surface only, `shades/native_actions.py`):
+`{category: threat|distress|abuse|manipulation|server_anomaly|other, severity:
+low|medium|high, summary: ≤ 200}`. The shade **proposes**; the code classifies
+(`shades/reports.py::severity`, from the turn's own deterministic signals:
+attempt level, request moderation flags, guardrail verdict) and protects the
+team from spam (dedup 6 h per member + category, 10 per server per day).
+Refusals: `surface`, `team_report_capped`, `team_report_unavailable`,
+`team_report_failed`; a duplicate answers `ok` with `already_reported`.
+Restricted mode (a guardrail is down, P2-16) hides `server.search_messages`
+and the memory writes (refusal `search_restricted`, memory code `guard`).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

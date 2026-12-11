@@ -33,6 +33,11 @@ MAX_TOOLS = 8
 #: Calls run per model answer; the rest are refused.
 MAX_CALLS_PER_STEP = 4
 RESULT_MAX_CHARS = 1500
+#: Offered on top of the ``k`` selected ones (P2-15: the skills index is in every
+#: prompt, so the tool that reads them must always be there; it takes no slot).
+EXTRA_TOOLS = ("skills.read",)
+#: Actions whose result is long by design (P2-15: a whole skill).
+LONG_RESULTS = {"skills.read": 7000}
 
 RESERVED = {"reserved": True,
             "note": "This result is reserved: some readers of this channel may not see it. "
@@ -89,7 +94,7 @@ def schema_of(spec: ActionSpec) -> dict:
 def describe(spec: ActionSpec) -> str:
     from utils.i18n import t
 
-    text = t(spec.describe_key, locale=MODEL_LOCALE)
+    text = t(spec.description_key, locale=MODEL_LOCALE)
     return spec.id if not text or text.startswith("[") else text
 
 
@@ -103,7 +108,9 @@ def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS) -> l
     """The tools this requester may call here (already filtered, §8.4 d)."""
     try:
         specs = registry.available_for(ctx, max_risk=policy.max_risk_for(ctx.actor.group))
-        return [to_tool(s) for s in registry.select_relevant(specs, message, k)]
+        extra = [s for s in specs if s.id in EXTRA_TOOLS]
+        specs = [s for s in specs if s.id not in EXTRA_TOOLS]
+        return [to_tool(s) for s in registry.select_relevant(specs, message, k) + extra]
     except Exception:  # noqa: BLE001 - no tools is a safe answer
         logger.exception("Could not build the tools of a turn")
         return []
@@ -130,7 +137,7 @@ def result_payload(result: ActionResult, *, reserved: bool = False) -> Dict[str,
 
 def _encode(payload: Dict[str, Any]) -> str:
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str)
-    if len(text) > RESULT_MAX_CHARS:
+    if len(text) > LONG_RESULTS.get(payload.get("action"), RESULT_MAX_CHARS):
         text = json.dumps({"action": payload.get("action"), "status": payload.get("status"),
                            "note": "result too long, truncated"}, separators=(",", ":"))
     return text

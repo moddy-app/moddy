@@ -19,12 +19,19 @@ import logging
 from typing import Any, Dict, Optional
 
 from minibots.ownership import MODDY_APP
-from modules.module_manager import ALL_STATES, STATE_KEY, STATE_PAUSED, ModuleBase
+from modules.module_manager import (
+    ALL_STATES,
+    EXTERNAL_DELETED,
+    STATE_KEY,
+    STATE_PAUSED,
+    ModuleBase,
+)
 from shades import is_available
 from shades.config import (
     ShadesConfig,
     ShadesConfigError,
     default_config,
+    is_custom_shade_id,
     load_config,
     parse_config,
 )
@@ -103,9 +110,99 @@ class ShadesModule(ModuleBase):
         except ShadesConfigError as exc:
             return False, t(f"modules.shades.errors.{exc.code}", locale=locale, **exc.params)
 
+        if is_custom_shade_id(settings.shade_id):
+            # A custom shade only through a deployment made by its owner
+            # (shades/custom/manage.py): never by writing an id here.
+            repo = getattr(getattr(self.bot, "db", None), "custom_shades", None)
+            deployment = None
+            if repo is not None:
+                try:
+                    deployment = await repo.deployment(self.guild_id)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning(f"shade deployment unreadable in {self.guild_id}: {exc}")
+            if not (deployment and deployment.get("active")
+                    and str(deployment.get("shade_id")) == settings.shade_id):
+                return False, t("modules.shades.errors.invalid_shade", locale=locale)
+
+        initiative_settings = None
+        if any(config_data.get(k) is not None for k in ("initiative", "staff_channel", "ask_role")):
+            # P2-10 keys, validated only when present (the module is imported then).
+            from shades import initiative
+            try:
+                initiative_settings = initiative.parse(config_data)
+            except initiative.SettingsError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale, **exc.params)
+
+        if config_data.get("triggers") is not None or "triggers_on_own" in config_data:
+            # P2-11 keys, validated only when present (the module is imported then).
+            from shades import triggers
+            try:
+                triggers.parse_stored(config_data.get("triggers"))
+            except triggers.TriggerError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale)
+            if not isinstance(config_data.get("triggers_on_own", False), bool):
+                return False, t("modules.shades.errors.invalid_triggers", locale=locale)
+
+        if config_data.get("wakeups") is not None:
+            # P2-12 key {enabled, max_pending}, validated only when present.
+            from shades import wakeups
+            try:
+                wakeups.validate_settings(config_data["wakeups"])
+            except wakeups.WakeupError:
+                return False, t("modules.shades.errors.invalid_wakeups", locale=locale)
+
+        if config_data.get("events") is not None:
+            # P2-13 key {enabled, on_own, max_subscriptions}, validated only when present.
+            from shades import events
+            try:
+                events.validate_settings(config_data["events"])
+            except events.EventError:
+                return False, t("modules.shades.errors.invalid_events", locale=locale)
+
+        if any(config_data.get(k) is not None for k in ("server_emojis", "gifs", "jokes")):
+            # P2-14 keys (server emojis, GIF banks, jokes), validated only when present.
+            from shades import expression
+            try:
+                expression.validate(config_data)
+            except expression.ExpressionError as exc:
+                return False, t(f"modules.shades.errors.invalid_{exc.key}", locale=locale)
+
+        if config_data.get("own_key") is not None:
+            # P2-18 key {enabled, on_failure}, validated only when present.
+            from shades import own_key
+            try:
+                own_key.validate_settings(config_data["own_key"])
+            except own_key.OwnKeyError:
+                return False, t("modules.shades.errors.invalid_own_key", locale=locale)
+
+        quota_settings = None
+        if config_data.get("member_quotas") is not None:
+            # P2-17 key, validated only when present (the module is imported then).
+            from shades import quotas
+            try:
+                quota_settings = quotas.parse(config_data["member_quotas"])
+            except quotas.QuotaError as exc:
+                return False, t(f"modules.shades.errors.{exc.code}", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None
+        if quota_settings is not None:
+            for role_id in {*quota_settings.per_member_by_role, *quota_settings.role_caps,
+                            *quota_settings.role_pools, *quota_settings.exempt_roles}:
+                if guild.get_role(role_id) is None:
+                    return False, t("modules.shades.errors.role_not_found", locale=locale)
+        if initiative_settings is not None:
+            ids = list(initiative_settings.channels) + (
+                [initiative_settings.staff_channel_id] if initiative_settings.staff_channel_id
+                else [])
+            for channel_id in ids:
+                if guild.get_channel_or_thread(channel_id) is None:
+                    return False, t("modules.shades.errors.channel_not_found", locale=locale,
+                                    channel=f"<#{channel_id}>")
+            role_id = initiative_settings.ask_role_id
+            if role_id is not None and (guild.get_role(role_id) is None or role_id == guild.id):
+                return False, t("modules.shades.errors.role_not_found", locale=locale)
         for name in ("ignored", "blind", "confidential"):
             for channel_id in getattr(settings.channels, name):
                 if guild.get_channel_or_thread(channel_id) is None:
@@ -123,10 +220,27 @@ class ShadesModule(ModuleBase):
     async def on_state_change(self, old: str, new: str) -> None:
         logger.info(f"Shades state {old} -> {new} in guild {self.guild_id}")
         await self.invalidate_caches()
+        # A custom shade (P2-09): paused = the server's own identity is back;
+        # running again = the shade's identity. Background, never blocks.
+        if self.bot is not None and is_custom_shade_id(self.settings.shade_id):
+            from shades.custom import manage
+
+            _spawn(self.bot, manage.on_module_state(self.bot, self.guild_id, new),
+                   f"shades-identity-{self.guild_id}")
 
     async def on_external_config_change(self, action: str) -> Dict[str, Any]:
         await self.invalidate_caches()
+        if action == EXTERNAL_DELETED:
+            await self.on_config_deleted()
         return {}
+
+    async def on_config_deleted(self) -> None:
+        """The Shades config is deleted: a custom shade leaves the server (P2-09)."""
+        if self.bot is not None and is_custom_shade_id(self.settings.shade_id):
+            from shades.custom import manage
+
+            _spawn(self.bot, manage.on_module_deleted(self.bot, self.guild_id),
+                   f"shades-identity-{self.guild_id}")
 
     async def invalidate_caches(self) -> None:
         """Drop the Redis state derived from this guild's config.
@@ -134,6 +248,16 @@ class ShadesModule(ModuleBase):
         Nothing is cached yet in part 1 (P1-02); the perception and
         conversation sessions (P1-03, P1-04) hook their invalidation here.
         """
+
+
+def _spawn(bot, coro, name: str) -> None:
+    spawn = getattr(bot, "spawn", None)
+    if spawn is not None:
+        spawn(coro, name=name)
+    else:
+        from utils import background
+
+        background.spawn(coro, name=name)
 
 
 async def get_settings(bot, guild_id: Optional[int]) -> Optional[ShadesConfig]:

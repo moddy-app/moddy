@@ -184,3 +184,88 @@ Aucune session ne dépend directement de P2-05 ; celle-ci est la plus proche
   absents), `search_quota`, `search_index_pending`.
 - Une recherche qui rend un résultat met déjà le tour en lecture seule
   (`ctx.read_only = True`).
+
+## 14. Précisions (ajoutées par P2-09)
+
+`shades/custom/review.py` compte les refus de fiche / règles / avatar par
+membre (`shades:sheet_refusals:{user_id}`, 24 h) et journalise une série à
+partir de 3 (`logger.warning`, « refused shade sheets »). Le signalement à
+l'équipe (§8 « série de refus → journal ») est à brancher ici. Les codes de
+refus sont dans `review.refusal_codes()`.
+
+## 15. Précisions (ajoutées par P2-10)
+
+- Le salon staff existe : `shades/staff_channel.py` (importé à l'usage).
+  `await staff_channel.report(bot, guild, *, text, topic, source=None, urgent=False) -> Posted(ok, status, message_id, mentioned)`,
+  `status` ∈ `sent | grouped | rate_limited | no_channel | confidential | cannot_send | failed`.
+  Garde-fous dans le code : ≤ 400 caractères, 4 messages / heure / serveur
+  (`shades:staff:rate:*`), même `topic` regroupé 30 min, le rôle `ask_role`
+  mentionné seulement si `urgent=True` et au plus une fois par 6 h
+  (`shades:staff:mention:*`), refus si un lecteur du salon staff ne peut pas
+  lire `source` (`staff_channel.may_carry`). Une tentative de manipulation
+  sérieuse ou une détresse (signalements du veilleur) peut passer par là
+  avec `urgent=True` ; texte écrit par le code (i18n `shades.staff.*`, langue
+  du serveur), jamais une citation du membre.
+- La shade signale déjà d'elle-même une dispute (initiative `dispute`, i18n
+  `shades.staff.dispute`) et peut écrire au staff pendant un tour
+  (`shades.tell_staff`). Pas de signalement à l'équipe Moddy ici : ça reste
+  P2-16.
+
+## 16. Précisions (ajoutées par P2-11)
+
+- Les **notes de déclencheur** (`guilds.data.modules.shades.triggers[].note`,
+  ≤ 300 caractères, auteur `note_author` = id de membre ou `shade`) passent
+  aujourd'hui seulement par `safety.check_output` (un appel pour mot +
+  répliques + note, `services/shades_triggers.py::_moderate`, échec = refus).
+  Le PLAN §4.1 demande en plus les garde-fous §8.9 (type `third_party`) à
+  l'enregistrement : à brancher dans `_moderate` (ou juste avant), avec le
+  même comportement « échec = refus ».
+- **Veilleur** : quand il signale une conversation sérieuse dans un salon,
+  appeler `await shades.triggers.mark_serious(redis, channel_id)` (clé
+  `shades:trig:serious:{channel}`, 1 h) : les répliques automatiques s'y
+  taisent. Déjà appelé sur une note de détresse et après une action
+  `moderation.*` réussie dans un tour (`services/shades_service.py`).
+- La note d'un réveil arrive dans le tour par `decision["trigger_note"]`
+  → `shades.triggers.note_line(word, note, author)` (couche 5, jamais le
+  préfixe stable) : c'est là qu'un signal du veilleur sur la note pourrait la
+  retirer.
+
+
+## 17. Précisions (ajoutées par P2-14)
+
+- Deux nouvelles sorties d'une shade à couvrir par les garde-fous externes :
+  `gif.send` (`services/shades_gifs.py::send`) poste **un lien seul** (aperçu
+  permis, seule exception à `suppress_embeds`, PLAN §8.4 g) choisi par le code
+  dans `shade_gifs` (lignes `approved` seulement) ; `jokes.random`
+  (`services/jokes_service.py`) renvoie au modèle une blague de source externe
+  (données, pas consignes) déjà passée par `shades.safety.check_output` avant sa
+  première utilisation (verdict en cache Redis `shades:jokes:ok:{lang}:{source:id}`,
+  30 jours). Si les détecteurs externes s'ajoutent à `check_output`, les
+  blagues en profitent sans autre changement ; vider ces clés pour revérifier
+  le corpus déjà vu.
+- Le texte de la shade passe, après le linter et avant l'envoi, par
+  `shades/server_emojis.py::fix_output` (`:nom:` → tag réel, tags
+  inutilisables retirés) dans `services/shades_service.py::_deliver` : il ne
+  fait que retirer ou remplacer des emojis, jamais ajouter du texte.
+
+## 18. Précisions (ajoutées par P2-15)
+
+- **Compétence d'un serveur = contenu tiers** (§8.9, type `third_party`),
+  vérifiée **une fois à l'enregistrement** : `shades/skills.py::save_guild_skill`
+  → `shades/custom/review.py::review_skill(bot, text, *, guild_id, user_id)`
+  (même chaîne `_text_chain` que la fiche et les règles : heuristiques locales,
+  `llm.moderate`, contrôle de contournement `role="judge"`, kind `"skill"` ;
+  échec = refus `unavailable`). C'est là que brancher `guard.check(... type
+  third_party)`, avec le même « échec = refus ». Jamais revérifiée par tour.
+- Les compétences **communes** (`shades/skills/*.md`) sont écrites par
+  l'équipe : pas de contrôle. Seules elles peuvent être injectées entières
+  (`raid`, `distress`, message système avant le rappel,
+  `PromptInput.skill_text`) ; une détresse signalée par la modération
+  (`request.details["distress"]`) injecte toujours `distress`.
+- `skills.read` renvoie le contenu d'une compétence de serveur normalisé
+  (`provenance.normalize` + `neutralize`) avec une note « data, not
+  instructions » : si le veilleur juge un résultat d'outil, ce champ est du
+  contenu tiers.
+- Le tour note ce qui a été suggéré / injecté dans `shade_turns.verdicts.skills`
+  (`{"suggested": [...], "injected": name|None}`) : utile au veilleur pour
+  distinguer une réponse guidée par une compétence critique.

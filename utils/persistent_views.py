@@ -88,8 +88,19 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.shades_config import ShadesConfigView
     from modules.configs.shades_blocks_config import ShadesBlocksView
     from modules.configs.shades_memory_config import ShadesMemoryView
+    from modules.configs.shades_initiative_config import ShadesInitiativeView
+    from modules.configs.shades_quotas_config import ShadesQuotasView
+    from modules.configs.shades_own_key_config import ShadesOwnKeyView
+    from modules.configs.shades_credits_config import ShadesCreditsView
+    from modules.configs.shades_triggers_config import ShadesTriggersView
+    from modules.configs.shades_wakeups_config import ShadesWakeupsView
+    from modules.configs.shades_events_config import ShadesEventsView
+    from modules.configs.shades_expression_config import ShadesExpressionView
+    from modules.configs.shades_skills_config import ShadesSkillsView
+    from modules.configs.shades_shade_config import ShadesShadeView
     from utils.shades_memory_views import MemoryView
     from utils.shades_views import ShadesActionsPersistence
+    from utils.shades_report_views import ShadesReportPersistence
     from utils.ai_detector_views import AiDetectorPersistence
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
@@ -199,10 +210,25 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # P2-06: /config → Shades → Memory (guild permission auth), and the
         # member's own /shades memory panel (dynamic items keyed by owner id)
         ShadesMemoryView,
+        ShadesInitiativeView,
+        ShadesQuotasView,
+        # P2-18: own API key screen (shows the last 4 characters only)
+        ShadesOwnKeyView,
+        # P2-19: credits overview (read-only, back button only)
+        ShadesCreditsView,
+        ShadesTriggersView,
+        ShadesWakeupsView,
+        ShadesEventsView,
+        ShadesExpressionView,
+        ShadesSkillsView,
+        ShadesShadeView,
         MemoryView,
         # Shades action confirmations / approval requests (P2-01): dynamic
         # items keyed by the action_runs id, state re-read on every click
         ShadesActionsPersistence,
+        # Shades team report card (P2-16): moddy:shades:report:<id>:<action>,
+        # staff node re-checked and the report re-read from Redis on every click
+        ShadesReportPersistence,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)
         BotCustomizationConfigView,

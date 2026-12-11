@@ -173,6 +173,15 @@ class ShadeMemoriesRepository:
             """, user_id, guild_id, min(limit, MAX_DELETE_BATCH))
         return int(done.split()[-1])
 
+    async def delete_shade_notes(self, shade_id: str, *, limit: int = MAX_DELETE_BATCH) -> int:
+        """Every note taken by ``shade_id`` (a deleted shade, PLAN §9.4). Bounded batch."""
+        async with self._pool.acquire() as conn:
+            done = await conn.execute("""
+                DELETE FROM shade_memories WHERE id IN (
+                    SELECT id FROM shade_memories WHERE shade_id = $1 LIMIT $2)
+            """, shade_id, min(limit, MAX_DELETE_BATCH))
+        return int(done.split()[-1])
+
     async def delete_key(self, *, level: str, subject_type: str, subject_id: int,
                          key: str, guild_id: Optional[int] = None) -> int:
         async with self._pool.acquire() as conn:

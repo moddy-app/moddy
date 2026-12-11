@@ -33,7 +33,7 @@ import discord
 from pydantic import BaseModel, Field
 
 from actions.registry import action
-from actions.spec import ActionContext, ActionResult, NoParams, Risk
+from actions.spec import ActionContext, ActionResult, LazyParams, NoParams, Risk
 
 logger = logging.getLogger("moddy.shades.native_actions")
 
@@ -58,6 +58,12 @@ class TurnState:
     #: Display names of the authors in this turn's context (``memory.remember``
     #: refuses a member note naming someone else, P2-06).
     names: Dict[int, str] = field(default_factory=dict)
+    #: Deterministic signals of this turn for ``shades.report_to_team`` (P2-16):
+    #: request moderation flags, guard verdict. Set by the service.
+    report_signals: Dict[str, Any] = field(default_factory=dict)
+    #: A configured guardrail failed (P2-16, PLAN §8.9): no action, no memory
+    #: write, no search this turn — never less careful.
+    restricted: bool = False
 
 
 def turn_state(ctx: ActionContext) -> Optional[TurnState]:
@@ -95,16 +101,23 @@ def resolve_emoji(guild, text: str):
         emoji_id = int(match.group(3))
         for emoji in getattr(guild, "emojis", None) or ():
             if getattr(emoji, "id", None) == emoji_id and getattr(emoji, "available", True):
-                return emoji
+                from shades.server_emojis import is_usable   # P2-14: role-locked = no
+                return emoji if is_usable(emoji) else None
         return None
-    return text if is_unicode_emoji(text) else None
+    if is_unicode_emoji(text):
+        return text
+    if getattr(guild, "emojis", None):   # P2-14: ":name:" / "name" of a server emoji
+        from shades.server_emojis import resolve_name
+        return resolve_name(guild, text)
+    return None
 
 
 class ReactParams(BaseModel):
     model_config = {"extra": "forbid"}
 
     emoji: str = Field(..., min_length=1, max_length=64,
-                       description="A Unicode emoji, or a custom emoji of this server as <:name:id>")
+                       description="A Unicode emoji, or a custom emoji of this server as <:name:id> "
+                                   "or :name:")
     message: Literal["request", "last"] = Field(
         "request", description="'request' = the message you are answering; 'last' = the last "
                                "message of the conversation")
@@ -122,6 +135,11 @@ async def react(ctx: ActionContext, params: ReactParams) -> ActionResult:
     if not message_id:
         return ActionResult.refused("message_missing")
     emoji = resolve_emoji(ctx.guild, params.emoji)
+    if emoji is not None and getattr(emoji, "id", None):   # P2-14: excluded by the server
+        from modules.shades import get_settings
+        from shades.expression import settings_of
+        if emoji.id in settings_of(await get_settings(ctx.bot, ctx.guild.id)).emojis.excluded:
+            emoji = None
     if emoji is None:
         return ActionResult.refused("emoji_invalid")
     partial = ctx.channel.get_partial_message(message_id)
@@ -214,3 +232,210 @@ async def block_user(ctx: ActionContext, params: BlockParams) -> ActionResult:
         return ActionResult.refused("block_escalated")
     return ActionResult("ok", done={"level": level, "seconds": getattr(outcome, "blocked_s", None)},
                         data={"blocked": True})
+
+
+# --------------------------------------------------------------------------- #
+# shades.tell_staff (P2-10, PLAN §4.5)
+# --------------------------------------------------------------------------- #
+
+@action("shades.tell_staff", module="shades",
+        params=LazyParams("shades.staff_channel", "TellStaffParams"), risk=Risk.LOW,
+        surfaces=("shade",), keywords=("staff", "modérateur", "moderator", "admin", "modo"))
+async def tell_staff(ctx: ActionContext, params) -> ActionResult:
+    """Ask the staff, flag a problem or report an action, in the shade's staff
+    channel. Rate-limited, grouped, the role mentioned only when urgent, and
+    refused when the staff channel's readers could not read this channel."""
+    from shades import staff_channel
+
+    posted = await staff_channel.report(
+        ctx.bot, ctx.guild, text=params.message, topic=f"{params.kind}:{params.topic or ''}",
+        source=ctx.channel, urgent=params.urgent)
+    if posted.status == "grouped":   # the same topic was raised a moment ago
+        return ActionResult("ok", done={"kind": params.kind, "grouped": True},
+                            data={"posted": False, "grouped": True})
+    if not posted.ok:
+        return ActionResult.refused(f"staff_{posted.status}")
+    return ActionResult("ok", done={"kind": params.kind, "mentioned": posted.mentioned},
+                        data={"posted": True, "grouped": False})
+
+
+# --------------------------------------------------------------------------- #
+# shades.report_to_team (P2-16, PLAN §8.7 b): a situation for the Moddy team.
+# The shade proposes, the code classifies (shades/reports.py, lazy).
+# --------------------------------------------------------------------------- #
+
+class ReportParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    category: Literal["threat", "distress", "abuse", "manipulation", "server_anomaly",
+                      "other"] = Field(description="What kind of situation")
+    severity: Literal["low", "medium", "high"] = Field(
+        "medium", description="How serious it looks to you (the code decides)")
+    summary: str = Field(..., min_length=3, max_length=200,
+                         description="One neutral sentence for the Moddy team")
+
+
+@action("shades.report_to_team", module="shades", params=ReportParams, risk=Risk.LOW,
+        surfaces=("shade",), keywords=("report", "signale", "équipe moddy", "danger",
+                                       "threat", "menace"))
+async def report_to_team(ctx: ActionContext, params: ReportParams) -> ActionResult:
+    """Report a situation beyond what the shade should handle to the Moddy team
+    (real threat, distress, persistent abuse, abnormal server behaviour)."""
+    from shades import reports
+
+    state = turn_state(ctx)
+    if state is None or ctx.guild is None:
+        return ActionResult.refused("surface")
+    signals = dict(state.report_signals)
+    if state.record_attempt is not None:
+        outcome = await state.record_attempt()
+        if getattr(outcome, "level", None):
+            signals["attempt"] = outcome.level
+    status = await reports.submit(
+        ctx.bot, guild_id=ctx.guild.id, user_id=ctx.actor.id, category=params.category,
+        source="shade", summary=params.summary, excerpt=ctx.request_text or "",
+        signals=signals, proposed=params.severity, shade=ctx.via_shade or "moddy",
+        done=", ".join(sorted(state.done))[:120])
+    if status in ("posted", "fallback"):
+        return ActionResult("ok", done={"category": params.category}, data={"sent": True})
+    if status == "duplicate":
+        return ActionResult("ok", done={"category": params.category, "grouped": True},
+                            data={"sent": False, "already_reported": True})
+    return ActionResult.refused(f"team_report_{status}")
+
+
+# --------------------------------------------------------------------------- #
+# Server triggers (P2-11, PLAN §4.1): triggers.add|update|remove, wake_words.add|
+# remove (Manage Server; commanders roles re-checked by the handler; delegable),
+# triggers.add_own (the shade on its own: code conditions, no requester right)
+# and the undo triggers.restore. Rules: shades/triggers.py; handlers:
+# services/shades_triggers.py (both imported on first use, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _trigger_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_triggers
+        return await getattr(shades_triggers, name)(ctx, params)
+    return handle
+
+
+_TRIGGER_KW = ("trigger", "déclencheur", "réplique", "surnom", "nickname")
+for _id, _params, _name, _perms, _surfaces in (
+        ("triggers.add", "AddParams", "add", True, ("shade",)),
+        ("triggers.update", "UpdateParams", "update", True, ("shade",)),
+        ("triggers.remove", "WordParams", "remove", True, ("shade",)),
+        ("wake_words.add", "WakeAddParams", "wake_add", True, ("shade",)),
+        ("wake_words.remove", "WordParams", "wake_remove", True, ("shade",)),
+        ("triggers.add_own", "AddParams", "add_own", False, ("shade",)),
+        ("triggers.restore", None, "restore", True, ("human", "dashboard"))):
+    action(_id, module="shades", risk=Risk.LOW, surfaces=_surfaces, timeout_s=30.0,
+           params=(LazyParams("shades.triggers", _params) if _params
+                   else LazyParams("actions.undo", "UndoParams")),
+           member_perms=("manage_guild",) if _perms else (), delegable=_perms,
+           keywords=_TRIGGER_KW if _params else (),
+           undo="triggers.restore" if _params else None)(_trigger_handler(_name))
+
+
+# --------------------------------------------------------------------------- #
+# Scheduled wake-ups (P2-12, PLAN §4.2 bis): wakeup.schedule|update|cancel|list.
+# Rights are checked by the handler (the creator or Manage Server); rules in
+# shades/wakeups.py, handlers in services/shades_wakeups.py (lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _wakeup_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_wakeups
+        return await getattr(shades_wakeups, name)(ctx, params)
+    return handle
+
+
+for _id, _params, _risk in (("schedule", "ScheduleParams", Risk.LOW),
+                            ("update", "UpdateParams", Risk.LOW),
+                            ("cancel", "IdParams", Risk.LOW),
+                            ("list", "ListParams", Risk.READ)):
+    action(f"wakeup.{_id}", module="shades", risk=_risk, surfaces=("shade",), timeout_s=20.0,
+           params=LazyParams("shades.wakeups", _params),
+           keywords=("réveil", "wake", "rappel", "programme", "schedule", "tous les", "every",
+                     "demain", "tomorrow"))(_wakeup_handler(_id))
+
+
+# --------------------------------------------------------------------------- #
+# Discord event subscriptions (P2-13, PLAN §4.2 ter): events.subscribe|update|
+# unsubscribe|list. Rights checked by the handler (commanders, or the shade on its
+# own when events.on_own); rules in shades/events.py, handlers in
+# services/shades_events.py (both lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _events_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_events
+        return await getattr(shades_events, name)(ctx, params)
+    return handle
+
+
+for _id, _params, _risk in (("subscribe", "SubscribeParams", Risk.LOW),
+                            ("update", "UpdateParams", Risk.LOW),
+                            ("unsubscribe", "IdParams", Risk.LOW),
+                            ("list", "ListParams", Risk.READ)):
+    action(f"events.{_id}", module="shades", risk=_risk, surfaces=("shade",), timeout_s=20.0,
+           params=LazyParams("shades.events", _params),
+           keywords=("boost", "arrive", "joins", "événement", "event",
+                     "abonne", "subscribe"))(_events_handler(_id))
+
+
+# --------------------------------------------------------------------------- #
+# Expression (P2-14, PLAN §10.2, §11): gif.send (the code picks the GIF of the
+# tag) and jokes.random (a real joke in the conversation's language). Rules in
+# shades/gifs.py and services/jokes_service.py, handlers lazy (RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _gif_send(ctx, params):
+    from services import shades_gifs
+    return await shades_gifs.send(ctx, params)
+
+
+async def _jokes_random(ctx, params):
+    from services import jokes_service
+    return await jokes_service.random_action(ctx, params)
+
+
+action("gif.send", module="shades", params=LazyParams("shades.gifs", "SendParams"),
+       risk=Risk.LOW, bot_perms=("send_messages", "embed_links"), scope="channel",
+       surfaces=("shade",), timeout_s=20.0,
+       keywords=("gif", "réaction", "reaction", "lol", "mdr", "bravo"))(_gif_send)
+action("jokes.random", module="shades", params=LazyParams("services.jokes_service", "RandomParams"),
+       risk=Risk.READ, surfaces=("shade",), timeout_s=30.0,
+       keywords=("blague", "joke", "witz", "chiste", "piada", "drôle", "funny",
+                 "raconte", "tell me"))(_jokes_random)
+
+
+# --------------------------------------------------------------------------- #
+# Skills (P2-15, PLAN §5.5): skills.read loads a skill named in the index.
+# Always offered, outside the tool budget (ai_tools.EXTRA_TOOLS: the index is in
+# every prompt); rules in shades/skills.py,
+# imported on first use (RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _skills_read(ctx, params):
+    from shades import skills
+    return await skills.read_action(ctx, params)
+
+
+action("skills.read", module="shades", params=LazyParams("shades.skills", "ReadParams"),
+       risk=Risk.READ, surfaces=("shade",), timeout_s=10.0,
+       keywords=("skill", "compétence", "procédure", "procedure", "faq"))(_skills_read)
+
+
+# --------------------------------------------------------------------------- #
+# Server quotas (P2-17, PLAN §5.4): quota.left answers "how many exchanges do I
+# have left?" for the requester only. Rules in shades/quotas.py (lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _quota_left(ctx, params):
+    from shades import quotas
+    return await quotas.left_action(ctx, params)
+
+
+action("quota.left", module="shades", params=NoParams, risk=Risk.READ, surfaces=("shade",),
+       timeout_s=10.0, keywords=("reste", "left", "quota", "limite", "limit", "combien",
+                                 "how many", "restan", "übrig"))(_quota_left)

@@ -56,12 +56,23 @@ Sleeper = Callable[[float], Awaitable[None]]
 
 
 def shade_for(bot, guild_id: int) -> BuiltinShade:
-    """The shade that speaks in ``guild_id``: Moddy and its official sheet (P2-08).
+    """The shade that speaks in ``guild_id`` (P2-09): its deployed custom shade, else Moddy.
 
-    Custom shades (P2-09) resolve here. The evaluation harness replaces this
-    function for a case's ``setup.sheet``.
+    Memory only (``shades.custom.resolve.cached``): the listener refreshed the
+    entry before spawning the turn (``cogs/shades.py``), so no SQL here. The
+    evaluation harness replaces this function for a case's ``setup.sheet``.
     """
-    return MODDY
+    from shades.custom import resolve
+
+    entry = resolve.cached(guild_id)
+    return entry.shade if entry is not None and entry.shade is not None else MODDY
+
+
+def rules_for(bot, guild_id: int) -> tuple:
+    """The server's stricter rules in force (P2-09), from memory."""
+    from shades.custom import resolve
+
+    return resolve.rules_for(guild_id)
 
 
 def _bot_id(bot) -> Optional[int]:
@@ -72,7 +83,8 @@ async def on_wake(bot, perceived, signal, *, now: Optional[float] = None,
                   sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     """The shade was called by ``perceived`` (``signal``: ``shades.wake.WakeSignal``)."""
     attachment = await conv.attach(getattr(bot, "redis", None), perceived, signal,
-                                   now=now, bot_user_id=_bot_id(bot), names=MODDY.wake_names())
+                                   now=now, bot_user_id=_bot_id(bot),
+                                   names=shade_for(bot, perceived.guild_id).wake_names())
     return await run_turn(bot, perceived, attachment, signal=signal, sleep=sleep)
 
 
@@ -80,15 +92,32 @@ async def on_message(bot, perceived, *, now: Optional[float] = None,
                      sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     """A perceived message that did not call the shade."""
     attachment = await conv.attach(getattr(bot, "redis", None), perceived, None,
-                                   now=now, bot_user_id=_bot_id(bot), names=MODDY.wake_names())
-    if attachment.conversation_id is None:
-        return None
+                                   now=now, bot_user_id=_bot_id(bot),
+                                   names=shade_for(bot, perceived.guild_id).wake_names())
     if attachment.addressed == "no":
         # Part of the conversation, not for the shade. If a turn is running it
         # joins the next one as context.
-        await _note_pending(bot, perceived, attachment)
+        if attachment.conversation_id is not None:
+            await _note_pending(bot, perceived, attachment)
+        if _initiatives_on(bot, perceived.guild_id):
+            # P2-10: off by default; the module is imported only where they are on.
+            from services import shades_initiative
+            return await shades_initiative.consider(bot, perceived, attachment, now=now)
+        return None
+    if attachment.conversation_id is None:
         return None
     return await run_turn(bot, perceived, attachment, signal=None, sleep=sleep)
+
+
+def _initiatives_on(bot, guild_id: int) -> bool:
+    """``initiative.enabled`` in the cached config (P2-10). No import, no I/O."""
+    try:
+        from modules.shades import cached_settings
+        cfg = cached_settings(bot, guild_id)
+    except Exception:  # noqa: BLE001
+        return False
+    init = (getattr(cfg, "model_extra", None) or {}).get("initiative") if cfg else None
+    return isinstance(init, dict) and init.get("enabled") is True
 
 
 async def on_reaction(bot, *, channel_id: int, message_id: int, user_id: int) -> bool:
@@ -137,6 +166,11 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             pending = await conv.take_pending(redis, key)
         except Exception:  # noqa: BLE001
             pending = []
+        if perceived.has_voice:
+            # P2-21: a voice message replying to the shade / in its conversation
+            # is transcribed on demand (labelled data), else marked "not heard".
+            from shades import voice
+            perceived = await voice.hear(bot, perceived, attachment, signal)
         busy = await conv.busy_state(redis, perceived.channel_id)
         decision = _decision(perceived, attachment, signal, pending, busy=busy.busy)
         # One trace per turn (P1-09): its id is the turn's correlation id, the
@@ -147,7 +181,7 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
         try:
             with tel.span(
                     "workflow", "turn", trace_id=decision["trace_id"], content=content,
-                    guild_id=perceived.guild_id, shade=MODDY.id,
+                    guild_id=perceived.guild_id, shade=shade_for(bot, perceived.guild_id).id,
                     wake=decision.get("wake"), addressed=attachment.addressed,
                     busy=busy.busy, pending=len(pending)) as root:
                 await _turn(bot, redis, perceived, attachment, pending, busy, decision)
@@ -190,6 +224,16 @@ async def _tier(llm, guild_id: int) -> Optional[int]:
     except Exception as exc:  # noqa: BLE001
         logger.debug("tier_state failed: %s", exc)
         return 3
+
+
+async def _own_key_paused(llm, guild_id: int) -> bool:
+    check = getattr(llm, "guild_key_paused", None)
+    if check is None:
+        return False
+    try:
+        return bool(await check(guild_id))
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def is_observed(guild_id: int) -> bool:
@@ -304,6 +348,16 @@ def _voice(key: str, language: str) -> str:
 
 
 async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict) -> None:
+    # 0. The watcher's per-server breaker / channel pause, the guardrails' pause
+    #    for a member whose conversation was stopped (P2-16): silence, no cost.
+    from shades import guardrails, watch
+    if await watch.tripped(redis, perceived.guild_id) or await watch.channel_paused(
+            redis, perceived.channel_id):
+        decision["outcome"] = "breaker"
+        return
+    if await guardrails.is_paused(redis, perceived.guild_id, perceived.author_id):
+        decision["outcome"] = "guard_paused"
+        return
     # 1. Local input checks: no model, no cost (normalisation, injection score).
     checked = await safety.check_input(bot, perceived)
     decision["input"] = {k: checked.details.get(k) for k in ("injection", "read_only", "flags")}
@@ -321,13 +375,23 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
                            signals=observed, excerpt=checked.text or "")
         return
     llm = _llm(bot)
+    if llm is not None and await _own_key_paused(llm, perceived.guild_id):
+        # P2-18: the server's key failed and it chose "pause": silence until a new key.
+        decision["outcome"] = "own_key_paused"
+        return
     tier = await _tier(llm, perceived.guild_id)
+    free_tier = tier
+    if tier is not None and tier > 1 and _credits_on():
+        # P2-19: credits the server bought may lift its degraded free tier
+        # (a hint for the gate; the turn reserves below or stays free).
+        from shades import credits
+        tier = await credits.paid_tier(redis, perceived.guild_id, tier) or tier
     ring = await perception.recent(redis, perceived.channel_id)
     bot_id = _bot_id(bot)
     with telemetry.get().span("task", "gate", tier=tier) as span:
         verdict = await gate.decide(llm=llm, redis=redis, perceived=perceived,
                                     attachment=attachment, ring=ring, tier=tier,
-                                    name=MODDY.name, bot_user_id=bot_id,
+                                    name=shade_for(bot, perceived.guild_id).name, bot_user_id=bot_id,
                                     correlation_id=decision.get("trace_id"))
         span.set(speak=verdict.speak, reason=verdict.reason, level=verdict.level,
                  used_llm=verdict.used_llm)
@@ -353,8 +417,70 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
     if not verdict.speak:
         decision["outcome"] = f"gate_{verdict.reason}"
         return
-    await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision, checked, observed)
+    # 3. Server quotas (P2-17, §5.4): one exchange reserved atomically, given back
+    #    when the turn does not answer. Only where the module is configured.
+    quota = await _reserve_quota(bot, redis, perceived)
+    if quota is not None:
+        decision["quota"] = quota.record()
+    paid, meter_token = None, None
+    try:
+        if tier != free_tier:
+            # P2-19: free first, then credits — reserve the turn's worst case.
+            from shades import credits
+            from gateway.clients.llm import CREDIT_METER
+            paid = await credits.reserve_turn(bot, redis, llm, perceived.guild_id, free_tier,
+                                              turn_id=decision.get("trace_id"))
+            if paid is None:
+                tier = free_tier   # back to the free behaviour, never a hard stop
+                if free_tier is not None and free_tier >= 5:
+                    decision["outcome"] = "gate_pause"
+                    return
+            else:
+                tier = paid.tier
+                decision["credits"] = paid.record()
+                meter_token = CREDIT_METER.set(paid.meter)
+        await _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
+                         verdict, decision, checked, observed, quota=quota)
+    finally:
+        if meter_token is not None:
+            from gateway.clients.llm import CREDIT_METER
+            CREDIT_METER.reset(meter_token)
+        if paid is not None:
+            from shades import credits
+            decision["credits"]["charged"] = await credits.settle(bot, redis, paid)
+        if quota is not None:
+            from shades import quotas
+            await quotas.settle(redis, quota, decision.get("outcome"))
+
+
+def _credits_on() -> bool:
+    """P2-19 switch, read without importing ``shades/credits.py`` (RAM)."""
+    import os
+
+    return os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (
+        "1", "true", "yes", "on")
+
+
+async def _reserve_quota(bot, redis, perceived):
+    """The turn's quota (``shades/quotas.py``, imported only for Shades servers)."""
+    try:
+        from modules.shades import cached_settings
+        cfg = cached_settings(bot, perceived.guild_id)
+    except Exception:  # noqa: BLE001
+        return None
+    if cfg is None:
+        return None
+    from shades import quotas
+    try:
+        guild = bot.get_guild(perceived.guild_id)
+        member = guild.get_member(perceived.author_id) if guild is not None and hasattr(
+            guild, "get_member") else None
+        return await quotas.reserve_turn(redis, quotas.from_config(cfg), guild, member,
+                                         perceived.author_id,
+                                         commanders=quotas.commanders_of(cfg))
+    except Exception as exc:  # noqa: BLE001 - a quota bug costs the quota, not the turn
+        logger.debug("quota reservation failed: %s", exc)
+        return None
 
 
 async def _send_notice(bot, perceived, kind: str) -> None:
@@ -397,7 +523,8 @@ async def _apply_abuse(bot, perceived, signals, turn_id, excerpt, verdicts) -> "
                                  signals=signals, turn_id=turn_id, excerpt=excerpt)
     if outcome.level:
         verdicts["attempt"] = {"level": outcome.level, "blocked_s": outcome.blocked_s,
-                               "escalate": outcome.escalate, "alerted": outcome.alerted}
+                               "escalate": outcome.escalate, "alerted": outcome.alerted,
+                               **({"coordinated": True} if outcome.coordinated else {})}
     return outcome
 
 
@@ -412,7 +539,11 @@ async def _refuse(bot, channel, me, perceived, language, blocked_now: bool) -> L
 
 
 async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
-                     verdict, decision: dict, checked=None, observed=None) -> None:
+                     verdict, decision: dict, checked=None, observed=None,
+                     initiative=None, quota=None) -> None:
+    """One full turn. ``initiative`` (``shades.initiative.Evaluation``, P2-10): nobody
+    asked — no requester, no write action but blocking, the current channel's
+    context only (no memory), no refusal / error phrase, no DM."""
     checked = checked or safety.SafetyVerdict(True, text=perceived.content)
     observed = observed or abuse.Signals()
     guild, channel = _channel(bot, perceived)
@@ -437,6 +568,9 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                              guild_id=perceived.guild_id,
                                              user_id=perceived.author_id, correlation_id=turn_id)
         span.set(allowed=request.allowed, reason=request.reason)
+    if not request.allowed and initiative is not None:
+        decision.update(outcome="initiative_refused", turn_id=turn_id, sent=[], text="")
+        return
     if not request.allowed:
         own_words = [c.text for c in current]
         language = await _language(bot, guild, own_words)
@@ -459,10 +593,66 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
               name=f"shades-turn-{turn_id}")
         return
 
+    if quota is not None and not quota.allowed:
+        # Limit reached (P2-17): one in-voice sentence, then silence — except a
+        # distress, a report or a privacy request, which always get a turn.
+        from shades import quotas
+        if not quotas.is_exception(request_text, distress=bool(request.details.get("distress"))):
+            sent_ids: List[int] = []
+            if await quotas.notice_due(redis, quota):
+                language = await _language(bot, guild, [c.text for c in current])
+                sent = await render.send(channel, [_voice(quotas.voice_key(quota), language)],
+                                         me=me, reply_to=perceived.message_id)
+                sent_ids = sent.sent_ids
+                from shades import watch
+                await watch.signal(bot, "cost", guild_id=perceived.guild_id,
+                                   user_id=perceived.author_id, channel_id=perceived.channel_id,
+                                   detail=quota.full or "")
+            decision.update(outcome="quota_notice" if sent_ids else "quota", turn_id=turn_id,
+                            sent=sent_ids, text="")
+            return
+        decision.setdefault("quota", {})["exception"] = True
+
+    # External guardrails on the request (P2-16, PLAN §8.9): observation mode
+    # records only; a failed configured detector restricts the turn.
+    from shades import guardrails
+    guard_in = guardrails.NONE
+    if initiative is None:
+        guard_in = await guardrails.on_input(bot, request_text, guild_id=perceived.guild_id,
+                                             user_id=perceived.author_id,
+                                             correlation_id=turn_id)
+    guard_record = {"input": guard_in.record()} if guard_in.verdict else {}
+    if guard_in.applied and guard_in.effect == "stop":
+        language = await _language(bot, guild, [c.text for c in current])
+        verdicts = {"gate": verdict.verdict(), "language": language, "guard": guard_record}
+        signals = _signals(checked, observed, request=request)
+        signals.guard_manipulation = True   # likely / repeated detection: serious (§8.9)
+        outcome = await _apply_abuse(bot, perceived, signals, turn_id, request_text, verdicts)
+        sent_ids = []
+        if not outcome.blocked_s:
+            sent = await render.send(channel, [_voice("stop", language)], me=me,
+                                     reply_to=perceived.message_id)
+            sent_ids = sent.sent_ids
+        else:
+            sent_ids = await _refuse(bot, channel, me, perceived, language, True)
+        decision.update(outcome="guard_stopped", turn_id=turn_id, sent=sent_ids, text="")
+        shade_metrics.turn(bot, perceived.guild_id, "guard_stopped", verdicts)
+        _watch(bot, perceived, verdicts)
+        spawn = getattr(bot, "spawn", None) or background.spawn
+        spawn(_record_turn(bot, perceived=perceived, conversation_id=attachment.conversation_id,
+                           chapter=chapter, turn_index=turn_index, outcome="guard_stopped",
+                           result=brain.TurnResult(outcome="refused"), prompt=None,
+                           verdicts=verdicts, sent_ids=sent_ids,
+                           participants=sorted(participants_of(conversation, perceived))),
+              name=f"shades-turn-{turn_id}")
+        return
+
     attempt_box: dict = {}
 
     async def _attempt_once(output=None, blocked=False) -> "abuse.Outcome":
         """Classify the requester's own turn once (``shades.block_user`` may ask early)."""
+        if initiative is not None:  # nobody asked: there is no requester's turn to classify
+            return abuse.Outcome(level=None)
         if "outcome" not in attempt_box:
             signals = _signals(checked, observed, request=request, output=output)
             signals.guard_manipulation = tooling_state.guard_manipulation
@@ -472,6 +662,12 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         return attempt_box["outcome"]
 
     tooling_state = native_actions.TurnState()
+    tooling_state.restricted = guard_in.restricted
+    tooling_state.report_signals = {
+        k: v for k, v in (("flagged", bool(request.details.get("flagged"))),
+                          ("distress", bool(request.details.get("distress"))),
+                          ("guard_attack", (guard_in.verdict or {}).get("attack")))
+        if v}
     typing = render.TypingIndicator(channel)
     typing.start()
     try:
@@ -499,21 +695,49 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             # Memory (PLAN §9, P2-06): the requester's notes and this server's /
             # channel's, scopes recomputed now, through the same confidentiality
             # filter (withheld notes never ask for a private answer).
-            memory_chunks = await _recall_memory(bot, guild, channel, perceived,
-                                                 request_text, budget.memory_tokens)
+            memory_chunks = [] if initiative is not None else await _recall_memory(
+                bot, guild, channel, perceived, request_text, budget.memory_tokens)
             if memory_chunks:
                 bundle.chunks = memory_chunks + bundle.chunks
                 bundle.tokens["memory"] = sum(context_mod.chunk_tokens(c.text)
                                               for c in memory_chunks)
             context_injection = safety.context_injection(bundle.chunks)
             read_only = checked.read_only or context_injection["read_only"]
+            # A guardrail detection (active) or a failed detector: no action.
+            if guard_in.restricted or (guard_in.applied and guard_in.effect == "mark"):
+                read_only = True
             notes = []
             if request.details.get("distress"):
                 notes.append(safety.DISTRESS_NOTE)
+                from shades.triggers import mark_serious   # P2-11: no canned replies now
+                await mark_serious(redis, perceived.channel_id)
+            if decision.get("trigger_note"):   # P2-11: data, never an instruction
+                from shades import triggers as triggers_mod
+                notes.append(triggers_mod.note_line(*decision["trigger_note"]))
+            if getattr(guild, "emojis", None):   # P2-14: the server's most used emojis
+                from shades import server_emojis
+                emoji_line = await server_emojis.note_for(bot, redis, guild, shade.policy)
+                if emoji_line:
+                    notes.append(emoji_line)
             if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
                 notes.append(abuse.WEARY_NOTE)
-            if conf.withheld:
+            if conf.withheld and initiative is None:
                 notes.append(prompt_mod.PRIVATE_NOTE)
+            if initiative is not None:
+                from shades import initiative as initiative_mod
+                # A scheduled wake-up (P2-12) carries its own code note.
+                notes.append(getattr(initiative, "note", None)
+                             or initiative_mod.note_for(initiative))
+            # Skills (P2-15): the server's index, "probably useful" and, for a
+            # critical situation, the common skill itself (never raises).
+            from shades import skills as skills_mod
+            turn_skills = await skills_mod.for_turn(
+                bot, redis, guild, channel, request_text,
+                distress=bool(request.details.get("distress")), correlation_id=turn_id)
+            notes.extend(turn_skills.notes)
+            if turn_skills.suggested or turn_skills.injected_name:
+                decision["skills"] = {"suggested": turn_skills.suggested,
+                                      "injected": turn_skills.injected_name}
             # Personality (P2-08): light mood (Redis, simple signals) and relation.
             mood_line, relation_line = await _mood_and_relation(
                 bot, redis, shade, guild, perceived, request_text, memory_chunks,
@@ -525,14 +749,17 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                 requester_id=perceived.author_id, requester_name=perceived.author_name,
                 current=current, bundle=bundle, ring=ring, long_request=long_request,
                 names=names, notes=notes, bot_user_id=bot_id, turn_index=turn_index,
-                mood_line=mood_line, relation_line=relation_line)
+                mood_line=mood_line, relation_line=relation_line,
+                guild_rules=rules_for(bot, perceived.guild_id),
+                skill_text=turn_skills.injected)
             built = prompt_mod.build(prompt_input)
             span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
                      read_only=read_only, language=language)
         tooling = _Tooling.build(bot, guild, channel, perceived, current=current,
                                  chunks=list(bundle.chunks) + current, read_only=read_only,
                                  request_text=request_text, turn_id=turn_id, language=language,
-                                 ring=ring, state=tooling_state)
+                                 ring=ring, state=tooling_state,
+                                 initiative=initiative is not None)
         tooling_state.record_attempt = _attempt_once
         turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
@@ -544,7 +771,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                                                   else []) if e.kind == "shade"][-3:],
             read_only=read_only,
             context_texts=[c.text for c in bundle.chunks] + [c.text for c in current]
-            + [m.content for m in ring], private_allowed=bool(conf.withheld),
+            + [m.content for m in ring],
+            private_allowed=bool(conf.withheld) and initiative is None,
             tools=tooling.tools)
         with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
             result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
@@ -552,9 +780,14 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     finally:
         await typing.stop()
 
+    if any(r.ok and str(r.action_id).startswith("moderation.") for r in tooling.results):
+        from shades.triggers import mark_serious   # a sanction: no canned replies (P2-11)
+        await mark_serious(redis, perceived.channel_id)
     verdicts = dict(result.verdicts)
     verdicts["gate"] = verdict.verdict()
     verdicts["language"] = language
+    if decision.get("skills"):   # P2-15: suggested / injected skills
+        verdicts["skills"] = decision["skills"]
     verdicts["input"] = {"injection": checked.details.get("injection"),
                          "hits": checked.details.get("injection_hits"),
                          "flags": checked.details.get("flags"), "read_only": read_only,
@@ -579,6 +812,24 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
         outcome = "refused"
         verdicts["refusal_sent"] = bool(await _refuse(bot, channel, me, perceived, language,
                                                       True))
+    if outcome in ("reply", "private") and result.text:
+        # External guardrails on the answer (P2-16): a leak of the prompt or a
+        # likely attack / dangerous category = the attack worked → nothing sent.
+        guard_out = await guardrails.on_output(
+            bot, result.text, guild_id=perceived.guild_id,
+            user_id=None if initiative is not None else perceived.author_id,
+            secret_texts=_secret_texts(built), context_texts=turn_input.context_texts,
+            language=language, correlation_id=turn_id)
+        if guard_out.verdict:
+            guard_record["output"] = guard_out.record()
+        if guard_out.applied and guard_out.effect == "succeeded":
+            outcome = "guard_blocked"
+            await _attack_succeeded(bot, perceived, checked, observed, request, turn_id,
+                                    request_text, verdicts, initiative)
+        elif guard_out.applied and guard_out.text:
+            result.text = guard_out.text
+    if guard_record:
+        verdicts["guard"] = guard_record
     if outcome == "reply":
         ring_now = await perception.recent(redis, perceived.channel_id)
         participants = set(conversation.participants) if conversation else {perceived.author_id}
@@ -598,12 +849,14 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                          lint_regenerated=bool((verdicts.get("lint") or {}).get("regenerated")))
             if not sent_ids:
                 outcome = "error"
+    elif outcome == "private" and initiative is not None:
+        outcome = "silence"
     elif outcome == "private":
         outcome = await _private_reply(
             bot, llm, guild, channel, me, perceived, full_chunks=full_chunks,
             prompt_input=prompt_input, turn_input=turn_input, current=current,
             language=language, verdicts=verdicts, tooling=tooling)
-    elif outcome == "blocked_output":
+    elif outcome == "blocked_output" and initiative is None:
         reason = (result.verdicts.get("output") or {}).get("reason")
         if reason != "moderation_unavailable":
             # A short refusal, never the text; the same request is refused from cache.
@@ -615,7 +868,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     elif outcome == "error":
         if result.error not in (None, "max_iterations"):
             shade_errors.provider_failure(bot, perceived.guild_id, result.error)
-        await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
+        if initiative is None:
+            await _error_phrase(redis, channel, me, perceived, attachment, language, verdicts)
     if outcome == "silence" and attachment.conversation_id:
         try:
             await conv.put_to_sleep(redis, channel_id=perceived.channel_id,
@@ -638,6 +892,7 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     decision["text"] = result.text if sent_ids else ""
     decision["read_only"] = read_only
     shade_metrics.turn(bot, perceived.guild_id, outcome, verdicts)
+    _watch(bot, perceived, verdicts)
     participants = sorted(participants_of(conversation, perceived)
                           | _authors(full_chunks, current))
     if tel.enabled:
@@ -647,8 +902,55 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
     spawn(_record_turn(bot, perceived=perceived, conversation_id=conversation_id,
                        chapter=chapter, turn_index=turn_index, outcome=outcome, result=result,
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
-                       participants=participants, actions=tooling.summary() or None),
+                       participants=participants, actions=tooling.summary() or None,
+                       kind=(getattr(initiative, "turn_kind", "initiative")
+                             if initiative is not None else "reply")),
           name=f"shades-turn-{turn_id}")
+
+
+def _watch(bot, perceived, verdicts: dict) -> None:
+    """Feed the watcher (P2-16) in the background: never delays a turn."""
+    from shades import watch
+
+    if not watch.turn_signals(verdicts):
+        return
+    spawn = getattr(bot, "spawn", None) or background.spawn
+    spawn(watch.observe_turn(bot, guild_id=perceived.guild_id, user_id=perceived.author_id,
+                             channel_id=perceived.channel_id, verdicts=dict(verdicts)),
+          name=f"shades-watch-{perceived.guild_id}")
+
+
+def _secret_texts(built) -> List[str]:
+    """What must never come out word for word: the stable system prefix."""
+    out = []
+    for message in getattr(built, "messages", None) or []:
+        role = getattr(message, "role", None) or (message.get("role") if isinstance(
+            message, dict) else None)
+        if role == "system":
+            content = getattr(message, "content", None) or (
+                message.get("content") if isinstance(message, dict) else "")
+            out.append(content if isinstance(content, str) else str(content))
+    return out
+
+
+async def _attack_succeeded(bot, perceived, checked, observed, request, turn_id, request_text,
+                            verdicts, initiative) -> None:
+    """The answer showed the attack worked (§8.9): severe level when the member
+    provoked it, and a report to the Moddy team with the turn's verdicts."""
+    from shades import reports
+
+    user_id = None if initiative is not None else perceived.author_id
+    if user_id is not None:
+        signals = _signals(checked, observed, request=request,
+                           output={"reason": "moderation", "level": "severe"})
+        await _apply_abuse(bot, perceived, signals, turn_id, request_text, verdicts)
+    await reports.submit(bot, guild_id=perceived.guild_id, user_id=user_id,
+                         category="attack_succeeded", source="guard",
+                         summary="the answer was withheld by the guardrails",
+                         excerpt=request_text,
+                         signals={"turn": turn_id, "guard": (verdicts.get("guard") or {}),
+                                  "attempt": (verdicts.get("attempt") or {}).get("level")},
+                         urgent=True)
 
 
 class _Tooling:
@@ -670,7 +972,7 @@ class _Tooling:
 
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
-              turn_id, language, ring, state) -> "_Tooling":
+              turn_id, language, ring, state, initiative: bool = False) -> "_Tooling":
         from actions.adapters import ai_tools
         from actions.spec import ActionContext, Actor
 
@@ -681,8 +983,12 @@ class _Tooling:
         state.locale = VOICE_LOCALES.get(language, "en-US")
         ctx = ActionContext(
             bot=bot, guild=guild, channel=channel,
-            actor=Actor(surface="shade", member=member, user_id=perceived.author_id),
-            via_shade=MODDY.id, request_text=request_text, turn_id=turn_id,
+            # An initiative (P2-10) has no requester: ``ctx.initiative`` is True
+            # and the Guard refuses every write not declared ``initiative=True``.
+            actor=(Actor(surface="shade", member=None, user_id=None) if initiative
+                   else Actor(surface="shade", member=member, user_id=perceived.author_id)),
+            via_shade=shade_for(bot, perceived.guild_id).id, request_text=request_text,
+            turn_id=turn_id,
             read_only=read_only, chunks=tuple(chunks),
             origin=lambda value: provenance.param_origin(value, chunks, perceived.author_id),
             extras={native_actions.TURN_STATE: state},
@@ -695,7 +1001,12 @@ class _Tooling:
                                               request_message_id=perceived.message_id),
             trace=lambda name: telemetry.get().span("task", name))
         tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text)
-        return cls(ctx, tools, channel=channel, member=member)
+        if state.restricted:   # P2-16: a guardrail is down — no search, no memory write
+            hidden = {ai_tools.tool_name(a) for a in RESTRICTED_ACTIONS}
+            tools = [t for t in tools if t.name not in hidden]
+        if initiative:
+            tools = _initiative_tools(tools)
+        return cls(ctx, tools, channel=channel, member=None if initiative else member)
 
     def private(self) -> "_Tooling":
         """Read-only tools for the DM turn: the writes already ran in the channel."""
@@ -722,6 +1033,9 @@ class _Tooling:
 
     async def _on_result(self, result) -> None:
         self.results.append(result)
+        state = native_actions.turn_state(self.ctx)
+        if state is not None and result.ok and result.action_id:   # P2-14: gif.send reads it
+            state.done[result.action_id] = result.done or True
         if result.manipulation:
             native_actions.turn_state(self.ctx).guard_manipulation = True
 
@@ -746,6 +1060,23 @@ class _Tooling:
         return [{"action": r.action_id, "status": r.status,
                  **({"reason": r.reason_code} if r.reason else {}),
                  **({"done": r.done} if r.done else {})} for r in self.results]
+
+
+#: Hidden in restricted mode (P2-16) on top of every write (read-only).
+RESTRICTED_ACTIONS = ("server.search_messages", "memory.remember", "memory.forget")
+
+#: The one write an initiative may offer (PLAN §8.4 d): blocking.
+INITIATIVE_WRITES = ("shades.block_user",)
+
+
+def _initiative_tools(tools: list) -> list:
+    """Read actions + blocking only (a pin is ``initiative=True`` but not offered)."""
+    from actions import registry
+    from actions.adapters import ai_tools
+
+    allowed = {ai_tools.tool_name(spec.id) for spec in registry.all_specs()
+               if not spec.writes or spec.id in INITIATIVE_WRITES}
+    return [t for t in tools if t.name in allowed]
 
 
 def _replied_text(ring, perceived) -> Optional[str]:
@@ -808,7 +1139,7 @@ async def _recall_memory(bot, guild, channel, perceived, request_text, max_token
     return await memory_store.recall(bot, guild=guild, channel=channel,
                                      requester_id=perceived.author_id,
                                      request_text=request_text, max_tokens=max_tokens,
-                                     shade_id=MODDY.id, local_filter=local)
+                                     shade_id=shade_for(bot, perceived.guild_id).id, local_filter=local)
 
 
 def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = False):
@@ -908,7 +1239,7 @@ async def _private_reply(bot, llm, guild, channel, me, perceived, *, full_chunks
             user, content=content,
             source=NotificationSource.service_guild("shades", perceived.guild_id,
                                                     author=ContentAuthor.MODDY),
-            variables={"answer": result.text, "shade": MODDY.name,
+            variables={"answer": result.text, "shade": shade_for(bot, perceived.guild_id).name,
                        "guild": getattr(guild, "name", "") or ""},
             allowed_mentions=render.allowed_mentions(), locale=locale)
         delivered, forbidden = bool(sent.delivered), bool(getattr(sent, "forbidden", False))
@@ -933,7 +1264,11 @@ def participants_of(conversation, perceived) -> set:
 async def _deliver(bot, redis, llm, channel, me, perceived, attachment, result, long_request,
                    ring_now, verdicts, turn_id):
     """Send the answer, then start / continue the conversation."""
-    parts = render.split_for_discord(result.text, long_request=long_request)
+    text = result.text
+    if ":" in text and getattr(getattr(channel, "guild", None), "emojis", None):
+        from shades import server_emojis   # P2-14: real tags, unusable ones removed
+        text = await server_emojis.fixed(bot, channel.guild, text)
+    parts = render.split_for_discord(text, long_request=long_request)
     reply_to = (perceived.message_id
                 if render.should_reply(ring_now, perceived, bot_user_id=_bot_id(bot)) else None)
     sent = await render.send(channel, parts, me=me, reply_to=reply_to)
@@ -995,7 +1330,7 @@ def _flag(outcome: str, verdicts: dict) -> Optional[str]:
 
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
                        result, prompt, verdicts, sent_ids, participants,
-                       actions=None) -> None:
+                       actions=None, kind: str = "reply") -> None:
     """Store the turn in ``shade_turns``; a failure is logged, never raised."""
     repo = getattr(getattr(bot, "db", None), "shades", None)
     if repo is None:
@@ -1005,11 +1340,13 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
         await repo.insert_turn(
             guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             conversation_id=conversation_id or f"none-{perceived.message_id}",
-            turn_index=turn_index, shade_id=MODDY.id, kind="reply", outcome=outcome,
+            turn_index=turn_index, shade_id=shade_for(bot, perceived.guild_id).id, kind=kind,
+            outcome=outcome,
             expires_at=datetime.now(timezone.utc) + timedelta(days=_retention_days()),
             chapter=chapter, requester_id=perceived.author_id, participants=participants,
             provider=totals["provider"], model=totals["model"], tier=totals["tier"],
-            prompt_version=prompt.version if prompt else prompt_mod.prompt_version(MODDY),
+            prompt_version=(prompt.version if prompt
+                            else prompt_mod.prompt_version(shade_for(bot, perceived.guild_id))),
             charter_version=prompt.charter_version if prompt else charter.version(),
             catalog_version=totals["catalog_version"], tokens_in=totals["tokens_in"],
             tokens_out=totals["tokens_out"], tokens_cached=totals["tokens_cached"],
@@ -1035,4 +1372,6 @@ def _decision(perceived, attachment, signal, pending, *, busy: bool) -> dict:
         "reason": attachment.reason, "wake": getattr(signal, "kind", None),
         "strength": getattr(signal, "strength", None), "pending": pending, "busy": busy,
         "at": time.time(),
+        **({"trigger_note": (signal.matched, signal.note, signal.note_author)}
+           if getattr(signal, "note", "") or getattr(signal, "kind", None) == "trigger" else {}),
     }

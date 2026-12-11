@@ -169,7 +169,7 @@ async def test_erasure_extension_point(fake_redis):
         privacy.ERASERS.pop("memory")
     assert seen == [ALICE] and result.extra["memory"] == {"notes": 3}
     # P1-09: the telemetry queue registers its own eraser (content of queued traces).
-    assert set(result.extra) <= {"memory", "telemetry"}
+    assert set(result.extra) <= {"memory", "telemetry", "archives"}  # P2-20 archives
 
 
 async def test_without_database(fake_redis):

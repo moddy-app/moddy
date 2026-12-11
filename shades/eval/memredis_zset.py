@@ -38,7 +38,25 @@ async def zremrangebyrank(self, key, start, stop):
     zset = self._zset(key)
     items = [m for _, m in sorted((s, m) for m, s in zset.items())]
     stop = len(items) + stop if stop < 0 else stop
+    if stop < 0:   # like Redis: a range ending before the first member removes nothing
+        return 0
     victims = items[start:stop + 1]
     for m in victims:
         zset.pop(m, None)
     return len(victims)
+
+
+async def zincrby(self, key, amount, member):
+    zset = self._zset(key)
+    zset[str(member)] = zset.get(str(member), 0.0) + float(amount)
+    return zset[str(member)]
+
+
+async def zrevrange(self, key, start, stop):
+    items = [m for _, m in sorted(((s, m) for m, s in self._zset(key).items()), reverse=True)]
+    stop = len(items) + stop if stop < 0 else stop
+    return items[start:stop + 1]
+
+
+async def zscore(self, key, member):
+    return self._zset(key).get(str(member))

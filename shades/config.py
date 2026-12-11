@@ -75,8 +75,14 @@ DEFAULT_BLOCK_PERMISSION = "moderate_members"
 MAX_CHANNELS_PER_LIST = 25
 MAX_COMMANDER_ROLES = 25
 
-#: Part 1 shades: Moddy only (PLAN §2.1).
+#: Built-in shades: Moddy only (PLAN §2.1).
 ALLOWED_SHADE_IDS = (MODDY_SHADE_ID,)
+
+
+def is_custom_shade_id(value: Any) -> bool:
+    """A custom shade (P2-09) is stored as the decimal text of its ``shades.id``."""
+    return (isinstance(value, str) and value.isdigit() and not value.startswith("0")
+            and len(value) <= 19)
 
 CHANNEL_LISTS = ("ignored", "blind", "confidential")
 
@@ -352,7 +358,9 @@ class ShadesConfig(BaseModel):
     def _shade(cls, value: Any) -> str:
         if value is None:
             return MODDY_SHADE_ID
-        if value not in ALLOWED_SHADE_IDS:
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+            value = str(value)
+        if value not in ALLOWED_SHADE_IDS and not is_custom_shade_id(value):
             raise _fail("invalid_shade")
         return value
 

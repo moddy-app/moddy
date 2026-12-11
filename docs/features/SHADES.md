@@ -74,6 +74,17 @@ call it by name, mention it or reply to it, and it answers like a member would
    sheet; presets (archivist, big sister, bartender, captain) are starting
    points for custom shades (P2-09). PLAN §3, schema in
    [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md) §4 bis.
+10. Custom shades (P2-09): on a premium server, a member with *Manage
+   Server* creates a shade from a preset (`/config` → Shades → *Server
+   shade*), edits its sheet and avatar, and deploys it on any server where
+   they have *Manage Server*. The bot then **is** that shade there: its name
+   and avatar (through `bot_customization`), its sheet, its names for the
+   wake-up. The server's own identity is stored and restored when the
+   module is paused or the shade removed. Every sheet, avatar and server
+   rule is checked (local heuristics, moderation, a bypass check,
+   SafeSearch), fail-closed; a refused one is never stored. Admins may add
+   stricter rules (only restrictions). PLAN §2, contract in
+   [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md) §4 ter.
 
 ## What a member can do
 
@@ -91,6 +102,8 @@ call it by name, mention it or reply to it, and it answers like a member would
   the same shade, every shade).
 - Admins: `/config` → Shades → Memory (server / channel notes on or off,
   the widest scope of notes born here, purges).
+- Admins: `/config` → Shades → *Server shade* (create, edit, deploy or
+  remove a custom shade, stricter rules, retry the identity).
 
 ## Operating it (P1-09)
 

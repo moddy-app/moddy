@@ -38,6 +38,8 @@ _EMOJI = re.compile(
     "\U0001F900-\U0001F9FF\U0001FA70-\U0001FAFF☀-⛿✀-➿]"
     "[️\U0001F3FB-\U0001F3FF]*"
 )
+#: Custom (server) emoji tags count in the same budget (PLAN §10.1, P2-14).
+_ANY_EMOJI = re.compile(r"<a?:[A-Za-z0-9_]{2,32}:\d{15,22}>|" + _EMOJI.pattern)
 _BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+", re.MULTILINE)
 _HEADING = re.compile(r"^\s*#{1,6}\s+", re.MULTILINE)
 _BOLD = re.compile(r"\*\*(.+?)\*\*|__(.+?)__")
@@ -269,7 +271,7 @@ def lint(text: str, language: str = "en", *, long_request: bool = False,
                 nonlocal seen_emojis
                 seen_emojis += 1
                 return m.group(0) if seen_emojis <= budget else ""
-            new = _EMOJI.sub(_emoji, seg)
+            new = _ANY_EMOJI.sub(_emoji, seg)
             if new != seg:
                 seg = re.sub(r"[ \t]{2,}", " ", new)
                 issues.append("emojis")

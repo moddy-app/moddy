@@ -41,6 +41,7 @@ from modules.bot_customization import (
     CustomizationError,
     color_to_hex,
     has_identity_access,
+    managing_shade,
     parse_hex_color,
     style_is_empty,
 )
@@ -50,7 +51,7 @@ from modules.configs._common import (
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    AT, BACK, BANNER, DELETE, EDIT, IMAGE, MODDY_SQUARE, NOTE, PREMIUM, STAR,
+    AT, BACK, BANNER, DELETE, EDIT, IMAGE, INFO, MODDY_SQUARE, NOTE, PREMIUM, STAR,
     UNDONE,
 )
 from utils.i18n import i18n, t
@@ -89,13 +90,16 @@ def _guild_asset_url(bot, guild_id: int, kind: str, asset_hash: str) -> Optional
 class BotIdentityModal(BaseModal):
     """Nickname + bio + avatar + banner upload, premium only."""
 
-    def __init__(self, bot, locale: str, config: Dict[str, Any]):
+    def __init__(self, bot, locale: str, config: Dict[str, Any], managed: bool = False):
         super().__init__(
             title=t('modules.bot_customization.identity.modal_title', locale=locale),
             timeout=None,
         )
         self.bot = bot
         self.locale = locale
+        # A custom shade owns the nickname and the avatar (Shades P2-09): the
+        # modal then only offers the bio and the banner.
+        self.managed = managed
 
         self.nickname_input = ui.TextInput(
             style=discord.TextStyle.short,
@@ -103,11 +107,13 @@ class BotIdentityModal(BaseModal):
             max_length=MAX_NICKNAME_LENGTH,
             required=False,
         )
-        self.add_item(ui.Label(
-            text=t('modules.bot_customization.identity.nickname_label', locale=locale),
-            description=t('modules.bot_customization.identity.nickname_description', locale=locale),
-            component=self.nickname_input,
-        ))
+        if not managed:
+            self.add_item(ui.Label(
+                text=t('modules.bot_customization.identity.nickname_label', locale=locale),
+                description=t('modules.bot_customization.identity.nickname_description',
+                              locale=locale),
+                component=self.nickname_input,
+            ))
 
         self.bio_input = ui.TextInput(
             style=discord.TextStyle.paragraph,
@@ -123,11 +129,13 @@ class BotIdentityModal(BaseModal):
         ))
 
         self.avatar_input = ui.FileUpload(min_values=0, max_values=1, required=False)
-        self.add_item(ui.Label(
-            text=t('modules.bot_customization.identity.avatar_label', locale=locale),
-            description=t('modules.bot_customization.identity.avatar_description', locale=locale),
-            component=self.avatar_input,
-        ))
+        if not managed:
+            self.add_item(ui.Label(
+                text=t('modules.bot_customization.identity.avatar_label', locale=locale),
+                description=t('modules.bot_customization.identity.avatar_description',
+                              locale=locale),
+                component=self.avatar_input,
+            ))
 
         self.banner_input = ui.FileUpload(min_values=0, max_values=1, required=False)
         self.add_item(ui.Label(
@@ -139,9 +147,9 @@ class BotIdentityModal(BaseModal):
     async def on_submit(self, interaction: discord.Interaction):
         await _submit_identity(
             interaction,
-            nickname=self.nickname_input.value,
+            nickname=None if self.managed else self.nickname_input.value,
             bio=self.bio_input.value,
-            avatars=list(self.avatar_input.values or []),
+            avatars=[] if self.managed else list(self.avatar_input.values or []),
             banners=list(self.banner_input.values or []),
         )
 
@@ -269,7 +277,7 @@ async def _read_attachment(attachment: discord.Attachment) -> tuple[bytes, str]:
     return data, content_type
 
 
-async def _submit_identity(interaction: discord.Interaction, *, nickname: str,
+async def _submit_identity(interaction: discord.Interaction, *, nickname: Optional[str],
                            bio: str, avatars: List[discord.Attachment],
                            banners: List[discord.Attachment]):
     if not await check_guild_perms(interaction):
@@ -292,6 +300,10 @@ async def _submit_identity(interaction: discord.Interaction, *, nickname: str,
     module = await _get_module(bot, interaction.guild_id)
 
     kwargs: Dict[str, Any] = {"nickname": nickname, "bio": bio}
+    # Re-checked at submit: a shade deployed meanwhile owns the nickname and avatar.
+    if nickname is None or await managing_shade(bot, interaction.guild_id):
+        kwargs.pop("nickname")
+        avatars = []
     try:
         # An empty upload keeps the current image — removing one is what the
         # Reset button is for.
@@ -389,13 +401,15 @@ class BotCustomizationConfigView(BaseView):
     def __init__(self, bot=None, guild_id: Optional[int] = None,
                  user_id: Optional[int] = None, locale: str = "en-US",
                  current_config: Optional[Dict[str, Any]] = None,
-                 is_premium: bool = False):
+                 is_premium: bool = False, managed_by: Optional[str] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
         self.user_id = user_id
         self.locale = locale
         self.is_premium = is_premium
+        #: Name of the custom shade owning the nickname + avatar (Shades P2-09).
+        self.managed_by = managed_by
 
         self.state = config_state(current_config)
         config = BotCustomizationModule(bot, guild_id).get_default_config()
@@ -412,7 +426,8 @@ class BotCustomizationConfigView(BaseView):
         """Async factory — identity-access state and config must be read before render."""
         config = await bot.module_manager.get_module_config(guild_id, MODULE_ID)
         premium = await has_identity_access(bot, guild_id)
-        return cls(bot, guild_id, user_id, locale, config, premium)
+        managed_by = await managing_shade(bot, guild_id)
+        return cls(bot, guild_id, user_id, locale, config, premium, managed_by)
 
     # ----------------------------------------------------------------- #
     # Rendering
@@ -474,6 +489,12 @@ class BotCustomizationConfigView(BaseView):
         if banner_url:
             container.add_item(ui.MediaGallery(
                 discord.MediaGalleryItem(media=banner_url),
+            ))
+
+        if self.managed_by:
+            container.add_item(ui.TextDisplay(
+                f"-# {INFO} " + t('modules.bot_customization.identity.managed_by_shade',
+                                  locale=self.locale, shade=f"`{self.managed_by}`")
             ))
 
         # The attribution line is not negotiable — say so here, since the modal
@@ -615,12 +636,13 @@ class BotCustomizationConfigView(BaseView):
         # access flag and the stored identity together, under a time bound.
         async def _load():
             return (await has_identity_access(bot, interaction.guild_id),
-                    await bot.module_manager.get_module_config(interaction.guild_id, MODULE_ID) or {})
+                    await bot.module_manager.get_module_config(interaction.guild_id, MODULE_ID) or {},
+                    bool(await managing_shade(bot, interaction.guild_id)))
 
         ok, loaded = await load_before_modal(interaction, _load())
         if not ok:
             return
-        has_access, config = loaded
+        has_access, config, managed = loaded
 
         if not has_access:
             await say(
@@ -632,7 +654,7 @@ class BotCustomizationConfigView(BaseView):
             )
             return
 
-        await interaction.response.send_modal(BotIdentityModal(bot, locale, config))
+        await interaction.response.send_modal(BotIdentityModal(bot, locale, config, managed))
 
     async def on_edit_style(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
@@ -669,8 +691,11 @@ class BotCustomizationConfigView(BaseView):
 
         kwargs: Dict[str, Any] = {}
         if identity:
-            kwargs.update({"nickname": None, "bio": None,
-                           "avatar": None, "banner": None})
+            kwargs.update({"bio": None, "banner": None})
+            # The nickname and avatar of a custom shade are reset only by the
+            # shade leaving (Shades P2-09).
+            if not await managing_shade(bot, interaction.guild_id):
+                kwargs.update({"nickname": None, "avatar": None})
         if style:
             kwargs["style"] = None
 
