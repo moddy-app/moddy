@@ -451,6 +451,14 @@ was easier not to" is not one.
   with the other Shades buttons (`utils/shades_views.DYNAMIC_ITEMS`,
   `bot.add_dynamic_items(...)`). The run is re-read from `action_runs` on
   every click, so the carrier has nothing to rebuild.
+- **`utils/shades_debug_views.py::carrier`** (temporary) — the plain
+  `ui.View` holding the team **Debug** button under a shade's message. A
+  shade speaks in plain text (CLAUDE.md rule 1 exception) and a plain
+  message cannot carry the `IS_COMPONENTS_V2` flag, so the carrier cannot be
+  a `BaseView`. Its only child is `DebugButton`, a persistent `DynamicItem`
+  (`template=r"moddy:shades:debug:(?P<id>[0-9a-zA-Z]{6,40})"`) registered by
+  `ShadesDebugPersistence`; the turn is re-read from Redis and the team
+  re-checked on every click, so the carrier has nothing to rebuild.
 - **`modules/starboard.py::_StarboardCardView`** — the view itself is a
   plain, non-`BaseView` container for two children: a `ButtonStyle.link`
   jump button (nothing to register — "zero interactive children" case

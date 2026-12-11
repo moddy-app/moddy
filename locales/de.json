@@ -8076,6 +8076,16 @@
     "provider_refused": {
       "title": "Ich erreiche meine KI nicht",
       "body": "Der KI-Anbieter verweigert Moddy gerade den Zugriff (Schlüssel oder Berechtigung). Ich kann nicht antworten, bis das behoben ist. Das Moddy-Team wurde benachrichtigt."
+    },
+    "debug": {
+      "button": "Debug",
+      "title": "Shades — Debug des Zugs",
+      "no_answer": "{name} hat nicht geantwortet · {outcome}",
+      "not_team": "Dieser Button ist nur für das Moddy-Team.",
+      "expired": "Die Daten dieses Zugs sind abgelaufen (3 Tage gespeichert) oder konnten nicht gespeichert werden.",
+      "body": "Ergebnis {outcome} · Zug {id}\n{why}\nSchick die `.md`-Datei (und die `.json`, falls gefragt) an die Person, die debuggt.",
+      "problems": "Nicht lesbar: {items}.",
+      "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur im Moddy-Team teilen."
     }
   },
   "actions": {

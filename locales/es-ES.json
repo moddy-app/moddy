@@ -8076,6 +8076,16 @@
     "provider_refused": {
       "title": "No consigo conectar con mi IA",
       "body": "El proveedor de IA rechaza el acceso de Moddy por ahora (clave o permiso). No puedo responder hasta que se solucione. El equipo de Moddy ha sido avisado."
+    },
+    "debug": {
+      "button": "Debug",
+      "title": "Shades — depuración del turno",
+      "no_answer": "{name} no respondió · {outcome}",
+      "not_team": "Este botón es solo para el equipo de Moddy.",
+      "expired": "Los datos de este turno caducaron (se guardan 3 días) o no se pudieron guardar.",
+      "body": "Resultado {outcome} · turno {id}\n{why}\nEnvía el archivo `.md` (y el `.json` si te lo piden) a quien depure.",
+      "problems": "No se pudo leer: {items}.",
+      "footer": "Contiene mensajes de miembros y el prompt completo: mantenlo dentro del equipo de Moddy."
     }
   },
   "actions": {

@@ -8076,6 +8076,16 @@
     "provider_refused": {
       "title": "Não consigo acessar minha IA",
       "body": "O provedor de IA está recusando o acesso do Moddy no momento (chave ou permissão). Não consigo responder até que isso seja resolvido. A equipe do Moddy foi avisada."
+    },
+    "debug": {
+      "button": "Debug",
+      "title": "Shades — depuração do turno",
+      "no_answer": "{name} não respondeu · {outcome}",
+      "not_team": "Este botão é só para a equipe do Moddy.",
+      "expired": "Os dados deste turno expiraram (guardados por 3 dias) ou não puderam ser salvos.",
+      "body": "Resultado {outcome} · turno {id}\n{why}\nEnvie o arquivo `.md` (e o `.json` se pedirem) para quem for depurar.",
+      "problems": "Não foi possível ler: {items}.",
+      "footer": "Contém mensagens de membros e o prompt completo: mantenha dentro da equipe do Moddy."
     }
   },
   "actions": {

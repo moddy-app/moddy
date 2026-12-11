@@ -177,85 +177,167 @@ def _prompt_message(m: Mapping[str, Any]) -> List[str]:
     return lines
 
 
-def to_markdown(export: Mapping[str, Any]) -> str:
-    """Readable version: what happened in each turn, then the prompt."""
-    meta = export.get("meta") or {}
-    out = [f"# Shades debug export — #{meta.get('channel_name') or meta.get('channel_id')}",
-           ""]
+def _turn_markdown(turn: Mapping[str, Any]) -> List[str]:
+    out: List[str] = []
+    out.append("")
+    usage = turn.get("usage") or {}
+    out.append(f"### Turn {turn.get('turn_id')} — `{turn.get('outcome')}` "
+               f"({turn.get('kind')}) · `{turn.get('at')}`")
+    out.append(f"- requester `{turn.get('requester_id')}` · conversation "
+               f"`{turn.get('conversation_id')}` · index `{turn.get('turn_index')}`")
+    out.append(f"- `{turn.get('provider')}:{turn.get('model')}` · tier `{turn.get('tier')}`"
+               f" · in `{usage.get('tokens_in')}` (cached `{usage.get('tokens_cached')}`)"
+               f" · out `{usage.get('tokens_out')}` · {_usd(usage.get('cost_micros'))}"
+               f" · `{usage.get('latency_ms')} ms`")
+    if turn.get("flagged"):
+        out.append(f"- **flagged**: `{turn.get('flag_reason')}`")
+    if turn.get("error") or turn.get("error_kind"):
+        out.append(f"- **error**: `{turn.get('error')}` `{turn.get('error_kind') or ''}` "
+                   f"{turn.get('error_detail') or ''}".rstrip())
+    out.append("")
+    out.append("**Sent:**")
+    out.append(_fence(turn.get("sent_text") or "(nothing)"))
+    out.append("**Verdicts:**")
+    out.append(_fence(json.dumps(turn.get("verdicts") or {}, ensure_ascii=False, indent=1,
+                                 default=str)))
+    if turn.get("actions"):
+        out.append("**Actions:**")
+        out.append(_fence(json.dumps(turn.get("actions"), ensure_ascii=False, indent=1,
+                                     default=str)))
+    calls = turn.get("model_calls") or []
+    out.append(f"**Model calls ({len(calls)}):**")
+    for i, call in enumerate(calls, 1):
+        tools = ", ".join(f"{c.get('name')}({json.dumps(c.get('arguments'), ensure_ascii=False)})"
+                          for c in call.get("tool_calls") or [])
+        head = (f"{i}. finish `{call.get('finish_reason')}` · `{call.get('model')}`"
+                f" · thought blocks `{call.get('thought_blocks', 0)}`"
+                f" · out `{call.get('tokens_out')}`")
+        out.append(head + (f" · tools: {tools}" if tools else ""))
+        if (call.get("text") or "").strip():
+            out.append(_fence(_cut(call.get("text"), MESSAGE_PREVIEW)))
+    prompt_messages = (turn.get("prompt") or {}).get("messages") or []
+    out.append("")
+    out.append(f"<details><summary>Prompt sent to the model ({len(prompt_messages)} messages; "
+               f"system text cut at {SYSTEM_PREVIEW} chars, full in the JSON)</summary>")
+    out.append("")
+    for m in prompt_messages:
+        out.extend(_prompt_message(m))
+    out.append("")
+    out.append("</details>")
+    return out
+
+
+def _meta_lines(meta: Mapping[str, Any]) -> List[str]:
+    out = []
     for key in ("guild_name", "guild_id", "channel_id", "generated_at", "generated_by",
                 "commit", "catalog_version", "guard_mode", "shade", "module_state"):
         if meta.get(key) not in (None, ""):
             out.append(f"- **{key}**: `{meta.get(key)}`")
-    for key in ("reasoning", "settings"):
+    for key in ("models", "reasoning", "settings"):
         if meta.get(key):
             out.append(f"- **{key}**: `{json.dumps(meta[key], ensure_ascii=False)}`")
     out.append("")
+    return out
 
-    messages = export.get("channel_messages") or []
-    out.append(f"## Channel messages ({len(messages)}, oldest first)")
-    out.append("")
+
+def _message_lines(messages: Sequence[Mapping[str, Any]], *, mark: Any = None) -> List[str]:
+    out = [f"## Channel messages ({len(messages)}, oldest first)", ""]
     for m in messages:
         flags = " ".join(f"[{a}]" for a in m.get("attachments") or [])
         reply = f" ↩{m['reply_to_id']}" if m.get("reply_to_id") else ""
+        here = " **← this call**" if mark is not None and m.get("message_id") == mark else ""
         out.append(f"- `{m.get('at')}` **{m.get('author')}** (`{m.get('author_id')}`)"
-                   f"{reply}: {(m.get('content') or '').replace(chr(10), ' ⏎ ')} {flags}".rstrip())
+                   f"{reply}: {(m.get('content') or '').replace(chr(10), ' ⏎ ')} {flags}".rstrip()
+                   + here)
     out.append("")
+    return out
 
-    turns = export.get("turns") or []
-    out.append(f"## Turns ({len(turns)}, oldest first)")
-    for turn in turns:
-        out.append("")
-        usage = turn.get("usage") or {}
-        out.append(f"### Turn {turn.get('turn_id')} — `{turn.get('outcome')}` "
-                   f"({turn.get('kind')}) · `{turn.get('at')}`")
-        out.append(f"- requester `{turn.get('requester_id')}` · conversation "
-                   f"`{turn.get('conversation_id')}` · index `{turn.get('turn_index')}`")
-        out.append(f"- `{turn.get('provider')}:{turn.get('model')}` · tier `{turn.get('tier')}`"
-                   f" · in `{usage.get('tokens_in')}` (cached `{usage.get('tokens_cached')}`)"
-                   f" · out `{usage.get('tokens_out')}` · {_usd(usage.get('cost_micros'))}"
-                   f" · `{usage.get('latency_ms')} ms`")
-        if turn.get("flagged"):
-            out.append(f"- **flagged**: `{turn.get('flag_reason')}`")
-        if turn.get("error") or turn.get("error_kind"):
-            out.append(f"- **error**: `{turn.get('error')}` `{turn.get('error_kind') or ''}` "
-                       f"{turn.get('error_detail') or ''}".rstrip())
-        out.append("")
-        out.append("**Sent:**")
-        out.append(_fence(turn.get("sent_text") or "(nothing)"))
-        out.append("**Verdicts:**")
-        out.append(_fence(json.dumps(turn.get("verdicts") or {}, ensure_ascii=False, indent=1,
-                                     default=str)))
-        if turn.get("actions"):
-            out.append("**Actions:**")
-            out.append(_fence(json.dumps(turn.get("actions"), ensure_ascii=False, indent=1,
-                                         default=str)))
-        calls = turn.get("model_calls") or []
-        out.append(f"**Model calls ({len(calls)}):**")
-        for i, call in enumerate(calls, 1):
-            tools = ", ".join(f"{c.get('name')}({json.dumps(c.get('arguments'), ensure_ascii=False)})"
-                              for c in call.get("tool_calls") or [])
-            head = (f"{i}. finish `{call.get('finish_reason')}` · `{call.get('model')}`"
-                    f" · thought blocks `{call.get('thought_blocks', 0)}`"
-                    f" · out `{call.get('tokens_out')}`")
-            out.append(head + (f" · tools: {tools}" if tools else ""))
-            if (call.get("text") or "").strip():
-                out.append(_fence(_cut(call.get("text"), MESSAGE_PREVIEW)))
-        prompt_messages = (turn.get("prompt") or {}).get("messages") or []
-        out.append("")
-        out.append(f"<details><summary>Prompt sent to the model ({len(prompt_messages)} messages; "
-                   f"system text cut at {SYSTEM_PREVIEW} chars, full in the JSON)</summary>")
-        out.append("")
-        for m in prompt_messages:
-            out.extend(_prompt_message(m))
-        out.append("")
-        out.append("</details>")
 
-    convs = export.get("conversations") or []
-    out.append("")
-    out.append(f"## Live conversations ({len(convs)})")
+def _conversation_lines(convs: Sequence[Mapping[str, Any]]) -> List[str]:
+    out = ["", f"## Live conversations ({len(convs)})"]
     for c in convs:
         out.append(f"- `{c.get('id')}` · chapter `{c.get('chapter')}` · turns "
                    f"`{c.get('turn_count')}` · asleep `{c.get('asleep_at')}` · silenced "
                    f"`{c.get('silenced')}` · summary: {c.get('summary') or '-'}")
     out.append("")
+    return out
+
+
+def to_markdown(export: Mapping[str, Any]) -> str:
+    """Readable version: what happened in each turn, then the prompt."""
+    meta = export.get("meta") or {}
+    out = [f"# Shades debug export — #{meta.get('channel_name') or meta.get('channel_id')}",
+           ""]
+    out.extend(_meta_lines(meta))
+    out.extend(_message_lines(export.get("channel_messages") or []))
+    turns = export.get("turns") or []
+    out.append(f"## Turns ({len(turns)}, oldest first)")
+    for turn in turns:
+        out.extend(_turn_markdown(turn))
+    out.extend(_conversation_lines(export.get("conversations") or []))
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- #
+# One turn (the team Debug button under a shade message)
+# --------------------------------------------------------------------------- #
+
+def build_single(*, debug_id: str, meta: Mapping[str, Any], snapshot: Mapping[str, Any],
+                 live: Mapping[str, Any], turn: Optional[Mapping[str, Any]] = None,
+                 ring: Sequence[Any] = (), conversations: Sequence[Any] = ()) -> Dict[str, Any]:
+    """One turn, everything known about it (JSON-ready)."""
+    from shades import debug_button
+
+    outcome = snapshot.get("outcome")
+    return {
+        "format": FORMAT,
+        "debug_id": debug_id,
+        "outcome": outcome,
+        "why": debug_button.explain(outcome),
+        "meta": dict(meta),
+        # The decision as the turn ended: wake, attachment, gate, input checks,
+        # tier, quota, credits, timings, messages sent.
+        "decision": dict(snapshot),
+        # The switches that silence a shade, read at the click.
+        "live_state": dict(live),
+        "turn": turn_entry(turn) if turn else None,
+        "channel_messages": [message_entry(m) for m in reversed(list(ring))],
+        "conversations": [conversation_entry(c) for c in conversations],
+    }
+
+
+def single_to_markdown(report: Mapping[str, Any]) -> str:
+    meta = report.get("meta") or {}
+    decision = report.get("decision") or {}
+    out = [f"# Shades debug — `{report.get('outcome')}` · "
+           f"#{meta.get('channel_name') or meta.get('channel_id')}", "",
+           f"> {report.get('why')}", ""]
+    for key in ("debug_id", "message_id", "author_id", "wake", "strength", "addressed",
+                "reason", "conversation_id", "tier", "language", "duration_ms", "sent",
+                "filtered"):
+        value = report.get(key) if key == "debug_id" else decision.get(key)
+        if value not in (None, "", []):
+            out.append(f"- **{key}**: `{value}`")
+    if decision.get("excerpt"):
+        out.append(f"- **message**: {decision['excerpt']}")
+    out.append("")
+    out.append("## Decision (as the turn ended)")
+    out.append(_fence(json.dumps(decision, ensure_ascii=False, indent=1, default=str)))
+    out.append("## Live state (at the click)")
+    out.append(_fence(json.dumps(report.get("live_state") or {}, ensure_ascii=False, indent=1,
+                                 default=str)))
+    out.append("## Context")
+    out.extend(_meta_lines(meta))
+    turn = report.get("turn")
+    if turn:
+        out.append("## Recorded turn")
+        out.extend(_turn_markdown(turn))
+        out.append("")
+    else:
+        out.append("_No recorded turn: the turn stopped before the model answered "
+                   "(or the record is not written yet / failed)._")
+        out.append("")
+    out.extend(_message_lines(report.get("channel_messages") or [],
+                              mark=decision.get("message_id")))
+    out.extend(_conversation_lines(report.get("conversations") or []))
     return "\n".join(out)

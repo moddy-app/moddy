@@ -8162,6 +8162,16 @@
     "provider_refused": {
       "title": "I can't reach my AI",
       "body": "The AI provider is refusing Moddy's access right now (key or permission). I can't answer until it is fixed. The Moddy team has been notified."
+    },
+    "debug": {
+      "button": "Debug",
+      "title": "Shades — turn debug",
+      "no_answer": "{name} did not answer · {outcome}",
+      "not_team": "This button is for the Moddy team only.",
+      "expired": "This turn's details expired (kept 3 days) or could not be stored.",
+      "body": "Outcome {outcome} · turn {id}\n{why}\nSend the `.md` file (and the `.json` if asked) to whoever debugs.",
+      "problems": "Could not read: {items}.",
+      "footer": "Contains members' messages and the full prompt: keep it within the Moddy team."
     }
   },
   "actions": {

@@ -28,3 +28,10 @@ def fake_redis():
 @pytest.fixture
 def broken_redis():
     return BrokenRedis()
+
+
+@pytest.fixture(autouse=True)
+def _no_debug_button(monkeypatch):
+    """The temporary team Debug button (shades/debug_button.py) is off in the
+    tests: they count the messages a turn sends. Its own tests turn it on."""
+    monkeypatch.setenv("SHADES_DEBUG_BUTTON", "0")

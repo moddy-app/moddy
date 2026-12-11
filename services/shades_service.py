@@ -40,7 +40,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
-from shades import charter, delegation, native_actions, provenance, retention, telemetry
+from shades import charter, debug_button, delegation, native_actions, provenance, retention
+from shades import telemetry
 from shades import errors as shade_errors
 from shades import metrics as shade_metrics
 from shades import context as context_mod
@@ -177,6 +178,8 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
         # One trace per turn (P1-09): its id is the turn's correlation id, the
         # one every LLM call and every action run of this turn carries.
         decision["trace_id"] = uuid.uuid4().hex
+        # Temporary team Debug button (shades/debug_button.py): bound to the turn.
+        debug_token = debug_button.bind(decision["trace_id"])
         tel = telemetry.get()
         content = tel.enabled and await _content_allowed(bot, tel, perceived)
         try:
@@ -193,8 +196,35 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             shade_errors.report(bot, "crash", perceived.guild_id,
                                 channel_id=perceived.channel_id, error=type(exc).__name__,
                                 trace=decision.get("trace_id"))
+        finally:
+            trace = debug_button.current() if debug_token is not None else None
+            debug_button.unbind(debug_token)
+        if trace is not None:
+            await _debug_finish(bot, redis, perceived, decision, trace,
+                                card=debug_button.called(signal, attachment))
         logger.debug("shades turn: %s", decision)
         return decision
+
+
+async def _debug_finish(bot, redis, perceived, decision: dict, trace, *, card: bool) -> None:
+    """Store the turn's decision for the Debug button; the "no answer" card when
+    the shade was called and nothing reached the channel. Never raises."""
+    try:
+        snapshot = dict(decision)
+        snapshot["duration_ms"] = int((time.time() - trace.started) * 1000)
+        snapshot["sent"] = sorted(set(decision.get("sent") or []) | set(trace.sent))
+        snapshot["author_name"] = getattr(perceived, "author_name", None)
+        snapshot["excerpt"] = (perceived.content or "")[:debug_button.EXCERPT]
+        await debug_button.save(redis, trace.id, snapshot)
+        if card and debug_button.wants_card(decision, trace):
+            from utils.shades_debug_views import post_no_answer
+
+            _guild, channel = _channel(bot, perceived)
+            decision["debug_card"] = await post_no_answer(
+                bot, channel, debug_id=trace.id, outcome=str(decision.get("outcome")),
+                reply_to=perceived.message_id, name=shade_for(bot, perceived.guild_id).name)
+    except Exception as exc:  # noqa: BLE001 - debug only
+        logger.debug("shades debug finish failed: %s", exc)
 
 
 # --------------------------------------------------------------------------- #
@@ -364,9 +394,11 @@ async def _language(bot, guild, texts, policy=None, *, channel_texts=(), ignore=
         fallback = await guild_locale(bot, guild)
     except Exception:  # noqa: BLE001
         fallback = None
-    return prompt_mod.pick_language(
+    language = prompt_mod.pick_language(
         detected, fallback, preferred=getattr(policy, "preferred_language", None),
         follow=getattr(policy, "follow_language", True))
+    debug_button.set_locale(VOICE_LOCALES.get(language))   # the Debug button's label
+    return language
 
 
 def _voice(key: str, language: str) -> str:
@@ -599,6 +631,24 @@ async def _refuse(bot, channel, me, perceived, language, blocked_now: bool) -> L
 async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
                      verdict, decision: dict, checked=None, observed=None,
                      initiative=None, quota=None) -> None:
+    """:func:`_full_turn_body`, with the Debug button bound when no call bound it
+    (initiatives, wake-ups, event subscriptions: no "no answer" card there)."""
+    decision.setdefault("trace_id", uuid.uuid4().hex)
+    token = debug_button.bind(decision["trace_id"])
+    trace = debug_button.current() if token is not None else None
+    try:
+        await _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy, ring,
+                              tier, verdict, decision, checked, observed,
+                              initiative=initiative, quota=quota)
+    finally:
+        debug_button.unbind(token)
+        if trace is not None:
+            await _debug_finish(bot, redis, perceived, decision, trace, card=False)
+
+
+async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy, ring, tier,
+                          verdict, decision: dict, checked=None, observed=None,
+                          initiative=None, quota=None) -> None:
     """One full turn. ``initiative`` (``shades.initiative.Evaluation``, P2-10): nobody
     asked — no requester, no write action but blocking, the current channel's
     context only (no memory), no refusal / error phrase, no DM."""
@@ -647,7 +697,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                            chapter=chapter, turn_index=turn_index, outcome="refused",
                            result=brain.TurnResult(outcome="refused"), prompt=None,
                            verdicts=verdicts, sent_ids=sent_ids,
-                           participants=sorted(participants_of(conversation, perceived))),
+                           participants=sorted(participants_of(conversation, perceived)),
+                           trace_id=turn_id),
               name=f"shades-turn-{turn_id}")
         return
 
@@ -701,7 +752,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                            chapter=chapter, turn_index=turn_index, outcome="guard_stopped",
                            result=brain.TurnResult(outcome="refused"), prompt=None,
                            verdicts=verdicts, sent_ids=sent_ids,
-                           participants=sorted(participants_of(conversation, perceived))),
+                           participants=sorted(participants_of(conversation, perceived)),
+                           trace_id=turn_id),
               name=f"shades-turn-{turn_id}")
         return
 
@@ -979,7 +1031,8 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                        prompt=built, verdicts=verdicts, sent_ids=sent_ids,
                        participants=participants, actions=tooling.summary() or None,
                        kind=(getattr(initiative, "turn_kind", "initiative")
-                             if initiative is not None else "reply")),
+                             if initiative is not None else "reply"),
+                       trace_id=turn_id),
           name=f"shades-turn-{turn_id}")
 
 
@@ -1459,14 +1512,14 @@ def _response_debug(resp) -> dict:
 
 async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, outcome,
                        result, prompt, verdicts, sent_ids, participants,
-                       actions=None, kind: str = "reply") -> None:
+                       actions=None, kind: str = "reply", trace_id: Optional[str] = None) -> None:
     """Store the turn in ``shade_turns``; a failure is logged, never raised."""
     repo = getattr(getattr(bot, "db", None), "shades", None)
     if repo is None:
         return
     totals = result.totals()
     try:
-        await repo.insert_turn(
+        row_id = await repo.insert_turn(
             guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             conversation_id=conversation_id or f"none-{perceived.message_id}",
             turn_index=turn_index, shade_id=shade_for(bot, perceived.guild_id).id, kind=kind,
@@ -1497,6 +1550,9 @@ async def _record_turn(bot, *, perceived, conversation_id, chapter, turn_index, 
             flag_reason=_flag(outcome, verdicts))
     except Exception as exc:  # noqa: BLE001
         logger.warning("Shades turn record failed (%s): %s", perceived.channel_id, exc)
+        return
+    if trace_id and debug_button.enabled():
+        await debug_button.link_turn(getattr(bot, "redis", None), trace_id, row_id)
 
 
 def _decision(perceived, attachment, signal, pending, *, busy: bool) -> dict:

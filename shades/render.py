@@ -290,8 +290,16 @@ async def send(channel, parts: Sequence[str], *, me, reply_to: Optional[int] = N
         logger.debug("Shades cannot speak in %s: missing %s", getattr(channel, "id", "?"), missing)
         return SendResult(status="missing_permissions", missing=missing)
     result = SendResult()
+    from shades import debug_button
+
+    trace = debug_button.current()
     for index, part in enumerate(parts):
         kwargs = dict(content=part, allowed_mentions=allowed_mentions(), suppress_embeds=True)
+        if trace is not None and index == len(parts) - 1:
+            # Temporary team Debug button under the turn's last message.
+            carrier = _debug_carrier(trace)
+            if carrier is not None:
+                kwargs["view"] = carrier
         if index == 0 and reply_to is not None:
             kwargs["reference"] = discord.MessageReference(
                 message_id=reply_to, channel_id=channel.id,
@@ -315,6 +323,18 @@ async def send(channel, parts: Sequence[str], *, me, reply_to: Optional[int] = N
             result.status = "http_error"
             break
         result.sent_ids.append(message.id)
+        if trace is not None:
+            debug_button.note_sent(message.id)
     if result.status != "sent" and result.sent_ids:
         result.status = "partial"
     return result
+
+
+def _debug_carrier(trace):
+    """The plain view holding the Debug button (``utils/shades_debug_views.py``)."""
+    try:
+        from utils.shades_debug_views import carrier
+        return carrier(trace.id, locale=trace.locale)
+    except Exception as exc:  # noqa: BLE001 - never stop a message for a debug button
+        logger.debug("debug button unavailable: %s", exc)
+        return None

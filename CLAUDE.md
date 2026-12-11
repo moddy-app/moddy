@@ -250,7 +250,10 @@ moddy/
 │   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
 │   ├── leak.py                #   Reasoning / instruction leaks in an answer (local): check, salvage, regen note
-│   ├── debug_export.py        #   /dev shades export: a channel's turns → readable .md + complete .json (pure)
+│   ├── debug_export.py        #   /dev shades export: a channel's turns → readable .md + complete .json (pure);
+│   │                          #   build_single / single_to_markdown: one turn (the Debug button)
+│   ├── debug_button.py        #   TEMPORARY team Debug button: turn trace bound in a ContextVar (render.send hangs
+│   │                          #   the button), decision in Redis 3 days, outcome explanations; SHADES_DEBUG_BUTTON=0 = off
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
 │   ├── guardrails.py          #   External guardrails, shade side (P2-16, lazy): SHADES_GUARD_MODE observe / active / off,
 │   │                          #   input / third-party / output / memory checks, effects per level, restricted mode on failure,
@@ -542,6 +545,8 @@ moddy/
 │   ├── tools_{text,security,web,lookup,media,inspect}_views.py # Tool cards + persistent items
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
 │   ├── shades_report_views.py #   Shades team report card + persistent buttons moddy:shades:report:<id>:<action> (P2-16)
+│   ├── shades_debug_views.py  #   TEMPORARY Debug button moddy:shades:debug:<id> (team-only, private .md + .json),
+│   │                          #   plain carrier under a shade message, "did not answer" card
 │   ├── shades_views.py        #   Shades action cards: confirmation, approval request, resolved (DynamicItems
 │   │                          #   moddy:shades:confirm|approve|deny|undo:<run_id>; undo_carrier for server logs)
 │   ├── shades_privacy_views.py #  /preferences → Shades: read-me select, memory scope select, erase confirm (owner-only DynamicItems)
@@ -604,6 +609,7 @@ moddy/
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
 │   ├── shades_service.py      #   Shades: on_wake / on_message → lock → gate → turn → send → shade_turns record
+│   ├── shades_debug.py        #   Debug files' content (export + TEMPORARY Debug button): meta, live switches, channel state
 │   ├── shades_initiative.py   #   Initiatives wired (P2-10, lazy): consider() per message, sweep() (unanswered question,
 │   │                          #   dead channel), act: reaction / staff report / full turn with no write
 │   ├── shades_triggers.py     #   Triggers wired (P2-11, lazy): on_candidate (fire a wake word / send a canned reply,

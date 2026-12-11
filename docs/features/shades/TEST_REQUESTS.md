@@ -12,6 +12,9 @@ How to use it:
    channel (private answer, `count` = how many turns, 10 by default) and send
    the `.md` file to whoever is debugging. It holds every verdict, every tool
    call, what each model call answered and the full prompt.
+   Quicker for one message: the **Debug** button under the shade's answer
+   (or under the "did not answer" card when nothing came) gives the same
+   file for that turn only, plus why it ended that way and the live switches.
 3. Do not test in a public channel of a real community: the export holds the
    members' messages.
 

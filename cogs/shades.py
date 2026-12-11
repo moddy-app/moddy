@@ -54,6 +54,12 @@ MEMORY_NIGHT_TIME = datetime.time(hour=4, minute=10, tzinfo=datetime.timezone.ut
 
 logger = logging.getLogger("moddy.cogs.shades")
 
+#: Listener steps after which a call still gets the team "no answer" card
+#: (temporary Debug button). "inactive", "staff", "bot"… never do.
+DEBUG_FILTERED_STEPS = ("channel_excluded", "channel_type", "opted_out", "blocked",
+                        "shade_unknown", "brocoli")
+DEBUG_FILTERED_EVERY_S = 20
+
 
 def _brocoli_channel(channel_id: int) -> bool:
     try:
@@ -166,10 +172,66 @@ class ShadesListener(commands.Cog):
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         try:
-            await self.handle_message(message)
+            step = await self.handle_message(message)
+            if step in DEBUG_FILTERED_STEPS:
+                await self._debug_filtered(message, step)
         except Exception:  # noqa: BLE001 - never leak into other listeners
             logger.exception("Shades listener failed on message %s",
                              getattr(message, "id", "?"))
+
+    def _is_call(self, message) -> bool:
+        """Mention, reply to Moddy or the shade's name: what ``wake.detect`` sees."""
+        from types import SimpleNamespace
+
+        from services.shades_service import shade_for
+
+        bot_id = self._bot_user_id()
+        if bot_id is None:
+            return False
+        _reply_id, reply_author = perception._reply_target(message)
+        probe = SimpleNamespace(mentions_bot=perception._mentions_bot(message, bot_id),
+                                reply_to_author_id=reply_author,
+                                content=getattr(message, "content", "") or "")
+        names = shade_for(self.bot, message.guild.id).wake_names()
+        return wake.detect(probe, names, bot_id) is not None
+
+    async def _debug_filtered(self, message, step: str) -> None:
+        """Temporary team Debug button (shades/debug_button.py): the shade was
+        called but a listener filter stopped the message before any turn."""
+        from shades import debug_button
+
+        if not debug_button.enabled() or not self._is_call(message):
+            return
+        redis = getattr(self.bot, "redis", None)
+        if redis is None:
+            return
+        channel = message.channel
+        try:
+            # One card per channel every few seconds: a blocked member cannot
+            # make Moddy post a card per message.
+            if not await redis.set(f"shades:debug:filtered:{channel.id}", "1",
+                                   ex=DEBUG_FILTERED_EVERY_S, nx=True):
+                return
+        except Exception:  # noqa: BLE001
+            return
+        import time
+        import uuid
+
+        debug_id = uuid.uuid4().hex
+        author = message.author
+        outcome = f"filtered_{step}"
+        await debug_button.save(redis, debug_id, {
+            "guild_id": message.guild.id, "channel_id": channel.id,
+            "message_id": message.id, "author_id": author.id,
+            "author_name": getattr(author, "display_name", None), "outcome": outcome,
+            # No excerpt: an ignored channel / an opted-out member is never read.
+            "filtered": step, "at": time.time()})
+        from services.shades_service import shade_for
+        from utils.shades_debug_views import post_no_answer
+
+        await post_no_answer(self.bot, channel, debug_id=debug_id, outcome=outcome,
+                             reply_to=message.id,
+                             name=shade_for(self.bot, message.guild.id).name)
 
     async def handle_message(self, message) -> Optional[str]:
         """Run the filters; returns the step that stopped (tests) or "woken"/"stored"."""

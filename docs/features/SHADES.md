@@ -139,6 +139,23 @@ call it by name, mention it or reply to it, and it answers like a member would
   (`shades/debug_export.py`, `bot.db.shades.channel_turns`). It holds members'
   messages: Moddy team only. Hand-test list:
   [shades/TEST_REQUESTS.md](shades/TEST_REQUESTS.md).
+- **Debug button (temporary)**: every message a shade sends carries a
+  **Debug** button; a call that ends with nothing sent (gate, cooldown,
+  breaker, crash, listener filter: ignored channel, blocked or opted-out
+  member…) gets a small "{name} did not answer · `outcome`" card with the
+  same button. Everyone sees it, only the Moddy team can click (any staff
+  role or a developer); the click answers privately with a `.md` + `.json`:
+  why (the outcome explained), the decision as the turn ended (wake, gate,
+  input checks, tier, quota, timings), the live switches at the click
+  (breaker, pauses, blocks, opt-out, suspension, bot permissions in the
+  channel, tier, own key), the recorded turn (prompt, model calls, verdicts,
+  tool calls), the channel messages and conversations. Decision kept 3 days in
+  Redis (`shades:debug:<trace id>`, the turn's trace id; `…:turn` = the
+  `shade_turns` row). Not for observation mode or a name said in passing that
+  the gate judged was not for the shade; one filtered-call card per channel
+  every 20 s. **`SHADES_DEBUG_BUTTON=0`** turns it all off
+  (`shades/debug_button.py`, `utils/shades_debug_views.py`,
+  `services/shades_debug.py`).
 - **Leaked reasoning** (`shades/leak.py`): a model writing its reasoning or
   its instructions into the answer ("X asks…", `Reply: "…"`, "reserved
   result") is caught locally before the linter: one regeneration with a

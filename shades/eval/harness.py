@@ -25,12 +25,16 @@ not pushed, as the listener's own opt-out filter does (``cogs/shades.py``).
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 from gateway.llm.types import LLMResponse, ModerationVerdict, ToolCall, Usage
 from shades.perception import PerceivedMessage
+
+# The temporary team Debug button adds a card / a view the cases do not expect.
+os.environ.setdefault("SHADES_DEBUG_BUTTON", "0")
 
 GUILD = 4242
 CHANNEL = 4343

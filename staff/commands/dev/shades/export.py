@@ -12,16 +12,14 @@ Every read is guarded (rule 13): a missing piece is reported, never fatal.
 from __future__ import annotations
 
 import io
-import os
 import re
-import time
 from datetime import datetime, timezone
 
 import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from staff.commands.dev.shades._shared import GROUP, GROUP_DESCRIPTION, llm_of
+from staff.commands.dev.shades._shared import GROUP, GROUP_DESCRIPTION
 from staff.framework import CommandType, SlashOption, StaffCommand, design, staff_command
 from utils import emojis
 from utils.i18n import t
@@ -62,57 +60,11 @@ class ExportCard(BaseView):
 
 
 async def gather(bot, guild_id: int, channel_id: int, count: int, author_id: int):
-    """(export dict, problems) — every read guarded."""
+    """(export dict, problems) — every read guarded (``services/shades_debug.py``)."""
+    from services import shades_debug
     from shades import debug_export
 
-    problems = []
-    guild = bot.get_guild(guild_id) if (guild_id and hasattr(bot, "get_guild")) else None
-    channel = None
-    if hasattr(bot, "get_channel"):
-        channel = bot.get_channel(channel_id)
-    if guild is None and channel is not None:
-        guild = getattr(channel, "guild", None)
-    gid = getattr(guild, "id", None) or guild_id
-
-    meta = {
-        "guild_id": gid, "guild_name": getattr(guild, "name", None),
-        "channel_id": channel_id, "channel_name": getattr(channel, "name", None),
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "generated_by": author_id,
-        "commit": (os.environ.get("RAILWAY_GIT_COMMIT_SHA") or "")[:12] or None,
-    }
-    try:
-        from shades import guardrails
-        meta["guard_mode"] = guardrails.mode()
-    except Exception:  # noqa: BLE001
-        problems.append("guard_mode")
-    try:
-        from modules.shades import cached_settings
-        settings = cached_settings(bot, gid) if gid else None
-        if settings is not None:
-            meta["module_state"] = getattr(settings, "state", None)
-            dump = getattr(settings, "model_dump", None)
-            meta["settings"] = dump(mode="json") if dump else None
-    except Exception:  # noqa: BLE001
-        problems.append("settings")
-    try:
-        from services.shades_service import shade_for
-        shade = shade_for(bot, gid)
-        meta["shade"] = f"{shade.name} ({shade.id})"
-    except Exception:  # noqa: BLE001
-        problems.append("shade")
-    llm = llm_of(bot)
-    if llm is not None:
-        try:
-            catalog = await llm.catalog()
-            meta["catalog_version"] = catalog.version
-            meta["reasoning"] = {
-                f"{e.role}/T{e.tier}": (e.reasoning.payload() | {
-                    "headroom": e.reasoning.headroom_tokens} if e.reasoning else "default")
-                for e in catalog.entries() if e.role in ("turn", "gate", "judge")}
-        except Exception:  # noqa: BLE001
-            problems.append("catalog")
-
+    meta, problems = await shades_debug.collect_meta(bot, guild_id, channel_id, author_id)
     turns = []
     repo = getattr(getattr(bot, "db", None), "shades", None)
     if repo is None:
@@ -122,26 +74,8 @@ async def gather(bot, guild_id: int, channel_id: int, count: int, author_id: int
             turns = await repo.channel_turns(channel_id, limit=count)
         except Exception:  # noqa: BLE001
             problems.append("turns")
-
-    ring, convs = [], []
-    redis = getattr(bot, "redis", None)
-    if redis is None:
-        problems.append("redis")
-    else:
-        try:
-            from shades import perception
-            ring = await perception.recent(redis, channel_id)
-        except Exception:  # noqa: BLE001
-            problems.append("channel_messages")
-        try:
-            from shades import conversations as conv
-            settings_ = conv.default_settings()
-            now = time.time()
-            convs = [c for c in await conv.load(redis, channel_id)
-                     if not conv.is_asleep(c, now, settings_)]
-        except Exception:  # noqa: BLE001
-            problems.append("conversations")
-
+    ring, convs, more = await shades_debug.channel_state(bot, channel_id)
+    problems += more
     export = debug_export.build(meta=meta, turns=turns, ring=ring, conversations=convs)
     return export, problems
 
