@@ -30,6 +30,7 @@ Gate refusals are not turns: they are logged at debug and not stored.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import dataclasses
 import logging
 import os
@@ -347,7 +348,38 @@ def _voice(key: str, language: str) -> str:
     return t(f"shades.voice.{key}", locale=VOICE_LOCALES.get(language, "en-US"))
 
 
+#: The requester of the running turn, resolved once (cache, then one REST
+#: call). Without the startup member chunk ``guild.get_member`` misses anyone
+#: who has not joined since the bot started: the Guard would then see no
+#: permission at all and turn the owner's own order into an approval request.
+_TURN_REQUESTER: contextvars.ContextVar = contextvars.ContextVar(
+    "shades_turn_requester", default=None)
+
+
+async def _resolve_requester(bot, perceived) -> None:
+    """Bind the requester's Member for this turn's context. Never raises."""
+    try:
+        from utils.members import get_or_fetch_member
+        guild = bot.get_guild(perceived.guild_id)
+        member = await get_or_fetch_member(guild, perceived.author_id)
+    except Exception as exc:  # noqa: BLE001 - a missing member only means fewer rights
+        logger.debug("Shades requester lookup failed: %s", exc)
+        member = None
+    _TURN_REQUESTER.set((perceived.guild_id, perceived.author_id, member))
+
+
+def _member(guild, user_id):
+    """``guild.get_member`` that also knows the turn's resolved requester."""
+    bound = _TURN_REQUESTER.get()
+    if bound is not None and guild is not None and bound[2] is not None \
+            and bound[0] == getattr(guild, "id", None) and bound[1] == user_id:
+        return bound[2]
+    get_member = getattr(guild, "get_member", None) if guild is not None else None
+    return get_member(user_id) if callable(get_member) else None
+
+
 async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict) -> None:
+    await _resolve_requester(bot, perceived)
     # 0. The watcher's per-server breaker / channel pause, the guardrails' pause
     #    for a member whose conversation was stopped (P2-16): silence, no cost.
     from shades import guardrails, watch
@@ -473,8 +505,7 @@ async def _reserve_quota(bot, redis, perceived):
     from shades import quotas
     try:
         guild = bot.get_guild(perceived.guild_id)
-        member = guild.get_member(perceived.author_id) if guild is not None and hasattr(
-            guild, "get_member") else None
+        member = _member(guild, perceived.author_id)
         return await quotas.reserve_turn(redis, quotas.from_config(cfg), guild, member,
                                          perceived.author_id,
                                          commanders=quotas.commanders_of(cfg))
@@ -976,8 +1007,7 @@ class _Tooling:
         from actions.adapters import ai_tools
         from actions.spec import ActionContext, Actor
 
-        get_member = getattr(guild, "get_member", None)
-        member = get_member(perceived.author_id) if callable(get_member) else None
+        member = _member(guild, perceived.author_id)
         state.request_message_id = perceived.message_id
         state.last_message_id = max((m.message_id for m in ring), default=perceived.message_id)
         state.locale = VOICE_LOCALES.get(language, "en-US")
@@ -1117,8 +1147,7 @@ async def _mood_and_relation(bot, redis, shade, guild, perceived, request_text, 
     except Exception as exc:  # noqa: BLE001 - the mood is decoration, never a failure
         logger.debug("Shades mood failed: %s", exc)
     try:
-        get_member = getattr(guild, "get_member", None)
-        member = get_member(perceived.author_id) if callable(get_member) else None
+        member = _member(guild, perceived.author_id)
         kind = relations.kind(member, memory_chunks or [], perceived.author_id)
         relation_line = relations.note(shade.sheet, kind,
                                        provenance.safe_name(perceived.author_name))
@@ -1152,8 +1181,7 @@ def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = F
     cache = confidentiality.audiences
     getter = (getattr(guild, "get_channel_or_thread", None) or getattr(guild, "get_channel", None)
               if guild is not None else None)
-    get_member = getattr(guild, "get_member", None) if guild is not None else None
-    member = get_member(perceived.author_id) if callable(get_member) else None
+    member = _member(guild, perceived.author_id)
 
     def channel_of(channel_id: int):
         return getter(channel_id) if callable(getter) else None
@@ -1181,8 +1209,7 @@ def _filter_context(bot, guild, channel, perceived, chunks, *, private: bool = F
 
 
 async def _dm_target(bot, guild, user_id: int):
-    get_member = getattr(guild, "get_member", None)
-    user = get_member(user_id) if callable(get_member) else None
+    user = _member(guild, user_id)
     if user is None and callable(getattr(bot, "get_user", None)):
         user = bot.get_user(user_id)
     if user is None and callable(getattr(bot, "fetch_user", None)):

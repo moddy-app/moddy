@@ -472,8 +472,11 @@ async def _resume(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
     clicker = ctx.actor.id
     if kind == CONFIRMATION and clicker != requester:
         return Resolution(ActionResult.refused("not_requester"), row)
-    if kind == APPROVAL and clicker == requester:
-        return Resolution(ActionResult.refused("self_approval"), row)
+    # The requester clicking their own approval card: allowed only when they
+    # now pass the full Guard themselves (they hold the rights, e.g. the
+    # request was made while their member object was not resolved). Without
+    # the rights, an approval can never be self-granted.
+    self_approval = kind == APPROVAL and clicker == requester
     if _expired(row):
         await _claim_and_close(ctx.bot, row, kind, "expired", "request_expired")
         return Resolution(ActionResult.refused("request_expired"), row, closed=True)
@@ -490,7 +493,11 @@ async def _resume(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
         await _claim_and_close(ctx.bot, row, kind, "failed", "request_changed")
         return Resolution(ActionResult.refused("request_changed"), row, closed=True)
     ctx = _resumed_ctx(ctx, row, kind)
-    if kind == APPROVAL and not policy.approver_allowed(ctx.actor.member, ctx):
+    if self_approval:
+        # Someone who may run it directly needs no approver role.
+        if guard.check(spec, ctx, params) is not None:
+            return Resolution(ActionResult.refused("self_approval"), row)
+    elif kind == APPROVAL and not policy.approver_allowed(ctx.actor.member, ctx):
         return Resolution(ActionResult.refused("approver_role"), row)
     refusal = guard.check(spec, ctx, params) or policy.decide(spec, ctx)
     if refusal is not None:

@@ -331,6 +331,21 @@ async def test_a_member_without_rights_gets_an_approval_request():
     assert again.reason_code == "approval_pending" and len(poster.requests) == 1
 
 
+async def test_requester_who_holds_the_rights_may_approve_their_own_card():
+    """A card made while the requester looked rightless (member not resolved):
+    once they pass the full Guard, their own click runs it."""
+    bot, guild, _ = world(ALLOW, alice_perms=())
+    poster = Poster()
+    await runner.run("tests.timeout", shade_ctx(bot, guild, ALICE, poster=poster),
+                     {"member": BOB})
+    run_id = poster.requests[0].run_id
+    guild.members[ALICE] = Member(ALICE, position=10, perms=("moderate_members",))
+    RAN.clear()
+    res = await runner.resume(run_id, clicker(bot, guild, ALICE), kind="approval")
+    assert res.result.ok and res.closed
+    assert RAN and RAN[0]["actor"] == ALICE
+
+
 async def test_approval_rules_and_execution_on_behalf_of_the_approver():
     bot, guild, _ = world(ALLOW, alice_perms=())
     guild.members[40] = Member(40, position=30)           # no rights at all

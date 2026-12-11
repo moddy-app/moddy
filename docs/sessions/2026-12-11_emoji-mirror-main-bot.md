@@ -45,3 +45,19 @@
   Missing: `DISCORD_TOKEN`, `BEDROCK_API_KEY`.
 - Not verified against a real Bedrock call: that Converse accepts
   `additionalModelRequestFields.thinking` with these values on the 5.5 models.
+
+## Follow-up — the owner's own order became an approval request
+- Seen live on the test bot: the server owner asked the shade for a module
+  change and got an approval card, then "You cannot approve your own request".
+- Cause: `services/shades_service.py` read the requester with
+  `guild.get_member`, which misses without the startup member chunk
+  (`MemberCacheFlags(joined=True)`): no member → the Guard saw no permission →
+  delegation path. Fix: `_resolve_requester` (cache, then one `fetch_member`)
+  at the start of `_turn`, bound in a ContextVar; every requester lookup of
+  the turn goes through `_member`. Test: `tests/shades/test_requester_lookup.py`.
+- `actions/runner.py`: the requester may now approve their own card when they
+  pass the full Guard themselves (no approver role needed: they could run it
+  directly). Without the rights it is still refused (`self_approval`).
+- Also seen: the shade spoke about the Tickets module while the card asked to
+  pause the AI Detector — the model picked the wrong action. Not investigated
+  further (needs the turn's trace).
