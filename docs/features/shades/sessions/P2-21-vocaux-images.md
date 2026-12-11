@@ -98,3 +98,15 @@ Coût réel par vocal et par image ; recommandation pour la suite.
   n'est pas encore une action (le menu *Transcribe* sur une image l'appelle
   directement). `target_message(ctx, message_id)`
   (`services/translate_actions.py`) est réutilisable pour désigner une image.
+
+## 11. Précisions (ajoutées par P2-14)
+
+- Une modération d'image hors automod existe déjà pour les GIFs ajoutés par un
+  serveur : `services/shades_gifs.py::moderate(bot, guild_id, url)` télécharge
+  (8 Mo max, pas de redirection, hôtes autorisés seulement) puis appelle
+  `bot.gateway.vision.safe_search(..., call_type="shades_gif_safesearch")` et
+  rend `(state, likelihoods)` (`shades/gifs.py::verdict_of` : `LIKELY` ou plus
+  sur adult / racy / violence / medical = refusé ; SafeSearch indisponible =
+  `pending`). Seule la première image d'un GIF animé est analysée. À réutiliser
+  ou à aligner sur le budget SafeSearch de l'automod (`automod_image_service`)
+  si les images arrivent dans les tours.

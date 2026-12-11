@@ -220,6 +220,37 @@ occurrence once), `shades:evt:agg:{sub}` (list) + `shades:evt:agg:{sub}:n`
 (count, grouping window 60 s), `shades:evt:cd:{sub}` (cooldown),
 `shades:evt:hour:{guild}:{event}:{hour}` (≤ 6 wake-ups per event per hour).
 
+### `server_emojis`, `gifs`, `jokes` (P2-14, PLAN §10.1, §10.2, §11)
+
+- `server_emojis`: `{"favorites": ["<emoji id>", ...], "excluded": [...]}` (≤ 25
+  each, ids as text). Favourites are offered first to the shade; excluded
+  ones are never used (messages or reactions).
+- `gifs`: `{"frequency": "never" | "rare" | "sometimes", "banks": ["moddy", "guild"]}`
+  (defaults `rare`, both). `rare` = one GIF per channel per 3 h, 3 per server
+  per day; `sometimes` = 1 h, 10 per day.
+- `jokes`: `{"allow_dark": false, "allow_adult": false}`. `allow_adult` only
+  ever applies in NSFW channels (checked by the code).
+
+Not declared in `ShadesConfig` (read through `model_extra`), validated by
+`shades/expression.py::validate` when present (errors `invalid_server_emojis`,
+`invalid_gifs`, `invalid_jokes`).
+
+**Table `shade_gifs`** (GIF banks, see `docs/infra/DATABASE.md`). The dashboard
+may list a server's rows (`bank = 'guild' AND guild_id = …`) and delete them.
+**It must not insert rows as `approved`**: a server GIF is inserted `pending`
+and becomes usable only after SafeSearch (`services/shades_gifs.py::moderate`,
+or the `/config` add flow which does both). Links: https on an allowed host
+(`SHADES_GIF_HOSTS`, default Tenor / Giphy / Imgur); Discord CDN links are
+refused (they expire). Tags: the English vocabulary of `shades/gifs.py::TAGS`.
+The Moddy bank (`bank = 'moddy'`, `guild_id` NULL) is filled by the team.
+
+Redis (all expiring): `shades:emo:{guild}` (ZSET emoji id → uses, ≤ 50, 30 days),
+`shades:gif:recent:{guild}` (last 10 GIF ids, 7 days), `shades:gif:cd:{channel}`,
+`shades:gif:day:{guild}:{day}`, `shades:jokes:pool:{source}:{lang}:{cats}` (24 h),
+`shades:jokes:told:{guild}` (ZSET, 60 days), `shades:jokes:ok:{lang}:{source:id}`
+(moderation verdict, 30 days), `shades:jokes:adapt:{lang}:{source:id}` (LLM
+adaptation, 90 days, shared by every server).
+
 ---
 
 ## 3. Tables (part 1)

@@ -110,6 +110,8 @@ class Gateway:
         self.urlscan = None
         self.cloudconvert = None
         self.provenance = None
+        # Joke sources for Shades (P2-14): Blagues API (token) + JokeAPI (keyless).
+        self.jokes = None
         # Neutral LLM layer (gateway/llm/): None when the catalogue is invalid.
         self.llm = None
 
@@ -300,6 +302,25 @@ class Gateway:
             except Exception as exc:
                 _log.error("Bedrock adapter failed to start: %s", exc)
 
+        # Joke sources (Shades P2-14). Blagues API needs a token tied to a Discord
+        # account (BLAGUES_API_TOKEN, disabled without it); JokeAPI needs no key.
+        if self.config.blagues_api_token:
+            from .adapters.blagues import BlaguesAdapter
+            try:
+                adapter = BlaguesAdapter(self.config.blagues_api_token)
+                await adapter.start()
+                self._adapters["blagues"] = adapter
+            except Exception as exc:
+                _log.error("Blagues API adapter failed to start: %s", exc)
+        if self.config.jokeapi_enabled:
+            from .adapters.jokeapi import JokeAPIAdapter
+            try:
+                adapter = JokeAPIAdapter()
+                await adapter.start()
+                self._adapters["jokeapi"] = adapter
+            except Exception as exc:
+                _log.error("JokeAPI adapter failed to start: %s", exc)
+
         from .hardlimit import HardSpendLimit
         self._hard_limit = HardSpendLimit(redis, self.config.llm_hard_limit_micros)
         _log.info("LLM hard spend limit: %.2f USD/day",
@@ -326,6 +347,8 @@ class Gateway:
         self.cloudconvert = CloudConvertClient(self._executor)
         # OpenAI's C2PA + SynthID check (AI detector). Same OpenAI adapter.
         self.provenance = ProvenanceClient(self._executor)
+        from .clients.jokes import JokesClient
+        self.jokes = JokesClient(self._executor)
         self.llm = self._build_llm_client(redis)
 
         self._gw_logger.start()

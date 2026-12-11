@@ -157,6 +157,9 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `shades:init:seen:{guild_id}:{user_id}` | Bot (P2-10) | A member's last message time (epoch s), **only on servers with initiatives on**, TTL 90 days: the "back after a long absence" kind |
 | `shades:trig:cd:c:{channel_id}:{word}`, `shades:trig:cd:m:{guild_id}:{user_id}:{word}` | Bot (`shades/triggers.py`, P2-11) | Trigger cooldowns per channel / per member (`SET NX EX`, the trigger's own seconds), claimed after the draw |
 | `shades:trig:hour:{channel_id}:{epoch_hour}` | Bot (P2-11) | Canned replies sent in the channel this hour (`INCR`, cap 6, ~1 h) |
+| `shades:emo:{guild_id}` (ZSET) | Bot (`shades/server_emojis.py`, P2-14) | Server emoji uses counted from perceived messages (≤ 50 kept, 30 days) |
+| `shades:gif:recent:{guild_id}`, `shades:gif:cd:{channel_id}`, `shades:gif:day:{guild_id}:{day}` | Bot (`shades/gifs.py`, P2-14) | Last 10 GIFs sent (7 days), per-channel cooldown, daily count (2 days) |
+| `shades:jokes:pool:*`, `shades:jokes:told:{guild_id}` (ZSET), `shades:jokes:ok:*`, `shades:jokes:adapt:*` | Bot (`services/jokes_service.py`, P2-14) | Joke pools per source / language (24 h), jokes told per server (60 days), moderation verdicts (30 days), LLM adaptations (90 days, global) |
 | `shades:trig:serious:{channel_id}` | Bot (P2-11) | Serious conversation (distress note, a sanction in a turn): canned replies silent 1 h |
 | `shades:trig:nick:{guild_id}:{word}` (SET), `shades:trig:nicknoted:{guild_id}:{word}` | Bot (P2-11) | Members who called the shade by this nickname (7 days); the "suggest it" note given once |
 | `shades:init:revive:{channel_id}` | Bot (P2-10) | "Revive a dead channel" at most once a day per channel |

@@ -159,6 +159,14 @@ class ShadesModule(ModuleBase):
             except events.EventError:
                 return False, t("modules.shades.errors.invalid_events", locale=locale)
 
+        if any(config_data.get(k) is not None for k in ("server_emojis", "gifs", "jokes")):
+            # P2-14 keys (server emojis, GIF banks, jokes), validated only when present.
+            from shades import expression
+            try:
+                expression.validate(config_data)
+            except expression.ExpressionError as exc:
+                return False, t(f"modules.shades.errors.invalid_{exc.key}", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None

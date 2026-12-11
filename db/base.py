@@ -53,6 +53,7 @@ from db.repositories.shades import ShadesRepository
 from db.repositories.shade_memories import ShadeMemoriesRepository
 from db.repositories.custom_shades import CustomShadesRepository
 from db.repositories.shade_wakeups import ShadeWakeupsRepository
+from db.repositories.shade_gifs import ShadeGifsRepository
 from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
@@ -217,6 +218,8 @@ class ModdyDatabase(
         self.custom_shades = CustomShadesRepository(self)
         # shade_wakeups (scheduled wake-ups, P2-12).
         self.wakeups = ShadeWakeupsRepository(self)
+        # shade_gifs (GIF banks, P2-14).
+        self.gifs = ShadeGifsRepository(self)
 
     @property
     def event_subscriptions(self):
@@ -2560,6 +2563,32 @@ class ModdyDatabase(
         await conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_shade_wakeups_guild
             ON shade_wakeups (guild_id, status)
+        """)
+
+        # GIF banks (PLAN §10.2, P2-14): bank 'moddy' (no guild, the team's) or
+        # 'guild' (one server's, usable once SafeSearch approved it). English tags.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_gifs (
+                id          BIGSERIAL   PRIMARY KEY,
+                bank        TEXT        NOT NULL CHECK (bank IN ('moddy', 'guild')),
+                guild_id    BIGINT,
+                url         TEXT        NOT NULL,
+                tags        TEXT[]      NOT NULL DEFAULT '{}',
+                description TEXT        NOT NULL DEFAULT '',
+                state       TEXT        NOT NULL DEFAULT 'pending'
+                            CHECK (state IN ('pending', 'approved', 'rejected')),
+                moderation  JSONB,
+                added_by    BIGINT,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CHECK ((bank = 'moddy') = (guild_id IS NULL))
+            )
+        """)
+        await conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_shade_gifs_url
+            ON shade_gifs (COALESCE(guild_id, 0), url)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_gifs_guild ON shade_gifs (guild_id, state)
         """)
 
         # Discord event subscriptions (PLAN §4.2 ter, P2-13). event = a key of the

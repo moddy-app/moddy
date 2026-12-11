@@ -3215,6 +3215,19 @@ trop long est fermé et rouvert avec son langage ; 6 messages au plus.
 - Les emojis animés ou réservés à un rôle sont gérés selon ce que le bot a le
   droit d'utiliser.
 
+**Ce qui est construit (P2-14).** `shades/server_emojis.py` : chaque message
+perçu qui contient un emoji personnalisé incrémente une ZSET Redis bornée par
+serveur (`shades:emo:{guild}`, 50 emojis, 3 par message au plus, 30 jours),
+depuis `perception.push` (aucune IA, aucune requête SQL). À chaque tour, une
+ligne de contexte donne au plus 8 emojis : favoris (`server_emojis.favorites`)
+puis les plus utilisés, seulement ceux que le bot peut utiliser
+(`Emoji.is_usable` : disponible, pas réservé à un rôle que le bot n'a pas ;
+les animés sont permis à un bot), jamais les exclus ; aucune ligne si la fiche
+interdit les emojis. Avant l'envoi, `:nom:` devient le vrai tag et un tag
+inutilisable ici (autre serveur, exclu, réservé) est retiré. `shades.react`
+accepte `:nom:` / `nom` et refuse exclus et réservés. Le linter compte les
+emojis du serveur dans le même budget par message que les emojis Unicode.
+
 ### 10.2 La banque de GIFs
 
 - **Deux banques** : celle de Moddy (fournie par l'équipe) et celle du
@@ -3234,6 +3247,26 @@ trop long est fermé et rouvert avec son langage ; 6 messages au plus.
 - **Fréquence** : réglage de la fiche (§3.4), rare par défaut ; jamais dans
   une situation sérieuse (sanction, détresse, problème signalé).
 - Table `shade_gifs` (banque Moddy ou serveur, URL, étiquettes, état).
+
+**Ce qui est construit (P2-14).** Table `shade_gifs` (`bank` moddy | guild,
+`url`, `tags TEXT[]`, `description`, `state` pending | approved | rejected,
+`moderation`), `shades/gifs.py` (règles pures + Redis), action `gif.send(tag)`
+(LOW, `send_messages` + `embed_links`, `services/shades_gifs.py`) : étiquette du
+vocabulaire anglais fixe (`TAGS`, 40 mots), le code choisit parmi les GIFs
+approuvés des banques activées, jamais un des 10 derniers envoyés sur le
+serveur s'il en reste un autre ; le lien est posté seul, aperçu permis.
+Fréquence `gifs.frequency` : `never` | `rare` (défaut, 1 par salon / 3 h, 3 par
+serveur / jour) | `sometimes` (1 h, 10 / jour) ; refusé si le salon est marqué
+sérieux (`shades:trig:serious`, détresse ou sanction) ou si une action
+`moderation.*` a réussi dans le même tour. **Écart** : la fréquence est un
+réglage du **serveur** (`gifs`), pas de la fiche (aucun réglage de fiche n'a
+d'effet vérifiable aujourd'hui). **Hébergement** : pas de stockage objet ;
+liens https d'hébergeurs stables (liste `SHADES_GIF_HOSTS`, défaut Tenor /
+Giphy / Imgur), CDN Discord refusé — **à valider par Jules** (§19 q35). Ajout
+par les admins : `/config` → Shades → Déclencheurs → *Emojis, GIFs et blagues*
+(Modal V2) ; l'image est téléchargée (8 Mo max, pas de redirection) et passée
+à SafeSearch par le gateway ; indisponible = reste `pending` (jamais utilisé).
+La banque Moddy est vide tant que l'équipe ne l'a pas remplie.
 
 ### 10.2 bis Mentions : bloquées par défaut, autorisées sur demande expresse
 
@@ -3341,6 +3374,25 @@ détail), la qualité réelle de JokeAPI en espagnol et en portugais, et
 d'autres sources natives éventuelles (des projets ouverts existent, par
 exemple un dépôt auto-hébergeable multilingue, mais leurs blagues hors anglais
 ne sont pas relues).
+
+**Ce qui est construit (P2-14).** `services/jokes_service.py` (interface
+`JokeSource`, registre `SOURCES`), adaptateurs `gateway/adapters/blagues.py`
+(`BLAGUES_API_TOKEN`, désactivé sans jeton) et `gateway/adapters/jokeapi.py`
+(sans clé), client `gw.jokes`, action `jokes.random(category?)` (READ, jamais
+en initiative). Catégories abstraites : `general`, `dev`, `pun`, `dark`,
+`adult`. Ordre : sources natives de la langue (fr : Blagues API puis JokeAPI ;
+en / de / es / pt : JokeAPI), puis adaptation (rôle `joke_adapt`) d'une blague
+JokeAPI anglaise, puis Blagues API, puis JokeAPI allemande ; trois essais
+d'adaptation au plus par demande ; `works: false` est mis en cache (écartée
+pour cette langue). Chaque blague, native ou adaptée, passe par
+`safety.check_output` (blocklist + modération, fermé par défaut) avant sa
+première utilisation ; verdict en cache 30 jours. Toujours exclus : blagues
+religieuses / politiques / racistes / sexistes (filtres JokeAPI) et
+« blondes » (Blagues API) ; `dark` si `jokes.allow_dark` ; `adult` si
+`jokes.allow_adult` **et** salon NSFW. Anti-répétition : 30 jours par serveur.
+Vérification des API faite le 2026-12-11 (voir `docs/infra/API_GATEWAY.md`) ;
+la qualité réelle en espagnol et en portugais n'est pas évaluée (pas
+d'appel réel dans cette session).
 
 ## 12. Configuration du module (`guilds.data.modules.shades`)
 
@@ -4308,6 +4360,19 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     événement qui concerne un membre désinscrit est ignoré entièrement ; le
     tour ne mène à aucune écriture ; cooldown par défaut 10 min ; regroupement
     perdu si le bot redémarre pendant la fenêtre de 60 s.
+
+35. Emojis, GIFs et blagues (P2-14) : choix pris au plus restrictif, à
+    valider — (a) **hébergement des GIFs** : pas de stockage objet, liens
+    d'hébergeurs stables autorisés (`SHADES_GIF_HOSTS`) ; à valider par Jules,
+    ou fournir un bucket ; (b) la banque Moddy est vide (à remplir par
+    l'équipe) ; (c) fréquence des GIFs réglée par serveur, pas par la fiche ;
+    (d) « blondes » (Blagues API) toujours exclues, avec les filtres
+    religion / politique / racisme / sexisme de JokeAPI ; (e) une GIF de
+    serveur dont SafeSearch est indisponible reste `pending` ; seule la
+    première image d'un GIF animé est analysée par SafeSearch ; (f)
+    anti-répétition des blagues sur 30 jours par serveur ; (g) le comptage
+    des emojis inclut tout message perçu (pas les salons ignorés / aveugles,
+    ni les membres désinscrits, que la perception ne garde pas).
 
 ## Références
 

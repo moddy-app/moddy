@@ -95,16 +95,23 @@ def resolve_emoji(guild, text: str):
         emoji_id = int(match.group(3))
         for emoji in getattr(guild, "emojis", None) or ():
             if getattr(emoji, "id", None) == emoji_id and getattr(emoji, "available", True):
-                return emoji
+                from shades.server_emojis import is_usable   # P2-14: role-locked = no
+                return emoji if is_usable(emoji) else None
         return None
-    return text if is_unicode_emoji(text) else None
+    if is_unicode_emoji(text):
+        return text
+    if getattr(guild, "emojis", None):   # P2-14: ":name:" / "name" of a server emoji
+        from shades.server_emojis import resolve_name
+        return resolve_name(guild, text)
+    return None
 
 
 class ReactParams(BaseModel):
     model_config = {"extra": "forbid"}
 
     emoji: str = Field(..., min_length=1, max_length=64,
-                       description="A Unicode emoji, or a custom emoji of this server as <:name:id>")
+                       description="A Unicode emoji, or a custom emoji of this server as <:name:id> "
+                                   "or :name:")
     message: Literal["request", "last"] = Field(
         "request", description="'request' = the message you are answering; 'last' = the last "
                                "message of the conversation")
@@ -122,6 +129,11 @@ async def react(ctx: ActionContext, params: ReactParams) -> ActionResult:
     if not message_id:
         return ActionResult.refused("message_missing")
     emoji = resolve_emoji(ctx.guild, params.emoji)
+    if emoji is not None and getattr(emoji, "id", None):   # P2-14: excluded by the server
+        from modules.shades import get_settings
+        from shades.expression import settings_of
+        if emoji.id in settings_of(await get_settings(ctx.bot, ctx.guild.id)).emojis.excluded:
+            emoji = None
     if emoji is None:
         return ActionResult.refused("emoji_invalid")
     partial = ctx.channel.get_partial_message(message_id)
@@ -318,3 +330,29 @@ for _id, _params, _risk in (("subscribe", "SubscribeParams", Risk.LOW),
            params=LazyParams("shades.events", _params),
            keywords=("boost", "arrive", "joins", "événement", "event",
                      "abonne", "subscribe"))(_events_handler(_id))
+
+
+# --------------------------------------------------------------------------- #
+# Expression (P2-14, PLAN §10.2, §11): gif.send (the code picks the GIF of the
+# tag) and jokes.random (a real joke in the conversation's language). Rules in
+# shades/gifs.py and services/jokes_service.py, handlers lazy (RAM budget).
+# --------------------------------------------------------------------------- #
+
+async def _gif_send(ctx, params):
+    from services import shades_gifs
+    return await shades_gifs.send(ctx, params)
+
+
+async def _jokes_random(ctx, params):
+    from services import jokes_service
+    return await jokes_service.random_action(ctx, params)
+
+
+action("gif.send", module="shades", params=LazyParams("shades.gifs", "SendParams"),
+       risk=Risk.LOW, bot_perms=("send_messages", "embed_links"), scope="channel",
+       surfaces=("shade",), timeout_s=20.0,
+       keywords=("gif", "réaction", "reaction", "lol", "mdr", "bravo"))(_gif_send)
+action("jokes.random", module="shades", params=LazyParams("services.jokes_service", "RandomParams"),
+       risk=Risk.READ, surfaces=("shade",), timeout_s=30.0,
+       keywords=("blague", "joke", "witz", "chiste", "piada", "drôle", "funny",
+                 "raconte", "tell me"))(_jokes_random)

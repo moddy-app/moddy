@@ -553,6 +553,11 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             if decision.get("trigger_note"):   # P2-11: data, never an instruction
                 from shades import triggers as triggers_mod
                 notes.append(triggers_mod.note_line(*decision["trigger_note"]))
+            if getattr(guild, "emojis", None):   # P2-14: the server's most used emojis
+                from shades import server_emojis
+                emoji_line = await server_emojis.note_for(bot, redis, guild, shade.policy)
+                if emoji_line:
+                    notes.append(emoji_line)
             if await abuse.is_weary(redis, perceived.guild_id, perceived.author_id):
                 notes.append(abuse.WEARY_NOTE)
             if conf.withheld and initiative is None:
@@ -787,6 +792,9 @@ class _Tooling:
 
     async def _on_result(self, result) -> None:
         self.results.append(result)
+        state = native_actions.turn_state(self.ctx)
+        if state is not None and result.ok and result.action_id:   # P2-14: gif.send reads it
+            state.done[result.action_id] = result.done or True
         if result.manipulation:
             native_actions.turn_state(self.ctx).guard_manipulation = True
 
@@ -1012,7 +1020,11 @@ def participants_of(conversation, perceived) -> set:
 async def _deliver(bot, redis, llm, channel, me, perceived, attachment, result, long_request,
                    ring_now, verdicts, turn_id):
     """Send the answer, then start / continue the conversation."""
-    parts = render.split_for_discord(result.text, long_request=long_request)
+    text = result.text
+    if ":" in text and getattr(getattr(channel, "guild", None), "emojis", None):
+        from shades import server_emojis   # P2-14: real tags, unusable ones removed
+        text = await server_emojis.fixed(bot, channel.guild, text)
+    parts = render.split_for_discord(text, long_request=long_request)
     reply_to = (perceived.message_id
                 if render.should_reply(ring_now, perceived, bot_user_id=_bot_id(bot)) else None)
     sent = await render.send(channel, parts, me=me, reply_to=reply_to)

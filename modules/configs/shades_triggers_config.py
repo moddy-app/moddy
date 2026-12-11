@@ -29,7 +29,7 @@ logger = logging.getLogger("moddy.modules.shades_triggers_config")
 
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:trigcfg"
-CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back", "wakeups", "events")}
+CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back", "wakeups", "events", "expression")}
 
 
 def _tc(key: str, locale: str, **kwargs) -> str:
@@ -151,7 +151,13 @@ class ShadesTriggersView(BaseView):
                            label=t("modules.shades.config.events.button", locale=locale)[:80],
                            style=discord.ButtonStyle.secondary, custom_id=CID["events"])
         events.callback = self.on_events
-        self.add_item(ui.ActionRow(back, wakeups, events))
+        # P2-14: server emojis, GIF bank, jokes.
+        expression = ui.Button(emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                               label=t("modules.shades.config.expression.button",
+                                       locale=locale)[:80],
+                               style=discord.ButtonStyle.secondary, custom_id=CID["expression"])
+        expression.callback = self.on_expression
+        self.add_item(ui.ActionRow(back, wakeups, events, expression))
 
     @classmethod
     async def build(cls, bot, guild_id: int, locale: str, *,
@@ -198,6 +204,15 @@ class ShadesTriggersView(BaseView):
         from modules.configs.shades_events_config import ShadesEventsView
 
         await show(interaction, await ShadesEventsView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
+
+    async def on_expression(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_expression_config import ShadesExpressionView
+
+        await show(interaction, await ShadesExpressionView.build(
             interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):

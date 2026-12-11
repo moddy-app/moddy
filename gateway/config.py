@@ -201,6 +201,15 @@ def _default_model_rate_limits() -> Dict[Tuple[str, str], List[RateRule]]:
         ("urlscan", "result"): _urlscan_result_rules(),
         # Office documents / ebooks conversion (/convert, cloud path only).
         ("cloudconvert", "convert"): _cloudconvert_rules(),
+        # Joke sources (Shades P2-14). Blagues API publishes no limit: prudent caps.
+        # JokeAPI allows 120 requests a minute per client (its docs): we stay below.
+        ("blagues", "random"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("BLAGUES_PER_MINUTE", 20)),
+            RateRule("rpd", UNIT_REQUESTS, DAY, _int_env("BLAGUES_PER_DAY", 2_000)),
+        ],
+        ("jokeapi", "random"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("JOKEAPI_PER_MINUTE", 60)),
+        ],
         # Neutral LLM layer — moderation (Shades input/output). OpenAI announces
         # the moderation endpoint as free; its price and limits are NOT verified
         # (PLAN §8.3), so the caps stay prudent. Raise them from the console.
@@ -219,6 +228,7 @@ _DEFAULT_LLM_TIMEOUTS = {
     "summary": 30.0,
     "moderation": 8.0,
     "judge": 20.0,
+    "joke_adapt": 20.0,
 }
 
 
@@ -232,6 +242,11 @@ def _llm_timeouts_from_env() -> Dict[str, float]:
             except ValueError:
                 pass
     return out
+
+
+def _shades_enabled() -> bool:
+    """Same parsing as ``config.SHADES_ENABLED`` (the gateway does not import config)."""
+    return os.environ.get("SHADES_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _hard_limit_from_env() -> int:
@@ -250,6 +265,8 @@ class GatewayConfig:
     virustotal_api_key: Optional[str] = None  # /link-check reputation (optional)
     urlscan_api_key: Optional[str] = None     # /link-check scan + screenshot (optional)
     cloudconvert_api_key: Optional[str] = None  # /convert office docs + ebooks; hidden when absent
+    blagues_api_token: Optional[str] = None   # Shades jokes (fr); adapter disabled when absent
+    jokeapi_enabled: bool = True              # Shades jokes (keyless); JOKEAPI_ENABLED=false turns it off
     deepl_free: bool = True
 
     # Timeouts (seconds)
@@ -333,6 +350,12 @@ class GatewayConfig:
             virustotal_api_key=os.environ.get("VIRUSTOTAL_API_KEY") or None,
             urlscan_api_key=os.environ.get("URLSCAN_API_KEY") or None,
             cloudconvert_api_key=os.environ.get("CLOUDCONVERT_API_KEY") or None,
+            # Joke sources exist only for Shades: off (no session, no log line)
+            # unless SHADES_ENABLED is on.
+            blagues_api_token=(os.environ.get("BLAGUES_API_TOKEN") or None)
+            if _shades_enabled() else None,
+            jokeapi_enabled=_shades_enabled()
+            and os.environ.get("JOKEAPI_ENABLED", "true").lower() != "false",
             deepl_free=os.environ.get("DEEPL_FREE", "true").lower() != "false",
             timeout_embed=float(os.environ.get("GATEWAY_TIMEOUT_EMBED", "10")),
             timeout_chat=float(os.environ.get("GATEWAY_TIMEOUT_CHAT", "30")),

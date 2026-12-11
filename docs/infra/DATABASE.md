@@ -1187,6 +1187,21 @@ en mémoire (`services/shades_events.py`) est construit au démarrage
 `create`, `get`, `list_guild`, `list_active(guild_ids)`, `count_active`,
 `update`, `mark_fired` (une écriture par réveil).
 
+**`shade_gifs`** — banques de GIFs des shades (PLAN §10.2, P2-14),
+`db/repositories/shade_gifs.py` (`ShadeGifsRepository`, `bot.db.gifs`) :
+`id BIGSERIAL` PK, `bank` (CHECK `moddy` / `guild`), `guild_id` (NULL pour la
+banque Moddy, obligatoire pour `guild` — CHECK), `url` (https, hébergeur
+stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
+`shades/gifs.py::TAGS`), `description` (≤ 200), `state` (CHECK `pending` /
+`approved` / `rejected`), `moderation JSONB` (vraisemblances SafeSearch),
+`added_by`, `created_at`. Index unique `(COALESCE(guild_id, 0), url)`, index
+`(guild_id, state)`. Seules les lignes `approved` sont utilisées ; une ligne
+`guild` ne sert que sur son serveur. Lue seulement quand la shade appelle
+`gif.send` (jamais par message). Méthodes : `add_guild`, `set_state`,
+`list_guild`, `count_guild`, `delete_guild`, `candidates(guild_id, tag, banks)`.
+La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
+`state = 'approved'`).
+
 ---
 
 ---

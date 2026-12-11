@@ -273,6 +273,18 @@ vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI
   (86400), `SHADES_ABUSE_ALERTS_PER_GUILD_PER_DAY` (20). Aucune n'est requise.
 
 ### Shades — confidentialité et conservation (P1-07)
+- `BLAGUES_API_TOKEN` (optionnelle, P2-14) : jeton Blagues API (blagues en
+  français, obtenu en se connectant avec Discord sur blagues-api.fr, page de
+  profil). Absent = l'adaptateur est désactivé et les blagues françaises
+  viennent de JokeAPI ou de l'adaptation par LLM. **À fournir par l'équipe.**
+  Plafonds : `BLAGUES_PER_MINUTE` (20), `BLAGUES_PER_DAY` (2000).
+- `JOKEAPI_ENABLED` (défaut `true`) : JokeAPI (sans clé) ; `JOKEAPI_PER_MINUTE`
+  (60, l'API en permet 120).
+  Les deux sources ne démarrent que si `SHADES_ENABLED` est vrai.
+- `SHADES_GIF_HOSTS` (optionnelle, P2-14) : hébergeurs de GIFs acceptés,
+  séparés par des virgules (défaut `media.tenor.com, c.tenor.com,
+  media.giphy.com, i.giphy.com, i.imgur.com`). Les liens du CDN Discord sont
+  toujours refusés.
 - `SHADES_TURN_RETENTION_DAYS` (défaut `5`, borné entre 1 et 30) : durée de
   conservation des tours (`shade_turns`).
 - `SHADES_FLAGGED_RETENTION_DAYS` (défaut `30`) : plafond de conservation des

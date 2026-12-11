@@ -4704,6 +4704,73 @@
             "enable": "Allow",
             "disable": "Forbid"
           }
+        },
+        "expression": {
+          "button": "Emojis, GIFs & jokes",
+          "title": "Emojis, GIFs & jokes",
+          "description": "How the shade expresses itself: the server emojis it uses, the GIFs it may send and the jokes it tells.",
+          "saved": "Saved.",
+          "failed": "Could not save, try again later.",
+          "save_first": "Save the Shades configuration first.",
+          "gif_line": "{id} {state} — {tags}\n-# {url}",
+          "states": {
+            "pending": "Waiting for review",
+            "approved": "Usable",
+            "rejected": "Refused"
+          },
+          "emojis": {
+            "section_title": "Server emojis",
+            "section_description": "The shade gets a short list: favourites first, then the ones members use most. Excluded emojis are never used.",
+            "favorites_placeholder": "Favourite emojis",
+            "excluded_placeholder": "Excluded emojis"
+          },
+          "gifs": {
+            "section_title": "GIFs",
+            "section_description": "The shade picks a tag, Moddy picks the GIF (Moddy's bank and the server's). Never in a serious conversation.",
+            "frequencies": {
+              "never": "Never",
+              "rare": "Rarely",
+              "sometimes": "Sometimes"
+            },
+            "unavailable": "The GIF bank is unavailable right now.",
+            "empty": "No GIF added by this server.",
+            "remove_placeholder": "Remove a server GIF"
+          },
+          "jokes": {
+            "section_title": "Jokes",
+            "section_description": "When asked for a joke, the shade tells a real one in the conversation's language. 18+ humour is never used outside NSFW channels.",
+            "dark_on": "Dark humour: `allowed`",
+            "dark_off": "Dark humour: `excluded`",
+            "adult_on": "18+ (NSFW channels only): `allowed`",
+            "adult_off": "18+: `excluded`",
+            "dark_enable": "Allow dark humour",
+            "dark_disable": "Exclude dark humour",
+            "adult_enable": "Allow 18+",
+            "adult_disable": "Exclude 18+"
+          },
+          "add": {
+            "button": "Add a GIF",
+            "modal_title": "Add a GIF",
+            "fields": {
+              "url": "GIF link",
+              "url_description": "An https link on a stable host (Tenor, Giphy, Imgur), not Discord.",
+              "tags": "Tags (in English)",
+              "tags_description": "Comma-separated: applause, laugh, facepalm, celebrate…",
+              "description": "Description",
+              "description_description": "What the GIF shows (optional)."
+            },
+            "results": {
+              "approved": "GIF added and usable.",
+              "rejected": "GIF refused by the image check.",
+              "pending": "GIF added: usable once checked.",
+              "gif_url": "This link is not valid (https required).",
+              "gif_host": "This host is not accepted: Discord links expire. Use Tenor, Giphy or Imgur.",
+              "gif_tags": "Give at least one known tag (in English).",
+              "gif_db": "The GIF cannot be added right now.",
+              "gif_full": "This server already has the maximum number of GIFs.",
+              "gif_duplicate": "This GIF is already in the server's bank."
+            }
+          }
         }
       },
       "errors": {
@@ -4731,7 +4798,10 @@
         "invalid_timezone": "Unknown time zone (example: `Europe/Paris`).",
         "invalid_triggers": "The triggers are invalid.",
         "invalid_wakeups": "Invalid wake-up settings (enabled, max_pending from 0 to 50).",
-        "invalid_events": "Invalid event subscription settings (enabled, on_own, max_subscriptions 0-50)."
+        "invalid_events": "Invalid event subscription settings (enabled, on_own, max_subscriptions 0-50).",
+        "invalid_server_emojis": "The server emojis setting is invalid.",
+        "invalid_gifs": "The GIF setting is invalid.",
+        "invalid_jokes": "The jokes setting is invalid."
       },
       "shade": {
         "errors": {
@@ -7994,7 +8064,14 @@
       "event_text_refused": "This note cannot be used.",
       "event_not_found": "No such event subscription.",
       "event_not_yours": "Only its author or someone who can configure the shade can change it.",
-      "event_nothing_to_change": "Nothing to change."
+      "event_nothing_to_change": "Nothing to change.",
+      "gif_off": "GIFs are turned off on this server.",
+      "gif_serious": "No GIF in a serious conversation.",
+      "gif_too_soon": "A GIF was sent a moment ago.",
+      "gif_redis": "GIFs are unavailable right now.",
+      "gif_none": "No GIF available for this tag.",
+      "joke_category": "This kind of joke is not allowed here.",
+      "joke_unavailable": "No joke available right now."
     },
     "slash": {
       "done": "Done",
@@ -8330,6 +8407,16 @@
       },
       "list": {
         "description": "List the server's event subscriptions and the events that can be subscribed to."
+      }
+    },
+    "gif": {
+      "send": {
+        "description": "Send a GIF that fits the moment, picked by tag from the bank (rarely; never in a serious conversation)."
+      }
+    },
+    "jokes": {
+      "random": {
+        "description": "Tell a real joke in the conversation's language, when someone asks you for a joke."
       }
     }
   }

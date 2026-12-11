@@ -41,7 +41,7 @@ TIER_NAMES = {1: "full", 2: "economy", 3: "sober", 4: "minimum", 5: "pause"}
 
 # Roles a catalogue may define. Adding a role = adding it here (and to the file).
 KNOWN_ROLES = frozenset({"gate", "turn", "summary", "moderation", "judge", "memory_extract",
-                         "gate_initiative"})
+                         "gate_initiative", "joke_adapt"})
 # Never degraded by usage tiers (PLAN §5.4): same provider + model at every tier.
 SAFETY_ROLES = frozenset({"moderation", "judge"})
 # Roles served by the moderation operation instead of a chat completion.

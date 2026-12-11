@@ -154,6 +154,9 @@ moddy/
 │       ├── shades_wakeups_config.py       # Shades: scheduled wake-ups (from the triggers screen): list, pause / resume, delete (P2-12)
 │       ├── shades_events_config.py        # Shades: event subscriptions (from the triggers screen): list, pause / resume,
 │       │                                  # delete, "on its own" switch (P2-13)
+│       ├── shades_expression_config.py    # Shades: emojis, GIFs & jokes (from the triggers screen): favourite / excluded
+│       │                                  # emojis, GIF frequency, server GIF bank (add Modal V2 + SafeSearch, remove),
+│       │                                  # dark / 18+ joke switches (P2-14)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
@@ -263,6 +266,12 @@ moddy/
 │   │                          #   plan_after_fire (late one-shot < 1 h, recurring never catches up), note line (data)
 │   ├── events.py              #   Event subscriptions (P2-13, lazy): whitelist of server-logs keys (public / staff),
 │   │                          #   filters, plain snapshot + neutral summary (third-party data), settings, action params
+│   ├── expression.py          #   P2-14 settings (lazy): server_emojis (favorites / excluded), gifs (frequency, banks),
+│   │                          #   jokes (allow_dark, allow_adult) — settings_of never raises, validate for /config
+│   ├── server_emojis.py       #   Server emojis (P2-14, lazy): bounded Redis counter fed by perception.push, shortlist
+│   │                          #   (favourites, most used, usable by the bot, excluded never), prompt line, output fix
+│   ├── gifs.py                #   GIF banks (P2-14, lazy): tag vocabulary, stable-host URL check (no Discord CDN),
+│   │                          #   SafeSearch verdict, pick without repetition, frequency / serious flag (Redis), SendParams
 │   ├── confidentiality.py     #   Channel audiences (rules, no member list) + is_included / result_visible_in,
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
@@ -281,7 +290,8 @@ moddy/
 │   │                          #   shades.tell_staff (P2-10: a short message in the staff channel),
 │   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only),
 │   │                          #   wakeup.schedule|update|cancel|list (P2-12, declared only),
-│   │                          #   events.subscribe|update|unsubscribe|list (P2-13, declared only)
+│   │                          #   events.subscribe|update|unsubscribe|list (P2-13, declared only),
+│   │                          #   gif.send + jokes.random (P2-14, declared only); react accepts :name: of a server emoji
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)
 │   ├── search.py              #   Message search core (P2-07, PLAN §9.5, pure): params, Discord query, cache key,
@@ -394,6 +404,7 @@ moddy/
 │       ├── shade_memories.py    #   Shades memory notes + member scopes (shade_memories, shade_memory_scopes) — bot.db.memories
 │       ├── custom_shades.py     #   Custom shades (shades, shade_deployments, shade_guild_rules) — bot.db.custom_shades
 │       ├── shade_wakeups.py     #   Scheduled wake-ups (shade_wakeups, claim_due FOR UPDATE SKIP LOCKED) — bot.db.wakeups
+│       ├── shade_gifs.py        #   GIF banks (shade_gifs: moddy / guild, pending / approved / rejected) — bot.db.gifs
 │       ├── shade_event_subscriptions.py # Event subscriptions (shade_event_subscriptions) — bot.db.event_subscriptions (lazy)
 │       ├── actions.py           #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
@@ -516,7 +527,9 @@ moddy/
 │   │   ├── google_vision.py   #     SafeSearch + document OCR (monthly free tier)
 │   │   ├── saucenao.py, tracemoe.py #   /sauce
 │   │   ├── virustotal.py, urlscan.py #  /link-check
-│   │   └── cloudconvert.py    #     /convert (office documents, ebooks)
+│   │   ├── cloudconvert.py    #     /convert (office documents, ebooks)
+│   │   ├── blagues.py         #     Blagues API (French jokes, BLAGUES_API_TOKEN, disabled without it) — Shades P2-14
+│   │   └── jokeapi.py         #     JokeAPI v2 (en/de/es/pt/fr jokes, keyless) — Shades P2-14
 │   └── clients/               #   High-level clients
 │       ├── ai.py              #     bot.gateway.ai
 │       ├── llm.py             #     bot.gateway.llm (complete, moderate, tier_state, fallback, telemetry hook)
@@ -526,7 +539,8 @@ moddy/
 │       ├── image_search.py    #     bot.gateway.saucenao / tracemoe
 │       ├── web_security.py    #     bot.gateway.virustotal / urlscan
 │       ├── conversion.py      #     bot.gateway.cloudconvert
-│       └── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
+│       ├── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
+│       └── jokes.py           #     bot.gateway.jokes (Blagues API / JokeAPI, Shades P2-14)
 │
 ├── services/                  # External service clients
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
@@ -541,6 +555,11 @@ moddy/
 │   │                          #   (rights re-checked, auto pause + staff notice, own = initiative), turn with no requester
 │   ├── shades_events.py       #   Event subscriptions wired (P2-13, lazy): in-memory index (no SQL per event), tap,
 │   │                          #   dedupe / grouping / cooldown / chance / hourly cap, confidentiality, auto pause, events.* handlers
+│   ├── shades_gifs.py         #   GIF banks wired (P2-14, lazy): gif.send handler, admin add (download + SafeSearch
+│   │                          #   through the gateway, pending when unavailable) / remove
+│   ├── jokes_service.py       #   Jokes (P2-14, lazy): JokeSource interface (Blagues API, JokeAPI), native → LLM
+│   │                          #   adaptation (role joke_adapt, cached), moderation before first use, categories,
+│   │                          #   anti-repetition per server, jokes.random handler
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -652,7 +671,10 @@ moddy/
     │                          #   wake-ups (test_wakeups.py, P2-12: recurrence edge cases + DST, limits, late fires,
     │                          #   concurrent sweep, restart, rights re-checked, pauses, quiet hours by author, panel),
     │                          #   event subscriptions (test_events.py, P2-13: whitelist, filters, staff-only, neutral
-    │                          #   summary + trapped name, chance / cooldown / grouping, index without SQL, on_own, pauses)
+    │                          #   summary + trapped name, chance / cooldown / grouping, index without SQL, on_own, pauses),
+    │                          #   expression (test_expression.py, P2-14: bounded emoji counter, usable emojis, GIF pick
+    │                          #   without repetition / moderation / frequency, joke order, cached adaptation, categories,
+    │                          #   anti-repetition, recorded responses of both joke adapters, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -1005,7 +1027,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/integration/BACKEND-INTEGRATION.md](docs/integration/BACKEND-INTEGRATION.md) | Bot ↔ Backend integration (Redis, Pub/Sub, Streams, `/status`) |
 | [docs/integration/NOTIFICATIONS_INTEGRATION.md](docs/integration/NOTIFICATIONS_INTEGRATION.md) | Notifications ↔ backend contract — tables the backend reads/owns, exact payload rendering + placeholder algorithm, mail/dashboard delivery loop |
 | [docs/integration/REDIS_COMMUNICATION.md](docs/integration/REDIS_COMMUNICATION.md) | **Redis inter-service communication** — Pub/Sub vs Streams vs plain keys, current channel/stream inventory, checklist for wiring up a new Redis-based service |
-| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), **`events` + `shade_event_subscriptions`** (P2-13), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
+| [docs/integration/SHADES_INTEGRATION.md](docs/integration/SHADES_INTEGRATION.md) | Shades ↔ backend / dashboard contract — `guilds.data.modules.shades` schema (unknown keys kept, `memory` key since P2-06), part 1 tables (who writes, who reads), memory tables `shade_memories` / `shade_memory_scopes`, **personality sheet schema** (§4 bis, P2-08), **custom shades** (§4 ter, P2-09: tables, editor contract, `managed_by_shade`), **`wakeups` + `shade_wakeups` + `recurrence` format** (P2-12), **`events` + `shade_event_subscriptions`** (P2-13), **`server_emojis` / `gifs` / `jokes` + `shade_gifs`** (P2-14), `SHADES_ENABLED` / `SHADES_GUILD_IDS` |
 | [docs/integration/SUBSCRIPTION_SCHEMA.md](docs/integration/SUBSCRIPTION_SCHEMA.md) | Subscription DB schema, Redis cache contract, Pub/Sub events (incl. `notify_invoice` — Stripe invoice DMs) |
 | [docs/integration/TASK_SIGNATURE.md](docs/integration/TASK_SIGNATURE.md) | **`moddy:tasks` HMAC signature** — canonicalization, anti-replay, `TASK_STREAM_SECRET`, deployment order |
 | [docs/integration/TICKETS_INTEGRATION.md](docs/integration/TICKETS_INTEGRATION.md) | Tickets ↔ backend contract — the transcript/rating tables, the compressed body schema, `/transcripts/<key>` and its authorisation, the rating aggregates |

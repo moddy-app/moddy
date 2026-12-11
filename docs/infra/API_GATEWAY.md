@@ -726,6 +726,31 @@ prices (USD per million tokens) before pointing a role at it:
 
 ---
 
+### Joke sources (Shades P2-14): `gw.jokes`
+
+`await bot.gateway.jokes.random(provider, payload)` → `{"jokes": [...]}`;
+`gw.jokes.available(provider)`. Two adapters, both operation `random`, rate
+rules keyed `(provider, "random")`:
+
+- **`blagues`** (`gateway/adapters/blagues.py`, Blagues API, French): needs
+  `BLAGUES_API_TOKEN` (`Authorization: Bearer`), disabled without it.
+  `GET /api/random?disallow=…` or `/api/type/<type>/random`; types `global, dev,
+  dark, limit, beauf, blondes`. No published limit: `BLAGUES_PER_MINUTE` 20,
+  `BLAGUES_PER_DAY` 2000.
+- **`jokeapi`** (`gateway/adapters/jokeapi.py`, JokeAPI v2, en/de/es/pt/fr):
+  keyless (`JOKEAPI_ENABLED=false` turns it off). `GET /joke/<categories>` with
+  `lang`, `blacklistFlags`, `safe-mode`, `amount` ≤ 10; code 106 = no joke
+  (empty list). The API allows 120 requests/min: `JOKEAPI_PER_MINUTE` 60.
+
+Checked on 2026-12-11 against both official pages (paths, auth, fields, JokeAPI
+limit 120/min + 429 `Retry-After`, MIT licence, no quality guarantee outside
+en/de; Blagues API publishes no limit nor terms). Called rarely: the service
+(`services/jokes_service.py`) keeps a Redis pool per source and language.
+
+LLM role **`joke_adapt`** (catalogue, timeout 20 s): adapts a joke to another
+language (English instructions, JSON `{"works", "joke"}`), cached per joke and
+language for all of Moddy.
+
 ## Adding a New Provider
 
 1. Create `gateway/adapters/my_provider.py` implementing `BaseAdapter`.

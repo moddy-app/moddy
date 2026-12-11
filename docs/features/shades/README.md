@@ -282,7 +282,7 @@ session (avec le lien vers le compte rendu).
 | [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | faite (code) — **l'équipe doit régler sur un serveur de test** (seuils du test de fréquence, délais, chances par défaut) | [2026-12-11](../../sessions/2026-12-11_shades-P2-11-declencheurs.md) |
 | [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | faite (code) — **l'équipe doit valider les choix de la question 33** (droit = Gérer le serveur, tour sans écriture) et tester sur un serveur de test | [2026-12-11](../../sessions/2026-12-11_shades-P2-12-reveils-programmes.md) |
 | [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | faite (code) — **l'équipe doit valider les choix de la question 34** (liste blanche, pas de délégation) et tester sur un serveur de test | [2026-12-11](../../sessions/2026-12-11_shades-P2-13-abonnements-evenements.md) |
-| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | à faire | |
+| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | faite (code) — **l'équipe doit fournir `BLAGUES_API_TOKEN`, remplir la banque de GIFs Moddy et valider l'hébergement des GIFs (question 35)** | [2026-12-11](../../sessions/2026-12-11_shades-P2-14-emojis-gifs-blagues.md) |
 | [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | Sonnet | P1 | à faire | |
 | [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | **Opus** | P1 | à faire | |
 | [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | Sonnet | P1 | à faire | |

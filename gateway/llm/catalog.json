@@ -75,6 +75,15 @@
         "fallback": null, "unverified": true
       }
     },
+    "joke_adapt": {
+      "*": {
+        "provider": "openai", "model": "gpt-5.6-luna",
+        "price_in_per_mtok": 0.20, "price_out_per_mtok": 1.20, "price_cached_in_per_mtok": 0.05,
+        "context_window": 128000, "max_output_tokens": 300,
+        "supports": {"tools": false, "json": true, "vision": false},
+        "fallback": null, "unverified": true
+      }
+    },
     "judge": {
       "*": {
         "provider": "openai", "model": "gpt-4.1-mini",

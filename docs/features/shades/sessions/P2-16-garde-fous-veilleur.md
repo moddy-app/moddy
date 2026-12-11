@@ -230,3 +230,20 @@ refus sont dans `review.refusal_codes()`.
   préfixe stable) : c'est là qu'un signal du veilleur sur la note pourrait la
   retirer.
 
+
+## 17. Précisions (ajoutées par P2-14)
+
+- Deux nouvelles sorties d'une shade à couvrir par les garde-fous externes :
+  `gif.send` (`services/shades_gifs.py::send`) poste **un lien seul** (aperçu
+  permis, seule exception à `suppress_embeds`, PLAN §8.4 g) choisi par le code
+  dans `shade_gifs` (lignes `approved` seulement) ; `jokes.random`
+  (`services/jokes_service.py`) renvoie au modèle une blague de source externe
+  (données, pas consignes) déjà passée par `shades.safety.check_output` avant sa
+  première utilisation (verdict en cache Redis `shades:jokes:ok:{lang}:{source:id}`,
+  30 jours). Si les détecteurs externes s'ajoutent à `check_output`, les
+  blagues en profitent sans autre changement ; vider ces clés pour revérifier
+  le corpus déjà vu.
+- Le texte de la shade passe, après le linter et avant l'envoi, par
+  `shades/server_emojis.py::fix_output` (`:nom:` → tag réel, tags
+  inutilisables retirés) dans `services/shades_service.py::_deliver` : il ne
+  fait que retirer ou remplacer des emojis, jamais ajouter du texte.
