@@ -4887,6 +4887,72 @@
                 "description": "Tous les membres du rôle ensemble"
               }
             }
+          },
+          "own_key_button": "Clé API du serveur"
+        },
+        "own_key": {
+          "title": "Clé API du serveur",
+          "description": "Le propriétaire du serveur peut renseigner sa propre clé chez un fournisseur pris en charge (OpenAI). Les conversations de la shade passent alors par le compte du serveur, sans les paliers d'usage de Moddy. La modération et tous les contrôles de sécurité restent chez Moddy. Les quotas des membres s'appliquent toujours.",
+          "data_notice": "Avec une clé du serveur, les données de conversation envoyées par la shade partent chez le fournisseur du serveur, sur son compte.",
+          "owner_only": "Seul le propriétaire du serveur peut saisir, remplacer ou retirer la clé, ou changer ces réglages.",
+          "unavailable": "Les clés API des serveurs ne sont pas encore disponibles sur Moddy.",
+          "read_error": "L'état de la clé est illisible pour le moment. Réessaie plus tard.",
+          "status": {
+            "none": "**Clé :** aucune",
+            "key": "**Clé :** `{provider}` finissant par `{last4}`",
+            "valid": "**État :** valide",
+            "invalid_auth": "**État :** désactivée (clé refusée ou révoquée par le fournisseur)",
+            "invalid_credit": "**État :** désactivée (plus de crédit chez le fournisseur)",
+            "checked": "**Dernière vérification :** {when}",
+            "in_use_on": "**Utilisée par la shade :** oui",
+            "in_use_off": "**Utilisée par la shade :** non",
+            "on_failure_fallback": "**Si la clé échoue :** retour au budget gratuit de Moddy",
+            "on_failure_pause": "**Si la clé échoue :** la shade se met en pause"
+          },
+          "enter": {
+            "button": "Saisir une clé"
+          },
+          "remove": {
+            "button": "Retirer la clé"
+          },
+          "enabled": {
+            "section_title": "Utiliser la clé du serveur",
+            "section_description": "Désactivé : la shade utilise le budget de Moddy, la clé reste enregistrée.",
+            "values": {
+              "on": "Activé",
+              "off": "Désactivé"
+            }
+          },
+          "on_failure": {
+            "section_title": "Si la clé ne marche plus",
+            "section_description": "Refusée, révoquée ou sans crédit. Une erreur passagère du fournisseur ne compte pas.",
+            "values": {
+              "fallback": {
+                "label": "Retour au budget gratuit de Moddy",
+                "description": "La shade continue de parler, avec les paliers de Moddy"
+              },
+              "pause": {
+                "label": "Mettre la shade en pause",
+                "description": "La shade se tait jusqu'à une nouvelle clé valide"
+              }
+            }
+          },
+          "modal": {
+            "title": "Clé API du serveur",
+            "field": "Clé API OpenAI",
+            "field_description": "Vérifiée auprès du fournisseur, puis chiffrée. Seuls ses 4 derniers caractères seront affichés."
+          },
+          "results": {
+            "saved": "Clé vérifiée et enregistrée. La shade l'utilise maintenant.",
+            "removed": "Clé retirée. La shade repasse sur le budget de Moddy.",
+            "options_saved": "Réglages enregistrés.",
+            "owner_only": "Seul le propriétaire du serveur peut faire ça.",
+            "disabled": "Les clés API des serveurs ne sont pas encore disponibles sur Moddy.",
+            "invalid_format": "Ça ne ressemble pas à une clé API. Rien n'a été enregistré.",
+            "invalid": "Le fournisseur a refusé cette clé (fausse, révoquée ou sans crédit). Rien n'a été enregistré.",
+            "unavailable": "Impossible de vérifier la clé pour le moment. Rien n'a été enregistré, réessaie plus tard.",
+            "save_first": "Enregistre d'abord la configuration de Shades une fois avant de saisir une clé.",
+            "invalid_own_key": "Ces réglages sont invalides."
           }
         }
       },
@@ -4919,7 +4985,8 @@
         "invalid_server_emojis": "Le réglage des emojis du serveur est invalide.",
         "invalid_gifs": "Le réglage des GIFs est invalide.",
         "invalid_jokes": "Le réglage des blagues est invalide.",
-        "invalid_member_quotas": "Quotas invalides : des nombres entiers entre 0 et 100000, au plus 25 rôles par liste, période « jour » ou « heure »."
+        "invalid_member_quotas": "Quotas invalides : des nombres entiers entre 0 et 100000, au plus 25 rôles par liste, période « jour » ou « heure ».",
+        "invalid_own_key": "Les réglages de la clé API du serveur sont invalides."
       },
       "shade": {
         "errors": {
@@ -8028,6 +8095,16 @@
         "no_permission": "Il faut la permission staff « Shades Blocks & AI Suspensions ».",
         "unknown": "Ce signalement n'existe plus (conservé 30 jours).",
         "failed": "L'action a échoué, réessayer plus tard."
+      }
+    },
+    "own_key": {
+      "failed": {
+        "title": "La clé API de ton serveur ne fonctionne plus",
+        "auth": "Le fournisseur a refusé la clé API saisie par ton serveur pour sa shade (clé fausse ou révoquée).",
+        "credit": "Le compte fournisseur de la clé API saisie par ton serveur pour sa shade n'a plus de crédit.",
+        "then_fallback": "La shade repasse sur le budget gratuit de Moddy, avec ses paliers. Saisis une nouvelle clé dans /config, Shades, Quotas des membres, Clé API du serveur.",
+        "then_pause": "La shade est en pause, comme tu l'as choisi : elle se tait jusqu'à ce qu'une nouvelle clé valide soit saisie dans /config, Shades, Quotas des membres, Clé API du serveur.",
+        "footer": "Seuls les 4 derniers caractères d'une clé sont affichés. Moddy ne te demandera jamais ta clé en message privé."
       }
     }
   },

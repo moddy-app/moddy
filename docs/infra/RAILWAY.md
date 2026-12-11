@@ -315,6 +315,13 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
   Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération
   reste chez OpenAI. Voir [API_GATEWAY.md](API_GATEWAY.md) § Amazon Bedrock.
+- `GUILD_AI_KEYS_MASTER_KEY` (Shades P2-18, **à fournir par l'équipe**) : clé
+  maîtresse du chiffrement des clés API des serveurs (AES-GCM), base64 de
+  32 octets (`python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`).
+  Absente ou invalide = la fonction « clé API du serveur » est **désactivée**.
+  À ne jamais changer sans migration : les clés déjà enregistrées ne se
+  déchiffreraient plus (les serveurs repassent alors sur Moddy et doivent
+  ressaisir leur clé). Voir [API_GATEWAY.md](API_GATEWAY.md) § Server API keys.
 - `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
   limites locales du modèle de modération ; gratuité et limites réelles **non
   vérifiées**.

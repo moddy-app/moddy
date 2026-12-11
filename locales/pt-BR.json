@@ -4888,6 +4888,72 @@
                 "description": "Todos os membros do cargo juntos"
               }
             }
+          },
+          "own_key_button": "Chave de API do servidor"
+        },
+        "own_key": {
+          "title": "Chave de API do servidor",
+          "description": "O dono do servidor pode informar a própria chave de um provedor suportado (OpenAI). As conversas da shade passam então pela conta do servidor, sem os níveis de uso do Moddy. A moderação e todas as verificações de segurança continuam no Moddy. As cotas dos membros continuam valendo.",
+          "data_notice": "Com uma chave do servidor, os dados de conversa que a shade envia vão para a conta do provedor do servidor.",
+          "owner_only": "Só o dono do servidor pode informar, substituir ou remover a chave, ou mudar estas configurações.",
+          "unavailable": "As chaves de API de servidor ainda não estão disponíveis no Moddy.",
+          "read_error": "Não é possível ler o estado da chave agora. Tente mais tarde.",
+          "status": {
+            "none": "**Chave:** nenhuma",
+            "key": "**Chave:** `{provider}` terminando em `{last4}`",
+            "valid": "**Estado:** válida",
+            "invalid_auth": "**Estado:** desativada (chave recusada ou revogada pelo provedor)",
+            "invalid_credit": "**Estado:** desativada (sem crédito no provedor)",
+            "checked": "**Última verificação:** {when}",
+            "in_use_on": "**Usada pela shade:** sim",
+            "in_use_off": "**Usada pela shade:** não",
+            "on_failure_fallback": "**Se a chave falhar:** volta ao orçamento gratuito do Moddy",
+            "on_failure_pause": "**Se a chave falhar:** a shade pausa"
+          },
+          "enter": {
+            "button": "Informar uma chave"
+          },
+          "remove": {
+            "button": "Remover a chave"
+          },
+          "enabled": {
+            "section_title": "Usar a chave do servidor",
+            "section_description": "Desativado: a shade usa o orçamento do Moddy, a chave continua salva.",
+            "values": {
+              "on": "Ativado",
+              "off": "Desativado"
+            }
+          },
+          "on_failure": {
+            "section_title": "Se a chave parar de funcionar",
+            "section_description": "Recusada, revogada ou sem crédito. Um erro temporário do provedor não conta.",
+            "values": {
+              "fallback": {
+                "label": "Voltar ao orçamento gratuito do Moddy",
+                "description": "A shade continua falando, com os níveis do Moddy"
+              },
+              "pause": {
+                "label": "Pausar a shade",
+                "description": "A shade fica em silêncio até uma nova chave válida"
+              }
+            }
+          },
+          "modal": {
+            "title": "Chave de API do servidor",
+            "field": "Chave de API da OpenAI",
+            "field_description": "Verificada com o provedor e salva criptografada. Só os 4 últimos caracteres são exibidos."
+          },
+          "results": {
+            "saved": "Chave verificada e salva. A shade já está usando.",
+            "removed": "Chave removida. A shade volta ao orçamento do Moddy.",
+            "options_saved": "Configurações salvas.",
+            "owner_only": "Só o dono do servidor pode fazer isso.",
+            "disabled": "As chaves de API de servidor ainda não estão disponíveis no Moddy.",
+            "invalid_format": "Isso não parece uma chave de API. Nada foi salvo.",
+            "invalid": "O provedor recusou esta chave (errada, revogada ou sem crédito). Nada foi salvo.",
+            "unavailable": "Não foi possível verificar a chave agora. Nada foi salvo, tente mais tarde.",
+            "save_first": "Salve a configuração do Shades uma vez antes de informar uma chave.",
+            "invalid_own_key": "Estas configurações são inválidas."
           }
         }
       },
@@ -4920,7 +4986,8 @@
         "invalid_server_emojis": "A configuração dos emojis do servidor é inválida.",
         "invalid_gifs": "A configuração dos GIFs é inválida.",
         "invalid_jokes": "A configuração das piadas é inválida.",
-        "invalid_member_quotas": "Cotas inválidas: números inteiros de 0 a 100000, no máximo 25 cargos por lista, período \"dia\" ou \"hora\"."
+        "invalid_member_quotas": "Cotas inválidas: números inteiros de 0 a 100000, no máximo 25 cargos por lista, período \"dia\" ou \"hora\".",
+        "invalid_own_key": "As configurações da chave de API do servidor são inválidas."
       },
       "shade": {
         "errors": {
@@ -7943,6 +8010,16 @@
         "no_permission": "É preciso a permissão de staff \"Shades Blocks & AI Suspensions\".",
         "unknown": "Este alerta não existe mais (guardado por 30 dias).",
         "failed": "A ação falhou, tente mais tarde."
+      }
+    },
+    "own_key": {
+      "failed": {
+        "title": "A chave de API do seu servidor parou de funcionar",
+        "auth": "O provedor recusou a chave de API que seu servidor informou para a shade (chave errada ou revogada).",
+        "credit": "A conta do provedor da chave de API que seu servidor informou para a shade ficou sem crédito.",
+        "then_fallback": "A shade voltou ao orçamento gratuito do Moddy, com seus níveis. Informe uma nova chave em /config, Shades, Cotas dos membros, Chave de API do servidor.",
+        "then_pause": "A shade está pausada, como você escolheu: fica em silêncio até uma nova chave válida ser informada em /config, Shades, Cotas dos membros, Chave de API do servidor.",
+        "footer": "Só os 4 últimos caracteres de uma chave são exibidos. O Moddy nunca vai pedir sua chave por mensagem privada."
       }
     }
   },

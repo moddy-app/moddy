@@ -90,6 +90,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.shades_memory_config import ShadesMemoryView
     from modules.configs.shades_initiative_config import ShadesInitiativeView
     from modules.configs.shades_quotas_config import ShadesQuotasView
+    from modules.configs.shades_own_key_config import ShadesOwnKeyView
     from modules.configs.shades_triggers_config import ShadesTriggersView
     from modules.configs.shades_wakeups_config import ShadesWakeupsView
     from modules.configs.shades_events_config import ShadesEventsView
@@ -210,6 +211,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         ShadesMemoryView,
         ShadesInitiativeView,
         ShadesQuotasView,
+        # P2-18: own API key screen (shows the last 4 characters only)
+        ShadesOwnKeyView,
         ShadesTriggersView,
         ShadesWakeupsView,
         ShadesEventsView,

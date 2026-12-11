@@ -167,6 +167,14 @@ class ShadesModule(ModuleBase):
             except expression.ExpressionError as exc:
                 return False, t(f"modules.shades.errors.invalid_{exc.key}", locale=locale)
 
+        if config_data.get("own_key") is not None:
+            # P2-18 key {enabled, on_failure}, validated only when present.
+            from shades import own_key
+            try:
+                own_key.validate_settings(config_data["own_key"])
+            except own_key.OwnKeyError:
+                return False, t("modules.shades.errors.invalid_own_key", locale=locale)
+
         quota_settings = None
         if config_data.get("member_quotas") is not None:
             # P2-17 key, validated only when present (the module is imported then).

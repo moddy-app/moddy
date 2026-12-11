@@ -135,3 +135,20 @@ paresseux : budget RAM).
 - Veilleur : le signal `cost` existe (`watch.THRESHOLDS["cost"]`, 20 en 1 h,
   émis quand un membre atteint sa limite) ; une consommation anormale de
   crédits peut émettre le même signal avec `detail="credits"`.
+
+## Précisions (ajoutées par P2-18)
+
+- Un tour sur la **clé du serveur** ne coûte rien à Moddy : `LLMResponse.cost_micros
+  == 0`, `LLMCallRecord.cost_micros == 0`, rien n'est ajouté à
+  `shades:budget:*` ni à la limite dure, et `spec.metadata["own_key"] is True`
+  (prix à 0 dans `api_calls`). **Ne pas débiter de crédits** pour ces appels ;
+  le repérer par `metadata["own_key"]` ou `cost_micros == 0` +
+  `tier_state(guild).degraded_reason == "own_key"`.
+- Les rôles de sécurité (`moderation`, `judge`) restent sur Moddy même avec une
+  clé : leur coût continue de compter dans le budget du serveur (choix P1-01).
+- Quand la clé bascule (`on_failure="fallback"`), le serveur repasse sur le
+  budget gratuit de Moddy et ses paliers : c'est là que les crédits (P2-19)
+  doivent reprendre la main. `bot.gateway.llm.guild_key_paused(guild_id)` dit
+  si le serveur a choisi la pause.
+- Code : `gateway/llm/keys.py`, `gateway/clients/llm.py` (`_complete_own`),
+  `shades/own_key.py`.

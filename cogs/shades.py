@@ -34,6 +34,7 @@ and an hourly loop deletes expired records (``shades/retention.py``).
 from __future__ import annotations
 
 import logging
+import os
 from typing import Optional
 
 import datetime
@@ -85,6 +86,10 @@ class ShadesListener(commands.Cog):
         llm = getattr(gateway, "llm", None)
         if llm is not None and hasattr(llm, "set_telemetry_hook"):
             llm.set_telemetry_hook(shade_metrics.llm_hook(bot))
+        # P2-18: server API keys exist only with a master key (imported only then).
+        if llm is not None and os.environ.get("GUILD_AI_KEYS_MASTER_KEY"):
+            from shades import own_key
+            own_key.install(bot)
 
     async def cog_load(self):
         if not self.retention_loop.is_running():
@@ -112,6 +117,8 @@ class ShadesListener(commands.Cog):
         llm = getattr(gateway, "llm", None)
         if llm is not None and hasattr(llm, "set_telemetry_hook"):
             llm.set_telemetry_hook(None)
+        if llm is not None and hasattr(llm, "set_guild_key_provider"):
+            llm.set_guild_key_provider(None)
         try:
             await telemetry.get().stop()
         except Exception as exc:  # noqa: BLE001 - unloading never fails on telemetry

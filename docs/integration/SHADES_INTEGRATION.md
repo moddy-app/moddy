@@ -583,6 +583,32 @@ task carrying `nickname` / `avatar_url` gets `error: "managed_by_shade"`.
 shade + rules, JSON, 1 day, rebuilt after a change) and
 `shades:sheet_refusals:{user_id}` (refusal counter, 24 h).
 
+## 4 quater. Server API key (P2-18)
+
+Config key (validated only when present, unknown sub-keys kept):
+
+```jsonc
+"own_key": { "enabled": false, "on_failure": "fallback" }  // on_failure: fallback | pause
+```
+
+Table `guild_ai_keys` (docs/infra/DATABASE.md): **the dashboard never reads
+`encrypted_key`** and never decrypts anything; it may show `provider`,
+`last4`, `status`, `failure_kind`, `last_validated_at`. Entry contract for the
+dashboard (to build): the backend must **not** store the key itself — it
+forwards the typed key once to the bot, which calls
+`shades.own_key.save_key(bot, guild, user_id, text)` (owner check, format,
+validation call through the gateway, encryption, `own_key.enabled = true`) and
+answers one code: `saved`, `owner_only`, `disabled` (no master key),
+`invalid_format`, `invalid`, `unavailable`, `save_first`. Removal:
+`remove_key` → `removed` / `owner_only` / `unavailable`; options:
+`set_options(enabled=, on_failure=)` → `options_saved` / `owner_only` /
+`save_first`. No such bot route exists yet (the internal API has no Shades
+route): until then, `/config` → Shades → Member quotas → Own API key only.
+The key must never transit through Redis, a log or a stored notification.
+
+**Rights**: the server **owner** only (entry, removal, options); Manage Server
+to look at the screen.
+
 ## 5. Coming next
 
 | Session | Adds |

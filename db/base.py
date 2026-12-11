@@ -241,6 +241,15 @@ class ModdyDatabase(
             repo = self.__dict__["_skills"] = ShadeSkillsRepository(self)
         return repo
 
+    @property
+    def ai_keys(self):
+        """guild_ai_keys (server API keys, encrypted, P2-18), built on first access."""
+        repo = self.__dict__.get("_ai_keys")
+        if repo is None:
+            from db.repositories.guild_ai_keys import GuildAIKeysRepository
+            repo = self.__dict__["_ai_keys"] = GuildAIKeysRepository(self)
+        return repo
+
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
         if not value:
@@ -2657,6 +2666,25 @@ class ModdyDatabase(
         await conn.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS idx_shade_skills_name
             ON shade_skills ((COALESCE(guild_id, 0)), name)
+        """)
+
+        # Server API keys (PLAN §14.3, P2-18). One key per server, encrypted
+        # with AES-GCM (gateway/llm/keys.py, master key GUILD_AI_KEYS_MASTER_KEY,
+        # guild + provider bound as associated data); only the last 4 chars in clear.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS guild_ai_keys (
+                guild_id          BIGINT      PRIMARY KEY,
+                provider          TEXT        NOT NULL,
+                encrypted_key     BYTEA       NOT NULL,
+                last4             TEXT        NOT NULL DEFAULT '',
+                status            TEXT        NOT NULL DEFAULT 'valid'
+                                  CHECK (status IN ('valid', 'invalid')),
+                failure_kind      TEXT,
+                last_validated_at TIMESTAMPTZ,
+                author_id         BIGINT      NOT NULL,
+                created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
         """)
 
         # Custom shades (PLAN §2, §13, P2-09). The id is never reused

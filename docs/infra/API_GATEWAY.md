@@ -674,6 +674,55 @@ AWS Budgets alert / action as an independent net); `llm_moderate` (OpenAI's
 free endpoint) is not counted. Tests: `tests/gateway/test_hard_limit.py`
 (200 parallel calls never pass the limit, timeouts, retries, Redis down).
 
+### Server API keys (Shades P2-18)
+
+A server can enter its **own key** (PLAN §14.3). Gateway side:
+`gateway/llm/keys.py` (imported on first use) + `LLMClient` + one field of
+`CallSpec`.
+
+- **Encryption**: AES-GCM (12-byte nonce + ciphertext), associated data
+  `guild_ai_keys:<guild_id>:<provider>` (a row copied to another server does
+  not decrypt). Master key `GUILD_AI_KEYS_MASTER_KEY` (base64 of 32 bytes).
+  **Absent or malformed → the feature is off** (nothing saved, nothing used,
+  the `/config` screen says "not available yet"). Stored in `guild_ai_keys`
+  (docs/infra/DATABASE.md); decrypted only for the duration of one call.
+- **Supported providers**: `openai` only (`keys.SUPPORTED_PROVIDERS`). The key
+  is used when the role's **tier-1** catalogue entry is on the key's provider;
+  otherwise the call stays on Moddy. Adding a provider = an adapter that takes
+  `spec.secret` as a per-request credential.
+- **Which calls**: every non-safety role (`turn`, `gate`, `summary`,
+  `gate_initiative`, `memory_extract`, `joke_adapt`). **Never** `moderation`,
+  `judge` (decision P2-18, PLAN §19 q39) nor the guardrail adapters
+  (`bot.gateway.guard`, Moddy's accounts).
+- **What changes for that call**: `CallSpec.secret` (never in `payload` /
+  `metadata`, hidden from `repr`) → `Authorization: Bearer <key>` for that
+  request only; tier 1 (no Moddy tier, `tier_state` answers tier 1,
+  `degraded_reason="own_key"`); no catalogue fallback provider; no Moddy hard
+  limit reservation; no Moddy provider-account rate limit (`rate_cost={}`);
+  zero prices in the logs and `cost_micros=0`, nothing added to Moddy's budget.
+  **Still applied**: the guild quotas (`llm_<role>`), AI suspensions, the
+  Shades member quotas, retries.
+- **Circuit breaker**: an own-key call uses the breaker key
+  `<operation>:own:<guild_id>` — a bad server key never opens Moddy's.
+- **Failures** (`keys.classify_failure`): 401 / 403 → `auth`; 402, or a 429 /
+  400 / 403 whose body says `insufficient_quota` (and similar) → `credit`. The
+  adapter turns an own-key `429 insufficient_quota` into a 402 (not retried).
+  On `auth` / `credit` the client calls `provider.report_failure(guild,
+  provider, kind)` once, then replays the call on Moddy (`on_failure:
+  fallback`) or raises `GuildKeyPausedError` (`pause`). 5xx / timeouts follow
+  the normal retries and do not switch.
+- **Validation**: `await bot.gateway.llm.check_key(provider, key, guild_id=…)`
+  → `ok` / `invalid` / `unavailable`; operation `llm_key_check` = `GET
+  /models` (free), through the executor (logged, no quota).
+- **Masking**: with a secret, every provider body / connection error is passed
+  through `keys.redact` (the key, and any key-shaped run) before it becomes an
+  error text; the api_calls row and the webhook never carry the key.
+  `tests/shades/test_own_key.py::test_the_key_appears_in_no_log_trace_or_error`
+  searches logs, api_calls records, telemetry and errors of a turn.
+- Wiring: `bot.gateway.llm.set_guild_key_provider(store)`; the store is
+  `shades/own_key.py::GuildKeyStore`, installed by `cogs/shades.py` only when
+  the master key is set.
+
 ### Amazon Bedrock (`provider: "bedrock"`)
 
 `gateway/adapters/bedrock.py` + `gateway/llm/bedrock_wire.py` (pure). Set

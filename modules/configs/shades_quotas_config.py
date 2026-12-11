@@ -33,7 +33,8 @@ logger = logging.getLogger("moddy.modules.shades_quotas_config")
 
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:quotacfg"
-CID = {name: f"{_PREFIX}:{name}" for name in ("period", "exempt", "default", "role", "back")}
+CID = {name: f"{_PREFIX}:{name}" for name in ("period", "exempt", "default", "role", "back",
+                                               "own_key")}
 
 PERIOD_VALUES = ("day", "hour")
 RULE_KINDS = {"individual": "per_member_by_role", "cap": "role_caps", "pool": "role_pools"}
@@ -258,7 +259,11 @@ class ShadesQuotasView(BaseView):
         edit_role = ui.Button(label=_tq("role.button", locale)[:80],
                               style=discord.ButtonStyle.secondary, custom_id=CID["role"])
         edit_role.callback = self.on_role
-        container.add_item(ui.ActionRow(edit_default, edit_role))
+        # P2-18: the server's own API key (owner only), one screen of its own.
+        own_key_btn = ui.Button(label=_tq("own_key_button", locale)[:80],
+                                style=discord.ButtonStyle.secondary, custom_id=CID["own_key"])
+        own_key_btn.callback = self.on_own_key
+        container.add_item(ui.ActionRow(edit_default, edit_role, own_key_btn))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         self._section(container, "period")
@@ -336,6 +341,15 @@ class ShadesQuotasView(BaseView):
         if not await check_guild_perms(interaction):
             return
         await interaction.response.send_modal(QuotaRoleModal(i18n.get_user_locale(interaction)))
+
+    async def on_own_key(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_own_key_config import ShadesOwnKeyView
+
+        await show(interaction, await ShadesOwnKeyView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

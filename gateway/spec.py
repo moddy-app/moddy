@@ -65,3 +65,9 @@ class CallSpec:
     # False = the staff webhook gets no prompt / response attachment. The LLM
     # layer always sets False: conversation content never goes to that channel.
     log_content: bool = True
+
+    # A server's own API key (Shades P2-18) for this one call. Never in
+    # ``payload`` / ``metadata`` (both reach logs); hidden from repr. When set,
+    # the call is on the server's account: no Moddy hard limit, and a circuit
+    # breaker of its own (a bad server key never opens Moddy's).
+    secret: Optional[str] = field(default=None, repr=False)

@@ -118,7 +118,7 @@ class GatewayExecutor:
         #    refused here, before any network call (gateway/hardlimit.py).
         hard = None
         ledger: Optional[AttemptLedger] = None
-        if spec.operation in LIMITED_OPERATIONS:
+        if spec.operation in LIMITED_OPERATIONS and spec.secret is None:
             if self._hard_limit is None:
                 raise HardLimitError("no hard limit configured — paid LLM calls refused")
             hard = await self._hard_limit.reserve(spec, self._config.max_retries + 1)
@@ -163,7 +163,8 @@ class GatewayExecutor:
                 max_retries=self._config.max_retries,
                 base_delay=self._config.retry_base_delay,
                 provider=spec.provider,
-                operation=spec.operation,
+                operation=(spec.operation if spec.secret is None else
+                           f"{spec.operation}:own:{(spec.metadata or {}).get('guild_id')}"),
                 circuit_breaker=self._cb,
                 timeout=spec.timeout or self._timeout_for(spec.operation),
             )

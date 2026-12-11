@@ -3685,6 +3685,24 @@ il peut viser des modèles plus puissants et des limites plus hautes.
 - Table `guild_ai_keys` (serveur, fournisseur, clé chiffrée, 4 derniers
   caractères, état, dernière validation, auteur).
 
+**Ce qui est construit (P2-18, 2026-12-11)** — détail dans
+`docs/infra/API_GATEWAY.md` → *Server API keys* :
+- **Qui** : le **propriétaire** seulement (saisie, retrait, réglages) ;
+  *Gérer le serveur* suffit pour voir l'écran (`/config` → Shades → Quotas
+  des membres → Clé API du serveur). Dashboard : contrat écrit
+  (`SHADES_INTEGRATION.md` §4 quater), route du bot non faite.
+- **Fournisseur** : OpenAI seulement ; la clé sert quand l'entrée de palier 1
+  du rôle est chez ce fournisseur. Rôles : tous sauf `moderation` et `judge`
+  (le **juge reste sur Moddy**) ; les garde-fous externes aussi.
+- Avec la clé : palier 1, ni budget ni limite dure ni limites de débit du
+  compte Moddy, pas de fournisseur de repli, disjoncteur propre au serveur ;
+  quotas du gateway par serveur et quotas des membres (P2-17) maintenus.
+- Validation : appel gratuit `GET /models` à l'enregistrement, puis à chaque
+  appel (401 / 403 → `auth`, 402 / `insufficient_quota` → `credit`) ; une
+  seule notification (DM au propriétaire) par bascule.
+- **Clé maîtresse `GUILD_AI_KEYS_MASTER_KEY` à fournir par l'équipe** : sans
+  elle, la fonction est désactivée.
+
 ### 14.4 Offre et quotas
 
 - Tout passe par le gateway (§5.3) : quotas par serveur et par type
@@ -4504,6 +4522,22 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     processus) ; (f) signal « coût » = 20 membres à leur limite en 1 h
     (avertissement seulement) ; (g) un rôle avec limite individuelle plus
     basse que le défaut l'emporte sur le défaut (« @Nouveau : 5 »).
+39. Clés API des serveurs (P2-18) : choix pris au plus restrictif, à valider —
+    (a) **propriétaire seulement** (pas *Gérer le serveur*) pour saisir,
+    retirer la clé ou changer `own_key` depuis `/config` ; un tableau de bord
+    qui pousse `own_key` n'est pas vérifié (sans clé enregistrée il ne change
+    rien) ; (b) **le juge tourne toujours sur le compte de Moddy** (comme la
+    modération et les garde-fous) : maîtrise avant coût ; (c) un seul
+    fournisseur pris en charge (`openai`) et **une clé par serveur** ;
+    (d) avec la clé : pas de limite dure ni de limites de débit du compte
+    Moddy, pas de repli vers un autre fournisseur, coût 0 pour Moddy ; quotas
+    du gateway et quotas des membres maintenus ; (e) la notification de
+    bascule va **au propriétaire seul, en DM** (pas dans un salon public) ;
+    (f) une clé désactivée le reste jusqu'à une nouvelle saisie (pas de
+    nouvel essai automatique) ; (g) la mise en pause (`pause`) rend la shade
+    muette (aucun message d'erreur), y compris les initiatives et réveils dont
+    l'appel échoue ; (h) la clé maîtresse ne tourne pas (pas de rotation
+    prévue : la changer oblige les serveurs à ressaisir leur clé).
 
 ## Références
 

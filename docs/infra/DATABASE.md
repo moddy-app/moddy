@@ -1202,6 +1202,19 @@ stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
 La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
 `state = 'approved'`).
 
+**`guild_ai_keys`** — clés API des serveurs (PLAN §14.3, P2-18),
+`db/repositories/guild_ai_keys.py` (`GuildAIKeysRepository`, `bot.db.ai_keys`,
+construit au premier accès) : `guild_id` PK (une clé par serveur),
+`provider`, `encrypted_key BYTEA` (nonce 12 octets + chiffré AES-GCM,
+`gateway/llm/keys.py`, clé maîtresse `GUILD_AI_KEYS_MASTER_KEY`), `last4`
+(seule partie en clair, pour l'affichage), `status` (CHECK `valid` /
+`invalid`), `failure_kind` (`auth` / `credit`), `last_validated_at`,
+`author_id`, `created_at`, `updated_at`. Méthodes : `get`, `upsert` (clé
+validée → `valid`), `mark_invalid` (UPDATE atomique `valid → invalid`, vrai
+seulement pour l'appel qui bascule : une notification par bascule), `delete`.
+Lue au plus une fois par minute et par serveur (cache mémoire du processus, le
+chiffré seulement), jamais pour un serveur sans Shades ni `own_key.enabled`.
+
 **`shade_skills`** — compétences des shades (PLAN §5.5, P2-15),
 `db/repositories/shade_skills.py` (`ShadeSkillsRepository`, `bot.db.skills`,
 construit au premier accès) : `id BIGSERIAL` PK, `guild_id` (NULL = compétence

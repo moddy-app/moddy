@@ -40,7 +40,9 @@ logger = logging.getLogger("moddy.gateway.openai_compat")
 
 OP_COMPLETE = "llm_complete"
 OP_MODERATE = "llm_moderate"
-LLM_OPERATIONS = (OP_COMPLETE, OP_MODERATE)
+#: Validation of a server's own key (Shades P2-18): ``GET models``, free.
+OP_KEY_CHECK = "llm_key_check"
+LLM_OPERATIONS = (OP_COMPLETE, OP_MODERATE, OP_KEY_CHECK)
 
 
 class OpenAICompatLLMOps:
@@ -55,15 +57,29 @@ class OpenAICompatLLMOps:
         """Provider-specific knob translation. Identity for generic servers."""
         return body
 
-    async def _post_json(self, path: str, body: dict) -> tuple[int, Any, str]:
-        """POST and return (status, parsed JSON or None, raw text). Raises typed errors."""
+    async def _post_json(self, path: str, body: dict,
+                         secret: Optional[str] = None) -> tuple[int, Any, str]:
+        """POST and return (status, parsed JSON or None, raw text). Raises typed errors.
+
+        ``secret`` (a server's own key, P2-18) replaces the account header for
+        this request only; every text that can leave here is then redacted.
+        """
         if self._session is None:
             raise ConfigurationError(f"{self.provider} adapter is not started")
         url = f"{self._llm_base_url.rstrip('/')}/{path.lstrip('/')}"
+        kwargs: dict = {"json": body}
+        if secret:
+            kwargs["headers"] = {"Authorization": f"Bearer {secret}"}
         try:
-            async with self._session.post(url, json=body) as resp:
+            async with self._session.post(url, **kwargs) as resp:
                 text = await resp.text()
                 status = resp.status
+                if secret:
+                    from ..llm.keys import redact
+                    text = redact(text, secret)
+                    if status == 429 and "insufficient_quota" in text:
+                        # Credit exhausted on the server's account: not a rate limit.
+                        raise ProviderError(self.provider, 402, "insufficient_quota")
                 if status == 429:
                     retry_after: Optional[float] = None
                     try:
@@ -73,7 +89,11 @@ class OpenAICompatLLMOps:
                     logger.warning("%s 429 on %s", self.provider, path)
                     raise RateLimitError(self.provider, retry_after)
         except aiohttp.ClientError as exc:
-            raise ProviderError(self.provider, 503, f"connection error: {exc}") from exc
+            detail = str(exc)
+            if secret:
+                from ..llm.keys import redact
+                detail = redact(detail, secret)
+            raise ProviderError(self.provider, 503, f"connection error: {detail}") from None
         parsed: Any = None
         if 200 <= status < 300:
             try:
@@ -94,7 +114,7 @@ class OpenAICompatLLMOps:
         )
         body = self._adapt_llm_body(spec.model, body)
 
-        status, data, text = await self._post_json("chat/completions", body)
+        status, data, text = await self._post_json("chat/completions", body, spec.secret)
         if status >= 400:
             if status < 500 and wire.is_content_filter_error(text):
                 reply = wire.content_filtered_reply(spec.model)
@@ -129,9 +149,35 @@ class OpenAICompatLLMOps:
             raise ProviderError(self.provider, 502, f"invalid response: {exc}") from None
         return AdapterResult(data=verdict)
 
+    async def _llm_key_check(self, spec: CallSpec) -> AdapterResult:
+        """``GET models`` with a server's key: 2xx = the key is accepted (P2-18)."""
+        if self._session is None:
+            raise ConfigurationError(f"{self.provider} adapter is not started")
+        if not spec.secret:
+            raise ConfigurationError("llm_key_check needs the key to check")
+        from ..llm.keys import redact
+
+        url = f"{self._llm_base_url.rstrip('/')}/models"
+        try:
+            async with self._session.get(
+                    url, headers={"Authorization": f"Bearer {spec.secret}"}) as resp:
+                status = resp.status
+                text = redact(await resp.text(), spec.secret)
+        except aiohttp.ClientError:
+            raise ProviderError(self.provider, 503, "connection error") from None
+        if status == 429 and "insufficient_quota" in text:
+            raise ProviderError(self.provider, 402, "insufficient_quota")
+        if status == 429:
+            raise RateLimitError(self.provider)
+        if status >= 400:
+            raise ProviderError(self.provider, status, text[:300])
+        return AdapterResult(data={"ok": True})
+
     async def _execute_llm(self, spec: CallSpec) -> AdapterResult:
         if spec.operation == OP_COMPLETE:
             return await self._llm_complete(spec)
+        if spec.operation == OP_KEY_CHECK:
+            return await self._llm_key_check(spec)
         return await self._llm_moderate(spec)
 
 

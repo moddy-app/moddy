@@ -4888,6 +4888,72 @@
                 "description": "Alle Mitglieder der Rolle zusammen"
               }
             }
+          },
+          "own_key_button": "Eigener API-Schlüssel"
+        },
+        "own_key": {
+          "title": "API-Schlüssel des Servers",
+          "description": "Der Serverbesitzer kann einen eigenen Schlüssel bei einem unterstützten Anbieter (OpenAI) eintragen. Die Gespräche der Shade laufen dann über das Konto des Servers, ohne Moddys Nutzungsstufen. Moderation und alle Sicherheitsprüfungen bleiben bei Moddy. Die Mitgliederkontingente gelten weiterhin.",
+          "data_notice": "Mit einem Server-Schlüssel gehen die Gesprächsdaten, die die Shade sendet, an das Anbieterkonto des Servers.",
+          "owner_only": "Nur der Serverbesitzer kann den Schlüssel eintragen, ersetzen oder entfernen oder diese Einstellungen ändern.",
+          "unavailable": "Server-API-Schlüssel sind bei Moddy noch nicht verfügbar.",
+          "read_error": "Der Zustand des Schlüssels kann gerade nicht gelesen werden. Versuche es später erneut.",
+          "status": {
+            "none": "**Schlüssel:** keiner",
+            "key": "**Schlüssel:** `{provider}`, endet auf `{last4}`",
+            "valid": "**Zustand:** gültig",
+            "invalid_auth": "**Zustand:** abgeschaltet (vom Anbieter abgelehnt oder widerrufen)",
+            "invalid_credit": "**Zustand:** abgeschaltet (kein Guthaben mehr beim Anbieter)",
+            "checked": "**Letzte Prüfung:** {when}",
+            "in_use_on": "**Von der Shade genutzt:** ja",
+            "in_use_off": "**Von der Shade genutzt:** nein",
+            "on_failure_fallback": "**Wenn der Schlüssel ausfällt:** zurück zu Moddys Gratisbudget",
+            "on_failure_pause": "**Wenn der Schlüssel ausfällt:** die Shade pausiert"
+          },
+          "enter": {
+            "button": "Schlüssel eintragen"
+          },
+          "remove": {
+            "button": "Schlüssel entfernen"
+          },
+          "enabled": {
+            "section_title": "Server-Schlüssel nutzen",
+            "section_description": "Aus: die Shade nutzt Moddys Budget, der Schlüssel bleibt gespeichert.",
+            "values": {
+              "on": "An",
+              "off": "Aus"
+            }
+          },
+          "on_failure": {
+            "section_title": "Wenn der Schlüssel nicht mehr funktioniert",
+            "section_description": "Abgelehnt, widerrufen oder ohne Guthaben. Ein vorübergehender Anbieterfehler zählt nicht.",
+            "values": {
+              "fallback": {
+                "label": "Zurück zu Moddys Gratisbudget",
+                "description": "Die Shade spricht weiter, mit Moddys Nutzungsstufen"
+              },
+              "pause": {
+                "label": "Shade pausieren",
+                "description": "Die Shade schweigt bis zu einem neuen gültigen Schlüssel"
+              }
+            }
+          },
+          "modal": {
+            "title": "API-Schlüssel des Servers",
+            "field": "OpenAI-API-Schlüssel",
+            "field_description": "Beim Anbieter geprüft, dann verschlüsselt gespeichert. Nur die letzten 4 Zeichen werden angezeigt."
+          },
+          "results": {
+            "saved": "Schlüssel geprüft und gespeichert. Die Shade nutzt ihn jetzt.",
+            "removed": "Schlüssel entfernt. Die Shade nutzt wieder Moddys Budget.",
+            "options_saved": "Einstellungen gespeichert.",
+            "owner_only": "Nur der Serverbesitzer kann das tun.",
+            "disabled": "Server-API-Schlüssel sind bei Moddy noch nicht verfügbar.",
+            "invalid_format": "Das sieht nicht nach einem API-Schlüssel aus. Nichts wurde gespeichert.",
+            "invalid": "Der Anbieter hat diesen Schlüssel abgelehnt (falsch, widerrufen oder ohne Guthaben). Nichts wurde gespeichert.",
+            "unavailable": "Der Schlüssel konnte gerade nicht geprüft werden. Nichts wurde gespeichert, versuche es später erneut.",
+            "save_first": "Speichere die Shades-Konfiguration einmal, bevor du einen Schlüssel einträgst.",
+            "invalid_own_key": "Diese Einstellungen sind ungültig."
           }
         }
       },
@@ -4920,7 +4986,8 @@
         "invalid_server_emojis": "Die Einstellung der Server-Emojis ist ungültig.",
         "invalid_gifs": "Die GIF-Einstellung ist ungültig.",
         "invalid_jokes": "Die Witz-Einstellung ist ungültig.",
-        "invalid_member_quotas": "Ungültige Kontingente: ganze Zahlen von 0 bis 100000, höchstens 25 Rollen pro Liste, Zeitraum „Tag“ oder „Stunde“."
+        "invalid_member_quotas": "Ungültige Kontingente: ganze Zahlen von 0 bis 100000, höchstens 25 Rollen pro Liste, Zeitraum „Tag“ oder „Stunde“.",
+        "invalid_own_key": "Die Einstellungen des Server-API-Schlüssels sind ungültig."
       },
       "shade": {
         "errors": {
@@ -7943,6 +8010,16 @@
         "no_permission": "Dafür braucht es die Staff-Berechtigung „Shades Blocks & AI Suspensions“.",
         "unknown": "Diese Meldung existiert nicht mehr (30 Tage aufbewahrt).",
         "failed": "Die Aktion ist fehlgeschlagen, später erneut versuchen."
+      }
+    },
+    "own_key": {
+      "failed": {
+        "title": "Der API-Schlüssel deines Servers funktioniert nicht mehr",
+        "auth": "Der Anbieter hat den API-Schlüssel abgelehnt, den dein Server für seine Shade eingetragen hat (falsch oder widerrufen).",
+        "credit": "Das Anbieterkonto des API-Schlüssels, den dein Server für seine Shade eingetragen hat, hat kein Guthaben mehr.",
+        "then_fallback": "Die Shade nutzt wieder Moddys Gratisbudget mit seinen Nutzungsstufen. Trage einen neuen Schlüssel ein unter /config, Shades, Mitgliederkontingente, Eigener API-Schlüssel.",
+        "then_pause": "Die Shade ist wie gewählt pausiert: Sie schweigt, bis ein neuer gültiger Schlüssel eingetragen wird unter /config, Shades, Mitgliederkontingente, Eigener API-Schlüssel.",
+        "footer": "Von einem Schlüssel werden nur die letzten 4 Zeichen angezeigt. Moddy fragt dich nie per Privatnachricht nach deinem Schlüssel."
       }
     }
   },

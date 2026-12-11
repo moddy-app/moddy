@@ -4888,6 +4888,72 @@
                 "description": "All members of the role together"
               }
             }
+          },
+          "own_key_button": "Own API key"
+        },
+        "own_key": {
+          "title": "Server API key",
+          "description": "The server owner can enter the server's own key at a supported provider (OpenAI). The shade's conversations then run on the server's account, without Moddy's usage tiers. Moderation and every safety check stay on Moddy. Member quotas still apply.",
+          "data_notice": "With a server key, the conversation data the shade sends goes to the server's own provider account.",
+          "owner_only": "Only the server owner can enter, replace or remove the key, or change these settings.",
+          "unavailable": "Server API keys are not available yet on Moddy.",
+          "read_error": "The key's state cannot be read right now. Try again later.",
+          "status": {
+            "none": "**Key:** none",
+            "key": "**Key:** `{provider}` ending in `{last4}`",
+            "valid": "**State:** valid",
+            "invalid_auth": "**State:** switched off (key refused or revoked by the provider)",
+            "invalid_credit": "**State:** switched off (no credit left at the provider)",
+            "checked": "**Last check:** {when}",
+            "in_use_on": "**Used for the shade:** yes",
+            "in_use_off": "**Used for the shade:** no",
+            "on_failure_fallback": "**If the key fails:** back to Moddy's free budget",
+            "on_failure_pause": "**If the key fails:** the shade pauses"
+          },
+          "enter": {
+            "button": "Enter a key"
+          },
+          "remove": {
+            "button": "Remove the key"
+          },
+          "enabled": {
+            "section_title": "Use the server key",
+            "section_description": "Off: the shade uses Moddy's budget, the key stays stored.",
+            "values": {
+              "on": "On",
+              "off": "Off"
+            }
+          },
+          "on_failure": {
+            "section_title": "If the key stops working",
+            "section_description": "Refused, revoked or out of credit. A temporary provider error does not count.",
+            "values": {
+              "fallback": {
+                "label": "Back to Moddy's free budget",
+                "description": "The shade keeps talking, with Moddy's usage tiers"
+              },
+              "pause": {
+                "label": "Pause the shade",
+                "description": "The shade stays silent until a new valid key"
+              }
+            }
+          },
+          "modal": {
+            "title": "Server API key",
+            "field": "OpenAI API key",
+            "field_description": "Checked with the provider, then stored encrypted. Only its last 4 characters are ever shown."
+          },
+          "results": {
+            "saved": "Key checked and saved. The shade now uses it.",
+            "removed": "Key removed. The shade is back on Moddy's budget.",
+            "options_saved": "Settings saved.",
+            "owner_only": "Only the server owner can do this.",
+            "disabled": "Server API keys are not available yet on Moddy.",
+            "invalid_format": "This does not look like an API key. Nothing was saved.",
+            "invalid": "The provider refused this key (wrong, revoked or no credit). Nothing was saved.",
+            "unavailable": "The key could not be checked right now. Nothing was saved, try again later.",
+            "save_first": "Save the Shades configuration once before setting a key.",
+            "invalid_own_key": "These settings are invalid."
           }
         }
       },
@@ -4920,7 +4986,8 @@
         "invalid_server_emojis": "The server emojis setting is invalid.",
         "invalid_gifs": "The GIF setting is invalid.",
         "invalid_jokes": "The jokes setting is invalid.",
-        "invalid_member_quotas": "Invalid quotas: whole numbers from 0 to 100000, at most 25 roles per list, period \"day\" or \"hour\"."
+        "invalid_member_quotas": "Invalid quotas: whole numbers from 0 to 100000, at most 25 roles per list, period \"day\" or \"hour\".",
+        "invalid_own_key": "The server API key settings are invalid."
       },
       "shade": {
         "errors": {
@@ -8029,6 +8096,16 @@
         "no_permission": "You need the \"Shades Blocks & AI Suspensions\" staff permission.",
         "unknown": "This report no longer exists (kept 30 days).",
         "failed": "The action failed, try again later."
+      }
+    },
+    "own_key": {
+      "failed": {
+        "title": "Your server's API key stopped working",
+        "auth": "The provider refused the API key your server entered for its shade (wrong or revoked key).",
+        "credit": "The provider account of the API key your server entered for its shade has no credit left.",
+        "then_fallback": "The shade is back on Moddy's free budget, with its usage tiers. Enter a new key in /config, Shades, Member quotas, Own API key.",
+        "then_pause": "The shade is paused as you chose: it stays silent until a new valid key is entered in /config, Shades, Member quotas, Own API key.",
+        "footer": "Only the last 4 characters of a key are ever shown. Moddy never asks for your key by DM."
       }
     }
   },

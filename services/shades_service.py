@@ -221,6 +221,16 @@ async def _tier(llm, guild_id: int) -> Optional[int]:
         return 3
 
 
+async def _own_key_paused(llm, guild_id: int) -> bool:
+    check = getattr(llm, "guild_key_paused", None)
+    if check is None:
+        return False
+    try:
+        return bool(await check(guild_id))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def is_observed(guild_id: int) -> bool:
     """Observation mode (``SHADES_OBSERVE_GUILD_IDS``): the shade never speaks there."""
     import config
@@ -360,6 +370,10 @@ async def _turn(bot, redis, perceived, attachment, pending, busy, decision: dict
                            signals=observed, excerpt=checked.text or "")
         return
     llm = _llm(bot)
+    if llm is not None and await _own_key_paused(llm, perceived.guild_id):
+        # P2-18: the server's key failed and it chose "pause": silence until a new key.
+        decision["outcome"] = "own_key_paused"
+        return
     tier = await _tier(llm, perceived.guild_id)
     ring = await perception.recent(redis, perceived.channel_id)
     bot_id = _bot_id(bot)
