@@ -168,9 +168,13 @@ def make_bot(redis, llm=None, *, channel=None, repo=None, available=True):
 class FakeTechLogger:
     def __init__(self):
         self.alerts = []
+        self.cards = []
 
     async def log_shades_alert(self, title, lines):
         self.alerts.append((title, lines))
+
+    async def log_shades_error(self, title, lines):
+        self.cards.append((title, lines))
 
 
 async def drain(bot):

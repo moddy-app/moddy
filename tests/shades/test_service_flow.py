@@ -174,3 +174,69 @@ async def test_language_follows_the_requester(fake_redis):
     bot.translate_button = SimpleNamespace(detect=detect)
     await call(bot, perceived(100, "Moddy, wie geht's dir heute?"))
     assert "answer in German" in llm.by_role("turn")[0].messages[1].content
+
+
+async def test_a_refused_access_gets_a_clear_card_and_the_team_the_reason(fake_redis):
+    """403 from the provider (a key without the right): not "ask me again"."""
+    from gateway.errors import APIUnavailableError, ProviderError
+    from shades import errors
+
+    errors.reset()
+    body = '{"Message":"User ... is not authorized to perform: bedrock:InvokeModel"}'
+    llm = FakeLLM(turn=[ProviderError("bedrock", 403, body), APIUnavailableError("bedrock")])
+    bot = make_bot(fake_redis, llm)
+    d = await call(bot, perceived(100, "Moddy, ça va ?"))
+    assert d["outcome"] == "error"
+    (card,) = bot.channel.sent
+    assert "view" in card and not card.get("content")       # a Components V2 card
+    text = str([c.content for c in card["view"].walk_children() if hasattr(c, "content")])
+    assert "bedrock" not in text and "403" not in text       # no provider detail for members
+    # The team has the provider's own answer, at the first failure.
+    for coro in list(bot.tasks):
+        await coro
+    titles = [title for title, _ in bot.tech_logger.cards]
+    assert "Shades provider refuses access" in titles
+    lines = next(lines for title, lines in bot.tech_logger.cards
+                 if title == "Shades provider refuses access")
+    assert any("HTTP 403" in line and "not authorized" in line for line in lines)
+
+    # Right after: no "is typing" that ends in nothing, the open circuit is
+    # still the refusal, one card per channel only.
+    typing_before = bot.channel.typing_calls
+    await call(bot, perceived(101, "Moddy, t'es là ?"))
+    assert bot.channel.typing_calls == typing_before
+    assert len(bot.channel.sent) == 1
+    assert bot.db.shades.turns[-1]["verdicts"]["error_kind"] == "config"
+    errors.reset()
+
+
+def test_errors_are_classified_config_or_transient():
+    from gateway.errors import (APIUnavailableError, ConfigurationError, GatewayError,
+                                ProviderError)
+    from shades import errors
+
+    errors.reset()
+    assert errors.classify(APIUnavailableError("bedrock"), now=0.0)[0] == errors.TRANSIENT
+    for status in (500, 503, 429, 400):
+        assert errors.classify(ProviderError("bedrock", status, "x"), now=0.0)[0] == "transient"
+    assert errors.classify(GatewayError("down"), now=0.0)[0] == errors.TRANSIENT
+    kind, detail = errors.classify(ProviderError("bedrock", 403, "denied"), now=100.0)
+    assert kind == errors.CONFIG and detail == "HTTP 403: denied"
+    assert errors.classify(ConfigurationError("no role"), now=100.0)[0] == errors.CONFIG
+    assert errors.config_failure_active(now=100.0 + errors.CONFIG_HOLD_S - 1)
+    assert not errors.config_failure_active(now=100.0 + errors.CONFIG_HOLD_S + 1)
+    # An open circuit right after a refusal is that refusal; much later, not.
+    assert errors.classify(APIUnavailableError("bedrock"), now=200.0)[0] == errors.CONFIG
+    assert errors.classify(APIUnavailableError("bedrock"),
+                           now=100.0 + errors.CONFIG_MEMORY_S + 1)[0] == errors.TRANSIENT
+    assert errors.classify(APIUnavailableError("openai"), now=200.0)[0] == errors.TRANSIENT
+    errors.reset()
+
+
+def test_the_refusal_card_exists_in_the_five_locales():
+    from utils.i18n import t
+
+    for locale in ("fr", "en-US", "es-ES", "pt-BR", "de"):
+        for key in ("title", "body"):
+            text = t(f"shades.provider_refused.{key}", locale=locale)
+            assert text and not text.startswith("["), (locale, key)

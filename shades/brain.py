@@ -82,6 +82,10 @@ class TurnResult:
     responses: list = field(default_factory=list)   # LLMResponse per model call
     verdicts: Dict[str, Any] = field(default_factory=dict)
     error: Optional[str] = None
+    #: ``config`` (the provider refuses access: key, permission, model) or
+    #: ``transient``; ``error_detail`` is for the team only (shades/errors.py).
+    error_kind: Optional[str] = None
+    error_detail: str = ""
     iterations: int = 0
     sent_messages: list = field(default_factory=list)  # what the model received, last call
 
@@ -219,10 +223,11 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
         # The provider's own answer (status + start of the body) says why: a
         # refused key, a model not enabled, a malformed request. Bodies never
         # carry our key; the gateway errors already cap them at 500 chars.
-        status = getattr(exc, "status", None)
-        detail = str(getattr(exc, "body", "") or exc)[:300].replace("\n", " ")
-        logger.warning("Shades turn %s failed: %s%s %s", inp.turn_id, result.error,
-                       f" (HTTP {status})" if status else "", detail)
+        from shades import errors as shade_errors
+
+        result.error_kind, result.error_detail = shade_errors.classify(exc)
+        logger.warning("Shades turn %s failed (%s): %s %s", inp.turn_id, result.error_kind,
+                       result.error, result.error_detail)
         return result
 
     check = await safety.check_output(llm, final, guild_id=inp.guild_id,

@@ -104,3 +104,21 @@
   the HTTP status and the start of the provider's body (warning). Root cause
   not known yet: needs that log line or a direct test call.
 - `utils/staff_help_view.py` still prints Moddy's mention in its help text.
+
+## Follow-up — the cause, and a clear error when the provider refuses access
+- Cause of the failures since 18:58 UTC (found with `d.jsk` on the test bot):
+  Bedrock answers 403 — the key's IAM user has a permissions boundary with an
+  explicit deny on `inference-profile/global.anthropic.claude-haiku-5-5`. To
+  fix in AWS (the boundary policy), not in the code.
+- Failed model calls are now classified (`shades/errors.py::classify`):
+  401 / 403 / 404 (and an open circuit right after one) = configuration →
+  Components V2 error card (`shades.provider_refused.*`, 5 locales, once per
+  channel per 10 min, no provider detail), immediate `shades_errors` card with
+  the provider's answer, no typing indicator for 60 s. Everything else keeps
+  the in-voice phrase. `TurnResult.error_kind` / `error_detail`;
+  `verdicts.error_kind` in `shade_turns`.
+- Tests: `tests/shades/test_service_flow.py` (refused access end to end,
+  classification, locales); `FakeTechLogger.log_shades_error`.
+- Environment "shades" lacks `LOG_WEBHOOK_SHADES_ERRORS`,
+  `LOG_WEBHOOK_SHADES_ALERTS` (and `LOG_WEBHOOK_DEFAULT`): those cards go
+  nowhere there until they are set.

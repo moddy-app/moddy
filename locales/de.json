@@ -8065,6 +8065,10 @@
         "low": "Das Guthaben des Servers ist niedrig. Ist es leer, kehrt die Shade zur kostenlosen Stufe zurück, ohne anzuhalten.",
         "footer": "Du erhältst diese Nachricht, weil du der Zahler des Guthabens dieses Servers bist."
       }
+    },
+    "provider_refused": {
+      "title": "Ich erreiche meine KI nicht",
+      "body": "Der KI-Anbieter verweigert Moddy gerade den Zugriff (Schlüssel oder Berechtigung). Ich kann nicht antworten, bis das behoben ist. Das Moddy-Team wurde benachrichtigt."
     }
   },
   "actions": {

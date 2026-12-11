@@ -8065,6 +8065,10 @@
         "low": "O saldo de créditos do servidor está baixo. Quando acabar, a shade volta ao nível gratuito, sem parar.",
         "footer": "Você recebe esta mensagem porque é o pagador dos créditos deste servidor."
       }
+    },
+    "provider_refused": {
+      "title": "Não consigo acessar minha IA",
+      "body": "O provedor de IA está recusando o acesso do Moddy no momento (chave ou permissão). Não consigo responder até que isso seja resolvido. A equipe do Moddy foi avisada."
     }
   },
   "actions": {

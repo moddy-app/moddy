@@ -115,8 +115,18 @@ call it by name, mention it or reply to it, and it answers like a member would
   `SHADES_TELEMETRY_CONTENT_GUILD_IDS`, and never for a member who opted out.
 - **Counters**: `shades.*` in `bot.stats` ([STATS.md](../infra/STATS.md)).
 - **Technical errors**: the `shades_errors` webhook channel
-  ([TECHNICAL_LOGS.md](../infra/TECHNICAL_LOGS.md)); safety alerts go to
-  `shades_alerts`.
+  (`LOG_WEBHOOK_SHADES_ERRORS`, else `LOG_WEBHOOK_DEFAULT`;
+  [TECHNICAL_LOGS.md](../infra/TECHNICAL_LOGS.md)); safety alerts go to
+  `shades_alerts` (`LOG_WEBHOOK_SHADES_ALERTS`).
+- **A failed model call** is classified (`shades/errors.py::classify`):
+  *transient* (timeout, 429, 5xx, a malformed request) → one in-voice phrase
+  per conversation, then silence, team card after repeated failures;
+  *configuration* (401 / 403 / 404: a refused key, a missing permission, a
+  model not enabled; an open circuit right after one) → a Components V2 error
+  card in the channel (`shades.provider_refused.*`, once per channel per
+  10 min, no provider detail), a `shades_errors` card at the first failure
+  with the HTTP status and the provider's answer, and no typing indicator for
+  60 s (the next call fails too). The Railway log line carries the same detail.
 - **Staff**: `/dev shades inspect <guild>` (no content), `/dev shades tier`
   (force a tier, always expires), `/dev shades catalog`
   ([STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md)).

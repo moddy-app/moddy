@@ -5,7 +5,11 @@ Three kinds, all without message content (ids, counts, error class names):
 - ``crash``: a turn raised (``run_turn`` caught it);
 - ``loop``: the same request again and again (``abuse.observe`` repeated);
 - ``provider``: :data:`PROVIDER_FAILURES` failed model turns in one server
-  within :data:`PROVIDER_WINDOW_S`.
+  within :data:`PROVIDER_WINDOW_S`;
+- ``provider_config``: the provider refused the call itself (401 / 403 /
+  404: a refused key, a model not enabled) — reported at the FIRST failure,
+  with the status and the start of the provider's answer: it never fixes
+  itself (:func:`classify`).
 
 Deduplicated in memory per (kind, server) for :data:`DEDUP_S`; the maps are
 bounded. Sending is spawned: a broken webhook costs the card only.
@@ -32,12 +36,65 @@ TITLES = {
     "crash": "Shades turn crashed",
     "loop": "Shades loop detected",
     "provider": "Shades provider failing",
+    "provider_config": "Shades provider refuses access",
 }
+
+#: Statuses that mean "configuration": the same call will fail until someone
+#: fixes a key, a permission or the model access. Everything else (timeout,
+#: 429, 5xx, a malformed request) is treated as passing.
+CONFIG_STATUSES = frozenset({401, 403, 404})
+#: After a configuration failure, an open circuit on the same provider is
+#: still that failure (the breaker opened because of it).
+CONFIG_MEMORY_S = 600.0
+#: How long a configuration failure is "current" (no typing indicator: the
+#: next call fails too). Short: the provider is tried again right after.
+CONFIG_HOLD_S = 60.0
+TRANSIENT, CONFIG = "transient", "config"
+
+_config_failures: Dict[str, Tuple[float, int, str]] = {}
+
+
+def classify(exc: BaseException, *, now: Optional[float] = None) -> Tuple[str, str]:
+    """``(kind, detail)`` of a failed model call: :data:`CONFIG` or :data:`TRANSIENT`.
+
+    ``detail`` = the status and the start of the provider's answer, for the
+    team only (it may name the cloud account; never shown to members). A
+    provider body never holds our key.
+    """
+    from gateway.errors import APIUnavailableError, ConfigurationError, ProviderError
+
+    now = time.monotonic() if now is None else now
+    status = getattr(exc, "status", None)
+    body = str(getattr(exc, "body", "") or exc)[:300].replace("\n", " ")
+    detail = f"HTTP {status}: {body}" if status else f"{type(exc).__name__}: {body}"
+    if isinstance(exc, ProviderError) and status in CONFIG_STATUSES:
+        _config_failures[exc.provider] = (now, status, detail)
+        return CONFIG, detail
+    if isinstance(exc, ConfigurationError):
+        return CONFIG, detail
+    if isinstance(exc, APIUnavailableError):
+        seen = _config_failures.get(getattr(exc, "provider", "") or "")
+        if seen is not None and now - seen[0] <= CONFIG_MEMORY_S:
+            return CONFIG, f"circuit open after {seen[2]}"
+    return TRANSIENT, detail
+
+
+def config_failure_active(*, now: Optional[float] = None) -> bool:
+    """A provider refused access less than :data:`CONFIG_HOLD_S` ago."""
+    now = time.monotonic() if now is None else now
+    return any(now - seen[0] <= CONFIG_HOLD_S for seen in _config_failures.values())
+
+
+def config_failure(bot, guild_id: int, error: Optional[str], detail: str, *,
+                   now: Optional[float] = None) -> bool:
+    """Report a configuration failure now (deduplicated per server)."""
+    return report(bot, "provider_config", guild_id, now=now, error=error, detail=detail)
 
 
 def reset() -> None:
     _last.clear()
     _failures.clear()
+    _config_failures.clear()
 
 
 def _due(kind: str, guild_id: int, now: float) -> bool:

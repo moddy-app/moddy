@@ -8151,6 +8151,10 @@
         "low": "The server's credit balance is low. When it is empty, the shade goes back to the free level, without stopping.",
         "footer": "You receive this message because you are the payer of this server's credits."
       }
+    },
+    "provider_refused": {
+      "title": "I can't reach my AI",
+      "body": "The AI provider is refusing Moddy's access right now (key or permission). I can't answer until it is fixed. The Moddy team has been notified."
     }
   },
   "actions": {

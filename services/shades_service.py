@@ -700,7 +700,10 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
                           ("guard_attack", (guard_in.verdict or {}).get("attack")))
         if v}
     typing = render.TypingIndicator(channel)
-    typing.start()
+    if not shade_errors.config_failure_active():
+        # The provider refused access a moment ago: this call fails too, so no
+        # "is typing…" that ends in nothing.
+        typing.start()
     try:
         context_span = tel.span("task", "context", busy=busy.busy)
         with context_span as span:
@@ -896,6 +899,15 @@ async def _full_turn(bot, redis, llm, perceived, attachment, pending, busy, ring
             refusal_ids = await _refuse(bot, channel, me, perceived, language,
                                         bool(attempt.blocked_s))
             verdicts["refusal_sent"] = bool(refusal_ids)
+    elif outcome == "error" and result.error_kind == shade_errors.CONFIG:
+        # The provider refuses access (key, permission, model): it will not fix
+        # itself. The team gets the provider's answer at once; members get a
+        # clear card, not an in-voice "ask me again".
+        shade_errors.config_failure(bot, perceived.guild_id, result.error,
+                                    result.error_detail)
+        verdicts["error_kind"] = shade_errors.CONFIG
+        if initiative is None:
+            await _config_error_card(redis, channel, perceived, language, verdicts)
     elif outcome == "error":
         if result.error not in (None, "max_iterations"):
             shade_errors.provider_failure(bot, perceived.guild_id, result.error)
@@ -1336,6 +1348,45 @@ async def _error_phrase(redis, channel, me, perceived, attachment, language, ver
     if first:
         await render.send(channel, [_voice("error", language)], me=me,
                           reply_to=perceived.message_id)
+
+
+#: One "cannot reach my AI provider" card per channel in this window.
+CONFIG_ERROR_CARD_TTL_S = 600
+
+
+async def _config_error_card(redis, channel, perceived, language, verdicts) -> None:
+    """The provider refuses access: a Components V2 error card (not the shade's
+    voice), once per channel per :data:`CONFIG_ERROR_CARD_TTL_S`. No provider
+    detail: members read it; the team got it in ``shades_errors``."""
+    try:
+        first = await redis.set(f"shades:cfgerr:{perceived.channel_id}", "1",
+                                ex=CONFIG_ERROR_CARD_TTL_S, nx=True)
+    except Exception:  # noqa: BLE001 - Redis down: say it, the turn already failed
+        first = True
+    verdicts["config_error_card"] = bool(first)
+    if not first:
+        return
+    import discord
+
+    from utils.components_v2 import create_error_message
+    from utils.i18n import t
+
+    locale = VOICE_LOCALES.get(language, "en-US")
+    view = create_error_message(t("shades.provider_refused.title", locale=locale),
+                                t("shades.provider_refused.body", locale=locale))
+    reference = None
+    if perceived.message_id:
+        reference = discord.MessageReference(message_id=perceived.message_id,
+                                             channel_id=perceived.channel_id,
+                                             fail_if_not_exists=False)
+    try:
+        await channel.send(view=view, reference=reference,
+                           allowed_mentions=discord.AllowedMentions.none())
+    except (discord.Forbidden, discord.NotFound):
+        verdicts["config_error_card"] = False
+    except discord.HTTPException as exc:
+        verdicts["config_error_card"] = False
+        logger.info("config error card failed in %s: %s", perceived.channel_id, exc)
 
 
 def _retention_days() -> float:

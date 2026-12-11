@@ -8150,6 +8150,10 @@
         "low": "Le solde de crédits du serveur est bas. Quand il est vide, la shade repasse au niveau gratuit, sans s'arrêter.",
         "footer": "Vous recevez ce message parce que vous êtes le payeur des crédits de ce serveur."
       }
+    },
+    "provider_refused": {
+      "title": "Je n'arrive pas à joindre mon IA",
+      "body": "Le fournisseur d'IA refuse l'accès à Moddy pour l'instant (clé ou autorisation). Je ne peux pas répondre tant que ce n'est pas réglé. L'équipe Moddy est prévenue."
     }
   },
   "actions": {
