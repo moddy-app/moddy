@@ -122,3 +122,11 @@
 - Environment "shades" lacks `LOG_WEBHOOK_SHADES_ERRORS`,
   `LOG_WEBHOOK_SHADES_ALERTS` (and `LOG_WEBHOOK_DEFAULT`): those cards go
   nowhere there until they are set.
+
+## Follow-up: Haiku only
+
+- The Bedrock key is restricted to Haiku: `turn` tiers 1-2 and `judge` moved from
+  Sonnet 5.5 to Haiku 5.5 in `gateway/llm/catalog.json` (tools + vision kept on
+  tiers 1-2, context window 100000). Sonnet values kept in the `_comment`.
+- Caveat: the 403 seen earlier denied `inference-profile/global.anthropic.claude-haiku-5-5`
+  itself, so the allowed Haiku id must still be confirmed before deploying.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "_comment": "role + usage tier -> provider:model. Prices are USD per million tokens. Bedrock (global endpoint) entries: Claude Haiku 5.5 / Sonnet 5.5, prices = Anthropic list price + 10 % (the regional premium) so the hard spend limit errs on the safe side; not yet read on the AWS page (unverified). Haiku 5.5 costs 5x more above 100K input tokens: context_window is capped at 100000. Moderation stays on OpenAI (free endpoint; Bedrock has no moderation op). '*' gives one entry for every tier.",
+  "_comment": "role + usage tier -> provider:model. Prices are USD per million tokens. Bedrock (global endpoint) entries: Claude Haiku 5.5 only for now (the Bedrock key is restricted to Haiku; turn tiers 1-2 and judge were Sonnet 5.5: global.anthropic.claude-sonnet-5-5, in 2.2 / out 11.0 / cached 0.11, context 1000000), prices = Anthropic list price + 10 % (the regional premium) so the hard spend limit errs on the safe side; not yet read on the AWS page (unverified). Haiku 5.5 costs 5x more above 100K input tokens: context_window is capped at 100000. Moderation stays on OpenAI (free endpoint; Bedrock has no moderation op). '*' gives one entry for every tier.",
   "roles": {
     "gate": {
       "*": {
@@ -23,11 +23,11 @@
     "turn": {
       "1": {
         "provider": "bedrock",
-        "model": "global.anthropic.claude-sonnet-5-5",
-        "price_in_per_mtok": 2.2,
-        "price_out_per_mtok": 11.0,
-        "price_cached_in_per_mtok": 0.11,
-        "context_window": 1000000,
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
         "max_output_tokens": 1500,
         "supports": {
           "tools": true,
@@ -39,11 +39,11 @@
       },
       "2": {
         "provider": "bedrock",
-        "model": "global.anthropic.claude-sonnet-5-5",
-        "price_in_per_mtok": 2.2,
-        "price_out_per_mtok": 11.0,
-        "price_cached_in_per_mtok": 0.11,
-        "context_window": 1000000,
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
         "max_output_tokens": 1000,
         "supports": {
           "tools": true,
@@ -177,11 +177,11 @@
     "judge": {
       "*": {
         "provider": "bedrock",
-        "model": "global.anthropic.claude-sonnet-5-5",
-        "price_in_per_mtok": 2.2,
-        "price_out_per_mtok": 11.0,
-        "price_cached_in_per_mtok": 0.11,
-        "context_window": 1000000,
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
         "max_output_tokens": 300,
         "supports": {
           "tools": false,

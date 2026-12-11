@@ -771,9 +771,10 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   reference, **not recorded from a real call**).
 
 **Current catalogue (2026-12-11)**: every Shades role except `moderation` is
-on Bedrock, global endpoint — Claude Sonnet 5.5 (`turn` tiers 1-2, `judge`)
-and Claude Haiku 5.5 (`turn` tiers 3-5, `gate`, `gate_initiative`, `summary`,
-`memory_extract`, `joke_adapt`). Prices = Anthropic list price + 10 % (the
+on Bedrock, global endpoint — Claude Haiku 5.5 for every role for now (the
+Bedrock key is restricted to Haiku). `turn` tiers 1-2 and `judge` were on
+Claude Sonnet 5.5 (`global.anthropic.claude-sonnet-5-5`); the catalogue
+`_comment` keeps its prices to switch back. Tiers 1-2 keep tools and vision. Prices = Anthropic list price + 10 % (the
 regional premium) so the hard limit errs on the safe side; the AWS pricing
 page could not be read when they were set (`unverified`). Haiku 5.5 costs 5×
 more above 100K input tokens: its `context_window` is 100000. Needs
