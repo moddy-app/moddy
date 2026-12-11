@@ -3218,6 +3218,35 @@ tentative sérieuse ou grave) gardés jusqu'à `SHADES_FLAGGED_RETENTION_DAYS`
 (30 jours) ; tentatives à leur propre `expires_at`. L'archivage dans un serveur
 Discord et l'index d'archives arrivent en P2-20.
 
+**Ce qui est construit (P2-20) — partie 2 = archiver, vérifier, supprimer.**
+`shades/archive.py` (importé seulement si un webhook d'archive est configuré,
+ou par l'effacement). Destinations : salons de l'équipe, un webhook par type
+de conversation (`SHADES_ARCHIVE_WEBHOOK_REPLY|INITIATIVE|WAKEUP|EVENT|TRIGGER`,
+repli `SHADES_ARCHIVE_WEBHOOK_DEFAULT`). **Sans aucun webhook, l'archivage est
+coupé** et la boucle supprime comme en partie 1 ; un type sans webhook est
+supprimé sans archive. Chaque passage horaire : tours dus (non signalés
+expirés ; signalés plus vieux que `SHADES_FLAGGED_RETENTION_DAYS` — « après
+traitement » = une fois ce délai écoulé, il n'existe pas d'état « traité »)
+groupés par conversation puis par type (celui du premier tour) ; fichiers JSON
+compressés (`utils/compression.py`) de **8 Mio au plus**, jamais coupés au
+milieu d'une conversation ; un fichier = un message ; index
+`shade_archive_index` écrit **avant** la suppression en base ; envoi raté =
+rien supprimé, nouvel essai au passage suivant ; index raté = message retiré,
+tours gardés. Une conversation de plus de 8 Mio compressée seule n'est jamais
+archivable : supprimée tout de suite + alerte. **Plafond 72 h** après la date
+où le tour est devenu dû : suppression sans archive + alerte `shades_errors`
+(comptes seulement). Contenu : identifiants, entrée réellement reçue, sortie,
+verdicts (jamais les actions ni le coût). **Effacement** (`register_eraser("archives")`) :
+pour chaque message indexé, téléchargement, retrait des **tours entiers** où
+le membre est demandeur ou participant (même règle qu'en base, P1-07),
+republication, bascule de **toutes** les lignes d'index, suppression de
+l'ancien message ; fichier vide → supprimé sans republication. Verrou par
+message (deux effacements sur un même fichier) et nouvelle lecture de l'index
+jusqu'à ce qu'il soit propre ; un tour effacé pendant l'envoi est retiré du
+fichier tout de suite. **Rétention des archives** (ajout, au plus restrictif) :
+`SHADES_ARCHIVE_RETENTION_DAYS` (180 j, 0 = garder) ; le refus d'être lu ne
+touche pas les archives (il n'efface rien, comme en base). Détail : §19 q41.
+
 ### 9.7 Les droits du membre : ne plus être lu, faire effacer
 
 Le membre peut le demander **directement à la shade** (« arrête de lire mes
@@ -4584,6 +4613,20 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     (p) le journal n'est jamais supprimé (pas de rétention ni d'effacement
     Shades : registre financier) ; (q) signal veilleur `cost` « crédits » non
     branché.
+41. Archivage Discord (P2-20) : **code fait, coupé tant que l'équipe n'a pas
+    créé les salons** et mis les webhooks (`SHADES_ARCHIVE_WEBHOOK_*`). Choix
+    pris au plus restrictif, à valider : (a) effacement dans les archives =
+    tours **entiers** retirés (comme en base), pas de réécriture du prompt ;
+    (b) tours signalés archivés à la fin de `SHADES_FLAGGED_RETENTION_DAYS`
+    (30 j), faute d'état « traité » ; (c) durée de vie des archives sur
+    Discord : `SHADES_ARCHIVE_RETENTION_DAYS` = 180 j (la fiche n'en fixait
+    pas ; à valider juridiquement) ; (d) type d'une conversation = type de son
+    premier tour ; (e) un type sans webhook = suppression sans archive ;
+    (f) conversation de plus de 8 Mio compressée = supprimée + alerte (jamais
+    coupée) ; (g) l'export JSON des notes (`store.export`) ne renvoie jamais
+    vers une archive (aucun lien n'est stocké côté notes) ; (h) les archives
+    passent par des webhooks Discord comme `utils/tech_logger.py`, pas par le
+    gateway (Discord n'est pas un fournisseur externe facturé).
 
 ## Références
 

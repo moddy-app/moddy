@@ -289,6 +289,14 @@ vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI
   conservation des tours (`shade_turns`).
 - `SHADES_FLAGGED_RETENTION_DAYS` (défaut `30`) : plafond de conservation des
   tours signalés (sortie bloquée, tentative sérieuse ou grave).
+- `SHADES_ARCHIVE_WEBHOOK_REPLY`, `_INITIATIVE`, `_WAKEUP`, `_EVENT`,
+  `_TRIGGER` (P2-20, optionnelles, **secrets**) : URL du webhook du salon
+  d'archives de l'équipe pour ce type de conversation ;
+  `SHADES_ARCHIVE_WEBHOOK_DEFAULT` sert aux types sans URL propre. **Aucune
+  définie = archivage coupé** (les tours expirés sont supprimés sans archive,
+  comme en partie 1). Voir [TECHNICAL_LOGS.md](TECHNICAL_LOGS.md).
+- `SHADES_ARCHIVE_RETENTION_DAYS` (défaut `180`, `0` = garder) : durée de vie
+  d'un message d'archive sur Discord (P2-20).
 
 ### Shades — couche LLM neutre (`bot.gateway.llm`)
 Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.

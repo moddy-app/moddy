@@ -48,6 +48,19 @@ and avatar are the bot's ("Bump Reminder • Guild Join"). Mini-bot lifecycle �
 `lifecycle`, module transfers → `database` — see [MINIBOTS.md §7](../features/MINIBOTS.md).
 | _fallback_ | `LOG_WEBHOOK_DEFAULT` | Used for any category without a dedicated URL |
 
+**Shades archives (P2-20)** are not log cards and do **not** use
+`LOG_WEBHOOK_DEFAULT`: one team-only channel per conversation type, each with
+its own webhook (`SHADES_ARCHIVE_WEBHOOK_REPLY|INITIATIVE|WAKEUP|EVENT|TRIGGER`,
+fallback `SHADES_ARCHIVE_WEBHOOK_DEFAULT`; none set = archive off). Each message
+is one file `shades-<kind>-<UTC stamp>-<n>.json.<zstd|zlib>` (≤ 8 MiB,
+compressed JSON `{"version": 1, "kind", "conversations": [{conversation_id,
+guild_id, channel_id, kind, turns: [ids, input, output, verdicts…]}]}`), posted
+by `shades/archive.py` as « Moddy • Shades Archives ». The bot deletes and
+republishes these messages itself (erasure, `SHADES_ARCHIVE_RETENTION_DAYS`):
+**never edit, move or repost them by hand**, and keep the channels private to
+the team (members' messages). Problems (turns deleted after the 72 h cap, a
+conversation too large) go to `shades_errors`, counts only.
+
 Mapping lives in [`config.py`](../../config.py) (`LOG_WEBHOOK_ENV` → `LOG_WEBHOOKS`).
 
 ---

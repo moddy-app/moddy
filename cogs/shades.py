@@ -310,7 +310,7 @@ class ShadesListener(commands.Cog):
     async def retention_loop(self):
         try:
             repo = getattr(getattr(self.bot, "db", None), "shades", None)
-            await retention.sweep(repo)
+            await retention.sweep(repo, self.bot)
         except Exception:  # noqa: BLE001 - an iteration never stops the loop
             logger.exception("Shades retention sweep failed")
         if os.environ.get("SHADES_CREDITS_ENABLED", "").strip().lower() in (

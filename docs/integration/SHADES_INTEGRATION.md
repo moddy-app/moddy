@@ -318,6 +318,7 @@ Created by the bot at startup (`db/base.py::_init_shades_tables`). Columns:
 | `shade_guild_suspensions` | bot (staff `/mod shades suspend`, P1-06) | bot | AI features off for a guild. |
 | `shade_attempts` | bot (P1-06) | bot; team | `play` level never stored. |
 | `shade_privacy` | bot (P1-07: the member, `/preferences`) | bot | `scope_guild_id = 0` = everywhere. |
+| `shade_archive_index` | bot (P2-20: retention loop, erasure) | bot | Which member appears in which Discord archive message. `user_id = 0` = marker row. Never shown to a server: the archives live in team channels. |
 | `action_runs` | bot (P1-08, `actions/runner.py`) | bot; **dashboard may read a guild's own rows** | Every action run, refusals included. `params` cleaned (no secret), `result.done` = what really happened. Write nothing: the bot is the only writer. |
 
 **Action history (P1-08).** `action_runs` is the dashboard's "what did the
@@ -420,6 +421,9 @@ live rings and conversations at that moment. `shade_turns` rows live
 `SHADES_TURN_RETENTION_DAYS` (5 days); flagged rows until handled, at most
 `SHADES_FLAGGED_RETENTION_DAYS` (30 days); the bot deletes them every hour.
 `shade_turns.participants` lists every member whose words reached the prompt.
+Since P2-20, when the team set `SHADES_ARCHIVE_WEBHOOK_*`, expired rows are
+first archived (compressed JSON) in team-only Discord channels, indexed in
+`shade_archive_index`, then deleted; an erasure also rewrites those archives.
 
 The backend should not write these tables directly: the bot keeps Redis
 caches over blocks and suspensions (P1-06) that a direct write would bypass.

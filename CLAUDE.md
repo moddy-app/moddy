@@ -298,6 +298,9 @@ moddy/
 │   │                          #   context filter before the prompt, bounded audience cache, staff-name check
 │   ├── privacy.py             #   Opt-out (shade_privacy + Redis SETs), erase_my_data (+ register_eraser)
 │   ├── retention.py           #   Hourly deletion: expired turns, stale flagged turns, expired attempts
+│   ├── archive.py             #   Discord archive (P2-20, lazy; off without SHADES_ARCHIVE_WEBHOOK_*): batches of whole
+│   │                          #   conversations ≤ 8 MiB compressed per type → team webhook, shade_archive_index, delete
+│   │                          #   after the post, 72 h cap + alert, erasure rewrites / deletes files, archive retention
 │   ├── data/staff_channel_names.json # "Staff" channel words per language (/config warning)
 │   ├── delegation.py          #   Posts confirmation / approval cards (on_pending), approval by plain reply
 │   │                          #   (judge_approval), Redis shades:approval:<message id>; approval requests go
@@ -435,7 +438,8 @@ moddy/
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
-│       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy) — bot.db.shades
+│       ├── shades.py            #   Shades part 1 tables (shade_turns, blocks, suspensions, attempts, privacy,
+│       │                        #   shade_archive_index P2-20) — bot.db.shades
 │       ├── shade_memories.py    #   Shades memory notes + member scopes (shade_memories, shade_memory_scopes) — bot.db.memories
 │       ├── custom_shades.py     #   Custom shades (shades, shade_deployments, shade_guild_rules) — bot.db.custom_shades
 │       ├── shade_wakeups.py     #   Scheduled wake-ups (shade_wakeups, claim_due FOR UPDATE SKIP LOCKED) — bot.db.wakeups
@@ -733,6 +737,8 @@ moddy/
     │                          #   safety on Moddy, no tier with a key, own breaker, panel),
     │                          #   credits (test_credits.py, P2-19: concurrent reserve / settle, free → credits,
     │                          #   non-billed roles, caps + fallback, alerts once, rebuild, top-up, fail-closed, panel),
+    │                          #   Discord archive (test_archive.py, P2-20: archive then delete, failed post, index,
+    │                          #   cap, size limits, erasure rewrite / delete / concurrent, loop errors),
     │                          #   skills (test_skills.py, P2-15: files, idempotent sync, index, read, staff audience,
     │                          #   suggestion with cached fake embeddings, critical injection, review + limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation

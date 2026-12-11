@@ -131,3 +131,15 @@ Coût réel par vocal et par image ; recommandation pour la suite.
 - Les images : `GuardRequest` ne porte que du texte ; l'adaptateur
   `azure_content_safety` sait aussi analyser des images (`image:analyze`)
   mais ce n'est pas écrit.
+
+## 13. Précisions (ajoutées par P2-20)
+
+- Tout ce qu'un tour stocke en `input_data` / `output_data` (`shade_turns`)
+  part, à expiration, dans les archives Discord de l'équipe
+  (`shades/archive.py`, si `SHADES_ARCHIVE_WEBHOOK_*` est défini) : n'y mettre
+  que du **texte** (transcription, description d'image), jamais les octets
+  d'un vocal ou d'une image ni une URL de pièce jointe. Une conversation de
+  plus de 8 Mio compressée est supprimée sans archive.
+- Les auteurs dont les mots entrent dans le prompt doivent être dans
+  `participants` : c'est ce que l'index d'archives (`shade_archive_index`)
+  et l'effacement utilisent.

@@ -1028,6 +1028,22 @@ suspendu ? » reste une lecture sur un index.
 - Écrit par `shades/privacy.py` (`opt_out` / `opt_in`), relu en entier par
   `all_opt_outs()` pour reconstruire le cache Redis `shades:optout:*`
 
+**`shade_archive_index`** — quel membre apparaît dans quel message d'archive
+Discord (PLAN §9.6, P2-20).
+
+- `id`, `user_id` (`0` = ligne repère, une par conversation et par message,
+  pour la rétention des archives), `message_id`, `channel_id` (salon d'archives
+  de l'équipe), `kind` (type de conversation = webhook), `conversation_id`,
+  `guild_id`, `archived_at` (conservé lors d'une réécriture)
+- Index : `user_id`, `message_id`, `archived_at` (lignes repères)
+- Une ligne par (membre, conversation, message). Écrit par `shades/archive.py`
+  **avant** la suppression des tours ; réécrit en bloc (transaction) quand
+  l'effacement republie un fichier (`replace_archive_message`)
+- Méthodes : `archivable_turns`, `delete_turns` (renvoie les ids supprimés),
+  `delete_overdue_turns` (plafond 72 h), `add_archive_index`,
+  `archive_messages_for_user`, `archive_index_for_message`,
+  `replace_archive_message`, `expired_archive_messages`
+
 **Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
 
 **`action_runs`** — chaque exécution d'une action, refus compris (PLAN §7.5,

@@ -2439,6 +2439,34 @@ class ModdyDatabase(
             )
         """)
 
+        # Which member appears in which Discord archive message (PLAN §9.6,
+        # P2-20): one row per (user, conversation, archive message). user_id 0
+        # marks every message once, so archive retention finds them all.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_archive_index (
+                id              BIGSERIAL PRIMARY KEY,
+                user_id         BIGINT      NOT NULL,
+                message_id      BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                kind            TEXT        NOT NULL,
+                conversation_id TEXT        NOT NULL,
+                guild_id        BIGINT,
+                archived_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_user
+            ON shade_archive_index (user_id)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_message
+            ON shade_archive_index (message_id)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_date
+            ON shade_archive_index (archived_at) WHERE user_id = 0
+        """)
+
         # Every action run, refusals included (PLAN §7.5, P1-08): who asked,
         # through which surface / shade, what, and what really happened.
         # turn_id is the shade turn's correlation id (the LLM calls carry the

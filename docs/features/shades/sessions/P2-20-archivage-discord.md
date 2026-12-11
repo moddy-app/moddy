@@ -73,9 +73,9 @@ robuste aux erreurs.
 
 ## 7. Critères de « terminé »
 
-- [ ] Les conversations expirées sont archivées puis supprimées de la base.
-- [ ] Une demande d'effacement atteint aussi les archives.
-- [ ] Tests verts.
+- [x] Les conversations expirées sont archivées puis supprimées de la base.
+- [x] Une demande d'effacement atteint aussi les archives.
+- [x] Tests verts.
 
 ## 8. Documentation
 
