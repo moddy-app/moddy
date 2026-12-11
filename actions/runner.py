@@ -51,6 +51,8 @@ from actions.spec import ActionContext, ActionResult, ActionSpec, Actor
 
 logger = logging.getLogger("moddy.actions.runner")
 
+#: Nesting kept in a pending request's parameters (panels > categories > fields).
+PARAM_EXACT_DEPTH = 8
 PARAM_TEXT_MAX = 300
 _SECRET_WORDS = ("token", "secret", "password", "api_key", "apikey")
 DB_TIMEOUT_S = 5.0
@@ -60,20 +62,29 @@ APPROVAL = "approval"
 PENDING_STATUS = {CONFIRMATION: "pending_confirmation", APPROVAL: "pending_approval"}
 
 
-def _clean(value: Any, depth: int = 0) -> Any:
-    """JSON-safe, truncated, without secrets (stored in ``action_runs.params``)."""
-    if depth > 3:
+def _clean(value: Any, depth: int = 0, *, exact: bool = False) -> Any:
+    """JSON-safe, truncated, without secrets (stored in ``action_runs.params``).
+
+    ``exact``: the parameters of a pending request, run as stored once the
+    card is clicked (their hash is checked): never truncated, only bounded by
+    a deeper nesting limit (a ticket panel holds categories).
+    """
+    if depth > (PARAM_EXACT_DEPTH if exact else 3):
         return "…"
+    cap = None if exact else 30
     if isinstance(value, dict):
         return {str(k): ("[redacted]" if any(w in str(k).lower() for w in _SECRET_WORDS)
-                         else _clean(v, depth + 1)) for k, v in list(value.items())[:30]}
+                         else _clean(v, depth + 1, exact=exact))
+                for k, v in list(value.items())[:cap]}
     if isinstance(value, (list, tuple, set, frozenset)):
-        return [_clean(v, depth + 1) for v in list(value)[:30]]
+        return [_clean(v, depth + 1, exact=exact) for v in list(value)[:cap]]
     if isinstance(value, str):
-        return value if len(value) <= PARAM_TEXT_MAX else value[: PARAM_TEXT_MAX - 1] + "…"
+        if exact or len(value) <= PARAM_TEXT_MAX:
+            return value
+        return value[: PARAM_TEXT_MAX - 1] + "…"
     if value is None or isinstance(value, (bool, int, float)):
         return value
-    return _clean(str(value), depth + 1)
+    return _clean(str(value), depth + 1, exact=exact)
 
 
 def _redact(value: Any) -> Any:
@@ -192,7 +203,7 @@ async def _create_pending(kind: str, spec: ActionSpec, ctx: ActionContext, param
             action_id=spec.id, guild_id=getattr(ctx.guild, "id", None),
             channel_id=getattr(ctx.channel, "id", None), actor_id=ctx.actor.id,
             surface=ctx.actor.surface, via_shade=ctx.via_shade, turn_id=ctx.turn_id,
-            risk=int(spec.risk), params=_clean(dumped), status=PENDING_STATUS[kind],
+            risk=int(spec.risk), params=_clean(dumped, exact=True), status=PENDING_STATUS[kind],
             refusal_reason=None, result=None, requested_by=ctx.actor.id,
             expires_at=expires_at, params_hash=params_hash(spec.id, params),
             judge_verdict=verdict.decision if verdict else None,

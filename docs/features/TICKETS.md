@@ -658,6 +658,19 @@ per-role permissions); a `TicketError` becomes a refusal carrying its own key.
 | `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. |
 | `tickets.claim` | `MEDIUM` | `/ticket claim`, a shade | The button's toggle (`toggle_claim`) and `/ticket unclaim` are not migrated yet. |
 
+**Configuration by a shade** (2026-12-11): `TicketsModule.CONFIG_SCHEMA =
+TicketsConfig` (panels → categories, plus `settings`) and the module is in
+`services/module_config_actions.py::CONFIGURABLE`, so a shade has
+`tickets.get_config` / `tickets.configure` / `tickets.set_state` (MEDIUM,
+`manage_guild`, always confirmed by the requester). A patch merges panels by
+id, the categories of a panel by id and `settings` field by field; ids and
+`message_id` stay read-only, panel / category texts are moderated. After the
+save, `TicketsModule.after_config_change(previous)` deletes the messages of
+panels that disappeared or were switched off and re-posts the others (what
+`/config` does); the undo (`module_config.restore`) goes through the same hook.
+`validate_config` still decides (plan limits, real text channel, real Discord
+category).
+
 No Discord permission is declared on them: the bot's are checked by the
 service where Discord checks them (category overwrites), and ticket rights are
 the module's own. `close` / `add_participant` / `claim` have `module=None`

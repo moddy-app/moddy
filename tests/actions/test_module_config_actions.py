@@ -22,12 +22,14 @@ from actions.spec import Risk
 from modules import config_schema as cs
 from services import module_config_actions as mca
 from tests.actions.config_fakes import (ACCUEIL, ADMIN, BOT, GENERAL, GUILD, HIDDEN, MEMBER,
-                                        ROLE_HIGH, ROLE_LOW, ctx_for, drain, make_bot)
+                                        ROLE_HIGH, ROLE_LOW, ctx_for, drain, make_bot,
+                                        run_confirmed)
 from tests.shades.shade_fakes import FakeLLM
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
+TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "adaptive_slowmode",
-            "music_links", "translate_button", "ai_detector")
+            "music_links", "translate_button", "ai_detector", "tickets")
 VERBS = ("get_config", "configure", "set_state")
 
 
@@ -54,6 +56,21 @@ STORED = {
                          "delete_after": 300},
     "ai_detector": {"categories": ["ai_full", "ai_partial"], "ignored_channel_ids": [],
                     "openai_check": True},
+    "tickets": {"panels": [{
+        "id": "p_aaaaaa", "name": "Support", "channel_id": GENERAL, "message_id": 77,
+        "title": None, "description": None, "accent_color": None, "style": "buttons",
+        "placeholder": None, "enabled": True, "categories": [{
+            "id": "c_bbbbbb", "name": "Help", "emoji": None, "description": None,
+            "button_style": "primary", "discord_category_id": TICKET_CAT,
+            "allowed_role_ids": [], "denied_role_ids": [], "ping_role_ids": [],
+            "ping_staff_roles": True, "permissions": {str(ROLE_LOW): ["view", "close"]},
+            "open_message": None, "close_message": None,
+            "buttons": ["close", "claim", "escalate", "staff_thread", "participants"],
+            "claim_enabled": True, "claim_lock": False, "name_format": "ticket-{number}",
+            "max_open_per_user": 1, "enabled": True}]}],
+        "settings": {"log_channel_id": None, "transcripts_enabled": True,
+                     "transcript_retention_days": 0, "closure_detection_enabled": False,
+                     "rating_enabled": True, "keep_channel_on_close": False}},
 }
 
 
@@ -75,7 +92,8 @@ def test_three_actions_per_targeted_module_with_their_risk():
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM
-            assert spec.always_confirm == (module_id == "auto_role")
+            # Every shade change to a module is shown to the requester first.
+            assert spec.always_confirm is True
 
 
 def test_no_module_without_a_schema_is_writable_by_a_shade():
@@ -99,15 +117,15 @@ def test_no_module_without_a_schema_is_writable_by_a_shade():
             if cls.MODULE_ID in configurable:
                 assert cls.CONFIG_SCHEMA is not None
     # Out of scope on purpose (their own sessions): no action at all.
-    for module_id in ("automod_ai", "tickets", "logs", "shades"):
+    for module_id in ("automod_ai", "logs", "shades"):
         assert registry.get(f"{module_id}.configure") is None
 
 
 def test_declaring_a_module_without_a_schema_is_refused():
-    item = mca.Configurable("tickets", "modules.tickets", "TicketsModule", ("ticket",))
+    item = mca.Configurable("logs", "modules.logs", "LogsModule", ("logs",))
     with pytest.raises(ValueError):
         mca._register(item)
-    assert registry.get("tickets.configure") is None
+    assert registry.get("logs.configure") is None
 
 
 async def test_a_module_whose_schema_is_gone_refuses_to_write():
@@ -116,7 +134,7 @@ async def test_a_module_whose_schema_is_gone_refuses_to_write():
     original = cls.CONFIG_SCHEMA
     try:
         cls.CONFIG_SCHEMA = None
-        result = await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 4})
+        result = await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 4})
     finally:
         cls.CONFIG_SCHEMA = original
     assert result.status == "refused" and result.reason_code == "config_read_only"
@@ -280,7 +298,7 @@ def test_compact_shortens_long_texts_for_the_model():
 
 async def test_get_config_reads_the_stored_config_for_the_model():
     bot = make_bot({"welcome_channel": copy.deepcopy(STORED["welcome_channel"])})
-    result = await runner.run("welcome_channel.get_config", ctx_for(bot))
+    result = await run_confirmed("welcome_channel.get_config", ctx_for(bot))
     assert result.ok
     assert result.data["state"] == "active" and result.data["writable"] == ["messages"]
     assert result.data["config"]["messages"][0]["id"] == "wm_aaaa1111"
@@ -289,9 +307,9 @@ async def test_get_config_reads_the_stored_config_for_the_model():
 
 async def test_get_config_of_a_never_configured_module():
     bot = make_bot()
-    result = await runner.run("starboard.get_config", ctx_for(bot))
+    result = await run_confirmed("starboard.get_config", ctx_for(bot))
     assert result.ok and result.data["state"] == "not_configured"
-    default_on = await runner.run("music_links.get_config", ctx_for(bot))
+    default_on = await run_confirmed("music_links.get_config", ctx_for(bot))
     assert default_on.data["state"] == "active"            # DEFAULT_ENABLED module
 
 
@@ -300,7 +318,7 @@ async def test_a_member_without_manage_server_cannot_configure():
     ctx = ctx_for(bot, MEMBER, surface="slash")
     for verb, params in (("get_config", {}), ("configure", {"reaction_count": 2}),
                          ("set_state", {"state": "paused"})):
-        result = await runner.run(f"starboard.{verb}", ctx, params)
+        result = await run_confirmed(f"starboard.{verb}", ctx, params)
         assert result.status == "refused" and result.reason_code == "member_perms", verb
     assert bot.db.writes == []
 
@@ -308,7 +326,7 @@ async def test_a_member_without_manage_server_cannot_configure():
 async def test_configure_saves_through_the_module_and_keeps_a_snapshot():
     stored = copy.deepcopy(STORED["starboard"])
     bot = make_bot({"starboard": stored})
-    result = await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 7})
+    result = await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 7})
     await drain(bot)
     assert result.ok, result
     assert bot.db.modules["starboard"]["reaction_count"] == 7
@@ -323,14 +341,14 @@ async def test_configure_saves_through_the_module_and_keeps_a_snapshot():
 
 async def test_validation_errors_are_returned_to_the_model():
     bot = make_bot({"starboard": copy.deepcopy(STORED["starboard"])})
-    pydantic_refusal = await runner.run("starboard.configure", ctx_for(bot),
+    pydantic_refusal = await run_confirmed("starboard.configure", ctx_for(bot),
                                         {"reaction_count": 500})
     assert pydantic_refusal.reason_code == "invalid_params"
     assert pydantic_refusal.data["errors"][0]["field"] == "reaction_count"
-    module_refusal = await runner.run("starboard.configure", ctx_for(bot), {"emoji": "<:x:1>"})
+    module_refusal = await run_confirmed("starboard.configure", ctx_for(bot), {"emoji": "<:x:1>"})
     assert module_refusal.reason_code == "config_rejected"     # validate_config's own message
     assert module_refusal.reason_vars["error"]
-    whole = await runner.run("welcome_channel.configure", ctx_for(bot), {"messages": [
+    whole = await run_confirmed("welcome_channel.configure", ctx_for(bot), {"messages": [
         {"channel_id": ACCUEIL, "message": f"m{i}"} for i in range(6)]})
     assert whole.reason_code == "config_invalid"               # 6 > 5 messages
     assert whole.data["errors"][0]["field"] == "messages"
@@ -341,16 +359,16 @@ async def test_validation_errors_are_returned_to_the_model():
 
 async def test_every_missing_bot_permission_is_listed_at_once():
     bot = make_bot()
-    result = await runner.run("welcome_channel.configure", ctx_for(bot, surface="slash"), {
+    result = await run_confirmed("welcome_channel.configure", ctx_for(bot, surface="slash"), {
         "messages": [{"channel_id": HIDDEN, "message": "Hello {user}"}]})
     assert result.reason_code == "config_bot_perms"
     assert result.reason_vars["permissions"] == [f"send_messages (<#{HIDDEN}>)"]
     assert result.data["missing"]["channels"] == {str(HIDDEN): ["send_messages"]}
-    slowmode = await runner.run("adaptive_slowmode.configure", ctx_for(bot, surface="slash"), {
+    slowmode = await run_confirmed("adaptive_slowmode.configure", ctx_for(bot, surface="slash"), {
         "channels": {str(HIDDEN): {"max_delay": 30}}})
     assert slowmode.reason_vars["permissions"] == [f"manage_channels (<#{HIDDEN}>)"]
     bot.guild.me.guild_permissions = __import__("discord").Permissions.none()
-    roles = await runner.run("auto_role.configure", ctx_for(bot, surface="slash"),
+    roles = await run_confirmed("auto_role.configure", ctx_for(bot, surface="slash"),
                              {"member_roles": [ROLE_LOW]})
     assert roles.reason_code == "config_bot_perms"
     assert "manage_roles" in roles.reason_vars["permissions"]
@@ -360,25 +378,25 @@ async def test_every_missing_bot_permission_is_listed_at_once():
 async def test_set_state_pauses_and_resumes_like_the_manage_menu():
     bot = make_bot({"starboard": copy.deepcopy(STORED["starboard"])})
     await bot.module_manager.load_guild_modules(GUILD)
-    result = await runner.run("starboard.set_state", ctx_for(bot), {"state": "paused"})
+    result = await run_confirmed("starboard.set_state", ctx_for(bot), {"state": "paused"})
     assert result.ok and bot.db.modules["starboard"]["state"] == "paused"
     assert not bot.module_manager.active_modules[GUILD]["starboard"].enabled
     await drain(bot)
     run = bot.db.actions.runs[-1]
     assert run["snapshot"]["kind"] == "module_state"
     assert (run["snapshot"]["before"], run["snapshot"]["after"]) == ("active", "paused")
-    again = await runner.run("starboard.set_state", ctx_for(bot), {"state": "paused"})
+    again = await run_confirmed("starboard.set_state", ctx_for(bot), {"state": "paused"})
     assert again.reason_code == "config_no_change"
-    unsupported = await runner.run("starboard.set_state", ctx_for(bot), {"state": "simulation"})
+    unsupported = await run_confirmed("starboard.set_state", ctx_for(bot), {"state": "simulation"})
     assert unsupported.reason_code == "config_invalid"
-    never = await runner.run("welcome_dm.set_state", ctx_for(bot), {"state": "paused"})
+    never = await run_confirmed("welcome_dm.set_state", ctx_for(bot), {"state": "paused"})
     assert never.reason_code == "config_not_configured"
 
 
 async def test_an_empty_or_identical_patch_changes_nothing():
     bot = make_bot({"starboard": copy.deepcopy(STORED["starboard"])})
-    empty = await runner.run("starboard.configure", ctx_for(bot), {})
-    same = await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 3})
+    empty = await run_confirmed("starboard.configure", ctx_for(bot), {})
+    same = await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 3})
     assert empty.reason_code == same.reason_code == "config_no_change"
     assert bot.db.writes == []
 
@@ -417,7 +435,7 @@ async def test_auto_role_from_a_shade_is_always_confirmed(monkeypatch):
 
 async def test_a_role_above_moddy_is_refused_by_the_module():
     bot = make_bot()
-    result = await runner.run("auto_role.configure", ctx_for(bot, surface="slash"),
+    result = await run_confirmed("auto_role.configure", ctx_for(bot, surface="slash"),
                               {"member_roles": [ROLE_HIGH]})
     assert result.reason_code == "config_rejected"
     assert bot.db.writes == []
@@ -425,7 +443,7 @@ async def test_a_role_above_moddy_is_refused_by_the_module():
 
 async def test_a_module_run_by_another_application_is_not_touched():
     bot = make_bot({"starboard": {**STORED["starboard"], "app": "bumpreminder"}})
-    result = await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 2})
+    result = await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 2})
     assert result.reason_code == "config_foreign_app" and bot.db.writes == []
 
 
@@ -436,7 +454,7 @@ async def test_a_database_outage_is_failed_never_an_empty_config():
         raise ConnectionError("db down")
 
     bot.db.get_guild = down
-    result = await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 2})
+    result = await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 2})
     assert result.status == "failed" and result.reason_code == "config_unavailable"
 
 
@@ -448,10 +466,10 @@ async def test_a_welcome_text_from_a_shade_goes_through_the_moderation():
     llm = FakeLLM(moderation=lambda text, feature: {"harassment": 0.9} if "idiot" in text
                   else {})
     bot = make_bot(llm=llm)
-    refused = await runner.run("welcome_channel.configure", ctx_for(bot), {
+    refused = await run_confirmed("welcome_channel.configure", ctx_for(bot), {
         "messages": [{"channel_id": ACCUEIL, "message": "Welcome {user}, you idiot"}]})
     assert refused.reason_code == "config_text_refused" and bot.db.writes == []
-    ok = await runner.run("welcome_channel.configure", ctx_for(bot), {
+    ok = await run_confirmed("welcome_channel.configure", ctx_for(bot), {
         "messages": [{"channel_id": ACCUEIL, "message": "Welcome {user} to {server}!"}]})
     assert ok.ok
     assert bot.db.modules["welcome_channel"]["messages"][0]["message"] == (
@@ -461,10 +479,10 @@ async def test_a_welcome_text_from_a_shade_goes_through_the_moderation():
 
 async def test_moderation_down_refuses_a_shade_text_but_not_a_human():
     bot = make_bot(llm=None)
-    shade = await runner.run("welcome_dm.configure", ctx_for(bot), {
+    shade = await run_confirmed("welcome_dm.configure", ctx_for(bot), {
         "messages": [{"message": "Hello {user}"}]})
     assert shade.reason_code == "config_text_refused"
-    human = await runner.run("welcome_dm.configure", ctx_for(bot, surface="slash"), {
+    human = await run_confirmed("welcome_dm.configure", ctx_for(bot, surface="slash"), {
         "messages": [{"message": "Hello {user}"}]})
     assert human.ok
 
@@ -472,14 +490,14 @@ async def test_moderation_down_refuses_a_shade_text_but_not_a_human():
 async def test_a_text_already_in_the_config_is_not_moderated_again():
     llm = FakeLLM()
     bot = make_bot({"welcome_channel": copy.deepcopy(STORED["welcome_channel"])}, llm=llm)
-    result = await runner.run("welcome_channel.configure", ctx_for(bot), {
+    result = await run_confirmed("welcome_channel.configure", ctx_for(bot), {
         "messages": [{"id": "wm_aaaa1111", "enabled": False}]})
     assert result.ok and llm.moderated == []
 
 
 async def test_mass_mentions_are_defused_in_a_shade_text():
     bot = make_bot(llm=FakeLLM())
-    result = await runner.run("welcome_channel.configure", ctx_for(bot), {
+    result = await run_confirmed("welcome_channel.configure", ctx_for(bot), {
         "messages": [{"channel_id": ACCUEIL, "message": "@everyone say hi to {user}"}]})
     assert result.ok and result.data.get("note")
     assert "@everyone" not in bot.db.modules["welcome_channel"]["messages"][0]["message"]
@@ -500,7 +518,7 @@ async def test_the_same_change_gives_the_same_stored_config_as_config_panel():
     assert ok, error
 
     via_action = make_bot()
-    result = await runner.run("welcome_channel.configure", ctx_for(via_action, surface="slash"),
+    result = await run_confirmed("welcome_channel.configure", ctx_for(via_action, surface="slash"),
                               {"messages": [{"channel_id": ACCUEIL, "message": "Hey {user}"}]})
     assert result.ok
 
@@ -524,7 +542,7 @@ async def test_the_same_refusal_as_config_panel():
     entry = {"id": "wm_dddd4444", "channel_id": GENERAL, "message": "   ", "enabled": True}
     ok, panel_error = await panel._save_messages(via_panel, GUILD, [entry], actor_id=ADMIN)
     via_action = make_bot()
-    result = await runner.run("welcome_channel.configure", ctx_for(via_action, surface="slash"),
+    result = await run_confirmed("welcome_channel.configure", ctx_for(via_action, surface="slash"),
                               {"messages": [{"channel_id": GENERAL, "message": "   "}]})
     assert not ok and result.reason_code == "config_rejected"
     assert result.reason_vars["error"] == panel_error
@@ -540,12 +558,12 @@ async def test_a_shade_change_is_detailed_in_the_server_logs(monkeypatch):
 
     monkeypatch.setattr(logs, "log_module_configured", fake_log)
     bot = make_bot({"starboard": copy.deepcopy(STORED["starboard"])})
-    await runner.run("starboard.configure", ctx_for(bot), {"reaction_count": 9})
+    await run_confirmed("starboard.configure", ctx_for(bot), {"reaction_count": 9})
     await drain(bot)
     assert seen == [{"module_id": "starboard", "shade": "moddy", "requester_id": ADMIN,
                      "channel_id": GENERAL, "changes": ["reaction_count: 3 -> 9"]}]
     seen.clear()
-    await runner.run("starboard.configure", ctx_for(bot, surface="slash"), {"reaction_count": 4})
+    await run_confirmed("starboard.configure", ctx_for(bot, surface="slash"), {"reaction_count": 4})
     await drain(bot)
     assert seen == []                                          # a human change: no shade log
 
@@ -585,3 +603,175 @@ def test_the_module_configured_event_is_in_the_shades_log_category():
     from serverlogs import registry as logs_registry
 
     assert "shades.module_configured" in str(logs_registry.__dict__)
+
+
+# --------------------------------------------------------------------------- #
+# Tickets (configurable by a shade since 2026-12-11)
+# --------------------------------------------------------------------------- #
+
+class _Category(__import__("discord").CategoryChannel):
+    def __init__(self, channel_id):
+        self.id = channel_id
+        self.name = "Tickets"
+
+
+def _tickets_bot(stored=None, monkeypatch=None):
+    bot = make_bot({"tickets": copy.deepcopy(stored)} if stored else None, llm=FakeLLM())
+    bot.guild.channel_map[TICKET_CAT] = _Category(TICKET_CAT)
+    calls = []
+
+    async def after(self, previous):
+        calls.append({"previous": previous, "panels": copy.deepcopy(self.panels)})
+
+    monkeypatch.setattr(module_class("tickets"), "after_config_change", after)
+    return bot, calls
+
+
+NEW_PANEL = {"panels": [{"name": "Support", "channel_id": GENERAL, "categories": [
+    {"name": "Help", "discord_category_id": TICKET_CAT,
+     "permissions": {str(ROLE_LOW): ["view", "close", "claim"]}}]}]}
+
+
+async def test_a_shade_sets_up_tickets_only_once_the_requester_confirms(monkeypatch):
+    bot, calls = _tickets_bot(monkeypatch=monkeypatch)
+    posted = []
+
+    async def on_pending(request):
+        posted.append(request)
+        return True
+
+    pending = await runner.run("tickets.configure", ctx_for(bot, on_pending=on_pending),
+                               NEW_PANEL)
+    assert pending.status == "pending" and posted[0].reasons == ["always"]
+    assert bot.db.writes == [] and calls == []                 # nothing before the click
+
+    result = await run_confirmed("tickets.configure", ctx_for(bot), NEW_PANEL)
+    assert result.ok, result
+    panel = bot.db.modules["tickets"]["panels"][0]
+    category = panel["categories"][0]
+    assert panel["id"].startswith("p_") and category["id"].startswith("c_")
+    assert panel["channel_id"] == GENERAL and category["discord_category_id"] == TICKET_CAT
+    assert category["permissions"] == {str(ROLE_LOW): ["view", "close", "claim"]}
+    assert "Help" in bot.gateway.llm.moderated                   # a text members read
+    assert bot.module_manager.active_modules[GUILD]["tickets"].enabled
+    # The panel is posted, like /config does on save.
+    assert len(calls) == 1 and calls[0]["previous"] is None
+    assert calls[0]["panels"][0]["id"] == panel["id"]
+
+
+async def test_a_tickets_patch_changes_one_category_and_keeps_the_rest(monkeypatch):
+    bot, calls = _tickets_bot(STORED["tickets"], monkeypatch)
+    result = await run_confirmed("tickets.configure", ctx_for(bot), {
+        "panels": [{"id": "p_aaaaaa", "categories": [{"id": "c_bbbbbb", "name": "Aide"}]}],
+        "settings": {"rating_enabled": False}})
+    assert result.ok, result
+    stored = bot.db.modules["tickets"]
+    category = stored["panels"][0]["categories"][0]
+    assert category["name"] == "Aide"
+    assert category["discord_category_id"] == TICKET_CAT                 # kept
+    assert category["permissions"] == {str(ROLE_LOW): ["view", "close"]}  # kept
+    assert stored["settings"]["rating_enabled"] is False
+    assert stored["settings"]["transcripts_enabled"] is True             # kept
+    assert calls and calls[0]["previous"]["panels"][0]["message_id"] == 77
+
+
+async def test_a_tickets_category_without_a_real_discord_category_is_refused(monkeypatch):
+    bot, calls = _tickets_bot(monkeypatch=monkeypatch)
+    bad = copy.deepcopy(NEW_PANEL)
+    bad["panels"][0]["categories"][0]["discord_category_id"] = GENERAL   # a text channel
+    result = await run_confirmed("tickets.configure", ctx_for(bot), bad)
+    assert result.reason_code == "config_rejected"
+    assert "tickets" not in bot.db.modules and calls == []
+
+
+async def test_undoing_a_new_tickets_setup_takes_the_panel_down(monkeypatch):
+    bot, calls = _tickets_bot(monkeypatch=monkeypatch)
+    assert (await run_confirmed("tickets.configure", ctx_for(bot), NEW_PANEL)).ok
+    await drain(bot)
+    run_id = bot.db.actions.runs[-1]["id"]
+    undone = await runner.run("actions.undo", ctx_for(bot, surface="button"),
+                              {"run_id": run_id})
+    assert undone.ok, undone
+    assert bot.db.modules["tickets"] == {}
+    # Reloaded empty, then told what was there: the panel message goes.
+    assert calls[-1]["panels"] == [] and calls[-1]["previous"]["panels"]
+
+
+async def test_after_a_change_stale_panel_messages_are_deleted_and_the_rest_reposted(
+        monkeypatch):
+    from modules import tickets
+
+    bot = make_bot()
+    deleted, refreshed = [], []
+
+    class Message:
+        def __init__(self, mid):
+            self.mid = mid
+
+        async def delete(self):
+            deleted.append(self.mid)
+
+    monkeypatch.setattr(type(bot.guild.get_channel(GENERAL)), "get_partial_message",
+                        lambda self, mid: Message(mid), raising=False)
+
+    async def refresh(self):
+        refreshed.append([p["id"] for p in self.panels])
+        return {"posted": len(self.panels), "failed": 0}
+
+    monkeypatch.setattr(tickets.TicketsModule, "refresh_all_panels", refresh)
+    module = tickets.TicketsModule(bot, GUILD)
+    kept = {**STORED["tickets"]["panels"][0], "id": "p_kept00", "message_id": 88}
+    await module.load_config({"panels": [kept]})
+    previous = {"panels": [STORED["tickets"]["panels"][0], kept]}
+    await module.after_config_change(previous)
+    assert deleted == [77]                              # the panel that is gone
+    assert refreshed == [["p_kept00"]]
+
+    deleted.clear(), refreshed.clear()
+    await module.load_config({})
+    await module.after_config_change(previous)
+    assert sorted(deleted) == [77, 88] and refreshed == []
+
+
+def test_nested_entries_are_merged_by_id_and_nested_objects_by_field():
+    schema = module_class("tickets").CONFIG_SCHEMA
+    current = module_class("tickets")(None, GUILD).config_for_schema(STORED["tickets"])
+    patch = cs.patch_model(schema).model_validate({
+        "panels": [{"id": "p_aaaaaa", "title": "Besoin d'aide ?", "categories": [
+            {"id": "c_bbbbbb", "max_open_per_user": 2},
+            {"name": "Partenariat", "discord_category_id": TICKET_CAT}]}],
+        "settings": {"transcript_retention_days": 90}})
+    merged = cs.apply_patch(schema, current, patch)
+    panel = merged["panels"][0]
+    assert panel["title"] == "Besoin d'aide ?" and panel["channel_id"] == GENERAL
+    assert [c["name"] for c in panel["categories"]] == ["Help", "Partenariat"]
+    assert panel["categories"][0]["max_open_per_user"] == 2
+    assert panel["categories"][0]["permissions"] == {str(ROLE_LOW): ["view", "close"]}
+    assert merged["settings"]["transcript_retention_days"] == 90
+    assert merged["settings"]["rating_enabled"] is True
+    with pytest.raises(cs.PatchError):
+        cs.apply_patch(schema, current, cs.patch_model(schema).model_validate(
+            {"panels": [{"id": "p_aaaaaa", "categories": [{"id": "c_nope", "remove": True}]}]}))
+    # Ids and posted message ids stay the code's.
+    with pytest.raises(Exception):
+        cs.patch_model(schema).model_validate({"panels": [{"id": "p_aaaaaa", "message_id": 5}]})
+
+
+def test_a_shade_text_inside_a_ticket_category_is_moderated():
+    schema = module_class("tickets").CONFIG_SCHEMA
+    texts = dict(cs.free_texts(schema, {"panels": [{"id": "p", "name": "x", "title": "T",
+                                                     "categories": [{"id": "c", "name": "N",
+                                                                     "open_message": "Hi"}]}]}))
+    assert texts[("panels", 0, "title")] == "T"
+    assert texts[("panels", 0, "categories", 0, "open_message")] == "Hi"
+
+
+async def test_a_long_text_survives_the_confirmation_card_intact():
+    """Pending parameters are stored exactly: the hash checked on the click
+    would refuse a text cut at the audit length (300 characters)."""
+    bot = make_bot({"welcome_channel": copy.deepcopy(STORED["welcome_channel"])}, llm=FakeLLM())
+    text = "Bienvenue {user} ! " + "x" * 900
+    result = await run_confirmed("welcome_channel.configure", ctx_for(bot),
+                                 {"messages": [{"channel_id": GENERAL, "message": text}]})
+    assert result.ok, result
+    assert bot.db.modules["welcome_channel"]["messages"][-1]["message"] == text

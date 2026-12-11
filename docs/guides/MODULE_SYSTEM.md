@@ -387,20 +387,30 @@ Règles :
   `ai_detector.openai_check`), `FREE_TEXT` (texte lu par les membres :
   passe la modération de sortie quand une shade l'écrit), `AUTO_ACTOR` /
   `AUTO_NOW` (rempli pour une nouvelle entrée, comme `/config`) ;
-- une liste d'entrées avec un champ `id` est fusionnée par id, un
-  `Dict[clé, Modèle]` par clé ; tout le reste est remplacé ;
+- une liste d'entrées avec un champ `id` est fusionnée par id (y compris une
+  liste imbriquée dans une entrée : les catégories d'un panneau de tickets),
+  un `Dict[clé, Modèle]` par clé, un objet imbriqué (`tickets.settings`) champ
+  par champ ; tout le reste est remplacé ;
 - les limites (`max_length`, `ge`, `le`, `Literal`) sont celles du module :
   le modèle les lit dans le schéma JSON de l'outil ;
 - pour activer les actions, ajouter le module à
   `services/module_config_actions.py::CONFIGURABLE` (mots-clés multilingues,
-  risque : `MEDIUM` au minimum, `HIGH` + `always_confirm` si la config donne
-  des rôles ou touche des permissions). Le test
-  `test_the_schema_describes_the_stored_config` doit couvrir le module.
+  risque : `MEDIUM` au minimum, `HIGH` si la config donne des rôles ou touche
+  des permissions). Toute modification d'un module par une shade est
+  **toujours confirmée** par le demandeur (`always_confirm`, par défaut depuis
+  2026-12-11) : la carte nomme le module, donc un outil choisi par erreur est
+  arrêté avant d'agir. Le test `test_the_schema_describes_the_stored_config`
+  doit couvrir le module ;
+- un module dont la config est **visible dans Discord** (messages de panneau)
+  surcharge `ModuleBase.after_config_change(previous)` : appelé après la
+  sauvegarde d'une shade (et après son annulation), il fait ce que le
+  handler de sauvegarde de `/config` fait (Tickets : retire les panneaux
+  disparus, republie les autres).
 
 Modules avec schéma : `welcome_channel`, `welcome_dm`, `auto_role`,
 `starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
-`ai_detector`. Sans schéma pour l'instant : `automod_ai` (session à part),
-`tickets`, `logs` (configs riches, vague suivante), et les autres modules.
+`ai_detector`, `tickets`. Sans schéma pour l'instant : `automod_ai` (session à
+part), `logs` (config riche, vague suivante), et les autres modules.
 
 ### 4. Stockage en base de données
 

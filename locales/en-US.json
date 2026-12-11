@@ -8440,6 +8440,15 @@
       },
       "claim": {
         "description": "Take the ticket of this channel in charge, for the requester. Only for the staff members the server lets claim tickets."
+      },
+      "get_config": {
+        "description": "Read the Tickets module configuration (panels, categories, staff roles, settings): its state, its settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Create or change ticket panels (panel channel, categories, Discord category for the tickets, staff roles) and the Tickets module settings, with the same checks as /config; the panel is posted or updated. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Tickets module once it is configured. For members who manage the server."
       }
     },
     "welcome_channel": {

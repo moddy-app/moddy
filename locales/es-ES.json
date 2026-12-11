@@ -8354,6 +8354,15 @@
       },
       "claim": {
         "description": "Se hace cargo del ticket de este canal, a nombre de quien lo pide. Solo para el staff autorizado a reclamar tickets."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Tickets (paneles, categorías, roles del staff, ajustes): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Crear o cambiar los paneles de tickets (canal del panel, categorías, categoría de Discord de los tickets, roles del staff) y los ajustes del módulo Tickets, con las mismas comprobaciones que /config; el panel se publica o se actualiza. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Tickets ya configurado. Para los miembros que gestionan el servidor."
       }
     },
     "welcome_channel": {

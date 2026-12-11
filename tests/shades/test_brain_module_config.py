@@ -62,17 +62,31 @@ async def test_enable_the_welcome_in_accueil_with_this_message(fake_redis):
     llm = FakeLLM(turn=[response("", tool_calls=[call(
         "welcome_channel__configure",
         messages=[{"channel_id": ACCUEIL, "message": "Bienvenue {user} sur {server} !"}])]),
-        "c'est fait, la bienvenue part maintenant dans #accueil"])
+        "je te laisse confirmer, la bienvenue partira dans #accueil"])
     bot = bot_with(fake_redis, llm)
     manager = configurable_server(bot)
+    bot.channel.send = AsyncMock(return_value=SimpleNamespace(id=7002))
 
     decision = await call_shade(bot, perceived(100, REQUEST))
     await drain(bot)
 
     assert "welcome_channel__configure" in offered(llm)
     result = tool_messages(llm)[0]
-    assert result["status"] == "ok", result
-    assert result["data"]["summary"] == "Changed welcome_channel: messages: 1 added."
+    # A shade's change to a module always waits for the requester's click:
+    # the card names the module, so a wrong tool is caught before it runs.
+    assert result["status"] == "pending", result
+    assert "welcome_channel" not in bot.stored
+    from actions import runner
+    from actions.spec import ActionContext, Actor
+
+    run_id = bot.db.actions.runs[-1]["id"]
+    alice = bot.guild.get_member(ALICE)
+    click = ActionContext(bot=bot, guild=bot.guild, channel=bot.channel,
+                          actor=Actor(surface="button", member=alice, user_id=ALICE))
+    resolution = await runner.resume(run_id, click, kind=runner.CONFIRMATION)
+    await drain(bot)
+    assert resolution.result.ok, resolution.result
+    assert resolution.result.data["summary"] == "Changed welcome_channel: messages: 1 added."
     stored = bot.stored["welcome_channel"]
     entry = stored["messages"][0]
     assert entry["channel_id"] == ACCUEIL and entry["message"] == "Bienvenue {user} sur {server} !"
@@ -84,7 +98,7 @@ async def test_enable_the_welcome_in_accueil_with_this_message(fake_redis):
     run = bot.db.actions.runs[-1]
     assert run["action_id"] == "welcome_channel.configure" and run["via_shade"] == "moddy"
     assert run["snapshot"]["before"] is None and run["snapshot"]["after"] == stored
-    assert decision["text"] == "c'est fait, la bienvenue part maintenant dans #accueil"
+    assert decision["text"] == "je te laisse confirmer, la bienvenue partira dans #accueil"
 
 
 async def test_a_member_without_manage_server_only_gets_an_approval_request(fake_redis):

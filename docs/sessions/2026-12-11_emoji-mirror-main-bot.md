@@ -61,3 +61,34 @@
 - Also seen: the shade spoke about the Tickets module while the card asked to
   pause the AI Detector — the model picked the wrong action. Not investigated
   further (needs the turn's trace).
+
+## Follow-up — wrong module action, Tickets configurable by a shade
+- The "pause the AI Detector" card answered a request to activate Tickets:
+  Tickets had no shade action, the requester's last message was a bare "oui",
+  and the model used the one module tool it had. With the requester fix above,
+  the same mistake would have run directly (default confirmation mode
+  `critical`, module changes are MEDIUM).
+- `services/module_config_actions.py`: `Configurable.always_confirm` now
+  defaults to True — every shade change to a module is confirmed by the
+  requester; the card names the module. Tickets added to `CONFIGURABLE`.
+- `shades/prompt.py` (byte-stable prefix, so the prompt version changes): when
+  no tool does exactly what was asked, say so and point to /config; never use
+  another tool, above all another module's; "yes" confirms only what was
+  proposed.
+- `modules/tickets.py`: `TicketsConfig` schema (panels → categories,
+  settings), `config_for_schema` = `normalize_config`, `after_config_change`
+  (stale panel messages deleted, the rest re-posted). `ModuleBase` gains the
+  no-op hook; configure and the undo call it (15 s cap, never fails the action).
+- `modules/config_schema.py`: nested keyed lists merge by id inside an entry,
+  a nested object (`settings`) merges field by field.
+- `actions/runner.py`: pending request parameters are stored exactly
+  (`_clean(exact=True)`); before, nesting past 3 levels and texts past 300
+  characters were cut, so the click failed with `request_changed` (it also
+  hit long welcome messages).
+- Tests: `tests/actions/test_module_config_actions.py` (Tickets set-up after
+  confirmation, partial patch, real Discord category required, undo takes the
+  panel down, stale panels, nested merge, nested texts moderated, long text
+  through a card); `run_confirmed` helper in `config_fakes.py`; undo and brain
+  tests now click Confirm. Full suite: 6196 passed; failures are the stale
+  translate_button test and a timing-flaky perception test that passes alone.
+- Not verified live: posting a real ticket panel from a shade on Discord.

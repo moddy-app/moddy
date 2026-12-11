@@ -180,3 +180,28 @@ def ctx_for(bot, member_id: int = ADMIN, *, surface: str = "shade", via_shade="m
                          actor=Actor(surface=surface, member=member, user_id=member_id),
                          via_shade=via_shade if surface == "shade" else None,
                          request_text=request_text, locale="en-US", **kwargs)
+
+
+async def run_confirmed(action_id: str, ctx: ActionContext, params=None):
+    """``runner.run`` then, when a shade's change waits for the requester's
+    confirmation (every module change does), the requester clicks Confirm.
+
+    Returns the final result, as the requester would see it.
+    """
+    from actions import runner
+
+    posted = []
+    if ctx.on_pending is None:
+        async def on_pending(request):
+            posted.append(request)
+            return True
+
+        ctx.on_pending = on_pending
+    result = await runner.run(action_id, ctx, params if params is not None else {})
+    if result.status != "pending":
+        return result
+    click = ActionContext(bot=ctx.bot, guild=ctx.guild, channel=ctx.channel,
+                          actor=Actor(surface="button", member=ctx.actor.member,
+                                      user_id=ctx.actor.id))
+    resolution = await runner.resume(result.run_id, click, kind=runner.CONFIRMATION)
+    return resolution.result

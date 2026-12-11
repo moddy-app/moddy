@@ -8439,6 +8439,15 @@
       },
       "claim": {
         "description": "Prend en charge le ticket de ce salon, au nom du demandeur. Seulement pour les membres du staff autorisés à prendre des tickets."
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Tickets (panneaux, catégories, rôles du staff, réglages) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Créer ou modifier les panneaux de tickets (salon du panneau, catégories, catégorie Discord des tickets, rôles du staff) et les réglages du module Tickets, avec les mêmes vérifications que /config ; le panneau est publié ou mis à jour. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Tickets déjà configuré. Pour les membres qui gèrent le serveur."
       }
     },
     "welcome_channel": {

@@ -290,7 +290,7 @@ from the schema.
 | Action | Risk | What it does |
 |---|---|---|
 | `<module>.get_config` | READ, `sensitivity="manage_guild"` | state, supported states, the config as the schema describes it (long texts shortened to fit the 1500-character tool result), the writable fields |
-| `<module>.configure` | MEDIUM (`auto_role`: HIGH + always confirmed) | a **partial patch** (below), saved through `save_module_config` |
+| `<module>.configure` | MEDIUM (`auto_role`: HIGH); a shade's change is **always confirmed** by the requester (the card names the module, so a tool picked by mistake never runs) | a **partial patch** (below), saved through `save_module_config`, then the module's `after_config_change` (ticket panels re-posted) |
 | `<module>.set_state` | same as `configure` | `active` / `paused` / `simulation` through `set_module_state` |
 
 - **Rights**: `member_perms=("manage_guild",)`, like `/config`; `module=None`
@@ -660,3 +660,11 @@ A new action needs at least two tests:
 
 - its permission matrix through `guard.check`;
 - a failure path showing that `Forbidden` gives `failed`.
+
+### Pending parameters are stored exactly
+
+A confirmation or approval request keeps its parameters in `action_runs.params`
+and the click re-validates them against `params_hash`. Those are stored with
+`_clean(..., exact=True)`: no text truncation, nesting kept down to
+`PARAM_EXACT_DEPTH` (a ticket panel holds categories). Audit rows of finished
+runs keep the short form (texts cut at `PARAM_TEXT_MAX`, three levels).

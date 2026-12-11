@@ -8354,6 +8354,15 @@
       },
       "claim": {
         "description": "Assume o ticket deste canal, em nome de quem pede. Só para a equipe autorizada a assumir tickets."
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo Tickets (painéis, categorias, cargos da equipe, ajustes): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Criar ou alterar os painéis de tickets (canal do painel, categorias, categoria do Discord dos tickets, cargos da equipe) e os ajustes do módulo Tickets, com as mesmas verificações do /config; o painel é publicado ou atualizado. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Tickets já configurado. Para os membros que gerenciam o servidor."
       }
     },
     "welcome_channel": {

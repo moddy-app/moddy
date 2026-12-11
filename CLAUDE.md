@@ -642,7 +642,7 @@ moddy/
 │   ├── transcription_actions.py # Action transcription.transcribe (menu, module button, shades)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu, shades)
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket, shades)
-│   ├── module_config_actions.py # Actions <module>.get_config/configure/set_state for the 8 modules
+│   ├── module_config_actions.py # Actions <module>.get_config/configure/set_state for the 9 modules
 │   │                          #   with a CONFIG_SCHEMA (P2-03; CONFIGURABLE list, snapshot, server log)
 │   │                          #   + module_config.restore, the undo of configure / set_state (P2-04)
 │   ├── server_actions.py      #   Server actions declared (P2-04): channels.*, roles.*, messages.pin|unpin|

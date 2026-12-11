@@ -244,6 +244,13 @@ class ModuleBase(ABC):
                        if k not in (STATE_KEY, APP_KEY)})
         return config
 
+    async def after_config_change(self, previous: Optional[Dict[str, Any]]) -> None:
+        """Hook: a shade's ``<module>.configure`` (or its undo) just saved.
+
+        ``self`` holds the new config; ``previous`` is what was stored before.
+        For a module whose config is *visible* in Discord (panel messages),
+        do here what its ``/config`` save handler does. No-op by default."""
+
     @classmethod
     def stored_state(cls, config_data: Optional[Dict[str, Any]]) -> str:
         """State a stored config is in. Override to migrate legacy on/off flags."""

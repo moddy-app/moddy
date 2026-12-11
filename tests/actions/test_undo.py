@@ -266,10 +266,11 @@ async def test_undo_a_module_config_change():
     from tests.actions.config_fakes import ctx_for as config_ctx
     from tests.actions.config_fakes import drain as config_drain
     from tests.actions.config_fakes import make_bot as config_bot
+    from tests.actions.config_fakes import run_confirmed
     from tests.actions.test_module_config_actions import STORED
 
     bot = config_bot({"starboard": copy.deepcopy(STORED["starboard"])})
-    assert (await runner.run("starboard.configure", config_ctx(bot), {"reaction_count": 7})).ok
+    assert (await run_confirmed("starboard.configure", config_ctx(bot), {"reaction_count": 7})).ok
     await config_drain(bot)
     run_id = bot.db.actions.runs[-1]["id"]
     button = config_ctx(bot, surface="button")
@@ -278,7 +279,7 @@ async def test_undo_a_module_config_change():
     assert bot.db.modules["starboard"]["reaction_count"] == STORED["starboard"]["reaction_count"]
     await config_drain(bot)
     # Changed since (the /config panel): never overwritten by an undo.
-    assert (await runner.run("starboard.configure", config_ctx(bot), {"reaction_count": 5})).ok
+    assert (await run_confirmed("starboard.configure", config_ctx(bot), {"reaction_count": 5})).ok
     await config_drain(bot)
     second = bot.db.actions.runs[-1]["id"]
     bot.db.modules["starboard"] = {**bot.db.modules["starboard"], "reaction_count": 9}
@@ -290,11 +291,12 @@ async def test_undo_a_module_state_change():
     from tests.actions.config_fakes import ctx_for as config_ctx
     from tests.actions.config_fakes import drain as config_drain
     from tests.actions.config_fakes import make_bot as config_bot
+    from tests.actions.config_fakes import run_confirmed
     from tests.actions.test_module_config_actions import STORED
 
     bot = config_bot({"starboard": copy.deepcopy(STORED["starboard"])})
     await bot.module_manager.load_guild_modules(bot.guild.id)
-    assert (await runner.run("starboard.set_state", config_ctx(bot), {"state": "paused"})).ok
+    assert (await run_confirmed("starboard.set_state", config_ctx(bot), {"state": "paused"})).ok
     await config_drain(bot)
     run_id = bot.db.actions.runs[-1]["id"]
     undone = await runner.run("actions.undo", config_ctx(bot, surface="button"),

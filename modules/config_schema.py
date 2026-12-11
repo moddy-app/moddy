@@ -153,12 +153,43 @@ def _entry_patch(entry: Type[BaseModel], *, keyed: bool) -> Type[BaseModel]:
                 None, max_length=64, description="Id of an existing entry to change or remove "
                                                  "(from get_config). Omit it to add a new entry."))
         elif not is_read_only(field):
-            fields[name] = _optional(field)
+            fields[name] = _field_patch(field)
     if keyed:
         fields[REMOVE] = (Optional[bool], Field(None, description="true: remove the entry `id`."))
     model = create_model(f"{entry.__name__}Patch", __config__={"extra": "forbid"}, **fields)
     _PATCH_CACHE[cache_key] = model
     return model
+
+
+def nested_model(field) -> Optional[Type[BaseModel]]:
+    """The model of a field holding ONE nested object (``tickets.settings``), else None."""
+    if field_kind(field)[0] != VALUE:
+        return None
+    return _model(field.annotation)
+
+
+def _field_patch(field):
+    """The patch type of one writable field: entries merged by id, maps by key,
+    a nested object by field, anything else replaced."""
+    kind, entry = field_kind(field)
+    if kind == KEYED_LIST:
+        item = _entry_patch(entry, keyed=True)
+        return (Optional[List[item]], Field(
+            None, max_length=25, description=(
+                (field.description or "") + " Merged by id: entries you do not list are "
+                "kept.").strip()))
+    if kind == KEYED_MAP:
+        value = _entry_patch(entry, keyed=False)
+        key_type = typing.get_args(_unwrap_optional(field.annotation))[0]
+        return (Optional[Dict[key_type, Optional[value]]], Field(
+            None, description=((field.description or "") + " Merged by key: a key set to "
+                               "null is removed, keys you do not list are kept.").strip()))
+    nested = nested_model(field)
+    if nested is not None:
+        return (Optional[_entry_patch(nested, keyed=False)], Field(
+            None, description=((field.description or "") + " Merged by field: fields you do "
+                               "not set are kept.").strip()))
+    return _optional(field)
 
 
 def patch_model(schema: Type[BaseModel]) -> Type[BaseModel]:
@@ -170,21 +201,7 @@ def patch_model(schema: Type[BaseModel]) -> Type[BaseModel]:
     for name, field in schema.model_fields.items():
         if is_read_only(field):
             continue
-        kind, entry = field_kind(field)
-        if kind == KEYED_LIST:
-            item = _entry_patch(entry, keyed=True)
-            fields[name] = (Optional[List[item]], Field(
-                None, max_length=25, description=(
-                    (field.description or "") + " Merged by id: entries you do not list are "
-                    "kept.").strip()))
-        elif kind == KEYED_MAP:
-            value = _entry_patch(entry, keyed=False)
-            key_type = typing.get_args(_unwrap_optional(field.annotation))[0]
-            fields[name] = (Optional[Dict[key_type, Optional[value]]], Field(
-                None, description=((field.description or "") + " Merged by key: a key set to "
-                                   "null is removed, keys you do not list are kept.").strip()))
-        else:
-            fields[name] = _optional(field)
+        fields[name] = _field_patch(field)
     model = create_model(f"{schema.__name__}Patch", __config__={"extra": "forbid"}, **fields)
     _PATCH_CACHE[cache_key] = model
     return model
@@ -231,12 +248,31 @@ def _merge_list(name: str, entry: Type[BaseModel], current: Any, patch: list,
             if remove:
                 removed.add(str(entry_id))
             else:
-                target.update(data)
+                _merge_into(entry, target, data, actor_id, now, prefix=f"{name}.{entry_id}")
         elif remove:
             raise PatchError(name, "remove needs the id of an existing entry")
         else:
             items.append({**_auto_values(entry, actor_id, now), **data})
     return [e for e in items if str(e.get(KEY)) not in removed]
+
+
+def _merge_into(model: Type[BaseModel], target: dict, data: dict,
+                actor_id: Optional[int], now: str, *, prefix: str) -> None:
+    """``data`` (a dumped entry patch) into ``target``, merging nested lists by
+    id and nested objects by field, like the top level."""
+    for key, value in data.items():
+        field = model.model_fields.get(key)
+        kind, entry = field_kind(field) if field is not None else (VALUE, None)
+        if kind == KEYED_LIST and isinstance(value, list):
+            target[key] = _merge_list(f"{prefix}.{key}", entry, target.get(key), value,
+                                      actor_id, now)
+        elif kind == KEYED_MAP and isinstance(value, dict):
+            target[key] = _merge_map(f"{prefix}.{key}", target.get(key), value)
+        elif (field is not None and nested_model(field) is not None
+              and isinstance(value, dict) and isinstance(target.get(key), dict)):
+            target[key] = {**target[key], **value}
+        else:
+            target[key] = value
 
 
 def _merge_map(name: str, current: Any, patch: dict) -> dict:
@@ -271,6 +307,9 @@ def apply_patch(schema: Type[BaseModel], current: Dict[str, Any], patch: BaseMod
             out[name] = _merge_list(name, entry, out.get(name), value, actor_id, now)
         elif kind == KEYED_MAP:
             out[name] = _merge_map(name, out.get(name), value)
+        elif nested_model(schema.model_fields[name]) is not None and isinstance(
+                out.get(name), dict):
+            out[name] = {**out[name], **_dump(value)}
         else:
             out[name] = _dump(value)
     return out

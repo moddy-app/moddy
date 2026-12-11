@@ -8354,6 +8354,15 @@
       },
       "claim": {
         "description": "Übernimmt das Ticket dieses Kanals für die anfragende Person. Nur für Teammitglieder, die Tickets übernehmen dürfen."
+      },
+      "get_config": {
+        "description": "Die Konfiguration des Tickets-Moduls lesen (Panels, Kategorien, Team-Rollen, Einstellungen): Status, Einstellungen und was geändert werden kann. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Ticket-Panels (Panel-Kanal, Kategorien, Discord-Kategorie der Tickets, Team-Rollen) und die Einstellungen des Tickets-Moduls anlegen oder ändern, mit denselben Prüfungen wie /config; das Panel wird gepostet oder aktualisiert. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das bereits konfigurierte Tickets-Modul pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
       }
     },
     "welcome_channel": {

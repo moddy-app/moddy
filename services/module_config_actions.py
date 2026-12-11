@@ -49,6 +49,8 @@ logger = logging.getLogger("moddy.actions.module_config")
 
 DB_TIMEOUT_S = 5.0
 MODERATION_TIMEOUT_S = 8.0
+#: A module's Discord follow-up after a shade's change (ticket panels re-posted).
+AFTER_CHANGE_TIMEOUT_S = 15.0
 #: Change lines given to the model (the server log gets up to 12).
 MODEL_CHANGE_LINES = 8
 
@@ -66,7 +68,10 @@ class Configurable:
     class_name: str
     keywords: Tuple[str, ...]
     risk: Risk = Risk.MEDIUM
-    always_confirm: bool = False
+    # A shade's change to a module is always shown to the requester first:
+    # the card names the module, so a tool picked by mistake (another module
+    # than the one asked for) is caught before anything changes.
+    always_confirm: bool = True
 
 
 #: The modules with a schema, in this order (PLAN §6.4, first series, P2-03).
@@ -95,6 +100,10 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("ai_detector", "modules.ai_detector", "AiDetectorModule",
                  ("ai detector", "détecteur", "detecteur", "detector", "c2pa", "image ia",
                   "ai image", "générée", "generated", "erkennung")),
+    # Creates panels and staff permissions: posts messages, opens channels.
+    Configurable("tickets", "modules.tickets", "TicketsModule",
+                 ("ticket", "support", "panel", "panneau", "billet", "assistance",
+                  "soporte", "suporte", "hilfe")),
 )
 
 
@@ -130,6 +139,31 @@ async def _stored(manager, guild_id: int, module_id: str):
     return await asyncio.wait_for(
         manager.get_module_config(guild_id, module_id, raise_errors=True),
         timeout=DB_TIMEOUT_S)
+
+
+async def _instance(manager, guild_id: int, module_id: str):
+    getter = getattr(manager, "get_module_instance", None)
+    if getter is None:
+        return None
+    try:
+        return await getter(guild_id, module_id)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def _after_change(manager, guild_id: int, module_id: str, previous) -> None:
+    """The module's own Discord-side follow-up (a ticket panel re-posted).
+
+    Never fails the action: the config is saved, a failed re-post is logged."""
+    instance = await _instance(manager, guild_id, module_id)
+    hook = getattr(instance, "after_config_change", None)
+    if hook is None:
+        return
+    try:
+        await asyncio.wait_for(hook(previous), timeout=AFTER_CHANGE_TIMEOUT_S)
+    except Exception:  # noqa: BLE001
+        logger.warning("%s: follow-up after a config change failed in %s", module_id,
+                       guild_id, exc_info=True)
 
 
 def _spawn(bot, coro, name: str) -> None:
@@ -299,6 +333,7 @@ async def configure(ctx: ActionContext, patch: BaseModel, module_id: str) -> Act
         guild_id, module_id, new, actor_id=ctx.requested_by or ctx.actor.id, locale=ctx.locale)
     if not ok:
         return _refused("config_rejected", module=module_id, error=error or "")
+    await _after_change(manager, guild_id, module_id, stored)
     try:
         after = await _stored(manager, guild_id, module_id)
     except Exception:  # noqa: BLE001 - saved; the snapshot keeps what was sent
@@ -468,8 +503,15 @@ async def restore(ctx: ActionContext, run_id: int) -> ActionResult:
     before = snap.get("before")
     if before is None:
         # Never configured before the run: the module goes back to nothing.
+        instance = await _instance(manager, guild_id, module_id)
         if not await manager.delete_module_config(guild_id, module_id):
             return ActionResult.failed("config_unavailable", module=module_id)
+        if instance is not None:
+            try:
+                await instance.load_config({})
+                await instance.after_config_change(stored)
+            except Exception:  # noqa: BLE001 - deleted; Discord tidy-up is best effort
+                logger.warning("%s: tidy-up after an undo failed", module_id, exc_info=True)
         return ActionResult("ok", done={"module": module_id, "deleted": True},
                             data={"module": module_id, "config": "removed"})
     flat, detail = missing_permissions(ctx.guild, module_class, before)
@@ -481,6 +523,7 @@ async def restore(ctx: ActionContext, run_id: int) -> ActionResult:
                                                  actor_id=actor_id, locale=ctx.locale)
     if not ok:
         return _refused("config_rejected", module=module_id, error=error or "")
+    await _after_change(manager, guild_id, module_id, stored)
     return ActionResult("ok", done={"module": module_id, "restored": True},
                         data={"module": module_id, "config": "restored"})
 
