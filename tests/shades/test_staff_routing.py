@@ -183,3 +183,20 @@ def test_a_test_bot_answers_its_own_mention_never_moddys():
     moddy = StaffPermissionManager(SimpleNamespace(user=SimpleNamespace(id=1373916203814490194)))
     assert moddy.parse_staff_command(f"{PREFIX} d.jsk") is not None
     assert StaffPermissionManager(None).parse_staff_command(f"{PREFIX} d.jsk") is not None
+
+
+def test_the_bots_own_role_mention_counts_as_its_mention():
+    """Typing ``@Bot`` can pick the bot's managed role: ``<@&role id>``."""
+    from staff.framework.routing import staff_content
+
+    bot = SimpleNamespace(user=SimpleNamespace(id=4242))
+    guild = SimpleNamespace(self_role=SimpleNamespace(id=777))
+    msg = SimpleNamespace(content="<@&777> d.shades export <#1> 10", guild=guild)
+    assert staff_content(bot, msg) == "<@4242> d.shades export <#1> 10"
+    perms = StaffPermissionManager(bot)
+    assert perms.parse_staff_command(staff_content(bot, msg))[1] == "shades"
+    # Another role, no guild, no bot role: unchanged.
+    for other in (SimpleNamespace(content="<@&778> d.jsk", guild=guild),
+                  SimpleNamespace(content="<@&777> d.jsk", guild=None),
+                  SimpleNamespace(content="<@&777> d.jsk", guild=SimpleNamespace(self_role=None))):
+        assert staff_content(bot, other) == other.content

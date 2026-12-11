@@ -132,3 +132,9 @@
   itself, so the allowed Haiku id must still be confirmed before deploying.
 
 - Redeploy of `bcccb59` (Railway did not pick up the previous push).
+- Staff commands typed with the bot's managed role mention (`<@&role>`, offered by Discord
+  next to the bot) went to the shade: `staff_content` now reads it as the bot's mention
+  (routing, framework dispatcher, legacy sup./com. cogs).
+- Found with the Debug export: a turn becomes read-only when another member's message in
+  the context scores as an injection (`safety.context_injection`); in Moddev a jailbreak
+  test message kept every turn read-only, hence "I can't create roles". Not changed yet.
