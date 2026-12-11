@@ -355,6 +355,25 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   observation. Perception, conversations et porte tournent, la shade **ne parle
   jamais** ; seules les décisions sont journalisées (`shades observe …`, sans
   contenu) et comptées (`shades.observed`).
+- **Garde-fous Shades (P2-16)**, lus seulement si `SHADES_ENABLED` est actif,
+  éteints quand absents :
+  - `SHADES_GUARD_MODE` : `observe` (défaut : verdicts enregistrés, sans
+    effet), `active` (effets appliqués, décision de l'équipe sur les faux
+    positifs), `off`.
+  - `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION` (numérotée, jamais
+    `DRAFT`), `BEDROCK_GUARDRAIL_REGION` (défaut `eu-west-1`) : un guardrail
+    créé dans la console AWS (filtre d'attaques de prompt + filtres de
+    contenu + données sensibles) ; la clé est `BEDROCK_API_KEY` (sa politique
+    doit permettre `bedrock:ApplyGuardrail`).
+  - `AZURE_CONTENT_SAFETY_ENDPOINT` (ressource dans une région européenne),
+    `AZURE_CONTENT_SAFETY_KEY`.
+  - `SHADES_GUARD_CATALOG` : catalogue JSON (équipe seulement), défaut dans
+    `gateway/guard/catalog.py`.
+  - `BEDROCK_GUARDRAIL_PER_MINUTE`, `AZURE_CONTENT_SAFETY_PER_MINUTE` (300).
+  - `MODDY_SHADES_REPORTS_CHANNEL_ID` : salon de l'équipe pour les
+    signalements (cartes à boutons postées par le bot) ;
+    `MODDY_SHADES_ONCALL_ROLE_ID` : rôle d'astreinte mentionné sur les cas
+    graves. Sans salon, les signalements vont dans `shades_alerts`.
 - `LOG_WEBHOOK_SHADES_ERRORS` : salon technique `shades_errors` (tour planté,
   boucle détectée, échecs répétés d'un fournisseur ; sans contenu).
 

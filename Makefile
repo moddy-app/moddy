@@ -36,6 +36,8 @@ eval-import:
 # shades/eval/recordings.json — every model / catalogue change goes through it.
 eval-shades:
 	python -m shades.eval.run --replay
+	python -m shades.eval.guard_eval
 
 eval-shades-live:
 	python -m shades.eval.run --live
+	python -m shades.eval.guard_eval --live

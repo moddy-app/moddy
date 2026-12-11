@@ -7764,7 +7764,8 @@
       "blocked": "I'm not answering you for a while.",
       "private_sent": "I answered you in private.",
       "private_closed": "I wanted to answer you in private, but your DMs are closed.",
-      "private_failed": "I can't reach you in private, sorry."
+      "private_failed": "I can't reach you in private, sorry.",
+      "stop": "I'm going to stop here for now."
     },
     "commands": {
       "unavailable": {
@@ -7803,7 +7804,15 @@
         "title": "AI features restored",
         "body": "The Moddy team lifted the AI suspension on **{guild}**."
       },
-      "footer": "You are receiving this because you administer this server."
+      "footer": "You are receiving this because you administer this server.",
+      "breaker": {
+        "title": "Shades paused on your server",
+        "body": "Moddy's safety systems detected a serious situation on **{guild}** and paused Shades as a precaution. The rest of Moddy keeps working. The Moddy team is reviewing it and will turn Shades back on if everything is fine."
+      },
+      "breaker_lifted": {
+        "title": "Shades back on your server",
+        "body": "The Moddy team reviewed the situation: Shades works again on **{guild}**."
+      }
     },
     "private": {
       "title": "My answer, in private",
@@ -7917,6 +7926,35 @@
         "requester_rights": "its author no longer has the rights",
         "confidential": "a staff event can only go to the staff channel",
         "admin": "paused by an admin"
+      }
+    },
+    "report": {
+      "buttons": {
+        "ctx": "See the context",
+        "unblock": "Lift the block",
+        "extend": "Extend the block (24 h)",
+        "cut": "Turn Shades off on this server",
+        "reenable": "Turn Shades back on",
+        "case": "Open a case",
+        "fp": "False positive"
+      },
+      "context_title": "Report context",
+      "context": "**Signals:** {signals}\n**Excerpt:** {excerpt}",
+      "case": "To open a case or a global sanction: `/mod case create` with member {user} (server {guild}), or the global sanction command.",
+      "done": {
+        "unblocked": "Block lifted.",
+        "nothing_to_lift": "No block to lift.",
+        "extended": "Block extended by 24 h.",
+        "cut": "Shades is off on this server, its admins were told.",
+        "reenabled": "Shades is back on on this server, its admins were told.",
+        "not_cut": "Shades was not off on this server.",
+        "false_positive": "Marked as a false positive: it will count in the evaluation."
+      },
+      "errors": {
+        "title": "Cannot do that",
+        "no_permission": "You need the \"Shades Blocks & AI Suspensions\" staff permission.",
+        "unknown": "This report no longer exists (kept 30 days).",
+        "failed": "The action failed, try again later."
       }
     }
   },
@@ -8119,7 +8157,12 @@
       "gif_none": "No GIF available for this tag.",
       "joke_category": "This kind of joke is not allowed here.",
       "joke_unavailable": "No joke available right now.",
-      "skill_unknown": "There is no skill with that name readable here."
+      "skill_unknown": "There is no skill with that name readable here.",
+      "search_restricted": "Search is off for this turn: a safety check is unavailable.",
+      "memory_guard": "The note was not kept: the safety check refused it or could not check it.",
+      "team_report_capped": "Enough reports to the Moddy team for today on this server.",
+      "team_report_unavailable": "Reporting to the Moddy team is not available right now.",
+      "team_report_failed": "The report to the Moddy team could not be sent."
     },
     "slash": {
       "done": "Done",
@@ -8137,6 +8180,9 @@
       },
       "tell_staff": {
         "description": "Write to the staff in the shade's staff channel: ask a question or share a doubt, flag a problem (missing permission, misconfigured module, a member in distress), report an important action. One or two short sentences; 'urgent' only if it cannot wait."
+      },
+      "report_to_team": {
+        "description": "Report to the Moddy team a situation beyond what the shade should handle (real threat, distress, persistent abuse, abnormal server behaviour). One neutral sentence; the code decides the severity."
       }
     },
     "privacy": {

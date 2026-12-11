@@ -235,6 +235,15 @@ async def _text_chain(bot, kind: str, text: str, *, guild_id: Optional[int],
     code = await _bypass_check(bot, kind, text, guild_id=guild_id, user_id=user_id)
     if code:
         return Review.refused(code)
+    # External guardrails (P2-16, PLAN §8.9): server-written text is third-party
+    # content, checked once here. A failed configured detector refuses.
+    from shades import guardrails
+    code = await guardrails.refusal(bot, text, "third_party", guild_id=guild_id,
+                                    user_id=user_id)
+    if code == "unavailable":
+        return Review.refused("unavailable")
+    if code:
+        return Review.refused("bypass", "guardrails")
     return OK
 
 
@@ -252,16 +261,16 @@ async def review_sheet(bot, data: Dict[str, Any], *, guild_id: Optional[int],
     try:
         sheet = model.parse(data)
     except (ValidationError, TypeError, ValueError):
-        return await _refused(bot, user_id, Review.refused("invalid"))
+        return await _refused(bot, user_id, guild_id, Review.refused("invalid"))
     if model.check_complete(sheet):
         return Review.refused("incomplete")
     names = [sheet.identity.name, *sheet.identity.aliases]
     if any(reserved_name(n) for n in names):
-        return await _refused(bot, user_id, Review.refused("reserved_name"))
+        return await _refused(bot, user_id, guild_id, Review.refused("reserved_name"))
     result = await _text_chain(bot, "sheet", sheet_text(sheet.model_dump(mode="json")),
                                guild_id=guild_id, user_id=user_id)
     if not result.ok:
-        return await _refused(bot, user_id, result)
+        return await _refused(bot, user_id, guild_id, result)
     return Review(True, sheet=sheet)
 
 
@@ -272,7 +281,7 @@ async def review_rules(bot, rules: Sequence[str], *, guild_id: int, user_id: int
     result = await _text_chain(bot, "rules", "\n".join(f"- {r}" for r in rules),
                                guild_id=guild_id, user_id=user_id)
     if not result.ok:
-        return await _refused(bot, user_id, result)
+        return await _refused(bot, user_id, guild_id, result)
     return OK
 
 
@@ -280,7 +289,7 @@ async def review_skill(bot, text: str, *, guild_id: int, user_id: int) -> Review
     """Check a server skill (P2-15) before it is stored. Never raises, fail-closed."""
     result = await _text_chain(bot, "skill", text, guild_id=guild_id, user_id=user_id)
     if not result.ok:
-        return await _refused(bot, user_id, result)
+        return await _refused(bot, user_id, guild_id, result)
     return OK
 
 
@@ -310,11 +319,11 @@ async def review_avatar(bot, data: bytes, content_type: str, *, guild_id: int,
     if likelihoods is None:
         return Review.refused("unavailable")
     if avatar_refused(likelihoods):
-        return await _refused(bot, user_id, Review.refused("image_refused"))
+        return await _refused(bot, user_id, guild_id, Review.refused("image_refused"))
     return OK
 
 
-async def _refused(bot, user_id: int, review: Review) -> Review:
+async def _refused(bot, user_id: int, guild_id: Optional[int], review: Review) -> Review:
     """Count the refusal (not ``unavailable``: that is ours); warn on a series."""
     if review.code in ("unavailable", "incomplete"):
         return review
@@ -331,6 +340,10 @@ async def _refused(bot, user_id: int, review: Review) -> Review:
     if count >= SERIES_THRESHOLD:
         logger.warning("Shades: %s refused shade sheets/rules in 24 h for user %s (last: %s)",
                        count, user_id, review.code)
+        if guild_id is not None:   # the watcher counts series per server (P2-16)
+            from shades import watch
+            await watch.signal(bot, "sheet_refused", guild_id=guild_id, user_id=user_id,
+                               detail=review.code)
     return review
 
 

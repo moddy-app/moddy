@@ -294,6 +294,14 @@ async def _moderate(ctx: ActionContext, texts: List[str]) -> Optional[ActionResu
                         if verdict.reason == "moderation_unavailable" else "trigger_text_refused")
     if (verdict.text or "").strip() != text.strip():
         return _refused("trigger_text_refused")   # links / mentions / personal data inside
+    # External guardrails (P2-16, PLAN §4.1 / §8.9): third-party text checked
+    # once at registration; a failed configured detector refuses.
+    from shades import guardrails
+    code = await guardrails.refusal(ctx.bot, text, "third_party", guild_id=ctx.guild.id,
+                                    user_id=ctx.actor.id)
+    if code:
+        return _refused("trigger_moderation_unavailable" if code == "unavailable"
+                        else "trigger_text_refused")
     return None
 
 

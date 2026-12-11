@@ -97,6 +97,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.shades_shade_config import ShadesShadeView
     from utils.shades_memory_views import MemoryView
     from utils.shades_views import ShadesActionsPersistence
+    from utils.shades_report_views import ShadesReportPersistence
     from utils.ai_detector_views import AiDetectorPersistence
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
@@ -217,6 +218,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Shades action confirmations / approval requests (P2-01): dynamic
         # items keyed by the action_runs id, state re-read on every click
         ShadesActionsPersistence,
+        # Shades team report card (P2-16): moddy:shades:report:<id>:<action>,
+        # staff node re-checked and the report re-read from Redis on every click
+        ShadesReportPersistence,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)
         BotCustomizationConfigView,

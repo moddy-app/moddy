@@ -751,6 +751,36 @@ LLM role **`joke_adapt`** (catalogue, timeout 20 s): adapts a joke to another
 language (English instructions, JSON `{"works", "joke"}`), cached per joke and
 language for all of Moddy.
 
+### Guardrails (Shades P2-16): `gw.guard`
+
+Specialised detectors of prompt attacks, dangerous content and sensitive data
+behind one neutral format (`gateway/guard/types.py`): `await gw.guard.check(
+GuardRequest(text, kind, language, guild_id, user_id, correlation_id))` →
+`GuardVerdict(attack none|suspected|likely, categories, sensitive, scores,
+providers, latency_ms, configured, unavailable, cached, failed)`. Never raises.
+`kind` ∈ `user_input` / `third_party` / `output` / `memory_write`.
+
+- **Catalogue** (`gateway/guard/catalog.py`, team only): steps per kind,
+  thresholds (`suspected` 0.5, `likely` 0.9), `second_opinion` steps run only
+  when the first detector **hesitates**; override with `SHADES_GUARD_CATALOG`
+  (JSON, invalid → default kept). A step whose adapter is not configured is
+  skipped; none left → `configured=False`.
+- **Adapters** (operation `guard_check`, raw aiohttp, no SDK):
+  `bedrock_guardrails` (`ApplyGuardrail`, `BEDROCK_API_KEY` as bearer,
+  `BEDROCK_GUARDRAIL_ID`, numbered `BEDROCK_GUARDRAIL_VERSION`,
+  `BEDROCK_GUARDRAIL_REGION` default `eu-west-1`) and `azure_content_safety`
+  (Prompt Shields `text:shieldPrompt` for attacks — the text as `userPrompt`
+  for `user_input`, as a document otherwise — and `text:analyze` for
+  `output`; `AZURE_CONTENT_SAFETY_ENDPOINT` + `_KEY`). `openai_moderation`
+  = the existing moderation role. Both read only when `SHADES_ENABLED` is on;
+  disabled (no log line) when their settings are absent.
+- No quota target (never degraded by tiers, always Moddy's own account, never
+  a server's key), `log_content=False`, rate caps `BEDROCK_GUARDRAIL_PER_MINUTE`
+  / `AZURE_CONTENT_SAFETY_PER_MINUTE` (300). Circuit breaker and retries: the
+  executor's. Cache by fingerprint (`guard:cache:<sha40>`, 6 h, failures never
+  cached). A failing step → `unavailable=True` (the shade goes restricted).
+- Contract tests: `tests/gateway/test_guardrail_layer.py` (recorded shapes).
+
 ## Adding a New Provider
 
 1. Create `gateway/adapters/my_provider.py` implementing `BaseAdapter`.

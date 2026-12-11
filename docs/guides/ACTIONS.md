@@ -585,6 +585,19 @@ skill outside a staff channel (every reader has Manage Messages) is refused as
 the `k` selected tools, and its result may be up to 7 000 characters
 (`LONG_RESULTS`). Handler and rules: `shades/skills.py` (lazy).
 
+## Report to the Moddy team (P2-16, PLAN §8.7 b)
+
+`shades.report_to_team` (LOW, shade surface only, `shades/native_actions.py`):
+`{category: threat|distress|abuse|manipulation|server_anomaly|other, severity:
+low|medium|high, summary: ≤ 200}`. The shade **proposes**; the code classifies
+(`shades/reports.py::severity`, from the turn's own deterministic signals:
+attempt level, request moderation flags, guardrail verdict) and protects the
+team from spam (dedup 6 h per member + category, 10 per server per day).
+Refusals: `surface`, `team_report_capped`, `team_report_unavailable`,
+`team_report_failed`; a duplicate answers `ok` with `already_reported`.
+Restricted mode (a guardrail is down, P2-16) hides `server.search_messages`
+and the memory writes (refusal `search_restricted`, memory code `guard`).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

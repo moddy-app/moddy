@@ -7678,7 +7678,8 @@
       "blocked": "Ich antworte dir eine Weile nicht mehr.",
       "private_sent": "Ich habe dir privat geantwortet.",
       "private_closed": "Ich wollte dir privat antworten, aber deine Direktnachrichten sind geschlossen.",
-      "private_failed": "Ich erreiche dich privat nicht, sorry."
+      "private_failed": "Ich erreiche dich privat nicht, sorry.",
+      "stop": "Ich höre hier erst mal auf."
     },
     "commands": {
       "unavailable": {
@@ -7717,7 +7718,15 @@
         "title": "KI-Funktionen wiederhergestellt",
         "body": "Das Moddy-Team hat die Sperre der KI-Funktionen auf **{guild}** aufgehoben."
       },
-      "footer": "Du erhältst diese Nachricht, weil du diesen Server verwaltest."
+      "footer": "Du erhältst diese Nachricht, weil du diesen Server verwaltest.",
+      "breaker": {
+        "title": "Shades auf deinem Server pausiert",
+        "body": "Moddys Sicherheitssysteme haben auf **{guild}** eine ernste Situation erkannt und Shades vorsorglich pausiert. Der Rest von Moddy funktioniert weiter. Das Moddy-Team prüft die Lage und schaltet Shades wieder ein, wenn alles in Ordnung ist."
+      },
+      "breaker_lifted": {
+        "title": "Shades auf deinem Server wieder aktiv",
+        "body": "Das Moddy-Team hat die Situation geprüft: Shades funktioniert auf **{guild}** wieder."
+      }
     },
     "private": {
       "title": "Meine Antwort, privat",
@@ -7831,6 +7840,35 @@
         "requester_rights": "sein Autor hat die Rechte nicht mehr",
         "confidential": "ein Team-Ereignis darf nur in den Team-Kanal",
         "admin": "von einem Admin pausiert"
+      }
+    },
+    "report": {
+      "buttons": {
+        "ctx": "Kontext ansehen",
+        "unblock": "Sperre aufheben",
+        "extend": "Sperre verlängern (24 h)",
+        "cut": "Shades auf diesem Server abschalten",
+        "reenable": "Shades wieder einschalten",
+        "case": "Fall eröffnen",
+        "fp": "Fehlalarm"
+      },
+      "context_title": "Kontext der Meldung",
+      "context": "**Signale:** {signals}\n**Auszug:** {excerpt}",
+      "case": "Um einen Fall oder eine globale Sanktion zu eröffnen: `/mod case create` mit dem Mitglied {user} (Server {guild}) oder den Befehl für globale Sanktionen.",
+      "done": {
+        "unblocked": "Sperre aufgehoben.",
+        "nothing_to_lift": "Keine Sperre aufzuheben.",
+        "extended": "Sperre um 24 h verlängert.",
+        "cut": "Shades ist auf diesem Server abgeschaltet, die Admins wurden informiert.",
+        "reenabled": "Shades ist auf diesem Server wieder an, die Admins wurden informiert.",
+        "not_cut": "Shades war auf diesem Server nicht abgeschaltet.",
+        "false_positive": "Als Fehlalarm markiert: zählt in der Auswertung."
+      },
+      "errors": {
+        "title": "Nicht möglich",
+        "no_permission": "Dafür braucht es die Staff-Berechtigung „Shades Blocks & AI Suspensions“.",
+        "unknown": "Diese Meldung existiert nicht mehr (30 Tage aufbewahrt).",
+        "failed": "Die Aktion ist fehlgeschlagen, später erneut versuchen."
       }
     }
   },
@@ -8033,7 +8071,12 @@
       "gif_none": "Kein GIF für dieses Stichwort verfügbar.",
       "joke_category": "Diese Art Witz ist hier nicht erlaubt.",
       "joke_unavailable": "Gerade ist kein Witz verfügbar.",
-      "skill_unknown": "Hier ist keine Fähigkeit mit diesem Namen lesbar."
+      "skill_unknown": "Hier ist keine Fähigkeit mit diesem Namen lesbar.",
+      "search_restricted": "Die Suche ist in dieser Runde aus: eine Sicherheitsprüfung ist nicht verfügbar.",
+      "memory_guard": "Die Notiz wurde nicht gespeichert: die Sicherheitsprüfung hat sie abgelehnt oder konnte sie nicht prüfen.",
+      "team_report_capped": "Genug Meldungen an das Moddy-Team für heute auf diesem Server.",
+      "team_report_unavailable": "Meldungen an das Moddy-Team sind gerade nicht verfügbar.",
+      "team_report_failed": "Die Meldung an das Moddy-Team konnte nicht gesendet werden."
     },
     "slash": {
       "done": "Erledigt",
@@ -8051,6 +8094,9 @@
       },
       "tell_staff": {
         "description": "Dem Team im Team-Kanal der Shade schreiben: eine Frage oder einen Zweifel teilen, ein Problem melden (fehlende Berechtigung, falsch eingestelltes Modul, ein Mitglied in Not), über eine wichtige Aktion berichten. Ein oder zwei kurze Sätze; „dringend“ nur, wenn es nicht warten kann."
+      },
+      "report_to_team": {
+        "description": "Dem Moddy-Team eine Situation melden, die über die Shade hinausgeht (echte Drohung, Notlage, anhaltender Missbrauch, ungewöhnliches Serververhalten). Ein neutraler Satz; die Schwere entscheidet der Code."
       }
     },
     "privacy": {

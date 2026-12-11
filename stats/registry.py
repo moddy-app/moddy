@@ -160,6 +160,13 @@ _ALL: Tuple[Metric, ...] = (
     Metric("shades.initiatives", dimensions=("step",),
            doc="Initiatives (P2-10): where the funnel stopped (quiet_hours, busy, cooldown, "
                "score_low, budget…), 'evaluated' per model call, 'kind_<kind>' per act."),
+    Metric("shades.guard", dimensions=("kind", "attack", "mode"),
+           doc="Guardrail verdicts (P2-16): kind of text, none/suspected/likely/unavailable, "
+               "observe or active (no content)."),
+    Metric("shades.watch", dimensions=("signal", "level"),
+           doc="Watcher (P2-16): a signal crossed a threshold (warning / grave / breaker)."),
+    Metric("shades.team_reports", dimensions=("source", "status"),
+           doc="Reports to the Moddy team (P2-16): posted, deduplicated, capped, failed."),
     # -- The bot's own footprint ------------------------------------------- #
     Metric("guild.join", scope=SCOPE_GLOBAL, dimensions=("source",), raw=False,
            doc="Moddy was added to a server. guild_events keeps the per-server row."),

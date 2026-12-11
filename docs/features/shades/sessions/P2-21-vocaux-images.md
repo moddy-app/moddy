@@ -110,3 +110,24 @@ Coût réel par vocal et par image ; recommandation pour la suite.
   `pending`). Seule la première image d'un GIF animé est analysée. À réutiliser
   ou à aligner sur le budget SafeSearch de l'automod (`automod_image_service`)
   si les images arrivent dans les tours.
+
+## 12. Précisions (ajoutées par P2-16)
+
+- Garde-fous externes (`shades/guardrails.py`, importé à l'usage) :
+  `await guardrails.check(bot, text, kind, *, guild_id, user_id=None, language=None,
+  correlation_id=None) -> GuardVerdict | None` (None = mode `off` ou aucun
+  détecteur configuré), `refusal(bot, text, kind, *, guild_id, user_id=None)
+  -> "unavailable" | "guard" | None` (contrôle à l'enregistrement : panne =
+  refus dans les deux modes, détection = refus en mode `active`),
+  `screen(bot, texts, *, guild_id, ...) -> [bool]` (contenu tiers à garder).
+  `SHADES_GUARD_MODE` = `observe` par défaut.
+- Veilleur : `await shades.watch.signal(bot, name, *, guild_id, user_id=None,
+  channel_id=None, detail="", weight=1)` ; signaux et seuils dans
+  `watch.THRESHOLDS` (ajouter le sien là). Disjoncteur par serveur
+  `shades:watch:breaker:{guild}` vérifié au début de `_turn`.
+- Un **vocal transcrit** est du contenu tiers (§8.9, type `third_party`) :
+  le passer par `guardrails.screen` (ou `refusal`) avant qu'il entre dans le
+  contexte ; panne d'un détecteur configuré = ne pas l'utiliser.
+- Les images : `GuardRequest` ne porte que du texte ; l'adaptateur
+  `azure_content_safety` sait aussi analyser des images (`image:analyze`)
+  mais ce n'est pas écrit.

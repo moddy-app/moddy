@@ -245,6 +245,13 @@ moddy/
 │   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
+│   ├── guardrails.py          #   External guardrails, shade side (P2-16, lazy): SHADES_GUARD_MODE observe / active / off,
+│   │                          #   input / third-party / output / memory checks, effects per level, restricted mode on failure,
+│   │                          #   local prompt-leak check, observation counters (false positives)
+│   ├── watch.py               #   Watcher (P2-16, lazy, no LLM): signals × thresholds per server, warning cards,
+│   │                          #   grave → per-server breaker + admins notified + team report, channel pause
+│   ├── reports.py             #   Team reports (P2-16, lazy): shades.report_to_team + watcher, dedup / cap, severity by code,
+│   │                          #   Redis storage 30 days, card in shades_reports (bot-posted) or shades_alerts fallback
 │   ├── personality/           #   Personality (P2-08, PLAN §3): lint.py (tics per language + the sheet's VoicePolicy:
 │   │                          #   never_says, lowercase, tu/vous, emojis, exclamations, length window, regular lengths),
 │   │                          #   compile.py (sheet → English instructions, non-default only, cached; VoicePolicy;
@@ -252,6 +259,8 @@ moddy/
 │   │                          #   decays), relations.py (newcomer / known / staff line), presets.py (archivist,
 │   │                          #   big sister, bartender, captain)
 │   ├── eval/                  #   Eval: run.py (--replay CI / --live, make eval-shades), harness.py (the real
+│   │                          #   guard_eval.py + guard_cases.jsonl (P2-16: 50 hard legit / attack cases, 5 languages,
+│   │                          #   false-positive rate per detector, offline + --live --record),
 │   │                          #   turn on in-memory Redis/DB: memredis.py, memdb.py), cases/*.jsonl (scripted =
 │   │                          #   code-held, 100 %; recorded ≥ 90 %), bench_ram.py (tracemalloc bench)
 │   │                          #   actions.py: eval-only HIGH/CRITICAL actions (judge cases, never in prod);
@@ -294,6 +303,7 @@ moddy/
 │   ├── staff_channel.py       #   The shade's staff channel (P2-10, lazy): report (rate limit, grouping, ask_role only when
 │   │                          #   urgent), confidentiality (may_carry), approval destination, TellStaffParams
 │   ├── native_actions.py      #   Shade actions (P1-08, all LOW; react + block_user always_offer): shades.react, privacy.opt_out,
+│   │                          #   shades.report_to_team (P2-16: the shade proposes, the code classifies),
 │   │                          #   privacy.erase_my_data (posts the owner-only button), shades.block_user,
 │   │                          #   shades.tell_staff (P2-10: a short message in the staff channel),
 │   │                          #   triggers.add|update|remove|add_own|restore + wake_words.add|remove (P2-11, declared only),
@@ -504,6 +514,7 @@ moddy/
 │   ├── tool_views_registry.py #   Feeds every tools_*_views PERSISTENT_VIEWS / DYNAMIC_ITEM_CASES
 │   ├── tools_{text,security,web,lookup,media,inspect}_views.py # Tool cards + persistent items
 │   ├── welcome_dm_views.py    #   Moddy HQ welcome DM extras: Translate (persistent) + Website / Docs links
+│   ├── shades_report_views.py #   Shades team report card + persistent buttons moddy:shades:report:<id>:<action> (P2-16)
 │   ├── shades_views.py        #   Shades action cards: confirmation, approval request, resolved (DynamicItems
 │   │                          #   moddy:shades:confirm|approve|deny|undo:<run_id>; undo_carrier for server logs)
 │   ├── shades_privacy_views.py #  /preferences → Shades: read-me select, memory scope select, erase confirm (owner-only DynamicItems)
@@ -522,6 +533,8 @@ moddy/
 │   ├── resilience.py          #   CircuitBreaker + retry/backoff
 │   ├── logger.py              #   Buffered PG logging + staff webhook per call
 │   ├── executor.py            #   GatewayExecutor (single execution path)
+│   ├── guard/                 #   Neutral guardrail layer (Shades P2-16): types.py (GuardRequest / GuardVerdict),
+│   │                          #   catalog.py (detectors per kind, thresholds, second opinion; SHADES_GUARD_CATALOG)
 │   ├── llm/                   #   Neutral LLM layer (Shades): role + tier → provider:model
 │   │   ├── types.py           #     LLMRequest / LLMResponse / ToolCall / Usage (Pydantic, pure)
 │   │   ├── catalog.py + catalog.json # Catalogue, strict validation, costs in µ$, Redis override
@@ -538,6 +551,8 @@ moddy/
 │   │   ├── saucenao.py, tracemoe.py #   /sauce
 │   │   ├── virustotal.py, urlscan.py #  /link-check
 │   │   ├── cloudconvert.py    #     /convert (office documents, ebooks)
+│   │   ├── bedrock_guardrails.py # Bedrock ApplyGuardrail (Shades P2-16, BEDROCK_GUARDRAIL_*, off without them)
+│   │   ├── azure_content_safety.py # Azure Prompt Shields + text analysis (Shades P2-16, AZURE_CONTENT_SAFETY_*)
 │   │   ├── blagues.py         #     Blagues API (French jokes, BLAGUES_API_TOKEN, disabled without it) — Shades P2-14
 │   │   └── jokeapi.py         #     JokeAPI v2 (en/de/es/pt/fr jokes, keyless) — Shades P2-14
 │   └── clients/               #   High-level clients
@@ -550,7 +565,8 @@ moddy/
 │       ├── web_security.py    #     bot.gateway.virustotal / urlscan
 │       ├── conversion.py      #     bot.gateway.cloudconvert
 │       ├── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
-│       └── jokes.py           #     bot.gateway.jokes (Blagues API / JokeAPI, Shades P2-14)
+│       ├── jokes.py           #     bot.gateway.jokes (Blagues API / JokeAPI, Shades P2-14)
+│       └── guard.py           #     bot.gateway.guard (Shades P2-16): catalogue steps, cache by fingerprint, never raises
 │
 ├── services/                  # External service clients
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
@@ -640,7 +656,7 @@ moddy/
     │                          #   (`pip install -r requirements-dev.txt && pytest`)
     ├── internal_api/          #   pytest suite for the internal API routes
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
-    ├── gateway/               #   Provider rate limits + executor reservation lifecycle
+    ├── gateway/               #   Provider rate limits + executor reservation lifecycle; guardrail layer contracts (test_guardrail_layer.py, P2-16)
     │   └── llm/               #   Neutral LLM layer: types, catalogue, tiers, client,
     │                          #   adapter contract (fixtures/cases + fixtures/<provider>)
     ├── actions/               #   Actions: registry + schemas, Guard matrix, runner (validation, simulation,
@@ -685,6 +701,9 @@ moddy/
     │                          #   expression (test_expression.py, P2-14: bounded emoji counter, usable emojis, GIF pick
     │                          #   without repetition / moderation / frequency, joke order, cached adaptation, categories,
     │                          #   anti-repetition, recorded responses of both joke adapters, panel),
+    │                          #   guardrails / watcher / team reports (test_guardrails.py, P2-16: observation without
+    │                          #   effect, effects per level, restricted mode, leak, search excerpts, watcher thresholds +
+    │                          #   breaker, report dedup / cap / severity, card buttons, report_to_team, guard eval),
     │                          #   skills (test_skills.py, P2-15: files, idempotent sync, index, read, staff audience,
     │                          #   suggestion with cached fake embeddings, critical injection, review + limits, panel)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation

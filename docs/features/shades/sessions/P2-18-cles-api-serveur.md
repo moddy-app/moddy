@@ -91,3 +91,22 @@ ajoutée si besoin) ; `CLAUDE.md` ; `PLAN.md` §14.3, §19 ; compte rendu + tabl
 ## 9. Passation
 
 Fournisseurs effectivement pris en charge pour les clés.
+
+## 10. Précisions (ajoutées par P2-16)
+
+- Garde-fous externes (`shades/guardrails.py`, importé à l'usage) :
+  `await guardrails.check(bot, text, kind, *, guild_id, user_id=None, language=None,
+  correlation_id=None) -> GuardVerdict | None` (None = mode `off` ou aucun
+  détecteur configuré), `refusal(bot, text, kind, *, guild_id, user_id=None)
+  -> "unavailable" | "guard" | None` (contrôle à l'enregistrement : panne =
+  refus dans les deux modes, détection = refus en mode `active`),
+  `screen(bot, texts, *, guild_id, ...) -> [bool]` (contenu tiers à garder).
+  `SHADES_GUARD_MODE` = `observe` par défaut.
+- Veilleur : `await shades.watch.signal(bot, name, *, guild_id, user_id=None,
+  channel_id=None, detail="", weight=1)` ; signaux et seuils dans
+  `watch.THRESHOLDS` (ajouter le sien là). Disjoncteur par serveur
+  `shades:watch:breaker:{guild}` vérifié au début de `_turn`.
+- **Jamais sur la clé d'un serveur** : `bot.gateway.guard` utilise les
+  adaptateurs du compte Moddy (`bedrock_guardrails`, `azure_content_safety`)
+  choisis par `gateway/guard/catalog.py` (équipe seulement). Une clé de
+  serveur ne doit ni remplacer ces adaptateurs ni changer le catalogue.

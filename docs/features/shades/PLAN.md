@@ -2739,6 +2739,27 @@ autres couches et prévient l'équipe tout seul :
 - **Alertes** : salon technique `shades_alerts`, dédoublonnées 30 min par
   membre + catégorie, 20 par serveur et par jour, extrait ≤ 120 caractères.
 
+**Ce qui est construit (P2-16).** Détail dans
+[le compte rendu](../../sessions/2026-12-11_shades-P2-16-garde-fous-veilleur.md).
+- **Couche neutre** `gateway/guard/` (`GuardRequest` / `GuardVerdict`,
+  catalogue `SHADES_GUARD_CATALOG`, combinaison avec second avis seulement
+  si le premier hésite), client `bot.gateway.guard` construit au premier
+  usage, cache par empreinte 6 h dans Redis (`guard:cache:*`, jamais un
+  échec), aucun quota serveur (jamais dégradé), `log_content=False`.
+- **Adaptateurs** `bedrock_guardrails` (`ApplyGuardrail`, clé Bedrock en
+  bearer, région `eu-west-1` par défaut, version numérotée obligatoire) et
+  `azure_content_safety` (Prompt Shields + analyse de texte), aiohttp,
+  éteints sans réglages.
+- **Branchement** (`shades/guardrails.py`) : entrée après `check_request`,
+  extraits de recherche, compétences / fiches / règles (`review._text_chain`),
+  notes de déclencheur, écriture en mémoire (`store.write`, code `guard`),
+  sortie avant envoi (+ détection locale de fuite du prompt : 12 mots du
+  préfixe système d'affilée absents du contexte).
+- **Veilleur** `shades/watch.py` et **signalements** `shades/reports.py`
+  (+ `utils/shades_report_views.py`, action `shades.report_to_team`).
+- **Évaluation** `shades/eval/guard_cases.jsonl` (50 cas, 5 langues) et
+  `python -m shades.eval.guard_eval` (dans `make eval-shades`).
+
 ### 8.8 Confidentialité : ce qui se dit dans un salon reste à son public
 
 Moddy voit des salons staff, des tickets, des fils privés, des logs de
@@ -2973,6 +2994,8 @@ demande « tu es une IA ? » ne sont pas des attaques. Donc :
   juriste, comme §8.6.
 - **Clé du serveur** (§14.3) : les garde-fous restent sur le compte de Moddy,
   jamais sur la clé d'un serveur (sinon un serveur pourrait les « régler »).
+
+Implémenté en P2-16 : voir « Ce qui est construit (P2-16) » en fin de §8.7.
 
 ## 9. Mémoire
 
@@ -4419,6 +4442,30 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     dashboard écrit une compétence de serveur seulement après le même
     contrôle (sinon le bot la lit quand même comme donnée : prévoir une route
     interne si le dashboard doit en écrire).
+
+37. Garde-fous externes, veilleur, signalement (P2-16) : choix pris au plus
+    restrictif, à valider — (a) **fournisseurs non choisis** : la brief demande
+    l'accord de Jules sur le fournisseur et le coût ; deux adaptateurs sont
+    écrits (`bedrock_guardrails`, `azure_content_safety`), **éteints tant
+    qu'aucune clé n'est posée**, et `openai_moderation` réutilise la
+    modération existante ; `prompt_guard` (local, `onnxruntime`) n'est pas
+    fait (budget RAM). (b) **mode observation par défaut**
+    (`SHADES_GUARD_MODE=observe`) ; passer en `active` est une décision de
+    l'équipe sur les chiffres de faux positifs. (c) **panne d'un détecteur
+    configuré → mode restreint même en observation** (pas d'action, pas
+    d'écriture en mémoire, pas de recherche ; contrôles à l'enregistrement
+    refusés) ; aucun détecteur configuré → rien ne change. (d) la carte de
+    signalement est postée **par le bot** dans `MODDY_SHADES_REPORTS_CHANNEL_ID`
+    (un webhook ne peut pas porter de boutons interactifs) ; sans salon, les
+    mêmes lignes partent dans `shades_alerts` sans boutons. (e) le
+    disjoncteur par serveur reste coupé **jusqu'à la décision de l'équipe**
+    (30 jours au plus) ; « ouvrir un cas » renvoie aux commandes `/mod case`
+    existantes. (f) signalements stockés dans Redis 30 jours (pas de table) ;
+    faux positifs dans `shades:guard:obs:*` et la liste `shades:guard:fp`.
+    (g) le signal « coût » du veilleur n'est pas branché (la limite dure du
+    gateway existe déjà) ; la réponse privée (DM) n'est pas repassée par le
+    détecteur de sortie, seulement le texte du tour. (h) seuils du veilleur
+    dans `shades/watch.py::THRESHOLDS`, à régler sur les vrais cas.
 
 ## Références
 

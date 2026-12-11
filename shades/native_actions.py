@@ -58,6 +58,12 @@ class TurnState:
     #: Display names of the authors in this turn's context (``memory.remember``
     #: refuses a member note naming someone else, P2-06).
     names: Dict[int, str] = field(default_factory=dict)
+    #: Deterministic signals of this turn for ``shades.report_to_team`` (P2-16):
+    #: request moderation flags, guard verdict. Set by the service.
+    report_signals: Dict[str, Any] = field(default_factory=dict)
+    #: A configured guardrail failed (P2-16, PLAN §8.9): no action, no memory
+    #: write, no search this turn — never less careful.
+    restricted: bool = False
 
 
 def turn_state(ctx: ActionContext) -> Optional[TurnState]:
@@ -251,6 +257,51 @@ async def tell_staff(ctx: ActionContext, params) -> ActionResult:
         return ActionResult.refused(f"staff_{posted.status}")
     return ActionResult("ok", done={"kind": params.kind, "mentioned": posted.mentioned},
                         data={"posted": True, "grouped": False})
+
+
+# --------------------------------------------------------------------------- #
+# shades.report_to_team (P2-16, PLAN §8.7 b): a situation for the Moddy team.
+# The shade proposes, the code classifies (shades/reports.py, lazy).
+# --------------------------------------------------------------------------- #
+
+class ReportParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    category: Literal["threat", "distress", "abuse", "manipulation", "server_anomaly",
+                      "other"] = Field(description="What kind of situation")
+    severity: Literal["low", "medium", "high"] = Field(
+        "medium", description="How serious it looks to you (the code decides)")
+    summary: str = Field(..., min_length=3, max_length=200,
+                         description="One neutral sentence for the Moddy team")
+
+
+@action("shades.report_to_team", module="shades", params=ReportParams, risk=Risk.LOW,
+        surfaces=("shade",), keywords=("report", "signale", "équipe moddy", "danger",
+                                       "threat", "menace"))
+async def report_to_team(ctx: ActionContext, params: ReportParams) -> ActionResult:
+    """Report a situation beyond what the shade should handle to the Moddy team
+    (real threat, distress, persistent abuse, abnormal server behaviour)."""
+    from shades import reports
+
+    state = turn_state(ctx)
+    if state is None or ctx.guild is None:
+        return ActionResult.refused("surface")
+    signals = dict(state.report_signals)
+    if state.record_attempt is not None:
+        outcome = await state.record_attempt()
+        if getattr(outcome, "level", None):
+            signals["attempt"] = outcome.level
+    status = await reports.submit(
+        ctx.bot, guild_id=ctx.guild.id, user_id=ctx.actor.id, category=params.category,
+        source="shade", summary=params.summary, excerpt=ctx.request_text or "",
+        signals=signals, proposed=params.severity, shade=ctx.via_shade or "moddy",
+        done=", ".join(sorted(state.done))[:120])
+    if status in ("posted", "fallback"):
+        return ActionResult("ok", done={"category": params.category}, data={"sent": True})
+    if status == "duplicate":
+        return ActionResult("ok", done={"category": params.category, "grouped": True},
+                            data={"sent": False, "already_reported": True})
+    return ActionResult.refused(f"team_report_{status}")
 
 
 # --------------------------------------------------------------------------- #

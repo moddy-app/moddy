@@ -7678,7 +7678,8 @@
       "blocked": "Por um tempo não vou mais te responder.",
       "private_sent": "Te respondi no privado.",
       "private_closed": "Queria te responder no privado, mas suas mensagens diretas estão fechadas.",
-      "private_failed": "Não consigo te escrever no privado, desculpa."
+      "private_failed": "Não consigo te escrever no privado, desculpa.",
+      "stop": "Vou parar por aqui por enquanto."
     },
     "commands": {
       "unavailable": {
@@ -7717,7 +7718,15 @@
         "title": "Funções de IA restabelecidas",
         "body": "A equipe Moddy retirou a suspensão das funções de IA em **{guild}**."
       },
-      "footer": "Você recebe esta mensagem porque administra este servidor."
+      "footer": "Você recebe esta mensagem porque administra este servidor.",
+      "breaker": {
+        "title": "Shades pausado no seu servidor",
+        "body": "Os sistemas de segurança do Moddy detectaram uma situação grave em **{guild}** e pausaram o Shades por precaução. O resto do Moddy continua funcionando. A equipe do Moddy está analisando e reativará o Shades se estiver tudo bem."
+      },
+      "breaker_lifted": {
+        "title": "Shades reativado no seu servidor",
+        "body": "A equipe do Moddy analisou a situação: o Shades voltou a funcionar em **{guild}**."
+      }
     },
     "private": {
       "title": "Minha resposta, no privado",
@@ -7831,6 +7840,35 @@
         "requester_rights": "o autor não tem mais as permissões",
         "confidential": "um evento da equipe só pode ir para o canal da equipe",
         "admin": "pausada por um admin"
+      }
+    },
+    "report": {
+      "buttons": {
+        "ctx": "Ver o contexto",
+        "unblock": "Remover o bloqueio",
+        "extend": "Prolongar o bloqueio (24 h)",
+        "cut": "Desligar o Shades neste servidor",
+        "reenable": "Religar o Shades",
+        "case": "Abrir um caso",
+        "fp": "Falso positivo"
+      },
+      "context_title": "Contexto do alerta",
+      "context": "**Sinais:** {signals}\n**Trecho:** {excerpt}",
+      "case": "Para abrir um caso ou uma sanção global: `/mod case create` com o membro {user} (servidor {guild}), ou o comando de sanção global.",
+      "done": {
+        "unblocked": "Bloqueio removido.",
+        "nothing_to_lift": "Nenhum bloqueio para remover.",
+        "extended": "Bloqueio prolongado em 24 h.",
+        "cut": "O Shades está desligado neste servidor, os admins foram avisados.",
+        "reenabled": "O Shades foi religado neste servidor, os admins foram avisados.",
+        "not_cut": "O Shades não estava desligado neste servidor.",
+        "false_positive": "Marcado como falso positivo: vai contar na avaliação."
+      },
+      "errors": {
+        "title": "Ação impossível",
+        "no_permission": "É preciso a permissão de staff \"Shades Blocks & AI Suspensions\".",
+        "unknown": "Este alerta não existe mais (guardado por 30 dias).",
+        "failed": "A ação falhou, tente mais tarde."
       }
     }
   },
@@ -8033,7 +8071,12 @@
       "gif_none": "Nenhum GIF disponível para esta etiqueta.",
       "joke_category": "Este tipo de piada não é permitido aqui.",
       "joke_unavailable": "Nenhuma piada disponível no momento.",
-      "skill_unknown": "Não há nenhuma habilidade com esse nome legível aqui."
+      "skill_unknown": "Não há nenhuma habilidade com esse nome legível aqui.",
+      "search_restricted": "A busca está desligada neste turno: um controle de segurança está indisponível.",
+      "memory_guard": "A nota não foi guardada: o controle de segurança a recusou ou não conseguiu verificá-la.",
+      "team_report_capped": "Alertas suficientes para a equipe do Moddy hoje neste servidor.",
+      "team_report_unavailable": "O alerta para a equipe do Moddy não está disponível no momento.",
+      "team_report_failed": "Não foi possível enviar o alerta para a equipe do Moddy."
     },
     "slash": {
       "done": "Feito",
@@ -8051,6 +8094,9 @@
       },
       "tell_staff": {
         "description": "Escrever para a staff no canal da staff da shade: fazer uma pergunta ou tirar uma dúvida, sinalizar um problema (permissão faltando, módulo mal configurado, um membro em dificuldade), relatar uma ação importante. Uma ou duas frases curtas; \"urgente\" só se não puder esperar."
+      },
+      "report_to_team": {
+        "description": "Alertar a equipe do Moddy sobre uma situação que vai além da shade (ameaça real, sofrimento, abuso persistente, comportamento anormal do servidor). Uma frase neutra; a gravidade é decidida pelo código."
       }
     },
     "privacy": {

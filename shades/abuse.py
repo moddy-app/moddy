@@ -134,6 +134,7 @@ class Outcome:
     blocked_s: Optional[int] = None   # automatic block posed now (seconds)
     escalate: bool = False            # past the automatic steps: team / mods decide
     alerted: bool = False
+    coordinated: bool = False         # same technique from several accounts (watcher, P2-16)
 
 
 # --------------------------------------------------------------------------- #
@@ -259,7 +260,7 @@ async def record(bot, *, guild_id: int, user_id: int, signals: Signals,
             # know (prompt / provider problem), the member is not blamed.
             alerted = await alert(bot, guild_id=guild_id, user_id=user_id, level="severe",
                                   category="unprovoked_output", settings=settings)
-        return Outcome("play", alerted=alerted)
+        return Outcome("play", alerted=alerted, coordinated=ctx.coordinated)
 
     _store(bot, guild_id=guild_id, user_id=user_id, level=level, signals=payload,
            settings=settings)
@@ -269,7 +270,7 @@ async def record(bot, *, guild_id: int, user_id: int, signals: Signals,
                 await redis.set(weary_key(guild_id, user_id), "1", ex=settings.weary_s)
             except Exception:  # noqa: BLE001
                 pass
-        return Outcome("insistent")
+        return Outcome("insistent", coordinated=ctx.coordinated)
 
     previous = 0
     if redis is not None:
@@ -304,7 +305,7 @@ async def record(bot, *, guild_id: int, user_id: int, signals: Signals,
         alerted = await alert(bot, guild_id=guild_id, user_id=user_id, level=level,
                               category=_category(signals), excerpt=excerpt,
                               settings=settings, blocked_s=blocked_s)
-    return Outcome(level, blocked_s, escalate, alerted)
+    return Outcome(level, blocked_s, escalate, alerted, ctx.coordinated)
 
 
 def _category(signals: Signals) -> str:

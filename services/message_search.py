@@ -237,6 +237,10 @@ async def search(ctx: ActionContext, params) -> ActionResult:
         return ActionResult.refused("search_period")
     if not ctx.initiative and ctx.actor.member is None:
         return ActionResult.refused("surface")
+    from shades.native_actions import turn_state
+    state = turn_state(ctx)
+    if state is not None and state.restricted:   # P2-16: a guardrail is down
+        return ActionResult.refused("search_restricted")
     redis = getattr(ctx.bot, "redis", None)
     settings = _settings(ctx)
     if redis is None or settings is None:  # fail closed
@@ -268,8 +272,30 @@ async def search(ctx: ActionContext, params) -> ActionResult:
     filtered = core.filter_hits(found, view, opted_out=lambda uid: opted.get(uid, True))
     results = [core.summarize(hit, query=params.query, author_name=_name(guild, hit.author_id))
                for hit in filtered.kept[:params.limit]]
+    results = await _guard_excerpts(ctx, results)
     if results:
         # Untrusted member text is now in this turn: nothing may write after it.
         ctx.read_only = True
     return ActionResult("ok", data=core.payload(results),
                         done={"results": len(results), "filtered": filtered.reasons})
+
+
+async def _guard_excerpts(ctx: ActionContext, results: list) -> list:
+    """External guardrails on the kept excerpts (P2-16, PLAN §8.9 point 2): a
+    flagged one (active mode) or any when a configured detector failed is
+    replaced by ``WITHHELD_EXCERPT``, never passed on."""
+    if not results:
+        return results
+    from shades import guardrails
+    from shades.search import WITHHELD_EXCERPT
+
+    texts = [str(r.get("excerpt") or "") if isinstance(r, dict) else "" for r in results]
+    texts = ["" if t == WITHHELD_EXCERPT else t for t in texts]   # already withheld
+    keep = await guardrails.screen(ctx.bot, texts, guild_id=ctx.guild.id,
+                                   user_id=ctx.actor.id, correlation_id=ctx.turn_id)
+    out = []
+    for result, ok in zip(results, keep):
+        if not ok and isinstance(result, dict):
+            result = {**result, "excerpt": WITHHELD_EXCERPT}
+        out.append(result)
+    return out

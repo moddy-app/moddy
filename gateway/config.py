@@ -201,6 +201,13 @@ def _default_model_rate_limits() -> Dict[Tuple[str, str], List[RateRule]]:
         ("urlscan", "result"): _urlscan_result_rules(),
         # Office documents / ebooks conversion (/convert, cloud path only).
         ("cloudconvert", "convert"): _cloudconvert_rules(),
+        # Shades guardrails (P2-16): prudent caps on Moddy's own accounts.
+        ("bedrock_guardrails", "bedrock_guardrails"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("BEDROCK_GUARDRAIL_PER_MINUTE", 300)),
+        ],
+        ("azure_content_safety", "azure_content_safety"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("AZURE_CONTENT_SAFETY_PER_MINUTE", 300)),
+        ],
         # Joke sources (Shades P2-14). Blagues API publishes no limit: prudent caps.
         # JokeAPI allows 120 requests a minute per client (its docs): we stay below.
         ("blagues", "random"): [
@@ -323,6 +330,12 @@ class GatewayConfig:
     bedrock_api_key: Optional[str] = None
     bedrock_region: str = "us-east-1"
     bedrock_prompt_cache: bool = True
+    # Shades guardrails (P2-16, PLAN §8.9): only read when SHADES_ENABLED is on.
+    bedrock_guardrail_id: Optional[str] = None
+    bedrock_guardrail_version: Optional[str] = None
+    bedrock_guardrail_region: str = "eu-west-1"
+    azure_content_safety_endpoint: Optional[str] = None
+    azure_content_safety_key: Optional[str] = None
     # Hard daily spend limit on paid LLM calls, micro-dollars (gateway/hardlimit.py).
     # 0 = every paid LLM call refused. Never "off".
     llm_hard_limit_micros: int = 20_000_000
@@ -384,4 +397,11 @@ class GatewayConfig:
             bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
             bedrock_prompt_cache=os.environ.get("BEDROCK_PROMPT_CACHE", "true").lower() != "false",
             llm_hard_limit_micros=_hard_limit_from_env(),
+            bedrock_guardrail_id=(os.environ.get("BEDROCK_GUARDRAIL_ID") or None)
+            if _shades_enabled() else None,
+            bedrock_guardrail_version=os.environ.get("BEDROCK_GUARDRAIL_VERSION") or None,
+            bedrock_guardrail_region=os.environ.get("BEDROCK_GUARDRAIL_REGION") or "eu-west-1",
+            azure_content_safety_endpoint=(os.environ.get("AZURE_CONTENT_SAFETY_ENDPOINT")
+                                           or None) if _shades_enabled() else None,
+            azure_content_safety_key=os.environ.get("AZURE_CONTENT_SAFETY_KEY") or None,
         )

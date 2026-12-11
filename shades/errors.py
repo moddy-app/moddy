@@ -61,6 +61,7 @@ def report(bot, kind: str, guild_id: Optional[int], *, now: Optional[float] = No
     now = time.monotonic() if now is None else now
     if not _due(kind, guild_id, now):
         return False
+    _watch(bot, kind, guild_id)
     lines = [f"**Server:** `{guild_id}`"]
     lines += [f"**{k.replace('_', ' ').capitalize()}:** `{v}`" for k, v in fields.items()
               if v is not None]
@@ -78,6 +79,22 @@ def report(bot, kind: str, guild_id: Optional[int], *, now: Optional[float] = No
         logger.debug("shades error report failed: %s", exc)
         return False
     return True
+
+
+def _watch(bot, kind: str, guild_id: int) -> None:
+    """The watcher counts technical failures per server (P2-16, §8.7 c)."""
+    async def run():
+        from shades import watch
+        await watch.signal(bot, "technical", guild_id=guild_id, detail=kind)
+
+    try:
+        spawn = getattr(bot, "spawn", None)
+        if spawn is None:
+            from utils import background
+            spawn = background.spawn
+        spawn(run(), name=f"shades-watch-tech-{guild_id}")
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("watch technical signal failed: %s", exc)
 
 
 def provider_failure(bot, guild_id: int, error: Optional[str], *,
