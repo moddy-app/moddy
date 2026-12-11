@@ -2977,7 +2977,9 @@
         "approver": "Genehmigt von",
         "module": "Modul",
         "changes": "Änderungen",
-        "run": "Ausführung"
+        "run": "Ausführung",
+        "boosting_since": "Boostet seit",
+        "boost_count": "Server-Boosts"
       },
       "values": {
         "yes": "Ja",
@@ -3265,7 +3267,8 @@
           "user_roles_remove": "Rolle entfernt",
           "user_avatar_update": "Avatar geändert",
           "user_timed_out": "Timeout",
-          "user_timeout_removed": "Timeout beendet"
+          "user_timeout_removed": "Timeout beendet",
+          "user_boost": "Server-Boost"
         },
         "moderation": {
           "auto_moderation": "Discord AutoMod",
@@ -3477,7 +3480,8 @@
           "user_roles_remove": "Einem Nutzer wurden Rollen entfernt",
           "user_avatar_update": "Der Avatar eines Nutzers wurde geändert",
           "user_timed_out": "Ein Nutzer wurde in den Timeout versetzt",
-          "user_timeout_removed": "Der Timeout eines Nutzers wurde aufgehoben"
+          "user_timeout_removed": "Der Timeout eines Nutzers wurde aufgehoben",
+          "user_boost": "Mitglied hat den Server geboostet"
         },
         "moderation": {
           "auto_moderation": "Discords AutoMod hat eingegriffen",
@@ -4669,6 +4673,37 @@
             "done": "erledigt",
             "cancelled": "gelöscht"
           }
+        },
+        "events": {
+          "button": "Ereignisse",
+          "title": "Ereignis-Abonnements",
+          "description": "Was die Shade weckt, wenn auf dem Server etwas passiert. Erstellt und geändert werden sie, indem man die Shade fragt; hier kannst du sie pausieren, fortsetzen oder löschen.",
+          "empty": "Kein Abonnement.",
+          "unavailable": "Die Liste ist gerade nicht verfügbar.",
+          "author_shade": "die Shade von sich aus",
+          "line": "**{id}** · {event} · {channel} · {status}",
+          "details": "Chance {chance} · Wartezeit {cooldown} · gebündelt: {aggregate} · Filter: {filters}",
+          "note": "Notiz: {note} — von {author}",
+          "yes": "ja",
+          "no": "nein",
+          "no_filter": "keiner",
+          "toggle_placeholder": "Ein Abonnement pausieren / fortsetzen",
+          "delete_placeholder": "Ein Abonnement löschen",
+          "saved": "Gespeichert.",
+          "failed": "Dieses Abonnement konnte nicht geändert werden.",
+          "status": {
+            "active": "aktiv",
+            "paused": "pausiert",
+            "cancelled": "gelöscht"
+          },
+          "own": {
+            "section_title": "Abonnements aus eigenem Antrieb",
+            "section_description": "Die Shade darf selbst öffentliche Ereignisse abonnieren (jeweils höchstens einmal pro Stunde). Das zählt als Initiative: Ruhezeiten und Budget.",
+            "on": "Erlaubt.",
+            "off": "Nicht erlaubt.",
+            "enable": "Erlauben",
+            "disable": "Verbieten"
+          }
         }
       },
       "errors": {
@@ -4695,7 +4730,8 @@
         "invalid_quiet_hours": "Ungültige Ruhezeiten: Beginn und Ende im Format `HH:MM`, unterschiedlich.",
         "invalid_timezone": "Unbekannte Zeitzone (Beispiel: `Europe/Berlin`).",
         "invalid_triggers": "Die Auslöser sind ungültig.",
-        "invalid_wakeups": "Ungültige Weckruf-Einstellungen (enabled, max_pending 0 bis 50)."
+        "invalid_wakeups": "Ungültige Weckruf-Einstellungen (enabled, max_pending 0 bis 50).",
+        "invalid_events": "Ungültige Abonnement-Einstellungen (enabled, on_own, max_subscriptions 0–50)."
       },
       "shade": {
         "errors": {
@@ -7665,6 +7701,20 @@
         "budget": "Initiativ-Budget aufgebraucht",
         "admin": "von einem Admin pausiert"
       }
+    },
+    "events": {
+      "paused_staff": "Abonnement {id} ({event}) in {channel} ist pausiert: {reason}. Fortsetzen oder löschen unter /config → Shades → Auslöser → Ereignisse.",
+      "reasons": {
+        "shade_off": "die Shade ist aus oder Abonnements sind ausgeschaltet",
+        "suspended": "der Server ist gesperrt",
+        "channel": "der Kanal ist nicht mehr erreichbar",
+        "own_off": "Abonnements aus eigenem Antrieb sind nicht mehr erlaubt",
+        "requester_gone": "sein Autor hat den Server verlassen",
+        "requester_blocked": "sein Autor ist blockiert oder möchte nicht mehr gelesen werden",
+        "requester_rights": "sein Autor hat die Rechte nicht mehr",
+        "confidential": "ein Team-Ereignis darf nur in den Team-Kanal",
+        "admin": "von einem Admin pausiert"
+      }
     }
   },
   "actions": {
@@ -7841,7 +7891,24 @@
       "wakeup_text_refused": "Dieser Weckruf-Text wird nicht akzeptiert.",
       "wakeup_not_found": "Dieser Weckruf existiert nicht oder ist nicht mehr aktiv.",
       "wakeup_not_yours": "Nur der Ersteller oder jemand, der den Server verwalten darf, kann ihn ändern.",
-      "wakeup_nothing_to_change": "Nichts zu ändern."
+      "wakeup_nothing_to_change": "Nichts zu ändern.",
+      "event_unavailable": "Ereignis-Abonnements sind gerade nicht verfügbar.",
+      "event_disabled": "Ereignis-Abonnements sind auf diesem Server ausgeschaltet.",
+      "event_not_allowed": "Dieses Ereignis kann nicht abonniert werden.",
+      "event_rights": "Nur wer die Shade konfigurieren darf, kann ein Ereignis für sie abonnieren.",
+      "event_own_public_only": "Von sich aus kann die Shade nur öffentliche Ereignisse abonnieren.",
+      "event_filter": "Diesen Filter gibt es für dieses Ereignis nicht.",
+      "event_use_module": "Für jeden Beitritt nutzt du besser das Willkommensmodul (ohne KI); hier braucht ein Abonnement einen Filter.",
+      "event_channel": "Dieser Kanal kann keine Ereignis-Weckrufe erhalten.",
+      "event_channel_rights": "Du kannst in diesem Kanal nicht schreiben.",
+      "event_channel_bot": "Moddy kann in diesem Kanal nicht schreiben.",
+      "event_staff_only": "Dieses Ereignis ist für das Team: Es darf nur im Team-Kanal der Shade angekündigt werden.",
+      "event_guild_cap": "Dieser Server hat bereits die maximale Anzahl an Abonnements.",
+      "event_moderation_unavailable": "Die Notiz kann gerade nicht geprüft werden.",
+      "event_text_refused": "Diese Notiz kann nicht verwendet werden.",
+      "event_not_found": "Dieses Abonnement gibt es nicht.",
+      "event_not_yours": "Nur sein Autor oder wer die Shade konfigurieren darf, kann es ändern.",
+      "event_nothing_to_change": "Nichts zu ändern."
     },
     "slash": {
       "done": "Erledigt",
@@ -8163,6 +8230,20 @@
       },
       "list": {
         "description": "Die geplanten Weckrufe des Servers auflisten."
+      }
+    },
+    "events": {
+      "subscribe": {
+        "description": "Abonniert für die Shade ein Server-Ereignis (Whitelist: Beitritt, Boost, neuer Forumsbeitrag, Umfrageende, Bann, Kick, vergebene Rolle, Timeout, Verwarnung) mit einer Notiz, was dann zu tun ist."
+      },
+      "update": {
+        "description": "Ändert ein Abonnement: Filter, Kanal, Notiz, Chance, Wartezeit, Bündelung."
+      },
+      "unsubscribe": {
+        "description": "Löscht ein Ereignis-Abonnement."
+      },
+      "list": {
+        "description": "Listet die Abonnements des Servers und die möglichen Ereignisse."
       }
     }
   }

@@ -151,6 +151,14 @@ class ShadesModule(ModuleBase):
             except wakeups.WakeupError:
                 return False, t("modules.shades.errors.invalid_wakeups", locale=locale)
 
+        if config_data.get("events") is not None:
+            # P2-13 key {enabled, on_own, max_subscriptions}, validated only when present.
+            from shades import events
+            try:
+                events.validate_settings(config_data["events"])
+            except events.EventError:
+                return False, t("modules.shades.errors.invalid_events", locale=locale)
+
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
             return True, None

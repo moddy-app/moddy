@@ -29,7 +29,7 @@ logger = logging.getLogger("moddy.modules.shades_triggers_config")
 
 _MODULE_ID = "shades"
 _PREFIX = "moddy:shades:trigcfg"
-CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back", "wakeups")}
+CID = {name: f"{_PREFIX}:{name}" for name in ("remove", "own", "back", "wakeups", "events")}
 
 
 def _tc(key: str, locale: str, **kwargs) -> str:
@@ -146,7 +146,12 @@ class ShadesTriggersView(BaseView):
                             label=t("modules.shades.config.wakeups.button", locale=locale)[:80],
                             style=discord.ButtonStyle.secondary, custom_id=CID["wakeups"])
         wakeups.callback = self.on_wakeups
-        self.add_item(ui.ActionRow(back, wakeups))
+        # P2-13: Discord event subscriptions, same reason.
+        events = ui.Button(emoji=discord.PartialEmoji.from_str(MODDY_SQUARE_MIN),
+                           label=t("modules.shades.config.events.button", locale=locale)[:80],
+                           style=discord.ButtonStyle.secondary, custom_id=CID["events"])
+        events.callback = self.on_events
+        self.add_item(ui.ActionRow(back, wakeups, events))
 
     @classmethod
     async def build(cls, bot, guild_id: int, locale: str, *,
@@ -184,6 +189,15 @@ class ShadesTriggersView(BaseView):
         from modules.configs.shades_wakeups_config import ShadesWakeupsView
 
         await show(interaction, await ShadesWakeupsView.build(
+            interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
+
+    async def on_events(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        from modules.configs.shades_events_config import ShadesEventsView
+
+        await show(interaction, await ShadesEventsView.build(
             interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
 
     async def on_back(self, interaction: discord.Interaction):

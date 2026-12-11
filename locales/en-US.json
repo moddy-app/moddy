@@ -2977,7 +2977,9 @@
         "approver": "Approved by",
         "module": "Module",
         "changes": "Changes",
-        "run": "Run"
+        "run": "Run",
+        "boosting_since": "Boosting since",
+        "boost_count": "Server boosts"
       },
       "values": {
         "yes": "Yes",
@@ -3265,7 +3267,8 @@
           "user_roles_remove": "Roles removed",
           "user_avatar_update": "Avatar update",
           "user_timed_out": "Timed out",
-          "user_timeout_removed": "Timeout removed"
+          "user_timeout_removed": "Timeout removed",
+          "user_boost": "Server boost"
         },
         "moderation": {
           "auto_moderation": "Discord AutoMod",
@@ -3477,7 +3480,8 @@
           "user_roles_remove": "Role(s) removed from a user",
           "user_avatar_update": "A user's avatar was changed",
           "user_timed_out": "A user was timed out",
-          "user_timeout_removed": "A user's timeout was removed"
+          "user_timeout_removed": "A user's timeout was removed",
+          "user_boost": "Member boosted the server"
         },
         "moderation": {
           "auto_moderation": "Discord AutoMod took action",
@@ -4669,6 +4673,37 @@
             "done": "done",
             "cancelled": "deleted"
           }
+        },
+        "events": {
+          "button": "Events",
+          "title": "Event subscriptions",
+          "description": "What wakes the shade up when something happens on the server. Create and change them by asking the shade; here you can pause, resume or delete them.",
+          "empty": "No event subscription.",
+          "unavailable": "The list is unavailable right now.",
+          "author_shade": "the shade on its own",
+          "line": "**{id}** · {event} · {channel} · {status}",
+          "details": "Chance {chance} · cooldown {cooldown} · grouped: {aggregate} · filters: {filters}",
+          "note": "Note: {note} — by {author}",
+          "yes": "yes",
+          "no": "no",
+          "no_filter": "none",
+          "toggle_placeholder": "Pause / resume a subscription",
+          "delete_placeholder": "Delete a subscription",
+          "saved": "Saved.",
+          "failed": "Could not change this subscription.",
+          "status": {
+            "active": "active",
+            "paused": "paused",
+            "cancelled": "deleted"
+          },
+          "own": {
+            "section_title": "Subscriptions on its own",
+            "section_description": "The shade may subscribe itself to public events (at most once an hour each). It then counts as an initiative: quiet hours and budget.",
+            "on": "Allowed.",
+            "off": "Not allowed.",
+            "enable": "Allow",
+            "disable": "Forbid"
+          }
         }
       },
       "errors": {
@@ -4695,7 +4730,8 @@
         "invalid_quiet_hours": "Invalid quiet hours: start and end as `HH:MM`, different from each other.",
         "invalid_timezone": "Unknown time zone (example: `Europe/Paris`).",
         "invalid_triggers": "The triggers are invalid.",
-        "invalid_wakeups": "Invalid wake-up settings (enabled, max_pending from 0 to 50)."
+        "invalid_wakeups": "Invalid wake-up settings (enabled, max_pending from 0 to 50).",
+        "invalid_events": "Invalid event subscription settings (enabled, on_own, max_subscriptions 0-50)."
       },
       "shade": {
         "errors": {
@@ -7751,6 +7787,20 @@
         "budget": "initiative budget used up",
         "admin": "paused by an admin"
       }
+    },
+    "events": {
+      "paused_staff": "Event subscription {id} ({event}) in {channel} is paused: {reason}. Resume or delete it in /config → Shades → Triggers → Events.",
+      "reasons": {
+        "shade_off": "the shade is off or subscriptions are turned off",
+        "suspended": "the server is suspended",
+        "channel": "the channel is no longer reachable",
+        "own_off": "subscriptions on its own are no longer allowed",
+        "requester_gone": "its author left the server",
+        "requester_blocked": "its author is blocked or opted out",
+        "requester_rights": "its author no longer has the rights",
+        "confidential": "a staff event can only go to the staff channel",
+        "admin": "paused by an admin"
+      }
     }
   },
   "actions": {
@@ -7927,7 +7977,24 @@
       "wakeup_text_refused": "This wake-up text is not accepted.",
       "wakeup_not_found": "This wake-up does not exist or is no longer active.",
       "wakeup_not_yours": "Only its author or someone who can manage the server may change it.",
-      "wakeup_nothing_to_change": "Nothing to change."
+      "wakeup_nothing_to_change": "Nothing to change.",
+      "event_unavailable": "Event subscriptions are unavailable right now.",
+      "event_disabled": "Event subscriptions are turned off on this server.",
+      "event_not_allowed": "This event cannot be subscribed to.",
+      "event_rights": "Only someone who can configure the shade can subscribe it to an event.",
+      "event_own_public_only": "On its own, the shade can only subscribe to public events.",
+      "event_filter": "This filter does not exist for this event.",
+      "event_use_module": "To act on every arrival, use the welcome module instead (no AI needed); a subscription needs a filter here.",
+      "event_channel": "This channel cannot receive event wake-ups.",
+      "event_channel_rights": "You cannot write in this channel.",
+      "event_channel_bot": "Moddy cannot write in this channel.",
+      "event_staff_only": "This event is for the staff: it can only be announced in the shade's staff channel.",
+      "event_guild_cap": "This server already has the maximum number of event subscriptions.",
+      "event_moderation_unavailable": "The note cannot be checked right now.",
+      "event_text_refused": "This note cannot be used.",
+      "event_not_found": "No such event subscription.",
+      "event_not_yours": "Only its author or someone who can configure the shade can change it.",
+      "event_nothing_to_change": "Nothing to change."
     },
     "slash": {
       "done": "Done",
@@ -8249,6 +8316,20 @@
       },
       "list": {
         "description": "List the server's scheduled wake-ups."
+      }
+    },
+    "events": {
+      "subscribe": {
+        "description": "Subscribe the shade to a server event (whitelisted: arrival, boost, new forum post, poll end, ban, kick, role given, timeout, warn) with a note saying what to do when it happens."
+      },
+      "update": {
+        "description": "Change an event subscription: filters, channel, note, chance, cooldown, grouping."
+      },
+      "unsubscribe": {
+        "description": "Delete an event subscription."
+      },
+      "list": {
+        "description": "List the server's event subscriptions and the events that can be subscribed to."
       }
     }
   }

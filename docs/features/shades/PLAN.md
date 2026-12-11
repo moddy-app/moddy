@@ -1256,6 +1256,32 @@ injection.
 - Visibles et modifiables dans `/config` et sur le dashboard, tracés dans
   `action_runs` et les logs du serveur.
 
+**Ce qui est construit (P2-13).** `shades/events.py` (importé à l'usage) :
+liste blanche de 10 clés du registre des logs — publics `server.user_join`
+(filtre obligatoire : sinon c'est le module de bienvenue), `users.user_boost`
+(nouvel événement de logs, émis quand `premium_since` apparaît),
+`threads.thread_create`, `polls.poll_finalize` ; staff `server.ban_add`,
+`server.ban_remove`, `server.user_kick`, `users.user_roles_add`,
+`users.user_timed_out`, `moderation.warn_add` —, filtres `channel_ids` /
+`role_ids` / `bots` permis par événement, instantané en valeurs simples et
+résumé neutre anglais (noms passés par `provenance.safe_name`, cités en JSON,
+étiquetés « données tierces »). Table `shade_event_subscriptions`
+(`cooldown` en secondes, `created_by = 0` = d'elle-même, `paused_reason`,
+`last_outcome` en plus). Point d'écoute unique dans
+`serverlogs/service.py::LogService.open` (paramètre `about=` pour les rôles
+ajoutés / la question d'un sondage) : `bot.shades_event_index`
+`{guild: frozenset(noms nus)}` construit une fois au démarrage et rafraîchi par
+serveur à chaque changement ; aucun SQL par événement. Au déclenchement
+(`services/shades_events.py`) : doublon (15 s), membres désinscrits (sujet,
+auteur, propriétaire du fil) → ignoré, `aggregate` (fenêtre 60 s, Redis),
+cooldown puis chance dans le code, plafond 6 réveils par événement et par
+heure et par serveur (au-delà : abandonné), droits revérifiés (`commanders`),
+pause automatique (shade coupée, serveur suspendu, salon perdu, auteur parti /
+sans droits, salon staff changé pour un événement staff) + mot au salon staff,
+d'elle-même = initiative (heures calmes, budget) et cooldown ≥ 1 h, puis tour
+sans demandeur (`EventTurn`, `shade_turns.kind = "event"`). Choix : §19
+question 34.
+
 ### 4.3 L'entonnoir (qualité et coût)
 
 1. **Local, gratuit** : salon autorisé, auteur humain, cooldown du salon et du
@@ -4265,6 +4291,23 @@ de la mémoire avec la mémoire), et chaque bêta est précédée d'une session
     retard de plus de 10 min est sauté ; fuseau du serveur = celui des heures
     calmes (aucun autre n'existe), sinon UTC ; 5 réveils actifs par salon,
     `max_pending` (20, ≤ 50) par serveur.
+34. Abonnements aux événements (P2-13) : choix pris au plus restrictif, à
+    valider — liste blanche réduite à 10 événements (ajouter un événement =
+    une ligne de `shades/events.py`, voir la passation) ; abonner sur demande
+    = les droits de configurer la shade (*Gérer le serveur* / admin /
+    propriétaire + rôles `commanders` en mode `roles`), revérifiés à chaque
+    déclenchement ; **pas de délégation** branchée (l'action n'a pas de
+    `member_perms`, le contrôle est dans le handler) ; d'elle-même
+    (`events.on_own`, coupé par défaut) : événements **publics** seulement,
+    cooldown ≥ 1 h, heures calmes + budget des initiatives ; un événement
+    `staff` ne part que vers le salon staff configuré, et l'abonnement se met
+    en pause si ce salon change ; un événement lié à un salon (post de forum,
+    sondage) n'est dit que là où tous les lecteurs du salon de destination
+    peuvent lire le salon d'origine (sinon cette occurrence est ignorée) ;
+    `server.user_join` exige un filtre (sinon : module de bienvenue) ; un
+    événement qui concerne un membre désinscrit est ignoré entièrement ; le
+    tour ne mène à aucune écriture ; cooldown par défaut 10 min ; regroupement
+    perdu si le bot redémarre pendant la fenêtre de 60 s.
 
 ## Références
 

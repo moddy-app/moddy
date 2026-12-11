@@ -556,6 +556,23 @@ fail-closed, a cleaned text is refused). Refusal codes
 + timezone the shade must repeat. At fire time the turn has no requester
 (reads only): a wake-up never runs a write action.
 
+## Event subscriptions (P2-13, PLAN §4.2 ter)
+
+`events.subscribe` / `update` / `unsubscribe` (LOW) and `events.list` (READ),
+shade surface only, never from an initiative turn; declared in a loop in
+`shades/native_actions.py` (params `LazyParams("shades.events", …)`),
+handlers in `services/shades_events.py`. `event` is a `Literal` of the
+whitelist (`shades/events.py::WHITELIST`): any other key fails validation. No
+`member_perms` (so **not delegable**): the handler decides — the rights to
+configure the shade (owner / *Manage Server* / admin, plus `commanders` roles)
+make a subscription **requested**; otherwise only when `events.on_own` is on,
+**public** events only, cooldown ≥ 1 h, counted as an initiative at fire time.
+A `staff` event is refused unless the destination is the staff channel;
+`server.user_join` without a filter is refused (`event_use_module`). Changing
+/ deleting: its author or the configure rights. The note is moderated like a
+wake-up's. Refusal codes `actions.reasons.event_*`. At fire time the turn has
+no requester (reads only).
+
 ## Undo (P2-04, PLAN §7.5)
 
 `actions.undo(run_id)` (`actions/undo.py`) is the one entry point: the

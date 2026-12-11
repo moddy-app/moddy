@@ -218,6 +218,17 @@ class ModdyDatabase(
         # shade_wakeups (scheduled wake-ups, P2-12).
         self.wakeups = ShadeWakeupsRepository(self)
 
+    @property
+    def event_subscriptions(self):
+        """shade_event_subscriptions (Discord event subscriptions, P2-13), built on
+        first access (the module is not imported at start, RAM budget)."""
+        repo = self.__dict__.get("_event_subscriptions")
+        if repo is None:
+            from db.repositories.shade_event_subscriptions import (
+                ShadeEventSubscriptionsRepository)
+            repo = self.__dict__["_event_subscriptions"] = ShadeEventSubscriptionsRepository(self)
+        return repo
+
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
         if not value:
@@ -2549,6 +2560,39 @@ class ModdyDatabase(
         await conn.execute("""
             CREATE INDEX IF NOT EXISTS idx_shade_wakeups_guild
             ON shade_wakeups (guild_id, status)
+        """)
+
+        # Discord event subscriptions (PLAN §4.2 ter, P2-13). event = a key of the
+        # server-logs registry on the whitelist of shades/events.py; cooldown in
+        # seconds; created_by = 0 when the shade subscribed on its own. Never read
+        # per event (in-memory index, services/shades_events.py).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_event_subscriptions (
+                id            BIGSERIAL   PRIMARY KEY,
+                guild_id      BIGINT      NOT NULL,
+                shade_id      TEXT        NOT NULL,
+                event         TEXT        NOT NULL,
+                filters       JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                channel_id    BIGINT      NOT NULL,
+                note          TEXT        NOT NULL,
+                chance        INT         NOT NULL DEFAULT 100 CHECK (chance BETWEEN 1 AND 100),
+                cooldown      INT         NOT NULL DEFAULT 600 CHECK (cooldown >= 0),
+                aggregate     BOOLEAN     NOT NULL DEFAULT false,
+                created_by    BIGINT      NOT NULL,
+                requested_by  BIGINT,
+                status        TEXT        NOT NULL DEFAULT 'active'
+                              CHECK (status IN ('active', 'paused', 'cancelled')),
+                paused_reason TEXT,
+                last_fired_at TIMESTAMPTZ,
+                fire_count    INT         NOT NULL DEFAULT 0,
+                last_outcome  TEXT,
+                created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_event_subscriptions_guild
+            ON shade_event_subscriptions (guild_id, status)
         """)
 
         # Custom shades (PLAN §2, §13, P2-09). The id is never reused

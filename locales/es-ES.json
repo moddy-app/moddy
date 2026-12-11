@@ -2977,7 +2977,9 @@
         "approver": "Autorizado por",
         "module": "Módulo",
         "changes": "Cambios",
-        "run": "Ejecución"
+        "run": "Ejecución",
+        "boosting_since": "Mejorando desde",
+        "boost_count": "Mejoras del servidor"
       },
       "values": {
         "yes": "Sí",
@@ -3265,7 +3267,8 @@
           "user_roles_remove": "Rol eliminado",
           "user_avatar_update": "Cambio de avatar",
           "user_timed_out": "Aislamiento temporal",
-          "user_timeout_removed": "Fin del aislamiento temporal"
+          "user_timeout_removed": "Fin del aislamiento temporal",
+          "user_boost": "Boost del servidor"
         },
         "moderation": {
           "auto_moderation": "AutoMod de Discord",
@@ -3477,7 +3480,8 @@
           "user_roles_remove": "Se han eliminado roles a un usuario",
           "user_avatar_update": "Se ha modificado el avatar de un usuario",
           "user_timed_out": "Un usuario ha sido aislado temporalmente",
-          "user_timeout_removed": "Se ha levantado el aislamiento temporal de un usuario"
+          "user_timeout_removed": "Se ha levantado el aislamiento temporal de un usuario",
+          "user_boost": "Un miembro ha mejorado el servidor"
         },
         "moderation": {
           "auto_moderation": "El AutoMod de Discord ha intervenido",
@@ -4669,6 +4673,37 @@
             "done": "terminado",
             "cancelled": "borrado"
           }
+        },
+        "events": {
+          "button": "Eventos",
+          "title": "Suscripciones a eventos",
+          "description": "Lo que despierta a la shade cuando pasa algo en el servidor. Se crean y cambian pidiéndoselo a la shade; aquí puedes pausarlas, reanudarlas o eliminarlas.",
+          "empty": "Ninguna suscripción.",
+          "unavailable": "La lista no está disponible ahora mismo.",
+          "author_shade": "la shade, por su cuenta",
+          "line": "**{id}** · {event} · {channel} · {status}",
+          "details": "Probabilidad {chance} · espera {cooldown} · agrupada: {aggregate} · filtros: {filters}",
+          "note": "Nota: {note} — por {author}",
+          "yes": "sí",
+          "no": "no",
+          "no_filter": "ninguno",
+          "toggle_placeholder": "Pausar / reanudar una suscripción",
+          "delete_placeholder": "Eliminar una suscripción",
+          "saved": "Guardado.",
+          "failed": "No se pudo cambiar esta suscripción.",
+          "status": {
+            "active": "activa",
+            "paused": "en pausa",
+            "cancelled": "eliminada"
+          },
+          "own": {
+            "section_title": "Suscripciones por su cuenta",
+            "section_description": "La shade puede suscribirse sola a eventos públicos (como mucho una vez por hora cada una). Cuenta como una iniciativa: horas tranquilas y presupuesto.",
+            "on": "Permitido.",
+            "off": "No permitido.",
+            "enable": "Permitir",
+            "disable": "Prohibir"
+          }
         }
       },
       "errors": {
@@ -4695,7 +4730,8 @@
         "invalid_quiet_hours": "Horas tranquilas no válidas: inicio y fin en formato `HH:MM`, distintos.",
         "invalid_timezone": "Zona horaria desconocida (ejemplo: `Europe/Madrid`).",
         "invalid_triggers": "Los disparadores no son válidos.",
-        "invalid_wakeups": "Ajustes de despertares no válidos (enabled, max_pending de 0 a 50)."
+        "invalid_wakeups": "Ajustes de despertares no válidos (enabled, max_pending de 0 a 50).",
+        "invalid_events": "Ajustes de suscripciones no válidos (enabled, on_own, max_subscriptions de 0 a 50)."
       },
       "shade": {
         "errors": {
@@ -7665,6 +7701,20 @@
         "budget": "presupuesto de iniciativas agotado",
         "admin": "pausado por un administrador"
       }
+    },
+    "events": {
+      "paused_staff": "La suscripción {id} ({event}) en {channel} está en pausa: {reason}. Reanúdala o elimínala en /config → Shades → Activadores → Eventos.",
+      "reasons": {
+        "shade_off": "la shade está apagada o las suscripciones desactivadas",
+        "suspended": "el servidor está suspendido",
+        "channel": "el canal ya no es accesible",
+        "own_off": "ya no se permiten suscripciones por su cuenta",
+        "requester_gone": "su autor dejó el servidor",
+        "requester_blocked": "su autor está bloqueado o ya no quiere ser leído",
+        "requester_rights": "su autor ya no tiene los permisos",
+        "confidential": "un evento de staff solo puede ir al canal del staff",
+        "admin": "pausada por un admin"
+      }
     }
   },
   "actions": {
@@ -7841,7 +7891,24 @@
       "wakeup_text_refused": "Este texto de despertar no se acepta.",
       "wakeup_not_found": "Este despertar no existe o ya no está activo.",
       "wakeup_not_yours": "Solo su autor o alguien que gestione el servidor puede modificarlo.",
-      "wakeup_nothing_to_change": "Nada que modificar."
+      "wakeup_nothing_to_change": "Nada que modificar.",
+      "event_unavailable": "Las suscripciones a eventos no están disponibles ahora mismo.",
+      "event_disabled": "Las suscripciones a eventos están desactivadas en este servidor.",
+      "event_not_allowed": "No se puede suscribir a este evento.",
+      "event_rights": "Solo alguien que puede configurar la shade puede suscribirla a un evento.",
+      "event_own_public_only": "Por su cuenta, la shade solo puede suscribirse a eventos públicos.",
+      "event_filter": "Este filtro no existe para este evento.",
+      "event_use_module": "Para cada llegada, usa el módulo de bienvenida (sin IA); aquí una suscripción necesita un filtro.",
+      "event_channel": "Este canal no puede recibir avisos de eventos.",
+      "event_channel_rights": "No puedes escribir en este canal.",
+      "event_channel_bot": "Moddy no puede escribir en este canal.",
+      "event_staff_only": "Este evento es para el staff: solo puede anunciarse en el canal del staff de la shade.",
+      "event_guild_cap": "Este servidor ya tiene el número máximo de suscripciones.",
+      "event_moderation_unavailable": "La nota no se puede comprobar ahora mismo.",
+      "event_text_refused": "Esta nota no se puede usar.",
+      "event_not_found": "Esa suscripción no existe.",
+      "event_not_yours": "Solo su autor o alguien que puede configurar la shade puede cambiarla.",
+      "event_nothing_to_change": "Nada que cambiar."
     },
     "slash": {
       "done": "Hecho",
@@ -8163,6 +8230,20 @@
       },
       "list": {
         "description": "Listar los despertares programados del servidor."
+      }
+    },
+    "events": {
+      "subscribe": {
+        "description": "Suscribe la shade a un evento del servidor (lista blanca: llegada, boost, nueva publicación de foro, fin de encuesta, baneo, expulsión, rol dado, aislamiento, advertencia) con una nota que dice qué hacer cuando ocurra."
+      },
+      "update": {
+        "description": "Cambia una suscripción: filtros, canal, nota, probabilidad, espera, agrupación."
+      },
+      "unsubscribe": {
+        "description": "Elimina una suscripción a un evento."
+      },
+      "list": {
+        "description": "Lista las suscripciones del servidor y los eventos posibles."
       }
     }
   }

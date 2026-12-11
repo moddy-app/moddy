@@ -1,6 +1,6 @@
 # Advanced Server Logs
 
-> Records **170 events across 19 categories** into the server's own log
+> Records **171 events across 19 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
 > Read this before touching `serverlogs/`, `modules/logs.py`,
@@ -111,7 +111,7 @@ await service.submit(member.guild, entry)
 
 `open()` returns `None` immediately when the server does not log the event.
 On a server that logs nothing, every listener costs one dict lookup — that
-is what makes 170 events affordable.
+is what makes 171 events affordable.
 
 **Every value goes through a formatter** (`fmt_user`, `fmt_channel`,
 `fmt_role`, `fmt_time`, `fmt_duration`, `fmt_bool`, `fmt_number`,
@@ -174,7 +174,7 @@ An event's icon is resolved in two steps (`registry.event_emoji`):
    ban looks like a ban in `server` and in `moderation`);
 2. failing that, its category's `log_icon`.
 
-All 170 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
+All 171 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
 there for a future event, not as the normal case (a test asserts both).
 
 **Prefer the official log icons.** The set's `create*` / `update*` / `remove*`
@@ -411,6 +411,22 @@ is not enough, and the reader is always told the log was shortened
 (`modules.logs.values.size_limit`).
 
 ---
+
+## Shades listening point (P2-13)
+
+The shades can be woken up by a log event (PLAN §4.2 ter): "when someone
+boosts, thank them". There is **no second set of listeners**: `LogService.open`
+is the one tap. Its first lines look at `bot.shades_event_index`
+(`{guild_id: frozenset(bare event names)}`, built by
+`services/shades_events.py`); a server without a subscription to that event
+costs one dict lookup and nothing is imported. When it matches, the tap takes a
+plain snapshot of `subject` / `actor` / `channel` and the optional
+`about=` dict (only for this tap: the added roles of `user_roles_add`, the
+question of a poll), then works in the background — **whether or not the
+server logs that event**. The log itself is unchanged.
+
+P2-13 also added the event **`users.user_boost`** (a member started boosting:
+`premium_since` appeared in `on_member_update`), icon `boostlevelonly`.
 
 ## Audit-log correlation — "who did this"
 

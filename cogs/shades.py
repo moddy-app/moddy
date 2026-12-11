@@ -355,6 +355,14 @@ class ShadesListener(commands.Cog):
             await shades_wakeups.sweep(self.bot)
         except Exception:  # noqa: BLE001 - an iteration never stops the loop
             logger.exception("Shades wake-up sweep failed")
+        if not getattr(self, "_event_index_loaded", False):
+            # P2-13: the in-memory index of event subscriptions, built once (one
+            # query); retried on the next iteration while the database is down.
+            try:
+                from services import shades_events
+                self._event_index_loaded = await shades_events.load_index(self.bot) is not None
+            except Exception:  # noqa: BLE001
+                logger.exception("Shades event index load failed")
 
     @memory_extract_loop.before_loop
     @memory_night_loop.before_loop

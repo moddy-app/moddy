@@ -294,3 +294,27 @@ for _id, _params, _risk in (("schedule", "ScheduleParams", Risk.LOW),
            params=LazyParams("shades.wakeups", _params),
            keywords=("réveil", "wake", "rappel", "programme", "schedule", "tous les", "every",
                      "demain", "tomorrow"))(_wakeup_handler(_id))
+
+
+# --------------------------------------------------------------------------- #
+# Discord event subscriptions (P2-13, PLAN §4.2 ter): events.subscribe|update|
+# unsubscribe|list. Rights checked by the handler (commanders, or the shade on its
+# own when events.on_own); rules in shades/events.py, handlers in
+# services/shades_events.py (both lazy, RAM budget).
+# --------------------------------------------------------------------------- #
+
+def _events_handler(name: str):
+    async def handle(ctx, params):
+        from services import shades_events
+        return await getattr(shades_events, name)(ctx, params)
+    return handle
+
+
+for _id, _params, _risk in (("subscribe", "SubscribeParams", Risk.LOW),
+                            ("update", "UpdateParams", Risk.LOW),
+                            ("unsubscribe", "IdParams", Risk.LOW),
+                            ("list", "ListParams", Risk.READ)):
+    action(f"events.{_id}", module="shades", risk=_risk, surfaces=("shade",), timeout_s=20.0,
+           params=LazyParams("shades.events", _params),
+           keywords=("boost", "arrive", "joins", "événement", "event",
+                     "abonne", "subscribe"))(_events_handler(_id))

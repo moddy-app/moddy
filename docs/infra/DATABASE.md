@@ -1171,6 +1171,22 @@ format dans `SHADES_INTEGRATION.md`), `last_fired_at`, `fire_count`, `status`
 `count_active`, `update`, `claim_due(now, limit, plan)` (`FOR UPDATE SKIP
 LOCKED`, nouvel état écrit dans la même transaction), `pause_guild`.
 
+**`shade_event_subscriptions`** — abonnements des shades aux événements
+Discord (PLAN §4.2 ter, P2-13), `db/repositories/shade_event_subscriptions.py`
+(`ShadeEventSubscriptionsRepository`, `bot.db.event_subscriptions`, construit
+au premier accès) : `id BIGSERIAL` PK, `guild_id`, `shade_id`, `event` (clé
+du registre des logs sur la liste blanche de `shades/events.py`), `filters
+JSONB` (`channel_ids`, `role_ids`, `bots`), `channel_id` (où elle parle),
+`note` (≤ 500, modérée), `chance` (CHECK 1-100), `cooldown` (secondes),
+`aggregate`, `created_by` (membre, ou `0` = la shade d'elle-même),
+`requested_by`, `status` (CHECK `active` / `paused` / `cancelled`),
+`paused_reason`, `last_fired_at`, `fire_count`, `last_outcome`, `created_at`,
+`updated_at`. Index `(guild_id, status)`. Jamais lue par événement : un index
+en mémoire (`services/shades_events.py`) est construit au démarrage
+(`list_active`) et rafraîchi par serveur à chaque changement. Méthodes :
+`create`, `get`, `list_guild`, `list_active(guild_ids)`, `count_active`,
+`update`, `mark_fired` (une écriture par réveil).
+
 ---
 
 ---

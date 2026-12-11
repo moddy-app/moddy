@@ -88,12 +88,27 @@ class LogService:
     async def open(self, guild: Optional[discord.Guild], event: str, *,
                    channel: Optional[discord.abc.GuildChannel] = None,
                    subject: Optional[discord.abc.User] = None,
-                   actor: Optional[discord.abc.User] = None) -> Optional[LogEntry]:
+                   actor: Optional[discord.abc.User] = None,
+                   about: Optional[dict] = None) -> Optional[LogEntry]:
         """Start a log entry, or ``None`` when this event must not be logged.
 
         ``channel`` and ``subject``/``actor`` are checked against the
         server-wide ignore lists here, so no listener has to remember to.
+
+        Also the single Shades listening point (P2-13, PLAN §4.2 ter): a server
+        with event subscriptions has its bare event names in
+        ``bot.shades_event_index``; any other server pays one dict lookup.
+        ``about`` carries extra plain facts for that tap only (added roles, a
+        poll question); the log itself ignores it.
         """
+        index = getattr(self.bot, "shades_event_index", None)
+        if index and guild is not None and event in index.get(guild.id, ()):
+            try:
+                from services import shades_events
+                shades_events.tap(self.bot, guild, event, channel=channel, subject=subject,
+                                  actor=actor, about=about)
+            except Exception as e:  # noqa: BLE001 - Shades never costs a log
+                logger.debug(f"[Logs] Shades event tap failed for {event}: {e}")
         module = await self.module(guild)
         if module is None or not module.is_event_logged(event):
             return None

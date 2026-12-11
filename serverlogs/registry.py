@@ -178,7 +178,7 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         (
             "user_name_update", "user_roles_update", "user_roles_add",
             "user_roles_remove", "user_avatar_update", "user_timed_out",
-            "user_timeout_removed",
+            "user_timeout_removed", "user_boost",
         ),
     ),
     (
@@ -395,6 +395,7 @@ _EVENT_ICONS: Dict[str, str] = {
     "user_name_update": "updatemember", "user_avatar_update": "updatemember",
     "user_roles_update": "updatemember",
     "user_roles_add": "addrole", "user_roles_remove": "removeuserfromrole",
+    "user_boost": "boostlevelonly",
     # -- Moddy cases ----------------------------------------------------- #
     "auto_moderation": "Filter", "case_update": "Edit",
     "case_delete": "close", "mass_case_delete": "close",

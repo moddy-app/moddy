@@ -2976,7 +2976,9 @@
         "approver": "Autorisé par",
         "module": "Module",
         "changes": "Changements",
-        "run": "Exécution"
+        "run": "Exécution",
+        "boosting_since": "Booste depuis",
+        "boost_count": "Boosts du serveur"
       },
       "values": {
         "yes": "Oui",
@@ -3264,7 +3266,8 @@
           "user_roles_remove": "Rôle retiré",
           "user_avatar_update": "Changement d'avatar",
           "user_timed_out": "Exclusion temporaire",
-          "user_timeout_removed": "Fin d'exclusion temporaire"
+          "user_timeout_removed": "Fin d'exclusion temporaire",
+          "user_boost": "Boost du serveur"
         },
         "moderation": {
           "auto_moderation": "AutoMod Discord",
@@ -3476,7 +3479,8 @@
           "user_roles_remove": "Rôle(s) retiré(s) à un(e) utilisateur(trice)",
           "user_avatar_update": "Modification de l'avatar d'un(e) utilisateur(trice)",
           "user_timed_out": "Un(e) utilisateur(trice) a été exclu(e) temporairement",
-          "user_timeout_removed": "L'exclusion temporaire d'un(e) utilisateur(trice) a été levée"
+          "user_timeout_removed": "L'exclusion temporaire d'un(e) utilisateur(trice) a été levée",
+          "user_boost": "Un membre a boosté le serveur"
         },
         "moderation": {
           "auto_moderation": "L'AutoMod de Discord est intervenu",
@@ -4668,6 +4672,37 @@
             "done": "terminé",
             "cancelled": "supprimé"
           }
+        },
+        "events": {
+          "button": "Événements",
+          "title": "Abonnements aux événements",
+          "description": "Ce qui réveille la shade quand quelque chose se passe sur le serveur. On les crée et les modifie en le demandant à la shade ; ici, vous pouvez les mettre en pause, les reprendre ou les supprimer.",
+          "empty": "Aucun abonnement.",
+          "unavailable": "La liste est indisponible pour le moment.",
+          "author_shade": "la shade, d'elle-même",
+          "line": "**{id}** · {event} · {channel} · {status}",
+          "details": "Chance {chance} · délai {cooldown} · regroupé : {aggregate} · filtres : {filters}",
+          "note": "Note : {note} — par {author}",
+          "yes": "oui",
+          "no": "non",
+          "no_filter": "aucun",
+          "toggle_placeholder": "Mettre en pause / reprendre un abonnement",
+          "delete_placeholder": "Supprimer un abonnement",
+          "saved": "Enregistré.",
+          "failed": "Impossible de modifier cet abonnement.",
+          "status": {
+            "active": "actif",
+            "paused": "en pause",
+            "cancelled": "supprimé"
+          },
+          "own": {
+            "section_title": "Abonnements à son initiative",
+            "section_description": "La shade peut s'abonner elle-même à des événements publics (au plus une fois par heure chacun). Cela compte comme une initiative : heures calmes et budget.",
+            "on": "Autorisé.",
+            "off": "Non autorisé.",
+            "enable": "Autoriser",
+            "disable": "Interdire"
+          }
         }
       },
       "errors": {
@@ -4694,7 +4729,8 @@
         "invalid_quiet_hours": "Heures calmes invalides : début et fin au format `HH:MM`, différents.",
         "invalid_timezone": "Fuseau horaire inconnu (exemple : `Europe/Paris`).",
         "invalid_triggers": "Les déclencheurs sont invalides.",
-        "invalid_wakeups": "Réglages des réveils invalides (enabled, max_pending de 0 à 50)."
+        "invalid_wakeups": "Réglages des réveils invalides (enabled, max_pending de 0 à 50).",
+        "invalid_events": "Réglages des abonnements invalides (enabled, on_own, max_subscriptions de 0 à 50)."
       },
       "shade": {
         "errors": {
@@ -7750,6 +7786,20 @@
         "budget": "budget des initiatives épuisé",
         "admin": "mis en pause par un administrateur"
       }
+    },
+    "events": {
+      "paused_staff": "L'abonnement {id} ({event}) dans {channel} est en pause : {reason}. Reprenez-le ou supprimez-le dans /config → Shades → Déclencheurs → Événements.",
+      "reasons": {
+        "shade_off": "la shade est coupée ou les abonnements sont désactivés",
+        "suspended": "le serveur est suspendu",
+        "channel": "le salon n'est plus accessible",
+        "own_off": "les abonnements à son initiative ne sont plus autorisés",
+        "requester_gone": "son auteur a quitté le serveur",
+        "requester_blocked": "son auteur est bloqué ou ne veut plus être lu",
+        "requester_rights": "son auteur n'a plus les droits",
+        "confidential": "un événement staff ne peut aller que dans le salon staff",
+        "admin": "mis en pause par un admin"
+      }
     }
   },
   "actions": {
@@ -7926,7 +7976,24 @@
       "wakeup_text_refused": "Ce texte de réveil n'est pas accepté.",
       "wakeup_not_found": "Ce réveil n'existe pas ou n'est plus actif.",
       "wakeup_not_yours": "Seul son auteur ou quelqu'un qui peut gérer le serveur peut le modifier.",
-      "wakeup_nothing_to_change": "Rien à modifier."
+      "wakeup_nothing_to_change": "Rien à modifier.",
+      "event_unavailable": "Les abonnements aux événements sont indisponibles pour le moment.",
+      "event_disabled": "Les abonnements aux événements sont désactivés sur ce serveur.",
+      "event_not_allowed": "On ne peut pas s'abonner à cet événement.",
+      "event_rights": "Seul quelqu'un qui peut configurer la shade peut l'abonner à un événement.",
+      "event_own_public_only": "D'elle-même, la shade ne peut s'abonner qu'à des événements publics.",
+      "event_filter": "Ce filtre n'existe pas pour cet événement.",
+      "event_use_module": "Pour chaque arrivée, utilisez plutôt le module de bienvenue (sans IA) ; ici, un abonnement demande un filtre.",
+      "event_channel": "Ce salon ne peut pas recevoir de réveil sur événement.",
+      "event_channel_rights": "Vous ne pouvez pas écrire dans ce salon.",
+      "event_channel_bot": "Moddy ne peut pas écrire dans ce salon.",
+      "event_staff_only": "Cet événement concerne le staff : il ne peut être annoncé que dans le salon staff de la shade.",
+      "event_guild_cap": "Ce serveur a déjà le nombre maximum d'abonnements.",
+      "event_moderation_unavailable": "La note ne peut pas être vérifiée pour le moment.",
+      "event_text_refused": "Cette note ne peut pas être utilisée.",
+      "event_not_found": "Cet abonnement n'existe pas.",
+      "event_not_yours": "Seul son auteur ou quelqu'un qui peut configurer la shade peut le modifier.",
+      "event_nothing_to_change": "Rien à modifier."
     },
     "slash": {
       "done": "C'est fait",
@@ -8248,6 +8315,20 @@
       },
       "list": {
         "description": "Lister les réveils programmés du serveur."
+      }
+    },
+    "events": {
+      "subscribe": {
+        "description": "Abonne la shade à un événement du serveur (liste blanche : arrivée, boost, nouveau post de forum, fin de sondage, ban, expulsion, rôle donné, exclusion temporaire, avertissement) avec une note qui dit quoi faire quand il arrive."
+      },
+      "update": {
+        "description": "Modifie un abonnement : filtres, salon, note, chance, délai, regroupement."
+      },
+      "unsubscribe": {
+        "description": "Supprime un abonnement à un événement."
+      },
+      "list": {
+        "description": "Liste les abonnements du serveur et les événements possibles."
       }
     }
   }

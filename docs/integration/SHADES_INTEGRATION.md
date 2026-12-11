@@ -191,6 +191,35 @@ its own (counts as an initiative). **`recurrence`** (null for a one-shot):
 A subset of RFC 5545 RRULE (`FREQ`, `INTERVAL`, `BYDAY`, `BYMONTHDAY`,
 `BYMONTH`, `UNTIL`, `COUNT`, time from `DTSTART`).
 
+### `events` (P2-13, PLAN §4.2 ter)
+
+`{"enabled": true, "on_own": false, "max_subscriptions": 20}` (defaults;
+`max_subscriptions` 0-50). Not declared in `ShadesConfig` (read through
+`model_extra`); validated by `shades/events.py::validate_settings` when present
+(error `invalid_events`). `enabled: false` refuses new subscriptions and pauses
+the ones that fire (`paused_reason = "shade_off"`); `on_own` lets the shade
+subscribe itself to **public** events (cooldown ≥ 1 h, counts as an initiative).
+
+**Table `shade_event_subscriptions`** (bot writes; the dashboard may list them
+and set `status` to `paused` / `cancelled` / `active`): see
+`docs/infra/DATABASE.md`. `event` is a key of the server-logs registry and must
+be on the whitelist (`shades/events.py::WHITELIST`): public
+`server.user_join` (a filter is required), `users.user_boost`,
+`threads.thread_create`, `polls.poll_finalize`; staff `server.ban_add`,
+`server.ban_remove`, `server.user_kick`, `users.user_roles_add`,
+`users.user_timed_out`, `moderation.warn_add` (staff = only the configured
+`staff_channel`). `filters`:
+`{"channel_ids": [..≤10], "role_ids": [..≤10], "bots": "any|no|only"}`, only the
+filters the event allows. **A dashboard write must tell the bot**: the bot keeps
+an in-memory index (no SQL per event) refreshed only when the bot itself changes
+a row; a change made elsewhere is seen at the next restart (a Redis
+invalidation message is a follow-up).
+
+Redis (all expiring): `shades:evt:seen:{sub}:{subject|channel}` (15 s, same
+occurrence once), `shades:evt:agg:{sub}` (list) + `shades:evt:agg:{sub}:n`
+(count, grouping window 60 s), `shades:evt:cd:{sub}` (cooldown),
+`shades:evt:hour:{guild}:{event}:{hour}` (≤ 6 wake-ups per event per hour).
+
 ---
 
 ## 3. Tables (part 1)
@@ -486,4 +515,4 @@ shade + rules, JSON, 1 day, rebuilt after a change) and
 | P2-06 | `shade_memories`, `shade_memory_scopes`, the `memory` config key, `shades:mem:*` (done) |
 | P2-08 | Personality sheet schema (§4 bis), `shades:mood:*`, new `prompt_version` format (done) |
 | P2-09 | `shades`, `shade_deployments`, `shade_guild_rules`, custom `shade_id`, `managed_by_shade` (§4 ter) (done) |
-| P2-xx | `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events`, `gifs`, `member_quotas`, `own_key`, …) |
+| P2-xx | `shade_wakeups`, … and the part 2 config keys (`initiative`, `triggers`, `wakeups`, `events` (done, P2-13), `gifs`, `member_quotas`, `own_key`, …) |

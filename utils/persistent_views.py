@@ -91,6 +91,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.shades_initiative_config import ShadesInitiativeView
     from modules.configs.shades_triggers_config import ShadesTriggersView
     from modules.configs.shades_wakeups_config import ShadesWakeupsView
+    from modules.configs.shades_events_config import ShadesEventsView
     from modules.configs.shades_shade_config import ShadesShadeView
     from utils.shades_memory_views import MemoryView
     from utils.shades_views import ShadesActionsPersistence
@@ -206,6 +207,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         ShadesInitiativeView,
         ShadesTriggersView,
         ShadesWakeupsView,
+        ShadesEventsView,
         ShadesShadeView,
         MemoryView,
         # Shades action confirmations / approval requests (P2-01): dynamic
