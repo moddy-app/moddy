@@ -221,6 +221,9 @@ class ModdyBot(ModdyFrameworkBot):
             healthy=self._is_bot_healthy,
         )
         self.redis = None  # Redis client (shared with backend)
+        # EMOJI_MIRROR (minibots/emojis.py): Moddy emoji id -> this app's copy.
+        self.emoji_mirror_map = {}
+        self._emoji_mirror_started = False
         self._dev_team_ids: Set[int] = set()
         self.maintenance_mode = False
         self.version = None  # Deployed commit (short SHA), see fetch_version
@@ -1929,6 +1932,9 @@ class ModdyBot(ModdyFrameworkBot):
             logger.warning("utils.icon_theme not available; icon theme disabled")
         except Exception as e:
             logger.error(f"[FAIL] Icon theme install error: {e}")
+        # EMOJI_MIRROR: wraps outside the icon theme (theme first, then the
+        # swap to this application's copies).
+        self._install_emoji_mirror()
 
         # Global sanctions live in the cases system now. Convert whatever
         # is left of the legacy BLACKLISTED attribute into a global ban
@@ -2072,6 +2078,19 @@ class ModdyBot(ModdyFrameworkBot):
 
             await self._run_ready_phases()
 
+            # EMOJI_MIRROR: copy Moddy's emojis to this application, once.
+            if not self._emoji_mirror_started:
+                self._emoji_mirror_started = True
+                try:
+                    from minibots import emojis
+                    if emojis.mirror_enabled():
+                        # Database down at boot: _after_db_connected has not
+                        # installed the swap yet (idempotent).
+                        self._install_emoji_mirror()
+                        self.spawn(self._sync_emoji_mirror(), name="emoji-mirror-sync")
+                except Exception as e:
+                    logger.error(f"[FAIL] Emoji mirror start error: {e}")
+
             # Run startup health checks (once: the report is a boot report)
             if not getattr(self, "_startup_checks_done", False):
                 self._startup_checks_done = True
@@ -2093,6 +2112,30 @@ class ModdyBot(ModdyFrameworkBot):
                     svc.start()
                 except Exception as e:
                     logger.error(f"[FAIL] Could not start {name}: {e}")
+
+    def _install_emoji_mirror(self) -> None:
+        """EMOJI_MIRROR: this process runs under an application that is not
+        Moddy's (a test bot). Moddy's icons are application emojis of the
+        Moddy app, so they are copied to this one (on_ready) and swapped at
+        send time, process-wide (minibots/emojis.py). Never raises."""
+        try:
+            from minibots import emojis
+            if not emojis.mirror_enabled():
+                return
+            emojis.install()
+            emojis.set_process_map(self.emoji_mirror_map)
+        except Exception as e:
+            logger.error(f"[FAIL] Emoji mirror install error: {e}")
+
+    async def _sync_emoji_mirror(self) -> None:
+        """Copy Moddy's emojis to this application (once per process)."""
+        from minibots import emojis
+        stats = await emojis.sync_application_emojis(
+            self, self.emoji_mirror_map, app_key=f"mirror:{self.application_id}")
+        logger.info(
+            "Emoji mirror: %s uploaded, %s replaced, %s failed, %s already there, %s ids mapped",
+            stats["uploaded"], stats["replaced"], stats["failed"], stats["present"],
+            len(self.emoji_mirror_map))
 
     async def _run_ready_phases(self) -> None:
         """The post-ready work that depends on the database. Idempotent, every

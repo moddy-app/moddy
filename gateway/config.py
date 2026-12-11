@@ -3,6 +3,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from .hardlimit import ENV_NAME as HARD_LIMIT_ENV, parse_limit_usd
 from .ratelimit import (
     CALENDAR_MONTH,
     DAY,
@@ -235,8 +236,7 @@ def _llm_timeouts_from_env() -> Dict[str, float]:
 
 
 def _hard_limit_from_env() -> int:
-    from .hardlimit import ENV_NAME, parse_limit_usd
-    return parse_limit_usd(os.environ.get(ENV_NAME))
+    return parse_limit_usd(os.environ.get(HARD_LIMIT_ENV))
 
 
 @dataclass
