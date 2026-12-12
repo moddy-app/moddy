@@ -370,9 +370,16 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   dans l'organisation US5 (définition versionnée dans
   `docs/infra/datadog/shades-dashboard.json`, à réimporter si besoin :
   *Dashboards → New → Import dashboard JSON*). Ouvert à l'équipe sur `https://datadog.moddy.app`
-  (Cloudflare Access, connexion Discord ; le Worker `moddy-datadog-gate`
-  redirige vers le lien public du tableau, gardé en secret
-  `DATADOG_DASHBOARD_URL`).
+  (Cloudflare Access, connexion Discord). Le Worker `moddy-datadog-gate`
+  affiche le tableau en **embed sécurisé** Datadog : à chaque chargement il
+  signe une URL (HMAC-SHA256 de `nonce|ts` avec le secret
+  `DATADOG_EMBED_CREDENTIAL`, base `DATADOG_EMBED_URL`), valable 30 min et
+  une seule fois, renouvelée toutes les 25 min par `/embed-url`. Le lien
+  Datadog seul ne s'ouvre pas et une URL copiée ne sert plus. Le tableau vit
+  dans le compte Datadog **étudiant** (US5), pas dans l'organisation brunel.
+  Sans ces deux variables, le Worker retombe sur l'ancienne redirection
+  `DATADOG_DASHBOARD_URL` (lien public, à supprimer une fois l'embed en
+  place).
 - `SHADES_TELEMETRY_METRICS` (défaut `1`) : avec `SHADES_TELEMETRY=datadog` et
   `DD_API_KEY`, le bot envoie aussi les métriques `moddy.shades.*` tirées de
   chaque trace (`shades/telemetry_metrics.py`, un POST par lot, hors du chemin
