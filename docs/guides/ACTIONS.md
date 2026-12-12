@@ -160,6 +160,11 @@ check gives a typed reason, translated under `actions.reasons.*`:
    - the requester's highest role must be above the target, the owner excepted
      (`hierarchy_member`);
    - the bot's highest role must be above it too (`hierarchy_bot`).
+   - except the `unranked_targets` of an action (`ActionSpec`): Discord does
+     not rank that target there, so it only has to exist. `roles.assign` /
+     `roles.remove` (`member_id`: only the role is ranked; the owner and
+     oneself can get a role) and `voice.move` / `voice.disconnect`
+     (Move Members only). Sanctions and nicknames keep every rule.
 6. `foreign_param`: a `targets` value found only in content the requester did
    not write (`ctx.origin(value) == "other"`). The result carries
    `manipulation=True`, and a shade reports it to `shades/abuse.py`.

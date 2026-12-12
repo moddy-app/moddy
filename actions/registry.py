@@ -70,6 +70,8 @@ def register(spec: ActionSpec) -> ActionSpec:
         # Outside a server nothing can be checked: personal actions only.
         raise ValueError(f"{spec.id}: guild_only=False needs no module, no permission, "
                          "no target and a risk of at most LOW")
+    if not set(spec.unranked_targets) <= set(spec.targets):
+        raise ValueError(f"{spec.id}: unranked_targets must be among targets")
     if spec.undo_params not in ("run", "same"):
         raise ValueError(f"{spec.id}: undo_params must be 'run' or 'same'")
     # A LazyParams model is checked by the tests, not imported here.
@@ -98,14 +100,15 @@ def action(action_id: str, *, module: Optional[str], params, risk: Risk,
            always_confirm: bool = False, guild_only: bool = True,
            private_content: bool = False, always_offer: bool = False,
            undo_params: str = "run", channel_param: Optional[str] = None,
-           risk_for=None, delegable: bool = True):
+           risk_for=None, delegable: bool = True, unranked_targets: Sequence[str] = ()):
     """Declare an action; the decorated coroutine is its handler ``(ctx, params)``."""
 
     def decorate(handler):
         register(ActionSpec(
             id=action_id, module=module, params=params, risk=Risk(risk),
             member_perms=_shared(tuple(member_perms)), bot_perms=_shared(tuple(bot_perms)),
-            scope=scope, targets=_shared(tuple(targets)), describe_key=describe_key,
+            scope=scope, targets=_shared(tuple(targets)),
+            unranked_targets=_shared(tuple(unranked_targets)), describe_key=describe_key,
             undo=undo, sensitivity=sensitivity, surfaces=_shared(frozenset(surfaces)),
             initiative=initiative, keywords=_shared(tuple(keywords)), timeout_s=timeout_s,
             always_confirm=always_confirm, guild_only=guild_only,

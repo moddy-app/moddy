@@ -70,3 +70,20 @@ no tool turns a name into a member id); "@Noddy" right after → `tools: []`,
   tools out of the 8 in two tests. A redesign was proposed to Jules.
 - Not explained: "kritix8567" (no mention, in the conversation) got no answer
   at all; its debug file was not available.
+
+## Part 3: member hierarchy applied where Discord does not check it
+
+"Voici son id" → `roles.assign` refused `hierarchy_bot`: Kymra is above
+Moddy. The Guard ranked every target, members included, and refused the
+owner and oneself for every HIGH action. Discord ranks only the **role** for
+Add / Remove Member Role (docs/guides/DISCORD_PERMISSIONS.md §2), and Move
+Members has no hierarchy.
+
+- `ActionSpec.unranked_targets` (+ `action(..., unranked_targets=)`, checked
+  ⊆ `targets` at registration): such a target must exist, nothing more.
+- `roles.assign` / `roles.remove` (`member_id`), `voice.move` /
+  `voice.disconnect` (`member_id`). Sanctions, nicknames, `channels.set_permissions`
+  unchanged. Moddy still never gives itself a role (`target_bot`).
+- Test: role given to the owner, to oneself, to a member above the bot;
+  role above the bot still refused; nickname on the owner still refused.
+- To confirm on a real server: giving the owner a role (expected to work).

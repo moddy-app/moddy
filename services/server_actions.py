@@ -214,11 +214,11 @@ action("members.find", params=FindMemberParams, risk=Risk.READ, surfaces=("shade
                                + UNASSIGN_KEYWORDS))(_lazy("find_members"))
 action("roles.assign", params=MemberRoleParams, risk=Risk.HIGH, risk_for=_lazy_risk("_dangerous_role"),
         member_perms=("manage_roles",), bot_perms=("manage_roles",), scope="guild",
-        targets=("member_id", "role_id"), undo="roles.remove", undo_params="same",
+        targets=("member_id", "role_id"), unranked_targets=("member_id",), undo="roles.remove", undo_params="same",
         module=None, keywords=ROLE_KEYWORDS + ASSIGN_KEYWORDS)(_lazy("assign_role"))
 action("roles.remove", params=MemberRoleParams, risk=Risk.HIGH, risk_for=_lazy_risk("_dangerous_role"),
         member_perms=("manage_roles",), bot_perms=("manage_roles",), scope="guild",
-        targets=("member_id", "role_id"), undo="roles.assign", undo_params="same",
+        targets=("member_id", "role_id"), unranked_targets=("member_id",), undo="roles.assign", undo_params="same",
         module=None, keywords=ROLE_KEYWORDS + UNASSIGN_KEYWORDS)(_lazy("remove_role"))
 action("messages.pin", params=PinParams, risk=Risk.LOW, undo="messages.unpin", **_PIN)(_lazy("pin_message"))
 action("messages.unpin", params=PinParams, risk=Risk.LOW, undo="messages.pin", **_PIN)(_lazy("unpin_message"))
