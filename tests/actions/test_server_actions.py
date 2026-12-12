@@ -668,3 +668,27 @@ async def test_members_find_turns_a_name_into_an_id(world):
     assert members[0]["display_name"] == "Kymra"
     nobody = await run("members.find", ctx, {"name": "zzz"})
     assert nobody.ok and nobody.data["members"] == []
+
+
+async def test_a_role_is_given_whatever_the_member_rank_only_the_role_rank_counts(world):
+    """Discord ranks the *role* for Add Member Role, never the member: the owner,
+    oneself and a member above the requester and the bot all get it. Kicks,
+    bans and nicknames keep the member hierarchy."""
+    from actions import guard
+
+    admin = ctx_for(world.bot, world.guild, ADMIN)
+    for member_id in (OWNER, ADMIN):                     # above the bot / oneself
+        result = await run("roles.assign", admin, {"member_id": member_id, "role_id": ROLE_LOW})
+        assert result.ok, (member_id, result.reason_code)
+        removed = await run("roles.remove", admin, {"member_id": member_id, "role_id": ROLE_LOW})
+        assert removed.ok, (member_id, removed.reason_code)
+    # The role itself must still be below the bot and the requester.
+    above = await run("roles.assign", admin, {"member_id": OWNER, "role_id": ROLE_TOP})
+    assert above.reason_code in ("hierarchy_member", "hierarchy_bot")
+    # Moddy never gives itself a role.
+    me = await run("roles.assign", admin, {"member_id": BOT, "role_id": ROLE_LOW})
+    assert me.reason_code == "target_bot"
+    nick = registry.get("members.set_nickname")
+    assert guard._check_target(nick, admin, "member_id", OWNER).reason_code == "target_owner"
+    assert guard._check_target(nick, ctx_for(world.bot, world.guild, MOD), "member_id",
+                               ADMIN).reason_code == "hierarchy_member"

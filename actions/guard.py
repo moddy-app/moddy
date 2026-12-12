@@ -204,16 +204,21 @@ def _check_target(spec: ActionSpec, ctx: ActionContext, name: str, value: Any, *
     guild = ctx.guild
     owner_id = getattr(guild, "owner_id", None)
     me = getattr(guild, "me", None)
-    if target_id == owner_id:
+    # Discord does not rank this target for this action (giving a role,
+    # moving someone in voice): it only has to exist.
+    unranked = name in spec.unranked_targets
+    if target_id == owner_id and not unranked:
         return ActionResult.refused("target_owner", param=name)
     if me is not None and target_id == getattr(me, "id", None):
         return ActionResult.refused("target_bot", param=name)
     actor_id = ctx.actor.id
-    if target_id == actor_id and spec.risk >= Risk.HIGH:
+    if target_id == actor_id and spec.risk >= Risk.HIGH and not unranked:
         return ActionResult.refused("target_self", param=name)
     target = _resolve(guild, target_id)
     if target is None:
         return ActionResult.refused("target_unknown", param=name)
+    if unranked:
+        return None
     position = _position(target)
     member = ctx.actor.member
     if (not skip_member_hierarchy and actor_id != owner_id

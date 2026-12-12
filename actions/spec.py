@@ -96,6 +96,13 @@ class ActionSpec:
     bot_perms: Tuple[str, ...] = ()      # Discord permissions of the bot
     scope: Scope = "guild"               # where Discord checks those permissions
     targets: Tuple[str, ...] = ()        # params naming a member / role (hierarchy, origin)
+    #: The ``targets`` whose rank Discord does not check for this action
+    #: (docs/guides/DISCORD_PERMISSIONS.md §2): they must exist, but the
+    #: member hierarchy, the owner rule and the self rule do not apply. A
+    #: role is given to anyone, the owner and oneself included, as long as
+    #: the *role* is below the bot (and the requester); moving someone in
+    #: voice only needs Move Members.
+    unranked_targets: Tuple[str, ...] = ()
     describe_key: str = ""               # i18n key: description for the model and the dashboard
     #: Id of the inverse action, if any (P2-04): ``actions.undo(run_id)``
     #: runs it for whoever clicks, through the runner (full Guard).

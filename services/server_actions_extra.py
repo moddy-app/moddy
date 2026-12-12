@@ -135,10 +135,11 @@ action("members.revert_nickname", params=UndoParams, risk=Risk.MEDIUM, module=No
 # checks it there); the destination is the action's channel.
 action("voice.move", params=VoiceMoveParams, risk=Risk.MEDIUM, module=None,
        member_perms=("move_members",), bot_perms=("move_members", "connect"), scope="channel",
-       channel_param="channel_id", targets=("member_id",),
+       channel_param="channel_id", targets=("member_id",), unranked_targets=("member_id",),
        keywords=VOICE_KEYWORDS)(_lazy("voice_move"))
 action("voice.disconnect", params=VoiceDisconnectParams, risk=Risk.MEDIUM, module=None,
-       targets=("member_id",), keywords=VOICE_KEYWORDS)(_lazy("voice_disconnect"))
+       targets=("member_id",), unranked_targets=("member_id",),
+       keywords=VOICE_KEYWORDS)(_lazy("voice_disconnect"))
 action("threads.create", params=ThreadParams, risk=Risk.LOW, module=None,
        member_perms=("create_public_threads",),
        bot_perms=("create_public_threads", "send_messages_in_threads"), scope="channel",
