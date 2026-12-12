@@ -18,9 +18,11 @@ Never raises: a broken call becomes a refusal the model reads.
 from __future__ import annotations
 
 import json
+from collections import OrderedDict
 from contextlib import nullcontext
 import logging
 import re
+import time
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
 from actions import policy, registry, runner
@@ -118,6 +120,53 @@ def to_tool(spec: ActionSpec):
     return ToolSpec(name=tool_name(spec.id), description=describe(spec), parameters=schema_of(spec))
 
 
+# The tool list is the start of the prompt the provider caches: one tool more
+# or less and the whole cached prefix (tools + system, ~6 000 tokens) is billed
+# again at full price. Between two turns of the same requester in the same
+# channel, the previous list is kept as long as it still holds every tool the
+# new words point to (the only tools that differ are "spare" ones nothing
+# asked for). Process memory, bounded, short-lived.
+STICKY_TTL_S = 600.0
+STICKY_MAX = 2048
+_STICKY: "OrderedDict[tuple, tuple]" = OrderedDict()
+
+
+def _sticky_key(ctx: ActionContext) -> Optional[tuple]:
+    guild = getattr(getattr(ctx, "guild", None), "id", None)
+    channel = getattr(getattr(ctx, "channel", None), "id", None)
+    user = getattr(getattr(ctx, "actor", None), "id", None)
+    if guild is None or channel is None:
+        return None
+    return guild, channel, user
+
+
+def _pointed(specs: Sequence[ActionSpec], message: str, context: str) -> set:
+    text = f"{message or ''} {context or ''}".casefold()
+    return {s.id for s in specs
+            if s.always_offer or any(w.casefold() in text for w in s.keywords)}
+
+
+def _stable_pick(ctx: ActionContext, specs: Sequence[ActionSpec], message: str, k: int,
+                 context: str) -> List[ActionSpec]:
+    picked = registry.select_relevant(specs, message, k, context)
+    key = _sticky_key(ctx)
+    if key is None or len(specs) <= k:
+        return picked
+    now = time.monotonic()
+    by_id = {s.id: s for s in specs}
+    entry = _STICKY.get(key)
+    if entry is not None and entry[0] > now:
+        previous = [by_id[i] for i in entry[1] if i in by_id]
+        wanted = _pointed(specs, message, context) & {s.id for s in picked}
+        if len(previous) == len(entry[1]) == len(picked) and wanted <= set(entry[1]):
+            picked = previous
+    _STICKY[key] = (now + STICKY_TTL_S, tuple(s.id for s in picked))
+    _STICKY.move_to_end(key)
+    while len(_STICKY) > STICKY_MAX:
+        _STICKY.popitem(last=False)
+    return picked
+
+
 def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS,
               context: str = "") -> list:
     """The tools this requester may call here (already filtered, §8.4 d);
@@ -126,8 +175,7 @@ def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS,
         specs = registry.available_for(ctx, max_risk=policy.max_risk_for(ctx.actor.group))
         extra = [s for s in specs if s.id in EXTRA_TOOLS]
         specs = [s for s in specs if s.id not in EXTRA_TOOLS]
-        return [to_tool(s) for s in registry.select_relevant(specs, message, k, context)
-                + extra]
+        return [to_tool(s) for s in _stable_pick(ctx, specs, message, k, context) + extra]
     except Exception:  # noqa: BLE001 - no tools is a safe answer
         logger.exception("Could not build the tools of a turn")
         return []

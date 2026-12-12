@@ -162,3 +162,45 @@ def test_same_tools_same_order_whatever_the_ranking():
         assert [index[s.id] for s in picked] == sorted(index[s.id] for s in picked)
     if {s.id for s in a} == {s.id for s in b}:
         assert [s.id for s in a] == [s.id for s in b]
+
+
+# ------------------------------------------------------------- sticky tool list
+
+class _Ctx:
+    def __init__(self, channel=5, user=42):
+        from types import SimpleNamespace
+        self.guild = SimpleNamespace(id=1)
+        self.channel = SimpleNamespace(id=channel)
+        self.actor = SimpleNamespace(id=user)
+
+
+def _pick(ctx, message, context=""):
+    from actions.adapters import ai_tools
+    specs = [s for s in registry.all_specs() if s.id not in ai_tools.EXTRA_TOOLS]
+    return [s.id for s in ai_tools._stable_pick(ctx, specs, message, 8, context)]
+
+
+def test_spare_tools_stay_the_same_from_one_turn_to_the_next():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    ctx = _Ctx()
+    first = _pick(ctx, "crée un rôle testeur", context="")
+    # a chat message: nothing pointed, the previous list (roles tools) is kept
+    assert _pick(ctx, "merci beaucoup", context="le rôle est créé") == first
+
+
+def test_a_new_relevant_tool_replaces_the_list():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    ctx = _Ctx()
+    _pick(ctx, "merci")
+    after = _pick(ctx, "crée un rôle testeur")
+    assert any(i.startswith("roles.") for i in after)
+
+
+def test_lists_are_per_requester_and_channel():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    roles = _pick(_Ctx(user=1), "crée un rôle testeur")
+    assert _pick(_Ctx(user=2), "merci") != roles
+    assert _pick(_Ctx(channel=6, user=1), "merci") != roles

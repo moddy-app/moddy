@@ -180,7 +180,21 @@ ne lisait rien en cache. Rien de ce qui suit ne change les réponses.
   rendu dans l'ordre de déclaration. Les outils sont en tête du préfixe mis en
   cache : le même ensemble donne maintenant les mêmes octets, donc le cache tient
   même quand seul le classement a bougé.
-- Tests : `tests/shades/test_turn_speed.py` (11) ; `test_spec_registry` vérifie
+- **Cache raté à chaque message (constaté juste après, 13:37-13:41 UTC)** : 0
+  token lu en cache sur la plupart des tours d'une conversation, ~8 500 tokens
+  facturés plein tarif à chaque fois. Cause : la liste d'outils est en tête du
+  préfixe mis en cache et elle change d'un message à l'autre (les mots du
+  message *et* des messages récents choisissent 6 outils sur ~110) ; un seul
+  outil « de remplissage » différent et tout le préfixe (~6 000 tokens) est
+  rechargé. Correctif (`actions/adapters/ai_tools._stable_pick`) : pour un même
+  membre dans un même salon, la liste du tour précédent est gardée (10 min)
+  tant qu'elle contient tous les outils que les nouveaux mots désignent ; sinon
+  nouvelle liste. Les outils utiles sont toujours proposés, seuls les outils
+  de remplissage restent les mêmes.
+- À savoir pour le tableau : `moddy.shades.llm.tokens.input` compte aussi les
+  tokens lus en cache (facturés ~10 fois moins). Le coût réel est la courbe
+  « Cost ».
+- Tests : `tests/shades/test_turn_speed.py` (14) ; `test_spec_registry` vérifie
   la présence de `shades.react` au lieu de sa position.
 - Connu, hors session : `tests/test_translate_button.py::TestDefaultEnabled::
   test_runs_where_nothing_is_stored_and_can_be_paused` échoue déjà sur `shades`

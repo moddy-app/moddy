@@ -762,7 +762,9 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   that one off): the provider looks back from each point for the longest cached
   prefix, so the follow-up call of a tool loop reads the first call from the
   cache. Tools come first in the cached prefix: `actions.registry.select_relevant`
-  returns its pick in declaration order so the same set is the same bytes. Usage: Converse's
+  returns its pick in declaration order so the same set is the same bytes, and
+  `ai_tools.tools_for` keeps the previous turn's list (same requester, same
+  channel, 10 min) while it still holds every tool the new words point to. Usage: Converse's
   `inputTokens` excludes cache tokens, so ours = `inputTokens +
   cacheReadInputTokens + cacheWriteInputTokens`; cached = cache reads.
   Cache **writes** cost more than plain input on Bedrock; the catalogue has
