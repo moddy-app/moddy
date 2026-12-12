@@ -121,6 +121,14 @@ await run_from_interaction(interaction, "tickets.open", reason=reason)   # slash
    `runner.warm_targets` fetches every target member missing from the cache
    (no startup chunk: Moddy only caches members it has seen) and keeps it
    there, so a real member is never refused as `target_unknown`;
+   then, for a shade only, `runner.ambiguous_target`: when another member
+   goes by the same name (display name, nickname, global name or username,
+   case ignored; the cache, then Discord's member search, 3 s, cache alone if
+   it fails) and the requester did not point at the target without a doubt
+   (mention, id, username in their words, or a reply to the target's
+   message), `target_ambiguous` with `data.same_name` (id, display name,
+   username): nothing runs, the judge is not asked, the shade asks which one.
+   `members.find` adds a `note` when two results share the exact name;
 6. `policy.decide` (risk ceiling);
 7. **simulation**: a write in a module in `simulation` (or with
    `ctx.simulation`) is not run. It returns `status="simulated"` with
@@ -203,6 +211,28 @@ A shade may now be offered actions up to `CRITICAL` (`SHADES_MAX_RISK`),
 - **Rate limit**: 5 sensitive (`HIGH`+) shade actions per member per 10
   minutes (`actions:sensitive:<guild>:<member>:<window>`, Redis). Redis down = refused.
 - TTLs: confirmation 10 minutes, approval 30 minutes.
+
+### What the model reads about a result (`ai_tools.result_payload`)
+
+A result that is not ok always carries `reason`, `decided_by` and the
+English `explanation`, so a shade gives the **real** cause and never makes one
+up ("a Discord error" when it was a rule, a bug or the judge):
+
+| `decided_by` | Reasons |
+|---|---|
+| `discord` | `discord_forbidden`, `discord_not_found`, `discord_error` + `data.error` = Discord's HTTP status, error code and message |
+| `moddy_bug` | `internal` + `data.error` = exception type and `file:line` (never its message: RL-05) |
+| `moddy_timeout` | `timeout` + `data.error.stopped_after_s` |
+| `safety_check` | `judge_denied` (+ `data.judge`, its reason), `judge_unavailable`, `rate_*`, `foreign_param` |
+| `requester_permissions` / `moddy_permissions` | missing rights or hierarchy, the requester's or Moddy's |
+| `server_settings` | module off, pinning on its own off, module run by another app |
+| `your_call` | `not_loaded` (offered nowhere this turn but exists: load it), `unknown_action`, `invalid_params`, `target_ambiguous`, `target_unknown`, `too_many_calls` |
+| `waiting_for_a_human` | a confirmation / approval card is out |
+| `moddy_rules` | anything else (Moddy's own rules: pins, mentions, moderation of a text…) |
+
+A result too long for the model keeps these fields and `data.error`.
+`shades/prompt.py` CODE_RULES tell the shade to give exactly that cause, and
+to fix or ask (not report a failure) when it is `your_call`.
 
 ### The judge (`actions/judge.py`)
 

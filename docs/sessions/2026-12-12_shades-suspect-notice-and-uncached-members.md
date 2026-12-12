@@ -150,3 +150,34 @@ an existing role" and could not tie the id to "kymra".
 - Test: `tests/actions/test_server_actions.py::test_the_judge_reads_the_names_and_what_this_turn_created`.
 - Not measured: the real judge's answer with these names (no API key here);
   to check on the test bot with the same sentence.
+
+
+## Part 7 — homonyms block, and every failure says its real cause
+
+Jules: "it must block if two people have the same display name", and "whatever
+the error, refusal or bug, the agent must know the exact reason and explain it
+— it always blames Discord".
+
+- `runner.ambiguous_target` (shade only, after the Guard, before the judge):
+  another member with the same name and no mention / id / username / reply
+  → `target_ambiguous` + `data.same_name`. `ActionContext.reply_author_id`
+  (set by the shade service from `perceived.reply_to_author_id`).
+  `members.find` notes when two results share the exact name.
+- `runner._execute`: Discord errors carry `data.error` (HTTP status, Discord
+  code, message); a crash carries its type and `file:line`, never the message.
+- `ai_tools.result_payload`: `decided_by` on every non-ok result; a truncated
+  result keeps the cause. A tool that exists but was not offered is
+  `not_loaded` (was `unknown_action`, which read as "does not exist").
+- i18n: `target_ambiguous`, `not_loaded`; `internal` now says "a bug in
+  Moddy" (5 locales).
+- Prompt: CODE_RULES give the cause exactly, never "a Discord error" unless
+  `decided_by` is discord; `your_call` → fix or ask.
+- Tests: `test_server_actions.py` (homonyms: cache, member search, search
+  down, mention / username / reply / human surface pass; members.find note),
+  `test_ai_tools_adapter.py::test_every_failure_tells_the_model_who_stopped_it_and_why`.
+- Limits: Discord's member search matches the start of usernames and
+  nicknames; whether it also matches global display names is not verified
+  here, so a homonym known only by its global name and never seen in the
+  cache could be missed. A follow-up answer alone ("kritix8567") after the
+  shade asks is judged on that message only: the requester has to repeat the
+  request with the mention or username (what the shade is told to ask).

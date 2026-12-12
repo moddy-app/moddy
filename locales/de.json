@@ -8100,6 +8100,7 @@
   },
   "actions": {
     "reasons": {
+      "not_loaded": "Dieses Werkzeug ist in dieser Runde nicht geladen: lade es zuerst mit tools__load.",
       "unknown_action": "Diese Aktion gibt es nicht.",
       "module_inactive": "Das Modul {module} ist auf diesem Server nicht aktiv.",
       "invalid_params": "Einige Parameter sind ungültig.",
@@ -8109,6 +8110,7 @@
       "bot_perms": "Moddy fehlen Berechtigungen: {permissions}.",
       "read_only": "In diesem Durchgang kann nichts geändert werden (nur lesen).",
       "initiative": "Ohne Anfrage eines Mitglieds kann nichts geändert werden.",
+      "target_ambiguous": "Mehrere Mitglieder heißen „{name}“: Es wurde nichts getan. Bitte die Anfrage mit einer Erwähnung des Mitglieds (@) oder seinem Benutzernamen wiederholen.",
       "target_unknown": "Das Ziel ({param}) wurde nicht gefunden.",
       "target_owner": "Der Serverbesitzer kann nicht das Ziel sein.",
       "target_bot": "Moddy kann sich nicht selbst als Ziel nehmen.",
@@ -8121,7 +8123,7 @@
       "discord_forbidden": "Discord hat abgelehnt: Moddy darf das nicht.",
       "discord_not_found": "Discord hat das Ziel dieser Aktion nicht gefunden.",
       "discord_error": "Discord hat einen Fehler gemeldet; nichts wurde getan.",
-      "internal": "Etwas ist schiefgelaufen; nichts wurde getan.",
+      "internal": "Ein Fehler in Moddy hat diese Aktion abgebrochen; nichts wurde getan.",
       "too_many_calls": "Zu viele Aktionen auf einmal.",
       "message_missing": "Es gibt keine Nachricht, auf die reagiert werden kann.",
       "emoji_invalid": "Dieses Emoji kann hier nicht verwendet werden (ein Standard-Emoji oder eines dieses Servers).",

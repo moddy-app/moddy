@@ -679,8 +679,15 @@ async def find_members(ctx: ActionContext, p: FindMemberParams) -> ActionResult:
                 "username": getattr(m, "name", None),
                 "bot": bool(getattr(m, "bot", False))}
                for m in ordered[:FIND_MEMBERS_MAX]]
-    return ActionResult("ok", data={"members": members,
-                                    "more": max(0, len(ordered) - FIND_MEMBERS_MAX)},
+    data = {"members": members, "more": max(0, len(ordered) - FIND_MEMBERS_MAX)}
+    exact = [m for m in members if needle in (str(m["display_name"]).casefold(),
+                                              str(m["username"] or "").casefold())]
+    if len(exact) > 1:
+        # Several members answer to that very name: acting on one of them is
+        # refused (runner.ambiguous_target) until the requester points at one.
+        data["note"] = ("several members have this exact name: ask the requester which one "
+                        "(mention or username) before acting")
+    return ActionResult("ok", data=data,
                         human_key="actions.members.find.human",
                         human_vars={"count": len(ordered)})
 

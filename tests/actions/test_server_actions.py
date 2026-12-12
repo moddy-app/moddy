@@ -733,3 +733,69 @@ async def test_the_judge_reads_the_names_and_what_this_turn_created(world):
     _note_created(state, SimpleNamespace(action_id="invites.create",
                                          done={"channel_id": GENERAL, "code": "x"}))
     assert GENERAL not in state.created
+
+
+async def test_two_members_with_the_same_name_block_until_the_requester_points_at_one(world):
+    """'Give the role to kymra' while two members go by Kymra: nothing runs,
+    the judge is not even asked, the shade gets both to ask which one. A
+    mention, the username or a reply to the member's message settles it."""
+    guild = world.guild
+    target, other = guild.get_member(MEMBER), guild.get_member(MOD)
+    target.display_name, target.name = "Kymra", "kritix8567"
+    other.display_name, other.name = "kymra", "kymra_2"
+    params = {"member_id": MEMBER, "role_id": ROLE_LOW}
+
+    ctx = shade(world, text="Moddy donne le rôle à kymra")
+    result = await run("roles.assign", ctx, params)
+    assert result.reason_code == "target_ambiguous"
+    assert {m["username"] for m in result.data["same_name"]} == {"kritix8567", "kymra_2"}
+    assert world.bot.gateway.llm.requests == []                 # judged never
+    assert ROLE_LOW not in [r.id for r in target.roles]
+    payload = ai_tools.result_payload(result)
+    assert "Kymra" in payload["explanation"] and "username" in payload["explanation"]
+
+    for text in ("Moddy donne le rôle à kritix8567", f"Moddy donne le rôle à <@{MEMBER}>"):
+        assert (await run("roles.assign", shade(world, text=text), params)).ok, text
+        await run("roles.remove", ctx_for(world.bot, guild, ADMIN), params)
+    replied = shade(world, text="Moddy donne-lui le rôle")
+    replied.reply_author_id = MEMBER
+    assert (await run("roles.assign", replied, params)).ok
+    await run("roles.remove", ctx_for(world.bot, guild, ADMIN), params)
+    # A human picked the member in Discord's own UI: never ambiguous.
+    assert (await run("roles.assign", ctx_for(world.bot, guild, ADMIN), params)).ok
+    await run("roles.remove", ctx_for(world.bot, guild, ADMIN), params)
+
+    # The homonym is not cached: Discord's member search finds it.
+    other.display_name, other.name = "Mod", "mod"
+    homonym = SimpleNamespace(id=888, display_name="KYMRA", name="kymra.fr", nick=None,
+                              global_name="KYMRA")
+
+    async def query_members(query, limit, cache):
+        return [homonym]
+
+    guild.query_members = query_members
+    assert (await run("roles.assign", shade(world, text="Moddy donne le rôle à kymra"),
+                      params)).reason_code == "target_ambiguous"
+
+    # Search down and nobody else in the cache: it runs.
+    async def broken(query, limit, cache):
+        raise RuntimeError("gateway")
+
+    guild.query_members = broken
+    assert (await run("roles.assign", shade(world, text="Moddy donne le rôle à kymra"),
+                      params)).ok
+
+
+async def test_members_find_says_when_two_members_share_the_exact_name(world):
+    guild = world.guild
+
+    async def query_members(query, limit, cache):
+        return [SimpleNamespace(id=777, display_name="Kymra", name="kritix8567", bot=False),
+                SimpleNamespace(id=778, display_name="kymra", name="kymra_2", bot=False)]
+
+    guild.query_members = query_members
+    ctx = ctx_for(world.bot, guild, OWNER, surface="shade")
+    result = await run("members.find", ctx, {"name": "kymra"})
+    assert result.ok and "several members" in result.data["note"]
+    single = await run("members.find", ctx, {"name": "kritix8567"})
+    assert "note" not in single.data

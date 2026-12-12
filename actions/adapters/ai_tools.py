@@ -231,13 +231,42 @@ def catalog(specs: Sequence[ActionSpec]) -> str:
     return "\n".join(lines)
 
 
+#: Who stopped an action, by reason code: the model says THIS cause, never
+#: another one ("Discord refused" only when Discord did). Anything not listed
+#: is one of Moddy's own rules (``moddy_rules``).
+_DECIDED_BY = {
+    "discord": ("discord_forbidden", "discord_not_found", "discord_error"),
+    "moddy_bug": ("internal",),
+    "moddy_timeout": ("timeout",),
+    "safety_check": ("judge_denied", "judge_unavailable", "rate_limited", "rate_unavailable",
+                     "foreign_param"),
+    "requester_permissions": ("member_perms", "hierarchy_member", "perms_not_held",
+                              "not_requester", "mention_member_perms", "self_approval",
+                              "approver_role", "target_self"),
+    "moddy_permissions": ("bot_perms", "hierarchy_bot", "role_unassignable",
+                          "mention_bot_perms", "config_bot_perms"),
+    "server_settings": ("module_inactive", "pin_own_disabled", "config_foreign_app"),
+    "your_call": ("invalid_params", "unknown_action", "not_loaded", "too_many_calls",
+                  "target_ambiguous", "target_unknown"),
+    "waiting_for_a_human": ("confirmation_requested", "approval_requested"),
+}
+_BY_REASON = {code: who for who, codes in _DECIDED_BY.items() for code in codes}
+
+
+def decided_by(reason_code: Optional[str]) -> str:
+    return _BY_REASON.get(reason_code or "", "moddy_rules")
+
+
 def result_payload(result: ActionResult, *, reserved: bool = False) -> Dict[str, Any]:
-    """What the model reads about a result (English, compact)."""
+    """What the model reads about a result (English, compact). A result that
+    is not ok always says who stopped it (``decided_by``) and why: the exact
+    reason, Discord's own answer or the bug's location (``data.error``)."""
     from utils.i18n import t
 
     payload: Dict[str, Any] = {"action": result.action_id, "status": result.status}
     if result.reason:
         payload["reason"] = result.reason_code
+        payload["decided_by"] = decided_by(result.reason_code)
         text = t(result.reason, locale=MODEL_LOCALE, **{
             k: (", ".join(v) if isinstance(v, (list, tuple)) else v)
             for k, v in result.reason_vars.items()})
@@ -253,8 +282,14 @@ def result_payload(result: ActionResult, *, reserved: bool = False) -> Dict[str,
 def _encode(payload: Dict[str, Any]) -> str:
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str)
     if len(text) > LONG_RESULTS.get(payload.get("action"), RESULT_MAX_CHARS):
-        text = json.dumps({"action": payload.get("action"), "status": payload.get("status"),
-                           "note": "result too long, truncated"}, separators=(",", ":"))
+        short = {k: payload[k] for k in ("action", "status", "reason", "decided_by",
+                                           "explanation") if k in payload}
+        error = (payload.get("data") or {}).get("error") if isinstance(
+            payload.get("data"), dict) else None
+        if error:
+            short["data"] = {"error": error}
+        short["note"] = "result too long, truncated"
+        text = json.dumps(short, ensure_ascii=False, separators=(",", ":"), default=str)
     return text
 
 
@@ -290,7 +325,9 @@ async def handle_calls(calls: Sequence[Any], ctx: ActionContext, *,
                 result = ActionResult.refused("too_many_calls")
                 result.action_id = action_id
             elif offered_set is not None and getattr(call, "name", "") not in offered_set:
-                result = ActionResult.refused("unknown_action")
+                # Not offered this turn: it may well exist (load it), or not at all.
+                exists = registry.get(action_id) is not None
+                result = ActionResult.refused("not_loaded" if exists else "unknown_action")
                 result.action_id = action_id
             else:
                 result = await runner.run(action_id, ctx, dict(call.arguments or {}))

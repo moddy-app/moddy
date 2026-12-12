@@ -458,7 +458,10 @@ async def test_discord_refusing_the_channel_is_failed_never_done():
     guild = Guild(ticket_member())
     result = await runner.run("tickets.open", both_surfaces(bot, guild)[1], {"category": "p1:c1"})
     assert result.status == "failed" and result.reason_code == "discord_forbidden"
-    assert result.done == {} and result.data == {}
+    assert result.done == {}
+    # Discord's own answer reaches the shade, word for word.
+    assert result.data == {"error": {"source": "discord", "http_status": 403,
+                                     "discord_code": None, "discord_message": "Missing Access"}}
 
 
 async def test_the_module_must_be_active_to_open_a_ticket():
