@@ -221,5 +221,9 @@ call it by name, mention it or reply to it, and it answers like a member would
   cases stand in for it until then).
 - A live evaluation run (no `recordings.json` yet) and the LLM judge.
 - Calibration of conversation durations from observation data.
-- Cost per turn measured on real turns (only an estimate from the catalogue
-  prices: about $0.0008 per turn at tier 1).
+- Cost per turn: **measured** on the test bot (75 replies, 24 h to 2026-12-12,
+  Claude Haiku 5.5 on Bedrock, catalogue prices): mean $0.00079, median
+  $0.00067 per reply; 10 200 input tokens on average, 4 900 of them read from
+  the prompt cache; 2.5 s of model time. Measured before the tool-list fixes of
+  that day (one list per channel, no spare tools), which aim at ~7 000 input
+  tokens and ~$0.0004 per reply once the cache holds — to re-measure.
