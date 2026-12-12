@@ -181,27 +181,32 @@ def main() -> None:
     args = ap.parse_args()
 
     print("Compte Datadog ÉTUDIANT (celui qui reçoit les données de Moddy).")
-    api_key = railway_api_key()
-    if api_key:
-        print("✓ clé API reprise du bot de test (Railway)")
-    else:
-        print("Clé API introuvable sur Railway : Organization Settings → API Keys.")
-        api_key = getpass.getpass("Clé API Datadog (saisie masquée) : ").strip()
+    print("Déjà créé l'embed sécurisé dans Datadog (Share → Secure embed) ? "
+          "Laisse la clé d'application vide et colle le Credential + la Base URL.")
     print(f"Clé d'application : https://app.{args.site}/organization-settings/application-keys")
-    keys = {"api": api_key,
-            "app": getpass.getpass("Clé d'application Datadog (saisie masquée) : ").strip()}
-    api_key = ""
-    check_keys(args.site, keys)
-    if not keys["api"] or not keys["app"]:
-        die("les deux clés sont nécessaires")
-
-    dashboard_id = find_dashboard(args.site, keys, args.dashboard)
-    print(f"✓ dashboard {dashboard_id}")
-    removed = remove_public_shares(args.site, keys, dashboard_id)
-    print(f"✓ {removed} lien(s) public(s) supprimé(s)")
-    url, credential = create_secure_embed(args.site, keys, dashboard_id)
-    keys.clear()
-    print("✓ embed sécurisé créé")
+    app_key = getpass.getpass("Clé d'application Datadog (saisie masquée, vide = embed déjà créé) : ").strip()
+    if not app_key:
+        credential = getpass.getpass("Credential de l'embed (saisie masquée) : ").strip()
+        url = input("Base URL de l'embed : ").strip()
+        if not credential or not url.startswith(f"https://p.{args.site.split('.', 1)[0]}."):
+            die("credential vide ou Base URL inattendue (https://p.us5.datadoghq.com/…)")
+        print("  (pense à supprimer l'ancien lien public dans Share → Public link → Unshare)")
+    else:
+        api_key = railway_api_key()
+        if api_key:
+            print("✓ clé API reprise du bot de test (Railway)")
+        else:
+            api_key = getpass.getpass("Clé API Datadog (saisie masquée) : ").strip()
+        keys = {"api": api_key, "app": app_key}
+        api_key = app_key = ""
+        check_keys(args.site, keys)
+        dashboard_id = find_dashboard(args.site, keys, args.dashboard)
+        print(f"✓ dashboard {dashboard_id}")
+        removed = remove_public_shares(args.site, keys, dashboard_id)
+        print(f"✓ {removed} lien(s) public(s) supprimé(s)")
+        url, credential = create_secure_embed(args.site, keys, dashboard_id)
+        keys.clear()
+        print("✓ embed sécurisé créé")
 
     if wrangler("whoami", check=False).returncode != 0:
         print("Connexion Cloudflare (navigateur)…")
