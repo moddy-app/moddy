@@ -8535,6 +8535,10 @@
       },
       "restore": {
         "description": "Recrear un rol eliminado con sus permisos, miembros y permisos de canales."
+      },
+      "find": {
+        "description": "Buscar roles por su nombre (o parte de él): su id, cuántos miembros lo tienen, si son gestionados o peligrosos. Úsalo antes de dar, quitar o editar un rol que el miembro nombró con palabras.",
+        "human": "{count} rol(es) encontrado(s)."
       }
     },
     "messages": {

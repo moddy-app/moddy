@@ -17,6 +17,7 @@ isolated judge (``HIGH``+) and the server's confirmation mode (P2-01).
 | ``roles.edit`` | HIGH (CRITICAL with a dangerous permission) | ``roles.revert_edit`` |
 | ``roles.delete`` | CRITICAL, always confirmed | ``roles.restore`` (permissions, members, overwrites) |
 | ``roles.assign`` / ``roles.remove`` | HIGH (CRITICAL for a dangerous role) | each other |
+| ``roles.find`` | READ (shade only: a role named in words → its id) | — |
 | ``messages.pin`` / ``messages.unpin`` | LOW | each other |
 | ``messages.announce`` | MEDIUM (HIGH with a mass mention) | — (a ping cannot be taken back) |
 
@@ -88,6 +89,9 @@ CHANNEL_KEYWORDS = ("salon", "channel", "canal", "kanal", "catégorie", "categor
 SLOWMODE_KEYWORDS = ("slowmode", "slow mode", "slow-mode", "mode lent", "modo lento",
                      "langsam", "cooldown", "délai entre", "delai entre")
 ROLE_KEYWORDS = ("rôle", "role", "rol ", "rolle", "função", "cargo")
+#: Giving / taking a role: the verbs alone ("attribue-le à moi") say it.
+ASSIGN_KEYWORDS = ("attribu", "assign", "asigna", "atribu", "zuweis", "vergib", "vergeb")
+UNASSIGN_KEYWORDS = ("retire", "unassign", "quita", "entzieh")
 PERM_KEYWORDS = ("permission", "permiso", "permissão", "berechtigung", "privé", "private",
                  "accès", "access", "acceso", "acesso", "zugriff")
 PIN_KEYWORDS = ("épingl", "epingl", "pin", "anclar", "fijar", "fixar", "anheft")
@@ -111,6 +115,7 @@ CreateRoleParams = _params("CreateRoleParams")
 EditRoleParams = _params("EditRoleParams")
 RoleParams = _params("RoleParams")
 MemberRoleParams = _params("MemberRoleParams")
+FindRoleParams = _params("FindRoleParams")
 PinParams = _params("PinParams")
 AnnounceParams = _params("AnnounceParams")
 
@@ -192,12 +197,19 @@ action("roles.delete", params=RoleParams, risk=Risk.CRITICAL, always_confirm=Tru
         targets=("role_id",), undo="roles.restore", **_ROLE)(_lazy("delete_role"))
 action("roles.restore", params=UndoParams, risk=Risk.HIGH, surfaces=UNDO_SURFACES,
         timeout_s=150.0, **_ROLE)(_lazy("restore_role"))
+# READ: role names and ids are what every member sees in the member list. The
+# shade needs an id to give / edit / remove a role the member named in words.
+action("roles.find", params=FindRoleParams, risk=Risk.READ, surfaces=("shade",),
+        module=None, keywords=ROLE_KEYWORDS + ASSIGN_KEYWORDS + UNASSIGN_KEYWORDS
+        )(_lazy("find_roles"))
 action("roles.assign", params=MemberRoleParams, risk=Risk.HIGH, risk_for=_lazy_risk("_dangerous_role"),
         member_perms=("manage_roles",), bot_perms=("manage_roles",), scope="guild",
-        targets=("member_id", "role_id"), undo="roles.remove", undo_params="same", **_ROLE)(_lazy("assign_role"))
+        targets=("member_id", "role_id"), undo="roles.remove", undo_params="same",
+        module=None, keywords=ROLE_KEYWORDS + ASSIGN_KEYWORDS)(_lazy("assign_role"))
 action("roles.remove", params=MemberRoleParams, risk=Risk.HIGH, risk_for=_lazy_risk("_dangerous_role"),
         member_perms=("manage_roles",), bot_perms=("manage_roles",), scope="guild",
-        targets=("member_id", "role_id"), undo="roles.assign", undo_params="same", **_ROLE)(_lazy("remove_role"))
+        targets=("member_id", "role_id"), undo="roles.assign", undo_params="same",
+        module=None, keywords=ROLE_KEYWORDS + UNASSIGN_KEYWORDS)(_lazy("remove_role"))
 action("messages.pin", params=PinParams, risk=Risk.LOW, undo="messages.unpin", **_PIN)(_lazy("pin_message"))
 action("messages.unpin", params=PinParams, risk=Risk.LOW, undo="messages.pin", **_PIN)(_lazy("unpin_message"))
 action("messages.announce", params=AnnounceParams, risk=Risk.MEDIUM, risk_for=_lazy_risk("_mass_risk"),

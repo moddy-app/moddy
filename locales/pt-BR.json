@@ -8535,6 +8535,10 @@
       },
       "restore": {
         "description": "Recriar um cargo excluído com permissões, membros e permissões de canais."
+      },
+      "find": {
+        "description": "Encontrar cargos pelo nome (ou parte dele): o id, quantos membros têm o cargo, se são gerenciados ou perigosos. Use antes de dar, remover ou editar um cargo que o membro citou por nome.",
+        "human": "{count} cargo(s) encontrado(s)."
       }
     },
     "messages": {

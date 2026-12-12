@@ -876,7 +876,8 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
                                  chunks=list(bundle.chunks) + current, read_only=read_only,
                                  request_text=request_text, turn_id=turn_id, language=language,
                                  ring=ring, state=tooling_state,
-                                 initiative=initiative is not None)
+                                 initiative=initiative is not None,
+                                 tool_context=_tool_context(conversation, perceived, ring))
         tooling_state.record_attempt = _attempt_once
         turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
@@ -1100,7 +1101,8 @@ class _Tooling:
 
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
-              turn_id, language, ring, state, initiative: bool = False) -> "_Tooling":
+              turn_id, language, ring, state, initiative: bool = False,
+              tool_context: str = "") -> "_Tooling":
         from actions.adapters import ai_tools
         from actions.spec import ActionContext, Actor
 
@@ -1127,7 +1129,8 @@ class _Tooling:
             on_pending=delegation.make_poster(bot, locale=state.locale,
                                               request_message_id=perceived.message_id),
             trace=lambda name: telemetry.get().span("task", name))
-        tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text)
+        tools = [] if guild is None else ai_tools.tools_for(ctx, message=request_text,
+                                                            context=tool_context)
         if state.restricted:   # P2-16: a guardrail is down — no search, no memory write
             hidden = {ai_tools.tool_name(a) for a in RESTRICTED_ACTIONS}
             tools = [t for t in tools if t.name not in hidden]
@@ -1204,6 +1207,29 @@ def _initiative_tools(tools: list) -> list:
     allowed = {ai_tools.tool_name(spec.id) for spec in registry.all_specs()
                if not spec.writes or spec.id in INITIATIVE_WRITES}
     return [t for t in tools if t.name in allowed]
+
+
+#: Recent entries of the conversation that help pick the turn's tools.
+TOOL_CONTEXT_REQUESTER = 3
+TOOL_CONTEXT_SHADE = 2
+
+
+def _tool_context(conversation, perceived, ring) -> str:
+    """The words around the request that say what it is about: the message it
+    replies to, the requester's last messages and the shade's last ones.
+    Only used to choose which tools to offer (never a permission)."""
+    parts = []
+    replied = _replied_text(ring, perceived)
+    if replied:
+        parts.append(replied)
+    entries = list(getattr(conversation, "transcript", None) or [])
+    mine = [e for e in entries if getattr(e, "kind", None) == "member"
+            and getattr(e, "author_id", None) == perceived.author_id
+            and getattr(e, "message_id", None) != perceived.message_id]
+    shade = [e for e in entries if getattr(e, "kind", None) == "shade"]
+    for entry in mine[-TOOL_CONTEXT_REQUESTER:] + shade[-TOOL_CONTEXT_SHADE:]:
+        parts.append(getattr(entry, "text", "") or "")
+    return " ".join(p for p in parts if p)[-2000:]
 
 
 def _replied_text(ring, perceived) -> Optional[str]:

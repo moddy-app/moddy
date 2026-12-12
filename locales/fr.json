@@ -8620,6 +8620,10 @@
       },
       "restore": {
         "description": "Recréer un rôle supprimé avec ses permissions, ses membres et ses permissions de salons."
+      },
+      "find": {
+        "description": "Trouver des rôles par leur nom (ou une partie) : leur id, combien de membres les ont, s'ils sont gérés ou dangereux. À utiliser avant de donner, retirer ou modifier un rôle que le membre a nommé en toutes lettres.",
+        "human": "{count} rôle(s) trouvé(s)."
       }
     },
     "messages": {

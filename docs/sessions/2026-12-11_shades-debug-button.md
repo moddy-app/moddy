@@ -42,3 +42,17 @@ Changed: `shades/render.py`, `services/shades_service.py`, `cogs/shades.py`,
   `TURN_OUTCOMES`, so those turns are never stored in `shade_turns` (insert
   refused, logged). The Debug file still has the decision for them.
 - No card when Redis is down (`no_redis`): nothing can be stored.
+
+## Follow-up (2026-12-12): "attribue-le à moi" answered "I cannot"
+Found with the Debug button (turn 68): the tools were chosen from the current
+message only ("attribue le à moi" has no "rôle"), so `roles.assign` was not
+offered and the slots were filled with adaptive_slowmode / ai_detector; and
+even offered, the model had no way to get the role's id.
+- `select_relevant(..., context=)`: request hits ×2, context hits ×1; the
+  context is the replied message + the requester's last 3 + the shade's last 2
+  conversation messages (`_tool_context`; other members' words never count).
+- Verbs for `roles.assign` (attribu, assign, asigna, atribu, zuweis, vergib)
+  and `roles.remove` (retire, unassign, quita, entzieh).
+- New READ action `roles.find` (shade only): role name → id, members,
+  managed, dangerous. `roles.assign` description points to it.
+- Tests: `tests/shades/test_tool_selection_context.py`.

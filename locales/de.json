@@ -8535,6 +8535,10 @@
       },
       "restore": {
         "description": "Eine gelöschte Rolle mit Berechtigungen, Mitgliedern und Kanalrechten neu erstellen."
+      },
+      "find": {
+        "description": "Rollen nach Namen (oder einem Teil davon) finden: ihre ID, wie viele Mitglieder sie haben, ob sie verwaltet oder gefährlich sind. Vor dem Vergeben, Entfernen oder Bearbeiten einer Rolle verwenden, die das Mitglied mit Namen genannt hat.",
+        "human": "{count} Rolle(n) gefunden."
       }
     },
     "messages": {

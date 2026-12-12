@@ -111,13 +111,16 @@ def to_tool(spec: ActionSpec):
     return ToolSpec(name=tool_name(spec.id), description=describe(spec), parameters=schema_of(spec))
 
 
-def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS) -> list:
-    """The tools this requester may call here (already filtered, §8.4 d)."""
+def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS,
+              context: str = "") -> list:
+    """The tools this requester may call here (already filtered, §8.4 d);
+    ``context`` (recent words of the conversation) only helps pick them."""
     try:
         specs = registry.available_for(ctx, max_risk=policy.max_risk_for(ctx.actor.group))
         extra = [s for s in specs if s.id in EXTRA_TOOLS]
         specs = [s for s in specs if s.id not in EXTRA_TOOLS]
-        return [to_tool(s) for s in registry.select_relevant(specs, message, k) + extra]
+        return [to_tool(s) for s in registry.select_relevant(specs, message, k, context)
+                + extra]
     except Exception:  # noqa: BLE001 - no tools is a safe answer
         logger.exception("Could not build the tools of a turn")
         return []

@@ -8608,7 +8608,7 @@
         "description": "Delete one role. Always confirmed; an undo recreates it with a new id."
       },
       "assign": {
-        "description": "Give a role to a member."
+        "description": "Give a role to a member. Needs the role's id: if the member named the role in words, find it with roles__find first; \"me\" / \"moi\" is the requester."
       },
       "remove": {
         "description": "Take a role away from a member."
@@ -8621,6 +8621,10 @@
       },
       "restore": {
         "description": "Recreate a deleted role with its permissions, members and channel overwrites."
+      },
+      "find": {
+        "description": "Find roles by name (or part of it): their id, how many members have them, whether they are managed or dangerous. Use it before giving, removing or editing a role the member named in words.",
+        "human": "{count} role(s) found."
       }
     },
     "messages": {

@@ -25,6 +25,7 @@ from services.server_actions import (
 )
 from services.server_action_params import (
     AnnounceParams, ChannelParams, CreateChannelParams, CreateRoleParams, EditChannelParams,
+    FindRoleParams,
     EditRoleParams, MemberRoleParams, PinParams, RoleParams, SetPermissionsParams,
 )
 
@@ -581,6 +582,33 @@ def _dangerous_role(ctx: ActionContext, p) -> Risk:
 
 def _dangerous_grant(ctx: ActionContext, p) -> Risk:
     return Risk.CRITICAL if set(p.permissions_add) & DANGEROUS_PERMISSIONS else Risk.HIGH
+
+
+#: Roles listed by roles.find (exact matches first).
+FIND_ROLES_MAX = 10
+
+
+async def find_roles(ctx: ActionContext, p: FindRoleParams) -> ActionResult:
+    """Roles whose name contains ``p.name``: id, name, members, whether it is
+    managed (bot / boost / integration: cannot be given) or dangerous."""
+    needle = p.name.strip().lstrip("@").casefold()
+    guild_id = getattr(ctx.guild, "id", None)
+    found = []
+    for role in getattr(ctx.guild, "roles", None) or []:
+        if role.id == guild_id:
+            continue   # @everyone
+        name = str(getattr(role, "name", ""))
+        if needle and needle in name.casefold():
+            found.append(role)
+    found.sort(key=lambda r: (str(r.name).casefold() != needle, -int(getattr(r, "position", 0))))
+    perms = lambda r: getattr(r, "permissions", None)  # noqa: E731
+    roles = [{"id": r.id, "name": r.name, "members": len(getattr(r, "members", []) or []),
+              "managed": bool(getattr(r, "managed", False)),
+              "dangerous": any(getattr(perms(r), n, False) for n in DANGEROUS_PERMISSIONS)}
+             for r in found[:FIND_ROLES_MAX]]
+    return ActionResult("ok", data={"roles": roles, "more": max(0, len(found) - FIND_ROLES_MAX)},
+                        human_key="actions.roles.find.human",
+                        human_vars={"count": len(found)})
 
 
 async def create_role(ctx: ActionContext, p: CreateRoleParams) -> ActionResult:

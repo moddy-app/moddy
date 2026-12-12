@@ -159,9 +159,13 @@ def available_for(ctx: ActionContext, *, max_risk: Risk) -> List[ActionSpec]:
     return out
 
 
-def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[ActionSpec]:
+def select_relevant(specs: Sequence[ActionSpec], message: str, k: int,
+                    context: str = "") -> List[ActionSpec]:
     """At most ``k`` actions (§14.2): the ``always_offer`` ones, then the ones
-    whose keywords appear in ``message``, then the rest. Order is otherwise kept.
+    whose keywords appear in ``message`` (twice the weight) or in ``context``
+    (the requester's recent words and what the shade just said: "attribue-le
+    à moi" right after "role created" is about a role), then the rest. Order is
+    otherwise kept.
 
     Keywords now, embeddings later. ``always_offer`` keeps the shade's core
     actions (react, block) in reach however many module actions exist (P2-02).
@@ -169,9 +173,11 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int) -> List[A
     if len(specs) <= k:
         return list(specs)
     text = (message or "").casefold()
+    around = (context or "").casefold()
 
     def hits(spec: ActionSpec) -> int:
-        return sum(1 for word in spec.keywords if word.casefold() in text)
+        words = [w.casefold() for w in spec.keywords]
+        return 2 * sum(1 for w in words if w in text) + sum(1 for w in words if w in around)
 
     # Within the same number of hits, one action per family first (the part
     # before the dot): a single word must not let one module fill the slots
