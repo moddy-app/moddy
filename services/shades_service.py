@@ -30,6 +30,7 @@ Gate refusals are not turns: they are logged at debug and not stored.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import contextvars
 import dataclasses
 import logging
@@ -1201,6 +1202,11 @@ class _Tooling:
         asks_nothing = not initiative and bare.is_bare(request_text, _names_here(bot, guild))
         if asks_nothing:
             tools = []
+        # The tool list opens the provider's cached prefix: its fingerprint in
+        # the logs tells a cache miss caused by a different list from another.
+        logger.info("Shades turn %s tools %s (%d)", turn_id, hashlib.sha1(
+            "|".join(t.name for t in tools).encode()).hexdigest()[:10] if tools else "none",
+            len(tools))
         # tools.search (the shade looks for a tool it was not offered) finds
         # only what this turn could have offered: same filters as above.
         initiative_writes = set(INITIATIVE_WRITES)

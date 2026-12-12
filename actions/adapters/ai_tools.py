@@ -122,10 +122,13 @@ def to_tool(spec: ActionSpec):
 
 # The tool list is the start of the prompt the provider caches: one tool more
 # or less and the whole cached prefix (tools + system, ~6 000 tokens) is billed
-# again at full price. Between two turns of the same requester in the same
-# channel, the previous list is kept as long as it still holds every tool the
-# new words point to (the only tools that differ are "spare" ones nothing
-# asked for). Process memory, bounded, short-lived.
+# again at full price. Between two turns in the same channel (whoever asks:
+# several members talk to the shade there), the previous list is kept as long
+# as this requester may use every tool of it and it holds every tool the new
+# message itself points to — the only tools that differ are "spare" ones
+# nothing asked for. The conversation's recent words still rank a fresh list
+# but never force a change (the shade's own replies vary every turn). Process
+# memory, bounded, short-lived.
 STICKY_TTL_S = 600.0
 STICKY_MAX = 2048
 _STICKY: "OrderedDict[tuple, tuple]" = OrderedDict()
@@ -134,14 +137,13 @@ _STICKY: "OrderedDict[tuple, tuple]" = OrderedDict()
 def _sticky_key(ctx: ActionContext) -> Optional[tuple]:
     guild = getattr(getattr(ctx, "guild", None), "id", None)
     channel = getattr(getattr(ctx, "channel", None), "id", None)
-    user = getattr(getattr(ctx, "actor", None), "id", None)
     if guild is None or channel is None:
         return None
-    return guild, channel, user
+    return guild, channel
 
 
-def _pointed(specs: Sequence[ActionSpec], message: str, context: str) -> set:
-    text = f"{message or ''} {context or ''}".casefold()
+def _pointed(specs: Sequence[ActionSpec], message: str) -> set:
+    text = (message or "").casefold()
     return {s.id for s in specs
             if s.always_offer or any(w.casefold() in text for w in s.keywords)}
 
@@ -157,7 +159,7 @@ def _stable_pick(ctx: ActionContext, specs: Sequence[ActionSpec], message: str, 
     entry = _STICKY.get(key)
     if entry is not None and entry[0] > now:
         previous = [by_id[i] for i in entry[1] if i in by_id]
-        wanted = _pointed(specs, message, context) & {s.id for s in picked}
+        wanted = _pointed(specs, message) & {s.id for s in picked}
         if len(previous) == len(entry[1]) == len(picked) and wanted <= set(entry[1]):
             picked = previous
     _STICKY[key] = (now + STICKY_TTL_S, tuple(s.id for s in picked))

@@ -198,9 +198,27 @@ def test_a_new_relevant_tool_replaces_the_list():
     assert any(i.startswith("roles.") for i in after)
 
 
-def test_lists_are_per_requester_and_channel():
+def test_the_list_is_shared_in_a_channel_and_kept_by_another_channel():
     from actions.adapters import ai_tools
     ai_tools._STICKY.clear()
     roles = _pick(_Ctx(user=1), "crée un rôle testeur")
-    assert _pick(_Ctx(user=2), "merci") != roles
+    assert _pick(_Ctx(user=2), "merci") == roles          # same channel, another member
     assert _pick(_Ctx(channel=6, user=1), "merci") != roles
+
+
+def test_the_shades_own_words_never_force_a_new_list():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    ctx = _Ctx()
+    first = _pick(ctx, "salut")
+    assert _pick(ctx, "ok cool", context="j'ai épinglé le message et créé le salon") == first
+
+
+def test_a_tool_this_member_may_not_use_drops_the_kept_list():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    specs = [s for s in registry.all_specs() if s.id not in ai_tools.EXTRA_TOOLS]
+    first = ai_tools._stable_pick(_Ctx(user=1), specs, "crée un rôle testeur", 8, "")
+    fewer = [s for s in specs if s.id != first[-1].id]
+    again = ai_tools._stable_pick(_Ctx(user=2), fewer, "merci", 8, "")
+    assert first[-1].id not in {s.id for s in again}

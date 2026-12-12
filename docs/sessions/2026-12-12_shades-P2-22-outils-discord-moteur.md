@@ -191,6 +191,12 @@ ne lisait rien en cache. Rien de ce qui suit ne change les réponses.
   tant qu'elle contient tous les outils que les nouveaux mots désignent ; sinon
   nouvelle liste. Les outils utiles sont toujours proposés, seuls les outils
   de remplissage restent les mêmes.
+  Premier essai trop étroit (13:57-14:00 UTC, encore 0 en cache) : la liste
+  était gardée par membre et les mots récents de la conversation (dont les
+  réponses de la shade, différentes à chaque tour) suffisaient à la changer.
+  Maintenant : une liste par salon (si ce membre a droit à tous ses outils),
+  et seul le message lui-même peut forcer une nouvelle liste. Chaque tour
+  écrit l'empreinte de sa liste dans les logs (`Shades turn … tools <hash>`).
 - À savoir pour le tableau : `moddy.shades.llm.tokens.input` compte aussi les
   tokens lus en cache (facturés ~10 fois moins). Le coût réel est la courbe
   « Cost ».
