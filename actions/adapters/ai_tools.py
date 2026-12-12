@@ -151,6 +151,12 @@ def _pointed(specs: Sequence[ActionSpec], message: str) -> set:
 def _stable_pick(ctx: ActionContext, specs: Sequence[ActionSpec], message: str, k: int,
                  context: str) -> List[ActionSpec]:
     picked = registry.select_relevant(specs, message, k, context)
+    if len(specs) > k and (message or "").strip():
+        # Only what the words point to (plus the always-offered ones): a "spare"
+        # tool nothing asked for is ~250 tokens of schema paid on every turn,
+        # and tools.search still finds any other one when it is needed.
+        pointed = _pointed(specs, f"{message or ''} {context or ''}")
+        picked = [s for s in picked if s.id in pointed]
     key = _sticky_key(ctx)
     if key is None or len(specs) <= k:
         return picked
@@ -160,7 +166,7 @@ def _stable_pick(ctx: ActionContext, specs: Sequence[ActionSpec], message: str, 
     if entry is not None and entry[0] > now:
         previous = [by_id[i] for i in entry[1] if i in by_id]
         wanted = _pointed(specs, message) & {s.id for s in picked}
-        if len(previous) == len(entry[1]) == len(picked) and wanted <= set(entry[1]):
+        if len(previous) == len(entry[1]) and wanted <= set(entry[1]):
             picked = previous
     _STICKY[key] = (now + STICKY_TTL_S, tuple(s.id for s in picked))
     _STICKY.move_to_end(key)

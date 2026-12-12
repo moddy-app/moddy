@@ -222,3 +222,11 @@ def test_a_tool_this_member_may_not_use_drops_the_kept_list():
     fewer = [s for s in specs if s.id != first[-1].id]
     again = ai_tools._stable_pick(_Ctx(user=2), fewer, "merci", 8, "")
     assert first[-1].id not in {s.id for s in again}
+
+
+def test_a_chat_message_gets_no_spare_tool():
+    from actions.adapters import ai_tools
+    ai_tools._STICKY.clear()
+    picked = _pick(_Ctx(), "tu vas bien aujourd'hui ?")
+    always = {s.id for s in registry.all_specs() if s.always_offer}
+    assert set(picked) == always

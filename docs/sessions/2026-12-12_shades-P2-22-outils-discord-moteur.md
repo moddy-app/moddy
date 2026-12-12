@@ -197,6 +197,14 @@ ne lisait rien en cache. Rien de ce qui suit ne change les réponses.
   Maintenant : une liste par salon (si ce membre a droit à tous ses outils),
   et seul le message lui-même peut forcer une nouvelle liste. Chaque tour
   écrit l'empreinte de sa liste dans les logs (`Shades turn … tools <hash>`).
+- **Moins de tokens par tour** : sur un message qui ne demande rien de précis,
+  les 6 places libres de la liste étaient remplies par les premiers outils
+  déclarés (`adaptive_slowmode.*`, `ai_detector.configure`…), ~1 500 tokens de
+  schémas payés à chaque tour pour rien. Maintenant un message non vide ne reçoit
+  que les outils que ses mots (ou ceux de la conversation) désignent, plus les
+  outils toujours proposés et `tools.search` / `skills.read` ; `tools.search`
+  trouve n'importe quel autre outil quand il le faut. Un message vide (réveil
+  programmé, initiative) garde l'ancien choix.
 - À savoir pour le tableau : `moddy.shades.llm.tokens.input` compte aussi les
   tokens lus en cache (facturés ~10 fois moins). Le coût réel est la courbe
   « Cost ».
