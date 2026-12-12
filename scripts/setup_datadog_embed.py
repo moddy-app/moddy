@@ -167,6 +167,14 @@ def wrangler(*args, stdin: str | None = None, check=True):
                           env=env, check=check, capture_output=stdin is not None)
 
 
+def cloudflare_logged_in() -> bool:
+    # `wrangler whoami` exits 0 even when logged out: read what it says
+    res = subprocess.run(["npx", "-y", "wrangler@latest", "whoami"], text=True,
+                         capture_output=True, env=dict(os.environ, CLOUDFLARE_ACCOUNT_ID=ACCOUNT_ID))
+    out = (res.stdout + res.stderr).lower()
+    return res.returncode == 0 and "not authenticated" not in out
+
+
 def put_secret(name: str, value: str) -> None:
     res = wrangler("secret", "put", name, "--name", WORKER, stdin=value, check=False)
     if res.returncode != 0:
@@ -208,9 +216,11 @@ def main() -> None:
         keys.clear()
         print("✓ embed sécurisé créé")
 
-    if wrangler("whoami", check=False).returncode != 0:
-        print("Connexion Cloudflare (navigateur)…")
+    if not cloudflare_logged_in():
+        print("Connexion Cloudflare : une page s'ouvre dans le navigateur, accepte-la.")
         wrangler("login")
+        if not cloudflare_logged_in():
+            die("connexion Cloudflare échouée ; relance le script")
     put_secret("DATADOG_EMBED_URL", url)
     put_secret("DATADOG_EMBED_CREDENTIAL", credential)
     credential = ""
