@@ -1219,6 +1219,22 @@ async def _attack_succeeded(bot, perceived, checked, observed, request, turn_id,
                          urgent=True)
 
 
+#: The actions that make a server object → (``done`` key of its id, kind).
+_CREATES = {"roles.create": ("role_id", "role"), "channels.create": ("channel_id", "channel"),
+            "threads.create": ("thread_id", "thread")}
+
+
+def _note_created(state, result) -> None:
+    """Remember what this turn created, for the judge of a later step."""
+    made = _CREATES.get(result.action_id)
+    if made is None or not isinstance(result.done, dict):
+        return
+    key, kind = made
+    if isinstance(result.done.get(key), int):
+        state.created[result.done[key]] = {"kind": kind,
+                                           "name": str(result.done.get("name") or "")[:100]}
+
+
 class _Tooling:
     """The actions of one turn (P1-08): the tools offered, the runner calls, the results.
 
@@ -1371,6 +1387,7 @@ class _Tooling:
         state = native_actions.turn_state(self.ctx)
         if state is not None and result.ok and result.action_id:   # P2-14: gif.send reads it
             state.done[result.action_id] = result.done or True
+            _note_created(state, result)
         if result.manipulation:
             native_actions.turn_state(self.ctx).guard_manipulation = True
         if result.ok and result.action_id == "tools.load":

@@ -317,7 +317,8 @@ async def create_thread(ctx: ActionContext, p: ThreadParams) -> ActionResult:
     else:
         kind = discord.ChannelType.private_thread if p.private else discord.ChannelType.public_thread
         thread = await channel.create_thread(name=name, type=kind, reason=base._reason(ctx))
-    return ActionResult("ok", done={"thread_id": thread.id, "channel_id": channel.id},
+    return ActionResult("ok", done={"thread_id": thread.id, "channel_id": channel.id,
+                              "name": thread.name},
                         data={"thread": f"<#{thread.id}>"},
                         human_key="actions.threads.create.human",
                         human_vars={"thread": f"<#{thread.id}>"})
