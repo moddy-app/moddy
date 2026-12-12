@@ -121,6 +121,12 @@ call it by name, mention it or reply to it, and it answers like a member would
   `DD_API_KEY`, `DD_SITE=us5.datadoghq.com`, `DD_APM_TRACING_ENABLED=false`). The
   team dashboard is at https://datadog.moddy.app (Discord login). Metadata only, except on the servers listed in
   `SHADES_TELEMETRY_CONTENT_GUILD_IDS`, and never for a member who opted out.
+  The same exporter also derives `moddy.shades.*` **metrics** from every trace
+  (`shades/telemetry_metrics.py`: turns by outcome, LLM calls / tokens / cost by
+  role and model, errors, actions, judge verdicts, step latencies; sampling
+  does not thin them; `SHADES_TELEMETRY_METRICS=0` turns them off). The team
+  dashboard is built on them (`docs/infra/datadog/shades-dashboard.json`),
+  because a shared Datadog dashboard does not show LLM Observability spans.
 - **Counters**: `shades.*` in `bot.stats` ([STATS.md](../infra/STATS.md)).
 - **Technical errors**: the `shades_errors` webhook channel
   (`LOG_WEBHOOK_SHADES_ERRORS`, else `LOG_WEBHOOK_DEFAULT`;

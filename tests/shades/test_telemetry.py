@@ -44,6 +44,10 @@ def switches(monkeypatch):
     monkeypatch.setattr(gate, "default_settings",
                         lambda: gate.GateSettings(channel_per_min=100, guild_per_min=100))
     privacy._memory.clear()
+    # The Datadog metrics sender (shades/telemetry_metrics.py) never reaches
+    # the network from a test.
+    from shades import telemetry_metrics
+    monkeypatch.setattr(telemetry_metrics, "_urllib_post", lambda url, body, headers: 202)
     previous = telemetry.telemetry
     yield
     telemetry.telemetry = previous

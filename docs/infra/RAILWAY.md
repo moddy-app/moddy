@@ -373,6 +373,10 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   (Cloudflare Access, connexion Discord ; le Worker `moddy-datadog-gate`
   redirige vers le lien public du tableau, gardé en secret
   `DATADOG_DASHBOARD_URL`).
+- `SHADES_TELEMETRY_METRICS` (défaut `1`) : avec `SHADES_TELEMETRY=datadog` et
+  `DD_API_KEY`, le bot envoie aussi les métriques `moddy.shades.*` tirées de
+  chaque trace (`shades/telemetry_metrics.py`, un POST par lot, hors du chemin
+  critique) ; c'est sur elles que repose le tableau partagé. `0` les coupe.
 - `SHADES_TELEMETRY_SAMPLE_RATE` (0..1, défaut `1`) : part des tours exportés ;
   une fraction en production.
 - `SHADES_TELEMETRY_CONTENT_GUILD_IDS` (identifiants séparés par des virgules) :

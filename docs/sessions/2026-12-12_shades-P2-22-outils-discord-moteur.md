@@ -125,3 +125,30 @@ session** :
   Correctif : `shades/brain._generate` retient la liste d'outils sous laquelle chaque pensée est née et retire du rejeu celles d'une liste différente (le conseil de l'erreur elle-même). Test : `test_thought_dropped_when_tools_search_adds_a_tool`.
 - **Datadog** : la clé du bot de test est valide sur US5 et l'intake LLM Obs répond 202, mais l'org ne garde rien (aucune métrique `ml_obs.*`, les API de lecture logs / APM / LLM Obs répondent « No valid indexes specified »). À activer côté org (LLM Observability), rien à changer dans le code. La `DD_API_KEY` de production est refusée par US5 (403).
 - Connu, hors session : `test_suspicion.py::test_the_shade_is_told_why_and_until_when` est instable (environ 1 run sur 3).
+
+## Métriques Datadog et tableau partagé (même jour, plus tard)
+
+- **« gpt-4.1-mini sans raison »** : les 19 appels `gpt-4.1-mini` du bot de test
+  datent tous du 2026-12-11 entre 18:41 et 18:44 UTC. C'était le modèle des
+  paliers 1-2 du rôle `turn` dans l'ancien catalogue (OpenAI), avant le passage à
+  Bedrock (13f0ac8, puis dc3fedd, tout en Haiku 5.5). Ce n'est pas un repli :
+  aucun rôle n'a de `fallback`, il n'y a pas de surcharge Redis
+  (`gateway:llm:catalog` absente), et depuis aucun appel IA n'est allé chez
+  OpenAI, sauf la modération et les embeddings (table `api_calls`).
+- **Tableau vide sur datadog.moddy.app** : les widgets lisaient la source
+  `llm_observability` (avec `indexes: ["*"]`, retiré) depuis un lien partagé.
+  Ajout de `shades/telemetry_metrics.py` : chaque trace exportée devient des
+  métriques `moddy.shades.*` (comptes + distributions, métadonnées seulement,
+  tous les tours même échantillonnés), envoyées par l'exportateur
+  (`/api/v2/series` et `/api/v1/distribution_points`, `urllib`, jamais
+  d'exception). Le tableau `docs/infra/datadog/shades-dashboard.json` est
+  réécrit sur ces métriques (16 widgets, variable `env`). Tests :
+  `tests/shades/test_telemetry_metrics.py` ; les tests de télémétrie existants
+  ne touchent plus le réseau.
+- **À vérifier** : la connexion Datadog MCP de cette session voit une
+  organisation US5 vide (un seul tableau, aucune donnée, aucune métrique
+  `moddy.*` alors que l'envoi a reçu 202 avec la clé du bot). Le tableau
+  `3p2-tm9-iu8` (et donc le lien de datadog.moddy.app) est très probablement
+  dans une autre organisation que celle où le bot envoie. Il faut créer le
+  tableau dans la bonne organisation et changer le secret `DATADOG_DASHBOARD_URL`
+  du Worker `moddy-datadog-gate`.

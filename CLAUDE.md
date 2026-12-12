@@ -284,6 +284,7 @@ moddy/
 │   │                          #   setup.sheet / setup.mood, settings coverage gate)
 │   ├── telemetry.py           #   One trace per turn (spans), no-op by default, bounded queue, background export
 │   ├── telemetry_datadog.py   #   Optional Datadog LLM Observability exporter (lazy ddtrace, SHADES_TELEMETRY=datadog)
+│   ├── telemetry_metrics.py   #   moddy.shades.* Datadog metrics derived from each trace (shared dashboard), SHADES_TELEMETRY_METRICS
 │   ├── metrics.py             #   shades.* counters (bot.stats) + the gateway on_llm_call hook
 │   ├── errors.py              #   shades_errors tech-log channel (crash, loop, provider failures; deduplicated)
 │   ├── wake.py                #   Wake detection (mention > reply > name; strong / ambiguous; kind "trigger" P2-11)

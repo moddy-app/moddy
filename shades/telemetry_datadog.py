@@ -1,10 +1,13 @@
 """Datadog LLM Observability exporter for Shades telemetry (P1-09, PLAN §15.1).
 
 Optional. Only imported when ``SHADES_TELEMETRY=datadog``; ``ddtrace`` is
-imported lazily here and nowhere else. **``ddtrace`` is not in
-``requirements.txt``**: adding it waits for a RAM measurement and Jules'
-approval (PLAN §15.1, price not verified). Without it, :func:`from_env` raises
-and :func:`shades.telemetry.configure` falls back to no export.
+imported lazily here and nowhere else (``ddtrace`` 4.17.2 is in
+``requirements.txt``). Without it, :func:`from_env` raises and
+:func:`shades.telemetry.configure` falls back to no export.
+
+It also sends ``moddy.shades.*`` metrics derived from every trace
+(:mod:`shades.telemetry_metrics`; ``SHADES_TELEMETRY_METRICS=0`` = off): a
+shared Datadog dashboard shows metrics, not LLM Observability spans.
 
 Configuration (Datadog's own variables, read by ``LLMObs.enable``):
 
@@ -63,10 +66,12 @@ class DatadogExporter:
     accepts_content = True
 
     def __init__(self, llmobs: Any, *, sample_rate: float = 1.0,
-                 always_guild_ids: frozenset = frozenset()):
+                 always_guild_ids: frozenset = frozenset(), metrics: Any = None):
         self.llmobs = llmobs
         self.sample_rate = sample_rate
         self.always_guild_ids = always_guild_ids
+        #: shades.telemetry_metrics.MetricsSender, or None (SHADES_TELEMETRY_METRICS=0).
+        self.metrics = metrics
         self.skipped = 0
 
     @classmethod
@@ -92,12 +97,27 @@ class DatadogExporter:
             rate = 1.0
         from shades.telemetry import _guild_ids
 
+        metrics = None
+        if env.get("DD_API_KEY") and (env.get("SHADES_TELEMETRY_METRICS", "1").strip().lower()
+                                      not in ("0", "false", "no", "off")):
+            from shades.telemetry_metrics import MetricsSender
+
+            metrics = MetricsSender(env["DD_API_KEY"], env.get("DD_SITE") or "datadoghq.com",
+                                    env=env.get("DD_ENV") or DEFAULT_ENV,
+                                    service=env.get("DD_SERVICE") or DEFAULT_SERVICE)
         return cls(llmobs, sample_rate=max(0.0, min(1.0, rate)), always_guild_ids=frozenset(
-            _guild_ids(env.get("SHADES_TELEMETRY_CONTENT_GUILD_IDS", ""))))
+            _guild_ids(env.get("SHADES_TELEMETRY_CONTENT_GUILD_IDS", ""))), metrics=metrics)
 
     # -------------------------------------------------------------- export
 
     def export(self, roots: List[Span]) -> None:
+        if self.metrics is not None:
+            # Every trace counts (before sampling); metrics are what a shared
+            # dashboard shows (shades/telemetry_metrics.py).
+            try:
+                self.metrics.send(roots)
+            except Exception as exc:  # noqa: BLE001 - metrics never cost the spans
+                logger.debug("Shades metrics failed: %s", exc)
         now_wall, now_mono = time.time_ns(), time.monotonic_ns()
         for root in roots:
             guild = root.tags.get("guild_id")
