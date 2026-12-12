@@ -50,6 +50,25 @@ def api(site: str, keys: dict, method: str, path: str, body=None):
         return exc.code, {"error": detail}
 
 
+RAILWAY = ("-p", "7d67c0f8-0ca6-4f75-985e-0d714e69f11c", "-e", "shades", "-s", "MODDY")
+
+
+def railway_api_key() -> str:
+    """The test bot's DD_API_KEY (already accepted by the account that gets the data),
+    read with the Railway CLI. Empty when unavailable."""
+    for cwd in ("/tmp/rw-test", os.getcwd()):
+        if not os.path.isdir(cwd):
+            continue
+        try:
+            res = subprocess.run(["railway", "variables", *RAILWAY, "--json"], cwd=cwd,
+                                 capture_output=True, text=True, timeout=60)
+            if res.returncode == 0:
+                return (json.loads(res.stdout).get("DD_API_KEY") or "").strip()
+        except Exception:  # noqa: BLE001 - fall back to asking
+            pass
+    return ""
+
+
 def die(msg: str) -> None:
     print(f"\n✗ {msg}")
     sys.exit(1)
@@ -57,8 +76,10 @@ def die(msg: str) -> None:
 
 def find_dashboard(site, keys, wanted):
     status, data = api(site, keys, "GET", "/api/v1/dashboard")
-    if status == 403:
-        die("Datadog refuse ces clés (403). Vérifie qu'elles viennent du compte étudiant, site US5.")
+    if status in (401, 403):
+        die(f"Datadog refuse les clés (HTTP {status}). La clé d'application doit venir du même "
+            "compte que la clé API (le compte étudiant, US5) ; une clé d'application se copie "
+            "en entier juste après sa création.")
     if status != 200:
         die(f"liste des dashboards impossible (HTTP {status}) : {data.get('error', '')}")
     boards = data.get("dashboards", [])
@@ -134,9 +155,16 @@ def main() -> None:
     args = ap.parse_args()
 
     print("Compte Datadog ÉTUDIANT (celui qui reçoit les données de Moddy).")
-    print("Clés : Organization Settings → API Keys / Application Keys. Saisie masquée.\n")
-    keys = {"api": getpass.getpass("Clé API Datadog : ").strip(),
-            "app": getpass.getpass("Clé d'application Datadog : ").strip()}
+    api_key = railway_api_key()
+    if api_key:
+        print("✓ clé API reprise du bot de test (Railway)")
+    else:
+        print("Clé API introuvable sur Railway : Organization Settings → API Keys.")
+        api_key = getpass.getpass("Clé API Datadog (saisie masquée) : ").strip()
+    print(f"Clé d'application : https://app.{args.site}/organization-settings/application-keys")
+    keys = {"api": api_key,
+            "app": getpass.getpass("Clé d'application Datadog (saisie masquée) : ").strip()}
+    api_key = ""
     if not keys["api"] or not keys["app"]:
         die("les deux clés sont nécessaires")
 
