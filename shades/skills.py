@@ -580,6 +580,18 @@ class TurnSkills:
     injected_name: Optional[str] = None
 
 
+async def prewarm(bot, redis, guild, channel, text: str) -> None:
+    """Fill the embedding caches :func:`for_turn` will read for ``text`` (never
+    raises). Called during the batch window: the turn then skips the round trip."""
+    try:
+        staff_channel = is_staff_channel(channel)
+        own = await guild_skills(bot, getattr(guild, "id", 0) or 0) if guild is not None else ()
+        readable = [s for s in list(common()) + list(own) if visible(s, staff_channel)]
+        await suggest(bot, redis, text, readable)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("skills prewarm skipped: %s", type(exc).__name__)
+
+
 async def for_turn(bot, redis, guild, channel, text: str, *, distress: bool = False,
                    correlation_id: Optional[str] = None) -> TurnSkills:
     """Everything the skills add to one turn. Never raises (no skill = a normal turn)."""

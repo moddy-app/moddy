@@ -163,6 +163,7 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             return None
         settings = conv.default_settings()
         if settings.batch_window_s > 0:
+            _prewarm(bot, redis, perceived, signal)
             await sleep(settings.batch_window_s)  # answer once to back-to-back messages
         try:
             pending = await conv.take_pending(redis, key)
@@ -204,6 +205,30 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
                                 card=debug_button.called(signal, attachment))
         logger.debug("shades turn: %s", decision)
         return decision
+
+
+def _prewarm(bot, redis, perceived, signal) -> None:
+    """Start, during the batch window, the round trips the turn will make on the
+    requester's message alone: request moderation, and (when the shade was
+    clearly called) the skills embedding. Same calls, same answers — the turn
+    finds them ready. A message batched in changes the request text: the turn
+    then simply makes its own calls. Never raises."""
+    try:
+        text = perceived.content or ""
+        if not text.strip():
+            return
+        spawn = getattr(bot, "spawn", None) or background.spawn
+        llm = _llm(bot)
+        if llm is not None:
+            spawn(safety.prewarm_request(llm, text, guild_id=perceived.guild_id,
+                                         user_id=perceived.author_id))
+        if signal is not None and getattr(signal, "strength", None) == "strong":
+            from shades import skills as skills_mod
+            guild, channel = _channel(bot, perceived)
+            if guild is not None and channel is not None:
+                spawn(skills_mod.prewarm(bot, redis, guild, channel, text))
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("shades prewarm skipped: %s", exc)
 
 
 async def _debug_finish(bot, redis, perceived, decision: dict, trace, *, card: bool) -> None:

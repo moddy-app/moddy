@@ -302,6 +302,7 @@ class Gateway:
                 adapter = BedrockAdapter(
                     self.config.bedrock_api_key, self.config.bedrock_region,
                     prompt_cache=self.config.bedrock_prompt_cache,
+                    tail_cache=self.config.bedrock_tail_cache,
                 )
                 await adapter.start()
                 self._adapters["bedrock"] = adapter

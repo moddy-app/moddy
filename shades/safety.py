@@ -30,9 +30,12 @@ at fixed places. None of them relies on the model following its prompt.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import re
+import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlsplit
@@ -183,6 +186,57 @@ def _top(categories: Dict[str, float], n: int = 3) -> Dict[str, float]:
     return dict(sorted(categories.items(), key=lambda kv: kv[1], reverse=True)[:n])
 
 
+# Request moderation, shared: the service starts it during the batch window
+# (:func:`prewarm_request`) and :func:`check_request` then awaits the same
+# call instead of a second one — the verdict depends on the text only. Keyed
+# by the client object too, so two clients (tests, a server's own key) never
+# share an answer. A failure is never kept.
+MODERATION_TTL_S = 120.0
+MODERATION_MAX = 512
+_MODERATIONS: "OrderedDict[Tuple[int, str], Tuple[Any, float, asyncio.Future]]" = OrderedDict()
+
+
+def _moderation_key(llm, text: str) -> Tuple[int, str]:
+    return id(llm), hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _moderation(llm, text: str, **kw) -> "asyncio.Future":
+    """The (possibly in-flight) moderation of ``text`` by ``llm``."""
+    key = _moderation_key(llm, text)
+    now = time.monotonic()
+    entry = _MODERATIONS.get(key)
+    if entry is not None and entry[0] is llm and entry[1] > now:
+        fut = entry[2]
+        if not (fut.done() and (fut.cancelled() or fut.exception() is not None)):
+            _MODERATIONS.move_to_end(key)
+            return fut
+    fut = asyncio.ensure_future(llm.moderate(text, **kw))
+
+    def _forget_failure(f, key=key):
+        if f.cancelled() or f.exception() is not None:
+            current = _MODERATIONS.get(key)
+            if current is not None and current[2] is f:
+                del _MODERATIONS[key]
+    fut.add_done_callback(_forget_failure)
+    _MODERATIONS[key] = (llm, now + MODERATION_TTL_S, fut)
+    while len(_MODERATIONS) > MODERATION_MAX:
+        _MODERATIONS.popitem(last=False)
+    return fut
+
+
+async def prewarm_request(llm, text: str, *, guild_id: int, user_id: int) -> None:
+    """Start the moderation :func:`check_request` will need (never raises).
+    Called while the turn waits for back-to-back messages: the turn's own check
+    then finds the answer ready instead of paying the round trip."""
+    if llm is None or not (text or "").strip():
+        return
+    try:
+        await asyncio.shield(_moderation(llm, text, guild_id=guild_id, user_id=user_id,
+                                         feature="shades.input"))
+    except Exception:  # noqa: BLE001 - the turn's own check retries
+        pass
+
+
 async def check_request(llm, redis, text: str, *, guild_id: int, user_id: int,
                         correlation_id: Optional[str] = None) -> SafetyVerdict:
     """Refusal cache, then moderation of what the requester asked."""
@@ -196,8 +250,9 @@ async def check_request(llm, redis, text: str, *, guild_id: int, user_id: int,
     if llm is None or not (text or "").strip():
         return SafetyVerdict(True, "ok", {"moderation": "skipped"})
     try:
-        verdict = await llm.moderate(text, guild_id=guild_id, user_id=user_id,
-                                     correlation_id=correlation_id, feature="shades.input")
+        verdict = await asyncio.shield(_moderation(
+            llm, text, guild_id=guild_id, user_id=user_id,
+            correlation_id=correlation_id, feature="shades.input"))
     except Exception as exc:  # noqa: BLE001 - fail open here: the output is still checked
         logger.info("Shades input moderation failed (%s)", type(exc).__name__)
         return SafetyVerdict(True, "ok", {"moderation": "unavailable",

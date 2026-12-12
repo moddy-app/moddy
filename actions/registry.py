@@ -167,8 +167,8 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int,
     """At most ``k`` actions (§14.2): the ``always_offer`` ones, then the ones
     whose keywords appear in ``message`` (twice the weight) or in ``context``
     (the requester's recent words and what the shade just said: "attribue-le
-    à moi" right after "role created" is about a role), then the rest. Order is
-    otherwise kept.
+    à moi" right after "role created" is about a role), then the rest. The
+    result keeps the declaration order (stable tool list for the prompt cache).
 
     Keywords now, embeddings later. ``always_offer`` keeps the shade's core
     actions (react, block) in reach however many module actions exist (P2-02).
@@ -195,7 +195,10 @@ def select_relevant(specs: Sequence[ActionSpec], message: str, k: int,
     ranked = sorted(enumerate(specs),
                     key=lambda p: (not p[1].always_offer, -hits(p[1]),
                                    family_rank[p[0]] if hits(p[1]) else 0, p[0]))
-    return [spec for _, spec in ranked[:k]]
+    # The chosen ones in declaration order: the same set always gives the same
+    # tool list, byte for byte, so the prompt cache (tools come first in the
+    # cached prefix) still hits when only the ranking moved.
+    return [spec for _, spec in sorted(ranked[:k], key=lambda p: p[0])]
 
 
 def unregister(action_id: str) -> None:

@@ -28,7 +28,12 @@ call it by name, mention it or reply to it, and it answers like a member would
    the **gate** (should it speak at all), request moderation, bounded context
    with the confidentiality filter, the layered prompt, the **brain** (model,
    linter, output checks), the tools (`actions/`), the
-   send, the `shade_turns` record.
+   send, the `shade_turns` record. During the 1.5 s batch window (back-to-back
+   messages answered once) the service already starts the request moderation
+   and, for a clear call, the skills embedding on the message alone
+   (`_prewarm`): the turn then awaits the same call instead of making it
+   (`safety.prewarm_request`, `skills.prewarm`); a message batched in changes
+   the text and the turn makes its own calls.
 3. Everything a model writes is checked by code before it is sent: forbidden
    content, links, personal data, mentions, impersonation. A refused or
    failed action is never reported as done.

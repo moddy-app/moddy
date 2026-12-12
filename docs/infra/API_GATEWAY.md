@@ -480,6 +480,7 @@ except (APIUnavailableError, GatewayError):
 | `BEDROCK_API_KEY` (or `AWS_BEARER_TOKEN_BEDROCK`) | — | Amazon Bedrock API key: enables the `bedrock` LLM provider (Converse API, bearer token) |
 | `BEDROCK_REGION` | `us-east-1` | Bedrock Runtime region (`bedrock-runtime.<region>.amazonaws.com`) |
 | `BEDROCK_PROMPT_CACHE` | `true` | Sends a `cachePoint` after the stable system prefix when the request has a `cache_hint`. Set `false` for a model without prompt caching if Bedrock refuses it |
+| `BEDROCK_TAIL_CACHE` | `true` | With tools and a `cache_hint`, a second `cachePoint` at the end of the messages: the next call of a tool loop (or a regeneration) reads the whole previous request from the cache. `0` / `false` turns only this one off |
 | `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` | `100` / `20000` | `omni-moderation-latest` local caps (price and real limits **not verified**) |
 
 ---
@@ -756,7 +757,12 @@ for every hosted model: `POST /model/<model id>/converse`. The catalogue
   `[System note]` text block of a user turn. Same-role messages are merged,
   tool results become `toolResult` blocks, empty text is dropped.
 - Prompt cache: a `cachePoint` closes the system blocks when `cache_hint` is
-  set (`BEDROCK_PROMPT_CACHE=false` turns it off). Usage: Converse's
+  set (`BEDROCK_PROMPT_CACHE=false` turns it off). A request with tools gets a
+  second one at the end of its messages (`BEDROCK_TAIL_CACHE=false` turns only
+  that one off): the provider looks back from each point for the longest cached
+  prefix, so the follow-up call of a tool loop reads the first call from the
+  cache. Tools come first in the cached prefix: `actions.registry.select_relevant`
+  returns its pick in declaration order so the same set is the same bytes. Usage: Converse's
   `inputTokens` excludes cache tokens, so ours = `inputTokens +
   cacheReadInputTokens + cacheWriteInputTokens`; cached = cache reads.
   Cache **writes** cost more than plain input on Bedrock; the catalogue has

@@ -329,7 +329,9 @@ Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutra
   Redis indisponible = tout est refusé. Voir [API_GATEWAY.md](API_GATEWAY.md)
   § Hard spend limit.
 - `BEDROCK_API_KEY` (ou `AWS_BEARER_TOKEN_BEDROCK`), `BEDROCK_REGION` (défaut
-  `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
+  `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`), `BEDROCK_TAIL_CACHE`
+  (défaut `true`, second point de cache en fin de requête quand il y a des
+  outils ; `0` le coupe seul) : fournisseur Amazon
   Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération
   reste chez OpenAI. Voir [API_GATEWAY.md](API_GATEWAY.md) § Amazon Bedrock.
 - `GUILD_AI_KEYS_MASTER_KEY` (Shades P2-18, **à fournir par l'équipe**) : clé

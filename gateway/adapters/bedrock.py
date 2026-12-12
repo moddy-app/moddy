@@ -49,12 +49,14 @@ _RETRIABLE_AS = {408: 504, 424: 502}
 
 class BedrockAdapter(BaseAdapter):
     def __init__(self, api_key: str, region: str = "us-east-1", *,
-                 prompt_cache: bool = True, base_url: Optional[str] = None):
+                 prompt_cache: bool = True, base_url: Optional[str] = None,
+                 tail_cache: bool = True):
         if not api_key:
             raise ConfigurationError("BedrockAdapter needs an API key")
         self._api_key = api_key
         self._base_url = (base_url or f"https://bedrock-runtime.{region}.amazonaws.com").rstrip("/")
         self._prompt_cache = prompt_cache
+        self._tail_cache = tail_cache
         self._session: Optional[aiohttp.ClientSession] = None
 
     @property
@@ -114,7 +116,7 @@ class BedrockAdapter(BaseAdapter):
         body = wire.build_converse_body(
             request,
             max_output_tokens=spec.payload.get("max_output_tokens"),
-            prompt_cache=self._prompt_cache,
+            prompt_cache=self._prompt_cache, tail_cache=self._tail_cache,
             model=spec.model,
             reasoning=spec.payload.get("reasoning"),
         )

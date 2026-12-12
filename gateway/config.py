@@ -330,6 +330,7 @@ class GatewayConfig:
     bedrock_api_key: Optional[str] = None
     bedrock_region: str = "us-east-1"
     bedrock_prompt_cache: bool = True
+    bedrock_tail_cache: bool = True
     # Shades guardrails (P2-16, PLAN §8.9): only read when SHADES_ENABLED is on.
     bedrock_guardrail_id: Optional[str] = None
     bedrock_guardrail_version: Optional[str] = None
@@ -396,6 +397,8 @@ class GatewayConfig:
                              or os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or None),
             bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
             bedrock_prompt_cache=os.environ.get("BEDROCK_PROMPT_CACHE", "true").lower() != "false",
+            bedrock_tail_cache=os.environ.get("BEDROCK_TAIL_CACHE", "true").lower()
+            not in ("0", "false", "no", "off"),
             llm_hard_limit_micros=_hard_limit_from_env(),
             bedrock_guardrail_id=(os.environ.get("BEDROCK_GUARDRAIL_ID") or None)
             if _shades_enabled() else None,

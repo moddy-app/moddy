@@ -16,7 +16,11 @@ Translation rules (the parts that are not a 1:1 rename):
   ``user`` message. Empty text blocks are dropped (Converse refuses them).
 - **Prompt cache.** With ``cache_hint`` set and caching on, a ``cachePoint``
   block closes the leading system blocks: the byte-stable Shades prefix
-  (``shades/prompt.py``) is then billed at the cache-read price.
+  (``shades/prompt.py``) is then billed at the cache-read price. A request
+  with tools gets a second one at the end of its messages: the next call of a
+  tool loop (or a regeneration) starts with that whole request and reads it
+  from the cache (the provider looks back from each point for the longest
+  cached prefix, so one point at the end is enough on every call).
 - **JSON output.** Structured output (``outputConfig``) depends on the model
   and rejects some schemas with a 400, so JSON mode is asked for in the system
   prompt instead and a surrounding Markdown code fence is stripped from the
@@ -164,6 +168,7 @@ def build_converse_body(
     *,
     max_output_tokens: Optional[int],
     prompt_cache: bool = True,
+    tail_cache: bool = True,
     model: Optional[str] = None,
     reasoning: Optional[dict] = None,
 ) -> dict:
@@ -196,6 +201,12 @@ def build_converse_body(
             messages.append({"role": role, "content": blocks})
     if not messages or messages[0]["role"] != "user":
         messages.insert(0, {"role": "user", "content": [{"text": START_PLACEHOLDER}]})
+    if (prompt_cache and tail_cache and request.cache_hint and request.tools
+            and messages[-1]["role"] == "user"):
+        # A turn with tools often calls the model again (tool loop, regeneration)
+        # with this whole request as its prefix: a second cache point at its end
+        # lets that next call read it at the cache price instead of resending it.
+        messages[-1]["content"].append({"cachePoint": {"type": "default"}})
 
     body: dict[str, Any] = {"messages": messages}
     if system:

@@ -152,3 +152,50 @@ session** :
   dans une autre organisation que celle où le bot envoie. Il faut créer le
   tableau dans la bonne organisation et changer le secret `DATADOG_DASHBOARD_URL`
   du Worker `moddy-datadog-gate`.
+
+## Tours moins chers et plus rapides (même jour, encore plus tard)
+
+Mesure sur le bot de test (20 h, table `shade_turns` / `api_calls`) : une
+réponse coûte en moyenne ~0,00067 $ (10 070 tokens en entrée dont 5 700 lus en
+cache, 224 en sortie) et prend ~4,9 s de bout en bout : 1,5 s de fenêtre de
+regroupement, ~0,5 s de modération de la demande, ~0,4 s d'embedding des
+skills, ~2 s de modèle, ~0,5 s de modération de la réponse. Un tour sur cinq
+ne lisait rien en cache. Rien de ce qui suit ne change les réponses.
+
+- **Pendant la fenêtre de 1,5 s** (`services/shades_service._prewarm`) : la
+  modération de la demande (`safety.prewarm_request`) et, quand la shade est
+  clairement appelée, l'embedding des skills (`skills.prewarm`) partent sur le
+  message seul. Le tour attend ensuite le même appel au lieu de le refaire
+  (`safety._moderation` : appel partagé par texte et par client, 120 s, un
+  échec n'est jamais gardé). Gain attendu : ~0,9 s par tour appelé.
+- **Second point de cache Bedrock** (`bedrock_wire.build_converse_body`) : une
+  requête avec outils se termine par un `cachePoint` ; l'appel suivant d'une
+  boucle d'outils (ou une régénération) lit toute la requête précédente au
+  prix du cache (~3 000 tokens de moins facturés plein tarif par appel suivant,
+  et une réponse qui démarre plus vite). Interrupteur `BEDROCK_TAIL_CACHE=0`.
+  **Non vérifié en direct** : la clé Bedrock est une variable scellée sur
+  Railway ; à confirmer sur les prochains tours du bot de test (`tokens_cached`
+  d'un tour à deux appels ≈ son `tokens_in` moins la fin).
+- **Liste d'outils stable** (`actions.registry.select_relevant`) : le choix est
+  rendu dans l'ordre de déclaration. Les outils sont en tête du préfixe mis en
+  cache : le même ensemble donne maintenant les mêmes octets, donc le cache tient
+  même quand seul le classement a bougé.
+- Tests : `tests/shades/test_turn_speed.py` (11) ; `test_spec_registry` vérifie
+  la présence de `shades.react` au lieu de sa position.
+- Connu, hors session : `tests/test_translate_button.py::TestDefaultEnabled::
+  test_runs_where_nothing_is_stored_and_can_be_paused` échoue déjà sur `shades`
+  sans ces changements ; `test_suspicion` reste instable (texte des minutes
+  calculé sur l'heure réelle).
+- Pistes non faites (elles changent quelque chose) : raccourcir la fenêtre de
+  1,5 s, baisser l'effort de réflexion du modèle, cache d'une heure (écriture
+  2× plus chère, utile seulement pour les serveurs calmes).
+
+### API exposée
+
+- `shades.safety.prewarm_request(llm, text, *, guild_id, user_id)` — démarre la
+  modération de la demande, ne lève jamais.
+- `shades.skills.prewarm(bot, redis, guild, channel, text)` — remplit les caches
+  d'embedding des skills, ne lève jamais.
+- `gateway.llm.bedrock_wire.build_converse_body(..., tail_cache=True)` ;
+  `BedrockAdapter(..., tail_cache=True)` ; `GatewayConfig.bedrock_tail_cache`
+  (`BEDROCK_TAIL_CACHE`).
