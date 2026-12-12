@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""datadog.moddy.app → Datadog secure embed, in one run (2026-12-12).
+
+What it does, without ever printing or storing a secret:
+
+1. asks (hidden input) for a Datadog API key and an Application key of the
+   account that receives Moddy's data (the student account, US5);
+2. finds the dashboard "Moddy — Shades (IA)" (or the id given with --dashboard);
+3. deletes its public share links (anyone with the link could open it);
+4. creates a **secure embed** (single-use signed URLs, see
+   docs/infra/RAILWAY.md) and receives its base URL + credential;
+5. pipes both into the Cloudflare Worker ``moddy-datadog-gate`` as secrets
+   (``DATADOG_EMBED_URL``, ``DATADOG_EMBED_CREDENTIAL``) through
+   ``npx wrangler secret put`` (stdin, never argv). If wrangler is not logged
+   in, it opens ``wrangler login`` in the browser first.
+
+Afterwards revoke the Application key you created for this (it is not kept).
+
+Usage:  python3 scripts/setup_datadog_embed.py [--dashboard abc-def-ghi] [--site us5.datadoghq.com]
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+ACCOUNT_ID = "9ab1c0bd5bcf26c10b2b28448f7647ca"   # Cloudflare account holding moddy.app
+WORKER = "moddy-datadog-gate"
+TITLE = "Moddy — Shades (IA)"
+
+
+def api(site: str, keys: dict, method: str, path: str, body=None):
+    req = urllib.request.Request(
+        f"https://api.{site}{path}", method=method,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"DD-API-KEY": keys["api"], "DD-APPLICATION-KEY": keys["app"],
+                 "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+            return resp.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode(errors="replace")[:300]
+        return exc.code, {"error": detail}
+
+
+def die(msg: str) -> None:
+    print(f"\n✗ {msg}")
+    sys.exit(1)
+
+
+def find_dashboard(site, keys, wanted):
+    status, data = api(site, keys, "GET", "/api/v1/dashboard")
+    if status == 403:
+        die("Datadog refuse ces clés (403). Vérifie qu'elles viennent du compte étudiant, site US5.")
+    if status != 200:
+        die(f"liste des dashboards impossible (HTTP {status}) : {data.get('error', '')}")
+    boards = data.get("dashboards", [])
+    if wanted:
+        if not any(b["id"] == wanted for b in boards):
+            die(f"dashboard {wanted} introuvable dans ce compte")
+        return wanted
+    matches = [b for b in boards if b.get("title") == TITLE]
+    if len(matches) != 1:
+        titles = ", ".join(f"{b['id']} « {b.get('title')} »" for b in boards[:15]) or "aucun"
+        die(f"{len(matches)} dashboard(s) nommé(s) « {TITLE} ». Relance avec --dashboard <id>. "
+            f"Dashboards vus : {titles}")
+    return matches[0]["id"]
+
+
+def remove_public_shares(site, keys, dashboard_id):
+    """Every share of this dashboard that is not a secure embed goes
+    (open link, invite, basic embed): only signed URLs may open it."""
+    status, data = api(site, keys, "GET", f"/api/v2/dashboard/{dashboard_id}/shared")
+    if status == 404:
+        return 0
+    if status != 200:
+        print(f"  ! partages illisibles (HTTP {status}) : supprime le lien public à la main "
+              "(Share → Manage shared dashboards).")
+        return 0
+    removed = 0
+    for share in data.get("data", []):
+        attrs = share.get("attributes", {})
+        if attrs.get("share_type") == "secure-embed" or not attrs.get("token"):
+            continue
+        st, _ = api(site, keys, "DELETE", f"/api/v1/dashboard/public/{attrs['token']}")
+        if st in (200, 204):
+            removed += 1
+        else:
+            print(f"  ! partage {attrs.get('share_type')} non supprimé (HTTP {st}) : "
+                  "supprime-le à la main.")
+    return removed
+
+
+def create_secure_embed(site, keys, dashboard_id):
+    body = {"data": {"type": "secure_embed_request", "attributes": {
+        "status": "active", "title": TITLE, "global_time_selectable": True,
+        "global_time": {"live_span": "1w"}, "selectable_template_vars": [],
+        "viewing_preferences": {"high_density": False, "theme": "dark"}}}}
+    status, data = api(site, keys, "POST",
+                       f"/api/v2/dashboard/{dashboard_id}/shared/secure-embed", body)
+    if status not in (200, 201):
+        die(f"création de l'embed sécurisé refusée (HTTP {status}) : {data.get('error', '')}\n"
+            "  Vérifie Organization Settings → Public Sharing → Settings : « Embed » activé.")
+    attrs = data["data"]["attributes"]
+    if not attrs.get("credential") or not attrs.get("url"):
+        die("Datadog n'a pas renvoyé de credential : supprime l'embed créé et relance.")
+    return attrs["url"], attrs["credential"]
+
+
+def wrangler(*args, stdin: str | None = None, check=True):
+    env = dict(os.environ, CLOUDFLARE_ACCOUNT_ID=ACCOUNT_ID)
+    return subprocess.run(["npx", "-y", "wrangler@latest", *args], input=stdin, text=True,
+                          env=env, check=check, capture_output=stdin is not None)
+
+
+def put_secret(name: str, value: str) -> None:
+    res = wrangler("secret", "put", name, "--name", WORKER, stdin=value, check=False)
+    if res.returncode != 0:
+        # never echo the input; wrangler's own message is safe to show
+        die(f"wrangler n'a pas pu poser {name} : {(res.stderr or res.stdout)[-400:]}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dashboard", help="id du dashboard (sinon trouvé par son titre)")
+    ap.add_argument("--site", default="us5.datadoghq.com")
+    args = ap.parse_args()
+
+    print("Compte Datadog ÉTUDIANT (celui qui reçoit les données de Moddy).")
+    print("Clés : Organization Settings → API Keys / Application Keys. Saisie masquée.\n")
+    keys = {"api": getpass.getpass("Clé API Datadog : ").strip(),
+            "app": getpass.getpass("Clé d'application Datadog : ").strip()}
+    if not keys["api"] or not keys["app"]:
+        die("les deux clés sont nécessaires")
+
+    dashboard_id = find_dashboard(args.site, keys, args.dashboard)
+    print(f"✓ dashboard {dashboard_id}")
+    removed = remove_public_shares(args.site, keys, dashboard_id)
+    print(f"✓ {removed} lien(s) public(s) supprimé(s)")
+    url, credential = create_secure_embed(args.site, keys, dashboard_id)
+    keys.clear()
+    print("✓ embed sécurisé créé")
+
+    if wrangler("whoami", check=False).returncode != 0:
+        print("Connexion Cloudflare (navigateur)…")
+        wrangler("login")
+    put_secret("DATADOG_EMBED_URL", url)
+    put_secret("DATADOG_EMBED_CREDENTIAL", credential)
+    credential = ""
+    print("✓ secrets posés sur le Worker moddy-datadog-gate")
+    print("\nTerminé. Ouvre https://datadog.moddy.app, puis révoque la clé d'application "
+          "créée pour ce script.")
+
+
+if __name__ == "__main__":
+    main()
