@@ -180,6 +180,34 @@ async def test_brain_replays_the_thought_with_tool_calls():
     assert assistant.reasoning == [thought]
 
 
+async def test_thought_dropped_when_tools_search_adds_a_tool():
+    """Bedrock 400 seen on the test bot (2026-12-12): a thought signed with the
+    first tool list, replayed after tools.search offered one more tool, is
+    "bound to a different conversation". It is dropped from the replay; a
+    thought from the current tool list is still replayed."""
+    from gateway.llm.types import ToolSpec
+
+    t1 = {"reasoningContent": {"reasoningText": {"text": "", "signature": "s1"}}}
+    t2 = {"reasoningContent": {"reasoningText": {"text": "", "signature": "s2"}}}
+    search = ToolCall(id="c1", name="tools__search", arguments={"query": "purge"})
+    purge = ToolCall(id="c2", name="messages__purge", arguments={"count": 5})
+    llm = FakeLLM(turn=[LLMResponse(text="", tool_calls=[search], usage=Usage(), reasoning=[t1]),
+                        LLMResponse(text="", tool_calls=[purge], usage=Usage(), reasoning=[t2]),
+                        "fait"])
+    inp = turn_input(tools=[ToolSpec(name="tools__search", description="d")])
+
+    async def handler(calls):
+        if calls[0].name == "tools__search":
+            inp.tools.append(ToolSpec(name="messages__purge", description="d"))
+        return [LLMMessage(role="tool", tool_call_id=c.id, name=c.name, content="{}")
+                for c in calls]
+
+    r = await brain.run_turn(llm, inp, tool_handler=handler)
+    assert r.outcome == "reply" and r.text == "fait"
+    last = [m.reasoning for m in llm.by_role("turn")[2].messages if m.role == "assistant"]
+    assert last == [None, [t2]]
+
+
 async def test_client_sends_the_thinking_setting_and_raises_the_cap():
     from gateway.llm.catalog import CATALOG_PATH, Catalog
     from gateway.llm.types import ProviderReply

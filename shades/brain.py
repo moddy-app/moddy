@@ -144,21 +144,32 @@ async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
     """Model loop; returns the final text, or None when a limit was hit."""
     from gateway.llm.types import LLMMessage
 
+    # A replayed thought is signed against the request prefix it came from,
+    # tools included. tools.search adds tools during the turn: a thought from
+    # an earlier tool list is then "bound to a different conversation" (Bedrock
+    # 400), so it is dropped from the replay (the provider's own advice).
+    bound: dict = {}
     for _ in range(limits.max_iterations):
         remaining = deadline - clock()
         if remaining <= 0:
             result.error = "deadline"
             return None
+        tool_key = tuple(t.name for t in inp.tools)
+        for i, msg in enumerate(messages):
+            if msg.reasoning and bound.get(id(msg), tool_key) != tool_key:
+                messages[i] = msg.model_copy(update={"reasoning": None})
         result.iterations += 1
         result.sent_messages = [m.model_dump(exclude_none=True) for m in messages]
         resp = await asyncio.wait_for(llm.complete(_request(inp, messages)),
                                       timeout=min(remaining, limits.call_timeout_s))
         result.responses.append(resp)
         if resp.tool_calls and inp.tools and tool_handler is not None:
-            messages.append(LLMMessage(role="assistant", content=resp.text or "",
-                                       tool_calls=resp.tool_calls,
-                                       reasoning=list(getattr(resp, "reasoning", None) or [])
-                                       or None))
+            said = LLMMessage(role="assistant", content=resp.text or "",
+                              tool_calls=resp.tool_calls,
+                              reasoning=list(getattr(resp, "reasoning", None) or []) or None)
+            if said.reasoning:
+                bound[id(said)] = tool_key
+            messages.append(said)
             messages.extend(await tool_handler(resp.tool_calls))
             continue
         return resp.text or ""

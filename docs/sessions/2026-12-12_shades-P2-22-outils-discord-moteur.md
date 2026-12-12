@@ -117,3 +117,11 @@ session** :
   est refusée proprement (`bot_perms`), rien ne casse.
 - Pas encore fait : création d'emoji, construction d'un serveur en un lot
   (plan multi-étapes), présence vocale.
+
+## Correctif après déploiement (même jour)
+
+- **Erreur vue dans les logs du bot de test** : `ProviderError HTTP 400 … Invalid signature in thinking block. The block is bound to a different conversation`.
+  Cause : `tools.search` ajoute des outils à `inp.tools` en cours de tour ; la liste d'outils fait partie du préfixe auquel Bedrock lie la signature d'un bloc de raisonnement, donc le bloc rejoué à l'étape suivante est refusé.
+  Correctif : `shades/brain._generate` retient la liste d'outils sous laquelle chaque pensée est née et retire du rejeu celles d'une liste différente (le conseil de l'erreur elle-même). Test : `test_thought_dropped_when_tools_search_adds_a_tool`.
+- **Datadog** : la clé du bot de test est valide sur US5 et l'intake LLM Obs répond 202, mais l'org ne garde rien (aucune métrique `ml_obs.*`, les API de lecture logs / APM / LLM Obs répondent « No valid indexes specified »). À activer côté org (LLM Observability), rien à changer dans le code. La `DD_API_KEY` de production est refusée par US5 (403).
+- Connu, hors session : `test_suspicion.py::test_the_shade_is_told_why_and_until_when` est instable (environ 1 run sur 3).
