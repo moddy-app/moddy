@@ -666,6 +666,42 @@
     "about": {
       "name": "about",
       "description": "このボットについて"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "このサーバーのModdy：誰に返信するか、あなたについて覚えていること"
+    },
+    "shades block": {
+      "name": "ブロック",
+      "description": "ここでModdyがメンバーに返信しないようにします",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "Moddyが返信しないメンバー"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間（例: 2h、3d、空欄 = 解除まで）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（サーバーログに表示）"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "ブロック解除",
+      "description": "ここでModdyが再びメンバーに返信できるようにします",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "Moddyが再び返信できるメンバー"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "メモリー",
+      "description": "Moddyがあなたについて覚えていることを確認・削除・エクスポート"
     }
   },
   "choices": {

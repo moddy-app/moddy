@@ -6,8 +6,9 @@
 > P1-07 et P1-08.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 

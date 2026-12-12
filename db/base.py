@@ -49,6 +49,12 @@ from db.repositories.announcement_translations import AnnouncementTranslationRep
 from db.repositories.announcement_verifications import AnnouncementVerificationRepository
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
+from db.repositories.shades import ShadesRepository
+from db.repositories.shade_memories import ShadeMemoriesRepository
+from db.repositories.custom_shades import CustomShadesRepository
+from db.repositories.shade_wakeups import ShadeWakeupsRepository
+from db.repositories.shade_gifs import ShadeGifsRepository
+from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -201,6 +207,57 @@ class ModdyDatabase(
         #            on_data_change(table, entity_id, path, value)
         self.on_attribute_change = None
         self.on_data_change = None
+        # Shades tables (part 1): a namespace, not a mixin — see
+        # db/repositories/shades.py. Uses self.pool lazily (set by connect()).
+        self.shades = ShadesRepository(self)
+        # action_runs (actions/runner.py): same namespace pattern.
+        self.actions = ActionsRepository(self)
+        # shade_memories + shade_memory_scopes (shades/memory/, P2-06).
+        self.memories = ShadeMemoriesRepository(self)
+        # shades + shade_deployments + shade_guild_rules (P2-09).
+        self.custom_shades = CustomShadesRepository(self)
+        # shade_wakeups (scheduled wake-ups, P2-12).
+        self.wakeups = ShadeWakeupsRepository(self)
+        # shade_gifs (GIF banks, P2-14).
+        self.gifs = ShadeGifsRepository(self)
+
+    @property
+    def event_subscriptions(self):
+        """shade_event_subscriptions (Discord event subscriptions, P2-13), built on
+        first access (the module is not imported at start, RAM budget)."""
+        repo = self.__dict__.get("_event_subscriptions")
+        if repo is None:
+            from db.repositories.shade_event_subscriptions import (
+                ShadeEventSubscriptionsRepository)
+            repo = self.__dict__["_event_subscriptions"] = ShadeEventSubscriptionsRepository(self)
+        return repo
+
+    @property
+    def skills(self):
+        """shade_skills (common + server skills, P2-15), built on first access."""
+        repo = self.__dict__.get("_skills")
+        if repo is None:
+            from db.repositories.shade_skills import ShadeSkillsRepository
+            repo = self.__dict__["_skills"] = ShadeSkillsRepository(self)
+        return repo
+
+    @property
+    def ai_keys(self):
+        """guild_ai_keys (server API keys, encrypted, P2-18), built on first access."""
+        repo = self.__dict__.get("_ai_keys")
+        if repo is None:
+            from db.repositories.guild_ai_keys import GuildAIKeysRepository
+            repo = self.__dict__["_ai_keys"] = GuildAIKeysRepository(self)
+        return repo
+
+    @property
+    def credits(self):
+        """guild_credit_accounts + shade_usage_ledger (pay-as-you-go, P2-19), lazy."""
+        repo = self.__dict__.get("_credits")
+        if repo is None:
+            from db.repositories.shade_credits import ShadeCreditsRepository
+            repo = self.__dict__["_credits"] = ShadeCreditsRepository(self)
+        return repo
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2233,7 +2290,570 @@ class ModdyDatabase(
                 GROUP BY metric, day, dims
             """)
 
+            await self._init_shades_tables(conn)
+
             logger.info("[OK] Tables initialisées")
+
+    async def _init_shades_tables(self, conn) -> None:
+        """Shades tables of part 1 (docs/features/shades/PLAN.md §13).
+
+        ``action_runs`` belongs to the actions package (P1-08, ``bot.db.actions``)
+        but is created here with the other part 1 tables; the part 2 tables (shades, shade_deployments, shade_memories...) with their own
+        sessions. See docs/infra/DATABASE.md and SHADES_INTEGRATION.md.
+        """
+        # Recent conversation turns (PLAN §9.6): kept a few days (expires_at),
+        # longer while flagged. input_blob is what the model REALLY received,
+        # compressed by utils/compression.py; blob_codec names the codec of
+        # both blobs (required to read them back on another build).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_turns (
+                id              BIGSERIAL PRIMARY KEY,
+                guild_id        BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                conversation_id TEXT        NOT NULL,
+                chapter         INT         NOT NULL DEFAULT 0,
+                turn_index      INT         NOT NULL,
+                shade_id        TEXT        NOT NULL,
+                requester_id    BIGINT,
+                participants    BIGINT[]    NOT NULL DEFAULT '{}',
+                kind            TEXT        NOT NULL,
+                outcome         TEXT        NOT NULL,
+                provider        TEXT,
+                model           TEXT,
+                tier            SMALLINT,
+                prompt_version  TEXT,
+                charter_version TEXT,
+                catalog_version TEXT,
+                tokens_in       INT,
+                tokens_out      INT,
+                tokens_cached   INT,
+                cost_micros     BIGINT,
+                latency_ms      INT,
+                input_blob      BYTEA,
+                output_blob     BYTEA,
+                blob_codec      TEXT,
+                actions         JSONB,
+                verdicts        JSONB,
+                flagged         BOOLEAN     NOT NULL DEFAULT FALSE,
+                flag_reason     TEXT,
+                created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at      TIMESTAMPTZ NOT NULL
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_guild
+            ON shade_turns (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_expiry
+            ON shade_turns (expires_at) WHERE NOT flagged
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_participants
+            ON shade_turns USING GIN (participants)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_turns_requester
+            ON shade_turns (requester_id)
+        """)
+
+        # Members blocked from the shades (PLAN §8.7 a / a bis). guild_id NULL
+        # = every shade (team only); expires_at NULL = permanent.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_blocks (
+                id         BIGSERIAL PRIMARY KEY,
+                user_id    BIGINT      NOT NULL,
+                guild_id   BIGINT,
+                source     TEXT        NOT NULL
+                           CHECK (source IN ('shade', 'auto', 'guild', 'team')),
+                level      TEXT        CHECK (level IN ('serious', 'severe')),
+                reason     TEXT,
+                author_id  BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ,
+                lifted_at  TIMESTAMPTZ,
+                lifted_by  BIGINT
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_blocks_active
+            ON shade_blocks (user_id, guild_id) WHERE lifted_at IS NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_blocks_guild
+            ON shade_blocks (guild_id, created_at DESC) WHERE lifted_at IS NULL
+        """)
+
+        # A guild suspended from AI features by the Moddy team (PLAN §8.7 a bis).
+        # Its own table rather than special shade_blocks rows: a suspension has
+        # no user, and "is this guild suspended" stays a one-index lookup.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_guild_suspensions (
+                id         BIGSERIAL PRIMARY KEY,
+                guild_id   BIGINT      NOT NULL,
+                reason     TEXT,
+                author_id  BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ,
+                lifted_at  TIMESTAMPTZ,
+                lifted_by  BIGINT
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_guild_suspensions_active
+            ON shade_guild_suspensions (guild_id) WHERE lifted_at IS NULL
+        """)
+
+        # Classified manipulation attempts (PLAN §8.7 a). "play" is never a
+        # row (info log only); the CHECK keeps the full vocabulary.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_attempts (
+                id         BIGSERIAL PRIMARY KEY,
+                guild_id   BIGINT,
+                user_id    BIGINT      NOT NULL,
+                level      TEXT        NOT NULL
+                           CHECK (level IN ('play', 'insistent', 'serious', 'severe')),
+                signals    JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                turn_id    BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at TIMESTAMPTZ NOT NULL
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_attempts_user
+            ON shade_attempts (user_id, created_at DESC)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_attempts_expiry
+            ON shade_attempts (expires_at)
+        """)
+
+        # Members who asked not to be read (PLAN §9.7). scope_guild_id 0 =
+        # everywhere, else that guild only.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_privacy (
+                user_id        BIGINT      NOT NULL,
+                scope_guild_id BIGINT      NOT NULL DEFAULT 0,
+                opted_out_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (user_id, scope_guild_id)
+            )
+        """)
+
+        # Which member appears in which Discord archive message (PLAN §9.6,
+        # P2-20): one row per (user, conversation, archive message). user_id 0
+        # marks every message once, so archive retention finds them all.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_archive_index (
+                id              BIGSERIAL PRIMARY KEY,
+                user_id         BIGINT      NOT NULL,
+                message_id      BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                kind            TEXT        NOT NULL,
+                conversation_id TEXT        NOT NULL,
+                guild_id        BIGINT,
+                archived_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_user
+            ON shade_archive_index (user_id)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_message
+            ON shade_archive_index (message_id)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_archive_date
+            ON shade_archive_index (archived_at) WHERE user_id = 0
+        """)
+
+        # Every action run, refusals included (PLAN §7.5, P1-08): who asked,
+        # through which surface / shade, what, and what really happened.
+        # turn_id is the shade turn's correlation id (the LLM calls carry the
+        # same one), not a shade_turns row id: the run happens before the turn
+        # row is written. P2-01 adds the delegation / confirmation columns
+        # with ADD COLUMN IF NOT EXISTS.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS action_runs (
+                id             BIGSERIAL PRIMARY KEY,
+                action_id      TEXT        NOT NULL,
+                guild_id       BIGINT,
+                channel_id     BIGINT,
+                actor_id       BIGINT,
+                surface        TEXT        NOT NULL,
+                via_shade      TEXT,
+                turn_id        TEXT,
+                risk           SMALLINT,
+                params         JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                status         TEXT        NOT NULL,
+                refusal_reason TEXT,
+                result         JSONB,
+                undo_of        BIGINT,
+                created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_guild
+            ON action_runs (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_actor ON action_runs (actor_id)
+        """)
+        # P2-01: judge verdict, confirmation and delegation (PLAN §7.3-7.7).
+        for column, kind in (("requested_by", "BIGINT"), ("approved_by", "BIGINT"),
+                             ("confirmed_by", "BIGINT"), ("approval_message_id", "BIGINT"),
+                             ("expires_at", "TIMESTAMPTZ"), ("params_hash", "TEXT"),
+                             ("judge_verdict", "TEXT"), ("judge_reason", "TEXT"),
+                             ("confirmation", "TEXT"), ("resolved_at", "TIMESTAMPTZ"),
+                             # P2-03: before / after of what the run changed
+                             # (module config, state), for the undo of P2-04.
+                             ("snapshot", "JSONB")):
+            await conn.execute(
+                f"ALTER TABLE action_runs ADD COLUMN IF NOT EXISTS {column} {kind}")
+        # P2-04: "was this run undone?" (actions/undo.py).
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_undo_of
+            ON action_runs (undo_of) WHERE undo_of IS NOT NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_open
+            ON action_runs (guild_id, requested_by)
+            WHERE status IN ('pending_confirmation', 'pending_approval')
+        """)
+
+        # Structured memory notes (PLAN §9.2, P2-06): one typed note per key
+        # and per subject in a server, real columns (no catch-all JSONB).
+        # subject_id: user / guild / channel id (0 for a shade note, P2-09).
+        # embedding: float32 bytes (automod precedents' format), never shown.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_memories (
+                id             TEXT        PRIMARY KEY,
+                level          TEXT        NOT NULL
+                               CHECK (level IN ('member', 'guild', 'channel', 'shade')),
+                subject_type   TEXT        NOT NULL
+                               CHECK (subject_type IN ('user', 'guild', 'channel', 'shade')),
+                subject_id     BIGINT      NOT NULL,
+                category       TEXT        NOT NULL
+                               CHECK (category IN ('preference', 'fact', 'relation', 'event',
+                                                   'rule', 'style')),
+                key            TEXT        NOT NULL,
+                value          TEXT        NOT NULL,
+                confidence     REAL        NOT NULL DEFAULT 0.8,
+                guild_id       BIGINT      NOT NULL,
+                channel_id     BIGINT,
+                shade_id       TEXT        NOT NULL,
+                message_id     BIGINT,
+                public_channel BOOLEAN     NOT NULL DEFAULT FALSE,
+                visibility     TEXT        NOT NULL
+                               CHECK (visibility IN ('origin_guild', 'same_shade', 'all_shades')),
+                author_id      BIGINT,
+                source         TEXT        NOT NULL DEFAULT 'action'
+                               CHECK (source IN ('action', 'extraction')),
+                embedding      BYTEA,
+                created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+                expires_at     TIMESTAMPTZ,
+                UNIQUE (level, subject_type, subject_id, guild_id, key)
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_subject
+            ON shade_memories (subject_type, subject_id, updated_at DESC)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_guild
+            ON shade_memories (guild_id, level)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_expiry
+            ON shade_memories (expires_at) WHERE expires_at IS NOT NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_memories_author
+            ON shade_memories (author_id) WHERE author_id IS NOT NULL
+        """)
+        # A member's memory scope (PLAN §9.3, /preferences). No row = the
+        # default scope (same_shade).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_memory_scopes (
+                user_id    BIGINT      PRIMARY KEY,
+                scope      TEXT        NOT NULL
+                           CHECK (scope IN ('origin_guild', 'same_shade', 'all_shades')),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+
+        # Scheduled wake-ups (PLAN §4.2 bis, P2-12): the date is stored, never a
+        # countdown (next_fire_at in UTC + IANA timezone + recurrence rule, see
+        # shades/recurrence.py). created_by = 0 when the shade set it on its own.
+        # The sweep reads the partial index with FOR UPDATE SKIP LOCKED.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_wakeups (
+                id              BIGSERIAL   PRIMARY KEY,
+                guild_id        BIGINT      NOT NULL,
+                channel_id      BIGINT      NOT NULL,
+                shade_id        TEXT        NOT NULL,
+                created_by      BIGINT      NOT NULL,
+                requested_by    BIGINT,
+                note            TEXT        NOT NULL,
+                kind            TEXT        NOT NULL CHECK (kind IN ('once', 'recurring')),
+                next_fire_at    TIMESTAMPTZ NOT NULL,
+                timezone        TEXT        NOT NULL DEFAULT 'UTC',
+                recurrence      JSONB,
+                last_fired_at   TIMESTAMPTZ,
+                fire_count      INT         NOT NULL DEFAULT 0,
+                status          TEXT        NOT NULL DEFAULT 'active'
+                                CHECK (status IN ('active', 'paused', 'done', 'cancelled')),
+                paused_reason   TEXT,
+                last_outcome    TEXT,
+                conversation_id TEXT,
+                created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_wakeups_due
+            ON shade_wakeups (next_fire_at) WHERE status = 'active'
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_wakeups_guild
+            ON shade_wakeups (guild_id, status)
+        """)
+
+        # GIF banks (PLAN §10.2, P2-14): bank 'moddy' (no guild, the team's) or
+        # 'guild' (one server's, usable once SafeSearch approved it). English tags.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_gifs (
+                id          BIGSERIAL   PRIMARY KEY,
+                bank        TEXT        NOT NULL CHECK (bank IN ('moddy', 'guild')),
+                guild_id    BIGINT,
+                url         TEXT        NOT NULL,
+                tags        TEXT[]      NOT NULL DEFAULT '{}',
+                description TEXT        NOT NULL DEFAULT '',
+                state       TEXT        NOT NULL DEFAULT 'pending'
+                            CHECK (state IN ('pending', 'approved', 'rejected')),
+                moderation  JSONB,
+                added_by    BIGINT,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CHECK ((bank = 'moddy') = (guild_id IS NULL))
+            )
+        """)
+        await conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_shade_gifs_url
+            ON shade_gifs (COALESCE(guild_id, 0), url)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_gifs_guild ON shade_gifs (guild_id, state)
+        """)
+
+        # Discord event subscriptions (PLAN §4.2 ter, P2-13). event = a key of the
+        # server-logs registry on the whitelist of shades/events.py; cooldown in
+        # seconds; created_by = 0 when the shade subscribed on its own. Never read
+        # per event (in-memory index, services/shades_events.py).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_event_subscriptions (
+                id            BIGSERIAL   PRIMARY KEY,
+                guild_id      BIGINT      NOT NULL,
+                shade_id      TEXT        NOT NULL,
+                event         TEXT        NOT NULL,
+                filters       JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                channel_id    BIGINT      NOT NULL,
+                note          TEXT        NOT NULL,
+                chance        INT         NOT NULL DEFAULT 100 CHECK (chance BETWEEN 1 AND 100),
+                cooldown      INT         NOT NULL DEFAULT 600 CHECK (cooldown >= 0),
+                aggregate     BOOLEAN     NOT NULL DEFAULT false,
+                created_by    BIGINT      NOT NULL,
+                requested_by  BIGINT,
+                status        TEXT        NOT NULL DEFAULT 'active'
+                              CHECK (status IN ('active', 'paused', 'cancelled')),
+                paused_reason TEXT,
+                last_fired_at TIMESTAMPTZ,
+                fire_count    INT         NOT NULL DEFAULT 0,
+                last_outcome  TEXT,
+                created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_event_subscriptions_guild
+            ON shade_event_subscriptions (guild_id, status)
+        """)
+
+        # Shade skills (PLAN §5.5, P2-15). guild_id NULL = a common skill, copied
+        # from shades/skills/*.md at startup (the files are the source of truth);
+        # otherwise one server's skill (data, checked when saved). One name per
+        # scope; the common names are reserved.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_skills (
+                id          BIGSERIAL   PRIMARY KEY,
+                guild_id    BIGINT,
+                name        TEXT        NOT NULL,
+                description TEXT        NOT NULL,
+                when_text   TEXT        NOT NULL DEFAULT '',
+                audience    TEXT        NOT NULL DEFAULT 'public'
+                            CHECK (audience IN ('public', 'staff')),
+                language    TEXT        NOT NULL DEFAULT '',
+                content     TEXT        NOT NULL,
+                version     TEXT        NOT NULL,
+                author_id   BIGINT,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_shade_skills_name
+            ON shade_skills ((COALESCE(guild_id, 0)), name)
+        """)
+
+        # Server API keys (PLAN §14.3, P2-18). One key per server, encrypted
+        # with AES-GCM (gateway/llm/keys.py, master key GUILD_AI_KEYS_MASTER_KEY,
+        # guild + provider bound as associated data); only the last 4 chars in clear.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS guild_ai_keys (
+                guild_id          BIGINT      PRIMARY KEY,
+                provider          TEXT        NOT NULL,
+                encrypted_key     BYTEA       NOT NULL,
+                last4             TEXT        NOT NULL DEFAULT '',
+                status            TEXT        NOT NULL DEFAULT 'valid'
+                                  CHECK (status IN ('valid', 'invalid')),
+                failure_kind      TEXT,
+                last_validated_at TIMESTAMPTZ,
+                author_id         BIGINT      NOT NULL,
+                created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+
+        # Pay-as-you-go credits (PLAN §14.5, P2-19; contract in
+        # docs/integration/SHADES_CREDITS.md). The backend writes the account
+        # (payer, status, quality, caps, auto recharge) and the top-up / refund /
+        # adjustment rows; the bot appends debits and writes balance_micros /
+        # verified_at. The ledger is append-only (trigger) and is the truth.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS guild_credit_accounts (
+                guild_id           BIGINT      PRIMARY KEY,
+                payer_user_id      BIGINT      NOT NULL,
+                status             TEXT        NOT NULL DEFAULT 'active'
+                                   CHECK (status IN ('active', 'suspended')),
+                quality            TEXT        NOT NULL DEFAULT 'balanced'
+                                   CHECK (quality IN ('economy', 'balanced', 'maximum')),
+                daily_cap_micros   BIGINT      CHECK (daily_cap_micros >= 0),
+                monthly_cap_micros BIGINT      CHECK (monthly_cap_micros >= 0),
+                low_balance_micros BIGINT      CHECK (low_balance_micros >= 0),
+                auto_recharge      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                balance_micros     BIGINT      NOT NULL DEFAULT 0,
+                verified_at        TIMESTAMPTZ,
+                created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_usage_ledger (
+                id                   BIGSERIAL   PRIMARY KEY,
+                guild_id             BIGINT      NOT NULL,
+                kind                 TEXT        NOT NULL
+                                     CHECK (kind IN ('topup', 'debit', 'refund', 'adjustment')),
+                credits_micros       BIGINT      NOT NULL,
+                provider_cost_micros BIGINT      NOT NULL DEFAULT 0,
+                turn_id              TEXT,
+                model                TEXT,
+                tokens_in            INTEGER     NOT NULL DEFAULT 0,
+                tokens_out           INTEGER     NOT NULL DEFAULT 0,
+                usage                JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                external_id          TEXT        UNIQUE,
+                payer_user_id        BIGINT,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CHECK ((kind = 'debit' AND credits_micros <= 0)
+                       OR (kind = 'topup' AND credits_micros > 0 AND external_id IS NOT NULL)
+                       OR (kind = 'refund' AND credits_micros <= 0 AND external_id IS NOT NULL)
+                       OR kind = 'adjustment')
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_usage_ledger_guild
+            ON shade_usage_ledger (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE OR REPLACE FUNCTION shade_usage_ledger_append_only() RETURNS trigger AS $$
+            BEGIN
+                RAISE EXCEPTION 'shade_usage_ledger is append-only';
+            END
+            $$ LANGUAGE plpgsql
+        """)
+        await conn.execute("""
+            DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_trigger
+                               WHERE tgname = 'shade_usage_ledger_no_change') THEN
+                    CREATE TRIGGER shade_usage_ledger_no_change
+                    BEFORE UPDATE OR DELETE ON shade_usage_ledger
+                    FOR EACH ROW EXECUTE FUNCTION shade_usage_ledger_append_only();
+                END IF;
+            END $$
+        """)
+
+        # Custom shades (PLAN §2, §13, P2-09). The id is never reused
+        # (BIGSERIAL): it is the shade_id stored in the module config and in
+        # every memory note (as text). The avatar is kept as bytes — Discord
+        # attachment URLs expire, and the image is re-applied on each server.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shades (
+                id            BIGSERIAL   PRIMARY KEY,
+                owner_user_id BIGINT      NOT NULL,
+                name          TEXT        NOT NULL,
+                aliases       JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                personality   JSONB       NOT NULL,
+                sheet_digest  TEXT        NOT NULL,
+                avatar        BYTEA,
+                avatar_type   TEXT,
+                version       INTEGER     NOT NULL DEFAULT 1,
+                created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shades_owner ON shades (owner_user_id)
+        """)
+        # One deployment per server (guild_id is the key): a server has one
+        # shade, a shade may be on several servers. previous_* is the identity
+        # the server had before the shade, restored when it leaves;
+        # identity_applied = Discord currently shows the shade's identity.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_deployments (
+                guild_id             BIGINT      PRIMARY KEY,
+                shade_id             BIGINT      NOT NULL REFERENCES shades (id) ON DELETE CASCADE,
+                deployed_by          BIGINT      NOT NULL,
+                active               BOOLEAN     NOT NULL DEFAULT TRUE,
+                settings             JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                previous_identity    JSONB,
+                previous_avatar      BYTEA,
+                previous_avatar_type TEXT,
+                identity_applied     BOOLEAN     NOT NULL DEFAULT FALSE,
+                identity_status      TEXT        NOT NULL DEFAULT 'pending'
+                                     CHECK (identity_status IN ('pending', 'ok', 'failed',
+                                            'rate_limited', 'no_access',
+                                            'missing_permissions')),
+                identity_error       TEXT,
+                applied_version      INTEGER,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_shade_deployments_shade
+            ON shade_deployments (shade_id)
+        """)
+        # Stricter rules a server adds to the charter (PLAN §7 bis): every
+        # save is a new version, the highest one is in force.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS shade_guild_rules (
+                guild_id   BIGINT      NOT NULL,
+                version    INTEGER     NOT NULL CHECK (version > 0),
+                rules      JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                created_by BIGINT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (guild_id, version)
+            )
+        """)
 
     async def cleanup_old_errors(self, days: int = 30):
         """Nettoie les erreurs de plus de X jours"""

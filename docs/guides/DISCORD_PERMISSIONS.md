@@ -83,7 +83,9 @@ to change *on a channel*.
 own highest role." "A bot can edit roles of a lower position than its highest
 role, but it can only grant permissions it has to those roles." "A bot can only
 kick, ban, and edit nicknames for users whose highest role is lower than the
-bot's highest role." Nobody can act on the guild owner. Managed roles
+bot's highest role." Nobody can kick, ban, time out or rename the guild owner;
+giving or removing a role is ranked on the **role** only (below the bot's
+highest role), whoever the member is, the owner included. Managed roles
 (bot/integration/booster) cannot be assigned. Timeout: "Will throw a 403 error
 if the user has the ADMINISTRATOR permission or is the owner of the guild".
 
@@ -120,7 +122,7 @@ if the user has the ADMINISTRATOR permission or is the owner of the guild".
 | Add Thread Member | "ability to send messages in the thread"; thread not archived (error 50083) | thread |
 | Remove Thread Member | MANAGE_THREADS, or creator of a private thread | thread |
 | Delete Thread | MANAGE_THREADS | thread |
-| Add / Remove Member Role | MANAGE_ROLES + hierarchy (§2) | guild |
+| Add / Remove Member Role | MANAGE_ROLES + the **role** below the bot's highest role (§2); the member's own rank is not checked | guild |
 | Modify Member: nick | MANAGE_NICKNAMES + hierarchy | guild |
 | Modify Member: timeout | MODERATE_MEMBERS; 403 on admin/owner; max 28 days | guild |
 | Modify Member: move voice | MOVE_MEMBERS + CONNECT to the target channel | guild + channel |

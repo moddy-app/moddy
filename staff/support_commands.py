@@ -21,12 +21,17 @@ from utils.emojis import (
 )
 from utils.staff_logger import staff_logger
 from staff.base import StaffCommandsCog
+from staff.framework.routing import Route, claims_message, staff_content
 
 logger = logging.getLogger('moddy.support_commands')
 
 
 class SupportCommands(StaffCommandsCog):
     """Support commands (sup. prefix)"""
+
+    # Read by staff.framework.routing.command_exists (Shades routing).
+    LEGACY_COMMAND_TYPE = CommandType.SUPPORT
+    LEGACY_COMMANDS = frozenset({"help", "subscription"})
 
     def __init__(self, bot):
         super().__init__(bot)
@@ -40,13 +45,18 @@ class SupportCommands(StaffCommandsCog):
         if not staff_permissions or not db:
             return
 
-        parsed = staff_permissions.parse_staff_command(message.content)
+        parsed = staff_permissions.parse_staff_command(staff_content(self.bot, message))
         if not parsed:
             return
 
         command_type, command_name, args = parsed
 
         if command_type != CommandType.SUPPORT:
+            return
+
+        # Shades routing (PLAN §4.1 bis): a non-staff author's message goes to
+        # the shade when it listens here; otherwise nothing changes.
+        if await claims_message(self.bot, message) is Route.SHADE:
             return
 
         # Tracked before anything is sent, so a command deleted mid-run takes

@@ -240,8 +240,13 @@ class StaffPermissionManager:
         Returns: (command_type: CommandType, command_name: str, args: str) or None
 
         ``bot_id``: the mention to accept instead of Moddy's — a mini-bot answers
-        ``@BumpReminder d.jsk`` (docs/features/MINIBOTS.md).
+        ``@BumpReminder d.jsk`` (docs/features/MINIBOTS.md). Without it, the
+        running bot's own mention: the same code deployed under another
+        application (a test bot) answers ``@ThatBot d.jsk``, never Moddy's
+        mention (Moddy itself would answer too where both are present).
         """
+        if bot_id is None:
+            bot_id = getattr(getattr(self.bot, "user", None), "id", None)
         prefixes = ((f"<@{bot_id}>", f"<@!{bot_id}>") if bot_id is not None
                     else (self.STAFF_PREFIX,))
         prefix = next((p for p in prefixes if content.startswith(p)), None)

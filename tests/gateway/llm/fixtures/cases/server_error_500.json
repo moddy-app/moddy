@@ -1,0 +1,20 @@
+{
+  "description": "server error 500",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  },
+  "expect": {
+    "error": "ProviderError",
+    "status": 500
+  }
+}

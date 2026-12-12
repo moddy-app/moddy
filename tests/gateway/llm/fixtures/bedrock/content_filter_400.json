@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "headers": {
+    "x-amzn-ErrorType": "ValidationException"
+  },
+  "body": {
+    "message": "This request has been blocked by our content filters."
+  }
+}

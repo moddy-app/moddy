@@ -1,0 +1,27 @@
+{
+  "description": "length",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Write a long poem"
+      }
+    ],
+    "max_output_tokens": 10
+  },
+  "expect": {
+    "text": "Roses are red, violets",
+    "finish_reason": "length",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 25,
+      "output_tokens": 10,
+      "cached_input_tokens": 0
+    }
+  }
+}

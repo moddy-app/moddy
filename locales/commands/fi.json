@@ -666,6 +666,42 @@
     "about": {
       "name": "tietoja",
       "description": "Tietoja tästä botista"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy täällä: kenelle se vastaa, mitä se muistaa sinusta"
+    },
+    "shades block": {
+      "name": "estä",
+      "description": "Moddy lakkaa vastaamasta jäsenelle täällä",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Jäsen, jolle Moddy ei vastaa"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan, esim. 2h, 3d (tyhjä = kunnes esto poistetaan)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (näkyy palvelimen lokeissa)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "poista-esto",
+      "description": "Moddy saa taas vastata jäsenelle täällä",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Jäsen, jolle Moddy saa taas vastata"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "muisti",
+      "description": "Katso, poista tai vie, mitä Moddy muistaa sinusta"
     }
   },
   "choices": {

@@ -302,6 +302,11 @@ half-translates the document it describes reads as a forgery. The localized
 mail and dashboard renderings of a stored row; `build_content(locale=…)` still
 honours them, only the DM path pins English.
 
+#### `shades_credits_topup` / `shades_credits_account` — Shades credits
+
+Pay-as-you-go credits of a server (Shades P2-19, off by default). Payload,
+tables and rules: [SHADES_CREDITS.md](SHADES_CREDITS.md).
+
 ---
 
 ## 4. Backend Responsibilities

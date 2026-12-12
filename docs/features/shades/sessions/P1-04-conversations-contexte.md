@@ -5,8 +5,9 @@
 > **`CLAUDE.md` en entier** (règles 1 à 13).
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -189,11 +190,11 @@ de session, journaliser les décisions (`debug`) sans répondre.
 
 ## 7. Critères de « terminé »
 
-- [ ] Rattachement, attention, endormissement, reprise et chapitres
+- [x] Rattachement, attention, endormissement, reprise et chapitres
       conformes à §4.6, couverts par des tests avec horloge injectée.
-- [ ] Taille du contexte fixe par palier, prouvée par test.
-- [ ] Tout l'état dans Redis avec expiration ; rien en mémoire Python.
-- [ ] `python3 -m pytest -q` vert.
+- [x] Taille du contexte fixe par palier, prouvée par test.
+- [x] Tout l'état dans Redis avec expiration ; rien en mémoire Python.
+- [x] `python3 -m pytest -q` vert.
 
 ## 8. Documentation à mettre à jour
 

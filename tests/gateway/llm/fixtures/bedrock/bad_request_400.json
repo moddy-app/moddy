@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "headers": {
+    "x-amzn-ErrorType": "ValidationException:http://internal.amazon.com/coral/com.amazon.bedrock/"
+  },
+  "body": {
+    "message": "Malformed input request: extraneous key [foo] is not permitted"
+  }
+}

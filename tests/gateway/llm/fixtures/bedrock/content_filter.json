@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": []
+      }
+    },
+    "stopReason": "content_filtered",
+    "usage": {
+      "inputTokens": 15,
+      "outputTokens": 0,
+      "totalTokens": 15
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  }
+}

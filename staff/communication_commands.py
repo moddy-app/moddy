@@ -16,12 +16,17 @@ from utils.components_v2 import create_error_message, create_info_message
 from utils.emojis import EMOJIS
 from utils.staff_logger import staff_logger
 from staff.base import StaffCommandsCog
+from staff.framework.routing import Route, claims_message, staff_content
 
 logger = logging.getLogger('moddy.communication_commands')
 
 
 class CommunicationCommands(StaffCommandsCog):
     """Communication commands (com. prefix)"""
+
+    # Read by staff.framework.routing.command_exists (Shades routing).
+    LEGACY_COMMAND_TYPE = CommandType.COMMUNICATION
+    LEGACY_COMMANDS = frozenset({"help"})
 
     def __init__(self, bot):
         super().__init__(bot)
@@ -38,7 +43,7 @@ class CommunicationCommands(StaffCommandsCog):
             return
 
         # Parse command
-        parsed = staff_permissions.parse_staff_command(message.content)
+        parsed = staff_permissions.parse_staff_command(staff_content(self.bot, message))
         if not parsed:
             return
 
@@ -46,6 +51,11 @@ class CommunicationCommands(StaffCommandsCog):
 
         # Only handle communication commands in this cog
         if command_type != CommandType.COMMUNICATION:
+            return
+
+        # Shades routing (PLAN §4.1 bis): a non-staff author's message goes to
+        # the shade when it listens here; otherwise nothing changes.
+        if await claims_message(self.bot, message) is Route.SHADE:
             return
 
         # Tracked before anything is sent, so a command deleted mid-run takes

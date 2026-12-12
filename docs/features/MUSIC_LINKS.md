@@ -188,3 +188,12 @@ helpers drop them): `MUSIC_NOTE` (module and card heading), `SPOTIFY`,
   skipped for some links (they are cached for 10 minutes only, then retried).
 - The matching is deliberately strict; a rare true match can be refused, never
   the reverse by design.
+
+## Configuration by a shade (P2-03)
+
+`MusicLinksConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. A
+shade reads it with `music_links.get_config` and changes it with
+`music_links.configure` (a partial patch) or `music_links.set_state`, for a requester
+with Manage Server, through `save_module_config` like `/config` (see
+[ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration-p2-03-plan-64)).
+Writable fields: `platforms` (at least one of `tools/music.PLATFORMS`), `ignored_channel_ids`.

@@ -6,7 +6,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 
@@ -223,13 +224,19 @@ L'ajouter à l'index de `CLAUDE.md` (Integration).
 
 ## 7. Critères de « terminé »
 
-- [ ] Le module s'active / se met en pause / en simulation depuis `/config`
+- [x] Le module s'active / se met en pause / en simulation depuis `/config`
       sur un serveur de test, et n'existe nulle part ailleurs.
-- [ ] Les 4 tables existent, avec index ; le dépôt est câblé (`bot.db.shades`).
-- [ ] Panneau persistant, i18n complète, aucun `discord.Embed`, aucune icône
-      « à peu près ».
-- [ ] `SHADES_INTEGRATION.md` créé.
-- [ ] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+      *(vérifié par les tests `tests/shades/test_module.py` et
+      `test_panel.py` sur un faux bot ; **pas essayé sur Discord**)*
+- [x] Les 4 tables existent, avec index ; le dépôt est câblé (`bot.db.shades`).
+      *(+ `shade_guild_suspensions` ; vérifié sur un vrai PostgreSQL 17 local
+      via `SHADES_TEST_DATABASE_URL`)*
+- [x] Panneau persistant, i18n complète, aucun `discord.Embed`, aucune icône
+      « à peu près ». *(icône : le logo Moddy, `MODDY_SQUARE_MIN`)*
+- [x] `SHADES_INTEGRATION.md` créé.
+- [x] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+      *(sauf l'échec préexistant `tests/test_translate_button.py::TestDefaultEnabled`,
+      sans rapport avec Shades, présent aussi sur `main`)*
 
 ## 8. Documentation à mettre à jour
 

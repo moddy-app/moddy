@@ -88,12 +88,27 @@ class LogService:
     async def open(self, guild: Optional[discord.Guild], event: str, *,
                    channel: Optional[discord.abc.GuildChannel] = None,
                    subject: Optional[discord.abc.User] = None,
-                   actor: Optional[discord.abc.User] = None) -> Optional[LogEntry]:
+                   actor: Optional[discord.abc.User] = None,
+                   about: Optional[dict] = None) -> Optional[LogEntry]:
         """Start a log entry, or ``None`` when this event must not be logged.
 
         ``channel`` and ``subject``/``actor`` are checked against the
         server-wide ignore lists here, so no listener has to remember to.
+
+        Also the single Shades listening point (P2-13, PLAN §4.2 ter): a server
+        with event subscriptions has its bare event names in
+        ``bot.shades_event_index``; any other server pays one dict lookup.
+        ``about`` carries extra plain facts for that tap only (added roles, a
+        poll question); the log itself ignores it.
         """
+        index = getattr(self.bot, "shades_event_index", None)
+        if index and guild is not None and event in index.get(guild.id, ()):
+            try:
+                from services import shades_events
+                shades_events.tap(self.bot, guild, event, channel=channel, subject=subject,
+                                  actor=actor, about=about)
+            except Exception as e:  # noqa: BLE001 - Shades never costs a log
+                logger.debug(f"[Logs] Shades event tap failed for {event}: {e}")
         module = await self.module(guild)
         if module is None or not module.is_event_logged(event):
             return None
@@ -148,7 +163,16 @@ class LogService:
             # discord.File objects are single-use streams; re-read them for
             # every destination so a fan-out doesn't send empty attachments.
             files = entry.files if index == 0 else _clone_files(entry.files)
-            self.dispatcher.enqueue(channel_id, embed, files)
+            view = None
+            if entry.view_factory is not None:
+                try:
+                    view = entry.view_factory()
+                except Exception as e:  # noqa: BLE001 - the log still goes out, bare
+                    logger.debug(f"[Logs] Could not build the view of {entry.event}: {e}")
+            if view is not None:
+                self.dispatcher.enqueue(channel_id, embed, files, view=view)
+            else:
+                self.dispatcher.enqueue(channel_id, embed, files)
 
     # ------------------------------------------------------------------ #
     # Merging one act told several times

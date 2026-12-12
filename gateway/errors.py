@@ -72,3 +72,21 @@ class ProviderError(GatewayError):
 
 class ConfigurationError(GatewayError):
     pass
+
+
+class AISuspendedError(GatewayError):
+    """The guild is suspended from AI features by the Moddy team (Shades,
+    PLAN §8.7 a bis): the call was refused before any network call."""
+
+    def __init__(self, guild_id: str):
+        self.guild_id = guild_id
+        super().__init__(f"AI features suspended for guild {guild_id}")
+
+
+class GuildKeyPausedError(GatewayError):
+    """The server's own API key failed and its ``own_key.on_failure`` is
+    ``pause`` (Shades P2-18): no call is made until a new valid key."""
+
+    def __init__(self, guild_id):
+        self.guild_id = guild_id
+        super().__init__(f"Own API key of guild {guild_id} unusable (paused)")

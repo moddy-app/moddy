@@ -20,7 +20,7 @@ Available only on **OFFICIAL** Moddy servers:
 ```
 
 ### Message commands
-Available everywhere Moddy is present (bot mention prefix):
+Available everywhere Moddy is present (bot mention prefix — the mention of the bot actually running the code: the same branch deployed under a test application answers `@ThatBot d.jsk`, `utils/staff_permissions.py::parse_staff_command`; the bot's own managed role mention `<@&role>`, which Discord offers next to the bot when typing `@Bot`, is read as its mention, `staff/framework/routing.py::staff_content`):
 
 ```
 @Moddy d.reload all
@@ -37,6 +37,23 @@ Available everywhere Moddy is present (bot mention prefix):
 | `/mod` | `mod.` | Manager, Supervisor_Mod, Moderator |
 | `/support` | `sup.` | Manager, Supervisor_Sup, Support |
 | `/com` | `com.` | Manager, Supervisor_Com, Communication |
+
+**Shades servers**: where Shades listens, a message with staff syntax from
+someone who is **not** staff gets no answer from the staff system (no "not a
+staff member" reply) — it is an ordinary message for the shade. Everywhere
+else nothing changes. One shared function decides,
+`staff.framework.routing.claims_message` (see STAFF_COMMANDS_FRAMEWORK.md →
+*Routing with Shades*).
+
+**`/dev shades`** (P1-09, `staff/commands/dev/shades/`, Dev role, logged like
+every staff command):
+
+| Command | What it does |
+|---|---|
+| `/dev shades inspect <guild>` (`d.shades inspect <id>`) | One card: availability, module state, observation mode, telemetry, channel counts; current tier, today's spend / budget, premium; the last 8 turns (outcome, model, tier, cost, latency — **never the content**) with the refusals counted; blocks in force; live conversations |
+| `/dev shades tier <guild> <1-5\|auto> [hours]` | Force a server's usage tier (default 24 h, at most 7 days: a Redis key with its own expiry, `gateway/llm/tiers.py::force_key`). `auto` clears it. Safety roles are never degraded |
+| `/dev shades catalog` | Model per role and tier, prices, catalogue version and source (file / Redis override), entries marked *unverified* |
+| `/dev shades export [channel] [count]` | A channel's last shade turns (10 by default, 30 max) **with their content**, as two files: a readable `.md` and the complete `.json` (verdicts, tool calls and results, each model call's answer, what was sent, the full prompt, recent channel messages, live conversations, switches). Private answer; as a message command it is refused in a server channel. Members' messages inside: Moddy team only |
 
 ---
 
@@ -111,6 +128,7 @@ no nodes has no command access even if it matches the type check.
 | `support_request` | Claim / reply to / close a `/bug-report` or configuration-help request ([SUPPORT_REQUESTS.md](../features/SUPPORT_REQUESTS.md)) |
 | `bump_prospect` | Invite / claim / close a bump prospect card (Communication role, [BUMP_PROSPECTS.md](../features/BUMP_PROSPECTS.md)) |
 | `automod_label` | Label automod decisions in the team queue (Moderator role) and `/mod automod` ([AUTOMOD.md §9](../features/AUTOMOD.md)) |
+| `shades_manage` | `/mod shades block\|unblock` (a user blocked from **every** shade, which no server can lift) and `/mod shades suspend\|unsuspend` (a server's AI features off: no shade, and the gateway refuses every AI call carrying that server's quota target; the server's owner and up to 4 more admins are told through the notification system, signed by the Moddy team) — [Shades PLAN §8.7](../features/shades/PLAN.md) |
 | `broadcast` | `/com send`, `/com beta` |
 
 `"common"` key in `role_permissions` = nodes available to all of the user's roles.

@@ -153,6 +153,13 @@ def _dynamic_item_cases():
     from utils.staff_flex import FlexSendButton
     from staff.commands.team.team_role import FinishWindowButton
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
+    from utils.shades_memory_views import MemoryButton, MemoryDeleteSelect
+    from utils.shades_privacy_views import (
+        ShadesEraseButton, ShadesMemoryScopeSelect, ShadesReadSelect,
+    )
+    from modules.configs.shades_memory_config import (
+        MemoryNoteSelect, MemoryOptionSelect, MemoryPurgeButton,
+    )
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
     _SNOWFLAKE2 = 987654321098765432
@@ -216,6 +223,16 @@ def _dynamic_item_cases():
         (TypeActionsSelect, ("insulte",)),
         (PrecedentsNavButton, ("next", 2)),
         (PrecedentsDeleteSelect, (2,)),
+        # Shades — /preferences page (owner-scoped) and memory (P2-06):
+        # the member's /shades memory panel, and /config → Shades → Memory.
+        (ShadesReadSelect, (_SNOWFLAKE,)),
+        (ShadesMemoryScopeSelect, (_SNOWFLAKE,)),
+        (ShadesEraseButton, (_SNOWFLAKE, "ask")),
+        (MemoryButton, (_SNOWFLAKE, "wipe", _SNOWFLAKE2, "ask")),
+        (MemoryDeleteSelect, (_SNOWFLAKE, 0)),
+        (MemoryOptionSelect, ("guild",)),
+        (MemoryNoteSelect, ()),
+        (MemoryPurgeButton, ("guild", "ask")),
         # Utility tools + music links / translate button: each theme lists
         # its own cases (utils/tool_views_registry.py).
         *tool_dynamic_item_cases(),

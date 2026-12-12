@@ -666,6 +666,42 @@
     "about": {
       "name": "over",
       "description": "Over deze bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy hier: wie het antwoordt, wat het over jou onthoudt"
+    },
+    "shades block": {
+      "name": "blokkeren",
+      "description": "Moddy antwoordt een lid hier niet meer",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat Moddy niet meer moet antwoorden"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang, bijv. 2h, 3d (leeg = tot deblokkering)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (zichtbaar in de serverlogs)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "deblokkeren",
+      "description": "Moddy mag een lid hier weer antwoorden",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat Moddy weer mag antwoorden"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "geheugen",
+      "description": "Bekijk, verwijder of exporteer wat Moddy over jou onthoudt"
     }
   },
   "choices": {

@@ -1,0 +1,35 @@
+{
+  "description": "json output",
+  "request": {
+    "role": "gate",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Classify"
+      }
+    ],
+    "response_format": "json",
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "speak": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "expect": {
+    "text": "{\"speak\": true}",
+    "finish_reason": "stop",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 6,
+      "cached_input_tokens": 0
+    }
+  }
+}

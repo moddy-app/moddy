@@ -6,8 +6,9 @@
 > et P2-01.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -89,3 +90,30 @@ réels) ; `PLAN.md` §6.5 (avancement de la migration) ; compte rendu + tableau.
 
 Liste des modules restants à migrer, par ordre, avec les difficultés
 repérées.
+
+## 10. Précisions (ajoutées par P2-01)
+
+- **Ce qui existe** (P2-01, `docs/guides/ACTIONS.md` § Policy / judge /
+  pending) : une action d'écriture d'une shade à `HIGH`+ passe par
+  `policy.take_sensitive_slot` (5 par membre / 10 min) puis le juge isolé ;
+  la confirmation dépend du mode du serveur ; un refus `member_perms` devient
+  une demande d'autorisation. Rien à brancher : déclarer `risk`,
+  `member_perms`, `targets` exacts suffit, le runner fait le reste.
+- **Toujours confirmer** : `@action(..., always_confirm=True)` (confirmation
+  quel que soit le mode du serveur ; jamais pour un humain en slash). Le
+  faire pour toute action irréversible.
+- **Au nom de qui** : après une approbation, le handler s'exécute avec
+  `ctx.actor` = l'**approbateur** et `ctx.requested_by` = le demandeur.
+  Passer `reason=runner.audit_reason(ctx)` à chaque appel Discord (« Requested
+  by A, approved by B, via moddy », ids seulement).
+- **Proposé sans les droits** : `registry.available_for` offre aussi au
+  modèle une action que le demandeur ne peut pas faire si la délégation
+  l'autorise (le runner créera la demande). La `describe_key` doit donc être
+  claire même pour un membre sans droits.
+- **Tests** : `tests/actions/test_judge_confirmation_delegation.py` montre
+  comment scripter le juge (`FakeLLM`) et cliquer une carte ;
+  `shades/eval/actions.py` + `shades/eval/cases/judge.jsonl` comment écrire un
+  cas d'évaluation sur une action `HIGH` (`setup.members`, `judge_script`).
+- **Slash inchangé** : un humain en slash ou bouton ne voit ni juge ni
+  confirmation ; seul le chemin `shade` est contrôlé. Les modules convertis
+  gardent donc exactement leur comportement actuel.

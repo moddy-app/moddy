@@ -5,8 +5,9 @@
 > **`CLAUDE.md` en entier** (règles 1 à 13), et le compte rendu de P2-12.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -80,3 +81,44 @@ interrupteur `on_own`, pause automatique.
 ## 9. Passation
 
 Événements les plus demandés, à ajouter ou non à la liste blanche.
+
+## 10. Précisions (ajoutées par P2-10)
+
+- Un tour **sans demandeur** se lance comme une initiative : `services/shades_initiative.py::_speak` montre comment appeler `services/shades_service._full_turn(..., initiative=Evaluation)` sous le verrou de tour (`conv.turn`). Avec `initiative=` : `Actor(surface="shade", user_id=None)` (`ctx.initiative`), outils limités aux `READ` + `shades.block_user` (`shades_service._initiative_tools` / `INITIATIVE_WRITES`), pas de mémoire, pas de réponse privée, ni phrase d'erreur ni refus, `shade_turns.kind = "initiative"`. La note de code passée au prompt vient de `shades.initiative.note_for(evaluation)` (`Evaluation(thought, score, kind, emoji)`) : écrire sa propre note si le réveil a son texte.
+- Les **heures calmes** (`shades.initiative.in_quiet_hours(settings.quiet_hours, now)`, `initiative.from_config(cfg)`) ne concernent que les initiatives non planifiées ; à trancher ici si un réveil programmé les respecte (le plan dit : initiatives seulement).
+- Le budget `QuotaTarget.guild(gid, "shades_initiative")` (clé `quota:guild:{gid}:shades_initiative:{jour}`) est celui des initiatives spontanées : ne pas le consommer pour un réveil demandé par un membre (il a son propre mécanisme).
+- Salon staff : `shades.staff_channel.report(bot, guild, text=, topic=, source=, urgent=)` (jamais de mention hors `urgent`, 4 par heure, regroupement par `topic`).
+
+## 11. Précisions (ajoutées par P2-12)
+
+- **Tour déclenché sans message** (passation demandée) : `services/shades_wakeups.py::_turn`
+  montre le mécanisme réutilisable. Sous `conv.turn(redis, f"wakeup:{channel_id}")`,
+  `perceived` = le dernier message du tampon du salon (`perception.recent`), ou un
+  `PerceivedMessage` vide (`message_id=0`, `author_id=0`) si le tampon est vide ;
+  `attachment = conv.Attachment(None, "no", "channel")` ;
+  `verdict = gate.GateDecision(True, "<raison>", gate.NONE)` ; puis
+  `shades_service._full_turn(..., initiative=<objet>)`. L'objet n'a pas besoin d'être
+  une `initiative.Evaluation` : `_full_turn` lit `getattr(obj, "note", None)` (la
+  note de code ajoutée aux notes de la couche 5, sinon `initiative.note_for`) et
+  `getattr(obj, "turn_kind", "initiative")` (`shade_turns.kind`). Voir
+  `shades/wakeups.py::WakeupTurn(note, kind, thought, score, emoji, turn_kind)` —
+  faire un `EventTurn` du même genre avec `turn_kind="event"`. Un tel tour n'a **pas
+  de demandeur** : lectures + `shades.block_user` seulement, pas de mémoire, pas de
+  réponse privée ; il peut répondre `[silence]`. Vérifier le palier avant
+  (`tier >= gate.TIER_PAUSE` → rien).
+- **Droits revérifiés au déclenchement** : `shades_wakeups.refusal_at_fire(bot, row, guild, channel, cfg)`
+  (module coupé, serveur suspendu, salon non perçu / non inscriptible, demandeur parti,
+  bloqué, désinscrit, *Gérer le serveur* perdu) et `_pause(...)` (répétitif → `paused`,
+  staff prévenu par `staff_channel.report(topic=f"wakeup:{id}")`) sont à imiter pour
+  un abonnement.
+- **« De sa propre initiative »** : un réveil avec `created_by = 0` respecte
+  `initiative.in_quiet_hours(settings.quiet_hours, ts)` et prend
+  `initiative.take_budget(bot, redis, settings.profile or PROFILES["discrete"], gid, channel_id, ts)` ;
+  même règle conseillée pour `events.on_own`.
+- **Panneau** : le panneau principal Shades (`ShadesConfigView`) est à la limite des
+  40 composants de Discord ; P2-12 a mis *Réveils* sur l'écran *Déclencheurs*
+  (`moddy:shades:trigcfg:wakeups`). Un écran *Abonnements* devra trouver sa place
+  ailleurs (sous-écran, ou regrouper des boutons).
+- **RAM** : après P2-12, import à **15812 Kio / 16384** (`automod/__init__.py` charge
+  ses exports à la demande, PEP 562) : de la marge, mais garder les déclarations en
+  boucle + `LazyParams` comme `wakeup.*` dans `shades/native_actions.py`.

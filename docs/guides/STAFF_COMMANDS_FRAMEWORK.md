@@ -185,6 +185,31 @@ every click (a button outlives the panel that carried it).
 
 ---
 
+## Routing with Shades (`staff/framework/routing.py`)
+
+Before running a message command, every dispatcher (this router and the
+legacy `sup.` / `com.` cogs) asks `await claims_message(bot, message)`:
+
+| Message | Author | Route |
+|---|---|---|
+| staff syntax, command exists | staff | `STAFF` — runs as before |
+| staff syntax, unknown command | staff | `STAFF_UNKNOWN` — the usual "unknown command" reply |
+| staff syntax | not staff | `SHADE` — the dispatcher returns silently; the shade may answer |
+| anything else | anyone | `SHADE` |
+
+When Shades does not listen in the guild (unavailable, paused, DM, mini-bot),
+staff syntax is always `STAFF`: behaviour is exactly the previous one,
+including the "not a staff member" reply, and no lookup is made.
+
+"Is staff" = super admin, developer or the `TEAM` attribute (the
+`check_command_permission` criterion), cached 60 s, and only computed for
+messages that already have staff syntax. A failed lookup counts as staff.
+"Command exists" asks the router (`owned_types` / `is_migrated`) or the legacy
+cog declaring `LEGACY_COMMAND_TYPE` + `LEGACY_COMMANDS` — a new legacy command
+must be added to that set.
+
+---
+
 ## Audit logging
 
 Every invocation is logged automatically by the dispatcher via
@@ -295,6 +320,7 @@ staff/
 │   ├── registry.py        # Module discovery + slash group builder
 │   ├── design.py          # Components V2 panel helpers
 │   ├── parsing.py         # parse_user_id / parse_guild_id helpers
+│   ├── routing.py         # claims_message: staff vs Shades routing
 │   ├── views.py           # ConfirmView and other shared views
 │   └── badges.py          # Staff role badge helpers
 ├── commands/

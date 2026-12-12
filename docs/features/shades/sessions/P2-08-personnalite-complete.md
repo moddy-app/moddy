@@ -6,8 +6,9 @@
 > et P1-09.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -80,3 +81,43 @@ Moddy passe le jeu de ton.
 ## 9. Passation
 
 Schéma final de la fiche et des réglages pour l'éditeur (P2-09).
+
+## 10. Précisions (ajoutées par P1-09)
+
+- **Évaluation** : `make eval-shades` = `python -m shades.eval.run --replay`
+  (aussi lancé par `pytest`, `tests/shades/test_eval_runner.py`). Chaque cas
+  passe par le **vrai** tour (`shades/eval/harness.py`). Deux sortes de cas :
+  - avec `script` (réponses fixes du modèle) : ils testent le **code** (linter,
+    contrôles de sortie, actions) → 100 % exigés. Un nouveau tic du linter
+    (`tics.json`) mérite un cas `script` qui le contient ;
+  - sans `script` : rejoués depuis `shades/eval/recordings.json`, écrit par
+    `make eval-shades-live` (vrais modèles, manuel) → au moins 90 % exigés.
+    Sans enregistrement : `unrecorded`, jamais compté réussi.
+- **Toute modification du prompt ou de la fiche passe par `--live`** : relire
+  le diff de `recordings.json`, le committer avec le changement.
+- Le **juge LLM n'existe pas** : `expect.judge` est « non vérifié ». Le ton se
+  vérifie aujourd'hui par `not_contains`, `max_chars`, `lint_clean`. Si la
+  session écrit le juge, le brancher dans `shades/eval/run.py::check` (rôle
+  `judge` du catalogue, jamais dégradé).
+- Nouveaux champs de cas et d'attentes : `shades/eval/README.md`.
+- Télémétrie : le span `task` « context » porte `language`, « brain » porte
+  `iterations` ; ajouter un tag de version de fiche sur le span racine
+  (`services/shades_service.py::_annotate_trace`) si la fiche devient
+  versionnée à part du prompt.
+
+## 11. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Relations légères** : catégorie `relation` des notes de membre (déjà
+  permise, `schema.CATEGORIES_BY_LEVEL["member"]`), clé stable (ex.
+  `relation_with_shade`) : une note par clé et par sujet, la réécrire la met
+  à jour. Ne jamais stocker un jugement sur le membre (« pénible ») : les
+  filtres d'accusation ne le voient pas toujours, la fiche de personnalité
+  doit le dire.
+- Le bloc `MEMORY` du prompt (`shades/prompt.py::context_text`) est dans la
+  couche 4 (non stable) : ne pas y mettre la fiche.

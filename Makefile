@@ -4,7 +4,7 @@
 # replay targets are offline, free and deterministic (used by CI); the live
 # targets hit the real gateway and cost a few cents.
 
-.PHONY: test eval eval-replay eval-baseline eval-live eval-import
+.PHONY: test eval eval-replay eval-baseline eval-live eval-import eval-shades eval-shades-live
 
 # Full pure-Python test suite (automod core + eval harness).
 test:
@@ -29,3 +29,15 @@ eval-live:
 # manual review. Requires DATABASE_URL.
 eval-import:
 	python -m automod.eval.import_candidates
+
+# Shades evaluation (P1-09, shades/eval/run.py). Replay = scripted cases +
+# recordings, deterministic, gate in CI (also run by pytest:
+# tests/shades/test_eval_runner.py). Live = real models, manual, rewrites
+# shades/eval/recordings.json — every model / catalogue change goes through it.
+eval-shades:
+	python -m shades.eval.run --replay
+	python -m shades.eval.guard_eval
+
+eval-shades-live:
+	python -m shades.eval.run --live
+	python -m shades.eval.guard_eval --live

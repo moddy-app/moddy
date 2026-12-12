@@ -20,7 +20,7 @@ Lists are bilingual (FR + EN). Adding a term is just editing the dicts below.
 from __future__ import annotations
 
 import re
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .normalize import normalize_spaced, normalize_compact, collapse_repeats
 from .schemas import BlocklistEntry
@@ -314,6 +314,28 @@ class Blocklist:
                 return entry
         return None
 
+
+    def match_all(self, content: str) -> List[BlocklistEntry]:
+        """Every matching entry (one per category at most). Same normalisation
+        as :meth:`match`; used by Shades, which only blocks some categories."""
+        found: Dict[str, BlocklistEntry] = {}
+        raw = (content or "").lower()
+        for substr, entry in self._emoji_entries:
+            if raw and substr in raw:
+                found.setdefault(entry.categorie, entry)
+        spaced, compact = normalize_for_match(content)
+        if not compact:
+            return list(found.values())
+        collapsed_spaced = collapse_repeats(content)
+        spaced_forms = {spaced, collapsed_spaced}
+        compact_forms = {compact, collapsed_spaced.replace(" ", "")}
+        for entry in self._entries:
+            if entry.categorie in found:
+                continue
+            haystacks = compact_forms if entry.compact else spaced_forms
+            if any(h and entry.pattern.search(h) for h in haystacks):
+                found[entry.categorie] = entry
+        return list(found.values())
 
 # Module-level singleton (the term lists are global, identical for all guilds).
 _blocklist: Optional[Blocklist] = None

@@ -355,6 +355,11 @@ placeholder algorithm it must match character for character — is in
 
 ---
 
+Shades (P1-07) sends its **private answers** (PLAN §8.8) as the `shades`
+service: `NotificationSource.service_guild("shades", guild_id)`, content
+written by Moddy's AI character (`ContentAuthor.MODDY`), body `{answer}` with
+the answer as a variable (`services/shades_service.py::_private_reply`).
+
 ## Adding a sender
 
 1. Register the service in `notifications/models.py::SERVICES` (one line) and

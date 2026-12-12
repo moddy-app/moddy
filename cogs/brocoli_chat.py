@@ -77,6 +77,17 @@ EDIT_INTERVAL = 1.5
 MAX_INPUT = 2000
 
 
+#: Brocoli channels seen so far (created by `/brocoli`, or met in
+#: `on_message`). Lets other listeners (Shades) skip a Brocoli channel without
+#: a database read per message.
+_KNOWN_CHANNELS: set[int] = set()
+
+
+def is_known_brocoli_channel(channel_id: int) -> bool:
+    """Cache-only: True for a channel Brocoli owns (never touches the database)."""
+    return channel_id in BROCOLI_CHANNEL_IDS or channel_id in _KNOWN_CHANNELS
+
+
 class BrocoliChat(commands.Cog):
     """A channel where Brocoli configures the server on request."""
 
@@ -183,6 +194,7 @@ class BrocoliChat(commands.Cog):
             return
 
         await self._save(guild.id, {"channel_id": str(channel.id)})
+        _KNOWN_CHANNELS.add(channel.id)
         await channel.send(view=self._welcome_card(await guild_locale(self.bot, guild)))
         await interaction.followup.send(
             view=notice_card("created", locale, channel=channel.mention),
@@ -218,6 +230,16 @@ class BrocoliChat(commands.Cog):
         once at startup turns "nothing happens when I type" into a one-line
         answer.
         """
+        # Learn the stored channel of each Brocoli guild (a handful) so the
+        # cache-only check above is right from the first message.
+        for guild_id in BROCOLI_GUILD_IDS:
+            try:
+                stored = (await self._state(guild_id)).get("channel_id")
+                if stored:
+                    _KNOWN_CHANNELS.add(int(stored))
+            except Exception as exc:  # noqa: BLE001 - logging only, never blocks startup
+                logger.debug("[Brocoli] could not read the channel of guild %s: %s",
+                             guild_id, exc)
         for channel_id in BROCOLI_CHANNEL_IDS:
             channel = self.bot.get_channel(channel_id)
             if channel is None:
@@ -241,6 +263,7 @@ class BrocoliChat(commands.Cog):
         state = await self._state(message.guild.id)
         if not self._is_brocoli_channel(message.channel.id, state):
             return
+        _KNOWN_CHANNELS.add(message.channel.id)
         # The guild allowlist governs where `/brocoli` is REGISTERED. A channel
         # named explicitly in BROCOLI_CHANNEL_IDS is already an allowlist of its
         # own, and requiring both would mean a channel configured by id stays

@@ -666,6 +666,42 @@
     "about": {
       "name": "a-propos",
       "description": "En savoir plus sur ce bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy sur ce serveur : à qui il répond, ce qu'il retient de toi"
+    },
+    "shades block": {
+      "name": "bloquer",
+      "description": "Moddy ne répond plus à un membre ici",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à qui Moddy ne doit plus répondre"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps, ex. 2h, 3j (vide = jusqu'au déblocage)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (visible dans les logs du serveur)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "débloquer",
+      "description": "Moddy peut de nouveau répondre à un membre ici",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à qui Moddy peut de nouveau répondre"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "mémoire",
+      "description": "Voir, supprimer ou exporter ce que Moddy retient de toi"
     }
   },
   "choices": {

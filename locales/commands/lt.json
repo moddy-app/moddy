@@ -666,6 +666,42 @@
     "about": {
       "name": "apie",
       "description": "Apie šį botą"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy čia: kam atsako, ką apie tave prisimena"
+    },
+    "shades block": {
+      "name": "blokuoti",
+      "description": "Moddy nustoja atsakinėti nariui čia",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kuriam Moddy neturi atsakinėti"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko, pvz. 2h, 3d (tuščia = kol atblokuos)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (matoma serverio žurnaluose)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "atblokuoti",
+      "description": "Moddy vėl gali atsakinėti nariui čia",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kuriam Moddy vėl gali atsakinėti"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "atmintis",
+      "description": "Peržiūrėk, ištrink ar eksportuok, ką Moddy apie tave prisimena"
     }
   },
   "choices": {

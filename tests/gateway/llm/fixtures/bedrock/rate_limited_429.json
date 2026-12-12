@@ -1,0 +1,9 @@
+{
+  "status": 429,
+  "headers": {
+    "x-amzn-ErrorType": "ThrottlingException"
+  },
+  "body": {
+    "message": "Too many requests, please wait before trying again."
+  }
+}

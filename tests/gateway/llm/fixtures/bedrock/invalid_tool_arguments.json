@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "toolUse": {
+              "toolUseId": "call_x",
+              "name": "get_weather",
+              "input": "{\"city\": \"Par"
+            }
+          }
+        ]
+      }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+      "inputTokens": 40,
+      "outputTokens": 10,
+      "totalTokens": 50
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  }
+}

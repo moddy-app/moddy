@@ -45,17 +45,19 @@ WARN_INTERVAL = 600.0
 class _Payload:
     """One queued log message: its embed and any attachments."""
 
-    __slots__ = ("embed", "files")
+    __slots__ = ("embed", "files", "view")
 
-    def __init__(self, embed: discord.Embed, files: List[discord.File]):
+    def __init__(self, embed: discord.Embed, files: List[discord.File], view=None):
         self.embed = embed
         self.files = files
+        self.view = view
 
     @property
     def batchable(self) -> bool:
         # Files are per-message, so an entry carrying a transcript is sent on
-        # its own rather than merged into a batch.
-        return not self.files
+        # its own rather than merged into a batch. So is one with buttons
+        # (P2-04 undo): they belong to that one log.
+        return not self.files and self.view is None
 
 
 class LogDispatcher:
@@ -77,14 +79,14 @@ class LogDispatcher:
     # ------------------------------------------------------------------ #
 
     def enqueue(self, channel_id: int, embed: discord.Embed,
-                files: Optional[List[discord.File]] = None) -> None:
+                files: Optional[List[discord.File]] = None, *, view=None) -> None:
         """Hand one rendered log to the channel's worker. Never blocks."""
         queue = self._queues.get(channel_id)
         if queue is None:
             queue = asyncio.Queue(maxsize=QUEUE_MAXSIZE)
             self._queues[channel_id] = queue
 
-        payload = _Payload(embed, files or [])
+        payload = _Payload(embed, files or [], view)
         try:
             queue.put_nowait(payload)
         except asyncio.QueueFull:
@@ -202,13 +204,13 @@ class LogDispatcher:
 
         for payload in standalone:
             try:
-                await self._send(channel, [payload.embed], payload.files)
+                await self._send(channel, [payload.embed], payload.files, view=payload.view)
             except Exception as e:  # noqa: BLE001
                 logger.error(f"[Logs] Could not deliver a log in {channel_id}: {e}",
                              exc_info=True)
 
     async def _send(self, channel, embeds: List[discord.Embed],
-                    files: List[discord.File]) -> None:
+                    files: List[discord.File], *, view=None) -> None:
         if not embeds:
             return
 
@@ -223,6 +225,13 @@ class LogDispatcher:
                 kwargs = {"embeds": embeds, "files": files} if files else {"embeds": embeds}
                 if thread is not None:
                     kwargs["thread"] = thread
+                if view is not None:
+                    # The log webhook is Moddy's own (created by the bot), so it
+                    # may carry interactive buttons; discord.py needs wait=True
+                    # to register the view with the message id.
+                    kwargs["view"] = view
+                    await webhook.send(wait=True, **kwargs)
+                    return
                 await webhook.send(wait=False, **kwargs)
                 return
             except discord.NotFound:
@@ -244,7 +253,7 @@ class LogDispatcher:
                     self._forget_webhook(channel)
                 break
 
-        await self._fallback_send(channel, embeds, files)
+        await self._fallback_send(channel, embeds, files, view=view)
 
     def _forget_webhook(self, channel) -> None:
         target = channel.parent if isinstance(channel, discord.Thread) and channel.parent \
@@ -252,7 +261,7 @@ class LogDispatcher:
         self.invalidate_webhook(target.id)
 
     async def _fallback_send(self, channel, embeds: List[discord.Embed],
-                             files: List[discord.File]) -> None:
+                             files: List[discord.File], *, view=None) -> None:
         """Plain ``channel.send`` when no webhook is usable."""
         from utils.bot_permissions import channel_missing, is_obfuscated
         me = channel.guild.me if getattr(channel, "guild", None) else None
@@ -271,7 +280,8 @@ class LogDispatcher:
         if files and me is not None and channel_missing(channel, me, ["attach_files"]):
             files = []
         try:
-            await channel.send(embeds=embeds, files=files or discord.utils.MISSING)
+            await channel.send(embeds=embeds, files=files or discord.utils.MISSING,
+                               view=view if view is not None else discord.utils.MISSING)
         except discord.NotFound:
             logger.info(f"[Logs] Log channel {channel.id} no longer exists")
         except discord.Forbidden as e:

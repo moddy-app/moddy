@@ -133,12 +133,37 @@ async def on_member_update(service, before: discord.Member,
     if before.timed_out_until != after.timed_out_until:
         await _log_timeout(service, guild, before, after)
 
+    if getattr(before, "premium_since", None) is None \
+            and getattr(after, "premium_since", None) is not None \
+            and _shades_listens(service, guild, "user_boost"):
+        await _log_boost(service, guild, after)
+
     if before.display_avatar != after.display_avatar:
         entry = await service.open(guild, "user_avatar_update", subject=after)
         if entry is not None:
             entry.line("before", f"[{_link_label(entry)}]({before.display_avatar.url})")
             entry.image(after.display_avatar.url)
             await service.submit(guild, entry)
+
+
+def _shades_listens(service, guild, event: str) -> bool:
+    """Only a server whose shade subscribed to ``event`` emits it (P2-13).
+
+    ``user_boost`` exists for Shades subscriptions; outside them Moddy's logs
+    behave exactly as before (no new log line for other servers).
+    """
+    index = getattr(getattr(service, "bot", None), "shades_event_index", None) or {}
+    return event in index.get(getattr(guild, "id", None), ())
+
+
+async def _log_boost(service, guild, member: discord.Member) -> None:
+    """A member started boosting the server (``premium_since`` appeared, P2-13)."""
+    entry = await service.open(guild, "user_boost", subject=member)
+    if entry is None:
+        return
+    entry.line("boosting_since", fmt_time(member.premium_since))
+    entry.line("boost_count", fmt_number(getattr(guild, "premium_subscription_count", None)))
+    await service.submit(guild, entry)
 
 
 def _link_label(entry) -> str:
@@ -180,7 +205,8 @@ async def _log_role_change(service, guild, before: discord.Member,
         await service.submit(guild, combined)
 
     if added:
-        entry = await service.open(guild, "user_roles_add", subject=after, actor=who)
+        entry = await service.open(guild, "user_roles_add", subject=after, actor=who,
+                                   about={"roles": added})
         if entry is not None:
             entry.line("roles_added", fmt_roles(added))
             entry.actor(who, reason)

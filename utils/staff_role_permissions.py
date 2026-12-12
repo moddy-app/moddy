@@ -25,6 +25,7 @@ MODERATOR_PERMISSIONS = [
     "global_sanction",        # Apply / lift Moddy-team global sanctions
     "global_enforcement",     # Stop a global sanction enforcement countdown
     "altguard_manage",        # Manually (un)verify members + read AltGuard refusals
+    "shades_manage",          # Shades: team blocks (every shade) + AI suspension of a server
     "interserver_info",       # View inter-server message info
     "interserver_delete",     # Delete inter-server messages
     "notif_review",           # Review abuse reports filed against a notification
@@ -115,6 +116,7 @@ def get_permission_label(permission: str) -> str:
         "global_sanction": "Apply / Lift Global Sanctions",
         "global_enforcement": "Halt Global Enforcement Countdown",
         "altguard_manage": "Manage AltGuard Verifications",
+        "shades_manage": "Shades Blocks & AI Suspensions",
         "interserver_info": "Inter-Server Message Info",
         "interserver_delete": "Delete Inter-Server Messages",
         "automod_label": "Label Automod Decisions (Team Queue)",

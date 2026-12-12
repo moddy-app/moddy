@@ -167,6 +167,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         # attributes itself to Stripe rather than to the subscription service.
         _svc("stripe", "DOLLARS"),                   # services/invoice_notifier.py
         _svc("minibots", "MODDY_SQUARE_MIN"),        # minibots/builtin.py (a mini-bot's welcome)
+        _svc("shades", "MODDY_SQUARE_MIN"),          # services/shades_service.py (private answer)
     )
 }
 

@@ -47,7 +47,8 @@ async def _log_poll(service, message: discord.Message, event: str, *,
         return
 
     entry = await service.open(guild, event, channel=message.channel,
-                               actor=message.author)
+                               actor=message.author,
+                               about={"question": message.poll.question})
     if entry is None:
         return
 

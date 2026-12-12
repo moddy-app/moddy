@@ -1,0 +1,36 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Hi there!"
+          }
+        ]
+      }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+      "inputTokens": 8,
+      "outputTokens": 4,
+      "totalTokens": 24,
+      "cacheReadInputTokens": 12
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  },
+  "expect_request": {
+    "system": [
+      {
+        "text": "You are a test assistant."
+      }
+    ],
+    "inferenceConfig": {
+      "maxTokens": 50,
+      "temperature": 0.5
+    }
+  }
+}

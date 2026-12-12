@@ -956,6 +956,314 @@ partitionnement ni le `dims_hash`.
 
 ---
 
+### 21. Tables Shades (partie 1)
+
+Créées par `ModdyDatabase._init_shades_tables()` (`db/base.py`), lues et
+écrites par `bot.db.shades` (`db/repositories/shades.py`, un **espace de
+noms**, pas un mixin : ses noms ne peuvent masquer aucun autre dépôt). Contrat
+backend / dashboard → [SHADES_INTEGRATION.md](../integration/SHADES_INTEGRATION.md).
+`action_runs` (paquet `actions/`, P1-08) est créée au même endroit mais lue et
+écrite par `bot.db.actions` (`db/repositories/actions.py`) ; les tables de la
+partie 2 arrivent avec leurs sessions.
+
+**`shade_turns`** — tours récents d'une conversation (PLAN §9.6), conservés
+quelques jours (`expires_at`), plus longtemps s'ils sont signalés.
+
+- `guild_id`, `channel_id`, `conversation_id`, `chapter`, `turn_index`, `shade_id`
+- `requester_id` (NULL = initiative), `participants BIGINT[]` : depuis P1-07,
+  **chaque membre dont des mots sont entrés dans le prompt** (participants de
+  la conversation, demandeur, auteurs du contexte), pour que l'effacement
+  retrouve le tour
+- `kind` (`reply`, `initiative`, `wakeup`, `event`, `trigger`),
+  `outcome` (`reply`, `silence`, `refused`, `blocked_output`, `error`,
+  `private` — réponse envoyée en privé, P1-07) —
+  vérifiés par le dépôt (pas de `CHECK`, pour ajouter des valeurs sans migration)
+- `provider`, `model`, `tier`, `prompt_version`, `charter_version`, `catalog_version`
+- `tokens_in`, `tokens_out`, `tokens_cached`, `cost_micros`, `latency_ms`
+- `input_blob` (ce que le modèle a **réellement reçu**), `output_blob` : BYTEA
+  compressés par `utils/compression.py` ; **`blob_codec`** (`zstd` / `zlib`)
+  nomme le codec des deux (indispensable pour les relire sur un autre build)
+- `actions`, `verdicts` (JSONB), `flagged`, `flag_reason`, `created_at`, `expires_at`
+- Index : `(guild_id, created_at)`, `(expires_at) WHERE NOT flagged`,
+  `GIN (participants)`, `(requester_id)`
+- Purge (boucle horaire `shades/retention.py`, P1-07) : `delete_expired_turns(limit)`,
+  par lots bornés (≤ 5000), jamais les tours signalés ;
+  `delete_stale_flagged_turns(max_age_days, limit)` (signalés de plus de
+  `SHADES_FLAGGED_RETENTION_DAYS`, 30 j) ; effacement d'un membre :
+  `delete_user_turns(user_id, limit)` (tours entiers, jamais réécrits)
+- `flagged` : sortie bloquée, ou tentative `serious` / `severe` sur ce tour
+
+**`shade_blocks`** — membres bloqués des shades (PLAN §8.7 a / a bis).
+
+- `user_id`, `guild_id` (NULL = toutes les shades, équipe Moddy seulement)
+- `source` `CHECK IN ('shade','auto','guild','team')`, `level` (`serious`, `severe`)
+- `reason`, `author_id`, `created_at`, `expires_at` (NULL = définitif),
+  `lifted_at`, `lifted_by`
+- Index : `(user_id, guild_id) WHERE lifted_at IS NULL`,
+  `(guild_id, created_at DESC) WHERE lifted_at IS NULL` (liste du serveur)
+- Un serveur ne lève jamais un blocage `team` (`lift_block(..., guild_id=)`)
+
+**`shade_guild_suspensions`** — serveur suspendu des fonctions IA par l'équipe
+(PLAN §8.7 a bis). Table à part plutôt que des lignes spéciales de
+`shade_blocks` : une suspension n'a pas de membre, et « ce serveur est-il
+suspendu ? » reste une lecture sur un index.
+
+- `guild_id`, `reason`, `author_id`, `created_at`, `expires_at`, `lifted_at`, `lifted_by`
+- Index : `(guild_id) WHERE lifted_at IS NULL`
+
+**`shade_attempts`** — tentatives de manipulation classées (PLAN §8.7 a).
+
+- `guild_id`, `user_id`, `level` `CHECK IN ('play','insistent','serious','severe')`,
+  `signals` (JSONB), `turn_id`, `created_at`, `expires_at`
+- Le niveau `play` n'est **jamais** écrit (journal `info` seulement) : le dépôt le refuse
+- Index : `(user_id, created_at DESC)`, `(expires_at)`
+- Purge : `delete_expired_attempts(limit)` ; effacement d'un membre :
+  `delete_user_attempts(user_id, keep_levels=("severe",))` (les `severe` restent
+  leur durée de conservation, motif de sécurité)
+
+**`shade_privacy`** — membres qui ont refusé d'être lus (PLAN §9.7).
+
+- `user_id`, `scope_guild_id` (`0` = partout, sinon ce serveur), `opted_out_at`
+- Clé primaire `(user_id, scope_guild_id)`
+- Écrit par `shades/privacy.py` (`opt_out` / `opt_in`), relu en entier par
+  `all_opt_outs()` pour reconstruire le cache Redis `shades:optout:*`
+
+**`shade_archive_index`** — quel membre apparaît dans quel message d'archive
+Discord (PLAN §9.6, P2-20).
+
+- `id`, `user_id` (`0` = ligne repère, une par conversation et par message,
+  pour la rétention des archives), `message_id`, `channel_id` (salon d'archives
+  de l'équipe), `kind` (type de conversation = webhook), `conversation_id`,
+  `guild_id`, `archived_at` (conservé lors d'une réécriture)
+- Index : `user_id`, `message_id`, `archived_at` (lignes repères)
+- Une ligne par (membre, conversation, message). Écrit par `shades/archive.py`
+  **avant** la suppression des tours ; réécrit en bloc (transaction) quand
+  l'effacement republie un fichier (`replace_archive_message`)
+- Méthodes : `archivable_turns`, `delete_turns` (renvoie les ids supprimés),
+  `delete_overdue_turns` (plafond 72 h), `add_archive_index`,
+  `archive_messages_for_user`, `archive_index_for_message`,
+  `replace_archive_message`, `expired_archive_messages`
+
+**Repository:** `db/repositories/shades.py` — `ShadesRepository` (`bot.db.shades`)
+
+**`action_runs`** — chaque exécution d'une action, refus compris (PLAN §7.5,
+P1-08 ; guide [ACTIONS.md](../guides/ACTIONS.md)).
+
+- `action_id`, `guild_id`, `channel_id`, `actor_id` (celui qui **demande**),
+  `surface` (`slash` / `button` / `shade` / `dashboard` / `system`),
+  `via_shade` (shade qui exécute), `risk` (0 `READ` … 4 `CRITICAL`)
+- `turn_id TEXT` : l'identifiant de corrélation du tour de shade (le même que
+  celui des appels LLM), **pas** un `shade_turns.id` : l'action s'exécute
+  avant l'écriture du tour (le tour garde la liste dans `shade_turns.actions`)
+- `params JSONB` : paramètres validés, nettoyés (clés contenant `token`,
+  `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300).
+  **P2-02** : pour une action déclarée `private_content` (rappels,
+  traductions, transcription), chaque texte de `params` et de `result` est
+  remplacé par sa longueur (`"[14 chars]"`) ; `guild_id` est NULL pour une
+  action lancée en message privé
+- `status` (`ok` / `refused` / `failed` / `simulated`, et depuis P2-01
+  `pending_confirmation` / `pending_approval` / `running` / `cancelled` /
+  `denied` / `expired`), `refusal_reason` (code
+  de `actions.reasons.*`), `result JSONB` (`done` = ce qui a vraiment été
+  fait, `data` = ce que le modèle a lu), `undo_of` (P2-04), `created_at`
+- **P2-01** (ajoutées par `ADD COLUMN IF NOT EXISTS`) : `requested_by`
+  (le membre qui a demandé), `approved_by` (délégation : qui a autorisé),
+  `confirmed_by` (qui a confirmé), `approval_message_id` (la carte de
+  demande), `expires_at` (fin de validité d'une demande en attente),
+  `params_hash` (empreinte des paramètres : la demande ne doit pas changer),
+  `judge_verdict` (`allow` / `deny` / `confirm` / `error`), `judge_reason`,
+  `confirmation` (raisons de la confirmation demandée, JSONB), `resolved_at`
+- **P2-03** : `snapshot JSONB` — l'avant / après de ce que l'exécution a
+  changé, gardé **entier** (pas de troncature, jamais montré au modèle), pour
+  l'annulation (P2-04). Écrit seulement pour une exécution `ok` : configuration
+  d'un module `{"version": 1, "kind": "module_config", "module": "<id>",
+  "before": <config stockée ou null>, "after": <config stockée>}` ou état
+  `{"kind": "module_state", "before": "active", "after": "paused", …}` ;
+  au-delà de 64 Ko : `{"too_large": true}` (pas d'annulation possible)
+- **P2-04** : `undo_of BIGINT` est rempli par l'exécution **inverse** lancée
+  par `actions.undo` (bouton « Annuler ») : l'id de l'exécution annulée. Une
+  exécution est annulée quand une ligne `ok` a `undo_of = son id` (une seule
+  fois, au plus 24 h après). Nouveaux `snapshot.kind` des actions serveur :
+  `channel_create`, `channel_edit`, `channel_delete` (nom, type, position,
+  catégorie, sujet, overwrites ≤ 100), `channel_overwrite` (`before` /
+  `after` = `[allow, deny]` ou null), `role_create`, `role_edit`,
+  `role_delete` (permissions, couleur, position, membres ≤ 250, overwrites ≤ 100)
+- Index : `(guild_id, created_at)`, `(actor_id)`, l'index partiel
+  `idx_action_runs_open (guild_id, requested_by) WHERE status IN
+  ('pending_confirmation', 'pending_approval')` (une demande ouverte par membre)
+  et, depuis P2-04, `idx_action_runs_undo_of (undo_of) WHERE undo_of IS NOT NULL`
+- Une exécution normale est écrite en tâche de fond par `actions/runner.py` ;
+  une demande en attente est écrite **tout de suite** (la carte porte son id),
+  puis `claim_run` la passe à `running` de façon atomique et `finish_run` la
+  ferme. Aucune purge pour l'instant (à décider, voir le compte rendu P1-08).
+
+**Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`) :
+`insert_run(...)`, `recent_runs(guild_id, limit)`, `runs_of_turn(turn_id)`,
+`get_run(run_id)`, `claim_run(run_id, from_status)`, `finish_run(run_id, *, status, ...)`,
+`open_request_of(guild_id, user_id)`, `set_approval_message(run_id, message_id)`,
+et depuis P2-04 `undone_by(run_id)` (l'exécution `ok` qui l'a annulée, ou None)
+et `shade_pinned(guild_id, message_id)` (une shade a épinglé ce message : ce
+qu'elle peut désépingler d'elle-même)
+
+**`shade_memories`** — la mémoire structurée des shades (PLAN §9.2, P2-06) :
+une note typée par ligne, jamais du texte libre.
+
+- `id TEXT` (`mem_` + 24 hex), `level` (`member` / `guild` / `channel` /
+  `shade` ; `shade` pas écrit avant P2-09), `subject_type` (`user` / `guild` /
+  `channel` / `shade`) + `subject_id BIGINT` (pour une note de salon, le salon
+  parent d'un fil), `category` (`preference` / `fact` / `relation` / `event` /
+  `rule` / `style`, CHECK), `key` (normalisée, ≤ 48), `value` (≤ 200),
+  `confidence REAL`
+- Origine : `guild_id` (NOT NULL), `channel_id`, `shade_id`, `message_id`,
+  `public_channel` (le salon était visible par `@everyone` à l'écriture)
+- `visibility` (`origin_guild` / `same_shade` / `all_shades`, calculée à
+  l'écriture, **recalculée à l'usage**), `author_id` (qui l'a demandée ; mis
+  à NULL quand cette personne fait effacer ses données), `source` (`action` /
+  `extraction`), `embedding BYTEA` (float32, `text-embedding-3-small`, NULL
+  tant que pas calculé), `created_at`, `updated_at`, `expires_at` (membre :
+  180 jours après la dernière mise à jour, 30 jours après un départ ; salon :
+  14 jours ; serveur : jamais)
+- Unicité `(level, subject_type, subject_id, guild_id, key)` : réécrire la
+  même clé met la note à jour (et vide l'embedding)
+- Index : `(subject_type, subject_id, updated_at DESC)`, `(guild_id, level)`,
+  `(expires_at) WHERE expires_at IS NOT NULL`, `(author_id) WHERE author_id
+  IS NOT NULL`
+
+**`shade_memory_scopes`** — la portée choisie par un membre (`/preferences`,
+PLAN §9.3) : `user_id` PK, `scope` (`origin_guild` / `same_shade` /
+`all_shades`, CHECK), `updated_at`. Pas de ligne = `same_shade`.
+
+**Repository:** `db/repositories/shade_memories.py` —
+`ShadeMemoriesRepository` (`bot.db.memories`) : écriture `upsert(**)`
+(renvoie la ligne + `inserted`), `set_embedding`, `count_subject`, `has_key` ;
+rappel `candidates(user_id, guild_id, channel_ids, limit)` (les notes du
+membre partout + celles du serveur et du salon, non expirées, avec sa portée
+jointe) ; côté membre `for_user`, `count_for_user`, `delete_user_note`,
+`delete_user_notes`, `delete_key`, `forget_author` ; portée `get_scope`,
+`set_scope`, `delete_scope` ; côté serveur `guild_notes`, `count_guild`,
+`delete_guild_note`, `purge_guild` ; expiration et nuit `set_departed`,
+`set_returned`, `delete_expired`, `missing_embeddings`, `trim_over_cap`.
+Toutes les suppressions sont bornées (5000 lignes par appel).
+`delete_shade_notes(shade_id)` (P2-09) efface les notes d'une shade supprimée.
+
+**Shades personnalisées (P2-09)** — `db/repositories/custom_shades.py`
+(`CustomShadesRepository`, `bot.db.custom_shades`) :
+
+- **`shades`** : `id BIGSERIAL` PK (jamais réutilisé ; c'est le `shade_id`
+  de la config, en texte décimal), `owner_user_id`, `name`, `aliases JSONB`,
+  `personality JSONB` (la fiche P2-08 validée), `sheet_digest`, `avatar
+  BYTEA` (≤ 2 Mio) + `avatar_type`, `version` (+1 à chaque modification),
+  `created_at`, `updated_at`. Index `(owner_user_id)`.
+- **`shade_deployments`** : `guild_id` **PK** (une shade par serveur),
+  `shade_id` → `shades(id) ON DELETE CASCADE`, `deployed_by`, `active`,
+  `settings JSONB`, l'identité d'avant (`previous_identity JSONB` : surnom,
+  hash et source de l'avatar, `avatar_saved` ; `previous_avatar BYTEA` +
+  type), `identity_applied`, `identity_status` (CHECK `pending` / `ok` /
+  `failed` / `rate_limited` / `no_access` / `missing_permissions`),
+  `identity_error`, `applied_version`, `created_at`, `updated_at`. Index
+  `(shade_id)`.
+- **`shade_guild_rules`** : `(guild_id, version)` PK, `rules JSONB` (liste
+  de phrases), `created_by`, `created_at` ; 20 versions gardées par serveur.
+
+Méthodes : `create_shade`, `get_shade(with_avatar)`, `shades_of`,
+`count_owned`, `update_sheet` / `set_avatar` / `delete_shade` (propriétaire
+dans le `WHERE`), `deployment`, `previous_avatar`, `deployments_of`,
+`upsert_deployment` (`ON CONFLICT (guild_id)`, garde l'identité d'avant),
+`save_previous_identity`, `set_identity_state`, `deactivate`,
+`delete_deployment`, `current_rules`, `save_rules`.
+
+**`shade_wakeups`** — réveils programmés des shades (PLAN §4.2 bis, P2-12),
+`db/repositories/shade_wakeups.py` (`ShadeWakeupsRepository`,
+`bot.db.wakeups`) : `id BIGSERIAL` PK, `guild_id`, `channel_id`, `shade_id`,
+`created_by` (membre, ou `0` = la shade d'elle-même), `requested_by`, `note`
+(≤ 500, modérée), `kind` (CHECK `once` / `recurring`), `next_fire_at
+TIMESTAMPTZ` (UTC), `timezone` (IANA), `recurrence JSONB` (nul si ponctuel,
+format dans `SHADES_INTEGRATION.md`), `last_fired_at`, `fire_count`, `status`
+(CHECK `active` / `paused` / `done` / `cancelled`), `paused_reason`,
+`last_outcome` (`fired` / `missed` / `skipped` / raison de pause),
+`conversation_id`, `created_at`, `updated_at`. Index partiel
+`idx_shade_wakeups_due (next_fire_at) WHERE status = 'active'`, index
+`(guild_id, status)`. Méthodes : `create`, `get`, `list_guild`,
+`count_active`, `update`, `claim_due(now, limit, plan)` (`FOR UPDATE SKIP
+LOCKED`, nouvel état écrit dans la même transaction), `pause_guild`.
+
+**`shade_event_subscriptions`** — abonnements des shades aux événements
+Discord (PLAN §4.2 ter, P2-13), `db/repositories/shade_event_subscriptions.py`
+(`ShadeEventSubscriptionsRepository`, `bot.db.event_subscriptions`, construit
+au premier accès) : `id BIGSERIAL` PK, `guild_id`, `shade_id`, `event` (clé
+du registre des logs sur la liste blanche de `shades/events.py`), `filters
+JSONB` (`channel_ids`, `role_ids`, `bots`), `channel_id` (où elle parle),
+`note` (≤ 500, modérée), `chance` (CHECK 1-100), `cooldown` (secondes),
+`aggregate`, `created_by` (membre, ou `0` = la shade d'elle-même),
+`requested_by`, `status` (CHECK `active` / `paused` / `cancelled`),
+`paused_reason`, `last_fired_at`, `fire_count`, `last_outcome`, `created_at`,
+`updated_at`. Index `(guild_id, status)`. Jamais lue par événement : un index
+en mémoire (`services/shades_events.py`) est construit au démarrage
+(`list_active`) et rafraîchi par serveur à chaque changement. Méthodes :
+`create`, `get`, `list_guild`, `list_active(guild_ids)`, `count_active`,
+`update`, `mark_fired` (une écriture par réveil).
+
+**`shade_gifs`** — banques de GIFs des shades (PLAN §10.2, P2-14),
+`db/repositories/shade_gifs.py` (`ShadeGifsRepository`, `bot.db.gifs`) :
+`id BIGSERIAL` PK, `bank` (CHECK `moddy` / `guild`), `guild_id` (NULL pour la
+banque Moddy, obligatoire pour `guild` — CHECK), `url` (https, hébergeur
+stable, jamais le CDN Discord), `tags TEXT[]` (vocabulaire anglais de
+`shades/gifs.py::TAGS`), `description` (≤ 200), `state` (CHECK `pending` /
+`approved` / `rejected`), `moderation JSONB` (vraisemblances SafeSearch),
+`added_by`, `created_at`. Index unique `(COALESCE(guild_id, 0), url)`, index
+`(guild_id, state)`. Seules les lignes `approved` sont utilisées ; une ligne
+`guild` ne sert que sur son serveur. Lue seulement quand la shade appelle
+`gif.send` (jamais par message). Méthodes : `add_guild`, `set_state`,
+`list_guild`, `count_guild`, `delete_guild`, `candidates(guild_id, tag, banks)`.
+La banque Moddy est remplie par l'équipe (INSERT `bank = 'moddy'`,
+`state = 'approved'`).
+
+**`guild_credit_accounts`** et **`shade_usage_ledger`** — crédits à la
+consommation (PLAN §14.5, P2-19, interrupteur `SHADES_CREDITS_ENABLED` coupé
+par défaut), `db/repositories/shade_credits.py` (`ShadeCreditsRepository`,
+`bot.db.credits`, construit au premier accès). Compte : `guild_id` PK,
+`payer_user_id`, `status` (`active` / `suspended`), `quality` (`economy` /
+`balanced` / `maximum`), `daily_cap_micros`, `monthly_cap_micros`,
+`low_balance_micros` (NULL = aucun), `auto_recharge` JSONB, `balance_micros` +
+`verified_at` (seules colonnes écrites par le bot). Journal **en ajout seul**
+(déclencheur `shade_usage_ledger_no_change` qui refuse UPDATE / DELETE, source
+de vérité du solde = `SUM(credits_micros)`) : `id` BIGSERIAL, `guild_id`,
+`kind` (`topup` / `refund` / `adjustment` par le backend, `debit` par le bot),
+`credits_micros` signé, `provider_cost_micros`, `turn_id`, `model`,
+`tokens_in`, `tokens_out`, `usage` JSONB (crédits par usage), `external_id`
+UNIQUE (id de paiement, idempotence), `payer_user_id`, `created_at` ; index
+`(guild_id, created_at)`. Méthodes : `get_account`, `active_guilds`,
+`set_reference_balance`, `append_debit`, `append_topup` (ON CONFLICT DO
+NOTHING), `totals` (solde, débits du jour / mois UTC), `per_day`, `per_usage`,
+`average_debit`. Contrat : `docs/integration/SHADES_CREDITS.md`.
+
+**`guild_ai_keys`** — clés API des serveurs (PLAN §14.3, P2-18),
+`db/repositories/guild_ai_keys.py` (`GuildAIKeysRepository`, `bot.db.ai_keys`,
+construit au premier accès) : `guild_id` PK (une clé par serveur),
+`provider`, `encrypted_key BYTEA` (nonce 12 octets + chiffré AES-GCM,
+`gateway/llm/keys.py`, clé maîtresse `GUILD_AI_KEYS_MASTER_KEY`), `last4`
+(seule partie en clair, pour l'affichage), `status` (CHECK `valid` /
+`invalid`), `failure_kind` (`auth` / `credit`), `last_validated_at`,
+`author_id`, `created_at`, `updated_at`. Méthodes : `get`, `upsert` (clé
+validée → `valid`), `mark_invalid` (UPDATE atomique `valid → invalid`, vrai
+seulement pour l'appel qui bascule : une notification par bascule), `delete`.
+Lue au plus une fois par minute et par serveur (cache mémoire du processus, le
+chiffré seulement), jamais pour un serveur sans Shades ni `own_key.enabled`.
+
+**`shade_skills`** — compétences des shades (PLAN §5.5, P2-15),
+`db/repositories/shade_skills.py` (`ShadeSkillsRepository`, `bot.db.skills`,
+construit au premier accès) : `id BIGSERIAL` PK, `guild_id` (NULL = compétence
+commune, copie de `shades/skills/*.md` synchronisée au démarrage), `name`,
+`description` (≤ 150), `when_text` (≤ 200), `audience` (CHECK `public` /
+`staff`), `language`, `content` (≤ 3 000 pour un serveur), `version`
+(empreinte), `author_id` (NULL pour une commune), `created_at`, `updated_at`.
+Index unique `((COALESCE(guild_id, 0)), name)`. Lue par serveur au plus une fois
+toutes les 5 min (cache), jamais par message. Méthodes : `list_common`,
+`upsert_common`, `delete_common`, `list_guild`, `upsert_guild`, `delete_guild`,
+`get`.
+
+---
+
 ---
 
 ## Système d'attributs et de données

@@ -351,6 +351,21 @@ while the expiry itself stands.
 
 ---
 
+### 8bis. Sanctions ordered through a shade (Shades P2-05)
+
+`moderation.warn|timeout|ban` (`services/moderation_actions_impl.py`) record
+a **guild** case through `record_sanction("guild", …)` exactly like `/warn`,
+`/mute`, `/ban`: `issuer_type = discord_user`, `issuer_id` = the moderator
+the action ran for (the approver of a confirmed / approved run), the
+reason, the expiry (timeout), and `note = "via shade <name>, ordered by
+<@A>[, approved by <@B>]"` (ids only). The Discord action runs **first**
+(the case only records what happened; the audit-log echo is skipped through
+`_moddy_initiated_sanctions`), then the case, then the usual sanction DM
+with the case reference (appeal from the case page). `moderation.kick` makes
+no case, like `/kick`. `moderation.unban` revokes the active ban
+(`revoke_sanction`). A message a shade *reports* is judged by the automod and
+any sanction is an ordinary automod case (§9).
+
 ## 9. Automod integration & appeals
 
 Automod is a first-class issuer in the cases system. Every automod sanction is a

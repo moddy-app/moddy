@@ -1,0 +1,10 @@
+{
+  "_doc": "Common words never accepted as a wake word (P2-11, PLAN §4.1). Folded (lower case, no accents). One list per language; every list applies to every server.",
+  "words": {
+    "fr": ["les", "des", "une", "est", "pas", "que", "qui", "quoi", "oui", "non", "mais", "ouais", "bah", "ben", "lol", "mdr", "ptdr", "jsp", "stp", "svp", "merci", "salut", "coucou", "bonjour", "bonsoir", "ca", "cest", "tout", "tous", "bien", "trop", "tres", "avec", "pour", "dans", "sur", "par", "moi", "toi", "lui", "elle", "nous", "vous", "eux", "mon", "ton", "son", "mes", "tes", "ses", "aussi", "alors", "donc", "comme", "quand", "fait", "faire", "vrai", "genre", "grave", "jamais", "rien", "ici", "voila", "bon", "bot", "robot", "mod", "modo", "admin", "serveur", "salon"],
+    "en": ["the", "and", "you", "yes", "yeah", "yep", "nope", "lol", "lmao", "omg", "wtf", "idk", "ok", "okay", "thanks", "thx", "hello", "hey", "what", "why", "how", "who", "when", "this", "that", "with", "for", "not", "but", "all", "are", "was", "his", "her", "him", "she", "they", "them", "its", "just", "like", "good", "nice", "cool", "bro", "dude", "man", "guys", "bot", "robot", "mod", "admin", "server", "channel"],
+    "es": ["que", "los", "las", "una", "uno", "por", "con", "para", "pero", "como", "esto", "eso", "muy", "bien", "hola", "gracias", "jaja", "jajaja", "vale", "claro", "nada", "todo", "aqui", "tambien", "porque", "bot", "robot", "servidor", "canal"],
+    "pt": ["que", "nao", "sim", "uma", "um", "com", "para", "por", "mas", "como", "isso", "isto", "muito", "bem", "oi", "ola", "obrigado", "obrigada", "kkk", "kkkk", "rsrs", "nada", "tudo", "aqui", "tambem", "porque", "bot", "robo", "servidor", "canal"],
+    "de": ["der", "die", "das", "und", "ich", "du", "ist", "nicht", "ein", "eine", "mit", "fur", "aber", "wie", "was", "warum", "ja", "nein", "doch", "gut", "danke", "hallo", "hey", "alles", "auch", "hier", "jetzt", "bot", "roboter", "server", "kanal"]
+  }
+}

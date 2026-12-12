@@ -239,6 +239,19 @@ application cannot display them. Nothing has to be re-imported by hand:
     minutes. Until an icon is copied, a message using it shows it as text.
     The welcome DM waits for the copy; other messages in that window
     (unlikely so early) do not.
+- **The main bot under another application (`EMOJI_MIRROR`)**: the same
+  machinery serves Moddy's own process when it runs with another bot's token
+  (a test bot deploying the `shades` branch, for instance). With
+  `EMOJI_MIRROR=1`:
+  - the swap is installed right after the icon theme, and its map is set
+    **process-wide** (`emojis.set_process_map`): used by every send where no
+    client context set its own map (`emojis.suspend()` still sends Moddy's
+    ids);
+  - on the first `on_ready`, the copy runs in the background
+    (`ModdyBot._sync_emoji_mirror`), sources recorded under
+    `minibots:emojis:mirror:<application id>`; the result is logged.
+  - Off (absent) on the real Moddy: nothing is installed. Turned on under the
+    Moddy app itself it would copy nothing (same names, same ids).
 
 ## 5. Redis contract (`minibots:*`)
 

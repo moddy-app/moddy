@@ -70,6 +70,15 @@ _KIND_OVERRIDES: Dict[str, str] = {
     "invites.invite_post": KIND_UPDATE,
     "automod.automod_rule_toggle": KIND_UPDATE,
     "server.onboarding_toggle": KIND_UPDATE,
+    "shades.member_blocked": KIND_MODERATION,
+    "shades.member_unblocked": KIND_MODERATION,
+    "shades.action_run": KIND_UPDATE,
+    "shades.action_confirmed": KIND_UPDATE,
+    "shades.approval_requested": KIND_UPDATE,
+    "shades.approval_granted": KIND_UPDATE,
+    "shades.approval_denied": KIND_UPDATE,
+    "shades.module_configured": KIND_UPDATE,
+    "shades.action_undone": KIND_UPDATE,
 }
 
 
@@ -169,7 +178,7 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         (
             "user_name_update", "user_roles_update", "user_roles_add",
             "user_roles_remove", "user_avatar_update", "user_timed_out",
-            "user_timeout_removed",
+            "user_timeout_removed", "user_boost",
         ),
     ),
     (
@@ -291,6 +300,18 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         "applications", log_emoji("apps_icon"),
         ("app_add", "app_remove", "app_command_permission_update"),
     ),
+    (
+        # Shades (docs/features/shades/): a member blocked from / given back
+        # the shade, by a moderator or automatically; a write action a shade
+        # did for a member (actions/runner.py, P1-08); confirmations and
+        # approval requests of its sensitive actions (P2-01); a module it
+        # configured, with the detailed diff (P2-03); an action undone with
+        # the log's undo button (P2-04).
+        "shades", log_emoji("bot"),
+        ("member_blocked", "member_unblocked", "action_run", "action_confirmed",
+         "approval_requested", "approval_granted", "approval_denied", "module_configured",
+         "action_undone"),
+    ),
 )
 
 
@@ -316,6 +337,7 @@ _CATEGORY_LOG_ICONS: Dict[str, str] = {
     "polls":         "questions",
     "webhooks":      "webhookupdate",
     "applications":  "connectionupdated",
+    "shades":        "blockmemberinteraction",
 }
 
 CATEGORIES: Dict[str, LogCategorySpec] = {
@@ -373,6 +395,7 @@ _EVENT_ICONS: Dict[str, str] = {
     "user_name_update": "updatemember", "user_avatar_update": "updatemember",
     "user_roles_update": "updatemember",
     "user_roles_add": "addrole", "user_roles_remove": "removeuserfromrole",
+    "user_boost": "boostlevelonly",
     # -- Moddy cases ----------------------------------------------------- #
     "auto_moderation": "Filter", "case_update": "Edit",
     "case_delete": "close", "mass_case_delete": "close",
@@ -464,6 +487,11 @@ _EVENT_ICONS: Dict[str, str] = {
     "webhook_channel_update": "webhookupdate",
     "app_add": "connectioncreated", "app_remove": "connectiondeleted",
     "app_command_permission_update": "commandpremissionupdated",
+    # -- Shades ----------------------------------------------------------- #
+    "member_blocked": "blockmemberinteraction", "member_unblocked": "accept",
+    "action_run": "bot", "action_confirmed": "accept", "approval_requested": "bot",
+    "approval_granted": "accept", "approval_denied": "deny", "module_configured": "bot",
+    "action_undone": "bot",
     # -- Server ---------------------------------------------------------- #
     "server_name_update": "updateserver",
     "server_description_update": "updateserver",

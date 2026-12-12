@@ -666,6 +666,42 @@
     "about": {
       "name": "névjegy",
       "description": "A botról"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy itt: kinek válaszol, mire emlékszik rólad"
+    },
+    "shades block": {
+      "name": "letiltás",
+      "description": "Moddy itt nem válaszol többé egy tagnak",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag, akinek Moddy nem válaszolhat"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig, pl. 2h, 3d (üres = feloldásig)"
+        },
+        "reason": {
+          "name": "indok",
+          "description": "Miért (a szervernaplóban látható)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "feloldás",
+      "description": "Moddy itt újra válaszolhat egy tagnak",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag, akinek Moddy újra válaszolhat"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "memoria",
+      "description": "Nézd meg, töröld vagy exportáld, mire emlékszik rólad Moddy"
     }
   },
   "choices": {

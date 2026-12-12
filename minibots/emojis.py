@@ -17,7 +17,10 @@ make every existing card work unchanged under a mini-bot:
    light-theme user of a mini-bot gets the mini-bot's copy of the ``_dark`` twin.
 
 Moddy's own process never sets the ContextVar: zero cost there (the patch is
-only installed by the mini-bots runtime).
+only installed by the mini-bots runtime) — unless ``EMOJI_MIRROR`` is on (the
+main bot run under another application, e.g. a test bot on the ``shades``
+branch): then :func:`set_process_map` gives the whole process one map, used
+wherever no client context set its own.
 """
 
 from __future__ import annotations
@@ -42,6 +45,23 @@ _app_map: contextvars.ContextVar[Optional[Dict[int, Tuple[str, int]]]] = \
     contextvars.ContextVar("minibot_emoji_map", default=None)
 
 
+#: Process-wide fallback (EMOJI_MIRROR): used when no context set a map.
+_process_map: Optional[Dict[int, Tuple[str, int]]] = None
+
+
+def set_process_map(mapping: Optional[Dict[int, Tuple[str, int]]]) -> None:
+    """Give every send of this process ``mapping`` (filled in place by the sync)."""
+    global _process_map
+    _process_map = mapping
+
+
+def mirror_enabled() -> bool:
+    """``EMOJI_MIRROR``: the main bot runs under an application that is not
+    Moddy's, so Moddy's emojis are copied to it and swapped at send time."""
+    import os
+    return os.environ.get("EMOJI_MIRROR", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def set_active_map(mapping: Optional[Dict[int, Tuple[str, int]]]) -> None:
     """Bind ``mapping`` to the current context (a client's supervisor task)."""
     _app_map.set(mapping)
@@ -51,7 +71,8 @@ def suspend():
     """Context manager: send untouched (technical webhooks, Moddy-owned logs)."""
     class _Suspend:
         def __enter__(self):
-            self._token = _app_map.set(None)
+            # An empty map, not None: None falls back to the process map.
+            self._token = _app_map.set({})
 
         def __exit__(self, *exc):
             _app_map.reset(self._token)
@@ -125,7 +146,8 @@ def plan_sync(moddy: Dict[int, Tuple[str, bool]], existing: Dict[str, int],
     return upload, replace
 
 
-async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]]) -> Dict[str, int]:
+async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]],
+                                  app_key: Optional[str] = None) -> Dict[str, int]:
     """Copy Moddy's emojis into ``client``'s application and fill ``mapping``
     in place (the dict bound to the client's context). Never raises.
 
@@ -134,9 +156,13 @@ async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]]) -
       (the source id of every copy is kept in Redis);
     - everything else is left alone: one API call when nothing changed.
 
+    ``app_key`` names the Redis hash of source ids (default: ``client.app_id``).
+
     Returns ``{"present", "uploaded", "replaced", "failed"}``.
     """
     import aiohttp
+
+    app_key = app_key or getattr(client, "app_id", None) or "unknown"
 
     stats = {"present": 0, "uploaded": 0, "replaced": 0, "failed": 0}
     redis = getattr(client, "redis", None)
@@ -147,7 +173,7 @@ async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]]) -
         sources: Dict[str, int] = {}
         if redis is not None:
             try:
-                raw = await redis.hgetall(source_key(client.app_id)) or {}
+                raw = await redis.hgetall(source_key(app_key)) or {}
                 sources = {str(k): int(v) for k, v in raw.items()}
             except Exception:  # noqa: BLE001 — without it, nothing is replaced
                 sources = {}
@@ -170,7 +196,7 @@ async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]]) -
 
         if upload or replace:
             log.info("Mini-bot %s: %d emoji(s) to upload, %d to replace",
-                     client.app_id, len(upload), len(replace))
+                     app_key, len(upload), len(replace))
             async with aiohttp.ClientSession() as session:
                 for moddy_id, name, animated in replace:
                     try:
@@ -179,27 +205,27 @@ async def sync_application_emojis(client, mapping: Dict[int, Tuple[str, int]]) -
                         stats["replaced"] += 1
                     except Exception as exc:  # noqa: BLE001
                         stats["failed"] += 1
-                        log.warning("Mini-bot %s: emoji %s not replaced: %s", client.app_id, name, exc)
+                        log.warning("Mini-bot %s: emoji %s not replaced: %s", app_key, name, exc)
                 for moddy_id, name, animated in upload:
                     try:
                         await copy(session, moddy_id, name, animated)
                         stats["uploaded"] += 1
                     except Exception as exc:  # noqa: BLE001 — one emoji never stops the rest
                         stats["failed"] += 1
-                        log.warning("Mini-bot %s: emoji %s not uploaded: %s", client.app_id, name, exc)
+                        log.warning("Mini-bot %s: emoji %s not uploaded: %s", app_key, name, exc)
         # Remember where every copy came from (first run: what is there now).
         for moddy_id, (name, _a) in moddy.items():
             if name in existing:
                 sources.setdefault(name, moddy_id)
         if redis is not None and sources:
             try:
-                await redis.hset(source_key(client.app_id),
+                await redis.hset(source_key(app_key),
                                  mapping={k: str(v) for k, v in sources.items()})
             except Exception:  # noqa: BLE001
                 pass
         mapping.update(build_map(moddy, existing))
     except Exception as exc:  # noqa: BLE001
-        log.error("Mini-bot %s: emoji sync failed: %s", getattr(client, "app_id", "?"), exc)
+        log.error("Mini-bot %s: emoji sync failed: %s", app_key, exc)
     return stats
 
 
@@ -260,6 +286,8 @@ def _wrap(original):
     def wrapper(*args, **kwargs):
         params = original(*args, **kwargs)
         mapping = _app_map.get()
+        if mapping is None:
+            mapping = _process_map
         return _transform(params, mapping) if mapping else params
     wrapper.__minibot_emojis_patched__ = True
     return wrapper

@@ -6,7 +6,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 
@@ -185,15 +186,15 @@ d'écriture faites via une shade.
 
 ## 7. Critères de « terminé »
 
-- [ ] Une action se déclare une fois et s'appelle depuis un slash ou une shade
+- [x] Une action se déclare une fois et s'appelle depuis un slash ou une shade
       par le même runner.
-- [ ] Une shade ne voit et ne peut appeler que des actions `READ` / `LOW`
+- [x] Une shade ne voit et ne peut appeler que des actions `READ` / `LOW`
       autorisées pour son demandeur.
-- [ ] Aucune action refusée par Discord n'est annoncée comme faite.
-- [ ] `action_runs` rempli pour chaque exécution, refus compris.
-- [ ] « Arrête de lire mes messages » dit à la shade → opt-out effectif ;
+- [x] Aucune action refusée par Discord n'est annoncée comme faite.
+- [x] `action_runs` rempli pour chaque exécution, refus compris.
+- [x] « Arrête de lire mes messages » dit à la shade → opt-out effectif ;
       « efface ce que tu sais sur moi » → bouton de confirmation.
-- [ ] `python3 -m pytest -q` vert.
+- [x] `python3 -m pytest -q` vert.
 
 ## 8. Documentation à mettre à jour
 
@@ -213,3 +214,43 @@ d'écriture faites via une shade.
 Pour P1-09 : où émettre les étapes `tool` de la télémétrie ; pour P2-01 :
 l'endroit exact où brancher le juge et la nouvelle politique, et les colonnes
 à ajouter à `action_runs`.
+
+## 10. Précisions (ajoutées par P1-06)
+
+- **`shades/provenance.py::param_origin(value, chunks, requester_id)`** →
+  `"requester" | "other" | "unknown"` : d'où vient un paramètre (le texte du
+  demandeur, celui d'un autre membre, ou nulle part). Un paramètre sensible
+  (cible, rôle, salon) qui vient de `"other"` doit être refusé par le Guard.
+- **`TurnInput.read_only`** (`shades/brain.py`) : vrai quand le score
+  d'injection de la demande ou du contexte dépasse 0,5. Dans un tour en
+  lecture seule, le Guard refuse toute action qui écrit (lire reste permis).
+- **Manipulation du Guard** : quand il refuse une action pour cause de
+  manipulation, appeler
+  `await abuse.record(bot, guild_id=…, user_id=…, signals=Signals(guard_manipulation=True), turn_id=…, excerpt=…)`
+  (`shades/abuse.py`) : niveau `serious`, blocage automatique, alerte si
+  récidive. Ne passer **que** l'auteur de la demande.
+- `CODE_RULES` (`shades/prompt.py`) dit au modèle qu'il n'a **aucun outil** :
+  à réécrire quand les outils arrivent (garder le préfixe stable, donc pas de
+  liste dynamique d'outils dans le `system` sans revoir le `cache_hint`).
+
+## 11. Précisions (ajoutées par P1-07)
+
+- **Actions natives à exposer** (`shades/privacy.py`) :
+  - `await privacy.opt_out(bot, user_id, scope) -> PrivacyResult(ok, error, ring_removed, conversations)`
+    avec `scope = privacy.GLOBAL` (`"global"`) ou un `guild_id` ; la shade
+    répond **une dernière fois** pour confirmer (le tour en cours), puis le
+    membre n'est plus perçu (`is_opted_out` dans `cogs/shades.py`).
+  - `await privacy.erase_my_data(bot, user_id) -> EraseResult(ok, error, turns, attempts, ring_removed, conversations, counters, extra, kept_blocks, complete)`.
+    Irréversible : exiger la confirmation par bouton (le même
+    `utils/shades_privacy_views.ShadesEraseButton(owner_id, "ask")` que
+    `/preferences`) plutôt qu'un « oui » dans le chat.
+  - `opt_in` n'est **pas** une action de la shade (seulement `/preferences`).
+  - Uniquement pour le demandeur lui-même (`requester_id`), jamais un autre.
+- **`confidentiality.result_visible_in(audience, sensitivity) -> bool`** :
+  `audience = confidentiality.audiences.get(channel)` ; `sensitivity` = nom
+  d'un drapeau `discord.Permissions` (`"moderate_members"`…) ou `None`.
+  Faux → réponse privée (même chemin que `_private_reply` dans
+  `services/shades_service.py`) ou refus.
+- Le prompt connaît déjà le marqueur `[private]` (`prompt.PRIVATE_NOTE`,
+  `TurnInput.private_allowed`) ; un résultat d'action sensible peut réutiliser
+  ce chemin.

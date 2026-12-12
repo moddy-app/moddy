@@ -162,6 +162,33 @@ REDIS_PASSWORD: Optional[str] = os.environ.get("REDIS_PASSWORD") or None
 TASK_STREAM_SECRET: str = os.environ.get("TASK_STREAM_SECRET", "")
 
 # =============================================================================
+# SHADES — Moddy as a conversational character (docs/features/shades/)
+# =============================================================================
+
+# Global kill switch - Railway variable: SHADES_ENABLED. Off by default: while
+# part 1 is being validated, nothing of Shades runs anywhere unless this is on.
+SHADES_ENABLED: bool = os.environ.get("SHADES_ENABLED", "false").strip().lower() in (
+    "1", "true", "yes", "on")
+
+# Test servers where the module exists at all - Railway variable:
+# SHADES_GUILD_IDS (comma-separated ids). Empty = nowhere. Read through
+# shades.is_available(), never compared directly.
+SHADES_GUILD_IDS: list[int] = [
+    int(part.strip())
+    for part in os.environ.get("SHADES_GUILD_IDS", "").split(",")
+    if part.strip().isdigit()
+]
+
+# Observation mode (P1-09): on these servers the shade perceives, follows
+# conversations and runs its gate, but never speaks. Only decisions are logged
+# (no content). Railway variable SHADES_OBSERVE_GUILD_IDS (comma-separated).
+SHADES_OBSERVE_GUILD_IDS: list[int] = [
+    int(part.strip())
+    for part in os.environ.get("SHADES_OBSERVE_GUILD_IDS", "").split(",")
+    if part.strip().isdigit()
+]
+
+# =============================================================================
 # BROCOLI — salon de conversation avec l'assistant IA
 # =============================================================================
 
@@ -279,6 +306,10 @@ LOG_WEBHOOK_ENV = {
     "api_call": "LOG_WEBHOOK_API_CALL",        # gateway: every outbound API call
     # bot identity changed on a server (nickname / avatar / bio / name style)
     "bot_customization": "LOG_WEBHOOK_BOT_CUSTOMIZATION",
+    # Shades: serious safety alerts (blocked severe output, severe / repeated
+    # serious attempts), no buttons in part 1
+    "shades_alerts": "LOG_WEBHOOK_SHADES_ALERTS",
+    "shades_errors": "LOG_WEBHOOK_SHADES_ERRORS",
 }
 
 # Resolved category -> webhook URL (only those actually configured)

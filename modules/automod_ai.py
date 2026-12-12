@@ -551,6 +551,13 @@ FEATURE_EXTRA_KEYS = {
     ProfileFeature.feature_id: {"avatar": True, "banner": True, "pseudo": True},
 }
 
+#: ``features`` blocks that are switches, not detectors (never in
+#: ``FEATURE_CLASSES``, never count for "the module runs"). Shades P2-05:
+#: ``shade_decisions`` lets a shade *submit* a message to the content funnel
+#: (``automod.review_message``); off by default (PLAN §7.6).
+SHADE_DECISIONS = "shade_decisions"
+SWITCH_FEATURES = (SHADE_DECISIONS,)
+
 
 # ===========================================================================
 # Module
@@ -614,6 +621,8 @@ class AutomodModule(ModuleBase):
         #: key). Passed to the content funnel; ``sanctions["perso:<id>"]`` keys
         #: that no longer point at one of them are dropped on load.
         self.infractions_perso: List[dict] = []
+        #: Shades P2-05: a shade may submit a message for an isolated review.
+        self.shade_decisions: bool = False
         self._features: Dict[str, AutomodFeature] = {}
         self._warmup_task: Optional[asyncio.Task] = None
 
@@ -669,6 +678,8 @@ class AutomodModule(ModuleBase):
                 if not (isinstance(explicit.get(c), dict) and "enabled" in explicit[c])
             ]
             features_cfg = self.config.get("features", {}) or {}
+            switch = features_cfg.get(SHADE_DECISIONS)
+            self.shade_decisions = isinstance(switch, dict) and switch.get("enabled") is True
             self._features = {}
             for fid, fclass in FEATURE_CLASSES.items():
                 fcfg = features_cfg.get(fid, {})
@@ -720,8 +731,13 @@ class AutomodModule(ModuleBase):
 
         features_cfg = config_data.get("features", {}) or {}
         for fid in features_cfg:
-            if fid not in FEATURE_CLASSES:
+            if fid not in FEATURE_CLASSES and fid not in SWITCH_FEATURES:
                 return False, f"Fonctionnalité inconnue : {fid}"
+        switch = features_cfg.get(SHADE_DECISIONS)
+        if switch is not None and not (
+                isinstance(switch, dict) and set(switch) <= {"enabled"}
+                and isinstance(switch.get("enabled", False), bool)):
+            return False, f"Option invalide : {SHADE_DECISIONS}"
         for key in FEATURE_EXTRA_KEYS[ProfileFeature.feature_id]:
             value = (features_cfg.get(ProfileFeature.feature_id) or {}).get(key)
             if value is not None and not isinstance(value, bool):
@@ -767,6 +783,7 @@ class AutomodModule(ModuleBase):
                     "banner": True,
                     "pseudo": True,
                 },
+                SHADE_DECISIONS: {"enabled": False},
             },
         }
 
@@ -1316,6 +1333,80 @@ class AutomodModule(ModuleBase):
         except Exception as e:  # noqa: BLE001
             logger.warning("automod: labeling enqueue failed (guild %s): %s", self.guild_id, e)
 
+    # -- Shades P2-05: a message reported by a shade ------------------------
+
+    def review_blocker(self, message: discord.Message) -> Optional[str]:
+        """Why a reported message cannot be reviewed (a reason code), or None.
+
+        The very same exemptions as :meth:`on_message` (a report never reaches
+        a message the automod would not have judged on its own): the module
+        and its message detector run, the author is a member Moddy may act on,
+        neither a bot nor a moderator when they are ignored, outside the
+        detector's exempt roles / channels, and the message has text.
+        """
+        content = self._features.get(ContentModerationFeature.feature_id)
+        if not self.enabled or content is None or not content.enabled:
+            return "review_unavailable"
+        if not self.shade_decisions:
+            return "review_disabled"
+        author = getattr(message, "author", None)
+        if (author is None or getattr(author, "bot", False)
+                or getattr(message, "webhook_id", None) is not None
+                or not isinstance(author, discord.Member)):
+            return "review_not_applicable"
+        if self.ignore_moderators and author.guild_permissions.manage_messages:
+            return "review_not_applicable"
+        if self._is_protected(author) or content.is_exempt(message):
+            return "review_not_applicable"
+        if not (message.content or "").strip():
+            return "review_not_applicable"
+        return None
+
+    async def review_reported(self, message: discord.Message) -> str:
+        """Judge ONE reported message on its own, then apply like any decision.
+
+        PLAN §7.6: the pipeline reads the message, its context **in its own
+        channel** (the same loader as ``on_message``) and the server's rules
+        (custom infractions, precedents, severity); nothing of the report —
+        neither who reported it, nor what they said, nor the shade's opinion —
+        is a parameter here. The sanction is the barème's; a decision the
+        pipeline is unsure about (``doute``) is never applied on its own: it
+        waits for a moderator (``force_approval``).
+
+        Returns ``"cleared"`` (nothing to sanction: the report is rejected),
+        ``"decided"`` (the decision went through :meth:`apply_decision`) or
+        ``"skipped"`` (not reviewable any more).
+        """
+        if self.review_blocker(message) is not None:
+            return "skipped"
+        engine = get_engine(self.bot)
+        target = TargetMessage(id=str(message.id), author_id=str(message.author.id),
+                               content=message.content or "")
+        history = await self.build_author_history(message.author.id)
+        decision = await engine.analyze(
+            target,
+            guild_id=self.guild_id,
+            guild_name=message.guild.name if message.guild else "",
+            author_history=history,
+            fetch_context=self.make_context_loader(message),
+            is_bot=False,
+            # Straight to the decision model: a report is the reason to look.
+            force_nano=True,
+            severity=self.severity,
+            response_language=self.response_language(message.guild),
+            precedents_fn=self.make_precedents_provider(),
+            custom_infractions=self.infractions_perso,
+        )
+        if decision is None or not decision.sanctionnable:
+            if decision is not None and getattr(decision, "doute", None):
+                await self._enqueue_label(message, decision, motif="doute")
+            return "cleared"
+        # One message only: no re-verification of the others it points at.
+        decision.a_reverifier = []
+        await self.apply_decision(message, decision,
+                                  force_approval=bool(getattr(decision, "doute", None)))
+        return "decided"
+
     # -- Hierarchy protection ----------------------------------------------
 
     @staticmethod
@@ -1374,7 +1465,15 @@ class AutomodModule(ModuleBase):
             "content": self._judged_text(message, decision),
         }
 
-    async def apply_decision(self, message: discord.Message, decision: Decision):
+    async def apply_decision(self, message: discord.Message, decision: Decision, *,
+                             force_approval: bool = False):
+        """Apply a pipeline decision (barème → approval or execution → case).
+
+        ``force_approval`` (Shades P2-05, a reported message the pipeline was
+        unsure about): a sanction is never applied on its own, it waits for a
+        moderator in the alert channel; without a member to park it on, the
+        report is filed (nothing happens).
+        """
         if not decision.sanctionnable:
             # Unsure, and nothing applied: the team still gets a copy — the
             # borderline cases are the ones that teach the most.
@@ -1436,7 +1535,10 @@ class AutomodModule(ModuleBase):
 
         snapshot = self._message_snapshot(message, decision)
         sanctions = act.sanction_actions(decision.actions)
-        if bareme.require_approval and sanctions and member is not None:
+        if force_approval and (not sanctions or member is None):
+            # A borderline report never acts on its own, not even a deletion.
+            return
+        if (bareme.require_approval or force_approval) and sanctions and member is not None:
             await self._request_approval(message, decision, bareme, member, snapshot)
             return
 

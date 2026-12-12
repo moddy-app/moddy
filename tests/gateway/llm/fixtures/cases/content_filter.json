@@ -1,0 +1,21 @@
+{
+  "description": "content filter",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Something forbidden"
+      }
+    ]
+  },
+  "expect": {
+    "text": "",
+    "finish_reason": "content_filter",
+    "tool_calls": []
+  }
+}

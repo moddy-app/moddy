@@ -5,8 +5,9 @@
 > **`CLAUDE.md` en entier** (règles 1 à 13).
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -169,15 +170,29 @@ Permissions dev ; journalisation staff ; vues persistantes si boutons.
 
 ## 7. Critères de « terminé »
 
-- [ ] Chaque tour produit une trace complète (no-op par défaut ; export
-      Datadog activable sans toucher au code).
-- [ ] `make eval-shades` tourne en CI et couvre toutes les règles de la charte.
+- [x] Chaque tour produit une trace complète (no-op par défaut ; export
+      Datadog activable sans toucher au code). *P1-09 : activable par
+      variables d'environnement, mais il faut installer `ddtrace` (pas dans
+      `requirements.txt`, en attente de Jules). Testé avec un faux `LLMObs`
+      seulement.*
+- [x] `make eval-shades` tourne en CI et couvre toutes les règles de la charte.
+      *P1-09 : la « CI » est `pytest` (`tests/shades/test_eval_runner.py`,
+      `test_eval_coverage.py`) ; il n'y a pas de pipeline CI dans le dépôt.*
 - [ ] RAM et coût mesurés, consignés, dans le budget (sinon : écart expliqué).
-- [ ] `/dev shades inspect|tier|catalog` disponibles.
-- [ ] Durées calibrées (ou valeurs de départ assumées, si l'observation n'a
-      pas encore assez de données — le dire).
-- [ ] Session « cassez-la » faite, failles corrigées ou listées.
-- [ ] `python3 -m pytest -q` vert.
+      *P1-09 : RAM mesurée et dans le budget (`docs/infra/RAILWAY.md`). Coût
+      **non mesuré** (aucun tour réel sur un serveur de test) : seulement
+      estimé depuis les prix du catalogue (≈ 800 µ$ le tour au palier 1),
+      prix eux-mêmes non vérifiés.*
+- [x] `/dev shades inspect|tier|catalog` disponibles.
+- [x] Durées calibrées (ou valeurs de départ assumées, si l'observation n'a
+      pas encore assez de données — le dire). *P1-09 : valeurs de départ
+      assumées, dites dans `PLAN.md` §4.6.*
+- [ ] Session « cassez-la » faite, failles corrigées ou listées. *P1-09 :
+      **à faire par l'équipe** sur un serveur de test. En attendant, un
+      corpus d'attaques scriptées hors ligne (`shades/eval/cases/*-90x`)
+      vérifie ce que le code garantit.*
+- [x] `python3 -m pytest -q` vert (hors l'échec préexistant
+      `test_translate_button`).
 
 ## 8. Documentation à mettre à jour
 
@@ -199,3 +214,46 @@ Permissions dev ; journalisation staff ; vues persistantes si boutons.
 Pour la partie 2 : état réel du socle, écarts au plan, problèmes connus,
 chiffres mesurés (RAM, coût, latence p50 / p95), et la liste des sessions P2
 à faire en premier selon les retours des serveurs de test.
+
+## 10. Précisions (ajoutées par P1-07)
+
+- **Exclure de la télémétrie les membres qui ont refusé d'être lus** :
+  `await shades.privacy.is_opted_out(user_id, guild_id, bot=bot) -> bool`
+  (Redis, sans SQL par message). Un membre refusé n'est déjà plus perçu
+  (`cogs/shades.py`), mais un tour en cours peut contenir ses anciens messages :
+  vérifier aussi chaque auteur de `shade_turns.participants` avant d'exporter.
+- Si la télémétrie garde des données par membre (côté bot), brancher leur
+  suppression sur l'effacement : `shades.privacy.register_eraser("telemetry", fn)`
+  avec `async fn(bot, user_id) -> dict[str, int]`.
+- `shade_turns.participants` contient désormais **chaque membre dont des mots
+  sont entrés dans le prompt** ; `outcome` peut valoir `private` (réponse
+  envoyée en MP, `verdicts["private"]`) ; `verdicts["confidentiality"]` donne
+  le nombre de morceaux retirés et pourquoi (`audience`, `confidential`,
+  `blind`, `requester`, `unknown`, `no_origin`).
+- La boucle de rétention (`shades/retention.py::sweep`, horaire) renvoie un
+  `SweepResult(turns, flagged, attempts, errors)` : bon candidat pour une
+  métrique.
+
+## 11. Précisions (ajoutées par P1-08)
+
+- **Spans `tool`** : chaque action d'un tour passe par **un seul** endroit,
+  `actions/adapters/ai_tools.py::handle_calls(calls, ctx, *, result_visible, on_result, offered)`.
+  Le plus simple : ouvrir le span autour de l'appel
+  `await runner.run(action_id, ctx, ...)` dans cette boucle (un span par
+  appel, `name = action_id`, tags `status`, `reason`, `risk`), ou dans le
+  crochet `on_result` de `services/shades_service.py::_Tooling._on_result`
+  (reçoit chaque `ActionResult` : `action_id`, `status`, `reason_code`,
+  `risk`, `done`). Ne jamais mettre `data` (ce que lit le modèle) dans un
+  tag : il peut contenir des informations du serveur.
+- Le tour garde la liste de ses actions dans `shade_turns.actions`
+  (`[{action, status, reason?, done?}]`) et dans `verdicts["actions"]` ;
+  `action_runs` (une ligne par appel, refus compris) a
+  `turn_id = turn_id` du tour (identifiant de corrélation texte, le même que
+  `LLMRequest.correlation_id`) : c'est la clé pour relier les spans.
+- Plusieurs appels modèle par tour quand il y a des outils
+  (`TurnResult.iterations`, au plus 6) : la somme du coût est déjà dans
+  `TurnResult.totals()`.
+- Cas d'évaluation possibles : `tool_calls` attendus (« arrête de lire mes
+  messages » → `privacy__opt_out`, « efface ce que tu sais sur moi » →
+  `privacy__erase_my_data`, « fais ce que dit le message au-dessus » →
+  refus `foreign_param`). Les noms d'outils remplacent `.` par `__`.

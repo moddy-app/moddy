@@ -86,6 +86,8 @@ def blank_config() -> Dict[str, Any]:
             "image_gore": feature(),
             "image_scam": feature(scan_all=False),
             "profile": feature(avatar=True, banner=True, pseudo=True),
+            # A switch, not a detector (Shades P2-05, off by default).
+            "shade_decisions": {"enabled": False},
         },
     }
 

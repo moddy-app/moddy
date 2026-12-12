@@ -186,6 +186,52 @@ def required_confidence(text: str) -> float:
     return MIN_CONFIDENCE_SHORT if measure(text).letters < SHORT_LETTERS else MIN_CONFIDENCE
 
 
+#: :meth:`Detector.best_among` (a reply's language, not a translation verdict):
+#: letters needed, minimum score of the best candidate and its lead over the second.
+LENIENT_MIN_LETTERS = 4
+LENIENT_MIN_SCORE = 0.10
+LENIENT_LEAD = 3.0
+
+
+#: Short chat words that belong to one language only (accents folded on the
+#: text side, never here: "ça" and "ca" both listed). Used for a reply's
+#: language when a message is too short for the model ("ça vaaa ?", "merci").
+#: Words shared by two of these languages ("que", "tu", "no") are left out.
+CHAT_WORDS: Dict[str, Tuple[str, ...]] = {
+    "fr": ("ça", "ca", "vaa", "vaaa", "salut", "merci", "oui", "ouais", "coucou", "bonjour",
+           "bonsoir", "wesh", "quoi", "pourquoi", "stp", "svp", "mdr", "ptdr",
+           "je", "j'ai", "c'est", "est-ce", "enlève", "enleve", "mets", "fais", "peux",
+           "dis", "moi", "toi", "avec", "aussi", "très", "trop", "jsp", "chui"),
+    "en": ("hi", "hello", "hey", "thanks", "thx", "yes", "yeah", "yep", "what", "what's", "whats",
+           "how", "you", "lol", "please", "pls", "the", "is", "are", "can", "could", "remove",
+           "why", "who", "doing", "good", "morning", "night", "i'm", "it's"),
+    "es": ("hola", "gracias", "qué", "sí", "jaja", "jajaja", "buenas", "buenos", "cómo",
+           "estás", "estas", "quita", "puedes"),
+    "pt": ("olá", "oi", "obrigado", "obrigada", "sim", "você", "voce", "tudo", "bem", "kkk",
+           "kkkk", "beleza", "valeu", "não", "nao", "pode", "fala", "você"),
+    "de": ("hallo", "danke", "ja", "nein", "wie", "gehts", "geht's", "bitte", "moin", "servus",
+           "ich", "bist", "kannst", "nicht", "warum"),
+}
+_CHAT_TOKEN = re.compile(r"[^\W\d_]+(?:['’\-][^\W\d_]+)?")
+
+
+def chat_words_language(text: str, among: Sequence[str]) -> Optional[str]:
+    """The one language among ``among`` whose short chat words ``text`` uses.
+
+    ``None`` when no word matches or two languages tie: a guess is never forced.
+    """
+    words = [w.lower().replace("’", "'") for w in _CHAT_TOKEN.findall(clean_text(text))]
+    if not words:
+        return None
+    hits = {lang: sum(1 for w in words if w in CHAT_WORDS.get(lang, ())) for lang in among}
+    ranked = sorted(hits.items(), key=lambda kv: -kv[1])
+    if not ranked or ranked[0][1] == 0:
+        return None
+    if len(ranked) > 1 and ranked[1][1] == ranked[0][1]:
+        return None
+    return ranked[0][0]
+
+
 @dataclass(frozen=True)
 class Detection:
     language: str      # one of SUPPORTED_LANGUAGES
@@ -252,6 +298,41 @@ class Detector:
         if language not in SUPPORTED_LANGUAGES or confidence < required_confidence(text):
             return None
         return Detection(language, float(confidence))
+
+    def best_among(self, text: str, among: Sequence[str], *,
+                   ignore: Iterable[str] = ()) -> Optional[Detection]:
+        """Lenient pick among a few languages, for a reply's language (Shades).
+
+        The translate button must never mislabel, hence the strict thresholds
+        of :meth:`detect`. Choosing which language to *answer* in is another
+        question: "Moddy ça vaaa ?" is French even if the detector is only 19 %
+        sure. Here the candidates are ``among`` only, ``ignore`` words (names)
+        are removed first, and the best one must clearly lead: at least
+        :data:`LENIENT_MIN_SCORE` and :data:`LENIENT_LEAD` times the second.
+        """
+        identifier = self._identifier
+        cleaned = clean_text(text)
+        for word in ignore:
+            if word:
+                cleaned = re.sub(rf"\b{re.escape(word)}\b", " ", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if identifier is None or measure(cleaned).letters < LENIENT_MIN_LETTERS:
+            return None
+        try:
+            ranked = identifier.rank(cleaned[:MAX_DETECT_CHARS])
+        except Exception:  # noqa: BLE001
+            logger.debug("Language ranking failed", exc_info=True)
+            return None
+        wanted = set(among)
+        scores = [(base_language(lang), float(p)) for lang, p in ranked
+                  if base_language(lang) in wanted]
+        if not scores:
+            return None
+        best_lang, best = scores[0]
+        second = scores[1][1] if len(scores) > 1 else 0.0
+        if best < LENIENT_MIN_SCORE or best < LENIENT_LEAD * second:
+            return None
+        return Detection(best_lang, best)
 
 
 # --------------------------------------------------------------------------- #

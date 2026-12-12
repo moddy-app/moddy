@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "Roses are red, violets"
+          }
+        ]
+      }
+    },
+    "stopReason": "max_tokens",
+    "usage": {
+      "inputTokens": 25,
+      "outputTokens": 10,
+      "totalTokens": 35
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  },
+  "expect_request": {
+    "inferenceConfig": {
+      "maxTokens": 10
+    }
+  }
+}

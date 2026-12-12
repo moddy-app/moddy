@@ -894,6 +894,31 @@ for the full contract.
 
 ---
 
+## 3bis. Messages reported by a shade (Shades P2-05, PLAN §7.6)
+
+A shade never decides a sanction. With `features.shade_decisions.enabled`
+(off by default, panel *Advanced* → *Reports by the shades*), its action
+`automod.review_message` hands a message to
+`AutomodModule.review_reported(message)`:
+
+- `review_blocker(message)` applies the very same exemptions as
+  `on_message` (module running + `content` feature on, switch on, a member
+  author Moddy may act on, not a moderator when `ignore_moderators`, not in
+  an exempt role / channel, some text);
+- the content funnel runs with `force_nano=True` (a report is the reason to
+  look), the message's own channel context (`make_context_loader`), the
+  server's custom infractions, precedents and severity — the same inputs as
+  any message, and **nothing** of the report (reporter, their words, the
+  number of reports, the shade's opinion are not parameters);
+- the barème decides, untouched; a decision with a `doute` goes through
+  `apply_decision(..., force_approval=True)`: it waits for a moderator in
+  the alert channel and is never applied alone (no member, or deletion
+  only → filed, nothing done); a cleared message rejects the report.
+
+Dedup, report limits and the loss of the right to report live in
+`services/automod_review.py` (Redis `shades:report:*`, fail-closed). See
+`docs/guides/ACTIONS.md` § Moderation.
+
 ## 4. Scalability — features
 
 The module dispatches each message to a set of **features**

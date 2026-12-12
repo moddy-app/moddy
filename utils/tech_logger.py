@@ -53,6 +53,8 @@ _ACCENTS = {
     "command": 0x5865F2,        # blue
     "database": 0xFEE75C,       # yellow
     "security": 0xED4245,       # red
+    "shades_alerts": 0xED4245,  # red
+    "shades_errors": 0xFEE75C,  # yellow
     "api_call": 0x99AAB5,       # grey (high-volume, neutral)
     "bot_customization": 0x245F9F,  # premium blue
 }
@@ -70,6 +72,8 @@ _USERNAMES = {
     "security": "Moddy • Security",
     "api_call": "Moddy • API Gateway",
     "bot_customization": "Moddy • Bot Customization",
+    "shades_alerts": "Moddy • Shades Alerts",
+    "shades_errors": "Moddy • Shades Errors",
 }
 
 
@@ -616,6 +620,26 @@ class TechLogger:
         except Exception as exc:
             logger.warning("log_security failed: %s", exc)
 
+    async def log_shades_alert(self, title: str, lines: list[str]):
+        """Serious Shades safety alert (PLAN §8.7 b). No buttons in part 1:
+        the persistent report card arrives with P2-16. ``lines`` carry ids,
+        category, level and a minimal excerpt — never whole messages."""
+        try:
+            view = self._card("shades_alerts", BLACKLIST, title, lines)
+            await self._dispatch("shades_alerts", view)
+        except Exception as exc:
+            logger.warning("log_shades_alert failed: %s", exc)
+
+    async def log_shades_error(self, title: str, lines: list[str]):
+        """Shades technical problem (P1-09): a crashed turn, a detected loop,
+        repeated provider failures. Ids, counts and error class names only —
+        never message content (``shades/errors.py`` deduplicates)."""
+        try:
+            view = self._card("shades_errors", BUG, title, lines)
+            await self._dispatch("shades_errors", view)
+        except Exception as exc:
+            logger.warning("log_shades_error failed: %s", exc)
+
     # ---------------------------------------------------------- api gateway
 
     # Hard cap on attached file size (chars). Discord allows multi-MB files;
@@ -725,6 +749,12 @@ class TechLogger:
                     f"**Tokens** `{tokens_total}`"
                     + (f" • **Cost** `${cost:.6f}`" if cost else "")
                 )
+            if entry.get("llm_role"):
+                # Neutral LLM layer (gateway/llm/): role + usage tier, never content.
+                llm_line = f"**Role** `{entry['llm_role']}` • **Tier** `{entry.get('llm_tier')}`"
+                if entry.get("tokens_cached"):
+                    llm_line += f" • **Cached** `{entry['tokens_cached']}`"
+                lines.append(llm_line)
             if guild_id:
                 lines.append(f"**Guild** `{guild_id}`")
             if user_id:

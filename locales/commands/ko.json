@@ -666,6 +666,42 @@
     "about": {
       "name": "about",
       "description": "이 봇에 대해"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "이 서버의 Moddy: 누구에게 답하는지, 당신에 대해 기억하는 것"
+    },
+    "shades block": {
+      "name": "차단",
+      "description": "여기서 Moddy가 멤버에게 답하지 않게 합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "Moddy가 답하지 않을 멤버"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "기간 (예: 2h, 3d, 비우면 해제할 때까지)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "사유 (서버 로그에 표시)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "차단해제",
+      "description": "여기서 Moddy가 다시 멤버에게 답할 수 있게 합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "Moddy가 다시 답할 수 있는 멤버"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "기억",
+      "description": "Moddy가 당신에 대해 기억하는 내용을 보기, 삭제 또는 내보내기"
     }
   },
   "choices": {
