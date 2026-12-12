@@ -34,6 +34,13 @@ call it by name, mention it or reply to it, and it answers like a member would
    (`_prewarm`): the turn then awaits the same call instead of making it
    (`safety.prewarm_request`, `skills.prewarm`); a message batched in changes
    the text and the turn makes its own calls.
+   A message for the shade that arrives once the window is over (the turn is
+   already answering) is kept as the conversation's **ask**
+   (`shades:asks:<key>`, latest one only, 5 min): right after the turn releases
+   its lock, the ask gets its own turn, with the messages in between batched
+   in. An ask whose turn died (restart, crash) is answered by the 30 s sweep
+   once the dead lock expires (`shades_service.sweep_asks`). Context-only
+   messages never make an ask.
 3. Everything a model writes is checked by code before it is sent: forbidden
    content, links, personal data, mentions, impersonation. A refused or
    failed action is never reported as done.
@@ -52,7 +59,9 @@ call it by name, mention it or reply to it, and it answers like a member would
    disconnect a member in voice, create a thread or an invite, and keep a
    list of blocked words in Discord's AutoMod ([ACTIONS.md](../guides/ACTIONS.md)
    § More server actions). A message that asks nothing (a greeting, its name,
-   thanks, emojis: `shades/bare.py`) gets **no tool**; a tool call the model
+   thanks, emojis: `shades/bare.py`) gets **no tool**, except a call alone
+   ("@Moddy", "Moddy ?") right after the requester's own request: that is a
+   nudge, the turn keeps its tools (`bare.is_nudge`); a tool call the model
    wrote as text is never sent and is regenerated once with the tools
    (`shades/leak.py`, `brain._without_leak`).
 5. A reversible action a shade did gets an **Undo** button under its server

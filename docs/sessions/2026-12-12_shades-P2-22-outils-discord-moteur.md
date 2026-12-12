@@ -227,3 +227,36 @@ ne lisait rien en cache. Rien de ce qui suit ne change les réponses.
 - `gateway.llm.bedrock_wire.build_converse_body(..., tail_cache=True)` ;
   `BedrockAdapter(..., tail_cache=True)` ; `GatewayConfig.bedrock_tail_cache`
   (`BEDROCK_TAIL_CACHE`).
+
+## Messages en attente (même jour, ensuite)
+
+Constat : Moddy « ne répondait plus » après un redémarrage. Le conteneur
+arrêté en plein tour gardait le verrou 60 s ; les messages arrivés pendant ce
+temps allaient dans `pending`, qui n'est lu qu'au tour suivant, lequel ne
+démarre que si quelqu'un réécrit. Même chose sans redémarrage : une question
+posée pendant que Moddy génère sa réponse attendait le message d'après.
+
+- `shades/conversations.py` : l'**ask** d'une conversation
+  (`shades:asks:<clé>`, le dernier message adressé à la shade arrivé pendant un
+  tour, 5 min) + l'index `shades:asks`. `take_ask` est atomique (une seule
+  instance le prend) ; un ask de plus de 5 min est jeté (une réponse aussi
+  tardive paraît folle).
+- `services/shades_service.run_turn` : un message refusé par le verrou devient
+  aussi l'ask ; le tour qui tenait le verrou, une fois relâché, lance un tour
+  pour l'ask (les messages intermédiaires y sont regroupés). Ce que la fenêtre
+  de 1,5 s regroupe déjà efface l'ask du même auteur (déjà répondu) ; celui
+  d'un autre membre garde son tour.
+- `cogs/shades.py` : la boucle de 30 s appelle `sweep_asks` : les asks d'une
+  conversation sans verrou (tour mort) sont répondus.
+- Les messages de simple contexte (`addressed == "no"`) ne créent jamais d'ask.
+- Tests : 8 dans `tests/shades/test_lock.py` (réponse juste après, seul le
+  dernier ask a un tour, pas de double réponse, autre auteur, reprise par le
+  balayage, ask trop vieux, restauration).
+
+### API exposée
+
+- `shades.conversations` : `asks_key`, `ASKS_INDEX`, `ASK_MAX_AGE_S`,
+  `add_ask(redis, key, payload)`, `take_ask(redis, key, *, now=None)`,
+  `drop_ask(redis, key, *, author_id=None)`, `orphan_asks(redis, *, now=None)`.
+- `services.shades_service` : `dispatch_ask(bot, ask, *, sleep=…) -> bool`,
+  `sweep_asks(bot) -> int`.

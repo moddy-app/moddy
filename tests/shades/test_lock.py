@@ -99,3 +99,132 @@ async def test_non_waking_messages(fake_redis):
                                  channel_kind="text", reply_to_id=11, reply_to_author_id=1)
         assert await svc.on_message(bot, other) is None
         assert await cv.take_pending(fake_redis, conv.id) == [12]
+    # context only: never answered on its own
+    assert cv.asks_key(conv.id) not in fake_redis.values
+
+
+# --------------------------------------------------------------------------- #
+# Asks: a message that arrives while the turn is already answering
+# --------------------------------------------------------------------------- #
+
+def _spawning_bot(redis):
+    tasks = []
+    return SimpleNamespace(redis=redis, user=SimpleNamespace(id=999), tasks=tasks,
+                           spawn=lambda coro, name=None: tasks.append(coro))
+
+
+async def _drain(bot):
+    while bot.tasks:
+        await bot.tasks.pop(0)
+
+
+async def _no_wait(_):
+    return None
+
+
+def _record_turns(monkeypatch, during=None):
+    """Replace the turn body: records who it answered; ``during`` runs inside
+    the first turn (the lock is held)."""
+    answered = []
+
+    async def fake_turn(bot, redis, perceived, attachment, pending, busy, decision):
+        answered.append((perceived.message_id, list(pending)))
+        if during is not None and len(answered) == 1:
+            await during(bot)
+    monkeypatch.setattr(svc, "_turn", fake_turn)
+    return answered
+
+
+async def test_a_message_asked_mid_turn_is_answered_right_after(fake_redis, monkeypatch):
+    async def during(bot):
+        assert await svc.on_wake(bot, msg(2), CALL, sleep=_no_wait) is None
+    answered = _record_turns(monkeypatch, during)
+    bot = _spawning_bot(fake_redis)
+    await svc.on_wake(bot, msg(1), CALL, sleep=_no_wait)
+    await _drain(bot)
+    assert answered == [(1, []), (2, [2])]
+    assert cv.asks_key("new:10:1") not in fake_redis.values
+    assert "new:10:1" not in fake_redis.sets.get(cv.ASKS_INDEX, set())
+
+
+async def test_only_the_latest_ask_gets_a_turn_the_rest_is_batched(fake_redis, monkeypatch):
+    async def during(bot):
+        for mid in (2, 3):
+            assert await svc.on_wake(bot, msg(mid), CALL, sleep=_no_wait) is None
+    answered = _record_turns(monkeypatch, during)
+    bot = _spawning_bot(fake_redis)
+    await svc.on_wake(bot, msg(1), CALL, sleep=_no_wait)
+    await _drain(bot)
+    assert answered == [(1, []), (3, [2, 3])]
+
+
+async def test_batched_in_the_window_is_not_answered_twice(fake_redis, monkeypatch):
+    answered = _record_turns(monkeypatch)
+    bot = _spawning_bot(fake_redis)
+
+    async def window(_):
+        if not answered and cv.lock_key("new:10:1") in fake_redis.values \
+                and cv.pending_key("new:10:1") not in fake_redis.values:
+            assert await svc.on_wake(bot, msg(2), CALL, sleep=_no_wait) is None
+    await svc.on_wake(bot, msg(1), CALL, sleep=window)
+    await _drain(bot)
+    assert answered == [(1, [2])]
+    assert cv.asks_key("new:10:1") not in fake_redis.values
+
+
+async def test_someone_else_batched_in_the_window_still_gets_an_answer(fake_redis):
+    payload = {"perceived": msg(2, author=7).to_json(),
+               "attachment": {"conversation_id": "c1", "addressed": "yes",
+                              "reason": "call", "busy": False},
+               "signal": None, "author_id": 7}
+    await cv.add_ask(fake_redis, "c1", payload)
+    await cv.drop_ask(fake_redis, "c1", author_id=1)
+    assert cv.asks_key("c1") in fake_redis.values
+    await cv.drop_ask(fake_redis, "c1", author_id=7)
+    assert cv.asks_key("c1") not in fake_redis.values
+
+
+async def test_an_ask_left_by_a_dead_turn_is_answered_by_the_sweep(fake_redis, monkeypatch):
+    answered = _record_turns(monkeypatch)
+    bot = _spawning_bot(fake_redis)
+    dead = await cv.acquire_turn(fake_redis, "new:10:1")   # the old container's lock
+    assert dead
+    assert await svc.on_wake(bot, msg(5), CALL, sleep=_no_wait) is None
+    assert await svc.sweep_asks(bot) == 0                    # lock still held: wait
+    fake_redis.values.pop(cv.lock_key("new:10:1"))           # the lock expires
+    assert await svc.sweep_asks(bot) == 1
+    assert await svc.sweep_asks(bot) == 0                    # taken once
+    for task in list(bot.tasks):
+        bot.tasks.remove(task)
+        # the spawned turn would wait the real batch window: run it without
+        task.close()
+    ask_turn = svc.run_turn(bot, msg(5), cv.Attachment(None, "yes", "call"),
+                            signal=CALL, sleep=_no_wait)
+    await ask_turn
+    assert answered and answered[0][0] == 5
+
+
+async def test_an_old_ask_is_dropped(fake_redis):
+    import time as _time
+    payload = {"perceived": msg(2).to_json(),
+               "attachment": {"conversation_id": None, "addressed": "yes",
+                              "reason": "call", "busy": False},
+               "signal": None, "author_id": 1}
+    await cv.add_ask(fake_redis, "k", payload)
+    later = _time.time() + cv.ASK_MAX_AGE_S + 1
+    assert await cv.orphan_asks(fake_redis, now=later) == []
+    assert cv.asks_key("k") not in fake_redis.values
+
+
+async def test_dispatch_restores_the_message_attachment_and_signal(fake_redis, monkeypatch):
+    seen = []
+
+    async def fake_run_turn(bot, perceived, attachment, *, signal=None, sleep=None):
+        seen.append((perceived, attachment, signal))
+    monkeypatch.setattr(svc, "run_turn", fake_run_turn)
+    bot = _spawning_bot(fake_redis)
+    att = cv.Attachment("c9", "maybe", "attentive")
+    assert svc.dispatch_ask(bot, svc._ask_payload(msg(4), att, CALL))
+    await _drain(bot)
+    assert seen == [(msg(4), att, CALL)]
+    assert not svc.dispatch_ask(bot, {"perceived": "not json"})

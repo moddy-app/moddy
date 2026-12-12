@@ -47,3 +47,29 @@
   > 16 MiB) with or without this change.
 - The shade guessed "elle a peut-être quitté le serveur"; with the member
   fetched, that refusal now only happens for a real non-member.
+<<<<<<< HEAD
+=======
+
+## Part 2 (same day): "kymra" by name, a mention alone
+
+Turn `fae5bdef02ca`: "Tu peux attribuer le rôle bonjour à kymra ?" → the shade
+asked for an id (Kymra's messages were not in this conversation's context, and
+no tool turns a name into a member id); "@Noddy" right after → `tools: []`,
+"je n'ai pas l'outil pour ça".
+
+- `shades/bare.py`: a lone mention is stripped to nothing, so it counted as a
+  greeting and the turn lost every tool, `tools.search` included. New
+  `is_call_only` / `is_nudge`: a call alone right after the requester's own
+  (non-bare) request keeps the tools (`services/shades_service.py`).
+- New READ action `members.find` (shade only, `services/server_actions*.py`,
+  i18n in the 5 locales): turn authors → member cache → `guild.query_members`.
+  The prompt line that cites `roles__find` now cites `members__find` too.
+- `tests/actions/test_ai_tools_adapter.py`: the filtering test asked for 8
+  tools with no message, so it depended on declaration order (adding one
+  action pushed `server__info` out); it now asks for all of them.
+- Open: the keyword-based tool pick (`registry.select_relevant`, 8 tools out
+  of ~100) keeps guessing wrong; adding `members.find` alone pushed other
+  tools out of the 8 in two tests. A redesign was proposed to Jules.
+- Not explained: "kritix8567" (no mention, in the conversation) got no answer
+  at all; its debug file was not available.
+>>>>>>> shades

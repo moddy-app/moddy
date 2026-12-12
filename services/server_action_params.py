@@ -138,6 +138,13 @@ class FindRoleParams(BaseModel):
                       description="The role's name, or part of it (case ignored)")
 
 
+class FindMemberParams(BaseModel):
+    model_config = _CFG
+    name: str = Field(..., min_length=1, max_length=100,
+                      description="The member's display name, nickname or username, or the "
+                                  "start of it (case ignored)")
+
+
 class PinParams(BaseModel):
     model_config = _CFG
     message_id: int = Field(..., gt=0)

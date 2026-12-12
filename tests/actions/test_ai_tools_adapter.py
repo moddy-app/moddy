@@ -94,7 +94,7 @@ async def test_too_many_calls_at_once_and_the_result_hook():
 
 def test_tools_for_is_filtered_and_named_for_providers():
     bot, ctx = setup()
-    names = {t.name for t in ai_tools.tools_for(ctx)}
+    names = {t.name for t in ai_tools.tools_for(ctx, k=500)}   # filtering, not picking
     assert {"server__info", "modules__status", "privacy__opt_out"} <= names
     assert "shades__react" not in names                              # module "shades" off
     assert all("." not in n for n in names)

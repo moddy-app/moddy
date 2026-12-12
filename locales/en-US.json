@@ -8805,6 +8805,10 @@
       },
       "revert_nickname": {
         "description": "Put a member's previous nickname back."
+      },
+      "find": {
+        "description": "Find members by display name, nickname or username (or the start of it): their id and whether they are bots. Use it before acting on a member the member named in words.",
+        "human": "{count} member(s) found."
       }
     },
     "voice": {

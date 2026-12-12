@@ -448,7 +448,14 @@ class ShadesListener(commands.Cog):
 
     @tasks.loop(seconds=30)
     async def wakeup_loop(self):
-        """Scheduled wake-ups due now (P2-12): one indexed query, rows claimed once."""
+        """Scheduled wake-ups due now (P2-12): one indexed query, rows claimed once.
+        Also answers the asks a dead turn left behind (restart, crash)."""
+        if getattr(config, "SHADES_ENABLED", False) and getattr(self.bot, "redis", None):
+            try:
+                from services import shades_service
+                await shades_service.sweep_asks(self.bot)
+            except Exception:  # noqa: BLE001 - an iteration never stops the loop
+                logger.exception("Shades ask sweep failed")
         if not getattr(config, "SHADES_ENABLED", False) or getattr(
                 getattr(self.bot, "db", None), "wakeups", None) is None:
             return

@@ -8804,6 +8804,10 @@
       },
       "revert_nickname": {
         "description": "Remettre le pseudo précédent d'un membre."
+      },
+      "find": {
+        "description": "Trouver des membres par leur nom d'affichage, pseudo ou nom d'utilisateur (ou le début) : leur id, s'ils sont des bots. À utiliser avant d'agir sur un membre que le membre a nommé en toutes lettres.",
+        "human": "{count} membre(s) trouvé(s)."
       }
     },
     "voice": {
