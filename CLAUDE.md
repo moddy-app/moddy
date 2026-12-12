@@ -421,7 +421,7 @@ moddy/
 │   │   ├── parsing.py         #     Arg helpers (user/guild id)
 │   │   └── routing.py         #     claims_message: staff vs shade routing (shared by every dispatcher)
 │   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
-│   │                          #   shades/: /dev shades inspect|tier|catalog|export)
+│   │                          #   shades/: /dev shades inspect|tier|catalog|export|reset)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
