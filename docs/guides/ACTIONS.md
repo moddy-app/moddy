@@ -357,6 +357,7 @@ Declared in `services/server_actions.py` (light: specs and constants), run in
 | `roles.assign` / `roles.remove` | HIGH; CRITICAL for a staff role | each other (`undo_params="same"`) |
 | `tools.search` | READ, shade only: the tools this requester may use here that were not offered this turn (`shades/native_actions.py`, scoring in `ai_tools.search`); offered from the next step | — |
 | `roles.find` | READ, shade only: a role named in words → id, members, managed, dangerous (the role actions take ids) | — |
+| `members.find` | READ, shade only: a member named in words → id, display name, username, bot. Looks in the turn's authors (`ctx.extras["shade_turn"].names`), the member cache, then Discord's member search (`guild.query_members`, prefix, 5 s, results cached) | — |
 | `messages.pin` / `messages.unpin` | LOW, `initiative=True` | each other |
 | `messages.announce` | MEDIUM; HIGH with a mass mention | none (a ping cannot be taken back) |
 

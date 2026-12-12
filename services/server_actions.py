@@ -18,6 +18,7 @@ isolated judge (``HIGH``+) and the server's confirmation mode (P2-01).
 | ``roles.delete`` | CRITICAL, always confirmed | ``roles.restore`` (permissions, members, overwrites) |
 | ``roles.assign`` / ``roles.remove`` | HIGH (CRITICAL for a dangerous role) | each other |
 | ``roles.find`` | READ (shade only: a role named in words → its id) | — |
+| ``members.find`` | READ (shade only: a member named in words → their id) | — |
 | ``messages.pin`` / ``messages.unpin`` | LOW | each other |
 | ``messages.announce`` | MEDIUM (HIGH with a mass mention) | — (a ping cannot be taken back) |
 
@@ -94,6 +95,9 @@ ASSIGN_KEYWORDS = ("attribu", "assign", "asigna", "atribu", "zuweis", "vergib", 
 UNASSIGN_KEYWORDS = ("retire", "unassign", "quita", "entzieh")
 PERM_KEYWORDS = ("permission", "permiso", "permissão", "berechtigung", "privé", "private",
                  "accès", "access", "acceso", "acesso", "zugriff")
+#: A member named in words: whatever is done to them needs their id first.
+MEMBER_KEYWORDS = ("pseudo", "nickname", "apodo", "apelido", "spitzname", "qui est",
+                   "who is", "quién es", "quem é", "wer ist")
 PIN_KEYWORDS = ("épingl", "epingl", "pin", "anclar", "fijar", "fixar", "anheft")
 ANNOUNCE_KEYWORDS = ("annonce", "announce", "anuncia", "anúncio", "ankündig", "everyone",
                      "@here", "ping", "mention", "préviens", "notify")
@@ -116,6 +120,7 @@ EditRoleParams = _params("EditRoleParams")
 RoleParams = _params("RoleParams")
 MemberRoleParams = _params("MemberRoleParams")
 FindRoleParams = _params("FindRoleParams")
+FindMemberParams = _params("FindMemberParams")
 PinParams = _params("PinParams")
 AnnounceParams = _params("AnnounceParams")
 
@@ -202,6 +207,11 @@ action("roles.restore", params=UndoParams, risk=Risk.HIGH, surfaces=UNDO_SURFACE
 action("roles.find", params=FindRoleParams, risk=Risk.READ, surfaces=("shade",),
         module=None, keywords=ROLE_KEYWORDS + ASSIGN_KEYWORDS + UNASSIGN_KEYWORDS
         )(_lazy("find_roles"))
+# READ: names and ids are what every member sees in the member list. The
+# shade needs an id to act on a member the requester named in words.
+action("members.find", params=FindMemberParams, risk=Risk.READ, surfaces=("shade",),
+        module=None, keywords=(MEMBER_KEYWORDS + ROLE_KEYWORDS + ASSIGN_KEYWORDS
+                               + UNASSIGN_KEYWORDS))(_lazy("find_members"))
 action("roles.assign", params=MemberRoleParams, risk=Risk.HIGH, risk_for=_lazy_risk("_dangerous_role"),
         member_perms=("manage_roles",), bot_perms=("manage_roles",), scope="guild",
         targets=("member_id", "role_id"), undo="roles.remove", undo_params="same",

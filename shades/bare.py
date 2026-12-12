@@ -75,6 +75,30 @@ def is_bare(text: str, names: Iterable[str] = ()) -> bool:
     return not words
 
 
+def is_call_only(text: str, names: Iterable[str] = ()) -> bool:
+    """True when ``text`` is only mentions, the shade's names and punctuation
+    ("@Moddy", "moddy ?"): no greeting, no thanks. Right after a request it is
+    a nudge ("so?"), not a hello, and needs the tools (see :func:`is_nudge`)."""
+    if not (text or "").strip():
+        return False
+    rest = f" {_norm(text)} "
+    for name in names:
+        name = _norm(name or "")
+        if len(name) >= 2:
+            rest = rest.replace(f" {name} ", " ")
+    return not rest.split()
+
+
+def is_nudge(text: str, names: Iterable[str], earlier_requests: Iterable[str]) -> bool:
+    """A call alone that follows the requester's own request (their last
+    earlier message in the conversation asked something): "@Moddy" after
+    "give kymra the role" means "answer that", so the turn keeps its tools."""
+    if not is_call_only(text, names):
+        return False
+    earlier = [t for t in earlier_requests if (t or "").strip()]
+    return bool(earlier) and not is_bare(earlier[-1], names)
+
+
 def _stretched(word: str) -> bool:
     squeezed = re.sub(r"(.)\1+", r"\1", word)
     return squeezed != word and squeezed in _PHRASES_SET

@@ -8719,6 +8719,10 @@
       },
       "revert_nickname": {
         "description": "Den vorherigen Spitznamen eines Mitglieds wiederherstellen."
+      },
+      "find": {
+        "description": "Mitglieder nach Anzeigename, Spitzname oder Benutzername (oder dessen Anfang) finden: ihre ID und ob sie Bots sind. Vor einer Aktion an einem Mitglied verwenden, das das Mitglied mit Namen genannt hat.",
+        "human": "{count} Mitglied(er) gefunden."
       }
     },
     "voice": {

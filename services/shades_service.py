@@ -1266,7 +1266,12 @@ class _Tooling:
             tools = _initiative_tools(tools)
         # P2-22: a greeting, the shade's name, thanks or emojis ask nothing —
         # words only, no tool (no stale action, no schemas paid for nothing).
-        asks_nothing = not initiative and bare.is_bare(request_text, _names_here(bot, guild))
+        names_here = _names_here(bot, guild)
+        asks_nothing = not initiative and bare.is_bare(request_text, names_here)
+        if asks_nothing and bare.is_nudge(request_text, names_here, _earlier_requests(
+                chunks, current, perceived.author_id)):
+            # "@Moddy" right after their own request: answer that request.
+            asks_nothing = False
         if asks_nothing:
             tools = []
         # The tool list opens the provider's cached prefix: its fingerprint in
@@ -1393,6 +1398,15 @@ def _initiative_tools(tools: list) -> list:
 #: Recent entries of the conversation that help pick the turn's tools.
 TOOL_CONTEXT_REQUESTER = 3
 TOOL_CONTEXT_SHADE = 2
+
+
+def _earlier_requests(chunks, current, requester_id) -> List[str]:
+    """The requester's earlier messages in this turn's context, oldest first
+    (the current message excluded)."""
+    now = {id(c) for c in current or ()}
+    return [c.text for c in chunks or ()
+            if id(c) not in now and getattr(c, "author_id", None) == requester_id
+            and getattr(c, "source", None) in ("requester", "member")]
 
 
 def _names_here(bot, guild) -> List[str]:

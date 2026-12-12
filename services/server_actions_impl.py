@@ -12,6 +12,7 @@ import asyncio
 import logging
 import re
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import discord
@@ -25,6 +26,7 @@ from services.server_actions import (
 )
 from services.server_action_params import (
     AnnounceParams, ChannelParams, CreateChannelParams, CreateRoleParams, EditChannelParams,
+    FindMemberParams,
     FindRoleParams,
     EditRoleParams, MemberRoleParams, PinParams, RoleParams, SetPermissionsParams,
 )
@@ -609,6 +611,78 @@ async def find_roles(ctx: ActionContext, p: FindRoleParams) -> ActionResult:
     return ActionResult("ok", data={"roles": roles, "more": max(0, len(found) - FIND_ROLES_MAX)},
                         human_key="actions.roles.find.human",
                         human_vars={"count": len(found)})
+
+
+#: Members listed by members.find (exact matches first).
+FIND_MEMBERS_MAX = 10
+#: The gateway member search (Request Guild Members) must not hold the turn.
+FIND_MEMBERS_TIMEOUT_S = 5.0
+
+
+def _member_names(member) -> List[str]:
+    return [str(n) for n in (getattr(member, "display_name", None), getattr(member, "nick", None),
+                             getattr(member, "global_name", None), getattr(member, "name", None))
+            if n]
+
+
+async def find_members(ctx: ActionContext, p: FindMemberParams) -> ActionResult:
+    """Members whose display name, nickname or username contains ``p.name``.
+
+    Moddy does not keep every member in its cache (no startup chunk), so it
+    looks in three places: the authors of this turn's context (a shade turn
+    hands their names in ``ctx.extras["shade_turn"].names``), the member
+    cache, then Discord's member search (username / nickname prefix, through
+    the gateway; the members found are cached for the action that follows).
+    """
+    needle = p.name.strip().lstrip("@").casefold()
+    guild = ctx.guild
+    found: Dict[int, Any] = {}
+    names: Dict[int, str] = {}
+
+    def keep(member) -> None:
+        if member is not None and len(found) < FIND_MEMBERS_MAX * 3:
+            found.setdefault(member.id, member)
+
+    turn = (ctx.extras or {}).get("shade_turn")
+    for user_id, name in (getattr(turn, "names", None) or {}).items():
+        if needle and needle in str(name or "").casefold():
+            names[user_id] = str(name)
+            keep(guild.get_member(user_id) or SimpleNamespace(id=user_id, display_name=str(name),
+                                                              name=None, bot=False))
+    for member in getattr(guild, "members", None) or []:
+        if needle and any(needle in n.casefold() for n in _member_names(member)):
+            keep(member)
+    query = getattr(guild, "query_members", None)
+    if needle and len(found) < FIND_MEMBERS_MAX and callable(query):
+        try:
+            fetched = await asyncio.wait_for(
+                query(query=needle, limit=FIND_MEMBERS_MAX, cache=True),
+                timeout=FIND_MEMBERS_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001 - the local matches are still an answer
+            logger.info("members.find: member search failed in %s: %s",
+                        getattr(guild, "id", "?"), exc)
+            fetched = []
+        for member in fetched or []:
+            # A cached member replaces the bare name taken from the context.
+            if isinstance(found.get(member.id), SimpleNamespace):
+                found.pop(member.id)
+            keep(member)
+
+    def rank(member):
+        all_names = [n.casefold() for n in _member_names(member)] + (
+            [names[member.id].casefold()] if member.id in names else [])
+        return (needle not in all_names, not any(n.startswith(needle) for n in all_names))
+
+    ordered = sorted(found.values(), key=rank)
+    members = [{"id": m.id,
+                "display_name": str(getattr(m, "display_name", None) or names.get(m.id) or ""),
+                "username": getattr(m, "name", None),
+                "bot": bool(getattr(m, "bot", False))}
+               for m in ordered[:FIND_MEMBERS_MAX]]
+    return ActionResult("ok", data={"members": members,
+                                    "more": max(0, len(ordered) - FIND_MEMBERS_MAX)},
+                        human_key="actions.members.find.human",
+                        human_vars={"count": len(ordered)})
 
 
 async def create_role(ctx: ActionContext, p: CreateRoleParams) -> ActionResult:

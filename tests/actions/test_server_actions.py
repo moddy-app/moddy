@@ -644,3 +644,27 @@ async def test_a_member_missing_from_the_cache_is_fetched_not_refused(world):
     # Someone who is not a member stays refused, after one lookup.
     gone = await run("roles.assign", owner, {"member_id": 424242, "role_id": ROLE_LOW})
     assert gone.reason_code == "target_unknown" and fetched == [MEMBER, 424242]
+
+
+async def test_members_find_turns_a_name_into_an_id(world):
+    """A member named in words: found among the turn's authors (even when not
+    cached), then through Discord's member search; exact names first."""
+    guild = world.guild
+    queried = []
+
+    async def query_members(query, limit, cache):
+        queried.append(query)
+        everyone = [SimpleNamespace(id=777, display_name="Kymra2", name="kymra2", bot=False,
+                                    nick=None, global_name=None)]
+        return [m for m in everyone if m.name.startswith(query)][:limit]
+
+    guild.query_members = query_members
+    ctx = ctx_for(world.bot, guild, OWNER, surface="shade")
+    ctx.extras["shade_turn"] = SimpleNamespace(names={555: "Kymra"})
+    result = await run("members.find", ctx, {"name": "kymra"})
+    assert result.ok, (result.reason_code, result.reason_vars)
+    members = result.data["members"]
+    assert [m["id"] for m in members] == [555, 777] and queried == ["kymra"]
+    assert members[0]["display_name"] == "Kymra"
+    nobody = await run("members.find", ctx, {"name": "zzz"})
+    assert nobody.ok and nobody.data["members"] == []

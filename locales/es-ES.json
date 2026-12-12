@@ -8719,6 +8719,10 @@
       },
       "revert_nickname": {
         "description": "Volver a poner el apodo anterior de un miembro."
+      },
+      "find": {
+        "description": "Buscar miembros por su nombre visible, apodo o nombre de usuario (o el principio): su id y si son bots. Úsalo antes de actuar sobre un miembro que el miembro nombró con palabras.",
+        "human": "{count} miembro(s) encontrado(s)."
       }
     },
     "voice": {
