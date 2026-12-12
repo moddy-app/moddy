@@ -27,7 +27,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
+from pydantic import BaseModel, Field
 
+from modules.config_schema import AUTO_ACTOR, AUTO_NOW, FREE_TEXT, READ_ONLY
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import WAVING_HAND
@@ -185,6 +187,38 @@ def build_welcome_view(entry: Dict[str, Any], member: discord.Member,
 
 
 # --------------------------------------------------------------------------- #
+# Config schema (P2-03): the stored JSON, for the shades
+# --------------------------------------------------------------------------- #
+class WelcomeMessageEntry(BaseModel):
+    model_config = {"extra": "allow"}
+
+    id: str = Field(json_schema_extra=READ_ONLY)
+    channel_id: Optional[int] = Field(
+        None, description="Text or announcement channel id where the message is posted.")
+    message: str = Field(
+        "", max_length=MAX_MESSAGE_LENGTH, json_schema_extra=FREE_TEXT,
+        description="The message. Placeholders: " + ", ".join(PLACEHOLDERS)
+                    + " (use <t:{timestamp}:R> for a relative time).")
+    accent_color: Optional[int] = Field(
+        None, ge=0, le=0xFFFFFF, description="Colour of the bar, as an integer (0xRRGGBB).")
+    enabled: bool = Field(True, description="false pauses this message only.")
+    created_by: Optional[int] = Field(None, json_schema_extra=AUTO_ACTOR)
+    created_at: Optional[str] = Field(None, json_schema_extra=AUTO_NOW)
+
+
+class WelcomeChannelConfig(BaseModel):
+    """``guilds.data.modules.welcome_channel`` (see docs/features/WELCOME_MESSAGES.md)."""
+
+    model_config = {"extra": "allow"}
+
+    version: int = Field(CONFIG_VERSION, json_schema_extra=READ_ONLY)
+    messages: List[WelcomeMessageEntry] = Field(
+        default_factory=list, max_length=MAX_WELCOME_MESSAGES,
+        description=f"Welcome messages posted when a member joins (at most "
+                    f"{MAX_WELCOME_MESSAGES}).")
+
+
+# --------------------------------------------------------------------------- #
 # Module
 # --------------------------------------------------------------------------- #
 class WelcomeChannelModule(ModuleBase):
@@ -195,6 +229,7 @@ class WelcomeChannelModule(ModuleBase):
     MODULE_DESCRIPTION = "Welcome messages posted in public channels"
     MODULE_EMOJI = WAVING_HAND
     MODULE_ORDER = 40
+    CONFIG_SCHEMA = WelcomeChannelConfig
 
     @classmethod
     def channel_requirements(cls, config):
@@ -274,6 +309,9 @@ class WelcomeChannelModule(ModuleBase):
 
     def get_default_config(self) -> Dict[str, Any]:
         return {'version': CONFIG_VERSION, 'messages': []}
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        return normalize_config(stored)
 
     async def _locale(self) -> str:
         """Server language (/config -> Server settings), used for validation

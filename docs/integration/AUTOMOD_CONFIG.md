@@ -93,6 +93,9 @@ Deleting a config = writing `{}` (that is what the "Delete" button does).
       "avatar": true,               // bool — SafeSearch on the avatar (server avatar wins)
       "banner": true,               // bool — SafeSearch on the banner (REST, throttled)
       "pseudo": true                // bool — nickname / display name / username through the AI funnel
+    },
+    "shade_decisions": {            // a switch, not a detector (Shades P2-05)
+      "enabled": false              // bool — a shade may submit messages for review
     }
   }
 }
@@ -121,9 +124,10 @@ Deleting a config = writing `{}` (that is what the "Delete" button does).
 | `features.profile.enabled` | bool | `false` | Member-profile moderation (avatar, banner, names). Counts as a feature for the "module runs" rule. |
 | `features.profile.avatar` / `.banner` / `.pseudo` | bool | `true` | Which profile checks run. Banners are only checked on join and on any other profile event (Discord emits no reliable event for a banner-only change). |
 | `features.profile.exempt_roles` | int[] | `[]` | Members holding any of these roles are not checked (the bot's panel writes the shared list). `exempt_channels` is kept for the shape, unused (the panel writes `[]`). |
+| `features.shade_decisions.enabled` | bool | `false` | **Shades P2-05** (PLAN §7.6). A shade may *submit* a message to the content funnel (`automod.review_message`), which judges it alone (message + its channel context + the server's rules, never the reporter's words or the shade's opinion) and sanctions by the barème; a doubtful decision always waits for moderator approval. A **switch, not a detector**: it does not count for "the module runs" (§4), has no exemption lists, and needs `features.content.enabled`. Only key: `enabled`. Panel: Advanced → *Reports by the shades*. A missing block = off. |
 
 `features` is an **open map keyed by feature id** (`content`, `image_nsfw`,
-`image_gore`, `image_scam`, `profile` today): future detectors (anti-link, anti-spam…) will add sibling blocks with the same `{enabled, exempt_roles,
+`image_gore`, `image_scam`, `profile` today, plus the `shade_decisions` switch): future detectors (anti-link, anti-spam…) will add sibling blocks with the same `{enabled, exempt_roles,
 exempt_channels}` shape. Unknown feature ids are **rejected** by validation, so
 the backend must not invent keys. A missing feature block means "off with defaults"
 (`profile.avatar/banner/pseudo` default to `true`).
@@ -303,6 +307,7 @@ the **first failure** is returned (French strings, verbatim):
 | 7 | every `perso:<id>` key of `sanctions` is the id of an `infractions_perso` entry | `Barème d'une infraction personnalisée inconnue (<key>)` |
 | 8 | every key of `features` is a known feature id | `Fonctionnalité inconnue : <id>` |
 | 9 | `features.profile.avatar` / `.banner` / `.pseudo`, when present and non-null, are booleans | `Option de profil invalide : <key>` |
+| 10 | `features.shade_decisions`, when present, is an object whose only key is `enabled`, a boolean (rule 8 accepts the `shade_decisions` id) | `Option invalide : shade_decisions` |
 
 `<code>` of the `sanctions` rule (`automod/infractions.py::validate_sanctions`):
 
@@ -618,7 +623,14 @@ See [API_GATEWAY.md](../infra/API_GATEWAY.md) for the quota model.
 | `automod:nsfw:share:<guild>:<YYYYMMDD>` | 2 d | Same, for message images (pre-existing) |
 | `automod:img:{scam,nsfw,gore}:<phash>`, `automod:img:xp:...` | | Message-image caches (pre-existing, see [AUTOMOD.md](../features/AUTOMOD.md)) |
 
-All are caches or counters: losing them only costs a repeat check. Without Redis
+| `shades:report:msg:<guild>:<message>` | 24 h | Shades P2-05: review state of a reported message (`pending`, then `cleared` / `decided` / `skipped`): ten reports = one review |
+| `shades:report:reporters:<guild>:<message>` | 24 h | Members who reported it (a `cleared` review rejects each report) |
+| `shades:report:rate:<guild>:<user>:<hour>` | 2 h | Reports by a member this hour (max 5) |
+| `shades:report:rejected:<guild>:<user>` | 7 d | Rejected reports (3 = suspension) |
+| `shades:report:suspended:<guild>:<user>` | 24 h | The member cannot report through a shade |
+
+All are caches or counters: losing them only costs a repeat check (the
+`shades:report:*` keys fail closed: Redis down = no report). Without Redis
 the profile service falls back to per-process memory.
 
 ## 10. What the backend / dashboard must change

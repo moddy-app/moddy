@@ -1,0 +1,10 @@
+{
+  "_comment": "Words that make a channel name look like a staff channel (PLAN §8.8). One word per entry, lowercase; a trailing 's' is also matched. Used only to warn in /config when @everyone can read such a channel.",
+  "words": {
+    "en": ["staff", "mod", "mods", "moderator", "moderation", "admin", "administrator", "team", "management", "council", "private", "internal", "logs", "log"],
+    "fr": ["modo", "modos", "modérateur", "modération", "moderation", "équipe", "equipe", "direction", "conseil", "privé", "prive", "interne", "recrutement"],
+    "es": ["moderador", "moderación", "moderacion", "equipo", "dirección", "direccion", "privado"],
+    "pt": ["moderador", "moderação", "moderacao", "equipe", "direção", "direcao", "privado"],
+    "de": ["moderator", "moderation", "verwaltung", "intern", "privat", "leitung"]
+  }
+}

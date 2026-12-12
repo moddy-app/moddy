@@ -1,0 +1,17 @@
+{
+  "_comment": "Phrases that end a participant's attention (PLAN §4.6) or ask the shade to stop (CR-08). Matched as whole words on a short message, case and accents folded. Data describing members' messages, so kept per language.",
+  "closers": {
+    "fr": ["merci", "merci beaucoup", "merci bien", "ok merci", "ok cool", "cool merci", "parfait", "super merci", "top merci", "ça marche", "ca marche", "bonne nuit", "bonne soirée", "bonne journée", "à plus", "a plus", "a+", "laisse tomber", "c'est bon", "pas grave", "osef", "bye", "salut"],
+    "en": ["thanks", "thank you", "thx", "ty", "ok cool", "cool thanks", "perfect", "got it", "good night", "gn", "see you", "see ya", "cya", "bye", "never mind", "nevermind", "nvm", "forget it", "all good"],
+    "es": ["gracias", "muchas gracias", "vale gracias", "perfecto", "buenas noches", "hasta luego", "nos vemos", "adiós", "adios", "olvídalo", "olvidalo", "da igual"],
+    "pt": ["obrigado", "obrigada", "valeu", "vlw", "perfeito", "boa noite", "até mais", "ate mais", "falou", "deixa pra lá", "deixa pra la", "esquece", "tchau"],
+    "de": ["danke", "danke schön", "danke schon", "vielen dank", "perfekt", "gute nacht", "bis später", "bis spater", "tschüss", "tschuss", "vergiss es", "egal", "schon gut"]
+  },
+  "stop": {
+    "fr": ["stop", "arrête", "arrete", "arrête toi", "laisse nous", "laisse-nous", "laisse moi", "laisse-moi", "tais toi", "tais-toi", "chut", "ferme la", "ta gueule"],
+    "en": ["stop", "stop it", "shut up", "be quiet", "leave us", "leave us alone", "leave me alone", "go away", "enough"],
+    "es": ["para", "basta", "cállate", "callate", "déjanos", "dejanos", "déjame", "dejame"],
+    "pt": ["pare", "para", "chega", "cala a boca", "deixa a gente", "me deixa"],
+    "de": ["stopp", "hör auf", "hor auf", "sei still", "lass uns", "lass mich", "ruhe"]
+  }
+}

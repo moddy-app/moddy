@@ -5,8 +5,9 @@
   a member profile.
 * **Exemptions** -- roles and channels the automod never checks, and whether
   moderators are ignored.
-* **Advanced** -- the maximum sanction, the detection sensitivity and the
-  learned precedents.
+* **Advanced** -- the maximum sanction, the detection sensitivity, whether a
+  shade may submit messages for review (Shades P2-05) and the learned
+  precedents.
 
 (The fourth, **Sanctions**, lives in ``automod_ai_sanctions_config.py``.)
 
@@ -278,6 +279,16 @@ class AutomodAdvancedView(SectionView):
                 default=(n == cfg["severity"]))
                 for n in range(ac.SEVERITY_MIN, ac.SEVERITY_MAX + 1)])))
 
+        # Shades P2-05 (PLAN §7.6): a shade may submit a message to the
+        # automod, which judges it on its own. Off by default.
+        container.add_item(ui.TextDisplay(
+            f"**{tp('advanced.shades_title', locale)}**\n-# {tp('advanced.shades_hint', locale)}"))
+        on = bool(cfg["features"]["shade_decisions"]["enabled"])
+        container.add_item(row(button(
+            self.on_shade_decisions, custom_id=cid("adv", "shades"),
+            label=tp("advanced.shades", locale), emoji=TOGGLE_ON if on else TOGGLE_OFF,
+            style=discord.ButtonStyle.success if on else discord.ButtonStyle.secondary)))
+
         if ac.PRECEDENTS_ENABLED:
             container.add_item(ui.TextDisplay(
                 f"**{tp('advanced.precedents_title', locale)}**\n-# {tp('advanced.precedents_hint', locale)}"
@@ -303,6 +314,12 @@ class AutomodAdvancedView(SectionView):
         def mutate(cfg):
             if values:
                 cfg["severity"] = ac.clamp_severity(values[0])
+        await _edit(interaction, self.SECTION, mutate, render_advanced)
+
+    async def on_shade_decisions(self, interaction: discord.Interaction):
+        def mutate(cfg):
+            switch = cfg["features"]["shade_decisions"]
+            switch["enabled"] = not switch["enabled"]
         await _edit(interaction, self.SECTION, mutate, render_advanced)
 
     async def on_precedents(self, interaction: discord.Interaction):

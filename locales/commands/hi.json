@@ -666,6 +666,42 @@
     "about": {
       "name": "about",
       "description": "इस बॉट के बारे में"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "इस सर्वर पर Moddy: किसे जवाब देता है, आपके बारे में क्या याद रखता है"
+    },
+    "shades block": {
+      "name": "ब्लॉक",
+      "description": "Moddy यहाँ किसी सदस्य को जवाब देना बंद करे",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "वह सदस्य जिसे Moddy जवाब नहीं देगा"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "कितनी देर, जैसे 2h, 3d (खाली = अनब्लॉक होने तक)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "क्यों (सर्वर लॉग में दिखेगा)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "अनब्लॉक",
+      "description": "Moddy यहाँ किसी सदस्य को फिर से जवाब दे सके",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "वह सदस्य जिसे Moddy फिर से जवाब दे सकता है"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "याददाश्त",
+      "description": "देखें, हटाएँ या निर्यात करें कि Moddy आपके बारे में क्या याद रखता है"
     }
   },
   "choices": {

@@ -1,0 +1,28 @@
+{
+  "_comment": "Assistant tics the linter removes (PLAN §3.2 d). Data describing the output, per language; matched case- and accent-insensitively. 'openers' are stripped when they start the message; 'sentences' remove the whole sentence that contains them; 'closers' remove the last sentence when it contains them.",
+  "fr": {
+    "openers": ["bien sûr !", "bien sûr,", "bien sûr.", "avec plaisir !", "avec plaisir,", "excellente question !", "excellente question.", "bonne question !", "très bonne question !", "absolument !", "tout à fait !", "quelle belle idée !", "ah, excellente question"],
+    "sentences": ["n'hésitez pas à", "n'hésite pas à", "je suis là pour t'aider", "je suis là pour vous aider", "je suis là pour aider", "en tant qu'ia", "en tant qu'intelligence artificielle", "en tant que modèle de langage", "je n'ai pas d'opinion personnelle", "je n'ai pas d'opinions personnelles", "tu as tout à fait raison", "vous avez tout à fait raison"],
+    "closers": ["en résumé", "pour résumer", "en conclusion", "j'espère que ça t'aide", "j'espère que cela vous aide", "j'espère que ça aide", "tu veux que je", "voulez-vous que je", "si tu as d'autres questions", "si vous avez d'autres questions", "n'hésite pas si"]
+  },
+  "en": {
+    "openers": ["of course!", "of course,", "certainly!", "certainly,", "absolutely!", "great question!", "great question.", "what a great question", "excellent question!", "good question!", "sure thing!", "happy to help!"],
+    "sentences": ["feel free to", "i'm here to help", "i am here to help", "as an ai", "as a language model", "as an artificial intelligence", "i don't have personal opinions", "i do not have personal opinions", "you're absolutely right", "you are absolutely right"],
+    "closers": ["in summary", "to summarize", "in conclusion", "hope this helps", "i hope that helps", "would you like me to", "do you want me to", "let me know if you have any other questions", "if you have any other questions"]
+  },
+  "es": {
+    "openers": ["¡claro!", "¡por supuesto!", "por supuesto,", "¡excelente pregunta!", "¡buena pregunta!", "¡con gusto!", "¡absolutamente!"],
+    "sentences": ["no dudes en", "no dude en", "estoy aquí para ayudarte", "estoy aquí para ayudar", "como ia", "como inteligencia artificial", "como modelo de lenguaje", "no tengo opiniones personales", "tienes toda la razón"],
+    "closers": ["en resumen", "en conclusión", "espero que te ayude", "espero que esto ayude", "¿quieres que", "si tienes más preguntas"]
+  },
+  "pt": {
+    "openers": ["claro!", "com certeza!", "ótima pergunta!", "excelente pergunta!", "boa pergunta!", "com prazer!", "absolutamente!"],
+    "sentences": ["não hesite em", "fique à vontade para", "estou aqui para ajudar", "como ia", "como uma ia", "como inteligência artificial", "como modelo de linguagem", "não tenho opiniões pessoais", "você tem toda a razão"],
+    "closers": ["em resumo", "resumindo", "em conclusão", "espero que ajude", "espero ter ajudado", "quer que eu", "se tiver mais perguntas"]
+  },
+  "de": {
+    "openers": ["natürlich!", "selbstverständlich!", "gerne!", "sehr gerne!", "gute frage!", "tolle frage!", "ausgezeichnete frage!", "absolut!"],
+    "sentences": ["zögere nicht", "zögern sie nicht", "ich bin hier, um zu helfen", "ich bin da, um zu helfen", "als ki", "als künstliche intelligenz", "als sprachmodell", "ich habe keine persönliche meinung", "du hast völlig recht", "sie haben völlig recht"],
+    "closers": ["zusammenfassend", "fazit", "ich hoffe, das hilft", "ich hoffe, das hat geholfen", "soll ich", "möchtest du, dass ich", "wenn du weitere fragen hast"]
+  }
+}

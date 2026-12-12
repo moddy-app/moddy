@@ -5,8 +5,9 @@
 > **`CLAUDE.md` en entier** (règles 1 à 13).
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -77,8 +78,10 @@ P1-06 (sécurité du socle).
   supprimé, calcul trop coûteux) → **faux**.
 - `Audience` est un objet comparable et sérialisable (ensembles de rôles et de
   membres autorisés / refusés), testable sans Discord.
-- **Cache** par salon (Redis `shades:aud:<channel_id>` ou LRU borné en
-  mémoire, au choix argumenté), **invalidé** aux événements de salon, de rôle
+- **Cache** par salon : LRU borné en mémoire avec `automod/cache.py::LruTtlCache`
+  (clé `channel_id`, 5 000 salons au plus, TTL 10 minutes comme filet de
+  sécurité ; pas de Redis : seul le processus de Moddy en a besoin et
+  l'invalidation se fait sur ses propres événements), **invalidé** aux événements de salon, de rôle
   et de permissions (`on_guild_channel_update/create/delete`,
   `on_guild_role_update/delete`, `on_thread_member_join/remove` pour les fils
   privés…). Pas de recalcul par message.
@@ -189,14 +192,14 @@ P1-06 (sécurité du socle).
 
 ## 7. Critères de « terminé »
 
-- [ ] Aucune information ne peut passer d'un salon à un salon dont le public
+- [x] Aucune information ne peut passer d'un salon à un salon dont le public
       n'est pas inclus (tests sur les cas du plan) ; en cas de doute, bloqué.
-- [ ] Réponses privées uniquement via les notifications.
-- [ ] Opt-out effectif immédiatement, partout où la shade lit ; effacement
+- [x] Réponses privées uniquement via les notifications.
+- [x] Opt-out effectif immédiatement, partout où la shade lit ; effacement
       confirmé par le seul intéressé.
-- [ ] Les tours expirés disparaissent automatiquement ; les signalés sont
+- [x] Les tours expirés disparaissent automatiquement ; les signalés sont
       gardés le temps prévu.
-- [ ] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+- [x] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
 
 ## 8. Documentation à mettre à jour
 
@@ -214,3 +217,19 @@ P1-06 (sécurité du socle).
 Pour P1-08 : `privacy.opt_out`, `privacy.erase_my_data` (à exposer comme
 actions natives), `result_visible_in(channel, sensitivity)` ; pour P1-09 :
 la fonction qui dit si un utilisateur a refusé (la télémétrie doit l'exclure).
+
+## 10. Précisions (ajoutées par P1-06)
+
+- **Où brancher le contrôle de confidentialité** : les morceaux de contexte
+  passent par `shades/provenance.py::wrap(chunks, *, names, delimiter)`,
+  appelé par `shades/prompt.py::context_text` (contexte antérieur, puis
+  messages à traiter). Filtrer **avant** cet appel, dans
+  `services/shades_service.py::_full_turn` (où `TurnInput.context_texts` est
+  aussi rempli : c'est la liste qui sert à `check_output` pour savoir si un
+  lien ou une donnée perso était déjà visible — un message filtré doit en
+  sortir aussi, sinon la shade pourrait le recopier).
+- `check_output` retire déjà les données perso **nouvelles** (mail, tél.,
+  carte, IBAN, NIR) ; P1-07 n'a pas à le refaire.
+- Les tours refusés sont enregistrés avec `outcome = "refused"` et
+  `prompt = None` : l'effacement doit les couvrir aussi (`shade_turns`), ainsi
+  que `shade_attempts` (extraits courts) du membre.

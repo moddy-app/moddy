@@ -666,6 +666,42 @@
     "about": {
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy tutaj: komu odpowiada, co o tobie pamięta"
+    },
+    "shades block": {
+      "name": "zablokuj",
+      "description": "Moddy przestaje odpowiadać członkowi tutaj",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Członek, któremu Moddy ma nie odpowiadać"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Jak długo, np. 2h, 3d (puste = do odblokowania)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (widoczne w logach serwera)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "odblokuj",
+      "description": "Moddy znów może odpowiadać członkowi tutaj",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Członek, któremu Moddy może znów odpowiadać"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "pamiec",
+      "description": "Zobacz, usuń lub wyeksportuj, co Moddy o tobie pamięta"
     }
   },
   "choices": {

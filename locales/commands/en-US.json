@@ -666,6 +666,42 @@
     "about": {
       "name": "about",
       "description": "About this bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy on this server: who it answers, what it remembers about you"
+    },
+    "shades block": {
+      "name": "block",
+      "description": "Stop Moddy from answering a member here",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member Moddy should stop answering"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long, e.g. 2h, 3d (empty = until unblocked)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (shown in the server logs)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "unblock",
+      "description": "Let Moddy answer a member here again",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member Moddy may answer again"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "memory",
+      "description": "See, delete or export what Moddy remembers about you"
     }
   },
   "choices": {

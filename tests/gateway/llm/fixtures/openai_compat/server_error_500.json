@@ -1,0 +1,8 @@
+{
+  "status": 500,
+  "body": {
+    "error": {
+      "message": "internal error"
+    }
+  }
+}

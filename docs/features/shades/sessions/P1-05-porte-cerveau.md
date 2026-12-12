@@ -6,7 +6,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 
@@ -230,15 +231,17 @@ cas de ton (fr + en au minimum). Le runner est écrit en P1-09.
 
 ## 7. Critères de « terminé »
 
-- [ ] Sur un serveur de test, « Moddy, ça va ? » reçoit une réponse dans la
+- [x] Sur un serveur de test, « Moddy, ça va ? » reçoit une réponse dans la
       voix de Moddy ; « le bot moddy est cool » passe par la porte.
-- [ ] Aucune mention possible dans un message de la shade ; aucun aperçu de lien.
-- [ ] Préfixe du prompt stable (test) ; tout ce qui vient de nous est en anglais.
-- [ ] Chaque tour (réponse, silence, refus, erreur) est enregistré avec ses
+      *(vérifié avec Discord et le LLM simulés, `test_service_flow.py` ; pas
+      encore sur un vrai serveur ni avec un vrai modèle)*
+- [x] Aucune mention possible dans un message de la shade ; aucun aperçu de lien.
+- [x] Préfixe du prompt stable (test) ; tout ce qui vient de nous est en anglais.
+- [x] Chaque tour (réponse, silence, refus, erreur) est enregistré avec ses
       versions et son coût.
-- [ ] Panne du fournisseur ou de Discord → pas de crash, pas de message
+- [x] Panne du fournisseur ou de Discord → pas de crash, pas de message
       technique dans le salon.
-- [ ] `python3 -m pytest -q` vert.
+- [x] `python3 -m pytest -q` vert.
 
 ## 8. Documentation à mettre à jour
 

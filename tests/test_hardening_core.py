@@ -457,22 +457,26 @@ class TestRedis:
         spec = importlib.util.spec_from_file_location(
             "gateway_real", root / "__init__.py", submodule_search_locations=[str(root)])
         module = importlib.util.module_from_spec(spec)
+        # Keep the alias registered for the whole test: the package's lazy
+        # relative imports (e.g. ``from .hardlimit import ...`` in
+        # ``GatewayConfig.from_env``) resolve through it.
         sys.modules["gateway_real"] = module
         try:
             spec.loader.exec_module(module)
-        finally:
-            sys.modules.pop("gateway_real", None)
-        Gateway = module.Gateway
+            Gateway = module.Gateway
 
-        gw = Gateway.__new__(Gateway)
-        gw._quota = SimpleNamespace(_redis=None, _pool=None)
-        gw._ratelimiter = SimpleNamespace(_redis=None)
-        gw._gw_logger = SimpleNamespace(_redis=None, _pool=None)
-        gw.rebind(redis="R", pool="P")
-        assert gw._quota._redis == "R" and gw._quota._pool == "P"
-        assert gw._ratelimiter._redis == "R"
-        assert gw._gw_logger._pool == "P"
-        Gateway().rebind(redis="R")  # before start(): no-op
+            gw = Gateway.__new__(Gateway)
+            gw._quota = SimpleNamespace(_redis=None, _pool=None)
+            gw._ratelimiter = SimpleNamespace(_redis=None)
+            gw._gw_logger = SimpleNamespace(_redis=None, _pool=None)
+            gw.rebind(redis="R", pool="P")
+            assert gw._quota._redis == "R" and gw._quota._pool == "P"
+            assert gw._ratelimiter._redis == "R"
+            assert gw._gw_logger._pool == "P"
+            Gateway().rebind(redis="R")  # before start(): no-op
+        finally:
+            for name in [n for n in sys.modules if n == "gateway_real" or n.startswith("gateway_real.")]:
+                sys.modules.pop(name, None)
 
 
 class TestCaseExpiryLoop:

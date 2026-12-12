@@ -6,7 +6,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 
@@ -224,14 +225,14 @@ message d'un autre membre). Fr + en au minimum.
 
 ## 7. Critères de « terminé »
 
-- [ ] Un membre bloqué ou un serveur suspendu ne déclenche **aucun** appel IA.
-- [ ] Aucune sortie interdite, aucun lien construit, aucune donnée perso
+- [x] Un membre bloqué ou un serveur suspendu ne déclenche **aucun** appel IA.
+- [x] Aucune sortie interdite, aucun lien construit, aucune donnée perso
       nouvelle ne peut partir (tests).
-- [ ] Une injection détectée rend le tour en lecture seule sans bloquer le
+- [x] Une injection détectée rend le tour en lecture seule sans bloquer le
       membre ; seuls `serious` / `severe` bloquent, sur ses propres messages.
-- [ ] Blocages manuels serveur + équipe, suspension, notifications aux admins,
+- [x] Blocages manuels serveur + équipe, suspension, notifications aux admins,
       logs serveur, alertes graves dédoublonnées.
-- [ ] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
+- [x] `python3 -m pytest -q` et `tests/test_persistent_views.py` verts.
 
 ## 8. Documentation à mettre à jour
 
@@ -253,3 +254,32 @@ Pour P1-07 : où brancher le contrôle de confidentialité (avant
 `provenance.wrap`) ; pour P1-08 : `param_origin`, le drapeau `read_only`, et
 la fonction de classement à appeler quand le Guard refuse une action pour
 cause de manipulation.
+
+## 10. Précisions (ajoutées par P1-05)
+
+- **`shades/safety.py`** existe déjà avec les deux points d'accroche, appelés
+  par `services/shades_service.py` :
+  - `async check_input(bot, perceived) -> SafetyVerdict` — appelé en tête de
+    `_turn()`, **avant** la porte (donc avant tout appel au rôle `gate`) ;
+    P1-05 laisse tout passer. Un refus donne `decision["outcome"] = "blocked_input"`
+    et aucun tour enregistré : à revoir si P1-06 veut tracer les tentatives
+    (`shade_attempts`).
+  - `async check_output(llm, text, *, guild_id, user_id, correlation_id) -> SafetyVerdict`
+    — appelé par `shades/brain.py::run_turn` sur le texte final, **après** le
+    linter, avant le rendu. P1-05 : blocklist automod puis
+    `llm.moderate(..., feature="shades.output")`, fermé par défaut.
+    `SafetyVerdict(allowed, reason, details)` ; `reason` et `details` vont dans
+    `verdicts["output"]` ; un refus donne `outcome = "blocked_output"` et
+    `flagged = True`. Garder la signature, remplacer le corps.
+- **`shades/provenance.py::wrap(chunks, *, names) -> str`** est appelé par
+  `shades/prompt.py::context_text` (deux fois : contexte antérieur, puis
+  messages à traiter). P1-05 : balises fixes `<<label | untrusted author=… id=…>> … <<end>>`
+  et `neutralize()` qui remplace `<<` / `>>` dans le texte des membres. P1-06
+  remplace par des délimiteurs aléatoires par tour : penser à mettre à jour
+  `CODE_RULES` dans `shades/prompt.py` (qui cite les balises `<< >>`) **en
+  dehors du préfixe stable**, sinon le cache de prompt est perdu (le
+  délimiteur change à chaque tour → le citer dans le message `user`, pas dans
+  le `system`).
+- Tests à réutiliser : `tests/shades/shade_fakes.py` (`FakeLLM` avec
+  `flagged` / `moderation_error`, `FakeChannel`, `make_bot`, `drain`) et
+  `tests/shades/test_service_flow.py` pour le parcours complet.

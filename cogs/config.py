@@ -205,6 +205,15 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'shades':
+        from modules.configs.shades_config import ShadesConfigView
+        config_view = ShadesConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'automod_ai':
         from modules.configs.automod_ai_config import open_automod_panel
         # First run -> the setup wizard; configured -> the home screen.
@@ -332,7 +341,7 @@ class ConfigMainView(BaseView):
             row.add_item(select)
             return row
 
-        for module_info in self.bot.module_manager.get_available_modules():
+        for module_info in self.bot.module_manager.get_available_modules(self.guild_id):
             description = t(f"modules.{module_info['id']}.description", locale=self.locale)
             status = self.statuses.get(module_info['id'])
             if status:
@@ -438,6 +447,11 @@ class ConfigMainView(BaseView):
         # module déclare les permissions dont IL a besoin, vérifiées ici
         # avant d'ouvrir son écran de configuration.
         module_class = bot.module_manager.registered_modules.get(module_id)
+
+        # A module that does not exist here (restricted to some servers, see
+        # ModuleBase.available_in) — an old menu can still carry it.
+        if module_class and not bot.module_manager.is_available(module_id, guild_id):
+            raise Unavailable(t('modules.config.errors.module_unavailable', locale=locale))
 
         # Récupère la configuration actuelle du module
         module_config = await bot.module_manager.get_module_config(guild_id, module_id)

@@ -317,6 +317,24 @@ task — the backend's check is a UX filter, not a trust boundary.
 
 ---
 
+## Identity managed by a shade (Shades P2-09)
+
+While a custom shade is deployed on a server and its identity applied
+(`shade_deployments.identity_applied`), the shade owns the **nickname** and
+the **avatar** there; banner, bio and name style stay free.
+
+- `managing_shade(bot, guild_id)` (in `modules/bot_customization.py`) returns
+  the shade's name, or `None`.
+- The `/config` panel shows « identité gérée par la shade `<nom>` »
+  (`modules.bot_customization.identity.managed_by_shade`), the identity modal
+  drops the nickname and avatar fields, and *Reset* leaves them alone.
+- A dashboard task carrying `nickname` or `avatar_url` is refused with
+  `{"ok": false, "error": "managed_by_shade"}`; other fields still apply.
+- The shade writes through `apply_customization(..., source="shade")`
+  (`shades/incarnation.py`): the server's own identity is stored first and
+  restored when the shade is paused, replaced or removed, or when the
+  server loses identity access. The nickname needs `change_nickname`.
+
 ## Not implemented (deliberately)
 
 - **Automatic revert on premium loss.** When a guild stops being premium the

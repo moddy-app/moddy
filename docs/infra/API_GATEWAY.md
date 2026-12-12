@@ -468,8 +468,410 @@ except (APIUnavailableError, GatewayError):
 | `GATEWAY_TIMEOUT_SEARCH` | `25` | SauceNAO / trace.moe / VirusTotal / urlscan submit timeout (seconds) |
 | `GATEWAY_TIMEOUT_SCAN` | `60` | urlscan result (the adapter polls up to ~40 s inside one call) |
 | `GATEWAY_TIMEOUT_CONVERT` | `120` | CloudConvert job (import + convert + export, polled) |
+| `GATEWAY_LLM_TIMEOUT_<ROLE>` | gate `8`, turn `45`, summary `30`, moderation `8`, judge `20` | Neutral LLM layer: max duration of one provider call, per catalogue role (seconds) |
+| `SHADES_BUDGET_FREE_MICROS` | `20000` | Daily AI budget of a free server, micro-dollars (0.02 USD). Placeholder: the offer is not decided |
+| `SHADES_BUDGET_PREMIUM_MICROS` | `200000` | Daily AI budget of a premium server, micro-dollars (0.20 USD). Placeholder |
+| `SHADES_BUDGET_GLOBAL_MICROS` | `20000000` | Moddy's total AI spend of the day above which every server drops a tier (20 USD; `0` = off) |
+| `SHADES_BUDGET_GLOBAL_SOFT_PCT` | `80` | % of the global budget at which **free** servers drop a tier |
+| `SHADES_BUDGET_HARD_CAP_PCT` | `150` | % of a server's budget at which it reaches tier 5 (pause) |
+| `SHADES_BUDGET_HYSTERESIS_PCT` | `5` | Points under a threshold before a server climbs back to a better tier |
+| `LLM_COMPAT_NAME` / `LLM_COMPAT_BASE_URL` / `LLM_COMPAT_API_KEY` | — | Optional second OpenAI-compatible provider (OpenRouter, vLLM, Ollama…), referred to by `LLM_COMPAT_NAME` in the LLM catalogue |
+| `LLM_HARD_LIMIT_USD_PER_DAY` | `20` | **Hard** daily spend limit on paid LLM calls (USD, UTC day, every process). Past it every `llm_complete` is refused. `0` or an invalid value refuses everything; there is no "off". See § Hard spend limit |
+| `BEDROCK_API_KEY` (or `AWS_BEARER_TOKEN_BEDROCK`) | — | Amazon Bedrock API key: enables the `bedrock` LLM provider (Converse API, bearer token) |
+| `BEDROCK_REGION` | `us-east-1` | Bedrock Runtime region (`bedrock-runtime.<region>.amazonaws.com`) |
+| `BEDROCK_PROMPT_CACHE` | `true` | Sends a `cachePoint` after the stable system prefix when the request has a `cache_hint`. Set `false` for a model without prompt caching if Bedrock refuses it |
+| `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` | `100` / `20000` | `omni-moderation-latest` local caps (price and real limits **not verified**) |
 
 ---
+
+## Neutral LLM layer (`bot.gateway.llm`)
+
+> Built for **Shades** (docs/features/shades/PLAN.md §5.3, §5.4). Existing AI
+> features (text tools, automod, OCR, AI detector…) keep `bot.gateway.ai`
+> (`AIClient`) unchanged.
+
+The caller asks for a **role**, never a model. The gateway picks the provider
+and model from a catalogue, according to the server's **usage tier**, runs the
+call through the usual executor (quota, provider rate limit, retries, circuit
+breaker, logs), computes its exact cost and adds it to the server's daily
+budget.
+
+```python
+from gateway.llm import LLMRequest, LLMMessage, ToolSpec
+
+resp = await bot.gateway.llm.complete(LLMRequest(
+    role="turn",                       # gate | turn | summary | judge | memory_extract | gate_initiative
+    messages=[LLMMessage(role="system", content=prefix),
+              LLMMessage(role="user", content=text)],
+    tools=[ToolSpec(name="react", description="…", parameters={...})],  # JSON Schema
+    response_format="text",            # or "json" (+ json_schema)
+    max_output_tokens=400,             # capped by the catalogue entry
+    cache_hint="shade:moddy:v1",       # stable prefix id (OpenAI prompt_cache_key)
+    guild_id=guild.id, user_id=member.id,
+    correlation_id=turn_id,            # generated if absent
+    feature="shades",
+))
+resp.text, resp.tool_calls            # ToolCall(id, name, arguments: dict, invalid, error)
+resp.usage                            # input / output / cached_input tokens
+resp.cost_micros, resp.tier, resp.provider, resp.model, resp.catalog_version
+resp.finish_reason                    # stop | length | tool_calls | content_filter | error
+
+verdict = await bot.gateway.llm.moderate(text, guild_id=guild.id, correlation_id=turn_id)
+verdict.flagged, verdict.categories   # category -> score
+
+state = await bot.gateway.llm.tier_state(guild.id)   # /config, /dev shades inspect
+state.tier, state.spent_micros, state.budget_micros, state.global_pressure
+
+bot.gateway.llm_available()           # valid catalogue + one of its providers configured
+```
+
+### Files
+
+| File | Role |
+|---|---|
+| `gateway/llm/types.py` | `LLMRequest`, `LLMMessage`, `ToolSpec`, `ToolCall`, `Usage`, `LLMResponse`, `ModerationVerdict`, `LLMCallRecord` (Pydantic 2, pure) |
+| `gateway/llm/catalog.json` | The catalogue shipped with the code |
+| `gateway/llm/catalog.py` | Strict validation, `resolve(role, tier)`, `estimate_cost`, `CatalogStore` (Redis override) |
+| `gateway/llm/tiers.py` | `compute_tier` (pure, hysteresis), global pressure, `BudgetTracker` (Redis) |
+| `gateway/llm/openai_wire.py` | Chat Completions / moderations wire format ⇄ neutral types (pure) |
+| `gateway/adapters/openai_compat.py` | `llm_complete` / `llm_moderate` operations (mixin) + `OpenAICompatAdapter` |
+| `gateway/clients/llm.py` | `LLMClient` = `bot.gateway.llm` |
+
+### Catalogue
+
+`(role, tier) → {provider, model, price_in_per_mtok, price_out_per_mtok,
+price_cached_in_per_mtok, context_window, max_output_tokens, supports:{tools,
+json, vision}, fallback: {provider, model} | null, unverified, reasoning?}`. Prices are USD
+per million tokens in the JSON and become integer **micro-dollars** at load;
+every cost is an integer number of micro-dollars, rounded up. `"*"` gives one
+entry for every tier.
+
+Optional `reasoning: {mode, effort?, headroom_tokens}` (`catalog.Reasoning`):
+`mode` = `default` (the adapter's per-model rules decide), `adaptive` (the
+model thinks in a separate block that is never part of the text) or `off`;
+`effort` = `low` / `medium` / `high` (sent as `output_config.effort`, not yet
+seen working on Bedrock: leave it out unless tested); `headroom_tokens` (0 to
+16000) is added to the call's output cap, because thinking tokens count
+against it — the hard spend limit reserves on the raised cap. The `turn`
+entries use `{"mode": "adaptive", "headroom_tokens": 2000}`: with Haiku 5.5's
+thinking off, the model wrote its reasoning into the answer members read
+(2026-12-11). A Redis catalogue override can switch it back to `off` without
+a deploy.
+
+- **Validation** at load: unknown role, missing tier, missing field, negative
+  price, wrong schema → `CatalogError`. An invalid shipped file disables
+  `bot.gateway.llm` (error logged); a test keeps the file valid.
+- **`memory_extract`** (Shades P2-06): one grouped JSON call per conversation
+  that fell asleep, small model, 400 output tokens at most
+  (`shades/memory/extract.py`). The memory embeddings do not go through the
+  LLM layer: `bot.gateway.ai.embed(model="text-embedding-3-small",
+  call_type="shades.memory_embed")`, cached 1 h in Redis by text fingerprint.
+- **`gate_initiative`** (Shades P2-10): the initiative evaluation (hidden
+  thought + motivation score 1-5 + kind, JSON, 160 output tokens), small
+  model, `user_id=None`. Its calls are bounded by the evaluation cooldowns
+  of `shades/initiative.py`; the initiatives themselves by the daily budget
+  `QuotaTarget.guild(gid, "shades_initiative")` (a `quota_overrides` /
+  `quota_limits` row can only lower the intensity's cap).
+- **Safety roles** (`moderation`, `judge`) must use the same model at every
+  tier — a catalogue that degrades them is refused. They also skip the tier
+  lookup at call time.
+- **No `vision` role yet** (Shades P2-21, step 2 deferred until the team
+  agrees on an image budget): when it comes, it is a new role whose entries
+  must all have `supports.vision: true`, with its own per-server budget. Voice
+  messages a shade hears go through `bot.gateway.transcription` (call type
+  `voice_transcription`), not through the LLM layer.
+- **Version** = first 12 hex chars of the SHA-256 of the canonical JSON;
+  recorded on every call (`catalog_version`).
+- **Override without redeploy**: put a full catalogue (same JSON) in the Redis
+  key `gateway:llm:catalog`. Re-read at most every 60 s; invalid → ignored with
+  an error log, the file stays in force; key deleted → back to the file.
+- **Every model name and price shipped is a placeholder** (`"unverified": true`):
+  check them against the provider's pricing page before real use.
+
+### Usage tiers
+
+| Tier | Spend vs the server's daily budget |
+|---|---|
+| 1 full | < 60 % |
+| 2 economy | 60–85 % |
+| 3 sober | 85–100 % |
+| 4 minimum | ≥ 100 % |
+| 5 pause | ≥ hard cap (`SHADES_BUDGET_HARD_CAP_PCT`, 150 %) |
+
+- Budget: `SHADES_BUDGET_FREE_MICROS` or `SHADES_BUDGET_PREMIUM_MICROS`
+  (premium via `utils.subscription.is_guild_premium`, handed to the gateway by
+  `bot.py`; a failing lookup counts as free).
+- Hysteresis: a server climbs back to a better tier only once it is
+  `SHADES_BUDGET_HYSTERESIS_PCT` points under that tier's threshold. The last
+  tier is kept in `shades:tier:{guild}:{day}`.
+- Global pressure: past `SHADES_BUDGET_GLOBAL_SOFT_PCT` of
+  `SHADES_BUDGET_GLOBAL_MICROS`, free servers drop one tier; past 100 %,
+  premium too. Global pressure never pushes a server into pause (max tier 4).
+- Days are UTC like the quota counters; keys expire after 48 h.
+- Redis missing or failing → tier 3, warning logged, never an exception.
+- `tier_override` on the request forces a tier (staff tools, evaluation).
+
+### Calls
+
+- Operations `llm_complete` and `llm_moderate`; `call_type` / quota type
+  `llm_<role>` (`QuotaTarget.guild(guild_id, …)`, or global without a guild).
+- Timeout per role (`GATEWAY_LLM_TIMEOUT_<ROLE>`), carried by
+  `CallSpec.timeout`.
+- **Fallback**: when the provider is down (circuit open, or retries exhausted
+  on timeout / 429 / 5xx) or not configured, and the entry has a `fallback`,
+  the call is replayed once on it (`resp.fallback_used`). The fallback is
+  billed at the primary entry's prices. 4xx errors never fall back.
+- Errors: 429 → `RateLimitError`; 5xx, connection error, unreadable 2xx body →
+  `ProviderError` 5xx (retried); a 4xx content refusal → a normal response with
+  `finish_reason="content_filter"`; other 4xx → `ProviderError` (not retried);
+  timeout → `GatewayTimeoutError`. Unknown role, missing provider, tools sent to
+  a model without tools → `ConfigurationError`.
+- Invalid tool-call JSON from the model never raises: the `ToolCall` comes
+  back with `invalid=True`, `raw_arguments`, `error`.
+
+### Logging
+
+`CallSpec.log_content=False` on every LLM call: the staff webhook shows the
+call card (role, tier, cached tokens, cost, guild, CID) but **no prompt or
+response attachment**. The `api_calls` row records role through `call_type`;
+`estimated_cost` comes from the catalogue prices carried in
+`metadata["pricing"]` (cached tokens included). API keys are never logged.
+
+**Telemetry hook**: `bot.gateway.llm.set_telemetry_hook(fn)` — `fn(LLMCallRecord)`
+is called after every call (success or failure), metadata only. An exception
+in the hook is caught and logged. P1-09 plugs the spans there.
+
+### Adding an LLM provider
+
+1. OpenAI-compatible server: no code — set `LLM_COMPAT_NAME`,
+   `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` and reference the name as
+   `provider` in the catalogue.
+2. Other wire format: write `gateway/adapters/<provider>.py` handling the
+   `llm_complete` / `llm_moderate` operations (input `spec.payload["request"]`,
+   an `LLMRequest` dump, and `spec.payload["max_output_tokens"]`; output a
+   `ProviderReply` / `ModerationVerdict` in `AdapterResult.data`, with
+   `tokens_cached`), map errors to the typed ones above, register it in
+   `Gateway.start()`.
+3. Add `tests/gateway/llm/fixtures/<provider>/<case>.json` for every case in
+   `fixtures/cases/` and a contract test like
+   `tests/gateway/llm/test_openai_compat_contract.py`.
+4. Point catalogue entries at it — after the evaluation set passes.
+
+### Hard spend limit (`LLM_HARD_LIMIT_USD_PER_DAY`)
+
+`gateway/hardlimit.py`, enforced in `GatewayExecutor.execute()` — the single
+path of every provider call — for every `llm_complete`, whatever the caller.
+The usage tiers *degrade*; this *refuses*.
+
+1. Before the call, the **worst case** of every attempt the executor may make
+   (`GATEWAY_MAX_RETRIES + 1`) is reserved: input tokens bounded by the UTF-8
+   bytes of the serialized request + 2,000, priced at `max(input, cached) × 2`
+   (cache writes); output = `max_output_tokens` at the output price.
+2. A Lua script checks and reserves atomically in Redis:
+   `spent + reserved + worst case <= limit`, or `HardLimitError` before any
+   network call. Shared by all processes and concurrent calls.
+3. After the call the reservation is released and the cost added: the real
+   cost of a served attempt (uncached input at 2× on Bedrock), the **full worst
+   case** of an attempt that may have been billed unseen (timeout, cut
+   connection, 5xx, cancelled caller), and of a served attempt that reports no
+   input tokens (missing usage is never trusted); 4xx / 429 cost nothing.
+4. Fail closed: no limiter, no Redis, Redis error, limit 0, no price or a zero
+   price in the catalogue, no `max_output_tokens` → refused. A settlement that
+   cannot be written leaves the reservation counted for the rest of the day.
+5. The Bedrock adapter also refuses any `llm_complete` without the
+   reservation id the executor puts in `spec.metadata["hard_limit_reservation"]`.
+
+Keys: `llm:hardlimit:spent:<YYYYMMDD>`, `llm:hardlimit:reserved:<YYYYMMDD>`
+(48 h TTL). `HardSpendLimit.snapshot()` reads them.
+
+Limits of the guarantee: it counts with the **catalogue prices** (a price set
+below the real one lets the real bill pass the limit); it covers calls made
+by Moddy's code only (the same key used anywhere else is not seen — keep an
+AWS Budgets alert / action as an independent net); `llm_moderate` (OpenAI's
+free endpoint) is not counted. Tests: `tests/gateway/test_hard_limit.py`
+(200 parallel calls never pass the limit, timeouts, retries, Redis down).
+
+### Server API keys (Shades P2-18)
+
+A server can enter its **own key** (PLAN §14.3). Gateway side:
+`gateway/llm/keys.py` (imported on first use) + `LLMClient` + one field of
+`CallSpec`.
+
+- **Encryption**: AES-GCM (12-byte nonce + ciphertext), associated data
+  `guild_ai_keys:<guild_id>:<provider>` (a row copied to another server does
+  not decrypt). Master key `GUILD_AI_KEYS_MASTER_KEY` (base64 of 32 bytes).
+  **Absent or malformed → the feature is off** (nothing saved, nothing used,
+  the `/config` screen says "not available yet"). Stored in `guild_ai_keys`
+  (docs/infra/DATABASE.md); decrypted only for the duration of one call.
+- **Supported providers**: `openai` only (`keys.SUPPORTED_PROVIDERS`). The key
+  is used when the role's **tier-1** catalogue entry is on the key's provider;
+  otherwise the call stays on Moddy. Adding a provider = an adapter that takes
+  `spec.secret` as a per-request credential.
+- **Which calls**: every non-safety role (`turn`, `gate`, `summary`,
+  `gate_initiative`, `memory_extract`, `joke_adapt`). **Never** `moderation`,
+  `judge` (decision P2-18, PLAN §19 q39) nor the guardrail adapters
+  (`bot.gateway.guard`, Moddy's accounts).
+- **What changes for that call**: `CallSpec.secret` (never in `payload` /
+  `metadata`, hidden from `repr`) → `Authorization: Bearer <key>` for that
+  request only; tier 1 (no Moddy tier, `tier_state` answers tier 1,
+  `degraded_reason="own_key"`); no catalogue fallback provider; no Moddy hard
+  limit reservation; no Moddy provider-account rate limit (`rate_cost={}`);
+  zero prices in the logs and `cost_micros=0`, nothing added to Moddy's budget.
+  **Still applied**: the guild quotas (`llm_<role>`), AI suspensions, the
+  Shades member quotas, retries.
+- **Circuit breaker**: an own-key call uses the breaker key
+  `<operation>:own:<guild_id>` — a bad server key never opens Moddy's.
+- **Failures** (`keys.classify_failure`): 401 / 403 → `auth`; 402, or a 429 /
+  400 / 403 whose body says `insufficient_quota` (and similar) → `credit`. The
+  adapter turns an own-key `429 insufficient_quota` into a 402 (not retried).
+  On `auth` / `credit` the client calls `provider.report_failure(guild,
+  provider, kind)` once, then replays the call on Moddy (`on_failure:
+  fallback`) or raises `GuildKeyPausedError` (`pause`). 5xx / timeouts follow
+  the normal retries and do not switch.
+- **Validation**: `await bot.gateway.llm.check_key(provider, key, guild_id=…)`
+  → `ok` / `invalid` / `unavailable`; operation `llm_key_check` = `GET
+  /models` (free), through the executor (logged, no quota).
+- **Masking**: with a secret, every provider body / connection error is passed
+  through `keys.redact` (the key, and any key-shaped run) before it becomes an
+  error text; the api_calls row and the webhook never carry the key.
+  `tests/shades/test_own_key.py::test_the_key_appears_in_no_log_trace_or_error`
+  searches logs, api_calls records, telemetry and errors of a turn.
+- Wiring: `bot.gateway.llm.set_guild_key_provider(store)`; the store is
+  `shades/own_key.py::GuildKeyStore`, installed by `cogs/shades.py` only when
+  the master key is set.
+
+### Amazon Bedrock (`provider: "bedrock"`)
+
+`gateway/adapters/bedrock.py` + `gateway/llm/bedrock_wire.py` (pure). Set
+`BEDROCK_API_KEY` (a Bedrock API key, sent as `Authorization: Bearer`; no
+SigV4) and `BEDROCK_REGION`; the adapter registers as `bedrock`. One endpoint
+for every hosted model: `POST /model/<model id>/converse`. The catalogue
+`model` is the Bedrock model id or inference profile exactly as AWS lists it
+(`us.…`, `eu.…`, `global.…`, or an ARN), URL-encoded by the adapter.
+
+- `llm_complete` only. **Bedrock has no moderation endpoint**: the
+  `moderation` role stays on `openai` (so `OPENAI_API_KEY` stays required).
+- Leading system messages → Converse `system`; a later system message (the
+  Shades reminder, the linter's regeneration note) stays in place as a
+  `[System note]` text block of a user turn. Same-role messages are merged,
+  tool results become `toolResult` blocks, empty text is dropped.
+- Prompt cache: a `cachePoint` closes the system blocks when `cache_hint` is
+  set (`BEDROCK_PROMPT_CACHE=false` turns it off). Usage: Converse's
+  `inputTokens` excludes cache tokens, so ours = `inputTokens +
+  cacheReadInputTokens + cacheWriteInputTokens`; cached = cache reads.
+  Cache **writes** cost more than plain input on Bedrock; the catalogue has
+  no price for them, so a turn that writes the cache is under-estimated.
+- JSON mode: asked in the system prompt (Converse structured output is model
+  dependent and 400s on unsupported schemas); a surrounding code fence is
+  stripped.
+- `tool_choice`: `auto` / `required` (→ `any`) / a tool name. `none` drops the
+  tools unless the history already holds tool blocks (then `auto`).
+- **Per-model rules** (`bedrock_wire.model_rules`, matched on the base id
+  inside the profile id): Claude Sonnet 5.5 and Haiku 5.5 reject a
+  non-default `temperature` (dropped), Sonnet 5.5 rejects a forced tool choice
+  (sent as `auto`), and both think by default, the thinking tokens counting
+  against `maxTokens` (a 200-token gate would come back empty):
+  `additionalModelRequestFields.thinking` is `disabled` on Haiku 5.5 and
+  `between_tools` on Sonnet 5.5 (which rejects `disabled`). Other models are
+  sent untouched. An entry's `reasoning.mode = adaptive` overrides that: no
+  `thinking` field (these models think adaptively by default), an optional
+  effort, and a forced tool choice downgraded to `auto` (forced tool use is
+  refused while thinking).
+- **Thought blocks**: `reasoningContent` blocks are never added to the text;
+  when the answer carries tool calls they are kept opaque on
+  `ProviderReply.reasoning` / `LLMResponse.reasoning`, and the brain puts them
+  on the assistant message (`LLMMessage.reasoning`) so they are replayed
+  unchanged before its `toolUse` blocks on the next call.
+- Errors: 429 → `RateLimitError`; 408 / 424 (model timeout / model error) →
+  retried as 504 / 502; a 4xx saying "content filter" → `content_filter`
+  reply; `guardrail_intervened` / `content_filtered` stop reasons →
+  `content_filter` with no text.
+- Contract test: `tests/gateway/llm/test_bedrock_contract.py`, replies in
+  `tests/gateway/llm/fixtures/bedrock/` (written from the Converse API
+  reference, **not recorded from a real call**).
+
+**Current catalogue (2026-12-11)**: every Shades role except `moderation` is
+on Bedrock, global endpoint — Claude Haiku 5.5 for every role for now (the
+Bedrock key is restricted to Haiku). `turn` tiers 1-2 and `judge` were on
+Claude Sonnet 5.5 (`global.anthropic.claude-sonnet-5-5`); the catalogue
+`_comment` keeps its prices to switch back. Tiers 1-2 keep tools and vision. Prices = Anthropic list price + 10 % (the
+regional premium) so the hard limit errs on the safe side; the AWS pricing
+page could not be read when they were set (`unverified`). Haiku 5.5 costs 5×
+more above 100K input tokens: its `context_window` is 100000. Needs
+`BEDROCK_API_KEY`: without it every Shades call fails (no adapter).
+
+Example catalogue entry. **The prices are what the daily budget counts: a
+zero or too-low price means that model is never limited.** Put the real AWS
+prices (USD per million tokens) before pointing a role at it:
+
+```json
+"turn": {"*": {"provider": "bedrock", "model": "<inference profile id>",
+               "price_in_per_mtok": "<real input price>",
+               "price_out_per_mtok": "<real output price>",
+               "price_cached_in_per_mtok": "<real cache-read price>",
+               "context_window": 200000,
+               "max_output_tokens": 1500,
+               "supports": {"tools": true, "json": true, "vision": false},
+               "fallback": {"provider": "openai", "model": "gpt-4.1-mini"},
+               "unverified": true}}
+```
+
+---
+
+### Joke sources (Shades P2-14): `gw.jokes`
+
+`await bot.gateway.jokes.random(provider, payload)` → `{"jokes": [...]}`;
+`gw.jokes.available(provider)`. Two adapters, both operation `random`, rate
+rules keyed `(provider, "random")`:
+
+- **`blagues`** (`gateway/adapters/blagues.py`, Blagues API, French): needs
+  `BLAGUES_API_TOKEN` (`Authorization: Bearer`), disabled without it.
+  `GET /api/random?disallow=…` or `/api/type/<type>/random`; types `global, dev,
+  dark, limit, beauf, blondes`. No published limit: `BLAGUES_PER_MINUTE` 20,
+  `BLAGUES_PER_DAY` 2000.
+- **`jokeapi`** (`gateway/adapters/jokeapi.py`, JokeAPI v2, en/de/es/pt/fr):
+  keyless (`JOKEAPI_ENABLED=false` turns it off). `GET /joke/<categories>` with
+  `lang`, `blacklistFlags`, `safe-mode`, `amount` ≤ 10; code 106 = no joke
+  (empty list). The API allows 120 requests/min: `JOKEAPI_PER_MINUTE` 60.
+
+Checked on 2026-12-11 against both official pages (paths, auth, fields, JokeAPI
+limit 120/min + 429 `Retry-After`, MIT licence, no quality guarantee outside
+en/de; Blagues API publishes no limit nor terms). Called rarely: the service
+(`services/jokes_service.py`) keeps a Redis pool per source and language.
+
+LLM role **`joke_adapt`** (catalogue, timeout 20 s): adapts a joke to another
+language (English instructions, JSON `{"works", "joke"}`), cached per joke and
+language for all of Moddy.
+
+### Guardrails (Shades P2-16): `gw.guard`
+
+Specialised detectors of prompt attacks, dangerous content and sensitive data
+behind one neutral format (`gateway/guard/types.py`): `await gw.guard.check(
+GuardRequest(text, kind, language, guild_id, user_id, correlation_id))` →
+`GuardVerdict(attack none|suspected|likely, categories, sensitive, scores,
+providers, latency_ms, configured, unavailable, cached, failed)`. Never raises.
+`kind` ∈ `user_input` / `third_party` / `output` / `memory_write`.
+
+- **Catalogue** (`gateway/guard/catalog.py`, team only): steps per kind,
+  thresholds (`suspected` 0.5, `likely` 0.9), `second_opinion` steps run only
+  when the first detector **hesitates**; override with `SHADES_GUARD_CATALOG`
+  (JSON, invalid → default kept). A step whose adapter is not configured is
+  skipped; none left → `configured=False`.
+- **Adapters** (operation `guard_check`, raw aiohttp, no SDK):
+  `bedrock_guardrails` (`ApplyGuardrail`, `BEDROCK_API_KEY` as bearer,
+  `BEDROCK_GUARDRAIL_ID`, numbered `BEDROCK_GUARDRAIL_VERSION`,
+  `BEDROCK_GUARDRAIL_REGION` default `eu-west-1`) and `azure_content_safety`
+  (Prompt Shields `text:shieldPrompt` for attacks — the text as `userPrompt`
+  for `user_input`, as a document otherwise — and `text:analyze` for
+  `output`; `AZURE_CONTENT_SAFETY_ENDPOINT` + `_KEY`). `openai_moderation`
+  = the existing moderation role. Both read only when `SHADES_ENABLED` is on;
+  disabled (no log line) when their settings are absent.
+- No quota target (never degraded by tiers, always Moddy's own account, never
+  a server's key), `log_content=False`, rate caps `BEDROCK_GUARDRAIL_PER_MINUTE`
+  / `AZURE_CONTENT_SAFETY_PER_MINUTE` (300). Circuit breaker and retries: the
+  executor's. Cache by fingerprint (`guard:cache:<sha40>`, 6 h, failures never
+  cached). A failing step → `unavailable=True` (the shade goes restricted).
+- Contract tests: `tests/gateway/test_guardrail_layer.py` (recorded shapes).
 
 ## Adding a New Provider
 

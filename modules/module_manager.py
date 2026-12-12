@@ -135,6 +135,14 @@ class ModuleBase(ABC):
     # loading, /config statuses, the Manage panel and dashboard pushes. See
     # docs/guides/MODULE_SYSTEM.md -> "3 quinquies. Modules actifs par défaut".
     DEFAULT_ENABLED: bool = False
+    # Machine-readable description of the stored config (a Pydantic model,
+    # PLAN §6.4, P2-03). Set it and a shade can read and change the module
+    # through `<module>.get_config` / `configure` / `set_state`
+    # (services/module_config_actions.py, which must also list the module).
+    # None = read-only for the shades. The schema describes the same JSON as
+    # the database; `validate_config` stays the final authority. See
+    # modules/config_schema.py and docs/guides/MODULE_SYSTEM.md.
+    CONFIG_SCHEMA: Optional[Type[Any]] = None
 
     def __init_subclass__(cls, **kwargs):
         """Wrap every subclass ``load_config`` so the generic state is applied
@@ -179,6 +187,19 @@ class ModuleBase(ABC):
         return merge_permissions(baseline, cls.REQUIRED_BOT_PERMISSIONS)
 
     @classmethod
+    def available_in(cls, guild_id: int, app: str = MODDY_APP) -> bool:
+        """Whether this module exists at all in ``guild_id`` when run by ``app``.
+
+        True by default. A module restricted to some servers (a feature in
+        test, like Shades behind ``SHADES_GUILD_IDS``) overrides it. When
+        False the module is invisible there: absent from /config, never
+        loaded, and saves, state changes and dashboard pushes are refused —
+        all through :meth:`ModuleManager.is_available`, never an ad-hoc ``if``.
+        Must be cheap and pure (no I/O): it runs on every /config render.
+        """
+        return True
+
+    @classmethod
     def channel_requirements(cls, config: Dict[str, Any]) -> Dict[int, List[str]]:
         """``{channel_id: [permissions]}`` the bot needs in the channels this
         stored config points at. Checked next to the guild-level list so channel
@@ -213,6 +234,22 @@ class ModuleBase(ABC):
     async def before_config_delete(cls, bot, guild_id: int) -> None:
         """Run by /config -> Manage right before the stored config is deleted
         (take down what the config owns outside the database). No-op by default."""
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """The stored config as ``CONFIG_SCHEMA`` describes it: defaults filled
+        in, legacy shapes migrated, the generic keys (``state``, ``app``) left
+        out. Modules with a ``normalize_config`` override it to use it. Pure."""
+        config = dict(self.get_default_config())
+        config.update({k: v for k, v in (stored or {}).items()
+                       if k not in (STATE_KEY, APP_KEY)})
+        return config
+
+    async def after_config_change(self, previous: Optional[Dict[str, Any]]) -> None:
+        """Hook: a shade's ``<module>.configure`` (or its undo) just saved.
+
+        ``self`` holds the new config; ``previous`` is what was stored before.
+        For a module whose config is *visible* in Discord (panel messages),
+        do here what its ``/config`` save handler does. No-op by default."""
 
     @classmethod
     def stored_state(cls, config_data: Optional[Dict[str, Any]]) -> str:
@@ -347,6 +384,12 @@ class ModuleBase(ABC):
         """Hook appelé quand le module est activé"""
         pass
 
+    async def on_config_deleted(self) -> None:
+        """Hook: the stored config is being deleted from /config
+        (:meth:`ModuleManager.delete_module_config`), before the instance is
+        disabled. Default: nothing. A failure is logged, never blocks the deletion."""
+        pass
+
     async def on_disable(self):
         """Hook appelé quand le module est désactivé"""
         pass
@@ -438,6 +481,21 @@ class ModuleManager:
             return False
         return True
 
+    def is_available(self, module_id: str, guild_id: Optional[int]) -> bool:
+        """True when ``module_id`` is registered and exists in ``guild_id``
+        (see :meth:`ModuleBase.available_in`). A failing check means "not
+        available": a restricted module must never leak in by accident."""
+        module_class = self.registered_modules.get(module_id)
+        if module_class is None:
+            return False
+        if guild_id is None:
+            return True
+        try:
+            return bool(module_class.available_in(guild_id, self.app))
+        except Exception as e:
+            logger.error(f"[FAIL] available_in of {module_id} failed for guild {guild_id}: {e}")
+            return False
+
     def owns(self, config: Optional[Dict[str, Any]]) -> bool:
         """True when this app runs ``config`` (an empty config belongs to nobody)."""
         return not is_foreign(config, self.app)
@@ -473,6 +531,8 @@ class ModuleManager:
                 return
         for module_id, module_class in self.registered_modules.items():
             if not module_class.DEFAULT_ENABLED or module_id in loaded:
+                continue
+            if not self.is_available(module_id, guild_id):
                 continue
             try:
                 if is_foreign(stored.get(module_id), self.app):
@@ -546,9 +606,13 @@ class ModuleManager:
         self.registered_modules[module_id] = module_class
         logger.info(f"Module registered: {module_id} ({module_class.MODULE_NAME})")
 
-    def get_available_modules(self) -> List[Dict[str, str]]:
+    def get_available_modules(self, guild_id: Optional[int] = None) -> List[Dict[str, str]]:
         """
         Retourne la liste de tous les modules disponibles
+
+        Args:
+            guild_id: when given, only the modules that exist in this guild
+                (:meth:`is_available`) — what /config lists.
 
         Returns:
             Liste de dictionnaires avec les informations des modules
@@ -568,6 +632,7 @@ class ModuleManager:
                 self.registered_modules.values(),
                 key=lambda m: (m.MODULE_ORDER, m.MODULE_NAME.lower()),
             )
+            if guild_id is None or self.is_available(module_class.MODULE_ID, guild_id)
         ]
 
     async def get_module_instance(self, guild_id: int, module_id: str) -> Optional[ModuleBase]:
@@ -638,8 +703,10 @@ class ModuleManager:
             # This can happen when modules are renamed or removed
             logger.debug(f"Skipping module {module_id} (configured but not registered - likely obsolete)")
             return
-        if not self.owns(config_data) or self.is_suspended(guild_id, module_id):
-            # Another application (a mini-bot) runs this one here.
+        if (not self.owns(config_data) or self.is_suspended(guild_id, module_id)
+                or not self.is_available(module_id, guild_id)):
+            # Another application (a mini-bot) runs this one here, or the
+            # module does not exist in this guild (available_in).
             stale = self.active_modules[guild_id].pop(module_id, None)
             if stale is not None:
                 try:
@@ -716,6 +783,14 @@ class ModuleManager:
 
         if module_id not in self.registered_modules:
             return {"ok": False, "error": "unknown_module"}
+        if not self.is_available(module_id, guild_id):
+            stale = self.active_modules.get(guild_id, {}).pop(module_id, None)
+            if stale is not None:
+                try:
+                    await stale.disable()
+                except Exception as e:
+                    logger.error(f"[FAIL] Error disabling {module_id} for guild {guild_id}: {e}")
+            return {"ok": False, "error": "unavailable"}
         if not self.bot.db:
             return {"ok": False, "error": "no_database"}
 
@@ -946,6 +1021,9 @@ class ModuleManager:
         # Vérifie que le module existe
         if module_id not in self.registered_modules:
             return False, f"Module {module_id} not found"
+        if not self.is_available(module_id, guild_id):
+            from utils.i18n import t
+            return False, t('modules.config.errors.module_unavailable', locale=locale or 'en-US')
 
         # Sanction globale "limité" : le serveur (ou l'auteur) garde ses modules
         # déjà configurés mais ne peut plus en configurer de NOUVEAUX.
@@ -1104,6 +1182,11 @@ class ModuleManager:
             # Désactive le module s'il est actif
             if guild_id in self.active_modules and module_id in self.active_modules[guild_id]:
                 module_instance = self.active_modules[guild_id][module_id]
+                try:
+                    await module_instance.on_config_deleted()
+                except Exception as hook_error:
+                    logger.warning(f"on_config_deleted failed for {module_id} in guild "
+                                   f"{guild_id}: {hook_error}")
                 await module_instance.disable()
                 del self.active_modules[guild_id][module_id]
 
@@ -1285,7 +1368,7 @@ class ModuleManager:
         ``not_configured``, ``no_database`` or ``internal_error``.
         """
         module_class = self.registered_modules.get(module_id)
-        if module_class is None:
+        if module_class is None or not self.is_available(module_id, guild_id):
             return False, "unknown_module"
         if state not in module_class.supported_states():
             return False, "invalid_state"

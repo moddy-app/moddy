@@ -666,6 +666,42 @@
     "about": {
       "name": "про-бота",
       "description": "Про цього бота"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy тут: кому відповідає, що пам'ятає про тебе"
+    },
+    "shades block": {
+      "name": "заблокувати",
+      "description": "Moddy перестає відповідати учаснику тут",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник, якому Moddy не має відповідати"
+        },
+        "duration": {
+          "name": "термін",
+          "description": "Як довго, напр. 2h, 3d (порожньо = до розблокування)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (видно в логах сервера)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "розблокувати",
+      "description": "Moddy знову може відповідати учаснику тут",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник, якому Moddy знову може відповідати"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "памʼять",
+      "description": "Переглянь, видали або експортуй те, що Moddy пам'ятає про тебе"
     }
   },
   "choices": {

@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": "```json\n{\"speak\": true}\n```"
+          }
+        ]
+      }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+      "inputTokens": 30,
+      "outputTokens": 6,
+      "totalTokens": 36
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  }
+}

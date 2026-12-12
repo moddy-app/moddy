@@ -6,8 +6,9 @@
 > et P1-08.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -65,10 +66,11 @@ du serveur ; confidentialité `audience: staff` ; cas d'évaluation.
 
 ## 7. Critères de « terminé »
 
-- [ ] Face à un raid simulé, la shade lit la compétence et propose les bonnes
-      mesures.
-- [ ] Un admin ajoute une FAQ en compétence et la shade s'en sert.
-- [ ] Tests et `make eval-shades` verts.
+- [x] Face à un raid simulé, la shade lit la compétence et propose les bonnes
+      mesures. (cas `skills-fr-001`, scripté ; à enregistrer en `--live`)
+- [x] Un admin ajoute une FAQ en compétence et la shade s'en sert. (cas
+      `skills-fr-005` + `tests/shades/test_skills.py`)
+- [x] Tests et `make eval-shades` verts.
 
 ## 8. Documentation
 

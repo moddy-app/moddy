@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "_comment": "role + usage tier -> provider:model. Prices are USD per million tokens. Bedrock (global endpoint) entries: Claude Haiku 5.5 only for now (the Bedrock key is restricted to Haiku; turn tiers 1-2 and judge were Sonnet 5.5: global.anthropic.claude-sonnet-5-5, in 2.2 / out 11.0 / cached 0.11, context 1000000), prices = Anthropic list price + 10 % (the regional premium) so the hard spend limit errs on the safe side; not yet read on the AWS page (unverified). Haiku 5.5 costs 5x more above 100K input tokens: context_window is capped at 100000. Moderation stays on OpenAI (free endpoint; Bedrock has no moderation op). '*' gives one entry for every tier. turn entries: 'reasoning' adaptive = Haiku 5.5 thinks in a separate block that is never sent (with thinking off it reasons in the visible answer), headroom_tokens added to the output cap because thinking counts against it.",
+  "roles": {
+    "gate": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 200,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "turn": {
+      "1": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 1500,
+        "supports": {
+          "tools": true,
+          "json": true,
+          "vision": true
+        },
+        "fallback": null,
+        "unverified": true,
+        "reasoning": {
+          "mode": "adaptive",
+          "headroom_tokens": 2000
+        }
+      },
+      "2": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 1000,
+        "supports": {
+          "tools": true,
+          "json": true,
+          "vision": true
+        },
+        "fallback": null,
+        "unverified": true,
+        "reasoning": {
+          "mode": "adaptive",
+          "headroom_tokens": 2000
+        }
+      },
+      "3": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 600,
+        "supports": {
+          "tools": true,
+          "json": true,
+          "vision": true
+        },
+        "fallback": null,
+        "unverified": true,
+        "reasoning": {
+          "mode": "adaptive",
+          "headroom_tokens": 2000
+        }
+      },
+      "4": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 400,
+        "supports": {
+          "tools": true,
+          "json": true,
+          "vision": true
+        },
+        "fallback": null,
+        "unverified": true,
+        "reasoning": {
+          "mode": "adaptive",
+          "headroom_tokens": 2000
+        }
+      },
+      "5": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 150,
+        "supports": {
+          "tools": true,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true,
+        "reasoning": {
+          "mode": "adaptive",
+          "headroom_tokens": 2000
+        }
+      }
+    },
+    "summary": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 500,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "gate_initiative": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 200,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "memory_extract": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 400,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "joke_adapt": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 300,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "judge": {
+      "*": {
+        "provider": "bedrock",
+        "model": "global.anthropic.claude-haiku-5-5",
+        "price_in_per_mtok": 0.11,
+        "price_out_per_mtok": 0.55,
+        "price_cached_in_per_mtok": 0.011,
+        "context_window": 100000,
+        "max_output_tokens": 300,
+        "supports": {
+          "tools": false,
+          "json": true,
+          "vision": false
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    },
+    "moderation": {
+      "*": {
+        "provider": "openai",
+        "model": "omni-moderation-latest",
+        "price_in_per_mtok": 0,
+        "price_out_per_mtok": 0,
+        "price_cached_in_per_mtok": 0,
+        "context_window": 32000,
+        "max_output_tokens": 1,
+        "supports": {
+          "tools": false,
+          "json": false,
+          "vision": true
+        },
+        "fallback": null,
+        "unverified": true
+      }
+    }
+  }
+}

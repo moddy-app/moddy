@@ -666,6 +666,42 @@
     "about": {
       "name": "about",
       "description": "關於此機器人"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "此伺服器上的 Moddy：回覆誰、記得你什麼"
+    },
+    "shades block": {
+      "name": "封鎖",
+      "description": "讓 Moddy 在這裡不再回覆某位成員",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "Moddy 不再回覆的成員"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "時長，例如 2h、3d（留空 = 直到解除）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（顯示在伺服器日誌中）"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "解除封鎖",
+      "description": "讓 Moddy 在這裡重新回覆某位成員",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "Moddy 可以重新回覆的成員"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "記憶",
+      "description": "查看、刪除或匯出 Moddy 記得的關於你的內容"
     }
   },
   "choices": {

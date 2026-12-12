@@ -9,6 +9,7 @@ agents IA, session par session.
 | [`PLAN.md`](PLAN.md) | Le plan général : stratégie, architecture, toutes les décisions. **La référence.** |
 | `README.md` (ce fichier) | Règles communes à toutes les sessions + tableau d'avancement |
 | [`sessions/`](sessions/) | Un fichier par session d'implémentation (`P1-xx` = socle, `P2-xx` = facultatif) |
+| [`TEST_REQUESTS.md`](TEST_REQUESTS.md) | Requêtes à essayer à la main sur un serveur de test, avec le bon résultat attendu ; `/dev shades export` pour envoyer le debug d'un salon |
 
 ---
 
@@ -127,23 +128,97 @@ l'icône manquante (ce qu'elle doit représenter, version blanche + `_dark`).
 ### Modèle et sous-agents
 Chaque session indique en tête de son fichier le modèle à utiliser (aussi dans
 le tableau du §5). Le choisir avec `/model` au début de la session.
+
 - **Opus** pour les sessions où une erreur coûte cher : le socle sur lequel
   tout repose et la sécurité (P1-01, P1-02, P1-05, P1-06, P1-08, P2-01,
   P2-16). La session garde la conception, le code central et les choix de
   sécurité, et confie les **tâches mécaniques** à des sous-agents lancés avec
   le modèle **Sonnet** : traductions dans `locales/*.json`, noms de commandes
   dans `locales/commands/`, tests d'un code déjà écrit, mise à jour de la doc
-  et du compte rendu, recherches dans le code. Règles : une tâche déléguée est
-  un morceau complet et bien délimité (pas une petite retouche, chaque
-  sous-agent relit tout le contexte) ; jamais deux sous-agents en parallèle sur
-  les mêmes fichiers ; après chaque délégation, relire le résultat et
-  **relancer les tests soi-même**, sans se fier au compte rendu du sous-agent.
-- **Sonnet** pour toutes les autres sessions, sans sous-agents sauf besoin
-  réel. En cas de blocage sérieux (même échec après plusieurs essais, choix de
-  conception délicat que le brief ne tranche pas) : s'arrêter, le noter dans
-  le compte rendu et le signaler ; la session sera reprise sur Opus.
+  et du compte rendu, recherches dans le code.
+- **Sonnet** pour toutes les autres sessions, en suivant le **déroulé imposé**
+  ci-dessous, sans sous-agents sauf besoin réel.
 - Noter dans le compte rendu le modèle réellement utilisé (pour comparer les
   coûts réels d'une session à l'autre).
+
+Sonnet travaille d'autant mieux que la consigne est **précise et complète** :
+noms exacts, chemins exacts, étapes numérotées, résultat attendu vérifiable.
+Une consigne vague (« améliore », « gère les cas », « si besoin ») produit un
+travail approximatif. D'où les trois règles suivantes.
+
+#### a) Consigne obligatoire pour chaque sous-agent Sonnet
+La session Opus écrit à chaque sous-agent une consigne qui contient, dans cet
+ordre :
+1. **Objectif** en une phrase.
+2. **Fichiers** : la liste exacte des chemins à créer ou modifier, et la
+   mention « ne modifie aucun autre fichier ».
+3. **À lire** : les chemins précis (et sections) utiles, rien d'autre ; pas de
+   « explore le dépôt ».
+4. **Contrat exact** : noms de fonctions et signatures, liste complète des
+   clés i18n avec leur texte français, structure des données, un exemple
+   d'entrée et de sortie quand c'est utile.
+5. **Règles du dépôt qui s'appliquent**, citées (ex. « CLAUDE.md règle 4 :
+   les 5 fichiers de langue ; règle 3 : pas d'emoji Unicode ; règle 6 :
+   valeurs dynamiques entre backticks »).
+6. **Étapes numérotées**.
+7. **Vérification** : la commande exacte à lancer
+   (`python3 -m pytest tests/shades/test_xxx.py -q`) et le résultat attendu.
+8. **Interdits** : pas de commit ni de push (la session principale s'en
+   charge), pas de modification hors de la liste, **pas d'invention** : s'il
+   manque une information, s'arrêter et le dire dans le compte rendu.
+9. **Compte rendu attendu** : fichiers modifiés, commande lancée et son
+   résultat, ce qui n'a pas été fait, doutes.
+
+Exemple (raccourci) : « Ajoute les clés i18n de l'écran d'opt-out Shades.
+Fichiers : `locales/fr.json`, `locales/en-US.json`, `locales/es-ES.json`,
+`locales/pt-BR.json`, `locales/de.json`, rien d'autre. Clés à créer sous
+`shades.optout.` : `title` = "Ne plus être lu par les shades", `confirm` =
+"…", `done` = "…" (liste complète). Garder `{placeholders}` à l'identique,
+ne toucher à aucune clé existante, garder le tri du fichier. Vérification :
+`python3 -m pytest tests/shades/test_i18n.py -q` doit passer. Compte rendu :
+les clés ajoutées par fichier. »
+
+Autres règles de délégation : une tâche déléguée est un morceau complet et
+bien délimité (pas une petite retouche : chaque sous-agent relit tout le
+contexte, c'est coûteux) ; jamais deux sous-agents en parallèle sur les mêmes
+fichiers ; après chaque délégation, **relire le diff et relancer les tests
+soi-même**, sans se fier au compte rendu du sous-agent.
+
+#### b) Déroulé imposé d'une session Sonnet
+1. Lire dans l'ordre du §2, plus le compte rendu de chaque session dont
+   celle-ci dépend (leur section « API exposée ») et la section
+   « 10. Précisions » du brief si elle existe.
+2. **Avant d'écrire du code**, écrire la liste des tâches (outil de suivi des
+   tâches) : une tâche par point du §5 du brief, dans l'ordre, puis une tâche
+   par critère du §7.
+3. Faire **une tâche à la fois** ; lancer les tests concernés après chaque
+   tâche ; ne pas passer à la suivante tant qu'ils échouent.
+4. **Rien hors périmètre** : ce que le brief ne demande pas n'est pas fait,
+   même si ça paraît utile (le noter dans la passation à la place).
+5. **Choix laissé ouvert** par le brief ou le plan : prendre l'option la plus
+   simple et la plus restrictive compatible avec `PLAN.md`, et la noter dans
+   le compte rendu et dans `PLAN.md` §19. **Exception** : si le choix touche
+   la sécurité, la vie privée, ou un schéma de données / un contrat utilisé
+   par d'autres sessions, s'arrêter et le signaler (la session sera reprise
+   sur Opus).
+6. **Blocage sérieux** (même échec après trois essais différents) : s'arrêter,
+   le noter dans le compte rendu et le signaler.
+7. À la fin, recopier chaque critère du §7 dans le compte rendu, coché, avec
+   sa preuve (nom du test, fichier, commande).
+
+#### c) Passations précises (toutes les sessions, Opus comme Sonnet)
+Les briefs ont été écrits avant le code. Pour que les sessions suivantes, en
+particulier sur Sonnet, aient des consignes exactes :
+- chaque compte rendu contient une section **« API exposée »** : modules,
+  classes et fonctions publiques avec leur signature exacte, tables et
+  colonnes créées, clés Redis, réglages et leurs valeurs par défaut, points
+  d'accroche (où brancher quoi), pièges rencontrés ;
+- la session ajoute à la fin du brief de chaque session **Sonnet** qui dépend
+  directement d'elle (colonne « Dépend de » du §5) une section
+  **« 10. Précisions (ajoutées par Pxx-yy) »** : les noms exacts à utiliser,
+  les fichiers où brancher le travail, ce qui a changé par rapport au brief,
+  et les choix laissés ouverts qu'elle peut trancher. Des faits tirés du code
+  écrit, pas des suppositions.
 
 ### Si quelque chose bloque
 Ne pas inventer : noter le blocage dans le compte rendu (et dans `PLAN.md` §19
@@ -181,41 +256,42 @@ session (avec le lien vers le compte rendu).
 
 | Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
 |---|---|---|---|---|---|
-| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | **Opus** | — | à faire | |
-| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | à faire | |
-| [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | Sonnet | P1-02 | à faire | |
-| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | à faire | |
-| [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | à faire | |
-| [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | à faire | |
-| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | à faire | |
-| [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | **Opus** | P1-06 | à faire | |
-| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | à faire | |
+| [P1-01](sessions/P1-01-gateway-llm.md) | Couche LLM du gateway | **Opus** | — | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-01-gateway-llm.md) |
+| [P1-02](sessions/P1-02-module-donnees.md) | Module `shades` et données | **Opus** | P1-01 | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-02-module-donnees.md) |
+| [P1-03](sessions/P1-03-perception-aiguillage.md) | Perception et aiguillage | Sonnet | P1-02 | faite | [2026-12-08](../../sessions/2026-12-08_shades-P1-03-perception-aiguillage.md) |
+| [P1-04](sessions/P1-04-conversations-contexte.md) | Conversations et contexte borné | Sonnet | P1-03 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-04-conversations-contexte.md) |
+| [P1-05](sessions/P1-05-porte-cerveau.md) | Porte et cerveau | **Opus** | P1-01, P1-04 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-05-porte-cerveau.md) |
+| [P1-06](sessions/P1-06-securite-socle.md) | Sécurité du socle | **Opus** | P1-05 | faite | [2026-12-09](../../sessions/2026-12-09_shades-P1-06-securite-socle.md) |
+| [P1-07](sessions/P1-07-confidentialite-vie-privee.md) | Confidentialité et vie privée | Sonnet | P1-06 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P1-07-confidentialite-vie-privee.md) |
+| [P1-08](sessions/P1-08-socle-actions.md) | Socle d'actions | **Opus** | P1-06 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P1-08-socle-actions.md) |
+| [P1-09](sessions/P1-09-observabilite-eval-lancement.md) | Observabilité, évaluation, lancement | Sonnet | P1-01 à P1-08 | faite (code) — **lancement à faire par l'équipe** : relecture de la charte, session « cassez-la », éval `--live`, coût réel | [2026-12-10](../../sessions/2026-12-10_shades-P1-09-observabilite-eval-lancement.md) |
 
 ### Partie 2 — facultatif
 
 | Session | Sujet | Modèle | Dépend de | Statut | Compte rendu |
 |---|---|---|---|---|---|
-| [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | **Opus** | P1 | à faire | |
-| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | Sonnet | P2-01 | à faire | |
-| [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | Sonnet | P2-02 | à faire | |
-| [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | Sonnet | P2-01 | à faire | |
-| [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | Sonnet | P2-01 | à faire | |
-| [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | Sonnet | P1 | à faire | |
-| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | à faire | |
-| [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | à faire | |
-| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | à faire | |
-| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | à faire | |
-| [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | à faire | |
-| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | à faire | |
-| [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | à faire | |
-| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | à faire | |
-| [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | Sonnet | P1 | à faire | |
-| [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | **Opus** | P1 | à faire | |
-| [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | Sonnet | P1 | à faire | |
-| [P2-18](sessions/P2-18-cles-api-serveur.md) | Clés API des serveurs | Sonnet | P1 | à faire | |
-| [P2-19](sessions/P2-19-paiement-consommation.md) | Paiement à la consommation | Sonnet | P2-17 (+ backend) | à faire | |
-| [P2-20](sessions/P2-20-archivage-discord.md) | Archivage Discord des conversations | Sonnet | P1 | à faire | |
-| [P2-21](sessions/P2-21-vocaux-images.md) | Vocaux à la demande, puis images | Sonnet | P1 | à faire | |
+| [P2-01](sessions/P2-01-juge-confirmation-delegation.md) | Juge isolé, confirmation, délégation | **Opus** | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-01-juge-confirmation-delegation.md) |
+| [P2-02](sessions/P2-02-modules-en-actions.md) | Modules en actions (1re vague) | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-02-modules-en-actions.md) |
+| [P2-03](sessions/P2-03-configuration-modules.md) | Configuration des modules par la shade | Sonnet | P2-02 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-03-configuration-modules.md) |
+| [P2-04](sessions/P2-04-actions-serveur.md) | Actions serveur, épinglage, mentions de masse, annulation | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-04-actions-serveur.md) |
+| [P2-05](sessions/P2-05-moderation-automod.md) | Décisions de modération via l'automod | Sonnet | P2-01 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-05-moderation-automod.md) |
+| [P2-06](sessions/P2-06-memoire.md) | Mémoire structurée | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-06-memoire-structuree.md) |
+| [P2-07](sessions/P2-07-recherche-messages.md) | Recherche dans les messages du serveur | Sonnet | P1 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-07-recherche-messages.md) |
+| [P2-08](sessions/P2-08-personnalite-complete.md) | Personnalité complète | Sonnet | P1 | faite (code) — **`--live` à faire par l'équipe** | [2026-12-10](../../sessions/2026-12-10_shades-P2-08-personnalite-complete.md) |
+| [P2-09](sessions/P2-09-shades-personnalisees.md) | Shades personnalisées et partage | Sonnet | P2-08 | faite | [2026-12-10](../../sessions/2026-12-10_shades-P2-09-shades-personnalisees.md) |
+| [P2-10](sessions/P2-10-initiatives-salon-staff.md) | Initiatives, heures calmes, salon staff | Sonnet | P2-08 | faite (code) — **l'équipe doit mesurer sur un serveur de test** (quelques interventions utiles par jour en `discrete`, coût réel, seuils) | [2026-12-11](../../sessions/2026-12-11_shades-P2-10-initiatives-salon-staff.md) |
+| [P2-11](sessions/P2-11-declencheurs.md) | Déclencheurs (réveil, réplique) | Sonnet | P1 | faite (code) — **l'équipe doit régler sur un serveur de test** (seuils du test de fréquence, délais, chances par défaut) | [2026-12-11](../../sessions/2026-12-11_shades-P2-11-declencheurs.md) |
+| [P2-12](sessions/P2-12-reveils-programmes.md) | Réveils programmés | Sonnet | P2-01 | faite (code) — **l'équipe doit valider les choix de la question 33** (droit = Gérer le serveur, tour sans écriture) et tester sur un serveur de test | [2026-12-11](../../sessions/2026-12-11_shades-P2-12-reveils-programmes.md) |
+| [P2-13](sessions/P2-13-abonnements-evenements.md) | Abonnements aux événements Discord | Sonnet | P2-12 | faite (code) — **l'équipe doit valider les choix de la question 34** (liste blanche, pas de délégation) et tester sur un serveur de test | [2026-12-11](../../sessions/2026-12-11_shades-P2-13-abonnements-evenements.md) |
+| [P2-14](sessions/P2-14-emojis-gifs-blagues.md) | Emojis du serveur, GIFs, blagues | Sonnet | P1 | faite (code) — **l'équipe doit fournir `BLAGUES_API_TOKEN`, remplir la banque de GIFs Moddy et valider l'hébergement des GIFs (question 35)** | [2026-12-11](../../sessions/2026-12-11_shades-P2-14-emojis-gifs-blagues.md) |
+| [P2-15](sessions/P2-15-competences.md) | Compétences (skills) | Sonnet | P1 | faite (code) — **l'équipe doit valider les choix de la question 36** (public staff = `manage_messages`, limites 5 / 20, pas d'écriture dashboard sans route de contrôle) et enregistrer les cas d'évaluation en `--live` | [2026-12-11](../../sessions/2026-12-11_shades-P2-15-competences.md) |
+| [P2-16](sessions/P2-16-garde-fous-veilleur.md) | Garde-fous externes, veilleur, signalement | **Opus** | P1 | faite (code) — **l'équipe doit choisir et ouvrir les comptes fournisseurs** (Bedrock Guardrails et/ou Azure Content Safety : prix, région UE, contrat de traitement, validation juridique), poser les clés, créer le salon `shades_reports` (`MODDY_SHADES_REPORTS_CHANNEL_ID`) et le rôle d'astreinte, mesurer les faux positifs en `--live` puis décider `SHADES_GUARD_MODE=active` (question 37) | [2026-12-11](../../sessions/2026-12-11_shades-P2-16-garde-fous-veilleur.md) |
+| [P2-17](sessions/P2-17-quotas-serveur.md) | Quotas par membre et par rôle | Sonnet | P1 | faite | [2026-12-11](../../sessions/2026-12-11_shades-P2-17-quotas-serveur.md) |
+| [P2-18](sessions/P2-18-cles-api-serveur.md) | Clés API des serveurs | Sonnet | P1 | faite (code) — **l'équipe doit poser `GUILD_AI_KEYS_MASTER_KEY`** (base64 de 32 octets) sur Railway, sinon la fonction reste désactivée ; route du bot pour la saisie depuis le dashboard à faire (question 39) | [2026-12-11](../../sessions/2026-12-11_shades-P2-18-cles-api-serveur.md) |
+| [P2-19](sessions/P2-19-paiement-consommation.md) | Paiement à la consommation | Sonnet | P2-17 (+ backend) | bloquée (partie bot faite, interrupteur coupé) — **le backend doit valider le contrat `docs/integration/SHADES_CREDITS.md` et faire le paiement (Stripe, recharges, tableau de bord) ; l'équipe doit prendre les décisions de la question 40** (tarif = `SHADES_CREDITS_RATE` et marge, minimum, expiration, remboursement, TVA, shades personnalisées), puis poser `SHADES_CREDITS_RATE` et `SHADES_CREDITS_ENABLED` | [2026-12-11](../../sessions/2026-12-11_shades-P2-19-paiement-consommation.md) |
+| [P2-20](sessions/P2-20-archivage-discord.md) | Archivage Discord des conversations | Sonnet | P1 | faite (code) — l'équipe doit créer les salons d'archives et mettre `SHADES_ARCHIVE_WEBHOOK_*` (coupé sans) | [compte rendu](../../sessions/2026-12-11_shades-P2-20-archivage-discord.md) |
+| [P2-21](sessions/P2-21-vocaux-images.md) | Vocaux à la demande, puis images | Sonnet | P1 | faite (code, étape 1 vocaux) — **étape 2 images reportée : accord de Jules sur un budget image à donner** (question 42) | [2026-12-11](../../sessions/2026-12-11_shades-P2-21-vocaux.md) |
+| [P2-22](sessions/P2-22-outils-discord-moteur.md) | Outils Discord manquants (purge, verrouillage, pause des invitations, pseudo, vocal, fils, invitations, mots bloqués) et réglages du moteur (salut sans outils, appel d'outil écrit en texte) | **Opus** | P2-01, P2-04 | faite | [2026-12-12](../../sessions/2026-12-12_shades-P2-22-outils-discord-moteur.md) |
 
 L'ordre de la partie 2 est indicatif : une session peut commencer dès que ses
 dépendances sont faites.
@@ -234,4 +310,6 @@ obligatoires et le **modèle** à utiliser (§3), puis suit ce plan :
 6. **Tests** — ce qui doit être couvert.
 7. **Critères de « terminé »** — vérifiables.
 8. **Documentation à mettre à jour**.
-9. **Passation** — ce que la session suivante doit savoir.
+9. **Passation** — ce que la session suivante doit savoir (et, une fois la
+   session faite : « API exposée » dans le compte rendu, « 10. Précisions »
+   dans les briefs Sonnet qui en dépendent, voir §3 c).

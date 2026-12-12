@@ -25,16 +25,37 @@ The package is intentionally **scalable**: the funnel above is the
 *features* in ``modules/automod_ai.py`` without touching this package.
 """
 
-from .schemas import (
-    Signal,
-    Decision,
-    TargetMessage,
-    ContextMessage,
-    AuthorHistory,
-    BlocklistEntry,
-)
-from .engine import AutomodEngine, get_engine
-from . import constants
+# Exports are resolved on first access (PEP 562): importing a light submodule
+# (``automod.normalize``) no longer loads the whole engine (RAM, P2-12).
+_EXPORTS = {
+    "Signal": "schemas",
+    "Decision": "schemas",
+    "TargetMessage": "schemas",
+    "ContextMessage": "schemas",
+    "AuthorHistory": "schemas",
+    "BlocklistEntry": "schemas",
+    "AutomodEngine": "engine",
+    "get_engine": "engine",
+}
+
+
+def __getattr__(name):
+    import importlib
+
+    module = _EXPORTS.get(name)
+    if module is None:
+        if name.startswith("_"):
+            raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        try:   # a submodule (``automod.constants``, ``automod.engine``…)
+            return importlib.import_module(f".{name}", __name__)
+        except ModuleNotFoundError as exc:
+            if exc.name != f"{__name__}.{name}":
+                raise
+            raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
+    value = getattr(importlib.import_module(f".{module}", __name__), name)
+    globals()[name] = value
+    return value
+
 
 __all__ = [
     "Signal",

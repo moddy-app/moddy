@@ -3,6 +3,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from .hardlimit import ENV_NAME as HARD_LIMIT_ENV, parse_limit_usd
 from .ratelimit import (
     CALENDAR_MONTH,
     DAY,
@@ -201,7 +202,63 @@ def _default_model_rate_limits() -> Dict[Tuple[str, str], List[RateRule]]:
         ("urlscan", "result"): _urlscan_result_rules(),
         # Office documents / ebooks conversion (/convert, cloud path only).
         ("cloudconvert", "convert"): _cloudconvert_rules(),
+        # Shades guardrails (P2-16): prudent caps on Moddy's own accounts.
+        ("bedrock_guardrails", "bedrock_guardrails"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("BEDROCK_GUARDRAIL_PER_MINUTE", 300)),
+        ],
+        ("azure_content_safety", "azure_content_safety"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("AZURE_CONTENT_SAFETY_PER_MINUTE", 300)),
+        ],
+        # Joke sources (Shades P2-14). Blagues API publishes no limit: prudent caps.
+        # JokeAPI allows 120 requests a minute per client (its docs): we stay below.
+        ("blagues", "random"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("BLAGUES_PER_MINUTE", 20)),
+            RateRule("rpd", UNIT_REQUESTS, DAY, _int_env("BLAGUES_PER_DAY", 2_000)),
+        ],
+        ("jokeapi", "random"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("JOKEAPI_PER_MINUTE", 60)),
+        ],
+        # Neutral LLM layer — moderation (Shades input/output). OpenAI announces
+        # the moderation endpoint as free; its price and limits are NOT verified
+        # (PLAN §8.3), so the caps stay prudent. Raise them from the console.
+        ("openai", "omni-moderation-latest"): [
+            RateRule("rpm", UNIT_REQUESTS, MINUTE, _int_env("OPENAI_MODERATION_RPM", 100)),
+            RateRule("rpd", UNIT_REQUESTS, DAY, _int_env("OPENAI_MODERATION_RPD", 20_000)),
+        ],
     }
+
+
+# Neutral LLM layer: maximum duration of ONE provider call, per catalogue role
+# (seconds). The gate must answer fast; a full turn may take longer.
+_DEFAULT_LLM_TIMEOUTS = {
+    "gate": 8.0,
+    "turn": 45.0,
+    "summary": 30.0,
+    "moderation": 8.0,
+    "judge": 20.0,
+    "joke_adapt": 20.0,
+}
+
+
+def _llm_timeouts_from_env() -> Dict[str, float]:
+    out = dict(_DEFAULT_LLM_TIMEOUTS)
+    for role in list(out):
+        raw = os.environ.get(f"GATEWAY_LLM_TIMEOUT_{role.upper()}")
+        if raw:
+            try:
+                out[role] = float(raw)
+            except ValueError:
+                pass
+    return out
+
+
+def _shades_enabled() -> bool:
+    """Same parsing as ``config.SHADES_ENABLED`` (the gateway does not import config)."""
+    return os.environ.get("SHADES_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _hard_limit_from_env() -> int:
+    return parse_limit_usd(os.environ.get(HARD_LIMIT_ENV))
 
 
 @dataclass
@@ -215,6 +272,8 @@ class GatewayConfig:
     virustotal_api_key: Optional[str] = None  # /link-check reputation (optional)
     urlscan_api_key: Optional[str] = None     # /link-check scan + screenshot (optional)
     cloudconvert_api_key: Optional[str] = None  # /convert office docs + ebooks; hidden when absent
+    blagues_api_token: Optional[str] = None   # Shades jokes (fr); adapter disabled when absent
+    jokeapi_enabled: bool = True              # Shades jokes (keyless); JOKEAPI_ENABLED=false turns it off
     deepl_free: bool = True
 
     # Timeouts (seconds)
@@ -251,6 +310,36 @@ class GatewayConfig:
         default_factory=_default_model_rate_limits
     )
 
+    # ---- Neutral LLM layer (gateway/llm/, bot.gateway.llm) ----
+    llm_timeouts: Dict[str, float] = field(default_factory=lambda: dict(_DEFAULT_LLM_TIMEOUTS))
+    # Daily AI budget per server, in micro-dollars (1 USD = 1_000_000). The
+    # offer is not decided yet (PLAN §14.4, §19): prudent placeholders.
+    llm_budget_free_micros: int = 20_000          # 0.02 USD / server / day
+    llm_budget_premium_micros: int = 200_000      # 0.20 USD / server / day
+    # Moddy's total AI spend of the day above which tiers drop (0 = off).
+    llm_global_budget_micros: int = 20_000_000    # 20 USD / day
+    llm_global_soft_pct: int = 80
+    llm_hard_cap_pct: int = 150                   # pause tier, % of the server budget
+    llm_hysteresis_pct: int = 5
+    # Optional second OpenAI-compatible provider (OpenRouter, vLLM, …).
+    # The catalogue refers to it by `llm_compat_name`.
+    llm_compat_name: Optional[str] = None
+    llm_compat_base_url: Optional[str] = None
+    llm_compat_api_key: Optional[str] = None
+    # Amazon Bedrock (Converse API) under the provider name `bedrock`.
+    bedrock_api_key: Optional[str] = None
+    bedrock_region: str = "us-east-1"
+    bedrock_prompt_cache: bool = True
+    # Shades guardrails (P2-16, PLAN §8.9): only read when SHADES_ENABLED is on.
+    bedrock_guardrail_id: Optional[str] = None
+    bedrock_guardrail_version: Optional[str] = None
+    bedrock_guardrail_region: str = "eu-west-1"
+    azure_content_safety_endpoint: Optional[str] = None
+    azure_content_safety_key: Optional[str] = None
+    # Hard daily spend limit on paid LLM calls, micro-dollars (gateway/hardlimit.py).
+    # 0 = every paid LLM call refused. Never "off".
+    llm_hard_limit_micros: int = 20_000_000
+
     # Cost estimates (USD per 1M tokens)
     cost_table: dict = field(default_factory=lambda: {
         ("openai", "text-embedding-3-small", "input"): 0.02,
@@ -274,6 +363,12 @@ class GatewayConfig:
             virustotal_api_key=os.environ.get("VIRUSTOTAL_API_KEY") or None,
             urlscan_api_key=os.environ.get("URLSCAN_API_KEY") or None,
             cloudconvert_api_key=os.environ.get("CLOUDCONVERT_API_KEY") or None,
+            # Joke sources exist only for Shades: off (no session, no log line)
+            # unless SHADES_ENABLED is on.
+            blagues_api_token=(os.environ.get("BLAGUES_API_TOKEN") or None)
+            if _shades_enabled() else None,
+            jokeapi_enabled=_shades_enabled()
+            and os.environ.get("JOKEAPI_ENABLED", "true").lower() != "false",
             deepl_free=os.environ.get("DEEPL_FREE", "true").lower() != "false",
             timeout_embed=float(os.environ.get("GATEWAY_TIMEOUT_EMBED", "10")),
             timeout_chat=float(os.environ.get("GATEWAY_TIMEOUT_CHAT", "30")),
@@ -287,4 +382,26 @@ class GatewayConfig:
             retry_base_delay=float(os.environ.get("GATEWAY_RETRY_BASE_DELAY", "0.5")),
             cb_failure_threshold=int(os.environ.get("GATEWAY_CB_FAILURE_THRESHOLD", "5")),
             cb_cooldown=float(os.environ.get("GATEWAY_CB_COOLDOWN", "60")),
+            llm_timeouts=_llm_timeouts_from_env(),
+            llm_budget_free_micros=_int_env("SHADES_BUDGET_FREE_MICROS", 20_000),
+            llm_budget_premium_micros=_int_env("SHADES_BUDGET_PREMIUM_MICROS", 200_000),
+            llm_global_budget_micros=_int_env("SHADES_BUDGET_GLOBAL_MICROS", 20_000_000),
+            llm_global_soft_pct=_int_env("SHADES_BUDGET_GLOBAL_SOFT_PCT", 80),
+            llm_hard_cap_pct=_int_env("SHADES_BUDGET_HARD_CAP_PCT", 150),
+            llm_hysteresis_pct=_int_env("SHADES_BUDGET_HYSTERESIS_PCT", 5),
+            llm_compat_name=os.environ.get("LLM_COMPAT_NAME") or None,
+            llm_compat_base_url=os.environ.get("LLM_COMPAT_BASE_URL") or None,
+            llm_compat_api_key=os.environ.get("LLM_COMPAT_API_KEY") or None,
+            bedrock_api_key=(os.environ.get("BEDROCK_API_KEY")
+                             or os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or None),
+            bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
+            bedrock_prompt_cache=os.environ.get("BEDROCK_PROMPT_CACHE", "true").lower() != "false",
+            llm_hard_limit_micros=_hard_limit_from_env(),
+            bedrock_guardrail_id=(os.environ.get("BEDROCK_GUARDRAIL_ID") or None)
+            if _shades_enabled() else None,
+            bedrock_guardrail_version=os.environ.get("BEDROCK_GUARDRAIL_VERSION") or None,
+            bedrock_guardrail_region=os.environ.get("BEDROCK_GUARDRAIL_REGION") or "eu-west-1",
+            azure_content_safety_endpoint=(os.environ.get("AZURE_CONTENT_SAFETY_ENDPOINT")
+                                           or None) if _shades_enabled() else None,
+            azure_content_safety_key=os.environ.get("AZURE_CONTENT_SAFETY_KEY") or None,
         )

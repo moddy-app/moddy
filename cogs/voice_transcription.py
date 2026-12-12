@@ -60,9 +60,7 @@ class VoiceTranscription(commands.Cog):
 
     async def transcribe_context_menu(self, interaction: discord.Interaction,
                                       message: discord.Message):
-        from services.transcription_service import (
-            ErrorCode, TranscriptionError, find_audio_attachment,
-        )
+        from services.transcription_service import TranscriptionError, find_audio_attachment
         from services.ocr_service import find_image_attachment
 
         # An image and no audio: read its text (OCR) instead.
@@ -74,39 +72,34 @@ class VoiceTranscription(commands.Cog):
         # itself stays in the channel, so it speaks the server's.
         locale = i18n.get_user_locale(interaction)
         public_locale = await card_locale(interaction)
-        service = getattr(self.bot, "transcription", None)
 
-        if service is None:
-            await interaction.response.send_message(
-                view=render_error_card(ErrorCode.UNAVAILABLE, locale), ephemeral=True
-            )
-            return
+        # The checks and the call are the transcription.transcribe action
+        # (services/transcription_actions.py, P2-02). Everything checkable
+        # without a network call happens before the public message is sent
+        # (the action's before_call hook posts it), so "this message has no
+        # audio" never leaves a stray card in the channel.
+        from actions.adapters.slash import result_view, run_interaction
 
-        # Everything checkable without a network call happens before the public
-        # message is sent, so "this message has no audio" never leaves a stray
-        # card in the channel.
-        try:
-            service.preflight(message, requester_id=interaction.user.id)
-        except TranscriptionError as exc:
-            await interaction.response.send_message(
-                view=render_error_card(exc.code, locale, **exc.params), ephemeral=True
-            )
-            return
+        async def loading():
+            await interaction.response.send_message(view=render_loading_card(public_locale))
 
-        await interaction.response.send_message(view=render_loading_card(public_locale))
+        result = await run_interaction(
+            interaction, "transcription.transcribe", message_id=message.id,
+            extras={"message": message, "before_call": loading})
 
-        try:
-            result = await service.transcribe_message(
-                message, requester_id=interaction.user.id
-            )
-        except TranscriptionError as exc:
-            await interaction.edit_original_response(
-                view=render_error_card(exc.code, locale, **exc.params)
-            )
+        if not result.ok:
+            if isinstance(result.native, TranscriptionError):
+                view = render_error_card(result.native.code, locale, **result.native.params)
+            else:
+                view = result_view(result, locale)
+            if interaction.response.is_done():
+                await interaction.edit_original_response(view=view)
+            else:
+                await interaction.response.send_message(view=view, ephemeral=True)
             return
 
         view, files = build_transcription_message(
-            result, locale=public_locale, requester_id=interaction.user.id
+            result.native, locale=public_locale, requester_id=interaction.user.id
         )
         await interaction.edit_original_response(
             view=view, attachments=files, allowed_mentions=NO_MENTIONS,

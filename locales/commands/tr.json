@@ -666,6 +666,42 @@
     "about": {
       "name": "hakkında",
       "description": "Bu bot hakkında"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Bu sunucuda Moddy: kime cevap verir, senin hakkında neyi hatırlar"
+    },
+    "shades block": {
+      "name": "engelle",
+      "description": "Moddy burada bir üyeye yanıt vermeyi bırakır",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Moddy'nin yanıt vermemesi gereken üye"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre, ör. 2h, 3d (boş = engel kalkana dek)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (sunucu kayıtlarında görünür)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "engeli-kaldır",
+      "description": "Moddy burada bir üyeye yeniden yanıt verebilir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Moddy'nin yeniden yanıt verebileceği üye"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "hafiza",
+      "description": "Moddy'nin senin hakkında hatırladıklarını gör, sil veya dışa aktar"
     }
   },
   "choices": {

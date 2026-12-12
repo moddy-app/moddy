@@ -1,0 +1,544 @@
+{
+ "title": "Moddy — Shades (IA)",
+ "description": "Shades, Moddy's conversational AI. Built on the moddy.shades.* metrics the bot derives from each turn's trace (shades/telemetry_metrics.py), so it also works as a shared dashboard (datadog.moddy.app). Traces in detail: Agent Observability, ml_app moddy-shades.",
+ "layout_type": "ordered",
+ "reflow_type": "fixed",
+ "template_variables": [
+  {
+   "name": "env",
+   "prefix": "env",
+   "defaults": [
+    "*"
+   ],
+   "available_values": []
+  }
+ ],
+ "widgets": [
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Turns",
+    "autoscale": true,
+    "precision": 0,
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.turns{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "LLM calls",
+    "autoscale": true,
+    "precision": 0,
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.calls{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 3,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Tokens (in + out)",
+    "autoscale": true,
+    "precision": 0,
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "i",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.tokens.input{$env}.as_count()",
+        "aggregator": "sum"
+       },
+       {
+        "name": "o",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.tokens.output{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "i + o"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Cost ($, Moddy estimate)",
+    "autoscale": true,
+    "precision": 4,
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.cost_usd{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 9,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Turns by outcome",
+    "show_legend": true,
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "display_type": "bars",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.turns{$env} by {outcome}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 2,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Turn duration avg / max (s)",
+    "show_legend": true,
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "display_type": "line",
+      "queries": [
+       {
+        "name": "a",
+        "data_source": "metrics",
+        "query": "avg:moddy.shades.turn.duration_s{$env}",
+        "aggregator": "avg"
+       },
+       {
+        "name": "m",
+        "data_source": "metrics",
+        "query": "max:moddy.shades.turn.duration_s{$env}",
+        "aggregator": "max"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "a",
+        "alias": "avg"
+       },
+       {
+        "formula": "m",
+        "alias": "max"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 2,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "LLM calls by model, provider and fallback",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.calls{$env} by {model,provider,fallback}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 6,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Tokens by role (gate, turn, judge…)",
+    "show_legend": true,
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "display_type": "bars",
+      "queries": [
+       {
+        "name": "i",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.tokens.input{$env} by {role}.as_count()",
+        "aggregator": "sum"
+       },
+       {
+        "name": "o",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.tokens.output{$env} by {role}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "i + o"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 4,
+    "y": 6,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "Cost by role ($)",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.cost_usd{$env} by {role}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 8,
+    "y": 6,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "LLM error rate (%)",
+    "show_legend": true,
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "display_type": "line",
+      "queries": [
+       {
+        "name": "e",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.calls{$env,status:error}.as_count()",
+        "aggregator": "sum"
+       },
+       {
+        "name": "a",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.calls{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "100 * e / a",
+        "alias": "error %"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 10,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "LLM errors by type",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.llm.calls{$env,status:error} by {error,model}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 10,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "Actions by action and status",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.actions{$env} by {action,status}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 14,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "Refused actions by reason",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.actions{$env,status:refused} by {action,reason}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 14,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "Turn steps avg latency (s)",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "avg:moddy.shades.step.duration_s{$env} by {step}",
+        "aggregator": "avg"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 18,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "Judge verdicts (sensitive actions)",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "sum:moddy.shades.judge.decisions{$env} by {decision,action}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 18,
+    "width": 6,
+    "height": 4
+   }
+  },
+  {
+   "definition": {
+    "type": "toplist",
+    "title": "LLM call avg latency by role (s)",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q",
+        "data_source": "metrics",
+        "query": "avg:moddy.shades.llm.duration_s{$env} by {role,model}",
+        "aggregator": "avg"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q"
+       }
+      ]
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 22,
+    "width": 6,
+    "height": 4
+   }
+  }
+ ]
+}

@@ -104,3 +104,6 @@ imageio-ffmpeg>=0.5
 PyYAML>=6.0
 tomli-w>=1.0
 xmltodict>=0.13
+# Datadog LLM Observability for Shades (shades/telemetry_datadog.py). Imported only
+# when SHADES_TELEMETRY=datadog; ~24 MB RSS once enabled (docs/infra/RAILWAY.md).
+ddtrace==4.17.2

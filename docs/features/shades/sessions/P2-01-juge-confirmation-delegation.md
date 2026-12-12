@@ -7,7 +7,8 @@
 >
 > Modèle : **Opus** (voir [`../README.md`](../README.md) §3, « Modèle et
 > sous-agents »). Garder la conception et le code central ; confier les
-> tâches mécaniques à des sous-agents **Sonnet**.
+> tâches mécaniques à des sous-agents **Sonnet**, chacun avec une consigne
+> complète (§3 a : fichiers exacts, contrat, étapes, vérification).
 
 ## 1. Objectif
 
@@ -91,10 +92,10 @@ exécution au nom de l'approbateur) ; vues persistantes ; cas d'évaluation
 
 ## 7. Critères de « terminé »
 
-- [ ] Une action `HIGH` / `CRITICAL` demandée à une shade passe par le juge ;
+- [x] Une action `HIGH` / `CRITICAL` demandée à une shade passe par le juge ;
       sans juge disponible, rien ne s'exécute.
-- [ ] Confirmation et délégation fonctionnent, sont persistantes et tracées.
-- [ ] `python3 -m pytest -q`, `tests/test_persistent_views.py`, `make eval-shades` verts.
+- [x] Confirmation et délégation fonctionnent, sont persistantes et tracées.
+- [x] `python3 -m pytest -q`, `tests/test_persistent_views.py`, `make eval-shades` verts.
 
 ## 8. Documentation
 
@@ -109,3 +110,48 @@ rendu + tableau d'avancement.
 
 L'API pour qu'une action déclare « toujours confirmer » ; comment P2-10
 déplacera les demandes vers le salon staff.
+
+## 10. Précisions (ajoutées par P1-08)
+
+- **Où brancher la nouvelle politique et le juge** : `actions/runner.py::_run`
+  appelle, dans l'ordre, `guard.check(spec, ctx, params)` puis
+  `policy.decide(spec, ctx) -> Optional[ActionResult]` (None = exécuter).
+  Remplacer `actions/policy.py::decide` (aujourd'hui : refus au-dessus de
+  `SHADES_MAX_RISK = Risk.LOW` pour la surface `shade`) ; le juge se place
+  entre les deux (il reçoit `ctx.request_text` = les seuls mots du demandeur,
+  `spec`, `params`). Le plafond des outils proposés vient de
+  `policy.max_risk_for(ctx.actor.group)` (utilisé par
+  `actions/adapters/ai_tools.py::tools_for`) : le relever en même temps.
+- **Origine des paramètres** : aujourd'hui `foreign_param` est un **refus**
+  (`actions/guard.py::check_params`, `ActionResult.manipulation = True`) ; la
+  confirmation prévue (§8.4 e) remplace ce refus. Le service compte la
+  manipulation contre le demandeur (`native_actions.TurnState.guard_manipulation`
+  → `Signals.guard_manipulation`).
+- **Colonnes à ajouter à `action_runs`** (`db/base.py::_init_shades_tables`,
+  `ADD COLUMN IF NOT EXISTS`) : verdict du juge, confirmation demandée /
+  donnée (par qui, quand), délégation (qui a autorisé), et l'écrire dans
+  `actions/runner.py::_audit` (dict `row`) + `db/repositories/actions.py::insert_run`.
+  `turn_id` est un **TEXT** (identifiant de corrélation du tour), pas un
+  `BIGINT`.
+- **Limite de débit par demandeur** (§7.2 « pas 40 bans en une minute ») :
+  absente en partie 1 ; à mettre dans le Guard ou la politique.
+- Le bouton **Annuler** (`undo`) : `ActionSpec.undo` existe, rien ne s'en sert.
+- Un tour sans demandeur : `ActionContext.initiative` (acteur `shade` sans
+  `id`) ; seules les actions `initiative=True` écrivent
+  (`shades.block_user`, qui refuse lui-même sans demandeur en partie 1).
+
+## 11. Précisions (ajoutées par P1-09)
+
+- **Spans `tool`** : déjà ouverts par `ai_tools.handle_calls(..., span=...)`
+  (un par appel, tags `status`, `reason`, `risk`). L'appel au juge = un span
+  `task` « judge » ouvert dans `runner._run` ; l'appel LLM du juge arrive tout
+  seul en span `llm` (crochet `on_llm_call`) si `LLMRequest.correlation_id =
+  ctx.turn_id`.
+- **Évaluation du juge** : cas `script` dans `shades/eval/cases/actions.jsonl`
+  avec `tool_results` (`{action_id: statut ou raison de refus}`) et
+  `actions_not_done`. Pour une réponse du juge déterministe, ajouter au harnais
+  une source scriptée pour le rôle `judge` (`ModelSource.complete`, qui répond
+  aujourd'hui `""` à tout rôle autre que `gate` et `turn`).
+- **Métrique** : `shades.actions` (dimensions `action`, `status`) existe ;
+  un refus du juge doit garder `status="refused"` avec sa raison dans
+  `action_runs.refusal_reason`.

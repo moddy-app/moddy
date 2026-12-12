@@ -7,6 +7,7 @@ from typing import Optional
 import aiohttp
 
 from .base import BaseAdapter, AdapterResult
+from .openai_compat import LLM_OPERATIONS, OpenAICompatLLMOps
 from ..spec import CallSpec
 from ..errors import ConfigurationError, ProviderError, RateLimitError
 
@@ -43,8 +44,15 @@ def _adapt_params(model: str, body: dict) -> dict:
     return body
 
 
-class OpenAIAdapter(BaseAdapter):
+class OpenAIAdapter(OpenAICompatLLMOps, BaseAdapter):
     provider = "openai"
+    # Neutral LLM layer (gateway/llm/): same session, same provider name, so
+    # the OpenAI account's rate-limit rules and circuit breaker apply.
+    _llm_base_url = _BASE_URL
+    _send_prompt_cache_key = True
+
+    def _adapt_llm_body(self, model: str, body: dict) -> dict:
+        return _adapt_params(model, body)
 
     def __init__(self, api_key: Optional[str]):
         if not api_key:
@@ -75,6 +83,8 @@ class OpenAIAdapter(BaseAdapter):
             return await self._vision(spec)
         if spec.operation == "content_provenance":
             return await self._content_provenance(spec)
+        if spec.operation in LLM_OPERATIONS:
+            return await self._execute_llm(spec)
         raise ConfigurationError(f"Unsupported OpenAI operation: {spec.operation!r}")
 
     async def _embed(self, spec: CallSpec) -> AdapterResult:

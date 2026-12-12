@@ -185,6 +185,9 @@ def normalize_cfg(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "banner": bool(profile.get("banner", True)),
         "pseudo": bool(profile.get("pseudo", True)),
     }
+    switch = features.get("shade_decisions")
+    cfg["features"]["shade_decisions"] = {
+        "enabled": isinstance(switch, dict) and switch.get("enabled") is True}
     return cfg
 
 
@@ -271,7 +274,8 @@ def project(cfg: Dict[str, Any], section: str) -> Dict[str, Any]:
                 "roles": [int(r) for r in feats["content"]["exempt_roles"]],
                 "channels": [int(c) for c in feats["content"]["exempt_channels"]]}
     if section == "advanced":
-        return {"severity": int(cfg["severity"]), "max_action": cfg["max_action"]}
+        return {"severity": int(cfg["severity"]), "max_action": cfg["max_action"],
+                "shade_decisions": bool(feats["shade_decisions"]["enabled"])}
     if section == "sanctions":
         return {"sanctions": copy.deepcopy(cfg["sanctions"]),
                 "infractions_perso": copy.deepcopy(cfg["infractions_perso"])}
@@ -295,6 +299,7 @@ def apply_projection(cfg: Dict[str, Any], proj: Dict[str, Any], section: str) ->
     elif section == "advanced":
         cfg["severity"] = proj["severity"]
         cfg["max_action"] = proj["max_action"]
+        feats["shade_decisions"] = {"enabled": bool(proj.get("shade_decisions", False))}
     elif section == "sanctions":
         cfg["sanctions"] = copy.deepcopy(proj["sanctions"])
         cfg["infractions_perso"] = copy.deepcopy(proj["infractions_perso"])

@@ -327,7 +327,15 @@ async def _participant_action(interaction: discord.Interaction,
 
     try:
         if add:
-            await service.add_participant(interaction.channel, interaction.user, target)
+            # The tickets.add_participant action (P2-02), same path as a shade.
+            from actions.adapters.slash import run_interaction
+            from utils.ticket_views import as_ticket_error
+
+            result = await run_interaction(interaction, "tickets.add_participant",
+                                           target=target.id,
+                                           extras={"service": service, "target": target})
+            if not result.ok:
+                raise as_ticket_error(result)
         else:
             await service.remove_participant(interaction.channel, interaction.user, target)
     except TicketError as e:

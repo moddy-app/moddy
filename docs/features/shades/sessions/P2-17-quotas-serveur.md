@@ -6,8 +6,9 @@
 > et P1-05.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -83,3 +84,24 @@ jour pour le dashboard) ; `docs/integration/REDIS_COMMUNICATION.md` ;
 ## 9. Passation
 
 Comment P2-19 réutilise la réservation atomique pour les crédits.
+
+## 10. Précisions (ajoutées par P2-16)
+
+- Garde-fous externes (`shades/guardrails.py`, importé à l'usage) :
+  `await guardrails.check(bot, text, kind, *, guild_id, user_id=None, language=None,
+  correlation_id=None) -> GuardVerdict | None` (None = mode `off` ou aucun
+  détecteur configuré), `refusal(bot, text, kind, *, guild_id, user_id=None)
+  -> "unavailable" | "guard" | None` (contrôle à l'enregistrement : panne =
+  refus dans les deux modes, détection = refus en mode `active`),
+  `screen(bot, texts, *, guild_id, ...) -> [bool]` (contenu tiers à garder).
+  `SHADES_GUARD_MODE` = `observe` par défaut.
+- Veilleur : `await shades.watch.signal(bot, name, *, guild_id, user_id=None,
+  channel_id=None, detail="", weight=1)` ; signaux et seuils dans
+  `watch.THRESHOLDS` (ajouter le sien là). Disjoncteur par serveur
+  `shades:watch:breaker:{guild}` vérifié au début de `_turn`.
+- Les garde-fous n'ont **aucune cible de quota** (`CallSpec.quota=[]`) : ne
+  pas les compter dans les quotas par membre / rôle (jamais dégradés).
+- Un signal « coût » du veilleur (consommation anormale d'un serveur ou d'un
+  membre) est prévu au plan §8.7 c mais **pas branché** : le brancher ici
+  (`watch.THRESHOLDS["cost"]` + `watch.signal(bot, "cost", ...)` quand un
+  quota saute anormalement).

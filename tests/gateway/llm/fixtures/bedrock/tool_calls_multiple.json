@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "body": {
+    "output": {
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "text": ""
+          },
+          {
+            "toolUse": {
+              "toolUseId": "call_a",
+              "name": "get_weather",
+              "input": {
+                "city": "Paris"
+              }
+            }
+          },
+          {
+            "toolUse": {
+              "toolUseId": "call_b",
+              "name": "get_time",
+              "input": {
+                "tz": "Asia/Tokyo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+      "inputTokens": 80,
+      "outputTokens": 30,
+      "totalTokens": 110
+    },
+    "metrics": {
+      "latencyMs": 120
+    }
+  }
+}

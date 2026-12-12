@@ -666,6 +666,42 @@
     "about": {
       "name": "tentang",
       "description": "Tentang bot ini"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy di sini: siapa yang dijawab, apa yang diingat tentangmu"
+    },
+    "shades block": {
+      "name": "blokir",
+      "description": "Moddy berhenti menjawab anggota di sini",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang tidak boleh dijawab Moddy"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama, mis. 2h, 3d (kosong = sampai dibuka)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Alasan (terlihat di log server)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "buka-blokir",
+      "description": "Moddy boleh menjawab anggota di sini lagi",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang boleh dijawab Moddy lagi"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "memori",
+      "description": "Lihat, hapus, atau ekspor apa yang diingat Moddy tentangmu"
     }
   },
   "choices": {

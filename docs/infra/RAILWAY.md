@@ -9,6 +9,15 @@ Ce document liste toutes les variables d'environnement à configurer dans Railwa
 **Description :** Token d'authentification du bot Discord
 **Obtention :** Discord Developer Portal → Applications → Bot → Token
 
+### EMOJI_MIRROR
+**Valeur :** `1` (absent par défaut)
+**Description :** À mettre **uniquement** quand ce code tourne avec le token d'un
+**autre bot** que Moddy (bot de test sur la branche `shades`, par exemple). Les
+icônes de Moddy sont des émojis d'application de l'app Moddy : avec `1`, elles
+sont copiées dans l'application du bot au premier démarrage (quelques minutes,
+puis un seul appel API aux démarrages suivants) et leurs ids sont remplacés à
+l'envoi. Ne pas mettre sur le vrai Moddy. Détails : `docs/features/MINIBOTS.md`.
+
 ### DATABASE_URL
 **Valeur :** `<fournie-par-railway>`
 **Description :** URL de connexion PostgreSQL — **partagée avec le backend**, même base de données
@@ -251,6 +260,195 @@ l'instant) : recopier la page *Limits* de l'organisation, ou le log
 `OpenAI provenance check limit: …` écrit au premier appel. Défauts : 10/min et 500/jour à la demande, 10/min et
 1000/jour pour le module. Une organisation sans accès reçoit `404` : la
 vérification est alors simplement absente. Voir [AI_DETECTOR.md](../features/AI_DETECTOR.md) §9.
+
+### Shades — interrupteurs (module `shades`)
+- `SHADES_ENABLED` (défaut `false`) : coupure globale. Faux = Shades n'existe
+  nulle part (module absent de `/config`, jamais chargé), quel que soit le
+  reste.
+- `SHADES_GUILD_IDS` (défaut vide) : identifiants des serveurs de test,
+  séparés par des virgules. Le module n'existe que là, et seulement si
+  `SHADES_ENABLED` est vrai. Lu via `shades.is_available(guild_id)`.
+- Changer l'une des deux demande un redémarrage (lues au démarrage). Aucune
+  dépendance ajoutée.
+
+### Shades — sécurité (P1-06)
+- `LOG_WEBHOOK_SHADES_ALERTS` : webhook du salon d'alertes graves Shades
+  (catégorie `shades_alerts` de [TECHNICAL_LOGS.md](TECHNICAL_LOGS.md)). Vide =
+  repli sur `LOG_WEBHOOK_DEFAULT`, puis muet.
+- `SHADES_ABUSE_<CHAMP>` (optionnelles, réglages **côté équipe**, voir
+  `shades/abuse.py::AbuseSettings`) : par ex. `SHADES_ABUSE_INSISTENT_AFTER`
+  (3 injections / h), `SHADES_ABUSE_SERIOUS_AFTER` (8), `SHADES_ABUSE_FIRST_BLOCK_S`
+  (3600), `SHADES_ABUSE_SECOND_BLOCK_S` (86400), `SHADES_ABUSE_SEVERE_BLOCK_S`
+  (86400), `SHADES_ABUSE_ALERTS_PER_GUILD_PER_DAY` (20). Aucune n'est requise.
+
+### Shades — confidentialité et conservation (P1-07)
+- `BLAGUES_API_TOKEN` (optionnelle, P2-14) : jeton Blagues API (blagues en
+  français, obtenu en se connectant avec Discord sur blagues-api.fr, page de
+  profil). Absent = l'adaptateur est désactivé et les blagues françaises
+  viennent de JokeAPI ou de l'adaptation par LLM. **À fournir par l'équipe.**
+  Plafonds : `BLAGUES_PER_MINUTE` (20), `BLAGUES_PER_DAY` (2000).
+- `JOKEAPI_ENABLED` (défaut `true`) : JokeAPI (sans clé) ; `JOKEAPI_PER_MINUTE`
+  (60, l'API en permet 120).
+  Les deux sources ne démarrent que si `SHADES_ENABLED` est vrai.
+- `SHADES_GIF_HOSTS` (optionnelle, P2-14) : hébergeurs de GIFs acceptés,
+  séparés par des virgules (défaut `media.tenor.com, c.tenor.com,
+  media.giphy.com, i.giphy.com, i.imgur.com`). Les liens du CDN Discord sont
+  toujours refusés.
+- `SHADES_TURN_RETENTION_DAYS` (défaut `5`, borné entre 1 et 30) : durée de
+  conservation des tours (`shade_turns`).
+- `SHADES_FLAGGED_RETENTION_DAYS` (défaut `30`) : plafond de conservation des
+  tours signalés (sortie bloquée, tentative sérieuse ou grave).
+- `SHADES_ARCHIVE_WEBHOOK_REPLY`, `_INITIATIVE`, `_WAKEUP`, `_EVENT`,
+  `_TRIGGER` (P2-20, optionnelles, **secrets**) : URL du webhook du salon
+  d'archives de l'équipe pour ce type de conversation ;
+  `SHADES_ARCHIVE_WEBHOOK_DEFAULT` sert aux types sans URL propre. **Aucune
+  définie = archivage coupé** (les tours expirés sont supprimés sans archive,
+  comme en partie 1). Voir [TECHNICAL_LOGS.md](TECHNICAL_LOGS.md).
+- `SHADES_ARCHIVE_RETENTION_DAYS` (défaut `180`, `0` = garder) : durée de vie
+  d'un message d'archive sur Discord (P2-20).
+
+### Shades — couche LLM neutre (`bot.gateway.llm`)
+Toutes optionnelles ; détails dans [API_GATEWAY.md](API_GATEWAY.md) → *Neutral LLM layer*.
+- `SHADES_BUDGET_FREE_MICROS` (défaut `20000` = 0,02 $/jour/serveur),
+  `SHADES_BUDGET_PREMIUM_MICROS` (défaut `200000` = 0,20 $), budget IA quotidien
+  d'un serveur en micro-dollars. **Valeurs prudentes provisoires** : l'offre
+  n'est pas décidée (PLAN §14.4, §19).
+- `SHADES_BUDGET_GLOBAL_MICROS` (défaut `20000000` = 20 $/jour, `0` = désactivé)
+  et `SHADES_BUDGET_GLOBAL_SOFT_PCT` (défaut `80`) : dépense totale du jour
+  au-delà de laquelle les serveurs gratuits, puis tous, descendent d'un palier.
+- `SHADES_BUDGET_HARD_CAP_PCT` (défaut `150`) : palier 5 « pause » ;
+  `SHADES_BUDGET_HYSTERESIS_PCT` (défaut `5`).
+- `GATEWAY_LLM_TIMEOUT_GATE` / `_TURN` / `_SUMMARY` / `_MODERATION` / `_JUDGE`
+  (défauts 8 / 45 / 30 / 8 / 20 s) : délai max d'un appel par rôle.
+- `LLM_COMPAT_NAME`, `LLM_COMPAT_BASE_URL`, `LLM_COMPAT_API_KEY` : second
+  fournisseur compatible OpenAI (OpenRouter, vLLM…), désigné par son nom dans
+  `gateway/llm/catalog.json`.
+- `LLM_HARD_LIMIT_USD_PER_DAY` (défaut `20`) : limite **dure** de dépense IA
+  par jour UTC, tous processus confondus. Au-delà, plus aucun appel payant ne
+  part. `0` ou une valeur invalide = tout est refusé (pas de valeur « off »).
+  Redis indisponible = tout est refusé. Voir [API_GATEWAY.md](API_GATEWAY.md)
+  § Hard spend limit.
+- `BEDROCK_API_KEY` (ou `AWS_BEARER_TOKEN_BEDROCK`), `BEDROCK_REGION` (défaut
+  `us-east-1`), `BEDROCK_PROMPT_CACHE` (défaut `true`) : fournisseur Amazon
+  Bedrock (API Converse), désigné `bedrock` dans le catalogue. La modération
+  reste chez OpenAI. Voir [API_GATEWAY.md](API_GATEWAY.md) § Amazon Bedrock.
+- `GUILD_AI_KEYS_MASTER_KEY` (Shades P2-18, **à fournir par l'équipe**) : clé
+  maîtresse du chiffrement des clés API des serveurs (AES-GCM), base64 de
+  32 octets (`python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`).
+  Absente ou invalide = la fonction « clé API du serveur » est **désactivée**.
+  À ne jamais changer sans migration : les clés déjà enregistrées ne se
+  déchiffreraient plus (les serveurs repassent alors sur Moddy et doivent
+  ressaisir leur clé). Voir [API_GATEWAY.md](API_GATEWAY.md) § Server API keys.
+- `SHADES_CREDITS_ENABLED` (Shades P2-19, **désactivé par défaut**) et
+  `SHADES_CREDITS_RATE` (crédits par micro-dollar fournisseur, décimal positif :
+  le tarif public, **décision produit en attente**). Sans les deux, aucun
+  crédit n'est débité. Voir [SHADES_CREDITS.md](../integration/SHADES_CREDITS.md).
+- `OPENAI_MODERATION_RPM` / `OPENAI_MODERATION_RPD` (défauts `100` / `20000`) :
+  limites locales du modèle de modération ; gratuité et limites réelles **non
+  vérifiées**.
+- Mémoire : aucune dépendance ajoutée (Pydantic et aiohttp déjà présents, pas
+  de SDK de fournisseur) ; le catalogue validé tient en quelques Ko.
+
+### Shades — observabilité, observation (P1-09)
+- `SHADES_TELEMETRY` (défaut vide = `none`) : `datadog` active l'export des
+  traces vers Datadog LLM Observability (`shades/telemetry_datadog.py`).
+  `ddtrace==4.17.2` est dans `requirements.txt` (ajouté le 2026-12-10) mais
+  **n'est importé qu'avec `SHADES_TELEMETRY=datadog`** : sans la variable, il
+  ne coûte rien en RAM.
+- `DD_API_KEY` (clé d'API Datadog, **secret**), `DD_SITE=us5.datadoghq.com`,
+  `DD_LLMOBS_AGENTLESS_ENABLED` (défaut `1` : pas d'agent Datadog sur
+  Railway), `DD_LLMOBS_ML_APP` (défaut `moddy-shades`, le nom que le tableau de
+  bord filtre), `DD_SERVICE` (défaut `moddy`), `DD_ENV` (défaut
+  `production`) : lus par `LLMObs.enable`.
+- `DD_APM_TRACING_ENABLED=false` : **obligatoire** avec `datadog`. Seul LLM
+  Observability est utilisé ; sans cette variable, `ddtrace` essaie aussi
+  d'envoyer des traces APM (refusées, bruit dans les logs). Aucune intégration
+  automatique n'est activée (`integrations_enabled=False`).
+- Organisation Datadog de Moddy : **US5** (`us5.datadoghq.com`). Une clé
+  d'une autre région est refusée (HTTP 403).
+- Tableau de bord : « Moddy — Shades (LLM Observability) », `3p2-tm9-iu8`
+  dans l'organisation US5 (définition versionnée dans
+  `docs/infra/datadog/shades-dashboard.json`, à réimporter si besoin :
+  *Dashboards → New → Import dashboard JSON*). Ouvert à l'équipe sur `https://datadog.moddy.app`
+  (Cloudflare Access, connexion Discord). Le Worker `moddy-datadog-gate`
+  affiche le tableau en **embed sécurisé** Datadog : à chaque chargement il
+  signe une URL (HMAC-SHA256 de `nonce|ts` avec le secret
+  `DATADOG_EMBED_CREDENTIAL`, base `DATADOG_EMBED_URL`), valable 30 min et
+  une seule fois, renouvelée toutes les 25 min par `/embed-url`. Le lien
+  Datadog seul ne s'ouvre pas et une URL copiée ne sert plus. Le tableau vit
+  dans le compte Datadog **étudiant** (US5), pas dans l'organisation brunel.
+  Sans ces deux variables, le Worker retombe sur l'ancienne redirection
+  `DATADOG_DASHBOARD_URL` (lien public, à supprimer une fois l'embed en
+  place).
+- `SHADES_TELEMETRY_METRICS` (défaut `1`) : avec `SHADES_TELEMETRY=datadog` et
+  `DD_API_KEY`, le bot envoie aussi les métriques `moddy.shades.*` tirées de
+  chaque trace (`shades/telemetry_metrics.py`, un POST par lot, hors du chemin
+  critique) ; c'est sur elles que repose le tableau partagé. `0` les coupe.
+- `SHADES_TELEMETRY_SAMPLE_RATE` (0..1, défaut `1`) : part des tours exportés ;
+  une fraction en production.
+- `SHADES_TELEMETRY_CONTENT_GUILD_IDS` (identifiants séparés par des virgules) :
+  seuls serveurs dont le **contenu** (demande, réponse) peut partir, toujours
+  exportés (100 %). Jamais pour un membre qui a refusé d'être lu. Ailleurs :
+  métadonnées seulement (durées, jetons, coûts, modèles, décisions).
+- `SHADES_OBSERVE_GUILD_IDS` (identifiants séparés par des virgules) : mode
+  observation. Perception, conversations et porte tournent, la shade **ne parle
+  jamais** ; seules les décisions sont journalisées (`shades observe …`, sans
+  contenu) et comptées (`shades.observed`).
+- **Garde-fous Shades (P2-16)**, lus seulement si `SHADES_ENABLED` est actif,
+  éteints quand absents :
+  - `SHADES_GUARD_MODE` : `observe` (défaut : verdicts enregistrés, sans
+    effet), `active` (effets appliqués, décision de l'équipe sur les faux
+    positifs), `off`.
+  - `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION` (numérotée, jamais
+    `DRAFT`), `BEDROCK_GUARDRAIL_REGION` (défaut `eu-west-1`) : un guardrail
+    créé dans la console AWS (filtre d'attaques de prompt + filtres de
+    contenu + données sensibles) ; la clé est `BEDROCK_API_KEY` (sa politique
+    doit permettre `bedrock:ApplyGuardrail`).
+  - `AZURE_CONTENT_SAFETY_ENDPOINT` (ressource dans une région européenne),
+    `AZURE_CONTENT_SAFETY_KEY`.
+  - `SHADES_GUARD_CATALOG` : catalogue JSON (équipe seulement), défaut dans
+    `gateway/guard/catalog.py`.
+  - `BEDROCK_GUARDRAIL_PER_MINUTE`, `AZURE_CONTENT_SAFETY_PER_MINUTE` (300).
+  - `MODDY_SHADES_REPORTS_CHANNEL_ID` : salon de l'équipe pour les
+    signalements (cartes à boutons postées par le bot) ;
+    `MODDY_SHADES_ONCALL_ROLE_ID` : rôle d'astreinte mentionné sur les cas
+    graves. Sans salon, les signalements vont dans `shades_alerts`.
+- `LOG_WEBHOOK_SHADES_ERRORS` : salon technique `shades_errors` (tour planté,
+  boucle détectée, échecs répétés d'un fournisseur ; sans contenu).
+
+### Shades — budget mémoire (P1-09)
+Mesuré avec `python -m shades.eval.bench_ram` (`tracemalloc`, allocations
+Python seulement, Python 3.11, 2026-12-10) :
+
+| Mesure | Résultat |
+|---|---|
+| Import de Shades + `actions` + couche LLM (en plus de discord.py, pydantic, config, i18n) | ≈ 7,4 Mo |
+| Mémoire **gardée** par le processus après 10 serveurs × 3 salons × 4 tours | 47 Ko au total |
+| Idem après 100 serveurs | 67 Ko au total, soit ≈ 0,2 Ko par serveur de plus |
+| Pic transitoire pendant les tours (avant ramasse-miettes) | 2,4 à 8 Mo |
+| Côté Redis, par serveur simulé (anneau, conversations, compteurs) | ≈ 45 Ko |
+
+L'état par serveur vit dans Redis, par conception : la RAM du bot ne grandit
+presque pas avec le nombre de serveurs actifs. Ces chiffres sont un **plancher**
+(pas de cache discord.py, pas de tampons du client Redis réel, pas la RSS du
+processus). **Budget retenu** : import ≤ 16 Mo, mémoire gardée ≤ 32 Ko par
+serveur actif ; vérifié à chaque `pytest` (`tests/shades/test_ram_budget.py`).
+**Après P2-04** (même mesure, `--guilds 10 --channels 2 --turns 2`) : import
+≈ **16 340 Ko**, soit 44 Ko sous le budget (les vagues P2-02 / P2-03 avaient
+déjà monté l'import à ≈ 16,3 Mo). Les actions serveur ne chargent à l'import
+que leurs déclarations ; handlers et modèles Pydantic sont importés au premier
+appel (`services/server_actions_impl.py`, `services/server_action_params.py`,
+`actions.spec.LazyParams`). Une prochaine vague d'actions devra faire de même.
+**Après P2-08** (fiche de personnalité) : import ≈ **16 350 Ko** (34 Ko sous
+le budget). Les modèles Pydantic de la fiche (`shades/model.py`) et le
+compilateur coûtent ≈ **0,55 Mo** : ils ne sont chargés qu'au **premier tour
+Shades** (`BuiltinShade.sheet` valide la fiche à la première lecture), donc
+rien sur un bot dont aucun serveur n'utilise Shades ; un processus qui sert
+Shades les paie une fois. Le bloc compilé est en cache (64 fiches au plus).
+Avec `SHADES_TELEMETRY=datadog`, la file d'export garde au plus 500 traces
+(quelques centaines de Ko), et `ddtrace` ajoute **≈ 24 Mo de RSS**
+(`import ddtrace.llmobs` + `LLMObs.enable`, mesuré le 2026-12-10 sous macOS,
+Python 3.11 ; à revérifier sur l'image Railway).
 
 ### SAUCENAO_API_KEY / TRACEMOE_API_KEY
 **Valeur :** clés gratuites SauceNAO et trace.moe. `/sauce` et le menu « Trouver

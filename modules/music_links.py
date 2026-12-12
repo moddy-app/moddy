@@ -30,6 +30,11 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
 from tools import music as mu
 from utils.bot_permissions import can_act_in
@@ -64,6 +69,19 @@ def normalize_config(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             "ignored_channel_ids": channels[:MAX_IGNORED_CHANNELS]}
 
 
+class MusicLinksConfig(BaseModel):
+    """``guilds.data.modules.music_links`` (P2-03 schema)."""
+
+    model_config = {"extra": "allow"}
+
+    platforms: List[Literal[PLATFORMS]] = Field(
+        default_factory=lambda: list(PLATFORMS), min_length=1,
+        description="Platforms offered under a Spotify link.")
+    ignored_channel_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=MAX_IGNORED_CHANNELS,
+        description="Channel ids where links are not answered.")
+
+
 class MusicLinksModule(ModuleBase):
     """Answers Spotify links with the same item on other platforms."""
 
@@ -73,6 +91,7 @@ class MusicLinksModule(ModuleBase):
     # Empty until the music_note artwork is uploaded: /config renders it as "no icon".
     MODULE_EMOJI = MUSIC_NOTE
     MODULE_ORDER = 106
+    CONFIG_SCHEMA = MusicLinksConfig
     DEFAULT_ENABLED = True
     # Replies in the channel the link was posted in: the baseline (view, send,
     # history, external emojis) covers it, nothing module-specific.
@@ -89,6 +108,12 @@ class MusicLinksModule(ModuleBase):
 
     def get_default_config(self) -> Dict[str, Any]:
         return {"platforms": list(PLATFORMS), "ignored_channel_ids": []}
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        config = normalize_config(stored)
+        config.pop("state", None)
+        config.pop("app", None)
+        return config
 
     async def load_config(self, config_data: Dict[str, Any]) -> bool:
         try:

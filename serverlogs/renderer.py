@@ -181,7 +181,7 @@ class LogEntry:
     __slots__ = ("event", "locale", "kind", "subject_id", "_lines", "_blocks",
                  "_files", "_thumbnail", "_image", "_footer_text",
                  "_footer_icon", "_timestamp", "_title_override", "_url",
-                 "_merged")
+                 "_merged", "view_factory")
 
     def __init__(self, event: str, locale: str, *, kind: Optional[str] = None):
         self.event = event
@@ -203,6 +203,10 @@ class LogEntry:
         self._title_override: Optional[str] = None
         self._url: Optional[str] = None
         self._merged: List[str] = []
+        #: ``() -> discord.ui.View``: buttons under the log (P2-04: the undo
+        #: button of a shade's action). A fresh view per destination; the
+        #: log is then sent on its own, never in a batch.
+        self.view_factory = None
 
     # -- content ---------------------------------------------------------- #
 

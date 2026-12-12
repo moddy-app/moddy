@@ -83,6 +83,31 @@ will be cheap:
 2. **Leave the resolution alone.** Per-server metrics are daily, global ones
    hourly. Making a per-server metric hourly multiplies its rows by 24.
 
+### Shades metrics (P1-09)
+
+All per server, daily, emitted from `shades/metrics.py` (never from the hot
+path's SQL; `bot.stats.incr` aggregates in memory).
+
+| Key | Dimensions | Emitted when |
+|---|---|---|
+| `shades.turns` | `outcome` (reply, silence, refused, blocked_output, error, private) | a full turn ends |
+| `shades.gate_calls` | `level` (strong, ambiguous) | the gate runs for a call |
+| `shades.gate_yes` | `reason` | the gate lets the shade speak |
+| `shades.cost_micros` | `tier`, `role` (µ$) | each Shades LLM call (gateway `on_llm_call` hook) |
+| `shades.conversations_started` | — | a reply opens a new conversation |
+| `shades.conversations_resumed` | `how` (resumed, chapter) | a sleeping conversation comes back |
+| `shades.blocks` | `level` | an automatic block is posed |
+| `shades.optouts` | `scope` | a member asks the shade to stop reading them |
+| `shades.actions` | `action`, `status` | an action a shade ran |
+| `shades.lint_regenerations` | — | the linter asked for its one regeneration |
+| `shades.observed` | `would` (speak, silent, notice) | observation mode (`SHADES_OBSERVE_GUILD_IDS`) |
+| `shades.guard` | `kind`, `attack`, `mode` | guardrail verdicts (P2-16): kind of text, `none` / `suspected` / `likely` / `unavailable`, `observe` / `active` |
+| `shades.watch` | `signal`, `level` | the watcher acted (P2-16): a signal reached `warning` or `grave` (breaker) |
+| `shades.team_reports` | `source`, `status` | reports to the Moddy team (P2-16): `shade` / `watch` / `guard` × `posted`, `fallback`, `duplicate`, `capped`, `unavailable`, `failed` |
+| `shades.initiatives` | `step` | initiatives (P2-10): where the funnel stopped (`busy`, `quiet_hours`, `cooldown`, `eval_cooldown`, `score_low`, `budget`, `exchange`, `tier`, `sensitive`, …; the common free refusals `off` / `channel` / `direct_exchange` are not counted), `evaluated` per model call, `kind_<kind>` per initiative taken |
+| `shades.voice` | `source` (turn, action), `outcome` | voice messages a shade heard (P2-21): `ok`, `off`, `unavailable`, `opted_out`, `no_message`, `quota`, `empty`, `guard`, `refused`, `failed` |
+| `shades.voice_seconds` | `source` | seconds of audio a shade had transcribed (P2-21, cost follow-up; the gateway still logs the call as `voice_transcription`) |
+
 ---
 
 ## 4. What is stored

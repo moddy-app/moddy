@@ -31,7 +31,7 @@ from utils import user_preferences
 #   \d{1,20} (not the tighter \d{17,20} snowflake range) so a bare shell
 #   built with the default owner_id=0 (see PreferencesView.__init__) still
 #   matches its own template — required for test_shell_constructs.
-_CID_BTN_TEMPLATE = r"moddy:pref:manage:(?P<action>timezone|back):(?P<owner>\d{1,20})"
+_CID_BTN_TEMPLATE = r"moddy:pref:manage:(?P<action>timezone|back|shades):(?P<owner>\d{1,20})"
 _CID_SELECT_TEMPLATE = r"moddy:pref:manage:tz_select:(?P<owner>\d{1,20})"
 _CID_THEME_TEMPLATE = r"moddy:pref:manage:theme_select:(?P<owner>\d{1,20})"
 _CID_LANG_TEMPLATE = r"moddy:pref:manage:lang_select:(?P<owner>\d{1,20})"
@@ -263,14 +263,17 @@ class PreferencesManageButton(ui.DynamicItem[ui.Button], template=_CID_BTN_TEMPL
     _STYLE = {
         "timezone": discord.ButtonStyle.primary,
         "back": discord.ButtonStyle.secondary,
+        "shades": discord.ButtonStyle.secondary,
     }
     _EMOJI = {
         "timezone": "<:time:1519798202990330087>",
         "back": "<:back:1519795556665397431>",
+        "shades": "<:ModdyIconCarreMin:1517240474916880556>",
     }
     _LABEL_KEY = {
         "timezone": "commands.preferences.buttons.manage_timezone",
         "back": "commands.preferences.buttons.back",
+        "shades": "commands.preferences.buttons.shades",
     }
 
     def __init__(self, action: str, owner_id: int, *, locale: str = "en-US"):
@@ -298,8 +301,9 @@ class PreferencesManageButton(ui.DynamicItem[ui.Button], template=_CID_BTN_TEMPL
         locale = i18n.get_user_locale(interaction)
         await interaction.response.defer()  # ack first, then the DB read
         user_data = await bot.db.get_user(interaction.user.id)
-        page = "timezone" if self.action == "timezone" else "home"
-        view = PreferencesView(bot, interaction.user.id, locale, user_data, page=page)
+        page = {"timezone": "timezone", "shades": "shades"}.get(self.action, "home")
+        view = await PreferencesView.build(bot, interaction.user.id, locale, user_data,
+                                           page=page, guild_id=interaction.guild_id or 0)
         await interaction.edit_original_response(view=view)
 
 
@@ -313,15 +317,36 @@ class PreferencesView(BaseView):
     __persistent__ = True
 
     def __init__(self, bot=None, user_id: Optional[int] = None, locale: str = "en-US",
-                 user_data: Optional[dict] = None, page: str = "home"):
+                 user_data: Optional[dict] = None, page: str = "home", *,
+                 guild_id: int = 0, shades_scopes=None, note: Optional[str] = None,
+                 memory_scope: Optional[str] = "same_shade"):
         super().__init__()  # timeout=None
         self.bot = bot
         self.user_id = user_id
         self.locale = locale
         self.user_data = user_data or {}
         self.current_page = page
+        self.guild_id = guild_id or 0
+        self.shades_scopes = shades_scopes
+        self.memory_scope = memory_scope
+        self.note = note
 
         self._build_view()
+
+    @classmethod
+    async def build(cls, bot, user_id: int, locale: str, user_data: Optional[dict] = None,
+                    page: str = "home", *, guild_id: int = 0,
+                    note: Optional[str] = None) -> "PreferencesView":
+        """The view, with the Shades opt-out scopes read when the page needs them."""
+        scopes = None
+        memory_scope = "same_shade"
+        if page == "shades":
+            from shades import privacy
+            from shades.memory import store as memory_store
+            scopes = await privacy.scopes(bot, user_id)
+            memory_scope = await memory_store.get_scope(bot, user_id)  # None = unreadable
+        return cls(bot, user_id, locale, user_data, page=page, guild_id=guild_id,
+                   shades_scopes=scopes, note=note, memory_scope=memory_scope)
 
     def _build_view(self):
         # Clear existing items
@@ -330,6 +355,8 @@ class PreferencesView(BaseView):
         # Build appropriate page based on current_page
         if self.current_page == "timezone":
             self._build_timezone_page()
+        elif self.current_page in ("shades", "shades_erase"):
+            self._build_shades_page()
         else:
             self._build_home_page()
 
@@ -378,6 +405,15 @@ class PreferencesView(BaseView):
             current=user_preferences.get_language_override(self.user_id)))
         container.add_item(lang_row)
 
+        # Shades (PLAN §9.7): stop being read, erase my data — while Shades runs.
+        from utils import shades_privacy_views as shades_views
+        if shades_views.section_visible():
+            container.add_item(Separator(spacing=SeparatorSpacing.small))
+            container.add_item(TextDisplay(t("commands.preferences.shades.home", locale=self.locale)))
+            shades_row = discord.ui.ActionRow()
+            shades_row.add_item(PreferencesManageButton("shades", owner, locale=self.locale))
+            container.add_item(shades_row)
+
         # Footer
         container.add_item(TextDisplay(t("commands.preferences.footer", locale=self.locale)))
 
@@ -406,11 +442,31 @@ class PreferencesView(BaseView):
 
         self.add_item(container)
 
+    def _build_shades_page(self):
+        from utils import shades_privacy_views as shades_views
+
+        container = Container(accent_colour=COLORS["primary"])
+        owner = self.user_id or 0
+        if self.current_page == "shades_erase":
+            shades_views.add_erase_confirmation(container, owner_id=owner, locale=self.locale)
+        else:
+            shades_views.add_shades_page(container, owner_id=owner, guild_id=self.guild_id,
+                                         locale=self.locale, scopes=self.shades_scopes,
+                                         note=self.note, memory_scope=self.memory_scope)
+            container.add_item(Separator(spacing=SeparatorSpacing.small))
+            back_row = discord.ui.ActionRow()
+            back_row.add_item(PreferencesManageButton("back", owner, locale=self.locale))
+            container.add_item(back_row)
+        self.add_item(container)
+
     @classmethod
     def register_persistent(cls, bot) -> None:
         """Auth model: owner only — owner_id is encoded in each item's
         custom_id and compared to interaction.user.id on click."""
-        bot.add_dynamic_items(PreferencesManageButton, TimezoneSelect, ThemeSelect, LanguageSelect)
+        from utils.shades_privacy_views import DYNAMIC_ITEMS
+
+        bot.add_dynamic_items(PreferencesManageButton, TimezoneSelect, ThemeSelect, LanguageSelect,
+                              *DYNAMIC_ITEMS)
 
 
 class Preferences(commands.Cog):

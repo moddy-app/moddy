@@ -1,0 +1,50 @@
+{
+  "description": "invalid tool arguments",
+  "request": {
+    "role": "turn",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a test assistant."
+      },
+      {
+        "role": "user",
+        "content": "Weather?"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Weather for a city",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "text": "",
+    "finish_reason": "tool_calls",
+    "tool_calls": [
+      {
+        "id": "call_x",
+        "name": "get_weather",
+        "arguments": {},
+        "invalid": true
+      }
+    ],
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 10,
+      "cached_input_tokens": 0
+    }
+  }
+}

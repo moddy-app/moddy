@@ -1,6 +1,6 @@
 # Advanced Server Logs
 
-> Records **163 events across 18 categories** into the server's own log
+> Records **171 events across 19 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
 > Read this before touching `serverlogs/`, `modules/logs.py`,
@@ -111,7 +111,7 @@ await service.submit(member.guild, entry)
 
 `open()` returns `None` immediately when the server does not log the event.
 On a server that logs nothing, every listener costs one dict lookup — that
-is what makes 163 events affordable.
+is what makes 171 events affordable.
 
 **Every value goes through a formatter** (`fmt_user`, `fmt_channel`,
 `fmt_role`, `fmt_time`, `fmt_duration`, `fmt_bool`, `fmt_number`,
@@ -174,7 +174,7 @@ An event's icon is resolved in two steps (`registry.event_emoji`):
    ban looks like a ban in `server` and in `moderation`);
 2. failing that, its category's `log_icon`.
 
-All 163 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
+All 171 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
 there for a future event, not as the normal case (a test asserts both).
 
 **Prefer the official log icons.** The set's `create*` / `update*` / `remove*`
@@ -208,6 +208,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 | `polls` | Polls | 5 |
 | `webhooks` | Webhooks | 5 |
 | `applications` | Applications | 3 |
+| `shades` | Shades | 9 — `member_blocked`, `member_unblocked`: a member blocked from / given back Moddy (the shade) by `/shades block\|unblock` or the `/config` lift button. Emitted by `serverlogs/listeners/shades.py::log_block_event` (not a gateway event); moderation palette. `action_run` (P1-08): a write action a shade **really** did for a member (action id, shade, requester, channel, what was done), emitted by `serverlogs/listeners/shades.py::log_action_run` from `actions/runner.py`; update palette, icon `bot`. P2-01: `action_confirmed` (the requester confirmed a pending action), `approval_requested` (a shade asked someone with the rights: action, requester, missing permissions, channel), `approval_granted` / `approval_denied` (who approved or refused, field `approver`), emitted by `serverlogs/listeners/shades.py::log_approval_event` from `actions/runner.py` and `shades/delegation.py`; update palette. P2-03: `module_configured` (a module a shade configured or paused: module, shade, requester, channel and the detailed change lines), emitted by `serverlogs/listeners/shades.py::log_module_configured` from `services/module_config_actions.py`; update palette, icon `bot`. P2-04: `action_run`, `action_confirmed` and `approval_granted` of a reversible action add a `run` line and the persistent **Undo** button (`moddy:shades:undo:<run_id>`, `utils/shades_views.UndoButton`, carried by a plain `ui.View` since the log is an embed; `LogEntry.view_factory`, and the dispatcher sends an entry with a view on its own, never batched); `action_undone` (a run reversed: action, run, who undid it, channel, result, what could not come back), emitted by `serverlogs/listeners/shades.py::log_action_undone` from `actions/undo.py`; update palette, icon `bot`. P2-11: adding / changing / removing a trigger (`triggers.*`, `wake_words.*`) is an `action_run` with its Undo button (inverse `triggers.restore`); a canned reply sent by a trigger is not logged |
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:
@@ -410,6 +411,22 @@ is not enough, and the reader is always told the log was shortened
 (`modules.logs.values.size_limit`).
 
 ---
+
+## Shades listening point (P2-13)
+
+The shades can be woken up by a log event (PLAN §4.2 ter): "when someone
+boosts, thank them". There is **no second set of listeners**: `LogService.open`
+is the one tap. Its first lines look at `bot.shades_event_index`
+(`{guild_id: frozenset(bare event names)}`, built by
+`services/shades_events.py`); a server without a subscription to that event
+costs one dict lookup and nothing is imported. When it matches, the tap takes a
+plain snapshot of `subject` / `actor` / `channel` and the optional
+`about=` dict (only for this tap: the added roles of `user_roles_add`, the
+question of a poll), then works in the background — **whether or not the
+server logs that event**. The log itself is unchanged.
+
+P2-13 also added the event **`users.user_boost`** (a member started boosting:
+`premium_since` appeared in `on_member_update`), icon `boostlevelonly`.
 
 ## Audit-log correlation — "who did this"
 

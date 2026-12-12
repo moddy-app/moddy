@@ -347,6 +347,18 @@ async def _deferred_error(interaction: discord.Interaction, text: str,
     await interaction.followup.send(view=card, ephemeral=True)
 
 
+def _action_error(result, interaction) -> ModdyError:
+    """The expected error a refused / failed reminder action raises (as before P2-02)."""
+    from actions.adapters.slash import reason_text
+
+    text = reason_text(result, i18n.get_user_locale(interaction))
+    if result.reason_code in ("invalid_time", "past_time"):
+        return InvalidInput(description=text)
+    if result.reason_code == "not_found":
+        return NotFound(description=text)
+    return ModdyError(description=text, severity="warning")
+
+
 class ReminderAddModal(BaseModal):
     """Modal for adding a new reminder"""
 
@@ -381,37 +393,18 @@ class ReminderAddModal(BaseModal):
 
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)  # DB work below
-        message = self.message_input.value
-        time_str = self.time_input.value
+        from actions.adapters.slash import run_interaction
 
-        # Get user timezone (auto-detected or from preferences)
-        user_tz = await get_user_timezone(self.bot, interaction.user.id, str(interaction.locale))
-        remind_at = parse_time_string(time_str, user_tz)
-
-        if not remind_at:
-            raise InvalidInput(description=t("commands.reminder.errors.invalid_time", interaction))
-
-        if remind_at <= datetime.now(ZoneInfo('UTC')):
-            raise InvalidInput(description=t("commands.reminder.errors.past_time", interaction))
-
-        # Check max reminders
-        existing = await self.bot.db.get_user_reminders(interaction.user.id)
-        if len(existing) >= 50:
-            raise ModdyError(description=t("commands.reminder.errors.max_reminders", interaction), severity="warning")
-
-        # Create reminder
-        reminder_id = await self.bot.db.create_reminder(
-            user_id=interaction.user.id,
-            message=message,
-            remind_at=remind_at,
-            guild_id=self.guild_id,
-            channel_id=self.channel_id,
-            send_in_channel=self.channel_id is not None
-        )
+        # One path for every surface (P2-02): services/reminder_actions.py.
+        result = await run_interaction(
+            interaction, "reminders.create", message=self.message_input.value,
+            time=self.time_input.value, send_here=self.channel_id is not None)
+        if not result.ok:
+            raise _action_error(result, interaction)
 
         # Simple confirmation message
         await interaction.followup.send(
-            t("commands.reminder.success.created", interaction, id=reminder_id),
+            t("commands.reminder.success.created", interaction, id=result.done["reminder_id"]),
             ephemeral=True
         )
 
@@ -558,7 +551,11 @@ class ReminderSelectForDelete(ui.Select):
     async def callback(self, interaction: discord.Interaction):
         reminder_id = int(self.values[0])
         await interaction.response.defer(ephemeral=True)  # ack before the DB write
-        await self.bot.db.delete_reminder(reminder_id, interaction.user.id)
+        from actions.adapters.slash import run_interaction
+
+        result = await run_interaction(interaction, "reminders.delete", reminder_id=reminder_id)
+        if not result.ok:
+            raise _action_error(result, interaction)
 
         # Simple confirmation message
         await interaction.followup.send(
@@ -1013,48 +1010,20 @@ class Reminder(commands.Cog):
         # Ack now: the timezone + reminder-count lookups hit the database.
         await interaction.response.defer(ephemeral=ephemeral)
 
-        # Get user timezone (auto-detected or from preferences)
-        user_tz = await get_user_timezone(self.bot, interaction.user.id, str(interaction.locale))
+        # One path for every surface (P2-02): services/reminder_actions.py
+        # (timezone, parsing, the 50-reminder cap, the insert).
+        from actions.adapters.slash import reason_text, run_interaction
 
-        # Channel info for "send here" option
-        channel_id = interaction.channel_id if send_here else None
-        guild_id = interaction.guild_id if send_here else None
-
-        remind_at = parse_time_string(time, user_tz)
-
-        if not remind_at:
+        result = await run_interaction(interaction, "reminders.create", message=message,
+                                       time=time, send_here=bool(send_here))
+        if not result.ok:
             await _deferred_error(
-                interaction, t("commands.reminder.errors.invalid_time", interaction),
-                ephemeral)
+                interaction, reason_text(result, i18n.get_user_locale(interaction)), ephemeral)
             return
-
-        if remind_at <= datetime.now(ZoneInfo('UTC')):
-            await _deferred_error(
-                interaction, t("commands.reminder.errors.past_time", interaction),
-                ephemeral)
-            return
-
-        # Check max reminders
-        existing = await self.bot.db.get_user_reminders(interaction.user.id)
-        if len(existing) >= 50:
-            await _deferred_error(
-                interaction, t("commands.reminder.errors.max_reminders", interaction),
-                ephemeral)
-            return
-
-        # Create reminder
-        reminder_id = await self.bot.db.create_reminder(
-            user_id=interaction.user.id,
-            message=message,
-            remind_at=remind_at,
-            guild_id=guild_id,
-            channel_id=channel_id,
-            send_in_channel=send_here
-        )
 
         # Simple confirmation message
         await interaction.followup.send(
-            t("commands.reminder.success.created", interaction, id=reminder_id),
+            t("commands.reminder.success.created", interaction, id=result.done["reminder_id"]),
             ephemeral=ephemeral
         )
 
@@ -1084,8 +1053,15 @@ class Reminder(commands.Cog):
         # Get user timezone (auto-detected or from preferences)
         user_tz = await get_user_timezone(self.bot, interaction.user.id, str(interaction.locale))
 
-        # Get user's reminders
-        reminders = await self.bot.db.get_user_reminders(interaction.user.id)
+        # Get user's reminders (through the runner, P2-02)
+        from actions.adapters.slash import reason_text, run_interaction
+
+        result = await run_interaction(interaction, "reminders.list")
+        if not result.ok:
+            await _deferred_error(
+                interaction, reason_text(result, i18n.get_user_locale(interaction)), ephemeral)
+            return
+        reminders = result.native
 
         # Create management view
         view = RemindersManageView(

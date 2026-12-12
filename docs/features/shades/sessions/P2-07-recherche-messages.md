@@ -6,8 +6,9 @@
 > et P1-08.
 >
 > Modèle : **Sonnet** (voir [`../README.md`](../README.md) §3, « Modèle et
-> sous-agents »). En cas de blocage sérieux, s'arrêter et le signaler :
-> la session sera reprise sur Opus.
+> sous-agents »). Suivre le **déroulé imposé** (§3 b) et lire la section
+> « 10. Précisions » en fin de fichier si elle existe. En cas de blocage
+> sérieux, s'arrêter et le signaler : la session sera reprise sur Opus.
 
 ## 1. Objectif
 
@@ -78,3 +79,26 @@ l'endpoint) ; compte rendu + tableau.
 ## 9. Passation
 
 Limites de débit constatées ; coût ; utilité réelle sur les serveurs de test.
+
+## 10. Précisions (ajoutées par P2-06)
+
+- **Ce qui existe** (`shades/memory/`, PLAN §9 « Implémenté en P2-06 »,
+  compte rendu `docs/sessions/2026-12-10_shades-P2-06-memoire-structuree.md`) :
+  table `shade_memories` (colonnes de §9.2), `shade_memory_scopes`, actions
+  `memory.remember` / `forget` (LOW) et `memory.list` (READ), rappel borné
+  dans la part `memory_tokens` du contexte (`store.recall`), effacement branché
+  sur `privacy.erase_my_data` (`register_eraser("memory")`).
+- **Résultats de recherche → notes** : ne rien écrire automatiquement. Si la
+  shade propose de retenir un fait trouvé, elle appelle `memory.remember`
+  avec `level="guild"` (le demandeur doit avoir Gérer le serveur) ; la valeur
+  viendra d'un message **d'un autre** : l'origine du paramètre
+  (`ctx.origin`) dira `other` et l'action refusera (`foreign_param`).
+  Il faudra donc soit une confirmation explicite du demandeur qui reprend le
+  fait dans ses mots, soit une exception documentée pour les résultats de
+  recherche (à décider, au plus restrictif).
+- **Salons** : un résultat venant d'un salon aveugle, confidentiel ou non
+  public ne doit jamais devenir une note de serveur (`store.write` refuse
+  déjà les salons aveugles ; vérifier l'origine du résultat, pas seulement le
+  salon de la demande).
+- La recherche peut s'appuyer sur `retrieve.cosine` et le cache d'embeddings
+  `store.embed` (Redis `shades:mem:emb:*`, 1 h) plutôt que d'en recréer un.

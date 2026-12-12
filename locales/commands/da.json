@@ -666,6 +666,42 @@
     "about": {
       "name": "om",
       "description": "Om denne bot"
+    },
+    "shades": {
+      "name": "shades",
+      "description": "Moddy her: hvem den svarer, hvad den husker om dig"
+    },
+    "shades block": {
+      "name": "bloker",
+      "description": "Moddy holder op med at svare et medlem her",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet Moddy skal holde op med at svare"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe, f.eks. 2h, 3d (tom = indtil ophævelse)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Hvorfor (vises i serverloggene)"
+        }
+      }
+    },
+    "shades unblock": {
+      "name": "fjern-blokering",
+      "description": "Moddy må svare et medlem her igen",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet Moddy må svare igen"
+        }
+      }
+    },
+    "shades memory": {
+      "name": "hukommelse",
+      "description": "Se, slet eller eksportér, hvad Moddy husker om dig"
     }
   },
   "choices": {
