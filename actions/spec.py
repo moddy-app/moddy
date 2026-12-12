@@ -208,6 +208,9 @@ class ActionContext:
     #: The message the requester replied to, if any: the only other text the
     #: isolated judge may read (PLAN §7.3, P2-01).
     reply_text: Optional[str] = None
+    #: Author of that replied-to message: replying to someone designates them
+    #: without a doubt (``runner.ambiguous_target``).
+    reply_author_id: Optional[int] = None
     #: The server's confirmation / judge / delegation settings
     #: (:class:`actions.policy.PolicySettings`); None = the defaults.
     policy: Any = None

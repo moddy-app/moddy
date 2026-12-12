@@ -146,7 +146,7 @@ def test_loaded_tools_are_offered_from_the_next_step():
 
     # Before the load, a tool that was not offered is refused without running.
     early = asyncio.run(handle([ToolCall(id="0", name="reminders__list", arguments={})]))
-    assert '"unknown_action"' in early[0].content
+    assert '"not_loaded"' in early[0].content
 
     asyncio.run(handle([ToolCall(id="1", name="tools__load",
                                  arguments={"names": ["reminders__list"]})]))
@@ -156,7 +156,7 @@ def test_loaded_tools_are_offered_from_the_next_step():
     assert "reminders.list" in state.offered and state.found == 1
 
     later = asyncio.run(handle([ToolCall(id="2", name="reminders__list", arguments={})]))
-    assert '"unknown_action"' not in later[0].content
+    assert '"not_loaded"' not in later[0].content
 
 
 def test_the_private_turn_never_gets_a_write_from_a_load():

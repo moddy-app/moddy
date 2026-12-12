@@ -8186,6 +8186,7 @@
   },
   "actions": {
     "reasons": {
+      "not_loaded": "This tool is not loaded for this turn: load it first with tools__load.",
       "unknown_action": "This action does not exist.",
       "module_inactive": "The module {module} is not active on this server.",
       "invalid_params": "Some parameters are invalid.",
@@ -8195,6 +8196,7 @@
       "bot_perms": "Moddy is missing permissions: {permissions}.",
       "read_only": "Nothing can be changed in this turn (read-only).",
       "initiative": "Nothing can be changed without a request from a member.",
+      "target_ambiguous": "Several members are called \"{name}\": nothing was done. Ask the requester to make the request again mentioning the member (@) or with their username.",
       "target_unknown": "The target ({param}) could not be found.",
       "target_owner": "The server owner cannot be targeted.",
       "target_bot": "Moddy cannot target itself.",
@@ -8207,7 +8209,7 @@
       "discord_forbidden": "Discord refused: Moddy is not allowed to do this.",
       "discord_not_found": "Discord could not find what this action targets.",
       "discord_error": "Discord returned an error; nothing was done.",
-      "internal": "Something went wrong; nothing was done.",
+      "internal": "A bug in Moddy stopped this action; nothing was done.",
       "too_many_calls": "Too many actions at once.",
       "message_missing": "There is no message to react to.",
       "emoji_invalid": "This emoji cannot be used here (a standard emoji or one of this server).",

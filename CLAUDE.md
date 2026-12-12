@@ -375,7 +375,7 @@ moddy/
 │   │                          #   judge threshold, delegation rules (ActionSpec.delegable), sensitive rate limit (5 / 10 min, Redis)
 │   ├── judge.py               #   Isolated judge (role `judge`): requester's words + action only, fail-closed;
 │   │                          #   judge_approval for plain-text approvals
-│   ├── runner.py              #   run(): validate → Guard → policy → simulation → judge → confirmation /
+│   ├── runner.py              #   run(): validate → Guard (+ homonyms for a shade) → policy → simulation → judge → confirmation /
 │   │                          #   approval request (pending action_runs row) → handler → audit + log;
 │   │                          #   resume() / decline() for the cards (state re-read, params_hash, Guard again)
 │   ├── builtin.py             #   server.info, modules.status (READ)

@@ -39,6 +39,8 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -319,6 +321,86 @@ async def warm_targets(spec: ActionSpec, ctx: ActionContext, params) -> None:
                 add(member)
 
 
+#: How long the gateway member search may take when looking for homonyms.
+HOMONYM_TIMEOUT_S = 3.0
+HOMONYM_SHOWN = 5
+
+
+def _fold(text: Optional[str]) -> str:
+    return (text or "").strip().casefold()
+
+
+def _designated(ctx: ActionContext, member) -> bool:
+    """Did the requester point at this member without a doubt: a mention, the
+    id, the username (unique on Discord), or a reply to their message?"""
+    if ctx.reply_author_id is not None and ctx.reply_author_id == member.id:
+        return True
+    text = ctx.request_text or ""
+    if str(member.id) in text:                      # <@id>, <@!id> or the bare id
+        return True
+    username = _fold(getattr(member, "name", None))
+    return bool(username) and re.search(
+        rf"(?<![\w.]){re.escape(username)}(?![\w.])", _fold(text)) is not None
+
+
+def _same_name(other, name: str) -> bool:
+    return name in (_fold(getattr(other, "display_name", None)), _fold(getattr(other, "name", None)),
+                    _fold(getattr(other, "nick", None)), _fold(getattr(other, "global_name", None)))
+
+
+async def _homonyms(guild, member) -> list:
+    """Other members called like ``member`` (display name, nickname, global
+    name or username, case ignored): the cache, then Discord's member search."""
+    name = _fold(getattr(member, "display_name", None) or getattr(member, "name", None))
+    if not name:
+        return []
+    cached = getattr(guild, "members", None) or ()
+    if isinstance(cached, dict):
+        cached = cached.values()
+    found = {m.id: m for m in cached if m.id != member.id and _same_name(m, name)}
+    query = getattr(guild, "query_members", None)
+    if callable(query):
+        try:
+            matches = await asyncio.wait_for(
+                query(query=getattr(member, "display_name", None) or member.name, limit=10,
+                      cache=False), timeout=HOMONYM_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001 - the cache alone decides then
+            logger.info("homonym search failed in %s: %s", getattr(guild, "id", "?"), exc)
+            matches = []
+        for other in matches or ():
+            if other.id != member.id and _same_name(other, name):
+                found.setdefault(other.id, other)
+    return list(found.values())
+
+
+def _who(member) -> dict:
+    return {"id": member.id, "display_name": getattr(member, "display_name", None) or member.name,
+            "username": getattr(member, "name", None)}
+
+
+async def ambiguous_target(spec: ActionSpec, ctx: ActionContext, params) -> Optional[ActionResult]:
+    """A shade names members by what the requester typed: when another member
+    goes by the same name and the requester did not point at one of them
+    without a doubt, nothing runs (``target_ambiguous``) and the shade asks."""
+    if ctx.actor.surface != "shade" or params is None or ctx.guild is None:
+        return None
+    for name in spec.targets:
+        for value in guard._values(params, name):
+            target_id = guard._as_id(value)
+            getter = getattr(ctx.guild, "get_member", None)
+            member = getter(target_id) if target_id is not None and callable(getter) else None
+            if member is None or member.id == ctx.actor.id or _designated(ctx, member):
+                continue
+            others = await _homonyms(ctx.guild, member)
+            if others:
+                refusal = ActionResult.refused(
+                    "target_ambiguous", param=name,
+                    name=getattr(member, "display_name", None) or member.name)
+                refusal.data = {"same_name": [_who(m) for m in [member, *others][:HOMONYM_SHOWN]]}
+                return refusal
+    return None
+
+
 async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
     if guard.module_state(ctx, spec.module) is None:
         return ActionResult.refused("module_inactive", module=spec.module or ""), None, None
@@ -362,6 +444,9 @@ async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
             return refusal, params, None
     await warm_targets(spec, ctx, params)
     refusal = guard.check_targets(spec, ctx, params, skip_member_hierarchy=delegated)
+    if refusal is not None:
+        return refusal, params, None
+    refusal = await ambiguous_target(spec, ctx, params)
     if refusal is not None:
         return refusal, params, None
     refusal = policy.decide(spec, ctx)
@@ -424,20 +509,54 @@ async def _execute(spec: ActionSpec, ctx: ActionContext, params) -> ActionResult
     try:
         result = await asyncio.wait_for(spec.handler(ctx, params), timeout=spec.timeout_s)
     except asyncio.TimeoutError:
-        return ActionResult.failed("timeout")
-    except discord.Forbidden:
-        return ActionResult.failed("discord_forbidden")
-    except discord.NotFound:
-        return ActionResult.failed("discord_not_found")
-    except discord.HTTPException:
-        return ActionResult.failed("discord_error")
-    except Exception:  # noqa: BLE001
+        return _with_error(ActionResult.failed("timeout"),
+                           {"source": "moddy", "stopped_after_s": spec.timeout_s})
+    except discord.HTTPException as exc:
+        code = ("discord_forbidden" if isinstance(exc, discord.Forbidden)
+                else "discord_not_found" if isinstance(exc, discord.NotFound)
+                else "discord_error")
+        return _with_error(ActionResult.failed(code), discord_error(exc))
+    except Exception as exc:  # noqa: BLE001
         logger.exception("Action %s failed", spec.id)
-        return ActionResult.failed("internal")
+        return _with_error(ActionResult.failed("internal"), moddy_bug(exc))
     if not isinstance(result, ActionResult):
         logger.warning("Action %s returned %r, not an ActionResult", spec.id, type(result))
-        return ActionResult.failed("internal")
+        return _with_error(ActionResult.failed("internal"),
+                           {"source": "moddy_bug", "type": "bad_result"})
     return result
+
+
+#: The repository root: a bug's location is given relative to it.
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _with_error(result: ActionResult, error: Dict[str, Any]) -> ActionResult:
+    result.data = {**(result.data or {}), "error": error}
+    return result
+
+
+def discord_error(exc: "discord.HTTPException") -> Dict[str, Any]:
+    """Exactly what Discord answered: HTTP status, its error code and message
+    (e.g. 403 / 50013 / "Missing Permissions"), so the shade can say it."""
+    text = str(getattr(exc, "text", "") or "").strip()
+    return {"source": "discord", "http_status": getattr(exc, "status", None),
+            "discord_code": getattr(exc, "code", None) or None,
+            "discord_message": text[:200] or None}
+
+
+def moddy_bug(exc: BaseException) -> Dict[str, Any]:
+    """A crash in Moddy's own code: the exception type and where it happened,
+    never its message (it may hold internal data, RL-05)."""
+    where = None
+    tb = exc.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    if tb is not None:
+        path = os.path.abspath(tb.tb_frame.f_code.co_filename)
+        short = (os.path.relpath(path, _ROOT) if path.startswith(_ROOT + os.sep)
+                 else os.path.basename(path))
+        where = f"{short}:{tb.tb_lineno}"
+    return {"source": "moddy_bug", "type": type(exc).__name__, "where": where}
 
 
 # --------------------------------------------------------------------------- #

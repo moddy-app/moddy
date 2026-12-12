@@ -8100,6 +8100,7 @@
   },
   "actions": {
     "reasons": {
+      "not_loaded": "Esta herramienta no está cargada en este turno: cárgala primero con tools__load.",
       "unknown_action": "Esta acción no existe.",
       "module_inactive": "El módulo {module} no está activo en este servidor.",
       "invalid_params": "Algunos parámetros no son válidos.",
@@ -8109,6 +8110,7 @@
       "bot_perms": "A Moddy le faltan permisos: {permissions}.",
       "read_only": "No se puede cambiar nada en este turno (solo lectura).",
       "initiative": "No se puede cambiar nada sin la petición de un miembro.",
+      "target_ambiguous": "Varios miembros se llaman «{name}»: no se hizo nada. Pide repetir la solicitud mencionando al miembro (@) o con su nombre de usuario.",
       "target_unknown": "No se encontró el objetivo ({param}).",
       "target_owner": "No se puede apuntar al propietario del servidor.",
       "target_bot": "Moddy no puede apuntarse a sí mismo.",
@@ -8121,7 +8123,7 @@
       "discord_forbidden": "Discord lo rechazó: Moddy no tiene permiso para hacerlo.",
       "discord_not_found": "Discord no encontró lo que esta acción busca.",
       "discord_error": "Discord devolvió un error; no se hizo nada.",
-      "internal": "Algo salió mal; no se hizo nada.",
+      "internal": "Un error de Moddy detuvo esta acción; no se hizo nada.",
       "too_many_calls": "Demasiadas acciones a la vez.",
       "message_missing": "No hay ningún mensaje al que reaccionar.",
       "emoji_invalid": "Este emoji no se puede usar aquí (un emoji estándar o uno de este servidor).",
