@@ -618,3 +618,29 @@ async def test_a_ping_is_checked_for_whoever_runs_it(world):
 
 async def test_announce_has_no_undo(world):
     assert registry.get("messages.announce").undo is None
+
+
+async def test_a_member_missing_from_the_cache_is_fetched_not_refused(world):
+    """No startup chunk: a real member Moddy has not seen since its restart is
+    fetched once (cached for the Guard and the handler), not ``target_unknown``."""
+    guild = world.guild
+    absent = guild.members.pop(MEMBER)
+    fetched = []
+
+    async def fetch_member(member_id):
+        fetched.append(member_id)
+        if member_id == MEMBER:
+            return absent
+        raise discord.NotFound(SimpleNamespace(status=404, reason="Unknown Member"),
+                               "Unknown Member")
+
+    guild.fetch_member = fetch_member
+    guild._add_member = lambda member: guild.members.__setitem__(member.id, member)
+    owner = ctx_for(world.bot, guild, OWNER)
+    result = await run("roles.assign", owner, {"member_id": MEMBER, "role_id": ROLE_LOW})
+    assert result.ok, result.reason_code
+    assert fetched == [MEMBER] and guild.get_member(MEMBER) is absent
+    assert any(r.id == ROLE_LOW for r in absent.roles)
+    # Someone who is not a member stays refused, after one lookup.
+    gone = await run("roles.assign", owner, {"member_id": 424242, "role_id": ROLE_LOW})
+    assert gone.reason_code == "target_unknown" and fetched == [MEMBER, 424242]

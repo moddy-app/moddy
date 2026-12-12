@@ -159,7 +159,11 @@ call it by name, mention it or reply to it, and it answers like a member would
   its author is marked for 30 min (`shades:suspect:<guild>:<user>`, Redis):
   their requests are read-only and the shade is told why and until when, so it
   explains it. A Components V2 notice (`shades.suspect_notice.*`, server
-  language) answers the flagged message once per mark. Before this, one such
+  language) answers the flagged message once per mark. A flagged message
+  counts once (`shades:suspect:msg:<guild>:<message>`, 24 h): the ring buffer
+  keeps it for hours and later turns re-read it, without re-marking its author
+  or re-posting the notice; a new attempt while marked extends the mark
+  silently. Before this, one such
   message anywhere in the last 50 made every turn of the channel read-only,
   silently. The rights line of the prompt also says the tools are what counts,
   not the shade's earlier refusals.

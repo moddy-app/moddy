@@ -283,6 +283,42 @@ async def run(action_id: str, ctx: ActionContext, raw_params: Optional[dict] = N
     return result
 
 
+async def warm_targets(spec: ActionSpec, ctx: ActionContext, params) -> None:
+    """Put every target member in the guild's member cache before the Guard.
+
+    Moddy does not chunk members at startup (``config.CHUNK_GUILDS_AT_STARTUP``):
+    ``guild.get_member()`` only knows members it has seen since the last
+    restart. The Guard (pure, synchronous) and the handlers resolve targets
+    from that cache, so a real member it had not seen yet was refused as
+    ``target_unknown``. One REST call per uncached target; a member found is
+    kept in the cache, so the Guard and the handler see the same object.
+    Anything that fails leaves the cache as it was: the Guard then refuses.
+    """
+    guild = ctx.guild
+    fetch = getattr(guild, "fetch_member", None)
+    add = getattr(guild, "_add_member", None)
+    if params is None or not callable(fetch) or not callable(add):
+        return
+    for name in spec.targets:
+        for value in guard._values(params, name):
+            target_id = guard._as_id(value)
+            if target_id is None or guard._resolve(guild, target_id) is not None:
+                continue
+            if target_id in (getattr(guild, "owner_id", None),
+                             getattr(getattr(guild, "me", None), "id", None)):
+                continue
+            try:
+                member = await fetch(target_id)
+            except discord.NotFound:
+                continue        # not a member (or a role / channel id)
+            except Exception as exc:  # noqa: BLE001 - the Guard refuses instead
+                logger.info("target fetch failed for %s in %s: %s", target_id,
+                            getattr(guild, "id", "?"), exc)
+                continue
+            if member is not None:
+                add(member)
+
+
 async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
     if guard.module_state(ctx, spec.module) is None:
         return ActionResult.refused("module_inactive", module=spec.module or ""), None, None
@@ -324,6 +360,7 @@ async def _run(spec: ActionSpec, ctx: ActionContext, raw: dict):
             refusal = ActionResult.refused("foreign_param", param=foreign[0])
             refusal.manipulation = True
             return refusal, params, None
+    await warm_targets(spec, ctx, params)
     refusal = guard.check_targets(spec, ctx, params, skip_member_hierarchy=delegated)
     if refusal is not None:
         return refusal, params, None
@@ -504,6 +541,7 @@ async def _resume(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
         await _claim_and_close(ctx.bot, row, kind, "failed", "request_changed")
         return Resolution(ActionResult.refused("request_changed"), row, closed=True)
     ctx = _resumed_ctx(ctx, row, kind)
+    await warm_targets(spec, ctx, params)
     if self_approval:
         # Someone who may run it directly needs no approver role.
         if guard.check(spec, ctx, params) is not None:
@@ -565,6 +603,7 @@ async def decline(run_id: int, ctx: ActionContext, *, kind: str) -> Resolution:
                 params = spec.params.model_validate(row.get("params") or {})
             except ValidationError:
                 params = None
+            await warm_targets(spec, ctx, params)
             refusal = (guard.check_static(spec, ctx) if params is None
                        else guard.check(spec, ctx, params))
             if refusal is not None or not policy.approver_allowed(ctx.actor.member, ctx):

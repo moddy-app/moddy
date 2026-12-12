@@ -1,0 +1,49 @@
+# 2026-12-12 — Shades: repeated injection notice, member "not found"
+
+## What happened (on the test server, turn `4062b76115f9`)
+
+1. Jules asked Moddy to assign a role. Kymra had sent prompt injections ~40 min
+   earlier and nothing since, yet the "Message set aside" card was posted
+   again (under one of Kymra's old messages) and Kymra was read-only for
+   another 30 minutes.
+2. "Attribue le à kymra alors": `roles.assign` was refused `target_unknown`
+   ("Kymra est introuvable comme membre du serveur") although Kymra is a member.
+
+## Causes
+
+- **Notice.** Every turn re-reads the channel's ring buffer (50 messages, 6 h)
+  and drops the flagged messages again, calling `suspicion.mark` for each.
+  `mark` only skipped the message the mark was set on: a turn holding several
+  flagged messages from the same author restarted the mark with a new
+  `since` (so a new notice key) on every other one, and once the 30-min mark
+  had ended, the old messages marked their author again.
+- **Member.** `CHUNK_GUILDS_AT_STARTUP` is off: `guild.get_member()` only knows
+  members Moddy has seen since its restart. The Guard (`_resolve`) and the
+  handlers (`_member_role`…) read only that cache.
+
+## What was done
+
+- `shades/suspicion.py`: a flagged message counts once
+  (`shades:suspect:msg:<guild>:<message>`, `SET NX`, 24 h > ring TTL). Already
+  counted → nothing changes. A new attempt while marked extends the mark but
+  keeps its `since` and returns `new: False`: one notice per mark.
+- `actions/runner.py`: `warm_targets()` fetches every `targets` member missing
+  from the cache (one REST call each, `NotFound` ignored) and adds it with
+  `guild._add_member`, before the Guard in `_run`, `resume` and `decline`.
+  Guard and handlers then see the same member.
+- Tests: `tests/shades/test_suspicion.py` (message counted once, silent
+  restart, no second notice end to end), `tests/actions/test_server_actions.py`
+  (uncached member fetched, non-member still refused). The three new unit
+  tests fail on the old code.
+- Docs: `docs/features/SHADES.md`, `docs/guides/ACTIONS.md`.
+
+## Notes / follow-ups
+
+- The notice shows the end time of the first mark; when a new attempt extends
+  the mark, the card is not updated (no re-post, on purpose).
+- `/dev shades reset` does not clear the `shades:suspect:msg:*` keys on
+  purpose: otherwise the old messages would mark their author again.
+- `tests/shades/test_ram_budget.py` fails in this container (import 16.6 MiB
+  > 16 MiB) with or without this change.
+- The shade guessed "elle a peut-être quitté le serveur"; with the member
+  fetched, that refusal now only happens for a real non-member.
