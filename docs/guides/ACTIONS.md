@@ -117,7 +117,10 @@ await run_from_interaction(interaction, "tickets.open", reason=reason)   # slash
    For a shade write that can post a card, this becomes a **confirmation**
    reason; otherwise a `foreign_param` refusal with `manipulation=True`;
 5. `guard.check_targets` (hierarchy; skipped for the requester when the
-   request is delegated: the approver passes it later);
+   request is delegated: the approver passes it later). Before it,
+   `runner.warm_targets` fetches every target member missing from the cache
+   (no startup chunk: Moddy only caches members it has seen) and keeps it
+   there, so a real member is never refused as `target_unknown`;
 6. `policy.decide` (risk ceiling);
 7. **simulation**: a write in a module in `simulation` (or with
    `ctx.simulation`) is not run. It returns `status="simulated"` with
@@ -150,7 +153,8 @@ check gives a typed reason, translated under `actions.reasons.*`:
    stricter than Discord.
 4. `bot_perms`: the bot lacks a permission (same rule).
 5. Hierarchy of each `targets` parameter:
-   - targets are resolved by **id only**, never guessed (`target_unknown`);
+   - targets are resolved by **id only**, never guessed (`target_unknown`),
+     from the member cache the runner filled first (`runner.warm_targets`);
    - never the owner (`target_owner`), never the bot (`target_bot`), never
      oneself for `HIGH`+ (`target_self`);
    - the requester's highest role must be above the target, the owner excepted

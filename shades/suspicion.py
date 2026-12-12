@@ -10,6 +10,13 @@ A message scoring as an injection only costs its **author**:
 - a notice card answers the flagged message once per mark, so nothing
   happens silently.
 
+A flagged message counts **once**: the ring buffer keeps it for hours and
+every later turn in the channel re-reads (and re-drops) it, so it is
+remembered (``shades:suspect:msg:<guild>:<message>``, :data:`SEEN_TTL_S`)
+and never marks its author a second time, never posts a second notice. A new
+flagged message from a member who is already marked restarts the mark
+silently: one notice per mark, not one per attempt.
+
 Redis only (``shades:suspect:<guild>:<user>``, expiring). Redis down: no
 mark — the requester's own message is still checked on every turn
 (``safety.check_input``) and other members' flagged messages are still
@@ -27,6 +34,10 @@ logger = logging.getLogger("moddy.shades.suspicion")
 
 #: How long a member's requests stay read-only after a flagged message.
 SUSPECT_TTL_S = 30 * 60
+#: How long a flagged message is remembered as already counted. Longer than
+#: the ring buffer (``shades.perception.RING_TTL``, 6 h), so an old message
+#: still read in a later turn never marks its author again.
+SEEN_TTL_S = 24 * 3600
 REDIS_TIMEOUT = 0.5
 
 DROPPED_NOTE = ("Safety note from Moddy's code: some messages in this channel looked like "
@@ -37,6 +48,10 @@ DROPPED_NOTE = ("Safety note from Moddy's code: some messages in this channel lo
 
 def key(guild_id: int, user_id: int) -> str:
     return f"shades:suspect:{guild_id}:{user_id}"
+
+
+def seen_key(guild_id: int, message_id: int) -> str:
+    return f"shades:suspect:msg:{guild_id}:{message_id}"
 
 
 def notice_key(guild_id: int, user_id: int, since: float) -> str:
@@ -51,6 +66,21 @@ async def _call(coro):
     except Exception as exc:  # noqa: BLE001 - Redis down: no mark, never a crash
         logger.debug("suspicion redis call failed: %s", exc)
         return None
+
+
+async def _first_sighting(redis: Any, guild_id: int, message_id: int) -> Optional[bool]:
+    """True the first time this flagged message is counted, False after, None
+    when Redis failed (``SET NX`` answers None both for "exists" and errors)."""
+    import asyncio
+
+    try:
+        stored = await asyncio.wait_for(
+            redis.set(seen_key(guild_id, message_id), "1", ex=SEEN_TTL_S, nx=True),
+            timeout=REDIS_TIMEOUT)
+    except Exception as exc:  # noqa: BLE001 - Redis down: no mark, never a crash
+        logger.debug("suspicion redis call failed: %s", exc)
+        return None
+    return bool(stored)
 
 
 async def get(redis: Any, guild_id: int, user_id: Optional[int]) -> Optional[dict]:
@@ -72,26 +102,38 @@ async def get(redis: Any, guild_id: int, user_id: Optional[int]) -> Optional[dic
 async def mark(redis: Any, guild_id: int, user_id: int, *, channel_id: int,
                message_id: Optional[int], score: float, hits=(),
                now: Optional[float] = None) -> Optional[dict]:
-    """Mark ``user_id`` for :data:`SUSPECT_TTL_S` (a new flagged message restarts it).
+    """Mark ``user_id`` for :data:`SUSPECT_TTL_S`.
 
-    Returns the stored state, with ``"new": True`` when the member was not
-    marked yet or when this is a different message (a notice is due), or
-    None when Redis failed.
+    A message already counted (read again in a later turn) changes nothing.
+    A new flagged message restarts the mark: ``"new": True`` (a notice is
+    due) only when the member was not marked; an active mark is extended
+    with ``"new": False``. None when Redis failed or the message was already
+    counted while the member is no longer marked.
     """
     if redis is None or not user_id:
         return None
     now = time.time() if now is None else now
     previous = await get(redis, guild_id, user_id)
-    if previous and message_id and previous.get("message_id") == message_id:
-        return {**previous, "new": False}
+    if message_id:
+        if previous and previous.get("message_id") == message_id:
+            return {**previous, "new": False}
+        first = await _first_sighting(redis, guild_id, message_id)
+        if first is None:
+            return None
+        if not first:
+            return {**previous, "new": False} if previous else None
     state = {"since": now, "until": now + SUSPECT_TTL_S, "channel_id": channel_id,
              "message_id": message_id, "score": round(float(score), 2),
              "hits": sorted(set(hits))[:5]}
+    if previous:
+        # Same mark, restarted: its notice was already posted.
+        state["since"] = previous.get("since", now)
+        state["score"] = max(state["score"], float(previous.get("score") or 0))
     stored = await _call(redis.set(key(guild_id, user_id), json.dumps(state),
                                    ex=SUSPECT_TTL_S))
     if stored is None:
         return None
-    return {**state, "new": True}
+    return {**state, "new": previous is None}
 
 
 def requester_note(state: dict) -> str:
