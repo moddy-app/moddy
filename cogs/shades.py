@@ -226,12 +226,27 @@ class ShadesListener(commands.Cog):
             "author_name": getattr(author, "display_name", None), "outcome": outcome,
             # No excerpt: an ignored channel / an opted-out member is never read.
             "filtered": step, "at": time.time()})
-        from services.shades_service import shade_for
+        from services import shades_debug
+        from services.shades_service import VOICE_LOCALES, _language, shade_for
         from utils.shades_debug_views import post_no_answer
 
+        until = None
+        if step == "blocked":
+            until = await shades_debug.block_expiry(self.bot, author.id, message.guild.id)
+        locale = None
+        # An ignored channel / an opted-out member is never read, not even
+        # for its language: the server's language then.
+        if step not in ("channel_excluded", "opted_out", "brocoli"):
+            try:
+                language = await _language(self.bot, message.guild,
+                                           [getattr(message, "content", "") or ""])
+                locale = VOICE_LOCALES.get(language)
+            except Exception:  # noqa: BLE001
+                locale = None
         await post_no_answer(self.bot, channel, debug_id=debug_id, outcome=outcome,
                              reply_to=message.id,
-                             name=shade_for(self.bot, message.guild.id).name)
+                             name=shade_for(self.bot, message.guild.id).name,
+                             locale=locale, until=until)
 
     async def handle_message(self, message) -> Optional[str]:
         """Run the filters; returns the step that stopped (tests) or "woken"/"stored"."""

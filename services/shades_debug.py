@@ -142,6 +142,8 @@ async def collect_live(bot, guild_id: int, channel_id: int,
     if user_id:
         live["member_blocked"] = await _check(problems, "blocked",
                                               blocks.is_blocked(user_id, guild_id, bot=bot))
+        if live["member_blocked"]:
+            live["member_blocks"] = await member_blocks(bot, user_id, guild_id, problems)
         live["member_opted_out"] = await _check(problems, "opted_out",
                                                 privacy.is_opted_out(user_id, guild_id, bot=bot))
     llm = _llm(bot)
@@ -156,6 +158,34 @@ async def collect_live(bot, guild_id: int, channel_id: int,
     else:
         live["llm"] = "gateway.llm unavailable"
     return live, problems
+
+
+async def member_blocks(bot, user_id: int, guild_id: int,
+                        problems: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """The member's blocks in force: who, why, level, until when."""
+    repo = getattr(getattr(bot, "db", None), "shades", None)
+    if repo is None:
+        return []
+    try:
+        rows = await repo.active_blocks_for(user_id, guild_id)
+    except Exception:  # noqa: BLE001
+        if problems is not None:
+            problems.append("blocks")
+        return []
+    keep = ("id", "guild_id", "source", "level", "reason", "author_id", "created_at",
+            "expires_at")
+    return [{k: row.get(k) for k in keep if k in row} for row in rows]
+
+
+async def block_expiry(bot, user_id: int, guild_id: int) -> Optional[int]:
+    """Epoch seconds when the member's latest-ending block ends (None: none / forever)."""
+    ends = []
+    for row in await member_blocks(bot, user_id, guild_id):
+        expires = row.get("expires_at")
+        if expires is None:
+            return None
+        ends.append(int(expires.timestamp()) if hasattr(expires, "timestamp") else int(expires))
+    return max(ends) if ends else None
 
 
 async def channel_state(bot, channel_id: int) -> Tuple[list, list, List[str]]:

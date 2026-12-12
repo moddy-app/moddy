@@ -8090,7 +8090,8 @@
       "expired": "Die Daten dieses Zugs sind abgelaufen (3 Tage gespeichert) oder konnten nicht gespeichert werden.",
       "body": "Ergebnis {outcome} · Zug {id}\n{why}\nSchick die `.md`-Datei (und die `.json`, falls gefragt) an die Person, die debuggt.",
       "problems": "Nicht lesbar: {items}.",
-      "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur im Moddy-Team teilen."
+      "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur im Moddy-Team teilen.",
+      "until": "Gesperrt bis {when} ({relative})."
     },
     "suspect_notice": {
       "title": "Nachricht beiseitegelegt",

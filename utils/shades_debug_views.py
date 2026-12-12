@@ -24,6 +24,7 @@ import io
 import logging
 import re
 from datetime import datetime, timezone
+from typing import Optional
 
 import discord
 from discord import ui
@@ -141,12 +142,18 @@ def carrier(debug_id: str, *, locale: str = "en-US") -> ui.View:
 
 
 def no_answer_card(debug_id: str, outcome: str, *, name: str = "Moddy",
-                   locale: str = "en-US") -> BaseView:
-    """The shade was called and said nothing: say so, with the button."""
+                   locale: str = "en-US", until: Optional[int] = None) -> BaseView:
+    """The shade was called and said nothing: say so, with the button.
+    ``until``: epoch seconds the cause lasts (a block), shown as a Discord
+    timestamp (each reader sees their own time)."""
     view = BaseView(timeout=None)
     container = ui.Container()
-    container.add_item(ui.TextDisplay("-# " + t(
-        "shades.debug.no_answer", locale=locale, name=name, outcome=f"`{outcome}`")))
+    text = "-# " + t("shades.debug.no_answer", locale=locale, name=name,
+                     outcome=f"`{outcome}`")
+    if until:
+        text += "\n-# " + t("shades.debug.until", locale=locale, when=f"<t:{int(until)}:t>",
+                            relative=f"<t:{int(until)}:R>")
+    container.add_item(ui.TextDisplay(text))
     row = ui.ActionRow()
     row.add_item(DebugButton(debug_id, locale=locale))
     container.add_item(row)
@@ -154,9 +161,18 @@ def no_answer_card(debug_id: str, outcome: str, *, name: str = "Moddy",
     return view
 
 
+def _display_name(guild, fallback: str) -> str:
+    """What the members see: the bot's nickname here (Noddy), else the shade's name."""
+    me = getattr(guild, "me", None)
+    name = getattr(me, "display_name", None)
+    return name if isinstance(name, str) and name else fallback
+
+
 async def post_no_answer(bot, channel, *, debug_id: str, outcome: str, reply_to: int,
-                         name: str = "Moddy") -> bool:
-    """Post :func:`no_answer_card` as a reply; never raises."""
+                         name: str = "Moddy", locale: Optional[str] = None,
+                         until: Optional[int] = None) -> bool:
+    """Post :func:`no_answer_card` as a reply; never raises. ``locale``: the
+    conversation's language when known, else the server's."""
     if channel is None:
         return False
     try:
@@ -167,11 +183,13 @@ async def post_no_answer(bot, channel, *, debug_id: str, outcome: str, reply_to:
         me = getattr(guild, "me", None)
         if channel_missing(channel, me, ["send_messages"]):
             return False
-        try:
-            locale = await guild_locale(bot, guild)
-        except Exception:  # noqa: BLE001
-            locale = "en-US"
-        kwargs = dict(view=no_answer_card(debug_id, outcome, name=name, locale=locale),
+        if not locale:
+            try:
+                locale = await guild_locale(bot, guild)
+            except Exception:  # noqa: BLE001
+                locale = "en-US"
+        kwargs = dict(view=no_answer_card(debug_id, outcome, name=_display_name(guild, name),
+                                          locale=locale, until=until),
                       allowed_mentions=discord.AllowedMentions.none())
         if reply_to and not channel_missing(channel, me, ["read_message_history"]):
             kwargs.update(reference=discord.MessageReference(

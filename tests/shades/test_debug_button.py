@@ -281,3 +281,26 @@ def test_i18n_keys(locale):
                 "footer"):
         assert keys[key]
     assert "{outcome}" in keys["no_answer"] and "{name}" in keys["no_answer"]
+
+
+async def test_a_blocked_call_says_until_when_with_the_bots_nickname(fake_redis):
+    from datetime import datetime, timedelta, timezone
+
+    from cogs.shades import ShadesListener
+
+    repo = Repo()
+    bot = make_bot(fake_redis, FakeLLM(), repo=repo)
+    bot.guild.me.display_name = "Noddy"
+    ends = datetime.now(timezone.utc) + timedelta(hours=1)
+    await repo.add_block(user_id=ALICE, source="auto", guild_id=GUILD, level="serious",
+                         reason="insults", expires_at=ends)
+    cog = ShadesListener.__new__(ShadesListener)
+    cog.bot = bot
+    author = SimpleNamespace(id=ALICE, display_name="Alice", bot=False)
+    message = SimpleNamespace(id=321, content="Moddy ???", author=author, guild=bot.guild,
+                              channel=bot.channel, mentions=[], role_mentions=[],
+                              reference=None)
+    await cog._debug_filtered(message, "blocked")
+    (card,) = bot.channel.sent
+    text = " ".join(getattr(i, "content", "") for i in card["view"].walk_children())
+    assert "Noddy" in text and f"<t:{int(ends.timestamp())}:R>" in text

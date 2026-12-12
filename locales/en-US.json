@@ -8176,7 +8176,8 @@
       "expired": "This turn's details expired (kept 3 days) or could not be stored.",
       "body": "Outcome {outcome} · turn {id}\n{why}\nSend the `.md` file (and the `.json` if asked) to whoever debugs.",
       "problems": "Could not read: {items}.",
-      "footer": "Contains members' messages and the full prompt: keep it within the Moddy team."
+      "footer": "Contains members' messages and the full prompt: keep it within the Moddy team.",
+      "until": "Blocked until {when} ({relative})."
     },
     "suspect_notice": {
       "title": "Message set aside",

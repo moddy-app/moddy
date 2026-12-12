@@ -222,7 +222,8 @@ async def _debug_finish(bot, redis, perceived, decision: dict, trace, *, card: b
             _guild, channel = _channel(bot, perceived)
             decision["debug_card"] = await post_no_answer(
                 bot, channel, debug_id=trace.id, outcome=str(decision.get("outcome")),
-                reply_to=perceived.message_id, name=shade_for(bot, perceived.guild_id).name)
+                reply_to=perceived.message_id, name=shade_for(bot, perceived.guild_id).name,
+                locale=trace.locale if trace.locale != "en-US" else None)
     except Exception as exc:  # noqa: BLE001 - debug only
         logger.debug("shades debug finish failed: %s", exc)
 

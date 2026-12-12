@@ -56,3 +56,8 @@ even offered, the model had no way to get the role's id.
 - New READ action `roles.find` (shade only): role name → id, members,
   managed, dangerous. `roles.assign` description points to it.
 - Tests: `tests/shades/test_tool_selection_context.py`.
+- Debug card under a filtered call: the bot's nickname here (`guild.me.display_name`,
+  "Noddy") instead of the shade's name, the conversation's language (not read for an
+  ignored channel / opted-out member), and for a blocked member "Blocked until <t:…>"
+  (`services/shades_debug.block_expiry`). The debug file's live state lists the
+  member's blocks in force (source, level, reason, until).
