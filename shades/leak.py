@@ -67,6 +67,24 @@ _WEAK = tuple(re.compile(p, re.IGNORECASE | re.MULTILINE) for p in (
 
 _QUOTED_LINE = re.compile(r"^\s*[\"“«](.+?)[\"”»]\s*$")
 
+#: A tool call written as text instead of being called (P2-22): a JSON
+#: object naming a tool and its arguments, or a tool-call markup block.
+_TOOL_CALL_TEXT = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\{\s*\"(?:name|tool|tool_name|function|action)\"\s*:\s*\"[\w.-]+\"\s*,\s*"
+    r"\"(?:arguments|args|parameters|params|input)\"\s*:",
+    r"\{\s*\"(?:arguments|parameters|input)\"\s*:\s*\{.*\"(?:name|tool)\"\s*:",
+    r"</?(?:tool_call|tool_use|function_calls?|invoke|antml:invoke)\b",
+    r"\bfunctions\.[a-z_]+\.[a-z_]+\s*\(",
+))
+
+#: The marker :func:`check` records for :data:`_TOOL_CALL_TEXT`.
+TOOL_CALL_MARKER = "tool_call_text"
+
+
+def tool_call_text(text: str) -> bool:
+    """True when ``text`` contains a tool call written out instead of made."""
+    return any(p.search(text or "") for p in _TOOL_CALL_TEXT)
+
 
 @dataclass
 class LeakCheck:
@@ -95,6 +113,9 @@ def check(text: str, *, requester_names: Sequence[str] = ()) -> LeakCheck:
     if not raw.strip():
         return LeakCheck(False)
     score, markers = 0, []
+    if tool_call_text(raw):
+        score += 2
+        markers.append(TOOL_CALL_MARKER)
     if _DRAFT_LABEL.search(raw):
         score += 2
         markers.append("draft_label")
@@ -134,6 +155,14 @@ def salvage(text: str, *, requester_names: Sequence[str] = ()) -> Optional[str]:
         return None
     return None
 
+
+TOOL_CALL_NOTE = (
+    "Your previous answer was not sent: it wrote a tool call as text. Text is "
+    "posted as is in the channel and runs nothing. To act, make the tool call "
+    "itself through the tools you were given; then write only the message for "
+    "the channel, in the language given above, as your character. Answer "
+    "exactly [silence] if you have nothing to say."
+)
 
 LEAK_NOTE = (
     "Your previous answer was not sent: it showed your reasoning or talked about "

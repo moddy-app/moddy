@@ -35,6 +35,9 @@ ACTION_MODULES: tuple = (
     # P2-04: server actions (channels, roles, overwrites, pins, announcements)
     # and the generic undo.
     "services.server_actions",
+    # P2-22: purge, lock, invites pause, nicknames, voice, threads, invites,
+    # blocked words (Discord AutoMod).
+    "services.server_actions_extra",
     # P2-05: sanctions ordered by a moderator, and the report of a message
     # to the automod (automod.review_message).
     "services.moderation_actions",

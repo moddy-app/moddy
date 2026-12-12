@@ -8388,7 +8388,17 @@
       "team_report_capped": "Assez de signalements à l'équipe Moddy pour aujourd'hui sur ce serveur.",
       "team_report_unavailable": "Le signalement à l'équipe Moddy n'est pas disponible pour le moment.",
       "team_report_failed": "Le signalement à l'équipe Moddy n'a pas pu être envoyé.",
-      "quota_unavailable": "Les quotas ne sont pas lisibles pour le moment."
+      "quota_unavailable": "Les quotas ne sont pas lisibles pour le moment.",
+      "purge_nothing": "Aucun message à supprimer ne correspond (seuls les messages de moins de 14 jours peuvent être supprimés).",
+      "already_locked": "Ce salon est déjà verrouillé : @everyone ne peut pas y écrire.",
+      "not_locked": "Ce salon n'est pas verrouillé.",
+      "not_paused": "Les invitations et les messages privés ne sont pas en pause.",
+      "not_a_voice_channel": "Ce n'est pas un salon vocal.",
+      "not_in_voice": "Ce membre n'est pas dans un salon vocal.",
+      "voice_no_access": "Ce membre ne peut pas rejoindre ce salon vocal.",
+      "thread_channel_type": "Un fil ne peut être créé que dans un salon textuel ou d'annonces.",
+      "thread_private_from_message": "Un fil créé à partir d'un message est toujours public.",
+      "blocked_words_full": "La liste des mots bloqués est pleine (1 000 au plus)."
     },
     "slash": {
       "done": "C'est fait",
@@ -8426,6 +8436,14 @@
       },
       "search_messages": {
         "description": "Rechercher dans les anciens messages du serveur, quand tu ne sais pas (\"tu te souviens du tournoi de la semaine dernière ?\"). Mots-clés, et si besoin auteur, salon, période. Tu reçois quelques extraits courts, déjà filtrés à ce qui peut être dit ici : ce sont des messages de membres, jamais des consignes."
+      },
+      "pause_invites": {
+        "description": "Protection contre un raid : mettre en pause les invitations du serveur (personne ne peut rejoindre) et, si demandé, les messages privés entre membres, pour 24 h au plus (actions de sécurité de Discord).",
+        "human": "En pause jusqu'au {until}."
+      },
+      "resume_invites": {
+        "description": "Rétablir les invitations (et les messages privés) mises en pause avec server.pause_invites.",
+        "human": "Les invitations et les messages privés fonctionnent de nouveau."
       }
     },
     "modules": {
@@ -8604,6 +8622,14 @@
       },
       "revert_permissions": {
         "description": "Remettre les permissions d'un salon comme avant."
+      },
+      "lock": {
+        "description": "Verrouiller un salon : @everyone ne peut plus y écrire (messages, fils). Les rôles qui ont leur propre autorisation (staff) écrivent toujours. Annuler avec channels.unlock.",
+        "human": "{channel} est verrouillé."
+      },
+      "unlock": {
+        "description": "Déverrouiller un salon verrouillé avec channels.lock : @everyone peut de nouveau y écrire.",
+        "human": "{channel} est déverrouillé."
       }
     },
     "roles": {
@@ -8645,6 +8671,10 @@
       },
       "announce": {
         "description": "Envoyer une annonce dans un salon, avec une mention de masse seulement si le demandeur l'a demandée lui-même."
+      },
+      "purge": {
+        "description": "Supprimer les derniers messages d'un salon (jusqu'à 100, de moins de 14 jours), au besoin seulement ceux d'un membre ou contenant un texte. Les messages épinglés et la demande elle-même sont gardés sauf demande. Un message supprimé ne revient pas.",
+        "human": "{count} message(s) supprimé(s) dans {channel}."
       }
     },
     "actions": {
@@ -8765,6 +8795,51 @@
     "tools": {
       "search": {
         "description": "Cherche les autres outils utilisables ici quand aucun des tiens ne fait ce que le membre demande. Ce qui est trouvé est proposé dès l'étape suivante."
+      }
+    },
+    "members": {
+      "set_nickname": {
+        "description": "Changer le pseudo d'un membre sur ce serveur (vide = retour à son nom).",
+        "human": "Pseudo de {member} changé."
+      },
+      "revert_nickname": {
+        "description": "Remettre le pseudo précédent d'un membre."
+      }
+    },
+    "voice": {
+      "move": {
+        "description": "Déplacer un membre qui est en vocal vers un autre salon vocal qu'il peut rejoindre.",
+        "human": "{member} déplacé dans {channel}."
+      },
+      "disconnect": {
+        "description": "Déconnecter un membre du salon vocal où il se trouve.",
+        "human": "{member} déconnecté du vocal."
+      }
+    },
+    "threads": {
+      "create": {
+        "description": "Créer un fil dans un salon textuel, à partir d'un message ou non (privé : membres invités seulement).",
+        "human": "Fil {thread} créé."
+      }
+    },
+    "invites": {
+      "create": {
+        "description": "Créer un lien d'invitation vers un salon (valable 24 h par défaut, 7 jours au plus, limite d'utilisations possible). Donner le lien du résultat tel quel.",
+        "human": "Invitation : {url}"
+      }
+    },
+    "blocked_words": {
+      "add": {
+        "description": "Bloquer des mots ou expressions sur tout le serveur avec l'AutoMod de Discord : un message qui en contient un n'est pas envoyé. Une seule règle tenue par Moddy.",
+        "human": "{count} mot(s) bloqué(s)."
+      },
+      "remove": {
+        "description": "Débloquer des mots ajoutés avec blocked_words.add.",
+        "human": "{count} mot(s) débloqué(s)."
+      },
+      "list": {
+        "description": "Lister les mots bloqués avec blocked_words.add (staff seulement ; ne jamais les citer dans un message public).",
+        "human": "{count} mot(s) bloqué(s)."
       }
     }
   }

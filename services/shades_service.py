@@ -41,7 +41,7 @@ from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
 from shades import charter, debug_button, delegation, native_actions, provenance, retention
-from shades import suspicion, telemetry
+from shades import bare, suspicion, telemetry
 from shades import errors as shade_errors
 from shades import metrics as shade_metrics
 from shades import context as context_mod
@@ -919,6 +919,7 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
             private_allowed=bool(conf.withheld) and initiative is None,
             requester_names=[perceived.author_name],
             tools=tooling.tools)
+        tooling.allowed_texts = turn_input.context_texts
         with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
             result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
             span.set(outcome=result.outcome, iterations=result.iterations)
@@ -1129,6 +1130,9 @@ class _Tooling:
         self.results: list = []
         #: Tools added by tools.search this turn (the debug file lists them).
         self.found: list = []
+        #: The turn's ``context_texts`` (the output link check reads them): a
+        #: link an action made for this turn (an invite, P2-22) is added there.
+        self.allowed_texts: Optional[list] = None
 
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
@@ -1167,11 +1171,18 @@ class _Tooling:
             tools = [t for t in tools if t.name not in hidden]
         if initiative:
             tools = _initiative_tools(tools)
+        # P2-22: a greeting, the shade's name, thanks or emojis ask nothing —
+        # words only, no tool (no stale action, no schemas paid for nothing).
+        asks_nothing = not initiative and bare.is_bare(request_text, _names_here(bot, guild))
+        if asks_nothing:
+            tools = []
         # tools.search (the shade looks for a tool it was not offered) finds
         # only what this turn could have offered: same filters as above.
         initiative_writes = set(INITIATIVE_WRITES)
 
         def offerable(spec) -> bool:
+            if asks_nothing:
+                return False
             if state.restricted and spec.id in RESTRICTED_ACTIONS:
                 return False
             return not (initiative and spec.writes and spec.id not in initiative_writes)
@@ -1212,6 +1223,9 @@ class _Tooling:
             native_actions.turn_state(self.ctx).guard_manipulation = True
         if result.ok and result.action_id == "tools.search":
             self._add_found(result, state)
+        links = (result.data or {}).get("links") if result.ok else None
+        if links and self.allowed_texts is not None:
+            self.allowed_texts.extend(str(link) for link in links[:5])
 
     def _add_found(self, result, state) -> None:
         """Offer what tools.search found from the model's next step. The list
@@ -1281,6 +1295,19 @@ def _initiative_tools(tools: list) -> list:
 #: Recent entries of the conversation that help pick the turn's tools.
 TOOL_CONTEXT_REQUESTER = 3
 TOOL_CONTEXT_SHADE = 2
+
+
+def _names_here(bot, guild) -> List[str]:
+    """What members call the shade here: its name, aliases, the bot's nickname."""
+    names = ["moddy"]
+    try:
+        shade = shade_for(bot, guild.id) if guild is not None else MODDY
+        names += [shade.name, *shade.aliases]
+        me = getattr(guild, "me", None)
+        names += [getattr(me, "display_name", ""), getattr(me, "name", "")]
+    except Exception:  # noqa: BLE001 - a missing name only makes a greeting less bare
+        pass
+    return [n for n in names if n]
 
 
 def _tool_context(conversation, perceived, ring) -> str:

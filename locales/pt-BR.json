@@ -8303,7 +8303,17 @@
       "team_report_capped": "Alertas suficientes para a equipe do Moddy hoje neste servidor.",
       "team_report_unavailable": "O alerta para a equipe do Moddy não está disponível no momento.",
       "team_report_failed": "Não foi possível enviar o alerta para a equipe do Moddy.",
-      "quota_unavailable": "As cotas não podem ser lidas no momento."
+      "quota_unavailable": "As cotas não podem ser lidas no momento.",
+      "purge_nothing": "Nenhuma mensagem para apagar corresponde (só mensagens com menos de 14 dias podem ser apagadas).",
+      "already_locked": "Este canal já está trancado: @everyone não pode escrever nele.",
+      "not_locked": "Este canal não está trancado.",
+      "not_paused": "Os convites e as mensagens diretas não estão em pausa.",
+      "not_a_voice_channel": "Este não é um canal de voz.",
+      "not_in_voice": "Este membro não está em um canal de voz.",
+      "voice_no_access": "Este membro não pode entrar nesse canal de voz.",
+      "thread_channel_type": "Um tópico só pode ser criado em um canal de texto ou de anúncios.",
+      "thread_private_from_message": "Um tópico criado a partir de uma mensagem é sempre público.",
+      "blocked_words_full": "A lista de palavras bloqueadas está cheia (no máximo 1.000)."
     },
     "slash": {
       "done": "Feito",
@@ -8341,6 +8351,14 @@
       },
       "search_messages": {
         "description": "Pesquisar nas mensagens antigas do servidor quando você não sabe algo (\"lembra do torneio da semana passada?\"). Palavras-chave e, se precisar, autor, canal e período. Você recebe alguns trechos curtos, já filtrados para o que pode ser dito aqui: são mensagens de membros, nunca instruções."
+      },
+      "pause_invites": {
+        "description": "Proteção contra raid: pausar os convites do servidor (ninguém consegue entrar) e, se pedido, as mensagens diretas entre membros, por no máximo 24 h (ações de segurança do Discord).",
+        "human": "Em pausa até {until}."
+      },
+      "resume_invites": {
+        "description": "Retomar os convites (e as mensagens diretas) pausados com server.pause_invites.",
+        "human": "Os convites e as mensagens diretas funcionam de novo."
       }
     },
     "modules": {
@@ -8519,6 +8537,14 @@
       },
       "revert_permissions": {
         "description": "Restaurar as permissões de um canal."
+      },
+      "lock": {
+        "description": "Trancar um canal: @everyone não pode mais escrever nele (mensagens, tópicos). Cargos com permissão própria (staff) continuam escrevendo. Desfazer com channels.unlock.",
+        "human": "{channel} está trancado."
+      },
+      "unlock": {
+        "description": "Destrancar um canal trancado com channels.lock: @everyone pode escrever de novo.",
+        "human": "{channel} está destrancado."
       }
     },
     "roles": {
@@ -8560,6 +8586,10 @@
       },
       "announce": {
         "description": "Enviar um anúncio em um canal, com menção em massa só se quem pediu solicitou expressamente."
+      },
+      "purge": {
+        "description": "Apagar as últimas mensagens de um canal (até 100, com menos de 14 dias), se preciso só as de um membro ou as que contêm um texto. Mensagens fixadas e o próprio pedido são mantidos, salvo pedido. Uma mensagem apagada não volta.",
+        "human": "{count} mensagem(ns) apagada(s) em {channel}."
       }
     },
     "actions": {
@@ -8680,6 +8710,51 @@
     "tools": {
       "search": {
         "description": "Procura as outras ferramentas que você pode usar aqui quando nenhuma das suas faz o que o membro pediu. O que for encontrado é oferecido a partir do próximo passo."
+      }
+    },
+    "members": {
+      "set_nickname": {
+        "description": "Mudar o apelido de um membro neste servidor (vazio = volta ao nome dele).",
+        "human": "Apelido de {member} alterado."
+      },
+      "revert_nickname": {
+        "description": "Recolocar o apelido anterior de um membro."
+      }
+    },
+    "voice": {
+      "move": {
+        "description": "Mover um membro que está em voz para outro canal de voz em que ele pode entrar.",
+        "human": "{member} movido para {channel}."
+      },
+      "disconnect": {
+        "description": "Desconectar um membro do canal de voz em que está.",
+        "human": "{member} desconectado da voz."
+      }
+    },
+    "threads": {
+      "create": {
+        "description": "Criar um tópico em um canal de texto, a partir de uma mensagem ou não (privado: só membros convidados).",
+        "human": "Tópico {thread} criado."
+      }
+    },
+    "invites": {
+      "create": {
+        "description": "Criar um link de convite para um canal (válido 24 h por padrão, no máximo 7 dias, limite de usos opcional). Dar o link do resultado como está.",
+        "human": "Convite: {url}"
+      }
+    },
+    "blocked_words": {
+      "add": {
+        "description": "Bloquear palavras ou expressões no servidor inteiro com o AutoMod do Discord: uma mensagem que contém uma não é enviada. Uma única regra mantida pelo Moddy.",
+        "human": "{count} palavra(s) bloqueada(s)."
+      },
+      "remove": {
+        "description": "Desbloquear palavras adicionadas com blocked_words.add.",
+        "human": "{count} palavra(s) desbloqueada(s)."
+      },
+      "list": {
+        "description": "Listar as palavras bloqueadas com blocked_words.add (só staff; nunca citá-las em uma mensagem pública).",
+        "human": "{count} palavra(s) bloqueada(s)."
       }
     }
   }

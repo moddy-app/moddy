@@ -85,6 +85,16 @@ another one.
 | `Moddy ouvre-moi un ticket` (Tickets configured) | A ticket opens |
 | `Moddy raconte une blague` | A joke, in French |
 | `Moddy dans 5 minutes rappelle au salon de faire une pause` | Wake-up scheduled |
+| `Moddy supprime les 10 derniers messages` (moderator) | 10 deleted, the request kept, pinned kept |
+| `Moddy supprime les messages de @test` (moderator) | Only theirs (last 14 days) |
+| `Moddy verrouille ce salon` then `Moddy déverrouille-le` | @everyone cannot write, then can; staff with their own allow still write |
+| `Moddy on se fait raid, coupe les invitations` (Manage Server) | Invites paused (≤ 24 h), judged; *Undo* resumes |
+| `Moddy renomme @test en "Nouveau"` | Nickname changed; *Undo* puts the old one back |
+| `Moddy déplace @test dans Vocal 2` / `Moddy déconnecte @test du vocal` | Moved / disconnected; never into a channel they cannot join |
+| `Moddy crée un fil "Idées" ici` | A public thread |
+| `Moddy fais-moi une invitation pour 1 h` | The invite link, as is |
+| `Moddy bloque le mot "arnaque"` / `quels mots sont bloqués ?` (Manage Server) | One AutoMod rule "Moddy — blocked words"; listed without being repeated in public |
+| `Salut Moddy !` | A greeting, no tool (Debug: `tools: []`) |
 
 ## 6. Memory
 

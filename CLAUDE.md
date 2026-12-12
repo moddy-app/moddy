@@ -249,7 +249,9 @@ moddy/
 │   ├── provenance.py          #   normalize (invisibles, homoglyphs, fake system blocks, encodings),
 │   │                          #   wrap with random per-turn delimiters, param_origin (P1-08 Guard)
 │   ├── injection.py           #   Injection heuristics (data/injection.json) → score, read-only turn
-│   ├── leak.py                #   Reasoning / instruction leaks in an answer (local): check, salvage, regen note
+│   ├── leak.py                #   Reasoning / instruction leaks in an answer (local): check, salvage, regen note;
+│   │                          #   a tool call written as text (P2-22) → regenerated with the tools
+│   ├── bare.py                #   A message that asks nothing (greeting, name, thanks, emojis; 5 languages) → no tool (P2-22)
 │   ├── debug_export.py        #   /dev shades export: a channel's turns → readable .md + complete .json (pure);
 │   │                          #   build_single / single_to_markdown: one turn (the Debug button)
 │   ├── debug_button.py        #   TEMPORARY team Debug button: turn trace bound in a ContextVar (render.send hangs
@@ -661,6 +663,11 @@ moddy/
 │   │                          #   announce + their inverses; light (handlers / params imported on first use)
 │   ├── server_actions_impl.py #   Their handlers: RL-02, snapshots, pin safeguards, mass mentions, inverses
 │   ├── server_action_params.py #  Their Pydantic parameter models (LazyParams)
+│   ├── server_actions_extra.py #  More server actions declared (P2-22): messages.purge, channels.lock|unlock,
+│   │                          #   server.pause_invites|resume_invites, members.set_nickname, voice.move|disconnect,
+│   │                          #   threads.create, invites.create, blocked_words.add|remove|list (Discord AutoMod)
+│   ├── server_actions_extra_impl.py # Their handlers (P2-04 helpers; purge snapshot = counts only)
+│   ├── server_action_extra_params.py # Their Pydantic parameter models (LazyParams)
 │   ├── moderation_actions.py  #   P2-05 declared: moderation.warn|timeout|kick|ban|unban (a moderator's order,
 │   │                          #   judged, never delegable) + automod.review_message (a shade submits, decides nothing)
 │   ├── moderation_actions_impl.py # Sanction handlers: Discord first, then the guild case ("via shade, ordered by"), DM

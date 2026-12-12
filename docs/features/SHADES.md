@@ -42,6 +42,14 @@ call it by name, mention it or reply to it, and it answers like a member would
    `@everyone` / `@here` / a role only when the requester wrote it and holds
    the right in that channel ([ACTIONS.md](../guides/ACTIONS.md) § Server
    actions).
+   Since P2-22 it can also purge recent messages, lock / unlock a channel,
+   pause the server's invites during a raid, change a nickname, move or
+   disconnect a member in voice, create a thread or an invite, and keep a
+   list of blocked words in Discord's AutoMod ([ACTIONS.md](../guides/ACTIONS.md)
+   § More server actions). A message that asks nothing (a greeting, its name,
+   thanks, emojis: `shades/bare.py`) gets **no tool**; a tool call the model
+   wrote as text is never sent and is regenerated once with the tools
+   (`shades/leak.py`, `brain._without_leak`).
 5. A reversible action a shade did gets an **Undo** button under its server
    log (24 h, once, for whoever has the rights).
 6. Moderation (P2-05): a **moderator** can order a warn / timeout / kick /

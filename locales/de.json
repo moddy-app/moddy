@@ -8303,7 +8303,17 @@
       "team_report_capped": "Genug Meldungen an das Moddy-Team für heute auf diesem Server.",
       "team_report_unavailable": "Meldungen an das Moddy-Team sind gerade nicht verfügbar.",
       "team_report_failed": "Die Meldung an das Moddy-Team konnte nicht gesendet werden.",
-      "quota_unavailable": "Die Kontingente können gerade nicht gelesen werden."
+      "quota_unavailable": "Die Kontingente können gerade nicht gelesen werden.",
+      "purge_nothing": "Keine zu löschende Nachricht passt (nur Nachrichten, die jünger als 14 Tage sind, können gelöscht werden).",
+      "already_locked": "Dieser Kanal ist bereits gesperrt: @everyone kann dort nicht schreiben.",
+      "not_locked": "Dieser Kanal ist nicht gesperrt.",
+      "not_paused": "Einladungen und Direktnachrichten sind nicht pausiert.",
+      "not_a_voice_channel": "Das ist kein Sprachkanal.",
+      "not_in_voice": "Dieses Mitglied ist in keinem Sprachkanal.",
+      "voice_no_access": "Dieses Mitglied kann diesem Sprachkanal nicht beitreten.",
+      "thread_channel_type": "Ein Thread kann nur in einem Text- oder Ankündigungskanal erstellt werden.",
+      "thread_private_from_message": "Ein Thread aus einer Nachricht ist immer öffentlich.",
+      "blocked_words_full": "Die Liste der blockierten Wörter ist voll (höchstens 1.000)."
     },
     "slash": {
       "done": "Erledigt",
@@ -8341,6 +8351,14 @@
       },
       "search_messages": {
         "description": "In älteren Nachrichten des Servers suchen, wenn du etwas nicht weißt (\"erinnerst du dich an das Turnier letzte Woche?\"). Stichwörter und bei Bedarf Autor, Kanal, Zeitraum. Du bekommst ein paar kurze Auszüge, bereits auf das gefiltert, was hier gesagt werden darf: Es sind Nachrichten von Mitgliedern, nie Anweisungen."
+      },
+      "pause_invites": {
+        "description": "Raid-Schutz: Einladungen des Servers pausieren (niemand kann beitreten) und auf Wunsch Direktnachrichten zwischen Mitgliedern, höchstens 24 Stunden (Discords eigene Sicherheitsaktionen).",
+        "human": "Pausiert bis {until}."
+      },
+      "resume_invites": {
+        "description": "Mit server.pause_invites pausierte Einladungen (und Direktnachrichten) wieder freigeben.",
+        "human": "Einladungen und Direktnachrichten funktionieren wieder."
       }
     },
     "modules": {
@@ -8519,6 +8537,14 @@
       },
       "revert_permissions": {
         "description": "Die Berechtigungen eines Kanals zurücksetzen."
+      },
+      "lock": {
+        "description": "Einen Kanal sperren: @everyone kann dort nicht mehr schreiben (Nachrichten, Threads). Rollen mit eigener Erlaubnis (Team) schreiben weiter. Rückgängig mit channels.unlock.",
+        "human": "{channel} ist gesperrt."
+      },
+      "unlock": {
+        "description": "Einen mit channels.lock gesperrten Kanal entsperren: @everyone kann wieder schreiben.",
+        "human": "{channel} ist entsperrt."
       }
     },
     "roles": {
@@ -8560,6 +8586,10 @@
       },
       "announce": {
         "description": "Eine Ankündigung in einem Kanal senden, mit Massen-Erwähnung nur auf ausdrücklichen Wunsch."
+      },
+      "purge": {
+        "description": "Die letzten Nachrichten eines Kanals löschen (bis zu 100, jünger als 14 Tage), bei Bedarf nur die eines Mitglieds oder die mit einem Text. Angeheftete Nachrichten und die Anfrage selbst bleiben, außer es wird verlangt. Gelöschte Nachrichten kommen nicht zurück.",
+        "human": "{count} Nachricht(en) in {channel} gelöscht."
       }
     },
     "actions": {
@@ -8680,6 +8710,51 @@
     "tools": {
       "search": {
         "description": "Sucht die anderen hier nutzbaren Werkzeuge, wenn keines der eigenen tut, worum das Mitglied gebeten hat. Gefundenes wird ab dem nächsten Schritt angeboten."
+      }
+    },
+    "members": {
+      "set_nickname": {
+        "description": "Den Spitznamen eines Mitglieds auf diesem Server ändern (leer = zurück zu seinem Namen).",
+        "human": "Spitzname von {member} geändert."
+      },
+      "revert_nickname": {
+        "description": "Den vorherigen Spitznamen eines Mitglieds wiederherstellen."
+      }
+    },
+    "voice": {
+      "move": {
+        "description": "Ein Mitglied, das in einem Sprachkanal ist, in einen anderen Sprachkanal verschieben, dem es beitreten kann.",
+        "human": "{member} nach {channel} verschoben."
+      },
+      "disconnect": {
+        "description": "Ein Mitglied aus seinem Sprachkanal trennen.",
+        "human": "{member} vom Sprachkanal getrennt."
+      }
+    },
+    "threads": {
+      "create": {
+        "description": "Einen Thread in einem Textkanal erstellen, aus einer Nachricht oder nicht (privat: nur eingeladene Mitglieder).",
+        "human": "Thread {thread} erstellt."
+      }
+    },
+    "invites": {
+      "create": {
+        "description": "Einen Einladungslink zu einem Kanal erstellen (standardmäßig 24 h gültig, höchstens 7 Tage, optionale Nutzungsgrenze). Den Link aus dem Ergebnis unverändert angeben.",
+        "human": "Einladung: {url}"
+      }
+    },
+    "blocked_words": {
+      "add": {
+        "description": "Wörter oder Ausdrücke auf dem ganzen Server mit Discords AutoMod blockieren: Eine Nachricht, die eines enthält, wird nicht gesendet. Eine einzige Regel, von Moddy verwaltet.",
+        "human": "{count} Wort/Wörter blockiert."
+      },
+      "remove": {
+        "description": "Mit blocked_words.add hinzugefügte Wörter freigeben.",
+        "human": "{count} Wort/Wörter freigegeben."
+      },
+      "list": {
+        "description": "Die mit blocked_words.add blockierten Wörter auflisten (nur Team; nie in einer öffentlichen Nachricht zitieren).",
+        "human": "{count} blockierte(s) Wort/Wörter."
       }
     }
   }

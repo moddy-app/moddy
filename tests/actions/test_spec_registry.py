@@ -93,4 +93,4 @@ def test_select_relevant_keeps_few_tools_keywords_first():
     specs = registry.all_specs()
     picked = registry.select_relevant(specs, "réagis avec un emoji", 2)
     assert len(picked) == 2 and picked[0].id == "shades.react"
-    assert registry.select_relevant(specs, "", 100) == list(specs)
+    assert registry.select_relevant(specs, "", len(specs)) == list(specs)

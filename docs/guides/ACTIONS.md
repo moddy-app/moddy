@@ -386,6 +386,47 @@ Rules the code holds:
   message; pings hidden in the text are neutralised; every other shade
   message keeps `render.allowed_mentions()` (none).
 
+### More server actions (P2-22)
+
+Declared in `services/server_actions_extra.py`, run in
+`services/server_actions_extra_impl.py`, validated by
+`services/server_action_extra_params.py` (imported on first use; the helpers
+are the P2-04 ones: same checks, same moderation of a shade's texts).
+
+| Action | Risk | Rights (where Discord checks) | Undo |
+|---|---|---|---|
+| `messages.purge` | HIGH | Manage Messages + Read History in the channel | none (messages are gone) |
+| `channels.lock` / `channels.unlock` | HIGH | Manage Roles in the channel | each other (`same`) |
+| `server.pause_invites` / `server.resume_invites` | HIGH | Manage Server | the pause → resume (`same`) |
+| `members.set_nickname` | MEDIUM | Manage Nicknames; `targets` = member | `members.revert_nickname` (snapshot) |
+| `voice.move` / `voice.disconnect` | MEDIUM | Move Members in the destination **and** where the member is | none |
+| `threads.create` | LOW | Create Public (Private) Threads in the channel | none |
+| `invites.create` | LOW | Create Invite in the channel | none |
+| `blocked_words.add` / `.remove` | MEDIUM | Manage Server | each other (`same`) |
+| `blocked_words.list` | READ | Manage Server | — |
+
+Rules the code holds:
+
+- `messages.purge`: at most 100, younger than 14 days only (bulk delete), never
+  the request itself (`ctx.extras["shade_turn"].request_message_id`), never a
+  pinned message unless `include_pinned`; filters `author_id`, `contains`. The
+  snapshot keeps **no content**: the count per author.
+- `channels.lock` denies `send_messages`, `send_messages_in_threads` and both
+  thread creations to `@everyone`; a role with its own *allow* still writes
+  (`data.still_writing`). `channels.unlock` resets only those four bits, so
+  the rest of the @everyone overwrite stays. RL-02: the requester writes there.
+- `server.pause_invites` uses Discord's incident actions (24 h at most): the
+  endpoint is a PUT, so both dates are always sent and the one not asked for
+  keeps its value.
+- `voice.move` never moves a member into a channel they could not join
+  themself (`voice_no_access`).
+- `invites.create` returns `data.links`: the shade service adds them to the
+  turn's context, so the output link check lets that invite through.
+- `blocked_words.*` keep **one** Discord AutoMod keyword rule, named
+  `Moddy — blocked words` and created by the bot; another rule is never
+  touched. Words are casefolded, ≤ 60 characters, ≤ 1000 per rule (Discord),
+  ≤ 20 per call, and not moderated (offensive by nature, never posted).
+
 ## Moderation (P2-05, PLAN §7.6, RL-03)
 
 Two paths that never meet. Declared in `services/moderation_actions.py`;

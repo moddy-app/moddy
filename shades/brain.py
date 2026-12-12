@@ -167,9 +167,13 @@ async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
 
 
 async def _without_leak(llm, inp: TurnInput, messages: list, text: str, result: TurnResult,
-                        limits: BrainLimits, deadline: float, clock) -> Optional[str]:
+                        limits: BrainLimits, deadline: float, clock,
+                        tool_handler: Optional[ToolHandler] = None) -> Optional[str]:
     """``text`` when it is clean; else one regeneration, then the quoted draft
-    it contained (when clean), else None (silence). Records ``verdicts["leak"]``."""
+    it contained (when clean), else None (silence). Records ``verdicts["leak"]``.
+
+    A tool call written as text (P2-22) is regenerated **with** the tools and a
+    note saying to call it: the action was wanted, only the form was wrong."""
     from gateway.llm.types import LLMMessage
 
     first = leak_mod.check(text, requester_names=inp.requester_names)
@@ -179,11 +183,15 @@ async def _without_leak(llm, inp: TurnInput, messages: list, text: str, result: 
     result.verdicts["leak"] = verdict
     logger.info("Shades turn %s: leaked reasoning held back (%s)", inp.turn_id,
                 ", ".join(first.markers[:4]))
+    as_tool = leak_mod.TOOL_CALL_MARKER in first.markers and tool_handler is not None
     if deadline - clock() > 0:
         verdict["regenerated"] = True
+        verdict["tool_call_text"] = as_tool
+        note = leak_mod.TOOL_CALL_NOTE if as_tool else leak_mod.LEAK_NOTE
         retry = messages + [LLMMessage(role="assistant", content=text),
-                            LLMMessage(role="system", content=leak_mod.LEAK_NOTE)]
-        text2 = await _generate(llm, inp, retry, result, limits, deadline, clock, None)
+                            LLMMessage(role="system", content=note)]
+        text2 = await _generate(llm, inp, retry, result, limits, deadline, clock,
+                                tool_handler if as_tool else None)
         if text2 is not None:
             second = leak_mod.check(text2, requester_names=inp.requester_names)
             verdict["second"] = second.verdict()
@@ -224,7 +232,7 @@ async def run_turn(llm, inp: TurnInput, *, limits: Optional[BrainLimits] = None,
 
         # Reasoning or instructions written into the answer: never sent.
         text = await _without_leak(llm, inp, messages, text, result, limits, deadline,
-                                   clock)
+                                   clock, tool_handler)
         if text is None:
             result.outcome = "silence"
             return result

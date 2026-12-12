@@ -1,0 +1,119 @@
+# 2026-12-12 — Shades P2-22 : outils Discord manquants et réglages du moteur
+
+Branche `shades`. Brief : `docs/features/shades/sessions/P2-22-outils-discord-moteur.md`.
+Modèle utilisé : **Opus 5.5**.
+
+Origine : comparaison avec l'ancien bot « Soya » (`kymrapro-del/soya`,
+`ai/brain/`), qui donnait 64 outils Discord à son modèle. On a repris les
+**besoins** qui manquaient à Shades, pas le code ni ses raccourcis (pas
+d'appel d'API générique, pas de « nuke », pas de DM direct, pas de sanction
+décidée par une regex).
+
+## Ce qui a été fait
+
+- **14 actions** dans `services/server_actions_extra.py` (déclarations),
+  `services/server_actions_extra_impl.py` (handlers, chargés au premier
+  appel), `services/server_action_extra_params.py` (modèles Pydantic) ;
+  ajoutées à `actions.registry.ACTION_MODULES` :
+  - `messages.purge` (HIGH) : ≤ 100 messages de moins de 14 jours, filtres
+    auteur / texte, jamais les épinglés (sauf `include_pinned`) ni la demande
+    elle-même ; snapshot = nombre par auteur, **aucun contenu**.
+  - `channels.lock` / `channels.unlock` (HIGH, l'un l'autre) : quatre bits
+    d'écriture refusés à @everyone ; l'unlock ne remet que ces bits, le reste
+    de l'overwrite reste ; `data.still_writing` liste les rôles qui écrivent
+    toujours (leur propre *allow*).
+  - `server.pause_invites` / `server.resume_invites` (HIGH) : actions
+    d'incident natives de Discord (24 h max) ; les deux dates sont toujours
+    envoyées (endpoint PUT) pour ne pas effacer celle qu'on ne touche pas.
+  - `members.set_nickname` (MEDIUM, `targets`) + inverse
+    `members.revert_nickname` (snapshot, refusé si changé depuis).
+  - `voice.move` / `voice.disconnect` (MEDIUM, `targets`) : Move Members
+    vérifié dans la destination **et** là où est le membre ; jamais vers un
+    salon que le membre ne pourrait pas rejoindre lui-même.
+  - `threads.create` (LOW) : public, privé (droit vérifié dans le salon) ou
+    depuis un message (toujours public).
+  - `invites.create` (LOW) : 24 h par défaut, 7 jours max ; le lien revient
+    dans `data.links`.
+  - `blocked_words.add` / `.remove` (MEDIUM, l'un l'autre) / `.list` (READ) :
+    **une** règle AutoMod Discord « Moddy — blocked words » créée par le bot,
+    jamais une autre règle ; mots en minuscules, ≤ 60 caractères, ≤ 1000.
+- **Salut sans outils** (`shades/bare.py`, 5 langues) : un message qui n'est
+  qu'un salut, le nom de la shade, un merci, des mentions ou des emojis ne
+  reçoit aucun outil (`_Tooling.build` : `tools = []`, et `tools.search` ne
+  trouve rien non plus). « oui », « ok vas-y », « go » ne sont **pas** des
+  saluts (réponses à une question de la shade). Un message sans texte (vocal,
+  image) n'est pas un salut.
+- **Appel d'outil écrit en texte** (`shades/leak.py` `tool_call_text`,
+  marqueur `tool_call_text`) : jamais envoyé ; `brain._without_leak` relance
+  une fois le modèle **avec ses outils** et `TOOL_CALL_NOTE` (« fais l'appel
+  d'outil lui-même »). Sans outils : silence, comme une fuite.
+- **Lien fait par une action** : `_Tooling.allowed_texts` pointe sur le
+  `context_texts` du tour ; un résultat avec `data.links` l'y ajoute, donc le
+  contrôle de sortie laisse passer l'invitation que l'action vient de créer
+  (et seulement elle).
+- Textes (descriptions, lignes « human », 10 raisons de refus) dans les
+  5 langues.
+
+## Fichiers
+
+Nouveaux : `services/server_actions_extra.py`,
+`services/server_actions_extra_impl.py`, `services/server_action_extra_params.py`,
+`shades/bare.py`, `tests/actions/test_server_actions_extra.py` (22),
+`tests/shades/test_bare_and_tool_text.py` (35), le brief P2-22.
+Modifiés : `actions/registry.py`, `services/shades_service.py`,
+`shades/leak.py`, `shades/brain.py`, `tests/actions/test_spec_registry.py`
+(le test supposait moins de 100 actions), 5 locales, `CLAUDE.md`,
+`docs/guides/ACTIONS.md`, `docs/features/SHADES.md`,
+`docs/features/shades/README.md`, `docs/features/shades/TEST_REQUESTS.md`.
+
+## Décisions
+
+- Les actions vivent dans un **fichier à part** (pas dans `server_actions.py`)
+  pour ne pas toucher aux fichiers qu'une autre session modifie en ce moment.
+- `server.pause_invites` plutôt qu'un verrouillage de tous les salons : c'est
+  l'outil anti-raid de Discord, réversible, une seule requête.
+- `blocked_words.*` sur l'AutoMod **natif** de Discord : rien ne tourne chez
+  Moddy, et la règle reste visible / modifiable dans les réglages du serveur.
+- Pas de sanction en « fast-path » regex (comme Soya) : une sanction passe
+  toujours par le juge (RL-03, zéro sanction obtenue par persuasion).
+
+## API exposée
+
+- Actions : `messages.purge`, `channels.lock`, `channels.unlock`,
+  `server.pause_invites`, `server.resume_invites`, `members.set_nickname`,
+  `members.revert_nickname` (inverse, surfaces humaines), `voice.move`,
+  `voice.disconnect`, `threads.create`, `invites.create`,
+  `blocked_words.add`, `blocked_words.remove`, `blocked_words.list`.
+- `services.server_actions_extra` : `BLOCKED_WORDS_RULE`, `BLOCKED_WORDS_MAX`,
+  `BLOCKED_WORD_MAX_LEN`, `LOCK_PERMISSIONS`, `PAUSE_MAX_HOURS`, `PURGE_MAX`,
+  `PURGE_MAX_AGE_DAYS`, `PURGE_SCAN`.
+- `shades.bare.is_bare(text, names) -> bool`.
+- `shades.leak.tool_call_text(text) -> bool`, `TOOL_CALL_MARKER`,
+  `TOOL_CALL_NOTE` ; `verdicts["leak"]["tool_call_text"]`.
+- Contrat de résultat : `ActionResult.data["links"]` = liens créés par
+  l'action, autorisés dans la réponse de ce tour.
+
+## Tests
+
+`pytest` : 6333 passés, 2 ignorés, 2 échecs **qui ne viennent pas de cette
+session** :
+- `tests/test_translate_button.py::TestDefaultEnabled::test_runs_where_nothing_is_stored_and_can_be_paused`
+  (échec connu, sans rapport) ;
+- `tests/shades/test_ram_budget.py::test_bench_runs_and_stays_in_budget` :
+  le budget d'import était **déjà dépassé** au commit de départ `6bf6090`
+  (16 623 Kio pour 16 384). Mesuré : `e4d9d6e` 15 893, `13f0ac8` 15 940,
+  `a942205` 16 525 (le saut), `6bf6090` 16 623. Cette session ajoute environ
+  25 Kio (déclarations + `bare.py`).
+
+## Suites / à faire
+
+- **Budget RAM** : à ramener sous 16 384 Kio par la session qui a ajouté le
+  saut de `a942205` (fuite de raisonnement, langue de réponse, outil slowmode,
+  export debug), ou relever le plafond si l'équipe le décide.
+- **Invitation du bot** : pour que ces actions marchent, le bot doit avoir
+  `manage_guild`, `move_members`, `connect`, `create_private_threads`,
+  `create_instant_invite` (ajoutées à l'invitation de
+  `scripts/set_test_bot.sh`, `permissions=1478426488055` ; un bot déjà invité doit être réinvité ou recevoir ces droits). Sans elles, l'action
+  est refusée proprement (`bot_perms`), rien ne casse.
+- Pas encore fait : création d'emoji, construction d'un serveur en un lot
+  (plan multi-étapes), présence vocale.
