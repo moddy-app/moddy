@@ -5344,6 +5344,11 @@
           "problems": "Lecture impossible : {items}.",
           "footer": "Contient des messages de membres et le prompt complet : à garder dans l'équipe Moddy.",
           "use_slash": "Cet export contient des messages de membres et le prompt complet : il n'est jamais posté dans un salon de serveur. Utilise `/dev shades export` (réponse privée)."
+        },
+        "reset": {
+          "title": "Shades réinitialisé",
+          "done": "Serveur {guild} : {blocks} blocage(s) levé(s), historique effacé dans {channels} salon(s), {keys} clé(s) Redis supprimée(s). La configuration, la mémoire et les tours enregistrés ne sont pas touchés.",
+          "partial": "Partie non faite : {parts}."
         }
       }
     },
@@ -8171,6 +8176,10 @@
       "body": "Résultat {outcome} · tour {id}\n{why}\nEnvoie le fichier `.md` (et le `.json` si on te le demande) à qui débogue.",
       "problems": "Lecture impossible : {items}.",
       "footer": "Contient des messages de membres et le prompt complet : à garder dans l'équipe Moddy."
+    },
+    "suspect_notice": {
+      "title": "Message mis de côté",
+      "body": "Ce message ressemble à une tentative de manipuler l'IA. {name} ne lancera aucune action demandée par <@{user}> jusqu'à <t:{until}:t>, puis tout redevient normal. Les autres membres ne sont pas concernés."
     }
   },
   "actions": {

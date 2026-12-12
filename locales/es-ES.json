@@ -5345,6 +5345,11 @@
           "problems": "No se pudo leer: {items}.",
           "footer": "Contiene mensajes de miembros y el prompt completo: solo para el equipo de Moddy.",
           "use_slash": "Esta exportación contiene mensajes de miembros y el prompt completo, así que nunca se publica en un canal de servidor. Usa `/dev shades export` (respuesta privada)."
+        },
+        "reset": {
+          "title": "Shades reiniciado",
+          "done": "Servidor {guild}: {blocks} bloqueo(s) levantado(s), historial borrado en {channels} canal(es), {keys} clave(s) de Redis eliminada(s). La configuración, la memoria y los turnos guardados no se tocan.",
+          "partial": "No hecho: {parts}."
         }
       }
     },
@@ -8086,6 +8091,10 @@
       "body": "Resultado {outcome} · turno {id}\n{why}\nEnvía el archivo `.md` (y el `.json` si te lo piden) a quien depure.",
       "problems": "No se pudo leer: {items}.",
       "footer": "Contiene mensajes de miembros y el prompt completo: mantenlo dentro del equipo de Moddy."
+    },
+    "suspect_notice": {
+      "title": "Mensaje apartado",
+      "body": "Este mensaje parece un intento de manipular a la IA. {name} no ejecutará ninguna acción pedida por <@{user}> hasta las <t:{until}:t>; después todo vuelve a la normalidad. Los demás miembros no se ven afectados."
     }
   },
   "actions": {

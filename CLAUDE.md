@@ -254,6 +254,8 @@ moddy/
 │   │                          #   build_single / single_to_markdown: one turn (the Debug button)
 │   ├── debug_button.py        #   TEMPORARY team Debug button: turn trace bound in a ContextVar (render.send hangs
 │   │                          #   the button), decision in Redis 3 days, outcome explanations; SHADES_DEBUG_BUTTON=0 = off
+│   ├── suspicion.py           #   Injection costs its author only: flagged messages left out of others' context,
+│   │                          #   author read-only 30 min (Redis), shade told why, one notice card
 │   ├── abuse.py               #   Attempt levels (play / insistent / serious / severe), auto blocks, team alerts
 │   ├── guardrails.py          #   External guardrails, shade side (P2-16, lazy): SHADES_GUARD_MODE observe / active / off,
 │   │                          #   input / third-party / output / memory checks, effects per level, restricted mode on failure,

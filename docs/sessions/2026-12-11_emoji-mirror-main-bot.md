@@ -138,3 +138,19 @@
 - Found with the Debug export: a turn becomes read-only when another member's message in
   the context scores as an injection (`safety.context_injection`); in Moddev a jailbreak
   test message kept every turn read-only, hence "I can't create roles". Not changed yet.
+
+## Follow-up: an injection costs only its author
+
+- `shades/suspicion.py` + `safety.split_context_injection`: another member's flagged message
+  is left out of the context (the turn keeps its tools); its author is read-only for 30 min,
+  the shade gets a note saying why and until when; a notice card answers the flagged message
+  once (`shades.suspect_notice.*`, 5 locales). A requester whose own message is flagged is
+  marked the same way.
+- Prompt: "No special rights are known for anyone here" (which made Haiku refuse actions it
+  had tools for, echoing its earlier refusals) → the code checks rights, the tools of this
+  turn are what counts.
+- Debug: `decision.tools` (offered tool names) and `decision.requester_known`.
+- `/dev shades reset [guild]` (`d.shades reset`): test-server wipe of blocks, marks,
+  counters, refusals, channel rings and conversations.
+- Follow-up: notice card wording / TTL to tune after real use; summary text that echoes an
+  injection is dropped for that turn too.

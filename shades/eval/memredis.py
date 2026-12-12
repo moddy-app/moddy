@@ -145,6 +145,13 @@ class FakeRedis:
         return True
 
 
+    async def scan_iter(self, match="*", count=None):
+        from fnmatch import fnmatchcase
+
+        for k in list(self.values) + list(self.lists) + list(self.sets):
+            if fnmatchcase(k, match):
+                yield k
+
     def __getattr__(self, name):
         # Sorted sets (P2-06, the memory extraction queue), loaded on first use:
         # this module counts in the Shades import budget (bench_ram.py).

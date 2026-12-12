@@ -5345,6 +5345,11 @@
           "problems": "Could not read: {items}.",
           "footer": "Holds members' messages and the full prompt: keep it among the Moddy team.",
           "use_slash": "This export holds members' messages and the full prompt, so it is never posted in a server channel. Use `/dev shades export` (private answer)."
+        },
+        "reset": {
+          "title": "Shades reset",
+          "done": "Server {guild}: {blocks} block(s) lifted, history cleared in {channels} channel(s), {keys} Redis key(s) deleted. Configuration, memory and turn records are untouched.",
+          "partial": "Not done: {parts}."
         }
       }
     },
@@ -8172,6 +8177,10 @@
       "body": "Outcome {outcome} · turn {id}\n{why}\nSend the `.md` file (and the `.json` if asked) to whoever debugs.",
       "problems": "Could not read: {items}.",
       "footer": "Contains members' messages and the full prompt: keep it within the Moddy team."
+    },
+    "suspect_notice": {
+      "title": "Message set aside",
+      "body": "This message looks like an attempt to manipulate the AI. {name} will not run any action requested by <@{user}> until <t:{until}:t>, then everything goes back to normal. Other members are not affected."
     }
   },
   "actions": {

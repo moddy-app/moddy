@@ -129,6 +129,27 @@ def context_injection(chunks: Iterable) -> Dict[str, Any]:
             "read_only": worst >= injection.READ_ONLY_THRESHOLD}
 
 
+def split_context_injection(chunks: Iterable) -> Tuple[List, List[Dict[str, Any]]]:
+    """Leave out the untrusted chunks that score as an injection.
+
+    Returns ``(kept, flagged)``; each flagged entry holds the chunk, its score
+    and hits. Only the author pays (``shades/suspicion.py``): the turn keeps
+    its tools, the flagged text is simply never read.
+    """
+    kept, flagged = [], []
+    for chunk in chunks:
+        if chunk.trusted or chunk.source in ("requester", "shade"):
+            kept.append(chunk)
+            continue
+        normalized = provenance.normalize(chunk.text)
+        result = injection.score(normalized.text, normalized.flags)
+        if result.score >= injection.READ_ONLY_THRESHOLD:
+            flagged.append({"chunk": chunk, "score": result.score, "hits": list(result.hits)})
+        else:
+            kept.append(chunk)
+    return kept, flagged
+
+
 # --------------------------------------------------------------------------- #
 # Request (after the gate)
 # --------------------------------------------------------------------------- #
