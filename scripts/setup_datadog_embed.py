@@ -74,6 +74,32 @@ def die(msg: str) -> None:
     sys.exit(1)
 
 
+def check_keys(site, keys) -> None:
+    """Say which key is wrong, without ever showing either."""
+    import re
+    app = keys["app"]
+    if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", app.lower()):
+        die("tu as collé l'ID de la clé d'application (format UUID), pas sa valeur. "
+            "La valeur (40 caractères) n'est montrée qu'à la création : crée une nouvelle "
+            "clé et copie la valeur affichée.")
+    if not re.fullmatch(r"[0-9a-f]{40}", app.lower()):
+        print(f"  ! la clé d'application ne ressemble pas à une clé Datadog "
+              f"({len(app)} caractères, 40 hexadécimaux attendus) : on essaie quand même.")
+    req = urllib.request.Request(f"https://api.{site}/api/v1/validate",
+                                 headers={"DD-API-KEY": keys["api"]})
+    try:
+        with urllib.request.urlopen(req, timeout=30):
+            pass
+    except urllib.error.HTTPError as exc:
+        die(f"la clé API est refusée sur {site} (HTTP {exc.code}).")
+    status, _ = api(site, keys, "GET", "/api/v1/dashboard?count=1")
+    if status == 401:
+        die("la clé API est bonne mais la clé d'application est refusée : elle a sans doute été "
+            "créée dans une autre organisation (vérifie en haut à gauche de Datadog que tu es "
+            "bien sur le compte étudiant, pas « brunel »), ou elle a été révoquée.")
+    print("✓ clés acceptées")
+
+
 def find_dashboard(site, keys, wanted):
     status, data = api(site, keys, "GET", "/api/v1/dashboard")
     if status in (401, 403):
@@ -165,6 +191,7 @@ def main() -> None:
     keys = {"api": api_key,
             "app": getpass.getpass("Clé d'application Datadog (saisie masquée) : ").strip()}
     api_key = ""
+    check_keys(args.site, keys)
     if not keys["api"] or not keys["app"]:
         die("les deux clés sont nécessaires")
 
