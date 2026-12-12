@@ -8794,8 +8794,8 @@
       }
     },
     "tools": {
-      "search": {
-        "description": "Search the other tools you may use here when none of yours does what the member asked. Describe what they want in English, plus their own key words. What it finds is offered from your next step."
+      "load": {
+        "description": "Load tools from the TOOL CATALOGUE by their exact names when none of your current tools does what the member asked. They are yours from your next step and stay loaded for this conversation."
       }
     },
     "members": {

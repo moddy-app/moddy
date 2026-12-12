@@ -8793,8 +8793,8 @@
       }
     },
     "tools": {
-      "search": {
-        "description": "Cherche les autres outils utilisables ici quand aucun des tiens ne fait ce que le membre demande. Ce qui est trouvé est proposé dès l'étape suivante."
+      "load": {
+        "description": "Charge des outils du CATALOGUE D'OUTILS par leur nom exact quand aucun de tes outils actuels ne fait ce que le membre demande. Ils sont à toi dès l'étape suivante et restent chargés pour la conversation."
       }
     },
     "members": {

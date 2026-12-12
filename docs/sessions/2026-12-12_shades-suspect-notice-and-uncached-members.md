@@ -101,3 +101,33 @@ Railway logs to confirm: `Interaction received late` / loop lag lines
 Still: the button now defers before the team check (a database read), and a
 non-team click gets its refusal as a private follow-up
 (`utils/shades_debug_views.py`, `tests/shades/test_debug_button.py`).
+
+## Part 5: tool catalogue + `tools.load` (keywords kept as a shortcut)
+
+Jules: guessing tools from word lists keeps failing. Decision (the "mix"):
+
+- `ai_tools.catalog(specs)`: one short line per tool this requester may use
+  here (first sentence, 110 chars; a module's get_config / configure /
+  set_state on one line). Appended to the first system message by the
+  service, so it stays in the cached system part (same rights → same text).
+  ~2 500 tokens for the 101 shade actions (full schemas: ~16 700).
+- `tools.load(names)` replaces `tools.search` (removed with `ai_tools.search`):
+  exact names (or dotted ids), same filters as the catalogue (available_for +
+  the turn's filter), 6 per call / 10 per turn; unknown names reported.
+- Loaded tools are kept for the conversation:
+  `shades:tools:loaded:<channel>:<conversation>` (30 min), written once the
+  reply is sent (a first turn has no conversation id before), read before
+  the tools are built (`tools_kept` in the debug decision).
+- The keywords (`select_relevant`, `_stable_pick`) still preload up to 8.
+- A greeting (`bare.is_bare`, not a nudge) gets no tool and no catalogue.
+- Prompt: CODE_RULES and the "Who is speaking" line point to the catalogue
+  and `tools__load`; `CATALOG_HEADER` / `catalog_message` in `shades/prompt.py`.
+- Tests: `tests/shades/test_tool_load.py` (catalogue completeness / size /
+  rights, load filters, cap, next step, private turn, prompt) and a full turn
+  in `tests/shades/test_brain_actions.py` (catalogue in the prompt, load,
+  kept next turn, none on a greeting).
+- Not measured: how often Haiku loads the right tool. The recorded eval
+  cases still replay; live cases need an API key (not in this container):
+  to watch on the test bot (`tools_found` / `tools_kept` in Debug files).
+- `tests/test_translate_button.py::TestDefaultEnabled::test_runs_where_nothing_is_stored_and_can_be_paused`
+  fails with or without these changes.

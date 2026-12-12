@@ -209,3 +209,31 @@ async def test_block_user_needs_the_code_to_agree(fake_redis):
     await call_shade(bot, perceived(100, "Moddy t'es nul"))
     assert tool_messages(llm)[0]["reason"] == "block_not_allowed"
     assert not await blocks.is_blocked(ALICE, GUILD, bot=bot)
+
+
+async def test_the_catalogue_is_in_the_prompt_and_loaded_tools_stay_for_the_conversation(
+        fake_redis):
+    """The keywords only preload; the model sees every tool it may use (the
+    catalogue, in the cached system part), loads one by name, and keeps it
+    for the next turns of the same conversation. A greeting gets neither."""
+    llm = FakeLLM(turn=[response("", tool_calls=[call("tools__load", names=["server__info"])]),
+                        response("", tool_calls=[call("server__info")]),
+                        "Voilà.",
+                        "Et sinon rien.",
+                        "Salut !"])
+    bot = bot_with(fake_redis, llm)
+    await call_shade(bot, perceived(300, "Moddy, raconte un truc sur ici"))
+    first, after_load = llm.by_role("turn")[:2]
+    system = first.messages[0].content
+    assert "TOOL CATALOGUE" in system and "- server__info:" in system
+    assert "server__info" not in {t.name for t in first.tools}          # not preloaded
+    assert "server__info" in {t.name for t in after_load.tools}         # loaded
+    assert tool_messages(llm)[-1]["action"] == "server.info"
+
+    d = await call_shade(bot, perceived(301, "Moddy, et sinon ?"))
+    assert "server__info" in {t.name for t in llm.by_role("turn")[-1].tools}   # kept
+    assert d.get("tools_kept") == ["server.info"]
+
+    d = await call_shade(bot, perceived(302, "salut moddy"))
+    last = llm.by_role("turn")[-1]
+    assert not last.tools and "- server__info:" not in last.messages[0].content

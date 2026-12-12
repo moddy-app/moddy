@@ -8708,8 +8708,8 @@
       }
     },
     "tools": {
-      "search": {
-        "description": "Sucht die anderen hier nutzbaren Werkzeuge, wenn keines der eigenen tut, worum das Mitglied gebeten hat. Gefundenes wird ab dem nächsten Schritt angeboten."
+      "load": {
+        "description": "Lädt Werkzeuge aus dem WERKZEUGKATALOG über ihren genauen Namen, wenn keines deiner aktuellen Werkzeuge tut, worum das Mitglied gebeten hat. Sie gehören dir ab dem nächsten Schritt und bleiben für das Gespräch geladen."
       }
     },
     "members": {

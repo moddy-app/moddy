@@ -33,12 +33,13 @@ import asyncio
 import hashlib
 import contextvars
 import dataclasses
+import json
 import logging
 import os
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Awaitable, Callable, List, Optional
+from typing import Awaitable, Callable, List, Optional, Sequence
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
 from shades import charter, debug_button, delegation, native_actions, provenance, retention
@@ -988,12 +989,20 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
             built = prompt_mod.build(prompt_input)
             span.set(chunks=len(bundle.chunks), withheld=len(conf.withheld),
                      read_only=read_only, language=language)
+        carried = await _loaded_tools(redis, perceived.channel_id, conversation)
         tooling = _Tooling.build(bot, guild, channel, perceived, current=current,
                                  chunks=list(bundle.chunks) + current, read_only=read_only,
                                  request_text=request_text, turn_id=turn_id, language=language,
                                  ring=ring, state=tooling_state,
                                  initiative=initiative is not None,
-                                 tool_context=_tool_context(conversation, perceived, ring))
+                                 tool_context=_tool_context(conversation, perceived, ring),
+                                 carried=carried)
+        if tooling.catalog:
+            # Appended to the stable prefix: still in the cached system part,
+            # the same for the same requester rights.
+            first = built.messages[0]
+            built.messages[0] = first.model_copy(update={"content": (
+                f"{first.content}\n\n{prompt_mod.catalog_message(tooling.catalog)}")})
         tooling_state.record_attempt = _attempt_once
         # Debug (the team's Debug button / export): what this turn could do.
         decision["tools"] = [t.name for t in tooling.tools]
@@ -1018,6 +1027,8 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
             span.set(outcome=result.outcome, iterations=result.iterations)
         if tooling.found:
             decision["tools_found"] = list(tooling.found)
+        if tooling.kept:
+            decision["tools_kept"] = list(tooling.kept)
     finally:
         await typing.stop()
 
@@ -1131,6 +1142,9 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
         await memory_extract.schedule(redis, perceived.channel_id, attachment.conversation_id,
                                       time.time() + memory_extract.SLEEP_MARGIN_S)
     elif outcome == "reply" and conversation_id:
+        # The tools loaded this turn stay offered for the conversation (the
+        # first turn only knows its conversation once the reply is sent).
+        await _keep_loaded_tools(redis, perceived.channel_id, conversation_id, tooling)
         # Extract its notes once it falls asleep (PLAN §4.6, one grouped call).
         from shades.memory import extract as memory_extract
         await memory_extract.schedule(
@@ -1221,8 +1235,12 @@ class _Tooling:
         self.member = member
         self.is_private = private
         self.results: list = []
-        #: Tools added by tools.search this turn (the debug file lists them).
+        #: Tools added by tools.load this turn (the debug file lists them).
         self.found: list = []
+        #: The tool catalogue of this turn (None: no tool at all, a greeting).
+        self.catalog: Optional[str] = None
+        #: Action ids loaded earlier in the conversation, offered again.
+        self.kept: list = []
         #: The turn's ``context_texts`` (the output link check reads them): a
         #: link an action made for this turn (an invite, P2-22) is added there.
         self.allowed_texts: Optional[list] = None
@@ -1230,7 +1248,7 @@ class _Tooling:
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
               turn_id, language, ring, state, initiative: bool = False,
-              tool_context: str = "") -> "_Tooling":
+              tool_context: str = "", carried: Sequence[str] = ()) -> "_Tooling":
         from actions.adapters import ai_tools
         from actions.spec import ActionContext, Actor
 
@@ -1279,8 +1297,8 @@ class _Tooling:
         logger.info("Shades turn %s tools %s (%d)", turn_id, hashlib.sha1(
             "|".join(t.name for t in tools).encode()).hexdigest()[:10] if tools else "none",
             len(tools))
-        # tools.search (the shade looks for a tool it was not offered) finds
-        # only what this turn could have offered: same filters as above.
+        # tools.load (the shade loads a catalogue tool it was not offered)
+        # loads only what this turn could have offered: same filters as above.
         initiative_writes = set(INITIATIVE_WRITES)
 
         def offerable(spec) -> bool:
@@ -1291,8 +1309,39 @@ class _Tooling:
             return not (initiative and spec.writes and spec.id not in initiative_writes)
 
         state.tool_filter = offerable
+        # The catalogue (every tool this requester may use here) and the tools
+        # loaded earlier in this conversation (tools.load): the keywords above
+        # only preload likely ones, the model loads what they missed.
+        catalog_text, kept = None, []
+        if not asks_nothing:
+            from actions import policy as policy_mod, registry as registry_mod
+
+            try:
+                allowed = [s for s in registry_mod.available_for(
+                           ctx, max_risk=policy_mod.max_risk_for(ctx.actor.group))
+                           if offerable(s)]
+            except Exception:  # noqa: BLE001 - no catalogue: the picked tools still work
+                logger.exception("Could not build the tool catalogue")
+                allowed = []
+            catalog_text = ai_tools.catalog(allowed) or None
+            by_id = {s.id: s for s in allowed}
+            names = {t.name for t in tools}
+            for action_id in list(carried)[:ai_tools.LOAD_TURN_MAX]:
+                spec = by_id.get(action_id)
+                if spec is None or ai_tools.tool_name(action_id) in names:
+                    continue
+                try:
+                    tools.append(ai_tools.to_tool(spec))
+                except Exception:  # noqa: BLE001 - one broken schema costs that tool only
+                    logger.exception("Could not offer %s kept from the conversation", action_id)
+                    continue
+                names.add(ai_tools.tool_name(action_id))
+                kept.append(action_id)
         state.offered = {ai_tools.action_id_of(t.name) for t in tools}
-        return cls(ctx, tools, channel=channel, member=None if initiative else member)
+        tooling = cls(ctx, tools, channel=channel, member=None if initiative else member)
+        tooling.catalog = catalog_text
+        tooling.kept = kept
+        return tooling
 
     def private(self) -> "_Tooling":
         """Read-only tools for the DM turn: the writes already ran in the channel."""
@@ -1324,14 +1373,14 @@ class _Tooling:
             state.done[result.action_id] = result.done or True
         if result.manipulation:
             native_actions.turn_state(self.ctx).guard_manipulation = True
-        if result.ok and result.action_id == "tools.search":
+        if result.ok and result.action_id == "tools.load":
             self._add_found(result, state)
         links = (result.data or {}).get("links") if result.ok else None
         if links and self.allowed_texts is not None:
             self.allowed_texts.extend(str(link) for link in links[:5])
 
     def _add_found(self, result, state) -> None:
-        """Offer what tools.search found from the model's next step. The list
+        """Offer what tools.load loaded from the model's next step. The list
         is the one the brain reads (``TurnInput.tools``): changed in place."""
         from actions import registry
         from actions.adapters import ai_tools
@@ -1347,7 +1396,7 @@ class _Tooling:
             try:
                 self.tools.append(ai_tools.to_tool(spec))
             except Exception:  # noqa: BLE001 - one broken schema costs that tool only
-                logger.exception("Could not offer %s found by tools.search", spec.id)
+                logger.exception("Could not offer %s loaded by tools.load", spec.id)
                 continue
             names.add(name)
             self.found.append(name)
@@ -1364,7 +1413,7 @@ class _Tooling:
             return telemetry.get().span("tool", action_id)
 
         async def handle(calls):
-            # Read at each step: tools.search adds tools during the turn.
+            # Read at each step: tools.load adds tools during the turn.
             offered = [t.name for t in self.tools]
             return await ai_tools.handle_calls(calls, self.ctx, result_visible=self._visible,
                                                on_result=self._on_result, offered=offered,
@@ -1398,6 +1447,56 @@ def _initiative_tools(tools: list) -> list:
 #: Recent entries of the conversation that help pick the turn's tools.
 TOOL_CONTEXT_REQUESTER = 3
 TOOL_CONTEXT_SHADE = 2
+
+
+#: Tools loaded with tools.load stay offered for the rest of the conversation.
+LOADED_TOOLS_TTL_S = 30 * 60
+
+
+def _loaded_key(channel_id, conversation) -> Optional[str]:
+    """``conversation``: the conversation, or its id."""
+    conversation_id = (conversation if isinstance(conversation, str)
+                       else getattr(conversation, "id", None))
+    if not conversation_id:
+        return None
+    return f"shades:tools:loaded:{channel_id}:{conversation_id}"
+
+
+async def _loaded_tools(redis, channel_id, conversation) -> List[str]:
+    """Action ids loaded earlier in this conversation (never raises)."""
+    key = _loaded_key(channel_id, conversation)
+    if redis is None or key is None:
+        return []
+    try:
+        raw = await asyncio.wait_for(redis.get(key), timeout=0.5)
+        if not raw:
+            return []
+        ids = json.loads(raw if isinstance(raw, str) else raw.decode())
+        return [str(i) for i in ids if isinstance(i, str)][:LOAD_KEEP_MAX]
+    except Exception as exc:  # noqa: BLE001 - Redis down: the catalogue still works
+        logger.debug("loaded tools read failed: %s", exc)
+        return []
+
+
+async def _keep_loaded_tools(redis, channel_id, conversation, tooling) -> None:
+    """Remember what this turn loaded (plus what it kept) for the next turns."""
+    if not tooling.found:
+        return
+    key = _loaded_key(channel_id, conversation)
+    if redis is None or key is None:
+        return
+    from actions.adapters import ai_tools
+
+    ids = list(dict.fromkeys([ai_tools.action_id_of(n) for n in tooling.found] + tooling.kept))
+    try:
+        await asyncio.wait_for(redis.set(key, json.dumps(ids[:LOAD_KEEP_MAX]),
+                                         ex=LOADED_TOOLS_TTL_S), timeout=0.5)
+    except Exception as exc:  # noqa: BLE001 - only the next turn's shortcut is lost
+        logger.debug("loaded tools write failed: %s", exc)
+
+
+#: At most this many loaded tools carried from one turn to the next.
+LOAD_KEEP_MAX = 10
 
 
 def _earlier_requests(chunks, current, requester_id) -> List[str]:
