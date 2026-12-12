@@ -8676,6 +8676,11 @@
       "left": {
         "description": "Decirle al miembro que te habla cuántos intercambios le quedan contigo en este servidor (cuotas del servidor) y cuándo se reinicia."
       }
+    },
+    "tools": {
+      "search": {
+        "description": "Busca las demás herramientas que puedes usar aquí cuando ninguna de las tuyas hace lo que pidió el miembro. Lo encontrado se ofrece desde el paso siguiente."
+      }
     }
   }
 }

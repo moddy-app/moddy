@@ -8676,6 +8676,11 @@
       "left": {
         "description": "Dem Mitglied, das mit dir spricht, sagen, wie viele Austausche es auf diesem Server noch mit dir hat (Serverkontingente) und wann sie zurückgesetzt werden."
       }
+    },
+    "tools": {
+      "search": {
+        "description": "Sucht die anderen hier nutzbaren Werkzeuge, wenn keines der eigenen tut, worum das Mitglied gebeten hat. Gefundenes wird ab dem nächsten Schritt angeboten."
+      }
     }
   }
 }

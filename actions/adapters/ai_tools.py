@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 from contextlib import nullcontext
 import logging
+import re
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
 from actions import policy, registry, runner
@@ -35,9 +36,15 @@ MAX_CALLS_PER_STEP = 4
 RESULT_MAX_CHARS = 1500
 #: Offered on top of the ``k`` selected ones (P2-15: the skills index is in every
 #: prompt, so the tool that reads them must always be there; it takes no slot).
-EXTRA_TOOLS = ("skills.read",)
+EXTRA_TOOLS = ("skills.read", "tools.search")
+#: The tool that finds the other tools this requester may use here.
+SEARCH_ACTION = "tools.search"
+#: Tools one search returns / a turn may add.
+SEARCH_MAX = 4
+SEARCH_TURN_MAX = 8
+SEARCH_DESCRIPTION_CHARS = 300
 #: Actions whose result is long by design (P2-15: a whole skill).
-LONG_RESULTS = {"skills.read": 7000}
+LONG_RESULTS = {"skills.read": 7000, "tools.search": 2500}
 
 #: What the model reads instead of a result this channel's readers may not see.
 #: It promises nothing the code cannot do (there is no private answer for a
@@ -124,6 +131,43 @@ def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS,
     except Exception:  # noqa: BLE001 - no tools is a safe answer
         logger.exception("Could not build the tools of a turn")
         return []
+
+
+_WORD = re.compile(r"[^\W_]+", re.UNICODE)
+_SEARCH_IGNORED = frozenset((
+    "about", "also", "asked", "asks", "before", "does", "each", "from", "have", "into",
+    "make", "member", "members", "more", "only", "please", "some", "that", "their", "them",
+    "they", "this", "used", "uses", "using", "want", "wants", "what", "when", "which",
+    "will", "with", "would", "your"))
+
+
+def _words(text: str) -> set:
+    return {w for w in _WORD.findall((text or "").casefold())
+            if len(w) >= 4 and w not in _SEARCH_IGNORED}
+
+
+def search(specs: Sequence[ActionSpec], query: str, k: int = SEARCH_MAX) -> List[ActionSpec]:
+    """The ``k`` actions of ``specs`` closest to ``query``: their keywords (any
+    language) in the query weigh most, then words shared with their English
+    description or their id (a five-letter prefix is enough: "slowmode" /
+    "slowmodes", "assign" / "assigning"). Nothing in common = not returned."""
+    text = (query or "").casefold()
+    asked = _words(query)
+    if not text.strip():
+        return []
+
+    def close(a: str, b: str) -> bool:
+        return a == b or (len(a) >= 5 and len(b) >= 5 and a[:5] == b[:5])
+
+    def score(spec: ActionSpec) -> int:
+        keywords = sum(1 for w in spec.keywords if w and w.casefold() in text)
+        known = _words(describe(spec)) | _words(spec.id.replace(".", " ").replace("_", " "))
+        shared = sum(1 for w in asked if any(close(w, v) for v in known))
+        return 3 * keywords + shared
+
+    scored = [(score(spec), index, spec) for index, spec in enumerate(specs)]
+    return [spec for points, _, spec in sorted(scored, key=lambda p: (-p[0], p[1]))
+            if points > 0][:k]
 
 
 def result_payload(result: ActionResult, *, reserved: bool = False) -> Dict[str, Any]:

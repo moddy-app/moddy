@@ -8762,6 +8762,11 @@
       "left": {
         "description": "Tell the member talking to you how many exchanges they have left with you on this server (server quotas), and when it resets."
       }
+    },
+    "tools": {
+      "search": {
+        "description": "Search the other tools you may use here when none of yours does what the member asked. Describe what they want in English, plus their own key words. What it finds is offered from your next step."
+      }
     }
   }
 }

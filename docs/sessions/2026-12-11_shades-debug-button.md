@@ -61,3 +61,29 @@ even offered, the model had no way to get the role's id.
   ignored channel / opted-out member), and for a blocked member "Blocked until <t:…>"
   (`services/shades_debug.block_expiry`). The debug file's live state lists the
   member's blocks in force (source, level, reason, until).
+
+## Follow-up (2026-12-12): tools.search
+
+Jules asked for a tool that searches the other tools, and for the prompt to
+say that a tool not offered can be reached another way.
+
+- `tools.search` (READ, shade only, `shades/native_actions.py`): always offered
+  outside the 8-tool budget (`ai_tools.EXTRA_TOOLS`). It lists the actions
+  `registry.available_for` allows this requester here (risk ceiling, Guard:
+  rights, read-only, initiative) minus the ones already offered, filtered by
+  the turn's own filter (`TurnState.tool_filter`: restricted mode, initiative),
+  scored by `ai_tools.search` (keywords ×3, words of the English description /
+  id ×1, five-letter prefix). At most 4 per search, 8 per turn.
+- `services/shades_service._Tooling._on_result` appends what was found to the
+  very list the brain reads (`TurnInput.tools`), so the next model step gets
+  them; the handler's `offered` list is re-read at each step. The DM (private)
+  turn never gains a write. The debug file lists them (`decision.tools_found`).
+- Prompt (CODE_RULES): search before saying you cannot; one request may need
+  several tools; another tool only when it does exactly what was asked (the
+  slowmode through the channel's settings), never another module's feature.
+  The rights line counts the tools the search finds.
+- Security unchanged: the search finds nothing the turn could not already have
+  offered, and every call still goes through the runner (Guard, policy, judge).
+- Cost: a turn with a search makes one more model call, and the changed tool
+  list misses the prompt cache for the next step.
+- Tests: `tests/shades/test_tool_search.py` (15).

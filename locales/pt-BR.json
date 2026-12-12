@@ -8676,6 +8676,11 @@
       "left": {
         "description": "Dizer ao membro que fala com você quantas trocas ainda restam com você neste servidor (cotas do servidor) e quando reinicia."
       }
+    },
+    "tools": {
+      "search": {
+        "description": "Procura as outras ferramentas que você pode usar aqui quando nenhuma das suas faz o que o membro pediu. O que for encontrado é oferecido a partir do próximo passo."
+      }
     }
   }
 }

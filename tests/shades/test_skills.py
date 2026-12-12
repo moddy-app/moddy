@@ -189,7 +189,7 @@ def test_skills_read_is_offered_outside_the_tool_budget():
     bot = bot_with()
     ctx = context(bot, Guild(ALICE), ALICE)
     names = [t.name for t in ai_tools.tools_for(ctx, message="hello", k=1)]
-    assert "skills__read" in names and len(names) == 2
+    assert "skills__read" in names and "tools__search" in names and len(names) == 3
 
 
 # --------------------------------------------------------------------------- #

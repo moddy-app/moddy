@@ -8761,6 +8761,11 @@
       "left": {
         "description": "Dire au membre qui te parle combien d'échanges il lui reste avec toi sur ce serveur (quotas du serveur), et quand ça se remet à zéro."
       }
+    },
+    "tools": {
+      "search": {
+        "description": "Cherche les autres outils utilisables ici quand aucun des tiens ne fait ce que le membre demande. Ce qui est trouvé est proposé dès l'étape suivante."
+      }
     }
   }
 }

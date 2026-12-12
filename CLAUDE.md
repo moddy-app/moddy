@@ -339,6 +339,8 @@ moddy/
 │   │                          #   events.subscribe|update|unsubscribe|list (P2-13, declared only),
 │   │                          #   gif.send + jokes.random (P2-14, declared only); react accepts :name: of a server emoji;
 │   │                          #   skills.read (P2-15, declared only, offered outside the tool budget),
+│   │                          #   tools.search (READ, outside the budget: finds a tool not offered this turn,
+│   │                          #   same filters; the service offers it from the next step),
 │   │                          #   quota.left (P2-17, READ, declared only)
 │   ├── blocks.py              #   Blocks + AI suspensions: DB writes, Redis caches (no SQL on the hot path),
 │   │                          #   gateway_check (AI calls refused for a suspended guild)

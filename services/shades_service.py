@@ -922,6 +922,8 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
         with tel.span("task", "brain", tools=len(tooling.tools or ())) as span:
             result = await brain.run_turn(llm, turn_input, tool_handler=tooling.handler())
             span.set(outcome=result.outcome, iterations=result.iterations)
+        if tooling.found:
+            decision["tools_found"] = list(tooling.found)
     finally:
         await typing.stop()
 
@@ -1125,6 +1127,8 @@ class _Tooling:
         self.member = member
         self.is_private = private
         self.results: list = []
+        #: Tools added by tools.search this turn (the debug file lists them).
+        self.found: list = []
 
     @classmethod
     def build(cls, bot, guild, channel, perceived, *, current, chunks, read_only, request_text,
@@ -1163,6 +1167,17 @@ class _Tooling:
             tools = [t for t in tools if t.name not in hidden]
         if initiative:
             tools = _initiative_tools(tools)
+        # tools.search (the shade looks for a tool it was not offered) finds
+        # only what this turn could have offered: same filters as above.
+        initiative_writes = set(INITIATIVE_WRITES)
+
+        def offerable(spec) -> bool:
+            if state.restricted and spec.id in RESTRICTED_ACTIONS:
+                return False
+            return not (initiative and spec.writes and spec.id not in initiative_writes)
+
+        state.tool_filter = offerable
+        state.offered = {ai_tools.action_id_of(t.name) for t in tools}
         return cls(ctx, tools, channel=channel, member=None if initiative else member)
 
     def private(self) -> "_Tooling":
@@ -1195,18 +1210,45 @@ class _Tooling:
             state.done[result.action_id] = result.done or True
         if result.manipulation:
             native_actions.turn_state(self.ctx).guard_manipulation = True
+        if result.ok and result.action_id == "tools.search":
+            self._add_found(result, state)
+
+    def _add_found(self, result, state) -> None:
+        """Offer what tools.search found from the model's next step. The list
+        is the one the brain reads (``TurnInput.tools``): changed in place."""
+        from actions import registry
+        from actions.adapters import ai_tools
+
+        names = {t.name for t in self.tools}
+        for item in (result.data or {}).get("found") or ():
+            name = item.get("tool") if isinstance(item, dict) else None
+            spec = registry.get(ai_tools.action_id_of(name or ""))
+            if spec is None or name in names:
+                continue
+            if self.is_private and spec.writes:   # the DM turn stays read-only
+                continue
+            try:
+                self.tools.append(ai_tools.to_tool(spec))
+            except Exception:  # noqa: BLE001 - one broken schema costs that tool only
+                logger.exception("Could not offer %s found by tools.search", spec.id)
+                continue
+            names.add(name)
+            self.found.append(name)
+            if state is not None:
+                state.offered.add(spec.id)
+                state.found += 1
 
     def handler(self):
         if not self.tools:
             return None
         from actions.adapters import ai_tools
 
-        offered = [t.name for t in self.tools]
-
         def span(action_id):
             return telemetry.get().span("tool", action_id)
 
         async def handle(calls):
+            # Read at each step: tools.search adds tools during the turn.
+            offered = [t.name for t in self.tools]
             return await ai_tools.handle_calls(calls, self.ctx, result_visible=self._visible,
                                                on_result=self._on_result, offered=offered,
                                                span=span)

@@ -73,7 +73,7 @@ imported once, lazily), and add the i18n keys in the 5 locales:
 | `undo_params` | what the inverse receives: `"run"` (default, `{"run_id": …}`, it reads the snapshot) or `"same"` (the run's own parameters: `roles.assign` ↔ `roles.remove`) |
 | `channel_param` | the parameter naming the channel the action is about (`channel_id`, `category_id`): `member_perms` / `bot_perms` are checked **in that channel** once the parameters are known; `None` falls back to the request's channel |
 | `risk_for` | `risk_for(ctx, params) -> Risk`: a higher risk for these exact parameters (@everyone overwrite, staff role, dangerous grant). Never lower than `risk`; an error counts as `CRITICAL`; a run raised to `CRITICAL` is also always confirmed (`runner.effective_spec`) |
-| `keywords` | for `select_relevant` (PLAN §14.2): hits in the request count twice, hits in its context once (the message it replies to, the requester's last 3 messages and the shade's last 2 in the conversation: `services/shades_service._tool_context`), so "attribue-le à moi" right after "role created" still gets the role tools |
+| `keywords` | for `select_relevant` (PLAN §14.2): hits in the request count twice, hits in its context once (the message it replies to, the requester's last 3 messages and the shade's last 2 in the conversation: `services/shades_service._tool_context`), so "attribue-le à moi" right after "role created" still gets the role tools. When none of the 8 offered does what was asked, the shade calls `tools.search` (always offered, outside the budget like `skills.read`): keywords in its query weigh 3, words shared with a description or the id 1; it searches only what `available_for` + the turn's filter (restricted mode, initiative) would have offered, at most 4 per search and 8 per turn, and the service adds what it finds to the tools of the model's next step |
 | `timeout_s` | the runner stops the handler after this (default 10 s) |
 | `always_confirm` | a shade's request is always confirmed (never a human's) |
 | `guild_only` | `False`: also runs in a DM / user-installed command. Only a personal action: no module, no permission, no target, at most `LOW` (`register` checks it) |
@@ -351,6 +351,7 @@ Declared in `services/server_actions.py` (light: specs and constants), run in
 | `roles.edit` | HIGH; CRITICAL when it grants a staff permission | `roles.revert_edit` |
 | `roles.delete` | CRITICAL, always confirmed | `roles.restore` (new id; permissions, ≤ 250 members, ≤ 100 overwrites) |
 | `roles.assign` / `roles.remove` | HIGH; CRITICAL for a staff role | each other (`undo_params="same"`) |
+| `tools.search` | READ, shade only: the tools this requester may use here that were not offered this turn (`shades/native_actions.py`, scoring in `ai_tools.search`); offered from the next step | — |
 | `roles.find` | READ, shade only: a role named in words → id, members, managed, dangerous (the role actions take ids) | — |
 | `messages.pin` / `messages.unpin` | LOW, `initiative=True` | each other |
 | `messages.announce` | MEDIUM; HIGH with a mass mention | none (a ping cannot be taken back) |

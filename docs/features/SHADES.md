@@ -137,6 +137,14 @@ call it by name, mention it or reply to it, and it answers like a member would
   message anywhere in the last 50 made every turn of the channel read-only,
   silently. The rights line of the prompt also says the tools are what counts,
   not the shade's earlier refusals.
+- **Tools per turn**: 8 chosen from the conversation's words
+  (`actions.registry.select_relevant`), plus `skills.read` and `tools.search`.
+  When none does what was asked, the prompt tells the shade to call
+  `tools.search` before refusing; what it finds (only what this requester could
+  have been offered: same Guard, same filters) is added from its next step.
+  One request may chain tools (`roles.find` then `roles.assign`); another tool
+  may replace the obvious one only when it does exactly the same thing
+  (slowmode through `channels.edit`), never another module's feature.
 - **Staff**: `/dev shades inspect <guild>` (no content), `/dev shades tier`
   (force a tier, always expires), `/dev shades catalog`, `/dev shades reset
   [guild]` (testing: lifts the server's Shades blocks, clears read-only marks,

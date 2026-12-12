@@ -27,7 +27,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Dict, Literal, Optional
+from typing import Any, Awaitable, Callable, Dict, Literal, Optional, Set
 
 import discord
 from pydantic import BaseModel, Field
@@ -64,6 +64,14 @@ class TurnState:
     #: A configured guardrail failed (P2-16, PLAN §8.9): no action, no memory
     #: write, no search this turn — never less careful.
     restricted: bool = False
+    #: Action ids offered to the model this turn (``tools.search`` skips them
+    #: and the service adds what it finds).
+    offered: Set[str] = field(default_factory=set)
+    #: ``(spec) -> bool``: what the service would never offer this turn
+    #: (restricted mode, initiative); ``tools.search`` finds nothing else.
+    tool_filter: Optional[Callable[[Any], bool]] = None
+    #: Tools added by ``tools.search`` this turn (capped).
+    found: int = 0
 
 
 def turn_state(ctx: ActionContext) -> Optional[TurnState]:
@@ -424,6 +432,63 @@ async def _skills_read(ctx, params):
 action("skills.read", module="shades", params=LazyParams("shades.skills", "ReadParams"),
        risk=Risk.READ, surfaces=("shade",), timeout_s=10.0,
        keywords=("skill", "compétence", "procédure", "procedure", "faq"))(_skills_read)
+
+
+# --------------------------------------------------------------------------- #
+# tools.search: a few tools are offered per turn (PLAN §14.2), chosen from the
+# conversation's words. When none does what was asked, the shade searches the
+# others it may use here; what it finds is offered from its next step (the
+# service adds them, services/shades_service._Tooling). Same filters as the
+# offered tools: nothing the requester could not already ask. Always offered,
+# outside the tool budget (ai_tools.EXTRA_TOOLS).
+# --------------------------------------------------------------------------- #
+
+class SearchToolsParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    query: str = Field(min_length=2, max_length=200,
+                       description="What the member wants done, in English, plus their own "
+                                   "key words (e.g. 'give a role to a member attribue').")
+
+
+async def _tools_search(ctx, params):
+    """The tools this requester may use here that were not offered yet. Same
+    filters as the offered ones (risk ceiling, Guard, the turn's own filter)."""
+    from actions import policy, registry
+    from actions.adapters import ai_tools
+
+    state = turn_state(ctx)
+    offered = set(state.offered) if state is not None else set()
+    keep = state.tool_filter if state is not None and state.tool_filter else (lambda _s: True)
+    left = ai_tools.SEARCH_TURN_MAX - (state.found if state is not None else 0)
+    try:
+        specs = [s for s in registry.available_for(ctx, max_risk=policy.max_risk_for(
+                 ctx.actor.group)) if s.id not in ai_tools.EXTRA_TOOLS and keep(s)]
+    except Exception:  # noqa: BLE001 - nothing found is a safe answer
+        logger.exception("tools.search could not list the actions")
+        specs = []
+    matches = ai_tools.search(specs, params.query, k=ai_tools.SEARCH_MAX + len(offered))
+    already = [ai_tools.tool_name(s.id) for s in matches if s.id in offered][:ai_tools.SEARCH_MAX]
+    new = [s for s in matches if s.id not in offered][:max(0, min(ai_tools.SEARCH_MAX, left))]
+    found = [{"tool": ai_tools.tool_name(s.id),
+              "does": ai_tools.describe(s)[:ai_tools.SEARCH_DESCRIPTION_CHARS]} for s in new]
+    if found:
+        note = ("These tools are now available to you: call the one that does exactly what "
+                "was asked, with parameters from the member's own words.")
+    elif already:
+        note = "No other tool: the matching ones are already in your tools."
+    else:
+        note = ("No tool does this here: say you cannot do it from here and point to /config "
+                "if it is a setting.")
+    data: Dict[str, Any] = {"found": found, "note": note}
+    if already:
+        data["already_offered"] = already
+    return ActionResult(status="ok", data=data,
+                        done={"found": [t["tool"] for t in found]} if found else {})
+
+
+action("tools.search", module="shades", params=SearchToolsParams, risk=Risk.READ,
+       surfaces=("shade",), timeout_s=5.0)(_tools_search)
 
 
 # --------------------------------------------------------------------------- #
