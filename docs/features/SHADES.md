@@ -34,6 +34,13 @@ call it by name, mention it or reply to it, and it answers like a member would
    (`_prewarm`): the turn then awaits the same call instead of making it
    (`safety.prewarm_request`, `skills.prewarm`); a message batched in changes
    the text and the turn makes its own calls.
+   A message for the shade that arrives once the window is over (the turn is
+   already answering) is kept as the conversation's **ask**
+   (`shades:asks:<key>`, latest one only, 5 min): right after the turn releases
+   its lock, the ask gets its own turn, with the messages in between batched
+   in. An ask whose turn died (restart, crash) is answered by the 30 s sweep
+   once the dead lock expires (`shades_service.sweep_asks`). Context-only
+   messages never make an ask.
 3. Everything a model writes is checked by code before it is sent: forbidden
    content, links, personal data, mentions, impersonation. A refused or
    failed action is never reported as done.

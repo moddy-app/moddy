@@ -145,8 +145,70 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
     """One turn at a time per conversation; messages during a turn join the next.
 
     Returns the decision (logged at debug; used by tests), or None when another
-    turn holds the lock (the message was added to its pending list).
+    turn holds the lock (the message was added to its pending list and recorded
+    as the conversation's ask). Once the lock is released, an ask that arrived
+    after the batch window gets its own turn right away (:func:`_follow_up`).
     """
+    decision = await _locked_turn(bot, perceived, attachment, signal=signal, sleep=sleep)
+    if decision is not None:
+        await _follow_up(bot, perceived, attachment, sleep=sleep)
+    return decision
+
+
+async def _follow_up(bot, perceived, attachment, *, sleep: Sleeper = asyncio.sleep) -> None:
+    """Answer the message asked while this turn ran (lock released). Never raises."""
+    redis = getattr(bot, "redis", None)
+    if redis is None:
+        return
+    key = conv.turn_key(attachment, perceived.channel_id, perceived.author_id)
+    try:
+        ask = await conv.take_ask(redis, key)
+    except Exception as exc:  # noqa: BLE001 - the sweep retries it
+        logger.debug("take_ask failed for %s: %s", key, exc)
+        return
+    if ask is not None:
+        dispatch_ask(bot, ask, sleep=sleep)
+
+
+def _ask_payload(perceived, attachment, signal) -> dict:
+    return {"perceived": perceived.to_json(), "attachment": dataclasses.asdict(attachment),
+            "signal": dataclasses.asdict(signal) if signal is not None else None,
+            "author_id": perceived.author_id}
+
+
+def dispatch_ask(bot, ask: dict, *, sleep: Sleeper = asyncio.sleep) -> bool:
+    """Start the turn answering ``ask`` (from :func:`conv.take_ask`). Never raises."""
+    try:
+        from shades.perception import PerceivedMessage
+        from shades.wake import WakeSignal
+        perceived = PerceivedMessage.from_json(ask["perceived"])
+        attachment = conv.Attachment(**ask["attachment"])
+        signal = WakeSignal(**ask["signal"]) if ask.get("signal") else None
+    except Exception as exc:  # noqa: BLE001 - a malformed ask is dropped
+        logger.debug("ask dropped: %s", exc)
+        return False
+    logger.info("Shades answering message %s asked during a turn", perceived.message_id)
+    spawn = getattr(bot, "spawn", None) or background.spawn
+    spawn(run_turn(bot, perceived, attachment, signal=signal, sleep=sleep))
+    return True
+
+
+async def sweep_asks(bot) -> int:
+    """Asks left behind by a turn that died (restart, crash): answered now.
+    Returns how many were started. Never raises."""
+    redis = getattr(bot, "redis", None)
+    if redis is None:
+        return 0
+    try:
+        orphans = await conv.orphan_asks(redis)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("ask sweep failed: %s", exc)
+        return 0
+    return sum(1 for _, ask in orphans if dispatch_ask(bot, ask))
+
+
+async def _locked_turn(bot, perceived, attachment, *, signal=None,
+                       sleep: Sleeper = asyncio.sleep) -> Optional[dict]:
     redis = getattr(bot, "redis", None)
     key = conv.turn_key(attachment, perceived.channel_id, perceived.author_id)
     if redis is None:
@@ -159,6 +221,7 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
         if not held:
             try:
                 await conv.add_pending(redis, key, perceived.message_id)
+                await conv.add_ask(redis, key, _ask_payload(perceived, attachment, signal))
             except Exception as exc:  # noqa: BLE001
                 logger.debug("add_pending failed: %s", exc)
             return None
@@ -168,6 +231,10 @@ async def run_turn(bot, perceived, attachment, *, signal=None,
             await sleep(settings.batch_window_s)  # answer once to back-to-back messages
         try:
             pending = await conv.take_pending(redis, key)
+            if pending:
+                # The requester's own messages are batched into this turn: their
+                # ask is answered here. Someone else's still gets its own turn.
+                await conv.drop_ask(redis, key, author_id=perceived.author_id)
         except Exception:  # noqa: BLE001
             pending = []
         if perceived.has_voice:

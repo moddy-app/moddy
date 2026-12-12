@@ -521,6 +521,17 @@ def pending_key(key: str) -> str:
     return f"shades:pending:{key}"
 
 
+def asks_key(key: str) -> str:
+    return f"shades:asks:{key}"
+
+
+#: Index of the conversations with an unanswered ask (see :func:`add_ask`).
+ASKS_INDEX = "shades:asks"
+#: An ask older than this is dropped rather than answered (a reply minutes
+#: late reads as a bot gone mad, not as an answer).
+ASK_MAX_AGE_S = 300
+
+
 def turn_key(attachment: Attachment, channel_id: int, author_id: int) -> str:
     """Lock / pending key: the conversation, or ``new:<channel>:<author>`` before one exists."""
     return attachment.conversation_id or f"new:{channel_id}:{author_id}"
@@ -765,6 +776,77 @@ async def take_pending(redis, key: str) -> List[int]:
             out.append(int(v))
         except (TypeError, ValueError):
             continue
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Asks: a message for the shade that arrived while a turn was running
+# --------------------------------------------------------------------------- #
+#
+# Pending ids are context only: they join the *next* turn, which used to start
+# only when someone wrote again — a question asked while the shade was busy, or
+# right before a restart, was never answered. An ask is that message itself
+# (the latest one per conversation): the turn holding the lock answers it right
+# after releasing, and the 30 s sweep picks up asks whose turn died with its
+# container. The batch window still folds what arrives before ``take_pending``
+# into the running turn, so those clear the ask (already answered).
+
+async def add_ask(redis, key: str, payload: dict) -> None:
+    """Record ``payload`` (perceived + attachment + signal) as ``key``'s ask."""
+    raw = json.dumps({**payload, "at": time.time()}, ensure_ascii=False,
+                     separators=(",", ":"))
+    pipe = redis.pipeline(transaction=False)
+    pipe.set(asks_key(key), raw, px=ASK_MAX_AGE_S * 1000)
+    pipe.sadd(ASKS_INDEX, key)
+    await _timed(pipe.execute())
+
+
+async def take_ask(redis, key: str, *, now: Optional[float] = None) -> Optional[dict]:
+    """Atomically take ``key``'s ask (None when absent, already taken or too old)."""
+    pipe = redis.pipeline(transaction=True)
+    pipe.get(asks_key(key))
+    pipe.delete(asks_key(key))
+    pipe.srem(ASKS_INDEX, key)
+    raw, deleted, _ = await _timed(pipe.execute())
+    if not raw or not deleted:
+        return None
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    age = (now if now is not None else time.time()) - float(data.get("at") or 0)
+    return data if age <= ASK_MAX_AGE_S else None
+
+
+async def drop_ask(redis, key: str, *, author_id: Optional[int] = None) -> None:
+    """The running turn batched the asked message in: nothing left to answer.
+    With ``author_id``, only an ask by that member is dropped."""
+    if author_id is not None:
+        raw = await _timed(redis.get(asks_key(key)))
+        try:
+            if not raw or int(json.loads(raw).get("author_id") or 0) != int(author_id):
+                return
+        except (TypeError, ValueError, AttributeError):
+            return
+    pipe = redis.pipeline(transaction=False)
+    pipe.delete(asks_key(key))
+    pipe.srem(ASKS_INDEX, key)
+    await _timed(pipe.execute())
+
+
+async def orphan_asks(redis, *, now: Optional[float] = None) -> List[tuple]:
+    """``(key, ask)`` for every ask whose conversation holds no lock: its turn
+    ended (or died with its container) without answering it. Taken once."""
+    out = []
+    for raw_key in await _timed(redis.smembers(ASKS_INDEX)) or ():
+        key = raw_key.decode() if isinstance(raw_key, bytes) else str(raw_key)
+        if await _timed(redis.exists(lock_key(key))):
+            continue
+        ask = await take_ask(redis, key, now=now)
+        if ask is not None:
+            out.append((key, ask))
     return out
 
 
