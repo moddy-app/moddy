@@ -27,7 +27,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Dict, Literal, Optional, Set
+from typing import Any, Awaitable, Callable, Dict, List, Literal, Optional, Set
 
 import discord
 from pydantic import BaseModel, Field
@@ -64,13 +64,13 @@ class TurnState:
     #: A configured guardrail failed (P2-16, PLAN §8.9): no action, no memory
     #: write, no search this turn — never less careful.
     restricted: bool = False
-    #: Action ids offered to the model this turn (``tools.search`` skips them
-    #: and the service adds what it finds).
+    #: Action ids offered to the model this turn (``tools.load`` skips them
+    #: and the service adds what it loads).
     offered: Set[str] = field(default_factory=set)
     #: ``(spec) -> bool``: what the service would never offer this turn
-    #: (restricted mode, initiative); ``tools.search`` finds nothing else.
+    #: (restricted mode, initiative); ``tools.load`` loads nothing else.
     tool_filter: Optional[Callable[[Any], bool]] = None
-    #: Tools added by ``tools.search`` this turn (capped).
+    #: Tools added by ``tools.load`` this turn (capped).
     found: int = 0
 
 
@@ -435,60 +435,73 @@ action("skills.read", module="shades", params=LazyParams("shades.skills", "ReadP
 
 
 # --------------------------------------------------------------------------- #
-# tools.search: a few tools are offered per turn (PLAN §14.2), chosen from the
-# conversation's words. When none does what was asked, the shade searches the
-# others it may use here; what it finds is offered from its next step (the
-# service adds them, services/shades_service._Tooling). Same filters as the
-# offered tools: nothing the requester could not already ask. Always offered,
+# tools.load: the model sees a few tools with their full definition (the ones
+# the conversation's words point to) and a catalogue of every tool it may use
+# here (ai_tools.catalog, in the system prompt). It loads a catalogue tool by
+# its exact name; the service offers it from the model's next step and keeps
+# it for the conversation (services/shades_service._Tooling). Same filters as
+# the catalogue: nothing the requester could not already ask. Always offered,
 # outside the tool budget (ai_tools.EXTRA_TOOLS).
 # --------------------------------------------------------------------------- #
 
-class SearchToolsParams(BaseModel):
+class LoadToolsParams(BaseModel):
     model_config = {"extra": "forbid"}
 
-    query: str = Field(min_length=2, max_length=200,
-                       description="What the member wants done, in English, plus their own "
-                                   "key words (e.g. 'give a role to a member attribue').")
+    names: List[str] = Field(min_length=1, max_length=6,
+                             description="Exact tool names from the TOOL CATALOGUE "
+                                         "(e.g. ['roles__assign', 'members__find']).")
 
 
-async def _tools_search(ctx, params):
-    """The tools this requester may use here that were not offered yet. Same
-    filters as the offered ones (risk ceiling, Guard, the turn's own filter)."""
+async def _tools_load(ctx, params):
+    """Load catalogue tools by name. Same filters as the catalogue (risk
+    ceiling, Guard, the turn's own filter); unknown names are reported."""
     from actions import policy, registry
     from actions.adapters import ai_tools
 
     state = turn_state(ctx)
     offered = set(state.offered) if state is not None else set()
     keep = state.tool_filter if state is not None and state.tool_filter else (lambda _s: True)
-    left = ai_tools.SEARCH_TURN_MAX - (state.found if state is not None else 0)
+    left = ai_tools.LOAD_TURN_MAX - (state.found if state is not None else 0)
     try:
-        specs = [s for s in registry.available_for(ctx, max_risk=policy.max_risk_for(
-                 ctx.actor.group)) if s.id not in ai_tools.EXTRA_TOOLS and keep(s)]
-    except Exception:  # noqa: BLE001 - nothing found is a safe answer
-        logger.exception("tools.search could not list the actions")
-        specs = []
-    matches = ai_tools.search(specs, params.query, k=ai_tools.SEARCH_MAX + len(offered))
-    already = [ai_tools.tool_name(s.id) for s in matches if s.id in offered][:ai_tools.SEARCH_MAX]
-    new = [s for s in matches if s.id not in offered][:max(0, min(ai_tools.SEARCH_MAX, left))]
-    found = [{"tool": ai_tools.tool_name(s.id),
-              "does": ai_tools.describe(s)[:ai_tools.SEARCH_DESCRIPTION_CHARS]} for s in new]
-    if found:
-        note = ("These tools are now available to you: call the one that does exactly what "
-                "was asked, with parameters from the member's own words.")
-    elif already:
-        note = "No other tool: the matching ones are already in your tools."
+        allowed = {s.id: s for s in registry.available_for(ctx, max_risk=policy.max_risk_for(
+                   ctx.actor.group)) if s.id not in ai_tools.EXTRA_TOOLS and keep(s)}
+    except Exception:  # noqa: BLE001 - nothing loaded is a safe answer
+        logger.exception("tools.load could not list the actions")
+        allowed = {}
+    loaded, already, unknown, over = [], [], [], []
+    for raw in params.names:
+        name = str(raw or "").strip()
+        action_id = ai_tools.action_id_of(name) if "__" in name else name
+        tool = ai_tools.tool_name(action_id)
+        if action_id in offered or tool in loaded:
+            already.append(tool)
+        elif action_id not in allowed:
+            unknown.append(name[:80])
+        elif len(loaded) >= left:
+            over.append(tool)
+        else:
+            loaded.append(tool)
+    if loaded:
+        note = ("Loaded: these tools are yours from your next step. Call the one that does "
+                "exactly what was asked, with parameters from the member's own words.")
+    elif already and not unknown:
+        note = "Already among your tools: call it directly."
     else:
-        note = ("No tool does this here: say you cannot do it from here and point to /config "
-                "if it is a setting.")
-    data: Dict[str, Any] = {"found": found, "note": note}
+        note = ("Not in your catalogue: you cannot do this from here. Say so plainly and "
+                "point to /config if it is a setting.")
+    data: Dict[str, Any] = {"found": [{"tool": t} for t in loaded], "note": note}
     if already:
         data["already_offered"] = already
+    if unknown:
+        data["unknown"] = unknown
+    if over:
+        data["not_loaded_too_many"] = over
     return ActionResult(status="ok", data=data,
-                        done={"found": [t["tool"] for t in found]} if found else {})
+                        done={"loaded": loaded} if loaded else {})
 
 
-action("tools.search", module="shades", params=SearchToolsParams, risk=Risk.READ,
-       surfaces=("shade",), timeout_s=5.0)(_tools_search)
+action("tools.load", module="shades", params=LoadToolsParams, risk=Risk.READ,
+       surfaces=("shade",), timeout_s=5.0)(_tools_load)
 
 
 # --------------------------------------------------------------------------- #

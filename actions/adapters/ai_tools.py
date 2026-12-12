@@ -6,7 +6,11 @@
   model reads). Tool names cannot hold dots for every provider, so
   ``shades.react`` is offered as ``shades__react``.
 - :func:`tools_for` is what a shade offers: :func:`actions.registry.available_for`
-  under the surface's risk ceiling, then :func:`~actions.registry.select_relevant`.
+  under the surface's risk ceiling, then :func:`~actions.registry.select_relevant`
+  (keywords: a shortcut only, they preload the likely tools).
+- :func:`catalog` lists **every** tool this requester may use here, one short
+  line each, so the model knows what exists and loads what it needs with
+  ``tools.load`` (the keywords never decide alone what can be done).
 - :func:`handle_calls` runs the model's ``ToolCall`` list through the runner
   and returns one compact ``tool`` message per call. A result whose action
   declares a ``sensitivity`` the destination may not see is replaced by
@@ -38,15 +42,16 @@ MAX_CALLS_PER_STEP = 4
 RESULT_MAX_CHARS = 1500
 #: Offered on top of the ``k`` selected ones (P2-15: the skills index is in every
 #: prompt, so the tool that reads them must always be there; it takes no slot).
-EXTRA_TOOLS = ("skills.read", "tools.search")
-#: The tool that finds the other tools this requester may use here.
-SEARCH_ACTION = "tools.search"
-#: Tools one search returns / a turn may add.
-SEARCH_MAX = 4
-SEARCH_TURN_MAX = 8
-SEARCH_DESCRIPTION_CHARS = 300
+EXTRA_TOOLS = ("skills.read", "tools.load")
+#: The tool that loads catalogue tools by their exact name.
+LOAD_ACTION = "tools.load"
+#: Tools one call may load / a conversation keeps loaded on top of the picked ones.
+LOAD_MAX = 6
+LOAD_TURN_MAX = 10
+#: One catalogue line: the first sentence of the description, cut at a word.
+CATALOG_LINE_CHARS = 110
 #: Actions whose result is long by design (P2-15: a whole skill).
-LONG_RESULTS = {"skills.read": 7000, "tools.search": 2500}
+LONG_RESULTS = {"skills.read": 7000}
 
 #: What the model reads instead of a result this channel's readers may not see.
 #: It promises nothing the code cannot do (there is no private answer for a
@@ -154,7 +159,7 @@ def _stable_pick(ctx: ActionContext, specs: Sequence[ActionSpec], message: str, 
     if len(specs) > k and (message or "").strip():
         # Only what the words point to (plus the always-offered ones): a "spare"
         # tool nothing asked for is ~250 tokens of schema paid on every turn,
-        # and tools.search still finds any other one when it is needed.
+        # and the model loads any other one from the catalogue (tools.load).
         pointed = _pointed(specs, f"{message or ''} {context or ''}")
         picked = [s for s in picked if s.id in pointed]
     key = _sticky_key(ctx)
@@ -189,41 +194,41 @@ def tools_for(ctx: ActionContext, *, message: str = "", k: int = MAX_TOOLS,
         return []
 
 
-_WORD = re.compile(r"[^\W_]+", re.UNICODE)
-_SEARCH_IGNORED = frozenset((
-    "about", "also", "asked", "asks", "before", "does", "each", "from", "have", "into",
-    "make", "member", "members", "more", "only", "please", "some", "that", "their", "them",
-    "they", "this", "used", "uses", "using", "want", "wants", "what", "when", "which",
-    "will", "with", "would", "your"))
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s")
+#: Module configuration actions: one catalogue line per module.
+_CONFIG_VERBS = ("get_config", "configure", "set_state")
 
 
-def _words(text: str) -> set:
-    return {w for w in _WORD.findall((text or "").casefold())
-            if len(w) >= 4 and w not in _SEARCH_IGNORED}
+def _short(text: str, limit: int = CATALOG_LINE_CHARS) -> str:
+    first = _SENTENCE_END.split((text or "").strip(), maxsplit=1)[0].strip()
+    if len(first) <= limit:
+        return first
+    cut = first[:limit].rsplit(" ", 1)[0].rstrip(" ,;:(")
+    return cut + "…"
 
 
-def search(specs: Sequence[ActionSpec], query: str, k: int = SEARCH_MAX) -> List[ActionSpec]:
-    """The ``k`` actions of ``specs`` closest to ``query``: their keywords (any
-    language) in the query weigh most, then words shared with their English
-    description or their id (a five-letter prefix is enough: "slowmode" /
-    "slowmodes", "assign" / "assigning"). Nothing in common = not returned."""
-    text = (query or "").casefold()
-    asked = _words(query)
-    if not text.strip():
-        return []
-
-    def close(a: str, b: str) -> bool:
-        return a == b or (len(a) >= 5 and len(b) >= 5 and a[:5] == b[:5])
-
-    def score(spec: ActionSpec) -> int:
-        keywords = sum(1 for w in spec.keywords if w and w.casefold() in text)
-        known = _words(describe(spec)) | _words(spec.id.replace(".", " ").replace("_", " "))
-        shared = sum(1 for w in asked if any(close(w, v) for v in known))
-        return 3 * keywords + shared
-
-    scored = [(score(spec), index, spec) for index, spec in enumerate(specs)]
-    return [spec for points, _, spec in sorted(scored, key=lambda p: (-p[0], p[1]))
-            if points > 0][:k]
+def catalog(specs: Sequence[ActionSpec]) -> str:
+    """One short line per tool (declaration order, a module's three
+    configuration tools on one line): what exists, not how to call it. The
+    model loads a listed tool with ``tools.load`` before calling it. Stable
+    for the same set of specs (it sits in the cached system prompt)."""
+    specs = [s for s in specs if s.id not in EXTRA_TOOLS]
+    by_family: "OrderedDict[str, List[ActionSpec]]" = OrderedDict()
+    for spec in specs:
+        by_family.setdefault(spec.id.split(".", 1)[0], []).append(spec)
+    lines: List[str] = []
+    for family, members in by_family.items():
+        verbs = {s.id.split(".", 1)[1]: s for s in members}
+        grouped = set(_CONFIG_VERBS) <= set(verbs)
+        if grouped:
+            summary = _short(describe(verbs["configure"]), CATALOG_LINE_CHARS + 30)
+            names = ", ".join(tool_name(f"{family}.{v}") for v in _CONFIG_VERBS)
+            lines.append(f"- {names}: read / change / pause. {summary}")
+        for spec in members:
+            if grouped and spec.id.split(".", 1)[1] in _CONFIG_VERBS:
+                continue
+            lines.append(f"- {tool_name(spec.id)}: {_short(describe(spec))}")
+    return "\n".join(lines)
 
 
 def result_payload(result: ActionResult, *, reserved: bool = False) -> Dict[str, Any]:

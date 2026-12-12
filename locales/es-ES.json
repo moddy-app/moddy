@@ -8708,8 +8708,8 @@
       }
     },
     "tools": {
-      "search": {
-        "description": "Busca las demás herramientas que puedes usar aquí cuando ninguna de las tuyas hace lo que pidió el miembro. Lo encontrado se ofrece desde el paso siguiente."
+      "load": {
+        "description": "Carga herramientas del CATÁLOGO DE HERRAMIENTAS por su nombre exacto cuando ninguna de tus herramientas actuales hace lo que pidió el miembro. Son tuyas desde el paso siguiente y siguen cargadas durante la conversación."
       }
     },
     "members": {

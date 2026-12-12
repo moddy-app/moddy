@@ -145,7 +145,7 @@ async def _generate(llm, inp: TurnInput, messages: list, result: TurnResult,
     from gateway.llm.types import LLMMessage
 
     # A replayed thought is signed against the request prefix it came from,
-    # tools included. tools.search adds tools during the turn: a thought from
+    # tools included. tools.load adds tools during the turn: a thought from
     # an earlier tool list is then "bound to a different conversation" (Bedrock
     # 400), so it is dropped from the replay (the provider's own advice).
     bound: dict = {}

@@ -169,11 +169,18 @@ call it by name, mention it or reply to it, and it answers like a member would
   message anywhere in the last 50 made every turn of the channel read-only,
   silently. The rights line of the prompt also says the tools are what counts,
   not the shade's earlier refusals.
-- **Tools per turn**: 8 chosen from the conversation's words
-  (`actions.registry.select_relevant`), plus `skills.read` and `tools.search`.
-  When none does what was asked, the prompt tells the shade to call
-  `tools.search` before refusing; what it finds (only what this requester could
-  have been offered: same Guard, same filters) is added from its next step.
+- **Tools per turn**: the model sees a **catalogue** of every tool this
+  requester may use here (`ai_tools.catalog`: one short line each, a module's
+  three config tools on one line, ~2 500 tokens for 100 tools), appended to the
+  stable system prefix (still cached; the same for the same rights). Up to 8
+  tools are *preloaded* from the conversation's words
+  (`actions.registry.select_relevant`, a shortcut only), plus `skills.read` and
+  `tools.load`. When none does what was asked, the shade loads catalogue tools
+  by exact name with `tools.load` (only what this requester could have been
+  offered: same Guard, same filters; 6 per call, 10 per turn); they are offered
+  from its next step and **kept for the conversation**
+  (`shades:tools:loaded:<channel>:<conversation>`, 30 min, saved once the reply
+  is sent). A greeting (`shades/bare.py`) gets neither tools nor catalogue.
   One request may chain tools (`roles.find` then `roles.assign`); another tool
   may replace the obvious one only when it does exactly the same thing
   (slowmode through `channels.edit`), never another module's feature.
