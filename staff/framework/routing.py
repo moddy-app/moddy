@@ -65,6 +65,27 @@ def parse(bot, content: str) -> Optional[tuple]:
     return perms.parse_staff_command(content)
 
 
+def staff_content(bot, message) -> str:
+    """``message.content`` with the bot's own role mention read as its mention.
+
+    Discord gives every bot a managed role named after it, and typing
+    ``@Bot`` offers both: picking the role sends ``<@&role id>``. A staff
+    command written that way is the bot's own mention, not a call to the shade.
+    """
+    content = getattr(message, "content", "") or ""
+    if not content.startswith("<@&"):
+        return content
+    guild = getattr(message, "guild", None)
+    role = getattr(guild, "self_role", None) if guild is not None else None
+    user = getattr(bot, "user", None)
+    if role is None or user is None:
+        return content
+    prefix = f"<@&{role.id}>"
+    if not content.startswith(prefix):
+        return content
+    return f"<@{user.id}>" + content[len(prefix):]
+
+
 def shade_listening(bot, guild_id: Optional[int]) -> bool:
     """True when the shade may take messages in this guild (cache only, no SQL)."""
     if guild_id is None:
@@ -117,7 +138,7 @@ def command_exists(bot, command_type, command_name: str) -> bool:
 
 async def claims_message(bot, message) -> Route:
     """Route ``message`` (see the module docstring for the table)."""
-    parsed = parse(bot, getattr(message, "content", "") or "")
+    parsed = parse(bot, staff_content(bot, message))
     if not parsed:
         return Route.SHADE
     guild = getattr(message, "guild", None)

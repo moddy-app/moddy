@@ -41,7 +41,7 @@ from typing import Awaitable, Callable, List, Optional
 
 from shades import abuse, blocks, brain, confidentiality, gate, perception, render, safety
 from shades import charter, debug_button, delegation, native_actions, provenance, retention
-from shades import telemetry
+from shades import suspicion, telemetry
 from shades import errors as shade_errors
 from shades import metrics as shade_metrics
 from shades import context as context_mod
@@ -818,12 +818,34 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
                 bundle.chunks = memory_chunks + bundle.chunks
                 bundle.tokens["memory"] = sum(context_mod.chunk_tokens(c.text)
                                               for c in memory_chunks)
-            context_injection = safety.context_injection(bundle.chunks)
-            read_only = checked.read_only or context_injection["read_only"]
+            # An injection only costs its author (shades/suspicion.py): another
+            # member's flagged message is left out, this turn keeps its tools;
+            # a flagged requester stays read-only for a while, and knows why.
+            bundle.chunks, flagged = safety.split_context_injection(bundle.chunks)
+            context_injection = {"score": max((f["score"] for f in flagged), default=0.0),
+                                 "dropped": len(flagged)}
+            requester = None if initiative is not None else perceived.author_id
+            for item in flagged:
+                author = item["chunk"].author_id
+                if author and author != requester:
+                    await _suspect(bot, guild, channel, author, item["chunk"].message_id,
+                                   item["score"], item["hits"])
+            if requester and checked.read_only:
+                await _suspect(bot, guild, channel, requester, perceived.message_id,
+                               float(checked.details.get("injection") or 1.0),
+                               checked.details.get("injection_hits") or ())
+            suspected = await suspicion.get(redis, guild.id, requester)
+            read_only = checked.read_only or suspected is not None
+            if suspected is not None:
+                decision["suspected_until"] = suspected.get("until")
             # A guardrail detection (active) or a failed detector: no action.
             if guard_in.restricted or (guard_in.applied and guard_in.effect == "mark"):
                 read_only = True
             notes = []
+            if suspected is not None:
+                notes.append(suspicion.requester_note(suspected))
+            if flagged:
+                notes.append(suspicion.DROPPED_NOTE)
             if request.details.get("distress"):
                 notes.append(safety.DISTRESS_NOTE)
                 from shades.triggers import mark_serious   # P2-11: no canned replies now
@@ -879,6 +901,9 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
                                  initiative=initiative is not None,
                                  tool_context=_tool_context(conversation, perceived, ring))
         tooling_state.record_attempt = _attempt_once
+        # Debug (the team's Debug button / export): what this turn could do.
+        decision["tools"] = [t.name for t in tooling.tools]
+        decision["requester_known"] = _member(guild, perceived.author_id) is not None
         turn_input = brain.TurnInput(
             turn_id=turn_id, guild_id=perceived.guild_id, channel_id=perceived.channel_id,
             requester_id=perceived.author_id, prompt=built, language=language,
@@ -911,6 +936,7 @@ async def _full_turn_body(bot, redis, llm, perceived, attachment, pending, busy,
                          "hits": checked.details.get("injection_hits"),
                          "flags": checked.details.get("flags"), "read_only": read_only,
                          "context_injection": context_injection["score"],
+                         "context_dropped": context_injection["dropped"],
                          "moderation": request.details.get("moderation"),
                          **({"distress": True} if request.details.get("distress") else {})}
     outcome = result.outcome
@@ -1463,6 +1489,16 @@ async def _error_phrase(redis, channel, me, perceived, attachment, language, ver
 
 #: One "cannot reach my AI provider" card per channel in this window.
 CONFIG_ERROR_CARD_TTL_S = 600
+
+
+async def _suspect(bot, guild, channel, user_id, message_id, score, hits) -> None:
+    """Mark a member whose message scored as an injection; the notice once."""
+    state = await suspicion.mark(getattr(bot, "redis", None), guild.id, user_id,
+                                 channel_id=channel.id, message_id=message_id,
+                                 score=score, hits=hits)
+    if state and state.get("new"):
+        background.spawn(suspicion.post_notice(bot, guild, channel, user_id, state),
+                         name=f"shades-suspect-{user_id}")
 
 
 async def _config_error_card(redis, channel, perceived, language, verdicts) -> None:

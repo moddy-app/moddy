@@ -127,8 +127,22 @@ call it by name, mention it or reply to it, and it answers like a member would
   10 min, no provider detail), a `shades_errors` card at the first failure
   with the HTTP status and the provider's answer, and no typing indicator for
   60 s (the next call fails too). The Railway log line carries the same detail.
+- **A message that looks like a prompt injection costs only its author**
+  (`shades/suspicion.py`): in someone else's turn it is left out of the
+  context (`safety.split_context_injection`) and that turn keeps its tools;
+  its author is marked for 30 min (`shades:suspect:<guild>:<user>`, Redis):
+  their requests are read-only and the shade is told why and until when, so it
+  explains it. A Components V2 notice (`shades.suspect_notice.*`, server
+  language) answers the flagged message once per mark. Before this, one such
+  message anywhere in the last 50 made every turn of the channel read-only,
+  silently. The rights line of the prompt also says the tools are what counts,
+  not the shade's earlier refusals.
 - **Staff**: `/dev shades inspect <guild>` (no content), `/dev shades tier`
-  (force a tier, always expires), `/dev shades catalog`
+  (force a tier, always expires), `/dev shades catalog`, `/dev shades reset
+  [guild]` (testing: lifts the server's Shades blocks, clears read-only marks,
+  abuse / guardrail / watcher counters, cached refusals and every channel's
+  ring and conversations; never the config, memory, turn records, quotas or
+  credits)
   ([STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md)).
 - **Debugging a conversation**: `/dev shades export [channel] [count]` (dev
   only, private answer; refused as a message command in a server channel)

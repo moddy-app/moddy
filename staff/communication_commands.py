@@ -16,7 +16,7 @@ from utils.components_v2 import create_error_message, create_info_message
 from utils.emojis import EMOJIS
 from utils.staff_logger import staff_logger
 from staff.base import StaffCommandsCog
-from staff.framework.routing import Route, claims_message
+from staff.framework.routing import Route, claims_message, staff_content
 
 logger = logging.getLogger('moddy.communication_commands')
 
@@ -43,7 +43,7 @@ class CommunicationCommands(StaffCommandsCog):
             return
 
         # Parse command
-        parsed = staff_permissions.parse_staff_command(message.content)
+        parsed = staff_permissions.parse_staff_command(staff_content(self.bot, message))
         if not parsed:
             return
 

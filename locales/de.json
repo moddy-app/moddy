@@ -5345,6 +5345,11 @@
           "problems": "Nicht lesbar: {items}.",
           "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur für das Moddy-Team.",
           "use_slash": "Dieser Export enthält Nachrichten von Mitgliedern und den vollständigen Prompt und wird daher nie in einem Serverkanal gepostet. Nutze `/dev shades export` (private Antwort)."
+        },
+        "reset": {
+          "title": "Shades zurückgesetzt",
+          "done": "Server {guild}: {blocks} Sperre(n) aufgehoben, Verlauf in {channels} Kanal/Kanälen gelöscht, {keys} Redis-Schlüssel entfernt. Konfiguration, Gedächtnis und gespeicherte Züge bleiben unverändert.",
+          "partial": "Nicht erledigt: {parts}."
         }
       }
     },
@@ -8086,6 +8091,10 @@
       "body": "Ergebnis {outcome} · Zug {id}\n{why}\nSchick die `.md`-Datei (und die `.json`, falls gefragt) an die Person, die debuggt.",
       "problems": "Nicht lesbar: {items}.",
       "footer": "Enthält Nachrichten von Mitgliedern und den vollständigen Prompt: nur im Moddy-Team teilen."
+    },
+    "suspect_notice": {
+      "title": "Nachricht beiseitegelegt",
+      "body": "Diese Nachricht sieht wie ein Versuch aus, die KI zu manipulieren. {name} führt bis <t:{until}:t> keine Aktion aus, die <@{user}> anfordert, danach ist alles wieder normal. Andere Mitglieder sind nicht betroffen."
     }
   },
   "actions": {

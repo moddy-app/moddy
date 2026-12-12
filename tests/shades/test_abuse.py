@@ -116,7 +116,7 @@ async def test_repeated_injections_from_the_requester_end_in_a_block(fake_redis,
     assert outcomes[0] == "reply" and outcomes[-1] == "refused"
     block = bot.db.shades.blocks[0]
     assert block["user_id"] == ALICE and block["source"] == "auto"
-    texts = [m["content"] for m in bot.channel.sent]
+    texts = [m["content"] for m in bot.channel.sent if "content" in m]
     from utils.i18n import t
     assert texts.count(t("shades.voice.blocked", locale="en-US")) + \
         texts.count(t("shades.voice.blocked", locale="fr")) == 1          # said once

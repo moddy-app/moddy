@@ -20,7 +20,7 @@ Available only on **OFFICIAL** Moddy servers:
 ```
 
 ### Message commands
-Available everywhere Moddy is present (bot mention prefix — the mention of the bot actually running the code: the same branch deployed under a test application answers `@ThatBot d.jsk`, `utils/staff_permissions.py::parse_staff_command`):
+Available everywhere Moddy is present (bot mention prefix — the mention of the bot actually running the code: the same branch deployed under a test application answers `@ThatBot d.jsk`, `utils/staff_permissions.py::parse_staff_command`; the bot's own managed role mention `<@&role>`, which Discord offers next to the bot when typing `@Bot`, is read as its mention, `staff/framework/routing.py::staff_content`):
 
 ```
 @Moddy d.reload all

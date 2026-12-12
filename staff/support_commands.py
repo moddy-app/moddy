@@ -21,7 +21,7 @@ from utils.emojis import (
 )
 from utils.staff_logger import staff_logger
 from staff.base import StaffCommandsCog
-from staff.framework.routing import Route, claims_message
+from staff.framework.routing import Route, claims_message, staff_content
 
 logger = logging.getLogger('moddy.support_commands')
 
@@ -45,7 +45,7 @@ class SupportCommands(StaffCommandsCog):
         if not staff_permissions or not db:
             return
 
-        parsed = staff_permissions.parse_staff_command(message.content)
+        parsed = staff_permissions.parse_staff_command(staff_content(self.bot, message))
         if not parsed:
             return
 

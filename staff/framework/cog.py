@@ -21,7 +21,7 @@ from discord.ext import commands
 from staff.base import StaffCommandsCog
 from staff.framework import design, registry
 from staff.framework.context import StaffContext
-from staff.framework.routing import Route, claims_message
+from staff.framework.routing import Route, claims_message, staff_content
 from utils import staff_permissions as _perms_module
 from utils import staff_logger as _staff_logger_module
 from utils.staff_permissions import CommandType
@@ -116,7 +116,7 @@ class StaffCommandsRouter(StaffCommandsCog):
     async def on_message(self, message: discord.Message):
         if message.author.bot or not self._permissions() or not self.bot.db:
             return
-        parsed = self._parse(message.content)
+        parsed = self._parse(staff_content(self.bot, message))
         if not parsed:
             return
         command_type, command_name, args = parsed
