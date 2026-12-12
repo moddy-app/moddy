@@ -194,7 +194,10 @@ async def test_the_click_is_team_only_and_answers_with_two_files(fake_redis, mon
 
     outsider = _interaction(bot, ALICE)
     await button.callback(outsider)
-    assert outsider.response.messages and not outsider.followup.sent
+    # Acknowledged at once (the team check reads the database), refused privately.
+    assert outsider.response.deferred and not outsider.response.messages
+    (refusal,) = outsider.followup.sent
+    assert refusal["ephemeral"] is True and "files" not in refusal
 
     member = _interaction(bot, 7)
     await button.callback(member)

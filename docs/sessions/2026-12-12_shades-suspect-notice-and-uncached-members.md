@@ -87,3 +87,17 @@ Members has no hierarchy.
 - Test: role given to the owner, to oneself, to a member above the bot;
   role above the bot still refused; nickname on the owner still refused.
 - To confirm on a real server: giving the owner a role (expected to work).
+
+## Part 4: Debug button "10062 Unknown interaction"
+
+Click at 15:12:14 UTC, about a minute after `05d207d` was pushed to `shades`
+(the test bot redeploys on every push): most likely a click during the
+restart. The interaction guard (`utils/interaction_guard.py`) acknowledges
+any click at ~2 s, so a 10062 at the feature's own `defer()` means the click
+was already dead (late delivery or a stalled loop), not a slow handler.
+Railway logs to confirm: `Interaction received late` / loop lag lines
+(`utils/loop_monitor.py`).
+
+Still: the button now defers before the team check (a database read), and a
+non-team click gets its refusal as a private follow-up
+(`utils/shades_debug_views.py`, `tests/shades/test_debug_button.py`).

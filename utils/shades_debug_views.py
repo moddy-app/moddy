@@ -82,12 +82,14 @@ class DebugButton(ui.DynamicItem[ui.Button],
     @_guarded
     async def callback(self, interaction: discord.Interaction):
         locale = i18n.get_user_locale(interaction)
+        # Acknowledge first: the team check reads the database, and Discord
+        # drops an interaction not answered within 3 s (10062).
+        await interaction.response.defer(ephemeral=True, thinking=True)
         if not await is_team(interaction.client, interaction.user.id):
-            await interaction.response.send_message(view=create_error_message(
+            await interaction.followup.send(view=create_error_message(
                 t("shades.debug.title", locale=locale),
                 t("shades.debug.not_team", locale=locale)), ephemeral=True)
             return
-        await interaction.response.defer(ephemeral=True, thinking=True)
         from services import shades_debug
         from shades import debug_export
 
