@@ -692,3 +692,44 @@ async def test_a_role_is_given_whatever_the_member_rank_only_the_role_rank_count
     assert guard._check_target(nick, admin, "member_id", OWNER).reason_code == "target_owner"
     assert guard._check_target(nick, ctx_for(world.bot, world.guild, MOD), "member_id",
                                ADMIN).reason_code == "hierarchy_member"
+
+
+async def test_the_judge_reads_the_names_and_what_this_turn_created(world):
+    """'Create a role test and give it to kymra': the judge gets ids from the
+    shade, so the code names them, and says the role is the one just made."""
+    from actions import judge
+    from shades.native_actions import TURN_STATE, TurnState
+
+    member = world.guild.get_member(MEMBER)
+    member.display_name, member.name = "Kymra", "kritix8567"
+    state = TurnState()
+    ctx = shade(world, text='Moddy crée un rôle "test" en orange et donne-le à kymra',
+                judge=(ALLOW, ALLOW))
+    ctx.extras[TURN_STATE] = state
+    created = await run("roles.create", ctx, {"name": "test", "color": "#FFA500"})
+    assert created.ok and created.done["name"] == "test"
+    from services.shades_service import _note_created
+    _note_created(state, created)
+    role_id = created.done["role_id"]
+    assert state.created == {role_id: {"kind": "role", "name": "test"}}
+
+    given = await run("roles.assign", ctx, {"member_id": MEMBER, "role_id": role_id})
+    assert given.ok, given.reason_code
+    req = world.bot.gateway.llm.requests[-1]
+    payload = json.loads(req.messages[1].content.split("\n", 1)[1])
+    names = payload["action"]["parameter_names"]
+    assert names["role_id"] == {"kind": "role", "name": "test",
+                                "created_by_the_bot_this_turn": True}
+    assert names["member_id"] == {"kind": "member", "name": "Kymra", "username": "kritix8567"}
+    assert "created_by_the_bot_this_turn" not in names["member_id"]
+    assert "parameter_names" in judge.JUDGE_INSTRUCTIONS
+
+    # Not in the cache yet (the gateway event comes later): the turn's own record names it.
+    spec = registry.get("roles.assign")
+    world.guild.roles.pop(role_id)
+    params = params_model(spec.params)(member_id=MEMBER, role_id=role_id)
+    assert judge.resolved_names(spec, ctx, params)["role_id"]["name"] == "test"
+    # An invite is not a created channel.
+    _note_created(state, SimpleNamespace(action_id="invites.create",
+                                         done={"channel_id": GENERAL, "code": "x"}))
+    assert GENERAL not in state.created

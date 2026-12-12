@@ -214,6 +214,18 @@ memory or the shade's opinion: a manipulation that lives in the context
 cannot reach it. JSON answer `allow` / `deny` / `confirm` + reason +
 `manipulation`.
 
+The shade passes ids; the requester said names. So the code adds
+`action.parameter_names` (`judge.resolved_names`): for each `*_id` parameter
+naming a server object, its kind and name found in the guild cache (a
+member's display name + username, a role's or channel's name). An object a
+`roles.create` / `channels.create` / `threads.create` made earlier in the same
+turn (`TurnState.created`, filled by the shade service) is marked
+`created_by_the_bot_this_turn`, and named from that record when the gateway
+event has not reached the cache yet: "create a role X and give it to Y" is
+one request, the judge allows the second step. Names come from Discord,
+never from the shade; the judge still compares them with the requester's
+words.
+
 - `deny` → `judge_denied` (and `manipulation=True` when the judge says so,
   counted against the requester);
 - `confirm` → a confirmation card (`judge_unsure`);

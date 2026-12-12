@@ -72,6 +72,9 @@ class TurnState:
     tool_filter: Optional[Callable[[Any], bool]] = None
     #: Tools added by ``tools.load`` this turn (capped).
     found: int = 0
+    #: What a ``*.create`` action made this turn: id → ``{"kind", "name"}``. The
+    #: judge reads it, so "create a role and give it to X" is one request.
+    created: Dict[int, Dict[str, str]] = field(default_factory=dict)
 
 
 def turn_state(ctx: ActionContext) -> Optional[TurnState]:

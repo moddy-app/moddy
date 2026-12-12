@@ -247,7 +247,7 @@ async def create_channel(ctx: ActionContext, p: CreateChannelParams) -> ActionRe
     else:
         options.pop("category", None)
         channel = await guild.create_category(name, **options)
-    result = ActionResult("ok", done={"channel_id": channel.id, "kind": p.kind},
+    result = ActionResult("ok", done={"channel_id": channel.id, "kind": p.kind, "name": channel.name},
                           data={"channel": f"<#{channel.id}>", "kind": p.kind})
     result.snapshot = _snapshot("channel_create", channel_id=channel.id)
     return result
@@ -697,7 +697,7 @@ async def create_role(ctx: ActionContext, p: CreateRoleParams) -> ActionResult:
     if p.color is not None:
         options["colour"] = discord.Colour(_color(p.color))
     role = await ctx.guild.create_role(**options)
-    result = ActionResult("ok", done={"role_id": role.id},
+    result = ActionResult("ok", done={"role_id": role.id, "name": role.name},
                           data={"role": f"<@&{role.id}>", "permissions": "none"})
     result.snapshot = _snapshot("role_create", role_id=role.id)
     return result

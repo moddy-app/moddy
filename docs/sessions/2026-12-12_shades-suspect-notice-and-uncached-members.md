@@ -131,3 +131,22 @@ Jules: guessing tools from word lists keeps failing. Decision (the "mix"):
   to watch on the test bot (`tools_found` / `tools_kept` in Debug files).
 - `tests/test_translate_button.py::TestDefaultEnabled::test_runs_where_nothing_is_stored_and_can_be_paused`
   fails with or without these changes.
+
+
+## Part 6 — the judge refused "create a role and give it to kymra"
+
+Debug turn `1661b4d01d26`: `roles.create` ok, `members.find` found Kymra,
+then `roles.assign` → `judge_denied`: the judge only saw two ids, read "assigns
+an existing role" and could not tie the id to "kymra".
+
+- `actions/judge.py`: `resolved_names` → `action.parameter_names` (kind, name,
+  username for a member, `created_by_the_bot_this_turn`); instructions say to
+  compare those names with the requester's words and that a role created for
+  the same message is asked for.
+- `shades/native_actions.TurnState.created` + `services/shades_service._note_created`
+  (roles / channels / threads `.create` only — an invite is not a created channel).
+- `roles.create`, `channels.create`, `threads.create` put `name` in `done`
+  (fallback when the new object is not in the cache yet).
+- Test: `tests/actions/test_server_actions.py::test_the_judge_reads_the_names_and_what_this_turn_created`.
+- Not measured: the real judge's answer with these names (no API key here);
+  to check on the test bot with the same sentence.
