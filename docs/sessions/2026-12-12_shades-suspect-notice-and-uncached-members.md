@@ -47,8 +47,6 @@
   > 16 MiB) with or without this change.
 - The shade guessed "elle a peut-être quitté le serveur"; with the member
   fetched, that refusal now only happens for a real non-member.
-<<<<<<< HEAD
-=======
 
 ## Part 2 (same day): "kymra" by name, a mention alone
 
@@ -72,4 +70,3 @@ no tool turns a name into a member id); "@Noddy" right after → `tools: []`,
   tools out of the 8 in two tests. A redesign was proposed to Jules.
 - Not explained: "kritix8567" (no mention, in the conversation) got no answer
   at all; its debug file was not available.
->>>>>>> shades
