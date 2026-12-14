@@ -9,7 +9,11 @@ panel is a list + add/manage flow rather than a single form:
             └──► Manage message ──► change channel / edit message / pause / remove
 
 Message customization goes through a **Modal V2** (see docs/guides/MODALS_V2.md): the
-full text, the placeholder cheat-sheet and the accent colour in one modal.
+full text, the placeholder cheat-sheet and the accent colour in one modal. The
+welcome image has its own Modal V2 (background type, preset / custom colour,
+text, picture upload): an uploaded picture is normalised and stored in
+``welcome_images`` *before* the config referencing it is saved, and put back as
+it was when that save is refused.
 
 Actions are applied immediately (no Save/Cancel batching): each one writes the
 whole message list back through ``module_manager.save_module_config`` so the
@@ -20,6 +24,7 @@ stable, namespaced ``custom_id`` and the views never time out. Callbacks
 re-derive their context from ``interaction`` + the DB.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -38,6 +43,8 @@ from modules.configs._test_send import TestSendButton, confirmation_view
 from modules.welcome_channel import (
     CHANNEL_TYPES,
     DEFAULT_ACCENT_COLOR,
+    IMAGE_PRESETS,
+    MAX_IMAGE_TEXT_LENGTH,
     MAX_MESSAGE_LENGTH,
     MAX_WELCOME_MESSAGES,
     PLACEHOLDERS,
@@ -45,10 +52,13 @@ from modules.welcome_channel import (
     get_default_message,
     new_message_id,
     normalize_config,
+    normalize_image,
 )
+from tools import welcome_image as wimg
+from tools.media_errors import MediaError
 from utils.emojis import (
     WAVING_HAND, ADD, BACK, EDIT, DELETE, DONE, INFO, WARNING,
-    REQUIRED_FIELDS, PAUSE, PLAY,
+    REQUIRED_FIELDS, PAUSE, PLAY, IMAGE,
 )
 from utils.i18n import i18n, t
 
@@ -72,6 +82,7 @@ _CID_ADD_BACK = "moddy:welcomechan:add:back"
 
 _CID_MANAGE_CHANNEL = "moddy:welcomechan:manage:channel"
 _CID_MANAGE_EDIT = "moddy:welcomechan:manage:edit"
+_CID_MANAGE_IMAGE = "moddy:welcomechan:manage:image"
 _CID_MANAGE_TOGGLE = "moddy:welcomechan:manage:toggle"
 _CID_MANAGE_REMOVE = "moddy:welcomechan:manage:remove"
 _CID_MANAGE_BACK = "moddy:welcomechan:manage:back"
@@ -122,11 +133,56 @@ async def _load_messages(bot, guild_id: int) -> List[Dict[str, Any]]:
 async def _save_messages(bot, guild_id: int,
                          messages: List[Dict[str, Any]],
                          actor_id: Optional[int] = None) -> tuple[bool, Optional[str]]:
-    """Persist the whole message list (revalidates + reloads the module)."""
-    return await bot.module_manager.save_module_config(
+    """Persist the whole message list (revalidates + reloads the module).
+
+    On success, the stored welcome pictures of messages that no longer exist
+    are dropped (a removed message, a stale upload): one choke point, so no
+    panel has to remember it.
+    """
+    result = await bot.module_manager.save_module_config(
         guild_id, _MODULE_ID, normalize_config({'messages': messages}),
         actor_id=actor_id,
     )
+    if result[0]:
+        try:
+            await bot.db.prune_welcome_images(guild_id, [m['id'] for m in messages])
+        except Exception as e:  # noqa: BLE001 - housekeeping must never fail a save
+            logger.warning(f"Could not prune welcome images of guild {guild_id}: {e}")
+    return result
+
+
+def _image_state(image: Optional[Dict[str, Any]], locale: str) -> str:
+    """One line describing the welcome image setting (shown because it is edited
+    through a Modal, which displays nothing — CLAUDE.md rule 9)."""
+    image = normalize_image(image)
+    if not image['enabled']:
+        return t('modules.welcome_channel.image.state_off', locale=locale)
+
+    kind = image['background_type']
+    if kind == wimg.BG_COLOR and isinstance(image['background_color'], int):
+        background = t('modules.welcome_channel.image.state_color', locale=locale,
+                       color=_color_to_hex(image['background_color']))
+    elif kind == wimg.BG_IMAGE:
+        background = t('modules.welcome_channel.image.state_image', locale=locale)
+    else:
+        background = t('modules.welcome_channel.image.state_preset', locale=locale,
+                       name=t(f"modules.welcome_channel.image.presets.{image['background_preset']}",
+                              locale=locale))
+    if image['text']:
+        text = t('modules.welcome_channel.image.state_text', locale=locale,
+                 text=image['text'].replace('`', "'")[:MAX_IMAGE_TEXT_LENGTH])
+    else:
+        text = t('modules.welcome_channel.image.state_text_default', locale=locale)
+    return f"{background} · {text}"
+
+
+def _upload_error_key(error: MediaError) -> tuple[str, Dict[str, Any]]:
+    """i18n key (under ``image.errors``) + parameters for a rejected upload."""
+    if error.code == "too_large":
+        return "file_too_large", {"max": wimg.MAX_UPLOAD_BYTES // (1024 * 1024)}
+    if error.code == "too_many_pixels":
+        return "too_many_pixels", dict(error.params) or {"max": 80}
+    return "unreadable", {}
 
 
 async def _render_main(interaction: discord.Interaction) -> None:
@@ -191,6 +247,99 @@ class WelcomeMessageModal(BaseModal):
             interaction,
             self.message_input.value.strip(),
             _parse_hex_color(self.color_input.value),
+        )
+
+
+class WelcomeImageModal(BaseModal):
+    """Background type, preset / custom colour, banner text and picture upload.
+
+    Five top-level components — the most a Modal V2 allows — so the placeholder
+    cheat-sheet lives in the text field's description.
+    """
+
+    def __init__(self, locale: str, image: Optional[Dict[str, Any]], callback_func):
+        super().__init__(
+            title=t('modules.welcome_channel.image.modal_title', locale=locale),
+            timeout=None,
+        )
+        self.locale = locale
+        self.callback_func = callback_func
+        image = normalize_image(image)
+
+        current_mode = image['background_type'] if image['enabled'] else 'off'
+        modes = ('off', wimg.BG_PRESET, wimg.BG_COLOR, wimg.BG_IMAGE)
+        self.mode_select = ui.Select(
+            options=[
+                discord.SelectOption(
+                    label=t(f'modules.welcome_channel.image.mode_{mode}', locale=locale),
+                    value=mode, default=(mode == current_mode),
+                )
+                for mode in modes
+            ],
+            min_values=1, max_values=1,
+        )
+        self.add_item(ui.Label(
+            text=t('modules.welcome_channel.image.mode_label', locale=locale),
+            description=t('modules.welcome_channel.image.mode_description', locale=locale),
+            component=self.mode_select,
+        ))
+
+        self.preset_select = ui.Select(
+            options=[
+                discord.SelectOption(
+                    label=t(f'modules.welcome_channel.image.presets.{name}', locale=locale),
+                    value=name, default=(name == image['background_preset']),
+                )
+                for name in IMAGE_PRESETS
+            ],
+            min_values=1, max_values=1,
+        )
+        self.add_item(ui.Label(
+            text=t('modules.welcome_channel.image.preset_label', locale=locale),
+            description=t('modules.welcome_channel.image.preset_description', locale=locale),
+            component=self.preset_select,
+        ))
+
+        color = image['background_color']
+        self.color_input = ui.TextInput(
+            style=discord.TextStyle.short,
+            default=_color_to_hex(color) if isinstance(color, int) else None,
+            max_length=7, required=False,
+        )
+        self.add_item(ui.Label(
+            text=t('modules.welcome_channel.image.color_label', locale=locale),
+            description=t('modules.welcome_channel.image.color_description', locale=locale),
+            component=self.color_input,
+        ))
+
+        # Fetched WITHOUT kwargs so the literal {placeholder} braces survive.
+        self.text_input = ui.TextInput(
+            style=discord.TextStyle.short,
+            default=image['text'] or None,
+            placeholder=t('modules.welcome_channel.image.text_placeholder', locale=locale),
+            max_length=MAX_IMAGE_TEXT_LENGTH, required=False,
+        )
+        self.add_item(ui.Label(
+            text=t('modules.welcome_channel.image.text_label', locale=locale),
+            description=t('modules.welcome_channel.image.text_description', locale=locale),
+            component=self.text_input,
+        ))
+
+        self.upload = ui.FileUpload(min_values=0, max_values=1, required=False)
+        self.add_item(ui.Label(
+            text=t('modules.welcome_channel.image.upload_label', locale=locale),
+            description=t('modules.welcome_channel.image.upload_description', locale=locale),
+            component=self.upload,
+        ))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await self.callback_func(
+            interaction,
+            mode=self.mode_select.values[0],
+            preset=self.preset_select.values[0],
+            color=self.color_input.value,
+            text=self.text_input.value,
+            files=list(self.upload.values or []),
         )
 
 
@@ -652,6 +801,22 @@ class ManageWelcomeMessageView(BaseView):
             msg_row.add_item(TestSendButton(_MODULE_ID, self.entry['id'], locale=self.locale))
         container.add_item(msg_row)
 
+        # Welcome image (the state is shown: a Modal displays nothing).
+        container.add_item(ui.TextDisplay(
+            f"**{t('modules.welcome_channel.image.section_title', locale=self.locale)}**\n"
+            f"-# {t('modules.welcome_channel.image.section_description', locale=self.locale)}\n"
+            f"{_image_state(self.entry.get('image'), self.locale)}"
+        ))
+        image_row = ui.ActionRow()
+        image_btn = ui.Button(
+            emoji=discord.PartialEmoji.from_str(IMAGE),
+            label=t('modules.welcome_channel.image.button', locale=self.locale),
+            style=discord.ButtonStyle.primary, custom_id=_CID_MANAGE_IMAGE,
+        )
+        image_btn.callback = self.on_edit_image
+        image_row.add_item(image_btn)
+        container.add_item(image_row)
+
         self.add_item(container)
 
         # Action buttons.
@@ -749,6 +914,109 @@ class ManageWelcomeMessageView(BaseView):
         await self._refresh(
             interaction, await self._apply(interaction, message=message, accent_color=color)
         )
+
+    async def on_edit_image(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        locale = i18n.get_user_locale(interaction)
+        modal = WelcomeImageModal(locale, self.entry.get('image'), self._on_image_edited)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
+
+    async def _read_upload(self, attachment: discord.Attachment) -> wimg.StoredBackground:
+        """Download, validate and normalise an uploaded background (raises MediaError)."""
+        content_type = (attachment.content_type or "").split(";")[0].strip().lower()
+        if content_type and not content_type.startswith("image/"):
+            raise MediaError("not_an_image")
+        if attachment.size > wimg.MAX_UPLOAD_BYTES:
+            raise MediaError("too_large")
+        try:
+            raw = await attachment.read()
+        except discord.HTTPException as exc:
+            raise MediaError("unreadable") from exc
+        return await asyncio.to_thread(wimg.prepare_background, raw)
+
+    async def _on_image_edited(self, interaction: discord.Interaction, *, mode: str,
+                               preset: str, color: Optional[str], text: Optional[str],
+                               files: List[discord.Attachment]):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+
+        bot = interaction.client
+        locale = i18n.get_user_locale(interaction)
+        guild_id = interaction.guild_id
+        entry_id = self.entry.get('id')
+        current = normalize_image(self.entry.get('image'))
+        image = dict(current, text=(text or '').strip())
+
+        async def refuse(key: str, **params):
+            await say(interaction, t(f'modules.welcome_channel.image.errors.{key}',
+                                     locale=locale, **params))
+
+        stored: Optional[wimg.StoredBackground] = None
+        if mode == 'off':
+            image['enabled'] = False
+        elif mode == wimg.BG_PRESET:
+            image.update(enabled=True, background_type=wimg.BG_PRESET,
+                         background_preset=preset if preset in IMAGE_PRESETS else current['background_preset'],
+                         background_image=None)
+        elif mode == wimg.BG_COLOR:
+            value = _parse_hex_color(color)
+            if value is None:
+                await refuse('invalid_color')
+                return
+            image.update(enabled=True, background_type=wimg.BG_COLOR,
+                         background_color=value, background_image=None)
+        elif mode == wimg.BG_IMAGE:
+            if files:
+                try:
+                    stored = await self._read_upload(files[0])
+                except MediaError as exc:
+                    key, params = ('not_an_image', {}) if exc.code == 'not_an_image' \
+                        else _upload_error_key(exc)
+                    await refuse(key, **params)
+                    return
+                image['background_image'] = stored.sha256
+            elif not current['background_image']:
+                await refuse('upload_required')
+                return
+            image.update(enabled=True, background_type=wimg.BG_IMAGE)
+        else:
+            return
+
+        # The picture goes in first: saving the config checks that it exists.
+        previous = None
+        if stored is not None:
+            previous = await bot.db.get_welcome_image(guild_id, entry_id)
+            await bot.db.put_welcome_image(
+                guild_id, entry_id, data=stored.data, sha256=stored.sha256,
+                mime=stored.mime, width=stored.width, height=stored.height,
+                created_by=interaction.user.id)
+
+        result = await self._apply(interaction, image=image)
+
+        if stored is not None and (result is None or not result[0]):
+            # Refused (or the message vanished): put the old picture back.
+            try:
+                if previous:
+                    await bot.db.put_welcome_image(
+                        guild_id, entry_id, data=previous['data'], sha256=previous['sha256'],
+                        mime=previous['mime'], width=previous['width'],
+                        height=previous['height'], created_by=previous['created_by'])
+                else:
+                    await bot.db.delete_welcome_image(guild_id, entry_id)
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"Could not roll back the welcome image of {entry_id}: {e}")
+        elif result and result[0] and mode in (wimg.BG_PRESET, wimg.BG_COLOR) \
+                and current['background_image']:
+            # Switched away from a picture: free its storage.
+            try:
+                await bot.db.delete_welcome_image(guild_id, entry_id)
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"Could not delete the welcome image of {entry_id}: {e}")
+
+        await self._refresh(interaction, result)
 
     async def on_toggle(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

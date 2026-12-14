@@ -958,6 +958,30 @@ partitionnement ni le `dims_hash`.
 
 ---
 
+### 21. Table `welcome_images`
+
+Image de fond d'un message de bienvenue (`welcome_channel`). Une ligne par
+message ; l'image est déjà normalisée par `tools/welcome_image.py` (recadrage
+`1000 × 360`, JPEG léger, sans métadonnées). Elle est stockée ici plutôt que
+comme URL Discord, qui expire. La config du serveur
+(`guilds.data.modules.welcome_channel.messages[].image.background_image`) ne
+garde que le **sha256** : un rendu relit la ligne et la refuse si le hash a
+changé. Voir → [WELCOME_MESSAGES.md](../features/WELCOME_MESSAGES.md) §7.
+
+**Colonnes :**
+- `guild_id` (BIGINT) + `entry_id` (TEXT) — clé primaire ; `entry_id` est
+  `messages[].id` (`wm_` + 8 hex)
+- `sha256` (TEXT) — empreinte hexadécimale de `data`
+- `mime` (TEXT, défaut `image/jpeg`), `width` / `height` / `size_bytes` (INTEGER)
+- `data` (BYTEA) — l'image
+- `created_by` (BIGINT) — l'administrateur qui l'a envoyée
+- `created_at` (TIMESTAMPTZ)
+
+Les lignes des messages supprimés sont purgées à chaque sauvegarde depuis
+`/config` (`prune_welcome_images`).
+
+---
+
 ## Système d'attributs et de données
 
 Moddy utilise deux types de champs JSONB pour stocker les informations:

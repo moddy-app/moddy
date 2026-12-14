@@ -86,7 +86,7 @@ moddy/
 │
 ├── modules/                   # Server-level configurable features
 │   ├── module_manager.py      #   ModuleManager + ModuleBase class
-│   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2)
+│   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2, optional generated welcome image)
 │   ├── welcome_dm.py          #   Welcome DMs to new members (up to 3, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
@@ -148,6 +148,7 @@ moddy/
 │   ├── domain/ (rdap, doh, tls, crtsh, names), linkcheck.py                       # domains & links
 │   ├── status_registry.py, company.py, whatsmyname.py                            # lookups
 │   ├── image_ops.py, bg_removal.py (u2netp via onnxruntime), convert/, media_errors.py
+│   ├── welcome_image.py                                                          # welcome banner (avatar + name + text on colour/picture) + background upload normaliser
 │   ├── sauce.py                                                                  # inspection
 │   └── music.py, langdetect.py (py3langid)                                       # modules
 │
@@ -251,6 +252,7 @@ moddy/
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
+│       ├── welcome_images.py    #   Background pictures of welcome messages (welcome_images, BYTEA)
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
 │       ├── eval_candidates.py   #   Automod eval/annotation corpus (automod_eval_candidates)
@@ -467,6 +469,7 @@ moddy/
     ├── test_staff_user_command.py # /team user: sections, personal-data gate, i18n (5 locales)
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
+    ├── test_welcome_image.py  #   Welcome image: renderer, background upload/storage, config, best-effort send, /config modal flow, i18n
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
     ├── test_altguard_minibot.py # AltGuard mini-bot: spec/intents, departures, verdicts, standalone /config, Auto Role hand-off

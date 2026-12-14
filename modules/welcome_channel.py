@@ -18,17 +18,30 @@ docs/features/WELCOME_MESSAGES.md for the full schema and the backend/dashboard 
 Legacy (v1) configurations are migrated on read by :func:`normalize_config`, so
 a guild that configured the old single-channel + embed version keeps its channel
 and its message text.
+
+Welcome image
+-------------
+Each message can carry an optional generated banner (member avatar, name, a line
+of text, on a preset colour / custom colour / uploaded picture), stored in the
+entry's ``image`` object. The banner is rendered by ``tools/welcome_image.py``,
+attached to the message and shown inside the same container through a media
+gallery. The image is **never** allowed to cost the welcome message: any failure
+(missing background, broken avatar, timeout, no Attach Files permission) sends
+the message without it and logs the reason.
 """
 
+import asyncio
+import io
 import logging
 import secrets
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
 
 from modules.module_manager import ModuleBase
+from tools import welcome_image as wimg
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import WAVING_HAND
 from utils.i18n import t
@@ -66,6 +79,27 @@ PLACEHOLDERS: Tuple[str, ...] = (
 
 # Channel types a welcome message may target.
 CHANNEL_TYPES = [discord.ChannelType.text, discord.ChannelType.news]
+
+# --- Welcome image -------------------------------------------------------- #
+# >>> KEEP IN SYNC WITH THE BACKEND (dashboard enforces the same limits) <<<
+# Max length of the line of text written on the banner (after placeholders).
+MAX_IMAGE_TEXT_LENGTH = 60
+
+# Name of the attachment the container's media gallery points at.
+IMAGE_FILENAME = "welcome.png"
+
+# Background kinds and presets (single source: tools/welcome_image.py).
+IMAGE_BACKGROUND_TYPES = wimg.BACKGROUND_TYPES
+IMAGE_PRESETS = tuple(wimg.BACKGROUND_PRESETS)
+DEFAULT_IMAGE_PRESET = wimg.DEFAULT_PRESET
+
+# Rendering budget: at most this many banners are drawn at once (a raid must
+# not starve the event loop's thread pool) and none may take longer than this.
+IMAGE_MAX_CONCURRENT = 2
+IMAGE_RENDER_TIMEOUT = 15.0
+AVATAR_DOWNLOAD_TIMEOUT = 5.0
+
+_render_slots: Optional[asyncio.Semaphore] = None
 
 
 def get_default_message(locale: str = 'en-US') -> str:
@@ -132,9 +166,56 @@ def _normalize_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
         'message': entry.get('message') or '',
         'accent_color': accent,
         'enabled': bool(entry.get('enabled', True)),
+        'image': normalize_image(entry.get('image')),
         'created_by': entry.get('created_by'),
         'created_at': entry.get('created_at'),
     }
+
+
+def default_image_config() -> Dict[str, Any]:
+    """The ``image`` object of an entry that never configured one (disabled)."""
+    return {
+        'enabled': False,
+        'background_type': wimg.BG_PRESET,
+        'background_preset': DEFAULT_IMAGE_PRESET,
+        'background_color': None,
+        'background_image': None,
+        'text': '',
+    }
+
+
+def normalize_image(raw: Any) -> Dict[str, Any]:
+    """The v2 ``image`` object, with every default filled in.
+
+    Lenient on shape (a missing or malformed object is the disabled default, an
+    unknown type or preset falls back), strict on nothing: range and existence
+    checks belong to :meth:`WelcomeChannelModule.validate_config`.
+    """
+    result = default_image_config()
+    if not isinstance(raw, dict):
+        return result
+
+    result['enabled'] = bool(raw.get('enabled', False))
+    if raw.get('background_type') in IMAGE_BACKGROUND_TYPES:
+        result['background_type'] = raw['background_type']
+    if raw.get('background_preset') in wimg.BACKGROUND_PRESETS:
+        result['background_preset'] = raw['background_preset']
+
+    color = raw.get('background_color')
+    result['background_color'] = color if isinstance(color, int) and not isinstance(color, bool) else None
+
+    digest = raw.get('background_image')
+    result['background_image'] = digest if isinstance(digest, str) and digest else None
+
+    text = raw.get('text')
+    result['text'] = text.strip() if isinstance(text, str) else ''
+    return result
+
+
+def entry_image_enabled(entry: Dict[str, Any]) -> bool:
+    """True when the entry asks for a welcome image."""
+    image = entry.get('image')
+    return isinstance(image, dict) and bool(image.get('enabled'))
 
 
 def entry_accent_color(entry: Dict[str, Any]) -> int:
@@ -165,18 +246,47 @@ def format_message(template: str, member: discord.Member,
     return template
 
 
+def format_image_text(template: str, member: discord.Member,
+                      guild: discord.Guild) -> str:
+    """Substitute the placeholders of the text written on the banner.
+
+    Same plain ``str.replace`` as :func:`format_message`. A mention cannot be
+    drawn, so ``{user}`` is the display name here; ``{timestamp}`` has no
+    meaning on a picture and is left untouched like any unknown token.
+    """
+    replacements = {
+        "{server}": guild.name,
+        "{user}": member.display_name,
+        "{display_name}": member.display_name,
+        "{username}": member.name,
+        "{member_count}": str(guild.member_count or 0),
+    }
+    for key, value in replacements.items():
+        template = template.replace(key, str(value))
+    return template
+
+
 def build_welcome_view(entry: Dict[str, Any], member: discord.Member,
-                       guild: discord.Guild) -> Tuple[ui.LayoutView, discord.AllowedMentions]:
+                       guild: discord.Guild, image_filename: Optional[str] = None,
+                       image_description: Optional[str] = None,
+                       ) -> Tuple[ui.LayoutView, discord.AllowedMentions]:
     """Build the Components V2 message for one welcome entry.
 
-    The container holds **only** the guild's own text — no bot-authored extras —
-    inside an accent-coloured container. Returns ``(view, allowed_mentions)``.
+    The container holds the guild's own text — no bot-authored extras — inside
+    an accent-coloured container, followed by the welcome image when
+    ``image_filename`` names an attachment of the same message. Returns
+    ``(view, allowed_mentions)``.
     """
     text = format_message(entry.get('message') or '', member, guild).strip()
 
     view = ui.LayoutView(timeout=None)
     container = ui.Container(accent_colour=discord.Colour(entry_accent_color(entry)))
     container.add_item(ui.TextDisplay(text or member.mention))
+    if image_filename:
+        container.add_item(ui.MediaGallery(discord.MediaGalleryItem(
+            media=f"attachment://{image_filename}",
+            description=image_description[:1000] if image_description else None,
+        )))
     view.add_item(container)
 
     # Only the joining member may be pinged: never roles, never @everyone.
@@ -185,8 +295,153 @@ def build_welcome_view(entry: Dict[str, Any], member: discord.Member,
 
 
 # --------------------------------------------------------------------------- #
+# Welcome image (best effort: never costs the message)
+# --------------------------------------------------------------------------- #
+class WelcomeImageUnavailable(Exception):
+    """The configured background cannot be used (missing row, stale hash)."""
+
+
+def _slots() -> asyncio.Semaphore:
+    """Process-wide limit on simultaneous renders (created on first use)."""
+    global _render_slots
+    if _render_slots is None:
+        _render_slots = asyncio.Semaphore(IMAGE_MAX_CONCURRENT)
+    return _render_slots
+
+
+async def _read_avatar(member: discord.Member) -> Optional[bytes]:
+    """The member's server avatar (else their account avatar) as PNG bytes."""
+    try:
+        asset = member.display_avatar.replace(size=256, static_format="png")
+        return await asyncio.wait_for(asset.read(), AVATAR_DOWNLOAD_TIMEOUT)
+    except Exception as exc:  # noqa: BLE001 - the banner draws a lettered disc instead
+        logger.info(f"Welcome image: avatar of {member.id} unavailable ({exc!r})")
+        return None
+
+
+async def _load_background(bot, guild_id: int, entry: Dict[str, Any]) -> "wimg.Background":
+    """Colour tuple or stored picture bytes for the entry's background."""
+    image = entry.get('image') or {}
+    kind = image.get('background_type')
+    if kind == wimg.BG_IMAGE:
+        digest = image.get('background_image')
+        row = await bot.db.get_welcome_image(guild_id, entry['id']) if digest else None
+        if not row or row.get('sha256') != digest:
+            raise WelcomeImageUnavailable(
+                f"background {digest!r} of message {entry['id']} is not stored")
+        return row['data']
+    if kind == wimg.BG_COLOR and isinstance(image.get('background_color'), int):
+        return wimg.int_to_rgb(image['background_color'])
+    return wimg.preset_rgb(image.get('background_preset'))
+
+
+async def render_entry_image(bot, entry: Dict[str, Any], member: discord.Member,
+                             guild: discord.Guild) -> Optional[Tuple[discord.File, str]]:
+    """Draw the welcome image of ``entry`` for ``member``.
+
+    Returns ``(file, description)`` — the attachment and its alt text — or
+    ``None`` when the entry has no image or anything went wrong (logged, never
+    raised): the welcome message must go out either way.
+    """
+    if not entry_image_enabled(entry):
+        return None
+    try:
+        return await asyncio.wait_for(
+            _render_entry_image(bot, entry, member, guild), IMAGE_RENDER_TIMEOUT)
+    except Exception as exc:  # noqa: BLE001 - includes TimeoutError and MediaError
+        logger.warning(
+            f"Welcome image skipped for {member.id} (guild {guild.id}, "
+            f"message {entry.get('id')}): {exc!r}")
+        return None
+
+
+async def _render_entry_image(bot, entry: Dict[str, Any], member: discord.Member,
+                              guild: discord.Guild) -> Tuple[discord.File, str]:
+    from utils.guild_language import guild_locale
+
+    image = entry['image']
+    template = image.get('text') or t(
+        'modules.welcome_channel.image.default_text',
+        locale=await guild_locale(bot, guild))
+    text = format_image_text(template, member, guild)
+
+    background = await _load_background(bot, guild.id, entry)
+    avatar = await _read_avatar(member)
+    async with _slots():
+        png = await asyncio.to_thread(
+            wimg.render_welcome_image,
+            name=member.display_name, text=text, avatar=avatar, background=background)
+    description = wimg.clean_text(f"{member.display_name} — {text}", limit=200)
+    return discord.File(io.BytesIO(png), filename=IMAGE_FILENAME), description
+
+
+async def compose_message(bot, entry: Dict[str, Any], member: discord.Member,
+                          guild: discord.Guild, channel: discord.abc.GuildChannel,
+                          ) -> Tuple[ui.LayoutView, discord.AllowedMentions, Optional[discord.File]]:
+    """The message of one entry for one newcomer: view, mentions, attachment.
+
+    The attachment is ``None`` when the entry has no image, when Moddy cannot
+    attach files in ``channel`` (Discord checks Attach Files per channel: the
+    text still goes out) or when the render failed.
+    """
+    rendered = None
+    if entry_image_enabled(entry):
+        if guild.me is not None and not can_act_in(channel, guild.me, ["attach_files"]):
+            logger.info(
+                f"Welcome image skipped in {channel.id} (guild {guild.id}): "
+                f"Attach Files is missing there")
+        else:
+            rendered = await render_entry_image(bot, entry, member, guild)
+    file, description = rendered if rendered else (None, None)
+    view, allowed = build_welcome_view(
+        entry, member, guild,
+        image_filename=file.filename if file else None, image_description=description)
+    return view, allowed, file
+
+
+async def post_entry(bot, channel: discord.TextChannel, entry: Dict[str, Any],
+                     member: discord.Member, guild: discord.Guild, *,
+                     decorate: Optional[Callable[[ui.LayoutView], None]] = None) -> None:
+    """Send one welcome entry to ``channel``.
+
+    ``decorate`` runs on the view before it is sent (the test marker). When
+    Discord refuses the message *because of the attachment* (too large, bad
+    upload…) it is sent again without the image; permission and missing-channel
+    errors still propagate to the caller, which owns their wording.
+    """
+    view, allowed, file = await compose_message(bot, entry, member, guild, channel)
+    if decorate:
+        decorate(view)
+    try:
+        if file is not None:
+            await channel.send(view=view, allowed_mentions=allowed, file=file)
+        else:
+            await channel.send(view=view, allowed_mentions=allowed)
+    except (discord.Forbidden, discord.NotFound):
+        raise
+    except discord.HTTPException as exc:
+        if file is None:
+            raise
+        logger.warning(
+            f"Welcome image refused by Discord in {channel.id} (guild {guild.id}): "
+            f"{exc}; sending the message without it")
+        view, allowed = build_welcome_view(entry, member, guild)
+        if decorate:
+            decorate(view)
+        await channel.send(view=view, allowed_mentions=allowed)
+
+
+# --------------------------------------------------------------------------- #
 # Module
 # --------------------------------------------------------------------------- #
+def _channel_keys(entry: Dict[str, Any]) -> List[str]:
+    """Channel permissions an entry needs: Attach Files only when it has an image."""
+    keys = ["view_channel", "send_messages"]
+    if entry_image_enabled(entry):
+        keys.append("attach_files")
+    return keys
+
+
 class WelcomeChannelModule(ModuleBase):
     """Posts one or more welcome messages when a member joins the guild."""
 
@@ -199,7 +454,7 @@ class WelcomeChannelModule(ModuleBase):
     @classmethod
     def channel_requirements(cls, config):
         return channel_map(*(
-            (entry.get("channel_id"), ["view_channel", "send_messages"])
+            (entry.get("channel_id"), _channel_keys(entry))
             for entry in (config.get("messages") or [])
             if isinstance(entry, dict)
         ))
@@ -255,7 +510,7 @@ class WelcomeChannelModule(ModuleBase):
                 return False, t('modules.welcome_channel.errors.channel_type', locale=locale)
 
             error = channel_validation_error(
-                channel, guild, ["view_channel", "send_messages"], locale)
+                channel, guild, _channel_keys(entry), locale)
             if error:
                 return False, error
 
@@ -270,7 +525,44 @@ class WelcomeChannelModule(ModuleBase):
             if accent is not None and (not isinstance(accent, int) or not 0 <= accent <= 0xFFFFFF):
                 return False, t('modules.welcome_channel.errors.invalid_color', locale=locale)
 
+            image_error = await self._validate_image(entry, locale)
+            if image_error:
+                return False, image_error
+
         return True, None
+
+    async def _validate_image(self, entry: Dict[str, Any], locale: str) -> Optional[str]:
+        """Check the ``image`` object of one entry; a localized error or ``None``."""
+        image = entry.get('image') or {}
+        if len(image.get('text') or '') > MAX_IMAGE_TEXT_LENGTH:
+            return t('modules.welcome_channel.errors.image_text_too_long',
+                     locale=locale, max=MAX_IMAGE_TEXT_LENGTH)
+
+        # A disabled image keeps its settings but is never drawn: only its
+        # shape matters, not whether the colour / picture is still usable.
+        if not image.get('enabled'):
+            return None
+
+        kind = image.get('background_type')
+        if kind == wimg.BG_COLOR:
+            color = image.get('background_color')
+            if not isinstance(color, int) or not 0 <= color <= 0xFFFFFF:
+                return t('modules.welcome_channel.errors.image_color_invalid', locale=locale)
+        elif kind == wimg.BG_IMAGE:
+            digest = image.get('background_image')
+            db = getattr(self.bot, 'db', None)
+            if not digest:
+                return t('modules.welcome_channel.errors.image_background_missing', locale=locale)
+            if db is not None:
+                try:
+                    row = await db.get_welcome_image_meta(self.guild_id, entry['id'])
+                except Exception as e:  # noqa: BLE001 - never block a save on a DB hiccup
+                    logger.error(f"Cannot check the welcome image of {entry['id']}: {e}")
+                    return t('modules.welcome_channel.errors.image_background_missing', locale=locale)
+                if not row or row.get('sha256') != digest:
+                    return t('modules.welcome_channel.errors.image_background_missing',
+                             locale=locale)
+        return None
 
     def get_default_config(self) -> Dict[str, Any]:
         return {'version': CONFIG_VERSION, 'messages': []}
@@ -313,8 +605,7 @@ class WelcomeChannelModule(ModuleBase):
                     )
                     continue
 
-                view, allowed = build_welcome_view(entry, member, guild)
-                await channel.send(view=view, allowed_mentions=allowed)
+                await post_entry(self.bot, channel, entry, member, guild)
                 self.count("sent")
                 logger.info(
                     f"Channel welcome sent for {member.id} in channel {entry['channel_id']} "
@@ -358,11 +649,9 @@ async def send_test(bot, guild: discord.Guild, member: discord.Member,
     if guild.me is not None and not can_act_in(channel, guild.me, ["view_channel", "send_messages"]):
         return TestResult("no_permission", channel.id)
 
-    view, _ = build_welcome_view(entry, member, guild)
-    add_test_marker(view, member, locale)
     try:
-        await channel.send(view=view, allowed_mentions=discord.AllowedMentions(
-            everyone=False, roles=False, users=[member]))
+        await post_entry(bot, channel, entry, member, guild,
+                         decorate=lambda view: add_test_marker(view, member, locale))
     except discord.Forbidden:
         return TestResult("no_permission", channel.id)
     except discord.NotFound:

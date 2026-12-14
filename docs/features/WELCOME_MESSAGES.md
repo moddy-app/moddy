@@ -22,6 +22,7 @@ independent:
 | `channel_id` | the text/announcement channel the message is posted in |
 | `message` | the full text, with placeholders (see §3) |
 | `accent_color` | the coloured bar on the left of the container (`null` = default) |
+| `image` | optional generated banner attached to the message (§7) |
 | `enabled` | pause a message without deleting it |
 
 When a member joins, **every enabled message** is rendered and sent to its own
@@ -49,6 +50,14 @@ table.
       "message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
       "accent_color": 5793266,           // int 0x000000–0xFFFFFF, or null = default
       "enabled": true,                   // bool
+      "image": {                         // optional, see §7 (absent = disabled)
+        "enabled": true,
+        "background_type": "preset",     // "preset" | "color" | "image"
+        "background_preset": "blurple",
+        "background_color": null,        // int 0x000000–0xFFFFFF, used by "color"
+        "background_image": null,        // sha256 hex of the stored picture, used by "image"
+        "text": ""                       // line under the name, "" = localized default
+      },
       "created_by": 987654321098765432,  // int, informational
       "created_at": "2026-08-07T12:34:56.789012+00:00"  // ISO 8601 UTC, informational
     }
@@ -67,6 +76,7 @@ table.
 | `messages[].message` | `string` | yes | Non-empty, **max 1500 characters** (`MAX_MESSAGE_LENGTH`). Markdown allowed, including headings (`#`, `##`, `###`) and subtext (`-#`). |
 | `messages[].accent_color` | `int \| null` | no | `null` (or absent) falls back to `0x5865F2`. Stored as an integer, **not** a hex string. |
 | `messages[].enabled` | `bool` | no | Defaults to `true`. `false` = configured but not sent. |
+| `messages[].image` | `object` | no | The welcome image, see §7. A missing, `null` or malformed object means "no image" (read with the defaults of §7). Existing configs stay valid without it. |
 | `messages[].created_by` | `int \| null` | no | User id, informational only. |
 | `messages[].created_at` | `string \| null` | no | ISO 8601 UTC, informational only. |
 
@@ -138,7 +148,10 @@ avoid a save that the bot refuses:
 3. `channel_id` present, resolvable in the guild, and a text channel;
 4. bot has **View Channel** + **Send Messages** there;
 5. `message` non-empty after trimming, `≤ 1500` characters;
-6. `accent_color` either `null` or an `int` in `[0, 0xFFFFFF]`.
+6. `accent_color` either `null` or an `int` in `[0, 0xFFFFFF]`;
+7. `image.text` at most `60` characters (`MAX_IMAGE_TEXT_LENGTH`), even when the image is disabled;
+8. when `image.enabled`: a `background_type: "color"` needs an `int` `background_color` in `[0, 0xFFFFFF]`, and a `background_type: "image"` needs a `background_image` whose `welcome_images` row exists **and carries the same sha256** (§7);
+9. when `image.enabled`, the bot also needs **Attach Files** in the channel (reported with the other missing permissions, all at once).
 
 Errors are returned as localized strings under `modules.welcome_channel.errors.*`.
 
@@ -155,7 +168,12 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
   serving the previously loaded config until the next restart.
 - **Constants to mirror** (`modules/welcome_channel.py`):
   `MAX_WELCOME_MESSAGES = 5`, `MAX_MESSAGE_LENGTH = 1500`,
-  `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`.
+  `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`,
+  `MAX_IMAGE_TEXT_LENGTH = 60`; presets and banner size in
+  `tools/welcome_image.py` (`BACKGROUND_PRESETS`, `WIDTH`, `HEIGHT`).
+- **Welcome image from the dashboard**: write the picture row first (§7), then the
+  config that references it, in that order. A backend that does not know about
+  `image` must keep the object when it rewrites an entry, or the image is lost.
 - **Colour format**: the UI shows `#RRGGBB`, the DB stores an `int`. Convert on
   both sides (`int(hex[1:], 16)` / `f"#{value:06X}"`).
 
@@ -189,3 +207,100 @@ The entry's manage screen and the "created" confirmation carry a **Send a
 test** button (`modules/configs/_test_send.py`, sender `send_test` in the
 module file). It posts the entry in its channel right away with the clicker as the newcomer (same rendering and permission checks as a real join; only the clicker can be pinged). A `-#` line under the card says it is a test and who
 sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
+
+---
+
+## 7. Welcome image
+
+Each message can carry a generated **banner** (`1000 × 360`): the newcomer's round
+avatar, their name and one line of text, on a background of the server's choice.
+It is sent as an attachment of the same message and shown **inside the same
+Components V2 container**, under the text, through a media gallery
+(`attachment://welcome.png`, alt text = name + line).
+
+| `image` field | Type | Notes |
+|---|---|---|
+| `enabled` | `bool` | Off by default. Turning it off keeps the other fields. |
+| `background_type` | `"preset" \| "color" \| "image"` | Anything else falls back to `"preset"`. |
+| `background_preset` | `string` | One of `blurple`, `dark`, `grey`, `green`, `teal`, `yellow`, `orange`, `red`, `pink`, `purple` (`DEFAULT_PRESET = blurple`). |
+| `background_color` | `int \| null` | `0xRRGGBB`, used by `"color"`. |
+| `background_image` | `string \| null` | sha256 (hex) of the stored picture, used by `"image"`. |
+| `text` | `string` | Line under the name, ≤ 60 characters. Empty = localized default (`modules.welcome_channel.image.default_text`, in the **server language**). Placeholders: `{display_name}`, `{user}` (the display name — a mention cannot be drawn), `{username}`, `{server}`, `{member_count}`. |
+
+Text colour follows the background: dark text on light colours (WCAG luminance),
+white otherwise; an uploaded picture gets a dark veil so white text stays legible.
+A name or text too long for the banner is shrunk, then cut with `…`.
+
+### Saving the background picture
+
+An uploaded picture is **not** kept as a Discord attachment URL (they expire). On
+upload (`/config` → *Image* → *Background picture*):
+
+1. the file is checked (`image/*`, ≤ 8 MB, `MAX_UPLOAD_BYTES`);
+2. `tools.welcome_image.prepare_background` decodes it with the shared safe
+   decoder (`tools/image_ops.py`: pixel-count guard against decompression bombs,
+   first frame only, EXIF applied then dropped), transparency is flattened,
+   it is cover-cropped to `1000 × 360` and re-encoded as a JPEG (quality 85,
+   typically < 200 kB, no metadata);
+3. the bytes go to the table below, **then** the config receives the sha256 —
+   saving the config checks the row exists. If that save is refused, the previous
+   picture is put back (or the new row deleted);
+4. switching to a colour, or removing the message, deletes the row. Every save
+   from `/config` also prunes the rows of messages that no longer exist
+   (`prune_welcome_images`); a save from the dashboard does not, so the backend
+   should delete the row of a message it removes.
+
+```sql
+CREATE TABLE welcome_images (
+    guild_id   BIGINT      NOT NULL,
+    entry_id   TEXT        NOT NULL,   -- messages[].id
+    sha256     TEXT        NOT NULL,   -- hex digest of `data`, referenced by the config
+    mime       TEXT        NOT NULL DEFAULT 'image/jpeg',
+    width      INTEGER     NOT NULL,
+    height     INTEGER     NOT NULL,
+    size_bytes INTEGER     NOT NULL,
+    data       BYTEA       NOT NULL,
+    created_by BIGINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (guild_id, entry_id)
+);
+```
+
+One picture per message. At render time the row is read and **refused if its
+sha256 differs from the config's** (stale or replaced): the message then goes out
+without an image. A backend writing this table must apply the same normalisation
+(`1000 × 360` JPEG, no metadata) — the renderer re-decodes it with the same
+guards but does not re-crop.
+
+### Never costs the message
+
+The image is best effort. Each of these sends the message **without** the image
+and logs why (`moddy.modules.welcome_channel`):
+
+- Moddy has no **Attach Files** in that channel (checked where Discord checks it:
+  the channel; the text still goes out);
+- the background row is missing, stale or unreadable;
+- the avatar cannot be downloaded (5 s) — in that case the banner is still drawn,
+  with a lettered disc instead of the avatar;
+- the render raises or exceeds 15 s (`IMAGE_RENDER_TIMEOUT`);
+- Discord refuses the upload (too large…) — the message is sent again without it.
+
+Rendering runs in a worker thread (`asyncio.to_thread`) behind a process-wide
+semaphore (`IMAGE_MAX_CONCURRENT = 2`), so a join raid cannot starve the thread
+pool; renders queue up and time out individually.
+
+### Config UI
+
+The manage screen of a message has an *Image* section: one line with the current
+setting (a Modal V2 displays nothing, hence the line) and an *Image* button that
+opens a Modal V2 with the background type (off / preset / custom colour /
+picture), the preset, the `#RRGGBB` colour, the text and the picture upload. The
+**Send a test** button renders the same image, with the clicker as the newcomer.
+
+### Known limitations
+
+- The font (Inter Bold) covers Latin, Greek and Cyrillic. Characters it cannot
+  draw (emoji, CJK, Arabic…) are **dropped** from the name and the text rather
+  than drawn as empty boxes; a name made only of such characters shows `…`.
+- Animated avatars and backgrounds are drawn from their first frame.
+- The picture is stored in PostgreSQL (≈ 100–200 kB each, at most 5 per server).
