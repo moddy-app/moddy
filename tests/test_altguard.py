@@ -27,10 +27,10 @@ from services.altguard_client import (
 @pytest.fixture(autouse=True)
 def _altguard_registered(monkeypatch):
     """These tests cover the gate itself under Moddy too: run them as if
-    AltGuard were not pulled from Moddy (it is, temporarily — see
+    AltGuard were not force-paused on Moddy (it is, temporarily — see
     tests/test_altguard_suspended.py)."""
     import modules.module_manager as mm
-    monkeypatch.setattr(mm, "DISABLED_MODULES_BY_APP", {})
+    monkeypatch.setattr(mm, "FORCED_PAUSE_BY_APP", {})
 
 
 # --------------------------------------------------------------- fixtures

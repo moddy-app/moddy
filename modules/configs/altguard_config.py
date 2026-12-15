@@ -36,7 +36,7 @@ from modules.configs._common import (
     standalone_module,
     state_accent,
 )
-from utils.emojis import BACK, FINGERPRINT, SAVE, SHIELD, UNDONE
+from utils.emojis import BACK, FINGERPRINT, PAUSE, SAVE, SHIELD, UNDONE
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.altguard_config")
@@ -54,6 +54,20 @@ _CID_LOG_CHANNEL = "moddy:altguard:config:log_channel"
 _CID_BACK = "moddy:altguard:config:back"
 _CID_SAVE = "moddy:altguard:config:save"
 _CID_CANCEL = "moddy:altguard:config:cancel"
+
+
+def _force_paused(client) -> bool:
+    from modules.module_manager import app_of, is_force_paused
+    return is_force_paused(MODULE_ID, app_of(client))
+
+
+def force_pause_notice(locale: str) -> str:
+    """The notice shown at the top of the panel while AltGuard is paused here."""
+    from config import SUPPORT_URL
+    return (f"{PAUSE} **{t('modules.altguard.config.force_paused.title', locale=locale)}**\n"
+            f"{t('modules.altguard.config.force_paused.description', locale=locale)}\n"
+            f"-# [{t('modules.altguard.config.force_paused.support', locale=locale)}]"
+            f"({SUPPORT_URL})")
 
 
 class AltGuardConfigView(BaseView):
@@ -91,6 +105,10 @@ class AltGuardConfigView(BaseView):
 
         self.working_config = self.current_config.copy()
         self.has_changes = False
+        # Forced pause under this app (FORCED_PAUSE_BY_APP): the panel still
+        # shows, every control disabled, under a notice. The registration
+        # shell (bot None) renders normally so every custom_id is known.
+        self.force_paused = bot is not None and _force_paused(bot)
 
         self._build_view()
 
@@ -103,6 +121,8 @@ class AltGuardConfigView(BaseView):
 
         # Accent follows the module state (gray when paused).
         state = config_state(self.current_config) if self.has_existing_config else None
+        if self.force_paused:
+            state = "paused"
         container = ui.Container(accent_colour=state_accent(state))
         # Standalone (the AltGuard app): this IS /config — no trail.
         if not standalone_module():
@@ -111,6 +131,8 @@ class AltGuardConfigView(BaseView):
         container.add_item(ui.TextDisplay(
             f"### {config_icon(self.bot)} {t('modules.altguard.config.title', locale=self.locale)}"
         ))
+        if self.force_paused:
+            container.add_item(ui.TextDisplay(force_pause_notice(self.locale)))
         container.add_item(ui.TextDisplay(
             t('modules.altguard.config.description', locale=self.locale)
         ))
@@ -177,6 +199,7 @@ class AltGuardConfigView(BaseView):
             min_values=1 if required else 0,
             max_values=1,
             custom_id=custom_id,
+            disabled=self.force_paused,
         )
         if channel_id and self.bot is not None:
             channel = self.bot.get_channel(int(channel_id))
@@ -192,6 +215,7 @@ class AltGuardConfigView(BaseView):
         select = ui.RoleSelect(
             placeholder=t(placeholder_key, locale=self.locale),
             min_values=1, max_values=1, custom_id=custom_id,
+            disabled=self.force_paused,
         )
         if role_id and self.bot is not None and self.guild_id:
             guild = self.bot.get_guild(self.guild_id)
@@ -242,7 +266,7 @@ class AltGuardConfigView(BaseView):
             cancel_btn.callback = self.on_cancel
             button_row.add_item(cancel_btn)
 
-        if not self.has_changes and self.has_existing_config:
+        if not self.has_changes and self.has_existing_config and not self.force_paused:
             button_row.add_item(module_manage_button(MODULE_ID, self.locale))
         # One-module app: no home screen holds the server settings (the
         # language the panel speaks), so they are reached from here.
@@ -394,7 +418,17 @@ class AltGuardConfigView(BaseView):
         await show(interaction, view)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        return await check_guild_perms(interaction)
+        if not await check_guild_perms(interaction):
+            return False
+        # A panel sent before the pause (or a stale client) can still send a
+        # select / Save: refuse everything but Back, and say why.
+        custom_id = (interaction.data or {}).get("custom_id")
+        if _force_paused(interaction.client) and custom_id != _CID_BACK:
+            await interaction.response.send_message(
+                force_pause_notice(i18n.get_user_locale(interaction)), ephemeral=True,
+            )
+            return False
+        return True
 
     @classmethod
     def register_persistent(cls, bot) -> None:

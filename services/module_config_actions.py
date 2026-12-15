@@ -294,7 +294,8 @@ async def configure(ctx: ActionContext, patch: BaseModel, module_id: str) -> Act
 
 
 _STATE_REFUSALS = {"not_configured": "config_not_configured", "foreign_app": "config_foreign_app",
-                   "unknown_module": "config_unavailable", "invalid_state": "config_invalid"}
+                   "unknown_module": "config_unavailable", "invalid_state": "config_invalid",
+                   "force_paused": "config_unavailable"}
 
 
 async def set_state(ctx: ActionContext, params: StateParams, module_id: str) -> ActionResult:

@@ -45,20 +45,33 @@ DISABLED_MODULES: set = {
     "interserver",
 }
 
-# Same, for one application only (``ModuleManager.app``): the module keeps
-# running under the other apps.
-DISABLED_MODULES_BY_APP: dict = {
-    # AltGuard — pulled from Moddy 2026-12-15 while the AltGuard app's Discord
-    # flag is appealed; the AltGuard mini-bot keeps running it. See
-    # docs/sessions/2026-12-15_disable-altguard-module.md.
+# Modules forced into pause under one application (``ModuleManager.app``),
+# whatever each guild stored: the module stays registered and shows in
+# /config, but every instance runs ``enabled = False`` and the stored state is
+# left untouched, so lifting the pause restores each guild exactly as it was.
+# The other apps keep running the module.
+FORCED_PAUSE_BY_APP: dict = {
+    # AltGuard — paused on Moddy 2026-12-15 as a precaution while the AltGuard
+    # app's Discord flag is appealed; the AltGuard mini-bot keeps running it.
+    # See docs/sessions/2026-12-15_disable-altguard-module.md.
     MODDY_APP: {"altguard"},
 }
 
 
-def is_module_disabled(module_id: str, app: str = MODDY_APP) -> bool:
-    """True when ``module_id`` is pulled from registration for ``app``."""
-    return (module_id in DISABLED_MODULES
-            or module_id in DISABLED_MODULES_BY_APP.get(app, ()))
+def is_module_disabled(module_id: str) -> bool:
+    """True when ``module_id`` is pulled from registration (DISABLED_MODULES)."""
+    return module_id in DISABLED_MODULES
+
+
+def is_force_paused(module_id: str, app: Optional[str] = MODDY_APP) -> bool:
+    """True when ``module_id`` is forced into pause under ``app``."""
+    return module_id in FORCED_PAUSE_BY_APP.get(app or MODDY_APP, ())
+
+
+def app_of(client: Any) -> str:
+    """The application a client (bot / mini-bot) runs as; Moddy by default."""
+    manager = getattr(client, "module_manager", None)
+    return getattr(manager, "app", None) or MODDY_APP
 
 # --------------------------------------------------------------------------- #
 # Generic module state (play / pause / simulation)
@@ -280,8 +293,14 @@ class ModuleBase(ABC):
         reloads, so validity decides again.
         """
         self.state = self.stored_state(config_data)
-        if self.state == STATE_PAUSED:
+        if self.state == STATE_PAUSED or self.is_force_paused:
             self.enabled = False
+
+    @property
+    def is_force_paused(self) -> bool:
+        """Paused for every guild under this app (FORCED_PAUSE_BY_APP),
+        whatever the stored state says."""
+        return is_force_paused(self.MODULE_ID, app_of(self.bot))
 
     async def on_state_change(self, old: str, new: str) -> None:
         """Hook: the state changed (``/config`` button or a dashboard push).
@@ -611,9 +630,8 @@ class ModuleManager:
             raise ValueError(f"{module_class} must inherit from ModuleBase")
 
         module_id = module_class.MODULE_ID
-        if is_module_disabled(module_id, self.app):
-            logger.info(f"Module {module_id} is temporarily disabled for {self.app} "
-                        f"— skipping registration")
+        if is_module_disabled(module_id):
+            logger.info(f"Module {module_id} is temporarily disabled — skipping registration")
             return
 
         if module_id in self.registered_modules:
@@ -1381,13 +1399,16 @@ class ModuleManager:
         False, ``on_disable`` called), then re-syncs the guild's commands — they
         appear/disappear with the state. Returns ``(ok, error_code)`` where
         ``error_code`` is ``unknown_module``, ``invalid_state``,
-        ``not_configured``, ``no_database`` or ``internal_error``.
+        ``not_configured``, ``force_paused`` (FORCED_PAUSE_BY_APP), ``no_database``
+        or ``internal_error``.
         """
         module_class = self.registered_modules.get(module_id)
         if module_class is None or not self.is_available(module_id, guild_id):
             return False, "unknown_module"
         if state not in module_class.supported_states():
             return False, "invalid_state"
+        if is_force_paused(module_id, self.app):
+            return False, "force_paused"
         if not self.bot.db:
             return False, "no_database"
         try:

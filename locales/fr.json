@@ -2563,7 +2563,12 @@
         "saved_with_panel": "Configuration enregistrée. Le message de vérification a été republié dans le salon.",
         "saved_without_panel": "Configuration enregistrée, mais le message de vérification n'a pas pu être publié. Vérifie que Moddy peut écrire dans le salon choisi.",
         "permissions_synced": "-# Permissions mises à jour sur `{count}` salon(s) : le rôle non vérifié ne voit plus que le salon de vérification.",
-        "permissions_failed": "-# `{count}` salon(s) n'ont pas pu être modifiés — vérifie que Moddy est au-dessus dans la hiérarchie et peut gérer les salons."
+        "permissions_failed": "-# `{count}` salon(s) n'ont pas pu être modifiés — vérifie que Moddy est au-dessus dans la hiérarchie et peut gérer les salons.",
+        "force_paused": {
+          "title": "AltGuard est temporairement en pause",
+          "description": "Par précaution, AltGuard est suspendu sur Moddy le temps d'un examen avec Discord : aucune vérification n'a lieu et la configuration ne peut pas être modifiée. Ta configuration est conservée et reprendra telle quelle.",
+          "support": "Des questions ? Rejoins le serveur de support"
+        }
       },
       "panel": {
         "title": "AltGuard",
@@ -2618,7 +2623,8 @@
         "code": "Code technique : {code} — communique-le à la modération si le problème persiste.",
         "suspended": {
           "title": "Vérification suspendue",
-          "description": "La vérification AltGuard est temporairement suspendue. Contacte la modération du serveur pour accéder au reste du serveur."
+          "description": "La vérification AltGuard est temporairement suspendue. Contacte la modération du serveur pour accéder au reste du serveur.",
+          "manual": "AltGuard est temporairement en pause sur Moddy : les vérifications manuelles sont indisponibles. Retire ou ajoute les rôles à la main en attendant."
         }
       },
       "manual": {
@@ -6918,7 +6924,8 @@
         "internal_error": "erreur interne, l'équipe a été prévenue",
         "invalid_config": "configuration invalide, ouvre /config pour la corriger",
         "not_owned": "le changement n'est pas encore pris en compte, réessaie",
-        "owner_unreachable": "{app} ne répond pas pour le moment, réessaie dans un instant"
+        "owner_unreachable": "{app} ne répond pas pour le moment, réessaie dans un instant",
+        "force_paused": "temporairement en pause sur Moddy, réessaie plus tard"
       },
       "offer": {
         "title": "Reprendre la configuration de {app}",

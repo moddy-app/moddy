@@ -382,6 +382,16 @@ class AltGuard(commands.Cog):
         await interaction.response.defer(ephemeral=True, thinking=True)  # module load is async
 
         module = await self._module(interaction.guild_id)
+        from modules.module_manager import app_of, is_force_paused
+        if module is None and is_force_paused('altguard', app_of(self.bot)):
+            await interaction.followup.send(
+                view=create_error_message(
+                    t('modules.altguard.errors.suspended.title', locale=locale),
+                    t('modules.altguard.errors.suspended.manual', locale=locale),
+                ),
+                ephemeral=True,
+            )
+            return
         if module is None:
             await interaction.followup.send(
                 view=create_error_message(

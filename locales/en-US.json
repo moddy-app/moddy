@@ -2564,7 +2564,12 @@
         "saved_with_panel": "Configuration saved. The verification message has been re-posted in the channel.",
         "saved_without_panel": "Configuration saved, but the verification message could not be posted. Check that Moddy can write in the selected channel.",
         "permissions_synced": "-# Permissions updated on `{count}` channel(s): the unverified role now only sees the verification channel.",
-        "permissions_failed": "-# `{count}` channel(s) could not be updated — check that Moddy is high enough in the hierarchy and can manage channels."
+        "permissions_failed": "-# `{count}` channel(s) could not be updated — check that Moddy is high enough in the hierarchy and can manage channels.",
+        "force_paused": {
+          "title": "AltGuard is temporarily paused",
+          "description": "As a precaution, AltGuard is suspended on Moddy while a review with Discord is under way: no verification runs and the configuration cannot be changed. Your configuration is kept and will resume as it is.",
+          "support": "Questions? Join the support server"
+        }
       },
       "panel": {
         "title": "AltGuard",
@@ -2619,7 +2624,8 @@
         "code": "Technical code: {code} — pass it on to the moderators if the problem persists.",
         "suspended": {
           "title": "Verification suspended",
-          "description": "AltGuard verification is temporarily suspended. Contact the server's moderators to access the rest of the server."
+          "description": "AltGuard verification is temporarily suspended. Contact the server's moderators to access the rest of the server.",
+          "manual": "AltGuard is temporarily paused on Moddy: manual verifications are unavailable. Add or remove the roles by hand in the meantime."
         }
       },
       "manual": {
@@ -6919,7 +6925,8 @@
         "internal_error": "internal error, the team has been notified",
         "invalid_config": "invalid configuration, open /config to fix it",
         "not_owned": "the change has not landed yet, try again",
-        "owner_unreachable": "{app} is not answering right now, try again in a moment"
+        "owner_unreachable": "{app} is not answering right now, try again in a moment",
+        "force_paused": "temporarily paused on Moddy, try again later"
       },
       "offer": {
         "title": "Take over {app}'s setup",

@@ -2564,7 +2564,12 @@
         "saved_with_panel": "Konfiguration gespeichert. Die Verifizierungsnachricht wurde im Kanal neu gepostet.",
         "saved_without_panel": "Konfiguration gespeichert, aber die Verifizierungsnachricht konnte nicht gepostet werden. Prüfe, ob Moddy im gewählten Kanal schreiben darf.",
         "permissions_synced": "-# Berechtigungen auf `{count}` Kanal/Kanälen aktualisiert: Die unverifizierte Rolle sieht nur noch den Verifizierungskanal.",
-        "permissions_failed": "-# `{count}` Kanal/Kanäle konnten nicht geändert werden — prüfe, ob Moddy hoch genug in der Hierarchie steht und Kanäle verwalten darf."
+        "permissions_failed": "-# `{count}` Kanal/Kanäle konnten nicht geändert werden — prüfe, ob Moddy hoch genug in der Hierarchie steht und Kanäle verwalten darf.",
+        "force_paused": {
+          "title": "AltGuard ist vorübergehend pausiert",
+          "description": "Vorsorglich ist AltGuard auf Moddy ausgesetzt, solange eine Prüfung mit Discord läuft: Es finden keine Verifizierungen statt und die Konfiguration kann nicht geändert werden. Deine Konfiguration bleibt erhalten und wird unverändert fortgesetzt.",
+          "support": "Fragen? Tritt dem Support-Server bei"
+        }
       },
       "panel": {
         "title": "AltGuard",
@@ -2619,7 +2624,8 @@
         "code": "Technischer Code: {code} — gib ihn an die Moderation weiter, wenn das Problem bestehen bleibt.",
         "suspended": {
           "title": "Verifizierung ausgesetzt",
-          "description": "Die AltGuard-Verifizierung ist vorübergehend ausgesetzt. Wende dich an die Moderation des Servers, um Zugang zum restlichen Server zu erhalten."
+          "description": "Die AltGuard-Verifizierung ist vorübergehend ausgesetzt. Wende dich an die Moderation des Servers, um Zugang zum restlichen Server zu erhalten.",
+          "manual": "AltGuard ist auf Moddy vorübergehend pausiert: Manuelle Verifizierungen sind nicht verfügbar. Vergib oder entferne die Rollen in der Zwischenzeit von Hand."
         }
       },
       "manual": {
@@ -6833,7 +6839,8 @@
         "internal_error": "interner Fehler, das Team wurde benachrichtigt",
         "invalid_config": "ungültige Konfiguration, öffne /config, um sie zu korrigieren",
         "not_owned": "die Änderung ist noch nicht angekommen, versuche es erneut",
-        "owner_unreachable": "{app} antwortet gerade nicht, versuche es gleich noch einmal"
+        "owner_unreachable": "{app} antwortet gerade nicht, versuche es gleich noch einmal",
+        "force_paused": "auf Moddy vorübergehend pausiert, versuche es später erneut"
       },
       "offer": {
         "title": "Die Einrichtung von {app} übernehmen",

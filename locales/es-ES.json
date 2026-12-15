@@ -2564,7 +2564,12 @@
         "saved_with_panel": "Configuración guardada. El mensaje de verificación se ha vuelto a publicar en el canal.",
         "saved_without_panel": "Configuración guardada, pero no se pudo publicar el mensaje de verificación. Comprueba que Moddy pueda escribir en el canal elegido.",
         "permissions_synced": "-# Permisos actualizados en `{count}` canal(es): el rol no verificado solo ve el canal de verificación.",
-        "permissions_failed": "-# No se han podido modificar `{count}` canal(es) — comprueba que Moddy está por encima en la jerarquía y puede gestionar canales."
+        "permissions_failed": "-# No se han podido modificar `{count}` canal(es) — comprueba que Moddy está por encima en la jerarquía y puede gestionar canales.",
+        "force_paused": {
+          "title": "AltGuard está en pausa temporalmente",
+          "description": "Por precaución, AltGuard está suspendido en Moddy mientras se realiza una revisión con Discord: no se realiza ninguna verificación y la configuración no se puede modificar. Tu configuración se conserva y se reanudará tal cual.",
+          "support": "¿Preguntas? Únete al servidor de soporte"
+        }
       },
       "panel": {
         "title": "AltGuard",
@@ -2619,7 +2624,8 @@
         "code": "Código técnico: {code} — comunícalo a la moderación si el problema persiste.",
         "suspended": {
           "title": "Verificación suspendida",
-          "description": "La verificación de AltGuard está suspendida temporalmente. Contacta con la moderación del servidor para acceder al resto del servidor."
+          "description": "La verificación de AltGuard está suspendida temporalmente. Contacta con la moderación del servidor para acceder al resto del servidor.",
+          "manual": "AltGuard está en pausa temporalmente en Moddy: las verificaciones manuales no están disponibles. Mientras tanto, añade o quita los roles a mano."
         }
       },
       "manual": {
@@ -6833,7 +6839,8 @@
         "internal_error": "error interno, el equipo ha sido avisado",
         "invalid_config": "configuración no válida, abre /config para corregirla",
         "not_owned": "el cambio aún no se ha aplicado, inténtalo de nuevo",
-        "owner_unreachable": "{app} no responde ahora mismo, inténtalo de nuevo en un momento"
+        "owner_unreachable": "{app} no responde ahora mismo, inténtalo de nuevo en un momento",
+        "force_paused": "en pausa temporalmente en Moddy, inténtalo más tarde"
       },
       "offer": {
         "title": "Retomar la configuración de {app}",

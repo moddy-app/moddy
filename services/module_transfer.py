@@ -99,6 +99,10 @@ class ModuleTransferService:
             return TransferResult(module_id, False, error="unavailable")
         if module_id not in manager.registered_modules:
             return TransferResult(module_id, False, error="unknown_module")
+        from modules.module_manager import is_force_paused
+        if is_force_paused(module_id, getattr(manager, "app", None)):
+            # It would land paused here: the server would lose a running module.
+            return TransferResult(module_id, False, error="force_paused")
 
         lock = await self._acquire(guild_id, module_id)
         if lock is None:

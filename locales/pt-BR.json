@@ -2564,7 +2564,12 @@
         "saved_with_panel": "Configuração salva. A mensagem de verificação foi republicada no canal.",
         "saved_without_panel": "Configuração salva, mas a mensagem de verificação não pôde ser publicada. Verifique se o Moddy consegue escrever no canal escolhido.",
         "permissions_synced": "-# Permissões atualizadas em `{count}` canal(is): o cargo não verificado só vê o canal de verificação.",
-        "permissions_failed": "-# `{count}` canal(is) não puderam ser alterados — verifique se o Moddy está acima na hierarquia e pode gerenciar canais."
+        "permissions_failed": "-# `{count}` canal(is) não puderam ser alterados — verifique se o Moddy está acima na hierarquia e pode gerenciar canais.",
+        "force_paused": {
+          "title": "O AltGuard está temporariamente pausado",
+          "description": "Por precaução, o AltGuard está suspenso no Moddy enquanto uma análise com o Discord está em andamento: nenhuma verificação é feita e a configuração não pode ser alterada. Sua configuração é mantida e voltará como está.",
+          "support": "Dúvidas? Entre no servidor de suporte"
+        }
       },
       "panel": {
         "title": "AltGuard",
@@ -2619,7 +2624,8 @@
         "code": "Código técnico: {code} — informe a moderação se o problema persistir.",
         "suspended": {
           "title": "Verificação suspensa",
-          "description": "A verificação do AltGuard está temporariamente suspensa. Fale com a moderação do servidor para acessar o resto do servidor."
+          "description": "A verificação do AltGuard está temporariamente suspensa. Fale com a moderação do servidor para acessar o resto do servidor.",
+          "manual": "O AltGuard está temporariamente pausado no Moddy: as verificações manuais estão indisponíveis. Enquanto isso, adicione ou remova os cargos manualmente."
         }
       },
       "manual": {
@@ -6833,7 +6839,8 @@
         "internal_error": "erro interno, a equipe foi avisada",
         "invalid_config": "configuração inválida, abra /config para corrigi-la",
         "not_owned": "a mudança ainda não foi aplicada, tente novamente",
-        "owner_unreachable": "o {app} não está respondendo agora, tente novamente em instantes"
+        "owner_unreachable": "o {app} não está respondendo agora, tente novamente em instantes",
+        "force_paused": "temporariamente pausado no Moddy, tente novamente mais tarde"
       },
       "offer": {
         "title": "Assumir a configuração de {app}",

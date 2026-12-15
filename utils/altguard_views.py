@@ -126,7 +126,7 @@ class AltGuardPanelView(BaseView):
             )
             return
 
-        # Module pulled from this app (DISABLED_MODULES_BY_APP): no consent, no
+        # Module force-paused under this app (FORCED_PAUSE_BY_APP): no consent, no
         # token, nothing sent to the service from a panel posted before.
         if _suspended(interaction):
             await interaction.response.send_message(
@@ -164,15 +164,13 @@ def build_verification_panel(locale: str = "en-US",
 
 
 def _suspended(interaction: discord.Interaction) -> bool:
-    """True while AltGuard is pulled from the app this panel belongs to.
+    """True while AltGuard is force-paused under the app this panel belongs to.
 
     The panel is answered by the app that posted it: Moddy's panels by Moddy,
     the mini-bot's by the mini-bot, which keeps running the module.
     """
-    from minibots.ownership import MODDY_APP
-    from modules.module_manager import is_module_disabled
-    manager = getattr(interaction.client, "module_manager", None)
-    return is_module_disabled("altguard", getattr(manager, "app", MODDY_APP))
+    from modules.module_manager import app_of, is_force_paused
+    return is_force_paused("altguard", app_of(interaction.client))
 
 
 async def _already_verified(interaction: discord.Interaction) -> bool:

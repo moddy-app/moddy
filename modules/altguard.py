@@ -227,6 +227,11 @@ class AltGuardModule(ModuleBase):
             await self.delete_panel(persist=False)
             return {"panel": "deleted"}
 
+        if self.is_force_paused:
+            # Paused under this app (FORCED_PAUSE_BY_APP): leave the panel, the
+            # channels and the service alone; the config applies once resumed.
+            return {"panel": "unchanged", "enabled": False, "force_paused": True}
+
         if not self.enabled:
             # Channel or a role missing: there is no gate to advertise, so a
             # leftover panel would send members to a button that cannot work.
