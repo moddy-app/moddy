@@ -14,6 +14,11 @@ from typing import Any, Dict, List, Optional
 import discord
 import logging
 
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from modules.config_schema import SnowflakeKey
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import TIMER
@@ -69,6 +74,25 @@ class ChannelState:
     blocked_until: float = 0.0
 
 
+class SlowmodeChannelSettings(BaseModel):
+    model_config = {"extra": "allow"}
+
+    min_delay: int = Field(0, ge=0, le=21600, description="Lowest slowmode, in seconds.")
+    max_delay: int = Field(120, ge=1, le=21600,
+                           description="Highest slowmode, in seconds (above min_delay).")
+    sensitivity: Literal["low", "medium", "high"] = Field(
+        "medium", description="How quickly the slowmode rises with activity.")
+
+
+class AdaptiveSlowmodeConfig(BaseModel):
+    """``guilds.data.modules.adaptive_slowmode`` (P2-03 schema)."""
+
+    model_config = {"extra": "allow"}
+
+    channels: Dict[SnowflakeKey, SlowmodeChannelSettings] = Field(
+        default_factory=dict, description="Watched text channels, by channel id.")
+
+
 class AdaptiveSlowmodeModule(ModuleBase):
     """
     Automatically adjusts per-channel slowmode based on real-time activity.
@@ -102,6 +126,7 @@ class AdaptiveSlowmodeModule(ModuleBase):
     MODULE_DESCRIPTION = "Ajuste automatiquement le slowmode selon l'activité"
     MODULE_EMOJI = TIMER
     MODULE_ORDER = 70
+    CONFIG_SCHEMA = AdaptiveSlowmodeConfig
     # Manage Channels is checked IN the edited channel (a grant on that channel
     # alone is enough), so it is declared in channel_requirements(), not as a
     # guild-wide requirement.

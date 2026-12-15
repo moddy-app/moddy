@@ -1077,7 +1077,8 @@
           "missing": "{roles} ya no existe. Elige otro rol."
         },
         "save_failed": "Moddy no pudo guardar ahora mismo (base de datos no disponible o demasiado lenta). No se ha cambiado nada: inténtalo de nuevo en un momento.",
-        "unavailable": "Moddy no puede acceder a su base de datos ahora mismo. Inténtalo de nuevo en un momento."
+        "unavailable": "Moddy no puede acceder a su base de datos ahora mismo. Inténtalo de nuevo en un momento.",
+        "module_unavailable": "Este módulo no está disponible en este servidor."
       },
       "current_value": "Valor actual:",
       "not_configured": "Sin configurar",
@@ -6884,6 +6885,240 @@
           "body": "¡Gracias por añadir **{name}** a **{server}**!\n\nRetengo a los nuevos miembros tras una verificación anti multicuenta: un clic, un consentimiento y el servicio decide. Para activarla necesito tres cosas:\n1. un **canal de verificación**;\n2. un **rol no verificado** (al llegar) y un **rol verificado** (cuando se supera la verificación);\n3. **mi rol por encima de ambos** en Ajustes del servidor → Roles.\n\nDespués ejecuta {config} en el servidor y elígelos: publico el mensaje de verificación y cierro todos los demás canales al rol no verificado.",
           "elsewhere": "¡Gracias por añadir **{name}** a **{server}**!\n\nEn este servidor, la verificación anti multicuenta ya la gestiona **Moddy**: me mantengo al margen para que nadie se verifique dos veces. Puedes quitarme del servidor sin perder nada."
         }
+      }
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "Esta acción no existe.",
+      "module_inactive": "El módulo {module} no está activo en este servidor.",
+      "invalid_params": "Algunos parámetros no son válidos.",
+      "guild_only": "Esta acción solo funciona en un servidor.",
+      "surface": "Esta acción no se puede usar desde aquí.",
+      "member_perms": "Te faltan permisos: {permissions}.",
+      "bot_perms": "A Moddy le faltan permisos: {permissions}.",
+      "read_only": "No se puede cambiar nada en este turno (solo lectura).",
+      "initiative": "No se puede cambiar nada sin la petición de un miembro.",
+      "target_ambiguous": "Varios miembros se llaman «{name}»: no se hizo nada. Pide repetir la solicitud mencionando al miembro (@) o con su nombre de usuario.",
+      "target_unknown": "No se encontró el objetivo ({param}).",
+      "target_owner": "No se puede apuntar al propietario del servidor.",
+      "target_bot": "Moddy no puede apuntarse a sí mismo.",
+      "target_self": "No puedes apuntarte a ti mismo con esta acción.",
+      "hierarchy_member": "El objetivo ({param}) no está por debajo de tu rol más alto.",
+      "hierarchy_bot": "El objetivo ({param}) no está por debajo del rol más alto de Moddy.",
+      "foreign_param": "El valor de {param} viene del mensaje de otra persona, no de la petición.",
+      "risk": "Esta acción es demasiado sensible para hacerla aquí.",
+      "timeout": "La acción tardó demasiado y se detuvo.",
+      "discord_forbidden": "Discord lo rechazó: Moddy no tiene permiso para hacerlo.",
+      "discord_not_found": "Discord no encontró lo que esta acción busca.",
+      "discord_error": "Discord devolvió un error; no se hizo nada.",
+      "internal": "Un error de Moddy detuvo esta acción; no se hizo nada.",
+      "not_requester": "Solo el miembro que lo pide puede hacerlo, para sí mismo.",
+      "judge_unavailable": "El control de seguridad no está disponible; por prudencia, no se hizo nada.",
+      "confirmation_requested": "Esperando la confirmación del miembro que lo pidió.",
+      "approval_requested": "Esperando la aprobación de alguien que tenga los permisos.",
+      "confirmation_unavailable": "No se pudo crear la solicitud de confirmación; no se hizo nada.",
+      "approval_pending": "Ya hay una solicitud de autorización de este miembro esperando respuesta.",
+      "rate_limited": "Demasiadas acciones sensibles: como máximo {max} cada {minutes} minutos.",
+      "rate_unavailable": "No se puede comprobar el límite de acciones sensibles; no se hizo nada.",
+      "request_gone": "Esta solicitud ya no existe.",
+      "already_handled": "Esta solicitud ya fue tramitada.",
+      "self_approval": "No puedes autorizar tu propia solicitud.",
+      "approver_role": "En este servidor, solo algunos roles pueden autorizar estas solicitudes.",
+      "request_expired": "Esta solicitud caducó; no se hizo nada.",
+      "request_changed": "Esta solicitud cambió desde que se hizo; ya no es válida.",
+      "request_cancelled": "Solicitud cancelada.",
+      "request_denied": "Solicitud rechazada.",
+      "ticket_category_needed": "Hay varias categorías de tickets posibles para este miembro: pregunta cuál y ábrela con su valor de categoría.",
+      "config_unavailable": "El módulo {module} no se puede configurar aquí por ahora; no se cambió nada.",
+      "config_read_only": "El módulo {module} no tiene una configuración legible por una shade: solo se ajusta en /config.",
+      "config_foreign_app": "El módulo {module} lo gestiona aquí otra aplicación de Moddy: se ajusta desde ella.",
+      "config_no_change": "Nada que cambiar en {module}: ya es la configuración actual.",
+      "config_invalid": "Esta configuración de {module} no es válida; no se cambió nada.",
+      "config_text_refused": "El texto propuesto para {module} no pasó la moderación; no se cambió nada.",
+      "config_bot_perms": "A Moddy le faltan permisos para esta configuración de {module}: {permissions}. No se cambió nada.",
+      "config_rejected": "El módulo {module} rechazó esta configuración: {error}",
+      "config_not_configured": "El módulo {module} aún no está configurado; primero hay que configurarlo.",
+      "channel_unknown": "No se encuentra este canal en el servidor.",
+      "undo_unavailable": "Deshacer no está disponible ahora: no se cambió nada.",
+      "undo_unknown": "No se encuentra esta acción en el servidor.",
+      "undo_not_supported": "Esta acción no se puede deshacer.",
+      "undo_not_done": "Esta acción no se hizo: nada que deshacer.",
+      "undo_of_undo": "Un deshacer no se deshace: repite la acción si hace falta.",
+      "undo_expired": "Demasiado tarde: una acción se deshace dentro de {hours} horas.",
+      "undo_no_snapshot": "No hay una instantánea utilizable: no se puede deshacer.",
+      "undo_already": "Esta acción ya se deshizo.",
+      "undo_in_progress": "Alguien ya está deshaciendo esta acción.",
+      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio."
+    },
+    "slash": {
+      "done": "Hecho",
+      "refused": "No permitido",
+      "failed": "No se hizo",
+      "simulated_title": "Simulación",
+      "simulated": "El módulo está en simulación: no se hizo nada."
+    },
+    "server": {
+      "info": {
+        "description": "Datos básicos del servidor: nombre, miembros, fecha de creación, canales que el miembro puede ver.",
+        "human": "**{name}**: {members} miembros."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "Los módulos de Moddy activos en este servidor y lo que hacen.",
+        "human": "{count} módulo(s) activo(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Crea un recordatorio solo para quien lo pide: Moddy le envía su mensaje a la hora indicada, por mensaje privado (o en este canal si lo pide). Se usa su zona horaria."
+      },
+      "list": {
+        "description": "Muestra los recordatorios pendientes de quien lo pide (id, texto, hora). Nunca los de otra persona."
+      },
+      "delete": {
+        "description": "Elimina uno de los recordatorios pendientes de quien lo pide, por su id (de la lista de recordatorios)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcribe a texto un mensaje de voz o un archivo de audio de este canal: el que respondió quien lo pide, o el mensaje indicado. Devuelve el texto."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduce un texto dado con DeepL a un idioma (por defecto el de quien lo pide). Devuelve la traducción y el idioma de origen detectado."
+      },
+      "message": {
+        "description": "Traduce con DeepL un mensaje de este canal: el que respondió quien lo pide, o el mensaje indicado. Mismas reglas que la traducción de un texto."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Abre un ticket para quien lo pide (un canal privado con el staff), en una categoría de tickets del servidor. Las reglas del servidor deciden quién puede abrir cada categoría."
+      },
+      "close": {
+        "description": "Cierra el ticket de este canal. Normalmente el canal se elimina después (se archiva antes si el servidor guarda transcripciones). Solo para miembros autorizados por el servidor; siempre se confirma."
+      },
+      "add_participant": {
+        "description": "Da a un miembro o a un rol acceso al ticket de este canal (puede leerlo todo). Solo para miembros autorizados a gestionar participantes."
+      },
+      "claim": {
+        "description": "Se hace cargo del ticket de este canal, a nombre de quien lo pide. Solo para el staff autorizado a reclamar tickets."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Tickets (paneles, categorías, roles del staff, ajustes): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Crear o cambiar los paneles de tickets (canal del panel, categorías, categoría de Discord de los tickets, roles del staff) y los ajustes del módulo Tickets, con las mismas comprobaciones que /config; el panel se publica o se actualiza. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Tickets ya configurado. Para los miembros que gestionan el servidor."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Canal de bienvenida (mensajes de bienvenida publicados en un canal cuando llega un miembro): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Canal de bienvenida (mensajes de bienvenida publicados en un canal cuando llega un miembro), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Canal de bienvenida (mensajes de bienvenida publicados en un canal cuando llega un miembro). Para los miembros que gestionan el servidor."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Leer la configuración del módulo MD de bienvenida (mensajes de bienvenida enviados en privado a los nuevos miembros): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo MD de bienvenida (mensajes de bienvenida enviados en privado a los nuevos miembros), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo MD de bienvenida (mensajes de bienvenida enviados en privado a los nuevos miembros). Para los miembros que gestionan el servidor."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Rol automático (roles dados automáticamente a los miembros y bots que llegan; siempre confirmado): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Rol automático (roles dados automáticamente a los miembros y bots que llegan; siempre confirmado), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Rol automático (roles dados automáticamente a los miembros y bots que llegan; siempre confirmado). Para los miembros que gestionan el servidor."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Tablón de destacados (mensajes populares republicados en un canal): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Tablón de destacados (mensajes populares republicados en un canal), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Tablón de destacados (mensajes populares republicados en un canal). Para los miembros que gestionan el servidor."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Modo lento adaptativo (modo lento ajustado a la actividad de los canales elegidos): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Modo lento adaptativo (modo lento ajustado a la actividad de los canales elegidos), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Modo lento adaptativo (modo lento ajustado a la actividad de los canales elegidos). Para los miembros que gestionan el servidor."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Enlaces de música (otras plataformas ofrecidas bajo los enlaces de Spotify): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Enlaces de música (otras plataformas ofrecidas bajo los enlaces de Spotify), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Enlaces de música (otras plataformas ofrecidas bajo los enlaces de Spotify). Para los miembros que gestionan el servidor."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Botón Traducir (botón Traducir bajo los mensajes escritos en otro idioma): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Botón Traducir (botón Traducir bajo los mensajes escritos en otro idioma), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Botón Traducir (botón Traducir bajo los mensajes escritos en otro idioma). Para los miembros que gestionan el servidor."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Detector de IA (respuestas a las imágenes cuyo origen IA está firmado (C2PA)): su estado, sus ajustes y lo que se puede cambiar. Para los miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Detector de IA (respuestas a las imágenes cuyo origen IA está firmado (C2PA)), con las mismas comprobaciones que /config. Para los miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reactivar o poner en simulación el módulo Detector de IA (respuestas a las imágenes cuyo origen IA está firmado (C2PA)). Para los miembros que gestionan el servidor."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Módulo `{module}` configurado."
+      },
+      "set_state": {
+        "human": "El módulo `{module}` ahora está `{state}`."
+      },
+      "restore": {
+        "description": "Restablecer la configuración de un módulo."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Deshacer una acción ya hecha."
       }
     }
   }

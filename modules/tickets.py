@@ -732,6 +732,125 @@ def parse_emoji(raw: Optional[str]) -> Optional[discord.PartialEmoji]:
 
 
 # --------------------------------------------------------------------------- #
+# Machine-readable schema (P2-03: what a shade may read and change)
+#
+# Describes exactly the JSON normalize_config() produces. Ids, posted message
+# ids and nothing else are read-only; validate_config() stays the authority
+# (limits, channels that exist). Texts members read are FREE_TEXT, so a
+# shade's wording goes through the output moderation first.
+# --------------------------------------------------------------------------- #
+from typing import Literal  # noqa: E402
+
+from pydantic import BaseModel, Field  # noqa: E402
+
+from modules.config_schema import FREE_TEXT, READ_ONLY, Snowflake, SnowflakeKey  # noqa: E402
+
+TicketPermission = Literal[TICKET_PERMISSIONS]  # type: ignore[valid-type]
+TicketButton = Literal[TICKET_BUTTONS]  # type: ignore[valid-type]
+
+
+class TicketCategoryEntry(BaseModel):
+    """One button / option of a panel: what a member clicks to open a ticket."""
+
+    id: str = Field(json_schema_extra=READ_ONLY)
+    name: str = Field(min_length=1, max_length=MAX_CATEGORY_NAME,
+                      description="Label of the button / option.",
+                      json_schema_extra=FREE_TEXT)
+    emoji: Optional[str] = Field(None, max_length=64,
+                                 description="Optional emoji: a custom <:name:id> or a unicode one.")
+    description: Optional[str] = Field(None, max_length=MAX_CATEGORY_DESCRIPTION,
+                                       description="Short line under the option (select style).",
+                                       json_schema_extra=FREE_TEXT)
+    button_style: Literal[tuple(BUTTON_STYLES)] = Field(  # type: ignore[valid-type]
+        DEFAULT_BUTTON_STYLE, description="Button colour.")
+    discord_category_id: Optional[Snowflake] = Field(
+        None, description="Discord category (channel id) where the ticket channels are "
+                          "created. Required: a category without it is not shown.")
+    allowed_role_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=25,
+        description="Roles allowed to open this kind of ticket. Empty = everyone.")
+    denied_role_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=25, description="Roles never allowed to open it.")
+    ping_role_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=10, description="Roles mentioned when a ticket opens.")
+    ping_staff_roles: bool = Field(True, description="Also mention the staff roles below.")
+    permissions: Dict[SnowflakeKey, List[TicketPermission]] = Field(
+        default_factory=dict,
+        description="Staff roles: {role_id: [permissions]}. 'admin' grants everything. "
+                    "Usual staff set: view, close, claim, staff_thread.")
+    open_message: Optional[str] = Field(None, max_length=MAX_TICKET_MESSAGE,
+                                        description="Whole message posted in a new ticket "
+                                                    "(null = default wording).",
+                                        json_schema_extra=FREE_TEXT)
+    close_message: Optional[str] = Field(None, max_length=MAX_TICKET_MESSAGE,
+                                         description="Message of the closing card "
+                                                     "(null = default wording).",
+                                         json_schema_extra=FREE_TEXT)
+    buttons: List[TicketButton] = Field(default_factory=lambda: list(DEFAULT_TICKET_BUTTONS),
+                                        description="Buttons under the ticket message.")
+    claim_enabled: bool = Field(True, description="Staff can claim a ticket.")
+    claim_lock: bool = Field(False, description="Only the claimer may talk once claimed.")
+    name_format: str = Field(DEFAULT_NAME_FORMAT, max_length=MAX_CHANNEL_NAME,
+                             description="Channel name; {number} {username} {display_name} "
+                                         "{category}.")
+    max_open_per_user: int = Field(DEFAULT_MAX_OPEN_PER_USER, ge=1,
+                                   le=MAX_OPEN_PER_USER_CEILING,
+                                   description="Open tickets one member may hold here.")
+    enabled: bool = Field(True, description="false hides this category only.")
+
+
+class TicketPanelEntry(BaseModel):
+    """One panel message posted in a channel."""
+
+    id: str = Field(json_schema_extra=READ_ONLY)
+    name: str = Field(min_length=1, max_length=MAX_PANEL_NAME,
+                      description="Internal name (only staff see it in /config).")
+    channel_id: Optional[Snowflake] = Field(
+        None, description="Text channel the panel message is posted in. Required to post it.")
+    message_id: Optional[int] = Field(None, json_schema_extra=READ_ONLY)
+    title: Optional[str] = Field(None, max_length=MAX_PANEL_TITLE,
+                                 description="Panel title (null = default wording).",
+                                 json_schema_extra=FREE_TEXT)
+    description: Optional[str] = Field(None, max_length=MAX_PANEL_DESCRIPTION,
+                                       description="Panel text (null = default wording).",
+                                       json_schema_extra=FREE_TEXT)
+    accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF,
+                                        description="Accent colour as an integer (0xRRGGBB).")
+    style: Literal[PANEL_STYLES] = Field(  # type: ignore[valid-type]
+        STYLE_BUTTONS, description="'buttons' or 'select' (a dropdown).")
+    placeholder: Optional[str] = Field(None, max_length=150,
+                                       description="Dropdown placeholder (select style).",
+                                       json_schema_extra=FREE_TEXT)
+    enabled: bool = Field(True, description="false takes this panel down.")
+    categories: List[TicketCategoryEntry] = Field(
+        default_factory=list, max_length=MAX_SELECT_OPTIONS,
+        description="What members can open from this panel.")
+
+
+class TicketSettings(BaseModel):
+    """Module-wide support policies."""
+
+    log_channel_id: Optional[Snowflake] = Field(None, description="Channel for ticket logs.")
+    transcripts_enabled: bool = Field(True, description="Archive closed tickets.")
+    transcript_retention_days: int = Field(0, ge=0, le=MAX_RETENTION_DAYS,
+                                           description="Days transcripts are kept (0 = forever).")
+    closure_detection_enabled: bool = Field(False, description="Offer to close a ticket whose "
+                                                               "conversation looks finished.")
+    rating_enabled: bool = Field(True, description="Ask the member to rate the handling.")
+    keep_channel_on_close: bool = Field(False, description="Keep the channel after closing.")
+
+
+class TicketsConfig(BaseModel):
+    """Support tickets: panels (messages) holding categories (what members open)."""
+
+    panels: List[TicketPanelEntry] = Field(
+        default_factory=list, max_length=PREMIUM_MAX_PANELS,
+        description="Panel messages. Free servers: 3 panels, 5 categories each; premium: 10 / 15.")
+    settings: TicketSettings = Field(default_factory=TicketSettings,
+                                     description="Module-wide settings.")
+
+
+# --------------------------------------------------------------------------- #
 # The module
 # --------------------------------------------------------------------------- #
 class TicketsModule(ModuleBase):
@@ -752,6 +871,7 @@ class TicketsModule(ModuleBase):
     # mention_everyone.
     REQUIRED_BOT_PERMISSIONS = ["manage_channels", "manage_roles"]
     BASELINE_OPTIONAL = ["read_message_history"]
+    CONFIG_SCHEMA = TicketsConfig
 
     @classmethod
     def channel_requirements(cls, config):
@@ -853,6 +973,37 @@ class TicketsModule(ModuleBase):
             "panels_posted": recap['posted'],
             "panels_failed": recap['failed'],
         }
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """Normalised (ids given to new panels / categories), generic keys left out."""
+        from modules.module_manager import APP_KEY, STATE_KEY
+        return normalize_config({k: v for k, v in (stored or {}).items()
+                                 if k not in (STATE_KEY, APP_KEY)})
+
+    async def after_config_change(self, previous: Optional[Dict[str, Any]]) -> None:
+        """A shade changed the config (or undid a change): bring Discord in line.
+
+        Panels that disappeared or were switched off lose their message, every
+        enabled panel is re-posted — what /config does on save. ``self``
+        already holds the new config (the manager reloaded it; an undo that
+        deletes the config reloads it empty first).
+        """
+        current = {p['id']: p for p in self.panels if p.get('enabled')}
+        guild = self.guild
+        for panel in normalize_config(previous).get('panels', []):
+            if panel['id'] in current or not panel.get('message_id') or guild is None:
+                continue
+            channel = guild.get_channel(panel.get('channel_id') or 0)
+            if isinstance(channel, discord.TextChannel):
+                try:
+                    await channel.get_partial_message(panel['message_id']).delete()
+                except (discord.NotFound, discord.Forbidden):
+                    pass
+                except discord.HTTPException as e:
+                    logger.info(f"[Tickets] Could not delete panel message "
+                                f"{panel['message_id']} in guild {self.guild_id}: {e}")
+        if self.panels:
+            await self.refresh_all_panels()
 
     # -- helpers ---------------------------------------------------------- #
     @property

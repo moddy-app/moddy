@@ -956,6 +956,52 @@ partitionnement ni le `dims_hash`.
 
 ---
 
+### 21. Table `action_runs`
+
+Chaque exécution d'une action, refus compris (guide
+[ACTIONS.md](../guides/ACTIONS.md)). Créée par `ModdyDatabase._init_action_tables`
+(`CREATE TABLE IF NOT EXISTS` + `ADD COLUMN IF NOT EXISTS` : idempotent, rien
+n'est supprimé ni réécrit sur une base existante).
+
+- `action_id`, `guild_id` (NULL pour une action lancée en message privé),
+  `channel_id`, `actor_id` (celui qui **demande**), `surface` (`slash` /
+  `button` / `shade` / `dashboard` / `system`), `risk` (0 `READ` … 4 `CRITICAL`)
+- `via_shade`, `turn_id`, `judge_verdict`, `judge_reason` : vides tant que
+  Shades n'exécute pas d'actions
+- `params JSONB` : paramètres validés, nettoyés (clés contenant `token`,
+  `secret`, `password`, `api_key` → `[redacted]`, textes tronqués à 300).
+  Pour une action `private_content` (rappels, traductions, transcription),
+  chaque texte de `params` et de `result` est remplacé par sa longueur
+  (`"[14 chars]"`)
+- `status` (`ok` / `refused` / `failed` / `simulated` / `pending_confirmation`
+  / `pending_approval` / `running` / `cancelled` / `denied` / `expired`),
+  `refusal_reason` (code de `actions.reasons.*`), `result JSONB` (`done` = ce
+  qui a vraiment été fait, `data` = le résultat lisible), `created_at`
+- demandes en attente (confirmation, délégation) : `requested_by`,
+  `approved_by`, `confirmed_by`, `approval_message_id`, `expires_at`,
+  `params_hash` (la demande ne doit pas changer), `confirmation`, `resolved_at`
+- `snapshot JSONB` : l'avant / après de ce que l'exécution a changé, gardé
+  **entier**, pour l'annulation. Configuration d'un module
+  `{"version": 1, "kind": "module_config", "module": "<id>", "before": <config
+  stockée ou null>, "after": <config stockée>}` ou état
+  `{"kind": "module_state", "before": "active", "after": "paused", …}` ;
+  au-delà de 64 Ko : `{"too_large": true}` (pas d'annulation possible)
+- `undo_of BIGINT` : rempli par l'exécution **inverse** lancée par
+  `actions.undo` (l'id de l'exécution annulée ; une seule fois, au plus 24 h après)
+- Index : `(guild_id, created_at)`, `(actor_id)`,
+  `idx_action_runs_open (guild_id, requested_by) WHERE status IN
+  ('pending_confirmation', 'pending_approval')`,
+  `idx_action_runs_undo_of (undo_of) WHERE undo_of IS NOT NULL`
+- Une exécution normale est écrite en tâche de fond par `actions/runner.py` ;
+  une demande en attente est écrite **tout de suite**, puis `claim_run` la passe
+  à `running` de façon atomique et `finish_run` la ferme. **Aucune purge pour
+  l'instant** : chaque `/translate`, rappel, transcription ou ouverture de
+  ticket ajoute une ligne (rétention à décider).
+
+**Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`)
+
+---
+
 ---
 
 ## Système d'attributs et de données

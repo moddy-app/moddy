@@ -1076,7 +1076,8 @@
           "missing": "{roles} n'existe plus. Choisissez un autre rôle."
         },
         "save_failed": "Moddy n'a pas pu enregistrer pour le moment (base de données indisponible ou trop lente). Rien n'a été modifié : réessayez dans un instant.",
-        "unavailable": "Moddy ne peut pas joindre sa base de données pour le moment. Réessayez dans un instant."
+        "unavailable": "Moddy ne peut pas joindre sa base de données pour le moment. Réessayez dans un instant.",
+        "module_unavailable": "Ce module n'est pas disponible sur ce serveur."
       },
       "current_value": "Valeur actuelle :",
       "not_configured": "Non configuré",
@@ -6969,6 +6970,240 @@
           "body": "Merci d'avoir ajouté **{name}** sur **{server}** !\n\nJe bloque les nouveaux arrivants derrière une vérification anti double compte : un clic, un consentement, et le service décide. Pour l'activer, il me faut trois choses :\n1. un **salon de vérification** ;\n2. un **rôle non vérifié** (donné à l'arrivée) et un **rôle vérifié** (donné une fois la vérification passée) ;\n3. **mon rôle au-dessus de ces deux rôles** dans Paramètres du serveur → Rôles.\n\nLance ensuite {config} sur le serveur et choisis-les : je publie le message de vérification et je ferme tous les autres salons au rôle non vérifié.",
           "elsewhere": "Merci d'avoir ajouté **{name}** sur **{server}** !\n\nSur ce serveur, la vérification anti double compte est déjà gérée par **Moddy** : je reste en retrait pour ne jamais vérifier deux fois les mêmes membres. Tu peux me retirer du serveur sans rien perdre."
         }
+      }
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "Cette action n'existe pas.",
+      "module_inactive": "Le module {module} n'est pas actif sur ce serveur.",
+      "invalid_params": "Certains paramètres sont invalides.",
+      "guild_only": "Cette action ne fonctionne que sur un serveur.",
+      "surface": "Cette action ne peut pas être utilisée d'ici.",
+      "member_perms": "Il te manque des permissions : {permissions}.",
+      "bot_perms": "Il manque des permissions à Moddy : {permissions}.",
+      "read_only": "Rien ne peut être modifié pendant ce tour (lecture seule).",
+      "initiative": "Rien ne peut être modifié sans demande d'un membre.",
+      "target_ambiguous": "Plusieurs membres s'appellent « {name} » : rien n'a été fait. Demande de refaire la demande en mentionnant le membre (@) ou avec son nom d'utilisateur.",
+      "target_unknown": "La cible ({param}) est introuvable.",
+      "target_owner": "Le propriétaire du serveur ne peut pas être visé.",
+      "target_bot": "Moddy ne peut pas se viser lui-même.",
+      "target_self": "Tu ne peux pas te viser toi-même avec cette action.",
+      "hierarchy_member": "La cible ({param}) n'est pas sous ton rôle le plus haut.",
+      "hierarchy_bot": "La cible ({param}) n'est pas sous le rôle le plus haut de Moddy.",
+      "foreign_param": "La valeur de {param} vient du message de quelqu'un d'autre, pas de la demande.",
+      "risk": "Cette action est trop sensible pour être faite ici.",
+      "timeout": "L'action a pris trop de temps et a été arrêtée.",
+      "discord_forbidden": "Discord a refusé : Moddy n'a pas le droit de faire ça.",
+      "discord_not_found": "Discord n'a pas trouvé ce que vise cette action.",
+      "discord_error": "Discord a renvoyé une erreur ; rien n'a été fait.",
+      "internal": "Un bug de Moddy a interrompu cette action ; rien n'a été fait.",
+      "not_requester": "Seul le membre qui demande peut le faire, pour lui-même.",
+      "judge_unavailable": "Le contrôle de sécurité est indisponible ; par prudence, rien n'a été fait.",
+      "confirmation_requested": "En attente de la confirmation du membre qui a demandé.",
+      "approval_requested": "En attente de l'accord d'une personne qui a les droits.",
+      "confirmation_unavailable": "La demande de confirmation n'a pas pu être créée ; rien n'a été fait.",
+      "approval_pending": "Une demande d'autorisation de ce membre attend déjà une réponse.",
+      "rate_limited": "Trop d'actions sensibles demandées : {max} au plus toutes les {minutes} minutes.",
+      "rate_unavailable": "La limite des actions sensibles ne peut pas être vérifiée ; rien n'a été fait.",
+      "request_gone": "Cette demande n'existe plus.",
+      "already_handled": "Cette demande a déjà été traitée.",
+      "self_approval": "Tu ne peux pas autoriser ta propre demande.",
+      "approver_role": "Sur ce serveur, seuls certains rôles peuvent autoriser ces demandes.",
+      "request_expired": "Cette demande a expiré ; rien n'a été fait.",
+      "request_changed": "Cette demande a changé depuis qu'elle a été faite ; elle n'est plus valable.",
+      "request_cancelled": "Demande annulée.",
+      "request_denied": "Demande refusée.",
+      "ticket_category_needed": "Plusieurs catégories de tickets sont possibles pour ce membre : demande laquelle, puis ouvre-la avec sa valeur de catégorie.",
+      "config_unavailable": "Le module {module} ne peut pas être configuré ici pour l'instant ; rien n'a été modifié.",
+      "config_read_only": "Le module {module} n'a pas de configuration lisible par une shade : il se règle seulement dans /config.",
+      "config_foreign_app": "Le module {module} est géré ici par une autre application Moddy : il se règle depuis celle-ci.",
+      "config_no_change": "Rien à changer dans {module} : c'est déjà la configuration actuelle.",
+      "config_invalid": "Cette configuration de {module} n'est pas valide ; rien n'a été modifié.",
+      "config_text_refused": "Le texte proposé pour {module} n'a pas passé la modération ; rien n'a été modifié.",
+      "config_bot_perms": "Il manque des permissions à Moddy pour cette configuration de {module} : {permissions}. Rien n'a été modifié.",
+      "config_rejected": "Le module {module} a refusé cette configuration : {error}",
+      "config_not_configured": "Le module {module} n'est pas encore configuré ; il faut d'abord le configurer.",
+      "channel_unknown": "Ce salon est introuvable sur ce serveur.",
+      "undo_unavailable": "L'annulation est indisponible pour l'instant : rien n'a été changé.",
+      "undo_unknown": "Cette action est introuvable sur ce serveur.",
+      "undo_not_supported": "Cette action ne peut pas être annulée.",
+      "undo_not_done": "Cette action n'a pas été faite : rien à annuler.",
+      "undo_of_undo": "Une annulation ne s'annule pas : refaites l'action si besoin.",
+      "undo_expired": "Trop tard : une action s'annule dans les {hours} heures.",
+      "undo_no_snapshot": "Pas d'instantané utilisable pour cette action : elle ne peut pas être annulée.",
+      "undo_already": "Cette action a déjà été annulée.",
+      "undo_in_progress": "Quelqu'un est déjà en train d'annuler cette action.",
+      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement."
+    },
+    "slash": {
+      "done": "C'est fait",
+      "refused": "Non autorisé",
+      "failed": "Pas fait",
+      "simulated_title": "Simulation",
+      "simulated": "Le module est en simulation : rien n'a été fait."
+    },
+    "server": {
+      "info": {
+        "description": "Les informations de base du serveur : nom, membres, date de création, salons visibles par le membre.",
+        "human": "**{name}** : {members} membres."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "Les modules Moddy actifs sur ce serveur et ce qu'ils font.",
+        "human": "{count} module(s) actif(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Crée un rappel pour le demandeur seulement : Moddy lui renvoie son message à l'heure dite, en message privé (ou dans ce salon s'il le demande). Son fuseau horaire est utilisé."
+      },
+      "list": {
+        "description": "Liste les rappels en attente du demandeur (identifiant, texte, heure). Jamais ceux de quelqu'un d'autre."
+      },
+      "delete": {
+        "description": "Supprime un des rappels en attente du demandeur, par son identifiant (obtenu avec la liste des rappels)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcrit en texte un message vocal ou un fichier audio de ce salon : celui auquel le demandeur a répondu, ou le message indiqué. Renvoie le texte."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduit un texte donné avec DeepL dans une langue (par défaut celle du demandeur). Renvoie la traduction et la langue d'origine détectée."
+      },
+      "message": {
+        "description": "Traduit avec DeepL un message de ce salon : celui auquel le demandeur a répondu, ou le message indiqué. Mêmes règles que la traduction d'un texte."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Ouvre un ticket pour le demandeur (un salon privé avec le staff), dans une catégorie de tickets du serveur. Les règles du serveur décident qui peut ouvrir quelle catégorie."
+      },
+      "close": {
+        "description": "Ferme le ticket de ce salon. Le salon est en général supprimé ensuite (archivé avant si le serveur garde les transcriptions). Seulement pour les membres autorisés par le serveur ; toujours confirmé."
+      },
+      "add_participant": {
+        "description": "Donne à un membre ou à un rôle l'accès au ticket de ce salon (il peut tout lire). Seulement pour les membres autorisés à gérer les participants."
+      },
+      "claim": {
+        "description": "Prend en charge le ticket de ce salon, au nom du demandeur. Seulement pour les membres du staff autorisés à prendre des tickets."
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Tickets (panneaux, catégories, rôles du staff, réglages) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Créer ou modifier les panneaux de tickets (salon du panneau, catégories, catégorie Discord des tickets, rôles du staff) et les réglages du module Tickets, avec les mêmes vérifications que /config ; le panneau est publié ou mis à jour. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Tickets déjà configuré. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Lire la configuration du module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Welcome Channel (messages de bienvenue postés dans un salon quand un membre arrive). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Lire la configuration du module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Welcome DM (messages de bienvenue envoyés en privé aux nouveaux membres). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Lire la configuration du module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Auto Role (rôles donnés automatiquement aux membres et aux bots qui arrivent ; toujours confirmé). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Lire la configuration du module Starboard (messages populaires republiés dans un salon) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Starboard (messages populaires republiés dans un salon), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Starboard (messages populaires republiés dans un salon). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Lire la configuration du module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Adaptive Slowmode (mode lent ajusté à l'activité des salons choisis). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Lire la configuration du module Liens musique (autres plateformes proposées sous les liens Spotify) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Liens musique (autres plateformes proposées sous les liens Spotify), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Liens musique (autres plateformes proposées sous les liens Spotify). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Lire la configuration du module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Bouton Traduire (bouton Traduire sous les messages écrits dans une autre langue). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Lire la configuration du module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause, réactiver ou passer en simulation le module Détecteur IA (réponses aux images dont l'origine IA est signée (C2PA)). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Module `{module}` configuré."
+      },
+      "set_state": {
+        "human": "Le module `{module}` est maintenant `{state}`."
+      },
+      "restore": {
+        "description": "Remettre la configuration d'un module comme avant."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Annuler une action déjà faite, à partir de son instantané."
       }
     }
   }

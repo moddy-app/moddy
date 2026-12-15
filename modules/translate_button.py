@@ -24,6 +24,11 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
 from services.translate_button_service import DEFAULT_DELETE_AFTER, DELETE_AFTER_OPTIONS
 from tools import langdetect as ld
@@ -59,6 +64,21 @@ def normalize_config(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             "delete_after": delay}
 
 
+class TranslateButtonConfig(BaseModel):
+    """``guilds.data.modules.translate_button`` (P2-03 schema)."""
+
+    model_config = {"extra": "allow"}
+
+    ignored_channel_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=MAX_IGNORED_CHANNELS,
+        description="Channel ids where no Translate button is offered.")
+    extra_languages: List[Literal[ld.SUPPORTED_LANGUAGES]] = Field(
+        default_factory=list,
+        description="Languages also spoken here (ISO codes): never offered a translation.")
+    delete_after: Literal[DELETE_AFTER_OPTIONS] = Field(
+        DEFAULT_DELETE_AFTER, description="Seconds before the prompt is deleted; 0 = never.")
+
+
 class TranslateButtonModule(ModuleBase):
     """Posts a Translate button under messages in a foreign language."""
 
@@ -67,6 +87,7 @@ class TranslateButtonModule(ModuleBase):
     MODULE_DESCRIPTION = "Propose une traduction sous les messages dans une autre langue"
     MODULE_EMOJI = TRANSLATE
     MODULE_ORDER = 106
+    CONFIG_SCHEMA = TranslateButtonConfig
     DEFAULT_ENABLED = False
     # Replies in the channel the message was posted in; the prompt is deleted
     # by the bot itself (its own message), so no Manage Messages either.
@@ -85,6 +106,12 @@ class TranslateButtonModule(ModuleBase):
     def get_default_config(self) -> Dict[str, Any]:
         return {"ignored_channel_ids": [], "extra_languages": [],
                 "delete_after": DEFAULT_DELETE_AFTER}
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        config = normalize_config(stored)
+        config.pop("state", None)
+        config.pop("app", None)
+        return config
 
     async def load_config(self, config_data: Dict[str, Any]) -> bool:
         try:

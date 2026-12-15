@@ -42,13 +42,13 @@ moddy/
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
-│   ├── reminder.py            #   /reminder command
+│   ├── reminder.py            #   /reminder-add, /reminders (through the reminders.* actions)
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
 │   ├── member_applications.py #   Discord join requests: gateway parser hook + reconciliation poll
 │   ├── stats_events.py        #   Statistics emitters (commands, members, guild joins)
 │   ├── saved_messages.py      #   Message bookmarking
-│   ├── translate.py           #   /translate (DeepL)
+│   ├── translate.py           #   /translate + Translate menu (DeepL, through the translate.* actions)
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
 │   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
@@ -85,7 +85,10 @@ moddy/
 │   └── subscription.py        #   /subscription command (user subscription status)
 │
 ├── modules/                   # Server-level configurable features
-│   ├── module_manager.py      #   ModuleManager + ModuleBase class
+│   ├── module_manager.py      #   ModuleManager + ModuleBase class (CONFIG_SCHEMA, config_for_schema,
+│   │                          #   after_config_change, available_in / is_available)
+│   ├── config_schema.py       #   Machine-readable module config: markers (READ_ONLY, FREE_TEXT, AUTO_*),
+│   │                          #   patch model, merge by id / key, diff, snapshot
 │   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2)
 │   ├── welcome_dm.py          #   Welcome DMs to new members (up to 3, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
@@ -130,6 +133,19 @@ moddy/
 │       ├── ai_detector_config.py          # AI Detector (announced verdicts, ignored channels)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
+│
+├── actions/                   # One declaration, every surface (slash, button, dashboard, shades) — docs/guides/ACTIONS.md
+│   ├── spec.py                #   Risk, ActionSpec, LazyParams, Actor, ActionContext, ActionResult
+│   ├── registry.py            #   @action, explicit ACTION_MODULES, available_for, select_relevant
+│   ├── guard.py               #   Deterministic Guard: module, surface, member/bot perms where Discord checks,
+│   │                          #   hierarchy of targets, origin, read-only / initiative
+│   ├── policy.py              #   Shade-surface policy: confirmation modes, judge threshold, delegation,
+│   │                          #   sensitive rate limit (the judge itself ships with Shades: absent = refused)
+│   ├── runner.py              #   run(): the only execution path (Guard → validation → policy → simulation →
+│   │                          #   handler → audit in action_runs); resume() / decline() of pending requests
+│   ├── undo.py                #   actions.undo(run_id): 24 h, once, Redis lock, inverse through the runner
+│   ├── builtin.py             #   server.info, modules.status (READ)
+│   └── adapters/slash.py      #   run_from_interaction (ephemeral answer) / run_interaction (command answers)
 │
 ├── serverlogs/                # Advanced server logs (the log messages themselves)
 │   ├── registry.py            #   Single catalogue of categories + events (source of truth)
@@ -269,6 +285,7 @@ moddy/
 │       ├── announcement_translations.py # Stored announcement translations
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
 │       ├── app_guilds.py      #   Which app (Moddy / mini-bot) is in which guild + module ownership CAS
+│       ├── actions.py         #   action_runs: every action run, refusals included — bot.db.actions
 │       ├── stats.py           #   Statistics: counters, snapshots, guild lifecycle,
 │       │                      #   acquisition (guild_installs), partitions
 │       └── _utils.py
@@ -369,6 +386,12 @@ moddy/
 │       └── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
 │
 ├── services/                  # External service clients
+│   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
+│   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
+│   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
+│   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket)
+│   ├── module_config_actions.py # <module>.get_config/configure/set_state for the modules with a
+│   │                          #   CONFIG_SCHEMA (CONFIGURABLE list, snapshot) + module_config.restore (undo)
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
@@ -423,6 +446,10 @@ moddy/
 └── tests/                     # Test files
     ├── automod/               #   pytest suite for the pure-Python detection core
     │                          #   (`pip install -r requirements-dev.txt && pytest`)
+    ├── actions/               #   Actions: registry, Guard matrix, runner, module actions (slash = same
+    │                          #   result, migration check), module config actions (real ModuleManager +
+    │                          #   module classes in config_fakes.py: schema round trip, patch, perms,
+    │                          #   snapshot, undo), shade surface refused without judge / moderation
     ├── internal_api/          #   pytest suite for the internal API routes
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
@@ -697,6 +724,44 @@ moddy/
 - Never confirm an action Discord refused.
 - See → [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md), [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md)
 
+### 14. Modules are built on actions and a config schema (module foundation)
+Every new module — and every module you substantially touch — follows the
+module foundation, so the dashboard, the prefix commands (MDY-190) and Shades
+can use it without rewriting it:
+- **What a member can do is an action.** Declare it once with `@action` in
+  `services/<module>_actions.py` (Pydantic params with `extra="forbid"`, an
+  honest `risk`, `member_perms` / `bot_perms` with the right `scope` /
+  `channel_param` — rule 12 applies, `targets` for members / roles, `module=`
+  when it needs the module active), add the file to
+  `actions/registry.py::ACTION_MODULES`, and add
+  `actions.<module>.<verb>.description` (English for the model) +
+  `.human` in the 5 locales. The slash command / button calls it through
+  `actions.adapters.slash.run_interaction` (keeps its own card) or
+  `run_from_interaction`, **never the service directly**: one path for
+  permissions, hierarchy, module state, simulation and the `action_runs` audit.
+  Handlers return `ActionResult`, refuse with `ActionResult.refused("<code>")`
+  (a key under `actions.reasons` or the module's own i18n key) and let
+  `discord.Forbidden` / `NotFound` / `HTTPException` propagate (the runner
+  makes them `failed`, never done). Someone's own words (a text, a reminder) →
+  `private_content=True`.
+- **The stored config is described by `CONFIG_SCHEMA`** (a Pydantic model of
+  the existing JSON, `extra="allow"`, English `description` on every field,
+  the module's own limits; `READ_ONLY` / `FREE_TEXT` / `AUTO_ACTOR` /
+  `AUTO_NOW` markers from `modules/config_schema.py`). Override
+  `config_for_schema()` when the module has a `normalize_config`, and
+  `after_config_change(previous)` when its config is visible in Discord
+  (panels). List the module in `services/module_config_actions.py::CONFIGURABLE`
+  to get `<module>.get_config` / `configure` / `set_state` for free.
+  `validate_config` stays the final authority.
+- **A module restricted to some servers** overrides `available_in()`; never
+  test availability anywhere else than `ModuleManager.is_available()`.
+- Tests: a permission matrix through `guard.check` and a `Forbidden` → `failed`
+  path per action; the module in `test_the_schema_describes_the_stored_config`.
+- `actions/` never imports `shades/`; nothing Shades-only (judge, LLM, output
+  moderation) is needed for a module to work.
+- See → [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md),
+  [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) (§ 3 septies → 3 nonies)
+
 ---
 
 ## Documentation Index
@@ -707,6 +772,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 `docs/guides/` — Rules and how-tos that apply to any feature: UI, i18n, errors, persistence, commands, modules, notifications, staff.
 | Document | When to Read |
 |---|---|
+| [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declaring a feature once (`@action`), the Guard, the runner, the slash adapter, module config actions (`CONFIG_SCHEMA`), undo, the `action_runs` audit. Read before writing ANY module feature |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
@@ -717,7 +783,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ICON_THEME.md](docs/guides/ICON_THEME.md) | **Icon theme** — light-theme users get the black `_dark` icons; how the send-time swap works, adding an icon, discord.py upgrade guard |
 | [docs/guides/MODALS_V2.md](docs/guides/MODALS_V2.md) | Any code that builds a Modal (Label / TextDisplay / Select in modals) |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
-| [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules |
+| [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules (incl. `available_in`, `CONFIG_SCHEMA`, features as actions) |
 | [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/com send`, `/mod notif` |
 | [docs/guides/PERSISTENT_VIEWS.md](docs/guides/PERSISTENT_VIEWS.md) | Any view that should survive a bot restart (most views) |
 | [docs/guides/DISCORD_PERMISSIONS.md](docs/guides/DISCORD_PERMISSIONS.md) | **Discord permission rules, quoted from the official docs** — computation, implicit denies, threads, timeouts, 2FA, per-endpoint "where is it checked", channel obfuscation (2026-11-16). Read before writing ANY permission check |
@@ -878,11 +944,12 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
 
 ### New Server Module
-1. Read [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md)
-2. Create module in `modules/` extending `ModuleBase`
-3. Create config UI in `modules/configs/`
-4. Add i18n keys in `locales/`
-5. Register in module manager
+1. Read [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) and [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md)
+2. Create module in `modules/` extending `ModuleBase`, with a `CONFIG_SCHEMA` (rule 14)
+3. Declare what members can do as actions in `services/<module>_actions.py` (rule 14)
+4. Create config UI in `modules/configs/`; commands / buttons call the actions
+5. Add i18n keys in `locales/` (incl. `actions.<module>.<verb>.*`)
+6. Register in module manager, `ACTION_MODULES` and `CONFIGURABLE`
 
 ### New Staff Command
 1. Read [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)

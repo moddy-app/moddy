@@ -1077,7 +1077,8 @@
           "missing": "{roles} não existe mais. Escolha outro cargo."
         },
         "save_failed": "O Moddy não conseguiu salvar agora (banco de dados indisponível ou lento demais). Nada foi alterado: tente novamente em instantes.",
-        "unavailable": "O Moddy não consegue acessar o banco de dados agora. Tente novamente em instantes."
+        "unavailable": "O Moddy não consegue acessar o banco de dados agora. Tente novamente em instantes.",
+        "module_unavailable": "Este módulo não está disponível neste servidor."
       },
       "current_value": "Valor atual:",
       "not_configured": "Não configurado",
@@ -6884,6 +6885,240 @@
           "body": "Obrigado por adicionar **{name}** a **{server}**!\n\nEu seguro os novos membros atrás de uma verificação anti contas múltiplas: um clique, um consentimento e o serviço decide. Para ativar, preciso de três coisas:\n1. um **canal de verificação**;\n2. um **cargo não verificado** (dado na entrada) e um **cargo verificado** (dado quando a verificação é aprovada);\n3. **meu cargo acima dos dois** em Configurações do servidor → Cargos.\n\nDepois use {config} no servidor e escolha-os: eu publico a mensagem de verificação e fecho todos os outros canais para o cargo não verificado.",
           "elsewhere": "Obrigado por adicionar **{name}** a **{server}**!\n\nNeste servidor, a verificação anti contas múltiplas já é feita pelo **Moddy**: fico de lado para que ninguém seja verificado duas vezes. Você pode me remover sem perder nada."
         }
+      }
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "Esta ação não existe.",
+      "module_inactive": "O módulo {module} não está ativo neste servidor.",
+      "invalid_params": "Alguns parâmetros são inválidos.",
+      "guild_only": "Esta ação só funciona em um servidor.",
+      "surface": "Esta ação não pode ser usada daqui.",
+      "member_perms": "Faltam permissões para você: {permissions}.",
+      "bot_perms": "Faltam permissões para o Moddy: {permissions}.",
+      "read_only": "Nada pode ser alterado neste turno (somente leitura).",
+      "initiative": "Nada pode ser alterado sem o pedido de um membro.",
+      "target_ambiguous": "Vários membros se chamam \"{name}\": nada foi feito. Peça para refazer o pedido mencionando o membro (@) ou com o nome de usuário dele.",
+      "target_unknown": "O alvo ({param}) não foi encontrado.",
+      "target_owner": "O dono do servidor não pode ser alvo.",
+      "target_bot": "O Moddy não pode ser alvo de si mesmo.",
+      "target_self": "Você não pode ser o alvo desta ação.",
+      "hierarchy_member": "O alvo ({param}) não está abaixo do seu cargo mais alto.",
+      "hierarchy_bot": "O alvo ({param}) não está abaixo do cargo mais alto do Moddy.",
+      "foreign_param": "O valor de {param} vem da mensagem de outra pessoa, não do pedido.",
+      "risk": "Esta ação é sensível demais para ser feita aqui.",
+      "timeout": "A ação demorou demais e foi interrompida.",
+      "discord_forbidden": "O Discord recusou: o Moddy não tem permissão para fazer isso.",
+      "discord_not_found": "O Discord não encontrou o que esta ação procura.",
+      "discord_error": "O Discord retornou um erro; nada foi feito.",
+      "internal": "Um bug do Moddy interrompeu esta ação; nada foi feito.",
+      "not_requester": "Só o membro que pede pode fazer isso, para si mesmo.",
+      "judge_unavailable": "A verificação de segurança está indisponível; por precaução, nada foi feito.",
+      "confirmation_requested": "Aguardando a confirmação do membro que pediu.",
+      "approval_requested": "Aguardando a aprovação de alguém que tenha as permissões.",
+      "confirmation_unavailable": "Não foi possível criar o pedido de confirmação; nada foi feito.",
+      "approval_pending": "Já existe um pedido de autorização deste membro aguardando resposta.",
+      "rate_limited": "Ações sensíveis demais: no máximo {max} a cada {minutes} minutos.",
+      "rate_unavailable": "Não é possível verificar o limite de ações sensíveis; nada foi feito.",
+      "request_gone": "Este pedido não existe mais.",
+      "already_handled": "Este pedido já foi tratado.",
+      "self_approval": "Você não pode autorizar o seu próprio pedido.",
+      "approver_role": "Neste servidor, só alguns cargos podem autorizar estes pedidos.",
+      "request_expired": "Este pedido expirou; nada foi feito.",
+      "request_changed": "Este pedido mudou desde que foi feito; não é mais válido.",
+      "request_cancelled": "Pedido cancelado.",
+      "request_denied": "Pedido recusado.",
+      "ticket_category_needed": "Há várias categorias de tickets possíveis para este membro: pergunte qual e abra com o valor da categoria.",
+      "config_unavailable": "O módulo {module} não pode ser configurado aqui por enquanto; nada foi alterado.",
+      "config_read_only": "O módulo {module} não tem uma configuração legível por uma shade: só se ajusta no /config.",
+      "config_foreign_app": "O módulo {module} é gerenciado aqui por outro aplicativo Moddy: ajuste-o por lá.",
+      "config_no_change": "Nada a mudar em {module}: já é a configuração atual.",
+      "config_invalid": "Esta configuração de {module} não é válida; nada foi alterado.",
+      "config_text_refused": "O texto proposto para {module} não passou na moderação; nada foi alterado.",
+      "config_bot_perms": "Faltam permissões ao Moddy para esta configuração de {module}: {permissions}. Nada foi alterado.",
+      "config_rejected": "O módulo {module} recusou esta configuração: {error}",
+      "config_not_configured": "O módulo {module} ainda não está configurado; configure-o primeiro.",
+      "channel_unknown": "Este canal não foi encontrado no servidor.",
+      "undo_unavailable": "Desfazer está indisponível agora: nada foi alterado.",
+      "undo_unknown": "Esta ação não foi encontrada no servidor.",
+      "undo_not_supported": "Esta ação não pode ser desfeita.",
+      "undo_not_done": "Esta ação não foi feita: nada a desfazer.",
+      "undo_of_undo": "Um desfazer não pode ser desfeito: refaça a ação se precisar.",
+      "undo_expired": "Tarde demais: uma ação pode ser desfeita em até {hours} horas.",
+      "undo_no_snapshot": "Sem instantâneo utilizável: não pode ser desfeita.",
+      "undo_already": "Esta ação já foi desfeita.",
+      "undo_in_progress": "Alguém já está desfazendo esta ação.",
+      "undo_changed_since": "Alguém mudou desde então: desfazer não sobrescreve essa mudança."
+    },
+    "slash": {
+      "done": "Feito",
+      "refused": "Não permitido",
+      "failed": "Não foi feito",
+      "simulated_title": "Simulação",
+      "simulated": "O módulo está em simulação: nada foi feito."
+    },
+    "server": {
+      "info": {
+        "description": "Informações básicas do servidor: nome, membros, data de criação, canais que o membro pode ver.",
+        "human": "**{name}**: {members} membros."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "Os módulos do Moddy ativos neste servidor e o que fazem.",
+        "human": "{count} módulo(s) ativo(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Cria um lembrete só para quem pede: o Moddy envia a mensagem na hora indicada, por mensagem privada (ou neste canal, se pedir). O fuso horário da pessoa é usado."
+      },
+      "list": {
+        "description": "Lista os lembretes pendentes de quem pede (id, texto, hora). Nunca os de outra pessoa."
+      },
+      "delete": {
+        "description": "Apaga um dos lembretes pendentes de quem pede, pelo id (da lista de lembretes)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcreve em texto uma mensagem de voz ou um arquivo de áudio deste canal: aquele que a pessoa respondeu, ou a mensagem indicada. Devolve o texto."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Traduz um texto com o DeepL para um idioma (por padrão, o de quem pede). Devolve a tradução e o idioma de origem detectado."
+      },
+      "message": {
+        "description": "Traduz com o DeepL uma mensagem deste canal: aquela que a pessoa respondeu, ou a mensagem indicada. Mesmas regras da tradução de um texto."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Abre um ticket para quem pede (um canal privado com a equipe), em uma categoria de tickets do servidor. As regras do servidor decidem quem pode abrir cada categoria."
+      },
+      "close": {
+        "description": "Fecha o ticket deste canal. O canal costuma ser apagado depois (arquivado antes se o servidor guarda transcrições). Só para membros autorizados pelo servidor; sempre confirmado."
+      },
+      "add_participant": {
+        "description": "Dá a um membro ou cargo acesso ao ticket deste canal (pode ler tudo). Só para membros autorizados a gerenciar participantes."
+      },
+      "claim": {
+        "description": "Assume o ticket deste canal, em nome de quem pede. Só para a equipe autorizada a assumir tickets."
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo Tickets (painéis, categorias, cargos da equipe, ajustes): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Criar ou alterar os painéis de tickets (canal do painel, categorias, categoria do Discord dos tickets, cargos da equipe) e os ajustes do módulo Tickets, com as mesmas verificações do /config; o painel é publicado ou atualizado. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Tickets já configurado. Para os membros que gerenciam o servidor."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Canal de Boas-vindas (mensagens de boas-vindas publicadas em um canal quando um membro chega): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Canal de Boas-vindas (mensagens de boas-vindas publicadas em um canal quando um membro chega), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Canal de Boas-vindas (mensagens de boas-vindas publicadas em um canal quando um membro chega). Para os membros que gerenciam o servidor."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Ler a configuração do módulo DM de boas-vindas (mensagens de boas-vindas enviadas no privado aos novos membros): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo DM de boas-vindas (mensagens de boas-vindas enviadas no privado aos novos membros), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo DM de boas-vindas (mensagens de boas-vindas enviadas no privado aos novos membros). Para os membros que gerenciam o servidor."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Cargo Automático (cargos dados automaticamente aos membros e bots que chegam; sempre confirmado): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Cargo Automático (cargos dados automaticamente aos membros e bots que chegam; sempre confirmado), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Cargo Automático (cargos dados automaticamente aos membros e bots que chegam; sempre confirmado). Para os membros que gerenciam o servidor."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Starboard (mensagens populares republicadas em um canal): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Starboard (mensagens populares republicadas em um canal), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Starboard (mensagens populares republicadas em um canal). Para os membros que gerenciam o servidor."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Slowmode Adaptativo (modo lento ajustado à atividade dos canais escolhidos): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Slowmode Adaptativo (modo lento ajustado à atividade dos canais escolhidos), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Slowmode Adaptativo (modo lento ajustado à atividade dos canais escolhidos). Para os membros que gerenciam o servidor."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Links de música (outras plataformas oferecidas sob os links do Spotify): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Links de música (outras plataformas oferecidas sob os links do Spotify), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Links de música (outras plataformas oferecidas sob os links do Spotify). Para os membros que gerenciam o servidor."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Botão Traduzir (botão Traduzir sob as mensagens escritas em outro idioma): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Botão Traduzir (botão Traduzir sob as mensagens escritas em outro idioma), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Botão Traduzir (botão Traduzir sob as mensagens escritas em outro idioma). Para os membros que gerenciam o servidor."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Detector de IA (respostas às imagens cuja origem IA é assinada (C2PA)): seu estado, seus ajustes e o que pode ser alterado. Para os membros que gerenciam o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Detector de IA (respostas às imagens cuja origem IA é assinada (C2PA)), com as mesmas verificações do /config. Para os membros que gerenciam o servidor."
+      },
+      "set_state": {
+        "description": "Pausar, reativar ou colocar em simulação o módulo Detector de IA (respostas às imagens cuja origem IA é assinada (C2PA)). Para os membros que gerenciam o servidor."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Módulo `{module}` configurado."
+      },
+      "set_state": {
+        "human": "O módulo `{module}` agora está `{state}`."
+      },
+      "restore": {
+        "description": "Restaurar a configuração de um módulo."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Desfazer uma ação já feita."
       }
     }
   }

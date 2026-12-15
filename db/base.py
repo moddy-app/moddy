@@ -49,6 +49,7 @@ from db.repositories.announcement_translations import AnnouncementTranslationRep
 from db.repositories.announcement_verifications import AnnouncementVerificationRepository
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
+from db.repositories.actions import ActionsRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -201,6 +202,9 @@ class ModdyDatabase(
         #            on_data_change(table, entity_id, path, value)
         self.on_attribute_change = None
         self.on_data_change = None
+        # action_runs (actions/runner.py): a namespace, not a mixin. Uses
+        # self.pool lazily (set by connect()).
+        self.actions = ActionsRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2233,7 +2237,66 @@ class ModdyDatabase(
                 GROUP BY metric, day, dims
             """)
 
+            await self._init_action_tables(conn)
+
             logger.info("[OK] Tables initialisées")
+
+    async def _init_action_tables(self, conn) -> None:
+        """``action_runs``: the audit of the actions package (``bot.db.actions``).
+
+        One row per action run, refusals included (docs/guides/ACTIONS.md):
+        who asked, through which surface, what, and what really happened.
+        ``via_shade`` / ``turn_id`` / ``judge_*`` stay empty until a shade
+        runs actions. Every statement is idempotent (``IF NOT EXISTS``): the
+        columns added after the first version use ``ADD COLUMN IF NOT EXISTS``
+        so an existing table catches up. See docs/infra/DATABASE.md.
+        """
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS action_runs (
+                id             BIGSERIAL PRIMARY KEY,
+                action_id      TEXT        NOT NULL,
+                guild_id       BIGINT,
+                channel_id     BIGINT,
+                actor_id       BIGINT,
+                surface        TEXT        NOT NULL,
+                via_shade      TEXT,
+                turn_id        TEXT,
+                risk           SMALLINT,
+                params         JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                status         TEXT        NOT NULL,
+                refusal_reason TEXT,
+                result         JSONB,
+                undo_of        BIGINT,
+                created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_guild
+            ON action_runs (guild_id, created_at)
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_actor ON action_runs (actor_id)
+        """)
+        # Confirmation / delegation (pending requests), the judge's verdict and
+        # the before / after snapshot an undo restores.
+        for column, kind in (("requested_by", "BIGINT"), ("approved_by", "BIGINT"),
+                             ("confirmed_by", "BIGINT"), ("approval_message_id", "BIGINT"),
+                             ("expires_at", "TIMESTAMPTZ"), ("params_hash", "TEXT"),
+                             ("judge_verdict", "TEXT"), ("judge_reason", "TEXT"),
+                             ("confirmation", "TEXT"), ("resolved_at", "TIMESTAMPTZ"),
+                             ("snapshot", "JSONB")):
+            await conn.execute(
+                f"ALTER TABLE action_runs ADD COLUMN IF NOT EXISTS {column} {kind}")
+        # "Was this run undone?" (actions/undo.py).
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_undo_of
+            ON action_runs (undo_of) WHERE undo_of IS NOT NULL
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_action_runs_open
+            ON action_runs (guild_id, requested_by)
+            WHERE status IN ('pending_confirmation', 'pending_approval')
+        """)
 
     async def cleanup_old_errors(self, days: int = 30):
         """Nettoie les erreurs de plus de X jours"""

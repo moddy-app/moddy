@@ -7,11 +7,29 @@ import discord
 from typing import Dict, Any, Optional, List
 import logging
 
+from pydantic import BaseModel, Field
+
+from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
 from utils.emojis import MANAGE_USER
 from utils.guild_tags import wears_tag
 
 logger = logging.getLogger('moddy.modules.auto_role')
+
+
+class AutoRoleConfig(BaseModel):
+    """``guilds.data.modules.auto_role`` (P2-03 schema, see docs/features/AUTO_ROLE.md)."""
+
+    model_config = {"extra": "allow"}
+
+    member_roles: List[Snowflake] = Field(
+        default_factory=list, max_length=25,
+        description="Role ids given to every member who joins (not bots).")
+    bot_roles: List[Snowflake] = Field(
+        default_factory=list, max_length=25, description="Role ids given to every bot added.")
+    tag_roles: List[Snowflake] = Field(
+        default_factory=list, max_length=25,
+        description="Role ids held while a member wears this server's tag.")
 
 
 class AutoRoleModule(ModuleBase):
@@ -26,6 +44,7 @@ class AutoRoleModule(ModuleBase):
     MODULE_DESCRIPTION = "Attribue automatiquement des rôles aux nouveaux membres"
     MODULE_EMOJI = MANAGE_USER
     MODULE_ORDER = 30
+    CONFIG_SCHEMA = AutoRoleConfig
     REQUIRED_BOT_PERMISSIONS = ["manage_roles"]
     SENDS_MESSAGES = False  # roles only, never writes in a channel
 

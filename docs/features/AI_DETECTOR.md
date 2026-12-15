@@ -295,3 +295,12 @@ public developer API for images — the "verification API" endpoints quoted by
 third-party blogs could not be found in Google's documentation. Meta (Seal),
 Adobe, Microsoft, Stability and Midjourney expose no hosted verification API;
 their C2PA manifests, when present, are already covered by the local check.
+
+
+## Configuration as actions (`CONFIG_SCHEMA`)
+
+`AiDetectorConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. It is
+read with `ai_detector.get_config` and changed with `ai_detector.configure` (a partial
+patch) or `ai_detector.set_state`, for a requester with Manage Server, through
+`save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
+Writable fields: `categories`, `ignored_channel_ids`. **`openai_check` is read-only**: sending images to OpenAI is a privacy opt-in only an admin turns on in `/config`.

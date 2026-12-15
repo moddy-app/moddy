@@ -345,6 +345,87 @@ Discord (panneau…) hérite de deux hooks pour le transfert vers Moddy :
 mêmes que `on_external_config_change(deleted/updated)`. Détails →
 [MINIBOTS.md](../features/MINIBOTS.md).
 
+### 3 septies. Module réservé à certains serveurs (`available_in`)
+
+Un module qui ne doit exister que sur certains serveurs (une fonctionnalité en
+test) surcharge la méthode de classe
+`ModuleBase.available_in(guild_id, app) -> bool` (vrai par défaut ; pure et
+sans I/O, elle tourne à chaque affichage de `/config`). Le `ModuleManager`
+n'utilise qu'une seule porte, `is_available(module_id, guild_id)` — jamais un
+`if` ad hoc ailleurs :
+
+- `get_available_modules(guild_id)` ne liste pas le module (menu `/config`) ;
+  `cogs/config.py` refuse aussi une sélection venue d'un ancien menu ;
+- il n'est jamais chargé (`load_guild_modules`, valeurs par défaut) ;
+- `save_module_config`, `set_module_state` et `reload_module` (push du
+  dashboard) sont refusés (`modules.config.errors.module_unavailable`,
+  `unknown_module`, `{"error": "unavailable"}`).
+
+Une erreur dans `available_in` vaut « indisponible » : un module restreint ne
+doit jamais apparaître par accident.
+
+### 3 octies. Schéma de configuration (`CONFIG_SCHEMA`)
+
+Un module décrit sa configuration stockée par un modèle Pydantic :
+`CONFIG_SCHEMA = MaConfig` sur la classe. C'est ce qui permet de la lire et de
+la modifier **sans passer par `/config`** : actions génériques
+`<module>.get_config` / `configure` / `set_state` (voir
+[ACTIONS.md § Module configuration](ACTIONS.md#module-configuration)), utilisées
+plus tard par le dashboard et par Shades. Sans schéma, le module n'a aucune
+action d'écriture.
+
+Règles :
+
+- le schéma **décrit le JSON existant** de `guilds.data.modules.<id>` (mêmes
+  clés, mêmes types ; `model_config = {"extra": "allow"}` pour ne rien
+  perdre). Il ne remplace pas `validate_config`, qui reste l'autorité finale
+  au moment de `save_module_config` ;
+- `config_for_schema(stored)` (méthode de `ModuleBase`) donne la config telle
+  que le schéma la décrit : valeurs par défaut complétées, ancienne forme
+  migrée, clés génériques `state` / `app` retirées. Un module qui a un
+  `normalize_config` la surcharge pour l'utiliser ;
+- marqueurs de champ (`modules/config_schema.py`) : `READ_ONLY` (jamais dans
+  un patch : `version`, un consentement comme `ai_detector.openai_check`),
+  `FREE_TEXT` (texte lu par les membres : une shade ne peut l'écrire qu'après
+  la modération de sortie, sinon refus `config_text_refused`), `AUTO_ACTOR` /
+  `AUTO_NOW` (rempli pour une nouvelle entrée, comme `/config`) ;
+- une liste d'entrées avec un champ `id` est fusionnée par id (y compris une
+  liste imbriquée dans une entrée : les catégories d'un panneau de tickets),
+  un `Dict[clé, Modèle]` par clé, un objet imbriqué (`tickets.settings`) champ
+  par champ ; tout le reste est remplacé ;
+- les limites (`max_length`, `ge`, `le`, `Literal`) sont celles du module, et
+  chaque champ a une `description` en anglais (elle est lue par le dashboard
+  et par le modèle) ;
+- pour activer les actions, ajouter le module à
+  `services/module_config_actions.py::CONFIGURABLE` (mots-clés multilingues,
+  risque : `MEDIUM` au minimum, `HIGH` si la config donne des rôles ou touche
+  des permissions) et les clés `actions.<module>.<verbe>.description` dans
+  les 5 langues. Le test `test_the_schema_describes_the_stored_config`
+  (`tests/actions/test_module_config_actions.py`) doit couvrir le module ;
+- un module dont la config est **visible dans Discord** (messages de panneau)
+  surcharge `ModuleBase.after_config_change(previous)` : appelé après une
+  sauvegarde par action (et après son annulation), il fait ce que le handler
+  de sauvegarde de `/config` fait (Tickets : retire les panneaux disparus,
+  republie les autres) ;
+- `ModuleBase.on_config_deleted()` est appelé quand `/config` supprime la
+  config, avant la désactivation (ne bloque jamais la suppression).
+
+Modules avec schéma : `welcome_channel`, `welcome_dm`, `auto_role`,
+`starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`ai_detector`, `tickets`. Sans schéma pour l'instant : `automod_ai`, `logs`,
+et les autres modules (à ajouter quand on les touche).
+
+### 3 nonies. Les fonctionnalités d'un module sont des actions
+
+Ce qu'un membre peut **faire** avec un module (ouvrir un ticket, créer un
+rappel, traduire…) se déclare **une fois** comme action (`@action`, voir
+[ACTIONS.md](ACTIONS.md)) dans `services/<module>_actions.py`. La commande
+slash, le bouton, plus tard le dashboard et Shades appellent tous la même
+action par `actions.runner.run` (ou l'adaptateur `run_interaction` /
+`run_from_interaction`), jamais le service directement : permissions,
+hiérarchie, état du module et audit (`action_runs`) sont vérifiés au même
+endroit.
+
 ### 4. Stockage en base de données
 
 Les configurations sont stockées dans PostgreSQL :

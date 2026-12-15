@@ -46,3 +46,12 @@ The panel only shows the *Server tag roles* section when the server has a tag
 3. otherwise the `GUILD_TAGS` guild feature ("can set a tag").
 
 Stored `tag_roles` are kept when the section is hidden; they simply never match.
+
+
+## Configuration as actions (`CONFIG_SCHEMA`)
+
+`AutoRoleConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. It is
+read with `auto_role.get_config` and changed with `auto_role.configure` (a partial
+patch) or `auto_role.set_state`, for a requester with Manage Server, through
+`save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
+Writable fields: `member_roles`, `bot_roles`, `tag_roles` (role ids, replaced as a whole). The config hands roles to everyone who joins, so `auto_role.configure` / `set_state` are `HIGH`; the module's own hierarchy check (`validate_config`) still decides.

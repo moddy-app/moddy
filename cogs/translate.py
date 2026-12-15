@@ -373,74 +373,60 @@ class Translate(commands.Cog):
     async def _perform_translation(
         self,
         interaction: discord.Interaction,
-        text: str,
+        text: Optional[str] = None,
         target_lang: Optional[str] = None,
-        ephemeral: bool = False
+        ephemeral: bool = False,
+        *,
+        message: Optional[discord.Message] = None,
     ):
-        """Common translation logic used by both slash command and context menu"""
-        # Get the user's locale from Discord
+        """Common translation logic used by both slash command and context menu.
+
+        The checks and the DeepL call are the ``translate.text`` /
+        ``translate.message`` actions (``services/translate_actions.py``, P2-02):
+        one path for a human and a shade. This keeps the answers: an error
+        before the call is a private card, the loading message is posted right
+        before the call (the action's ``before_call`` hook), then replaced.
+        """
+        from actions.adapters.slash import reason_text, run_interaction
+
         locale = i18n.get_user_locale(interaction)
 
-        # Check the rate limit (20 per minute per user)
-        can_use, remaining = await self.check_rate_limit(interaction.user.id)
-        if not can_use:
-            error_msg = i18n.get("commands.translate.errors.rate_limit", locale=locale, seconds=remaining)
-            error_embed = create_error_message(i18n.get("common.error", locale=locale), error_msg)
-            await interaction.response.send_message(view=error_embed, ephemeral=True)
-            return
+        async def loading():
+            # Loading message with animated emoji
+            loading_msg = i18n.get("commands.translate.translating", locale=locale)
+            await interaction.response.send_message(
+                content=f"<a:spinner:1534857169667883078> **{loading_msg}**",
+                ephemeral=ephemeral
+            )
 
-        # Check the length of the text
-        if len(text) > 3000:
-            error_msg = i18n.get("commands.translate.errors.too_long", locale=locale)
-            error_embed = create_error_message(i18n.get("common.error", locale=locale), error_msg)
-            await interaction.response.send_message(view=error_embed, ephemeral=True)
-            return
+        if message is not None:
+            result = await run_interaction(
+                interaction, "translate.message", message_id=message.id, to=target_lang,
+                extras={"message": message, "before_call": loading})
+        else:
+            result = await run_interaction(interaction, "translate.text", text=text,
+                                           to=target_lang, extras={"before_call": loading})
 
-        # Sanitize mentions
-        sanitized_text = self.sanitize_mentions(text, interaction.guild)
-
-        # Determine target language
-        if target_lang is None:
-            # Use user's Discord locale
-            target_lang = self.locale_to_deepl_lang(str(interaction.locale))
-
-        # Check that the gateway / DeepL is available
-        if not getattr(self.bot, "gateway", None) or not self.bot.gateway.deepl_available():
-            error_msg = i18n.get("commands.translate.errors.api_error", locale=locale)
-            error_embed = create_error_message(i18n.get("common.error", locale=locale), error_msg)
-            await interaction.response.send_message(view=error_embed, ephemeral=True)
-            return
-
-        # Loading message with animated emoji
-        loading_msg = i18n.get("commands.translate.translating", locale=locale)
-        await interaction.response.send_message(
-            content=f"<a:spinner:1534857169667883078> **{loading_msg}**",
-            ephemeral=ephemeral
-        )
-
-        # Single gateway call — DeepL returns text + detected source language together
-        result = await self.translate_via_gateway(
-            sanitized_text, target_lang, user_id=interaction.user.id
-        )
-
-        if result:
-            source_lang = result.get("detected_source_language") or "?"
-            translated = result["text"]
-
+        if result.ok:
+            native = result.native
             view = TranslateView(
                 self.bot,
-                sanitized_text,
-                translated,
-                source_lang,
-                target_lang,
+                native["original"],
+                native["text"],
+                native["source"],
+                native["target"],
                 locale,
                 interaction.user
             )
             await interaction.edit_original_response(content=None, embed=None, view=view)
-        else:
-            error_msg = i18n.get("commands.translate.errors.api_error", locale=locale)
-            error_embed = create_error_message(i18n.get("common.error", locale=locale), error_msg)
+            return
+
+        error_embed = create_error_message(i18n.get("common.error", locale=locale),
+                                           reason_text(result, locale))
+        if interaction.response.is_done():
             await interaction.edit_original_response(content=None, embed=None, view=error_embed)
+        else:
+            await interaction.response.send_message(view=error_embed, ephemeral=True)
 
     @app_commands.command(
         name="translate",
@@ -500,16 +486,10 @@ class Translate(commands.Cog):
 
     async def translate_context_menu_callback(self, interaction: discord.Interaction, message: discord.Message):
         """Context menu command callback to translate a message"""
-        # Check if the message has content
-        if not message.content or message.content.strip() == "":
-            locale = i18n.get_user_locale(interaction)
-            error_msg = i18n.get("commands.translate.errors.no_content", locale=locale)
-            error_embed = create_error_message(i18n.get("common.error", locale=locale), error_msg)
-            await interaction.response.send_message(view=error_embed, ephemeral=True)
-            return
-
-        # Call the common translation logic (always ephemeral for context menu)
-        await self._perform_translation(interaction, message.content, target_lang=None, ephemeral=True)
+        # The action refuses a message with no content (no_content) before
+        # anything else; always ephemeral for the context menu.
+        await self._perform_translation(interaction, target_lang=None, ephemeral=True,
+                                        message=message)
 
     async def cog_unload(self):
         """Remove context menu when cog is unloaded"""

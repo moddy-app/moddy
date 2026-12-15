@@ -189,3 +189,12 @@ The entry's manage screen and the "created" confirmation carry a **Send a
 test** button (`modules/configs/_test_send.py`, sender `send_test` in the
 module file). It posts the entry in its channel right away with the clicker as the newcomer (same rendering and permission checks as a real join; only the clicker can be pinged). A `-#` line under the card says it is a test and who
 sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
+
+
+## Configuration as actions (`CONFIG_SCHEMA`)
+
+`WelcomeChannelConfig` (`CONFIG_SCHEMA` of the module) describes the stored JSON above. It is
+read with `welcome_channel.get_config` and changed with `welcome_channel.configure` (a partial
+patch) or `welcome_channel.set_state`, for a requester with Manage Server, through
+`save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
+Writable fields: `messages` (merged by `id`; each entry's `message` is `FREE_TEXT`, placeholders kept). Read-only: `version`, `id`, `created_by` / `created_at` (filled for a new entry, as `/config` does).

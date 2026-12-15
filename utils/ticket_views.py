@@ -178,6 +178,19 @@ async def send_success(interaction: discord.Interaction, title: str,
         await interaction.response.send_message(view=view, ephemeral=True)
 
 
+def as_ticket_error(result):
+    """The :class:`TicketError` behind a refused / failed ticket action (P2-02).
+
+    The service's own error when there is one; otherwise the runner's reason
+    (a Discord refusal, a timeout...) wrapped so it renders the same way.
+    """
+    from services.ticket_service import TicketError
+
+    if isinstance(result.native, TicketError):
+        return result.native
+    return TicketError(result.reason or 'actions.reasons.internal', **result.reason_vars)
+
+
 async def handle_ticket_error(interaction: discord.Interaction, error) -> None:
     """Turn a :class:`TicketError` into an ephemeral card in the actor's language."""
     locale = i18n.get_user_locale(interaction)
@@ -320,46 +333,33 @@ class TicketOpenSelect(
 
 async def _open_from_panel(interaction: discord.Interaction, panel_id: str,
                            category_id: str) -> None:
-    """Shared body of both panel controls: open a ticket, or say why not."""
-    from services.ticket_service import TicketError
+    """Shared body of both panel controls: open a ticket, or say why not.
+
+    Runs the ``tickets.open`` action (``services/ticket_actions.py``, P2-02):
+    the same path as a shade's "open me a ticket". The answers are unchanged:
+    an error card with the reason, or the success card with the channel.
+    """
+    from actions.adapters.slash import reason_text, run_interaction
 
     locale = i18n.get_user_locale(interaction)
     bot = interaction.client
     await _ack(interaction)  # module lookup + channel creation are slow
-    service = getattr(bot, 'tickets', None)
-    if service is None or interaction.guild is None:
+    if getattr(bot, 'tickets', None) is None or interaction.guild is None:
         await send_error(interaction,
                          t('modules.tickets.errors.unavailable', locale=locale), locale)
         return
 
-    module = await service.get_module(interaction.guild_id)
-    if not module or not module.enabled:
-        await send_error(interaction,
-                         t('modules.tickets.errors.module_disabled', locale=locale), locale)
-        return
-
-    panel = find_panel({'panels': module.panels}, panel_id)
-    category = find_category(panel, category_id)
-    if not panel or not category:
-        await send_error(interaction,
-                         t('modules.tickets.errors.category_gone', locale=locale), locale)
-        return
-
-    await _ack(interaction)
-    try:
-        channel = await service.open_ticket(interaction.user, panel, category)
-    except TicketError as e:
-        await interaction.followup.send(
-            view=create_error_message(
-                t('modules.tickets.errors.title', locale=locale), e.message(locale)),
-            ephemeral=True)
+    result = await run_interaction(interaction, "tickets.open",
+                                   category=f"{panel_id}:{category_id}")
+    if not result.ok:
+        await send_error(interaction, reason_text(result, locale), locale)
         return
 
     await interaction.followup.send(
         view=create_success_message(
             t('modules.tickets.open.success_title', locale=locale),
             t('modules.tickets.open.success_description', locale=locale,
-              channel=channel.mention)),
+              channel=result.native.mention)),
         ephemeral=True)
 
 
@@ -488,11 +488,18 @@ async def close_and_offer_rating(interaction: discord.Interaction, service,
                            await _close_done_description(
                                service, interaction.guild_id, locale))
 
-    await close_then_answer(
-        interaction,
-        lambda hook: service.close_ticket(channel, interaction.user, reason,
-                                          before_delete=hook),
-        answer)
+    async def close(hook) -> None:
+        # The tickets.close action (services/ticket_actions.py, P2-02): the same
+        # path as a shade. A refusal is raised back as the TicketError it was,
+        # so close_then_answer answers exactly as before.
+        from actions.adapters.slash import run_interaction
+
+        result = await run_interaction(interaction, "tickets.close", reason=reason,
+                                       extras={"service": service, "before_delete": hook})
+        if not result.ok:
+            raise as_ticket_error(result)
+
+    await close_then_answer(interaction, close, answer)
 
 
 async def _resolve(interaction: discord.Interaction, *, ack: bool = True,
@@ -1665,7 +1672,13 @@ async def run_claim(interaction: discord.Interaction, service, *,
             _, claimed = await service.toggle_claim(interaction.channel,
                                                     interaction.user)
         elif force:
-            await service.claim_ticket(interaction.channel, interaction.user)
+            # /ticket claim: the tickets.claim action (P2-02), same as a shade.
+            from actions.adapters.slash import run_interaction
+
+            result = await run_interaction(interaction, "tickets.claim",
+                                           extras={"service": service})
+            if not result.ok:
+                raise as_ticket_error(result)
             claimed = True
         else:
             await service.unclaim_ticket(interaction.channel, interaction.user)

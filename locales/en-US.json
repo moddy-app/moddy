@@ -1077,7 +1077,8 @@
           "missing": "{roles} no longer exists. Pick another role."
         },
         "save_failed": "Moddy could not save right now (the database is unavailable or too slow). Nothing was changed: try again in a moment.",
-        "unavailable": "Moddy cannot reach its database right now. Try again in a moment."
+        "unavailable": "Moddy cannot reach its database right now. Try again in a moment.",
+        "module_unavailable": "This module is not available in this server."
       },
       "current_value": "Current value:",
       "not_configured": "Not configured",
@@ -6970,6 +6971,240 @@
           "body": "Thanks for adding **{name}** to **{server}**!\n\nI hold new members behind an anti multi-account check: one click, one consent, and the service decides. To switch it on I need three things:\n1. a **verification channel**;\n2. an **unverified role** (given on join) and a **verified role** (given once the check is passed);\n3. **my role above both of them** in Server Settings → Roles.\n\nThen run {config} on the server and pick them: I post the verification message and close every other channel to the unverified role.",
           "elsewhere": "Thanks for adding **{name}** to **{server}**!\n\nOn this server, the anti multi-account check is already handled by **Moddy**: I stay out of the way so members are never checked twice. You can remove me without losing anything."
         }
+      }
+    }
+  },
+  "actions": {
+    "reasons": {
+      "unknown_action": "This action does not exist.",
+      "module_inactive": "The module {module} is not active on this server.",
+      "invalid_params": "Some parameters are invalid.",
+      "guild_only": "This action only works on a server.",
+      "surface": "This action cannot be used from here.",
+      "member_perms": "You are missing permissions: {permissions}.",
+      "bot_perms": "Moddy is missing permissions: {permissions}.",
+      "read_only": "Nothing can be changed in this turn (read-only).",
+      "initiative": "Nothing can be changed without a request from a member.",
+      "target_ambiguous": "Several members are called \"{name}\": nothing was done. Ask the requester to make the request again mentioning the member (@) or with their username.",
+      "target_unknown": "The target ({param}) could not be found.",
+      "target_owner": "The server owner cannot be targeted.",
+      "target_bot": "Moddy cannot target itself.",
+      "target_self": "You cannot target yourself with this action.",
+      "hierarchy_member": "The target ({param}) is not below your highest role.",
+      "hierarchy_bot": "The target ({param}) is not below Moddy's highest role.",
+      "foreign_param": "The value of {param} comes from someone else's message, not from the request.",
+      "risk": "This action is too sensitive to be done here.",
+      "timeout": "The action took too long and was stopped.",
+      "discord_forbidden": "Discord refused: Moddy is not allowed to do this.",
+      "discord_not_found": "Discord could not find what this action targets.",
+      "discord_error": "Discord returned an error; nothing was done.",
+      "internal": "A bug in Moddy stopped this action; nothing was done.",
+      "not_requester": "Only the member who asked can do this, for themselves.",
+      "judge_unavailable": "The safety check is unavailable; to be safe, nothing was done.",
+      "confirmation_requested": "Waiting for the member who asked to confirm.",
+      "approval_requested": "Waiting for approval from someone who has the rights.",
+      "confirmation_unavailable": "The confirmation request could not be created; nothing was done.",
+      "approval_pending": "An approval request from this member is already waiting for an answer.",
+      "rate_limited": "Too many sensitive actions asked for: at most {max} every {minutes} minutes.",
+      "rate_unavailable": "The limit on sensitive actions cannot be checked; nothing was done.",
+      "request_gone": "This request no longer exists.",
+      "already_handled": "This request was already handled.",
+      "self_approval": "You cannot approve your own request.",
+      "approver_role": "On this server, only some roles can approve these requests.",
+      "request_expired": "This request expired; nothing was done.",
+      "request_changed": "This request changed since it was made; it is no longer valid.",
+      "request_cancelled": "Request cancelled.",
+      "request_denied": "Request refused.",
+      "ticket_category_needed": "Several ticket categories are open to this member: ask which one, then open it with its category value.",
+      "config_unavailable": "The {module} module cannot be configured here right now; nothing was changed.",
+      "config_read_only": "The {module} module has no machine-readable config: it can only be changed in /config.",
+      "config_foreign_app": "The {module} module is run by another Moddy application here: change it from there.",
+      "config_no_change": "Nothing to change in {module}: the requested config is already the current one.",
+      "config_invalid": "This config for {module} is not valid; nothing was changed.",
+      "config_text_refused": "The text proposed for {module} did not pass the moderation; nothing was changed.",
+      "config_bot_perms": "Moddy lacks permissions for this {module} config: {permissions}. Nothing was changed.",
+      "config_rejected": "The {module} module refused this config: {error}",
+      "config_not_configured": "The {module} module is not configured yet; configure it first.",
+      "channel_unknown": "This channel cannot be found on this server.",
+      "undo_unavailable": "Undo is unavailable right now: nothing was changed.",
+      "undo_unknown": "This action cannot be found on this server.",
+      "undo_not_supported": "This action cannot be undone.",
+      "undo_not_done": "This action was not done: nothing to undo.",
+      "undo_of_undo": "An undo cannot be undone: do the action again if needed.",
+      "undo_expired": "Too late: an action can be undone within {hours} hours.",
+      "undo_no_snapshot": "No usable snapshot for this action: it cannot be undone.",
+      "undo_already": "This action was already undone.",
+      "undo_in_progress": "Someone is already undoing this action.",
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
+    },
+    "slash": {
+      "done": "Done",
+      "refused": "Not allowed",
+      "failed": "Not done",
+      "simulated_title": "Simulation",
+      "simulated": "The module is in simulation: nothing was done."
+    },
+    "server": {
+      "info": {
+        "description": "Basic facts about this server: name, members, creation date, channels the member can see.",
+        "human": "**{name}**: {members} members."
+      }
+    },
+    "modules": {
+      "status": {
+        "description": "The Moddy modules active on this server and what they do.",
+        "human": "{count} active module(s)."
+      }
+    },
+    "reminders": {
+      "create": {
+        "description": "Create a reminder for the requester only: Moddy sends them their message at the given time, in a private message (or in this channel if they ask). Their timezone is used."
+      },
+      "list": {
+        "description": "List the requester's own pending reminders (id, text, time). Never anyone else's."
+      },
+      "delete": {
+        "description": "Delete one of the requester's own pending reminders, by its id (get it from reminders.list)."
+      }
+    },
+    "transcription": {
+      "transcribe": {
+        "description": "Transcribe one voice message or audio file of this channel into text: the one the requester replied to, or the given message id. Returns the text to tell them."
+      }
+    },
+    "translate": {
+      "text": {
+        "description": "Translate a given text with DeepL into a language (by default the requester's own). Returns the translation and the detected source language."
+      },
+      "message": {
+        "description": "Translate a message of this channel with DeepL: the one the requester replied to, or the given message id. Same rules as translate.text."
+      }
+    },
+    "tickets": {
+      "open": {
+        "description": "Open a support ticket for the requester (a private channel with the staff), in a ticket category of this server. The server's rules decide who may open which category."
+      },
+      "close": {
+        "description": "Close the ticket of this channel. The channel is usually deleted afterwards (archived first if the server keeps transcripts). Only for members the server lets close tickets; always confirmed."
+      },
+      "add_participant": {
+        "description": "Give a member or a role access to the ticket of this channel (they can read all of it). Only for members the server lets manage participants."
+      },
+      "claim": {
+        "description": "Take the ticket of this channel in charge, for the requester. Only for the staff members the server lets claim tickets."
+      },
+      "get_config": {
+        "description": "Read the Tickets module configuration (panels, categories, staff roles, settings): its state, its settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Create or change ticket panels (panel channel, categories, Discord category for the tickets, staff roles) and the Tickets module settings, with the same checks as /config; the panel is posted or updated. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Tickets module once it is configured. For members who manage the server."
+      }
+    },
+    "welcome_channel": {
+      "get_config": {
+        "description": "Read the Welcome Channel module's settings on this server (welcome messages posted in a channel when a member joins): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Welcome Channel module's settings (welcome messages posted in a channel when a member joins). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Welcome Channel module (welcome messages posted in a channel when a member joins), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "welcome_dm": {
+      "get_config": {
+        "description": "Read the Welcome DM module's settings on this server (private welcome messages sent to a member who joins): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Welcome DM module's settings (private welcome messages sent to a member who joins). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Welcome DM module (private welcome messages sent to a member who joins), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "auto_role": {
+      "get_config": {
+        "description": "Read the Auto Role module's settings on this server (roles given automatically to members and bots who join; always confirmed by the requester): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Auto Role module's settings (roles given automatically to members and bots who join; always confirmed by the requester). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Auto Role module (roles given automatically to members and bots who join; always confirmed by the requester), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "starboard": {
+      "get_config": {
+        "description": "Read the Starboard module's settings on this server (popular messages reposted in a channel): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Starboard module's settings (popular messages reposted in a channel). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Starboard module (popular messages reposted in a channel), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "adaptive_slowmode": {
+      "get_config": {
+        "description": "Read the Adaptive Slowmode module's settings on this server (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Adaptive Slowmode module's settings (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Adaptive Slowmode module (slowmode adjusted to the activity of chosen channels; not a channel's own slowmode: to set or remove that, use channels__edit), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "music_links": {
+      "get_config": {
+        "description": "Read the Music links module's settings on this server (other platforms offered under Spotify links): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Music links module's settings (other platforms offered under Spotify links). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Music links module (other platforms offered under Spotify links), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "translate_button": {
+      "get_config": {
+        "description": "Read the Translate Button module's settings on this server (a Translate button under messages written in another language): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Translate Button module's settings (a Translate button under messages written in another language). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Translate Button module (a Translate button under messages written in another language), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "ai_detector": {
+      "get_config": {
+        "description": "Read the AI Detector module's settings on this server (answers to images whose AI origin is signed (C2PA)): its state, its current config (long texts shortened, entry ids included) and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the AI Detector module's settings (answers to images whose AI origin is signed (C2PA)). Send only the fields to change; read get_config first for the entry ids. The module checks the new config exactly like /config, and every permission Moddy lacks is listed at once. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the AI Detector module (answers to images whose AI origin is signed (C2PA)), resume it (active) or put it in simulation when it supports it. For members with Manage Server."
+      }
+    },
+    "module_config": {
+      "configure": {
+        "human": "Module `{module}` configured."
+      },
+      "set_state": {
+        "human": "Module `{module}` is now `{state}`."
+      },
+      "restore": {
+        "description": "Put a module's configuration back as it was."
+      }
+    },
+    "actions": {
+      "undo": {
+        "description": "Undo a finished action from its snapshot."
       }
     }
   }

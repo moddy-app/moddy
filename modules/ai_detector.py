@@ -34,6 +34,11 @@ from typing import Any, Dict, List, Optional
 import discord
 
 from aidetector import manifest as mf
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from modules.config_schema import READ_ONLY, Snowflake
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in
 from utils.emojis import AI_SHIELD
@@ -85,6 +90,24 @@ def normalize_config(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     return normalized
 
 
+class AiDetectorConfig(BaseModel):
+    """``guilds.data.modules.ai_detector`` (P2-03 schema).
+
+    ``openai_check`` (images sent to OpenAI) is a privacy opt-in: read-only
+    for the shades, only an admin in /config may turn it on.
+    """
+
+    model_config = {"extra": "allow"}
+
+    categories: List[Literal[CATEGORIES]] = Field(
+        default_factory=lambda: list(CATEGORIES),
+        description="Verdicts answered: ai_full, ai_partial, photo, unsigned.")
+    ignored_channel_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=MAX_IGNORED_CHANNELS,
+        description="Channel ids where images are not checked.")
+    openai_check: bool = Field(False, json_schema_extra=READ_ONLY)
+
+
 class AiDetectorModule(ModuleBase):
     """Answers images whose origin is cryptographically attested."""
 
@@ -93,6 +116,7 @@ class AiDetectorModule(ModuleBase):
     MODULE_DESCRIPTION = "Signale les images générées par IA (signatures C2PA)"
     MODULE_EMOJI = AI_SHIELD
     MODULE_ORDER = 105
+    CONFIG_SCHEMA = AiDetectorConfig
     DEFAULT_ENABLED = True
     # Replies in the channel the image was posted in: the baseline (view, send,
     # history, external emojis) covers it, nothing module-specific.
@@ -111,6 +135,12 @@ class AiDetectorModule(ModuleBase):
     def get_default_config(self) -> Dict[str, Any]:
         return {"categories": list(CATEGORIES), "ignored_channel_ids": [],
                 "openai_check": False}
+
+    def config_for_schema(self, stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        config = normalize_config(stored)
+        config.pop("state", None)
+        config.pop("app", None)
+        return config
 
     async def load_config(self, config_data: Dict[str, Any]) -> bool:
         try:
