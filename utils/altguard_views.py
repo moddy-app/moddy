@@ -126,6 +126,14 @@ class AltGuardPanelView(BaseView):
             )
             return
 
+        # Module pulled from this app (DISABLED_MODULES_BY_APP): no consent, no
+        # token, nothing sent to the service from a panel posted before.
+        if _suspended(interaction):
+            await interaction.response.send_message(
+                view=build_error_card(locale, 'suspended'), ephemeral=True,
+            )
+            return
+
         # Someone already through the gate has nothing to verify: sending them
         # to the service would collect their data for an answer the server
         # already has, and burn one of their five hourly attempts.
@@ -153,6 +161,18 @@ def build_verification_panel(locale: str = "en-US",
                              accent: Optional[discord.Colour] = None) -> AltGuardPanelView:
     """The panel message posted (and re-posted) by the module."""
     return AltGuardPanelView(locale=locale, accent=accent)
+
+
+def _suspended(interaction: discord.Interaction) -> bool:
+    """True while AltGuard is pulled from the app this panel belongs to.
+
+    The panel is answered by the app that posted it: Moddy's panels by Moddy,
+    the mini-bot's by the mini-bot, which keeps running the module.
+    """
+    from minibots.ownership import MODDY_APP
+    from modules.module_manager import is_module_disabled
+    manager = getattr(interaction.client, "module_manager", None)
+    return is_module_disabled("altguard", getattr(manager, "app", MODDY_APP))
 
 
 async def _already_verified(interaction: discord.Interaction) -> bool:
@@ -261,6 +281,12 @@ class AltGuardConsentModal(BaseModal):
         consent_at = datetime.now(timezone.utc)
 
         await interaction.response.defer(ephemeral=True, thinking=True)
+
+        if _suspended(interaction):
+            await interaction.followup.send(
+                view=build_error_card(locale, 'suspended'), ephemeral=True,
+            )
+            return
 
         client = getattr(bot, "altguard", None)
         if client is None or not client.configured:

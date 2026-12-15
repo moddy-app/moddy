@@ -2616,7 +2616,11 @@
           "title": "Ungültiges Ziel",
           "description": "Bots durchlaufen die AltGuard-Verifizierung nicht."
         },
-        "code": "Technischer Code: {code} — gib ihn an die Moderation weiter, wenn das Problem bestehen bleibt."
+        "code": "Technischer Code: {code} — gib ihn an die Moderation weiter, wenn das Problem bestehen bleibt.",
+        "suspended": {
+          "title": "Verifizierung ausgesetzt",
+          "description": "Die AltGuard-Verifizierung ist vorübergehend ausgesetzt. Wende dich an die Moderation des Servers, um Zugang zum restlichen Server zu erhalten."
+        }
       },
       "manual": {
         "verified": {

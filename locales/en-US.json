@@ -2616,7 +2616,11 @@
           "title": "Invalid target",
           "description": "Bots do not go through the AltGuard verification."
         },
-        "code": "Technical code: {code} — pass it on to the moderators if the problem persists."
+        "code": "Technical code: {code} — pass it on to the moderators if the problem persists.",
+        "suspended": {
+          "title": "Verification suspended",
+          "description": "AltGuard verification is temporarily suspended. Contact the server's moderators to access the rest of the server."
+        }
       },
       "manual": {
         "verified": {

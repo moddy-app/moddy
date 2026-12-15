@@ -2616,7 +2616,11 @@
           "title": "Alvo inválido",
           "description": "Bots não passam pela verificação do AltGuard."
         },
-        "code": "Código técnico: {code} — informe a moderação se o problema persistir."
+        "code": "Código técnico: {code} — informe a moderação se o problema persistir.",
+        "suspended": {
+          "title": "Verificação suspensa",
+          "description": "A verificação do AltGuard está temporariamente suspensa. Fale com a moderação do servidor para acessar o resto do servidor."
+        }
       },
       "manual": {
         "verified": {

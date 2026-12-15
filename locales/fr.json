@@ -2615,7 +2615,11 @@
           "title": "Cible invalide",
           "description": "Les bots ne passent pas par la vérification AltGuard."
         },
-        "code": "Code technique : {code} — communique-le à la modération si le problème persiste."
+        "code": "Code technique : {code} — communique-le à la modération si le problème persiste.",
+        "suspended": {
+          "title": "Vérification suspendue",
+          "description": "La vérification AltGuard est temporairement suspendue. Contacte la modération du serveur pour accéder au reste du serveur."
+        }
       },
       "manual": {
         "verified": {

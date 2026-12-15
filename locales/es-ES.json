@@ -2616,7 +2616,11 @@
           "title": "Objetivo inválido",
           "description": "Los bots no pasan por la verificación de AltGuard."
         },
-        "code": "Código técnico: {code} — comunícalo a la moderación si el problema persiste."
+        "code": "Código técnico: {code} — comunícalo a la moderación si el problema persiste.",
+        "suspended": {
+          "title": "Verificación suspendida",
+          "description": "La verificación de AltGuard está suspendida temporalmente. Contacta con la moderación del servidor para acceder al resto del servidor."
+        }
       },
       "manual": {
         "verified": {

@@ -45,6 +45,21 @@ DISABLED_MODULES: set = {
     "interserver",
 }
 
+# Same, for one application only (``ModuleManager.app``): the module keeps
+# running under the other apps.
+DISABLED_MODULES_BY_APP: dict = {
+    # AltGuard — pulled from Moddy 2026-12-15 while the AltGuard app's Discord
+    # flag is appealed; the AltGuard mini-bot keeps running it. See
+    # docs/sessions/2026-12-15_disable-altguard-module.md.
+    MODDY_APP: {"altguard"},
+}
+
+
+def is_module_disabled(module_id: str, app: str = MODDY_APP) -> bool:
+    """True when ``module_id`` is pulled from registration for ``app``."""
+    return (module_id in DISABLED_MODULES
+            or module_id in DISABLED_MODULES_BY_APP.get(app, ()))
+
 # --------------------------------------------------------------------------- #
 # Generic module state (play / pause / simulation)
 #
@@ -596,8 +611,9 @@ class ModuleManager:
             raise ValueError(f"{module_class} must inherit from ModuleBase")
 
         module_id = module_class.MODULE_ID
-        if module_id in DISABLED_MODULES:
-            logger.info(f"Module {module_id} is temporarily disabled — skipping registration")
+        if is_module_disabled(module_id, self.app):
+            logger.info(f"Module {module_id} is temporarily disabled for {self.app} "
+                        f"— skipping registration")
             return
 
         if module_id in self.registered_modules:

@@ -4,6 +4,15 @@ AltGuard holds every joining human behind a verification gate until an external
 service (`verify.moddy.app`) decides whether their account looks like a second
 account of someone already on the server.
 
+> **Status (2026-12-15): pulled from Moddy, still running on the AltGuard
+> mini-bot.** `modules/module_manager.py::DISABLED_MODULES_BY_APP` keeps the
+> module from registering under Moddy while the AltGuard app's Discord flag is
+> appealed. Under Moddy: absent from `/config`, no gate on joins, no membership
+> reports, and a panel Moddy posted earlier answers *Verification suspended*
+> without calling the service. Stored configs are untouched. Re-enable by
+> removing `"altguard"` from that set. See
+> [docs/sessions/2026-12-15_disable-altguard-module.md](../sessions/2026-12-15_disable-altguard-module.md).
+
 The bot **never** sees a personal datum in that process — no fingerprint, no
 email, no IP, no guild list. Everything crossing the boundary is Discord ids
 (already public on the server), statuses, and category labels. That is the

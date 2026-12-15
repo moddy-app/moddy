@@ -20,6 +20,15 @@ from db.repositories.altguard import SOURCE_SERVICE, STATUS_VERIFIED
 from minibots import status as mstatus
 from minibots.ownership import APP_KEY, MODDY_APP
 
+
+@pytest.fixture(autouse=True)
+def _altguard_registered(monkeypatch):
+    """These tests cover the gate itself under Moddy too: run them as if
+    AltGuard were not pulled from Moddy (it is, temporarily — see
+    tests/test_altguard_suspended.py)."""
+    import modules.module_manager as mm
+    monkeypatch.setattr(mm, "DISABLED_MODULES_BY_APP", {})
+
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 APP = "altguard_bot"
