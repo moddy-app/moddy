@@ -11,7 +11,8 @@ account of someone already on the server.
 > panel with a notice + support link and every control disabled; no gate on
 > joins, no membership reports; panels Moddy posted earlier answer
 > *Verification suspended*; `/altguard verify|unverify`, state changes and
-> transfers to Moddy are refused; a dashboard push leaves Discord alone.
+> transfers to Moddy are refused; a dashboard change to a Moddy-run config
+> is put back in the database and refused (`force_paused`).
 > Lift it by removing `"altguard"` from that set. See
 > [docs/sessions/2026-12-15_disable-altguard-module.md](../sessions/2026-12-15_disable-altguard-module.md).
 

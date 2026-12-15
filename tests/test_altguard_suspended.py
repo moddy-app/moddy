@@ -231,3 +231,85 @@ def test_texts_in_every_locale():
         assert all(altguard["errors"]["suspended"][k]
                    for k in ("title", "description", "manual"))
         assert data["minibots"]["transfer"]["reasons"]["force_paused"]
+
+
+# ----------------------------------------- dashboard changes refused (bot side)
+
+class _GuildDB:
+    """A guild row the dashboard writes to directly, like the real backend."""
+
+    def __init__(self, altguard):
+        self.modules = {} if altguard is None else {"altguard": altguard}
+        self.writes = []
+
+    async def get_guild(self, guild_id):
+        import copy
+        return {"data": {"modules": copy.deepcopy(self.modules)}}
+
+    async def update_guild_data(self, guild_id, path, value):
+        self.writes.append((path, value))
+        self.modules[path.split(".", 1)[1]] = value
+
+
+def _manager(db, app=MODDY_APP):
+    bot = SimpleNamespace(db=db, guilds=[])
+    manager = mm.ModuleManager(bot, app=app)
+    bot.module_manager = manager
+    manager.registered_modules = {"altguard": AltGuardModule}
+    manager._sync_module_commands = AsyncMock()
+    return manager
+
+
+def _boot_then_dashboard_writes(stored, written, app=MODDY_APP):
+    db = _GuildDB(stored)
+    manager = _manager(db, app)
+    asyncio.run(manager.load_guild_modules(1))   # startup load: snapshot
+    if written is None:
+        db.modules.pop("altguard", None)
+    else:
+        db.modules["altguard"] = written          # the dashboard's direct write
+    result = asyncio.run(manager.reload_module(1, "altguard"))
+    return db, result
+
+
+def test_a_dashboard_edit_is_put_back_and_refused():
+    db, result = _boot_then_dashboard_writes(GATE, {**GATE, "channel_id": 222})
+    assert result == {"ok": False, "error": "force_paused", "reverted": True}
+    assert db.modules["altguard"] == GATE
+
+
+def test_a_dashboard_first_setup_is_refused():
+    db, result = _boot_then_dashboard_writes(None, dict(GATE))
+    assert result["error"] == "force_paused"
+    assert db.modules["altguard"] == {}
+
+
+def test_a_dashboard_deletion_is_put_back():
+    db, result = _boot_then_dashboard_writes(GATE, {})
+    assert result["error"] == "force_paused"
+    assert db.modules["altguard"] == GATE
+
+
+def test_the_minibot_config_moves_freely():
+    minibot_gate = {**GATE, "app": ALTGUARD_APP}
+    db, result = _boot_then_dashboard_writes(
+        minibot_gate, {**minibot_gate, "channel_id": 222})
+    assert db.writes == []
+    assert result.get("error") != "force_paused"
+
+
+def test_nothing_is_held_on_the_minibot():
+    db, result = _boot_then_dashboard_writes(
+        {**GATE, "app": ALTGUARD_APP}, {**GATE, "app": ALTGUARD_APP, "channel_id": 222},
+        app=ALTGUARD_APP)
+    assert db.writes == []
+
+
+def test_a_whole_guild_reload_also_puts_it_back():
+    db = _GuildDB(GATE)
+    manager = _manager(db)
+    asyncio.run(manager.load_guild_modules(1))
+    db.modules["altguard"] = {**GATE, "channel_id": 222}
+    asyncio.run(manager.unload_guild_modules(1))
+    asyncio.run(manager.load_guild_modules(1))
+    assert db.modules["altguard"] == GATE

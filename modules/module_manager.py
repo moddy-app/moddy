@@ -4,6 +4,7 @@ Gère le chargement, la configuration et le fonctionnement des modules de serveu
 """
 
 import asyncio
+import copy
 import functools
 import logging
 from typing import Dict, Any, Optional, List, Type
@@ -687,6 +688,44 @@ class ModuleManager:
 
         return self.active_modules.get(guild_id, {}).get(module_id)
 
+    async def _hold_force_paused(self, guild_id: int, module_id: str,
+                                 stored: Any) -> tuple:
+        """Refuse a config change made elsewhere while ``module_id`` is
+        force-paused here (FORCED_PAUSE_BY_APP). Returns ``(config, reverted)``.
+
+        The dashboard writes straight to the database, so the bot cannot stop
+        the write; it puts back the config it first saw in this process (the
+        startup load) instead. Only changes to a config this app runs are
+        refused: another app's config (the AltGuard mini-bot keeps running the
+        module) moves freely, and the snapshot follows it.
+        """
+        if not is_force_paused(module_id, self.app):
+            return stored, False
+        snapshots = self.__dict__.setdefault("_force_paused_configs", {})
+        key = (guild_id, module_id)
+        current = copy.deepcopy(stored) if stored else {}
+        if key not in snapshots:
+            snapshots[key] = current
+            return stored, False
+        snapshot = snapshots[key]
+        if current == snapshot:
+            return stored, False
+        ours_now = bool(current) and self.owns(current)
+        ours_before = bool(snapshot) and self.owns(snapshot)
+        if not ours_now and not (ours_before and not current):
+            snapshots[key] = current  # another app's config: not ours to hold
+            return stored, False
+        try:
+            await self.bot.db.update_guild_data(
+                guild_id, f"modules.{module_id}", copy.deepcopy(snapshot))
+        except Exception as e:  # the instance stays paused whatever the DB holds
+            logger.error(f"[FAIL] Could not restore force-paused {module_id} config "
+                         f"for guild {guild_id}: {e}")
+            return copy.deepcopy(snapshot), False
+        logger.warning(f"[Modules] {module_id} is force-paused on {self.app}: change "
+                       f"refused and config restored for guild {guild_id}")
+        return copy.deepcopy(snapshot), True
+
     async def load_guild_modules(self, guild_id: int):
         """
         Charge tous les modules configurés pour un serveur depuis la DB
@@ -705,6 +744,16 @@ class ModuleManager:
 
             # Migre les configurations stockées sous un ancien module id
             modules_config = await self._migrate_legacy_ids(guild_id, modules_config)
+
+            # Force-paused modules: the first load records the stored config,
+            # a later one puts it back if the dashboard changed it meanwhile.
+            for module_id in FORCED_PAUSE_BY_APP.get(self.app, ()):
+                held, _ = await self._hold_force_paused(
+                    guild_id, module_id, modules_config.get(module_id))
+                if held:
+                    modules_config[module_id] = held
+                else:
+                    modules_config.pop(module_id, None)
 
             # Initialise le dictionnaire pour ce serveur
             if guild_id not in self.active_modules:
@@ -833,6 +882,12 @@ class ModuleManager:
         except Exception as e:
             logger.error(f"[FAIL] Could not read {module_id} config for guild {guild_id}: {e}")
             return {"ok": False, "error": "config_unreadable"}
+
+        # Force-paused here: a dashboard change is put back, and refused.
+        config, reverted = await self._hold_force_paused(guild_id, module_id, config)
+        config = config or {}
+        if reverted:
+            return {"ok": False, "error": "force_paused", "reverted": True}
 
         # Owned by another application: it is not ours to apply. Drop whatever
         # instance we still hold (without touching Discord — the owner's

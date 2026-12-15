@@ -33,6 +33,16 @@ with a notice) and every guild resumes exactly as it was.
 - `modules/altguard.py`: `on_external_config_change` leaves the panel, the
   channels and the service alone while force-paused (a dashboard save would
   otherwise delete the posted panel).
+- Dashboard changes refused bot-side (the backend was left as is): the
+  dashboard writes straight to the database, so
+  `ModuleManager._hold_force_paused` keeps the config first seen in the process
+  (startup load) and, when a later reload (`reload_module` for a module event,
+  `load_guild_modules` for a whole-guild invalidation) finds a different
+  Moddy-run config — edit, first setup or deletion — writes the snapshot back
+  and answers `{"ok": false, "error": "force_paused", "reverted": true}`.
+  A config run by another app (the mini-bot) moves freely and the snapshot
+  follows it. Limit: a guild first loaded after a dashboard write (joined
+  after startup and never loaded) takes that write as its snapshot.
 - `cogs/altguard.py`: `/altguard verify|unverify` answers that AltGuard is
   paused on Moddy.
 - `services/module_transfer.py`: a transfer to an app where the module is
