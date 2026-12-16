@@ -411,7 +411,8 @@ moddy/
 ├── internal_api/              # FastAPI internal API
 │   ├── server.py              #   FastAPI app + /health, /ping, /status + router wiring
 │   ├── routes/                #   API route handlers
-│   │   └── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
+│   │   ├── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
+│   │   └── welcome.py         #     PUT/GET/DELETE /welcome/{guild}/{entry}/background (welcome image upload)
 │   └── middleware/             #   Auth middleware
 │
 ├── schemas/                   # Data schemas
@@ -425,7 +426,7 @@ moddy/
 └── tests/                     # Test files
     ├── automod/               #   pytest suite for the pure-Python detection core
     │                          #   (`pip install -r requirements-dev.txt && pytest`)
-    ├── internal_api/          #   pytest suite for the internal API routes
+    ├── internal_api/          #   pytest suite for the internal API routes (rules_check, welcome upload)
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation

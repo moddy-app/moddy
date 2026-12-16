@@ -86,3 +86,28 @@ sent without the image and the reason logged.
 - Emoji / CJK / Arabic in names are dropped from the banner (font coverage).
 - Animated avatars and backgrounds are drawn from their first frame.
 - `/config` image modal has no live preview; the **Send a test** button is the preview.
+
+## Addendum (2026-12-16): MDY-214 — upload endpoint
+
+MDY-214 is a `[BCK]` ticket and no backend repository is reachable from here, so the
+upload endpoint lives in the bot's own internal API, which already shares the
+PostgreSQL database and the picture normaliser (decision: work in this repo, on this
+branch).
+
+- New `internal_api/routes/welcome.py`: `PUT/GET/DELETE /welcome/{guild_id}/{entry_id}/background`.
+  Raw image body, `image/*` only, 8 MiB cap enforced while streaming, decoding in a
+  worker thread (semaphore of 2), same `prepare_background` as `/config`, refuses
+  unknown messages (no orphan rows). It stores the picture and returns the sha256;
+  the caller then writes the config (the bot's validation checks it).
+- New `tests/internal_api/test_welcome_routes.py` (33 tests: formats, size, bomb, auth,
+  unknown entry, DB failures, read-back with ETag, idempotent delete, round trip with
+  `validate_config`).
+- Docs: `WELCOME_MESSAGES.md` §8 (routes, error table, order of operations),
+  `CLAUDE.md`, `internal_api/server.py` docstring.
+- The ticket's "background URL" option is a content hash (`background_image`) rather
+  than a link: nothing expires and nothing can point at a third-party host.
+- Follow-up for the backend/dashboard (MDY-215): proxy the upload to these routes,
+  keep the `image` object when rewriting an entry, `DELETE` the picture when a message
+  is removed. The bot-side deployment must expose `INTERNAL_API_SECRET` to the backend
+  (already the case for `/status` and `/automod/rules_check`).
+

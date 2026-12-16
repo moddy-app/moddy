@@ -171,9 +171,10 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
   `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`,
   `MAX_IMAGE_TEXT_LENGTH = 60`; presets and banner size in
   `tools/welcome_image.py` (`BACKGROUND_PRESETS`, `WIDTH`, `HEIGHT`).
-- **Welcome image from the dashboard**: write the picture row first (§7), then the
-  config that references it, in that order. A backend that does not know about
-  `image` must keep the object when it rewrites an entry, or the image is lost.
+- **Welcome image from the dashboard**: upload the picture through the bot's
+  internal API (§8), then write the config that references the returned sha256, in
+  that order. A backend that does not know about `image` must keep the object when
+  it rewrites an entry, or the image is lost.
 - **Colour format**: the UI shows `#RRGGBB`, the DB stores an `int`. Convert on
   both sides (`int(hex[1:], 16)` / `f"#{value:06X}"`).
 
@@ -268,9 +269,8 @@ CREATE TABLE welcome_images (
 
 One picture per message. At render time the row is read and **refused if its
 sha256 differs from the config's** (stale or replaced): the message then goes out
-without an image. A backend writing this table must apply the same normalisation
-(`1000 × 360` JPEG, no metadata) — the renderer re-decodes it with the same
-guards but does not re-crop.
+without an image. The dashboard does **not** write this table itself: it uses the upload route of §8,
+which applies the same normalisation as `/config`.
 
 ### Never costs the message
 
@@ -304,3 +304,52 @@ picture), the preset, the `#RRGGBB` colour, the text and the picture upload. The
   than drawn as empty boxes; a name made only of such characters shows `…`.
 - Animated avatars and backgrounds are drawn from their first frame.
 - The picture is stored in PostgreSQL (≈ 100–200 kB each, at most 5 per server).
+
+---
+
+## 8. Uploading a background from the dashboard (internal API)
+
+The backend cannot decode pictures like the bot does and must not keep them where
+the bot cannot read them, so the upload goes **through the bot**
+(`internal_api/routes/welcome.py`, same `Authorization: Bearer {INTERNAL_API_SECRET}`
+contract as the rest of the internal API). The bot runs the picture through the
+exact normaliser of §7 and stores it in `welcome_images`, durable and independent
+of Discord's expiring attachment URLs.
+
+| Route | Purpose |
+|---|---|
+| `PUT /welcome/{guild_id}/{entry_id}/background` | Store the background of one message. Body = the **raw picture bytes**, `Content-Type: image/*` (JPEG, PNG, WebP, GIF…), at most 8 MiB. Optional header `X-Actor-Id` (Discord id of the admin, kept as `created_by`). |
+| `GET /welcome/{guild_id}/{entry_id}/background` | The stored picture (`image/jpeg`, `ETag` = its sha256, `If-None-Match` honoured) — for the dashboard preview. |
+| `DELETE /welcome/{guild_id}/{entry_id}/background` | Remove it. Idempotent (`{"ok": true, "deleted": false}` when there was none). |
+
+`PUT` answers `{"ok": true, "sha256", "width", "height", "size_bytes", "mime", "path"}`.
+Failures are `{"ok": false, "error", "reason"}`:
+
+| Status | `error` | When |
+|---|---|---|
+| 400 | `invalid_guild_id`, `invalid_entry_id`, `empty_body` | malformed target or empty body |
+| 401 | `unauthorized` | missing / wrong secret (also when the secret is unset: fail closed) |
+| 404 | `unknown_entry` | the guild has no welcome message with this id — **save the message first** |
+| 413 | `too_large`, `too_many_pixels` | more than 8 MiB (refused while streaming, before decoding) or a decompression bomb |
+| 415 | `unsupported_media_type`, `unsupported_image` | `Content-Type` is not `image/*`, or the bytes are not a readable picture (the real check is the decoder, not the header) |
+| 503 | `bot_not_ready`, `unavailable` | bot not started, database/config unreachable |
+
+### Order of operations
+
+1. Make sure the message exists in `guilds.data.modules.welcome_channel.messages`
+   (the route refuses an unknown `entry_id`, so no orphan rows).
+2. `PUT` the picture; keep the returned `sha256`.
+3. Save the config with `image: {"enabled": true, "background_type": "image",
+   "background_image": "<sha256>", …}` — the bot's validation (§2) checks the row
+   exists and carries that hash.
+4. If step 3 fails, `DELETE` the picture (or re-upload the previous one).
+
+A second `PUT` replaces the picture (one per message); the config must then be
+saved with the new sha256, since the old one is no longer found. Rows of removed
+messages are pruned by `/config` saves; a dashboard that removes a message should
+`DELETE` its picture.
+
+"The stored URL stays reachable" is covered by the storage, not by a URL: the
+config holds a content hash, never a link, and `GET …/background` serves the same
+bytes for as long as the row exists.
+
