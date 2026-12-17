@@ -176,10 +176,47 @@ def _ids(view):
             if getattr(getattr(i, "item", i), "custom_id", None)]
 
 
-def test_manage_button_custom_id():
-    btn = _common.module_manage_button("auto_role", "en-US")
-    assert btn.item.custom_id == "moddy:config:manage:auto_role:open"
-    assert btn.item.style == discord.ButtonStyle.secondary
+def test_manage_button_is_an_overflow_menu():
+    from moddy.ui import OverflowMenu, OverflowMenuActionItemStyle
+    menu = _common.module_manage_button("auto_role", "en-US")
+    assert isinstance(menu, OverflowMenu)
+    actions = [a.item for a in menu.children]
+    assert [a.custom_id for a in actions][:2] == ["moddy:config:managemenu:auto_role:active",
+                                                  "moddy:config:managemenu:auto_role:paused"]
+    assert not any(a.disabled for a in actions)
+    current = _common.module_manage_button("auto_role", "en-US", state="paused")
+    assert [a.item.disabled for a in current.children][:2] == [False, True]
+    payload = menu.to_component_dict()
+    assert payload["type"] == 25 and all(c["type"] == 26 for g in payload["groups"] for c in g["components"])
+    # A deletable module ends with a danger "Delete configuration" action.
+    deletable = next((cls.MODULE_ID for cls in _all_module_classes() if cls.CONFIG_DELETABLE), None)
+    if deletable:
+        last = _common.module_manage_button(deletable, "en-US").children[-1].item
+        assert last.style is OverflowMenuActionItemStyle.danger
+        assert last.custom_id.endswith(":delete")
+
+
+def _all_module_classes():
+    import importlib, pkgutil, modules
+    for info in pkgutil.iter_modules(modules.__path__):
+        if not info.ispkg:
+            try:
+                importlib.import_module(f"modules.{info.name}")
+            except Exception:
+                pass
+    pending, seen = list(_common.ModuleBase.__subclasses__()), []
+    while pending:
+        cls = pending.pop()
+        seen.append(cls)
+        pending.extend(cls.__subclasses__())
+    return [c for c in seen if getattr(c, "MODULE_ID", None)]
+
+
+def test_manage_menu_action_template_does_not_clash_with_panel_buttons():
+    action = _common.ModuleManageMenuAction("starboard", "delete")
+    cid = action.item.custom_id
+    assert re.fullmatch(_common.ModuleManageMenuAction.__discord_ui_compiled_template__, cid)
+    assert not re.fullmatch(_common.ModuleManageButton.__discord_ui_compiled_template__, cid)
 
 
 def test_manage_panel_state_select_options():

@@ -1122,6 +1122,9 @@
           "confirm_title": "Supprimer la configuration ?",
           "confirm_body": "Tous les réglages de ce module seront effacés et il s'arrêtera. Cette action est irréversible.",
           "confirm": "Oui, supprimer"
+        },
+        "menu": {
+          "state_group": "État du module"
         }
       },
       "external": {
@@ -1180,8 +1183,8 @@
         "modal_title": "Personnaliser le message",
         "message_label": "Message",
         "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
-        "color_label": "Couleur du liseré (hex)",
-        "color_description": "Comme #FF0000. Laisse vide pour la couleur par défaut.",
+        "color_label": "Couleur du liseré",
+        "color_description": "Laisse vide pour la couleur par défaut.",
         "placeholders_header": "Variables disponibles :",
         "ph_server": "Nom du serveur",
         "ph_user": "Mention de l'utilisateur",
@@ -1246,8 +1249,8 @@
         "modal_title": "Personnaliser le message",
         "message_label": "Message",
         "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
-        "color_label": "Couleur du liseré (hex)",
-        "color_description": "Comme #FF0000. Laisse vide pour la couleur par défaut.",
+        "color_label": "Couleur du liseré",
+        "color_description": "Laisse vide pour la couleur par défaut.",
         "placeholders_header": "Variables disponibles :",
         "ph_server": "Nom du serveur",
         "ph_user": "Mention de l'utilisateur",
@@ -1550,7 +1553,8 @@
           "roles": "{count} rôle(s) mentionné(s)",
           "paused": "en pause",
           "empty": "Aucun compte suivi pour le moment. Ajoutez-en un pour commencer à recevoir des notifications.",
-          "more": "… et {count} de plus"
+          "more": "… et {count} de plus",
+          "group_label": "{platform} ({count})"
         }
       },
       "buttons": {
@@ -1574,8 +1578,8 @@
         "section_description": "Le message de notification complet, titre inclus.",
         "message_label": "Message",
         "message_description": "Texte complet — incluez le titre avec ##, # ou ###.",
-        "color_label": "Couleur d'accent (hex)",
-        "color_description": "Comme #FF0000. Laissez vide pour la couleur de la plateforme.",
+        "color_label": "Couleur du liseré",
+        "color_description": "Laisse vide pour la couleur de la plateforme.",
         "display_label": "Options d'affichage",
         "option_avatar": "Afficher la photo de profil en miniature",
         "option_media": "Afficher l'aperçu média",
@@ -2480,7 +2484,7 @@
         "effect_placeholder": "Choisis un effet",
         "colors_label": "Couleurs",
         "color1_label": "Couleur 1",
-        "color1_description": "Format hexadécimal, par exemple #5865F2",
+        "color1_description": "Couleur du nom. Laisse vide pour aucune.",
         "color2_label": "Couleur 2",
         "color2_description": "Uniquement pour le dégradé (couleur de droite)",
         "none": "Aucun",
@@ -3007,7 +3011,9 @@
         "description": "Choisissez une catégorie, indiquez le ou les salons qui doivent la recevoir, et décochez les événements qui ne vous intéressent pas. Tout est activé par défaut.",
         "summary": {
           "empty": "Aucune catégorie configurée pour l'instant.",
-          "events": "{enabled}/{total} événements enregistrés"
+          "events": "{enabled}/{total} événements enregistrés",
+          "label": "Catégories actives ({count})",
+          "description": "Salon et événements journalisés pour chaque catégorie"
         },
         "categories": {
           "placeholder": "Configurer une catégorie…",
@@ -3570,7 +3576,7 @@
         "description_label": "Description",
         "description_hint": "Le texte affiché au-dessus des boutons",
         "color_label": "Couleur d'accent",
-        "color_hint": "Hexadécimal, par exemple #5865F2",
+        "color_hint": "Couleur d'accent du message du panneau",
         "placeholder_label": "Texte du menu déroulant",
         "placeholder_hint": "Utilisé uniquement si le panneau s'affiche en menu déroulant",
         "subtitle": "Panneau de tickets",
@@ -4924,7 +4930,6 @@
         "dashboard": "Afficher sur le dashboard",
         "website": "Afficher sur le site",
         "saved": "Bannière enregistrée",
-        "bad_color": "Couleur {color} invalide. Utilise #RRGGBB.",
         "notfound_title": "Bannière introuvable",
         "notfound": "Aucune bannière avec l'id {id}.",
         "list_title": "Bannières",

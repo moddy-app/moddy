@@ -10,6 +10,12 @@ interactive component (button, select, `DynamicItem`) must ship persistent
 from the start; a review that finds a non-persistent view with no
 documented exception (see "Deliberate exclusions" below) should block the PR.
 
+> **Overflow Menu actions** (the "…" menu, `moddy.ui.OverflowMenuActionItem`)
+> are clicked like buttons and follow exactly the same contract: a
+> `DynamicItem[OverflowMenuActionItem]` with a `template=` regex, or a static
+> `custom_id` on a persistent view. Components inside a **Collapsible** keep
+> their own persistence. See [NEXT_COMPONENTS.md](NEXT_COMPONENTS.md).
+
 ---
 
 ## Why

@@ -1123,6 +1123,9 @@
           "confirm_title": "Excluir a configuração?",
           "confirm_body": "Todas as configurações deste módulo serão apagadas e ele vai parar. Esta ação é irreversível.",
           "confirm": "Sim, excluir"
+        },
+        "menu": {
+          "state_group": "Estado do módulo"
         }
       },
       "external": {
@@ -1181,8 +1184,8 @@
         "modal_title": "Personalizar a mensagem",
         "message_label": "Mensagem",
         "message_description": "Texto completo — inclua o título com ##, # ou ###.",
-        "color_label": "Cor de destaque (hex)",
-        "color_description": "Como #FF0000. Deixe vazio para a cor padrão.",
+        "color_label": "Cor de destaque",
+        "color_description": "Deixe vazio para a cor padrão.",
         "placeholders_header": "Variáveis disponíveis:",
         "ph_server": "Nome do servidor",
         "ph_user": "Menção do usuário",
@@ -1247,8 +1250,8 @@
         "modal_title": "Personalizar a mensagem",
         "message_label": "Mensagem",
         "message_description": "Texto completo — inclua o título com ##, # ou ###.",
-        "color_label": "Cor de destaque (hex)",
-        "color_description": "Como #FF0000. Deixe vazio para a cor padrão.",
+        "color_label": "Cor de destaque",
+        "color_description": "Deixe vazio para a cor padrão.",
         "placeholders_header": "Variáveis disponíveis:",
         "ph_server": "Nome do servidor",
         "ph_user": "Menção do usuário",
@@ -1551,7 +1554,8 @@
           "roles": "{count} cargo(s) mencionado(s)",
           "paused": "pausado",
           "empty": "Nenhuma conta seguida ainda. Adicione uma para começar a receber notificações.",
-          "more": "… e mais {count}"
+          "more": "… e mais {count}",
+          "group_label": "{platform} ({count})"
         }
       },
       "buttons": {
@@ -1575,8 +1579,8 @@
         "section_description": "A mensagem de notificação completa, incluindo o título.",
         "message_label": "Mensagem",
         "message_description": "Texto completo — inclua o título com ##, # ou ###.",
-        "color_label": "Cor de destaque (hex)",
-        "color_description": "Como #FF0000. Deixe em branco para usar a cor da plataforma.",
+        "color_label": "Cor de destaque",
+        "color_description": "Deixe vazio para a cor da plataforma.",
         "display_label": "Opções de exibição",
         "option_avatar": "Mostrar foto de perfil como miniatura",
         "option_media": "Mostrar prévia de mídia",
@@ -2481,7 +2485,7 @@
         "effect_placeholder": "Escolha um efeito",
         "colors_label": "Cores",
         "color1_label": "Cor 1",
-        "color1_description": "Formato hexadecimal, por exemplo #5865F2",
+        "color1_description": "Cor do nome. Deixe vazio para nenhuma.",
         "color2_label": "Cor 2",
         "color2_description": "Apenas para o degradê (cor da direita)",
         "none": "Nenhum",
@@ -3008,7 +3012,9 @@
         "description": "Escolha uma categoria, indique o canal ou os canais que devem recebê-la e desmarque os eventos que não lhe interessam. Tudo vem ativado por padrão.",
         "summary": {
           "empty": "Nenhuma categoria configurada por enquanto.",
-          "events": "{enabled}/{total} eventos registrados"
+          "events": "{enabled}/{total} eventos registrados",
+          "label": "Categorias ativas ({count})",
+          "description": "Canal e eventos registrados em cada categoria"
         },
         "categories": {
           "placeholder": "Configurar uma categoria…",
@@ -3571,7 +3577,7 @@
         "description_label": "Descrição",
         "description_hint": "O texto exibido acima dos botões",
         "color_label": "Cor de destaque",
-        "color_hint": "Hexadecimal, por exemplo #5865F2",
+        "color_hint": "Cor de destaque da mensagem do painel",
         "placeholder_label": "Texto do menu suspenso",
         "placeholder_hint": "Usado apenas quando o painel aparece como menu suspenso",
         "subtitle": "Painel de tickets",
@@ -4925,7 +4931,6 @@
         "dashboard": "Mostrar no painel",
         "website": "Mostrar no site",
         "saved": "Banner Salvo",
-        "bad_color": "Cor inválida {color}. Use #RRGGBB.",
         "notfound_title": "Banner Não Encontrado",
         "notfound": "Nenhum banner com o id {id}.",
         "list_title": "Banners",

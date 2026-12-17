@@ -378,7 +378,7 @@ class BumpReminderConfigView(BaseView):
         add_btn.callback = self.on_add
         button_row.add_item(add_btn)
         if self.module_state is not None:
-            button_row.add_item(module_manage_button(_MODULE_ID, self.locale))
+            button_row.add_item(module_manage_button(_MODULE_ID, self.locale, state=self.module_state))
         # One-module app: no home screen holds the server settings, so the
         # language is reached from here.
         if standalone_module():

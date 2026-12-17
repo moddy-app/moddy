@@ -28,10 +28,12 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from moddy.ui import Collapsible, CollapsibleItem
+from moddy.ui import ColorPicker
+
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from modules.configs._common import (
-    quote,
     check_guild_perms, ack, show, say, crumb, crumb_segment, state_accent, config_state,
     module_manage_button, open_main_config,
 )
@@ -73,16 +75,6 @@ _CID_MANAGE_BACK = "moddy:welcomedm:manage:back"
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
-def _parse_hex_color(value: Optional[str]) -> Optional[int]:
-    """Parse ``#RRGGBB`` / ``RRGGBB`` into an int, or ``None`` if invalid/empty."""
-    if not value:
-        return None
-    s = value.strip().lstrip("#")
-    if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
-        return int(s, 16)
-    return None
-
-
 def _color_to_hex(value: int) -> str:
     return f"#{value:06X}"
 
@@ -165,13 +157,11 @@ class WelcomeDmMessageModal(BaseModal):
         # 2. Placeholder cheat-sheet (static text).
         self.add_item(ui.TextDisplay(_placeholder_help(locale)))
 
-        # 3. Accent colour (hex).
-        self.color_input = ui.TextInput(
-            style=discord.TextStyle.short,
-            default=_color_to_hex(current_color if current_color is not None else DEFAULT_ACCENT_COLOR),
-            min_length=0,
-            max_length=7,
+        # 3. Accent colour: a Color Picker, optional (cleared = default accent).
+        self.color_input = ColorPicker(
+            custom_id="moddy:welcomedm:customize:color",
             required=False,
+            default=current_color if current_color is not None else DEFAULT_ACCENT_COLOR,
         )
         self.add_item(ui.Label(
             text=t('modules.welcome_dm.customize.color_label', locale=locale),
@@ -183,7 +173,7 @@ class WelcomeDmMessageModal(BaseModal):
         await self.callback_func(
             interaction,
             self.message_input.value.strip(),
-            _parse_hex_color(self.color_input.value),
+            self.color_input.value.value if self.color_input.value is not None else None,
         )
 
 
@@ -239,8 +229,17 @@ class WelcomeDmConfigView(BaseView):
             container.add_item(ui.TextDisplay(
                 f"-# {t('modules.welcome_dm.config.list.count', locale=self.locale, count=len(self.messages), max=MAX_WELCOME_DMS)}"
             ))
-            for index, entry in enumerate(self.messages, start=1):
-                container.add_item(ui.TextDisplay(quote(self._render_entry(index, entry))))
+            # One collapsed item per DM (numbered label, colour and paused
+            # state as description): the preview only shows on demand.
+            container.add_item(Collapsible(*(
+                CollapsibleItem(
+                    ui.TextDisplay(self._render_entry(index, entry)),
+                    label=self._entry_label(index)[:100],
+                    description=self._entry_description(entry)[:100],
+                    expanded=len(self.messages) == 1,
+                )
+                for index, entry in enumerate(self.messages[:MAX_WELCOME_DMS], start=1)
+            )))
 
             manage_row = ui.ActionRow()
             options = [
@@ -295,13 +294,19 @@ class WelcomeDmConfigView(BaseView):
         add_btn.callback = self.on_add
         button_row.add_item(add_btn)
         if self.module_state is not None:
-            button_row.add_item(module_manage_button(_MODULE_ID, self.locale))
+            button_row.add_item(module_manage_button(_MODULE_ID, self.locale, state=self.module_state))
         self.add_item(button_row)
 
     def _entry_label(self, index: int) -> str:
         """A DM entry has no channel — number them in configuration order."""
         return t('modules.welcome_dm.config.list.entry_label',
                  locale=self.locale, index=index)
+
+    def _entry_description(self, entry: Dict[str, Any]) -> str:
+        parts = [_color_to_hex(entry_accent_color(entry))]
+        if not entry.get('enabled', True):
+            parts.append(t('modules.welcome_dm.config.list.paused', locale=self.locale))
+        return " · ".join(parts)
 
     def _entry_preview(self, entry: Dict[str, Any]) -> str:
         """First line of the message, flattened for a select description."""

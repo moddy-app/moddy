@@ -50,26 +50,28 @@ def test_screen_starts_with_breadcrumb_and_has_accent(cls):
 
 
 _MANAGE = _common._CID_MANAGE_PREFIX
+_CID_MENU = _common._CID_MANAGE_MENU_PREFIX
 
 
 def _outside_ids(view):
-    return [getattr(i, "item", i).custom_id for c in view.children
-            if isinstance(c, ui.ActionRow) for i in c.children]
+    # walk_children reaches the actions of the "…" Manage menu too.
+    return [getattr(getattr(i, "item", i), "custom_id", None) for c in view.children
+            if isinstance(c, ui.ActionRow) for i in c.walk_children()]
 
 
 def test_manage_button_outside_container_and_hidden_while_changes_are_pending():
     view = AutoRoleConfigView(None, 1, 2, "en-US", {"member_roles": [5], "state": "paused"})
     inside = [getattr(c, "custom_id", None) for c in _container(view).walk_children()]
     assert not any(str(i).startswith(("moddy:config:", _MANAGE)) for i in inside)
-    assert f"{_MANAGE}:auto_role:open" in _outside_ids(view)
+    assert f"{_common._CID_MANAGE_MENU_PREFIX}:auto_role:active" in _outside_ids(view)
     view.has_changes = True
     view._build_view()
-    assert not any(str(i).startswith(_MANAGE) for i in _outside_ids(view))
+    assert not any(str(i).startswith((_MANAGE, _CID_MENU)) for i in _outside_ids(view))
 
 
 def test_manage_button_hidden_without_config():
     view = AutoRoleConfigView(None, 1, 2, "en-US", None)
-    assert not any(str(i).startswith(_MANAGE) for i in _outside_ids(view))
+    assert not any(str(i).startswith((_MANAGE, _CID_MENU)) for i in _outside_ids(view))
 
 
 # --- voice transcription: legacy `enabled` flag -> generic state ------------

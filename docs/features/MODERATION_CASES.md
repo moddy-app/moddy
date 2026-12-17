@@ -267,6 +267,14 @@ shows **no comments and no action buttons**: comments (`event_type = comment`)
 are private and only visible to guild moderators via `/cases`; internal
 Moddy-staff notes (`event_type = note`) are **never** shown in either command.
 
+**Detail layout (`/cases`)** — everyday actions stay buttons (Add sanction,
+Revoke, Close/Reopen, Comment); the rarer content actions live in a "…" Overflow
+Menu on the second row: **Edit reason**, **Evidence** (disabled while the case has
+none) and **Add evidence**. The menu actions have their own static ids
+(`moddy:cases:browser:menu_edit|menu_evidence|menu_evidence_add:<mode>`) and run
+the same callbacks (same guards) as the old buttons; the old button ids stay
+registered on the shell so detail screens sent before the change keep working.
+
 **Permissions** — `/cases` is guild-only, gated by Discord's
 `default_permissions(manage_messages=True)` plus a bot-side check: viewing /
 commenting / editing / closing needs **Manage Messages** (or Administrator).

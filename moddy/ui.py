@@ -16,6 +16,18 @@ Button = discord.ui.Button
 Modal = discord.ui.Modal
 Label = discord.ui.Label
 
+# Components discord.py 2.7.1 does not ship yet (Collapsible, Overflow Menu,
+# Color Picker) - see moddy/next_components.py and docs/guides/NEXT_COMPONENTS.md.
+from .next_components import (  # noqa: E402
+    Collapsible,
+    CollapsibleItem,
+    ColorPicker,
+    OverflowMenu,
+    OverflowMenuActionItem,
+    OverflowMenuActionItemStyle,
+    OverflowMenuGroup,
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Field:
@@ -50,11 +62,18 @@ def message(
 __all__ = (
     "ActionRow",
     "Button",
+    "Collapsible",
+    "CollapsibleItem",
+    "ColorPicker",
     "Container",
     "Field",
     "Label",
     "LayoutView",
     "Modal",
+    "OverflowMenu",
+    "OverflowMenuActionItem",
+    "OverflowMenuActionItemStyle",
+    "OverflowMenuGroup",
     "Separator",
     "TextDisplay",
     "message",

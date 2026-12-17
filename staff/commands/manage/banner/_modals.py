@@ -4,6 +4,7 @@ import re
 
 import discord
 from discord import ui
+from moddy.ui import ColorPicker
 
 from staff.framework import design
 from utils import emojis
@@ -26,6 +27,19 @@ def _visibility_group(locale: str, dash: bool, web: bool) -> ui.CheckboxGroup:
         ],
         min_values=0, max_values=2, required=False,
     )
+
+
+def _hex_to_int(value):
+    """Stored ``#RRGGBB`` -> int, ``None`` when absent or malformed."""
+    if not isinstance(value, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", value.strip()):
+        return None
+    return int(value.strip()[1:], 16)
+
+
+def _default_banner_color(prefill) -> int:
+    """Colour picker default: the stored colour (black included), else blurple."""
+    stored = _hex_to_int((prefill or {}).get("color"))
+    return 0x5865F2 if stored is None else stored
 
 
 async def _save(bot, banner_id, *, msg, btype, icon_svg, color, dash, web):
@@ -80,7 +94,8 @@ class CustomBannerModal(BaseModal):
                                           default=(prefill or {}).get("message", ""))
         self.icon_input = ui.TextInput(style=discord.TextStyle.paragraph, max_length=2000,
                                        default=(prefill or {}).get("icon_svg", "") or "")
-        self.color_input = ui.TextInput(max_length=7, default=(prefill or {}).get("color", "#5865F2") or "#5865F2")
+        self.color_input = ColorPicker(custom_id="moddy:staff:banner:color", required=True,
+                                       default=_default_banner_color(prefill))
         self.visibility = _visibility_group(locale, (prefill or {}).get("show_dashboard", True), (prefill or {}).get("show_website", True))
 
         self.add_item(ui.Label(text=t("staff.manage.banner.message", locale=locale)[:45], component=self.message_input))
@@ -89,13 +104,8 @@ class CustomBannerModal(BaseModal):
         self.add_item(ui.Label(text=_visibility_label(locale), component=self.visibility))
 
     async def on_submit(self, interaction: discord.Interaction):
-        color = self.color_input.value.strip()
-        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
-            await interaction.response.send_message(view=design.error(
-                t("staff.common.invalid_usage.title", locale=self.locale),
-                t("staff.manage.banner.bad_color", locale=self.locale, color=f"`{color}`"),
-            ), ephemeral=True)
-            return
+        # The picker is required, so a colour is always present; stored as "#RRGGBB".
+        color = f"#{self.color_input.value.value:06X}"
         vis = self.visibility.values
         row = await _save(self.bot, self.banner_id, msg=self.message_input.value.strip(),
                           btype=None, icon_svg=self.icon_input.value.strip(), color=color,

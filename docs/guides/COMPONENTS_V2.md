@@ -1,4 +1,9 @@
 
+
+> **Nouveaux composants** (Collapsible, menu « … » Overflow Menu, Color Picker
+> dans les modals) : discord.py 2.7.1 ne les a pas encore, Moddy les fournit
+> dans `moddy.ui`. Règles, limites et exemples :
+> [NEXT_COMPONENTS.md](NEXT_COMPONENTS.md).
 # 📌 **Documentation : Components V2 dans discord.py (2025+)**
 
 Les **Components V2** sont une nouvelle manière de construire des interfaces interactives dans Discord, directement **structurées en “containers”**.

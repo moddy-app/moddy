@@ -31,6 +31,8 @@ moddy/
 ├── config.py                  # Configuration from Railway env vars
 ├── database.py                # Database backward-compat shim
 ├── moddy/                      # Internal discord.py-compatible framework
+│   └── next_components.py      #   Collapsible, "…" Overflow Menu, Color Picker (not in discord.py 2.7.1 yet;
+│                               #   patches discord.py, exported by moddy.ui) — docs/guides/NEXT_COMPONENTS.md
 │
 ├── cogs/                      # Discord slash commands and event handlers
 │   ├── error_handler.py       #   Centralized error handler (38KB)
@@ -520,6 +522,10 @@ moddy/
 - **ALWAYS** use `ui.Container()` + `ui.TextDisplay()` — **NEVER** use `discord.Embed()`
 - Use `ui.LayoutView` or `BaseView` (which extends it)
 - See → [docs/guides/COMPONENTS_V2.md](docs/guides/COMPONENTS_V2.md)
+- **New components** come from `moddy.ui` (`Collapsible`, `OverflowMenu`, `ColorPicker`):
+  a colour asked in a modal is a `ColorPicker`, never a hex `TextInput`; secondary
+  actions go in a "…" menu (each action persistent, like a button); long read-only
+  summaries fold in a `Collapsible`. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
 
 ### 2. BaseView / BaseModal Required
 - **ALL** Views must inherit from `BaseView`
@@ -782,6 +788,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ERROR_HANDLING.md](docs/guides/ERROR_HANDLING.md) | Any code with Views, Modals, or error handling |
 | [docs/guides/ICON_THEME.md](docs/guides/ICON_THEME.md) | **Icon theme** — light-theme users get the black `_dark` icons; how the send-time swap works, adding an icon, discord.py upgrade guard |
 | [docs/guides/MODALS_V2.md](docs/guides/MODALS_V2.md) | Any code that builds a Modal (Label / TextDisplay / Select in modals) |
+| [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md) | **New components** — Collapsible, "…" Overflow Menu (module Manage menu), Color Picker in modals: usage, limits, persistence, the discord.py patch layer and its removal with 2.8 |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
 | [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules (incl. `available_in`, `CONFIG_SCHEMA`, features as actions) |
 | [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/com send`, `/mod notif` |

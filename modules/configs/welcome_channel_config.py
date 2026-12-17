@@ -27,10 +27,12 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from moddy.ui import Collapsible, CollapsibleItem
+from moddy.ui import ColorPicker
+
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from modules.configs._common import (
-    quote,
     check_guild_perms, ack, channel_label, show, say, crumb, crumb_segment, state_accent, config_state,
     module_manage_button, open_main_config,
 )
@@ -80,16 +82,6 @@ _CID_MANAGE_BACK = "moddy:welcomechan:manage:back"
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
-def _parse_hex_color(value: Optional[str]) -> Optional[int]:
-    """Parse ``#RRGGBB`` / ``RRGGBB`` into an int, or ``None`` if invalid/empty."""
-    if not value:
-        return None
-    s = value.strip().lstrip("#")
-    if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
-        return int(s, 16)
-    return None
-
-
 def _color_to_hex(value: int) -> str:
     return f"#{value:06X}"
 
@@ -172,13 +164,11 @@ class WelcomeMessageModal(BaseModal):
         # 2. Placeholder cheat-sheet (static text).
         self.add_item(ui.TextDisplay(_placeholder_help(locale)))
 
-        # 3. Accent colour (hex).
-        self.color_input = ui.TextInput(
-            style=discord.TextStyle.short,
-            default=_color_to_hex(current_color if current_color is not None else DEFAULT_ACCENT_COLOR),
-            min_length=0,
-            max_length=7,
+        # 3. Accent colour: a Color Picker, optional (cleared = default accent).
+        self.color_input = ColorPicker(
+            custom_id="moddy:welcomechannel:customize:color",
             required=False,
+            default=current_color if current_color is not None else DEFAULT_ACCENT_COLOR,
         )
         self.add_item(ui.Label(
             text=t('modules.welcome_channel.customize.color_label', locale=locale),
@@ -190,7 +180,7 @@ class WelcomeMessageModal(BaseModal):
         await self.callback_func(
             interaction,
             self.message_input.value.strip(),
-            _parse_hex_color(self.color_input.value),
+            self.color_input.value.value if self.color_input.value is not None else None,
         )
 
 
@@ -246,8 +236,17 @@ class WelcomeChannelConfigView(BaseView):
             container.add_item(ui.TextDisplay(
                 f"-# {t('modules.welcome_channel.config.list.count', locale=self.locale, count=len(self.messages), max=MAX_WELCOME_MESSAGES)}"
             ))
-            for entry in self.messages:
-                container.add_item(ui.TextDisplay(quote(self._render_entry(entry))))
+            # One collapsed item per message (channel as label, colour and
+            # paused state as description): the preview only shows on demand.
+            container.add_item(Collapsible(*(
+                CollapsibleItem(
+                    ui.TextDisplay(self._render_entry(entry)),
+                    label=self._entry_label(entry)[:100],
+                    description=self._entry_description(entry)[:100],
+                    expanded=len(self.messages) == 1,
+                )
+                for entry in self.messages[:MAX_WELCOME_MESSAGES]
+            )))
 
             manage_row = ui.ActionRow()
             options = [
@@ -302,11 +301,17 @@ class WelcomeChannelConfigView(BaseView):
         add_btn.callback = self.on_add
         button_row.add_item(add_btn)
         if self.module_state is not None:
-            button_row.add_item(module_manage_button(_MODULE_ID, self.locale))
+            button_row.add_item(module_manage_button(_MODULE_ID, self.locale, state=self.module_state))
         self.add_item(button_row)
 
     def _entry_label(self, entry: Dict[str, Any]) -> str:
         return channel_label(self.bot, entry.get('channel_id'))
+
+    def _entry_description(self, entry: Dict[str, Any]) -> str:
+        parts = [_color_to_hex(entry_accent_color(entry))]
+        if not entry.get('enabled', True):
+            parts.append(t('modules.welcome_channel.config.list.paused', locale=self.locale))
+        return " · ".join(parts)
 
     def _entry_preview(self, entry: Dict[str, Any]) -> str:
         """First line of the message, flattened for a select description."""

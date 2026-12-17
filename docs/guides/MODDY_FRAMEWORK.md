@@ -30,13 +30,21 @@ They are safe to adopt without changing lifecycle or command-tree behaviour.
 `TextDisplay`, and related classes) plus `ui.message()` for small structured
 messages. All visible text remains the caller's i18n responsibility.
 
+`ui` also exposes the components discord.py 2.7.1 does not ship yet:
+`Collapsible` / `CollapsibleItem`, `OverflowMenu` / `OverflowMenuGroup` /
+`OverflowMenuActionItem` / `OverflowMenuActionItemStyle`, and `ColorPicker`
+(`moddy/next_components.py`, guide: [NEXT_COMPONENTS.md](NEXT_COMPONENTS.md)).
+
 `InteractionResponse` makes it safe to send a first response or follow-up
 without duplicating `interaction.response.is_done()` checks.
 
 ## Compatibility and migration
 
-The framework never patches discord.py objects and does not synchronise
-commands itself. `ModdyBot` remains responsible for the project's established
+The framework does not synchronise commands itself, and patches discord.py in
+one place only: `moddy/next_components.py` teaches it the component types it
+does not ship yet (the patch points are listed and tested, see
+[NEXT_COMPONENTS.md](NEXT_COMPONENTS.md)); that module goes away with
+discord.py 2.8. `ModdyBot` remains responsible for the project's established
 global/guild sync policy.
 
 Migrate code incrementally:

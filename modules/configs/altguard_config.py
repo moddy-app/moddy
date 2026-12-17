@@ -267,7 +267,7 @@ class AltGuardConfigView(BaseView):
             button_row.add_item(cancel_btn)
 
         if not self.has_changes and self.has_existing_config and not self.force_paused:
-            button_row.add_item(module_manage_button(MODULE_ID, self.locale))
+            button_row.add_item(module_manage_button(MODULE_ID, self.locale, state=config_state(self.current_config)))
         # One-module app: no home screen holds the server settings (the
         # language the panel speaks), so they are reached from here.
         if standalone and not self.has_changes and not is_shell:

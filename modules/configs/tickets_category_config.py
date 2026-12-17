@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
+
 from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, crumb_segment, load_before_modal, say, show
 from modules.configs.tickets_config import (
@@ -83,6 +85,9 @@ logger = logging.getLogger('moddy.modules.tickets_category_config')
 _ENTRY_ID = r"[a-z0-9_]+"
 
 _CAT_BUTTON_ACTIONS = "back|identity|messages|options|perms|toggle|delete|delconfirm"
+# The "..." menu of the category screen: each action runs the matching
+# TicketCategoryButton handler (same auth, same logic).
+_CAT_MENU_ACTIONS = "options|toggle|delete"
 _PERM_BUTTON_ACTIONS = "back|clear"
 _ROLE_SCOPES = "allowed|denied"
 
@@ -629,6 +634,37 @@ class TicketCategoryButton(
         await render_panel(interaction, self.panel_id)
 
 
+class TicketCategoryMenuAction(
+    ui.DynamicItem[OverflowMenuActionItem],
+    template=(rf"moddy:tickets:catmenu:(?P<action>{_CAT_MENU_ACTIONS}):"
+              rf"(?P<panel_id>{_ENTRY_ID}):(?P<category_id>{_ENTRY_ID})"),
+):
+    """An action of the category editor's "..." menu (options, pause / resume,
+    delete). Auth: Manage Server, re-checked by the shared handler."""
+
+    def __init__(self, action: str, panel_id: str, category_id: str, *, label: str = "—",
+                 emoji: Optional[str] = None, danger: bool = False):
+        super().__init__(OverflowMenuActionItem(
+            label=label[:80],
+            style=OverflowMenuActionItemStyle.danger if danger
+            else OverflowMenuActionItemStyle.default,
+            emoji=discord.PartialEmoji.from_str(emoji) if emoji else None,
+            custom_id=f"moddy:tickets:catmenu:{action}:{panel_id}:{category_id}",
+        ))
+        self.action = action
+        self.panel_id = panel_id
+        self.category_id = category_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match['action'], match['panel_id'], match['category_id'])
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await TicketCategoryButton(
+            self.action, self.panel_id, self.category_id).callback(interaction)
+
+
 class TicketCategoryDestination(
     ui.DynamicItem[ui.ChannelSelect],
     template=(rf"moddy:tickets:catdest:(?P<panel_id>{_ENTRY_ID}):"
@@ -863,23 +899,22 @@ class TicketCategoryConfigView(BaseView):
             'messages', panel_id, category_id,
             label=t('modules.tickets.category.messages', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=MESSAGE))
-        row.add_item(TicketCategoryButton(
-            'options', panel_id, category_id,
-            label=t('modules.tickets.category.options', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=SETTINGS))
+        row.add_item(OverflowMenu(OverflowMenuGroup(
+            TicketCategoryMenuAction(
+                'options', panel_id, category_id,
+                label=t('modules.tickets.category.options', locale=self.locale),
+                emoji=SETTINGS),
+            TicketCategoryMenuAction(
+                'toggle', panel_id, category_id,
+                label=t('modules.tickets.category.pause' if enabled
+                        else 'modules.tickets.category.resume', locale=self.locale),
+                emoji=PAUSE if enabled else PLAY),
+            TicketCategoryMenuAction(
+                'delete', panel_id, category_id,
+                label=t('modules.tickets.category.delete', locale=self.locale),
+                emoji=DELETE, danger=True),
+        )))
         self.add_item(row)
-
-        row2 = ui.ActionRow()
-        row2.add_item(TicketCategoryButton(
-            'toggle', panel_id, category_id,
-            label=t('modules.tickets.category.pause' if enabled
-                    else 'modules.tickets.category.resume', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=PAUSE if enabled else PLAY))
-        row2.add_item(TicketCategoryButton(
-            'delete', panel_id, category_id,
-            label=t('modules.tickets.category.delete', locale=self.locale),
-            style=discord.ButtonStyle.danger, emoji=DELETE))
-        self.add_item(row2)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await check_guild_perms(interaction)
@@ -1173,10 +1208,12 @@ class TicketsConfigPersistence(BaseView):
     @classmethod
     def register_persistent(cls, bot) -> None:
         from modules.configs.tickets_panel_config import (
-            TicketPanelButton, TicketPanelChannelSelect, TicketPanelSelect,
+            TicketPanelButton, TicketPanelChannelSelect, TicketPanelMenuAction,
+            TicketPanelSelect,
         )
         bot.add_dynamic_items(
             TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect,
             TicketCategoryButton, TicketCategoryDestination, TicketCategoryRoles,
+            TicketCategoryMenuAction, TicketPanelMenuAction,
             TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
         )

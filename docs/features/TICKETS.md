@@ -1028,6 +1028,18 @@ three different reasons:
 | The public panel's buttons / dropdown | **`DynamicItem`** (`TicketOpenButton`, `TicketOpenSelect`), registered by `TicketsPersistence` | They carry the panel and category ids. |
 | `/config` panel, category and permission screens | **`DynamicItem`**, registered by `TicketsConfigPersistence`; the wrapper views are deliberately *not* registered | They are scoped to an entity (a panel, a category, a role) that a static custom_id cannot carry — same as `LogsCategoryView`. |
 
+**The "…" menus.** The panel screen and the category screen keep their everyday
+actions as buttons (Back, Edit / Identity, Permissions, Messages, Add category)
+and put the occasional ones in an Overflow Menu on the same row: Repost, Pause /
+Resume and Delete for a panel (`TicketPanelMenuAction`,
+`moddy:tickets:pnlmenu:<repost|toggle|delete>:<panel>`); Options, Pause / Resume
+and Delete for a category (`TicketCategoryMenuAction`,
+`moddy:tickets:catmenu:<options|toggle|delete>:<panel>:<category>`). A menu
+action builds the matching `TicketPanelButton` / `TicketCategoryButton` and runs
+its callback, so the Manage Server check and the logic are the button's; Delete
+still only opens the confirmation. The old `pnlbtn` / `catbtn` ids for those
+actions stay valid.
+
 The `/config` **root** (`TicketsConfigView`) is a normal registered view:
 `interaction.guild_id` plus a Manage Server check is the whole auth context it
 needs.

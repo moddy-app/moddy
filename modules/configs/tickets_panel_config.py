@@ -26,6 +26,8 @@ from typing import Any, Dict, Optional
 import discord
 from discord import ui
 
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
+
 from cogs.error_handler import BaseView
 from modules.configs._common import (
     ack, check_guild_perms, crumb, load_before_modal, quote, show,
@@ -63,6 +65,9 @@ _ENTRY_ID = r"[a-z0-9_]+"
 # two DynamicItem classes can ever cross-match (see docs/guides/PERSISTENT_VIEWS.md).
 _BUTTON_ACTIONS = "back|edit|addcat|repost|toggle|delete|delconfirm"
 _SELECT_ACTIONS = "style|category"
+# The "..." menu of the panel screen carries the occasional actions; each one
+# runs the matching TicketPanelButton handler (same auth, same logic).
+_MENU_ACTIONS = "repost|toggle|delete"
 
 
 def _guarded(callback):
@@ -194,6 +199,38 @@ class TicketPanelButton(
             await report_save_error(interaction, error)
             return
         await render_root(interaction)
+
+
+class TicketPanelMenuAction(
+    ui.DynamicItem[OverflowMenuActionItem],
+    template=rf"moddy:tickets:pnlmenu:(?P<action>{_MENU_ACTIONS}):(?P<panel_id>{_ENTRY_ID})",
+):
+    """An action of the panel editor's "..." menu (repost, pause / resume, delete).
+
+    Auth: Manage Server, re-checked by the shared handler on every click. The
+    panel comes from the custom_id, everything else from the interaction.
+    """
+
+    def __init__(self, action: str, panel_id: str, *, label: str = "—",
+                 emoji: Optional[str] = None, danger: bool = False, disabled: bool = False):
+        super().__init__(OverflowMenuActionItem(
+            label=label[:80], disabled=disabled,
+            style=OverflowMenuActionItemStyle.danger if danger
+            else OverflowMenuActionItemStyle.default,
+            emoji=discord.PartialEmoji.from_str(emoji) if emoji else None,
+            custom_id=f"moddy:tickets:pnlmenu:{action}:{panel_id}",
+        ))
+        self.action = action
+        self.panel_id = panel_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match['action'], match['panel_id'])
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        # Same code path as the button this action replaces.
+        await TicketPanelButton(self.action, self.panel_id).callback(interaction)
 
 
 class TicketPanelSelect(
@@ -487,24 +524,24 @@ class TicketPanelConfigView(BaseView):
             label=t('modules.tickets.panel.add_category', locale=self.locale),
             style=discord.ButtonStyle.success, emoji=ADD,
             disabled=len(self.panel.get('categories', [])) >= cap))
-        self.add_item(row)
 
-        row2 = ui.ActionRow()
-        row2.add_item(TicketPanelButton(
-            'repost', panel_id,
-            label=t('modules.tickets.panel.repost', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=SYNC,
-            disabled=not (enabled and self.panel.get('channel_id'))))
-        row2.add_item(TicketPanelButton(
-            'toggle', panel_id,
-            label=t('modules.tickets.panel.pause' if enabled
-                    else 'modules.tickets.panel.resume', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=PAUSE if enabled else PLAY))
-        row2.add_item(TicketPanelButton(
-            'delete', panel_id,
-            label=t('modules.tickets.panel.delete', locale=self.locale),
-            style=discord.ButtonStyle.danger, emoji=DELETE))
-        self.add_item(row2)
+        # Occasional actions live in the "..." menu, next to the primary ones.
+        row.add_item(OverflowMenu(OverflowMenuGroup(
+            TicketPanelMenuAction(
+                'repost', panel_id,
+                label=t('modules.tickets.panel.repost', locale=self.locale),
+                emoji=SYNC, disabled=not (enabled and self.panel.get('channel_id'))),
+            TicketPanelMenuAction(
+                'toggle', panel_id,
+                label=t('modules.tickets.panel.pause' if enabled
+                        else 'modules.tickets.panel.resume', locale=self.locale),
+                emoji=PAUSE if enabled else PLAY),
+            TicketPanelMenuAction(
+                'delete', panel_id,
+                label=t('modules.tickets.panel.delete', locale=self.locale),
+                emoji=DELETE, danger=True),
+        )))
+        self.add_item(row)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await check_guild_perms(interaction)

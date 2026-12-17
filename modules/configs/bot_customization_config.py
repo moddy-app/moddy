@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 
 import discord
 from discord import ui
+from moddy.ui import ColorPicker
 
 from cogs.error_handler import BaseModal, BaseView
 from modules.bot_customization import (
@@ -41,7 +42,6 @@ from modules.bot_customization import (
     CustomizationError,
     color_to_hex,
     has_identity_access,
-    parse_hex_color,
     style_is_empty,
 )
 from modules.configs._common import (
@@ -208,10 +208,9 @@ class NameStyleModal(BaseModal):
         ))
 
         colors: List[int] = list(style.get("colors") or [])
-        self.color1_input = ui.TextInput(
-            style=discord.TextStyle.short,
-            default=color_to_hex(colors[0]) if len(colors) > 0 else "",
-            max_length=7,
+        self.color1_input = ColorPicker(
+            custom_id="moddy:botcustom:style:color1",
+            default=colors[0] if len(colors) > 0 else None,
             required=False,
         )
         self.add_item(ui.Label(
@@ -220,10 +219,9 @@ class NameStyleModal(BaseModal):
             component=self.color1_input,
         ))
 
-        self.color2_input = ui.TextInput(
-            style=discord.TextStyle.short,
-            default=color_to_hex(colors[1]) if len(colors) > 1 else "",
-            max_length=7,
+        self.color2_input = ColorPicker(
+            custom_id="moddy:botcustom:style:color2",
+            default=colors[1] if len(colors) > 1 else None,
             required=False,
         )
         self.add_item(ui.Label(
@@ -242,8 +240,8 @@ class NameStyleModal(BaseModal):
             interaction,
             font_id=None if font_raw == NONE_VALUE else int(font_raw),
             effect_id=None if effect_raw == NONE_VALUE else int(effect_raw),
-            color1=self.color1_input.value,
-            color2=self.color2_input.value,
+            color1=self.color1_input.value.value if self.color1_input.value else None,
+            color2=self.color2_input.value.value if self.color2_input.value else None,
         )
 
 
@@ -317,7 +315,7 @@ async def _submit_identity(interaction: discord.Interaction, *, nickname: str,
 
 
 async def _submit_style(interaction: discord.Interaction, *, font_id: Optional[int],
-                        effect_id: Optional[int], color1: str, color2: str):
+                        effect_id: Optional[int], color1: Optional[int], color2: Optional[int]):
     if not await check_guild_perms(interaction):
         return
 
@@ -326,8 +324,7 @@ async def _submit_style(interaction: discord.Interaction, *, font_id: Optional[i
     await ack(interaction)
 
     try:
-        colors = [c for c in (parse_hex_color(color1), parse_hex_color(color2))
-                  if c is not None]
+        colors = [c for c in (color1, color2) if c is not None]
         module = await _get_module(bot, interaction.guild_id)
         await module.apply_customization(
             style={"font_id": font_id, "effect_id": effect_id, "colors": colors},
@@ -596,7 +593,7 @@ class BotCustomizationConfigView(BaseView):
             delete_btn.callback = self.on_reset_all
             row.add_item(delete_btn)
         if self.state is not None:
-            row.add_item(module_manage_button(MODULE_ID, self.locale))
+            row.add_item(module_manage_button(MODULE_ID, self.locale, state=self.state))
 
         self.add_item(row)
 

@@ -293,14 +293,17 @@ container.add_item(ui.TextDisplay("<:warning:...> **Security Warning**"))
 - **Accent colour follows the module state**: active = primary, paused =
   neutral gray, simulation = warning yellow (`_common.state_accent`). Success
   green is only for "saved" confirmations.
-- **Manage button, not a state row**: the module state is not shown inside the
-  home container. A small secondary **Manage** button (`module_manage_button()`)
-  sits in the bottom button row, outside the container, once the module has a
-  saved config. It opens the shared Manage panel: the state line
-  (`**State** <icon> Active` + a `-#` explanation), a select whose options each
-  explain a state in one line (clearer than Pause / Resume buttons), and the
-  red "Delete configuration" with an in-place confirmation. A module home never
-  carries its own delete button.
+- **Manage "…" menu, not a state row**: the module state is not shown inside the
+  home container. A "…" Overflow Menu (`module_manage_button(module_id, locale,
+  state=state)`, see [NEXT_COMPONENTS.md](NEXT_COMPONENTS.md)) sits in the
+  bottom button row, outside the container, once the module has a saved config.
+  Its "Module state" group switches Active / Simulation / Paused in one click
+  (the current state greyed out), and the red "Delete configuration" opens the
+  in-place confirmation. A module home never carries its own delete button.
+- **Collapsible and "…" menus elsewhere**: fold long read-only summaries
+  (category overviews, lists of items) in a `Collapsible` so the controls stay
+  visible; put secondary per-item actions (rename, delete, pause…) in a "…"
+  menu rather than a row of buttons. Never fold the controls themselves.
 - **Breadcrumb**: every /config sub-view (not the main screen) starts with
   `breadcrumb(locale, MODULE_NAME, *segments)` -> `-# Config › Automod › Sanctions › Doxxing`,
   as the FIRST item of the container, above the `###` title. Small text above

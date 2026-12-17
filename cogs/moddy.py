@@ -7,6 +7,8 @@ import discord
 from config import COLORS
 from utils.incognito import resolve_default_incognito
 from discord import app_commands, ui
+
+from moddy.ui import Collapsible, CollapsibleItem
 from discord.ext import commands
 from typing import Optional
 from datetime import datetime
@@ -212,34 +214,37 @@ class ModdyMainView(BaseView):
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        # Bot Information section — only when we have a live bot reference.
-        # In shell mode (bot is None, used for persistent registration) we
-        # skip this since it requires runtime state.
+        # Bot information + links: secondary details, one collapsed item each
+        # (the links open by default, they are what most people come for).
+        # Bot information needs live runtime state: skipped in shell mode (bot
+        # is None, used for persistent registration).
+        items = []
         if self.bot is not None:
             version = self.bot.version or "Unknown"
             server_count = len(self.bot.guilds)
             user_count = len(self.bot.users)
-
-            container.add_item(ui.TextDisplay(
-                f"**{t('commands.moddy.bot_info.title', locale=self.locale)}**\n"
-                f"> **{t('commands.moddy.bot_info.version', locale=self.locale)}:** `{version}`\n"
-                f"> **{t('commands.moddy.bot_info.servers', locale=self.locale)}:** `{server_count:,}`\n"
-                f"> **{t('commands.moddy.bot_info.users', locale=self.locale)}:** `{user_count:,}`"
+            items.append(CollapsibleItem(
+                ui.TextDisplay(
+                    f"> **{t('commands.moddy.bot_info.version', locale=self.locale)}:** `{version}`\n"
+                    f"> **{t('commands.moddy.bot_info.servers', locale=self.locale)}:** `{server_count:,}`\n"
+                    f"> **{t('commands.moddy.bot_info.users', locale=self.locale)}:** `{user_count:,}`"
+                ),
+                label=t('commands.moddy.bot_info.title', locale=self.locale),
             ))
-
-            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-
-        # Links section
-        container.add_item(ui.TextDisplay(
-            f"**{t('commands.moddy.links.title', locale=self.locale)}**\n"
-            f"> [Website](https://moddy.app/)\n"
-            f"> [Support](https://moddy.app/support/)\n"
-            f"> [Documentation](https://docs.moddy.app/)\n"
-            f"> [Moddy Max](https://moddy.app/max/)\n"
-            f"> [Service Status](https://moddy.app/status/)\n"
-            f"> [Github](https://moddy.app/redirect?url=https://github.com/juthing/MODDY)\n"
-            f"> [Legal Notices](https://moddy.app/)"
+        items.append(CollapsibleItem(
+            ui.TextDisplay(
+                f"> [Website](https://moddy.app/)\n"
+                f"> [Support](https://moddy.app/support/)\n"
+                f"> [Documentation](https://docs.moddy.app/)\n"
+                f"> [Moddy Max](https://moddy.app/max/)\n"
+                f"> [Service Status](https://moddy.app/status/)\n"
+                f"> [Github](https://moddy.app/redirect?url=https://github.com/juthing/MODDY)\n"
+                f"> [Legal Notices](https://moddy.app/)"
+            ),
+            label=t('commands.moddy.links.title', locale=self.locale),
+            expanded=True,
         ))
+        container.add_item(Collapsible(*items))
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 

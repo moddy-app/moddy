@@ -500,7 +500,7 @@ class TestScreens:
         for cls in _SHELLS:
             shell = cls()
             assert shell.timeout is None and shell.is_persistent() and cls.__persistent__
-        assert {"moddy:automod:cfg:home:level", "moddy:config:manage:automod_ai:open"} <= set(
+        assert {"moddy:automod:cfg:home:level", "moddy:config:managemenu:automod_ai:paused"} <= set(
             cids(home.AutomodAIConfigView()))
         for screen in ("sanctions", "mon", "exm", "adv"):
             ids = cids({"sanctions": sanc.AutomodSanctionsView, "mon": adv.AutomodMonitoringView,
@@ -518,7 +518,7 @@ class TestScreens:
             ids = cids(cls())
             assert len(ids) == len(set(ids)), cls.__name__
             for cid in ids:
-                if cid.startswith("moddy:config:manage:"):  # the shared Manage panel
+                if cid.startswith("moddy:config:manage"):  # the shared Manage panel / "…" menu
                     continue
                 assert pattern.match(cid) and len(cid) <= 100, cid
                 assert cid not in seen, (cid, cls.__name__)
@@ -538,11 +538,12 @@ class TestScreens:
         assert nav and nav[0].custom_id == "moddy:automod:cfg:home:nav"
         inside = {getattr(c, "custom_id", None) for c in top[0].walk_children()}
         assert "moddy:automod:cfg:home:nav" not in inside
-        # State and deletion moved to the shared Manage panel: one small
-        # button outside the container, nothing state-related inside it.
-        manage = [c for c in top[2].children
-                  if getattr(c, "custom_id", "") == "moddy:config:manage:automod_ai:open"]
-        assert manage and manage[0].item.style == discord.ButtonStyle.secondary
+        # State and deletion live in the shared "…" Manage menu outside the
+        # container, nothing state-related inside it.
+        from moddy.ui import OverflowMenu
+        manage = [c for c in top[2].children if isinstance(c, OverflowMenu)]
+        assert manage and "moddy:config:managemenu:automod_ai:active" in {
+            a.item.custom_id for a in manage[0].children}
         assert not any(i and i.startswith("moddy:config:") for i in inside)
         assert not any(i and i.endswith(("home:delete", "adv:delete", "home:toggle", "adv:dryrun"))
                        for i in cids(view))

@@ -250,8 +250,8 @@ See [TECHNICAL_LOGS.md](../infra/TECHNICAL_LOGS.md).
   ceiling of 5 top-level components, so the attribution warning lives on the
   panel instead of in the modal. Leaving an upload empty keeps the current
   image — use *Reset* to remove it.
-- **Style modal** (everyone): font `Select`, effect `Select`, two colour
-  `TextInput`s. Colour 2 is only read by the gradient effect.
+- **Style modal** (everyone): font `Select`, effect `Select`, two optional colour
+  `ColorPicker`s (stored as ints). Colour 2 is only read by the gradient effect.
 - Non-premium servers see the identity section rendered but **locked**, with a
   link to the dashboard — the feature is discoverable rather than hidden.
 - Premium is re-checked on the button click **and** on the modal submit: a

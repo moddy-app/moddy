@@ -156,8 +156,8 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
 - **Constants to mirror** (`modules/welcome_channel.py`):
   `MAX_WELCOME_MESSAGES = 5`, `MAX_MESSAGE_LENGTH = 1500`,
   `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`.
-- **Colour format**: the UI shows `#RRGGBB`, the DB stores an `int`. Convert on
-  both sides (`int(hex[1:], 16)` / `f"#{value:06X}"`).
+- **Colour format**: the modal uses a Color Picker (`moddy.ui.ColorPicker`, optional: cleared
+  = `null` = default) and the DB stores an `int`; panels show `#RRGGBB` via `f"#{value:06X}"`.
 
 ---
 
@@ -171,6 +171,7 @@ Main panel ──► Add message ──► (channel + message customization) ─
           └──► Manage message ──► change channel / edit message / pause / remove
 ```
 
+- The list of messages is one **Collapsible**, one collapsed item per message (label = channel / number, description = colour + paused state, content = the preview); a single message starts expanded. The select and buttons stay outside.
 - Customization (text + accent colour + placeholder cheat-sheet) is a single
   **Modal V2** — see [MODALS_V2.md](../guides/MODALS_V2.md).
 - Actions apply immediately (no Save/Cancel batching): each write goes through

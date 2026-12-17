@@ -10,6 +10,11 @@ pip install -U discord.py
 
 Pas besoin de version git/dev pour cette fonctionnalité.
 
+> **Couleur** : un modal qui demande une couleur utilise le **Color Picker**
+> (`moddy.ui.ColorPicker`, type 28, dans un `ui.Label`), jamais un `TextInput`
+> où l'on tape un code hexadécimal. discord.py 2.7.1 ne l'a pas encore :
+> Moddy le fournit, voir [NEXT_COMPONENTS.md](NEXT_COMPONENTS.md) § 3.
+
 ---
 
 ## Principe général

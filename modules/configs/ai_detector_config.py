@@ -203,7 +203,7 @@ class AiDetectorConfigView(BaseView):
 
         # Always has a state (default-enabled), so Manage is always offered.
         if not self.has_changes:
-            row.add_item(module_manage_button(_MODULE_ID, self.locale))
+            row.add_item(module_manage_button(_MODULE_ID, self.locale, state=config_state(self.current_config)))
 
         self.add_item(row)
 

@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 import discord
 from utils.incognito import resolve_default_incognito
 from discord import app_commands, ui
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 from discord.ext import commands, tasks
 from discord.ui import LayoutView, Container, TextDisplay, Separator
 from discord import SeparatorSpacing
@@ -274,6 +275,10 @@ def format_datetime_for_user(dt: datetime, user_tz: ZoneInfo, locale: str = "en"
 
 _REM_ACTIONS = "add|edit|delete|history|back"
 _CID_REM_TEMPLATE = rf"moddy:rem:manage:(?P<action>{_REM_ACTIONS}):(?P<owner>\d{{1,20}})"
+
+# The "..." menu of the manage card: the rarer actions (history, delete), each
+# running the matching ReminderManageButton callback.
+_CID_REM_MENU_TEMPLATE = r"moddy:rem:menu:(?P<action>history|delete):(?P<owner>\d{1,20})"
 
 
 def _guarded(callback):
@@ -677,6 +682,38 @@ class ReminderManageButton(ui.DynamicItem[ui.Button], template=_CID_REM_TEMPLATE
         await interaction.edit_original_response(view=view)
 
 
+class ReminderMenuAction(ui.DynamicItem[OverflowMenuActionItem], template=_CID_REM_MENU_TEMPLATE):
+    """An action of the /reminders card's "..." menu (history, delete).
+
+    Auth: owner only, re-checked on every click by the shared button callback.
+    """
+
+    def __init__(self, action: str, owner_id: int, *, locale: str = "en-US",
+                 disabled: bool = False):
+        super().__init__(OverflowMenuActionItem(
+            label=t(ReminderManageButton._LABEL_KEY[action], locale=locale)[:80],
+            style=(OverflowMenuActionItemStyle.danger if action == "delete"
+                   else OverflowMenuActionItemStyle.default),
+            emoji=discord.PartialEmoji.from_str(ReminderManageButton._EMOJI[action]),
+            custom_id=f"moddy:rem:menu:{action}:{owner_id}",
+            disabled=disabled,
+        ))
+        self.action = action
+        self.owner_id = owner_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction,
+                             item: OverflowMenuActionItem, match: "re.Match"):
+        return cls(match["action"], int(match["owner"]),
+                   locale=i18n.get_user_locale(interaction))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await ReminderManageButton(
+            self.action, self.owner_id,
+            locale=i18n.get_user_locale(interaction)).callback(interaction)
+
+
 class RemindersManageView(BaseView):
     """/reminders manage card. Persistent: yes (via ReminderManageButton).
 
@@ -785,9 +822,11 @@ class RemindersManageView(BaseView):
             btn_row1.add_item(ReminderManageButton("add", self.user_id or 0, locale=self.locale))
             btn_row1.add_item(ReminderManageButton(
                 "edit", self.user_id or 0, locale=self.locale, disabled=not self.reminders))
-            btn_row1.add_item(ReminderManageButton(
-                "delete", self.user_id or 0, locale=self.locale, disabled=not self.reminders))
-            btn_row1.add_item(ReminderManageButton("history", self.user_id or 0, locale=self.locale))
+            btn_row1.add_item(OverflowMenu(OverflowMenuGroup(
+                ReminderMenuAction("history", self.user_id or 0, locale=self.locale),
+                ReminderMenuAction("delete", self.user_id or 0, locale=self.locale,
+                                   disabled=not self.reminders),
+            )))
             container.add_item(btn_row1)
 
         self.add_item(container)
@@ -796,7 +835,7 @@ class RemindersManageView(BaseView):
     def register_persistent(cls, bot) -> None:
         """Auth model: owner only — owner_id is encoded in each button's
         custom_id and compared to interaction.user.id on click."""
-        bot.add_dynamic_items(ReminderManageButton)
+        bot.add_dynamic_items(ReminderManageButton, ReminderMenuAction)
 
 
 MAX_SEND_ATTEMPTS = 5

@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
+from moddy.ui import ColorPicker
 
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
@@ -167,20 +168,6 @@ async def _edit(interaction: discord.Interaction, view: ui.LayoutView) -> None:
     await show(interaction, view)
 
 
-def parse_hex_color(value: Optional[str]) -> Optional[int]:
-    """``#RRGGBB`` / ``RRGGBB`` → int, ``None`` when empty or invalid."""
-    if not value:
-        return None
-    s = value.strip().lstrip("#")
-    if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
-        return int(s, 16)
-    return None
-
-
-def color_to_hex(value: Optional[int]) -> str:
-    return f"#{(value if value is not None else DEFAULT_ACCENT_COLOR):06X}"
-
-
 def premium_hint(locale: str, limits: Dict[str, Any]) -> Optional[str]:
     """The one line that tells a free server what premium would give it."""
     if limits.get('premium'):
@@ -240,10 +227,10 @@ class PanelAppearanceModal(BaseModal):
             component=self.description_input,
         ))
 
-        self.color_input = ui.TextInput(
-            style=discord.TextStyle.short, required=False,
-            min_length=0, max_length=7,
-            default=color_to_hex(panel.get('accent_color')),
+        accent = panel.get('accent_color')
+        self.color_input = ColorPicker(
+            custom_id="moddy:tickets:panel:color", required=False,
+            default=accent if accent is not None else DEFAULT_ACCENT_COLOR,
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.color_label', locale=locale)[:45],
@@ -269,7 +256,8 @@ class PanelAppearanceModal(BaseModal):
             'name': (self.name_input.value or '').strip(),
             'title': (self.title_input.value or '').strip() or None,
             'description': (self.description_input.value or '').strip() or None,
-            'accent_color': parse_hex_color(self.color_input.value),
+            'accent_color': (self.color_input.value.value
+                             if self.color_input.value is not None else None),
             'placeholder': (self.placeholder_input.value or '').strip() or None,
         })
 
@@ -395,7 +383,7 @@ class TicketsConfigView(BaseView):
         settings.callback = self.on_settings
         button_row.add_item(settings)
         if self.module_state is not None:
-            button_row.add_item(module_manage_button('tickets', self.locale))
+            button_row.add_item(module_manage_button('tickets', self.locale, state=self.module_state))
         self.add_item(button_row)
 
     def _entry_summary(self, panel: Dict[str, Any]) -> str:

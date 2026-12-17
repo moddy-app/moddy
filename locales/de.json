@@ -1123,6 +1123,9 @@
           "confirm_title": "Konfiguration löschen?",
           "confirm_body": "Alle Einstellungen dieses Moduls werden gelöscht und es wird gestoppt. Dies kann nicht rückgängig gemacht werden.",
           "confirm": "Ja, löschen"
+        },
+        "menu": {
+          "state_group": "Modulstatus"
         }
       },
       "external": {
@@ -1181,8 +1184,8 @@
         "modal_title": "Nachricht anpassen",
         "message_label": "Nachricht",
         "message_description": "Vollständiger Text — Titel mit ##, # oder ### einfügen.",
-        "color_label": "Akzentfarbe (Hex)",
-        "color_description": "Wie #FF0000. Leer lassen für die Standardfarbe.",
+        "color_label": "Akzentfarbe",
+        "color_description": "Leer lassen für die Standardfarbe.",
         "placeholders_header": "Verfügbare Platzhalter:",
         "ph_server": "Servername",
         "ph_user": "Erwähnung des Nutzers",
@@ -1247,8 +1250,8 @@
         "modal_title": "Nachricht anpassen",
         "message_label": "Nachricht",
         "message_description": "Vollständiger Text — Titel mit ##, # oder ### einfügen.",
-        "color_label": "Akzentfarbe (Hex)",
-        "color_description": "Wie #FF0000. Leer lassen für die Standardfarbe.",
+        "color_label": "Akzentfarbe",
+        "color_description": "Leer lassen für die Standardfarbe.",
         "placeholders_header": "Verfügbare Platzhalter:",
         "ph_server": "Servername",
         "ph_user": "Erwähnung des Nutzers",
@@ -1551,7 +1554,8 @@
           "roles": "{count} Rolle(n) erwähnt",
           "paused": "pausiert",
           "empty": "Noch kein Konto gefolgt. Füge eines hinzu, um Benachrichtigungen zu erhalten.",
-          "more": "… und {count} weitere"
+          "more": "… und {count} weitere",
+          "group_label": "{platform} ({count})"
         }
       },
       "buttons": {
@@ -1575,8 +1579,8 @@
         "section_description": "Die vollständige Benachrichtigungsnachricht, einschließlich Titel.",
         "message_label": "Nachricht",
         "message_description": "Vollständiger Text — füge den Titel mit ##, # oder ### hinzu.",
-        "color_label": "Akzentfarbe (Hex)",
-        "color_description": "Wie #FF0000. Leer lassen für die Plattformfarbe.",
+        "color_label": "Akzentfarbe",
+        "color_description": "Leer lassen für die Plattformfarbe.",
         "display_label": "Anzeigeoptionen",
         "option_avatar": "Profilbild als Vorschaubild anzeigen",
         "option_media": "Medienvorschau anzeigen",
@@ -2481,7 +2485,7 @@
         "effect_placeholder": "Effekt wählen",
         "colors_label": "Farben",
         "color1_label": "Farbe 1",
-        "color1_description": "Hexadezimalformat, zum Beispiel #5865F2",
+        "color1_description": "Farbe des Namens. Leer lassen für keine.",
         "color2_label": "Farbe 2",
         "color2_description": "Nur für den Farbverlauf (rechte Farbe)",
         "none": "Keine",
@@ -3008,7 +3012,9 @@
         "description": "Wähle eine Kategorie, lege den oder die Kanäle fest, die sie erhalten sollen, und entferne den Haken bei den Events, die dich nicht interessieren. Standardmäßig ist alles aktiviert.",
         "summary": {
           "empty": "Bisher ist keine Kategorie konfiguriert.",
-          "events": "{enabled}/{total} Events werden protokolliert"
+          "events": "{enabled}/{total} Events werden protokolliert",
+          "label": "Aktive Kategorien ({count})",
+          "description": "Kanal und protokollierte Ereignisse je Kategorie"
         },
         "categories": {
           "placeholder": "Kategorie konfigurieren…",
@@ -3571,7 +3577,7 @@
         "description_label": "Beschreibung",
         "description_hint": "Der Text über den Buttons",
         "color_label": "Akzentfarbe",
-        "color_hint": "Hexadezimal, zum Beispiel #5865F2",
+        "color_hint": "Akzentfarbe der Panel-Nachricht",
         "placeholder_label": "Text des Auswahlmenüs",
         "placeholder_hint": "Wird nur verwendet, wenn das Panel als Auswahlmenü erscheint",
         "subtitle": "Ticket-Panel",
@@ -4925,7 +4931,6 @@
         "dashboard": "Im Dashboard anzeigen",
         "website": "Auf der Website anzeigen",
         "saved": "Banner gespeichert",
-        "bad_color": "Ungültige Farbe {color}. Verwende #RRGGBB.",
         "notfound_title": "Banner nicht gefunden",
         "notfound": "Kein Banner mit der ID {id}.",
         "list_title": "Banner",

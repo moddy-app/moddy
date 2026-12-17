@@ -29,10 +29,12 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from moddy.ui import Collapsible, CollapsibleItem
+from moddy.ui import ColorPicker
+
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from modules.configs._common import (
-    quote,
     ack, show, say, crumb, crumb_segment, open_main_config, state_accent, config_state,
     module_manage_button,
 )
@@ -101,16 +103,6 @@ def _platform_label(platform: str, locale: str) -> str:
 def _sub_key(sub: Dict[str, Any]) -> str:
     """Stable select value identifying a subscription."""
     return f"{sub['platform']}:{sub['target_id']}"
-
-
-def _parse_hex_color(value: Optional[str]) -> Optional[int]:
-    """Parse ``#RRGGBB`` / ``RRGGBB`` into an int, or ``None`` if invalid/empty."""
-    if not value:
-        return None
-    s = value.strip().lstrip("#")
-    if len(s) == 6 and all(c in "0123456789abcdefABCDEF" for c in s):
-        return int(s, 16)
-    return None
 
 
 def _color_to_hex(value: int) -> str:
@@ -240,14 +232,12 @@ class MessageCustomizationModal(BaseModal):
         # 2. Placeholder cheat-sheet (static text, adapts to the platform).
         self.add_item(ui.TextDisplay(_placeholder_help(platform, locale)))
 
-        # 3. Accent colour (hex), defaults to the platform colour.
+        # 3. Accent colour: a Color Picker, optional (cleared = platform colour).
         default_color = current_color if current_color is not None else platform_color(platform)
-        self.color_input = ui.TextInput(
-            style=discord.TextStyle.short,
-            default=_color_to_hex(default_color),
-            min_length=0,
-            max_length=7,
+        self.color_input = ColorPicker(
+            custom_id="moddy:social:customize:color",
             required=False,
+            default=default_color,
         )
         self.add_item(ui.Label(
             text=t('modules.social_notifications.customize.color_label', locale=locale),
@@ -279,7 +269,8 @@ class MessageCustomizationModal(BaseModal):
 
     async def on_submit(self, interaction: discord.Interaction):
         message = self.message_input.value.strip()
-        color = _parse_hex_color(self.color_input.value)
+        picked = self.color_input.value
+        color = picked.value if picked is not None else None
         if self.options_group is not None:
             selected = set(self.options_group.values)
             show_avatar = "avatar" in selected
@@ -370,8 +361,23 @@ class SocialNotificationsConfigView(BaseView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         if self.subscriptions:
+            # Grouped by platform, one collapsed item each (a Collapsible holds
+            # at most 10 items; there are fewer platforms). Each group is one
+            # TextDisplay, so a long list costs a handful of components.
+            groups: Dict[str, List[str]] = {}
             for sub in self.subscriptions[:_MAX_LIST_DISPLAY]:
-                container.add_item(ui.TextDisplay(quote(self._render_entry(sub))))
+                groups.setdefault(sub['platform'], []).append(self._render_entry(sub))
+            container.add_item(Collapsible(*(
+                CollapsibleItem(
+                    ui.TextDisplay("\n".join(lines)[:4000]),
+                    label=t('modules.social_notifications.config.list.group_label',
+                            locale=self.locale,
+                            platform=_platform_label(platform, self.locale),
+                            count=len(lines))[:100],
+                    expanded=len(groups) == 1,
+                )
+                for platform, lines in list(groups.items())[:10]
+            )))
             if len(self.subscriptions) > _MAX_LIST_DISPLAY:
                 container.add_item(ui.TextDisplay(
                     f"-# {t('modules.social_notifications.config.list.more', locale=self.locale, count=len(self.subscriptions) - _MAX_LIST_DISPLAY)}"
@@ -431,7 +437,7 @@ class SocialNotificationsConfigView(BaseView):
         add_btn.callback = self.on_add
         button_row.add_item(add_btn)
         if self.module_state is not None:
-            button_row.add_item(module_manage_button('social_notifications', self.locale))
+            button_row.add_item(module_manage_button('social_notifications', self.locale, state=self.module_state))
         self.add_item(button_row)
 
     def _render_entry(self, sub: Dict[str, Any]) -> str:

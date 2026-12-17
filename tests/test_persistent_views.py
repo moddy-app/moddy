@@ -120,8 +120,11 @@ def _dynamic_item_cases():
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
-    from cogs.reminder import ReminderManageButton
-    from cogs.saved_messages import SavedMessagesListButton, SavedMessagesDetailButton
+    from cogs.reminder import ReminderManageButton, ReminderMenuAction
+    from cogs.saved_messages import (
+        SavedMessagesListButton, SavedMessagesDetailButton, SavedMessagesDetailMenuAction,
+    )
+    from modules.configs._common import ModuleManageMenuAction
     from modules.configs.adaptive_slowmode_config import SlowmodeListButton
     from modules.configs.logs_config import (
         LogsCategoryButton, LogsCategoryChannels, LogsCategoryEvents,
@@ -138,10 +141,10 @@ def _dynamic_item_cases():
     from utils.bump_views import BumpOptInButton
     from cogs.announcement_translation import AnnouncementLanguageButton
     from modules.configs.tickets_panel_config import (
-        TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect,
+        TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect, TicketPanelMenuAction,
     )
     from modules.configs.tickets_category_config import (
-        TicketCategoryButton, TicketCategoryDestination, TicketCategoryRoles,
+        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination, TicketCategoryRoles,
         TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
     )
     from modules.configs.automod_ai_sanctions_config import (
@@ -171,8 +174,11 @@ def _dynamic_item_cases():
         (PreferencesManageButton, ("timezone", _SNOWFLAKE)),
         (TimezoneSelect, (_SNOWFLAKE,)),
         (ReminderManageButton, ("add", _SNOWFLAKE)),
+        (ReminderMenuAction, ("delete", _SNOWFLAKE)),
+        (ModuleManageMenuAction, ("starboard", "delete")),
         (SavedMessagesListButton, ("view", _SNOWFLAKE, 0)),
         (SavedMessagesDetailButton, ("back", _SNOWFLAKE, 42, 0)),
+        (SavedMessagesDetailMenuAction, ("export", _SNOWFLAKE, 42, 0)),
         (SlowmodeListButton, ("edit", _SNOWFLAKE)),
         (LogsCategoryChannels, ("server",)),
         (LogsCategoryEvents, ("server", 1)),
@@ -190,9 +196,11 @@ def _dynamic_item_cases():
         (TicketOpenSelect, ("p_ab12cd",)),
         # …and every /config screen below the module root.
         (TicketPanelButton, ("repost", "p_ab12cd")),
+        (TicketPanelMenuAction, ("repost", "p_ab12cd")),
         (TicketPanelSelect, ("style", "p_ab12cd")),
         (TicketPanelChannelSelect, ("p_ab12cd",)),
         (TicketCategoryButton, ("perms", "p_ab12cd", "c_ab12cd")),
+        (TicketCategoryMenuAction, ("toggle", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryDestination, ("p_ab12cd", "c_ab12cd")),
         (TicketCategoryRoles, ("allowed", "p_ab12cd", "c_ab12cd")),
         (TicketPermRoleSelect, ("p_ab12cd", "c_ab12cd")),

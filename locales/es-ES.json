@@ -1123,6 +1123,9 @@
           "confirm_title": "¿Eliminar la configuración?",
           "confirm_body": "Se borrarán todos los ajustes de este módulo y se detendrá. Esta acción es irreversible.",
           "confirm": "Sí, eliminar"
+        },
+        "menu": {
+          "state_group": "Estado del módulo"
         }
       },
       "external": {
@@ -1181,8 +1184,8 @@
         "modal_title": "Personalizar el mensaje",
         "message_label": "Mensaje",
         "message_description": "Texto completo — incluye el título con ##, # o ###.",
-        "color_label": "Color de acento (hex)",
-        "color_description": "Como #FF0000. Déjalo vacío para el color predeterminado.",
+        "color_label": "Color de acento",
+        "color_description": "Déjalo vacío para el color predeterminado.",
         "placeholders_header": "Variables disponibles:",
         "ph_server": "Nombre del servidor",
         "ph_user": "Mención del usuario",
@@ -1247,8 +1250,8 @@
         "modal_title": "Personalizar el mensaje",
         "message_label": "Mensaje",
         "message_description": "Texto completo — incluye el título con ##, # o ###.",
-        "color_label": "Color de acento (hex)",
-        "color_description": "Como #FF0000. Déjalo vacío para el color predeterminado.",
+        "color_label": "Color de acento",
+        "color_description": "Déjalo vacío para el color predeterminado.",
         "placeholders_header": "Variables disponibles:",
         "ph_server": "Nombre del servidor",
         "ph_user": "Mención del usuario",
@@ -1551,7 +1554,8 @@
           "roles": "{count} rol(es) mencionado(s)",
           "paused": "en pausa",
           "empty": "Todavía no sigues ninguna cuenta. Añade una para empezar a recibir notificaciones.",
-          "more": "… y {count} más"
+          "more": "… y {count} más",
+          "group_label": "{platform} ({count})"
         }
       },
       "buttons": {
@@ -1575,8 +1579,8 @@
         "section_description": "El mensaje de notificación completo, incluyendo el título.",
         "message_label": "Mensaje",
         "message_description": "Texto completo — incluye el título con ##, # o ###.",
-        "color_label": "Color de acento (hex)",
-        "color_description": "Como #FF0000. Déjalo vacío para usar el color de la plataforma.",
+        "color_label": "Color de acento",
+        "color_description": "Déjalo vacío para el color de la plataforma.",
         "display_label": "Opciones de visualización",
         "option_avatar": "Mostrar foto de perfil como miniatura",
         "option_media": "Mostrar vista previa de contenido multimedia",
@@ -2481,7 +2485,7 @@
         "effect_placeholder": "Elige un efecto",
         "colors_label": "Colores",
         "color1_label": "Color 1",
-        "color1_description": "Formato hexadecimal, por ejemplo #5865F2",
+        "color1_description": "Color del nombre. Déjalo vacío para ninguno.",
         "color2_label": "Color 2",
         "color2_description": "Solo para el degradado (color de la derecha)",
         "none": "Ninguno",
@@ -3008,7 +3012,9 @@
         "description": "Elige una categoría, indica el canal o los canales que deben recibirla y desmarca los eventos que no te interesen. Todo está activado de forma predeterminada.",
         "summary": {
           "empty": "Todavía no hay ninguna categoría configurada.",
-          "events": "{enabled}/{total} eventos registrados"
+          "events": "{enabled}/{total} eventos registrados",
+          "label": "Categorías activas ({count})",
+          "description": "Canal y eventos registrados en cada categoría"
         },
         "categories": {
           "placeholder": "Configurar una categoría…",
@@ -3571,7 +3577,7 @@
         "description_label": "Descripción",
         "description_hint": "El texto que aparece encima de los botones",
         "color_label": "Color de acento",
-        "color_hint": "Hexadecimal, por ejemplo #5865F2",
+        "color_hint": "Color de acento del mensaje del panel",
         "placeholder_label": "Texto del desplegable",
         "placeholder_hint": "Solo se usa cuando el panel se muestra como desplegable",
         "subtitle": "Panel de tickets",
@@ -4925,7 +4931,6 @@
         "dashboard": "Mostrar en el panel",
         "website": "Mostrar en el sitio web",
         "saved": "Banner guardado",
-        "bad_color": "Color no válido {color}. Usa #RRGGBB.",
         "notfound_title": "Banner no encontrado",
         "notfound": "No hay ningún banner con el ID {id}.",
         "list_title": "Banners",

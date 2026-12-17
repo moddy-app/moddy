@@ -8,6 +8,7 @@ from config import COLORS
 import discord
 from utils.incognito import resolve_default_incognito
 from discord import app_commands, ui
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 from discord.ext import commands
 from discord.ui import Container, TextDisplay, Separator
 from discord import SeparatorSpacing
@@ -42,6 +43,12 @@ logger = logging.getLogger('moddy.saved_messages')
 _CID_LIST_TEMPLATE = r"moddy:svm:manage:(?P<action>view|prev|next|pageinfo):(?P<owner>\d{1,20}):(?P<page>\d{1,6})"
 _CID_DETAIL_TEMPLATE = (
     r"moddy:svm:manage:(?P<action>back|edit_note|export|delete):"
+    r"(?P<owner>\d{1,20}):(?P<msgid>\d{1,10}):(?P<page>\d{1,6})"
+)
+# The "..." menu of the detail screen carries the occasional actions (export,
+# delete); each runs the matching SavedMessagesDetailButton callback.
+_CID_DETAIL_MENU_TEMPLATE = (
+    r"moddy:svm:menu:(?P<action>export|delete):"
     r"(?P<owner>\d{1,20}):(?P<msgid>\d{1,10}):(?P<page>\d{1,6})"
 )
 
@@ -459,8 +466,10 @@ class SavedMessagesLibraryView(BaseView):
             detail_id = self.detail_msg['id']
             btn_row.add_item(SavedMessagesDetailButton("back", self.user_id or 0, detail_id, self.page, locale=self.locale))
             btn_row.add_item(SavedMessagesDetailButton("edit_note", self.user_id or 0, detail_id, self.page, locale=self.locale))
-            btn_row.add_item(SavedMessagesDetailButton("export", self.user_id or 0, detail_id, self.page, locale=self.locale))
-            btn_row.add_item(SavedMessagesDetailButton("delete", self.user_id or 0, detail_id, self.page, locale=self.locale))
+            btn_row.add_item(OverflowMenu(OverflowMenuGroup(
+                SavedMessagesDetailMenuAction("export", self.user_id or 0, detail_id, self.page, locale=self.locale),
+                SavedMessagesDetailMenuAction("delete", self.user_id or 0, detail_id, self.page, locale=self.locale),
+            )))
             container.add_item(btn_row)
         else:
             # Liste des messages
@@ -521,7 +530,8 @@ class SavedMessagesLibraryView(BaseView):
     def register_persistent(cls, bot) -> None:
         """Auth model: owner only — owner_id is encoded in each item's
         custom_id and compared to interaction.user.id on click."""
-        bot.add_dynamic_items(SavedMessagesListButton, SavedMessagesDetailButton)
+        bot.add_dynamic_items(SavedMessagesListButton, SavedMessagesDetailButton,
+                              SavedMessagesDetailMenuAction)
 
 
 class SavedMessagesListButton(ui.DynamicItem[ui.Button], template=_CID_LIST_TEMPLATE):
@@ -704,6 +714,39 @@ class SavedMessagesDetailButton(ui.DynamicItem[ui.Button], template=_CID_DETAIL_
                 )
             else:
                 raise Unavailable()
+
+
+class SavedMessagesDetailMenuAction(ui.DynamicItem[OverflowMenuActionItem],
+                                    template=_CID_DETAIL_MENU_TEMPLATE):
+    """An action of the /library detail screen's "..." menu (export, delete).
+
+    Auth: owner only, re-checked on every click by the shared button callback.
+    """
+
+    def __init__(self, action: str, owner_id: int, saved_id: int, page: int, *, locale: str = "en-US"):
+        super().__init__(OverflowMenuActionItem(
+            label=t(SavedMessagesDetailButton._LABEL_KEY[action], locale=locale)[:80],
+            style=(OverflowMenuActionItemStyle.danger if action == "delete"
+                   else OverflowMenuActionItemStyle.default),
+            emoji=discord.PartialEmoji.from_str(SavedMessagesDetailButton._EMOJI[action]),
+            custom_id=f"moddy:svm:menu:{action}:{owner_id}:{saved_id}:{page}",
+        ))
+        self.action = action
+        self.owner_id = owner_id
+        self.saved_id = saved_id
+        self.page = page
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: OverflowMenuActionItem,
+                             match: re.Match):
+        return cls(match["action"], int(match["owner"]), int(match["msgid"]), int(match["page"]),
+                   locale=i18n.get_user_locale(interaction))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await SavedMessagesDetailButton(
+            self.action, self.owner_id, self.saved_id, self.page,
+            locale=i18n.get_user_locale(interaction)).callback(interaction)
 
 
 class SavedMessages(commands.Cog):

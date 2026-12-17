@@ -227,7 +227,7 @@ class AutomodAIConfigView(BaseView):
             button(self.on_back, custom_id=cid("home", "back"),
                    label=t("modules.config.buttons.back", locale=locale), emoji=BACK),
             # State and deletion live in the shared Manage panel.
-            module_manage_button(common.MODULE_ID, locale)))
+            module_manage_button(common.MODULE_ID, locale, state=cfg["state"])))
 
     # -- callbacks (everything is re-derived from the interaction) -------- #
     async def interaction_check(self, interaction: discord.Interaction) -> bool:

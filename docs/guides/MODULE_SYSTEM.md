@@ -275,15 +275,27 @@ state = config_state(saved_config, supports_simulation=ModuleCls.SUPPORTS_SIMULA
 container = ui.Container(accent_colour=state_accent(state))   # primary / gris / jaune
 ...
 self.add_item(container)
-# Rangée de boutons HORS du container : Retour, ..., puis « Gérer »
+# Rangée de boutons HORS du container : Retour, ..., puis le menu « … » Gérer
 if state is not None and not self.has_changes:   # config sauvegardée, rien en attente
-    button_row.add_item(module_manage_button("auto_role", locale))
+    button_row.add_item(module_manage_button("auto_role", locale, state=state))
 ```
 
-L'état ne s'affiche **pas** dans le container de l'écran d'accueil : le petit
-bouton **Gérer** (`ModuleManageButton`, DynamicItem
-`moddy:config:manage:<module>:open`) ouvre le panneau générique
-`ModuleManageView` : la ligne d'état, un select Actif / Simulation / En pause
+L'état ne s'affiche **pas** dans le container de l'écran d'accueil.
+`module_manage_button()` renvoie un **menu « … » (Overflow Menu,
+[NEXT_COMPONENTS.md](NEXT_COMPONENTS.md))** : un groupe « État du module »
+(Actif / Simulation si le module la supporte / En pause, l'état courant grisé
+quand `state=` est passé) et, si `CONFIG_DELETABLE = True`, « Supprimer la
+configuration » (style danger) qui ouvre l'écran de confirmation. Chaque action
+est un `ModuleManageMenuAction` (DynamicItem
+`moddy:config:managemenu:<module>:<active|simulation|paused|delete>`) : un clic
+sur un état l'applique et redessine l'écran d'accueil. Le menu occupe une place
+de la rangée (jamais à côté d'un select) et compte 1 + ses actions dans la
+limite des 40 composants.
+
+Le panneau générique `ModuleManageView` reste utilisé pour la confirmation de
+suppression ; son ancien bouton **Gérer** (`ModuleManageButton`,
+`moddy:config:manage:<module>:open`) reste enregistré pour que les messages
+déjà envoyés fonctionnent. Le panneau contient la ligne d'état, un select Actif / Simulation / En pause
 (une phrase par option, `ModuleStateSelect`, `moddy:config:manage:<module>:state`)
 et, si le module déclare `CONFIG_DELETABLE = True`, « Supprimer la
 configuration » avec confirmation sur le même écran (`:delete` -> `:confirm` /

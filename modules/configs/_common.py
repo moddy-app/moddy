@@ -30,9 +30,10 @@ from utils.emojis import BACK, DELETE, EMOJIS, LABS, PAUSE, PLAY, SETTINGS, TRAN
 from utils.i18n import i18n, t
 from cogs.error_handler import BaseView
 from modules.module_manager import (
-    STATE_ACTIVE, STATE_PAUSED, STATE_SIMULATION, STATE_KEY, STATUS_NOT_CONFIGURED,
+    ModuleBase, STATE_ACTIVE, STATE_PAUSED, STATE_SIMULATION, STATE_KEY, STATUS_NOT_CONFIGURED,
     normalize_state,
 )
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 from utils.bot_permissions import (
     analyze_requirements,
     format_gaps,
@@ -374,17 +375,50 @@ _CID_MANAGE_PREFIX = "moddy:config:manage"
 _STATE_ORDER = (STATE_ACTIVE, STATE_SIMULATION, STATE_PAUSED)
 
 
-def module_manage_button(module_id: str, locale: str) -> "ModuleManageButton":
-    """The small "Manage" button a module home puts OUTSIDE its container.
+_CID_MANAGE_MENU_PREFIX = "moddy:config:managemenu"
 
-    It opens the generic Manage panel (state, delete configuration). Show it
-    only once a config is saved, and hide it while the home holds unsaved
-    edits (leaving the screen would drop them)::
+
+def module_manage_button(module_id: str, locale: str, *,
+                         state: Optional[str] = None) -> OverflowMenu:
+    """The "…" Manage menu a module home puts OUTSIDE its container.
+
+    An Overflow Menu (moddy/next_components.py) holding what the Manage panel
+    did, one click away: the module state (Active / Simulation / Paused, the
+    current one disabled when ``state`` is given) and, for a deletable module,
+    "Delete configuration" (opens the confirmation panel). Show it only once
+    a config is saved, and hide it while the home holds unsaved edits
+    (leaving the screen would drop them)::
 
         if state is not None and not self.has_changes:
-            button_row.add_item(module_manage_button("auto_role", self.locale))
+            button_row.add_item(module_manage_button("auto_role", self.locale, state=state))
+
+    It takes one slot of the Action Row it is added to (never next to a
+    select). Every action is a persistent :class:`ModuleManageMenuAction`.
     """
-    return ModuleManageButton(module_id, "open", locale=locale)
+    module_class = _static_module_class(module_id)
+    supports_simulation = bool(getattr(module_class, "SUPPORTS_SIMULATION", False))
+    deletable = bool(getattr(module_class, "CONFIG_DELETABLE", False))
+    states = [s for s in _STATE_ORDER
+              if s != STATE_SIMULATION or supports_simulation or state == STATE_SIMULATION]
+    menu = OverflowMenu(OverflowMenuGroup(
+        *[ModuleManageMenuAction(module_id, s, locale=locale, disabled=s == state) for s in states],
+        label=t("modules.config.manage.menu.state_group", locale=locale)[:80],
+    ))
+    if deletable:
+        menu.add_group(OverflowMenuGroup(ModuleManageMenuAction(module_id, "delete", locale=locale)))
+    return menu
+
+
+def _static_module_class(module_id: str):
+    """The ModuleBase subclass with ``MODULE_ID == module_id`` (imported ones),
+    found without a bot - the menu is built in view constructors."""
+    pending = list(ModuleBase.__subclasses__())
+    while pending:
+        cls = pending.pop()
+        if getattr(cls, "MODULE_ID", None) == module_id:
+            return cls
+        pending.extend(cls.__subclasses__())
+    return None
 
 
 def _module_class(bot, module_id: str):
@@ -608,6 +642,61 @@ class ModuleStateSelect(
         await _show_manage(interaction, self.module_id)
 
 
+class ModuleManageMenuAction(
+    ui.DynamicItem[OverflowMenuActionItem],
+    template=rf"{_CID_MANAGE_MENU_PREFIX}:(?P<module>[a-z0-9_]{{1,40}}):(?P<action>active|simulation|paused|delete)",
+):
+    """One action of a module home's "…" Manage menu.
+
+    Auth: Manage Server, re-checked on every click; the guild comes from the
+    interaction, the module and action from the custom_id. A state action
+    applies the state and redraws the module home; "delete" opens the
+    confirmation panel (deleting is never one click).
+    """
+
+    def __init__(self, module_id: str, action: str, *, locale: str = "en-US",
+                 disabled: bool = False):
+        if action == "delete":
+            item = OverflowMenuActionItem(
+                label=t("modules.config.manage.delete.title", locale=locale)[:80],
+                description=t("modules.config.manage.delete.hint", locale=locale)[:100],
+                emoji=discord.PartialEmoji.from_str(DELETE),
+                style=OverflowMenuActionItemStyle.danger,
+                custom_id=f"{_CID_MANAGE_MENU_PREFIX}:{module_id}:delete",
+            )
+        else:
+            item = OverflowMenuActionItem(
+                label=state_label(action, locale)[:80],
+                description=t(f"modules.config.manage.options.{action}", locale=locale)[:100],
+                emoji=discord.PartialEmoji.from_str(_STATE_EMOJIS[action]),
+                disabled=disabled,
+                custom_id=f"{_CID_MANAGE_MENU_PREFIX}:{module_id}:{action}",
+            )
+        super().__init__(item)
+        self.module_id = module_id
+        self.action = action
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: OverflowMenuActionItem,
+                             match: "re.Match"):
+        return cls(match["module"], match["action"])
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        if self.action == "delete":
+            await _show_manage(interaction, self.module_id, confirm_delete=True)
+            return
+        ok, error = await interaction.client.module_manager.set_module_state(
+            interaction.guild_id, self.module_id, self.action, actor_id=interaction.user.id)
+        await _show_module_home(interaction, self.module_id)
+        if not ok:
+            key = "not_configured" if error == "not_configured" else "failed"
+            await say(interaction, t(f"modules.config.state.errors.{key}",
+                                     locale=i18n.get_user_locale(interaction)))
+
+
 _CID_LANGUAGE = "moddy:config:language"
 
 
@@ -648,4 +737,5 @@ class ModuleStatePersistence(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        bot.add_dynamic_items(ModuleManageButton, ModuleStateSelect, ServerLanguageButton)
+        bot.add_dynamic_items(ModuleManageButton, ModuleStateSelect, ServerLanguageButton,
+                              ModuleManageMenuAction)

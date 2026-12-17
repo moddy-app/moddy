@@ -1123,6 +1123,9 @@
           "confirm_title": "Delete the configuration?",
           "confirm_body": "Every setting of this module will be erased and it will stop. This cannot be undone.",
           "confirm": "Yes, delete"
+        },
+        "menu": {
+          "state_group": "Module state"
         }
       },
       "external": {
@@ -1181,8 +1184,8 @@
         "modal_title": "Customize the message",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color (hex)",
-        "color_description": "Like #FF0000. Leave empty for the default color.",
+        "color_label": "Accent color",
+        "color_description": "Leave empty for the default color.",
         "placeholders_header": "Available placeholders:",
         "ph_server": "Server name",
         "ph_user": "User mention",
@@ -1247,8 +1250,8 @@
         "modal_title": "Customize the message",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color (hex)",
-        "color_description": "Like #FF0000. Leave empty for the default color.",
+        "color_label": "Accent color",
+        "color_description": "Leave empty for the default color.",
         "placeholders_header": "Available placeholders:",
         "ph_server": "Server name",
         "ph_user": "User mention",
@@ -1551,7 +1554,8 @@
           "roles": "{count} role(s) pinged",
           "paused": "paused",
           "empty": "No account followed yet. Add one to start receiving notifications.",
-          "more": "… and {count} more"
+          "more": "… and {count} more",
+          "group_label": "{platform} ({count})"
         }
       },
       "buttons": {
@@ -1575,8 +1579,8 @@
         "section_description": "The full notification message, including its title.",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color (hex)",
-        "color_description": "Like #FF0000. Leave empty for the platform color.",
+        "color_label": "Accent color",
+        "color_description": "Leave empty for the platform color.",
         "display_label": "Display options",
         "option_avatar": "Show profile picture as thumbnail",
         "option_media": "Show media preview",
@@ -2481,7 +2485,7 @@
         "effect_placeholder": "Pick an effect",
         "colors_label": "Colours",
         "color1_label": "Colour 1",
-        "color1_description": "Hexadecimal format, for example #5865F2",
+        "color1_description": "Color of the name. Leave empty for none.",
         "color2_label": "Colour 2",
         "color2_description": "Gradient only (the right-hand colour)",
         "none": "None",
@@ -3008,7 +3012,9 @@
         "description": "Pick a category, choose the channel(s) that should receive it, and untick the events you don't care about. Everything is on by default.",
         "summary": {
           "empty": "No category configured yet.",
-          "events": "{enabled}/{total} events logged"
+          "events": "{enabled}/{total} events logged",
+          "label": "Active categories ({count})",
+          "description": "Channel and events logged for each category"
         },
         "categories": {
           "placeholder": "Configure a category…",
@@ -3571,7 +3577,7 @@
         "description_label": "Description",
         "description_hint": "The text displayed above the buttons",
         "color_label": "Accent colour",
-        "color_hint": "Hexadecimal, e.g. #5865F2",
+        "color_hint": "Accent of the panel message",
         "placeholder_label": "Dropdown placeholder",
         "placeholder_hint": "Only used when the panel renders as a dropdown",
         "subtitle": "Ticket panel",
@@ -4925,7 +4931,6 @@
         "dashboard": "Show on dashboard",
         "website": "Show on website",
         "saved": "Banner Saved",
-        "bad_color": "Invalid color {color}. Use #RRGGBB.",
         "notfound_title": "Banner Not Found",
         "notfound": "No banner with id {id}.",
         "list_title": "Banners",

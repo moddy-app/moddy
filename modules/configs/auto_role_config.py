@@ -179,7 +179,7 @@ class AutoRoleConfigView(BaseView):
             cancel_btn.callback = self.on_cancel
             button_row.add_item(cancel_btn)
         if not self.has_changes and self.has_existing_config:
-            button_row.add_item(module_manage_button('auto_role', self.locale))
+            button_row.add_item(module_manage_button('auto_role', self.locale, state=config_state(self.current_config)))
 
         self.add_item(button_row)
 

@@ -583,7 +583,7 @@ class AdaptiveSlowmodeConfigView(BaseView):
             cancel_btn.callback = self.on_cancel
             btn_row.add_item(cancel_btn)
         if not self.has_changes and self.has_existing_config:
-            btn_row.add_item(module_manage_button("adaptive_slowmode", self.locale))
+            btn_row.add_item(module_manage_button("adaptive_slowmode", self.locale, state=self.state))
 
         self.add_item(btn_row)
 

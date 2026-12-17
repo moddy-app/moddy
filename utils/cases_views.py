@@ -34,6 +34,8 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuGroup
+
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from utils import emojis
@@ -178,6 +180,13 @@ _CID_DETAIL_EDIT = f"{_CID_PREFIX}:edit:{{mode}}"
 _CID_DETAIL_EVIDENCE = f"{_CID_PREFIX}:evidence:{{mode}}"
 _CID_DETAIL_ADD_EVIDENCE = f"{_CID_PREFIX}:evidence_add:{{mode}}"
 
+# "..." menu of the server-mode detail screen: the case-content actions that are
+# not the everyday ones. New ids (a menu action is its own component type); the
+# buttons above keep their ids so detail screens already sent still dispatch.
+_CID_MENU_EDIT = f"{_CID_PREFIX}:menu_edit:{{mode}}"
+_CID_MENU_EVIDENCE = f"{_CID_PREFIX}:menu_evidence:{{mode}}"
+_CID_MENU_ADD_EVIDENCE = f"{_CID_PREFIX}:menu_evidence_add:{{mode}}"
+
 # Discord message link — https://discord.com/channels/<guild>/<channel>/<message>
 _MESSAGE_LINK_RE = re.compile(
     r"^https?://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/channels/"
@@ -321,7 +330,30 @@ class CasesBrowserView(BaseView):
             b = ui.Button(style=discord.ButtonStyle.secondary, label=" ", custom_id=cid)
             b.callback = self._on_shell_click
             det2.add_item(b)
+        # Old detail screens still carry the "Add evidence" button.
+        b = ui.Button(style=discord.ButtonStyle.secondary, label=" ",
+                      custom_id=_CID_DETAIL_ADD_EVIDENCE.format(mode=self.mode))
+        b.callback = self._on_shell_click
+        det2.add_item(b)
         self.add_item(det2)
+        # The "..." menu of the detail screen (actions of a menu are not
+        # allowed next to a select, hence its own row).
+        menu_row = ui.ActionRow()
+        shell_menu = OverflowMenu(OverflowMenuGroup(*[
+            self._menu_action(cid, " ", self._on_shell_click)
+            for cid in (_CID_MENU_EDIT, _CID_MENU_EVIDENCE, _CID_MENU_ADD_EVIDENCE)]))
+        menu_row.add_item(shell_menu)
+        self.add_item(menu_row)
+
+    def _menu_action(self, cid_template: str, label: str, callback, *,
+                     emoji: Optional[str] = None, disabled: bool = False) -> OverflowMenuActionItem:
+        """One action of the detail "..." menu (static id, per mode)."""
+        action = OverflowMenuActionItem(
+            label=label[:80], custom_id=cid_template.format(mode=self.mode),
+            emoji=discord.PartialEmoji.from_str(emoji) if emoji else None,
+            disabled=disabled)
+        action.callback = callback
+        return action
 
     async def _on_shell_click(self, interaction: discord.Interaction):
         """After-restart fallback: rebuild a fresh list view from interaction."""
@@ -821,33 +853,20 @@ class CasesBrowserView(BaseView):
             comment_btn.callback = self._on_comment
             row2.add_item(comment_btn)
 
-            edit_btn = ui.Button(
-                custom_id=_CID_DETAIL_EDIT.format(mode=self.mode),
-                style=discord.ButtonStyle.primary,
-                label=t("commands.cases.browser.action_edit", locale=self.locale),
-                emoji=discord.PartialEmoji.from_str(emojis.EDIT),
-            )
-            edit_btn.callback = self._on_edit
-            row2.add_item(edit_btn)
-
-            evidence_btn = ui.Button(
-                custom_id=_CID_DETAIL_EVIDENCE.format(mode=self.mode),
-                style=discord.ButtonStyle.primary,
-                label=t("commands.cases.browser.action_evidence", locale=self.locale),
-                emoji=discord.PartialEmoji.from_str(emojis.IMAGE),
-                disabled=not has_evidence,
-            )
-            evidence_btn.callback = self._on_evidence
-            row2.add_item(evidence_btn)
-
-            add_evidence_btn = ui.Button(
-                custom_id=_CID_DETAIL_ADD_EVIDENCE.format(mode=self.mode),
-                style=discord.ButtonStyle.secondary,
-                label=t("commands.cases.browser.action_add_evidence", locale=self.locale),
-                emoji=discord.PartialEmoji.from_str(emojis.ADD),
-            )
-            add_evidence_btn.callback = self._on_add_evidence
-            row2.add_item(add_evidence_btn)
+            # Secondary content actions live in the "..." menu.
+            row2.add_item(OverflowMenu(OverflowMenuGroup(
+                self._menu_action(
+                    _CID_MENU_EDIT, t("commands.cases.browser.action_edit", locale=self.locale),
+                    self._on_edit, emoji=emojis.EDIT),
+                self._menu_action(
+                    _CID_MENU_EVIDENCE,
+                    t("commands.cases.browser.action_evidence", locale=self.locale),
+                    self._on_evidence, emoji=emojis.IMAGE, disabled=not has_evidence),
+                self._menu_action(
+                    _CID_MENU_ADD_EVIDENCE,
+                    t("commands.cases.browser.action_add_evidence", locale=self.locale),
+                    self._on_add_evidence, emoji=emojis.ADD),
+            )))
 
             container.add_item(row2)
 
