@@ -2943,7 +2943,9 @@
           "hour": "{count} h",
           "minute": "{count} min",
           "second": "{count} s"
-        }
+        },
+        "recovered_from_vault": "Contenido recuperado del historial cifrado de mensajes de Moddy.",
+        "recovered_partial": "{recovered} de {total} mensajes recuperados del historial cifrado de Moddy, transcripción adjunta."
       },
       "permissions": {
         "add_reactions": "Añadir reacciones",
@@ -4425,6 +4427,51 @@
           "title": "Solicitud enviada",
           "restart": "{app} se va a reconectar.",
           "reload": "{app} volverá a leer sus módulos para el servidor {guild}."
+        }
+      },
+      "vault": {
+        "disabled": {
+          "title": "Bóveda de mensajes desactivada",
+          "description": "La bóveda de mensajes no está configurada en este despliegue (`MESSAGE_VAULT_MASTER_KEY` y `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Uso:**\n`d.vault status`\n`d.vault erase guild <id del servidor>`\n`d.vault erase user <id del usuario>`\n`d.vault erase member <id del servidor> <id del usuario>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "el servidor {guild}",
+          "user": "el usuario {user} (todos los servidores)",
+          "member": "el usuario {user} en el servidor {guild}"
+        },
+        "erased": {
+          "title": "Historial borrado",
+          "description": "El historial almacenado de {target} ya es ilegible.\nPares de claves eliminados: {pairs} · Mensajes en espera descartados: {buffered}"
+        },
+        "blocked": {
+          "title": "Recopilación bloqueada",
+          "description": "El historial de {target} se borró y no se recopilará nada más."
+        },
+        "unblocked": {
+          "title": "Recopilación permitida de nuevo",
+          "description": "Los mensajes de {target} se recopilarán de nuevo (si el servidor los registra)."
+        },
+        "not_blocked": {
+          "title": "Nada que desbloquear",
+          "description": "{target} no estaba bloqueado."
+        },
+        "purged": {
+          "title": "Retención aplicada",
+          "description": "Claves de día eliminadas: {days} · Canales de almacenamiento eliminados: {channels}"
+        },
+        "status": {
+          "title": "Bóveda de mensajes",
+          "description": "Shards: {shards} · Envío cada {flush} s · scrypt 2^{log_n}",
+          "retention": "Retención",
+          "pending": "En espera de almacenamiento",
+          "captured": "Capturados (desde el inicio)",
+          "flushed": "Registros / paquetes almacenados",
+          "recovered": "Búsquedas encontradas / no encontradas",
+          "dropped": "Registros descartados / envíos fallidos",
+          "keys": "Claves: días / servidores / usuarios / pares",
+          "blocks": "Bloqueos",
+          "erasures": "Borrados (en total)"
         }
       }
     },

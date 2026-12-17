@@ -12,13 +12,16 @@ rather than in the renderer:
 
 from __future__ import annotations
 
+import io
+from datetime import datetime, timezone
 from typing import List, Optional, Sequence
 
 import discord
+from discord.utils import snowflake_time
 
 from serverlogs.renderer import (
-    build_transcript, escape, fmt_channel, fmt_number, fmt_time, fmt_user,
-    truncate,
+    build_transcript, escape, escape_code, fmt_channel, fmt_number, fmt_time,
+    fmt_user, truncate,
 )
 
 async def on_message_delete(service, message: discord.Message) -> None:
@@ -52,14 +55,37 @@ async def on_message_delete(service, message: discord.Message) -> None:
 
 async def on_raw_message_delete(service, guild: discord.Guild,
                                 payload: discord.RawMessageDeleteEvent) -> None:
-    """Fallback for a message Discord no longer had in cache."""
+    """A message Discord no longer had in cache.
+
+    Its content comes back from the message vault when the server's history
+    holds it (docs/features/MESSAGE_VAULT.md); otherwise the log says the
+    content is unknown, as it always did.
+    """
     channel = guild.get_channel_or_thread(payload.channel_id)
     entry = await service.open(guild, "message_delete", channel=channel)
     if entry is None:
         return
+    record = await _recover(service, guild, payload.message_id)
+    if record is not None and await _ignored_author(service, guild, record):
+        return
     entry.line("channel", fmt_channel(channel) if channel else f"<#{payload.channel_id}>")
     entry.line("message_id", f"`{payload.message_id}`")
-    entry.raw_line(_note(entry, "uncached_message"))
+    if record is None:
+        entry.raw_line(_note(entry, "uncached_message"))
+        await service.submit(guild, entry)
+        return
+
+    author = guild.get_member(record.author_id)
+    entry.line("author", fmt_user(author) if author else _fmt_record_author(record))
+    entry.line("message_created", fmt_time(snowflake_time(payload.message_id)))
+    if author is not None:
+        entry.thumbnail(author.display_avatar.url)
+    _add_record_content(entry, record)
+    entry.raw_line(_note(entry, "recovered_from_vault"))
+
+    who, reason = await service.executor(
+        guild, discord.AuditLogAction.message_delete, record.author_id, wait=1.5)
+    entry.actor(who, reason)
     await service.submit(guild, entry)
 
 
@@ -111,7 +137,32 @@ async def on_raw_bulk_message_delete(service, guild: discord.Guild,
         return
     entry.line("channel", fmt_channel(channel) if channel else f"<#{payload.channel_id}>")
     entry.line("count", fmt_number(len(payload.message_ids)))
-    entry.raw_line(_note(entry, "uncached_messages"))
+
+    vault = _vault(service)
+    records = {}
+    if vault is not None:
+        records = await vault.recover_many(guild.id, sorted(payload.message_ids),
+                                           limit=BULK_RECOVER_LIMIT)
+    if not records:
+        entry.raw_line(_note(entry, "uncached_messages"))
+        await service.submit(guild, entry)
+        return
+
+    ordered = sorted(records.items())
+    entry.line("authors", fmt_number(len({r.author_id for _, r in ordered})))
+    entry.line("oldest_message", fmt_time(snowflake_time(ordered[0][0])))
+    entry.line("newest_message", fmt_time(snowflake_time(ordered[-1][0])))
+    from utils.i18n import t
+    entry.raw_line(t("modules.logs.values.recovered_partial", locale=entry.locale,
+                     recovered=f"`{len(records)}`", total=f"`{len(payload.message_ids)}`"))
+    entry.attach_file(_record_transcript(
+        ordered, guild_name=guild.name,
+        channel_name=getattr(channel, "name", None) or str(payload.channel_id),
+        header=_note(entry, "transcript_header")))
+
+    who, reason = await service.executor(
+        guild, discord.AuditLogAction.message_bulk_delete, payload.channel_id, wait=2.0)
+    entry.actor(who, reason)
     await service.submit(guild, entry)
 
 
@@ -138,6 +189,52 @@ async def on_message_edit(service, before: discord.Message,
     entry.block("after", after.content or _note(entry, "empty_content"),
                 filename=f"after-{after.id}.txt")
 
+    await service.submit(guild, entry)
+
+
+async def on_raw_message_edit(service, guild: discord.Guild,
+                              payload: discord.RawMessageUpdateEvent) -> None:
+    """An edit of a message Discord no longer had in cache.
+
+    Only logged when the message vault knows the "before" text: an edit log
+    without it would say nothing the message itself does not.
+    """
+    data = payload.data or {}
+    edited = data.get("edited_timestamp")
+    if not edited or "content" not in data:
+        return
+    vault = _vault(service)
+    if vault is None:
+        return
+    channel = guild.get_channel_or_thread(payload.channel_id)
+    entry = await service.open(guild, "message_edit", channel=channel)
+    if entry is None:
+        return
+    try:
+        edited_at = datetime.fromisoformat(str(edited).replace("Z", "+00:00"))
+    except ValueError:
+        return
+    before = await vault.recover(guild.id, payload.message_id,
+                                 before_ms=int(edited_at.timestamp() * 1000))
+    after_text = str(data.get("content") or "")
+    if before is None or before.content == after_text:
+        return
+    if await _ignored_author(service, guild, before):
+        return
+
+    author = guild.get_member(before.author_id)
+    entry.line("channel", fmt_channel(channel) if channel else f"<#{payload.channel_id}>")
+    entry.line("message_id", f"`{payload.message_id}`")
+    entry.line("author", fmt_user(author) if author else _fmt_record_author(before))
+    entry.line("message_created", fmt_time(snowflake_time(payload.message_id)))
+    if author is not None:
+        entry.thumbnail(author.display_avatar.url)
+    entry.url(f"https://discord.com/channels/{guild.id}/{payload.channel_id}/{payload.message_id}")
+    entry.block("before", before.content or _note(entry, "empty_content"),
+                filename=f"before-{payload.message_id}.txt")
+    entry.block("after", after_text or _note(entry, "empty_content"),
+                filename=f"after-{payload.message_id}.txt")
+    entry.raw_line(_note(entry, "recovered_from_vault"))
     await service.submit(guild, entry)
 
 
@@ -207,6 +304,83 @@ def _add_content(entry, message: discord.Message) -> None:
 
     if message.reference and message.reference.message_id:
         entry.line("reply_to", f"`{message.reference.message_id}`")
+
+
+#: Deleted messages of one purge read back from the vault (each costs a scrypt).
+BULK_RECOVER_LIMIT = 100
+
+
+def _vault(service):
+    vault = getattr(getattr(service, "bot", None), "message_vault", None)
+    return vault if vault is not None and getattr(vault, "enabled", False) else None
+
+
+async def _recover(service, guild: discord.Guild, message_id: int):
+    vault = _vault(service)
+    if vault is None:
+        return None
+    return await vault.recover(guild.id, message_id)
+
+
+async def _ignored_author(service, guild: discord.Guild, record) -> bool:
+    """The ignore list applies to recovered messages too (it may have changed
+    since the message was stored)."""
+    module = await service.module(guild)
+    if module is None:
+        return False
+    member = guild.get_member(record.author_id)
+    if member is not None:
+        return module.is_ignored_actor(member)
+    return bool(getattr(module, "ignore_bots", False) and record.author_bot)
+
+
+def _fmt_record_author(record) -> str:
+    if record.author_name:
+        return f"{escape('@' + record.author_name)} (<@{record.author_id}>)"
+    return f"<@{record.author_id}>"
+
+
+def _add_record_content(entry, record) -> None:
+    """Same parts as :func:`_add_content`, from a vault record. Attachment
+    links are gone with the message: only names and sizes remain."""
+    if record.content:
+        entry.block("message", record.content, filename=f"message-{record.message_id}.txt")
+    elif not record.attachments and not record.stickers:
+        entry.raw_line(_note(entry, "empty_content"))
+    if record.attachments:
+        listing = "\n".join(f"• `{escape_code(name)}` — `{_human_size(size)}`"
+                            for name, size, _ in record.attachments[:10])
+        entry.block("attachments", truncate(listing, 1000))
+    if record.stickers:
+        entry.line("stickers", ", ".join(f"`{escape(s)}`" for s in record.stickers))
+    if record.reply_to:
+        entry.line("reply_to", f"`{record.reply_to}`")
+
+
+def _record_transcript(ordered, *, guild_name: str, channel_name: str,
+                       header: str) -> discord.File:
+    """``build_transcript`` for vault records (``[(message_id, record)]``)."""
+    lines = [
+        header,
+        f"Server : {guild_name}",
+        f"Channel: #{channel_name}",
+        f"Exported: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+        f"Messages: {len(ordered)}",
+        "=" * 72,
+        "",
+    ]
+    for message_id, record in ordered:
+        stamp = snowflake_time(message_id).isoformat(timespec="seconds")
+        name = record.author_name or "unknown"
+        lines.append(f"[{stamp}] {name} ({record.author_id})")
+        lines.append(record.content.rstrip() if record.content else "(no text content)")
+        for filename, size, _ in record.attachments:
+            lines.append(f"  ↳ attachment: {filename} — {_human_size(size)}")
+        for sticker in record.stickers:
+            lines.append(f"  ↳ sticker: {sticker}")
+        lines.append("")
+    data = "\n".join(lines).encode("utf-8")
+    return discord.File(io.BytesIO(data), filename=f"transcript-{channel_name}.txt")
 
 
 def _format_options(interaction: discord.Interaction) -> Optional[str]:
