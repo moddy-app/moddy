@@ -50,6 +50,7 @@ from db.repositories.announcement_verifications import AnnouncementVerificationR
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
+from db.repositories.message_vault import MessageVaultRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -205,6 +206,9 @@ class ModdyDatabase(
         # action_runs (actions/runner.py): a namespace, not a mixin. Uses
         # self.pool lazily (set by connect()).
         self.actions = ActionsRepository(self)
+        # Message vault key tables (services/message_vault_service.py): a
+        # namespace too, so its method names never collide with a mixin's.
+        self.vault = MessageVaultRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -2238,8 +2242,83 @@ class ModdyDatabase(
             """)
 
             await self._init_action_tables(conn)
+            await self._init_message_vault_tables(conn)
 
             logger.info("[OK] Tables initialisées")
+
+    async def _init_message_vault_tables(self, conn) -> None:
+        """Message vault: keys only, each wrapped by the master key.
+
+        The message contents live encrypted on Discord (packets in the storage
+        server); these tables hold the keys that make them readable, so an
+        erasure is a DELETE here (crypto-shredding). Users appear as an HMAC
+        pseudonym, never as an id. See docs/features/MESSAGE_VAULT.md.
+        """
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_day_keys (
+                day        DATE        PRIMARY KEY,
+                wrapped    BYTEA       NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_guild_keys (
+                guild_id   BIGINT      PRIMARY KEY,
+                wrapped    BYTEA       NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_user_keys (
+                user_pseudo BYTEA       PRIMARY KEY,
+                wrapped     BYTEA       NOT NULL,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_pair_keys (
+                key_id      BYTEA       PRIMARY KEY,
+                guild_id    BIGINT      NOT NULL,
+                user_pseudo BYTEA       NOT NULL,
+                wrapped     BYTEA       NOT NULL,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (guild_id, user_pseudo)
+            )
+        """)
+        await conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_message_vault_pair_user
+            ON message_vault_pair_keys (user_pseudo)
+        """)
+        # guild_id 0 = every server; empty user_pseudo = every user of the server.
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_blocks (
+                guild_id    BIGINT      NOT NULL,
+                user_pseudo BYTEA       NOT NULL,
+                created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                PRIMARY KEY (guild_id, user_pseudo)
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_channels (
+                day           DATE     NOT NULL,
+                shard         SMALLINT NOT NULL,
+                channel_id    BIGINT   NOT NULL,
+                webhook_id    BIGINT   NOT NULL,
+                webhook_token BYTEA    NOT NULL,
+                PRIMARY KEY (day, shard)
+            )
+        """)
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS message_vault_erasures (
+                id           BIGSERIAL   PRIMARY KEY,
+                scope        TEXT        NOT NULL,
+                guild_id     BIGINT,
+                user_pseudo  BYTEA,
+                source       TEXT        NOT NULL,
+                requested_by BIGINT,
+                created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
 
     async def _init_action_tables(self, conn) -> None:
         """``action_runs``: the audit of the actions package (``bot.db.actions``).

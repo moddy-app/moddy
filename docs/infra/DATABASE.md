@@ -1004,6 +1004,30 @@ n'est supprimé ni réécrit sur une base existante).
 
 ---
 
+### 22. Tables du coffre de messages (`message_vault_*`)
+
+Le coffre de messages ([MESSAGE_VAULT.md](../features/MESSAGE_VAULT.md)) garde
+le contenu des messages **chiffré sur Discord** ; ces tables ne contiennent que
+les **clés**, chacune chiffrée par la clé maîtresse (`MESSAGE_VAULT_MASTER_KEY`,
+hors base). Créées par `ModdyDatabase._init_message_vault_tables`, accédées par
+`bot.db.vault` (`db/repositories/message_vault.py`). Les utilisateurs n'y
+apparaissent jamais en clair : seulement un pseudonyme `HMAC(pepper, user_id)`.
+
+| Table | Contenu | Supprimée par |
+|---|---|---|
+| `message_vault_day_keys` | `day` PK, `wrapped` | la rétention (une clé par jour) |
+| `message_vault_guild_keys` | `guild_id` PK, `wrapped` | l'effacement d'un serveur |
+| `message_vault_user_keys` | `user_pseudo` PK, `wrapped` | l'effacement d'un utilisateur |
+| `message_vault_pair_keys` | `key_id` PK, `guild_id`, `user_pseudo`, `wrapped`, UNIQUE (`guild_id`, `user_pseudo`) | les trois effacements |
+| `message_vault_blocks` | (`guild_id`, `user_pseudo`) PK — `0` = tous les serveurs, pseudonyme vide = tous les utilisateurs | `unblock` |
+| `message_vault_channels` | (`day`, `shard`) PK, `channel_id`, `webhook_id`, `webhook_token` (chiffré) | la rétention |
+| `message_vault_erasures` | audit : `scope`, `guild_id`, `user_pseudo`, `source`, `requested_by`, `created_at` | jamais |
+
+Effacer = `DELETE` d'une clé : tout ce qui en dépend devient illisible
+immédiatement (crypto-shredding). **Attention aux sauvegardes** : une
+sauvegarde antérieure à l'effacement contient encore les clés (voir
+MESSAGE_VAULT.md §8).
+
 ## Système d'attributs et de données
 
 Moddy utilise deux types de champs JSONB pour stocker les informations:

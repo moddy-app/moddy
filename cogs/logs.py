@@ -218,6 +218,18 @@ class ServerLogs(commands.Cog):
                         "poll_finalize")
 
     @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent):
+        # A cached message is logged by on_message_edit above; an uncached one
+        # only when the message vault knows what it said before.
+        if payload.cached_message is not None or payload.guild_id is None:
+            return
+        guild = self.bot.get_guild(payload.guild_id)
+        if guild is None:
+            return
+        await _safe(messages_listener.on_raw_message_edit(self.service, guild, payload),
+                    "raw_message_edit")
+
+    @commands.Cog.listener()
     async def on_app_command_completion(self, interaction: discord.Interaction, command):
         await _safe(messages_listener.on_command_used(self.service, interaction),
                     "command_used")
