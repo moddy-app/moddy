@@ -1246,6 +1246,7 @@
         "upload_label": "Image de fond",
         "upload_description": "PNG, JPG, WebP ou GIF. Utilisée avec « Image de fond ».",
         "default_text": "Bienvenue sur {server}",
+        "badge": "Bienvenue",
         "presets": {
           "blurple": "Blurple",
           "dark": "Sombre",

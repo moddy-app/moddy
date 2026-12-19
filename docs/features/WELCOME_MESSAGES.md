@@ -213,8 +213,11 @@ sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
 
 ## 7. Welcome image
 
-Each message can carry a generated **banner** (`1000 × 360`): the newcomer's round
-avatar, their name and one line of text, on a background of the server's choice.
+Each message can carry a generated **banner** (`1000 × 360`) in the **Material
+Design 3** style: a rounded, elevated card on a tinted surface, with the newcomer's
+round avatar on the left, then a small label chip (**Welcome**, translated into the
+**server language** through `modules.welcome_channel.image.badge`), their name and one
+line of text, on a background of the server's choice.
 It is sent as an attachment of the same message and shown **inside the same
 Components V2 container**, under the text, through a media gallery
 (`attachment://welcome.png`, alt text = name + line).
@@ -228,9 +231,20 @@ Components V2 container**, under the text, through a media gallery
 | `background_image` | `string \| null` | sha256 (hex) of the stored picture, used by `"image"`. |
 | `text` | `string` | Line under the name, ≤ 60 characters. Empty = localized default (`modules.welcome_channel.image.default_text`, in the **server language**). Placeholders: `{display_name}`, `{user}` (the display name — a mention cannot be drawn), `{username}`, `{server}`, `{member_count}`. |
 
-Text colour follows the background: dark text on light colours (WCAG luminance),
-white otherwise; an uploaded picture gets a dark veil so white text stays legible.
-A name or text too long for the banner is shrunk, then cut with `…`.
+**Colours** (`tools.welcome_image.palette`). A preset or custom colour is only a *seed*:
+the surface around the card, the card (container), the chip, the name and the line of
+text are all tones of its hue (light, soft container, dark ink, readable chip text from
+WCAG luminance). Grey seeds (`dark`, `grey`) stay neutral. The avatar sits in a ring of
+the surface colour; without an avatar it becomes a disc in the primary tone holding the
+first letter of the name.
+
+**Picture background.** The stored picture fills the **card** (cover-cropped to it) under
+a dark veil, so the name, the line of text and a white chip stay legible whatever the
+picture; the surface around the card takes the picture's **average colour** (same
+tonal derivation), so the banner never shows a flat colour unrelated to the picture.
+
+A name or text too long for the banner is shrunk, then cut with `…`. Without a label
+(`label=""`, library use) the chip is left out and the text block stays centred.
 
 ### Saving the background picture
 

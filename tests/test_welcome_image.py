@@ -89,23 +89,50 @@ class TestRenderer:
         out = decode(wimg.render_welcome_image(name="Alice", text="Welcome"))
         assert out.size == (wimg.WIDTH, wimg.HEIGHT)
 
-    def test_preset_and_custom_colours_fill_the_background(self):
+    def test_preset_and_custom_colours_tint_the_card_and_its_surface(self):
         for rgb in (wimg.preset_rgb("green"), (12, 34, 56)):
+            pal = wimg.palette(rgb)
             out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=rgb))
-            assert close(out.getpixel((10, 10)), rgb, tol=2)
+            assert close(out.getpixel((4, 4)), pal.surface, tol=3)      # around the card
+            assert close(out.getpixel((60, 60)), pal.container, tol=3)  # on the card
+
+    def test_palette_is_light_tonal_and_readable(self):
+        for name, rgb in wimg.BACKGROUND_PRESETS.items():
+            pal = wimg.palette(rgb)
+            assert wimg._luminance(pal.surface) > 0.85, name
+            assert wimg._luminance(pal.container) > 0.6, name
+            assert wimg._luminance(pal.on_container) < 0.1, name
+            assert pal.on_primary == wimg.text_color_for(pal.primary), name
+
+    def test_grey_seeds_stay_neutral(self):
+        for name in ("dark", "grey"):
+            r, g, b = wimg.palette(wimg.preset_rgb(name)).container
+            assert max(r, g, b) - min(r, g, b) < 25, name
 
     def test_unknown_preset_falls_back_to_the_default(self):
         assert wimg.preset_rgb("nope") == wimg.preset_rgb(wimg.DEFAULT_PRESET)
         assert wimg.preset_rgb(None) == wimg.preset_rgb(wimg.DEFAULT_PRESET)
 
-    def test_avatar_is_drawn_in_the_middle_of_the_banner(self):
+    def test_avatar_is_drawn_on_the_left_of_the_card(self):
         avatar = image_bytes((64, 64), (255, 0, 0))
         out = decode(wimg.render_welcome_image(name="Alice", text="Hi", avatar=avatar))
-        cx, cy = wimg.WIDTH // 2, wimg.AVATAR_SIZE // 2 + 28
+        cx, cy = wimg.AVATAR_CX, wimg.HEIGHT // 2
         assert close(out.getpixel((cx, cy)), (255, 0, 0), tol=6)
-        # ... and it is round: the corner of its bounding square is background.
+        # ... and it is round: the corner of its bounding square is the card.
         corner = (cx - wimg.AVATAR_SIZE // 2 + 3, cy - wimg.AVATAR_SIZE // 2 + 3)
-        assert close(out.getpixel(corner), wimg.preset_rgb(wimg.DEFAULT_PRESET), tol=6)
+        container = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).container
+        assert close(out.getpixel(corner), container, tol=6)
+        # A surface-coloured ring separates the avatar from the card.
+        ring = (cx - wimg.AVATAR_SIZE // 2 - wimg._RING // 2, cy)
+        surface = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).surface
+        assert close(out.getpixel(ring), surface, tol=8)
+
+    def test_the_placeholder_disc_uses_the_primary_colour(self):
+        out = decode(wimg.render_welcome_image(name="Alice", text="Hi"))
+        primary = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).primary
+        # Inside the disc, away from the letter.
+        probe = (wimg.AVATAR_CX - wimg.AVATAR_SIZE // 2 + 14, wimg.HEIGHT // 2)
+        assert close(out.getpixel(probe), primary, tol=6)
 
     @pytest.mark.parametrize("broken", [None, b"", b"not an image", b"\x89PNG\r\n\x1a\nbroken"])
     def test_missing_or_broken_avatar_still_renders(self, broken):
@@ -113,33 +140,77 @@ class TestRenderer:
         assert out.size == (wimg.WIDTH, wimg.HEIGHT)
 
     def test_name_and_text_are_drawn(self):
-        bg = wimg.preset_rgb("dark")
-        plain = decode(wimg.render_welcome_image(name="", text="", background=bg))
-        out = decode(wimg.render_welcome_image(name="Alice", text="Welcome", background=bg))
+        plain = decode(wimg.render_welcome_image(name="", text=""))
+        out = decode(wimg.render_welcome_image(name="Alice", text="Welcome"))
 
-        def ink(img, box):
-            return sum(1 for px in img.crop(box).getdata() if not close(px, bg, tol=20))
-        assert ink(out, (0, 225, wimg.WIDTH, 280)) > ink(plain, (0, 225, wimg.WIDTH, 280))
-        assert ink(out, (0, 290, wimg.WIDTH, 335)) > 0
+        def changed(box):
+            a, b = out.crop(box), plain.crop(box)
+            return sum(1 for p, q in zip(a.getdata(), b.getdata()) if not close(p, q, tol=20))
+        assert changed((wimg._TEXT_X, 130, 700, 185)) > 0   # name
+        assert changed((wimg._TEXT_X, 205, 700, 250)) > 0   # line of text
+
+    def test_the_label_chip_is_drawn_only_when_a_label_is_given(self):
+        primary = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).primary
+        with_label = decode(wimg.render_welcome_image(name="Alice", text="Hi", label="Welcome"))
+        without = decode(wimg.render_welcome_image(name="Alice", text="Hi"))
+
+        def chip_pixels(img):
+            box = (wimg._TEXT_X, 60, wimg._TEXT_X + 260, 130)
+            return sum(1 for px in img.crop(box).getdata() if close(px, primary, tol=6))
+        assert chip_pixels(with_label) > 300
+        assert chip_pixels(without) == 0
+
+    def test_without_a_label_the_text_block_stays_centred(self):
+        out = decode(wimg.render_welcome_image(name="Alice", text="", label=""))
+        ink = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).on_container
+        rows = [y for y in range(wimg.HEIGHT)
+                if any(close(out.getpixel((x, y)), ink, tol=30)
+                       for x in range(wimg._TEXT_X, wimg._TEXT_X + 200, 3))]
+        assert rows and abs((rows[0] + rows[-1]) / 2 - wimg.HEIGHT / 2) < 20
 
     def test_light_backgrounds_get_dark_text_and_dark_ones_light_text(self):
         assert wimg.text_color_for(wimg.preset_rgb("yellow")) == (0x1A, 0x1A, 0x1E)
         assert wimg.text_color_for(wimg.preset_rgb("blurple")) == (0xFF, 0xFF, 0xFF)
 
+    def test_text_on_a_picture_is_white_whatever_the_picture(self):
+        stored = wimg.prepare_background(image_bytes((400, 400), (255, 255, 255)))
+        out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=stored.data))
+        # Veiled: even a white picture is darker than white under the name.
+        assert out.getpixel((wimg._TEXT_X - 20, 60))[0] < 200
+        box = (wimg._TEXT_X, 130, 700, 185)
+        assert any(close(px, (255, 255, 255), tol=10) for px in out.crop(box).getdata())
+
     def test_a_very_long_name_is_shrunk_then_cut_not_overflowed(self):
         long_name = "W" * 64
         out = decode(wimg.render_welcome_image(name=long_name, text="x" * 120))
         assert out.size == (wimg.WIDTH, wimg.HEIGHT)
-        # Nothing is drawn in the side margins.
-        bg = wimg.preset_rgb(wimg.DEFAULT_PRESET)
+        # Nothing is drawn in the side margins (the surface around the card).
+        surface = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).surface
         for x in (2, wimg.WIDTH - 3):
-            assert all(close(out.getpixel((x, y)), bg, tol=2) for y in range(220, 340, 10))
+            assert all(close(out.getpixel((x, y)), surface, tol=4) for y in range(60, 300, 10))
+        # The text's right padding is wider than the surface around the card.
+        assert wimg._TEXT_RIGHT_MARGIN > wimg._CARD_MARGIN
 
     def test_picture_background_is_veiled_so_text_stays_readable(self):
         stored = wimg.prepare_background(image_bytes((400, 400), (0, 255, 0)))
         out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=stored.data))
-        r, g, b = out.getpixel((10, 10))
+        r, g, b = out.getpixel((60, 60))          # on the card
         assert g > r and g > b and g < 255 - 40   # green, but darkened by the veil
+
+    def test_picture_background_tints_the_surface_with_its_average_colour(self):
+        stored = wimg.prepare_background(image_bytes((400, 400), (0, 0, 255)))
+        out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=stored.data))
+        r, g, b = out.getpixel((4, 4))            # around the card
+        assert b > r and b > g and min(r, g, b) > 200   # pale blue, not the picture itself
+
+    def test_picture_background_keeps_the_avatar_label_and_text(self):
+        stored = wimg.prepare_background(image_bytes((400, 400), (30, 30, 30)))
+        avatar = image_bytes((64, 64), (255, 0, 0))
+        out = decode(wimg.render_welcome_image(
+            name="Alice", text="Hi", label="Welcome", avatar=avatar, background=stored.data))
+        assert close(out.getpixel((wimg.AVATAR_CX, wimg.HEIGHT // 2)), (255, 0, 0), tol=6)
+        chip = out.crop((wimg._TEXT_X, 60, wimg._TEXT_X + 260, 130))
+        assert sum(1 for px in chip.getdata() if close(px, (255, 255, 255), tol=6)) > 300
 
     def test_a_broken_stored_background_raises_media_error(self):
         with pytest.raises(MediaError):
@@ -373,6 +444,7 @@ class TestMessage:
         await wc.render_entry_image(make_bot(), entry_with({"enabled": True}),
                                     make_member(), make_guild())
         assert seen["text"] == "Welcome to Test Server"
+        assert seen["label"] == "Welcome"   # the chip follows the server language too
 
     async def test_disabled_image_renders_nothing(self):
         assert await wc.render_entry_image(

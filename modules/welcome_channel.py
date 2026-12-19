@@ -360,9 +360,10 @@ async def _render_entry_image(bot, entry: Dict[str, Any], member: discord.Member
     from utils.guild_language import guild_locale
 
     image = entry['image']
+    locale = await guild_locale(bot, guild)
     template = image.get('text') or t(
-        'modules.welcome_channel.image.default_text',
-        locale=await guild_locale(bot, guild))
+        'modules.welcome_channel.image.default_text', locale=locale)
+    label = t('modules.welcome_channel.image.badge', locale=locale)
     text = format_image_text(template, member, guild)
 
     background = await _load_background(bot, guild.id, entry)
@@ -370,7 +371,8 @@ async def _render_entry_image(bot, entry: Dict[str, Any], member: discord.Member
     async with _slots():
         png = await asyncio.to_thread(
             wimg.render_welcome_image,
-            name=member.display_name, text=text, avatar=avatar, background=background)
+            name=member.display_name, text=text, label=label, avatar=avatar,
+            background=background)
     description = wimg.clean_text(f"{member.display_name} — {text}", limit=200)
     return discord.File(io.BytesIO(png), filename=IMAGE_FILENAME), description
 
