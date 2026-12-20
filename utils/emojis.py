@@ -229,6 +229,34 @@ TICKET_ACCESS = MANAGE_USER     # who may open a ticket           (placeholder)
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 
 # =============================================================================
+# TEMPORARY VOICE CHANNELS MODULE
+# -----------------------------------------------------------------------------
+# Aliases onto existing emojis where the existing icon says exactly the right
+# thing. The EMPTY ones are icons that do not exist yet: nothing close enough was
+# reused, the control simply shows no icon until the artwork is uploaded (white
+# + `_dark` twin, see docs/guides/ICON_THEME.md) and its id pasted here.
+# =============================================================================
+TEMP_VOICE = VOICE_CHAT          # module icon (placeholder: a voice channel)
+TEMP_VOICE_RENAME = EDIT         # rename the channel
+TEMP_VOICE_LOCK = LOCK           # lock the channel
+TEMP_VOICE_SETTINGS = SETTINGS   # camera / activities / soundboard
+TEMP_VOICE_INVITE = ADD          # invite a member
+TEMP_VOICE_ACCESS = MANAGE_USER  # who is invited / blocked
+TEMP_VOICE_WAITING = PENDING     # waiting room
+TEMP_VOICE_DELETE = DELETE       # delete the channel
+TEMP_VOICE_CLAIM = CLAIM         # take over a channel whose owner left
+TEMP_VOICE_MEMBERS = GROUPS      # who is in the channel
+TEMP_VOICE_ACCEPT = DONE         # waiting room: let in
+TEMP_VOICE_DENY = UNDONE         # waiting room: turn away
+TEMP_VOICE_UNLOCK = ""           # open padlock (unlock the channel)
+TEMP_VOICE_HIDE = ""             # eye with a slash (hide from the channel list)
+TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"          # show in the channel list
+TEMP_VOICE_LIMIT = ""            # a person with a "max" / counter (user limit)
+TEMP_VOICE_KICK = ""             # person with an arrow leaving (remove from the channel)
+TEMP_VOICE_BLOCK = "<:person_off:1519796161530171603>"    # block a member
+TEMP_VOICE_TRANSFER = ""         # two arrows / crown handed over (transfer ownership)
+
+# =============================================================================
 # SOCIAL PLATFORMS (Social Notifications module)
 # -----------------------------------------------------------------------------
 # NOTE: These are PLACEHOLDER ids — replace each one with the real custom emoji

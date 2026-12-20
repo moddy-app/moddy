@@ -155,6 +155,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("appeals", "BALANCE"),                  # services/appeal_service.py
         _svc("altguard", "ALTGUARD"),                # modules/altguard.py
         _svc("tickets", "TICKET"),                   # services/ticket_service.py
+        _svc("temp_voice", "TEMP_VOICE"),            # services/temp_voice_service.py (invitations)
         _svc("reminder", "TIME"),                    # cogs/reminder.py
         _svc("interserver", "GROUPS"),               # modules/interserver.py
         _svc("token_detector", "SHIELD"),            # cogs/token_detector.py

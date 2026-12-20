@@ -1000,6 +1000,31 @@ n'est supprimé ni réécrit sur une base existante).
 
 **Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`)
 
+### 22. Tables `temp_voice_channels`, `temp_voice_access`, `temp_voice_logs`
+
+Salons vocaux temporaires (module `temp_voice`). La *configuration* vit dans
+`guilds.data.modules.temp_voice` ; ces tables sont l'état vivant. **La base est
+le registre** : un salon est temporaire parce qu'il a une ligne, ce qui permet de
+le retrouver et de le supprimer après un redémarrage.
+
+`temp_voice_channels` : `channel_id` (BIGINT PK), `guild_id`, `owner_id`,
+`creator_channel_id`, `name`, `user_limit`, `locked`, `hidden`,
+`waiting_channel_id` (salle d'attente liée), `panel_message_id`, `created_at`,
+`empty_since` (TIMESTAMPTZ : depuis quand le salon est vide ; `NULL` = occupé).
+Index sur `guild_id`, `(guild_id, owner_id)`, `waiting_channel_id` et `empty_since`.
+
+`temp_voice_access` : `(channel_id, user_id, kind)` PK, `kind` ∈ `allow` (invité),
+`deny` (bloqué), `temp` (accès accordé le temps de la présence : salle d'attente
+acceptée, salon masqué). `ON DELETE CASCADE` depuis le salon. `allow` et `deny`
+s'excluent mutuellement.
+
+`temp_voice_logs` : `id` BIGSERIAL, `guild_id`, `channel_id`, `actor_id`,
+`target_id`, `action`, `details` JSONB, `created_at` ; purgé après 30 jours.
+
+**Repository:** `db/repositories/temp_voice.py` — `TempVoiceRepository` (`tv_*`).
+
+Voir → [TEMP_VOICE.md](../features/TEMP_VOICE.md).
+
 ---
 
 ---

@@ -1,0 +1,45 @@
+# Session: Temporary voice channels (MDY-195, bot side MDY-222)
+
+**Date:** 2026-12-20
+**Agent:** Claude Code
+**Branch:** `feature/temporary-voice` (from `origin/main`; nothing committed yet)
+
+## Summary
+
+"Join to create" voice channels, designed from the MDY-195 brief and the reference
+bot supplied with it (an archive of a JS bot, read only for its feature set — none of
+its code was run or copied). Bot side only; the backend (MDY-223) and the dashboard
+(MDY-224) stay separate tasks. Details: [docs/features/TEMP_VOICE.md](../features/TEMP_VOICE.md).
+
+## Changes Made
+
+- `tempvoice/` — pure core: config normalization, name template, overwrites, rules.
+- `db/repositories/temp_voice.py`, `db/base.py` — three tables (`temp_voice_channels`, `_access`, `_logs`).
+- `services/temp_voice_service.py` — every Discord call: creation, deletion, sweeper, boot recovery, owner actions, waiting room, logs. `bot.temp_voice`.
+- `cogs/temp_voice.py` — listeners + 15 s sweeper; `bot.py` wires the service.
+- `modules/temp_voice.py`, `modules/configs/temp_voice_config.py`, `cogs/config.py` — module and its two `/config` screens.
+- `utils/temp_voice_views.py`, `utils/persistent_views.py`, `tests/test_persistent_views.py` — all persistent.
+- `notifications/models.py` — `temp_voice` service for the invitation DM.
+- `utils/emojis.py`, locales (5 × ~221 keys), `tests/test_temp_voice.py` (160 tests), docs.
+
+## Decisions & Rationale
+
+- **The DB is the registry; `empty_since` + sweeper instead of timers**, so a restart loses no deletion and a channel emptied while the bot was down is still removed (`reconcile` at boot).
+- **Panel in the voice channel's own chat**: the click's channel is the channel concerned, so custom_ids stay static and persistent; every click re-resolves record + rights (`resolve`).
+- **Waiting room kept** (user's choice): second voice channel + request card with dynamic Accept/Deny items; temporary access ends on leave; block always beats invitation.
+- **No "never delete" delay** and no ids in custom_ids.
+- A starting limit above the maximum is clamped by `normalize_config` rather than reported as an error (the first draft's `limit_above_max` problem was unreachable and was removed).
+- Bot permissions: `manage_channels`, `manage_roles`, `move_members` (guild) + per-channel checks; never administrator.
+
+## Verification
+
+- `tests/test_temp_voice.py` + `tests/test_persistent_views.py`: 739 passed.
+- Full suite: 4837 passed, 3 failed, 1 skipped. The 3 failures (`test_tools_media::test_ffmpeg_command_is_locked_down`, `test_tools_web::test_link_check_updates_the_card_as_providers_answer`, `test_translate_button::TestDefaultEnabled::test_runs_where_nothing_is_stored_and_can_be_paused`) also fail on the untouched base commit.
+- **Not run against real Discord**: the service is exercised with fakes only; a live check (creation, move, panel clicks, restart recovery, waiting room) is still to do.
+
+## Known issues / follow-ups
+
+- Five icons are missing (unlock, hide, user limit, remove, transfer) — see `docs/guides/EMOJIS.md`; the module icon is a placeholder.
+- Panel verbs are not yet `@action`s (rule 14): no `action_runs` audit, not usable by Shades; `temp_voice` is not in `CONFIGURABLE`.
+- Backend (MDY-223) and dashboard (MDY-224) not started; each needs its own confirmed branch name.
+- Dashboard live actions (mute / deafen / move) are not implemented.

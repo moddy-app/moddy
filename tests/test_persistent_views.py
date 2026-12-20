@@ -139,6 +139,7 @@ def _dynamic_item_cases():
         NotifReviewClaimButton, NotifReviewPreviewButton, NotifReviewDecisionButton,
     )
     from utils.bump_views import BumpOptInButton
+    from utils.temp_voice_views import TempVoiceDecisionButton
     from cogs.announcement_translation import AnnouncementLanguageButton
     from modules.configs.tickets_panel_config import (
         TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect, TicketPanelMenuAction,
@@ -215,6 +216,9 @@ def _dynamic_item_cases():
         # Bump reminder — the "ping me next time" button on a thank-you card,
         # scoped to the person who ran the bump.
         (BumpOptInButton, ("disboard", _SNOWFLAKE)),
+        # Temporary voice — the waiting room's decision buttons, keyed by the
+        # waiting member's id.
+        (TempVoiceDecisionButton, ("accept", _SNOWFLAKE)),
         # Announcement translation — one flag button per language under a
         # support-server announcement, keyed by that announcement's id.
         (AnnouncementLanguageButton, ("fr", _SNOWFLAKE)),

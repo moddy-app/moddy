@@ -162,6 +162,28 @@
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
 
+## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
+
+Mostly aliases of existing icons (so they follow their light-theme twin):
+`TEMP_VOICE` (module, placeholder = `VOICE_CHAT`), `_RENAME` = `EDIT`, `_LOCK` = `LOCK`,
+`_SETTINGS` = `SETTINGS`, `_INVITE` = `ADD`, `_ACCESS` = `MANAGE_USER`, `_WAITING` = `PENDING`,
+`_DELETE` = `DELETE`, `_CLAIM` = `CLAIM`, `_MEMBERS` = `GROUPS`, `_ACCEPT` = `DONE`,
+`_DENY` = `UNDONE`, `_SHOW` = `eye_m`, `_BLOCK` = `person_off`.
+
+**Missing icons** (left empty on purpose — no "close enough" icon; each needs a white
+version plus a `_dark` twin, then the id goes in `utils/emojis.py` + `DARK_VARIANTS`):
+
+| Constant | What it should depict |
+|---|---|
+| `TEMP_VOICE_UNLOCK` | open padlock |
+| `TEMP_VOICE_HIDE` | eye with a slash |
+| `TEMP_VOICE_LIMIT` | a person with a "max" / counter |
+| `TEMP_VOICE_KICK` | a person leaving, with an arrow |
+| `TEMP_VOICE_TRANSFER` | two arrows / a crown handed over |
+
+An optional dedicated module icon (a voice channel with a "+") would replace the
+`TEMP_VOICE` placeholder.
+
 ## Utility tools icons — `utils/emojis.py` block "UTILITY TOOLS"
 
 Icons of the tool family ([TOOLS.md](../features/TOOLS.md)). A constant that is
