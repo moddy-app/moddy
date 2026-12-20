@@ -50,3 +50,4 @@ its code was run or copied). Bot side only; the backend (MDY-223) and the dashbo
 - Waiting room request card redesigned: "`<@member>` asks to join this channel", the member's avatar, an owner hint (with the mention), Accept / Refuse under the frame. New i18n key `request.hint`; `request.title/body/accept/deny` reworded in the 5 locales.
 - Waiting room join now logs each branch at INFO (a failed post at WARNING). Owners, Manage Server holders (administrators included), manager roles and invited members skip the request by design.
 - Tests: 5 new (request card text/avatar/buttons outside the frame, no-avatar fallback, panel avatar, icons are real emojis).
+- Panel: the 12 controls now sit **inside** the container in three themed rows (channel / people / the rest; "Take over" joins the last row), and the accent is always Moddy's primary blue (it used to turn yellow when locked).

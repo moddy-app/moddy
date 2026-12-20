@@ -223,6 +223,14 @@ _PANEL_BUTTONS = {
 }
 
 
+#: The controls, three themed rows: the channel, its people, the rest.
+_PANEL_ROWS = (
+    ("rename", "limit", "lock", "hide"),
+    ("invite", "kick", "block", "access"),
+    ("transfer", "waiting_room", "settings", "delete"),
+)
+
+
 def _panel_text(state: PanelState, settings: Dict[str, Any], locale: str) -> List[str]:
     """``[title, owner line, status block]``."""
     lines = [_title(E.TEMP_VOICE, state.name or _tx("panel.default_title", locale)),
@@ -305,8 +313,7 @@ class TempVoicePanelView(BaseView):
     def _build(self) -> None:
         self.clear_items()
         state = self.state or PanelState()
-        accent = COLORS["warning"] if state.locked else COLORS["primary"]
-        container = ui.Container(accent_colour=discord.Colour(accent))
+        container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
         title, owner, body = _panel_text(state, self.settings, self.locale)
         if state.owner_avatar:
             container.add_item(ui.Section(
@@ -320,20 +327,24 @@ class TempVoicePanelView(BaseView):
             if self.settings.get("owner_left") == "claim":
                 container.add_item(ui.TextDisplay(f"-# {_tx('panel.owner_away_claim', self.locale)}"))
         container.add_item(ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small))
+
+        claim = self.state is None or (not state.owner_present
+                                       and self.settings.get("owner_left") == "claim")
+        for group in _PANEL_ROWS:
+            row = ui.ActionRow()
+            for action in group:
+                if self._shown(action):
+                    suffix, _, style = _PANEL_BUTTONS[action]
+                    row.add_item(_button(f"{CID}:panel:{suffix}", self._label(action),
+                                         self._icon(action), style, getattr(self, f"on_{action}")))
+            if group is _PANEL_ROWS[-1] and claim:
+                row.add_item(_button(f"{CID}:panel:{BTN_CLAIM}", _tx("buttons.claim", self.locale),
+                                     E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary, self.on_claim))
+            if row.children:
+                container.add_item(row)
+
         container.add_item(ui.TextDisplay(f"-# {_tx('panel.hint', self.locale)}"))
         self.add_item(container)
-
-        buttons: List[ui.Button] = []
-        for action, (suffix, _, style) in _PANEL_BUTTONS.items():
-            if not self._shown(action):
-                continue
-            buttons.append(_button(f"{CID}:panel:{suffix}", self._label(action),
-                                   self._icon(action), style, getattr(self, f"on_{action}")))
-        if self.state is None or (not state.owner_present
-                                  and self.settings.get("owner_left") == "claim"):
-            buttons.append(_button(f"{CID}:panel:{BTN_CLAIM}", _tx("buttons.claim", self.locale),
-                                   E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary, self.on_claim))
-        _add_rows(self, buttons)
 
     # -- modals first: no database lookup may come before send_modal ---------- #
 
