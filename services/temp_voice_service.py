@@ -180,15 +180,28 @@ class TempVoiceService:
     # ------------------------------------------------------------------ #
 
     @staticmethod
+    def is_other_bot(member) -> bool:
+        """A bot that is not Moddy itself.
+
+        Other bots never count as people. Moddy's own account does: it only
+        ever enters a voice channel through the staff ``d.join`` command, which
+        makes it a test member (creates a channel, asks to join a waiting room…).
+        """
+        if not getattr(member, "bot", False):
+            return False
+        me = getattr(getattr(member, "guild", None), "me", None)
+        return me is None or member.id != me.id
+
+    @staticmethod
     def humans(channel) -> List[int]:
-        """Who is in the channel, bots left out. A member the cache does not
-        know is counted: wrongly deleting a busy channel costs more than
+        """Who is in the channel, other bots left out. A member the cache does
+        not know is counted: wrongly deleting a busy channel costs more than
         keeping an empty one a little longer."""
         guild = channel.guild
         out = []
         for uid in list(getattr(channel, "voice_states", {}) or {}):
             member = guild.get_member(uid)
-            if member is not None and member.bot:
+            if member is not None and TempVoiceService.is_other_bot(member):
                 continue
             out.append(uid)
         return out
@@ -301,7 +314,7 @@ class TempVoiceService:
                 await self._joined(member, after.channel)
             elif after_id in self._waiting:
                 await self._waiting_join(member, after.channel)
-            elif after_id in self._creators and not member.bot:
+            elif after_id in self._creators and not self.is_other_bot(member):
                 await self._on_creator_joined(member, after.channel)
 
     async def _left(self, member, channel) -> None:

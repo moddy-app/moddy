@@ -4753,6 +4753,20 @@
           "restart": "{app} se va a reconectar.",
           "reload": "{app} volverá a leer sus módulos para el servidor {guild}."
         }
+      },
+      "join": {
+        "title": "Unido",
+        "title_error": "No se puede unir",
+        "usage": "**Uso:** `d.join <enlace del canal de voz>`",
+        "not_voice": "Ese no es un canal de voz que Moddy pueda ver.",
+        "no_permission": "Moddy no puede conectarse a {channel}: necesita Ver el canal y Conectar.",
+        "description": "Moddy se unió a {channel}, silenciado y ensordecido. Cuenta como un miembro normal para la voz temporal. `d.leave` lo saca."
+      },
+      "leave": {
+        "title": "Desconectado",
+        "title_error": "No conectado",
+        "not_connected": "Moddy no está en ningún canal de voz de este servidor.",
+        "description": "Moddy salió de {channel}."
       }
     },
     "team": {

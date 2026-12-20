@@ -4753,6 +4753,20 @@
           "restart": "{app} verbindet sich neu.",
           "reload": "{app} liest seine Module für Server {guild} neu ein."
         }
+      },
+      "join": {
+        "title": "Beigetreten",
+        "title_error": "Beitritt nicht möglich",
+        "usage": "**Verwendung:** `d.join <Link zum Sprachkanal>`",
+        "not_voice": "Das ist kein Sprachkanal, den Moddy sehen kann.",
+        "no_permission": "Moddy kann {channel} nicht beitreten: Es braucht Kanal ansehen und Verbinden.",
+        "description": "Moddy ist {channel} beigetreten, stumm und taub. Für temporäre Sprachkanäle zählt es als normales Mitglied. `d.leave` holt es wieder heraus."
+      },
+      "leave": {
+        "title": "Getrennt",
+        "title_error": "Nicht verbunden",
+        "not_connected": "Moddy ist in keinem Sprachkanal auf diesem Server.",
+        "description": "Moddy hat {channel} verlassen."
       }
     },
     "team": {

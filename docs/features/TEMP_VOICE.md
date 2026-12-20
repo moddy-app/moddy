@@ -181,6 +181,18 @@ contract. Still to do on the bot side if the dashboard needs it: live actions
 from the dashboard (mute / deafen / move, as the reference bot offered) are
 **not** implemented.
 
+## Testing with Moddy as a member
+
+`@Moddy d.join <voice channel link | #mention | id>` makes Moddy enter a voice
+channel (a gateway voice-state update only, muted and deafened: no audio
+connection, no voice library needed), `@Moddy d.leave` takes it out (dev
+commands, so Developers only; the `/dev` slash versions exist on OFFICIAL
+servers). For this module **Moddy's own account counts as a regular member**:
+joining a creator channel creates a channel it owns, joining a waiting room
+posts a request card (it has no Manage Server). Other bots are still ignored
+(`TempVoiceService.is_other_bot`). In production Moddy never enters a voice
+channel on its own, so the exception only applies to this test account.
+
 ## Known limitations
 
 - **Icons.** Every control uses a Moddy icon (main set or server-log set, see

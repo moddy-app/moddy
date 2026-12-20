@@ -4752,6 +4752,20 @@
           "restart": "{app} va se reconnecter.",
           "reload": "{app} relira ses modules pour le serveur {guild}."
         }
+      },
+      "join": {
+        "title": "Rejoint",
+        "title_error": "Impossible de rejoindre",
+        "usage": "**Usage :** `d.join <lien du salon vocal>`",
+        "not_voice": "Ce n'est pas un salon vocal que Moddy peut voir.",
+        "no_permission": "Moddy ne peut pas se connecter à {channel} : il lui faut Voir le salon et Se connecter.",
+        "description": "Moddy a rejoint {channel}, en sourdine. Il compte comme un membre normal pour les vocaux temporaires. `d.leave` le fait sortir."
+      },
+      "leave": {
+        "title": "Déconnecté",
+        "title_error": "Pas connecté",
+        "not_connected": "Moddy n'est dans aucun salon vocal sur ce serveur.",
+        "description": "Moddy a quitté {channel}."
       }
     },
     "team": {

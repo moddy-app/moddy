@@ -4753,6 +4753,20 @@
           "restart": "{app} vai se reconectar.",
           "reload": "{app} vai reler os módulos do servidor {guild}."
         }
+      },
+      "join": {
+        "title": "Entrou",
+        "title_error": "Não foi possível entrar",
+        "usage": "**Uso:** `d.join <link do canal de voz>`",
+        "not_voice": "Esse não é um canal de voz que a Moddy possa ver.",
+        "no_permission": "A Moddy não pode se conectar a {channel}: precisa de Ver canal e Conectar.",
+        "description": "A Moddy entrou em {channel}, mutada e ensurdecida. Conta como um membro comum nos canais de voz temporários. `d.leave` a tira."
+      },
+      "leave": {
+        "title": "Desconectada",
+        "title_error": "Não conectada",
+        "not_connected": "A Moddy não está em nenhum canal de voz neste servidor.",
+        "description": "A Moddy saiu de {channel}."
       }
     },
     "team": {

@@ -366,7 +366,7 @@ class TempVoicePanelView(BaseView):
     def _build(self) -> None:
         self.clear_items()
         state = self.state or PanelState()
-        container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
+        container = ui.Container()   # no accent bar: the panel stays neutral
         title, owner, body = _panel_text(state, self.settings, self.locale)
         if state.owner_avatar:
             container.add_item(ui.Section(

@@ -4753,6 +4753,20 @@
           "restart": "{app} will reconnect.",
           "reload": "{app} will re-read its modules for server {guild}."
         }
+      },
+      "join": {
+        "title": "Joined",
+        "title_error": "Cannot join",
+        "usage": "**Usage:** `d.join <voice channel link>`",
+        "not_voice": "That is not a voice channel Moddy can see.",
+        "no_permission": "Moddy cannot connect to {channel}: it needs View Channel and Connect.",
+        "description": "Moddy joined {channel}, muted and deafened. It counts as a regular member for temporary voice. `d.leave` takes it out."
+      },
+      "leave": {
+        "title": "Disconnected",
+        "title_error": "Not connected",
+        "not_connected": "Moddy is not in a voice channel on this server.",
+        "description": "Moddy left {channel}."
       }
     },
     "team": {

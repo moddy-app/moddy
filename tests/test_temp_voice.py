@@ -571,6 +571,27 @@ class TestCreation:
                                            SimpleNamespace(channel=world.creator))
         assert not world.db.channels
 
+    async def test_moddy_itself_counts_as_a_member_it_is_the_staff_test_account(self, world):
+        """`d.join` puts Moddy in a creator channel: it gets a channel like anyone."""
+        me = world.guild.me
+        await me.move_to(world.creator)
+        await world.service.on_voice_state(me, SimpleNamespace(channel=None),
+                                           SimpleNamespace(channel=world.creator))
+        assert len(world.db.channels) == 1
+        assert next(iter(world.db.channels.values()))["owner_id"] == me.id
+
+    def test_only_other_bots_are_left_out_of_the_head_count(self, world):
+        from services.temp_voice_service import TempVoiceService
+        robot = world.guild.add_member(777, bot=True)
+        human = world.guild.add_member(778)
+        channel = world.creator
+        for member in (robot, human, world.guild.me):
+            channel.voice_states[member.id] = object()
+        assert TempVoiceService.is_other_bot(robot)
+        assert not TempVoiceService.is_other_bot(world.guild.me)
+        assert not TempVoiceService.is_other_bot(human)
+        assert sorted(TempVoiceService.humans(channel)) == sorted([human.id, world.guild.me.id])
+
 
 # =========================================================================== #
 # Emptiness, deletion, sweeper, recovery
@@ -1142,6 +1163,12 @@ class TestViews:
         assert any(isinstance(c, Collapsible) for c in panel.walk_children())
         assert panel.to_components()
 
+    def test_the_panel_container_has_no_accent_colour(self):
+        panel = views.build_panel(_state(locked=True), normalize_config({"creator_channel_ids": [1]}),
+                                  "en-US")
+        container = next(iter(panel.children))
+        assert container.accent_colour is None
+
     def test_the_panel_shows_the_owners_avatar_when_known(self):
         config = {**normalize_config({"creator_channel_ids": [1]})}
         with_avatar = views.build_panel(_state(owner_avatar="https://cdn.example/o.png"), config, "en-US")
@@ -1319,3 +1346,22 @@ class TestRepositoryGuards:
         from db.repositories.temp_voice import TempVoiceRepository
         with pytest.raises(ValueError):
             await TempVoiceRepository().tv_set_access(1, 2, "owner")
+
+
+class TestChannelRefParser:
+    @pytest.mark.parametrize("raw,expected", [
+        ("https://discord.com/channels/111/222", (111, 222)),
+        ("<https://discord.com/channels/111/222>", (111, 222)),
+        ("https://discordapp.com/channels/111/222/333", (111, 222)),
+        ("<#222>", (None, 222)),
+        ("222", (None, 222)),
+        ("https://discord.com/channels/@me/222", (None, 222)),
+    ])
+    def test_it_reads_links_mentions_and_ids(self, raw, expected):
+        from staff.framework.parsing import parse_channel_ref
+        assert parse_channel_ref(raw) == expected
+
+    @pytest.mark.parametrize("raw", ["", "hello", "https://example.com/channels/1/2x"])
+    def test_it_refuses_anything_else(self, raw):
+        from staff.framework.parsing import parse_channel_ref
+        assert parse_channel_ref(raw) is None
