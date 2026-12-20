@@ -202,6 +202,7 @@ discord.py once on import (idempotent):
 | `ActionRow.walk_children`, `Section.walk_children` | walk into a menu, so its actions are registered for dispatch |
 | `ActionRow._total_count`, `Section._total_count` | count a menu's actions toward the 40 limit |
 | `Section._swap_item` | swaps a `DynamicItem` action inside a menu accessory |
+| `Section._update_view` | hands the view down to the actions of a menu accessory (discord.py only sets the accessory's own view; without it a persistent click on a static action is discarded as "unknown view") |
 
 Component types missing from `discord.ComponentType` are represented by a
 small stand-in exposing `.value` / `.name`, which is all discord.py reads.
