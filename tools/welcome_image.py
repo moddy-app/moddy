@@ -1,10 +1,11 @@
 """Welcome image — the picture attached to a welcome message. Pure.
 
 One banner (:data:`WIDTH` x :data:`HEIGHT`) in the Material Design 3 style: a
-rounded, elevated card on a tinted surface, the member's round avatar on the
-left, then a small label chip, their name and a short line of text. The card is
-either tonal (colours derived from a preset or custom colour, see
-:func:`palette`) or an uploaded picture under a dark veil. Nothing here knows
+rounded card that fills the whole picture (the corners are transparent, so no
+frame shows around it in Discord), the member's round avatar on the left, then a
+small label chip, their name and a short line of text. The card is either tonal
+(colours derived from a preset or custom colour, see :func:`palette`) or an
+uploaded picture under a dark veil. Nothing here knows
 Discord or the database: callers hand over bytes and get bytes back, and run
 the CPU-bound functions through ``asyncio.to_thread``.
 
@@ -58,7 +59,6 @@ AVATAR_SIZE = 204
 #: Horizontal centre of the avatar; it is centred vertically.
 AVATAR_CX = 190
 _RING = 8                   # surface-coloured ring around the avatar
-_CARD_MARGIN = 24           # surface visible around the card (room for its shadow)
 _CARD_RADIUS = 28
 _TEXT_X = 340
 _TEXT_RIGHT_MARGIN = 64     # from the banner edge
@@ -274,7 +274,7 @@ class Palette:
     container: RGB      # the card (tonal style)
     on_container: RGB   # name
     on_variant: RGB     # line of text
-    surface: RGB        # around the card, avatar ring
+    surface: RGB        # avatar ring
 
 
 def _tone(seed: RGB, lightness: float, saturation: Optional[float] = None) -> RGB:
@@ -368,8 +368,8 @@ def render_welcome_image(*, name: str, text: str = "", label: str = "",
     """The welcome banner, as PNG bytes.
 
     ``background`` is an ``(r, g, b)`` tuple (tonal card) or the bytes of a
-    stored picture (:func:`prepare_background`; the surface around the card then
-    takes the picture's average colour). ``label`` is the small chip above the
+    stored picture (:func:`prepare_background`; the avatar ring then takes the
+    picture's average colour). ``label`` is the small chip above the
     name (the caller translates it; empty = no chip). A missing or broken
     ``avatar`` is replaced by the first letter of ``name``. CPU-bound: run it
     with ``asyncio.to_thread``. Raises :class:`MediaError` when a picture
@@ -396,19 +396,15 @@ def render_welcome_image(*, name: str, text: str = "", label: str = "",
     text = clean_text(text, limit=120)
     label = clean_text(label, limit=24)
 
-    image = Image.new("RGB", (w, h), pal.surface)
-    margin = _CARD_MARGIN * k
-    box = (margin, margin, w - margin, h - margin)
-    card_mask = _rounded_mask((w, h), box, _CARD_RADIUS * k)
-    shadow_ink = _tone(seed, 0.2, 0.3)
-    _shadow(image, card_mask, blur=10 * k, opacity=70, dy=6 * k, color=shadow_ink)
+    # The card fills the picture; only its rounded corners are transparent. The
+    # RGB below is the card everywhere (no background colour to fringe the
+    # anti-aliased corners); the alpha channel is added at the very end.
+    card_mask = _rounded_mask((w, h), (0, 0, w - 1, h - 1), _CARD_RADIUS * k)
 
-    # The card: a veiled picture, or tonal shapes on the container colour.
+    # A veiled picture, or tonal shapes on the container colour.
     if picture is not None:
         from PIL import ImageOps
-        fitted = ImageOps.fit(picture, (box[2] - box[0], box[3] - box[1]), Image.LANCZOS)
-        card = Image.new("RGB", (w, h), pal.container)
-        card.paste(fitted, (box[0], box[1]))
+        card = ImageOps.fit(picture, (w, h), Image.LANCZOS)
         card = Image.blend(card, Image.new("RGB", (w, h), (0, 0, 0)), _IMAGE_VEIL / 255)
         ink, ink_variant = _LIGHT_TEXT, (235, 235, 240)
         chip_bg, chip_fg = _LIGHT_TEXT, _DARK_TEXT
@@ -421,7 +417,7 @@ def render_welcome_image(*, name: str, text: str = "", label: str = "",
         ink, ink_variant = pal.on_container, pal.on_variant
         chip_bg, chip_fg = pal.primary, pal.on_primary
         avatar_fill, avatar_letter = pal.primary, pal.on_primary
-    image.paste(card, (0, 0), card_mask)
+    image = card
 
     # Avatar: surface ring over a soft shadow.
     diameter = AVATAR_SIZE * k
@@ -462,6 +458,8 @@ def render_welcome_image(*, name: str, text: str = "", label: str = "",
     if text:
         draw.text((x, top + 20 * k), shown_text, font=text_font, fill=ink_variant, anchor="lm")
 
+    final = image.resize((WIDTH, HEIGHT), Image.LANCZOS)
+    final.putalpha(card_mask.resize((WIDTH, HEIGHT), Image.LANCZOS))
     out = io.BytesIO()
-    image.resize((WIDTH, HEIGHT), Image.LANCZOS).save(out, format="PNG")
+    final.save(out, format="PNG")
     return out.getvalue()

@@ -38,6 +38,10 @@ def decode(png: bytes) -> Image.Image:
     return Image.open(io.BytesIO(png)).convert("RGB")
 
 
+def decode_rgba(png: bytes) -> Image.Image:
+    return Image.open(io.BytesIO(png)).convert("RGBA")
+
+
 def close(a, b, tol=12):
     return all(abs(x - y) <= tol for x, y in zip(a, b))
 
@@ -89,12 +93,34 @@ class TestRenderer:
         out = decode(wimg.render_welcome_image(name="Alice", text="Welcome"))
         assert out.size == (wimg.WIDTH, wimg.HEIGHT)
 
-    def test_preset_and_custom_colours_tint_the_card_and_its_surface(self):
+    def test_preset_and_custom_colours_tint_the_card(self):
         for rgb in (wimg.preset_rgb("green"), (12, 34, 56)):
             pal = wimg.palette(rgb)
             out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=rgb))
-            assert close(out.getpixel((4, 4)), pal.surface, tol=3)      # around the card
-            assert close(out.getpixel((60, 60)), pal.container, tol=3)  # on the card
+            assert close(out.getpixel((60, 60)), pal.container, tol=3)
+
+    def test_the_card_fills_the_banner_and_only_its_corners_are_transparent(self):
+        # No frame around the card: in Discord a light margin shows as a white border.
+        out = decode_rgba(wimg.render_welcome_image(name="Alice", text="Hi"))
+        assert out.mode == "RGBA"
+        for corner in ((0, 0), (wimg.WIDTH - 1, 0), (0, wimg.HEIGHT - 1),
+                       (wimg.WIDTH - 1, wimg.HEIGHT - 1)):
+            assert out.getpixel(corner)[3] == 0, corner
+        # Opaque right up to the edges, away from the corners.
+        for edge in ((wimg.WIDTH // 2, 0), (wimg.WIDTH // 2, wimg.HEIGHT - 1),
+                     (0, wimg.HEIGHT // 2), (wimg.WIDTH - 1, wimg.HEIGHT // 2)):
+            assert out.getpixel(edge)[3] == 255, edge
+
+    def test_transparent_corners_leave_no_light_fringe(self):
+        out = decode_rgba(wimg.render_welcome_image(
+            name="Alice", text="Hi", background=wimg.preset_rgb("dark")))
+        container = wimg.palette(wimg.preset_rgb("dark")).container
+        # Half-transparent edge pixels carry the card colour, not a lighter one.
+        for x in range(0, 14):
+            for y in range(0, 14):
+                r, g, b, a = out.getpixel((x, y))
+                if 0 < a < 255:
+                    assert close((r, g, b), container, tol=40), (x, y)
 
     def test_palette_is_light_tonal_and_readable(self):
         for name, rgb in wimg.BACKGROUND_PRESETS.items():
@@ -184,12 +210,10 @@ class TestRenderer:
         long_name = "W" * 64
         out = decode(wimg.render_welcome_image(name=long_name, text="x" * 120))
         assert out.size == (wimg.WIDTH, wimg.HEIGHT)
-        # Nothing is drawn in the side margins (the surface around the card).
-        surface = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).surface
-        for x in (2, wimg.WIDTH - 3):
-            assert all(close(out.getpixel((x, y)), surface, tol=4) for y in range(60, 300, 10))
-        # The text's right padding is wider than the surface around the card.
-        assert wimg._TEXT_RIGHT_MARGIN > wimg._CARD_MARGIN
+        # The text stops before the right padding: no ink there.
+        ink = wimg.palette(wimg.preset_rgb(wimg.DEFAULT_PRESET)).on_container
+        band = out.crop((wimg.WIDTH - wimg._TEXT_RIGHT_MARGIN + 6, 0, wimg.WIDTH - 2, wimg.HEIGHT))
+        assert not any(close(px, ink, tol=30) for px in band.getdata())
 
     def test_picture_background_is_veiled_so_text_stays_readable(self):
         stored = wimg.prepare_background(image_bytes((400, 400), (0, 255, 0)))
@@ -197,11 +221,19 @@ class TestRenderer:
         r, g, b = out.getpixel((60, 60))          # on the card
         assert g > r and g > b and g < 255 - 40   # green, but darkened by the veil
 
-    def test_picture_background_tints_the_surface_with_its_average_colour(self):
+    def test_picture_background_tints_the_avatar_ring_with_its_average_colour(self):
         stored = wimg.prepare_background(image_bytes((400, 400), (0, 0, 255)))
         out = decode(wimg.render_welcome_image(name="Alice", text="Hi", background=stored.data))
-        r, g, b = out.getpixel((4, 4))            # around the card
+        ring = (wimg.AVATAR_CX - wimg.AVATAR_SIZE // 2 - wimg._RING // 2, wimg.HEIGHT // 2)
+        r, g, b = out.getpixel(ring)
         assert b > r and b > g and min(r, g, b) > 200   # pale blue, not the picture itself
+
+    def test_picture_background_shows_the_whole_stored_picture(self):
+        # The picture is the card: nothing of it is cropped away by a margin.
+        raw = image_bytes((400, 400), (0, 255, 0))
+        stored = wimg.prepare_background(raw)
+        out = decode(wimg.render_welcome_image(name="", text="", background=stored.data))
+        assert close(out.getpixel((wimg.WIDTH // 2, 3)), out.getpixel((wimg.WIDTH // 2, 60)), tol=14)
 
     def test_picture_background_keeps_the_avatar_label_and_text(self):
         stored = wimg.prepare_background(image_bytes((400, 400), (30, 30, 30)))

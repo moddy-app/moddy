@@ -30,8 +30,17 @@ uploaded picture (veiled picture inside the card).
 - Tests (`tests/test_welcome_image.py`): geometry tests moved to the new layout, new
   tests for the palette, the ring and placeholder disc, the chip (with / without
   label), vertical centring, and the picture background (veil, average-colour
-  surface, avatar and chip kept). 106 tests pass in that file.
+  surface, avatar and chip kept). 109 tests pass in that file.
 - Docs: `docs/features/WELCOME_MESSAGES.md` §7.
+
+## Follow-up: no white frame
+
+First version: the card sat inside a 24 px light surface with a drop shadow. In a real
+Discord message that surface showed as a **white border** around the banner. The card
+now fills the whole `1000 × 360` PNG; only its rounded corners are transparent (alpha
+channel, RGB kept equal to the card colour so the anti-aliased corners have no light
+fringe). The card shadow and the margin are gone; the picture background is no longer
+cropped by a margin and the surface colour only tints the avatar ring.
 
 ## Decisions
 
