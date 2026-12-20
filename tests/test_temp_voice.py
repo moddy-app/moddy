@@ -34,6 +34,7 @@ from tempvoice.config import (  # noqa: E402
     ACTIONS, CONFIG_DEFAULTS, EMPTY_DELAYS, action_enabled, config_problems,
     normalize_config,
 )
+from utils import emojis as E  # noqa: E402
 from utils import temp_voice_views as views  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -1087,6 +1088,37 @@ class TestViews:
                        f"moddy:tempvoice:waiting:deny:{OTHER_ID}"]
         for cid in ids:
             assert views.TempVoiceDecisionButton.__discord_ui_compiled_template__.fullmatch(cid)
+
+    @pytest.mark.parametrize("locale,phrase", (("fr", "demande à rejoindre"), ("en-US", "wants to join")))
+    def test_the_request_card_says_who_asks_and_shows_their_avatar(self, locale, phrase):
+        member = SimpleNamespace(id=OTHER_ID, mention=f"<@{OTHER_ID}>",
+                                 display_avatar=SimpleNamespace(url="https://cdn.example/a.png"))
+        card = views.build_request_card(member, OWNER_ID, locale)
+        text = " ".join(c.content for c in card.walk_children() if hasattr(c, "content"))
+        assert f"<@{OTHER_ID}>" in text and phrase in text and f"<@{OWNER_ID}>" in text
+        assert any(isinstance(c, discord.ui.Thumbnail) for c in card.walk_children())
+        # buttons sit under the frame, never inside it
+        assert not any(isinstance(c, discord.ui.Button)
+                       for c in next(iter(card.children)).walk_children())
+
+    def test_the_request_card_works_without_a_known_avatar(self):
+        card = views.build_request_card(
+            SimpleNamespace(id=OTHER_ID, mention=f"<@{OTHER_ID}>"), OWNER_ID, "fr")
+        assert card.to_components()
+
+    def test_the_panel_shows_the_owners_avatar_when_known(self):
+        config = {**normalize_config({"creator_channel_ids": [1]})}
+        with_avatar = views.build_panel(_state(owner_avatar="https://cdn.example/o.png"), config, "en-US")
+        without = views.build_panel(_state(), config, "en-US")
+        assert any(isinstance(c, discord.ui.Thumbnail) for c in with_avatar.walk_children())
+        assert not any(isinstance(c, discord.ui.Thumbnail) for c in without.walk_children())
+
+    def test_every_temp_voice_icon_is_one_of_moddys_own(self):
+        names = [n for n in dir(E) if n.startswith("TEMP_VOICE")]
+        assert names
+        for name in names:
+            value = getattr(E, name)
+            assert re.fullmatch(r"<a?:[A-Za-z0-9_]{2,32}:\d{15,21}>", value), f"{name} has no icon"
 
     @pytest.mark.parametrize("action", sorted(views._LOG_STYLE))
     @pytest.mark.parametrize("locale", ("en-US", "fr"))

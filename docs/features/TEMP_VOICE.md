@@ -33,12 +33,20 @@ The owner, a member with **Manage Server**, and holders of a configured
 
 A voice channel placed next to the main one (`Waiting · <name>`), where
 `@everyone` may join but not speak, stream or use the soundboard. Someone who
-joins it triggers **one** card in the main channel's chat with *Let in* /
-*Turn away* (dynamic items carrying the member's id). Accepting gives a
-**temporary** access and moves them; the access ends when they leave. Turning
-away disconnects them and blocks a new request for 30 s. Invited members walk
+joins it triggers **one** card in the main channel's chat: *"<@member> asks to
+join this channel"*, their avatar on the right, a hint saying the owner can
+accept or refuse (and mentioning them), and two buttons under the frame
+(*Accept* / *Refuse*, dynamic items carrying the member's id). Accepting gives a
+**temporary** access and moves them; the access ends when they leave. Refusing
+disconnects them and blocks a new request for 30 s. Invited members walk
 straight through, blocked members are disconnected. The room is renamed with the
 main channel and deleted with it.
+
+**Who does not need a request:** the owner, anyone with **Manage Server**
+(administrators and the server owner included), holders of a manager role and
+invited members go straight in — test the card with a plain member account.
+Every branch of the join is logged at INFO (`Waiting room …`), a failed post at
+WARNING.
 
 Server setting `waiting_room`: `off` / `optional` (the owner opens one) / `auto`
 (every channel gets one).
@@ -165,8 +173,9 @@ from the dashboard (mute / deafen / move, as the reference bot offered) are
 
 ## Known limitations
 
-- **Missing icons.** Unlock, hide, user limit, remove and transfer have no icon
-  yet (see [EMOJIS.md](../guides/EMOJIS.md)); the controls show none.
+- **Icons.** Every control uses a Moddy icon (main set or server-log set, see
+  [EMOJIS.md](../guides/EMOJIS.md)); lock / unlock and hide / show flip the
+  label, not always the icon.
 - **No `@action` declarations.** The panel calls the service directly, which is
   the one path for permissions here (`resolve`), but it does not yet go through
   the `actions/` runner (no `action_runs` audit, not usable by Shades). Declaring

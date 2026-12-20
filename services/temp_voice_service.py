@@ -653,6 +653,12 @@ class TempVoiceService:
     # The panel
     # ------------------------------------------------------------------ #
 
+    @staticmethod
+    def _avatar_of(guild, user_id: int) -> str:
+        """The member's avatar from the cache ("" when Moddy does not know them)."""
+        member = guild.get_member(user_id)
+        return getattr(getattr(member, "display_avatar", None), "url", "") or ""
+
     async def panel_state(self, guild, record, channel):
         """Everything the panel shows, read from Discord and the database."""
         from utils.temp_voice_views import PanelState
@@ -661,6 +667,7 @@ class TempVoiceService:
         access = await self.db.tv_list_access(record["channel_id"])
         return PanelState(
             channel_id=channel.id, name=channel.name, owner_id=record["owner_id"],
+            owner_avatar=self._avatar_of(guild, record["owner_id"]),
             owner_present=record["owner_id"] in humans, members=len(humans),
             limit=channel.user_limit or 0, locked=everyone.connect is False,
             hidden=everyone.view_channel is False,
@@ -1082,10 +1089,12 @@ class TempVoiceService:
         main_id = self._waiting.get(waiting_channel.id)
         record = await self.db.tv_get_channel(main_id) if main_id else None
         if record is None:
+            logger.info("Waiting room %s: no record for its channel %s", waiting_channel.id, main_id)
             return
         settings = await self.settings(guild.id)
         main = await self._channel(guild, main_id)
         if settings is None or main is None:
+            logger.info("Waiting room %s: module off or channel %s gone", waiting_channel.id, main_id)
             return
 
         async def turn_away():
@@ -1099,6 +1108,9 @@ class TempVoiceService:
             return
         if self.can_manage(member, record, settings) or \
                 await self.db.tv_has_access(main_id, member.id, "allow"):
+            # The owner, a manager (Manage Server / manager role) or someone
+            # already invited needs no approval: straight in.
+            logger.info("Waiting room %s: %s may enter without a request", waiting_channel.id, member.id)
             await self._move(member, main)
             return
         key = (main_id, member.id)
@@ -1115,8 +1127,9 @@ class TempVoiceService:
                 allowed_mentions=discord.AllowedMentions(
                     users=[discord.Object(record["owner_id"])]))
         except discord.HTTPException:
-            logger.info("Could not post the waiting room request in %s", main_id, exc_info=True)
+            logger.warning("Could not post the waiting room request in %s", main_id, exc_info=True)
             return
+        logger.info("Waiting room %s: request card posted for %s in %s", waiting_channel.id, member.id, main_id)
         self._requests[key] = message.id
 
     async def _waiting_leave(self, member, waiting_channel) -> None:

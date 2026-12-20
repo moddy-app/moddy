@@ -39,7 +39,14 @@ its code was run or copied). Bot side only; the backend (MDY-223) and the dashbo
 
 ## Known issues / follow-ups
 
-- Five icons are missing (unlock, hide, user limit, remove, transfer) — see `docs/guides/EMOJIS.md`; the module icon is a placeholder.
 - Panel verbs are not yet `@action`s (rule 14): no `action_runs` audit, not usable by Shades; `temp_voice` is not in `CONFIGURABLE`.
 - Backend (MDY-223) and dashboard (MDY-224) not started; each needs its own confirmed branch name.
 - Dashboard live actions (mute / deafen / move) are not implemented.
+
+## Follow-up: design pass (same day)
+
+- Every control now uses Moddy's own icons (main set + server-log set); no empty constant is left, and a test fails if one comes back.
+- Panel header: the owner's avatar on the right (Section + Thumbnail).
+- Waiting room request card redesigned: "`<@member>` asks to join this channel", the member's avatar, an owner hint (with the mention), Accept / Refuse under the frame. New i18n key `request.hint`; `request.title/body/accept/deny` reworded in the 5 locales.
+- Waiting room join now logs each branch at INFO (a failed post at WARNING). Owners, Manage Server holders (administrators included), manager roles and invited members skip the request by design.
+- Tests: 5 new (request card text/avatar/buttons outside the frame, no-avatar fallback, panel avatar, icons are real emojis).

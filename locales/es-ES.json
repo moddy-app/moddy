@@ -4317,9 +4317,10 @@
         "cancelled": "No se eliminó nada"
       },
       "request": {
-        "title": "Alguien está esperando",
-        "body": "{user} está en la sala de espera y quiere unirse. {owner}, ¿lo dejas entrar?",
-        "accept": "Dejar entrar",
+        "title": "Solicitud de acceso",
+        "body": "{user} quiere unirse a este canal.",
+        "hint": "Esperando en la sala de espera · {owner} puede aceptar o rechazar.",
+        "accept": "Aceptar",
         "deny": "Rechazar"
       },
       "waiting": {

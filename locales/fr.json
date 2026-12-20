@@ -4316,9 +4316,10 @@
         "cancelled": "Rien n'a été supprimé"
       },
       "request": {
-        "title": "Quelqu'un attend",
-        "body": "{user} est dans la salle d'attente et veut rejoindre. {owner}, tu le laisses entrer ?",
-        "accept": "Laisser entrer",
+        "title": "Demande d'accès",
+        "body": "{user} demande à rejoindre ce vocal.",
+        "hint": "En attente dans la salle d'attente · {owner} peut accepter ou refuser.",
+        "accept": "Accepter",
         "deny": "Refuser"
       },
       "waiting": {

@@ -4317,10 +4317,11 @@
         "cancelled": "Es wurde nichts gelöscht"
       },
       "request": {
-        "title": "Jemand wartet",
-        "body": "{user} ist im Wartezimmer und möchte beitreten. {owner}, lässt du die Person herein?",
-        "accept": "Hereinlassen",
-        "deny": "Abweisen"
+        "title": "Beitrittsanfrage",
+        "body": "{user} möchte diesem Kanal beitreten.",
+        "hint": "Wartet im Wartezimmer · {owner} kann annehmen oder ablehnen.",
+        "accept": "Annehmen",
+        "deny": "Ablehnen"
       },
       "waiting": {
         "channel_prefix": "Warten · "

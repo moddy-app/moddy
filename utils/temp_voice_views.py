@@ -192,6 +192,8 @@ class PanelState:
     channel_id: int = 0
     name: str = ""
     owner_id: int = 0
+    #: The owner's avatar, shown at the top of the panel ("" = none known).
+    owner_avatar: str = ""
     owner_present: bool = True
     members: int = 0
     limit: int = 0
@@ -222,6 +224,7 @@ _PANEL_BUTTONS = {
 
 
 def _panel_text(state: PanelState, settings: Dict[str, Any], locale: str) -> List[str]:
+    """``[title, owner line, status block]``."""
     lines = [_title(E.TEMP_VOICE, state.name or _tx("panel.default_title", locale)),
              f"**{_tx('panel.owner', locale)}** {_mention(state.owner_id)}"]
     body = []
@@ -304,8 +307,15 @@ class TempVoicePanelView(BaseView):
         state = self.state or PanelState()
         accent = COLORS["warning"] if state.locked else COLORS["primary"]
         container = ui.Container(accent_colour=discord.Colour(accent))
-        for chunk in _panel_text(state, self.settings, self.locale):
-            container.add_item(ui.TextDisplay(chunk))
+        title, owner, body = _panel_text(state, self.settings, self.locale)
+        if state.owner_avatar:
+            container.add_item(ui.Section(
+                ui.TextDisplay(title), ui.TextDisplay(owner),
+                accessory=ui.Thumbnail(state.owner_avatar)))
+        else:
+            container.add_item(ui.TextDisplay(title))
+            container.add_item(ui.TextDisplay(owner))
+        container.add_item(ui.TextDisplay(body))
         if self.state is not None and not state.owner_present:
             if self.settings.get("owner_left") == "claim":
                 container.add_item(ui.TextDisplay(f"-# {_tx('panel.owner_away_claim', self.locale)}"))
@@ -800,12 +810,21 @@ class TempVoicePersistence(BaseView):
 
 
 def build_request_card(member: discord.Member, owner_id: int, locale: str) -> ui.LayoutView:
-    """The card a waiting member triggers in the channel's chat."""
+    """The card a waiting member triggers in the channel's chat.
+
+    ``<@user> asks to join``, the requester's avatar on the right, and the two
+    decision buttons under the frame (never inside it, like every Moddy card).
+    """
     view = BaseView()
-    container = ui.Container(accent_colour=discord.Colour(COLORS["warning"]))
+    container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
     container.add_item(ui.TextDisplay(_title(E.TEMP_VOICE_WAITING, _tx("request.title", locale))))
-    container.add_item(ui.TextDisplay(
-        _tx("request.body", locale, user=member.mention, owner=_mention(owner_id))))
+    text = ui.TextDisplay(_tx("request.body", locale, user=member.mention))
+    avatar = getattr(getattr(member, "display_avatar", None), "url", "")
+    if avatar:
+        container.add_item(ui.Section(text, accessory=ui.Thumbnail(avatar)))
+    else:
+        container.add_item(text)
+    container.add_item(ui.TextDisplay(f"-# {_tx('request.hint', locale, owner=_mention(owner_id))}"))
     view.add_item(container)
     row = ui.ActionRow()
     row.add_item(TempVoiceDecisionButton("accept", member.id, locale))

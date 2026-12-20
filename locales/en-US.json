@@ -4317,10 +4317,11 @@
         "cancelled": "Nothing was deleted"
       },
       "request": {
-        "title": "Someone is waiting",
-        "body": "{user} is in the waiting room and wants to join. {owner}, let them in?",
-        "accept": "Let in",
-        "deny": "Turn away"
+        "title": "Join request",
+        "body": "{user} wants to join this channel.",
+        "hint": "Waiting in the waiting room · {owner} can accept or refuse.",
+        "accept": "Accept",
+        "deny": "Refuse"
       },
       "waiting": {
         "channel_prefix": "Waiting · "
