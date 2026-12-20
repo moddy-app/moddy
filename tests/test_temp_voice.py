@@ -906,6 +906,17 @@ class TestWaitingRoom:
         cards = [kw for _, kw in main.sent[1:] if "view" in kw]
         assert len(cards) == 1
 
+    async def test_moddy_as_the_test_member_asks_like_anyone_despite_its_admin_rights(self, world):
+        owner, record, waiting = await self._open(world)
+        me = world.guild.me           # Administrator in the fake, like the dev bot
+        await me.move_to(waiting)
+        await world.service.on_voice_state(me, SimpleNamespace(channel=None),
+                                           SimpleNamespace(channel=waiting))
+        main = world.guild.channels[record["channel_id"]]
+        cards = [kw for _, kw in main.sent[1:] if "view" in kw]
+        assert len(cards) == 1
+        assert me.voice.channel is waiting
+
     async def test_accepting_moves_the_member_in_with_a_temporary_access(self, world):
         owner, record, waiting = await self._open(world)
         guest = world.guild.add_member(OTHER_ID)

@@ -286,11 +286,15 @@ class TempVoiceService:
 
     @staticmethod
     def can_manage(member: discord.Member, record, settings) -> bool:
+        # Moddy's own account (the staff `d.join` test member) is a plain member
+        # here: its server permissions (often Administrator) must not make it a manager.
+        me = getattr(getattr(member, "guild", None), "me", None)
+        is_moddy = me is not None and member.id == me.id
         return rules.can_manage(
             user_id=member.id, owner_id=record["owner_id"],
             role_ids=[r.id for r in member.roles],
             manager_role_ids=settings.get("manager_role_ids", []),
-            manage_guild=member.guild_permissions.manage_guild)
+            manage_guild=False if is_moddy else member.guild_permissions.manage_guild)
 
     @staticmethod
     def require_action(settings, action: str) -> None:
@@ -1096,7 +1100,7 @@ class TempVoiceService:
             pass
 
     async def _waiting_join(self, member, waiting_channel) -> None:
-        if member.bot:
+        if self.is_other_bot(member):
             return
         guild = waiting_channel.guild
         main_id = self._waiting.get(waiting_channel.id)

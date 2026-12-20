@@ -189,7 +189,8 @@ connection, no voice library needed), `@Moddy d.leave` takes it out (dev
 commands, so Developers only; the `/dev` slash versions exist on OFFICIAL
 servers). For this module **Moddy's own account counts as a regular member**:
 joining a creator channel creates a channel it owns, joining a waiting room
-posts a request card (it has no Manage Server). Other bots are still ignored
+posts a request card: for the manager check Moddy is a plain member, even
+though its role often has Administrator, which would otherwise let it straight in). Other bots are still ignored
 (`TempVoiceService.is_other_bot`). In production Moddy never enters a voice
 channel on its own, so the exception only applies to this test account.
 
