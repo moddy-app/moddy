@@ -224,16 +224,18 @@ _PANEL_BUTTONS = {
     "transfer": ("transfer", E.TEMP_VOICE_TRANSFER, discord.ButtonStyle.secondary),
     "waiting_room": ("waiting", E.TEMP_VOICE_WAITING, discord.ButtonStyle.secondary),
     "delete": ("delete", E.TEMP_VOICE_DELETE, discord.ButtonStyle.danger),
+    "claim": (BTN_CLAIM, E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary),
 }
 
 
-#: The everyday controls stay buttons; everything occasional goes in the "…" menu
-#: (8 actions at most, destructive one last and in the danger style).
-_VISIBLE = ("invite", "lock", "hide", "rename")
-_MENU_GROUPS = (
-    ("panel.group_people", ("kick", "block", "access")),
-    ("panel.group_channel", ("limit", "transfer", "waiting_room", "settings")),
-    (None, ("delete",)),
+#: Every control lives in a "…" menu (8 actions at most each, so two menus), each
+#: one behind a labelled line of the panel. Sub-groups are separated in the menu;
+#: the destructive action comes last, in the danger style.
+_MENUS = (
+    ("panel.group_channel", "panel.menu_channel_hint",
+     (("rename", "limit", "lock", "hide", "settings", "waiting_room", "claim"), ("delete",))),
+    ("panel.group_people", "panel.menu_people_hint",
+     (("invite", "kick", "block", "access", "transfer"),)),
 )
 
 
@@ -302,6 +304,9 @@ class TempVoicePanelView(BaseView):
     def _shown(self, action: str) -> bool:
         if self.state is None:
             return True   # the persistent shell declares every id
+        if action == "claim":
+            return (not self.state.owner_present
+                    and self.settings.get("owner_left") == "claim")
         if not action_enabled(self.settings, action):
             return False
         if action == "waiting_room":
@@ -320,6 +325,16 @@ class TempVoicePanelView(BaseView):
             key = action
         return _tx(f"buttons.{key}", self.locale)
 
+    def _description(self, action: str) -> str:
+        state = self.state
+        if action == "lock":
+            key = "unlock" if state and state.locked else "lock"
+        elif action == "hide":
+            key = "show" if state and state.hidden else "hide"
+        else:
+            key = action
+        return _tx(f"menu.{key}", self.locale)[:100]
+
     def _icon(self, action: str) -> str:
         state = self.state
         if action == "lock" and state and state.locked:
@@ -328,25 +343,24 @@ class TempVoicePanelView(BaseView):
             return E.TEMP_VOICE_SHOW
         return _PANEL_BUTTONS[action][1]
 
-    def _menu(self) -> Optional[OverflowMenu]:
-        """The "…" menu: occasional actions, grouped, destructive one last."""
+    def _menu(self, subgroups) -> Optional[OverflowMenu]:
+        """One "…" menu: ``subgroups`` is a tuple of action tuples, destructive last."""
         groups = []
-        for label_key, actions in _MENU_GROUPS:
+        for actions in subgroups:
             items = []
             for action in actions:
                 if not self._shown(action):
                     continue
-                suffix, emoji, _ = _PANEL_BUTTONS[action]
+                suffix, _, _ = _PANEL_BUTTONS[action]
                 item = OverflowMenuActionItem(
                     label=self._label(action)[:80], custom_id=f"{CID}:panel:{suffix}",
-                    description=_tx(f"menu.{action}", self.locale)[:100], emoji=_pe(emoji),
+                    description=self._description(action), emoji=_pe(self._icon(action)),
                     style=(OverflowMenuActionItemStyle.danger if action == "delete"
                            else OverflowMenuActionItemStyle.default))
                 item.callback = getattr(self, f"on_{action}")
                 items.append(item)
             if items:
-                groups.append(OverflowMenuGroup(
-                    *items, label=_tx(label_key, self.locale) if label_key else None))
+                groups.append(OverflowMenuGroup(*items))
         return OverflowMenu(*groups) if groups else None
 
     def _build(self) -> None:
@@ -371,23 +385,13 @@ class TempVoicePanelView(BaseView):
                 container.add_item(ui.TextDisplay(f"-# {_tx('panel.owner_away_claim', self.locale)}"))
         container.add_item(ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small))
 
-        row = ui.ActionRow()
-        for action in _VISIBLE:
-            if self._shown(action):
-                suffix, _, style = _PANEL_BUTTONS[action]
-                row.add_item(_button(f"{CID}:panel:{suffix}", self._label(action),
-                                     self._icon(action), style, getattr(self, f"on_{action}")))
-        menu = self._menu()
-        if menu is not None:
-            row.add_item(menu)
-        if row.children:
-            container.add_item(row)
-        if self.state is None or (not state.owner_present
-                                  and self.settings.get("owner_left") == "claim"):
-            claim_row = ui.ActionRow()
-            claim_row.add_item(_button(f"{CID}:panel:{BTN_CLAIM}", _tx("buttons.claim", self.locale),
-                                       E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary, self.on_claim))
-            container.add_item(claim_row)
+        for title_key, hint_key, subgroups in _MENUS:
+            menu = self._menu(subgroups)
+            if menu is not None:
+                container.add_item(ui.Section(
+                    ui.TextDisplay(f"**{_tx(title_key, self.locale)}**\n"
+                                   f"-# {_tx(hint_key, self.locale)}"),
+                    accessory=menu))
 
         container.add_item(ui.TextDisplay(f"-# {_tx('panel.hint', self.locale)}"))
         self.add_item(container)

@@ -4237,7 +4237,9 @@
         "on": "activado",
         "off": "desactivado",
         "group_people": "Personas",
-        "group_channel": "Canal"
+        "group_channel": "Canal",
+        "menu_channel_hint": "Nombre, límite, acceso, visibilidad, ajustes, sala de espera, eliminar",
+        "menu_people_hint": "Invitar, expulsar, bloquear, lista de acceso, transferir"
       },
       "buttons": {
         "rename": "Renombrar",
@@ -4330,7 +4332,14 @@
         "transfer": "Dar el canal a otra persona",
         "waiting_room": "Aprobar a quien quiera entrar",
         "settings": "Cámara, actividades, soundboard",
-        "delete": "Eliminar el canal para todos"
+        "delete": "Eliminar el canal para todos",
+        "rename": "Cambiar el nombre del canal",
+        "invite": "Invitar miembros, aunque esté bloqueado",
+        "lock": "Solo los invitados pueden unirse",
+        "unlock": "Dejar que todos se unan",
+        "hide": "Ocultarlo de la lista de canales",
+        "show": "Mostrarlo de nuevo en la lista",
+        "claim": "Convertirte en propietario del canal"
       },
       "request": {
         "title": "Solicitud de acceso",

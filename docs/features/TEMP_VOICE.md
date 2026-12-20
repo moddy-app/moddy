@@ -12,12 +12,13 @@ when the bot was down while it emptied.
 
 The panel is one container: owner avatar and status on top, a **Details** fold
 (`Collapsible`: camera / activities / soundboard on or off, invited and blocked
-counts, age), then one row with the everyday controls as buttons (**Invite,
-Lock / Unlock, Hide / Show, Rename**) and the "…" menu (`OverflowMenu`) with the
-occasional ones, grouped *People* (Remove, Block, Access list) and *Channel*
-(Limit, Transfer, Waiting room, Settings), then Delete (danger) on its own.
-Menu actions keep the ids `moddy:tempvoice:panel:<action>` and the panel's
-persistent shell declares them, so they survive a restart. Accent: Moddy blue.
+counts, age), then **no button at all**: every control sits in one of two "…"
+menus (`OverflowMenu`, Discord allows 8 actions per menu), each one the
+accessory of a labelled line. **Channel**: Rename, Limit, Lock / Unlock, Hide /
+Show, Settings, Waiting room, Take over (only when the owner is away), then
+Delete (danger). **People**: Invite, Remove, Block, Access list, Transfer.
+Actions keep the ids `moddy:tempvoice:panel:<action>` and the panel's persistent
+shell declares them, so they survive a restart. Accent: Moddy blue.
 
 | Control | What it does |
 |---|---|

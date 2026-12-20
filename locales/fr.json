@@ -4236,7 +4236,9 @@
         "on": "activé",
         "off": "désactivé",
         "group_people": "Personnes",
-        "group_channel": "Salon"
+        "group_channel": "Salon",
+        "menu_channel_hint": "Nom, limite, accès, visibilité, réglages, salle d'attente, suppression",
+        "menu_people_hint": "Inviter, expulser, bloquer, liste d'accès, transfert"
       },
       "buttons": {
         "rename": "Renommer",
@@ -4329,7 +4331,14 @@
         "transfer": "Donner le salon à quelqu'un d'autre",
         "waiting_room": "Valider les arrivées avant qu'elles entrent",
         "settings": "Caméra, activités, soundboard",
-        "delete": "Supprimer le salon pour tout le monde"
+        "delete": "Supprimer le salon pour tout le monde",
+        "rename": "Changer le nom du salon",
+        "invite": "Inviter des membres, même verrouillé",
+        "lock": "Seuls les invités peuvent rejoindre",
+        "unlock": "Laisser tout le monde rejoindre",
+        "hide": "La masquer de la liste des salons",
+        "show": "L'afficher à nouveau dans la liste",
+        "claim": "Devenir propriétaire de ce salon"
       },
       "request": {
         "title": "Demande d'accès",

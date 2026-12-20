@@ -1106,27 +1106,32 @@ class TestViews:
             SimpleNamespace(id=OTHER_ID, mention=f"<@{OTHER_ID}>"), OWNER_ID, "fr")
         assert card.to_components()
 
-    def test_everyday_controls_are_buttons_and_the_rest_sits_in_the_menu(self):
+    def test_every_control_sits_in_one_of_two_overflow_menus(self):
         from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle
         config = normalize_config({"creator_channel_ids": [1], "waiting_room": "optional"})
         panel = views.build_panel(_state(), config, "en-US")
-        buttons = {c.custom_id.rsplit(":", 1)[1] for c in panel.walk_children()
-                   if isinstance(c, discord.ui.Button)}
-        assert buttons == {"invite", "lock", "hide", "rename"}
+        assert not [c for c in panel.walk_children() if isinstance(c, discord.ui.Button)]
         menus = [c for c in panel.walk_children() if isinstance(c, OverflowMenu)]
-        assert len(menus) == 1
+        assert len(menus) == 2
         actions = {c.custom_id.rsplit(":", 1)[1]: c for c in panel.walk_children()
                    if isinstance(c, OverflowMenuActionItem)}
-        assert set(actions) == {"kick", "block", "access", "limit", "transfer", "waiting",
-                                "settings", "delete"}
+        assert set(actions) == {"rename", "limit", "lock", "hide", "settings", "waiting", "delete",
+                                "invite", "kick", "block", "access", "transfer"}
         assert actions["delete"].style is OverflowMenuActionItemStyle.danger
         assert all(a.description for a in actions.values())
 
-    def test_the_menu_is_dropped_when_every_menu_action_is_disabled(self):
+    def test_a_menu_never_holds_more_than_eight_actions(self):
+        from moddy.ui import OverflowMenuActionItem
+        shell = views.TempVoicePanelView()
+        for menu in (c for c in shell.walk_children() if type(c).__name__ == "OverflowMenu"):
+            assert sum(1 for c in menu.walk_children()
+                       if isinstance(c, OverflowMenuActionItem)) <= 8
+
+    def test_the_menu_is_dropped_when_every_action_of_it_is_disabled(self):
         from moddy.ui import OverflowMenu
         config = normalize_config({"creator_channel_ids": [1], "actions": ["rename", "lock"]})
         panel = views.build_panel(_state(), config, "en-US")
-        assert not any(isinstance(c, OverflowMenu) for c in panel.walk_children())
+        assert sum(isinstance(c, OverflowMenu) for c in panel.walk_children()) == 1
 
     def test_the_panel_folds_its_details_and_stays_inside_the_limit(self):
         from moddy.ui import Collapsible

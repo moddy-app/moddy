@@ -4237,7 +4237,9 @@
         "on": "an",
         "off": "aus",
         "group_people": "Personen",
-        "group_channel": "Kanal"
+        "group_channel": "Kanal",
+        "menu_channel_hint": "Name, Limit, Zugang, Sichtbarkeit, Einstellungen, Wartezimmer, Löschen",
+        "menu_people_hint": "Einladen, Entfernen, Blockieren, Zugangsliste, Übertragen"
       },
       "buttons": {
         "rename": "Umbenennen",
@@ -4330,7 +4332,14 @@
         "transfer": "Den Kanal an jemand anderen übergeben",
         "waiting_room": "Beitritte vorher freigeben",
         "settings": "Kamera, Aktivitäten, Soundboard",
-        "delete": "Kanal für alle löschen"
+        "delete": "Kanal für alle löschen",
+        "rename": "Kanalnamen ändern",
+        "invite": "Mitglieder einladen, auch wenn gesperrt",
+        "lock": "Nur Eingeladene können beitreten",
+        "unlock": "Wieder für alle öffnen",
+        "hide": "In der Kanalliste verstecken",
+        "show": "Wieder in der Kanalliste zeigen",
+        "claim": "Besitzer dieses Kanals werden"
       },
       "request": {
         "title": "Beitrittsanfrage",

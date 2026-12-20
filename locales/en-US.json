@@ -4237,7 +4237,9 @@
         "on": "on",
         "off": "off",
         "group_people": "People",
-        "group_channel": "Channel"
+        "group_channel": "Channel",
+        "menu_channel_hint": "Name, limit, access, visibility, settings, waiting room, delete",
+        "menu_people_hint": "Invite, remove, block, access list, transfer"
       },
       "buttons": {
         "rename": "Rename",
@@ -4330,7 +4332,14 @@
         "transfer": "Hand the channel to someone else",
         "waiting_room": "Approve people before they join",
         "settings": "Camera, activities, soundboard",
-        "delete": "Delete the channel for everyone"
+        "delete": "Delete the channel for everyone",
+        "rename": "Change the channel name",
+        "invite": "Invite members, even if it is locked",
+        "lock": "Only invited members can join",
+        "unlock": "Let everyone join again",
+        "hide": "Hide it from the channel list",
+        "show": "Show it in the channel list again",
+        "claim": "Become the owner of this channel"
       },
       "request": {
         "title": "Join request",
