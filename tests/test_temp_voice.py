@@ -1042,7 +1042,7 @@ class TestViews:
         config = normalize_config({"creator_channel_ids": [1], "actions": ["rename", "lock"],
                                    "waiting_room": "off"})
         ids = _ids(views.build_panel(_state(), config, "en-US"))
-        assert ids == ["moddy:tempvoice:panel:rename", "moddy:tempvoice:panel:lock"]
+        assert sorted(ids) == ["moddy:tempvoice:panel:lock", "moddy:tempvoice:panel:rename"]
 
     def test_claim_only_shows_when_the_owner_is_away_and_the_server_allows_it(self):
         config = normalize_config({"creator_channel_ids": [1], "owner_left": "claim"})
@@ -1105,6 +1105,37 @@ class TestViews:
         card = views.build_request_card(
             SimpleNamespace(id=OTHER_ID, mention=f"<@{OTHER_ID}>"), OWNER_ID, "fr")
         assert card.to_components()
+
+    def test_everyday_controls_are_buttons_and_the_rest_sits_in_the_menu(self):
+        from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle
+        config = normalize_config({"creator_channel_ids": [1], "waiting_room": "optional"})
+        panel = views.build_panel(_state(), config, "en-US")
+        buttons = {c.custom_id.rsplit(":", 1)[1] for c in panel.walk_children()
+                   if isinstance(c, discord.ui.Button)}
+        assert buttons == {"invite", "lock", "hide", "rename"}
+        menus = [c for c in panel.walk_children() if isinstance(c, OverflowMenu)]
+        assert len(menus) == 1
+        actions = {c.custom_id.rsplit(":", 1)[1]: c for c in panel.walk_children()
+                   if isinstance(c, OverflowMenuActionItem)}
+        assert set(actions) == {"kick", "block", "access", "limit", "transfer", "waiting",
+                                "settings", "delete"}
+        assert actions["delete"].style is OverflowMenuActionItemStyle.danger
+        assert all(a.description for a in actions.values())
+
+    def test_the_menu_is_dropped_when_every_menu_action_is_disabled(self):
+        from moddy.ui import OverflowMenu
+        config = normalize_config({"creator_channel_ids": [1], "actions": ["rename", "lock"]})
+        panel = views.build_panel(_state(), config, "en-US")
+        assert not any(isinstance(c, OverflowMenu) for c in panel.walk_children())
+
+    def test_the_panel_folds_its_details_and_stays_inside_the_limit(self):
+        from moddy.ui import Collapsible
+        config = normalize_config({"creator_channel_ids": [1], "owner_left": "claim",
+                                   "waiting_room": "optional"})
+        panel = views.build_panel(_state(owner_present=False, owner_avatar="https://x/y.png",
+                                         allowed=2, blocked=1), config, "fr")
+        assert any(isinstance(c, Collapsible) for c in panel.walk_children())
+        assert panel.to_components()
 
     def test_the_panel_shows_the_owners_avatar_when_known(self):
         config = {**normalize_config({"creator_channel_ids": [1]})}

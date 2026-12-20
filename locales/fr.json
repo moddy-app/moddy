@@ -4230,7 +4230,13 @@
         "waiting_off": "fermée",
         "access_counts": "Invités `{allowed}` · Bloqués `{blocked}`",
         "owner_away_claim": "Le propriétaire n'est plus dans le salon. N'importe qui à l'intérieur peut le reprendre.",
-        "hint": "Seul le propriétaire peut utiliser ces boutons."
+        "hint": "Seul le propriétaire peut utiliser ces boutons.",
+        "details": "Détails",
+        "created": "Créé {when}",
+        "on": "activé",
+        "off": "désactivé",
+        "group_people": "Personnes",
+        "group_channel": "Salon"
       },
       "buttons": {
         "rename": "Renommer",
@@ -4314,6 +4320,16 @@
         "cancel": "Annuler",
         "done": "Salon supprimé",
         "cancelled": "Rien n'a été supprimé"
+      },
+      "menu": {
+        "kick": "Déconnecter quelqu'un du salon",
+        "block": "Empêcher quelqu'un de rejoindre",
+        "access": "Voir les invités et les bloqués",
+        "limit": "Définir le nombre de places",
+        "transfer": "Donner le salon à quelqu'un d'autre",
+        "waiting_room": "Valider les arrivées avant qu'elles entrent",
+        "settings": "Caméra, activités, soundboard",
+        "delete": "Supprimer le salon pour tout le monde"
       },
       "request": {
         "title": "Demande d'accès",

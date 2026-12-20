@@ -4231,7 +4231,13 @@
         "waiting_off": "closed",
         "access_counts": "Invited `{allowed}` · Blocked `{blocked}`",
         "owner_away_claim": "The owner is not in the channel. Anyone inside can take it over.",
-        "hint": "Only the owner can use these controls."
+        "hint": "Only the owner can use these controls.",
+        "details": "Details",
+        "created": "Created {when}",
+        "on": "on",
+        "off": "off",
+        "group_people": "People",
+        "group_channel": "Channel"
       },
       "buttons": {
         "rename": "Rename",
@@ -4315,6 +4321,16 @@
         "cancel": "Cancel",
         "done": "Channel deleted",
         "cancelled": "Nothing was deleted"
+      },
+      "menu": {
+        "kick": "Disconnect someone from the channel",
+        "block": "Stop someone from joining again",
+        "access": "See who is invited or blocked",
+        "limit": "Set how many people fit",
+        "transfer": "Hand the channel to someone else",
+        "waiting_room": "Approve people before they join",
+        "settings": "Camera, activities, soundboard",
+        "delete": "Delete the channel for everyone"
       },
       "request": {
         "title": "Join request",

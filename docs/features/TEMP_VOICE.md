@@ -10,6 +10,15 @@ when the bot was down while it emptied.
 
 ## What a member sees
 
+The panel is one container: owner avatar and status on top, a **Details** fold
+(`Collapsible`: camera / activities / soundboard on or off, invited and blocked
+counts, age), then one row with the everyday controls as buttons (**Invite,
+Lock / Unlock, Hide / Show, Rename**) and the "…" menu (`OverflowMenu`) with the
+occasional ones, grouped *People* (Remove, Block, Access list) and *Channel*
+(Limit, Transfer, Waiting room, Settings), then Delete (danger) on its own.
+Menu actions keep the ids `moddy:tempvoice:panel:<action>` and the panel's
+persistent shell declares them, so they survive a restart. Accent: Moddy blue.
+
 | Control | What it does |
 |---|---|
 | Rename | Modal. Discord allows 2 renames / 10 min / channel; a third is refused up front (`rename_limited`) instead of stalling Moddy's request queue |

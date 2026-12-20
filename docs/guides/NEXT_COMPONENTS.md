@@ -160,6 +160,7 @@ keeps working for messages already sent.
 | `/cases` detail (server mode) | Edit reason, Evidence, Add evidence | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
 | `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
 | `/reminders` card | History, Delete | `moddy:rem:menu:<action>:<owner>` |
+| Temporary voice panel | Remove, Block, Access list, Limit, Transfer, Waiting room, Settings, Delete (+ a *Details* Collapsible) | `moddy:tempvoice:panel:<action>` (static, on the persistent shell) |
 
 Tests: `tests/test_overflow_menus.py`.
 

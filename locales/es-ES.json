@@ -4231,7 +4231,13 @@
         "waiting_off": "cerrada",
         "access_counts": "Invitados `{allowed}` · Bloqueados `{blocked}`",
         "owner_away_claim": "El propietario no está en el canal. Cualquiera dentro puede tomar su control.",
-        "hint": "Solo el propietario puede usar estos controles."
+        "hint": "Solo el propietario puede usar estos controles.",
+        "details": "Detalles",
+        "created": "Creado {when}",
+        "on": "activado",
+        "off": "desactivado",
+        "group_people": "Personas",
+        "group_channel": "Canal"
       },
       "buttons": {
         "rename": "Renombrar",
@@ -4315,6 +4321,16 @@
         "cancel": "Cancelar",
         "done": "Canal eliminado",
         "cancelled": "No se eliminó nada"
+      },
+      "menu": {
+        "kick": "Desconectar a alguien del canal",
+        "block": "Impedir que alguien se una",
+        "access": "Ver invitados y bloqueados",
+        "limit": "Definir cuántas personas caben",
+        "transfer": "Dar el canal a otra persona",
+        "waiting_room": "Aprobar a quien quiera entrar",
+        "settings": "Cámara, actividades, soundboard",
+        "delete": "Eliminar el canal para todos"
       },
       "request": {
         "title": "Solicitud de acceso",

@@ -4231,7 +4231,13 @@
         "waiting_off": "fechada",
         "access_counts": "Convidados `{allowed}` · Bloqueados `{blocked}`",
         "owner_away_claim": "O dono não está no canal. Qualquer pessoa dentro dele pode assumi-lo.",
-        "hint": "Somente o dono pode usar estes controles."
+        "hint": "Somente o dono pode usar estes controles.",
+        "details": "Detalhes",
+        "created": "Criado {when}",
+        "on": "ativado",
+        "off": "desativado",
+        "group_people": "Pessoas",
+        "group_channel": "Canal"
       },
       "buttons": {
         "rename": "Renomear",
@@ -4315,6 +4321,16 @@
         "cancel": "Cancelar",
         "done": "Canal excluído",
         "cancelled": "Nada foi excluído"
+      },
+      "menu": {
+        "kick": "Desconectar alguém do canal",
+        "block": "Impedir que alguém entre",
+        "access": "Ver convidados e bloqueados",
+        "limit": "Definir quantas pessoas cabem",
+        "transfer": "Passar o canal para outra pessoa",
+        "waiting_room": "Aprovar quem quer entrar",
+        "settings": "Câmera, atividades, soundboard",
+        "delete": "Excluir o canal para todos"
       },
       "request": {
         "title": "Pedido de entrada",

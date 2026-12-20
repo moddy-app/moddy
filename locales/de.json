@@ -4231,7 +4231,13 @@
         "waiting_off": "geschlossen",
         "access_counts": "Eingeladen `{allowed}` · Blockiert `{blocked}`",
         "owner_away_claim": "Der Besitzer ist nicht im Kanal. Jeder darin kann ihn übernehmen.",
-        "hint": "Nur der Besitzer kann diese Steuerung nutzen."
+        "hint": "Nur der Besitzer kann diese Steuerung nutzen.",
+        "details": "Details",
+        "created": "Erstellt {when}",
+        "on": "an",
+        "off": "aus",
+        "group_people": "Personen",
+        "group_channel": "Kanal"
       },
       "buttons": {
         "rename": "Umbenennen",
@@ -4315,6 +4321,16 @@
         "cancel": "Abbrechen",
         "done": "Kanal gelöscht",
         "cancelled": "Es wurde nichts gelöscht"
+      },
+      "menu": {
+        "kick": "Jemanden aus dem Kanal trennen",
+        "block": "Jemandem den Beitritt verbieten",
+        "access": "Eingeladene und Blockierte ansehen",
+        "limit": "Platzanzahl festlegen",
+        "transfer": "Den Kanal an jemand anderen übergeben",
+        "waiting_room": "Beitritte vorher freigeben",
+        "settings": "Kamera, Aktivitäten, Soundboard",
+        "delete": "Kanal für alle löschen"
       },
       "request": {
         "title": "Beitrittsanfrage",

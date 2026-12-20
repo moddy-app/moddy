@@ -38,6 +38,10 @@ from discord import ui
 
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
+from moddy.ui import (
+    Collapsible, CollapsibleItem, OverflowMenu, OverflowMenuActionItem,
+    OverflowMenuActionItemStyle, OverflowMenuGroup,
+)
 from services.temp_voice_service import TempVoiceError
 from tempvoice import rules
 from tempvoice.config import action_enabled
@@ -223,11 +227,13 @@ _PANEL_BUTTONS = {
 }
 
 
-#: The controls, three themed rows: the channel, its people, the rest.
-_PANEL_ROWS = (
-    ("rename", "limit", "lock", "hide"),
-    ("invite", "kick", "block", "access"),
-    ("transfer", "waiting_room", "settings", "delete"),
+#: The everyday controls stay buttons; everything occasional goes in the "…" menu
+#: (8 actions at most, destructive one last and in the danger style).
+_VISIBLE = ("invite", "lock", "hide", "rename")
+_MENU_GROUPS = (
+    ("panel.group_people", ("kick", "block", "access")),
+    ("panel.group_channel", ("limit", "transfer", "waiting_room", "settings")),
+    (None, ("delete",)),
 )
 
 
@@ -252,10 +258,22 @@ def _panel_text(state: PanelState, settings: Dict[str, Any], locale: str) -> Lis
             E.TEMP_VOICE_WAITING,
             f"**{_tx('panel.waiting_room', locale)}** "
             f"{_tx('panel.waiting_on' if state.waiting_channel_id else 'panel.waiting_off', locale)}"))
-    if state.allowed or state.blocked:
-        body.append(_tx("panel.access_counts", locale, allowed=state.allowed,
-                        blocked=state.blocked))
     return lines + ["\n".join(body)]
+
+
+def _details_text(state: PanelState, locale: str) -> str:
+    """What the "Details" fold shows: allowed features, access counts, age."""
+    labels = {"camera": "settings.camera", "activities": "settings.activities",
+              "soundboard": "settings.soundboard"}
+    lines = []
+    for name, key in labels.items():
+        if name in state.features:
+            lines.append(f"**{_tx(key, locale)}** · "
+                         f"{_tx('panel.on' if state.features[name] else 'panel.off', locale)}")
+    lines.append(_tx("panel.access_counts", locale, allowed=state.allowed, blocked=state.blocked))
+    if state.created_at:
+        lines.append(f"-# {_tx('panel.created', locale, when=f'<t:{int(state.created_at.timestamp())}:R>')}")
+    return "\n".join(lines)
 
 
 def _mention(user_id: int) -> str:
@@ -310,6 +328,27 @@ class TempVoicePanelView(BaseView):
             return E.TEMP_VOICE_SHOW
         return _PANEL_BUTTONS[action][1]
 
+    def _menu(self) -> Optional[OverflowMenu]:
+        """The "…" menu: occasional actions, grouped, destructive one last."""
+        groups = []
+        for label_key, actions in _MENU_GROUPS:
+            items = []
+            for action in actions:
+                if not self._shown(action):
+                    continue
+                suffix, emoji, _ = _PANEL_BUTTONS[action]
+                item = OverflowMenuActionItem(
+                    label=self._label(action)[:80], custom_id=f"{CID}:panel:{suffix}",
+                    description=_tx(f"menu.{action}", self.locale)[:100], emoji=_pe(emoji),
+                    style=(OverflowMenuActionItemStyle.danger if action == "delete"
+                           else OverflowMenuActionItemStyle.default))
+                item.callback = getattr(self, f"on_{action}")
+                items.append(item)
+            if items:
+                groups.append(OverflowMenuGroup(
+                    *items, label=_tx(label_key, self.locale) if label_key else None))
+        return OverflowMenu(*groups) if groups else None
+
     def _build(self) -> None:
         self.clear_items()
         state = self.state or PanelState()
@@ -323,25 +362,32 @@ class TempVoicePanelView(BaseView):
             container.add_item(ui.TextDisplay(title))
             container.add_item(ui.TextDisplay(owner))
         container.add_item(ui.TextDisplay(body))
+        if self.state is not None:
+            container.add_item(Collapsible(CollapsibleItem(
+                ui.TextDisplay(_details_text(state, self.locale)),
+                label=_tx("panel.details", self.locale))))
         if self.state is not None and not state.owner_present:
             if self.settings.get("owner_left") == "claim":
                 container.add_item(ui.TextDisplay(f"-# {_tx('panel.owner_away_claim', self.locale)}"))
         container.add_item(ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small))
 
-        claim = self.state is None or (not state.owner_present
-                                       and self.settings.get("owner_left") == "claim")
-        for group in _PANEL_ROWS:
-            row = ui.ActionRow()
-            for action in group:
-                if self._shown(action):
-                    suffix, _, style = _PANEL_BUTTONS[action]
-                    row.add_item(_button(f"{CID}:panel:{suffix}", self._label(action),
-                                         self._icon(action), style, getattr(self, f"on_{action}")))
-            if group is _PANEL_ROWS[-1] and claim:
-                row.add_item(_button(f"{CID}:panel:{BTN_CLAIM}", _tx("buttons.claim", self.locale),
-                                     E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary, self.on_claim))
-            if row.children:
-                container.add_item(row)
+        row = ui.ActionRow()
+        for action in _VISIBLE:
+            if self._shown(action):
+                suffix, _, style = _PANEL_BUTTONS[action]
+                row.add_item(_button(f"{CID}:panel:{suffix}", self._label(action),
+                                     self._icon(action), style, getattr(self, f"on_{action}")))
+        menu = self._menu()
+        if menu is not None:
+            row.add_item(menu)
+        if row.children:
+            container.add_item(row)
+        if self.state is None or (not state.owner_present
+                                  and self.settings.get("owner_left") == "claim"):
+            claim_row = ui.ActionRow()
+            claim_row.add_item(_button(f"{CID}:panel:{BTN_CLAIM}", _tx("buttons.claim", self.locale),
+                                       E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary, self.on_claim))
+            container.add_item(claim_row)
 
         container.add_item(ui.TextDisplay(f"-# {_tx('panel.hint', self.locale)}"))
         self.add_item(container)
