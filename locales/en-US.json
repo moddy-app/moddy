@@ -860,6 +860,34 @@
         "cannot_timeout_admin_title": "Can't time out an administrator",
         "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
       }
+    },
+    "clean": {
+      "title_done": "Channel cleaned",
+      "title_partial": "Cleanup incomplete",
+      "title_empty": "Nothing to delete",
+      "deleted_one": "`{count}` message deleted in {channel}.",
+      "deleted_other": "`{count}` messages deleted in {channel}.",
+      "requested": "Requested",
+      "member": "Member",
+      "filter": "Filter",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Links",
+      "filter_clean_attachments": "Attachments",
+      "skipped_old_one": "`{count}` message older than 14 days was not deleted: Discord does not allow bulk deletion beyond 14 days.",
+      "skipped_old_other": "`{count}` messages older than 14 days were not deleted: Discord does not allow bulk deletion beyond 14 days.",
+      "kept_pinned_one": "`{count}` pinned message was kept.",
+      "kept_pinned_other": "`{count}` pinned messages were kept.",
+      "scan_limit": "The search stopped after `{count}` messages were checked.",
+      "failed": "Discord refused the rest of the deletion. Check that Moddy can manage messages in {channel} (on a server that requires two-factor authentication, the owner must have it enabled).",
+      "empty_all": "There is no message to delete in {channel}.",
+      "empty_filtered": "No message matches this filter in {channel}.",
+      "audit_reason": "/clean by {moderator} ({id})",
+      "errors": {
+        "busy_title": "Cleanup in progress",
+        "busy": "A cleanup is already running in this channel. Wait for it to finish.",
+        "unsupported_title": "Channel not supported",
+        "unsupported": "This kind of channel does not allow bulk message deletion."
+      }
     }
   },
   "errors": {

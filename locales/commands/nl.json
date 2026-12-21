@@ -666,6 +666,24 @@
     "about": {
       "name": "over",
       "description": "Over deze bot"
+    },
+    "clean": {
+      "name": "opruimen",
+      "description": "Verwijdert de laatste berichten van dit kanaal (1 tot 1000)",
+      "parameters": {
+        "amount": {
+          "name": "aantal",
+          "description": "Aantal te verwijderen berichten (1 tot 1000)"
+        },
+        "member": {
+          "name": "lid",
+          "description": "Verwijder alleen de berichten van dit lid"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Alleen berichten van bots, met links of bijlagen"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (op tijd gesorteerd)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Bijlagen"
     }
   }
 }

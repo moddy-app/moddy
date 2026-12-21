@@ -666,6 +666,24 @@
     "about": {
       "name": "about",
       "description": "이 봇에 대해"
+    },
+    "clean": {
+      "name": "청소",
+      "description": "이 채널의 최근 메시지를 삭제합니다 (1~1000개)",
+      "parameters": {
+        "amount": {
+          "name": "개수",
+          "description": "삭제할 메시지 수 (1~1000)"
+        },
+        "member": {
+          "name": "멤버",
+          "description": "이 멤버의 메시지만 삭제"
+        },
+        "filter": {
+          "name": "필터",
+          "description": "봇 메시지, 링크 또는 첨부 파일이 있는 메시지만"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (시간순)"
+    },
+    "clean_bots": {
+      "name": "봇"
+    },
+    "clean_links": {
+      "name": "링크"
+    },
+    "clean_attachments": {
+      "name": "첨부 파일"
     }
   }
 }

@@ -666,6 +666,24 @@
     "about": {
       "name": "hakkında",
       "description": "Bu bot hakkında"
+    },
+    "clean": {
+      "name": "temizle",
+      "description": "Bu kanaldaki son mesajları siler (1 ila 1000)",
+      "parameters": {
+        "amount": {
+          "name": "sayı",
+          "description": "Silinecek mesaj sayısı (1 ila 1000)"
+        },
+        "member": {
+          "name": "üye",
+          "description": "Yalnızca bu üyenin mesajlarını sil"
+        },
+        "filter": {
+          "name": "filtre",
+          "description": "Yalnızca botların, bağlantı veya ek içeren mesajlar"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (zamana göre sıralı)"
+    },
+    "clean_bots": {
+      "name": "Botlar"
+    },
+    "clean_links": {
+      "name": "Bağlantılar"
+    },
+    "clean_attachments": {
+      "name": "Ekler"
     }
   }
 }

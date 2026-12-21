@@ -860,6 +860,34 @@
         "cannot_timeout_admin_title": "No se puede aislar a un administrador",
         "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor."
       }
+    },
+    "clean": {
+      "title_done": "Canal limpiado",
+      "title_partial": "Limpieza incompleta",
+      "title_empty": "Nada que eliminar",
+      "deleted_one": "`{count}` mensaje eliminado en {channel}.",
+      "deleted_other": "`{count}` mensajes eliminados en {channel}.",
+      "requested": "Solicitados",
+      "member": "Miembro",
+      "filter": "Filtro",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Enlaces",
+      "filter_clean_attachments": "Archivos adjuntos",
+      "skipped_old_one": "`{count}` mensaje de más de 14 días no se eliminó: Discord no permite la eliminación masiva pasados 14 días.",
+      "skipped_old_other": "`{count}` mensajes de más de 14 días no se eliminaron: Discord no permite la eliminación masiva pasados 14 días.",
+      "kept_pinned_one": "Se conservó `{count}` mensaje fijado.",
+      "kept_pinned_other": "Se conservaron `{count}` mensajes fijados.",
+      "scan_limit": "La búsqueda se detuvo tras revisar `{count}` mensajes.",
+      "failed": "Discord rechazó el resto de la eliminación. Comprueba que Moddy puede gestionar mensajes en {channel} (en un servidor que exige autenticación en dos pasos, el propietario debe tenerla activada).",
+      "empty_all": "No hay ningún mensaje que eliminar en {channel}.",
+      "empty_filtered": "Ningún mensaje coincide con este filtro en {channel}.",
+      "audit_reason": "/limpiar por {moderator} ({id})",
+      "errors": {
+        "busy_title": "Limpieza en curso",
+        "busy": "Ya hay una limpieza en curso en este canal. Espera a que termine.",
+        "unsupported_title": "Canal no compatible",
+        "unsupported": "Este tipo de canal no permite eliminar mensajes en masa."
+      }
     }
   },
   "errors": {

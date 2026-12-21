@@ -666,6 +666,24 @@
     "about": {
       "name": "about",
       "description": "關於此機器人"
+    },
+    "clean": {
+      "name": "清理",
+      "description": "刪除此頻道的最新訊息（1 至 1000 則）",
+      "parameters": {
+        "amount": {
+          "name": "數量",
+          "description": "要刪除的訊息數量（1 至 1000）"
+        },
+        "member": {
+          "name": "成員",
+          "description": "僅刪除該成員的訊息"
+        },
+        "filter": {
+          "name": "篩選",
+          "description": "僅限機器人訊息、含連結或附件的訊息"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7（依時間排序）"
+    },
+    "clean_bots": {
+      "name": "機器人"
+    },
+    "clean_links": {
+      "name": "連結"
+    },
+    "clean_attachments": {
+      "name": "附件"
     }
   }
 }

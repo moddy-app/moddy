@@ -78,6 +78,7 @@ moddy/
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
 │   ├── case_sync.py           #   Auto-records guild sanctions as cases (audit log)
+│   ├── channel_moderation.py  #   /clean (nettoyer): bulk-delete the latest messages, filters, 14-day limit (docs/features/CHANNEL_MODERATION.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
 │   ├── console_logger.py      #   Console logging
@@ -196,6 +197,9 @@ moddy/
 │   ├── render.py              #   Payload → Components V2 + `sent by` attribution line
 │   └── service.py             #   NotificationService (bot.notifications)
 │
+├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
+│   └── clean.py               #   /clean: request, filters (member / bots / links / attachments), 14-day bulk limit, result
+
 ├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
 │   ├── registry.py            #   The 7 supported directories + their markers
 │   ├── detect.py              #   Success/failure funnel, next-bump time, intervals
@@ -334,6 +338,7 @@ moddy/
 │   ├── ticket_views.py        #   Ticket panel, ticket message, cards, claim, participants modal
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
+│   ├── clean_views.py         #   /clean answer card (deleted count, old messages, pins, refusals)
 │   ├── compression.py         #   zstd (fallback zlib) for stored blobs — one codec decision
 │   ├── transcription_views.py #   Voice transcription cards + persistent Transcribe button
 │   ├── bump_views.py          #   Bump thank-you + reminder cards, opt-in button
@@ -419,6 +424,7 @@ moddy/
 │   ├── bump_prospect_service.py # Bump prospects: scan queue, one team card per server, follow-up
 │   ├── module_transfer.py     #   Mini-bot → Moddy handoff (lock, release, ownership CAS, adopt, logs)
 │   ├── bump_suggestion_service.py # DMs a one-pick Bump Reminder activation when a directory joins
+│   ├── channel_clean_service.py # /clean: history walk (newest first, stops at 14 days), 100-message bulk chunks, one run per channel
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
 │   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
@@ -477,6 +483,7 @@ moddy/
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
+    ├── test_channel_clean.py  #   /clean: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
@@ -818,6 +825,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
+| [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clean` (nettoyer): amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |

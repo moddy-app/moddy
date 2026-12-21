@@ -666,6 +666,24 @@
     "about": {
       "name": "om",
       "description": "Om denne boten"
+    },
+    "clean": {
+      "name": "rydd",
+      "description": "Sletter de siste meldingene i denne kanalen (1 til 1000)",
+      "parameters": {
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mange meldinger som skal slettes (1 til 1000)"
+        },
+        "member": {
+          "name": "medlem",
+          "description": "Slett bare dette medlemmets meldinger"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Bare meldinger fra roboter, med lenker eller vedlegg"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "clean_bots": {
+      "name": "Roboter"
+    },
+    "clean_links": {
+      "name": "Lenker"
+    },
+    "clean_attachments": {
+      "name": "Vedlegg"
     }
   }
 }

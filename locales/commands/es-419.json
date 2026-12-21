@@ -666,6 +666,24 @@
     "about": {
       "name": "acerca-de",
       "description": "Acerca de este bot"
+    },
+    "clean": {
+      "name": "limpiar",
+      "description": "Elimina los últimos mensajes de este canal (1 a 1000)",
+      "parameters": {
+        "amount": {
+          "name": "cantidad",
+          "description": "Cantidad de mensajes a eliminar (1 a 1000)"
+        },
+        "member": {
+          "name": "miembro",
+          "description": "Eliminar solo los mensajes de este miembro"
+        },
+        "filter": {
+          "name": "filtro",
+          "description": "Solo mensajes de bots, con enlaces o con archivos adjuntos"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (ordenado por tiempo)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Enlaces"
+    },
+    "clean_attachments": {
+      "name": "Archivos adjuntos"
     }
   }
 }

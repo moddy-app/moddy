@@ -666,6 +666,24 @@
     "about": {
       "name": "om",
       "description": "Om denne bot"
+    },
+    "clean": {
+      "name": "ryd",
+      "description": "Sletter de seneste beskeder i denne kanal (1 til 1000)",
+      "parameters": {
+        "amount": {
+          "name": "antal",
+          "description": "Hvor mange beskeder der skal slettes (1 til 1000)"
+        },
+        "member": {
+          "name": "medlem",
+          "description": "Slet kun dette medlems beskeder"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Kun beskeder fra bots, med links eller vedhæftede filer"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Vedhæftede filer"
     }
   }
 }

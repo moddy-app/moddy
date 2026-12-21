@@ -666,6 +666,24 @@
     "about": {
       "name": "about",
       "description": "关于此机器人"
+    },
+    "clean": {
+      "name": "清理",
+      "description": "删除此频道的最新消息（1 至 1000 条）",
+      "parameters": {
+        "amount": {
+          "name": "数量",
+          "description": "要删除的消息数量（1 至 1000）"
+        },
+        "member": {
+          "name": "成员",
+          "description": "仅删除该成员的消息"
+        },
+        "filter": {
+          "name": "筛选",
+          "description": "仅限机器人消息、含链接或附件的消息"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7（按时间排序）"
+    },
+    "clean_bots": {
+      "name": "机器人"
+    },
+    "clean_links": {
+      "name": "链接"
+    },
+    "clean_attachments": {
+      "name": "附件"
     }
   }
 }

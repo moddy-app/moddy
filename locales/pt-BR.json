@@ -860,6 +860,34 @@
         "cannot_timeout_admin_title": "Não é possível silenciar um administrador",
         "cannot_timeout_admin": "O Discord não permite aplicar timeout a um administrador ou ao dono do servidor."
       }
+    },
+    "clean": {
+      "title_done": "Canal limpo",
+      "title_partial": "Limpeza incompleta",
+      "title_empty": "Nada para apagar",
+      "deleted_one": "`{count}` mensagem apagada em {channel}.",
+      "deleted_other": "`{count}` mensagens apagadas em {channel}.",
+      "requested": "Solicitadas",
+      "member": "Membro",
+      "filter": "Filtro",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Links",
+      "filter_clean_attachments": "Anexos",
+      "skipped_old_one": "`{count}` mensagem com mais de 14 dias não foi apagada: o Discord não permite apagar em massa após 14 dias.",
+      "skipped_old_other": "`{count}` mensagens com mais de 14 dias não foram apagadas: o Discord não permite apagar em massa após 14 dias.",
+      "kept_pinned_one": "`{count}` mensagem fixada foi mantida.",
+      "kept_pinned_other": "`{count}` mensagens fixadas foram mantidas.",
+      "scan_limit": "A busca parou depois de verificar `{count}` mensagens.",
+      "failed": "O Discord recusou o restante da exclusão. Verifique se o Moddy pode gerenciar mensagens em {channel} (em um servidor que exige autenticação em duas etapas, o dono precisa tê-la ativada).",
+      "empty_all": "Não há nenhuma mensagem para apagar em {channel}.",
+      "empty_filtered": "Nenhuma mensagem corresponde a este filtro em {channel}.",
+      "audit_reason": "/limpar por {moderator} ({id})",
+      "errors": {
+        "busy_title": "Limpeza em andamento",
+        "busy": "Já há uma limpeza em andamento neste canal. Aguarde o término.",
+        "unsupported_title": "Canal não compatível",
+        "unsupported": "Este tipo de canal não permite apagar mensagens em massa."
+      }
     }
   },
   "errors": {

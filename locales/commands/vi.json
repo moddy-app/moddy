@@ -666,6 +666,24 @@
     "about": {
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
+    },
+    "clean": {
+      "name": "dọn-dẹp",
+      "description": "Xóa các tin nhắn mới nhất trong kênh này (1 đến 1000)",
+      "parameters": {
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số tin nhắn cần xóa (1 đến 1000)"
+        },
+        "member": {
+          "name": "thành-viên",
+          "description": "Chỉ xóa tin nhắn của thành viên này"
+        },
+        "filter": {
+          "name": "bộ-lọc",
+          "description": "Chỉ tin nhắn của bot, có liên kết hoặc tệp đính kèm"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (theo thời gian)"
+    },
+    "clean_bots": {
+      "name": "Bot"
+    },
+    "clean_links": {
+      "name": "Liên kết"
+    },
+    "clean_attachments": {
+      "name": "Tệp đính kèm"
     }
   }
 }

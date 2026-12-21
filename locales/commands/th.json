@@ -666,6 +666,24 @@
     "about": {
       "name": "about",
       "description": "เกี่ยวกับบอทนี้"
+    },
+    "clean": {
+      "name": "ล้างข้อความ",
+      "description": "ลบข้อความล่าสุดในช่องนี้ (1 ถึง 1000)",
+      "parameters": {
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนข้อความที่จะลบ (1 ถึง 1000)"
+        },
+        "member": {
+          "name": "สมาชิก",
+          "description": "ลบเฉพาะข้อความของสมาชิกคนนี้"
+        },
+        "filter": {
+          "name": "ตัวกรอง",
+          "description": "เฉพาะข้อความบอต ที่มีลิงก์ หรือไฟล์แนบ"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +701,15 @@
     },
     "v7": {
       "name": "v7 (เรียงตามเวลา)"
+    },
+    "clean_bots": {
+      "name": "บอต"
+    },
+    "clean_links": {
+      "name": "ลิงก์"
+    },
+    "clean_attachments": {
+      "name": "ไฟล์แนบ"
     }
   }
 }

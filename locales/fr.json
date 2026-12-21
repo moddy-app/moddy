@@ -859,6 +859,34 @@
         "cannot_timeout_admin_title": "Impossible de mettre un administrateur en sourdine",
         "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur."
       }
+    },
+    "clean": {
+      "title_done": "Salon nettoyé",
+      "title_partial": "Nettoyage incomplet",
+      "title_empty": "Rien à supprimer",
+      "deleted_one": "`{count}` message supprimé dans {channel}.",
+      "deleted_other": "`{count}` messages supprimés dans {channel}.",
+      "requested": "Demandés",
+      "member": "Membre",
+      "filter": "Filtre",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Liens",
+      "filter_clean_attachments": "Pièces jointes",
+      "skipped_old_one": "`{count}` message de plus de 14 jours n'a pas été supprimé : Discord interdit la suppression en masse au-delà de 14 jours.",
+      "skipped_old_other": "`{count}` messages de plus de 14 jours n'ont pas été supprimés : Discord interdit la suppression en masse au-delà de 14 jours.",
+      "kept_pinned_one": "`{count}` message épinglé a été conservé.",
+      "kept_pinned_other": "`{count}` messages épinglés ont été conservés.",
+      "scan_limit": "La recherche s'est arrêtée après `{count}` messages examinés.",
+      "failed": "Discord a refusé la suite de la suppression. Vérifiez que Moddy peut gérer les messages dans {channel} (sur un serveur qui impose la double authentification, le propriétaire doit l'avoir activée).",
+      "empty_all": "Il n'y a aucun message à supprimer dans {channel}.",
+      "empty_filtered": "Aucun message ne correspond à ce filtre dans {channel}.",
+      "audit_reason": "/nettoyer par {moderator} ({id})",
+      "errors": {
+        "busy_title": "Nettoyage en cours",
+        "busy": "Un nettoyage est déjà en cours dans ce salon. Attendez qu'il se termine.",
+        "unsupported_title": "Salon non pris en charge",
+        "unsupported": "Ce type de salon ne permet pas de supprimer des messages en masse."
+      }
     }
   },
   "errors": {

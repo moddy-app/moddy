@@ -860,6 +860,34 @@
         "cannot_timeout_admin_title": "Administratoren können nicht stummgeschaltet werden",
         "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
       }
+    },
+    "clean": {
+      "title_done": "Kanal bereinigt",
+      "title_partial": "Bereinigung unvollständig",
+      "title_empty": "Nichts zu löschen",
+      "deleted_one": "`{count}` Nachricht in {channel} gelöscht.",
+      "deleted_other": "`{count}` Nachrichten in {channel} gelöscht.",
+      "requested": "Angefordert",
+      "member": "Mitglied",
+      "filter": "Filter",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Links",
+      "filter_clean_attachments": "Anhänge",
+      "skipped_old_one": "`{count}` Nachricht, die älter als 14 Tage ist, wurde nicht gelöscht: Discord erlaubt kein Massenlöschen nach 14 Tagen.",
+      "skipped_old_other": "`{count}` Nachrichten, die älter als 14 Tage sind, wurden nicht gelöscht: Discord erlaubt kein Massenlöschen nach 14 Tagen.",
+      "kept_pinned_one": "`{count}` angeheftete Nachricht wurde behalten.",
+      "kept_pinned_other": "`{count}` angeheftete Nachrichten wurden behalten.",
+      "scan_limit": "Die Suche wurde nach `{count}` geprüften Nachrichten beendet.",
+      "failed": "Discord hat den Rest des Löschens abgelehnt. Prüfe, ob Moddy in {channel} Nachrichten verwalten darf (auf einem Server mit Zwei-Faktor-Pflicht muss der Eigentümer sie aktiviert haben).",
+      "empty_all": "In {channel} gibt es keine Nachricht zu löschen.",
+      "empty_filtered": "In {channel} passt keine Nachricht zu diesem Filter.",
+      "audit_reason": "/bereinigen von {moderator} ({id})",
+      "errors": {
+        "busy_title": "Bereinigung läuft",
+        "busy": "In diesem Kanal läuft bereits eine Bereinigung. Warte, bis sie beendet ist.",
+        "unsupported_title": "Kanal nicht unterstützt",
+        "unsupported": "In diesem Kanaltyp können Nachrichten nicht gesammelt gelöscht werden."
+      }
     }
   },
   "errors": {
