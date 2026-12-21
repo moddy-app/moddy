@@ -684,6 +684,34 @@
           "description": "Vain bottien viestit, linkkejä tai liitteitä sisältävät"
         }
       }
+    },
+    "lock": {
+      "name": "lukitse",
+      "description": "Estää jäseniä kirjoittamasta kanavalla, halutessa tietyksi ajaksi",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Lukittava kanava (oletus: tämä)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi kanava lukitaan (näkyy kanavalla)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Avaa automaattisesti: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "avaa",
+      "description": "Sallii kirjoittamisen uudelleen kanavalla, joka lukittiin komennolla /lukitse",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Avattava kanava (oletus: tämä)"
+        }
+      }
     }
   },
   "choices": {

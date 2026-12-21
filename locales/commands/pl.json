@@ -684,6 +684,34 @@
           "description": "Tylko wiadomości botów, z linkami lub załącznikami"
         }
       }
+    },
+    "lock": {
+      "name": "zablokuj",
+      "description": "Uniemożliwia członkom pisanie na kanale, opcjonalnie na określony czas",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do zablokowania (domyślnie: ten)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego kanał jest zablokowany (widoczne na kanale)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Odblokuj automatycznie po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odblokuj",
+      "description": "Znów pozwala pisać na kanale zablokowanym komendą /zablokuj",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do odblokowania (domyślnie: ten)"
+        }
+      }
     }
   },
   "choices": {

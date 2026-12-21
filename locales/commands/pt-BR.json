@@ -684,6 +684,34 @@
           "description": "Apenas mensagens de bots, com links ou com anexos"
         }
       }
+    },
+    "lock": {
+      "name": "bloquear",
+      "description": "Impede que os membros escrevam em um canal, opcionalmente por um tempo",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "O canal a bloquear (padrão: este)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por que o canal está bloqueado (mostrado no canal)"
+        },
+        "duration": {
+          "name": "duração",
+          "description": "Desbloquear automaticamente após: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "desbloquear",
+      "description": "Permite voltar a escrever em um canal bloqueado com /bloquear",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "O canal a desbloquear (padrão: este)"
+        }
+      }
     }
   },
   "choices": {

@@ -1,10 +1,13 @@
 """
-Channel moderation commands — ``/clean`` (more to come: lock, unlock, slowmode).
+Channel moderation commands — ``/clean``, ``/lock``, ``/unlock`` (``/slowmode`` to come).
 
 Guild-only slash commands, gated by Discord permissions where Discord checks
 them (the channel), answered with one Components V2 card. The rules live in
-``channelmod/``, the Discord walk in ``services/channel_clean_service.py``,
-the card in ``utils/clean_views.py``. See docs/features/CHANNEL_MODERATION.md.
+``channelmod/``, the Discord side in ``services/channel_clean_service.py`` and
+``services/channel_lock_service.py``, the cards in ``utils/clean_views.py`` and
+``utils/lock_views.py``. A lock with a duration is lifted by the sweeper below
+(a row in ``channel_locks``, so a restart loses nothing).
+See docs/features/CHANNEL_MODERATION.md.
 """
 
 from __future__ import annotations
@@ -14,18 +17,32 @@ from typing import Optional
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from channelmod.clean import (
     KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, MAX_AMOUNT, MIN_AMOUNT, make_request,
 )
+from channelmod import lock as lock_rules
 from services import channel_clean_service as clean_service
+from services import channel_lock_service as lock_service
+from services.channel_lock_service import ChannelLockService, LockError
+from utils.bot_permissions import channel_missing
 from utils.clean_views import NO_MENTIONS, build_result_card
 from utils.errors import BotMissingPermissions, MissingPermissions, ModdyError
+from utils.lock_views import (
+    build_lock_notice, build_locked_answer, build_unlock_notice, build_unlocked_answer,
+)
 from utils.guild_language import guild_locale
 from utils.i18n import get_locale, t
 
 logger = logging.getLogger("moddy.channel_moderation")
+
+#: What Moddy needs IN THE CHANNEL to lock / unlock it: Discord's "Edit Channel
+#: Permissions" is MANAGE_ROLES (called "Manage Permissions" on a channel).
+BOT_LOCK_PERMISSIONS = ("manage_roles",)
+
+#: How often the sweeper looks for locks whose time is up.
+LOCK_SWEEP_SECONDS = 30
 
 #: What Moddy needs IN THE CHANNEL to clean it (Discord checks them there, so a
 #: permission granted only on that channel is enough — DISCORD_PERMISSIONS.md).
@@ -45,11 +62,32 @@ def bot_missing_for_clean(app_permissions: Optional[discord.Permissions]) -> lis
     return [key for key in BOT_CLEAN_PERMISSIONS if not getattr(app_permissions, key, False)]
 
 
+def lock_error_card(error: LockError, locale: str) -> ModdyError:
+    """A refusal of the lock service as the standard expected-error card."""
+    info = error.info or {}
+    variables = {}
+    if error.code == "already_locked":
+        variables["moderator"] = f"<@{info['locked_by']}>" if info.get("locked_by") else "?"
+    return ModdyError(
+        title=t(f"commands.lock.errors.{error.code}_title", locale=locale),
+        description=t(f"commands.lock.errors.{error.code}", locale=locale, **variables),
+        severity="warning",
+    )
+
+
 class ChannelModeration(commands.Cog):
-    """Guild-only channel moderation slash commands: /clean."""
+    """Guild-only channel moderation slash commands: /clean, /lock, /unlock."""
 
     def __init__(self, bot):
         self.bot = bot
+        self.locks = ChannelLockService(bot)
+
+    async def cog_load(self):
+        # Started here (not in __init__) so the cog can be built without a loop.
+        self.sweep_channel_locks.start()
+
+    async def cog_unload(self):
+        self.sweep_channel_locks.cancel()
 
     @app_commands.command(
         name="clean",
@@ -136,6 +174,177 @@ class ChannelModeration(commands.Cog):
             )
         finally:
             clean_service.release(channel.id)
+
+    # ── /lock ────────────────────────────────────────────────────────────────
+
+    def _lock_target(self, interaction: discord.Interaction,
+                     channel: Optional[discord.abc.GuildChannel], locale: str) -> discord.TextChannel:
+        """The channel to lock / unlock, with the member's and Moddy's permissions
+        checked IN it (Discord's own rule), before anything is touched."""
+        target = channel or interaction.channel
+        if not isinstance(target, discord.TextChannel):
+            raise ModdyError(
+                title=t("commands.lock.errors.unsupported_title", locale=locale),
+                description=t("commands.lock.errors.unsupported", locale=locale),
+                severity="warning",
+            )
+        perms = (interaction.permissions if target.id == interaction.channel_id
+                 else target.permissions_for(interaction.user))
+        if not perms.manage_channels:
+            raise MissingPermissions(["manage_channels"])
+        missing = channel_missing(target, interaction.guild.me, BOT_LOCK_PERMISSIONS)
+        if missing:
+            raise BotMissingPermissions(missing)
+        return target
+
+    @app_commands.command(
+        name="lock",
+        description="Stop members from writing in a channel, optionally for a set time.",
+    )
+    @app_commands.guild_only()
+    @app_commands.default_permissions(manage_channels=True)
+    @app_commands.describe(
+        channel="The channel to lock (default: this one)",
+        reason="Why the channel is locked (shown in the channel)",
+        duration="Unlock automatically after this long: 30m, 2h, 1d, 1w…",
+    )
+    async def lock(
+        self,
+        interaction: discord.Interaction,
+        channel: Optional[discord.TextChannel] = None,
+        reason: Optional[app_commands.Range[str, 1, 300]] = None,
+        duration: Optional[str] = None,
+    ):
+        locale = get_locale(interaction)
+        target = self._lock_target(interaction, channel, locale)
+        try:
+            delta = lock_rules.parse_duration(duration)
+        except ValueError:
+            raise ModdyError(
+                title=t("commands.lock.errors.bad_duration_title", locale=locale),
+                description=t("commands.lock.errors.bad_duration", locale=locale, value=duration),
+                severity="warning",
+            )
+        if not lock_service.try_acquire(target.id):
+            raise lock_error_card(LockError("busy"), locale)
+
+        try:
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            guild_lang = await guild_locale(self.bot, interaction.guild)
+            moderator = interaction.user
+            audit = t(
+                "commands.lock.audit_lock_reason" if reason else "commands.lock.audit_lock",
+                locale=guild_lang, moderator=moderator.name, id=moderator.id, reason=reason or "",
+            )
+            try:
+                outcome = await self.locks.lock(
+                    target, moderator, reason=reason, duration=delta, audit_reason=audit,
+                    notice_factory=lambda unlock_at: build_lock_notice(
+                        locale=guild_lang, moderator_id=moderator.id,
+                        reason=reason, unlock_at=unlock_at),
+                )
+            except LockError as err:
+                raise lock_error_card(err, locale)
+            except (discord.Forbidden, discord.HTTPException):
+                # Rolled back by the service: the channel is as it was.
+                raise BotMissingPermissions(list(BOT_LOCK_PERMISSIONS))
+
+            logger.info(
+                "[lock] guild=%s channel=%s moderator=%s until=%s staff_roles=%s notice=%s",
+                interaction.guild_id, target.id, moderator.id,
+                outcome.unlock_at.isoformat() if outcome.unlock_at else "manual",
+                outcome.staff_roles, outcome.notice_posted)
+            await interaction.followup.send(
+                view=build_locked_answer(outcome, locale=locale),
+                ephemeral=True, allowed_mentions=NO_MENTIONS)
+        finally:
+            lock_service.release(target.id)
+
+    # ── /unlock ──────────────────────────────────────────────────────────────
+
+    @app_commands.command(
+        name="unlock",
+        description="Let members write again in a channel locked with /lock.",
+    )
+    @app_commands.guild_only()
+    @app_commands.default_permissions(manage_channels=True)
+    @app_commands.describe(channel="The channel to unlock (default: this one)")
+    async def unlock(
+        self,
+        interaction: discord.Interaction,
+        channel: Optional[discord.TextChannel] = None,
+    ):
+        locale = get_locale(interaction)
+        target = self._lock_target(interaction, channel, locale)
+        if not lock_service.try_acquire(target.id):
+            raise lock_error_card(LockError("busy"), locale)
+
+        try:
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            guild_lang = await guild_locale(self.bot, interaction.guild)
+            moderator = interaction.user
+            audit = t("commands.lock.audit_unlock", locale=guild_lang,
+                      moderator=moderator.name, id=moderator.id)
+            try:
+                outcome = await self.locks.unlock(
+                    target, audit_reason=audit,
+                    notice_factory=lambda row: build_unlock_notice(
+                        locale=guild_lang, moderator_id=moderator.id))
+            except LockError as err:
+                raise lock_error_card(err, locale)
+            except (discord.Forbidden, discord.HTTPException):
+                # The row stays: the same command can be run again.
+                raise BotMissingPermissions(list(BOT_LOCK_PERMISSIONS))
+
+            logger.info("[unlock] guild=%s channel=%s moderator=%s restored=%s skipped=%s",
+                        interaction.guild_id, target.id, moderator.id,
+                        outcome.restored, outcome.skipped)
+            await interaction.followup.send(
+                view=build_unlocked_answer(outcome, locale=locale),
+                ephemeral=True, allowed_mentions=NO_MENTIONS)
+        finally:
+            lock_service.release(target.id)
+
+    # ── automatic unlock ─────────────────────────────────────────────────────
+
+    @tasks.loop(seconds=LOCK_SWEEP_SECONDS)
+    async def sweep_channel_locks(self):
+        """Lift the locks whose time is up. A restart loses nothing: a lock that
+        expired while the bot was down is a row in the past, claimed on the
+        first pass."""
+        if not self.bot.db or not self.bot.db.pool:
+            return
+        try:
+            due = await self.bot.db.claim_due_channel_locks()
+        except Exception as exc:  # noqa: BLE001 - the loop must survive a DB hiccup
+            logger.error("Error claiming due channel locks: %s", exc, exc_info=True)
+            return
+        for row in due:
+            try:
+                guild = self.bot.get_guild(row["guild_id"])
+                lang = await guild_locale(self.bot, guild) if guild else "en-US"
+                await self.locks.auto_unlock(
+                    row,
+                    audit_reason=t("commands.lock.audit_auto", locale=lang),
+                    notice_factory=lambda _row, lang=lang: build_unlock_notice(
+                        locale=lang, moderator_id=None))
+            except Exception as exc:  # noqa: BLE001 - one channel must not stop the sweep
+                logger.error("Error lifting the lock of channel %s: %s",
+                             row.get("channel_id"), exc, exc_info=True)
+
+    @sweep_channel_locks.before_loop
+    async def before_sweep_channel_locks(self):
+        await self.bot.wait_until_ready()
+
+    @commands.Cog.listener()
+    async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
+        """A deleted channel has nothing left to restore."""
+        if not self.bot.db or not self.bot.db.pool:
+            return
+        try:
+            await self.bot.db.delete_channel_lock(channel.id)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("Could not drop the lock of deleted channel %s: %s", channel.id, exc)
 
 
 async def setup(bot):

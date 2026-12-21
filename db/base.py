@@ -43,6 +43,7 @@ from db.repositories.ticket_ratings import TicketRatingRepository
 from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
+from db.repositories.channel_locks import ChannelLockRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
@@ -177,6 +178,7 @@ class ModdyDatabase(
     NotificationRepository,
     SupportRequestRepository,
     BumpReminderRepository,
+    ChannelLockRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
@@ -890,6 +892,32 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_bump_reminders_due "
                 "ON bump_reminders (due_at) WHERE sent = FALSE")
+
+            # channel_locks — one row per channel Moddy has locked (/lock). The
+            # snapshot holds what every touched permission overwrite said
+            # before, so /unlock restores exactly that; unlock_at schedules the
+            # automatic unlock. Nothing is kept in memory: a restart loses
+            # nothing. See docs/features/CHANNEL_MODERATION.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_locks (
+                    channel_id        BIGINT      PRIMARY KEY,
+                    guild_id          BIGINT      NOT NULL,
+                    locked_by         BIGINT      NOT NULL,
+                    reason            TEXT,
+                    locked_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    unlock_at         TIMESTAMPTZ,
+                    snapshot          JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    notice_message_id BIGINT,
+                    attempts          INTEGER     NOT NULL DEFAULT 0,
+                    retry_after       TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_locks_due "
+                "ON channel_locks (unlock_at) WHERE unlock_at IS NOT NULL")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_locks_guild "
+                "ON channel_locks (guild_id)")
 
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the

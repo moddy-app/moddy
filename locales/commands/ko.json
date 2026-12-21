@@ -684,6 +684,34 @@
           "description": "봇 메시지, 링크 또는 첨부 파일이 있는 메시지만"
         }
       }
+    },
+    "lock": {
+      "name": "잠금",
+      "description": "채널에서 멤버가 글을 쓰지 못하게 합니다 (기간 지정 가능)",
+      "parameters": {
+        "channel": {
+          "name": "채널",
+          "description": "잠글 채널 (기본값: 현재 채널)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "채널을 잠그는 이유 (채널에 표시)"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "이 시간 후 자동 해제: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "잠금해제",
+      "description": "잠근 채널에서 다시 글을 쓸 수 있게 합니다",
+      "parameters": {
+        "channel": {
+          "name": "채널",
+          "description": "잠금 해제할 채널 (기본값: 현재 채널)"
+        }
+      }
     }
   },
   "choices": {

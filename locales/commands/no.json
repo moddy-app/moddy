@@ -684,6 +684,34 @@
           "description": "Bare meldinger fra roboter, med lenker eller vedlegg"
         }
       }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Hindrer medlemmer i å skrive i en kanal, eventuelt i en bestemt tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som skal låses (standard: denne)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor kanalen er låst (vises i kanalen)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Lås opp automatisk etter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "lås-opp",
+      "description": "Lar medlemmer skrive igjen i en kanal låst med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som skal låses opp (standard: denne)"
+        }
+      }
     }
   },
   "choices": {

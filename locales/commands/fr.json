@@ -684,6 +684,34 @@
           "description": "Uniquement les messages des bots, avec des liens ou des pièces jointes"
         }
       }
+    },
+    "lock": {
+      "name": "verrouiller",
+      "description": "Empêche les membres d'écrire dans un salon, éventuellement pour une durée donnée",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à verrouiller (par défaut : celui-ci)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi le salon est verrouillé (affiché dans le salon)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Déverrouillage automatique après : 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "déverrouiller",
+      "description": "Permet de nouveau d'écrire dans un salon verrouillé avec /verrouiller",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à déverrouiller (par défaut : celui-ci)"
+        }
+      }
     }
   },
   "choices": {

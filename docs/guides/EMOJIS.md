@@ -170,7 +170,8 @@ an **empty string** has no artwork yet: `utils/tool_card.py` (`heading`,
 artwork is a one-line change here (plus the `_dark` twin in `DARK_VARIANTS`).
 Never point one of these at an unrelated icon.
 
-**Uploaded and reused** (same meaning): `COLOR` (/color), `LOCK` (/ssl),
+**Uploaded and reused** (same meaning): `COLOR` (/color), `LOCK` (/ssl, `/lock`),
+`CHANNEL_UNLOCK` (the `key` icon, `/unlock`),
 `DATA_OBJECT` (/jwt JSON), `TEXT` (/tldr, like /summarize), `WEB` (/whois,
 status page buttons), `LINK` (/link-check), `IMAGE` (/image), `TRANSLATE`
 (translate button module), `HISTORY` (domain age), `REFRESH`, `EDIT`, `BACK`,

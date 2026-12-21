@@ -684,6 +684,34 @@
           "description": "Alleen berichten van bots, met links of bijlagen"
         }
       }
+    },
+    "lock": {
+      "name": "vergrendel",
+      "description": "Voorkomt dat leden in een kanaal schrijven, eventueel voor een bepaalde tijd",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te vergrendelen kanaal (standaard: dit)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom het kanaal is vergrendeld (getoond in het kanaal)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Automatisch ontgrendelen na: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ontgrendel",
+      "description": "Laat leden weer schrijven in een kanaal dat met /vergrendel is vergrendeld",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te ontgrendelen kanaal (standaard: dit)"
+        }
+      }
     }
   },
   "choices": {

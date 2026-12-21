@@ -684,6 +684,34 @@
           "description": "Samo poruke botova, s poveznicama ili privicima"
         }
       }
+    },
+    "lock": {
+      "name": "zaključaj",
+      "description": "Sprječava članove da pišu u kanalu, po želji na određeno vrijeme",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za zaključavanje (zadano: ovaj)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto je kanal zaključan (prikazuje se u kanalu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Automatski otključaj nakon: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "otključaj",
+      "description": "Ponovno dopušta pisanje u kanalu zaključanom naredbom /zaključaj",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za otključavanje (zadano: ovaj)"
+        }
+      }
     }
   },
   "choices": {

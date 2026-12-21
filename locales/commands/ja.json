@@ -684,6 +684,34 @@
           "description": "ボット・リンク付き・添付ファイル付きのメッセージのみ"
         }
       }
+    },
+    "lock": {
+      "name": "ロック",
+      "description": "チャンネルでの発言を禁止します（期間の指定も可能）",
+      "parameters": {
+        "channel": {
+          "name": "チャンネル",
+          "description": "ロックするチャンネル（既定：このチャンネル）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "ロックの理由（チャンネルに表示）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "この時間後に自動解除：30m、2h、1d、1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ロック解除",
+      "description": "ロックしたチャンネルで再び発言できるようにします",
+      "parameters": {
+        "channel": {
+          "name": "チャンネル",
+          "description": "解除するチャンネル（既定：このチャンネル）"
+        }
+      }
     }
   },
   "choices": {

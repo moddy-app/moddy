@@ -684,6 +684,34 @@
           "description": "Jen zprávy botů, s odkazy nebo přílohami"
         }
       }
+    },
+    "lock": {
+      "name": "zamknout",
+      "description": "Zabrání členům psát v kanálu, volitelně na určitou dobu",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k zamknutí (výchozí: tento)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč je kanál zamčený (zobrazí se v kanálu)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Automaticky odemknout po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odemknout",
+      "description": "Znovu umožní psát v kanálu zamčeném příkazem /zamknout",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k odemknutí (výchozí: tento)"
+        }
+      }
     }
   },
   "choices": {

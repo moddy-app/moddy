@@ -684,6 +684,34 @@
           "description": "Bara meddelanden från botar, med länkar eller bilagor"
         }
       }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Hindrar medlemmar från att skriva i en kanal, valfritt under en viss tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som ska låsas (standard: denna)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför kanalen är låst (visas i kanalen)"
+        },
+        "duration": {
+          "name": "varaktighet",
+          "description": "Lås upp automatiskt efter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "lås-upp",
+      "description": "Låter medlemmar skriva igen i en kanal som låsts med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som ska låsas upp (standard: denna)"
+        }
+      }
     }
   },
   "choices": {

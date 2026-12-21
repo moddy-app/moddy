@@ -684,6 +684,34 @@
           "description": "Kun beskeder fra bots, med links eller vedhæftede filer"
         }
       }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Forhindrer medlemmer i at skrive i en kanal, eventuelt i en bestemt tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal låses (standard: denne)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor kanalen er låst (vises i kanalen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Lås automatisk op efter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "oplås",
+      "description": "Giver igen mulighed for at skrive i en kanal låst med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal oplåses (standard: denne)"
+        }
+      }
     }
   },
   "choices": {

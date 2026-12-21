@@ -1,16 +1,18 @@
 # Channel moderation
 
 Commands that act on a channel rather than on a member. Today: `/clean`
-(French: `/nettoyer`). `/lock`, `/unlock` and `/slowmode` (MDY-182) will live in
-the same cog, `cogs/channel_moderation.py`.
+(French: `/nettoyer`), `/lock` (`/verrouiller`) and `/unlock` (`/déverrouiller`).
+`/slowmode` (MDY-182) will live in the same cog, `cogs/channel_moderation.py`.
 
 | Layer | File |
 |---|---|
-| Pure rules (no Discord, no DB) | `channelmod/clean.py` |
+| Pure rules (no Discord, no DB) | `channelmod/clean.py`, `channelmod/lock.py` |
 | History walk + deletion | `services/channel_clean_service.py` |
-| Answer card | `utils/clean_views.py` |
-| Slash command, permission gates | `cogs/channel_moderation.py` |
-| Tests | `tests/test_channel_clean.py` |
+| Lock / unlock + schedule | `services/channel_lock_service.py` |
+| Locked channels (table `channel_locks`) | `db/repositories/channel_locks.py` |
+| Cards | `utils/clean_views.py`, `utils/lock_views.py` |
+| Slash commands, permission gates, auto-unlock sweeper | `cogs/channel_moderation.py` |
+| Tests | `tests/test_channel_clean.py`, `tests/test_channel_lock.py` |
 
 ## `/clean [amount] [member] [filter]`
 
@@ -95,6 +97,89 @@ deleted, old, pinned, scanned, failed).
   the `choices` table is global to every command.
 - Answer texts: `commands.clean.*` in the five locale files. The singular /
   plural wording is two keys (`deleted_one` / `deleted_other`, …).
+
+## `/lock [channel] [reason] [duration]` and `/unlock [channel]`
+
+`/lock` stops members from writing in a text channel; `/unlock` puts the
+permissions back **exactly** as they were. Both default to the current channel.
+
+### What a lock changes
+
+- **@everyone is denied** `send_messages`, `send_messages_in_threads`,
+  `create_public_threads`, `create_private_threads` (`channelmod.lock.LOCK_PERMISSIONS`).
+  Only the ones **Moddy itself holds** in the channel are touched: Discord does
+  not let a bot allow or deny a permission it does not have (Edit Channel
+  Permissions). Without `send_messages` the command refuses with a clear error.
+- **Staff keep writing**: every role with *Manage Channels / Messages / Server /
+  Roles*, *Timeout*, *Kick* or *Ban* (and no Administrator, which bypasses
+  overwrites on its own) gets an explicit allow, because a role allow beats the
+  @everyone deny. At most 25 roles (highest first); the answer says when the
+  cap left some out.
+- **Moddy keeps writing** (an allow on its own member), so it can post the
+  notice and does not lock itself out.
+- Order: staff and Moddy are written first, @everyone **last**, so nobody who
+  must keep writing ever loses access in between.
+
+### Reversible by construction
+
+1. The overwrites about to be touched are read (**snapshot**: allow / deny /
+   unset, per role or member).
+2. The row is written in `channel_locks` **before** anything changes.
+3. The overwrites are applied. A Discord refusal mid-way rolls back what was
+   already changed and deletes the row: a failed lock leaves the channel as it was.
+4. The "locked" notice is posted (best effort — a missing permission only adds a
+   warning line to the answer).
+
+`/unlock` restores **per permission**, not the whole overwrite: a change an admin
+made to something else in between is kept, and an overwrite that ends up empty
+is deleted. A role or member that no longer exists is skipped and counted.
+If Discord refuses the restore the row stays, so the same command can be rerun.
+
+`/unlock` on a channel with **no row** (not locked by Moddy) answers
+"Not locked by Moddy" and changes nothing. `/lock` on a channel whose @everyone
+already cannot write (set by hand) answers "Nothing to lock"; a stale row
+(somebody reopened the channel by hand) is replaced.
+
+### Duration and the automatic unlock
+
+`duration` accepts `30m`, `2h`, `1d12h`, `1w`, or a bare number of minutes
+(1 minute to 30 days). It is stored as `unlock_at`; **nothing lives in memory**.
+A 30-second sweeper in the cog (guarded per iteration) claims the due rows and
+calls `ChannelLockService.auto_unlock`, so a lock that expired while the bot was
+down is lifted on the first pass after the restart. A failed attempt is retried
+5 minutes later, abandoned after 5 tries (logged). A deleted channel (gateway
+event or sweeper) drops its row. `/unlock` cancels the schedule by deleting it.
+
+### Messages
+
+- In the channel, in the **server** language: a Components V2 card (moderator
+  mentioned without pinging, reason, auto-unlock time as `<t:…:R>`); taken down on
+  unlock and replaced by an "unlocked" card (with "unlocked automatically" when
+  the duration ended).
+- To the moderator, in their own language, ephemeral.
+- The cards have no interactive component (nothing to persist) and use Moddy's
+  blue; the unlock icon is the key (`CHANNEL_UNLOCK`), the lock icon `LOCK`.
+
+### Permissions
+
+- **Member**: *Manage Channels* in the target channel (`interaction.permissions`
+  for the current channel, `permissions_for` for another).
+- **Moddy**: *Manage Permissions* (`manage_roles`) **in the channel**
+  (`channel_missing`, where Discord checks it) — never Administrator.
+
+### Logs
+
+Every change is an audit-log entry whose reason names the moderator in the
+**server** language (`/verrouiller par <moderator> (<id>) : <reason>`, `/déverrouiller
+par …`, `Déverrouillage automatique (durée écoulée)`), which the Server logs
+`channel_permissions_update` event already shows. The commands also write one
+INFO line (guild, channel, moderator, until, staff roles).
+
+### Localization
+
+Names, descriptions and parameters in the 32 `locales/commands/*.json`
+(`verrouiller`, `déverrouiller`…); texts under `commands.lock.*` in the five
+locale files.
 
 ## Not done / follow-ups
 

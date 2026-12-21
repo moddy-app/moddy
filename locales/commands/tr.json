@@ -684,6 +684,34 @@
           "description": "Yalnızca botların, bağlantı veya ek içeren mesajlar"
         }
       }
+    },
+    "lock": {
+      "name": "kilitle",
+      "description": "Üyelerin bir kanala yazmasını engeller, isteğe bağlı olarak belirli bir süre",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kilitlenecek kanal (varsayılan: bu kanal)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Kanal neden kilitleniyor (kanalda gösterilir)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Şu süre sonra otomatik aç: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "kilidi-aç",
+      "description": "Kilitlenen bir kanala yeniden yazılmasına izin verir",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kilidi açılacak kanal (varsayılan: bu kanal)"
+        }
+      }
     }
   },
   "choices": {

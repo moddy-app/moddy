@@ -684,6 +684,34 @@
           "description": "Csak botok üzenetei, hivatkozásokkal vagy mellékletekkel"
         }
       }
+    },
+    "lock": {
+      "name": "zárol",
+      "description": "Megakadályozza, hogy a tagok írjanak egy csatornában, igény szerint adott ideig",
+      "parameters": {
+        "channel": {
+          "name": "csatorna",
+          "description": "A lezárandó csatorna (alapértelmezett: ez)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért van lezárva a csatorna (megjelenik a csatornában)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Automatikus feloldás ennyi idő után: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "felold",
+      "description": "Újra lehet írni a /zárol paranccsal lezárt csatornában",
+      "parameters": {
+        "channel": {
+          "name": "csatorna",
+          "description": "A feloldandó csatorna (alapértelmezett: ez)"
+        }
+      }
     }
   },
   "choices": {

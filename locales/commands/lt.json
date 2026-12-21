@@ -684,6 +684,34 @@
           "description": "Tik botų žinutės, su nuorodomis arba priedais"
         }
       }
+    },
+    "lock": {
+      "name": "užrakinti",
+      "description": "Neleidžia nariams rašyti kanale, pasirinktinai nustatytą laiką",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas užrakinimui (numatyta: šis)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl kanalas užrakintas (rodoma kanale)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Automatiškai atrakinti po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "atrakinti",
+      "description": "Vėl leidžia rašyti kanale, užrakintame komanda /užrakinti",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas atrakinimui (numatyta: šis)"
+        }
+      }
     }
   },
   "choices": {

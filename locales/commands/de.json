@@ -684,6 +684,34 @@
           "description": "Nur Nachrichten von Bots, mit Links oder mit Anhängen"
         }
       }
+    },
+    "lock": {
+      "name": "sperren",
+      "description": "Verhindert, dass Mitglieder in einem Kanal schreiben, optional für eine bestimmte Zeit",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Der zu sperrende Kanal (Standard: dieser)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum der Kanal gesperrt ist (wird im Kanal angezeigt)"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Automatisch entsperren nach: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "entsperren",
+      "description": "Erlaubt das Schreiben in einem mit /sperren gesperrten Kanal wieder",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Der zu entsperrende Kanal (Standard: dieser)"
+        }
+      }
     }
   },
   "choices": {

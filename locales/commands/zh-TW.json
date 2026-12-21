@@ -684,6 +684,34 @@
           "description": "僅限機器人訊息、含連結或附件的訊息"
         }
       }
+    },
+    "lock": {
+      "name": "鎖定",
+      "description": "禁止成員在頻道發言，可設定時長",
+      "parameters": {
+        "channel": {
+          "name": "頻道",
+          "description": "要鎖定的頻道（預設：目前頻道）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "鎖定頻道的原因（顯示在頻道中）"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "經過多久自動解鎖：30m、2h、1d、1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "解鎖",
+      "description": "讓成員重新可以在被鎖定的頻道發言",
+      "parameters": {
+        "channel": {
+          "name": "頻道",
+          "description": "要解鎖的頻道（預設：目前頻道）"
+        }
+      }
     }
   },
   "choices": {
