@@ -712,6 +712,20 @@
           "description": "Kanalas atrakinimui (numatyta: šis)"
         }
       }
+    },
+    "slowmode": {
+      "name": "letas-rezimas",
+      "description": "Nustato kanalo lėtąjį režimą (0 jį pašalina, daugiausia 6 val.)",
+      "parameters": {
+        "duration": {
+          "name": "trukmė",
+          "description": "Laikas tarp dviejų žinučių: 10s, 5m, 1h30m arba 0 pašalinti (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas (numatyta: šis)"
+        }
+      }
     }
   },
   "choices": {

@@ -931,6 +931,26 @@
         "unsupported_title": "Canal no compatible",
         "unsupported": "Solo se pueden bloquear los canales de texto."
       }
+    },
+    "slowmode": {
+      "title_set": "Modo lento configurado",
+      "title_removed": "Modo lento quitado",
+      "set": "{channel} ahora tiene un modo lento de `{delay}`.",
+      "already_set": "{channel} ya tenía un modo lento de `{delay}`: no cambió nada.",
+      "removed": "Se quitó el modo lento de {channel}.",
+      "already_off": "{channel} no tenía modo lento: no cambió nada.",
+      "previous": "Antes",
+      "adaptive_paused": "El slowmode adaptativo está en pausa en este canal mientras este valor siga activo. `/slowmode 0` se lo devuelve.",
+      "adaptive_resumed": "El slowmode adaptativo retoma este canal y podrá fijar de nuevo su propio valor.",
+      "audit": "/slowmode por {moderator} ({id}): {delay}",
+      "errors": {
+        "invalid_title": "Duración no válida",
+        "invalid": "`{value}` no es un modo lento válido. Ejemplos: `10s`, `5m`, `1h30m`, o `0` para quitarlo.",
+        "too_long_title": "Demasiado largo",
+        "too_long": "Discord permite un modo lento de 6 horas como máximo: `{value}` lo supera.",
+        "unsupported_title": "Canal no compatible",
+        "unsupported": "Solo los canales de texto y de voz tienen modo lento."
+      }
     }
   },
   "errors": {

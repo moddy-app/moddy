@@ -712,6 +712,20 @@
           "description": "Kanał do odblokowania (domyślnie: ten)"
         }
       }
+    },
+    "slowmode": {
+      "name": "tryb-powolny",
+      "description": "Ustawia tryb powolny kanału (0 go usuwa, maksymalnie 6 godzin)",
+      "parameters": {
+        "duration": {
+          "name": "czas",
+          "description": "Czas między wiadomościami: 10s, 5m, 1h30m lub 0, aby usunąć (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał (domyślnie: ten)"
+        }
+      }
     }
   },
   "choices": {

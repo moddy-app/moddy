@@ -712,6 +712,20 @@
           "description": "Le salon à déverrouiller (par défaut : celui-ci)"
         }
       }
+    },
+    "slowmode": {
+      "name": "mode-lent",
+      "description": "Règle le mode lent d'un salon (0 pour le retirer, 6 h max)",
+      "parameters": {
+        "duration": {
+          "name": "durée",
+          "description": "Délai entre deux messages : 10s, 5m, 1h30m, ou 0 pour retirer (6 h max)"
+        },
+        "channel": {
+          "name": "salon",
+          "description": "Le salon (par défaut : celui-ci)"
+        }
+      }
     }
   },
   "choices": {

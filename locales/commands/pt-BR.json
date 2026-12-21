@@ -712,6 +712,20 @@
           "description": "O canal a desbloquear (padrão: este)"
         }
       }
+    },
+    "slowmode": {
+      "name": "modo-lento",
+      "description": "Define o modo lento de um canal (0 remove, no máximo 6 horas)",
+      "parameters": {
+        "duration": {
+          "name": "duração",
+          "description": "Tempo entre duas mensagens: 10s, 5m, 1h30m, ou 0 para remover (máx. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "O canal (padrão: este)"
+        }
+      }
     }
   },
   "choices": {

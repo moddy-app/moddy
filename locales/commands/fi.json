@@ -712,6 +712,20 @@
           "description": "Avattava kanava (oletus: tämä)"
         }
       }
+    },
+    "slowmode": {
+      "name": "hidastustila",
+      "description": "Asettaa kanavan hidastustilan (0 poistaa sen, enintään 6 tuntia)",
+      "parameters": {
+        "duration": {
+          "name": "kesto",
+          "description": "Aika kahden viestin välillä: 10s, 5m, 1h30m tai 0 poistaaksesi (enintään 6h)"
+        },
+        "channel": {
+          "name": "kanava",
+          "description": "Kanava (oletus: tämä)"
+        }
+      }
     }
   },
   "choices": {

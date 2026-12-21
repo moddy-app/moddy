@@ -712,6 +712,20 @@
           "description": "Il canale da sbloccare (predefinito: questo)"
         }
       }
+    },
+    "slowmode": {
+      "name": "slowmode",
+      "description": "Imposta la modalità lenta di un canale (0 la rimuove, massimo 6 ore)",
+      "parameters": {
+        "duration": {
+          "name": "durata",
+          "description": "Tempo tra due messaggi: 10s, 5m, 1h30m, oppure 0 per rimuoverla (max 6h)"
+        },
+        "channel": {
+          "name": "canale",
+          "description": "Il canale (predefinito: questo)"
+        }
+      }
     }
   },
   "choices": {

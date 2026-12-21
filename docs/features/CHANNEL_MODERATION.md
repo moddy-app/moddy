@@ -1,18 +1,20 @@
 # Channel moderation
 
 Commands that act on a channel rather than on a member. Today: `/clean`
-(French: `/nettoyer`), `/lock` (`/verrouiller`) and `/unlock` (`/déverrouiller`).
-`/slowmode` (MDY-182) will live in the same cog, `cogs/channel_moderation.py`.
+(French: `/nettoyer`), `/lock` (`/verrouiller`), `/unlock` (`/déverrouiller`) and
+`/slowmode` — all in the same cog, `cogs/channel_moderation.py` (MDY-182).
 
 | Layer | File |
 |---|---|
 | Pure rules (no Discord, no DB) | `channelmod/clean.py`, `channelmod/lock.py` |
 | History walk + deletion | `services/channel_clean_service.py` |
 | Lock / unlock + schedule | `services/channel_lock_service.py` |
+| Slowmode + Adaptive Slowmode hand-over | `services/channel_slowmode_service.py`, `channelmod/slowmode.py` |
+| Manual slowmodes that pause the adaptive module (table `channel_slowmode_holds`) | `db/repositories/slowmode_holds.py` |
 | Locked channels (table `channel_locks`) | `db/repositories/channel_locks.py` |
-| Cards | `utils/clean_views.py`, `utils/lock_views.py` |
+| Cards | `utils/clean_views.py`, `utils/lock_views.py`, `utils/slowmode_views.py` |
 | Slash commands, permission gates, auto-unlock sweeper | `cogs/channel_moderation.py` |
-| Tests | `tests/test_channel_clean.py`, `tests/test_channel_lock.py` |
+| Tests | `tests/test_channel_clean.py`, `tests/test_channel_lock.py`, `tests/test_channel_slowmode.py` |
 
 ## `/clean [amount] [member] [filter]`
 
@@ -180,6 +182,47 @@ INFO line (guild, channel, moderator, until, staff roles).
 Names, descriptions and parameters in the 32 `locales/commands/*.json`
 (`verrouiller`, `déverrouiller`…); texts under `commands.lock.*` in the five
 locale files.
+
+## `/slowmode <duration> [channel]`
+
+Sets the slowmode of a text or voice channel (default: the current one).
+
+- **`duration`** — `10s`, `5m`, `1h30m`, a bare number of **seconds** (what the
+  Discord UI shows), or `0` / `off` to remove it. Any value from 0 to **6 hours**
+  is valid (Discord's `rate_limit_per_user`), not only the presets of the UI.
+  Above 6 hours the command answers "Too long" and changes nothing; a value that
+  is not a duration answers "Invalid duration".
+- **Permissions**: the member needs *Manage Channels* in the channel; Moddy
+  needs *Manage Channels* there (`channel_missing`, so a channel it cannot see
+  reports `view_channel`). A Discord refusal is reported, never confirmed.
+- Setting the value it already has does not call Discord and says so.
+- **Logs**: the audit-log reason names the moderator in the server language
+  (`/slowmode par <moderator> (<id>) : 5m`), and the Server logs'
+  `channel_slowmode_update` entry shows it. One INFO line as well.
+
+### Adaptive Slowmode: the moderator wins, the module pauses
+
+Adaptive Slowmode (`modules/adaptive_slowmode.py`) re-applies a delay whenever the
+activity changes level, so a manual value on a channel it watches would be undone
+within minutes. The choice (MDY-242 left it open): **the manual value stands and
+the module pauses on that channel**, and the answer card says so.
+
+- `/slowmode 30` on a watched channel → a *hold* is written
+  (`channel_slowmode_holds`: channel, delay, who) and set on the module instance
+  (`AdaptiveSlowmodeModule.hold`). The module keeps measuring activity (the
+  baseline stays honest) but applies nothing there.
+- `/slowmode 0` → the hold is deleted and the channel goes back to the module
+  (`release`: its level restarts below 0 so the very next pass applies what the
+  activity calls for, even the configured minimum). The card says so.
+- Somebody changes the value by hand (Discord settings) while it is held → the
+  hold is **stale** (`channel.slowmode_delay != held value`): it is dropped and the
+  module takes the channel back. A manual value is never fought over.
+- Channels the module does not watch get no hold at all (no row piles up).
+- The hold is stored, not only in memory: `load_config` reads the guild's holds,
+  so the pause survives a restart. If the database is down, the slowmode is still
+  applied and the module is still paused in memory (logged).
+- The hold is set on the module **before** the edit and rolled back if Discord
+  refuses, so the module cannot undo the new value in between.
 
 ## Not done / follow-ups
 

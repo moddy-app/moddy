@@ -712,6 +712,20 @@
           "description": "Kanal yang dibuka (default: kanal ini)"
         }
       }
+    },
+    "slowmode": {
+      "name": "mode-lambat",
+      "description": "Atur mode lambat kanal (0 untuk menghapus, maksimal 6 jam)",
+      "parameters": {
+        "duration": {
+          "name": "durasi",
+          "description": "Jeda antar pesan: 10s, 5m, 1h30m, atau 0 untuk menghapus (maks. 6j)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (default: kanal ini)"
+        }
+      }
     }
   },
   "choices": {

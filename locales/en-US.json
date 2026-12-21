@@ -931,6 +931,26 @@
         "unsupported_title": "Channel not supported",
         "unsupported": "Only text channels can be locked."
       }
+    },
+    "slowmode": {
+      "title_set": "Slowmode set",
+      "title_removed": "Slowmode removed",
+      "set": "{channel} now has a slowmode of `{delay}`.",
+      "already_set": "{channel} already had a slowmode of `{delay}`: nothing changed.",
+      "removed": "The slowmode of {channel} is removed.",
+      "already_off": "{channel} had no slowmode: nothing changed.",
+      "previous": "Before",
+      "adaptive_paused": "Adaptive Slowmode is paused on this channel while this value stands. `/slowmode 0` hands the channel back to it.",
+      "adaptive_resumed": "Adaptive Slowmode takes this channel back and may set its own value again.",
+      "audit": "/slowmode by {moderator} ({id}): {delay}",
+      "errors": {
+        "invalid_title": "Invalid duration",
+        "invalid": "`{value}` is not a valid slowmode. Examples: `10s`, `5m`, `1h30m`, or `0` to remove it.",
+        "too_long_title": "Too long",
+        "too_long": "Discord allows a slowmode of 6 hours at most: `{value}` is above that.",
+        "unsupported_title": "Channel not supported",
+        "unsupported": "Only text and voice channels have a slowmode."
+      }
     }
   },
   "errors": {

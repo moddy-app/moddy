@@ -712,6 +712,20 @@
           "description": "Kanal za otključavanje (zadano: ovaj)"
         }
       }
+    },
+    "slowmode": {
+      "name": "sporo-nacin",
+      "description": "Postavlja spori način rada kanala (0 ga uklanja, najviše 6 sati)",
+      "parameters": {
+        "duration": {
+          "name": "trajanje",
+          "description": "Vrijeme između dvije poruke: 10s, 5m, 1h30m ili 0 za uklanjanje (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (zadano: ovaj)"
+        }
+      }
     }
   },
   "choices": {

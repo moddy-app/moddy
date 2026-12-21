@@ -930,6 +930,26 @@
         "unsupported_title": "Salon non pris en charge",
         "unsupported": "Seuls les salons textuels peuvent être verrouillés."
       }
+    },
+    "slowmode": {
+      "title_set": "Mode lent réglé",
+      "title_removed": "Mode lent retiré",
+      "set": "{channel} a maintenant un mode lent de `{delay}`.",
+      "already_set": "{channel} avait déjà un mode lent de `{delay}` : rien n'a changé.",
+      "removed": "Le mode lent de {channel} est retiré.",
+      "already_off": "{channel} n'avait pas de mode lent : rien n'a changé.",
+      "previous": "Avant",
+      "adaptive_paused": "Le slowmode adaptatif est en pause sur ce salon tant que cette valeur reste en place. `/slowmode 0` le lui rend.",
+      "adaptive_resumed": "Le slowmode adaptatif reprend ce salon et pourra de nouveau fixer sa propre valeur.",
+      "audit": "/slowmode par {moderator} ({id}) : {delay}",
+      "errors": {
+        "invalid_title": "Durée invalide",
+        "invalid": "`{value}` n'est pas un mode lent valide. Exemples : `10s`, `5m`, `1h30m`, ou `0` pour le retirer.",
+        "too_long_title": "Trop long",
+        "too_long": "Discord autorise un mode lent de 6 heures au maximum : `{value}` dépasse cette limite.",
+        "unsupported_title": "Salon non pris en charge",
+        "unsupported": "Seuls les salons textuels et vocaux ont un mode lent."
+      }
     }
   },
   "errors": {

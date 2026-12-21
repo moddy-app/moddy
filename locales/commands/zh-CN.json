@@ -712,6 +712,20 @@
           "description": "要解锁的频道（默认：当前频道）"
         }
       }
+    },
+    "slowmode": {
+      "name": "慢速模式",
+      "description": "设置频道的慢速模式（0 为关闭，最长 6 小时）",
+      "parameters": {
+        "duration": {
+          "name": "时长",
+          "description": "两条消息的间隔：10s、5m、1h30m，或 0 关闭（最长 6 小时）"
+        },
+        "channel": {
+          "name": "频道",
+          "description": "频道（默认：当前频道）"
+        }
+      }
     }
   },
   "choices": {

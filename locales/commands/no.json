@@ -712,6 +712,20 @@
           "description": "Kanalen som skal låses opp (standard: denne)"
         }
       }
+    },
+    "slowmode": {
+      "name": "langsom-modus",
+      "description": "Angir langsom modus for en kanal (0 fjerner den, maks. 6 timer)",
+      "parameters": {
+        "duration": {
+          "name": "varighet",
+          "description": "Tid mellom to meldinger: 10s, 5m, 1h30m eller 0 for å fjerne (maks. 6t)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen (standard: denne)"
+        }
+      }
     }
   },
   "choices": {

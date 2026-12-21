@@ -712,6 +712,20 @@
           "description": "잠금 해제할 채널 (기본값: 현재 채널)"
         }
       }
+    },
+    "slowmode": {
+      "name": "슬로우모드",
+      "description": "채널의 슬로우모드를 설정합니다 (0이면 해제, 최대 6시간)",
+      "parameters": {
+        "duration": {
+          "name": "시간",
+          "description": "메시지 간격: 10s, 5m, 1h30m, 해제하려면 0 (최대 6시간)"
+        },
+        "channel": {
+          "name": "채널",
+          "description": "채널 (기본값: 현재 채널)"
+        }
+      }
     }
   },
   "choices": {

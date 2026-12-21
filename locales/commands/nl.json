@@ -712,6 +712,20 @@
           "description": "Het te ontgrendelen kanaal (standaard: dit)"
         }
       }
+    },
+    "slowmode": {
+      "name": "langzame-modus",
+      "description": "Stelt de langzame modus van een kanaal in (0 verwijdert, maximaal 6 uur)",
+      "parameters": {
+        "duration": {
+          "name": "duur",
+          "description": "Tijd tussen twee berichten: 10s, 5m, 1h30m, of 0 om te verwijderen (max. 6u)"
+        },
+        "channel": {
+          "name": "kanaal",
+          "description": "Het kanaal (standaard: dit)"
+        }
+      }
     }
   },
   "choices": {

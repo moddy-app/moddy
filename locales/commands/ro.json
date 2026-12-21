@@ -712,6 +712,20 @@
           "description": "Canalul de deblocat (implicit: acesta)"
         }
       }
+    },
+    "slowmode": {
+      "name": "mod-lent",
+      "description": "Setează modul lent al unui canal (0 îl elimină, maximum 6 ore)",
+      "parameters": {
+        "duration": {
+          "name": "durată",
+          "description": "Timp între două mesaje: 10s, 5m, 1h30m sau 0 pentru eliminare (max. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "Canalul (implicit: acesta)"
+        }
+      }
     }
   },
   "choices": {

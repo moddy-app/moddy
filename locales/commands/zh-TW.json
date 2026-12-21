@@ -712,6 +712,20 @@
           "description": "要解鎖的頻道（預設：目前頻道）"
         }
       }
+    },
+    "slowmode": {
+      "name": "慢速模式",
+      "description": "設定頻道的慢速模式（0 為關閉，最長 6 小時）",
+      "parameters": {
+        "duration": {
+          "name": "時長",
+          "description": "兩則訊息的間隔：10s、5m、1h30m，或 0 關閉（最長 6 小時）"
+        },
+        "channel": {
+          "name": "頻道",
+          "description": "頻道（預設：目前頻道）"
+        }
+      }
     }
   },
   "choices": {

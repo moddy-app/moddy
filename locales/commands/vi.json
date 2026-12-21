@@ -712,6 +712,20 @@
           "description": "Kênh cần mở khóa (mặc định: kênh này)"
         }
       }
+    },
+    "slowmode": {
+      "name": "che-do-cham",
+      "description": "Đặt chế độ chậm cho kênh (0 để gỡ, tối đa 6 giờ)",
+      "parameters": {
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Khoảng cách giữa hai tin nhắn: 10s, 5m, 1h30m, hoặc 0 để gỡ (tối đa 6h)"
+        },
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh (mặc định: kênh này)"
+        }
+      }
     }
   },
   "choices": {

@@ -1,11 +1,12 @@
 """
-Channel moderation commands — ``/clean``, ``/lock``, ``/unlock`` (``/slowmode`` to come).
+Channel moderation commands — ``/clean``, ``/lock``, ``/unlock``, ``/slowmode``.
 
 Guild-only slash commands, gated by Discord permissions where Discord checks
 them (the channel), answered with one Components V2 card. The rules live in
 ``channelmod/``, the Discord side in ``services/channel_clean_service.py`` and
-``services/channel_lock_service.py``, the cards in ``utils/clean_views.py`` and
-``utils/lock_views.py``. A lock with a duration is lifted by the sweeper below
+``services/channel_lock_service.py`` / ``services/channel_slowmode_service.py``,
+the cards in ``utils/clean_views.py``, ``utils/lock_views.py`` and
+``utils/slowmode_views.py``. A lock with a duration is lifted by the sweeper below
 (a row in ``channel_locks``, so a restart loses nothing).
 See docs/features/CHANNEL_MODERATION.md.
 """
@@ -13,7 +14,7 @@ See docs/features/CHANNEL_MODERATION.md.
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import Optional, Union
 
 import discord
 from discord import app_commands
@@ -23,8 +24,10 @@ from channelmod.clean import (
     KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, MAX_AMOUNT, MIN_AMOUNT, make_request,
 )
 from channelmod import lock as lock_rules
+from channelmod import slowmode as slowmode_rules
 from services import channel_clean_service as clean_service
 from services import channel_lock_service as lock_service
+from services import channel_slowmode_service as slowmode_service
 from services.channel_lock_service import ChannelLockService, LockError
 from utils.bot_permissions import channel_missing
 from utils.clean_views import NO_MENTIONS, build_result_card
@@ -32,6 +35,7 @@ from utils.errors import BotMissingPermissions, MissingPermissions, ModdyError
 from utils.lock_views import (
     build_lock_notice, build_locked_answer, build_unlock_notice, build_unlocked_answer,
 )
+from utils.slowmode_views import build_slowmode_card
 from utils.guild_language import guild_locale
 from utils.i18n import get_locale, t
 
@@ -40,6 +44,9 @@ logger = logging.getLogger("moddy.channel_moderation")
 #: What Moddy needs IN THE CHANNEL to lock / unlock it: Discord's "Edit Channel
 #: Permissions" is MANAGE_ROLES (called "Manage Permissions" on a channel).
 BOT_LOCK_PERMISSIONS = ("manage_roles",)
+
+#: What Moddy needs IN THE CHANNEL to change its slowmode (Modify Channel).
+BOT_SLOWMODE_PERMISSIONS = ("manage_channels",)
 
 #: How often the sweeper looks for locks whose time is up.
 LOCK_SWEEP_SECONDS = 30
@@ -177,25 +184,33 @@ class ChannelModeration(commands.Cog):
 
     # ── /lock ────────────────────────────────────────────────────────────────
 
-    def _lock_target(self, interaction: discord.Interaction,
-                     channel: Optional[discord.abc.GuildChannel], locale: str) -> discord.TextChannel:
-        """The channel to lock / unlock, with the member's and Moddy's permissions
+    def _channel_target(self, interaction: discord.Interaction,
+                        channel: Optional[discord.abc.GuildChannel], locale: str, *,
+                        allowed: tuple, bot_keys: tuple, error_key: str) -> discord.abc.GuildChannel:
+        """The channel to act on, with the member's and Moddy's permissions
         checked IN it (Discord's own rule), before anything is touched."""
         target = channel or interaction.channel
-        if not isinstance(target, discord.TextChannel):
+        if not isinstance(target, allowed):
             raise ModdyError(
-                title=t("commands.lock.errors.unsupported_title", locale=locale),
-                description=t("commands.lock.errors.unsupported", locale=locale),
+                title=t(f"{error_key}_title", locale=locale),
+                description=t(error_key, locale=locale),
                 severity="warning",
             )
         perms = (interaction.permissions if target.id == interaction.channel_id
                  else target.permissions_for(interaction.user))
         if not perms.manage_channels:
             raise MissingPermissions(["manage_channels"])
-        missing = channel_missing(target, interaction.guild.me, BOT_LOCK_PERMISSIONS)
+        missing = channel_missing(target, interaction.guild.me, bot_keys)
         if missing:
             raise BotMissingPermissions(missing)
         return target
+
+    def _lock_target(self, interaction: discord.Interaction,
+                     channel: Optional[discord.abc.GuildChannel], locale: str) -> discord.TextChannel:
+        """The channel to lock / unlock (text channels only)."""
+        return self._channel_target(
+            interaction, channel, locale, allowed=(discord.TextChannel,),
+            bot_keys=BOT_LOCK_PERMISSIONS, error_key="commands.lock.errors.unsupported")
 
     @app_commands.command(
         name="lock",
@@ -304,6 +319,56 @@ class ChannelModeration(commands.Cog):
                 ephemeral=True, allowed_mentions=NO_MENTIONS)
         finally:
             lock_service.release(target.id)
+
+    # ── /slowmode ────────────────────────────────────────────────────────────
+
+    @app_commands.command(
+        name="slowmode",
+        description="Set the slowmode of a channel (0 removes it, 6 hours at most).",
+    )
+    @app_commands.guild_only()
+    @app_commands.default_permissions(manage_channels=True)
+    @app_commands.describe(
+        duration="Time between two messages: 10s, 5m, 1h30m, or 0 to remove (6h max)",
+        channel="The channel (default: this one)",
+    )
+    async def slowmode(
+        self,
+        interaction: discord.Interaction,
+        duration: str,
+        channel: Optional[Union[discord.TextChannel, discord.VoiceChannel]] = None,
+    ):
+        locale = get_locale(interaction)
+        target = self._channel_target(
+            interaction, channel, locale, allowed=(discord.TextChannel, discord.VoiceChannel),
+            bot_keys=BOT_SLOWMODE_PERMISSIONS, error_key="commands.slowmode.errors.unsupported")
+        try:
+            delay = slowmode_rules.parse_delay(duration)
+        except slowmode_rules.SlowmodeError as err:
+            raise ModdyError(
+                title=t(f"commands.slowmode.errors.{err.code}_title", locale=locale),
+                description=t(f"commands.slowmode.errors.{err.code}", locale=locale, value=duration),
+                severity="warning",
+            )
+
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        guild_lang = await guild_locale(self.bot, interaction.guild)
+        moderator = interaction.user
+        audit = t("commands.slowmode.audit", locale=guild_lang, moderator=moderator.name,
+                  id=moderator.id, delay=slowmode_rules.format_delay(delay))
+        try:
+            outcome = await slowmode_service.set_slowmode(
+                self.bot, target, delay, moderator.id, audit_reason=audit)
+        except (discord.Forbidden, discord.HTTPException):
+            # Nothing was changed (the pause is rolled back too).
+            raise BotMissingPermissions(list(BOT_SLOWMODE_PERMISSIONS))
+
+        logger.info("[slowmode] guild=%s channel=%s moderator=%s %ss -> %ss adaptive=%s",
+                    interaction.guild_id, target.id, moderator.id,
+                    outcome.previous, outcome.delay, outcome.adaptive)
+        await interaction.followup.send(
+            view=build_slowmode_card(outcome, locale=locale),
+            ephemeral=True, allowed_mentions=NO_MENTIONS)
 
     # ── automatic unlock ─────────────────────────────────────────────────────
 

@@ -712,6 +712,20 @@
           "description": "Kanalen som ska låsas upp (standard: denna)"
         }
       }
+    },
+    "slowmode": {
+      "name": "langsamt-lage",
+      "description": "Ställer in långsamt läge för en kanal (0 tar bort, högst 6 timmar)",
+      "parameters": {
+        "duration": {
+          "name": "varaktighet",
+          "description": "Tid mellan två meddelanden: 10s, 5m, 1h30m eller 0 för att ta bort (högst 6t)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen (standard: denna)"
+        }
+      }
     }
   },
   "choices": {

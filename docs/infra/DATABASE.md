@@ -922,6 +922,25 @@ supprimée que quand les permissions sont réellement revenues.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
+### 19 quater. Table `channel_slowmode_holds`
+
+Les slowmodes réglés à la main avec `/slowmode` sur un salon que le module
+Adaptive Slowmode surveille. Tant que la ligne existe, le module laisse le salon
+tranquille (sinon il écraserait la valeur au prochain changement d'activité).
+Une ligne par salon ; supprimée par `/slowmode 0` ou quand quelqu'un change la
+valeur à la main ensuite. Stockée (pas seulement en mémoire) pour que la pause
+survive à un redémarrage.
+
+**Columns:** `channel_id` (BIGINT, PK), `guild_id` (BIGINT), `delay` (INTEGER,
+secondes), `set_by` (BIGINT), `set_at` (TIMESTAMPTZ)
+
+**Index:** `idx_channel_slowmode_holds_guild` on `(guild_id)` — lu au chargement
+du module d'un serveur.
+
+**Repository:** `db/repositories/slowmode_holds.py` — `SlowmodeHoldRepository`
+
+See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
 ### 20. Tables de statistiques
 
 Cinq tables, un seul principe : **agréger avant d'écrire**. Un événement

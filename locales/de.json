@@ -931,6 +931,26 @@
         "unsupported_title": "Kanal nicht unterstützt",
         "unsupported": "Nur Textkanäle können gesperrt werden."
       }
+    },
+    "slowmode": {
+      "title_set": "Langsammodus gesetzt",
+      "title_removed": "Langsammodus entfernt",
+      "set": "{channel} hat jetzt einen Langsammodus von `{delay}`.",
+      "already_set": "{channel} hatte bereits einen Langsammodus von `{delay}`: nichts geändert.",
+      "removed": "Der Langsammodus von {channel} wurde entfernt.",
+      "already_off": "{channel} hatte keinen Langsammodus: nichts geändert.",
+      "previous": "Vorher",
+      "adaptive_paused": "Der adaptive Slowmode ist in diesem Kanal pausiert, solange dieser Wert gilt. `/slowmode 0` gibt den Kanal an ihn zurück.",
+      "adaptive_resumed": "Der adaptive Slowmode übernimmt diesen Kanal wieder und kann erneut seinen eigenen Wert setzen.",
+      "audit": "/slowmode von {moderator} ({id}): {delay}",
+      "errors": {
+        "invalid_title": "Ungültige Dauer",
+        "invalid": "`{value}` ist kein gültiger Langsammodus. Beispiele: `10s`, `5m`, `1h30m` oder `0` zum Entfernen.",
+        "too_long_title": "Zu lang",
+        "too_long": "Discord erlaubt höchstens 6 Stunden Langsammodus: `{value}` liegt darüber.",
+        "unsupported_title": "Kanal nicht unterstützt",
+        "unsupported": "Nur Text- und Sprachkanäle haben einen Langsammodus."
+      }
     }
   },
   "errors": {

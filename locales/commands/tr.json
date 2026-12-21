@@ -712,6 +712,20 @@
           "description": "Kilidi açılacak kanal (varsayılan: bu kanal)"
         }
       }
+    },
+    "slowmode": {
+      "name": "yavas-mod",
+      "description": "Bir kanalın yavaş modunu ayarlar (0 kaldırır, en fazla 6 saat)",
+      "parameters": {
+        "duration": {
+          "name": "süre",
+          "description": "İki mesaj arası süre: 10s, 5m, 1h30m veya kaldırmak için 0 (en fazla 6sa)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (varsayılan: bu kanal)"
+        }
+      }
     }
   },
   "choices": {

@@ -712,6 +712,20 @@
           "description": "Kanál k odemknutí (výchozí: tento)"
         }
       }
+    },
+    "slowmode": {
+      "name": "pomaly-rezim",
+      "description": "Nastaví pomalý režim kanálu (0 ho odstraní, maximálně 6 hodin)",
+      "parameters": {
+        "duration": {
+          "name": "doba",
+          "description": "Doba mezi dvěma zprávami: 10s, 5m, 1h30m, nebo 0 pro odstranění (max. 6h)"
+        },
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál (výchozí: tento)"
+        }
+      }
     }
   },
   "choices": {

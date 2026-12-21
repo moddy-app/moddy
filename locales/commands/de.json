@@ -712,6 +712,20 @@
           "description": "Der zu entsperrende Kanal (Standard: dieser)"
         }
       }
+    },
+    "slowmode": {
+      "name": "langsammodus",
+      "description": "Stellt den Langsammodus eines Kanals ein (0 entfernt ihn, max. 6 Stunden)",
+      "parameters": {
+        "duration": {
+          "name": "dauer",
+          "description": "Zeit zwischen zwei Nachrichten: 10s, 5m, 1h30m oder 0 zum Entfernen (max. 6h)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Der Kanal (Standard: dieser)"
+        }
+      }
     }
   },
   "choices": {

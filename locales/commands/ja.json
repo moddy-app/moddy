@@ -712,6 +712,20 @@
           "description": "解除するチャンネル（既定：このチャンネル）"
         }
       }
+    },
+    "slowmode": {
+      "name": "スローモード",
+      "description": "チャンネルのスローモードを設定します（0で解除、最大6時間）",
+      "parameters": {
+        "duration": {
+          "name": "時間",
+          "description": "メッセージ間隔：10s、5m、1h30m、解除は0（最大6時間）"
+        },
+        "channel": {
+          "name": "チャンネル",
+          "description": "チャンネル（既定：このチャンネル）"
+        }
+      }
     }
   },
   "choices": {

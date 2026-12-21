@@ -712,6 +712,20 @@
           "description": "A feloldandó csatorna (alapértelmezett: ez)"
         }
       }
+    },
+    "slowmode": {
+      "name": "lassu-mod",
+      "description": "Beállítja a csatorna lassú módját (0 törli, legfeljebb 6 óra)",
+      "parameters": {
+        "duration": {
+          "name": "időtartam",
+          "description": "Két üzenet közti idő: 10s, 5m, 1h30m, vagy 0 a törléshez (max. 6h)"
+        },
+        "channel": {
+          "name": "csatorna",
+          "description": "A csatorna (alapértelmezett: ez)"
+        }
+      }
     }
   },
   "choices": {

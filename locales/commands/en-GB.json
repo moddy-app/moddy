@@ -712,6 +712,20 @@
           "description": "The channel to unlock (default: this one)"
         }
       }
+    },
+    "slowmode": {
+      "name": "slowmode",
+      "description": "Set the slowmode of a channel (0 removes it, 6 hours at most)",
+      "parameters": {
+        "duration": {
+          "name": "duration",
+          "description": "Time between two messages: 10s, 5m, 1h30m, or 0 to remove (6h max)"
+        },
+        "channel": {
+          "name": "channel",
+          "description": "The channel (default: this one)"
+        }
+      }
     }
   },
   "choices": {

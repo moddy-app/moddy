@@ -44,6 +44,7 @@ from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
@@ -179,6 +180,7 @@ class ModdyDatabase(
     SupportRequestRepository,
     BumpReminderRepository,
     ChannelLockRepository,
+    SlowmodeHoldRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
@@ -918,6 +920,23 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_channel_locks_guild "
                 "ON channel_locks (guild_id)")
+
+            # channel_slowmode_holds — a slowmode set by hand with /slowmode on a
+            # channel the Adaptive Slowmode module watches: the module leaves
+            # the channel alone while the row exists. See
+            # docs/features/CHANNEL_MODERATION.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_slowmode_holds (
+                    channel_id BIGINT      PRIMARY KEY,
+                    guild_id   BIGINT      NOT NULL,
+                    delay      INTEGER     NOT NULL,
+                    set_by     BIGINT      NOT NULL,
+                    set_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
+                "ON channel_slowmode_holds (guild_id)")
 
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the
