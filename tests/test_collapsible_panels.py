@@ -1,6 +1,6 @@
-"""Collapsible in the UI: server logs home, welcome lists, social notifications
-list and /moddy. Each screen keeps its primary actions outside the folded part
-and stays inside the 40-component limit."""
+"""Collapsible in the UI: welcome lists and /moddy; server logs and social
+notifications homes stay unfolded. Each screen keeps its primary actions
+outside the folded part and stays inside the 40-component limit."""
 
 from discord import ui
 
@@ -27,23 +27,14 @@ def _logs_view(categories):
     return LogsConfigView(None, 1, 2, "en-US", module)
 
 
-def test_logs_home_folds_the_category_overview():
+def test_logs_home_shows_the_category_overview_unfolded():
     cats = {c.id: {"channel_ids": [111], "disabled_events": []}
             for c in registry.ordered_categories()}
     view = _logs_view(cats)
-    [coll] = _collapsibles(view)
-    [item] = coll.items
-    assert item.expanded is False
-    assert str(len(cats)) in item.label and "*" not in item.label
-    assert "<#111>" in item.children[0].content
+    assert _collapsibles(view) == []
+    texts = [c.content for c in view.walk_children() if isinstance(c, ui.TextDisplay)]
+    assert any(text.count("<#111>") == len(cats) for text in texts)
     assert _count(view) <= 40
-    # the picker and mass channel select stay outside the fold
-    ids = [getattr(c, "custom_id", None) for c in view.walk_children()]
-    assert any(i and "category" in i for i in ids)
-
-
-def test_logs_home_without_category_has_no_collapsible():
-    assert _collapsibles(_logs_view({})) == []
 
 
 def test_welcome_channel_one_item_per_message():
@@ -68,14 +59,13 @@ def test_welcome_dm_one_item_per_message():
     assert _count(view) <= 40
 
 
-def test_social_list_grouped_by_platform():
-    subs = [{"platform": "youtube", "target_id": "a", "channel_id": 1, "display_name": "A"},
-            {"platform": "youtube", "target_id": "b", "channel_id": 1, "display_name": "B"},
-            {"platform": "twitch", "target_id": "c", "channel_id": 1, "display_name": "C"}]
+def test_social_list_shows_every_account_unfolded():
+    subs = [{"platform": "youtube", "target_id": "a", "channel_id": 1, "display_name": "Ada"},
+            {"platform": "twitch", "target_id": "c", "channel_id": 1, "display_name": "Cleo"}]
     view = SocialNotificationsConfigView(None, 1, 2, "en-US", subs, True, False)
-    [coll] = _collapsibles(view)
-    assert len(coll.items) == 2
-    assert any("(2)" in i.label for i in coll.items)
+    assert _collapsibles(view) == []
+    texts = " ".join(c.content for c in view.walk_children() if isinstance(c, ui.TextDisplay))
+    assert "Ada" in texts and "Cleo" in texts
     assert _count(view) <= 40
 
 

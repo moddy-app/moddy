@@ -1554,8 +1554,7 @@
           "roles": "{count} Rolle(n) erwähnt",
           "paused": "pausiert",
           "empty": "Noch kein Konto gefolgt. Füge eines hinzu, um Benachrichtigungen zu erhalten.",
-          "more": "… und {count} weitere",
-          "group_label": "{platform} ({count})"
+          "more": "… und {count} weitere"
         }
       },
       "buttons": {
@@ -3012,9 +3011,7 @@
         "description": "Wähle eine Kategorie, lege den oder die Kanäle fest, die sie erhalten sollen, und entferne den Haken bei den Events, die dich nicht interessieren. Standardmäßig ist alles aktiviert.",
         "summary": {
           "empty": "Bisher ist keine Kategorie konfiguriert.",
-          "events": "{enabled}/{total} Events werden protokolliert",
-          "label": "Aktive Kategorien ({count})",
-          "description": "Kanal und protokollierte Ereignisse je Kategorie"
+          "events": "{enabled}/{total} Events werden protokolliert"
         },
         "categories": {
           "placeholder": "Kategorie konfigurieren…",

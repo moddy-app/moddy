@@ -228,7 +228,7 @@ Three screens, **no save button** — every change applies immediately:
 
 | Screen | What it does |
 |---|---|
-| **Root** | The configured categories (channel + `N/N events logged`) folded in one collapsed **Collapsible** item ("Active categories (N)"; a plain hint when nothing is configured), a picker to open one, a "send everything to one channel" shortcut, and the shared **Manage** button (state + delete configuration) |
+| **Root** | One entry per configured category (channel + `N/N events logged`), always visible (a plain hint when nothing is configured), a picker to open one, a "send everything to one channel" shortcut, and the shared **Manage** button (state + delete configuration) |
 | **Category** | The channels this category posts to (up to `MAX_CHANNELS_PER_CATEGORY = 3`) and a paginated checklist of its events (25 per page) |
 | **Options** | Ignored channels, ignored roles, ignore bots, attach transcripts, merge duplicates, log language |
 

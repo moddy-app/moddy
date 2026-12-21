@@ -1553,8 +1553,7 @@
           "roles": "{count} rôle(s) mentionné(s)",
           "paused": "en pause",
           "empty": "Aucun compte suivi pour le moment. Ajoutez-en un pour commencer à recevoir des notifications.",
-          "more": "… et {count} de plus",
-          "group_label": "{platform} ({count})"
+          "more": "… et {count} de plus"
         }
       },
       "buttons": {
@@ -3011,9 +3010,7 @@
         "description": "Choisissez une catégorie, indiquez le ou les salons qui doivent la recevoir, et décochez les événements qui ne vous intéressent pas. Tout est activé par défaut.",
         "summary": {
           "empty": "Aucune catégorie configurée pour l'instant.",
-          "events": "{enabled}/{total} événements enregistrés",
-          "label": "Catégories actives ({count})",
-          "description": "Salon et événements journalisés pour chaque catégorie"
+          "events": "{enabled}/{total} événements enregistrés"
         },
         "categories": {
           "placeholder": "Configurer une catégorie…",

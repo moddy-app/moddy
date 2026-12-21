@@ -1554,8 +1554,7 @@
           "roles": "{count} role(s) pinged",
           "paused": "paused",
           "empty": "No account followed yet. Add one to start receiving notifications.",
-          "more": "… and {count} more",
-          "group_label": "{platform} ({count})"
+          "more": "… and {count} more"
         }
       },
       "buttons": {
@@ -3012,9 +3011,7 @@
         "description": "Pick a category, choose the channel(s) that should receive it, and untick the events you don't care about. Everything is on by default.",
         "summary": {
           "empty": "No category configured yet.",
-          "events": "{enabled}/{total} events logged",
-          "label": "Active categories ({count})",
-          "description": "Channel and events logged for each category"
+          "events": "{enabled}/{total} events logged"
         },
         "categories": {
           "placeholder": "Configure a category…",

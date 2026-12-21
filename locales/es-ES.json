@@ -1554,8 +1554,7 @@
           "roles": "{count} rol(es) mencionado(s)",
           "paused": "en pausa",
           "empty": "Todavía no sigues ninguna cuenta. Añade una para empezar a recibir notificaciones.",
-          "more": "… y {count} más",
-          "group_label": "{platform} ({count})"
+          "more": "… y {count} más"
         }
       },
       "buttons": {
@@ -3012,9 +3011,7 @@
         "description": "Elige una categoría, indica el canal o los canales que deben recibirla y desmarca los eventos que no te interesen. Todo está activado de forma predeterminada.",
         "summary": {
           "empty": "Todavía no hay ninguna categoría configurada.",
-          "events": "{enabled}/{total} eventos registrados",
-          "label": "Categorías activas ({count})",
-          "description": "Canal y eventos registrados en cada categoría"
+          "events": "{enabled}/{total} eventos registrados"
         },
         "categories": {
           "placeholder": "Configurar una categoría…",
