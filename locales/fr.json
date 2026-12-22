@@ -1235,6 +1235,13 @@
           "dm_closed": "Impossible de t'envoyer un message privé : tes MP sont fermés pour ce serveur.",
           "failed": "Le test n'a pas pu être envoyé. Réessaie dans un instant."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilitaires",
+          "short_description": "Transcription vocale, détection d'IA, traduction, liens musique",
+          "description": "De petites aides indépendantes, chacune avec ses propres réglages. Choisis celle que tu veux régler, activer ou mettre en pause."
+        }
       }
     },
     "welcome_channel": {
@@ -1644,8 +1651,7 @@
           "roles": "{count} rôle(s) mentionné(s)",
           "paused": "en pause",
           "empty": "Aucun compte suivi pour le moment. Ajoutez-en un pour commencer à recevoir des notifications.",
-          "more": "… et {count} de plus",
-          "group_label": "{platform} ({count})"
+          "more": "… et {count} de plus"
         }
       },
       "buttons": {
@@ -3033,7 +3039,9 @@
           "hour": "{count} h",
           "minute": "{count} min",
           "second": "{count} s"
-        }
+        },
+        "recovered_from_vault": "Contenu récupéré depuis l'historique chiffré de Moddy.",
+        "recovered_partial": "{recovered} message(s) sur {total} récupéré(s) depuis l'historique chiffré de Moddy, transcription jointe."
       },
       "permissions": {
         "add_reactions": "Ajouter des réactions",
@@ -3102,9 +3110,7 @@
         "description": "Choisissez une catégorie, indiquez le ou les salons qui doivent la recevoir, et décochez les événements qui ne vous intéressent pas. Tout est activé par défaut.",
         "summary": {
           "empty": "Aucune catégorie configurée pour l'instant.",
-          "events": "{enabled}/{total} événements enregistrés",
-          "label": "Catégories actives ({count})",
-          "description": "Salon et événements journalisés pour chaque catégorie"
+          "events": "{enabled}/{total} événements enregistrés"
         },
         "categories": {
           "placeholder": "Configurer une catégorie…",
@@ -4515,6 +4521,51 @@
           "title": "Demande envoyée",
           "restart": "{app} va se reconnecter.",
           "reload": "{app} relira ses modules pour le serveur {guild}."
+        }
+      },
+      "vault": {
+        "disabled": {
+          "title": "Coffre de messages désactivé",
+          "description": "Le coffre de messages n'est pas configuré sur ce déploiement (`MESSAGE_VAULT_MASTER_KEY` et `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Utilisation :**\n`d.vault status`\n`d.vault erase guild <id serveur>`\n`d.vault erase user <id utilisateur>`\n`d.vault erase member <id serveur> <id utilisateur>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "le serveur {guild}",
+          "user": "l'utilisateur {user} (tous les serveurs)",
+          "member": "l'utilisateur {user} sur le serveur {guild}"
+        },
+        "erased": {
+          "title": "Historique effacé",
+          "description": "L'historique stocké de {target} est désormais illisible.\nPaires de clés supprimées : {pairs} · Messages en attente supprimés : {buffered}"
+        },
+        "blocked": {
+          "title": "Collecte bloquée",
+          "description": "L'historique de {target} a été effacé et plus rien ne sera collecté."
+        },
+        "unblocked": {
+          "title": "Collecte de nouveau autorisée",
+          "description": "Les messages de {target} seront de nouveau collectés (si le serveur les journalise)."
+        },
+        "not_blocked": {
+          "title": "Rien à débloquer",
+          "description": "{target} n'était pas bloqué."
+        },
+        "purged": {
+          "title": "Rétention appliquée",
+          "description": "Clés de jour supprimées : {days} · Salons de stockage supprimés : {channels}"
+        },
+        "status": {
+          "title": "Coffre de messages",
+          "description": "Shards : {shards} · Envoi toutes les {flush} s · scrypt 2^{log_n}",
+          "retention": "Rétention",
+          "pending": "En attente de stockage",
+          "captured": "Capturés (depuis le démarrage)",
+          "flushed": "Enregistrements / paquets stockés",
+          "recovered": "Recherches trouvées / non trouvées",
+          "dropped": "Enregistrements perdus / envois échoués",
+          "keys": "Clés : jours / serveurs / utilisateurs / paires",
+          "blocks": "Blocages",
+          "erasures": "Effacements (au total)"
         }
       }
     },

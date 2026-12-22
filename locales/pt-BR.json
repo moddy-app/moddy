@@ -1236,6 +1236,13 @@
           "dm_closed": "Não foi possível te enviar uma DM: suas DMs estão fechadas para este servidor.",
           "failed": "Não foi possível enviar o teste. Tente novamente em instantes."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilitários",
+          "short_description": "Transcrição de voz, detecção de IA, tradução, links de música",
+          "description": "Pequenas ajudas independentes, cada uma com suas próprias configurações. Escolha a que você quer ajustar, ativar ou pausar."
+        }
       }
     },
     "welcome_channel": {
@@ -1645,8 +1652,7 @@
           "roles": "{count} cargo(s) mencionado(s)",
           "paused": "pausado",
           "empty": "Nenhuma conta seguida ainda. Adicione uma para começar a receber notificações.",
-          "more": "… e mais {count}",
-          "group_label": "{platform} ({count})"
+          "more": "… e mais {count}"
         }
       },
       "buttons": {
@@ -3034,7 +3040,9 @@
           "hour": "{count} h",
           "minute": "{count} min",
           "second": "{count} s"
-        }
+        },
+        "recovered_from_vault": "Conteúdo recuperado do histórico criptografado de mensagens do Moddy.",
+        "recovered_partial": "{recovered} de {total} mensagens recuperadas do histórico criptografado do Moddy, transcrição anexada."
       },
       "permissions": {
         "add_reactions": "Adicionar reações",
@@ -3103,9 +3111,7 @@
         "description": "Escolha uma categoria, indique o canal ou os canais que devem recebê-la e desmarque os eventos que não lhe interessam. Tudo vem ativado por padrão.",
         "summary": {
           "empty": "Nenhuma categoria configurada por enquanto.",
-          "events": "{enabled}/{total} eventos registrados",
-          "label": "Categorias ativas ({count})",
-          "description": "Canal e eventos registrados em cada categoria"
+          "events": "{enabled}/{total} eventos registrados"
         },
         "categories": {
           "placeholder": "Configurar uma categoria…",
@@ -4516,6 +4522,51 @@
           "title": "Pedido enviado",
           "restart": "{app} vai se reconectar.",
           "reload": "{app} vai reler os módulos do servidor {guild}."
+        }
+      },
+      "vault": {
+        "disabled": {
+          "title": "Cofre de mensagens desativado",
+          "description": "O cofre de mensagens não está configurado nesta implantação (`MESSAGE_VAULT_MASTER_KEY` e `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Uso:**\n`d.vault status`\n`d.vault erase guild <id do servidor>`\n`d.vault erase user <id do usuário>`\n`d.vault erase member <id do servidor> <id do usuário>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "o servidor {guild}",
+          "user": "o usuário {user} (todos os servidores)",
+          "member": "o usuário {user} no servidor {guild}"
+        },
+        "erased": {
+          "title": "Histórico apagado",
+          "description": "O histórico armazenado de {target} agora é ilegível.\nPares de chaves excluídos: {pairs} · Mensagens em espera descartadas: {buffered}"
+        },
+        "blocked": {
+          "title": "Coleta bloqueada",
+          "description": "O histórico de {target} foi apagado e nada mais será coletado."
+        },
+        "unblocked": {
+          "title": "Coleta permitida novamente",
+          "description": "As mensagens de {target} voltarão a ser coletadas (se o servidor as registrar)."
+        },
+        "not_blocked": {
+          "title": "Nada para desbloquear",
+          "description": "{target} não estava bloqueado."
+        },
+        "purged": {
+          "title": "Retenção aplicada",
+          "description": "Chaves de dia excluídas: {days} · Canais de armazenamento excluídos: {channels}"
+        },
+        "status": {
+          "title": "Cofre de mensagens",
+          "description": "Shards: {shards} · Envio a cada {flush} s · scrypt 2^{log_n}",
+          "retention": "Retenção",
+          "pending": "Aguardando armazenamento",
+          "captured": "Capturadas (desde o início)",
+          "flushed": "Registros / pacotes armazenados",
+          "recovered": "Buscas encontradas / não encontradas",
+          "dropped": "Registros descartados / envios com falha",
+          "keys": "Chaves: dias / servidores / usuários / pares",
+          "blocks": "Bloqueios",
+          "erasures": "Apagamentos (no total)"
         }
       }
     },

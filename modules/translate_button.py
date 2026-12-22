@@ -87,6 +87,7 @@ class TranslateButtonModule(ModuleBase):
     MODULE_DESCRIPTION = "Propose une traduction sous les messages dans une autre langue"
     MODULE_EMOJI = TRANSLATE
     MODULE_ORDER = 106
+    CONFIG_GROUP = "utilities"
     CONFIG_SCHEMA = TranslateButtonConfig
     DEFAULT_ENABLED = False
     # Replies in the channel the message was posted in; the prompt is deleted

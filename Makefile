@@ -4,7 +4,7 @@
 # replay targets are offline, free and deterministic (used by CI); the live
 # targets hit the real gateway and cost a few cents.
 
-.PHONY: test eval eval-replay eval-baseline eval-live eval-import
+.PHONY: test eval eval-replay eval-baseline eval-live eval-import preview
 
 # Full pure-Python test suite (automod core + eval harness).
 test:
@@ -29,3 +29,8 @@ eval-live:
 # manual review. Requires DATABASE_URL.
 eval-import:
 	python -m automod.eval.import_candidates
+
+# Draw a message as Discord would (docs/guides/MESSAGE_PREVIEW.md):
+#   make preview T="cogs.moddy:ModdyMainView(locale)" A="-l fr"
+preview:
+	python -m devtools.preview "$(T)" $(A)
