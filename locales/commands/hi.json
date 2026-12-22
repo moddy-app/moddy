@@ -666,6 +666,66 @@
     "about": {
       "name": "about",
       "description": "इस बॉट के बारे में"
+    },
+    "clear": {
+      "name": "साफ-करें",
+      "description": "इस चैनल के नवीनतम संदेश हटाता है (1 से 1000)",
+      "parameters": {
+        "amount": {
+          "name": "संख्या",
+          "description": "कितने संदेश हटाने हैं (1 से 1000)"
+        },
+        "member": {
+          "name": "सदस्य",
+          "description": "केवल इस सदस्य के संदेश हटाएँ"
+        },
+        "filter": {
+          "name": "फिल्टर",
+          "description": "केवल बॉट के संदेश, लिंक वाले या अटैचमेंट वाले"
+        }
+      }
+    },
+    "lock": {
+      "name": "लॉक",
+      "description": "सदस्यों को चैनल में लिखने से रोकता है, चाहें तो कुछ समय के लिए",
+      "parameters": {
+        "channel": {
+          "name": "चैनल",
+          "description": "लॉक करने का चैनल (डिफ़ॉल्ट: यही)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "चैनल क्यों लॉक है (चैनल में दिखेगा)"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "इतने समय बाद अपने-आप अनलॉक: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "अनलॉक",
+      "description": "/लॉक से बंद किए गए चैनल में फिर से लिखने देता है",
+      "parameters": {
+        "channel": {
+          "name": "चैनल",
+          "description": "अनलॉक करने का चैनल (डिफ़ॉल्ट: यही)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "स्लोमोड",
+      "description": "चैनल का स्लोमोड सेट करता है (0 से हटता है, अधिकतम 6 घंटे)",
+      "parameters": {
+        "duration": {
+          "name": "अवधि",
+          "description": "दो संदेशों के बीच का समय: 10s, 5m, 1h30m, या हटाने के लिए 0 (अधिकतम 6h)"
+        },
+        "channel": {
+          "name": "चैनल",
+          "description": "चैनल (डिफ़ॉल्ट: यही)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (समय क्रम में)"
+    },
+    "clean_bots": {
+      "name": "बॉट"
+    },
+    "clean_links": {
+      "name": "लिंक"
+    },
+    "clean_attachments": {
+      "name": "अटैचमेंट"
     }
   }
 }

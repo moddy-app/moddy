@@ -881,6 +881,66 @@ See → [BUMP_PROSPECTS.md](../features/BUMP_PROSPECTS.md).
 
 ---
 
+### 19 ter. Table `channel_locks`
+
+Les salons que Moddy a verrouillés avec `/lock`. Une ligne par salon verrouillé,
+supprimée au déverrouillage : rien ne s'accumule.
+
+Le verrouillage modifie les permissions du salon ; la ligne est ce qui le rend
+**réversible**. Elle garde un `snapshot` de ce que disait chaque permission
+touchée *avant* le verrou (vrai / faux / non défini, par rôle ou membre), pour
+que `/unlock` remette exactement cela. Elle est aussi la réponse à « ce salon
+a-t-il été verrouillé par Moddy ? » : `/unlock` refuse de toucher à des
+permissions que Moddy n'a pas posées.
+
+Aucun minuteur en mémoire : le déverrouillage automatique est la colonne
+`unlock_at`. Le balayeur (30 s) réclame les lignes échues ; un verrou qui a
+expiré pendant que le bot était arrêté est levé au premier passage.
+
+**Columns:**
+- `channel_id` (BIGINT) — PRIMARY KEY
+- `guild_id` (BIGINT)
+- `locked_by` (BIGINT) — le modérateur
+- `reason` (TEXT, nullable)
+- `locked_at` (TIMESTAMPTZ)
+- `unlock_at` (TIMESTAMPTZ, nullable) — NULL = verrou manuel
+- `snapshot` (JSONB) — `{"version": 1, "targets": [{"type": "role|member", "id", "values": {permission: true|false|null}}]}`
+- `notice_message_id` (BIGINT, nullable) — le message « salon verrouillé », retiré au déverrouillage
+- `attempts` (INTEGER) / `retry_after` (TIMESTAMPTZ) — échecs du déverrouillage automatique : réessai 5 min plus tard, abandon après 5 essais
+
+**Index:**
+- `idx_channel_locks_due` on `(unlock_at) WHERE unlock_at IS NOT NULL` — la requête du balayeur
+- `idx_channel_locks_guild` on `(guild_id)`
+
+**Repository:** `db/repositories/channel_locks.py` — `ChannelLockRepository`
+
+`create_channel_lock` est écrit **avant** de modifier les permissions
+(`ON CONFLICT DO NOTHING`) : un plantage au milieu laisse de quoi restaurer.
+`claim_due_channel_locks` incrémente `attempts` et repousse `retry_after` dans
+l'instruction qui renvoie les lignes (`FOR UPDATE SKIP LOCKED`) ; la ligne n'est
+supprimée que quand les permissions sont réellement revenues.
+
+See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
+### 19 quater. Table `channel_slowmode_holds`
+
+Les slowmodes réglés à la main avec `/slowmode` sur un salon que le module
+Adaptive Slowmode surveille. Tant que la ligne existe, le module laisse le salon
+tranquille (sinon il écraserait la valeur au prochain changement d'activité).
+Une ligne par salon ; supprimée par `/slowmode 0` ou quand quelqu'un change la
+valeur à la main ensuite. Stockée (pas seulement en mémoire) pour que la pause
+survive à un redémarrage.
+
+**Columns:** `channel_id` (BIGINT, PK), `guild_id` (BIGINT), `delay` (INTEGER,
+secondes), `set_by` (BIGINT), `set_at` (TIMESTAMPTZ)
+
+**Index:** `idx_channel_slowmode_holds_guild` on `(guild_id)` — lu au chargement
+du module d'un serveur.
+
+**Repository:** `db/repositories/slowmode_holds.py` — `SlowmodeHoldRepository`
+
+See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
 ### 20. Tables de statistiques
 
 Cinq tables, un seul principe : **agréger avant d'écrire**. Un événement

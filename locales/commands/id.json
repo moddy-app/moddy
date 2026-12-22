@@ -666,6 +666,66 @@
     "about": {
       "name": "tentang",
       "description": "Tentang bot ini"
+    },
+    "clear": {
+      "name": "bersihkan",
+      "description": "Hapus pesan terbaru di kanal ini (1 hingga 1000)",
+      "parameters": {
+        "amount": {
+          "name": "jumlah",
+          "description": "Jumlah pesan yang dihapus (1 hingga 1000)"
+        },
+        "member": {
+          "name": "anggota",
+          "description": "Hanya hapus pesan anggota ini"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Hanya pesan bot, berisi tautan, atau lampiran"
+        }
+      }
+    },
+    "lock": {
+      "name": "kunci",
+      "description": "Mencegah anggota menulis di kanal, bisa untuk waktu tertentu",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal yang dikunci (default: kanal ini)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa kanal dikunci (ditampilkan di kanal)"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Buka otomatis setelah: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "buka-kunci",
+      "description": "Mengizinkan lagi menulis di kanal yang dikunci dengan /kunci",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal yang dibuka (default: kanal ini)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "mode-lambat",
+      "description": "Atur mode lambat kanal (0 untuk menghapus, maksimal 6 jam)",
+      "parameters": {
+        "duration": {
+          "name": "durasi",
+          "description": "Jeda antar pesan: 10s, 5m, 1h30m, atau 0 untuk menghapus (maks. 6j)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (default: kanal ini)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (berurutan waktu)"
+    },
+    "clean_bots": {
+      "name": "Bot"
+    },
+    "clean_links": {
+      "name": "Tautan"
+    },
+    "clean_attachments": {
+      "name": "Lampiran"
     }
   }
 }

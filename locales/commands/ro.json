@@ -666,6 +666,66 @@
     "about": {
       "name": "despre",
       "description": "Despre acest bot"
+    },
+    "clear": {
+      "name": "curăță",
+      "description": "Șterge ultimele mesaje din acest canal (1 până la 1000)",
+      "parameters": {
+        "amount": {
+          "name": "număr",
+          "description": "Câte mesaje să fie șterse (1 până la 1000)"
+        },
+        "member": {
+          "name": "membru",
+          "description": "Șterge doar mesajele acestui membru"
+        },
+        "filter": {
+          "name": "filtru",
+          "description": "Doar mesajele botilor, cu linkuri sau atașamente"
+        }
+      }
+    },
+    "lock": {
+      "name": "blochează",
+      "description": "Împiedică membrii să scrie într-un canal, opțional pentru un timp",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "Canalul de blocat (implicit: acesta)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce este blocat canalul (afișat în canal)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Deblocare automată după: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "deblochează",
+      "description": "Permite din nou scrisul într-un canal blocat cu /blochează",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "Canalul de deblocat (implicit: acesta)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "mod-lent",
+      "description": "Setează modul lent al unui canal (0 îl elimină, maximum 6 ore)",
+      "parameters": {
+        "duration": {
+          "name": "durată",
+          "description": "Timp între două mesaje: 10s, 5m, 1h30m sau 0 pentru eliminare (max. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "Canalul (implicit: acesta)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (ordonat în timp)"
+    },
+    "clean_bots": {
+      "name": "Boți"
+    },
+    "clean_links": {
+      "name": "Linkuri"
+    },
+    "clean_attachments": {
+      "name": "Atașamente"
     }
   }
 }

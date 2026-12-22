@@ -666,6 +666,66 @@
     "about": {
       "name": "apie",
       "description": "Apie šį botą"
+    },
+    "clear": {
+      "name": "valyti",
+      "description": "Ištrina naujausias šio kanalo žinutes (nuo 1 iki 1000)",
+      "parameters": {
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek žinučių ištrinti (nuo 1 iki 1000)"
+        },
+        "member": {
+          "name": "narys",
+          "description": "Ištrinti tik šio nario žinutes"
+        },
+        "filter": {
+          "name": "filtras",
+          "description": "Tik botų žinutės, su nuorodomis arba priedais"
+        }
+      }
+    },
+    "lock": {
+      "name": "užrakinti",
+      "description": "Neleidžia nariams rašyti kanale, pasirinktinai nustatytą laiką",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas užrakinimui (numatyta: šis)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl kanalas užrakintas (rodoma kanale)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Automatiškai atrakinti po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "atrakinti",
+      "description": "Vėl leidžia rašyti kanale, užrakintame komanda /užrakinti",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas atrakinimui (numatyta: šis)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "letas-rezimas",
+      "description": "Nustato kanalo lėtąjį režimą (0 jį pašalina, daugiausia 6 val.)",
+      "parameters": {
+        "duration": {
+          "name": "trukmė",
+          "description": "Laikas tarp dviejų žinučių: 10s, 5m, 1h30m arba 0 pašalinti (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas (numatyta: šis)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (pagal laiką)"
+    },
+    "clean_bots": {
+      "name": "Botai"
+    },
+    "clean_links": {
+      "name": "Nuorodos"
+    },
+    "clean_attachments": {
+      "name": "Priedai"
     }
   }
 }

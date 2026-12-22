@@ -666,6 +666,66 @@
     "about": {
       "name": "om",
       "description": "Om denne bot"
+    },
+    "clear": {
+      "name": "ryd",
+      "description": "Sletter de seneste beskeder i denne kanal (1 til 1000)",
+      "parameters": {
+        "amount": {
+          "name": "antal",
+          "description": "Hvor mange beskeder der skal slettes (1 til 1000)"
+        },
+        "member": {
+          "name": "medlem",
+          "description": "Slet kun dette medlems beskeder"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Kun beskeder fra bots, med links eller vedhæftede filer"
+        }
+      }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Forhindrer medlemmer i at skrive i en kanal, eventuelt i en bestemt tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal låses (standard: denne)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor kanalen er låst (vises i kanalen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Lås automatisk op efter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "oplås",
+      "description": "Giver igen mulighed for at skrive i en kanal låst med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal oplåses (standard: denne)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langsom-tilstand",
+      "description": "Indstiller langsom tilstand for en kanal (0 fjerner den, maks. 6 timer)",
+      "parameters": {
+        "duration": {
+          "name": "varighed",
+          "description": "Tid mellem to beskeder: 10s, 5m, 1h30m eller 0 for at fjerne (maks. 6t)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen (standard: denne)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Vedhæftede filer"
     }
   }
 }

@@ -666,6 +666,66 @@
     "about": {
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
+    },
+    "clear": {
+      "name": "wyczyść",
+      "description": "Usuwa ostatnie wiadomości z tego kanału (od 1 do 1000)",
+      "parameters": {
+        "amount": {
+          "name": "liczba",
+          "description": "Liczba wiadomości do usunięcia (od 1 do 1000)"
+        },
+        "member": {
+          "name": "członek",
+          "description": "Usuń tylko wiadomości tego członka"
+        },
+        "filter": {
+          "name": "filtr",
+          "description": "Tylko wiadomości botów, z linkami lub załącznikami"
+        }
+      }
+    },
+    "lock": {
+      "name": "zablokuj",
+      "description": "Uniemożliwia członkom pisanie na kanale, opcjonalnie na określony czas",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do zablokowania (domyślnie: ten)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego kanał jest zablokowany (widoczne na kanale)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Odblokuj automatycznie po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odblokuj",
+      "description": "Znów pozwala pisać na kanale zablokowanym komendą /zablokuj",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do odblokowania (domyślnie: ten)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "tryb-powolny",
+      "description": "Ustawia tryb powolny kanału (0 go usuwa, maksymalnie 6 godzin)",
+      "parameters": {
+        "duration": {
+          "name": "czas",
+          "description": "Czas między wiadomościami: 10s, 5m, 1h30m lub 0, aby usunąć (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał (domyślnie: ten)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (uporządkowany w czasie)"
+    },
+    "clean_bots": {
+      "name": "Boty"
+    },
+    "clean_links": {
+      "name": "Linki"
+    },
+    "clean_attachments": {
+      "name": "Załączniki"
     }
   }
 }

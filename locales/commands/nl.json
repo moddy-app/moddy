@@ -666,6 +666,66 @@
     "about": {
       "name": "over",
       "description": "Over deze bot"
+    },
+    "clear": {
+      "name": "opruimen",
+      "description": "Verwijdert de laatste berichten van dit kanaal (1 tot 1000)",
+      "parameters": {
+        "amount": {
+          "name": "aantal",
+          "description": "Aantal te verwijderen berichten (1 tot 1000)"
+        },
+        "member": {
+          "name": "lid",
+          "description": "Verwijder alleen de berichten van dit lid"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Alleen berichten van bots, met links of bijlagen"
+        }
+      }
+    },
+    "lock": {
+      "name": "vergrendel",
+      "description": "Voorkomt dat leden in een kanaal schrijven, eventueel voor een bepaalde tijd",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te vergrendelen kanaal (standaard: dit)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom het kanaal is vergrendeld (getoond in het kanaal)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Automatisch ontgrendelen na: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ontgrendel",
+      "description": "Laat leden weer schrijven in een kanaal dat met /vergrendel is vergrendeld",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te ontgrendelen kanaal (standaard: dit)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langzame-modus",
+      "description": "Stelt de langzame modus van een kanaal in (0 verwijdert, maximaal 6 uur)",
+      "parameters": {
+        "duration": {
+          "name": "duur",
+          "description": "Tijd tussen twee berichten: 10s, 5m, 1h30m, of 0 om te verwijderen (max. 6u)"
+        },
+        "channel": {
+          "name": "kanaal",
+          "description": "Het kanaal (standaard: dit)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (op tijd gesorteerd)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Bijlagen"
     }
   }
 }

@@ -666,6 +666,66 @@
     "about": {
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
+    },
+    "clear": {
+      "name": "vyčistit",
+      "description": "Smaže poslední zprávy v tomto kanálu (1 až 1000)",
+      "parameters": {
+        "amount": {
+          "name": "počet",
+          "description": "Kolik zpráv smazat (1 až 1000)"
+        },
+        "member": {
+          "name": "člen",
+          "description": "Smazat jen zprávy tohoto člena"
+        },
+        "filter": {
+          "name": "filtr",
+          "description": "Jen zprávy botů, s odkazy nebo přílohami"
+        }
+      }
+    },
+    "lock": {
+      "name": "zamknout",
+      "description": "Zabrání členům psát v kanálu, volitelně na určitou dobu",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k zamknutí (výchozí: tento)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč je kanál zamčený (zobrazí se v kanálu)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Automaticky odemknout po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odemknout",
+      "description": "Znovu umožní psát v kanálu zamčeném příkazem /zamknout",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k odemknutí (výchozí: tento)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "pomaly-rezim",
+      "description": "Nastaví pomalý režim kanálu (0 ho odstraní, maximálně 6 hodin)",
+      "parameters": {
+        "duration": {
+          "name": "doba",
+          "description": "Doba mezi dvěma zprávami: 10s, 5m, 1h30m, nebo 0 pro odstranění (max. 6h)"
+        },
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál (výchozí: tento)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (řazené v čase)"
+    },
+    "clean_bots": {
+      "name": "Boti"
+    },
+    "clean_links": {
+      "name": "Odkazy"
+    },
+    "clean_attachments": {
+      "name": "Přílohy"
     }
   }
 }

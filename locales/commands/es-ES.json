@@ -666,6 +666,66 @@
     "about": {
       "name": "acerca-de",
       "description": "Acerca de este bot"
+    },
+    "clear": {
+      "name": "limpiar",
+      "description": "Elimina los últimos mensajes de este canal (1 a 1000)",
+      "parameters": {
+        "amount": {
+          "name": "cantidad",
+          "description": "Cantidad de mensajes a eliminar (1 a 1000)"
+        },
+        "member": {
+          "name": "miembro",
+          "description": "Eliminar solo los mensajes de este miembro"
+        },
+        "filter": {
+          "name": "filtro",
+          "description": "Solo mensajes de bots, con enlaces o con archivos adjuntos"
+        }
+      }
+    },
+    "lock": {
+      "name": "bloquear",
+      "description": "Impide que los miembros escriban en un canal, opcionalmente durante un tiempo",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "El canal a bloquear (por defecto: este)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué se bloquea el canal (se muestra en el canal)"
+        },
+        "duration": {
+          "name": "duración",
+          "description": "Desbloquear automáticamente tras: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "desbloquear",
+      "description": "Permite volver a escribir en un canal bloqueado con /bloquear",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "El canal a desbloquear (por defecto: este)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "modo-lento",
+      "description": "Configura el modo lento de un canal (0 lo quita, máximo 6 horas)",
+      "parameters": {
+        "duration": {
+          "name": "duración",
+          "description": "Tiempo entre dos mensajes: 10s, 5m, 1h30m, o 0 para quitarlo (máx. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "El canal (por defecto: este)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +743,15 @@
     },
     "v7": {
       "name": "v7 (ordenado por tiempo)"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Enlaces"
+    },
+    "clean_attachments": {
+      "name": "Archivos adjuntos"
     }
   }
 }
