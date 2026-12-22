@@ -9,7 +9,7 @@ why they are not stricter here than on the card (rule 12).
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -22,7 +22,11 @@ KEYWORDS = ("appeal", "appel", "recours", "débannissement", "unban request")
 class SubmitParams(BaseModel):
     model_config = {"extra": "forbid"}
 
-    appeal_id: str = Field(..., max_length=36, description="The member's own draft appeal.")
+    reference: str = Field(..., max_length=32, description="The case being appealed.")
+    version: str = Field(..., max_length=32,
+                         description="The version of the form that was filled in.")
+    answers: List[List[str]] = Field(
+        ..., max_length=5, description="One list of answers per step of the form.")
 
 
 class DecideParams(BaseModel):
@@ -46,14 +50,17 @@ def _refused(code: str, values) -> ActionResult:
 
 
 @action("sanction_appeals.submit", module="sanction_appeals", params=SubmitParams,
-        risk=Risk.LOW, surfaces=("human",), keywords=KEYWORDS, timeout_s=60.0)
+        risk=Risk.LOW, surfaces=("human", "dashboard"), keywords=KEYWORDS, timeout_s=60.0,
+        private_content=True)
 async def submit(ctx: ActionContext, p: SubmitParams) -> ActionResult:
-    code, appeal, values = await _service(ctx).submit(ctx.guild, p.appeal_id, ctx.actor.member)
+    code, appeal, values = await _service(ctx).submit(
+        ctx.guild, ctx.actor.member, reference=p.reference, version=p.version,
+        answers=p.answers)
     if code:
         return _refused(code, values)
     return ActionResult("ok", done={"appeal_id": str(appeal["id"])},
                         data={"sent": True},
-                        human_key="modules.sanction_appeals.form.sent_title")
+                        human_key="modules.sanction_appeals.card.status.pending")
 
 
 @action("sanction_appeals.decide", module="sanction_appeals", params=DecideParams,

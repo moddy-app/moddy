@@ -18,10 +18,20 @@ plus `db/base.py`, `locales/*.json`, `actions/registry.py`,
   instead of the issue's "5 questions, one appeal per case".
 - Automod appeals are left as they are.
 
+## Later the same day: the form moved to the website
+- The DM button that opened modals is gone; the DM links to
+  `moddy.app/appels/<server>/<member>`. A banned member shares no server with
+  Moddy, so the modals could not work for them.
+- New web tasks `sanction_appeal_state` / `sanction_appeal_submit` on
+  `moddy:tasks`; the backend proves the account, the bot keeps the rules.
+- Decisions and reminders also go by e-mail; the page shows the decision.
+- Parts in `website-backend` (`app/routers/appeals.py`) and `Website`
+  (`site/site/appeals.html`, `site/src/pages/appeal-page.ts`).
+- Old test DMs with the previous button no longer answer (never released).
+
 ## Known issues / follow-ups
+- E-mails need Resend configured on the backend in production.
 - Message previews (rule 15) **not drawn**: Playwright and Chromium are not
   installed on this machine.
-- Not tried on a real Discord server; in particular, that the DM button still
-  works once the member is banned.
+- Not tried with a real Discord sign-in on the appeal page yet.
 - The automod's sanction DM is still sent after the ban.
-- Backend and dashboard parts of MDY-216 not done.

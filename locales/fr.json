@@ -4832,7 +4832,7 @@
       },
       "config": {
         "title": "Appels de sanctions",
-        "description": "Le message privé d'une sanction propose un bouton **Faire appel**. La demande arrive dans un forum, où ton équipe l'accepte ou la refuse.",
+        "description": "Le message privé d'une sanction propose un lien **Faire appel** vers le site. La demande arrive dans un forum, où ton équipe l'accepte ou la refuse.",
         "forum": {
           "section_title": "Salon forum",
           "section_description": "Chaque appel y est publié dans un post.",
@@ -4840,19 +4840,19 @@
         },
         "form": {
           "section_title": "Formulaire",
-          "section_description": "Jusqu'à {sections} étapes de {questions} questions. Le membre répond à une fenêtre par étape.",
+          "section_description": "Jusqu'à {sections} étapes de {questions} questions. Le membre remplit une page par étape sur le site.",
           "edit_placeholder": "Modifier une étape",
           "add": "Ajouter une étape",
           "modal_title": "Étape {number}",
           "modal_name": "Titre de l'étape",
-          "modal_name_description": "Affiché en haut de la fenêtre du membre.",
+          "modal_name_description": "Affiché en haut de la page du membre.",
           "modal_questions": "Questions",
           "modal_questions_description": "Une par ligne, {max} maximum. Tout vider supprime l'étape.",
           "default_title": "Étape {number}"
         },
         "types": {
           "section_title": "Sanctions concernées",
-          "section_description": "Seules ces sanctions affichent le bouton d'appel.",
+          "section_description": "Seules ces sanctions proposent le lien d'appel.",
           "placeholder": "Choisir les sanctions"
         },
         "reviewer_roles": {
@@ -4881,30 +4881,16 @@
         "already_pending": "Ta demande est déjà envoyée, l'équipe ne l'a pas encore traitée.",
         "not_appealable": "Ce serveur ne prend pas d'appel pour ce type de sanction.",
         "sanction_over": "Cette sanction n'est plus en vigueur.",
-        "draft_gone": "Ce formulaire n'existe plus. Recommence depuis le bouton d'appel.",
-        "incomplete": "Toutes les étapes ne sont pas remplies.",
         "forum_unavailable": "Le salon de réception des appels n'est plus disponible sur ce serveur.",
-        "post_failed": "Ta demande n'a pas pu être publiée. Tes réponses sont gardées : réessaie dans un instant.",
+        "post_failed": "La demande n'a pas pu être publiée. Réessaie dans un instant.",
         "not_reviewer": "Il faut pouvoir bannir ou avoir un rôle autorisé pour traiter un appel.",
         "appeal_not_found": "Cet appel est introuvable.",
         "already_decided": "Cet appel a déjà été traité.",
         "missing_permission": "Il me manque la permission **{permission}** pour lever cette sanction. L'appel reste en attente.",
-        "lift_failed": "Discord a refusé de lever la sanction. L'appel reste en attente."
-      },
-      "form": {
-        "question_n": "Question {number}",
-        "step_title": "Étape {done} enregistrée",
-        "step_body": "Continue avec l'étape suivante : {section}",
-        "next": "Étape suivante",
-        "cancel": "Annuler",
-        "recap_title": "Récapitulatif de ta demande",
-        "recap_body": "Relis tes réponses avant d'envoyer : elles ne pourront plus être modifiées.",
-        "edit_placeholder": "Modifier une étape",
-        "send": "Envoyer",
-        "sent_title": "Demande envoyée",
-        "sent_body": "L'équipe de modération l'a reçue. Si aucun message ne t'arrive, reclique sur **Faire appel** pour voir où elle en est.",
-        "cancelled_title": "Demande annulée",
-        "cancelled_body": "Rien n'a été envoyé. Tu peux recommencer depuis le bouton d'appel."
+        "lift_failed": "Discord a refusé de lever la sanction. L'appel reste en attente.",
+        "too_soon": "Une nouvelle demande n'est pas encore possible.",
+        "form_changed": "Le formulaire a changé entre-temps. Recharge la page.",
+        "invalid_answers": "Toutes les questions doivent être remplies."
       },
       "card": {
         "title": "Demande de levée de sanction",
@@ -4935,7 +4921,7 @@
         "accept": "Accepter",
         "refuse": "Refuser",
         "refuse_reason": "Refuser avec un motif",
-        "undelivered": "Le membre n'a pas pu être prévenu en message privé. Il verra la décision en recliquant sur « Faire appel ».",
+        "undelivered": "Le membre n'a pas pu être prévenu en message privé. La décision est visible sur sa page d'appel, et un e-mail part à l'adresse de son compte s'il s'y est connecté.",
         "undelivered_invite": "Invitation à lui transmettre (une seule utilisation, 7 jours) : {url}"
       },
       "dm": {
@@ -4947,7 +4933,8 @@
         "refused_body": "L'équipe maintient ta sanction.",
         "reminder_title": "Tu peux faire une nouvelle demande",
         "reminder_body": "Le délai d'un mois est passé.",
-        "rejoin": "Revenir sur le serveur"
+        "rejoin": "Revenir sur le serveur",
+        "open_page": "Voir ma demande"
       },
       "refuse_modal": {
         "title": "Refuser la demande",

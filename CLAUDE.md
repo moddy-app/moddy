@@ -113,7 +113,7 @@ moddy/
 │   ├── bump_reminder.py       #   Bump reminders (Disboard, DiscordL, French.gg…)
 │   ├── altguard.py            #   AltGuard anti multi-account verification gate
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
-│   ├── sanction_appeals.py    #   Sanction Appeals (appeal button in the sanction DM, form, forum decision)
+│   ├── sanction_appeals.py    #   Sanction Appeals (appeal link in the sanction DM, form on the website, forum decision)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
@@ -394,7 +394,7 @@ moddy/
 │   ├── bump_views.py          #   Bump thank-you + reminder cards, opt-in button
 │   ├── bump_prospect_views.py #   Bump prospect team card (Invite/Claim/Close, persistent) + scan summary
 │   ├── member_application_views.py # Application review card, Approve/Reject (persistent), reject Modal V2
-│   ├── sanction_appeal_views.py # Sanction appeals: form modals, recap, forum post, decisions, DMs (persistent)
+│   ├── sanction_appeal_views.py # Sanction appeals: forum post, decision buttons, DMs with the appeal link (persistent)
 │   ├── appeal_views.py        #   Automod appeal UI (DM buttons + reviewer panels, persistent)
 │   ├── expiration_views.py    #   Sanction-expiration DM (unban/unmute/unwarn + invite)
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
@@ -476,7 +476,7 @@ moddy/
 │   ├── ai_detector_service.py #   AI detector: C2PA trust list (Redis 24 h), downloads, to_thread
 │   ├── ticket_service.py      #   Ticket lifecycle (open/close/escalate/move/participants)
 │   ├── member_application_service.py # Join request API calls + review card lifecycle
-│   ├── sanction_appeal_service.py # Sanction appeals: eligibility, forum post, lift + revoke, reminders
+│   ├── sanction_appeal_service.py # Sanction appeals: the web page's requests, forum post, lift + revoke, reminders
 │   ├── ticket_transcript_service.py # Archives a closing ticket's conversation (compressed JSON)
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
@@ -924,7 +924,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clear`: amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs; `/lock` / `/unlock` (verrouiller / déverrouiller): exact permission restore, staff keep writing, auto-unlock that survives a restart; `/slowmode`: 0–6 h, pauses Adaptive Slowmode on the channel |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
-| [docs/features/SANCTION_APPEALS.md](docs/features/SANCTION_APPEALS.md) | **Sanction appeals** — the Appeal button of the sanction DM, the multi-step form, the forum decision, ban/kick DMs sent before the action |
+| [docs/features/SANCTION_APPEALS.md](docs/features/SANCTION_APPEALS.md) | **Sanction appeals** — the Appeal link of the sanction DM, the form on the website (backend ↔ bot tasks), e-mail of the decision, the forum decision, ban/kick DMs sent before the action |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |

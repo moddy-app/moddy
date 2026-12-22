@@ -4,12 +4,17 @@ Every rule lives here; ``utils/sanction_appeal_views.py`` only draws, and the
 two writes that matter (submit, decide) are reached through the actions of
 ``services/sanction_appeal_actions.py``.
 
+The member appeals on the website: the sanction DM links to
+``moddy.app/appels/<server>/<member>``, the backend asks the bot for what that
+page shows and hands it the answers (:meth:`handle_web_task`).
+
 Two things to know:
 
 **A banned member shares no server with Moddy**, so a DM sent after the ban
-may be refused by Discord. Nothing relies on it: clicking *Appeal* again
-answers the click itself with where the appeal stands (and the invite once
-accepted), and the forum post says when the decision could not be DMed.
+may be refused by Discord. Nothing relies on it: the appeal page always shows
+where the appeal stands (and the invite once accepted), the decision is also
+e-mailed to the address of the Discord account, and the forum post says when
+the DM did not arrive.
 
 **Nothing is confirmed that Discord refused.** An accepted appeal lifts the
 ban or timeout first; if Discord refuses, the appeal stays pending.
@@ -19,17 +24,20 @@ See docs/features/SANCTION_APPEALS.md.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import discord
 
+from config import WEBSITE_URL
 from db.repositories.sanction_appeals import (
     STATUS_ACCEPTED, STATUS_DRAFT, STATUS_PENDING, STATUS_REFUSED,
 )
-from modules.sanction_appeals import COOLDOWN, MODULE_ID
-from notifications.models import NotificationContent, NotificationSource
+from modules.sanction_appeals import COOLDOWN, MAX_ANSWER_LENGTH, MODULE_ID
+from notifications.models import NotificationContent, NotificationSource, Platform
 from utils.emojis import (
     BALANCE, get_user_verification_badge,
 )
@@ -54,6 +62,44 @@ def _now() -> datetime:
 
 def _stamp(value: datetime) -> str:
     return f"<t:{int(value.timestamp())}:D>"
+
+
+def appeal_url(guild_id: int, user_id: int) -> str:
+    """The member's appeal page for one server."""
+    return f"{WEBSITE_URL}/appels/{int(guild_id)}/{int(user_id)}"
+
+
+def form_version(sections: Sequence[Dict[str, Any]]) -> str:
+    """Changes whenever a title or a question does: answers are never matched
+    against questions the member did not read."""
+    raw = json.dumps([[s["title"], list(s["questions"])] for s in sections],
+                     ensure_ascii=False)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def clean_answers(sections: Sequence[Dict[str, Any]], answers: Any) -> Optional[List[List[str]]]:
+    """One non-empty answer per question, within the limit, else ``None``."""
+    if not isinstance(answers, list) or len(answers) != len(sections):
+        return None
+    cleaned: List[List[str]] = []
+    for section, given in zip(sections, answers):
+        if not isinstance(given, list) or len(given) != len(section["questions"]):
+            return None
+        texts = [str(a or "").replace("\r\n", "\n").strip() for a in given]
+        if any(not text or len(text) > MAX_ANSWER_LENGTH for text in texts):
+            return None
+        cleaned.append(texts)
+    return cleaned
+
+
+def _sanction_view(sanction: Dict[str, Any]) -> Dict[str, Any]:
+    """The sanction of a form snapshot, as the appeal page names it."""
+    action = sanction.get("action") or "ban"
+    if action == "ban" and sanction.get("expires_at"):
+        action = "tempban"
+    return {"type": action, "reference": sanction.get("reference"),
+            "reason": sanction.get("reason"), "created_at": sanction.get("created_at"),
+            "expires_at": sanction.get("expires_at")}
 
 
 def active_sanction(case: Dict[str, Any], types) -> Optional[Dict[str, Any]]:
@@ -94,69 +140,92 @@ class SanctionAppealService:
 
     # ----------------------------------------------------------------- member
 
-    async def begin(self, guild_id: int, reference: str, user) -> Outcome:
-        """The draft to fill in, or why there is none.
+    async def handle_web_task(self, task_type: str, guild_id: int,
+                              payload: Dict[str, Any]) -> Dict[str, Any]:
+        """A request of the appeal page, relayed by the backend.
 
-        ``code == "decided"``: the appeal already has an answer, ``values``
-        carries what the decision card needs.
+        The backend only sends the ``user_id`` of the signed-in account, and
+        the task is HMAC-signed.
         """
+        user_id = int(payload["user_id"])
+        if task_type == "sanction_appeal_state":
+            return await self.page_state(guild_id, user_id)
+        user = self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
+        return await self.run_submit(
+            guild_id, user, reference=str(payload.get("reference") or ""),
+            version=str(payload.get("version") or ""), answers=payload.get("answers"))
+
+    async def page_state(self, guild_id: int, user_id: int) -> Dict[str, Any]:
+        """What the appeal page of ``user_id`` shows for this server."""
         if not self.db:
-            return "unavailable", None, {}
+            return {"ok": False, "error": "unavailable"}
+        nothing = {"ok": True, "guild": None, "items": [], "form": None}
         guild = self.bot.get_guild(guild_id)
+        if guild is None:
+            return nothing
         module = await self.module_for(guild_id)
-        if guild is None or module is None:
-            return "inactive", None, {}
-        case = await self.db.get_case_by_reference(reference)
-        row = (case or {}).get("case") or {}
-        if (row.get("type") != "guild" or str(row.get("scope_id")) != str(guild_id)
-                or str(row.get("subject_id")) != str(user.id)):
-            return "case_not_found", None, {}
+        items: List[Dict[str, Any]] = []
+        for row in await self.db.list_subject_cases("discord_user", user_id, limit=100):
+            if row.get("type") != "guild" or str(row.get("scope_id")) != str(guild_id):
+                continue
+            item = await self._page_item(row["id"], module)
+            if item:
+                items.append(item)
+            if len(items) >= 10:
+                break
+        if not items:
+            return nothing  # nothing of theirs here: not even the server's name
+        form = None
+        if module is not None and any(i["state"] == "open" for i in items):
+            form = {"version": form_version(module.sections),
+                    "max_length": MAX_ANSWER_LENGTH,
+                    "sections": [{"title": s["title"], "questions": list(s["questions"])}
+                                 for s in module.sections]}
+        icon = getattr(guild, "icon", None)
+        return {"ok": True, "items": items, "form": form,
+                "guild": {"id": str(guild.id), "name": guild.name,
+                          "icon_url": str(icon.replace(size=128)) if icon else None}}
 
-        latest = await self.db.get_latest_sanction_appeal(row["id"])
-        sanction = active_sanction(case, module.sanction_types)
-        if latest and latest["status"] == STATUS_PENDING:
-            return "already_pending", None, {}
-        if latest and latest["status"] == STATUS_REFUSED:
-            again = latest.get("next_appeal_at")
-            if again and again > _now():
-                return "decided", latest, {"guild_name": guild.name}
-        if sanction is None:
-            if latest and latest["status"] == STATUS_ACCEPTED:
-                invite = None
-                if (latest["form"].get("sanction") or {}).get("action") == "ban":
-                    invite = await self._invite(guild)
-                return "decided", latest, {"guild_name": guild.name, "invite_url": invite}
-            other = any(s.get("status") == "active" for s in case.get("sanctions") or [])
-            return ("not_appealable" if other else "sanction_over"), None, {}
-
+    async def _page_item(self, case_id, module) -> Optional[Dict[str, Any]]:
+        case = await self.db.get_case_by_id(case_id)
+        if case is None:
+            return None
+        row = case["case"]
+        latest = await self.db.get_latest_sanction_appeal(case_id)
         if latest and latest["status"] == STATUS_DRAFT:
-            if latest.get("sanction_id") == sanction["id"]:
-                return None, latest, {}
-            await self.db.delete_sanction_appeal_draft(latest["id"])
+            latest = None
+        sanction = active_sanction(case, module.sanction_types) if module else None
+        status = latest["status"] if latest else None
+        again = latest.get("next_appeal_at") if latest else None
 
-        form = {
-            "sections": [{"title": s["title"], "questions": list(s["questions"]),
-                          "answers": None} for s in module.sections],
-            "member": await self._member_snapshot(user),
-            "sanction": {
-                "action": sanction.get("action"),
-                "reference": row.get("reference"),
-                "reason": row.get("reason"),
-                "moderator_id": (sanction.get("issued_by_id")
-                                 if sanction.get("issued_by_type") == "discord_user" else None),
-                "created_at": _iso(sanction.get("created_at")),
-                "expires_at": _iso(sanction.get("expires_at")),
-            },
-        }
-        appeal = await self.db.create_sanction_appeal(
-            case_id=row["id"], sanction_id=sanction["id"], guild_id=guild_id,
-            user_id=user.id, form=form)
-        if appeal is None:  # another click got there first
-            latest = await self.db.get_latest_sanction_appeal(row["id"])
-            if latest and latest["status"] == STATUS_DRAFT:
-                return None, latest, {}
-            return "already_pending", None, {}
-        return None, appeal, {}
+        if status == STATUS_PENDING:
+            state = "pending"
+        elif status == STATUS_REFUSED and again and again > _now():
+            state = "refused"
+        elif sanction is not None:
+            state = "open"
+        elif status in (STATUS_ACCEPTED, STATUS_REFUSED):
+            state, again = status, None
+        else:
+            return None
+
+        if state == "open":
+            shown = {"action": sanction.get("action"), "reference": row.get("reference"),
+                     "reason": row.get("reason"),
+                     "created_at": _iso(sanction.get("created_at")),
+                     "expires_at": _iso(sanction.get("expires_at"))}
+            return {"state": state, **_sanction_view(shown)}
+
+        form = latest["form"]
+        item = {"state": state, **_sanction_view(form.get("sanction") or {})}
+        item["submitted_at"] = _iso(latest.get("submitted_at"))
+        item["decided_at"] = _iso(latest.get("decided_at"))
+        if state == "refused":
+            item["decision_reason"] = latest.get("decision_reason")
+            item["next_appeal_at"] = _iso(again)
+        if state == "accepted":
+            item["invite_url"] = form.get("invite_url")
+        return item
 
     async def _member_snapshot(self, user) -> Dict[str, Any]:
         attributes: Dict[str, Any] = {}
@@ -172,77 +241,89 @@ class SanctionAppealService:
             {"public_flags": flags}, attributes, verification)
         return {"name": getattr(user, "global_name", None) or user.name, "badge": badge or ""}
 
-    async def draft(self, appeal_id: str, user_id: int) -> Tuple[Optional[str], Optional[Dict]]:
-        """The member's own draft."""
-        appeal = await self.db.get_sanction_appeal(appeal_id) if self.db else None
-        if appeal is None or appeal["user_id"] != user_id:
-            return "draft_gone", None
-        if appeal["status"] != STATUS_DRAFT:
-            return "already_pending", None
-        return None, appeal
-
-    async def save_answers(self, appeal_id: str, user_id: int, index: int,
-                           answers) -> Tuple[Optional[str], Optional[Dict]]:
-        code, appeal = await self.draft(appeal_id, user_id)
-        if code:
-            return code, None
-        sections = appeal["form"].get("sections") or []
-        if not 0 <= index < len(sections):
-            return "draft_gone", None
-        sections[index]["answers"] = list(answers)
-        saved = await self.db.save_sanction_appeal_form(appeal_id, appeal["form"])
-        return (None, saved) if saved else ("already_pending", None)
-
-    async def cancel(self, appeal_id: str, user_id: int) -> Optional[str]:
-        code, appeal = await self.draft(appeal_id, user_id)
-        if code:
-            return code
-        await self.db.delete_sanction_appeal_draft(appeal["id"])
-        return None
-
-    async def run_submit(self, interaction: discord.Interaction, appeal_id: str):
-        """``sanction_appeals.submit`` from the DM: the server comes from the row."""
+    async def run_submit(self, guild_id: int, user, *, reference: str, version: str,
+                         answers: Any) -> Dict[str, Any]:
+        """``sanction_appeals.submit`` for the member filling the web form."""
         from actions import runner
-        from actions.adapters.slash import context_from_interaction
-        from actions.spec import ActionResult
+        from actions.spec import ActionContext, Actor
 
-        code, appeal = await self.draft(appeal_id, interaction.user.id)
-        if code:
-            return ActionResult.refused(f"{_P}.errors.{code}")
-        ctx = context_from_interaction(interaction)
-        ctx.guild = self.bot.get_guild(appeal["guild_id"])
-        ctx.channel = None
+        guild = self.bot.get_guild(guild_id)
+        if guild is None:
+            return {"ok": False, "error": "inactive"}
+        ctx = ActionContext(bot=self.bot, guild=guild, channel=None,
+                            actor=Actor(surface="dashboard", member=user, user_id=user.id))
         ctx.extras["service"] = self
-        return await runner.run("sanction_appeals.submit", ctx, {"appeal_id": appeal_id})
+        result = await runner.run("sanction_appeals.submit", ctx, {
+            "reference": reference, "version": version, "answers": answers})
+        if result.status == "ok":
+            return {"ok": True}
+        if result.status == "failed":
+            return {"ok": False, "error": "post_failed"}
+        return {"ok": False, "error": (result.reason or "internal").rsplit(".", 1)[-1]}
 
-    async def submit(self, guild: discord.Guild, appeal_id: str, user) -> Outcome:
-        """Post the appeal in the forum."""
-        from utils.sanction_appeal_views import answer_views, build_post, next_section
+    async def submit(self, guild: discord.Guild, user, *, reference: str, version: str,
+                     answers: Any) -> Outcome:
+        """Check the appeal and post it in the forum."""
+        from utils.sanction_appeal_views import answer_views, build_post
 
-        code, appeal = await self.draft(appeal_id, user.id)
-        if code:
-            return code, None, {}
-        if appeal["guild_id"] != guild.id:
-            return "draft_gone", None, {}
-        if next_section(appeal) is not None:
-            return "incomplete", None, {}
+        if not self.db:
+            return "unavailable", None, {}
         module = await self.module_for(guild.id)
         if module is None:
             return "inactive", None, {}
-        case = await self.db.get_case_by_id(appeal["case_id"])
-        if case is None or active_sanction(case, module.sanction_types) is None:
-            return "sanction_over", None, {}
+        case = await self.db.get_case_by_reference(reference)
+        row = (case or {}).get("case") or {}
+        if (row.get("type") != "guild" or str(row.get("scope_id")) != str(guild.id)
+                or str(row.get("subject_id")) != str(user.id)):
+            return "case_not_found", None, {}
+
+        latest = await self.db.get_latest_sanction_appeal(row["id"])
+        if latest and latest["status"] == STATUS_PENDING:
+            return "already_pending", None, {}
+        if latest and latest["status"] == STATUS_REFUSED:
+            again = latest.get("next_appeal_at")
+            if again and again > _now():
+                return "too_soon", None, {}
+        sanction = active_sanction(case, module.sanction_types)
+        if sanction is None:
+            other = any(s.get("status") == "active" for s in case.get("sanctions") or [])
+            return ("not_appealable" if other else "sanction_over"), None, {}
+        if version != form_version(module.sections):
+            return "form_changed", None, {}
+        cleaned = clean_answers(module.sections, answers)
+        if cleaned is None:
+            return "invalid_answers", None, {}
         forum = guild.get_channel(module.forum_channel_id)
         if not isinstance(forum, discord.ForumChannel):
             return "forum_unavailable", None, {}
 
-        claimed = await self.db.set_sanction_appeal_status(
-            appeal_id, expected=STATUS_DRAFT, status=STATUS_PENDING)
-        if claimed is None:
+        if latest and latest["status"] == STATUS_DRAFT:
+            await self.db.delete_sanction_appeal_draft(latest["id"])
+        form = {
+            "sections": [{"title": s["title"], "questions": list(s["questions"]),
+                          "answers": given}
+                         for s, given in zip(module.sections, cleaned)],
+            "member": await self._member_snapshot(user),
+            "sanction": {
+                "action": sanction.get("action"),
+                "reference": row.get("reference"),
+                "reason": row.get("reason"),
+                "moderator_id": (sanction.get("issued_by_id")
+                                 if sanction.get("issued_by_type") == "discord_user" else None),
+                "created_at": _iso(sanction.get("created_at")),
+                "expires_at": _iso(sanction.get("expires_at")),
+            },
+        }
+        draft = await self.db.create_sanction_appeal(
+            case_id=row["id"], sanction_id=sanction["id"], guild_id=guild.id,
+            user_id=user.id, form=form)
+        claimed = draft and await self.db.set_sanction_appeal_status(
+            draft["id"], expected=STATUS_DRAFT, status=STATUS_PENDING)
+        if not claimed:  # the page was sent twice
             return "already_pending", None, {}
+        appeal_id = str(claimed["id"])
 
         locale = await guild_locale(self.bot, guild)
-        sanction = claimed["form"].get("sanction") or {}
         name = (claimed["form"].get("member") or {}).get("name") or str(user.id)
         options: Dict[str, Any] = {}
         if forum.flags.require_tag and forum.available_tags:
@@ -250,7 +331,7 @@ class SanctionAppealService:
         try:
             created = await forum.create_thread(
                 name=t(f"{_P}.card.thread_name", locale=locale, name=name,
-                       reference=sanction.get("reference") or "—")[:100],
+                       reference=row.get("reference") or "—")[:100],
                 view=build_post(claimed, locale=locale,
                                 mention_role_ids=module.ping_role_ids),
                 allowed_mentions=discord.AllowedMentions(
@@ -258,9 +339,10 @@ class SanctionAppealService:
                     roles=[discord.Object(id=r) for r in module.ping_role_ids]),
                 **options)
         except discord.HTTPException:
-            # The answers are kept; the runner reports the action as failed.
+            # Nothing was posted: forget it, the page keeps the answers.
             await self.db.set_sanction_appeal_status(
                 appeal_id, expected=STATUS_PENDING, status=STATUS_DRAFT)
+            await self.db.delete_sanction_appeal_draft(appeal_id)
             raise
 
         await self.db.set_sanction_appeal_post(
@@ -327,6 +409,8 @@ class SanctionAppealService:
                 return code, None, values
             if (appeal["form"].get("sanction") or {}).get("action") == "ban":
                 invite_url = await self._invite(guild)
+                if invite_url:  # the appeal page shows it too
+                    await self.db.set_sanction_appeal_invite(appeal_id, invite_url)
 
         await self._trace(appeal, moderator.id,
                           "appeal_accepted" if accept else "appeal_refused", reason)
@@ -415,20 +499,38 @@ class SanctionAppealService:
 
     async def _send_dm(self, guild, appeal, view, *, key: str,
                        source: NotificationSource, locale: str) -> bool:
+        """DM, plus an e-mail for a member the DM may not reach.
+
+        ``True`` when the DM arrived; the e-mail is queued for the backend.
+        """
         try:
             user = (self.bot.get_user(appeal["user_id"])
                     or await self.bot.fetch_user(appeal["user_id"]))
+            body = [t(f"{_P}.dm.{key}_body", locale=locale)]
+            variables = {"server": guild.name}
+            if key == STATUS_REFUSED:
+                label = t(f"{_P}.card.fields.decision_reason", locale=locale)
+                if appeal.get("decision_reason"):
+                    body.append(f"**{label}:** {{reason}}")
+                    variables["reason"] = appeal["decision_reason"]
+                again = appeal.get("next_appeal_at")
+                if again:
+                    label = t(f"{_P}.card.fields.next_appeal", locale=locale)
+                    body.append(f"**{label}:** {_stamp(again)}")
             result = await self.bot.notifications.send_dm(
                 user,
                 content=NotificationContent(
                     title=t(f"{_P}.dm.{key}_title", locale=locale),
-                    body=t(f"{_P}.dm.{key}_body", locale=locale),
+                    body="\n\n".join(body),
                     icon=BALANCE,
                     footer="{server}",
+                    links=[{"label": t(f"{_P}.dm.open_page", locale=locale),
+                            "url": appeal_url(guild.id, appeal["user_id"])}],
                     template_id=f"sanction_appeals.{key}",
                 ),
                 source=source,
-                variables={"server": guild.name},
+                variables=variables,
+                platforms=(Platform.DISCORD, Platform.EMAIL),
                 view=view,
                 locale=locale,
                 attribution=False,  # the card ends with its own `sent_by` line

@@ -1,4 +1,4 @@
-"""Sanction appeals: who may appeal, the form, the decision, the DMs.
+"""Sanction appeals: who may appeal, the appeal page, the decision, the DMs.
 
 See docs/features/SANCTION_APPEALS.md. The database and Discord are stand-ins;
 the module, the service, the actions, the Guard and the cards are real.
@@ -20,7 +20,9 @@ from actions import guard, registry, runner
 from actions.spec import ActionContext, Actor, Risk
 from modules.sanction_appeals import COOLDOWN, SanctionAppealsModule, normalize_sections
 from services import sanction_service
-from services.sanction_appeal_service import SanctionAppealService, active_sanction
+from services.sanction_appeal_service import (
+    SanctionAppealService, active_sanction, appeal_url, clean_answers, form_version,
+)
 from tests.actions.fakes import FakeActionsRepo
 from utils import sanction_appeal_views as views
 from utils.i18n import t
@@ -35,6 +37,9 @@ CONFIG = {
                  {"title": "Next", "questions": ["Why lift it?"]}],
     "reviewer_role_ids": [ROLE], "ping_role_ids": [ROLE], "sanction_types": ["ban", "warn"],
 }
+
+
+ANSWERS = [["I spammed", "No reason"], ["Never again"]]
 
 
 def now():
@@ -80,6 +85,13 @@ class Repo:
     async def get_case_by_id(self, case_id):
         return copy.deepcopy(self.case)
 
+    async def list_subject_cases(self, subject_type, subject_id, limit=25, **_):
+        row = self.case["case"]
+        return [copy.deepcopy(row)] if str(subject_id) == row["subject_id"] else []
+
+    async def set_sanction_appeal_invite(self, appeal_id, invite_url):
+        self.appeals[str(appeal_id)]["form"]["invite_url"] = invite_url
+
     async def get_user(self, user_id):
         return {"attributes": {}, "data": {}}
 
@@ -107,13 +119,6 @@ class Repo:
     async def get_latest_sanction_appeal(self, case_id):
         rows = [a for a in self.appeals.values() if a["case_id"] == case_id]
         return copy.deepcopy(rows[-1]) if rows else None
-
-    async def save_sanction_appeal_form(self, appeal_id, form):
-        row = self.appeals[str(appeal_id)]
-        if row["status"] != "draft":
-            return None
-        row["form"] = copy.deepcopy(form)
-        return copy.deepcopy(row)
 
     async def delete_sanction_appeal_draft(self, appeal_id):
         self.appeals.pop(str(appeal_id), None)
@@ -205,15 +210,20 @@ class World:
                              actor=Actor(surface="button", member=who, user_id=who.id),
                              extras={"service": self.service})
 
+    async def send(self, who=None, **changes):
+        """The appeal page sends its form."""
+        params = {"reference": "A1B2C3", "answers": copy.deepcopy(ANSWERS),
+                  "version": form_version(self.module.sections), **changes}
+        return await self.service.run_submit(GUILD, who or self.user, **params)
+
     async def submitted(self):
         """A pending appeal, posted in the forum."""
-        _, appeal, _ = await self.service.begin(GUILD, "A1B2C3", self.user)
-        await self.service.save_answers(appeal["id"], MEMBER, 0, ["I spammed", "No reason"])
-        await self.service.save_answers(appeal["id"], MEMBER, 1, ["Never again"])
-        result = await runner.run("sanction_appeals.submit", self.ctx(self.user),
-                                  {"appeal_id": appeal["id"]})
-        assert result.status == "ok", (result.status, result.reason)
-        return appeal["id"]
+        result = await self.send()
+        assert result == {"ok": True}, result
+        return [a for a in self.db.appeals.values() if a["status"] == "pending"][-1]["id"]
+
+    async def state(self, user_id=MEMBER):
+        return await self.service.page_state(GUILD, user_id)
 
     async def decide(self, appeal_id, *, who=None, **params):
         return await runner.run("sanction_appeals.decide", self.ctx(who or self.moderator),
@@ -259,27 +269,30 @@ async def test_who_may_decide(world):
 
 
 # --------------------------------------------------------------------------- #
-# Starting an appeal
+# What the appeal page shows
 # --------------------------------------------------------------------------- #
 
-async def test_a_member_starts_then_resumes_the_same_draft(world):
-    code, appeal, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    assert code is None and appeal["status"] == "draft"
-    assert [s["title"] for s in appeal["form"]["sections"]] == ["Your sanction", "Next"]
-    assert appeal["form"]["sanction"]["reason"] == "Spam"
-    assert appeal["form"]["sanction"]["moderator_id"] == str(MOD)
-    _, again, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    assert again["id"] == appeal["id"]
+def test_the_link_names_the_server_and_the_member():
+    assert appeal_url(GUILD, MEMBER) == f"https://moddy.app/appels/{GUILD}/{MEMBER}"
 
 
-async def test_only_the_sanctioned_member_can_appeal(world):
-    code, _, _ = await world.service.begin(GUILD, "A1B2C3", member(777))
-    assert code == "case_not_found"
+async def test_the_page_offers_the_form(world):
+    state = await world.state()
+    assert state["guild"]["name"] == "Moddev"
+    (item,) = state["items"]
+    assert item["state"] == "open" and item["type"] == "ban" and item["reason"] == "Spam"
+    assert [s["title"] for s in state["form"]["sections"]] == ["Your sanction", "Next"]
+    assert state["form"]["version"] == form_version(world.module.sections)
+    json.dumps(state)  # it crosses Redis as is
 
 
-async def test_no_appeal_without_the_module(world):
+async def test_someone_with_nothing_here_learns_nothing(world):
+    assert await world.state(777) == {"ok": True, "guild": None, "items": [], "form": None}
+
+
+async def test_no_form_without_the_module(world):
     world.module.enabled = False
-    assert (await world.service.begin(GUILD, "A1B2C3", world.user))[0] == "inactive"
+    assert (await world.state())["items"] == []
     assert not await world.service.offers(GUILD, "ban")
 
 
@@ -291,38 +304,41 @@ async def test_the_button_follows_the_chosen_sanctions(world):
 
 async def test_a_lifted_sanction_cannot_be_appealed(world):
     world.db.case["sanctions"][0]["status"] = "revoked"
-    assert (await world.service.begin(GUILD, "A1B2C3", world.user))[0] == "sanction_over"
+    assert (await world.state())["items"] == []
+    assert (await world.send())["error"] == "sanction_over"
     assert active_sanction(world.db.case, ("ban",)) is None
 
 
 async def test_a_second_appeal_waits_for_the_first(world):
     await world.submitted()
-    assert (await world.service.begin(GUILD, "A1B2C3", world.user))[0] == "already_pending"
+    state = await world.state()
+    assert state["items"][0]["state"] == "pending" and state["form"] is None
+    assert (await world.send())["error"] == "already_pending"
 
 
 async def test_a_refusal_opens_again_after_a_month(world):
     appeal_id = await world.submitted()
     await world.decide(appeal_id, accept=False, reason="Too soon")
-    code, appeal, values = await world.service.begin(GUILD, "A1B2C3", world.user)
-    # Where the appeal stands answers the click itself: a banned member may
-    # never have received the DM.
-    assert code == "decided" and appeal["decision_reason"] == "Too soon"
-    assert values["guild_name"] == "Moddev"
+    state = await world.state()
+    item = state["items"][0]
+    assert item["state"] == "refused" and item["decision_reason"] == "Too soon"
+    assert item["next_appeal_at"] and state["form"] is None
+    assert (await world.send())["error"] == "too_soon"
     world.row(appeal_id)["next_appeal_at"] = now() - timedelta(seconds=1)
-    code, appeal, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    assert code is None and appeal["id"] != appeal_id
+    assert (await world.state())["items"][0]["state"] == "open"
+    assert await world.send() == {"ok": True}
 
 
-async def test_an_accepted_appeal_gives_the_invite_again(world):
+async def test_an_accepted_appeal_shows_the_invite(world):
     appeal_id = await world.submitted()
     await world.decide(appeal_id, accept=True)
     world.db.case["sanctions"][0]["status"] = "revoked"
-    code, _, values = await world.service.begin(GUILD, "A1B2C3", world.user)
-    assert code == "decided" and values["invite_url"] == "https://discord.gg/abc"
+    item = (await world.state())["items"][0]
+    assert item["state"] == "accepted" and item["invite_url"] == "https://discord.gg/abc"
 
 
 # --------------------------------------------------------------------------- #
-# Submitting
+# Sending the form
 # --------------------------------------------------------------------------- #
 
 async def test_the_form_is_posted_in_the_forum(world):
@@ -337,34 +353,57 @@ async def test_the_form_is_posted_in_the_forum(world):
     answers = "\n".join(texts(c.kwargs["view"]) for c in world.thread.send.await_args_list)
     assert "I spammed" in answers and "Never again" in answers
     assert world.db.events[-1][2]["payload"]["kind"] == "appeal_opened"
+    for pending in world.tasks:  # the audit is written in the background
+        await pending
+    run = world.db.actions.runs[-1]  # audited like every action, without their words
+    assert "I spammed" not in str(run)
 
 
-async def test_an_unfinished_form_is_not_sent(world):
-    _, appeal, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    result = await runner.run("sanction_appeals.submit", world.ctx(world.user),
-                              {"appeal_id": appeal["id"]})
-    assert result.status == "refused"
-    assert result.reason == "modules.sanction_appeals.errors.incomplete"
+@pytest.mark.parametrize("answers", (
+    None, [["a", "b"]], [["a"], ["c"]], [["a", "  "], ["c"]], [["a", "b"], ["x" * 1001]]))
+async def test_incomplete_or_oversized_answers_are_refused(world, answers):
+    assert (await world.send(answers=answers))["error"] in ("invalid_answers", "invalid_params")
     world.forum.create_thread.assert_not_awaited()
 
 
-async def test_nobody_sends_someone_elses_appeal(world):
-    _, appeal, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    result = await runner.run("sanction_appeals.submit", world.ctx(member(777)),
-                              {"appeal_id": appeal["id"]})
-    assert result.reason == "modules.sanction_appeals.errors.draft_gone"
+def test_answers_are_trimmed():
+    sections = [{"title": "t", "questions": ["q"]}]
+    assert clean_answers(sections, [["  a\r\nb  "]]) == [["a\nb"]]
 
 
-async def test_a_refused_post_keeps_the_answers(world):
+async def test_an_outdated_form_is_refused(world):
+    assert (await world.send(version="0" * 16))["error"] == "form_changed"
+    world.forum.create_thread.assert_not_awaited()
+
+
+async def test_only_the_sanctioned_member_can_appeal(world):
+    assert (await world.send(who=member(777)))["error"] == "case_not_found"
+    world.forum.create_thread.assert_not_awaited()
+
+
+async def test_a_banned_member_is_only_a_user(world):
+    """No server membership: no roles, no permissions, only the account."""
+    user = SimpleNamespace(id=MEMBER, name="camille", global_name="Camille", bot=False,
+                           public_flags=SimpleNamespace(value=0))
+    assert await world.send(who=user) == {"ok": True}
+
+
+async def test_a_refused_post_leaves_nothing_behind(world):
     world.forum.create_thread.side_effect = forbidden()
-    _, appeal, _ = await world.service.begin(GUILD, "A1B2C3", world.user)
-    for index, answers in enumerate((["a", "b"], ["c"])):
-        await world.service.save_answers(appeal["id"], MEMBER, index, answers)
-    result = await runner.run("sanction_appeals.submit", world.ctx(world.user),
-                              {"appeal_id": appeal["id"]})
-    assert result.status == "failed"
-    assert world.row(appeal["id"])["status"] == "draft"
-    assert world.row(appeal["id"])["form"]["sections"][0]["answers"] == ["a", "b"]
+    assert await world.send() == {"ok": False, "error": "post_failed"}
+    assert world.db.appeals == {}
+    world.forum.create_thread.side_effect = None
+    assert await world.send() == {"ok": True}
+
+
+async def test_the_web_tasks(world):
+    state = await world.service.handle_web_task(
+        "sanction_appeal_state", GUILD, {"user_id": str(MEMBER)})
+    assert state["items"][0]["state"] == "open"
+    result = await world.service.handle_web_task("sanction_appeal_submit", GUILD, {
+        "user_id": str(MEMBER), "reference": "A1B2C3",
+        "version": state["form"]["version"], "answers": ANSWERS})
+    assert result == {"ok": True}
 
 
 # --------------------------------------------------------------------------- #
@@ -377,7 +416,10 @@ def test_the_two_actions():
     assert decide.risk == Risk.HIGH and decide.private_content
     for verb in ("submit", "decide"):
         spec = registry.get(f"sanction_appeals.{verb}")
-        assert spec.module == "sanction_appeals" and spec.surfaces == frozenset({"human"})
+        assert spec.module == "sanction_appeals"
+    assert registry.get("sanction_appeals.submit").surfaces == frozenset({"human", "dashboard"})
+    assert registry.get("sanction_appeals.submit").private_content
+    assert decide.surfaces == frozenset({"human"})
 
 
 @pytest.mark.parametrize("action_id", ("sanction_appeals.submit", "sanction_appeals.decide"))
@@ -416,6 +458,10 @@ async def test_accepting_unbans_revokes_the_case_and_invites(world):
     assert (GUILD, MEMBER, "unban") in world.bot._moddy_initiated_sanctions
     dm = world.send_dm.await_args.kwargs
     assert "discord.gg/abc" in str(dm["view"].to_components())
+    # A banned member may get no DM: the e-mail and the page say it too.
+    assert [p.value for p in dm["platforms"]] == ["discord", "email"]
+    assert dm["content"].links[0]["url"] == appeal_url(GUILD, MEMBER)
+    assert world.row(appeal_id)["form"]["invite_url"] == "https://discord.gg/abc"
     assert world.db.events[-1][2]["payload"]["kind"] == "appeal_accepted"
     world.post.edit.assert_awaited()
 
@@ -462,6 +508,7 @@ async def test_refusing_tells_the_member_and_starts_the_month(world):
     assert abs(row["next_appeal_at"] - (now() + COOLDOWN)) < timedelta(minutes=1)
     dm = world.send_dm.await_args.kwargs
     assert "Too soon" in str(dm["view"].to_components())
+    assert "{reason}" in dm["content"].body and dm["variables"]["reason"] == "Too soon"
     assert dm["source"].actor_id == MOD           # the moderator wrote the reason
     world.guild.unban.assert_not_awaited()
 
@@ -494,7 +541,7 @@ async def test_one_reminder_after_the_month(world):
     world.row(appeal_id)["next_appeal_at"] = now() - timedelta(seconds=1)
     assert await world.service.send_due_reminders() == 1
     view = world.send_dm.await_args.kwargs["view"]
-    assert any(i.startswith("moddy:sanction_appeals:start:") for i in custom_ids(view))
+    assert appeal_url(GUILD, MEMBER) in str(view.to_components())
     assert await world.service.send_due_reminders() == 0      # only once
 
 
@@ -536,17 +583,17 @@ async def test_a_ban_dm_leaves_before_the_ban(monkeypatch, discord_ok, expected)
     assert order == expected
 
 
-async def test_the_dm_carries_the_button_only_when_appealable(world):
+async def test_the_dm_carries_the_link_only_when_appealable(world):
     from cogs.moderation_commands import _send_sanction_dm
 
-    async def sent_ids(action):
+    async def sent(action):
         world.send_dm.reset_mock()
         await _send_sanction_dm(world.bot, world.guild, MOD, action, world.user,
                                 "Spam", None, "A1B2C3", "en-US")
-        return custom_ids(world.send_dm.await_args.kwargs["view"])
+        return str(world.send_dm.await_args.kwargs["view"].to_components())
 
-    assert f"moddy:sanction_appeals:start:{GUILD}:A1B2C3" in await sent_ids("ban")
-    assert await sent_ids("mute") == []
+    assert appeal_url(GUILD, MEMBER) in await sent("ban")
+    assert "/appels/" not in await sent("mute")
 
 
 # --------------------------------------------------------------------------- #
@@ -564,7 +611,6 @@ async def test_the_staff_buttons_leave_with_the_decision(world):
 async def test_every_custom_id_is_matched_by_its_dynamic_item(world):
     appeal_id = await world.submitted()
     ids = custom_ids(views.build_post(world.row(appeal_id), locale="en-US"))
-    ids.append(f"moddy:sanction_appeals:start:{GUILD}:A1B2C3")
     patterns = [item.__discord_ui_compiled_template__ for item in views.DYNAMIC_ITEMS]
     for custom_id in ids:
         assert sum(bool(p.fullmatch(custom_id)) for p in patterns) == 1, custom_id

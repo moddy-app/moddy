@@ -9,15 +9,42 @@ sanctions keep their own appeal flow (`case_appeals`, `utils/appeal_views.py`).
 
 ## The member's side
 
-1. The sanction DM carries an **Appeal** button when the module is active and
-   the sanction type is one the server picked.
-2. The button opens the form: up to 5 steps of up to 5 questions, one modal per
-   step, then a recap where any step can be edited before sending.
-3. One open appeal per case. After a refusal, a new one is possible
-   **30 days** later, announced by one reminder DM.
-4. Clicking **Appeal** again after a decision answers with that decision (and a
-   fresh invite for a lifted ban). A banned member may share no server with
-   Moddy and never receive the decision DM.
+1. The sanction DM carries an **Appeal** link when the module is active and the
+   sanction type is one the server picked. It opens
+   `https://moddy.app/appels/<server id>/<member id>`. A banned member shares no
+   server with Moddy, so nothing on this side relies on Discord interactions.
+2. The page asks them to sign in with Discord and only serves the account named
+   in the link (the two ids are public).
+3. The form is shown one step at a time (up to 5 steps of up to 5 questions),
+   then a review where any step can be edited, then a confirmation page.
+4. One open appeal per case. After a refusal, a new one is possible
+   **30 days** later, announced by one reminder.
+5. The same link shows where the appeal stands: pending, refused (reason and
+   next date) or accepted (with the invite for a lifted ban).
+
+### Being told of the decision
+
+The decision and the reminder are sent as a DM **and** as an e-mail to the
+address of the Discord account (`platforms=(DISCORD, EMAIL)`): a banned member
+usually gets no DM. The bot writes a pending `email` delivery; the backend
+sends it (`app/notifications_worker.py`), which needs `RESEND_API_KEY` and
+`NOTIFICATION_EMAIL_FROM` there and an address stored for the user (kept when
+they sign in on the website, which appealing requires). The page shows the
+decision in every case.
+
+## The web contract
+
+```
+site  ->  backend  GET/POST /appeals/{guild_id}/{user_id}   (session = user_id)
+backend  ->  bot   moddy:tasks  sanction_appeal_state | sanction_appeal_submit
+bot  ->  backend   moddy:dashboard  <task>_result, same request_id
+```
+
+The bot owns every rule (`SanctionAppealService.handle_web_task`); the backend
+only proves who is asking. `submit` payload: `user_id`, `reference`, `version`,
+`answers` (one list per step). `version` is a hash of the questions: answers
+given to an older form are refused (`form_changed`). The server's name is only
+revealed to someone with a case there.
 
 ## The staff's side
 
@@ -27,7 +54,8 @@ sanctions keep their own appeal flow (`case_appeals`, `utils/appeal_views.py`).
   Administrator), or one of the reviewer roles.
 - Accept: the ban or timeout is lifted on Discord **first**. If Discord refuses,
   the appeal stays pending. Then the case is revoked (a warning: only that one),
-  the member is told and, for a ban, invited back (single use, 7 days).
+  the member is told and, for a ban, invited back (single use, 7 days). The
+  invite is also kept on the appeal for the page.
 - Refuse: the member is told, with the reason if one was written.
 - When the decision DM cannot be delivered, the post says so and gives the
   invite to pass on.
@@ -39,7 +67,7 @@ DM of a ban or a kick is sent before the action** (with or without this module)
 and deleted if Discord then refuses it. Mutes and warnings are still announced
 after.
 
-Bans made directly in Discord's own interface send no DM, hence no button.
+Bans made directly in Discord's own interface send no DM, hence no link.
 
 ## Configuration (`guilds.data.modules.sanction_appeals`)
 
@@ -66,7 +94,8 @@ Table `sanction_appeals`: `case_id`, `sanction_id`, `guild_id`, `user_id`,
 `status` (`draft` / `pending` / `accepted` / `refused`), `form` (JSON: questions,
 answers and a snapshot of the sanction), forum post ids, decision, reason,
 `next_appeal_at`, `reminder_sent`. A unique partial index keeps one open appeal
-per case. Drafts never sent are purged after 7 days.
+per case. `draft` only exists while an appeal is being posted; leftovers are
+purged after 7 days.
 
 Openings and decisions are written on the case timeline (`comment` events with
 `payload.kind` = `appeal_opened` / `appeal_accepted` / `appeal_refused`).
@@ -79,7 +108,8 @@ Openings and decisions are written on the case timeline (`comment` events with
 | `modules/configs/sanction_appeals_config.py` | `/config` panel |
 | `services/sanction_appeal_service.py` | Every rule: eligibility, submit, decide, reminders |
 | `services/sanction_appeal_actions.py` | `sanction_appeals.submit` / `.decide` |
-| `utils/sanction_appeal_views.py` | Form, post, buttons, DMs |
+| `utils/sanction_appeal_views.py` | Forum post, staff buttons, DMs |
+| `bot.py` (`_process_appeal_task`) | The appeal page's requests |
 | `db/repositories/sanction_appeals.py` | SQL |
 | `cogs/sanction_appeals.py` | Reminder loop |
 
@@ -89,3 +119,11 @@ The backend validates the module config and serves the appeals read-only
 (`docs/SANCTION_APPEALS.md` in `website-backend`, MDY-217). The dashboard has the
 config page and the list of appeals, and shows the appeal on its case page
 (MDY-218). Neither can accept or refuse an appeal: only the bot lifts a sanction.
+
+The member's page lives in the `Website` repository (`site/site/appeals.html`,
+`site/src/pages/appeal-page.ts`), served for `/appels/*` by a rewrite in both
+`vercel.json`. It loads no analytics, its address holds Discord ids.
+
+Settings: `MODDY_WEBSITE_URL` (default `https://moddy.app`) is the base of the
+link. Deploy the bot, the backend and the website together: the link of a DM
+opens a page that needs all three.

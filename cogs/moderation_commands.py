@@ -172,11 +172,11 @@ async def _send_sanction_dm(
             )
             dm_view.add_item(gallery)
 
-        # Appeals module: the button that opens the server's form.
+        # Appeals module: the link to the member's appeal page.
         from services.sanction_service import appeals_offered
         if reference != "N/A" and await appeals_offered(bot, guild, action):
-            from utils.sanction_appeal_views import start_row
-            dm_view.add_item(start_row(guild_id, reference, dm_locale))
+            from utils.sanction_appeal_views import appeal_row
+            dm_view.add_item(appeal_row(guild_id, user.id, dm_locale))
 
         # Through the notification system: the wording (the reason) is the
         # moderator's own, so the DM is attributed to the server and is

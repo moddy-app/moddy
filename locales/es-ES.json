@@ -4833,7 +4833,7 @@
       },
       "config": {
         "title": "Apelaciones de sanciones",
-        "description": "El mensaje privado de una sanción ofrece un botón **Apelar**. La solicitud llega a un foro, donde tu equipo la acepta o la rechaza.",
+        "description": "El mensaje privado de una sanción incluye un enlace **Apelar** a la web. La solicitud llega a un foro, donde tu equipo la acepta o la rechaza.",
         "forum": {
           "section_title": "Canal de foro",
           "section_description": "Cada apelación se publica ahí como una entrada.",
@@ -4841,19 +4841,19 @@
         },
         "form": {
           "section_title": "Formulario",
-          "section_description": "Hasta {sections} pasos de {questions} preguntas. El miembro rellena una ventana por paso.",
+          "section_description": "Hasta {sections} pasos de {questions} preguntas. El miembro rellena una página por paso en la web.",
           "edit_placeholder": "Editar un paso",
           "add": "Añadir un paso",
           "modal_title": "Paso {number}",
           "modal_name": "Título del paso",
-          "modal_name_description": "Se muestra arriba en la ventana del miembro.",
+          "modal_name_description": "Se muestra arriba en la página del miembro.",
           "modal_questions": "Preguntas",
           "modal_questions_description": "Una por línea, {max} como máximo. Vacíalo para quitar el paso.",
           "default_title": "Paso {number}"
         },
         "types": {
           "section_title": "Sanciones apelables",
-          "section_description": "Solo estas sanciones muestran el botón de apelación.",
+          "section_description": "Solo estas sanciones ofrecen el enlace de apelación.",
           "placeholder": "Elige las sanciones"
         },
         "reviewer_roles": {
@@ -4882,30 +4882,16 @@
         "already_pending": "Tu apelación ya está enviada; el equipo aún no ha respondido.",
         "not_appealable": "Este servidor no admite apelaciones de este tipo de sanción.",
         "sanction_over": "Esa sanción ya no está en vigor.",
-        "draft_gone": "Ese formulario ya no existe. Empieza de nuevo desde el botón de apelación.",
-        "incomplete": "No todos los pasos están completados.",
         "forum_unavailable": "El canal de apelaciones del servidor ya no está disponible.",
-        "post_failed": "No se pudo publicar tu apelación. Tus respuestas se guardan: inténtalo en un momento.",
+        "post_failed": "No se ha podido publicar la solicitud. Inténtalo de nuevo en un momento.",
         "not_reviewer": "Necesitas poder banear o tener un rol autorizado para decidir.",
         "appeal_not_found": "No se encuentra esa apelación.",
         "already_decided": "Esa apelación ya fue resuelta.",
         "missing_permission": "Me falta el permiso **{permission}** para levantar la sanción. La apelación sigue pendiente.",
-        "lift_failed": "Discord se negó a levantar la sanción. La apelación sigue pendiente."
-      },
-      "form": {
-        "question_n": "Pregunta {number}",
-        "step_title": "Paso {done} guardado",
-        "step_body": "Continúa con el siguiente paso: {section}",
-        "next": "Siguiente paso",
-        "cancel": "Cancelar",
-        "recap_title": "Revisa tu apelación",
-        "recap_body": "Revisa tus respuestas antes de enviar: luego no podrás cambiarlas.",
-        "edit_placeholder": "Editar un paso",
-        "send": "Enviar",
-        "sent_title": "Apelación enviada",
-        "sent_body": "El equipo de moderación la tiene. Si no te llega ningún mensaje, pulsa **Apelar** otra vez para ver su estado.",
-        "cancelled_title": "Apelación cancelada",
-        "cancelled_body": "No se envió nada. Puedes empezar de nuevo desde el botón."
+        "lift_failed": "Discord se negó a levantar la sanción. La apelación sigue pendiente.",
+        "too_soon": "Todavía no es posible hacer una nueva solicitud.",
+        "form_changed": "El formulario ha cambiado mientras tanto. Recarga la página.",
+        "invalid_answers": "Hay que responder a todas las preguntas."
       },
       "card": {
         "title": "Apelación de sanción",
@@ -4936,7 +4922,7 @@
         "accept": "Aceptar",
         "refuse": "Rechazar",
         "refuse_reason": "Rechazar con motivo",
-        "undelivered": "No se pudo avisar al miembro por privado. Verá la decisión si vuelve a pulsar «Apelar».",
+        "undelivered": "No se ha podido avisar al miembro por mensaje privado. La decisión se ve en su página de apelación, y se envía un correo a la dirección de su cuenta si inició sesión en ella.",
         "undelivered_invite": "Invitación para enviarle (un solo uso, 7 días): {url}"
       },
       "dm": {
@@ -4948,7 +4934,8 @@
         "refused_body": "El equipo mantiene tu sanción.",
         "reminder_title": "Puedes apelar de nuevo",
         "reminder_body": "Ya pasó el plazo de un mes.",
-        "rejoin": "Volver al servidor"
+        "rejoin": "Volver al servidor",
+        "open_page": "Ver mi solicitud"
       },
       "refuse_modal": {
         "title": "Rechazar la apelación",

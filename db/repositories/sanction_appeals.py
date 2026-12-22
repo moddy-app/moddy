@@ -1,12 +1,13 @@
 """Appeals of manual server sanctions (the ``sanction_appeals`` module).
 
-One row per appeal, from the first answer typed in DM to the moderators'
-decision: ``draft`` → ``pending`` → ``accepted`` / ``refused``.
+One row per appeal, from the form sent on the website to the moderators'
+decision: ``draft`` (only while it is being posted) → ``pending`` →
+``accepted`` / ``refused``.
 
 Two things the shape is built around:
 
 **One open appeal per case.** A partial unique index covers ``draft`` and
-``pending``, so two clicks on the DM button cannot open two appeals. A refused
+``pending``, so sending the form twice cannot open two appeals. A refused
 appeal is closed: a new one may be opened once ``next_appeal_at`` has passed.
 
 **The form is a snapshot.** ``form`` keeps the sections and questions the
@@ -144,6 +145,13 @@ class SanctionAppealRepository:
             await conn.execute(
                 "UPDATE sanction_appeals SET thread_id = $2, message_id = $3 WHERE id = $1",
                 _uuid(appeal_id), thread_id, message_id)
+
+    async def set_sanction_appeal_invite(self, appeal_id: AppealId, invite_url: str) -> None:
+        """Keep the invite of an accepted ban appeal for the appeal page."""
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE sanction_appeals SET form = jsonb_set(form, '{invite_url}', "
+                "to_jsonb($2::text)) WHERE id = $1", _uuid(appeal_id), invite_url)
 
     async def list_due_appeal_reminders(self, limit: int = 50) -> List[Dict[str, Any]]:
         """Refused appeals whose waiting time is over and were not reminded."""

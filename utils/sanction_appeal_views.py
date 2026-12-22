@@ -1,18 +1,13 @@
-"""Sanction Appeals — every card, button and modal.
+"""Sanction Appeals — every card and button on Discord.
 
-**The member's side** (DM, in their own language): the *Appeal* button under
-the sanction DM opens the server's form, one modal per step. Discord cannot
-open a modal from a modal, so each step ends on a small card with *Next
-step*; the last one ends on a summary to check, edit and send. The whole flow
-lives in one card that is edited in place.
+**The member's side:** the sanction DM carries a link to the appeal page of the
+website (the form is filled there), and the decision and reminder DMs link back
+to it. Link buttons only: nothing of theirs to register.
 
 **The staff's side** (forum, in the server language): the post with the
-sanction and the decision buttons, the answers below it.
-
-Every button is a ``DynamicItem`` carrying an id: what it does and who may
-use it is re-read on each click, so a card left for weeks behaves like a fresh
-one. The modals are excluded from persistence like every other modal; a draft
-is stored, so a restart costs nothing but one click.
+sanction and the decision buttons, the answers below it. Every button is a
+``DynamicItem`` carrying the appeal id: who may use it is re-read on each
+click, so a post left for weeks behaves like a fresh one.
 
 See docs/features/SANCTION_APPEALS.md.
 """
@@ -31,7 +26,7 @@ from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from modules.sanction_appeals import MAX_ANSWER_LENGTH
 from utils.emojis import (
-    BACK, BALANCE, DONE, EDIT, NEXT, UNDONE,
+    BALANCE, DONE, EDIT, UNDONE,
     format_verification_badge,
 )
 from utils.i18n import i18n, t
@@ -44,9 +39,7 @@ _CID = "moddy:sanction_appeals"
 _UUID = r"(?P<aid>[0-9a-f\-]{36})"
 
 # Components V2 caps a message at 4000 characters of text.
-RECAP_BUDGET = 3000
 MESSAGE_BUDGET = 3600
-MIN_ANSWER_SHARE = 80
 
 ACCENTS = {
     "pending": COLORS["primary"],
@@ -106,15 +99,8 @@ def _container(*items, accent: int) -> ui.Container:
     return ui.Container(*items, accent_colour=discord.Colour(accent))
 
 
-def _card(accent: int, title: str, body: str = "", *, emoji: str = BALANCE) -> ui.LayoutView:
-    view = BaseView()
-    text = f"### {emoji} {title}" + (f"\n{body}" if body else "")
-    view.add_item(_container(ui.TextDisplay(text), accent=accent))
-    return view
-
-
 def error_card(code: str, locale: str, **values) -> ui.LayoutView:
-    """An expected refusal, with the shared error look."""
+    """An expected refusal, with the shared error look (staff buttons)."""
     from utils.components_v2 import create_error_message
     return create_error_message(
         t(f"{_P}.errors.title", locale=locale),
@@ -153,137 +139,12 @@ def answers_of(section: Dict[str, Any]) -> List[str]:
             for i in range(len(section.get("questions") or []))]
 
 
-def next_section(appeal: Dict[str, Any]) -> Optional[int]:
-    """The first step still to be answered, or ``None`` when all are."""
-    for index, section in enumerate(sections_of(appeal)):
-        if not section.get("answers"):
-            return index
-    return None
-
-
-def _answer_blocks(section: Dict[str, Any], share: Optional[int] = None) -> List[str]:
+def _answer_blocks(section: Dict[str, Any]) -> List[str]:
     blocks = []
     for question, answer in zip(section.get("questions") or [], answers_of(section)):
-        if share:
-            answer = _truncate(answer, share)
         quoted = _quote(_truncate(answer, MESSAGE_BUDGET - 200)) if answer else "> —"
         blocks.append(f"**{question}**\n{_truncate(quoted, MESSAGE_BUDGET - 200)}")
     return blocks
-
-
-class SectionModal(BaseModal):
-    """One step of the form: up to five questions.
-
-    ``in_place`` says where the answer goes: ``True`` when the modal was opened
-    from the flow card (edit it), ``False`` when it was opened from the sanction
-    DM (send the card as a new message, never over the sanction itself).
-    """
-
-    def __init__(self, appeal: Dict[str, Any], index: int, *, locale: str, in_place: bool):
-        section = sections_of(appeal)[index]
-        super().__init__(title=section["title"][:45], timeout=None)
-        self.appeal_id = str(appeal["id"])
-        self.index = index
-        self.in_place = in_place
-        self.inputs: List[ui.TextInput] = []
-        previous = answers_of(section)
-        for number, question in enumerate(section["questions"][:5]):
-            field = ui.TextInput(
-                style=discord.TextStyle.paragraph,
-                default=previous[number] or None,
-                max_length=MAX_ANSWER_LENGTH,
-                required=True,
-                custom_id=f"{_CID}:answer:{number}",
-            )
-            self.inputs.append(field)
-            short = len(question) <= 45
-            self.add_item(ui.Label(
-                text=question if short else t(f"{_P}.form.question_n", locale=locale,
-                                              number=number + 1)[:45],
-                description=None if short else question[:100],
-                component=field,
-            ))
-
-    async def on_submit(self, interaction: discord.Interaction):
-        if self.in_place:
-            await interaction.response.defer()
-        else:
-            await interaction.response.defer(thinking=True)
-        locale = _locale(interaction)
-        service = _service(interaction.client)
-        code, appeal = await service.save_answers(
-            self.appeal_id, interaction.user.id, self.index,
-            [field.value.strip() for field in self.inputs])
-        if code:
-            await reply_error(interaction, code)
-            return
-        following = next_section(appeal)
-        view = (recap_card(appeal, locale) if following is None
-                else step_card(appeal, following, locale))
-        if self.in_place:
-            await interaction.edit_original_response(view=view)
-        else:
-            await interaction.followup.send(view=view)
-
-
-def step_card(appeal: Dict[str, Any], following: int, locale: str) -> ui.LayoutView:
-    """Between two steps: what is done, what comes next."""
-    sections = sections_of(appeal)
-    view = BaseView()
-    view.add_item(_container(
-        ui.TextDisplay(
-            f"### {BALANCE} "
-            + t(f"{_P}.form.step_title", locale=locale,
-                done=f"{following}/{len(sections)}")),
-        ui.TextDisplay(t(f"{_P}.form.step_body", locale=locale,
-                         section=f"**{sections[following]['title']}**")),
-        accent=COLORS["primary"],
-    ))
-    row = ui.ActionRow()
-    row.add_item(AppealNextButton(str(appeal["id"]), following, locale=locale))
-    row.add_item(AppealCancelButton(str(appeal["id"]), locale=locale))
-    view.add_item(row)
-    return view
-
-
-def recap_card(appeal: Dict[str, Any], locale: str) -> ui.LayoutView:
-    """Every answer, to check before sending."""
-    sections = sections_of(appeal)
-    total = sum(len(a) for s in sections for a in answers_of(s))
-    count = sum(len(s.get("questions") or []) for s in sections) or 1
-    share = (max(MIN_ANSWER_SHARE, RECAP_BUDGET // count)
-             if total > RECAP_BUDGET else None)
-
-    container = _container(
-        ui.TextDisplay(f"### {BALANCE} {t(f'{_P}.form.recap_title', locale=locale)}\n"
-                       f"-# {t(f'{_P}.form.recap_body', locale=locale)}"),
-        accent=COLORS["primary"],
-    )
-    for section in sections:
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-        container.add_item(ui.TextDisplay(_truncate(
-            f"**{section['title']}**\n" + "\n".join(_answer_blocks(section, share)),
-            MESSAGE_BUDGET // len(sections) + 200)))
-    container.add_item(ui.ActionRow(AppealEditSelect(
-        str(appeal["id"]), [s["title"] for s in sections], locale=locale)))
-
-    view = BaseView()
-    view.add_item(container)
-    row = ui.ActionRow()
-    row.add_item(AppealConfirmButton(str(appeal["id"]), locale=locale))
-    row.add_item(AppealCancelButton(str(appeal["id"]), locale=locale))
-    view.add_item(row)
-    return view
-
-
-def sent_card(locale: str) -> ui.LayoutView:
-    return _card(COLORS["success"], t(f"{_P}.form.sent_title", locale=locale),
-                 t(f"{_P}.form.sent_body", locale=locale), emoji=DONE)
-
-
-def cancelled_card(locale: str) -> ui.LayoutView:
-    return _card(COLORS["neutral"], t(f"{_P}.form.cancelled_title", locale=locale),
-                 t(f"{_P}.form.cancelled_body", locale=locale), emoji=UNDONE)
 
 
 # --------------------------------------------------------------------------- #
@@ -406,6 +267,18 @@ def answer_views(appeal: Dict[str, Any], *, locale: str) -> List[ui.LayoutView]:
 # DMs: decision and reminder (server language, like the sanction DM)
 # --------------------------------------------------------------------------- #
 
+def _link(url: str, label: str, *, emoji: Optional[str] = None) -> ui.Button:
+    """A link button: no custom_id, nothing to register."""
+    return ui.Button(style=discord.ButtonStyle.link, url=url, label=label[:80],
+                     emoji=discord.PartialEmoji.from_str(emoji) if emoji else None)
+
+
+def _page(appeal: Dict[str, Any]) -> str:
+    from services.sanction_appeal_service import appeal_url
+
+    return appeal_url(appeal["guild_id"], appeal["user_id"])
+
+
 def _sent_by(locale: str, guild_name: str, guild_id: int) -> str:
     return "-# " + t("commands.moderation.dm.sent_by", locale=locale, guild=guild_name,
                      guild_id=guild_id,
@@ -433,11 +306,11 @@ def decision_dm(appeal: Dict[str, Any], *, locale: str, guild_name: str,
     view = BaseView()
     container = _container(ui.TextDisplay("\n".join(lines)),
                            accent=ACCENTS["accepted" if accepted else "refused"])
+    buttons = []
     if accepted and invite_url:
-        # A link button: no custom_id, nothing to register.
-        container.add_item(ui.ActionRow(ui.Button(
-            style=discord.ButtonStyle.link, url=invite_url,
-            label=t(f"{_P}.dm.rejoin", locale=locale)[:80])))
+        buttons.append(_link(invite_url, t(f"{_P}.dm.rejoin", locale=locale)))
+    buttons.append(_link(_page(appeal), t(f"{_P}.dm.open_page", locale=locale)))
+    container.add_item(ui.ActionRow(*buttons))
     view.add_item(container)
     return view
 
@@ -453,8 +326,8 @@ def reminder_dm(appeal: Dict[str, Any], *, locale: str, guild_name: str) -> ui.L
         _field("case", case_link(reference), locale),
         _sent_by(locale, guild_name, guild_id),
     ])), accent=COLORS["primary"]))
-    view.add_item(ui.ActionRow(AppealStartButton(
-        guild_id, reference, locale=locale, label_key="dm.appeal_again")))
+    view.add_item(ui.ActionRow(_link(
+        _page(appeal), t(f"{_P}.dm.appeal_again", locale=locale), emoji=BALANCE)))
     return view
 
 
@@ -468,160 +341,12 @@ def undelivered_card(invite_url: Optional[str], *, locale: str) -> ui.LayoutView
     return view
 
 
-def start_row(guild_id: int, reference: str, locale: str) -> ui.ActionRow:
-    """The *Appeal* row added under a sanction DM."""
-    return ui.ActionRow(AppealStartButton(guild_id, reference, locale=locale))
+def appeal_row(guild_id: int, user_id: int, locale: str) -> ui.ActionRow:
+    """The *Appeal* link added under a sanction DM."""
+    from services.sanction_appeal_service import appeal_url
 
-
-# --------------------------------------------------------------------------- #
-# Member buttons
-# --------------------------------------------------------------------------- #
-
-class AppealStartButton(
-    ui.DynamicItem[ui.Button],
-    template=rf"{_CID}:start:(?P<gid>\d{{1,20}}):(?P<ref>[A-Za-z0-9\-]{{1,32}})",
-):
-    """Opens the form (or resumes it). Keyed by server and case reference."""
-
-    def __init__(self, guild_id: int, reference: str, *, locale: str = "en-US",
-                 label_key: str = "dm.button"):
-        super().__init__(ui.Button(
-            label=t(f"{_P}.{label_key}", locale=locale)[:80],
-            style=discord.ButtonStyle.secondary,
-            emoji=discord.PartialEmoji.from_str(BALANCE),
-            custom_id=f"{_CID}:start:{guild_id}:{reference}",
-        ))
-        self.guild_id = guild_id
-        self.reference = reference
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(int(match["gid"]), match["ref"])
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        # No defer: the first response has to be the modal.
-        code, appeal, values = await _service(interaction.client).begin(
-            self.guild_id, self.reference, interaction.user)
-        locale = _locale(interaction)
-        if code == "decided":
-            await interaction.response.send_message(view=decision_dm(
-                appeal, locale=locale, guild_name=values["guild_name"],
-                invite_url=values.get("invite_url")))
-            return
-        if code:
-            await reply_error(interaction, code, **values)
-            return
-        following = next_section(appeal)
-        if following is None:
-            await interaction.response.send_message(view=recap_card(appeal, locale))
-            return
-        await interaction.response.send_modal(
-            SectionModal(appeal, following, locale=locale, in_place=False))
-
-
-async def _open_section(interaction: discord.Interaction, appeal_id: str, index: int) -> None:
-    code, appeal = await _service(interaction.client).draft(appeal_id, interaction.user.id)
-    if code or not 0 <= index < len(sections_of(appeal)):
-        await reply_error(interaction, code or "draft_gone")
-        return
-    await interaction.response.send_modal(
-        SectionModal(appeal, index, locale=_locale(interaction), in_place=True))
-
-
-class AppealNextButton(
-    ui.DynamicItem[ui.Button],
-    template=rf"{_CID}:next:{_UUID}:(?P<idx>\d)",
-):
-    def __init__(self, appeal_id: str, index: int, *, locale: str = "en-US"):
-        super().__init__(ui.Button(
-            label=t(f"{_P}.form.next", locale=locale)[:80],
-            style=discord.ButtonStyle.primary,
-            emoji=discord.PartialEmoji.from_str(NEXT),
-            custom_id=f"{_CID}:next:{appeal_id}:{index}",
-        ))
-        self.appeal_id = appeal_id
-        self.index = index
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match["aid"], int(match["idx"]))
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        await _open_section(interaction, self.appeal_id, self.index)
-
-
-class AppealEditSelect(ui.DynamicItem[ui.Select], template=rf"{_CID}:edit:{_UUID}"):
-    """Reopens one step of the form from the summary."""
-
-    def __init__(self, appeal_id: str, titles: Sequence[str] = ("—",), *,
-                 locale: str = "en-US"):
-        super().__init__(ui.Select(
-            placeholder=t(f"{_P}.form.edit_placeholder", locale=locale)[:150],
-            options=[discord.SelectOption(label=title[:100], value=str(i),
-                                          emoji=discord.PartialEmoji.from_str(EDIT))
-                     for i, title in enumerate(titles[:25])],
-            custom_id=f"{_CID}:edit:{appeal_id}",
-        ))
-        self.appeal_id = appeal_id
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item: ui.Select, match: re.Match):
-        return cls(match["aid"])
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        values = (interaction.data or {}).get("values") or ["0"]
-        await _open_section(interaction, self.appeal_id, int(values[0]))
-
-
-class AppealCancelButton(ui.DynamicItem[ui.Button], template=rf"{_CID}:cancel:{_UUID}"):
-    def __init__(self, appeal_id: str, *, locale: str = "en-US"):
-        super().__init__(ui.Button(
-            label=t(f"{_P}.form.cancel", locale=locale)[:80],
-            style=discord.ButtonStyle.secondary,
-            emoji=discord.PartialEmoji.from_str(BACK),
-            custom_id=f"{_CID}:cancel:{appeal_id}",
-        ))
-        self.appeal_id = appeal_id
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match["aid"])
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        await interaction.response.defer()
-        code = await _service(interaction.client).cancel(self.appeal_id, interaction.user.id)
-        if code:
-            await reply_error(interaction, code)
-            return
-        await interaction.edit_original_response(view=cancelled_card(_locale(interaction)))
-
-
-class AppealConfirmButton(ui.DynamicItem[ui.Button], template=rf"{_CID}:send:{_UUID}"):
-    def __init__(self, appeal_id: str, *, locale: str = "en-US"):
-        super().__init__(ui.Button(
-            label=t(f"{_P}.form.send", locale=locale)[:80],
-            style=discord.ButtonStyle.success,
-            emoji=discord.PartialEmoji.from_str(DONE),
-            custom_id=f"{_CID}:send:{appeal_id}",
-        ))
-        self.appeal_id = appeal_id
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match["aid"])
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        await interaction.response.defer()
-        result = await _service(interaction.client).run_submit(interaction, self.appeal_id)
-        if result.status != "ok":
-            await reply_result(interaction, result, failed="post_failed")
-            return
-        await interaction.edit_original_response(view=sent_card(_locale(interaction)))
+    return ui.ActionRow(_link(appeal_url(guild_id, user_id),
+                              t(f"{_P}.dm.button", locale=locale), emoji=BALANCE))
 
 
 # --------------------------------------------------------------------------- #
@@ -721,10 +446,7 @@ class RefuseModal(BaseModal):
                       reason=self.reason.value.strip())
 
 
-DYNAMIC_ITEMS = (
-    AppealStartButton, AppealNextButton, AppealEditSelect, AppealCancelButton,
-    AppealConfirmButton, AppealAcceptButton, AppealRefuseButton, AppealReasonButton,
-)
+DYNAMIC_ITEMS = (AppealAcceptButton, AppealRefuseButton, AppealReasonButton)
 
 
 class SanctionAppealPersistence(BaseView):
@@ -734,7 +456,6 @@ class SanctionAppealPersistence(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        # Auth model: the ids are in the custom_id; a member button only works
-        # on the clicker's own appeal, a staff button re-checks Ban Members or
-        # the module's reviewer roles on every click.
+        # Auth model: the appeal id is in the custom_id; every click re-checks
+        # Ban Members or the module's reviewer roles.
         bot.add_dynamic_items(*DYNAMIC_ITEMS)

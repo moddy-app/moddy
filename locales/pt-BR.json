@@ -4833,7 +4833,7 @@
       },
       "config": {
         "title": "Apelações de sanções",
-        "description": "A mensagem privada de uma sanção traz um botão **Apelar**. O pedido chega a um fórum, onde sua equipe aceita ou recusa.",
+        "description": "A mensagem privada de uma sanção traz um link **Recorrer** para o site. O pedido chega a um fórum, onde a sua equipe o aceita ou recusa.",
         "forum": {
           "section_title": "Canal de fórum",
           "section_description": "Cada apelação é publicada lá como uma postagem.",
@@ -4841,19 +4841,19 @@
         },
         "form": {
           "section_title": "Formulário",
-          "section_description": "Até {sections} etapas de {questions} perguntas. O membro preenche uma janela por etapa.",
+          "section_description": "Até {sections} etapas de {questions} perguntas. O membro preenche uma página por etapa no site.",
           "edit_placeholder": "Editar uma etapa",
           "add": "Adicionar etapa",
           "modal_title": "Etapa {number}",
           "modal_name": "Título da etapa",
-          "modal_name_description": "Aparece no topo da janela do membro.",
+          "modal_name_description": "Mostrado no topo da página do membro.",
           "modal_questions": "Perguntas",
           "modal_questions_description": "Uma por linha, no máximo {max}. Esvazie para remover a etapa.",
           "default_title": "Etapa {number}"
         },
         "types": {
           "section_title": "Sanções apeláveis",
-          "section_description": "Só essas sanções mostram o botão de apelação.",
+          "section_description": "Somente essas sanções oferecem o link de recurso.",
           "placeholder": "Escolha as sanções"
         },
         "reviewer_roles": {
@@ -4882,30 +4882,16 @@
         "already_pending": "Sua apelação já foi enviada; a equipe ainda não respondeu.",
         "not_appealable": "Este servidor não aceita apelação desse tipo de sanção.",
         "sanction_over": "Essa sanção não está mais em vigor.",
-        "draft_gone": "Esse formulário não existe mais. Recomece pelo botão de apelação.",
-        "incomplete": "Nem todas as etapas foram preenchidas.",
         "forum_unavailable": "O canal de apelações do servidor não está mais disponível.",
-        "post_failed": "Não foi possível publicar sua apelação. Suas respostas foram guardadas: tente novamente.",
+        "post_failed": "Não foi possível publicar o pedido. Tente de novo em instantes.",
         "not_reviewer": "Você precisa poder banir ou ter um cargo autorizado para decidir.",
         "appeal_not_found": "Essa apelação não foi encontrada.",
         "already_decided": "Essa apelação já foi decidida.",
         "missing_permission": "Falta a permissão **{permission}** para retirar a sanção. A apelação continua pendente.",
-        "lift_failed": "O Discord recusou retirar a sanção. A apelação continua pendente."
-      },
-      "form": {
-        "question_n": "Pergunta {number}",
-        "step_title": "Etapa {done} salva",
-        "step_body": "Continue para a próxima etapa: {section}",
-        "next": "Próxima etapa",
-        "cancel": "Cancelar",
-        "recap_title": "Confira sua apelação",
-        "recap_body": "Revise suas respostas antes de enviar: depois não dá para mudar.",
-        "edit_placeholder": "Editar uma etapa",
-        "send": "Enviar",
-        "sent_title": "Apelação enviada",
-        "sent_body": "A equipe de moderação recebeu. Se nenhuma mensagem chegar, clique em **Apelar** de novo para ver o andamento.",
-        "cancelled_title": "Apelação cancelada",
-        "cancelled_body": "Nada foi enviado. Você pode recomeçar pelo botão."
+        "lift_failed": "O Discord recusou retirar a sanção. A apelação continua pendente.",
+        "too_soon": "Ainda não é possível fazer um novo pedido.",
+        "form_changed": "O formulário mudou nesse meio-tempo. Recarregue a página.",
+        "invalid_answers": "Todas as perguntas precisam de resposta."
       },
       "card": {
         "title": "Apelação de sanção",
@@ -4936,7 +4922,7 @@
         "accept": "Aceitar",
         "refuse": "Recusar",
         "refuse_reason": "Recusar com motivo",
-        "undelivered": "Não foi possível avisar o membro por mensagem privada. Ele verá a decisão ao clicar em “Apelar” de novo.",
+        "undelivered": "Não foi possível avisar o membro por mensagem privada. A decisão aparece na página de recurso dele, e um e-mail é enviado ao endereço da conta se ele entrou nela.",
         "undelivered_invite": "Convite para repassar (uso único, 7 dias): {url}"
       },
       "dm": {
@@ -4948,7 +4934,8 @@
         "refused_body": "A equipe manteve sua sanção.",
         "reminder_title": "Você pode apelar novamente",
         "reminder_body": "O prazo de um mês passou.",
-        "rejoin": "Voltar ao servidor"
+        "rejoin": "Voltar ao servidor",
+        "open_page": "Ver meu pedido"
       },
       "refuse_modal": {
         "title": "Recusar a apelação",

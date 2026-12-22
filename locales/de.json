@@ -4833,7 +4833,7 @@
       },
       "config": {
         "title": "Sanktionseinsprüche",
-        "description": "Die private Nachricht zu einer Sanktion hat eine Schaltfläche **Einspruch**. Die Anfrage landet in einem Forum, wo dein Team sie annimmt oder ablehnt.",
+        "description": "Die Direktnachricht zu einer Sanktion enthält einen Link **Einspruch einlegen** zur Website. Der Antrag kommt in ein Forum, wo dein Team ihn annimmt oder ablehnt.",
         "forum": {
           "section_title": "Forum-Kanal",
           "section_description": "Jeder Einspruch wird dort als eigener Beitrag veröffentlicht.",
@@ -4841,19 +4841,19 @@
         },
         "form": {
           "section_title": "Formular",
-          "section_description": "Bis zu {sections} Schritte mit je {questions} Fragen. Pro Schritt füllt das Mitglied ein Fenster aus.",
+          "section_description": "Bis zu {sections} Schritte mit {questions} Fragen. Das Mitglied füllt auf der Website eine Seite pro Schritt aus.",
           "edit_placeholder": "Schritt bearbeiten",
           "add": "Schritt hinzufügen",
           "modal_title": "Schritt {number}",
           "modal_name": "Titel des Schritts",
-          "modal_name_description": "Steht oben im Fenster des Mitglieds.",
+          "modal_name_description": "Steht oben auf der Seite des Mitglieds.",
           "modal_questions": "Fragen",
           "modal_questions_description": "Eine pro Zeile, höchstens {max}. Leeren entfernt den Schritt.",
           "default_title": "Schritt {number}"
         },
         "types": {
           "section_title": "Anfechtbare Sanktionen",
-          "section_description": "Nur diese Sanktionen zeigen die Einspruch-Schaltfläche.",
+          "section_description": "Nur diese Sanktionen bieten den Einspruchslink an.",
           "placeholder": "Sanktionen wählen"
         },
         "reviewer_roles": {
@@ -4882,30 +4882,16 @@
         "already_pending": "Dein Einspruch ist schon gesendet; das Team hat noch nicht geantwortet.",
         "not_appealable": "Gegen diese Art von Sanktion nimmt der Server keinen Einspruch an.",
         "sanction_over": "Diese Sanktion gilt nicht mehr.",
-        "draft_gone": "Dieses Formular gibt es nicht mehr. Starte erneut über die Einspruch-Schaltfläche.",
-        "incomplete": "Nicht alle Schritte sind ausgefüllt.",
         "forum_unavailable": "Der Einspruchs-Kanal des Servers ist nicht mehr verfügbar.",
-        "post_failed": "Dein Einspruch konnte nicht gesendet werden. Deine Antworten bleiben gespeichert.",
+        "post_failed": "Der Antrag konnte nicht veröffentlicht werden. Versuch es gleich noch einmal.",
         "not_reviewer": "Zum Entscheiden brauchst du das Bann-Recht oder eine berechtigte Rolle.",
         "appeal_not_found": "Dieser Einspruch wurde nicht gefunden.",
         "already_decided": "Über diesen Einspruch wurde schon entschieden.",
         "missing_permission": "Mir fehlt das Recht **{permission}**, um die Sanktion aufzuheben. Der Einspruch bleibt offen.",
-        "lift_failed": "Discord hat das Aufheben abgelehnt. Der Einspruch bleibt offen."
-      },
-      "form": {
-        "question_n": "Frage {number}",
-        "step_title": "Schritt {done} gespeichert",
-        "step_body": "Weiter mit dem nächsten Schritt: {section}",
-        "next": "Nächster Schritt",
-        "cancel": "Abbrechen",
-        "recap_title": "Prüfe deinen Einspruch",
-        "recap_body": "Lies deine Antworten vor dem Senden: Danach lassen sie sich nicht ändern.",
-        "edit_placeholder": "Schritt bearbeiten",
-        "send": "Senden",
-        "sent_title": "Einspruch gesendet",
-        "sent_body": "Das Moderationsteam hat ihn. Kommt keine Nachricht an, klicke erneut auf **Einspruch**, um den Stand zu sehen.",
-        "cancelled_title": "Einspruch abgebrochen",
-        "cancelled_body": "Es wurde nichts gesendet. Du kannst über die Schaltfläche neu beginnen."
+        "lift_failed": "Discord hat das Aufheben abgelehnt. Der Einspruch bleibt offen.",
+        "too_soon": "Ein neuer Antrag ist noch nicht möglich.",
+        "form_changed": "Das Formular wurde inzwischen geändert. Lade die Seite neu.",
+        "invalid_answers": "Jede Frage braucht eine Antwort."
       },
       "card": {
         "title": "Einspruch gegen eine Sanktion",
@@ -4936,7 +4922,7 @@
         "accept": "Annehmen",
         "refuse": "Ablehnen",
         "refuse_reason": "Mit Grund ablehnen",
-        "undelivered": "Das Mitglied war per Direktnachricht nicht erreichbar. Ein erneuter Klick auf „Einspruch“ zeigt die Entscheidung.",
+        "undelivered": "Das Mitglied konnte nicht per Direktnachricht benachrichtigt werden. Die Entscheidung steht auf seiner Einspruchsseite, und eine E-Mail geht an die Adresse seines Kontos, falls es sich dort angemeldet hat.",
         "undelivered_invite": "Einladung zum Weitergeben (einmalig, 7 Tage): {url}"
       },
       "dm": {
@@ -4948,7 +4934,8 @@
         "refused_body": "Das Team hält die Sanktion aufrecht.",
         "reminder_title": "Du kannst erneut Einspruch einlegen",
         "reminder_body": "Die Wartezeit von einem Monat ist vorbei.",
-        "rejoin": "Zum Server zurückkehren"
+        "rejoin": "Zum Server zurückkehren",
+        "open_page": "Meinen Antrag ansehen"
       },
       "refuse_modal": {
         "title": "Einspruch ablehnen",
