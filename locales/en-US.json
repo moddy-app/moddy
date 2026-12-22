@@ -4311,15 +4311,15 @@
       "errors": {
         "invalid": "The configuration is invalid.",
         "guild_not_found": "Moddy cannot find this server.",
-        "range": "**{field}** must be a number between `{min}` and `{max}`.",
-        "source_range": "{source}: **{field}** must be a number between `{min}` and `{max}`.",
-        "too_many": "**{field}**: `{max}` at most.",
+        "range": "**{field}** must be a number between {min} and {max}.",
+        "source_range": "{source}: **{field}** must be a number between {min} and {max}.",
+        "too_many": "**{field}**: {max} at most.",
         "duplicate": "**{field}** contains a duplicate or an invalid value.",
         "announce_channel": "Pick the channel where levels are announced: it is missing or deleted.",
         "manage_roles": "Moddy needs the **Manage Roles** permission to give reward roles.",
         "manage_guild": "Moddy needs the **Manage Server** permission to know who invited whom.",
-        "same_xp": "A level already starts at `{xp}` XP.",
-        "level_name": "A level name has `{max}` characters at most."
+        "same_xp": "A level already starts at {xp} XP.",
+        "level_name": "A level name has {max} characters at most."
       },
       "config": {
         "title": "Levels",
@@ -4489,7 +4489,7 @@
           "image": "Background picture",
           "image_change": "Change the picture",
           "image_hint": "Cropped to {width} x {height}. PNG, JPEG or WebP, 8 MB at most.",
-          "image_too_big": "This picture is too heavy or too large (`{max}` MB at most).",
+          "image_too_big": "This picture is too heavy or too large ({max} MB at most).",
           "image_unreadable": "Moddy cannot read this picture. Try a PNG or a JPEG."
         }
       }
@@ -4509,9 +4509,9 @@
       "errors": {
         "invalid": "The configuration is invalid.",
         "guild_not_found": "Moddy can't find this server.",
-        "range": "**{field}** must be a number between `{min}` and `{max}`.",
-        "source_range": "{source}: **{field}** must be a number between `{min}` and `{max}`.",
-        "too_many_items": "The shop is full: `{max}` items at most.",
+        "range": "**{field}** must be a number between {min} and {max}.",
+        "source_range": "{source}: **{field}** must be a number between {min} and {max}.",
+        "too_many_items": "The shop is full: {max} items at most.",
         "item": "Every item needs a name and a price, and a role item needs its role.",
         "orders_channel": "Pick the orders channel: it is missing or deleted.",
         "manage_roles": "Moddy needs the **Manage Roles** permission to sell roles.",
@@ -4589,7 +4589,7 @@
           "content": "Hidden content",
           "content_hint": "Sent to every buyer. You can set a different code per buyer afterwards.",
           "content_replace": "Replaces what is left to sell. What was already bought does not change.",
-          "content_length": "Each content must be between 1 and `{max}` characters.",
+          "content_length": "Each content must be between 1 and {max} characters.",
           "mode": {
             "title": "Who gets what",
             "shared": {

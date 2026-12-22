@@ -7,6 +7,7 @@ Asked by Jules: the admins create the levels, with the XP to reach and the role(
 - Config: `levels` (`{xp, role_ids}`) replaces `rewards` and `max_level`.
 - `/config` → Levels → *Levels and roles*: list (10 per page, arrows), create, edit, delete, example.
 - Optional name per level: card, leaderboard, level-up message (`{level_name}`), `/config`.
+- Cards: the ring is cut around the badge, no black outline; the figures all have the same size. Numbers of both modules are plain text, not code.
 - Level-up reactions follow the place of the level among the server's.
 - Roles of a new level reach members already past it at their next XP gain.
 - `/levels set … levels` is refused above the last level, or when there is none.

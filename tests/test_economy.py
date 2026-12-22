@@ -63,11 +63,11 @@ def test_oddies_are_shared_and_a_server_currency_is_not():
 async def test_a_currency_writes_its_symbol_or_its_name():
     bot = NS(economy_emojis=NS(get=AsyncMock(return_value="<:oddie:1>")))
     oddies = await currency_of(bot, normalize_config(None), "en-US")
-    assert re.fullmatch(r"`12\s480` <:oddie:1>", oddies.amount(12480))
+    assert re.fullmatch(r"12\s480 <:oddie:1>", oddies.amount(12480))
     bot.economy_emojis.get.return_value = None      # Discord refused the emoji
-    assert (await currency_of(bot, normalize_config(None), "en-US")).amount(5) == "`5` Oddies"
+    assert (await currency_of(bot, normalize_config(None), "en-US")).amount(5) == "5 Oddies"
     own = await currency_of(bot, normalize_config({"currency": SERVER}), "fr")
-    assert own.amount(5) == "`5` crédits"
+    assert own.amount(5) == "5 crédits"
 
 
 # --------------------------------------------------------------------------- #
@@ -378,7 +378,7 @@ def test_the_article_says_why_it_cannot_be_bought():
         return next(i for i in view.walk_children()
                     if isinstance(i, views.BuyButton)).item.disabled, check(view)
     assert state(100)[0] is False
-    assert state(40)[0] and "`60` 👑" in state(40)[1]
+    assert state(40)[0] and "60 👑" in state(40)[1]
     assert state(100, item={"left": 0})[0]
     assert state(100, problem="economy_owned")[0]
 

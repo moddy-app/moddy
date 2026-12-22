@@ -40,9 +40,9 @@ def source_line(source: str, settings: Dict[str, int], locale: str,
         return f"{name} · {_tc('sources.off', locale)}"
     gain = amount(settings[spec.amounts[-1]])
     if spec.ranged and settings["min"] != settings["max"]:
-        gain = _tc("sources.between", locale, min=f"`{settings['min']}`", max=gain)
+        gain = _tc("sources.between", locale, min=settings['min'], max=gain)
     detail = _tc(f"sources.detail.{source}", locale,
-                 **{g.key: f"`{settings[g.key]}`" for g in spec.guards})
+                 **{g.key: f"{settings[g.key]}" for g in spec.guards})
     return f"{name} · {gain} {detail}"
 
 

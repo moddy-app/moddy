@@ -69,8 +69,8 @@ def edited_view(member: discord.Member, data: dict, locale: str):
     return create_success_message(
         t("commands.levels.edit.title", locale=locale),
         t("commands.levels.edit.body", locale=locale, member=member.mention,
-          level_before=f"`{data['level_before']}`", level_after=f"`{data['level_after']}`",
-          xp_before=f"`{number(data['xp_before'])}`", xp_after=f"`{number(data['xp_after'])}`"))
+          level_before=data['level_before'], level_after=data['level_after'],
+          xp_before=number(data['xp_before']), xp_after=number(data['xp_after'])))
 
 
 @levels_group.command(name="add", description="Give XP or levels to a member")

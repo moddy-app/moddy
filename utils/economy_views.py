@@ -163,7 +163,7 @@ async def daily_view(interaction: discord.Interaction) -> ui.LayoutView:
         view = BaseView()
         lines = [_tc("daily.balance", locale, amount=currency.amount(gift["balance"]))]
         if gift["config"]["daily_streak"]:
-            lines.append(_tc("daily.streak", locale, days=f"`{gift['streak']}`"))
+            lines.append(_tc("daily.streak", locale, days=gift['streak']))
         view.add_item(_box(
             "### " + _tc("daily.title", locale, amount=currency.amount(gift["amount"])),
             "\n".join(lines), "-# " + _tc("daily.next", locale, when=_stamp(next_day())),
@@ -217,7 +217,7 @@ def purchases_text(rows: List[Dict[str, Any]], locale: str) -> str:
 def left_text(left: Optional[int], locale: str) -> str:
     if left is None:
         return ""
-    return _tc("shop.left", locale, count=f"`{number(left)}`") if left else _tc(
+    return _tc("shop.left", locale, count=number(left)) if left else _tc(
         "shop.sold_out", locale)
 
 
@@ -297,13 +297,13 @@ def build_item_view(item: Dict[str, Any], currency: Currency, balance: int, loca
         box.add_item(ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{ITEM_IMAGE}")))
     facts = [_tc(f"item.{item['kind']}", locale, role=f"<@&{item['role_id']}>")]
     if item["days"]:
-        facts.append(_tc("item.days", locale, days=f"`{item['days']}`"))
+        facts.append(_tc("item.days", locale, days=item['days']))
     if item["required_role_id"]:
         facts.append(_tc("item.required", locale, role=f"<@&{item['required_role_id']}>"))
     if item["per_member"]:
-        facts.append(_tc("item.per_member", locale, count=f"`{item['per_member']}`"))
+        facts.append(_tc("item.per_member", locale, count=item['per_member']))
     if item["left"]:
-        facts.append(_tc("item.left", locale, count=f"`{number(item['left'])}`"))
+        facts.append(_tc("item.left", locale, count=number(item['left'])))
     box.add_item(ui.TextDisplay("\n".join(f"-# {fact}" for fact in facts)))
     box.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
     box.add_item(ui.TextDisplay(_tc("item.price", locale, price=currency.amount(item["price"]),

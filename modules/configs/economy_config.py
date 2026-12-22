@@ -660,7 +660,7 @@ class EconomyConfigView(BaseView):
             return f"{name} · {self._tc('currency.kind.' + c['currency'] + '.short')}"
         if screen == "shop":
             count = len(c["items"])
-            return self._tc("shop.summary", count=f"`{count}`") if count else self._tc("shop.none")
+            return self._tc("shop.summary", count=count) if count else self._tc("shop.none")
         if screen == "gains":
             return self._tc("gains.fixed") if self.oddies else self._tc(
                 "gains.summary", daily=self.currency.amount(c["daily_amount"]))
@@ -668,7 +668,7 @@ class EconomyConfigView(BaseView):
             return t(f"modules.levels.config.card.background.{c['card_background']}",
                      locale=self.locale)
         count = len(c["excluded_channel_ids"]) + len(c["excluded_role_ids"])
-        return self._tc("limits.summary", count=f"`{count}`") if count else self._tc("limits.none")
+        return self._tc("limits.summary", count=count) if count else self._tc("limits.none")
 
     # -- currency ------------------------------------------------------------ #
 
@@ -766,12 +766,12 @@ class EconomyConfigView(BaseView):
         facts = [self.currency.amount(item["price"]), self._tc(f"shop.kind.{item['kind']}.short")]
         if item["kind"] == "role":
             facts.append(f"<@&{item['role_id']}>")
-            facts.append(self._tc("item.days_value", days=f"`{item['days']}`") if item["days"]
+            facts.append(self._tc("item.days_value", days=item['days']) if item["days"]
                          else self._tc("item.forever"))
         self._section(" · ".join(facts), self._tc("item.question_value", question=item["question"])
-                      if item["question"] else self._tc("item.sold", count=f"`{self.sold}`"),
+                      if item["question"] else self._tc("item.sold", count=self.sold),
                       button("edit", "edit", emoji=EDIT))
-        limits = [self._tc(f"item.{key}_value", count=f"`{item[key]}`")
+        limits = [self._tc(f"item.{key}_value", count=item[key])
                   for key in ("stock", "per_member") if item[key]]
         if item["required_role_id"]:
             limits.append(self._tc("item.required_value", role=f"<@&{item['required_role_id']}>"))
@@ -779,7 +779,7 @@ class EconomyConfigView(BaseView):
                       button("limits", "edit", emoji=EDIT))
         if item["kind"] == "secret":
             self._section(self._tc("item.content"), self._tc("item.mode.shared.label")
-                          if self.codes is None else self._tc("item.codes", count=f"`{self.codes}`")
+                          if self.codes is None else self._tc("item.codes", count=self.codes)
                           if self.codes else self._tc("item.no_codes"),
                           button("content", "edit", emoji=EDIT))
         self._line()
@@ -821,7 +821,7 @@ class EconomyConfigView(BaseView):
                 "card_image", label=tl("image_change"), emoji=EDIT)))
         self._line()
         color = c["card_color"]
-        self._section(tl("color"), f"`#{color:06X}`" if color is not None
+        self._section(tl("color"), f"#{color:06X}" if color is not None
                       else self._tc("card.color_auto"), self._edit("card_color"))
         if color is not None:
             self.box.add_item(ui.ActionRow(EconomyConfigButton(

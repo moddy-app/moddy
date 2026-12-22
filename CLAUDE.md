@@ -619,6 +619,8 @@ moddy/
 
 ### 6. Dynamic Values in Backticks
 - Wrap all dynamic/user-specific data in backticks: `` f"**User:** `{user.id}`" ``
+- **Except numbers in the Levels and Economy modules** (XP, levels, amounts, ranks, days,
+  limits): plain text there, asked by the owner. Backticks stay for what is typed (`{user}`, `/config`)
 
 ### 7. Verification Badge on Usernames
 - **Whenever a command displays a username or display name (outside of mentions), it must show the verification badge** using `get_user_verification_badge()` from `utils/emojis.py`.

@@ -68,7 +68,7 @@ class Currency:
     symbol: Optional[str] = None
 
     def amount(self, value: int) -> str:
-        return f"`{number(value)}` {self.symbol or self.name}"
+        return f"{number(value)} {self.symbol or self.name}"
 
     def plain(self, value: int) -> str:
         """Without markdown: a select option, a picture."""

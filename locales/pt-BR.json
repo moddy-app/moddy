@@ -4311,15 +4311,15 @@
       "errors": {
         "invalid": "A configuração é inválida.",
         "guild_not_found": "O Moddy não encontra este servidor.",
-        "range": "**{field}** deve ser um número entre `{min}` e `{max}`.",
-        "source_range": "{source}: **{field}** deve ser um número entre `{min}` e `{max}`.",
-        "too_many": "**{field}**: no máximo `{max}`.",
+        "range": "**{field}** deve ser um número entre {min} e {max}.",
+        "source_range": "{source}: **{field}** deve ser um número entre {min} e {max}.",
+        "too_many": "**{field}**: no máximo {max}.",
         "duplicate": "**{field}** contém uma duplicata ou um valor inválido.",
         "announce_channel": "Escolha o canal onde anunciar os níveis: ele está ausente ou foi excluído.",
         "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para dar cargos de recompensa.",
         "manage_guild": "O Moddy precisa da permissão **Gerenciar servidor** para saber quem convidou quem.",
-        "same_xp": "Já existe um nível que começa em `{xp}` XP.",
-        "level_name": "O nome de um nível tem no máximo `{max}` caracteres."
+        "same_xp": "Já existe um nível que começa em {xp} XP.",
+        "level_name": "O nome de um nível tem no máximo {max} caracteres."
       },
       "config": {
         "title": "Níveis",
@@ -4489,7 +4489,7 @@
           "image": "Imagem de fundo",
           "image_change": "Trocar a imagem",
           "image_hint": "Recortada em {width} x {height}. PNG, JPEG ou WebP, no máximo 8 MB.",
-          "image_too_big": "Esta imagem é pesada ou grande demais (no máximo `{max}` MB).",
+          "image_too_big": "Esta imagem é pesada ou grande demais (no máximo {max} MB).",
           "image_unreadable": "O Moddy não consegue ler esta imagem. Tente um PNG ou um JPEG."
         }
       }
@@ -4509,9 +4509,9 @@
       "errors": {
         "invalid": "A configuração é inválida.",
         "guild_not_found": "O Moddy não encontra este servidor.",
-        "range": "**{field}** deve ser um número entre `{min}` e `{max}`.",
-        "source_range": "{source}: **{field}** deve ser um número entre `{min}` e `{max}`.",
-        "too_many_items": "A loja está cheia: no máximo `{max}` artigos.",
+        "range": "**{field}** deve ser um número entre {min} e {max}.",
+        "source_range": "{source}: **{field}** deve ser um número entre {min} e {max}.",
+        "too_many_items": "A loja está cheia: no máximo {max} artigos.",
         "item": "Cada artigo precisa de um nome e um preço, e um artigo de cargo precisa do seu cargo.",
         "orders_channel": "Escolha o canal de pedidos: está ausente ou foi apagado.",
         "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para vender cargos.",
@@ -4589,7 +4589,7 @@
           "content": "Conteúdo oculto",
           "content_hint": "Enviado a cada comprador. Depois você pode pôr um código diferente para cada um.",
           "content_replace": "Substitui o que resta à venda. O que já foi comprado não muda.",
-          "content_length": "Cada conteúdo deve ter entre 1 e `{max}` caracteres.",
+          "content_length": "Cada conteúdo deve ter entre 1 e {max} caracteres.",
           "mode": {
             "title": "Quem recebe o quê",
             "shared": {

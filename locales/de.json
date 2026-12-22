@@ -4311,15 +4311,15 @@
       "errors": {
         "invalid": "Die Konfiguration ist ungültig.",
         "guild_not_found": "Moddy findet diesen Server nicht.",
-        "range": "**{field}** muss eine Zahl zwischen `{min}` und `{max}` sein.",
-        "source_range": "{source}: **{field}** muss eine Zahl zwischen `{min}` und `{max}` sein.",
-        "too_many": "**{field}**: höchstens `{max}`.",
+        "range": "**{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "source_range": "{source}: **{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "too_many": "**{field}**: höchstens {max}.",
         "duplicate": "**{field}** enthält ein Duplikat oder einen ungültigen Wert.",
         "announce_channel": "Wähle den Kanal für Level-Meldungen: Er fehlt oder wurde gelöscht.",
         "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Belohnungsrollen zu vergeben.",
         "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat.",
-        "same_xp": "Ein Level beginnt schon bei `{xp}` XP.",
-        "level_name": "Der Name eines Levels hat höchstens `{max}` Zeichen."
+        "same_xp": "Ein Level beginnt schon bei {xp} XP.",
+        "level_name": "Der Name eines Levels hat höchstens {max} Zeichen."
       },
       "config": {
         "title": "Level",
@@ -4489,7 +4489,7 @@
           "image": "Hintergrundbild",
           "image_change": "Bild ändern",
           "image_hint": "Zugeschnitten auf {width} x {height}. PNG, JPEG oder WebP, höchstens 8 MB.",
-          "image_too_big": "Dieses Bild ist zu groß (höchstens `{max}` MB).",
+          "image_too_big": "Dieses Bild ist zu groß (höchstens {max} MB).",
           "image_unreadable": "Moddy kann dieses Bild nicht lesen. Versuch es mit PNG oder JPEG."
         }
       }
@@ -4509,9 +4509,9 @@
       "errors": {
         "invalid": "Die Konfiguration ist ungültig.",
         "guild_not_found": "Moddy findet diesen Server nicht.",
-        "range": "**{field}** muss eine Zahl zwischen `{min}` und `{max}` sein.",
-        "source_range": "{source}: **{field}** muss eine Zahl zwischen `{min}` und `{max}` sein.",
-        "too_many_items": "Der Shop ist voll: höchstens `{max}` Artikel.",
+        "range": "**{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "source_range": "{source}: **{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "too_many_items": "Der Shop ist voll: höchstens {max} Artikel.",
         "item": "Jeder Artikel braucht einen Namen und einen Preis, ein Rollen-Artikel außerdem seine Rolle.",
         "orders_channel": "Wähle den Bestellkanal: Er fehlt oder wurde gelöscht.",
         "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Rollen zu verkaufen.",
@@ -4589,7 +4589,7 @@
           "content": "Versteckter Inhalt",
           "content_hint": "Geht an jeden Käufer. Danach kannst du auch einen eigenen Code pro Käufer angeben.",
           "content_replace": "Ersetzt, was noch zu verkaufen ist. Bereits Gekauftes bleibt gleich.",
-          "content_length": "Jeder Inhalt muss 1 bis `{max}` Zeichen lang sein.",
+          "content_length": "Jeder Inhalt muss 1 bis {max} Zeichen lang sein.",
           "mode": {
             "title": "Wer bekommt was",
             "shared": {

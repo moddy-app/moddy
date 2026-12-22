@@ -541,7 +541,7 @@ class LevelsConfigView(BaseView):
         shown = [key for key in src.SOURCES if key in self.available]
         self.box.add_item(ui.TextDisplay(
             f"**{self._tc('sources.title')}**\n" + quote("\n".join(
-                source_line(key, self.config["sources"][key], self.locale, lambda n: f"`{n}` XP")
+                source_line(key, self.config["sources"][key], self.locale, lambda n: f"{n} XP")
                 for key in shown))))
         self.box.add_item(ui.ActionRow(LevelsConfigSelect(
             "source", placeholder=self._tc("sources.placeholder"),
@@ -568,7 +568,7 @@ class LevelsConfigView(BaseView):
         c = self.config
         if screen in ("levels", "multipliers"):
             if count := len(c[screen]):
-                return self._tc(f"{screen}.summary", count=f"`{count}`")
+                return self._tc(f"{screen}.summary", count=count)
             return self._tc("levels.none" if screen == "levels" else "none")
         if screen == "announce":
             return " · ".join(
@@ -578,7 +578,7 @@ class LevelsConfigView(BaseView):
         if screen == "card":
             return self._tc(f"card.background.{c['card_background']}")
         if screen == "limits":
-            parts = [self._tc("limits.summary_excluded", count=f"`{n}`")] if (
+            parts = [self._tc("limits.summary_excluded", count=n)] if (
                 n := len(c["excluded_channel_ids"]) + len(c["excluded_role_ids"])) else []
             if c["reset_on_leave"]:
                 parts.append(self._tc("limits.summary_reset"))
@@ -588,10 +588,10 @@ class LevelsConfigView(BaseView):
     def _decay_sentence(self) -> str:
         c = self.config
         unit = " %" if c["decay_unit"] == "percent" else " XP"
-        text = self._tc("decay.summary", amount=f"`{c['decay_amount']}{unit}`",
-                        days=f"`{c['decay_after_days']}`")
+        text = self._tc("decay.summary", amount=f"{c['decay_amount']}{unit}",
+                        days=c['decay_after_days'])
         if c["decay_floor_level"]:
-            text += " " + self._tc("decay.summary_floor", level=f"`{c['decay_floor_level']}`")
+            text += " " + self._tc("decay.summary_floor", level=c['decay_floor_level'])
         return text
 
     # -- levels / multipliers ---------------------------------------------- #
@@ -606,13 +606,13 @@ class LevelsConfigView(BaseView):
         self.box.add_item(ui.TextDisplay(quote("\n".join(
             " · ".join([f"**{self._tc('levels.at', level=n)}**",
                         *([discord.utils.escape_markdown(e["name"])] if e["name"] else []),
-                        f"`{number(e['xp'])}` XP",
+                        f"{number(e['xp'])} XP",
                         *([" ".join(f"<@&{r}>" for r in e["role_ids"])] if e["role_ids"] else [])])
             for n, e in shown)) if levels else self._tc("levels.empty")))
         message = self.config["sources"]["message"]
         if src.is_on("message", message):   # what an amount of XP represents
             self.box.add_item(ui.TextDisplay("-# " + self._tc("levels.scale") + " " + source_line(
-                "message", message, self.locale, lambda n: f"`{n}` XP")))
+                "message", message, self.locale, lambda n: f"{n} XP")))
         if levels:
             choices = [(" · ".join(filter(None, (
                 self._tc("levels.at", level=n), e["name"], f"{number(e['xp'])} XP"))), str(e["xp"]))
@@ -645,7 +645,7 @@ class LevelsConfigView(BaseView):
         self._head("multipliers")
         entries = list(enumerate(self.config["multipliers"], start=1))
         self.box.add_item(ui.TextDisplay(quote("\n".join(
-            f"`{n}.` <@&{e['role_id']}> · `x{e['multiplier']:g}`" for n, e in entries))
+            f"**{n}.** <@&{e['role_id']}> · x{e['multiplier']:g}" for n, e in entries))
             if entries else self._tc("multipliers.empty")))
         self.box.add_item(ui.ActionRow(LevelsConfigButton(
             "multiplier_add", label=self._tc("multipliers.add"), emoji=ADD,
@@ -718,7 +718,7 @@ class LevelsConfigView(BaseView):
         color = c["card_color"]
         self.box.add_item(ui.Section(
             f"**{self._tc('card.color')}**\n-# "
-            + (f"`#{color:06X}`" if color is not None else self._tc("card.color_auto")),
+            + (f"#{color:06X}" if color is not None else self._tc("card.color_auto")),
             accessory=LevelsConfigButton("card_color", label=edit, emoji=EDIT)))
         if color is not None:
             self.box.add_item(ui.ActionRow(LevelsConfigButton(

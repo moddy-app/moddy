@@ -252,7 +252,7 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
            icon: Optional[bytes] = None, title: str = "", margin: int = 0) -> bytes:
     """The card as PNG. CPU-bound: call it through ``asyncio.to_thread``.
 
-    ``stats`` go from left to right, the first one bigger and in the accent
+    ``stats`` go from left to right, all the same size, the first one in the accent
     colour; ``badge`` sits on the ring (the percentage; ``icon``, a small
     picture, takes its place when given), ``footer`` under the figures. ``accent`` ``None``: taken from the picture behind the texts.
 
@@ -279,6 +279,8 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
         image = _background(size, None if plain else picture, accent)
     cx, cy, r, width = _CENTER[0] * s, _CENTER[1] * s, _RING * s, _RING_WIDTH * s
 
+    scene = image.copy()   # what shows through the gap around the badge
+
     # Panes of light and shade: on their own layer, to stay translucent.
     veil = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(veil)
@@ -298,23 +300,26 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
     image.alpha_composite(_avatar(picture, inner * 2, name, accent), (cx - inner, cy - inner))
 
     pen = _Pen(image)
-    # The badge, at the foot of the ring.
+    # The badge, at the foot of the ring, which is cut around it.
+    cut = Image.new("L", size, 0)
     symbol = _open(icon)
     if symbol is not None:
         side = 92 * s
         symbol = ImageOps.contain(symbol, (side, side), Image.Resampling.LANCZOS)
         middle = (cx, cy + r - width // 2)
         reach = side // 2 + 8 * s
-        pen.draw.ellipse((middle[0] - reach, middle[1] - reach, middle[0] + reach,
-                          middle[1] + reach), fill=_BASE)
+        ImageDraw.Draw(cut).ellipse((middle[0] - reach, middle[1] - reach, middle[0] + reach,
+                                     middle[1] + reach), fill=255)
+        image.paste(scene, mask=cut)
         image.alpha_composite(symbol, (middle[0] - symbol.width // 2,
                                        middle[1] - symbol.height // 2))
     elif badge:
         half = max(46.0, pen.width(badge, 30) / 2 + 22)
         top = _CENTER[1] + _RING - 34
-        pen.draw.rounded_rectangle(
+        ImageDraw.Draw(cut).rounded_rectangle(
             ((_CENTER[0] - half - 6) * s, (top - 6) * s, (_CENTER[0] + half + 6) * s, (top + 58) * s),
-            32 * s, fill=_BASE)
+            32 * s, fill=255)
+        image.paste(scene, mask=cut)
         pen.draw.rounded_rectangle(
             ((_CENTER[0] - half) * s, top * s, (_CENTER[0] + half) * s, (top + 52) * s),
             26 * s, fill=accent)
@@ -334,23 +339,23 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
         pen.write(start, 142, pen.fit(handle, 32, 32, _RIGHT - start)[0], 32, _MUTED)
 
     # The figures: spread over the width, closer together when they are long.
-    def widths(sizes: List[int]) -> List[float]:
-        return [max(pen.width(stat.value, z), pen.width(stat.label, 30))
-                for stat, z in zip(stats, sizes)]
+    def widths(value_size: int) -> List[float]:
+        return [max(pen.width(stat.value, value_size), pen.width(stat.label, 30))
+                for stat in stats]
 
     room, spaces = _RIGHT - _LEFT, max(1, len(stats) - 1)
-    sizes = [96] + [60] * (len(stats) - 1)
-    while sizes[0] > 48 and sum(widths(sizes)) + 52 * spaces > room:
-        sizes = [z - 2 for z in sizes]
-    gap = max(52.0, min(116.0, (room - sum(widths(sizes))) / spaces))
+    value_size = 76
+    while value_size > 24 and sum(widths(value_size)) + 52 * spaces > room:
+        value_size -= 2
+    gap = max(52.0, min(116.0, (room - sum(widths(value_size))) / spaces))
     x: float = _LEFT
-    for index, (stat, value_size, width) in enumerate(zip(stats, sizes, widths(sizes))):
+    for index, (stat, width) in enumerate(zip(stats, widths(value_size))):
         if index:
             pen.draw.rounded_rectangle(((x - gap / 2 - 1.5) * s, 190 * s,
                                         (x - gap / 2 + 1.5) * s, 302 * s), s,
                                        fill=_mix(_BASE, _WHITE, 0.28))
         pen.write(x, 210, stat.label, 30, _MUTED)
-        pen.write(x, 302, stat.value, value_size, accent if index == 0 else stat.color)
+        pen.write(x, 296, stat.value, value_size, accent if index == 0 else stat.color)
         x += width + gap
 
     text, text_size = pen.fit(footer, 34, 26, _RIGHT - _LEFT)
