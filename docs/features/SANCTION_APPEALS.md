@@ -83,4 +83,9 @@ Openings and decisions are written on the case timeline (`comment` events with
 | `db/repositories/sanction_appeals.py` | SQL |
 | `cogs/sanction_appeals.py` | Reminder loop |
 
-Not done here: the backend (MDY-216 `[BCK]`) and dashboard (`[DSH]`) parts.
+## Backend and dashboard
+
+The backend validates the module config and serves the appeals read-only
+(`docs/SANCTION_APPEALS.md` in `website-backend`, MDY-217). The dashboard has the
+config page and the list of appeals, and shows the appeal on its case page
+(MDY-218). Neither can accept or refuse an appeal: only the bot lifts a sanction.
