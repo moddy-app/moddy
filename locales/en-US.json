@@ -3904,7 +3904,7 @@
       },
       "buttons": {
         "label": "Buttons under the message",
-        "hint": "Unselect one to keep it as a command only",
+        "hint": "Unselected actions go in the “…” menu",
         "close_hint": "Close the ticket",
         "claim_hint": "Take the ticket in charge, or release it",
         "escalate_hint": "Restrict the ticket to the responsibles",

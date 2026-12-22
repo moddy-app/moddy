@@ -3904,7 +3904,7 @@
       },
       "buttons": {
         "label": "Buttons unter der Nachricht",
-        "hint": "Abwählen, um die Aktion nur als Befehl zu lassen",
+        "hint": "Abgewählte Aktionen kommen ins „…“-Menü",
         "close_hint": "Das Ticket schließen",
         "claim_hint": "Das Ticket übernehmen oder wieder freigeben",
         "escalate_hint": "Das Ticket den Verantwortlichen vorbehalten",

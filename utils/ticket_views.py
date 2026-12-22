@@ -72,10 +72,15 @@ from modules.tickets import (
     parse_emoji,
     split_message_blocks,
 )
+from moddy.ui import (
+    OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle,
+    OverflowMenuGroup,
+)
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MESSAGE, MIC_OFF, TICKET, TICKET_CLAIM,
-    TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_PARTICIPANTS,
+    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
+    TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_CONTINUE, TICKET_ESCALATE,
+    TICKET_PARTICIPANTS,
     TICKET_REOPEN, WARNING,
     TICKET_STAFF_THREAD,
 )
@@ -99,6 +104,10 @@ _CID_CTRL = {
     BTN_CLOSE_REQUEST: "moddy:tickets:ctrl:close_request",
 }
 
+# The same actions inside the "…" menu. Distinct ids, so a click always says
+# which of the two components it came from.
+_CID_CTRL_MENU = {key: f"moddy:tickets:ctrlmenu:{key}" for key in _CID_CTRL}
+
 _CID_CLOSED_REOPEN = "moddy:tickets:closed:reopen"
 _CID_CLOSED_DELETE = "moddy:tickets:closed:delete"
 
@@ -121,6 +130,9 @@ _ENTRY_ID = r"[a-z0-9_]+"
 
 # One row per five buttons — Discord's ActionRow limit.
 _BUTTONS_PER_ROW = 5
+
+# Discord's limit for a whole Components V2 message, nested components included.
+_MAX_COMPONENTS = 40
 
 
 # =========================================================================== #
@@ -219,7 +231,7 @@ def add_message_body(container: ui.Container, body: Optional[str]) -> None:
         container.add_item(ui.TextDisplay(block))
 
 
-def _add_rows(view: ui.LayoutView, buttons: List[ui.Button]) -> None:
+def _add_rows(view: ui.LayoutView, buttons: List[ui.Item]) -> None:
     """Attach buttons to the **view**, five per row — never to the container.
 
     Buttons inside a container are drawn in its frame, which reads as part of
@@ -541,7 +553,9 @@ class TicketControlView(BaseView):
     no footer of its own, so an admin controls every word their members read.
 
     Which buttons appear is the category's decision too (``buttons``). The
-    persistent shell deliberately carries *all* of them so that whatever a
+    actions it leaves out stay one click away in the "…" menu that follows. The
+    persistent shell deliberately carries *all* of them, as buttons and as menu
+    actions, so that whatever a
     guild configured keeps working after a restart — a registered view matches
     on custom_id, and an id the shell never declared would be dead.
 
@@ -575,10 +589,20 @@ class TicketControlView(BaseView):
         configured = self.category.get('buttons')
         if configured is None:
             configured = list(DEFAULT_TICKET_BUTTONS)
-        keep = [b for b in TICKET_BUTTONS if b in configured]
-        if not self.category.get('claim_enabled', True):
-            keep = [b for b in keep if b != BTN_CLAIM]
-        return keep
+        return [b for b in self._available_actions() if b in configured]
+
+    def _available_actions(self) -> List[str]:
+        """Every action this category knows, shown as a button or not."""
+        if self.category and not self.category.get('claim_enabled', True):
+            return [b for b in TICKET_BUTTONS if b != BTN_CLAIM]
+        return list(TICKET_BUTTONS)
+
+    def _menu_actions(self) -> List[str]:
+        """The actions the category hides: they go in the "…" menu."""
+        if not self.category:
+            return list(TICKET_BUTTONS)  # the persistent shell
+        shown = self._enabled_buttons()
+        return [b for b in self._available_actions() if b not in shown]
 
     def _build_view(self):
         self.clear_items()
@@ -615,9 +639,36 @@ class TicketControlView(BaseView):
                 TICKET_CLOSE_REQUEST, discord.ButtonStyle.secondary,
                 self.on_close_request),
         }
-        _add_rows(self, [
+        items: List[ui.Item] = [
             _button(_CID_CTRL[key], *specs[key]) for key in self._enabled_buttons()
-        ])
+        ]
+        hidden = self._menu_actions()
+        # The menu and each of its actions count against Discord's 40 components
+        # (+ 2 rows). An opening message cut into many `---` blocks may leave no
+        # room: the ticket still opens, those actions stay commands.
+        used = sum(1 for _ in self.walk_children()) + len(items) + 2
+        if hidden and used + 1 + len(hidden) <= _MAX_COMPONENTS:
+            items.append(self._menu(hidden, specs))
+            if len(items) == _BUTTONS_PER_ROW + 1:
+                # The menu would sit alone on the second row: keep the last
+                # button next to it.
+                _add_rows(self, items[:-2])
+                items = items[-2:]
+        _add_rows(self, items)
+
+    @staticmethod
+    def _menu(keys: List[str], specs: Dict[str, Any]) -> OverflowMenu:
+        actions = []
+        for key in keys:
+            label, emoji, style, callback = specs[key]
+            action = OverflowMenuActionItem(
+                label=label[:80], custom_id=_CID_CTRL_MENU[key], emoji=emoji,
+                style=(OverflowMenuActionItemStyle.danger
+                       if style is discord.ButtonStyle.danger
+                       else OverflowMenuActionItemStyle.default))
+            action.callback = callback
+            actions.append(action)
+        return OverflowMenu(OverflowMenuGroup(*actions))
 
     # -- callbacks (everything re-derived from the interaction) ------------ #
     async def on_close(self, interaction: discord.Interaction):
@@ -895,7 +946,7 @@ class TicketClosureSuggestionView(BaseView):
                     DONE, discord.ButtonStyle.success, self.on_resolve),
             _button(_CID_SUGGEST_DISMISS,
                     t('modules.tickets.closure_detection.keep_open', locale=self.locale),
-                    MESSAGE, discord.ButtonStyle.secondary, self.on_dismiss),
+                    TICKET_CONTINUE, discord.ButtonStyle.secondary, self.on_dismiss),
         ])
 
     async def on_resolve(self, interaction: discord.Interaction):
@@ -1114,7 +1165,7 @@ class TicketCloseRequestView(BaseView):
                     TICKET_CLOSE, discord.ButtonStyle.danger, self.on_accept),
             _button(_CID_REQUEST_REFUSE,
                     t('modules.tickets.close_request.refuse', locale=self.locale),
-                    MESSAGE, discord.ButtonStyle.secondary, self.on_refuse),
+                    TICKET_CONTINUE, discord.ButtonStyle.secondary, self.on_refuse),
         ])
 
     async def on_accept(self, interaction: discord.Interaction):

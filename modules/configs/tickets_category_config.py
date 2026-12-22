@@ -410,7 +410,7 @@ class CategoryMessagesModal(BaseModal):
         await self.callback_func(interaction, {
             'open_message': (self.open_input.value or '').strip() or None,
             'close_message': (self.close_input.value or '').strip() or None,
-            # An empty selection is a real answer ("commands only"), so it is
+            # An empty selection is a real answer (everything in the "…" menu), so it is
             # stored as an empty list rather than falling back to the default.
             'buttons': [b for b in TICKET_BUTTONS
                         if b in (self.buttons_select.values or [])],

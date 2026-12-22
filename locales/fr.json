@@ -3903,7 +3903,7 @@
       },
       "buttons": {
         "label": "Boutons sous le message",
-        "hint": "Décochez-en un pour le garder uniquement en commande",
+        "hint": "Les actions décochées passent dans le menu « … »",
         "close_hint": "Fermer le ticket",
         "claim_hint": "Prendre le ticket en charge, ou le relâcher",
         "escalate_hint": "Réserver le ticket aux responsables",

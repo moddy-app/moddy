@@ -3904,7 +3904,7 @@
       },
       "buttons": {
         "label": "Botones bajo el mensaje",
-        "hint": "Desmarca uno para dejarlo solo como comando",
+        "hint": "Las acciones desmarcadas pasan al menú «…»",
         "close_hint": "Cerrar el ticket",
         "claim_hint": "Hacerse cargo del ticket, o liberarlo",
         "escalate_hint": "Reservar el ticket a los responsables",

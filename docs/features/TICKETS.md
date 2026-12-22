@@ -198,10 +198,10 @@ message for everyone.
 
 `buttons` is the list of controls the ticket message carries, out of `close`,
 `claim`, `escalate`, `staff_thread`, `participants` and `close_request`. An
-**empty list is a real answer** ("commands only") and is stored as such; only a
+**empty list is a real answer** (everything in the "…" menu) and is stored as such; only a
 *missing* key falls back to `DEFAULT_TICKET_BUTTONS` — which is the five above
-minus `close_request`, that one being a command (`/ticket close-request`)
-unless a server ticks it back on.
+minus `close_request`. **An action that is left out is not lost**: it moves to the
+"…" menu after the buttons (see [The ticket message](#the-ticket-message)).
 
 ### Defaults are offered, not hidden
 
@@ -488,12 +488,20 @@ configured.
 
 | Button | Style | Icon |
 |---|---|---|
-| Close | red | `TICKET_CLOSE` (a plain cross) |
+| Close | red | `TICKET_CLOSE` (a padlock) |
 | Claim | **blue**, straight after Close | `TICKET_CLAIM` |
 | Escalate | grey | `TICKET_ESCALATE` |
 | Staff thread | grey | `TICKET_STAFF_THREAD` |
 | Participants | grey | `TICKET_PARTICIPANTS` |
-| Request closure | grey, off by default | `TICKET_CLOSE_REQUEST` |
+| Request closure | grey, in the "…" menu by default | `TICKET_CLOSE_REQUEST` |
+
+**The "…" menu** (`OverflowMenu`) holds the actions the category does not show as
+buttons, with the same callbacks and checks; no hidden action, no menu. Claim is
+in neither place when `claim_enabled` is off. Its ids are
+`moddy:tickets:ctrlmenu:<action>` and the shell declares them too. Discord allows
+five buttons per row, so with five visible buttons the last one goes on a second row with the menu.
+It is left out when the opening message has so many `---` blocks that the 40
+components limit would be exceeded. A ticket already open keeps its old message.
 
 **Participants is a Modal** (`TicketParticipantsModal`), not a panel of
 selects: both pickers open **pre-filled with the current participants**, and
@@ -684,8 +692,8 @@ already allowed. Humans see exactly the same cards as before.
 ### A close request points both ways
 
 Its buttons, like those of the modmail offer, are **Close the ticket** (red,
-cross) and **Continue the conversation** (grey, message). The closure suggestion
-has **Mark as resolved** (green, check) instead of the first. The cross always
+padlock) and **Continue the conversation** (grey, `TICKET_CONTINUE`). The closure suggestion
+has **Mark as resolved** (green, check) instead of the first. The padlock always
 means "close" in a ticket: never on the other answer.
 
 `/ticket close-request` (and the optional `close_request` button) is **one

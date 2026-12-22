@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from moddy.ui import OverflowMenu
 from modules.tickets import (
     DEFAULT_SETTINGS,
     DEFAULT_MAX_OPEN_PER_USER,
@@ -910,9 +911,10 @@ class TestTicketChannelViews:
             "moddy:tickets:ctrl:escalate",
             "moddy:tickets:ctrl:staff_thread",
             "moddy:tickets:ctrl:participants",
+            "moddy:tickets:ctrlmenu:close_request",
         ]
 
-    def test_close_request_is_a_command_unless_asked_for(self):
+    def test_close_request_is_in_the_menu_unless_asked_for(self):
         """It left the default set; a server that wants it back ticks it."""
         from utils.ticket_views import build_ticket_message
 
@@ -924,20 +926,64 @@ class TestTicketChannelViews:
         assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == [
             "moddy:tickets:ctrl:close",
             "moddy:tickets:ctrl:close_request",
+            "moddy:tickets:ctrlmenu:claim",
+            "moddy:tickets:ctrlmenu:escalate",
+            "moddy:tickets:ctrlmenu:staff_thread",
+            "moddy:tickets:ctrlmenu:participants",
         ]
 
-    def test_an_empty_button_list_is_a_real_answer(self):
+    def test_the_menu_is_never_alone_on_a_second_row(self):
+        from discord import ui
+        from utils.ticket_views import build_ticket_message
+
+        view = build_ticket_message(self.ticket, self.category, "Hello", "fr")
+        rows = [i for i in view.children if isinstance(i, ui.ActionRow)]
+        assert [len(r.children) for r in rows] == [4, 2]
+
+    def test_no_menu_when_nothing_is_hidden(self):
+        from modules.tickets import TICKET_BUTTONS
+        from utils.ticket_views import build_ticket_message
+
+        category = normalize_category({
+            'name': "Support", 'buttons': list(TICKET_BUTTONS)})
+        view = build_ticket_message(self.ticket, category, "Hi", "fr")
+        assert self._ids(view) == [f"moddy:tickets:ctrl:{k}" for k in TICKET_BUTTONS]
+        assert not any(isinstance(i, OverflowMenu) for i in view.walk_children())
+
+    def test_a_menu_action_does_what_its_button_does(self):
+        from utils.ticket_views import TicketControlView
+
+        by_id = {getattr(i, 'custom_id', None): i
+                 for i in TicketControlView().walk_children()}
+        for key in ("close", "claim", "escalate", "staff_thread", "participants",
+                    "close_request"):
+            assert (by_id[f"moddy:tickets:ctrlmenu:{key}"].callback
+                    == by_id[f"moddy:tickets:ctrl:{key}"].callback)
+
+    def test_a_message_with_no_room_left_opens_without_the_menu(self):
         from utils.ticket_views import build_ticket_message
 
         category = normalize_category({'name': "Support", 'buttons': []})
-        assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == []
+        for blocks in range(1, 20):
+            view = build_ticket_message(
+                self.ticket, category, "\n---\n".join(["x"] * blocks), "fr")
+            assert view.to_components()
+        assert self._ids(view) == []
+
+    def test_an_empty_button_list_is_a_real_answer(self):
+        from modules.tickets import TICKET_BUTTONS
+        from utils.ticket_views import build_ticket_message
+
+        category = normalize_category({'name': "Support", 'buttons': []})
+        assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == [
+            f"moddy:tickets:ctrlmenu:{key}" for key in TICKET_BUTTONS]
 
     def test_the_claim_button_follows_the_category_switch(self):
         from utils.ticket_views import build_ticket_message
 
         category = normalize_category({'name': "Support", 'claim_enabled': False})
-        assert "moddy:tickets:ctrl:claim" not in self._ids(
-            build_ticket_message(self.ticket, category, "Hi", "fr"))
+        assert not any("claim" in cid for cid in self._ids(
+            build_ticket_message(self.ticket, category, "Hi", "fr")))
 
     def test_the_persistent_shell_declares_every_button(self):
         """A registered view matches on custom_id: an id the shell never
@@ -947,7 +993,8 @@ class TestTicketChannelViews:
         from utils.ticket_views import TicketControlView
 
         assert self._ids(TicketControlView()) == [
-            f"moddy:tickets:ctrl:{key}" for key in TICKET_BUTTONS]
+            f"moddy:tickets:{where}:{key}"
+            for where in ("ctrl", "ctrlmenu") for key in TICKET_BUTTONS]
 
     def test_buttons_live_outside_the_container(self):
         """The card is the container; the actions belong under it."""
