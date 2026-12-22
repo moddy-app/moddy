@@ -21,6 +21,6 @@ their state and a dropdown to open each one.
 
 ## Known issues / follow-ups
 
-- The group has no icon: `UTILITIES` in `utils/emojis.py` is empty until the
-  artwork (white + `_dark`) is uploaded.
+- The group icon (`utilities` + `utilities_dark`, Material `home_repair_service`)
+  was added afterwards, once uploaded.
 - Welcome and role modules could be grouped the same way; not done on purpose.
