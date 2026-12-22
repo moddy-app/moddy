@@ -3053,7 +3053,9 @@
           "hour": "{count}h",
           "minute": "{count}m",
           "second": "{count}s"
-        }
+        },
+        "recovered_from_vault": "Content recovered from Moddy's encrypted message history.",
+        "recovered_partial": "{recovered} of {total} messages recovered from Moddy's encrypted message history, transcript attached."
       },
       "permissions": {
         "add_reactions": "Add reactions",
@@ -4899,6 +4901,51 @@
           "title": "Request sent",
           "restart": "{app} will reconnect.",
           "reload": "{app} will re-read its modules for server {guild}."
+        }
+      },
+      "vault": {
+        "disabled": {
+          "title": "Message vault off",
+          "description": "The message vault is not configured on this deployment (`MESSAGE_VAULT_MASTER_KEY` and `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Usage:**\n`d.vault status`\n`d.vault erase guild <server id>`\n`d.vault erase user <user id>`\n`d.vault erase member <server id> <user id>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "server {guild}",
+          "user": "user {user} (every server)",
+          "member": "user {user} on server {guild}"
+        },
+        "erased": {
+          "title": "History erased",
+          "description": "The stored history of {target} is now unreadable.\nKey pairs deleted: {pairs} · Buffered messages dropped: {buffered}"
+        },
+        "blocked": {
+          "title": "Collection blocked",
+          "description": "The history of {target} was erased and nothing more will be collected."
+        },
+        "unblocked": {
+          "title": "Collection allowed again",
+          "description": "Messages of {target} will be collected again (when the server logs them)."
+        },
+        "not_blocked": {
+          "title": "Nothing to unblock",
+          "description": "{target} was not blocked."
+        },
+        "purged": {
+          "title": "Retention applied",
+          "description": "Day keys deleted: {days} · Storage channels deleted: {channels}"
+        },
+        "status": {
+          "title": "Message vault",
+          "description": "Shards: {shards} · Flush every {flush} s · scrypt 2^{log_n}",
+          "retention": "Retention",
+          "pending": "Waiting to be stored",
+          "captured": "Captured (since start)",
+          "flushed": "Stored records / packets",
+          "recovered": "Lookups found / not found",
+          "dropped": "Dropped records / failed flushes",
+          "keys": "Keys: days / servers / users / pairs",
+          "blocks": "Blocks",
+          "erasures": "Erasures (all time)"
         }
       }
     },

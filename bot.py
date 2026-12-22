@@ -474,11 +474,12 @@ class ModdyBot(ModdyFrameworkBot):
                 pubsub = self.redis.pubsub()
                 await pubsub.subscribe(
                     "moddy:bot", "moddy:subscription:updates", "moddy:blacklist:updates",
-                    "altguard:verdict", "minibots:moddy",
+                    "altguard:verdict", "minibots:moddy", "moddy:vault",
                 )
                 logger.info(
                     "Pub/Sub subscribed to moddy:bot, moddy:subscription:updates, "
-                    "moddy:blacklist:updates, altguard:verdict and minibots:moddy"
+                    "moddy:blacklist:updates, altguard:verdict, minibots:moddy "
+                    "and moddy:vault"
                 )
                 delay = 1.0
                 async for message in pubsub.listen():
@@ -493,6 +494,12 @@ class ModdyBot(ModdyFrameworkBot):
                             await self._handle_blacklist_event(data)
                         elif channel == "altguard:verdict":
                             await self._handle_altguard_verdict(data)
+                        elif channel == "moddy:vault":
+                            # Message vault erasures / cache invalidation
+                            # (docs/features/MESSAGE_VAULT.md).
+                            vault = getattr(self, "message_vault", None)
+                            if vault is not None:
+                                self.spawn(vault.handle_event(data), name="vault:event")
                         elif channel == "minibots:moddy":
                             # Discord calls inside: never block the listener.
                             if data.get("type") == "altguard_gate_opened":
