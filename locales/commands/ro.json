@@ -666,6 +666,78 @@
     "about": {
       "name": "despre",
       "description": "Despre acest bot"
+    },
+    "level": {
+      "name": "nivel",
+      "description": "Arată nivelul tău sau al altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "clasament",
+      "description": "Arată cei mai activi membri ai serverului"
+    },
+    "levels": {
+      "name": "niveluri",
+      "description": "Modifică nivelul sau XP-ul unui membru"
+    },
+    "levels add": {
+      "name": "adaugă",
+      "description": "Dă XP sau niveluri unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se dă"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "scade",
+      "description": "Ia XP sau niveluri de la un membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se ia"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
+    },
+    "levels set": {
+      "name": "setează",
+      "description": "Setează XP-ul sau nivelul exact al unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Noua valoare"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (ordonat în timp)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveluri"
     }
   }
 }

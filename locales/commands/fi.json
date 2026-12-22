@@ -666,6 +666,78 @@
     "about": {
       "name": "tietoja",
       "description": "Tietoja tästä botista"
+    },
+    "level": {
+      "name": "taso",
+      "description": "Näyttää tasosi tai toisen jäsenen tason",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "tulostaulu",
+      "description": "Näyttää palvelimen aktiivisimmat jäsenet"
+    },
+    "levels": {
+      "name": "tasot",
+      "description": "Muuta jäsenen tasoa tai XP:tä"
+    },
+    "levels add": {
+      "name": "lisää",
+      "description": "Antaa jäsenelle XP:tä tai tasoja",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon annetaan"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "poista",
+      "description": "Vie jäseneltä XP:tä tai tasoja",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon viedään"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
+    },
+    "levels set": {
+      "name": "aseta",
+      "description": "Asettaa jäsenen tarkan XP:n tai tason",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Uusi arvo"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (aikajärjestetty)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Tasot"
     }
   }
 }

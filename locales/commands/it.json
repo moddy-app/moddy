@@ -666,6 +666,78 @@
     "about": {
       "name": "info",
       "description": "Informazioni su questo bot"
+    },
+    "level": {
+      "name": "livello",
+      "description": "Mostra il tuo livello o quello di un altro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro da guardare (tu per impostazione predefinita)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "classifica",
+      "description": "Mostra i membri più attivi del server"
+    },
+    "levels": {
+      "name": "livelli",
+      "description": "Modificare il livello o gli XP di un membro"
+    },
+    "levels add": {
+      "name": "aggiungi",
+      "description": "Dà XP o livelli a un membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro da modificare"
+        },
+        "amount": {
+          "name": "quantità",
+          "description": "Quanto dare"
+        },
+        "unit": {
+          "name": "unità",
+          "description": "Punti XP (predefinito) o livelli interi"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "rimuovi",
+      "description": "Toglie XP o livelli a un membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro da modificare"
+        },
+        "amount": {
+          "name": "quantità",
+          "description": "Quanto togliere"
+        },
+        "unit": {
+          "name": "unità",
+          "description": "Punti XP (predefinito) o livelli interi"
+        }
+      }
+    },
+    "levels set": {
+      "name": "imposta",
+      "description": "Imposta gli XP o il livello esatto di un membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro da modificare"
+        },
+        "amount": {
+          "name": "quantità",
+          "description": "Il nuovo valore"
+        },
+        "unit": {
+          "name": "unità",
+          "description": "Punti XP (predefinito) o livelli interi"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (ordinato nel tempo)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Livelli"
     }
   }
 }

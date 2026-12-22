@@ -666,6 +666,78 @@
     "about": {
       "name": "about",
       "description": "इस बॉट के बारे में"
+    },
+    "level": {
+      "name": "स्तर",
+      "description": "आपका या किसी अन्य सदस्य का स्तर दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "लीडरबोर्ड",
+      "description": "सर्वर के सबसे सक्रिय सदस्य दिखाता है"
+    },
+    "levels": {
+      "name": "स्तर-प्रबंधन",
+      "description": "किसी सदस्य का स्तर या XP बदलें"
+    },
+    "levels add": {
+      "name": "जोड़ें",
+      "description": "किसी सदस्य को XP या स्तर देता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना देना है"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "घटाएं",
+      "description": "किसी सदस्य से XP या स्तर लेता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना लेना है"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
+    },
+    "levels set": {
+      "name": "सेट",
+      "description": "किसी सदस्य का सटीक XP या स्तर तय करता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "नया मान"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (समय क्रम में)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "स्तर"
     }
   }
 }

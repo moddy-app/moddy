@@ -50,6 +50,8 @@ from db.repositories.announcement_verifications import AnnouncementVerificationR
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
+from db.repositories.levels import LevelsRepository
+from db.repositories.activity import ActivityRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -205,6 +207,9 @@ class ModdyDatabase(
         # action_runs (actions/runner.py): a namespace, not a mixin. Uses
         # self.pool lazily (set by connect()).
         self.actions = ActionsRepository(self)
+        # XP per member, and what the activity rewards must remember.
+        self.levels = LevelsRepository(self)
+        self.activity = ActivityRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -890,6 +895,58 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_bump_reminders_due "
                 "ON bump_reminders (due_at) WHERE sent = FALSE")
+
+            # member_levels — XP per (server, member), see docs/features/LEVELS.md.
+            # The level is computed from the XP, never stored. `present` keeps
+            # members who left out of the leaderboard without losing their XP.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS member_levels (
+                    guild_id         BIGINT      NOT NULL,
+                    member_id        BIGINT      NOT NULL,
+                    xp               BIGINT      NOT NULL DEFAULT 0 CHECK (xp >= 0),
+                    present          BOOLEAN     NOT NULL DEFAULT TRUE,
+                    last_activity_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    decayed_at       TIMESTAMPTZ,
+                    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_member_levels_rank "
+                "ON member_levels (guild_id, xp DESC) WHERE present")
+
+            # level_card_images — the background a server chose for /level,
+            # cropped and re-encoded (~100 KB): a Discord link would expire.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS level_card_images (
+                    guild_id   BIGINT      PRIMARY KEY,
+                    image      BYTEA       NOT NULL,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+
+            # activity_claims / activity_invites — what the activity rewards
+            # must remember across restarts, see docs/features/ACTIVITY.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS activity_claims (
+                    guild_id   BIGINT      NOT NULL,
+                    module_id  TEXT        NOT NULL,
+                    source     TEXT        NOT NULL,
+                    ref        TEXT        NOT NULL,
+                    claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, module_id, source, ref)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS activity_invites (
+                    guild_id   BIGINT      NOT NULL,
+                    member_id  BIGINT      NOT NULL,
+                    inviter_id BIGINT      NOT NULL,
+                    joined_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    left_at    TIMESTAMPTZ,
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
 
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the

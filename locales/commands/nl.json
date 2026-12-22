@@ -666,6 +666,78 @@
     "about": {
       "name": "over",
       "description": "Over deze bot"
+    },
+    "level": {
+      "name": "level",
+      "description": "Toont jouw level of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranglijst",
+      "description": "Toont de actiefste leden van de server"
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Het level of de XP van een lid wijzigen"
+    },
+    "levels add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid XP of levels",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "verwijderen",
+      "description": "Neemt XP of levels van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "instellen",
+      "description": "Stelt de exacte XP of het level van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (op tijd gesorteerd)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
     }
   }
 }

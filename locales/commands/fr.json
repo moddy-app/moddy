@@ -666,6 +666,78 @@
     "about": {
       "name": "a-propos",
       "description": "En savoir plus sur ce bot"
+    },
+    "level": {
+      "name": "niveau",
+      "description": "Affiche ton niveau, ou celui d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à regarder (toi par défaut)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "classement",
+      "description": "Affiche les membres les plus actifs du serveur"
+    },
+    "levels": {
+      "name": "niveaux",
+      "description": "Modifier le niveau ou l'XP d'un membre"
+    },
+    "levels add": {
+      "name": "ajouter",
+      "description": "Donne de l'XP ou des niveaux à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien donner"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "retirer",
+      "description": "Retire de l'XP ou des niveaux à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien retirer"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
+    },
+    "levels set": {
+      "name": "définir",
+      "description": "Fixe l'XP ou le niveau exact d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "La nouvelle valeur"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (ordonné dans le temps)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveaux"
     }
   }
 }

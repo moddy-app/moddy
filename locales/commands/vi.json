@@ -666,6 +666,78 @@
     "about": {
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
+    },
+    "level": {
+      "name": "cấp-độ",
+      "description": "Hiển thị cấp độ của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên tích cực nhất máy chủ"
+    },
+    "levels": {
+      "name": "quản-lý-cấp-độ",
+      "description": "Thay đổi cấp độ hoặc XP của một thành viên"
+    },
+    "levels add": {
+      "name": "thêm",
+      "description": "Tặng XP hoặc cấp độ cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "trừ",
+      "description": "Lấy bớt XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels set": {
+      "name": "đặt",
+      "description": "Đặt chính xác XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (theo thời gian)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Cấp độ"
     }
   }
 }

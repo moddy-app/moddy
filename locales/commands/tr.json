@@ -666,6 +666,78 @@
     "about": {
       "name": "hakkında",
       "description": "Bu bot hakkında"
+    },
+    "level": {
+      "name": "seviye",
+      "description": "Senin veya başka bir üyenin seviyesini gösterir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak üye (varsayılan olarak sen)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "sıralama",
+      "description": "Sunucunun en aktif üyelerini gösterir"
+    },
+    "levels": {
+      "name": "seviyeler",
+      "description": "Bir üyenin seviyesini veya XP'sini değiştir"
+    },
+    "levels add": {
+      "name": "ekle",
+      "description": "Bir üyeye XP veya seviye verir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Ne kadar verileceği"
+        },
+        "unit": {
+          "name": "birim",
+          "description": "XP puanı (varsayılan) veya tam seviye"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "çıkar",
+      "description": "Bir üyeden XP veya seviye alır",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Ne kadar alınacağı"
+        },
+        "unit": {
+          "name": "birim",
+          "description": "XP puanı (varsayılan) veya tam seviye"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ayarla",
+      "description": "Bir üyenin tam XP'sini veya seviyesini ayarlar",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Yeni değer"
+        },
+        "unit": {
+          "name": "birim",
+          "description": "XP puanı (varsayılan) veya tam seviye"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (zamana göre sıralı)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Seviye"
     }
   }
 }

@@ -666,6 +666,78 @@
     "about": {
       "name": "про-бота",
       "description": "Про цього бота"
+    },
+    "level": {
+      "name": "рівень",
+      "description": "Показує ваш рівень або рівень іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "рейтинг",
+      "description": "Показує найактивніших учасників сервера"
+    },
+    "levels": {
+      "name": "рівні",
+      "description": "Змінити рівень або XP учасника"
+    },
+    "levels add": {
+      "name": "додати",
+      "description": "Дає учаснику XP або рівні",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки дати"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "відняти",
+      "description": "Забирає в учасника XP або рівні",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки забрати"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задати",
+      "description": "Задає точну кількість XP або рівень учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Нове значення"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (за часом)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Рівні"
     }
   }
 }

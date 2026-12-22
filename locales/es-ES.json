@@ -860,6 +860,29 @@
         "cannot_timeout_admin_title": "No se puede aislar a un administrador",
         "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor."
       }
+    },
+    "levels": {
+      "card": {
+        "level": "Nivel",
+        "rank": "Puesto",
+        "xp": "{current} / {needed} XP para el nivel {next}",
+        "max": "Nivel máximo alcanzado",
+        "total": "XP total",
+        "percent": "{value} %"
+      },
+      "board": {
+        "title": "Clasificación",
+        "empty": "Nadie ha ganado XP aquí todavía. ¡El primer mensaje cuenta!",
+        "line": "**{rank}.** {member} · nivel {level} · {xp} XP",
+        "own_rank": "Tu puesto: {rank}",
+        "page": "Página {page} de {pages}",
+        "back": "Anterior",
+        "next": "Siguiente"
+      },
+      "edit": {
+        "title": "XP modificada",
+        "body": "{member}: nivel {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
+      }
     }
   },
   "errors": {
@@ -4176,6 +4199,203 @@
         "artist_tag": "artista",
         "album_tag": "álbum"
       }
+    },
+    "levels": {
+      "name": "Niveles",
+      "description": "Recompensa a los miembros activos con XP, niveles y roles",
+      "level_up": {
+        "default": "¡Bien hecho, {user}! Has llegado al nivel **{level}**.",
+        "roles": "Rol obtenido: {roles}",
+        "default_dm": "¡Bien hecho, {user}! Has llegado al nivel **{level}** en **{server}**."
+      },
+      "fields": {
+        "rewards": "Roles de recompensa",
+        "multipliers": "Multiplicadores de XP",
+        "excluded_channel_ids": "Canales excluidos",
+        "excluded_role_ids": "Roles excluidos",
+        "max_level": "Nivel máximo",
+        "decay_after_days": "Días de inactividad antes de perder",
+        "decay_amount": "Pérdida por día",
+        "decay_floor_level": "Nivel mínimo (0 = ninguno)"
+      },
+      "errors": {
+        "invalid": "La configuración no es válida.",
+        "guild_not_found": "Moddy no encuentra este servidor.",
+        "range": "**{field}** debe ser un número entre `{min}` y `{max}`.",
+        "source_range": "{source}: **{field}** debe ser un número entre `{min}` y `{max}`.",
+        "too_many": "**{field}**: `{max}` como máximo.",
+        "duplicate": "**{field}** contiene un duplicado o un valor no válido.",
+        "announce_channel": "Elige el canal donde anunciar los niveles: falta o se ha eliminado.",
+        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para dar roles de recompensa.",
+        "manage_guild": "Moddy necesita el permiso **Gestionar servidor** para saber quién invitó a quién."
+      },
+      "config": {
+        "title": "Niveles",
+        "description": "Los miembros activos ganan XP y suben de nivel. La XP no se gasta: muestra quién da vida al servidor.",
+        "enable": "Activar",
+        "edit": "Editar",
+        "on": "Activado",
+        "off": "Desactivado",
+        "none": "Ninguno",
+        "modal": {
+          "range": "Entre {min} y {max}",
+          "zero_off": "Hasta {max}; 0 para desactivar"
+        },
+        "sources": {
+          "title": "Lo que da XP",
+          "placeholder": "Cambiar una ganancia…",
+          "off": "desactivado",
+          "between": "de {min} a {max} XP",
+          "fixed": "{amount} XP",
+          "detail": {
+            "message": "por mensaje, luego {cooldown} s de espera",
+            "voice": "por minuto",
+            "reaction": "por reacción, luego {cooldown} s de espera",
+            "invite": "por nuevo miembro que se queda {stay_days} d",
+            "boost": "por mejora, luego {renew_days} d de espera",
+            "bump": "por bump logrado",
+            "starboard": "por mensaje destacado"
+          }
+        },
+        "rewards": {
+          "title": "Roles de recompensa",
+          "description": "Moddy da un rol a los miembros que alcanzan un nivel. Un nivel ya superado da su rol en la próxima subida.",
+          "summary": "{count} nivel(es) con un rol",
+          "empty": "Ningún rol por ahora.",
+          "at": "Nivel {level}",
+          "add": "Añadir un rol",
+          "remove": "Quitar recompensas…",
+          "level": "Nivel que alcanzar",
+          "role": "Rol que dar",
+          "role_hint": "Sustituye el rol ya previsto para este nivel, si lo hay.",
+          "stack": {
+            "title": "Conservar todos los roles ganados",
+            "hint": "Si se desactiva, solo se conserva el rol del nivel más alto."
+          },
+          "drop": {
+            "title": "Quitar el rol si baja el nivel",
+            "hint": "Tras perder XP por inactividad o una corrección del staff."
+          }
+        },
+        "multipliers": {
+          "title": "Multiplicadores de XP",
+          "description": "Algunos roles ganan más XP. Si un miembro tiene varios, solo cuenta el mejor multiplicador.",
+          "summary": "{count} rol(es)",
+          "empty": "Ningún multiplicador por ahora.",
+          "add": "Añadir un multiplicador",
+          "remove": "Quitar multiplicadores…",
+          "role": "Rol",
+          "value": "Multiplicador"
+        },
+        "announce": {
+          "title": "Anuncio de niveles",
+          "description": "Lo que hace Moddy cuando alguien sube de nivel. Elige una o varias formas, o ninguna.",
+          "summary": "En {channel}",
+          "channel_placeholder": "Elige el canal de los mensajes",
+          "message": "Texto del mensaje",
+          "message_hint": "Déjalo vacío para usar el mensaje de Moddy, en el idioma del servidor.",
+          "card": {
+            "title": "Añadir la tarjeta de nivel",
+            "hint": "La misma imagen que el comando de nivel, debajo del mensaje."
+          },
+          "nothing": "Ningún anuncio",
+          "mode": {
+            "same": {
+              "label": "Mensaje en el mismo canal",
+              "short": "Mismo canal",
+              "hint": "En el canal donde el miembro ganó la XP"
+            },
+            "channel": {
+              "label": "Mensaje en un canal concreto",
+              "hint": "Siempre en el mismo sitio, que se elige abajo"
+            },
+            "dm": {
+              "label": "Mensaje privado",
+              "short": "Mensaje privado",
+              "hint": "Al miembro, si tiene abiertos los mensajes privados"
+            },
+            "reaction": {
+              "label": "Reacción a su mensaje",
+              "short": "Reacción",
+              "hint": "Discreta, y solo si la XP viene de un mensaje"
+            }
+          }
+        },
+        "placeholders": {
+          "user": "menciona al miembro",
+          "username": "su nombre",
+          "level": "el nivel alcanzado",
+          "xp": "su XP total",
+          "server": "el nombre del servidor"
+        },
+        "limits": {
+          "title": "Exclusiones y límites",
+          "description": "Dónde y para quién no cuenta la XP, y hasta dónde se puede subir.",
+          "summary_excluded": "{count} exclusión(es)",
+          "summary_max": "hasta el nivel {level}",
+          "summary_reset": "XP borrada al salir",
+          "channels": "Canales sin XP",
+          "channels_hint": "Una categoría excluye todos sus canales, y un canal todos sus hilos.",
+          "channels_placeholder": "Ningún canal excluido",
+          "roles": "Roles sin XP",
+          "roles_hint": "Un miembro con uno de estos roles no gana nada.",
+          "roles_placeholder": "Ningún rol excluido",
+          "no_max": "Sin límite",
+          "reset": {
+            "title": "Borrar la XP de quien se va",
+            "hint": "Si se desactiva, recupera su nivel si vuelve."
+          }
+        },
+        "decay": {
+          "title": "Pérdida de XP por inactividad",
+          "description": "Los miembros que dejan de escribir y de hablar en voz pierden un poco de XP cada día. Un solo mensaje basta para detenerlo.",
+          "toggle": {
+            "title": "Perder XP por inactividad",
+            "hint": "Si se desactiva, la XP nunca baja sola."
+          },
+          "rule": "Regla",
+          "summary": "{amount} al día tras {days} día(s) sin actividad",
+          "summary_floor": "(nunca por debajo del nivel {level})",
+          "unit": {
+            "label": "La pérdida se expresa en",
+            "xp": "Puntos de XP",
+            "percent": "Porcentaje de la XP del miembro (100 como máximo)"
+          }
+        },
+        "card": {
+          "title": "Tarjeta de nivel",
+          "description": "La imagen que muestra el comando de nivel, con los colores de tu servidor. Esta es la tuya, con un nivel de ejemplo.",
+          "background": {
+            "title": "Fondo",
+            "avatar": "Avatar del miembro, difuminado",
+            "color": "Color de la tarjeta",
+            "image": "Imagen del servidor"
+          },
+          "shade": {
+            "title": "Oscurecer la imagen",
+            "light": "Un poco",
+            "medium": "Moderadamente",
+            "strong": "Mucho, para una imagen recargada"
+          },
+          "parts": {
+            "title": "Información mostrada",
+            "hint": "El nombre, el nivel y el progreso siempre aparecen.",
+            "none": "Nada más",
+            "username": "Nombre de usuario",
+            "rank": "Puesto en la clasificación",
+            "total_xp": "XP total"
+          },
+          "color": "Color",
+          "color_hint": "Para el anillo y el nivel. Se aclara si es demasiado oscura.",
+          "color_auto": "Automático: el color del rol del miembro o, si no, uno de la imagen",
+          "color_reset": "Volver al color automático",
+          "image": "Imagen de fondo",
+          "image_change": "Cambiar la imagen",
+          "image_hint": "Recortada a {width} x {height}. PNG, JPEG o WebP, 8 MB como máximo.",
+          "image_too_big": "Esta imagen pesa demasiado o es demasiado grande (`{max}` MB como máximo).",
+          "image_unreadable": "Moddy no puede leer esta imagen. Prueba con un PNG o un JPEG."
+        }
+      }
     }
   },
   "languages": {
@@ -5302,7 +5522,8 @@
       "moddy_team": "Moddy Team",
       "subscription": "Suscripción Moddy",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "levels": "Niveles"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -6962,7 +7183,9 @@
       "undo_no_snapshot": "No hay una instantánea utilizable: no se puede deshacer.",
       "undo_already": "Esta acción ya se deshizo.",
       "undo_in_progress": "Alguien ya está deshaciendo esta acción.",
-      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio."
+      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio.",
+      "levels_bot": "Los bots no tienen nivel.",
+      "levels_ceiling": "El nivel {max} es el más alto posible."
     },
     "slash": {
       "done": "Hecho",
@@ -7133,6 +7356,68 @@
       "undo": {
         "description": "Deshacer una acción ya hecha."
       }
+    },
+    "levels": {
+      "show": {
+        "description": "Leer el nivel, la XP y el puesto de un miembro (el solicitante por defecto) en el módulo Niveles."
+      },
+      "leaderboard": {
+        "description": "Leer la clasificación de los miembros más activos, página a página."
+      },
+      "edit_xp": {
+        "description": "Añadir, quitar o fijar la XP o el nivel de un miembro. Los roles de recompensa se actualizan. Para miembros que gestionan el servidor.",
+        "human": "Nivel {level_before} → {level_after} ({before} → {after} XP)."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Niveles (ganancias de XP, roles de recompensa, anuncios, inactividad): su estado, sus ajustes y lo que se puede cambiar. Para miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Niveles (ganancias de XP, roles de recompensa, anuncios, inactividad), con las mismas comprobaciones que /config. Para miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Niveles. Para miembros que gestionan el servidor."
+      }
+    }
+  },
+  "activity": {
+    "sources": {
+      "message": {
+        "name": "Mensajes",
+        "description": "Una ganancia al azar entre el mínimo y el máximo por cada mensaje, y luego nada durante la espera."
+      },
+      "voice": {
+        "name": "Voz",
+        "description": "Una ganancia por minuto en un canal de voz con al menos otra persona y el micrófono abierto."
+      },
+      "reaction": {
+        "name": "Reacciones",
+        "description": "Una ganancia por reaccionar al mensaje de otra persona, una sola vez por mensaje."
+      },
+      "invite": {
+        "name": "Invitaciones",
+        "description": "Una ganancia para quien invitó a un nuevo miembro, cuando este se haya quedado el tiempo suficiente. Quien vuelve no cuenta."
+      },
+      "boost": {
+        "name": "Mejora del servidor",
+        "description": "Una ganancia cuando un miembro mejora el servidor, y luego nada durante la espera."
+      },
+      "bump": {
+        "name": "Bump",
+        "description": "Una ganancia por cada bump logrado, detectado por el módulo de recordatorio de bump."
+      },
+      "starboard": {
+        "name": "Starboard",
+        "description": "Una ganancia para el autor de un mensaje destacado por el módulo Starboard, una sola vez por mensaje."
+      }
+    },
+    "fields": {
+      "min": "Ganancia mínima",
+      "max": "Ganancia máxima",
+      "amount": "Ganancia",
+      "cooldown": "Espera entre dos ganancias (segundos)",
+      "stay_days": "Permanencia exigida (días)",
+      "account_days": "Antigüedad mínima de la cuenta (días)",
+      "renew_days": "Espera antes de otra ganancia (días)"
     }
   }
 }

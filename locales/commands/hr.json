@@ -666,6 +666,78 @@
     "about": {
       "name": "o-botu",
       "description": "O ovom botu"
+    },
+    "level": {
+      "name": "razina",
+      "description": "Prikazuje tvoju razinu ili razinu drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ljestvica",
+      "description": "Prikazuje najaktivnije članove poslužitelja"
+    },
+    "levels": {
+      "name": "razine",
+      "description": "Promjena razine ili XP-a člana"
+    },
+    "levels add": {
+      "name": "dodaj",
+      "description": "Daje članu XP ili razine",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko dati"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "oduzmi",
+      "description": "Oduzima članu XP ili razine",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko oduzeti"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
+    },
+    "levels set": {
+      "name": "postavi",
+      "description": "Postavlja točan XP ili razinu člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Nova vrijednost"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (vremenski poredano)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Razine"
     }
   }
 }

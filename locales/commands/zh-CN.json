@@ -666,6 +666,78 @@
     "about": {
       "name": "about",
       "description": "关于此机器人"
+    },
+    "level": {
+      "name": "等级",
+      "description": "查看你或其他成员的等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的成员（默认为你自己）"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "排行榜",
+      "description": "查看服务器中最活跃的成员"
+    },
+    "levels": {
+      "name": "等级管理",
+      "description": "更改成员的等级或经验值"
+    },
+    "levels add": {
+      "name": "增加",
+      "description": "给成员增加经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "增加多少"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "减少",
+      "description": "扣除成员的经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "扣除多少"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
+    },
+    "levels set": {
+      "name": "设置",
+      "description": "设置成员的确切经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "新的数值"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7（按时间排序）"
+    },
+    "xp": {
+      "name": "经验值"
+    },
+    "levels": {
+      "name": "等级"
     }
   }
 }

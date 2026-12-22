@@ -110,6 +110,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from cogs.announcement_translation import AnnouncementTranslationView
     from cogs.announcement_verification import AnnouncementVerificationView
     from utils.minibot_transfer import MinibotTransferPersistence
+    from modules.configs.levels_config import LevelsConfigView
+    from utils.levels_views import LeaderboardView
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -162,6 +164,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         BumpReminderConfigView,
         ManageBumpReminderView,
         BumpReminderPersistence,
+        # Group 10c — /config levels screens (guild permission auth) and the
+        # pages of /leaderboard: dynamic items on both.
+        LevelsConfigView,
+        LeaderboardView,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)

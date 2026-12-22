@@ -666,6 +666,78 @@
     "about": {
       "name": "about",
       "description": "About this bot"
+    },
+    "level": {
+      "name": "level",
+      "description": "Show your level, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the most active members of the server"
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Change a member's level or XP"
+    },
+    "levels add": {
+      "name": "add",
+      "description": "Give XP or levels to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "remove",
+      "description": "Take XP or levels from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "set",
+      "description": "Set the exact XP or level of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (time-ordered)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
     }
   }
 }

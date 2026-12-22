@@ -666,6 +666,78 @@
     "about": {
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
+    },
+    "level": {
+      "name": "poziom",
+      "description": "Pokazuje twój poziom lub poziom innej osoby",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do sprawdzenia (domyślnie ty)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranking",
+      "description": "Pokazuje najaktywniejsze osoby na serwerze"
+    },
+    "levels": {
+      "name": "poziomy",
+      "description": "Zmiana poziomu lub XP członka"
+    },
+    "levels add": {
+      "name": "dodaj",
+      "description": "Daje członkowi XP lub poziomy",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile dodać"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "odejmij",
+      "description": "Odbiera członkowi XP lub poziomy",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile odjąć"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ustaw",
+      "description": "Ustawia dokładne XP lub poziom członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Nowa wartość"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (uporządkowany w czasie)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Poziomy"
     }
   }
 }

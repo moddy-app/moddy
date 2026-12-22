@@ -666,6 +666,78 @@
     "about": {
       "name": "about",
       "description": "이 봇에 대해"
+    },
+    "level": {
+      "name": "레벨",
+      "description": "내 레벨이나 다른 멤버의 레벨을 보여줍니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "확인할 멤버 (기본값: 나)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "순위표",
+      "description": "서버에서 가장 활발한 멤버를 보여줍니다"
+    },
+    "levels": {
+      "name": "레벨관리",
+      "description": "멤버의 레벨이나 XP를 변경합니다"
+    },
+    "levels add": {
+      "name": "추가",
+      "description": "멤버에게 XP나 레벨을 줍니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "변경할 멤버"
+        },
+        "amount": {
+          "name": "수량",
+          "description": "줄 양"
+        },
+        "unit": {
+          "name": "단위",
+          "description": "XP 포인트(기본값) 또는 레벨"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "차감",
+      "description": "멤버의 XP나 레벨을 차감합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "변경할 멤버"
+        },
+        "amount": {
+          "name": "수량",
+          "description": "차감할 양"
+        },
+        "unit": {
+          "name": "단위",
+          "description": "XP 포인트(기본값) 또는 레벨"
+        }
+      }
+    },
+    "levels set": {
+      "name": "설정",
+      "description": "멤버의 정확한 XP나 레벨을 설정합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "변경할 멤버"
+        },
+        "amount": {
+          "name": "수량",
+          "description": "새 값"
+        },
+        "unit": {
+          "name": "단위",
+          "description": "XP 포인트(기본값) 또는 레벨"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (시간순)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "레벨"
     }
   }
 }

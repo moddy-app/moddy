@@ -295,7 +295,7 @@ from the schema.
 | Action | Risk | What it does |
 |---|---|---|
 | `<module>.get_config` | READ, `sensitivity="manage_guild"` | state, supported states, the config as the schema describes it (long texts shortened to fit the 1500-character tool result), the writable fields |
-| `<module>.configure` | MEDIUM (`auto_role`: HIGH); a shade's change is **always confirmed** by the requester (the card names the module, so a tool picked by mistake never runs) | a **partial patch** (below), saved through `save_module_config`, then the module's `after_config_change` (ticket panels re-posted) |
+| `<module>.configure` | MEDIUM (`auto_role`, `levels`: HIGH); a shade's change is **always confirmed** by the requester (the card names the module, so a tool picked by mistake never runs) | a **partial patch** (below), saved through `save_module_config`, then the module's `after_config_change` (ticket panels re-posted) |
 | `<module>.set_state` | same as `configure` | `active` / `paused` / `simulation` through `set_module_state` |
 
 - **Rights**: `member_perms=("manage_guild",)`, like `/config`; `module=None`
@@ -331,7 +331,7 @@ from the schema.
   undo (`module_config.restore`) puts `before` back (null = never configured).
 
 Modules with a schema: `welcome_channel`, `welcome_dm`, `auto_role`,
-`starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`starboard`, `levels`, `adaptive_slowmode`, `music_links`, `translate_button`,
 `ai_detector`, `tickets`. Everything else has no config action
 (`modules.status` still lists it); `tests/actions/test_module_config_actions.py`
 fails if a module without a schema ever gets a write action.

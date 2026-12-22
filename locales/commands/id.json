@@ -666,6 +666,78 @@
     "about": {
       "name": "tentang",
       "description": "Tentang bot ini"
+    },
+    "level": {
+      "name": "level",
+      "description": "Menampilkan levelmu atau level anggota lain",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin dilihat (bawaan: kamu)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "peringkat",
+      "description": "Menampilkan anggota paling aktif di server"
+    },
+    "levels": {
+      "name": "kelola-level",
+      "description": "Mengubah level atau XP anggota"
+    },
+    "levels add": {
+      "name": "tambah",
+      "description": "Memberi XP atau level kepada anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diberikan"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "kurangi",
+      "description": "Mengambil XP atau level dari anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diambil"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
+    },
+    "levels set": {
+      "name": "atur",
+      "description": "Menetapkan XP atau level anggota secara tepat",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Nilai baru"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (berurutan waktu)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Level"
     }
   }
 }

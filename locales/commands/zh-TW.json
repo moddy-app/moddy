@@ -666,6 +666,78 @@
     "about": {
       "name": "about",
       "description": "關於此機器人"
+    },
+    "level": {
+      "name": "等級",
+      "description": "查看你或其他成員的等級",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要查看的成員（預設為你自己）"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "排行榜",
+      "description": "查看伺服器中最活躍的成員"
+    },
+    "levels": {
+      "name": "等級管理",
+      "description": "變更成員的等級或經驗值"
+    },
+    "levels add": {
+      "name": "增加",
+      "description": "給成員增加經驗值或等級",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "增加多少"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "經驗值（預設）或整級"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "減少",
+      "description": "扣除成員的經驗值或等級",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "扣除多少"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "經驗值（預設）或整級"
+        }
+      }
+    },
+    "levels set": {
+      "name": "設定",
+      "description": "設定成員的確切經驗值或等級",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "新的數值"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "經驗值（預設）或整級"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7（依時間排序）"
+    },
+    "xp": {
+      "name": "經驗值"
+    },
+    "levels": {
+      "name": "等級"
     }
   }
 }

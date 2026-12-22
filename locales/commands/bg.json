@@ -666,6 +666,78 @@
     "about": {
       "name": "za-bota",
       "description": "Научи повече за този бот"
+    },
+    "level": {
+      "name": "ниво",
+      "description": "Показва твоето ниво или това на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "класация",
+      "description": "Показва най-активните членове на сървъра"
+    },
+    "levels": {
+      "name": "нива",
+      "description": "Промяна на нивото или XP на член"
+    },
+    "levels add": {
+      "name": "добави",
+      "description": "Дава XP или нива на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "отнеми",
+      "description": "Отнема XP или нива от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задай",
+      "description": "Задава точните XP или ниво на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (по време)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Нива"
     }
   }
 }

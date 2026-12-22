@@ -860,6 +860,29 @@
         "cannot_timeout_admin_title": "Can't time out an administrator",
         "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
       }
+    },
+    "levels": {
+      "card": {
+        "level": "Level",
+        "rank": "Rank",
+        "xp": "{current} / {needed} XP to level {next}",
+        "max": "Maximum level reached",
+        "total": "Total XP",
+        "percent": "{value}%"
+      },
+      "board": {
+        "title": "Leaderboard",
+        "empty": "Nobody has earned XP here yet. The first message counts!",
+        "line": "**{rank}.** {member} · level {level} · {xp} XP",
+        "own_rank": "Your place: {rank}",
+        "page": "Page {page} of {pages}",
+        "back": "Previous",
+        "next": "Next"
+      },
+      "edit": {
+        "title": "XP changed",
+        "body": "{member}: level {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
+      }
     }
   },
   "errors": {
@@ -4176,6 +4199,203 @@
         "artist_tag": "artist",
         "album_tag": "album"
       }
+    },
+    "levels": {
+      "name": "Levels",
+      "description": "Rewards active members with XP, levels and roles",
+      "level_up": {
+        "default": "Well done {user}, you reached level **{level}**!",
+        "roles": "Role earned: {roles}",
+        "default_dm": "Well done {user}, you reached level **{level}** on **{server}**!"
+      },
+      "fields": {
+        "rewards": "Reward roles",
+        "multipliers": "XP multipliers",
+        "excluded_channel_ids": "Excluded channels",
+        "excluded_role_ids": "Excluded roles",
+        "max_level": "Maximum level",
+        "decay_after_days": "Days of inactivity before the loss",
+        "decay_amount": "Loss per day",
+        "decay_floor_level": "Lowest level (0 = none)"
+      },
+      "errors": {
+        "invalid": "The configuration is invalid.",
+        "guild_not_found": "Moddy cannot find this server.",
+        "range": "**{field}** must be a number between `{min}` and `{max}`.",
+        "source_range": "{source}: **{field}** must be a number between `{min}` and `{max}`.",
+        "too_many": "**{field}**: `{max}` at most.",
+        "duplicate": "**{field}** contains a duplicate or an invalid value.",
+        "announce_channel": "Pick the channel where levels are announced: it is missing or deleted.",
+        "manage_roles": "Moddy needs the **Manage Roles** permission to give reward roles.",
+        "manage_guild": "Moddy needs the **Manage Server** permission to know who invited whom."
+      },
+      "config": {
+        "title": "Levels",
+        "description": "Active members earn XP and level up. XP is never spent: it shows who keeps the server alive.",
+        "enable": "Turn on",
+        "edit": "Edit",
+        "on": "On",
+        "off": "Off",
+        "none": "None",
+        "modal": {
+          "range": "Between {min} and {max}",
+          "zero_off": "Up to {max}; 0 to turn it off"
+        },
+        "sources": {
+          "title": "What earns XP",
+          "placeholder": "Change a gain…",
+          "off": "off",
+          "between": "{min} to {max} XP",
+          "fixed": "{amount} XP",
+          "detail": {
+            "message": "per message, then a {cooldown} s wait",
+            "voice": "per minute",
+            "reaction": "per reaction, then a {cooldown} s wait",
+            "invite": "per new member who stays {stay_days} d",
+            "boost": "per boost, then a {renew_days} d wait",
+            "bump": "per successful bump",
+            "starboard": "per featured message"
+          }
+        },
+        "rewards": {
+          "title": "Reward roles",
+          "description": "Moddy gives a role to members who reach a level. A level already passed gives its role at the next level-up.",
+          "summary": "{count} level(s) with a role",
+          "empty": "No role yet.",
+          "at": "Level {level}",
+          "add": "Add a role",
+          "remove": "Remove rewards…",
+          "level": "Level to reach",
+          "role": "Role to give",
+          "role_hint": "Replaces the role already set for this level, if any.",
+          "stack": {
+            "title": "Keep every role earned",
+            "hint": "When off, only the role of the highest level reached is kept."
+          },
+          "drop": {
+            "title": "Take the role back if the level drops",
+            "hint": "After an XP loss for inactivity or a staff correction."
+          }
+        },
+        "multipliers": {
+          "title": "XP multipliers",
+          "description": "Some roles earn more XP. If a member has several, only the best multiplier counts.",
+          "summary": "{count} role(s)",
+          "empty": "No multiplier yet.",
+          "add": "Add a multiplier",
+          "remove": "Remove multipliers…",
+          "role": "Role",
+          "value": "Multiplier"
+        },
+        "announce": {
+          "title": "Level-up announcement",
+          "description": "What Moddy does when someone levels up. Pick one or several ways, or none.",
+          "summary": "In {channel}",
+          "channel_placeholder": "Pick the channel for the messages",
+          "message": "Message text",
+          "message_hint": "Leave empty for Moddy's own message, in the server language.",
+          "card": {
+            "title": "Add the level card",
+            "hint": "The same picture as the level command, under the message."
+          },
+          "nothing": "No announcement",
+          "mode": {
+            "same": {
+              "label": "Message on the spot",
+              "short": "On the spot",
+              "hint": "In the channel where the member earned the XP"
+            },
+            "channel": {
+              "label": "Message in a specific channel",
+              "hint": "Always in the same place, picked below"
+            },
+            "dm": {
+              "label": "Private message",
+              "short": "Private message",
+              "hint": "To the member, if their private messages are open"
+            },
+            "reaction": {
+              "label": "Reaction on their message",
+              "short": "Reaction",
+              "hint": "Discreet, and only when the XP comes from a message"
+            }
+          }
+        },
+        "placeholders": {
+          "user": "mentions the member",
+          "username": "their name",
+          "level": "the level reached",
+          "xp": "their total XP",
+          "server": "the server name"
+        },
+        "limits": {
+          "title": "Exclusions and limits",
+          "description": "Where and for whom XP does not count, and how high members can go.",
+          "summary_excluded": "{count} exclusion(s)",
+          "summary_max": "up to level {level}",
+          "summary_reset": "XP erased on leave",
+          "channels": "Channels without XP",
+          "channels_hint": "A category excludes all its channels, a channel all its threads.",
+          "channels_placeholder": "No excluded channel",
+          "roles": "Roles without XP",
+          "roles_hint": "A member with one of these roles earns nothing.",
+          "roles_placeholder": "No excluded role",
+          "no_max": "No limit",
+          "reset": {
+            "title": "Erase the XP of a member who leaves",
+            "hint": "When off, they get their level back if they return."
+          }
+        },
+        "decay": {
+          "title": "XP loss for inactivity",
+          "description": "Members who stop writing and stop talking in voice lose a little XP every day. A single message stops it.",
+          "toggle": {
+            "title": "Lose XP when inactive",
+            "hint": "When off, XP never goes down on its own."
+          },
+          "rule": "Rule",
+          "summary": "{amount} per day after {days} day(s) without activity",
+          "summary_floor": "(never under level {level})",
+          "unit": {
+            "label": "The loss is a number of",
+            "xp": "XP points",
+            "percent": "Percent of the member's XP (100 at most)"
+          }
+        },
+        "card": {
+          "title": "Level card",
+          "description": "The picture shown by the level command, in your server's colours. Here is yours, with a sample level.",
+          "background": {
+            "title": "Background",
+            "avatar": "The member's avatar, blurred",
+            "color": "The card's colour",
+            "image": "The server's picture"
+          },
+          "shade": {
+            "title": "Darken the picture",
+            "light": "A little",
+            "medium": "Moderately",
+            "strong": "A lot, for a busy picture"
+          },
+          "parts": {
+            "title": "Information shown",
+            "hint": "The name, the level and the progress are always there.",
+            "none": "Nothing else",
+            "username": "Username",
+            "rank": "Rank on the leaderboard",
+            "total_xp": "Total XP"
+          },
+          "color": "Colour",
+          "color_hint": "For the ring and the level. Lightened if it is too dark.",
+          "color_auto": "Automatic: the member's role colour, else one from the picture",
+          "color_reset": "Back to the automatic colour",
+          "image": "Background picture",
+          "image_change": "Change the picture",
+          "image_hint": "Cropped to {width} x {height}. PNG, JPEG or WebP, 8 MB at most.",
+          "image_too_big": "This picture is too heavy or too large (`{max}` MB at most).",
+          "image_unreadable": "Moddy cannot read this picture. Try a PNG or a JPEG."
+        }
+      }
     }
   },
   "languages": {
@@ -5302,7 +5522,8 @@
       "moddy_team": "Moddy Team",
       "subscription": "Moddy Subscription",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "levels": "Levels"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -7048,7 +7269,9 @@
       "undo_no_snapshot": "No usable snapshot for this action: it cannot be undone.",
       "undo_already": "This action was already undone.",
       "undo_in_progress": "Someone is already undoing this action.",
-      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change.",
+      "levels_bot": "Bots have no level.",
+      "levels_ceiling": "Level {max} is the highest possible."
     },
     "slash": {
       "done": "Done",
@@ -7219,6 +7442,68 @@
       "undo": {
         "description": "Undo a finished action from its snapshot."
       }
+    },
+    "levels": {
+      "show": {
+        "description": "Read a member's level, XP and rank (the requester's by default) in the Levels module."
+      },
+      "leaderboard": {
+        "description": "Read the leaderboard of the most active members, page by page."
+      },
+      "edit_xp": {
+        "description": "Add, remove or set a member's XP or level. Reward roles follow. For members with Manage Server.",
+        "human": "Level {level_before} → {level_after} ({before} → {after} XP)."
+      },
+      "get_config": {
+        "description": "Read the Levels module's settings on this server (XP gains, reward roles, level-up messages, inactivity): its state, its current config and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Levels module's settings (XP gains, reward roles, level-up messages, inactivity). Send only the fields to change; lists (rewards, multipliers, exclusions) are replaced whole, so read get_config first. The module checks the new config exactly like /config. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Levels module or resume it (active). For members with Manage Server."
+      }
+    }
+  },
+  "activity": {
+    "sources": {
+      "message": {
+        "name": "Messages",
+        "description": "A random gain between the minimum and the maximum for each message, then nothing during the wait."
+      },
+      "voice": {
+        "name": "Voice",
+        "description": "A gain per minute spent in voice with at least one other person, unmuted."
+      },
+      "reaction": {
+        "name": "Reactions",
+        "description": "A gain for reacting to someone else's message, once per message."
+      },
+      "invite": {
+        "name": "Invitations",
+        "description": "A gain for whoever invited a new member, once that member has stayed long enough. Someone coming back does not count."
+      },
+      "boost": {
+        "name": "Server boost",
+        "description": "A gain when a member boosts the server, then nothing during the wait."
+      },
+      "bump": {
+        "name": "Bump",
+        "description": "A gain for each successful bump, detected by the Bump Reminder module."
+      },
+      "starboard": {
+        "name": "Starboard",
+        "description": "A gain for the author of a message featured by the Starboard module, once per message."
+      }
+    },
+    "fields": {
+      "min": "Minimum gain",
+      "max": "Maximum gain",
+      "amount": "Gain",
+      "cooldown": "Wait between two gains (seconds)",
+      "stay_days": "Time the member must stay (days)",
+      "account_days": "Minimum age of the account (days)",
+      "renew_days": "Wait before a new gain (days)"
     }
   }
 }

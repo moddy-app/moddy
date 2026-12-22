@@ -666,6 +666,78 @@
     "about": {
       "name": "om",
       "description": "Om den här boten"
+    },
+    "level": {
+      "name": "nivå",
+      "description": "Visar din nivå eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "topplista",
+      "description": "Visar serverns mest aktiva medlemmar"
+    },
+    "levels": {
+      "name": "nivåer",
+      "description": "Ändra en medlems nivå eller XP"
+    },
+    "levels add": {
+      "name": "lägg-till",
+      "description": "Ger en medlem XP eller nivåer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som ges"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "ta-bort",
+      "description": "Tar XP eller nivåer från en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som tas"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ange",
+      "description": "Anger en medlems exakta XP eller nivå",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Det nya värdet"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (tidsordnad)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Nivåer"
     }
   }
 }

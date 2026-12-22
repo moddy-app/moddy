@@ -666,6 +666,78 @@
     "about": {
       "name": "névjegy",
       "description": "A botról"
+    },
+    "level": {
+      "name": "szint",
+      "description": "Megmutatja a te vagy egy másik tag szintjét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megtekintendő tag (alapból te)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranglista",
+      "description": "Megmutatja a szerver legaktívabb tagjait"
+    },
+    "levels": {
+      "name": "szintek",
+      "description": "Egy tag szintjének vagy XP-jének módosítása"
+    },
+    "levels add": {
+      "name": "hozzáadás",
+      "description": "XP-t vagy szinteket ad egy tagnak",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit adjon"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "elvétel",
+      "description": "XP-t vagy szinteket vesz el egy tagtól",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit vegyen el"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
+    },
+    "levels set": {
+      "name": "beállítás",
+      "description": "Beállítja egy tag pontos XP-jét vagy szintjét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Az új érték"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (időrendi)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Szintek"
     }
   }
 }

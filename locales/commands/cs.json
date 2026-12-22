@@ -666,6 +666,78 @@
     "about": {
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
+    },
+    "level": {
+      "name": "úroveň",
+      "description": "Zobrazí tvou úroveň nebo úroveň jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazí nejaktivnější členy serveru"
+    },
+    "levels": {
+      "name": "úrovně",
+      "description": "Změna úrovně nebo XP člena"
+    },
+    "levels add": {
+      "name": "přidat",
+      "description": "Dá členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels set": {
+      "name": "nastavit",
+      "description": "Nastaví přesné XP nebo úroveň člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (řazené v čase)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Úrovně"
     }
   }
 }

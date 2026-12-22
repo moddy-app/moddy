@@ -666,6 +666,78 @@
     "about": {
       "name": "info",
       "description": "Mehr über diesen Bot erfahren"
+    },
+    "level": {
+      "name": "level",
+      "description": "Zeigt dein Level oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die aktivsten Mitglieder des Servers"
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Level oder XP eines Mitglieds ändern"
+    },
+    "levels add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied XP oder Level",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied XP oder Level ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels set": {
+      "name": "festlegen",
+      "description": "Legt die genauen XP oder das Level eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (zeitlich geordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Level"
     }
   }
 }

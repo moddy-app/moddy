@@ -666,6 +666,78 @@
     "about": {
       "name": "о-боте",
       "description": "Об этом боте"
+    },
+    "level": {
+      "name": "уровень",
+      "description": "Показывает ваш уровень или уровень другого участника",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для просмотра (по умолчанию вы)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "рейтинг",
+      "description": "Показывает самых активных участников сервера"
+    },
+    "levels": {
+      "name": "уровни",
+      "description": "Изменить уровень или XP участника"
+    },
+    "levels add": {
+      "name": "добавить",
+      "description": "Даёт участнику XP или уровни",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для изменения"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Сколько дать"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "Очки XP (по умолчанию) или целые уровни"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "отнять",
+      "description": "Забирает у участника XP или уровни",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для изменения"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Сколько забрать"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "Очки XP (по умолчанию) или целые уровни"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задать",
+      "description": "Задаёт точное число XP или уровень участника",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для изменения"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новое значение"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "Очки XP (по умолчанию) или целые уровни"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (по времени)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Уровни"
     }
   }
 }

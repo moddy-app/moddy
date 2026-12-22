@@ -666,6 +666,78 @@
     "about": {
       "name": "om",
       "description": "Om denne boten"
+    },
+    "level": {
+      "name": "nivå",
+      "description": "Viser nivået ditt eller et annet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (deg som standard)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "toppliste",
+      "description": "Viser de mest aktive medlemmene på serveren"
+    },
+    "levels": {
+      "name": "nivåer",
+      "description": "Endre nivået eller XP-en til et medlem"
+    },
+    "levels add": {
+      "name": "legg-til",
+      "description": "Gir et medlem XP eller nivåer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som gis"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "fjern",
+      "description": "Tar XP eller nivåer fra et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som tas"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
+    },
+    "levels set": {
+      "name": "angi",
+      "description": "Angir nøyaktig XP eller nivå for et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Den nye verdien"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Nivåer"
     }
   }
 }

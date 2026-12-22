@@ -666,6 +666,78 @@
     "about": {
       "name": "sobre",
       "description": "Sobre este bot"
+    },
+    "level": {
+      "name": "nível",
+      "description": "Mostra seu nível ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "classificação",
+      "description": "Mostra os membros mais ativos do servidor"
+    },
+    "levels": {
+      "name": "níveis",
+      "description": "Alterar o nível ou o XP de um membro"
+    },
+    "levels add": {
+      "name": "adicionar",
+      "description": "Dá XP ou níveis a um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto dar"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "remover",
+      "description": "Tira XP ou níveis de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto tirar"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
+    },
+    "levels set": {
+      "name": "definir",
+      "description": "Define o XP ou o nível exato de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "O novo valor"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (ordenado no tempo)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Níveis"
     }
   }
 }

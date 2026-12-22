@@ -155,6 +155,10 @@ def _dynamic_item_cases():
     )
     from utils.staff_flex import FlexSendButton
     from staff.commands.team.team_role import FinishWindowButton
+    from modules.configs.levels_config import (
+        LevelsConfigButton, LevelsConfigChannels, LevelsConfigRoles, LevelsConfigSelect,
+    )
+    from utils.levels_views import LeaderboardPageButton
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -227,6 +231,11 @@ def _dynamic_item_cases():
         # Utility tools + music links / translate button: each theme lists
         # its own cases (utils/tool_views_registry.py).
         *tool_dynamic_item_cases(),
+        (LevelsConfigButton, ("announce_card",)),
+        (LevelsConfigSelect, ("mode",)),
+        (LevelsConfigChannels, ("announce",)),
+        (LevelsConfigRoles, ()),
+        (LeaderboardPageButton, ("next", _SNOWFLAKE, 2)),
     ]
 
 

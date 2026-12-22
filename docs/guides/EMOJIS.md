@@ -410,3 +410,10 @@ category, a log says what happened.
 <:messages_icon:1540896709863936160>  `messages_icon`
 <:Servers_icon:1540896711378075668>  `Servers_icon`
 <:labs:1560741865915949107>  `labs` — Simulation state (`LABS`; light-theme twin `labs_dark` 1560741864154333225)
+
+## Level-up reactions
+
+`level_up`, `level_up_star`, `level_up_rocket`, `level_up_crown`: colourful on
+purpose, used only as reactions, no `_dark` twin (their white outline reads on both
+themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
+them itself. See [LEVELS.md](../features/LEVELS.md).

@@ -666,6 +666,78 @@
     "about": {
       "name": "σχετικά",
       "description": "Σχετικά με αυτό το bot"
+    },
+    "level": {
+      "name": "επίπεδο",
+      "description": "Δείχνει το επίπεδό σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείχνει τα πιο ενεργά μέλη του διακομιστή"
+    },
+    "levels": {
+      "name": "επίπεδα",
+      "description": "Αλλαγή επιπέδου ή XP ενός μέλους"
+    },
+    "levels add": {
+      "name": "προσθήκη",
+      "description": "Δίνει XP ή επίπεδα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί XP ή επίπεδα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ορισμός",
+      "description": "Ορίζει τα ακριβή XP ή το επίπεδο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +755,12 @@
     },
     "v7": {
       "name": "v7 (χρονικά ταξινομημένο)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Επίπεδα"
     }
   }
 }
