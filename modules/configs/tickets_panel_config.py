@@ -69,7 +69,7 @@ _BUTTON_ACTIONS = "back|edit|addcat|repost|toggle|delete|delconfirm"
 _SELECT_ACTIONS = "style|category"
 # The "..." menu of the panel screen carries the occasional actions; each one
 # runs the matching TicketPanelButton handler (same auth, same logic).
-_MENU_ACTIONS = "repost|toggle|delete"
+_MENU_ACTIONS = "edit|repost|toggle|delete"
 
 
 def _guarded(callback):
@@ -207,7 +207,8 @@ class TicketPanelMenuAction(
     ui.DynamicItem[OverflowMenuActionItem],
     template=rf"moddy:tickets:pnlmenu:(?P<action>{_MENU_ACTIONS}):(?P<panel_id>{_ENTRY_ID})",
 ):
-    """An action of the panel editor's "..." menu (repost, pause / resume, delete).
+    """An action of the panel editor's "..." menu (repost, pause / resume, delete, and
+    the modmail's contact message).
 
     Auth: Manage Server, re-checked by the shared handler on every click. The
     panel comes from the custom_id, everything else from the interaction.
@@ -346,7 +347,8 @@ class TicketPanelConfigView(BaseView):
     """One panel: its message, its rendering, its categories.
 
     Also the modmail, which is panel-shaped: it has no style (a DM always shows
-    a list), cannot be deleted, and its message is optional.
+    a list), cannot be deleted, and its message is optional, so it stays out of
+    the way: one form behind the "..." menu, one line once it is posted.
 
     Not registered — see the module docstring. Auth: Manage Server, re-checked
     inside every dynamic item's callback.
@@ -390,11 +392,17 @@ class TicketPanelConfigView(BaseView):
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
+        if self.modmail:
+            self._build_categories(container)
+            self._build_contact_line(container)
+            self.add_item(container)
+            self._build_buttons()
+            return
+
         # 1. Channel.
         container.add_item(ui.TextDisplay(
-            f"**{t(f'{texts}.channel_title', locale=self.locale)}**"
-            f"{'' if self.modmail else REQUIRED_FIELDS}\n"
-            f"-# {t(f'{texts}.channel_hint', locale=self.locale)}"))
+            f"**{t('modules.tickets.panel.channel_title', locale=self.locale)}**{REQUIRED_FIELDS}\n"
+            f"-# {t('modules.tickets.panel.channel_hint', locale=self.locale)}"))
         channel = self.bot.get_channel(self.panel['channel_id']) \
             if self.bot and self.panel.get('channel_id') else None
         channel_row = ui.ActionRow()
@@ -407,8 +415,7 @@ class TicketPanelConfigView(BaseView):
         container.add_item(channel_row)
 
         # 2. Rendering style.
-        if not self.modmail:
-            self._build_style(container)
+        self._build_style(container)
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -417,6 +424,17 @@ class TicketPanelConfigView(BaseView):
 
         self.add_item(container)
         self._build_buttons()
+
+    def _build_contact_line(self, container: ui.Container):
+        """Where the contact message is, only when there is one."""
+        if not self.panel.get('channel_id'):
+            return
+        line = t('modules.tickets.modmail.config.contact_line', locale=self.locale,
+                 channel=f"<#{self.panel['channel_id']}>")
+        if self.panel.get('enabled') and not self.panel.get('message_id'):
+            line += (f"\n-# {WARNING} "
+                     f"{t('modules.tickets.config.not_posted', locale=self.locale)}")
+        container.add_item(ui.TextDisplay(f"-# {line}"))
 
     def _build_style(self, container: ui.Container):
         container.add_item(ui.TextDisplay(
@@ -532,10 +550,11 @@ class TicketPanelConfigView(BaseView):
             'back', panel_id,
             label=t('modules.config.buttons.back', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
-        row.add_item(TicketPanelButton(
-            'edit', panel_id,
-            label=t('modules.tickets.panel.edit', locale=self.locale),
-            style=discord.ButtonStyle.primary, emoji=EDIT))
+        if not self.modmail:
+            row.add_item(TicketPanelButton(
+                'edit', panel_id,
+                label=t('modules.tickets.panel.edit', locale=self.locale),
+                style=discord.ButtonStyle.primary, emoji=EDIT))
         row.add_item(TicketPanelButton(
             'addcat', panel_id,
             label=t('modules.tickets.panel.add_category', locale=self.locale),
@@ -544,26 +563,31 @@ class TicketPanelConfigView(BaseView):
 
         # Off is where every modmail starts: switching it on is not an occasional
         # action, so it gets a button.
-        if self.modmail and not enabled:
+        off = self.modmail and not enabled
+        if off:
             row.add_item(TicketPanelButton(
                 'toggle', panel_id,
                 label=t('modules.tickets.modmail.config.enable', locale=self.locale),
                 style=discord.ButtonStyle.success, emoji=PLAY))
-            self.add_item(row)
-            return
 
         # Occasional actions live in the "..." menu, next to the primary ones.
-        actions = [
-            TicketPanelMenuAction(
+        actions = []
+        if self.modmail:
+            actions.append(TicketPanelMenuAction(
+                'edit', panel_id,
+                label=t('modules.tickets.modmail.config.modal_title', locale=self.locale),
+                emoji=EDIT))
+        if not self.modmail or (enabled and self.panel.get('channel_id')):
+            actions.append(TicketPanelMenuAction(
                 'repost', panel_id,
                 label=t('modules.tickets.panel.repost', locale=self.locale),
-                emoji=SYNC, disabled=not (enabled and self.panel.get('channel_id'))),
-            TicketPanelMenuAction(
+                emoji=SYNC, disabled=not (enabled and self.panel.get('channel_id'))))
+        if not off:
+            actions.append(TicketPanelMenuAction(
                 'toggle', panel_id,
                 label=t('modules.tickets.panel.pause' if enabled
                         else 'modules.tickets.panel.resume', locale=self.locale),
-                emoji=PAUSE if enabled else PLAY),
-        ]
+                emoji=PAUSE if enabled else PLAY))
         if not self.modmail:
             actions.append(TicketPanelMenuAction(
                 'delete', panel_id,

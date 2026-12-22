@@ -51,6 +51,7 @@ from modules.tickets import (
     MAX_PANEL_NAME,
     MAX_PANEL_TITLE,
     MODULE_ID,
+    PANEL_CHANNEL_TYPES,
     default_panel_description,
     default_panel_title,
     find_panel,
@@ -193,8 +194,8 @@ def premium_hint(locale: str, limits: Dict[str, Any]) -> Optional[str]:
 class PanelAppearanceModal(BaseModal):
     """Name, wording, colour and rendering of a panel — the whole message.
 
-    The modmail's message has a single button and no name to choose: it shows
-    neither the name nor the dropdown placeholder.
+    The modmail's contact message is optional and has a single button: no name,
+    no dropdown placeholder, but its channel, which its screen does not show.
     """
 
     def __init__(self, locale: str, panel: Optional[Dict[str, Any]], callback_func):
@@ -214,7 +215,18 @@ class PanelAppearanceModal(BaseModal):
             style=discord.TextStyle.short, required=True,
             max_length=MAX_PANEL_NAME, default=panel.get('name'),
         )
-        if not self.modmail:
+        self.channel_select = ui.ChannelSelect(
+            channel_types=PANEL_CHANNEL_TYPES, min_values=0, max_values=1, required=False)
+        if self.modmail:
+            if panel.get('channel_id'):
+                self.channel_select.default_values = [discord.Object(id=panel['channel_id'])]
+            self.add_item(ui.Label(
+                text=t('modules.tickets.modmail.config.channel_title', locale=locale)[:45],
+                description=t('modules.tickets.modmail.config.channel_hint',
+                              locale=locale)[:100],
+                component=self.channel_select,
+            ))
+        else:
             self.add_item(ui.Label(
                 text=t('modules.tickets.panel.name_label', locale=locale)[:45],
                 description=t('modules.tickets.panel.name_hint', locale=locale)[:100],
@@ -281,7 +293,10 @@ class PanelAppearanceModal(BaseModal):
             'accent_color': (self.color_input.value.value
                              if self.color_input.value is not None else None),
         }
-        if not self.modmail:
+        if self.modmail:
+            chosen = self.channel_select.values
+            fields['channel_id'] = chosen[0].id if chosen else None
+        else:
             fields['name'] = (self.name_input.value or '').strip()
             fields['placeholder'] = (self.placeholder_input.value or '').strip() or None
         await self.callback_func(interaction, fields)

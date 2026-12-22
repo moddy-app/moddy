@@ -647,10 +647,13 @@ class TestConfig:
         ids = {i.custom_id for i in TicketPanelConfigView(
             bot, GUILD, "en-US", modmail, limits).walk_children()
             if getattr(i, 'custom_id', None)}
-        assert not any(":style:" in i or ":delete:" in i for i in ids)
+        assert not any(":style:" in i or ":delete:" in i or "pnlchan" in i for i in ids)
+        # The contact message is one entry of the "..." menu, on or off.
+        assert f"moddy:tickets:pnlmenu:edit:{MODMAIL_PANEL_ID}" in ids
+        assert f"moddy:tickets:pnlbtn:edit:{MODMAIL_PANEL_ID}" not in ids
         assert (f"moddy:tickets:pnlbtn:toggle:{MODMAIL_PANEL_ID}" in ids) is not enabled
         TicketCategoryConfigView(bot, GUILD, "en-US", modmail, modmail['categories'][0])
-        assert len(PanelAppearanceModal("en-US", modmail, None).children) == 3
+        assert len(PanelAppearanceModal("en-US", modmail, None).children) == 4
         category = modmail['categories'][0]
         assert len(CategoryOptionsModal("en-US", category, None, modmail=True).children) \
             == len(CategoryOptionsModal("en-US", category, None).children) - 1

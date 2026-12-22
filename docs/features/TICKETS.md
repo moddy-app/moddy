@@ -732,7 +732,8 @@ and keeping both sides in step.
 ```
 
 It is not counted in the panel quota; its categories follow the per-panel limit.
-`max_open_per_user` is ignored (see below). `/config` → Tickets always lists it.
+`max_open_per_user` is ignored (see below). `/config` → Tickets always lists it. The contact message (channel,
+wording, colour) is one form behind the screen's "…" menu.
 
 ### Opening
 
