@@ -185,6 +185,26 @@ mémoire résidente. Si elle venait à manquer, `utils/compression.py` retombe s
 `zlib` de la bibliothèque standard et enregistre le codec utilisé ligne par
 ligne — les deux coexistent sans migration, donc son absence ne casse rien.
 
+### Coffre de messages (contenu des logs hors de la RAM)
+
+Le coffre ([MESSAGE_VAULT.md](../features/MESSAGE_VAULT.md)) garde le contenu
+des messages des serveurs qui journalisent les suppressions/modifications,
+**chiffré, dans un serveur Discord privé**, au lieu d'agrandir le cache mémoire
+de discord.py (`max_messages=1000`). Désactivé tant que les deux premières
+variables manquent.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `MESSAGE_VAULT_MASTER_KEY` | — | 32 octets en base64 ou hex (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Chiffre toutes les clés stockées. **La perdre = perdre tout l'historique.** |
+| `MESSAGE_VAULT_GUILD_ID` | — | Serveur privé de stockage. Moddy y a besoin de *Gérer les salons* et *Gérer les webhooks*. |
+| `MESSAGE_VAULT_RETENTION_DAYS` | `30` | Durée pendant laquelle un message reste récupérable. |
+| `MESSAGE_VAULT_SHARDS` | `1` | Salons de stockage par jour. |
+| `MESSAGE_VAULT_FLUSH_SECONDS` | `5` | Intervalle d'envoi des paquets. |
+| `MESSAGE_VAULT_SCRYPT_LOG_N` | `10` | Coût scrypt (≈ 1,5 ms et 1 Mo par message). |
+
+Coût : RAM quasi nulle (quelques secondes de messages en tampon, ≤ 24 Mo de
+paquets en cache), ~1,5 ms de CPU par message capturé réparti sur 4 threads.
+
 ## Service des mini-bots
 
 Un **second service Railway**, depuis le même dépôt, fait tourner tous les

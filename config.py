@@ -335,6 +335,38 @@ STAFF_DIR: Path = ROOT_DIR / "staff"
 LOG_FILE: Path = ROOT_DIR / "moddy.log"
 
 # =============================================================================
+# MESSAGE VAULT (encrypted message history for the server logs)
+# =============================================================================
+# docs/features/MESSAGE_VAULT.md. The vault stays OFF unless both the master
+# key and the storage server are set: the logs then behave as before (a
+# deleted message Discord no longer had in cache is logged without content).
+
+
+def _env_int(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        value = default
+    return max(low, min(high, value))
+
+
+# 32 random bytes, base64 or hex (`python -c "import secrets;print(secrets.token_urlsafe(32))"`).
+# Wraps every stored key. Losing it makes the whole history unreadable;
+# rotating it needs a re-wrap of the key tables (see the doc).
+MESSAGE_VAULT_MASTER_KEY: str = os.environ.get("MESSAGE_VAULT_MASTER_KEY", "")
+# The private server Moddy alone can read, where the encrypted packets are posted.
+MESSAGE_VAULT_GUILD_ID: int = _env_int("MESSAGE_VAULT_GUILD_ID", 0, 0, 2 ** 63 - 1)
+# How long a message stays recoverable (one day key + one channel per day).
+MESSAGE_VAULT_RETENTION_DAYS: int = _env_int("MESSAGE_VAULT_RETENTION_DAYS", 30, 1, 400)
+# Storage channels per day (one webhook each): raise only if one webhook
+# cannot keep up. retention x shards must stay well under Discord's 500 channels.
+MESSAGE_VAULT_SHARDS: int = _env_int("MESSAGE_VAULT_SHARDS", 1, 1, 8)
+# How often the buffered messages are encrypted and posted.
+MESSAGE_VAULT_FLUSH_SECONDS: int = _env_int("MESSAGE_VAULT_FLUSH_SECONDS", 5, 2, 60)
+# scrypt cost on the message id (2**N x 128 x 8 bytes of memory per call).
+MESSAGE_VAULT_SCRYPT_LOG_N: int = _env_int("MESSAGE_VAULT_SCRYPT_LOG_N", 10, 8, 16)
+
+# =============================================================================
 # COULEURS DU BOT
 # =============================================================================
 

@@ -67,6 +67,7 @@ moddy/
 │   ├── music_links.py         #   /music (Spotify → Deezer / Apple Music / YouTube Music)
 │   ├── webhook.py             #   Webhook management
 │   ├── logs.py                #   Advanced server logs — Discord wiring only
+│   ├── message_vault.py       #   Message vault: capture (messages + edits) for logged servers, erase on guild remove
 │   ├── social_notifications.py #  Social notifications dispatch + feeds service wiring
 │   ├── altguard.py            #   AltGuard verdicts, membership events, /altguard verify|unverify
 │   ├── automod_profiles.py    #   Automod member profiles: periodic hold sweep (renew / lift timeouts)
@@ -161,6 +162,9 @@ moddy/
 │                              #   invites, assets, scheduled_events, stage, polls,
 │                              #   integrations, automod, moderation
 │
+├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
+│                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
+│
 ├── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │   ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │   ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -247,7 +251,8 @@ moddy/
 │   │   ├── registry.py        #     Discovery + dynamic /dev,/team… group build
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
-│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot)
+│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
+│   │                          #   /dev vault — message vault status / erase / block / purge)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
@@ -293,6 +298,7 @@ moddy/
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
 │       ├── app_guilds.py      #   Which app (Moddy / mini-bot) is in which guild + module ownership CAS
 │       ├── actions.py         #   action_runs: every action run, refusals included — bot.db.actions
+│       ├── message_vault.py   #   Message vault keys (wrapped), blocks, storage channels, erasure audit — bot.db.vault
 │       ├── stats.py           #   Statistics: counters, snapshots, guild lifecycle,
 │       │                      #   acquisition (guild_installs), partitions
 │       └── _utils.py
@@ -422,6 +428,8 @@ moddy/
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
 │   ├── bump_prospect_service.py # Bump prospects: scan queue, one team card per server, follow-up
+│   ├── message_vault_service.py # Message vault (bot.message_vault): buffer → encrypted packets via webhook in a
+│   │                          #   private server, lookup by message id, crypto-shredding erasure, retention
 │   ├── module_transfer.py     #   Mini-bot → Moddy handoff (lock, release, ownership CAS, adopt, logs)
 │   ├── bump_suggestion_service.py # DMs a one-pick Bump Reminder activation when a directory joins
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
@@ -487,6 +495,7 @@ moddy/
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
     ├── test_logs_i18n.py      #   Server logs: i18n completeness on the 5 locales
+    ├── test_message_vault.py  #   Message vault: crypto, packets, capture/flush/recover, erasures, blocks, retention
     ├── test_automod_ai_panel.py #  Automod /config panel: presets, state migration, drafts + Save, screens, persistence, i18n
     ├── test_stats.py          #   Statistics: registry guards, aggregation, flush, rollup
     ├── test_heartbeat.py      #   Health Monitor heartbeat: payload, lifecycle, status decisions
@@ -841,6 +850,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
+| [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |

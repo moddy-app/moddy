@@ -89,6 +89,7 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `moddy:staff` | Bot → Backend | A staff rank changed: `staff_ranked` / `staff_unranked` / `staff_updated` (`services/staff_events.py`). Feeds Discord **linked roles** — the backend re-reads `staff_permissions` and republishes the `team` boolean, so the message must go out **after** the write. It carries an id, never a state: `roles` is context for the backend logs, and a forged message can only trigger a republication that recomputes the truth. Fire-and-forget; a lost one is caught by the backend's 6 h resync — see [LINKED_ROLES.md](../features/LINKED_ROLES.md) |
 | `altguard:verdict` | AltGuard service → Bot | One verdict per finished verification (`bot.py::_handle_altguard_verdict` → `cogs/altguard.py`). `enforced=false` means shadow mode: log, apply nothing — see [ALTGUARD.md](../features/ALTGUARD.md) |
 | `minibots:control` | Moddy (+ staff) → mini-bots process | `release` (take a module's panel down before Moddy adopts it, acked on `minibots:ack:<request_id>`), `reload_guild`, `restart`, `query` (staff info commands: `guilds`, `mutual_guilds`, `guild_info`, `create_invite`, answered on the same ack key). Idempotent and non-destructive, unsigned — see [MINIBOTS.md §5](../features/MINIBOTS.md) |
+| `moddy:vault` | Backend ↔ Bot | Message vault: `erase` (backend asks to make a server's, a user's or a member's message history unreadable, optional `block`), `invalidate` / `blocks` (between bot processes, ignored by their sender through `origin`) — see [MESSAGE_VAULT.md §9](../features/MESSAGE_VAULT.md) |
 | `altguard:membership` | Bot → AltGuard service | Membership transitions (`active`/`left`/`kicked`/`banned`) feeding AltGuard's scoring (`services/altguard_client.py`) |
 
 ### Streams
@@ -117,6 +118,7 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 | `minibots:status`, `minibots:apps` | Mini-bots process | Per-app health (30 s heartbeat, `silent` after 90 s) and the public app registry (name, modules, web surfaces) read by `/dev minibots` and the backend ([MINIBOTS.md §5](../features/MINIBOTS.md)) |
 | `minibots:ack:{request_id}`, `minibots:transfer:{guild}:{module}` | Mini-bots process / Moddy | Release/query answer (list, TTL 60 s) and transfer lock (`SET NX EX 60`) |
 | `minibots:emojis:{app}`, `minibots:cmdhash:{app}` | Mini-bots process | Source Moddy emoji id of each copied emoji (re-copy when replaced) and the last command-sync fingerprint |
+| `mv:e:{32 hex}` | Bot (`services/message_vault_service.py`) | Message vault edit index: time (ms) of a message's latest revision, TTL = retention. The key is derived from the scrypt-stretched message id, so it reveals nothing and cannot be computed without the id ([MESSAGE_VAULT.md §6](../features/MESSAGE_VAULT.md)) |
 | `moddy:ai_detector:trust_list` | Bot (`services/ai_detector_service.py`) | Official C2PA trust list (PEM), `SET EX 86400`; shared by every bot process, re-downloaded by whichever process finds it expired ([AI_DETECTOR.md](../features/AI_DETECTOR.md)) |
 
 ---
