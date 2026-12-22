@@ -157,6 +157,7 @@
 | Server logs | `NEWSPAPER` | `<:newspaper:1558791863228567603>` | `newspaper_dark` |
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
+| Utilities (group) | `UTILITIES` | `<:utilities:1584935948011966506>` | `utilities_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see

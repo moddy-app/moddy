@@ -82,7 +82,7 @@ AT = "<:at:1519789374898700289>"
 STAR = "<:star:1519789099286925406>"
 EMOJI = "<:emoji:1519800926636867675>"
 PREMIUM = "<:premium:1519795224493424893>"
-UTILITIES = ""  # "Utilities" group in /config: artwork to upload (white + `_dark`), empty = no icon
+UTILITIES = "<:utilities:1584935948011966506>"  # "Utilities" group in /config — Material `home_repair_service`
 # Module icons (the /config list and each module's config screen title)
 FINGERPRINT = "<:fingerprint:1558791867988971620>"  # AltGuard
 NEWSPAPER = "<:newspaper:1558791863228567603>"      # Server logs
@@ -406,6 +406,7 @@ EMOJIS = {
     "webhook": WEBHOOK,
     "voice_chat": VOICE_CHAT,
     "ai_shield": AI_SHIELD,
+    "utilities": UTILITIES,
     # Status dots
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
@@ -885,6 +886,8 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # /config groups
+    "utilities_dark": 1584935946183245955,
     # Utility tools
     "dictionary_dark": 1561781504231739493,
     "regex_dark": 1561781502839361566,
