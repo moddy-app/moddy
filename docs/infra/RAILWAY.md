@@ -9,6 +9,15 @@ Ce document liste toutes les variables d'environnement à configurer dans Railwa
 **Description :** Token d'authentification du bot Discord
 **Obtention :** Discord Developer Portal → Applications → Bot → Token
 
+### EMOJI_MIRROR
+**Valeur :** absent par défaut (actif si `ENV_MODE=development`, inactif sinon) ; `1` / `0` pour forcer
+**Description :** Utile quand ce code tourne avec le token d'un **autre bot** que
+Moddy (bot de dev, bot de test). Les icônes de Moddy sont des émojis
+d'application de l'app Moddy : elles sont copiées dans l'application du bot au
+premier démarrage (quelques minutes, puis un seul appel API aux démarrages
+suivants) et leurs ids sont remplacés à l'envoi. Ne pas mettre à `1` sur le vrai
+Moddy. Détails : `docs/features/MINIBOTS.md`.
+
 ### DATABASE_URL
 **Valeur :** `<fournie-par-railway>`
 **Description :** URL de connexion PostgreSQL — **partagée avec le backend**, même base de données
