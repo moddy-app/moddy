@@ -683,9 +683,10 @@ already allowed. Humans see exactly the same cards as before.
 
 ### A close request points both ways
 
-Its buttons, like those of the closure suggestion and of the modmail offer, are
-**Close the ticket** (green, check) and **Continue the conversation** (grey,
-message). Never a cross here: in a ticket it means "close".
+Its buttons, like those of the modmail offer, are **Close the ticket** (red,
+cross) and **Continue the conversation** (grey, message). The closure suggestion
+has **Mark as resolved** (green, check) instead of the first. The cross always
+means "close" in a ticket: never on the other answer.
 
 `/ticket close-request` (and the optional `close_request` button) is **one
 action with two directions**, decided by who runs it:

@@ -1106,12 +1106,12 @@ class TicketCloseRequestView(BaseView):
 
         self.add_item(container)
 
-        # The expected answer is green with a check. The cross means "close"
-        # everywhere else in a ticket, so it would contradict the second one.
+        # Red cross = close, like every closing button of a ticket: the other
+        # answer must not carry a cross.
         _add_rows(self, [
             _button(_CID_REQUEST_ACCEPT,
                     t('modules.tickets.close_request.accept', locale=self.locale),
-                    DONE, discord.ButtonStyle.success, self.on_accept),
+                    TICKET_CLOSE, discord.ButtonStyle.danger, self.on_accept),
             _button(_CID_REQUEST_REFUSE,
                     t('modules.tickets.close_request.refuse', locale=self.locale),
                     MESSAGE, discord.ButtonStyle.secondary, self.on_refuse),

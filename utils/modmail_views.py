@@ -29,7 +29,7 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_success_message
 from utils.emojis import (
-    BACK, DELETE, DONE, INFO, LOADING, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
+    BACK, DELETE, INFO, LOADING, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
     TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, WARNING,
 )
 from utils.i18n import i18n, t
@@ -399,9 +399,9 @@ async def build_close_offer(bot, guild: discord.Guild, ticket: Dict[str, Any],
             f"**{t('modules.tickets.fields.reason', locale=locale)}**\n{reason}"))
     channel_id = ticket['channel_id']
     return _view(container, [
-        ModmailButton('accept', channel_id, emoji=DONE,
+        ModmailButton('accept', channel_id, emoji=TICKET_CLOSE,
                       label=t('modules.tickets.close_request.accept', locale=locale),
-                      style=discord.ButtonStyle.success),
+                      style=discord.ButtonStyle.danger),
         ModmailButton('refuse', channel_id, emoji=MESSAGE,
                       label=t('modules.tickets.close_request.refuse', locale=locale),
                       style=discord.ButtonStyle.secondary)])
