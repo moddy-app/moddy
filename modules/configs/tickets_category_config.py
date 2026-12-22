@@ -39,6 +39,7 @@ from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, crumb_segment, load_before_modal, say, show
 from modules.configs.tickets_config import (
     load_config,
+    panel_label,
     render_panel,
     render_root,
     report_save_error,
@@ -63,7 +64,9 @@ from modules.tickets import (
     PERM_ADMIN,
     PLACEHOLDERS,
     TICKET_PERMISSIONS,
+    MODMAIL_PANEL_ID,
     default_close_message,
+    default_modmail_open_message,
     default_open_message,
     find_panel,
     get_limits,
@@ -72,6 +75,7 @@ from modules.tickets import (
     new_category_id,
     parse_emoji,
 )
+from utils.bot_permissions import can_act_in
 from utils.components_v2 import create_error_message
 from utils.emojis import (
     BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS,
@@ -345,7 +349,7 @@ class CategoryMessagesModal(BaseModal):
     """
 
     def __init__(self, locale: str, category: Dict[str, Any], callback_func,
-                 ticket_locale: str = "en-US"):
+                 ticket_locale: str = "en-US", *, modmail: bool = False):
         super().__init__(
             title=t('modules.tickets.messages.modal_title', locale=locale)[:45],
             timeout=None,
@@ -355,11 +359,14 @@ class CategoryMessagesModal(BaseModal):
         self.open_input = ui.TextInput(
             style=discord.TextStyle.paragraph, required=False,
             max_length=MAX_TICKET_MESSAGE,
-            default=category.get('open_message') or default_open_message(ticket_locale),
+            default=category.get('open_message') or (
+                default_modmail_open_message if modmail
+                else default_open_message)(ticket_locale),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.messages.open_label', locale=locale)[:45],
-            description=t('modules.tickets.messages.open_hint', locale=locale)[:100],
+            description=t('modules.tickets.modmail.config.open_hint' if modmail
+                          else 'modules.tickets.messages.open_hint', locale=locale)[:100],
             component=self.open_input,
         ))
 
@@ -420,15 +427,20 @@ _CATEGORY_SWITCHES = (_OPT_PING_STAFF, _OPT_CLAIM, _OPT_CLAIM_LOCK)
 
 
 class CategoryOptionsModal(BaseModal):
-    """Channel naming, the anti-spam limit, the pings, and the claim switches."""
+    """Channel naming, the anti-spam limit, the pings, and the claim switches.
 
-    def __init__(self, locale: str, category: Dict[str, Any], callback_func):
+    No limit for a modmail: a member has one at a time, whatever the category.
+    """
+
+    def __init__(self, locale: str, category: Dict[str, Any], callback_func, *,
+                 modmail: bool = False):
         super().__init__(
             title=t('modules.tickets.options.modal_title', locale=locale)[:45],
             timeout=None,
         )
         self.locale = locale
         self.callback_func = callback_func
+        self.modmail = modmail
 
         self.name_format_input = ui.TextInput(
             style=discord.TextStyle.short, required=False,
@@ -448,12 +460,13 @@ class CategoryOptionsModal(BaseModal):
             style=discord.TextStyle.short, required=False, max_length=2,
             default=str(category.get('max_open_per_user', DEFAULT_MAX_OPEN_PER_USER)),
         )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.options.max_open_label', locale=locale)[:45],
-            description=t('modules.tickets.options.max_open_hint',
-                          locale=locale, max=MAX_OPEN_PER_USER_CEILING)[:100],
-            component=self.max_open_input,
-        ))
+        if not modmail:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.options.max_open_label', locale=locale)[:45],
+                description=t('modules.tickets.options.max_open_hint',
+                              locale=locale, max=MAX_OPEN_PER_USER_CEILING)[:100],
+                component=self.max_open_input,
+            ))
 
         self.ping_select = ui.RoleSelect(min_values=0, max_values=10, required=False)
         self.ping_select.default_values = [
@@ -496,7 +509,7 @@ class CategoryOptionsModal(BaseModal):
         await self.callback_func(interaction, {
             'name_format': (self.name_format_input.value or '').strip()
                            or DEFAULT_NAME_FORMAT,
-            'max_open_per_user': max_open,
+            **({} if self.modmail else {'max_open_per_user': max_open}),
             'ping_role_ids': [role.id for role in self.ping_select.values],
             **{key: key in chosen for key in _CATEGORY_SWITCHES},
         })
@@ -577,7 +590,7 @@ class TicketCategoryButton(
             return
         modal = CategoryMessagesModal(
             i18n.get_user_locale(interaction), category, self._apply_plain,
-            server_locale)
+            server_locale, modmail=self.panel_id == MODMAIL_PANEL_ID)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
 
@@ -590,7 +603,8 @@ class TicketCategoryButton(
             await render_panel(interaction, self.panel_id)
             return
         modal = CategoryOptionsModal(
-            i18n.get_user_locale(interaction), category, self._apply_plain)
+            i18n.get_user_locale(interaction), category, self._apply_plain,
+            modmail=self.panel_id == MODMAIL_PANEL_ID)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
 
@@ -756,6 +770,7 @@ class TicketCategoryConfigView(BaseView):
         self.panel = panel
         self.category = category
         self.confirm_delete = confirm_delete
+        self.modmail = panel['id'] == MODMAIL_PANEL_ID
 
         self._build_view()
 
@@ -765,10 +780,10 @@ class TicketCategoryConfigView(BaseView):
             self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
 
         icon = self.category.get('emoji') or TICKET_CATEGORY
-        container.add_item(crumb(self.locale, 'tickets', self.panel['name'], self.category['name']))
+        container.add_item(crumb(self.locale, 'tickets', panel_label(self.panel, self.locale), self.category['name']))
         container.add_item(ui.TextDisplay(f"### {icon} {self.category['name']}"))
         container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.category.subtitle', locale=self.locale, panel=self.panel['name'])}"))
+            f"-# {t('modules.tickets.category.subtitle', locale=self.locale, panel=panel_label(self.panel, self.locale))}"))
 
         if not self.category.get('enabled', True):
             container.add_item(ui.TextDisplay(
@@ -804,6 +819,10 @@ class TicketCategoryConfigView(BaseView):
                     f"{WARNING} " + t('modules.tickets.category.destination_blocked',
                                       locale=self.locale,
                                       permissions=", ".join(f"`{m}`" for m in blockers))))
+            elif self.modmail and not can_act_in(
+                    current, current.guild.me, ["manage_webhooks"]):
+                container.add_item(ui.TextDisplay(
+                    f"{INFO} {t('modules.tickets.modmail.config.no_webhook', locale=self.locale)}"))
 
         # 2. Access.
         container.add_item(ui.TextDisplay(
@@ -844,6 +863,8 @@ class TicketCategoryConfigView(BaseView):
         if buttons is None:
             buttons = list(DEFAULT_TICKET_BUTTONS)
 
+        options_key = ('modules.tickets.modmail.config.summary_options' if self.modmail
+                       else 'modules.tickets.category.summary_options')
         claim_key = 'summary_claim_off'
         if self.category.get('claim_enabled', True):
             claim_key = ('summary_claim_locked' if self.category.get('claim_lock')
@@ -858,7 +879,7 @@ class TicketCategoryConfigView(BaseView):
             f"-# {TICKET_CLAIM} "
             f"{t(f'modules.tickets.category.{claim_key}', locale=self.locale)}\n"
             f"-# {SETTINGS} "
-            f"{t('modules.tickets.category.summary_options', locale=self.locale, format=self.category.get('name_format', ''), max=self.category.get('max_open_per_user', 1))}"
+            f"{t(options_key, locale=self.locale, format=self.category.get('name_format', ''), max=self.category.get('max_open_per_user', 1))}"
         )
 
     def _build_delete_confirmation(self, container: ui.Container):
@@ -1109,7 +1130,7 @@ class TicketPermissionsConfigView(BaseView):
             self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
 
         container.add_item(crumb(
-            self.locale, 'tickets', self.panel['name'], self.category['name'],
+            self.locale, 'tickets', panel_label(self.panel, self.locale), self.category['name'],
             crumb_segment(self.locale, 'permissions')))
         container.add_item(ui.TextDisplay(
             f"### {PERM_EMOJI} "

@@ -55,12 +55,16 @@ from modules.tickets import (
     default_panel_title,
     find_panel,
     get_limits,
+    MODMAIL_PANEL_ID,
+    default_modmail_description,
+    default_modmail_title,
     new_panel_id,
     normalize_config,
+    normalize_modmail,
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TICKET_PANEL, WARNING,
+    ADD, BACK, INFO, MESSAGE, PREMIUM, SETTINGS, TICKET, TICKET_PANEL, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -168,6 +172,13 @@ async def _edit(interaction: discord.Interaction, view: ui.LayoutView) -> None:
     await show(interaction, view)
 
 
+def panel_label(panel: Dict[str, Any], locale: str) -> str:
+    """A panel by its own name; the modmail, which has none, by ours."""
+    if panel['id'] == MODMAIL_PANEL_ID:
+        return t('modules.tickets.modmail.config.name', locale=locale)
+    return panel['name']
+
+
 def premium_hint(locale: str, limits: Dict[str, Any]) -> Optional[str]:
     """The one line that tells a free server what premium would give it."""
     if limits.get('premium'):
@@ -180,13 +191,19 @@ def premium_hint(locale: str, limits: Dict[str, Any]) -> Optional[str]:
 # Add-a-panel modal
 # =========================================================================== #
 class PanelAppearanceModal(BaseModal):
-    """Name, wording, colour and rendering of a panel — the whole message."""
+    """Name, wording, colour and rendering of a panel — the whole message.
+
+    The modmail's message has a single button and no name to choose: it shows
+    neither the name nor the dropdown placeholder.
+    """
 
     def __init__(self, locale: str, panel: Optional[Dict[str, Any]], callback_func):
         panel = panel or {}
         creating = not panel
+        self.modmail = panel.get('id') == MODMAIL_PANEL_ID
         super().__init__(
             title=t('modules.tickets.panel.modal_title_new' if creating
+                    else 'modules.tickets.modmail.config.modal_title' if self.modmail
                     else 'modules.tickets.panel.modal_title_edit', locale=locale)[:45],
             timeout=None,
         )
@@ -197,29 +214,34 @@ class PanelAppearanceModal(BaseModal):
             style=discord.TextStyle.short, required=True,
             max_length=MAX_PANEL_NAME, default=panel.get('name'),
         )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.panel.name_label', locale=locale)[:45],
-            description=t('modules.tickets.panel.name_hint', locale=locale)[:100],
-            component=self.name_input,
-        ))
+        if not self.modmail:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.panel.name_label', locale=locale)[:45],
+                description=t('modules.tickets.panel.name_hint', locale=locale)[:100],
+                component=self.name_input,
+            ))
 
         # Pre-filled with what the panel would show anyway, so the admin edits
         # a real message instead of guessing in front of an empty box.
         self.title_input = ui.TextInput(
             style=discord.TextStyle.short, required=False,
             max_length=MAX_PANEL_TITLE,
-            default=panel.get('title') or default_panel_title(locale),
+            default=panel.get('title') or (
+                default_modmail_title if self.modmail else default_panel_title)(locale),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.title_label', locale=locale)[:45],
-            description=t('modules.tickets.panel.title_hint', locale=locale)[:100],
+            description=None if self.modmail
+            else t('modules.tickets.panel.title_hint', locale=locale)[:100],
             component=self.title_input,
         ))
 
         self.description_input = ui.TextInput(
             style=discord.TextStyle.paragraph, required=False,
             max_length=MAX_PANEL_DESCRIPTION,
-            default=panel.get('description') or default_panel_description(locale),
+            default=panel.get('description') or (
+                default_modmail_description if self.modmail
+                else default_panel_description)(locale),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.description_label', locale=locale)[:45],
@@ -245,21 +267,24 @@ class PanelAppearanceModal(BaseModal):
             style=discord.TextStyle.short, required=False,
             max_length=150, default=panel.get('placeholder'),
         )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.panel.placeholder_label', locale=locale)[:45],
-            description=t('modules.tickets.panel.placeholder_hint', locale=locale)[:100],
-            component=self.placeholder_input,
-        ))
+        if not self.modmail:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.panel.placeholder_label', locale=locale)[:45],
+                description=t('modules.tickets.panel.placeholder_hint', locale=locale)[:100],
+                component=self.placeholder_input,
+            ))
 
     async def on_submit(self, interaction: discord.Interaction):
-        await self.callback_func(interaction, {
-            'name': (self.name_input.value or '').strip(),
+        fields = {
             'title': (self.title_input.value or '').strip() or None,
             'description': (self.description_input.value or '').strip() or None,
             'accent_color': (self.color_input.value.value
                              if self.color_input.value is not None else None),
-            'placeholder': (self.placeholder_input.value or '').strip() or None,
-        })
+        }
+        if not self.modmail:
+            fields['name'] = (self.name_input.value or '').strip()
+            fields['placeholder'] = (self.placeholder_input.value or '').strip() or None
+        await self.callback_func(interaction, fields)
 
 
 # =========================================================================== #
@@ -279,7 +304,8 @@ class TicketsConfigView(BaseView):
                  user_id: Optional[int] = None, locale: str = "en-US",
                  panels: Optional[List[Dict[str, Any]]] = None,
                  limits: Optional[Dict[str, Any]] = None,
-                 module_state: Optional[str] = None):
+                 module_state: Optional[str] = None,
+                 modmail: Optional[Dict[str, Any]] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
@@ -287,6 +313,7 @@ class TicketsConfigView(BaseView):
         self.locale = locale
         self.module_state = module_state
         self.panels = panels or []
+        self.modmail = modmail or normalize_modmail(None)
         self.limits = limits or {'premium': False, 'max_panels': 0, 'max_categories': 0}
 
         self._build_view()
@@ -297,7 +324,9 @@ class TicketsConfigView(BaseView):
         limits = await get_limits(bot, guild_id)
         saved = await bot.module_manager.get_module_config(guild_id, 'tickets')
         return cls(bot, guild_id, user_id, locale, config['panels'], limits,
-                   module_state=config_state(saved) if config['panels'] else None)
+                   module_state=config_state(saved)
+                   if config['panels'] or config['modmail']['enabled'] else None,
+                   modmail=config['modmail'])
 
     # -- construction ------------------------------------------------------ #
     def _build_view(self):
@@ -318,42 +347,34 @@ class TicketsConfigView(BaseView):
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        if self.panels:
-            for panel in self.panels:
-                container.add_item(ui.TextDisplay(quote(self._render_entry(panel))))
-
-            row = ui.ActionRow()
-            select = ui.Select(
-                placeholder=t('modules.tickets.config.manage_placeholder',
-                              locale=self.locale),
-                options=[
-                    discord.SelectOption(
-                        label=panel['name'][:100], value=panel['id'],
-                        description=self._entry_summary(panel)[:100] or None,
-                    ) for panel in self.panels[:25]
-                ],
-                min_values=1, max_values=1, custom_id=_CID_ROOT_MANAGE,
-            )
-            select.callback = self.on_manage
-            row.add_item(select)
-            container.add_item(row)
-        else:
+        for panel in self.panels:
+            container.add_item(ui.TextDisplay(quote(self._render_entry(panel))))
+        if not self.panels:
             container.add_item(ui.TextDisplay(
                 f"{INFO} {t('modules.tickets.config.empty', locale=self.locale)}"))
-            if self.bot is None:
-                # Registration shell: render the select anyway so a real
-                # message's dropdown still dispatches after a restart.
-                row = ui.ActionRow()
-                select = ui.Select(
-                    placeholder=t('modules.tickets.config.manage_placeholder',
-                                  locale=self.locale),
-                    options=[discord.SelectOption(label="—", value="none")],
-                    min_values=1, max_values=1, custom_id=_CID_ROOT_MANAGE,
-                    disabled=True,
-                )
-                select.callback = self.on_manage
-                row.add_item(select)
-                container.add_item(row)
+
+        # Always listed: there is exactly one per server, off by default.
+        container.add_item(ui.TextDisplay(quote(self._render_modmail())))
+
+        row = ui.ActionRow()
+        select = ui.Select(
+            placeholder=t('modules.tickets.config.manage_placeholder', locale=self.locale),
+            options=[
+                *(discord.SelectOption(
+                    label=panel['name'][:100], value=panel['id'],
+                    description=self._entry_summary(panel)[:100] or None,
+                ) for panel in self.panels[:24]),
+                discord.SelectOption(
+                    label=panel_label(self.modmail, self.locale)[:100],
+                    value=MODMAIL_PANEL_ID,
+                    description=t('modules.tickets.modmail.config.option',
+                                  locale=self.locale)[:100]),
+            ],
+            min_values=1, max_values=1, custom_id=_CID_ROOT_MANAGE,
+        )
+        select.callback = self.on_manage
+        row.add_item(select)
+        container.add_item(row)
 
         self.add_item(container)
 
@@ -406,6 +427,14 @@ class TicketsConfigView(BaseView):
             line += (f"\n-# {WARNING} "
                      f"{t('modules.tickets.config.not_posted', locale=self.locale)}")
         return line
+
+    def _render_modmail(self) -> str:
+        state = t('modules.tickets.modmail.config.on' if self.modmail['enabled']
+                  else 'modules.tickets.modmail.config.off', locale=self.locale)
+        summary = t('modules.tickets.modmail.config.summary', locale=self.locale,
+                    categories=len(self.modmail['categories']))
+        return (f"{MESSAGE} **{panel_label(self.modmail, self.locale)}** — {state}\n"
+                f"-# {summary}")
 
     # -- callbacks --------------------------------------------------------- #
     async def on_settings(self, interaction: discord.Interaction):

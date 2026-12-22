@@ -212,6 +212,24 @@ STATUS_SEPARATOR = "〡"
 # Components V2 separator instead of three dashes of text.
 SEPARATOR_MARKER = "---"
 
+# --------------------------------------------------------------------------- #
+# Modmail — tickets opened and answered in Moddy's DMs (MDY-201)
+#
+# One reserved panel per server, stored next to the panels under `modmail`:
+# same shape, same categories, same permissions, same tickets. Two things
+# differ, and both follow from its `source`: the member is never added to the
+# channel, and messages are relayed between it and their DM
+# (services/modmail_service.py).
+# --------------------------------------------------------------------------- #
+MODMAIL_PANEL_ID = "modmail"
+MODMAIL_PANEL_NAME = "Modmail"
+# `tickets.source`: how the member talks in this ticket. Fixed at opening: a
+# modmail moved to a panel's category stays a modmail.
+SOURCE_PANEL = "panel"
+SOURCE_MODMAIL = "modmail"
+# A channel message starting with this is a note between staff: never relayed.
+MODMAIL_NOTE_PREFIX = "//"
+
 # Channel types a panel message can be posted in.
 PANEL_CHANNEL_TYPES = [discord.ChannelType.text, discord.ChannelType.news]
 
@@ -256,6 +274,22 @@ def default_panel_title(locale: str) -> str:
 def default_panel_description(locale: str) -> str:
     from utils.i18n import t
     return t('modules.tickets.panel.default_description', locale=locale)
+
+
+def default_modmail_open_message(locale: str) -> str:
+    """What a member reads in their DM when their modmail opens."""
+    from utils.i18n import t
+    return t('modules.tickets.modmail.default_open_message', locale=locale)
+
+
+def default_modmail_title(locale: str) -> str:
+    from utils.i18n import t
+    return t('modules.tickets.modmail.announce.default_title', locale=locale)
+
+
+def default_modmail_description(locale: str) -> str:
+    from utils.i18n import t
+    return t('modules.tickets.modmail.announce.default_description', locale=locale)
 
 
 # --------------------------------------------------------------------------- #
@@ -412,6 +446,27 @@ def normalize_panel(raw: Any) -> Optional[Dict[str, Any]]:
     }
 
 
+def normalize_modmail(raw: Any) -> Dict[str, Any]:
+    """The modmail entry: a panel with a reserved id, always present.
+
+    Unlike a panel it is off until somebody switches it on: a server that
+    never heard of it must not start receiving DMs. ``channel_id`` is the
+    optional server message whose button starts the DM. The style is fixed to
+    the dropdown, which is how the DM offers its categories.
+    """
+    raw = raw if isinstance(raw, dict) else {}
+    entry = normalize_panel({**raw, 'id': MODMAIL_PANEL_ID,
+                             'name': MODMAIL_PANEL_NAME, 'style': STYLE_SELECT,
+                             'placeholder': None})
+    entry['enabled'] = bool(raw.get('enabled', False))
+    return entry
+
+
+def is_modmail(ticket: Optional[Dict[str, Any]]) -> bool:
+    """Whether the member of this ticket talks from Moddy's DMs."""
+    return bool(ticket) and ticket.get('source') == SOURCE_MODMAIL
+
+
 def normalize_settings(raw: Any) -> Dict[str, Any]:
     """The module-wide settings, always complete.
 
@@ -440,15 +495,16 @@ def normalize_settings(raw: Any) -> Dict[str, Any]:
 
 
 def normalize_config(raw: Any) -> Dict[str, Any]:
-    """The whole module config: ``{'panels': [...], 'settings': {...}}``."""
+    """The whole module config: ``{'panels': [...], 'modmail': {...}, 'settings': {...}}``."""
     if not isinstance(raw, dict):
-        return {'panels': [], 'settings': normalize_settings(None)}
+        return {'panels': [], 'modmail': normalize_modmail(None),
+                'settings': normalize_settings(None)}
 
     panels = []
     seen_ids = set()
     for entry in raw.get('panels') or []:
         panel = normalize_panel(entry)
-        if not panel or panel['id'] in seen_ids:
+        if not panel or panel['id'] in seen_ids or panel['id'] == MODMAIL_PANEL_ID:
             continue
         seen_ids.add(panel['id'])
         panels.append(panel)
@@ -461,7 +517,8 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
                         (SETTING_LOG_CHANNEL, *SETTING_SWITCHES, SETTING_RETENTION)
                         if k in raw}
 
-    return {'panels': panels, 'settings': normalize_settings(settings_raw)}
+    return {'panels': panels, 'modmail': normalize_modmail(raw.get('modmail')),
+            'settings': normalize_settings(settings_raw)}
 
 
 # --------------------------------------------------------------------------- #
@@ -500,7 +557,21 @@ def max_categories_for_style(style: str, limit: int) -> int:
 # --------------------------------------------------------------------------- #
 # Lookups
 # --------------------------------------------------------------------------- #
+def all_panels(config: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Every place a ticket can come from: the panels, then the modmail."""
+    modmail = config.get('modmail')
+    return [*(config.get('panels') or []), *([modmail] if modmail else [])]
+
+
+def module_config(module: Any) -> Dict[str, Any]:
+    """What the lookups below need, from a live module instance (or ``None``)."""
+    return {'panels': getattr(module, 'panels', None) or [],
+            'modmail': getattr(module, 'modmail', None)}
+
+
 def find_panel(config: Dict[str, Any], panel_id: str) -> Optional[Dict[str, Any]]:
+    if panel_id == MODMAIL_PANEL_ID:
+        return config.get('modmail')
     return next((p for p in config.get('panels', []) if p['id'] == panel_id), None)
 
 
@@ -827,6 +898,35 @@ class TicketPanelEntry(BaseModel):
         description="What members can open from this panel.")
 
 
+class TicketModmailEntry(BaseModel):
+    """Modmail: members contact the server by sending Moddy a DM.
+
+    The member never sees the ticket channel; messages are relayed both ways.
+    One open modmail per member at a time.
+    """
+
+    id: str = Field(MODMAIL_PANEL_ID, json_schema_extra=READ_ONLY)
+    name: str = Field(MODMAIL_PANEL_NAME, json_schema_extra=READ_ONLY)
+    style: str = Field(STYLE_SELECT, json_schema_extra=READ_ONLY)
+    placeholder: Optional[str] = Field(None, json_schema_extra=READ_ONLY)
+    enabled: bool = Field(False, description="true lets members contact the server by DM.")
+    channel_id: Optional[Snowflake] = Field(
+        None, description="Optional text channel for a message whose button starts the DM.")
+    message_id: Optional[int] = Field(None, json_schema_extra=READ_ONLY)
+    title: Optional[str] = Field(None, max_length=MAX_PANEL_TITLE,
+                                 description="Title of that message (null = default wording).",
+                                 json_schema_extra=FREE_TEXT)
+    description: Optional[str] = Field(None, max_length=MAX_PANEL_DESCRIPTION,
+                                       description="Text of that message (null = default wording).",
+                                       json_schema_extra=FREE_TEXT)
+    accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF,
+                                        description="Accent colour as an integer (0xRRGGBB).")
+    categories: List[TicketCategoryEntry] = Field(
+        default_factory=list, max_length=MAX_SELECT_OPTIONS,
+        description="What members can choose in the DM. Same fields as a panel's categories; "
+                    "open_message is sent to the member by DM and max_open_per_user is ignored.")
+
+
 class TicketSettings(BaseModel):
     """Module-wide support policies."""
 
@@ -846,6 +946,8 @@ class TicketsConfig(BaseModel):
     panels: List[TicketPanelEntry] = Field(
         default_factory=list, max_length=PREMIUM_MAX_PANELS,
         description="Panel messages. Free servers: 3 panels, 5 categories each; premium: 10 / 15.")
+    modmail: TicketModmailEntry = Field(default_factory=TicketModmailEntry,
+                                        description="Tickets opened by sending Moddy a DM.")
     settings: TicketSettings = Field(default_factory=TicketSettings,
                                      description="Module-wide settings.")
 
@@ -879,7 +981,7 @@ class TicketsModule(ModuleBase):
         everything the ticket channels need is checked on their categories."""
         from utils.bot_permissions import channel_map
         pairs = []
-        for panel in (config or {}).get('panels') or []:
+        for panel in all_panels(config or {}):
             if isinstance(panel, dict) and panel.get('channel_id'):
                 pairs.append((panel['channel_id'], ["view_channel", "send_messages"]))
         return channel_map(*pairs)
@@ -887,6 +989,7 @@ class TicketsModule(ModuleBase):
     def __init__(self, bot, guild_id: int):
         super().__init__(bot, guild_id)
         self.panels: List[Dict[str, Any]] = []
+        self.modmail: Dict[str, Any] = normalize_modmail(None)
         self.settings: Dict[str, Any] = dict(DEFAULT_SETTINGS)
 
     # -- ModuleBase ------------------------------------------------------- #
@@ -895,11 +998,13 @@ class TicketsModule(ModuleBase):
             normalized = normalize_config(config_data)
             self.config = normalized
             self.panels = normalized['panels']
+            self.modmail = normalized['modmail']
             self.settings = normalized['settings']
-            # A guild "has tickets" as soon as one panel is switched on. That
+            # A guild "has tickets" as soon as one panel (or the modmail) is
+            # switched on. That
             # is also the condition under which /ticket is published in the
             # guild, so it must not depend on anything transient.
-            self.enabled = any(p['enabled'] for p in self.panels)
+            self.enabled = any(p['enabled'] for p in self.all_panels)
             return True
         except Exception as e:
             logger.error(f"[Tickets] Error loading config for guild {self.guild_id}: {e}",
@@ -907,7 +1012,7 @@ class TicketsModule(ModuleBase):
             return False
 
     def get_default_config(self) -> Dict[str, Any]:
-        return {'panels': [], 'settings': dict(DEFAULT_SETTINGS)}
+        return normalize_config(None)
 
     def get_required_fields(self) -> List[str]:
         # Nothing is required to *store* the config: a guild that created a
@@ -928,7 +1033,7 @@ class TicketsModule(ModuleBase):
             return False, (f"Too many ticket panels "
                            f"({len(normalized['panels'])}/{limits['max_panels']})")
 
-        for panel in normalized['panels']:
+        for panel in all_panels(normalized):
             category_cap = max_categories_for_style(panel['style'], limits['max_categories'])
             if len(panel['categories']) > category_cap:
                 return False, (f"Panel '{panel['name']}' has too many categories "
@@ -988,10 +1093,12 @@ class TicketsModule(ModuleBase):
         already holds the new config (the manager reloaded it; an undo that
         deletes the config reloads it empty first).
         """
-        current = {p['id']: p for p in self.panels if p.get('enabled')}
+        current = {p['id']: p for p in self.all_panels if p.get('enabled')}
         guild = self.guild
-        for panel in normalize_config(previous).get('panels', []):
-            if panel['id'] in current or not panel.get('message_id') or guild is None:
+        for panel in all_panels(normalize_config(previous)):
+            kept = current.get(panel['id'])
+            if (kept and kept.get('channel_id') == panel.get('channel_id')) \
+                    or not panel.get('message_id') or guild is None:
                 continue
             channel = guild.get_channel(panel.get('channel_id') or 0)
             if isinstance(channel, discord.TextChannel):
@@ -1002,7 +1109,7 @@ class TicketsModule(ModuleBase):
                 except discord.HTTPException as e:
                     logger.info(f"[Tickets] Could not delete panel message "
                                 f"{panel['message_id']} in guild {self.guild_id}: {e}")
-        if self.panels:
+        if current:
             await self.refresh_all_panels()
 
     # -- helpers ---------------------------------------------------------- #
@@ -1010,11 +1117,20 @@ class TicketsModule(ModuleBase):
     def guild(self) -> Optional[discord.Guild]:
         return self.bot.get_guild(self.guild_id) if self.bot else None
 
+    @property
+    def all_panels(self) -> List[Dict[str, Any]]:
+        return all_panels(module_config(self))
+
+    @property
+    def modmail_active(self) -> bool:
+        """Switched on, with at least one category a member could pick."""
+        return bool(self.modmail['enabled'] and self.open_categories(self.modmail))
+
     def get_panel(self, panel_id: str) -> Optional[Dict[str, Any]]:
-        return find_panel({'panels': self.panels}, panel_id)
+        return find_panel(module_config(self), panel_id)
 
     def get_category(self, panel_id: str, category_id: str):
-        return locate_category({'panels': self.panels}, panel_id, category_id)
+        return locate_category(module_config(self), panel_id, category_id)
 
     def open_categories(self, panel: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Categories a panel actually renders (enabled, with a destination)."""
@@ -1026,13 +1142,17 @@ class TicketsModule(ModuleBase):
 
         Goes straight to the DB rather than through ``save_module_config``:
         this only ever writes ids the bot itself just produced, and the
-        module instance is already holding the authoritative state.
+        module instance is already holding the authoritative state. Only the
+        two keys that hold message ids are written: writing the module's whole
+        object would drop its settings and its state.
         """
         if not self.bot or not self.bot.db:
             return
         try:
             await self.bot.db.update_guild_data(
-                self.guild_id, f"modules.{MODULE_ID}", {'panels': self.panels})
+                self.guild_id, f"modules.{MODULE_ID}.panels", self.panels)
+            await self.bot.db.update_guild_data(
+                self.guild_id, f"modules.{MODULE_ID}.modmail", self.modmail)
         except Exception as e:
             logger.error(f"[Tickets] Could not persist panels for guild "
                          f"{self.guild_id}: {e}")
@@ -1046,10 +1166,13 @@ class TicketsModule(ModuleBase):
         deleted, and it is the only way a title, a colour or a new category
         reaches the message.
         """
-        from utils.ticket_views import build_panel_view
-
         guild = self.guild
-        if not guild or not panel.get('channel_id') or not panel.get('enabled'):
+        if not guild:
+            return None
+        if not panel.get('channel_id') or not panel.get('enabled'):
+            # Paused (or no longer posted anywhere): its old message must not
+            # stay up with buttons that only refuse.
+            await self.delete_panel(panel, persist=persist)
             return None
 
         channel = guild.get_channel(panel['channel_id'])
@@ -1065,7 +1188,7 @@ class TicketsModule(ModuleBase):
         await self.delete_panel(panel, persist=False)
 
         try:
-            message = await channel.send(view=build_panel_view(panel))
+            message = await channel.send(view=await self._panel_message(panel))
         except discord.Forbidden:
             logger.warning(f"[Tickets] Cannot post panel {panel['id']} in guild "
                            f"{self.guild_id} (missing permissions)")
@@ -1080,10 +1203,19 @@ class TicketsModule(ModuleBase):
             await self._persist()
         return message
 
+    async def _panel_message(self, panel: Dict[str, Any]) -> discord.ui.LayoutView:
+        """A panel's message; the modmail's is one button that starts the DM."""
+        if panel['id'] != MODMAIL_PANEL_ID:
+            from utils.ticket_views import build_panel_view
+            return build_panel_view(panel)
+        from utils.guild_language import guild_locale
+        from utils.modmail_views import build_announcement
+        return build_announcement(panel, await guild_locale(self.bot, self.guild))
+
     async def refresh_all_panels(self) -> Dict[str, int]:
         """Re-post every enabled panel. Returns a small recap for the dashboard."""
         posted = failed = 0
-        for panel in self.panels:
+        for panel in self.all_panels:
             if not panel['enabled']:
                 await self.delete_panel(panel, persist=False)
                 continue
@@ -1122,7 +1254,7 @@ class TicketsModule(ModuleBase):
 
     async def delete_all_panels(self, *, persist: bool = True) -> int:
         removed = 0
-        for panel in self.panels:
+        for panel in self.all_panels:
             if await self.delete_panel(panel, persist=False):
                 removed += 1
         if persist:

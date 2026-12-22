@@ -68,6 +68,7 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "closed_at": row["closed_at"],
         "closed_by": row["closed_by"],
         "close_reason": row["close_reason"],
+        "source": row["source"],
     }
 
 
@@ -102,6 +103,7 @@ class TicketsRepository:
         category_id: str,
         owner_id: int,
         number: Optional[int] = None,
+        source: str = "panel",
     ) -> Optional[Dict[str, Any]]:
         """Insert a ticket row, allocating the next per-guild number.
 
@@ -120,26 +122,27 @@ class TicketsRepository:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id
+                                number, owner_id, source
                             )
-                            VALUES ($1, $2, $3, $4, $5, $6)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7)
                             RETURNING *
                         """, guild_id, channel_id, panel_id, category_id,
-                             number, owner_id)
+                             number, owner_id, source)
                     else:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id
+                                number, owner_id, source
                             )
                             VALUES (
                                 $1, $2, $3, $4,
                                 (SELECT COALESCE(MAX(number), 0) + 1
                                    FROM tickets WHERE guild_id = $1),
-                                $5
+                                $5, $6
                             )
                             RETURNING *
-                        """, guild_id, channel_id, panel_id, category_id, owner_id)
+                        """, guild_id, channel_id, panel_id, category_id, owner_id,
+                             source)
                     return _row_to_dict(row) if row else None
                 except Exception as e:  # asyncpg.UniqueViolationError and friends
                     if 'tickets_guild_number' in str(e) or 'unique' in str(e).lower():
@@ -195,6 +198,18 @@ class TicketsRepository:
                 f"SELECT * FROM tickets WHERE guild_id = $1 AND status = $3 "
                 f"AND {clause} ORDER BY number",
                 guild_id, user_id, STATUS_OPEN)
+        return [_row_to_dict(r) for r in rows]
+
+    async def list_user_modmails(self, user_id: int) -> List[Dict[str, Any]]:
+        """This user's open modmails, on every server, oldest first.
+
+        Moddy opens one at a time, but an import from another bot may bring
+        several: callers must cope with more than one.
+        """
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM tickets WHERE owner_id = $1 AND source = 'modmail' "
+                "AND status = $2 ORDER BY opened_at", user_id, STATUS_OPEN)
         return [_row_to_dict(r) for r in rows]
 
     async def count_open_tickets(self, guild_id: int, owner_id: int,

@@ -134,6 +134,7 @@ def _dynamic_item_cases():
     from staff.commands.manage.staff import (
         StaffPanelRolesSelect, StaffPanelScopeSelect, StaffPanelPermsSelect, StaffPanelActionButton,
     )
+    from utils.modmail_views import ModmailButton, ModmailSelect
     from utils.ticket_views import TicketOpenButton, TicketOpenSelect
     from utils.notification_views import (
         NotifReviewClaimButton, NotifReviewPreviewButton, NotifReviewDecisionButton,
@@ -194,6 +195,9 @@ def _dynamic_item_cases():
         # Tickets — the public panel (whoever clicks opens a ticket)…
         (TicketOpenButton, ("p_ab12cd", "c_ab12cd")),
         (TicketOpenSelect, ("p_ab12cd",)),
+        # Modmail — in the member's DM, where only the id says what it is about.
+        (ModmailButton, ("open", _SNOWFLAKE, "c_ab12cd")),
+        (ModmailSelect, ("category", _SNOWFLAKE)),
         # …and every /config screen below the module root.
         (TicketPanelButton, ("repost", "p_ab12cd")),
         (TicketPanelMenuAction, ("repost", "p_ab12cd")),

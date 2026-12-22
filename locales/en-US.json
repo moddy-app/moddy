@@ -4016,6 +4016,106 @@
       "delete": {
         "pending_title": "Deleting",
         "pending_description": "The channel and its conversation are being deleted."
+      },
+      "modmail": {
+        "participants_warning": "Careful: they will also read the staff's internal notes, and what they write in the channel is sent to the member by DM.",
+        "owner_left": "{user} (`{name}`) is no longer on the server. The conversation goes on for as long as Moddy can send them direct messages; close the ticket if it is no longer needed.",
+        "default_open_message": "Explain your request here, with screenshots if they help. The team answers you in this conversation.",
+        "too_big": "File too large to be copied:",
+        "forwarded": "-# Forwarded message",
+        "reply_unknown": "an earlier message",
+        "deleted": "Message deleted by the member",
+        "announce": {
+          "default_title": "Contact the team",
+          "default_description": "Write to the team by direct message, through Moddy. You can also message Moddy directly.",
+          "button": "Message the team"
+        },
+        "started": {
+          "title": "Check your DMs",
+          "description": "Moddy sent you a direct message to start the conversation.",
+          "go": "Open the conversation"
+        },
+        "picker": {
+          "title": "Contact a server",
+          "server_description": "Which server do you want to write to? Your messages will be passed on to its team.",
+          "server_placeholder": "Select a server",
+          "too_many": "Only the first `{max}` servers are shown. For another one, use its own contact message.",
+          "category_description": "What is your message to {server} about? The messages you write here will be passed on to its team.",
+          "confirm_description": "Do you want to write to the team of {server}? The messages you write here will be passed on to them.",
+          "category_placeholder": "Select a topic",
+          "contact": "Message the team",
+          "other_server": "Another server"
+        },
+        "conversations": {
+          "title": "Which conversation?",
+          "description": "You have several open conversations. Choose the one your messages are for, or reply directly to a message from one of them.",
+          "selected": "Your messages go to the selected conversation. Change it here at any time.",
+          "placeholder": "Select a conversation"
+        },
+        "opening": {
+          "title": "Opening the conversation",
+          "description": "Moddy is letting the team of {server} know."
+        },
+        "opened": {
+          "dm_title": "Conversation open",
+          "dm_description": "You are writing to the team of {server} · ticket `#{number}` · `{category}`",
+          "footer": "Everything you write here is passed on to the team, edits and deletions included."
+        },
+        "claim": {
+          "dm_title": "Your request is being handled",
+          "dm_description": "{staff} is taking care of your conversation with {server}."
+        },
+        "escalate": {
+          "dm_title": "Your request was escalated",
+          "dm_description": "{staff} passed your conversation with {server} on to a manager."
+        },
+        "move": {
+          "dm_title": "Your request changed category",
+          "dm_description": "{staff} moved your conversation with {server} to the category `{category}`."
+        },
+        "close_offer": {
+          "dm_title": "Close the conversation?",
+          "dm_description": "{staff} suggests closing your conversation with {server}. If everything is settled, close it; otherwise keep it open."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Account created** {date}",
+          "joined": "**Joined the server** {date}",
+          "help": "Messages in this channel are sent to the member by DM, with your username.\nStart a message with `//` for an internal note: it is not sent. Nothing written in the staff thread is sent either."
+        },
+        "errors": {
+          "already_open": "You already have an open conversation with **{server}**. Close it before opening another one.",
+          "already_open_member": "This member already has another open conversation. This one cannot be reopened until the other is closed.",
+          "inactive": "This server cannot be contacted by direct message for now.",
+          "dm_closed": "Moddy cannot message you. Allow direct messages from this server (server menu → Privacy Settings), then try again.",
+          "closed": "This conversation is closed. Write a message here to start another one."
+        },
+        "problems": {
+          "not_sent": "This message could not be fully passed on to the team. Try again in a moment.",
+          "unsupported": "This kind of message cannot be passed on to the team.",
+          "dm_closed": "The member did not get this message: their DMs are closed or they blocked Moddy.",
+          "not_sent_staff": "The member did not get this message in full. Try again in a moment.",
+          "unsupported_staff": "This kind of message cannot be sent to the member.",
+          "opening_dm_closed": "The member did not get the opening confirmation: their DMs are closed or they blocked Moddy."
+        },
+        "config": {
+          "name": "Tickets by DM",
+          "option": "Members write to Moddy by direct message",
+          "on": "on",
+          "off": "off",
+          "summary": "{categories} category(ies) · members write to Moddy by direct message",
+          "subtitle": "A member writes to Moddy by direct message, your staff answers from a channel of the server.",
+          "paused_notice": "Off: nobody can start a conversation. Those already open go on.",
+          "enable": "Turn on",
+          "modal_title": "Contact message",
+          "channel_title": "Contact message",
+          "channel_hint": "Optional: posts a message with a button to write to the team. Without it, members message Moddy directly.",
+          "categories_hint": "{count}/{max} · the topic a member picks before writing to the team",
+          "no_category": "No category yet. At least one, with a destination, is needed before members can write.",
+          "no_webhook": "Give Moddy the **Manage Webhooks** permission in this category to show members' messages with their name and avatar.",
+          "open_hint": "What the member reads by DM when it opens",
+          "summary_options": "Channels named `{format}`"
+        }
       }
     },
     "ai_detector": {
@@ -7114,6 +7214,9 @@
       },
       "set_state": {
         "description": "Pause or resume the Tickets module once it is configured. For members who manage the server."
+      },
+      "open_modmail": {
+        "description": "Open a conversation by direct message between the requester and the server's team (modmail), in a DM ticket category. A member has only one at a time."
       }
     },
     "welcome_channel": {

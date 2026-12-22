@@ -144,6 +144,44 @@ async def open_ticket(ctx: ActionContext, p: OpenTicketParams) -> ActionResult:
     return result
 
 
+class OpenModmailParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    category: str = Field(..., max_length=100,
+                          description="Id of the modmail category to contact.")
+
+
+@action("tickets.open_modmail", module="tickets", params=OpenModmailParams,
+        risk=Risk.MEDIUM, surfaces=("human",), keywords=KEYWORDS + ("modmail",),
+        timeout_s=60.0)
+async def open_modmail(ctx: ActionContext, p: OpenModmailParams) -> ActionResult:
+    """Opens the requester's modmail in ``ctx.guild``. Human only: it starts a
+    conversation in their DMs, and the choice of the server is theirs."""
+    from modules.tickets import find_category
+    from services.ticket_service import TicketError
+
+    service, member = _service(ctx), _member(ctx)
+    relay = getattr(ctx.bot, "modmail", None)
+    if service is None or relay is None or ctx.guild is None or member is None:
+        return _refused("unavailable")
+    module = await service.get_module(ctx.guild.id)
+    if not module or not module.modmail_active:
+        return ticket_refusal(TicketError("modules.tickets.modmail.errors.inactive"))
+    category = find_category(module.modmail, p.category)
+    if category is None:
+        return _refused("unknown_category")
+    try:
+        channel = await relay.open(member, module.modmail, category)
+    except TicketError as exc:
+        return ticket_refusal(exc)
+    result = ActionResult(
+        "ok", done={"channel_id": channel.id, "category": category["id"]},
+        data={"category": category.get("name")},
+        human_key="modules.tickets.open.success_title")
+    result.native = channel
+    return result
+
+
 # --------------------------------------------------------------------------- #
 # In a ticket: close, add a participant, claim
 # --------------------------------------------------------------------------- #

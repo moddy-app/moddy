@@ -39,6 +39,7 @@ from modules.tickets import (
     BTN_CLOSE,
     BTN_PARTICIPANTS,
     MAX_OPEN_PER_USER_CEILING,
+    MODMAIL_PANEL_ID,
     MODULE_ID,
     PERM_ADMIN,
     PERM_CLAIM,
@@ -53,12 +54,16 @@ from modules.tickets import (
     SETTING_LOG_CHANNEL,
     SETTING_RATING,
     SETTING_TRANSCRIPTS,
+    SOURCE_MODMAIL,
+    SOURCE_PANEL,
     DEFAULT_SETTINGS,
     apply_status_prefix,
     can_open,
     default_open_message,
+    is_modmail,
     locate_category,
     member_permissions,
+    module_config,
     render_channel_name,
     render_text,
     staff_role_ids,
@@ -332,11 +337,19 @@ def clamp_overwrites(overwrites: Dict[Any, discord.PermissionOverwrite],
             for target, ow in overwrites.items()}
 
 
-def _bot_overwrite_flags() -> Iterable[str]:
-    """The bot's own overwrite, minus flags this discord.py does not know."""
+def _bot_overwrite_flags(modmail: bool = False) -> Iterable[str]:
+    """The bot's own overwrite, minus flags this discord.py does not know.
+
+    A modmail also needs ``manage_webhooks`` (the member's messages are posted
+    under their own name and avatar) and ``add_reactions`` (the check mark on a
+    message that went through). Clamped away like any other when the bot does
+    not hold them: the relay then does without.
+    """
     wanted = ('view_channel', 'send_messages', 'read_message_history',
               'manage_channels', 'manage_messages', 'pin_messages', 'embed_links',
               'attach_files', 'manage_threads', 'create_private_threads')
+    if modmail:
+        wanted += ('manage_webhooks', 'add_reactions')
     return [f for f in wanted if f in discord.Permissions.VALID_FLAGS]
 
 
@@ -457,7 +470,7 @@ class TicketService:
             raise TicketError('modules.tickets.errors.module_disabled')
 
         panel, category = locate_category(
-            {'panels': module.panels}, ticket['panel_id'], ticket['category_id'])
+            module_config(module), ticket['panel_id'], ticket['category_id'])
         if not category:
             raise TicketError('modules.tickets.errors.category_gone')
         return ticket, panel, category
@@ -523,6 +536,8 @@ class TicketService:
           responsibles, the opener and the manually added people speak.
           Everyone else on the staff side keeps reading — a locked ticket is
           not a private one.
+        - **Modmails** never include their opener, whatever their state: they
+          read and answer from their DMs.
         - **Closed** tickets keep staff and hide the channel from the member
           side, so a closed ticket disappears from the opener's channel list
           without losing anything: reopening restores it exactly.
@@ -559,7 +574,7 @@ class TicketService:
         }
         if guild.me:
             overwrites[guild.me] = discord.PermissionOverwrite(
-                **{flag: True for flag in _bot_overwrite_flags()})
+                **{flag: True for flag in _bot_overwrite_flags(is_modmail(ticket))})
 
         # Staff roles.
         wanted = PERM_ADMIN if escalated else PERM_VIEW
@@ -583,7 +598,8 @@ class TicketService:
             # keeps them (the opener has to stay, and the manual participants
             # are an explicit staff decision — the escalate flow offers to
             # drop them, or to keep them read-only).
-            member_ids = [ticket['owner_id'], *ticket.get('participants', [])]
+            member_ids = [*([] if is_modmail(ticket) else [ticket['owner_id']]),
+                          *ticket.get('participants', [])]
             for user_id in member_ids:
                 member = _lookup(user_id)
                 if member and member not in overwrites:
@@ -665,7 +681,8 @@ class TicketService:
             if not isinstance(channel, discord.TextChannel):
                 continue
             try:
-                await channel.send(view=build_owner_left_card(user, locale=locale))
+                await channel.send(view=build_owner_left_card(
+                    user, locale=locale, modmail=is_modmail(ticket)))
                 announced += 1
             except (discord.Forbidden, discord.HTTPException) as e:
                 logger.warning(f"[Tickets] Could not announce the departure of "
@@ -907,10 +924,18 @@ class TicketService:
     # ------------------------------------------------------------------ #
     async def open_ticket(self, member: discord.Member, panel: Dict[str, Any],
                           category: Dict[str, Any]) -> discord.TextChannel:
-        """Create the ticket channel and post its pinned control message."""
+        """Create the ticket channel and post its pinned control message.
+
+        A category of the modmail entry gives a modmail: same channel, minus
+        its opener (see :meth:`build_overwrites`). The DM side — the picker,
+        the opening card, the relay — is ``services/modmail_service.py``, which
+        is also the only caller that passes such a category.
+        """
         from utils.ticket_views import build_ticket_message
 
         guild = member.guild
+        source = (SOURCE_MODMAIL if panel['id'] == MODMAIL_PANEL_ID else SOURCE_PANEL)
+        modmail = source == SOURCE_MODMAIL
 
         if not category.get('enabled'):
             raise TicketError('modules.tickets.errors.category_disabled')
@@ -925,11 +950,16 @@ class TicketService:
         if not self.bot.db:
             raise TicketError('modules.tickets.errors.unavailable')
 
-        open_count = await self.bot.db.count_open_tickets(
-            guild.id, member.id, category['id'])
-        if open_count >= category.get('max_open_per_user', 1):
-            raise TicketError('modules.tickets.errors.too_many_open',
-                              max=category.get('max_open_per_user', 1))
+        if modmail:
+            # One conversation at a time across every server: with two of them
+            # open, a DM would not say which server it is meant for.
+            await self._require_no_open_modmail(member.id)
+        else:
+            open_count = await self.bot.db.count_open_tickets(
+                guild.id, member.id, category['id'])
+            if open_count >= category.get('max_open_per_user', 1):
+                raise TicketError('modules.tickets.errors.too_many_open',
+                                  max=category.get('max_open_per_user', 1))
 
         # The number is predicted first so the channel can be created with its
         # final name, its final overwrites and its topic in ONE call. Renaming
@@ -939,7 +969,8 @@ class TicketService:
         locale = await self.ticket_locale(guild)
         number = await self.bot.db.next_ticket_number(guild.id)
         draft = {'owner_id': member.id, 'status': 'open', 'escalated': False,
-                 'participants': [], 'participant_roles': [], 'claimed_by': None}
+                 'participants': [], 'participant_roles': [], 'claimed_by': None,
+                 'source': source}
         members = await self.resolve_ticket_members(guild, draft)
         try:
             channel = await guild.create_text_channel(
@@ -970,6 +1001,7 @@ class TicketService:
         ticket = await self.bot.db.create_ticket(
             guild_id=guild.id, channel_id=channel.id, panel_id=panel['id'],
             category_id=category['id'], owner_id=member.id, number=number,
+            source=source,
         )
         if not ticket:
             try:
@@ -985,9 +1017,15 @@ class TicketService:
         # conversation gets. The whole of its text is the category's opening
         # message — title line and footer included — so an admin controls every
         # word their members read.
-        body = category.get('open_message') or default_open_message(locale)
-        rendered = render_text(body, member=member, guild=guild, category=category,
-                               number=ticket['number'], channel=channel)
+        # In a modmail the member never sees this channel: their opening message
+        # goes to their DM, and the staff get a card saying who is writing.
+        if modmail:
+            from utils.modmail_views import staff_card_body
+            rendered = await staff_card_body(self.bot, member, ticket, category, locale)
+        else:
+            body = category.get('open_message') or default_open_message(locale)
+            rendered = render_text(body, member=member, guild=guild, category=category,
+                                   number=ticket['number'], channel=channel)
         try:
             message = await channel.send(
                 view=build_ticket_message(ticket, category, rendered, locale=locale))
@@ -998,7 +1036,8 @@ class TicketService:
 
         # The pings come after, in their own throwaway message: they ring once
         # and leave nothing behind in the ticket.
-        await self.ping(channel, self._open_ping_content(guild, category, member))
+        await self.ping(channel, self._open_ping_content(
+            guild, category, None if modmail else member))
 
         logger.info(f"[Tickets] #{ticket['number']} opened in guild {guild.id} "
                     f"by {member.id} (category {category['id']})")
@@ -1008,16 +1047,27 @@ class TicketService:
                        dims={"panel": str(panel.get('id'))})
         return channel
 
+    async def _require_no_open_modmail(self, user_id: int) -> None:
+        """Refuse a second conversation, naming the server of the first one."""
+        relay = getattr(self.bot, 'modmail', None)
+        current = await relay.open_modmails(user_id) if relay is not None else []
+        if current:
+            guild = self.bot.get_guild(current[0]['guild_id'])
+            raise TicketError('modules.tickets.modmail.errors.already_open',
+                              server=guild.name if guild else "—")
+
     def _open_ping_content(self, guild: discord.Guild, category: Dict[str, Any],
-                           member: discord.Member) -> Optional[str]:
+                           member: Optional[discord.Member]) -> Optional[str]:
         """Who is rung when a ticket opens: the opener, the ping roles, the staff.
+
+        ``member`` is ``None`` for a modmail, whose opener is not in the channel.
 
         The staff half is the roles that can actually work this category —
         pinging a role that cannot even see the ticket would be noise — and it
         is opt-out per category (``ping_staff_roles``), because a server with a
         dedicated ping role does not want both.
         """
-        parts = [member.mention]
+        parts = [member.mention] if member else []
         seen = set()
         role_ids = list(category.get('ping_role_ids', []))
         if category.get('ping_staff_roles', True):
@@ -1227,7 +1277,9 @@ class TicketService:
         ``bypass_permission`` is for the one caller that has already done the
         checking itself: :meth:`accept_close_request`, where the opener — who
         holds no ``close`` permission — closes their own ticket because the
-        staff asked them to. Nothing else may set it.
+        staff asked them to. Nothing else may set it. The opener of a modmail
+        needs no permission either: they close it from their DMs, where asking
+        the staff first would leave them stuck with their only conversation.
 
         ``before_delete`` is awaited right before the channel is destroyed (never
         when it is kept). An interaction answered from inside the ticket channel
@@ -1239,7 +1291,8 @@ class TicketService:
         ticket, panel, category = await self.resolve(channel)
         if ticket['status'] == 'closed':
             raise TicketError('modules.tickets.errors.already_closed')
-        if not bypass_permission:
+        if not bypass_permission and not (
+                is_modmail(ticket) and actor.id == ticket['owner_id']):
             self.require(actor, category, ticket, PERM_CLOSE)
 
         await self.bot.db.set_ticket_status(
@@ -1381,25 +1434,37 @@ class TicketService:
     async def _dm_owner(self, channel: discord.TextChannel,
                         ticket: Dict[str, Any], view, *,
                         kind: str = "close", category: Optional[Dict[str, Any]] = None,
-                        locale: str = "en-US") -> None:
+                        locale: str = "en-US", **values: str) -> bool:
         """Send one card to the ticket's opener. Closed DMs are not an error.
+
+        ``kind`` names the wording (``modules.tickets.<kind>.dm_*``), ``values``
+        its extra placeholders. Returns whether the card arrived.
 
         Routed through the notification system like every other DM: the card is
         Moddy's own wording about a ticket on that server, so it carries the
         service + server attribution and a greyed-out report flag.
         """
         owner = channel.guild.get_member(ticket['owner_id'])
+        if owner is None and is_modmail(ticket):
+            # A modmail lives in the DM: it goes on without the member being
+            # cached here, or even on the server any more.
+            try:
+                owner = (self.bot.get_user(ticket['owner_id'])
+                         or await self.bot.fetch_user(ticket['owner_id']))
+            except discord.HTTPException:
+                return False
         if not owner or owner.bot:
-            return
+            return False
         from notifications.models import NotificationContent, NotificationSource
         from utils.emojis import TICKET
         try:
-            await self.bot.notifications.send_dm(
+            result = await self.bot.notifications.send_dm(
                 owner,
                 content=NotificationContent(
                     title=t(f"modules.tickets.{kind}.dm_title", locale=locale),
                     body=t(f"modules.tickets.{kind}.dm_description", locale=locale,
-                           server="{server}", number="{number}", category="{category}"),
+                           server="{server}", number="{number}", category="{category}",
+                           **{key: "{" + key + "}" for key in values}),
                     icon=TICKET,
                     template_id=f"tickets.dm.{kind}",
                 ),
@@ -1407,13 +1472,38 @@ class TicketService:
                     "server": channel.guild.name,
                     "number": str(ticket.get("number", "—")),
                     "category": (category or {}).get("name", "—"),
+                    **values,
                 },
                 source=NotificationSource.service_guild("tickets", channel.guild.id),
                 view=view,
                 locale=locale,
             )
         except (discord.Forbidden, discord.HTTPException):
-            pass  # closed DMs are the norm, not an error
+            return False  # closed DMs are the norm, not an error
+        return bool(getattr(result, 'delivered', True))
+
+    async def _tell_modmail_member(self, channel: discord.TextChannel,
+                                   ticket: Dict[str, Any], category: Dict[str, Any],
+                                   event: str, actor: discord.abc.User) -> None:
+        """DM a modmail's member what a ticket's opener would read in the channel.
+
+        ``event`` is ``claim``, ``escalate`` or ``move``. Best effort: the
+        action itself is already done.
+        """
+        if not is_modmail(ticket):
+            return
+        from utils.modmail_views import build_member_notice
+        try:
+            locale = await self.ticket_locale(channel.guild)
+            staff = getattr(actor, 'display_name', None) or actor.name
+            await self._dm_owner(
+                channel, ticket,
+                await build_member_notice(self.bot, event, channel.guild, ticket,
+                                          category, actor, locale),
+                kind=f"modmail.{event}", category=category, locale=locale, staff=staff)
+        except Exception as e:  # noqa: BLE001
+            logger.error(f"[Tickets] Modmail notice {event} failed for "
+                         f"{channel.id}: {e}", exc_info=True)
 
     async def reopen_ticket(self, channel: discord.TextChannel,
                             actor: discord.Member) -> Dict[str, Any]:
@@ -1428,6 +1518,10 @@ class TicketService:
         if ticket['status'] != 'closed':
             raise TicketError('modules.tickets.errors.not_closed')
         self.require(actor, category, ticket, PERM_CLOSE)
+        if is_modmail(ticket):
+            # The staff learn that there is another conversation, not with whom.
+            if await self.bot.modmail.open_modmails(ticket['owner_id']):
+                raise TicketError('modules.tickets.modmail.errors.already_open_member')
 
         await self.bot.db.set_ticket_status(channel.id, 'open')
         ticket = await self.get_ticket(channel.id) or ticket
@@ -1446,7 +1540,8 @@ class TicketService:
         locale = await self.ticket_locale(channel.guild)
         await self._dm_owner(
             channel, ticket,
-            build_reopen_dm(channel.guild, ticket, category, actor, channel,
+            build_reopen_dm(channel.guild, ticket, category, actor,
+                            None if is_modmail(ticket) else channel,
                             locale=locale),
             kind="reopen", category=category, locale=locale)
 
@@ -1523,6 +1618,14 @@ class TicketService:
         if to_staff:
             await self.ping(channel,
                             self._role_mentions(channel.guild, category, PERM_CLOSE))
+        elif is_modmail(ticket):
+            from utils.modmail_views import build_close_offer
+            await self._dm_owner(
+                channel, ticket,
+                await build_close_offer(self.bot, channel.guild, ticket, category,
+                                        actor, reason, locale),
+                kind="modmail.close_offer", category=category, locale=locale,
+                staff=getattr(actor, 'display_name', None) or actor.name)
         else:
             await self.ping(channel, self._owner_mention(channel, ticket))
         return ticket, to_staff
@@ -1618,6 +1721,7 @@ class TicketService:
         await self.sync_permissions(channel, category, ticket)
         await self.sync_status_prefix(channel, category, ticket)
         await self._announce_claim(channel, category, actor, claimed=True)
+        await self._tell_modmail_member(channel, ticket, category, 'claim', actor)
         logger.info(f"[Tickets] #{ticket['number']} claimed by {actor.id}")
         return ticket
 
@@ -1740,6 +1844,7 @@ class TicketService:
                            f"{channel.id}: {e}")
         await self.ping(channel,
                         self._role_mentions(channel.guild, category, PERM_ADMIN))
+        await self._tell_modmail_member(channel, ticket, category, 'escalate', actor)
 
         logger.info(f"[Tickets] #{ticket['number']} escalated by {actor.id}")
         return ticket
@@ -1775,8 +1880,10 @@ class TicketService:
 
         module = await self.get_module(channel.guild.id)
         target_panel, target = locate_category(
-            {'panels': module.panels if module else []}, panel_id, category_id)
-        if not target:
+            module_config(module), panel_id, category_id)
+        if not target or (panel_id == MODMAIL_PANEL_ID and not is_modmail(ticket)):
+            # A modmail may go to any team. The other way round makes no sense:
+            # the member of a panel ticket is in the channel, not in a DM.
             raise TicketError('modules.tickets.errors.unknown_category')
         if target['id'] == category['id']:
             raise TicketError('modules.tickets.errors.same_category')
@@ -1836,6 +1943,7 @@ class TicketService:
             logger.error(f"[Tickets] Could not move channel {channel.id}: {e}")
             raise TicketError('modules.tickets.errors.cannot_edit_channel')
 
+        await self._tell_modmail_member(channel, ticket, target, 'move', actor)
         logger.info(f"[Tickets] #{ticket['number']} moved to {target['id']} "
                     f"by {actor.id}")
         return ticket

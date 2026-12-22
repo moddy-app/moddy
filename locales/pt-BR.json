@@ -4016,6 +4016,106 @@
       "delete": {
         "pending_title": "Excluindo",
         "pending_description": "O canal e a conversa dele estão sendo excluídos."
+      },
+      "modmail": {
+        "participants_warning": "Atenção: essa pessoa também lerá as notas internas da equipe, e o que escrever no canal é enviado ao membro por DM.",
+        "owner_left": "{user} (`{name}`) não está mais no servidor. A conversa continua enquanto o Moddy puder enviar mensagens diretas; feche o ticket se ele não for mais necessário.",
+        "default_open_message": "Explique seu pedido aqui, com capturas de tela se ajudar. A equipe responde nesta conversa.",
+        "too_big": "Arquivo grande demais para ser copiado:",
+        "forwarded": "-# Mensagem encaminhada",
+        "reply_unknown": "uma mensagem anterior",
+        "deleted": "Mensagem apagada pelo membro",
+        "announce": {
+          "default_title": "Falar com a equipe",
+          "default_description": "Escreva para a equipe por mensagem direta, através do Moddy. Você também pode escrever diretamente ao Moddy.",
+          "button": "Escrever para a equipe"
+        },
+        "started": {
+          "title": "Veja suas DMs",
+          "description": "O Moddy enviou uma mensagem direta para começar a conversa.",
+          "go": "Abrir a conversa"
+        },
+        "picker": {
+          "title": "Falar com um servidor",
+          "server_description": "Para qual servidor você quer escrever? Suas mensagens serão repassadas à equipe dele.",
+          "server_placeholder": "Selecione um servidor",
+          "too_many": "Só os primeiros `{max}` servidores são exibidos. Para outro, use a mensagem de contato dele.",
+          "category_description": "Qual é o assunto da sua mensagem para {server}? As mensagens que você escrever aqui serão repassadas à equipe.",
+          "confirm_description": "Quer escrever para a equipe de {server}? As mensagens que você escrever aqui serão repassadas a ela.",
+          "category_placeholder": "Selecione um assunto",
+          "contact": "Escrever para a equipe",
+          "other_server": "Outro servidor"
+        },
+        "conversations": {
+          "title": "Qual conversa?",
+          "description": "Você tem várias conversas abertas. Escolha para qual vão suas mensagens, ou responda diretamente a uma mensagem de uma delas.",
+          "selected": "Suas mensagens vão para a conversa selecionada. Mude aqui quando quiser.",
+          "placeholder": "Selecione uma conversa"
+        },
+        "opening": {
+          "title": "Abrindo a conversa",
+          "description": "O Moddy está avisando a equipe de {server}."
+        },
+        "opened": {
+          "dm_title": "Conversa aberta",
+          "dm_description": "Você está escrevendo para a equipe de {server} · ticket `#{number}` · `{category}`",
+          "footer": "Tudo o que você escreve aqui é repassado à equipe, inclusive edições e exclusões."
+        },
+        "claim": {
+          "dm_title": "Seu pedido está sendo atendido",
+          "dm_description": "{staff} está cuidando da sua conversa com {server}."
+        },
+        "escalate": {
+          "dm_title": "Seu pedido foi escalado",
+          "dm_description": "{staff} encaminhou sua conversa com {server} a um responsável."
+        },
+        "move": {
+          "dm_title": "Seu pedido mudou de categoria",
+          "dm_description": "{staff} moveu sua conversa com {server} para a categoria `{category}`."
+        },
+        "close_offer": {
+          "dm_title": "Fechar a conversa?",
+          "dm_description": "{staff} sugere fechar sua conversa com {server}. Se tudo estiver resolvido, feche-a; caso contrário, mantenha-a aberta."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Conta criada** {date}",
+          "joined": "**Entrou no servidor** {date}",
+          "help": "As mensagens deste canal são enviadas ao membro por DM, com seu nome de usuário.\nComece uma mensagem com `//` para uma nota interna: ela não é enviada. Nada do que é escrito no tópico da equipe é enviado."
+        },
+        "errors": {
+          "already_open": "Você já tem uma conversa aberta com **{server}**. Feche-a antes de abrir outra.",
+          "already_open_member": "Este membro já tem outra conversa aberta. Esta não pode ser reaberta até que a outra seja fechada.",
+          "inactive": "Este servidor não pode ser contatado por mensagem direta no momento.",
+          "dm_closed": "O Moddy não consegue enviar mensagens a você. Permita mensagens diretas deste servidor (menu do servidor → Configurações de privacidade) e tente de novo.",
+          "closed": "Esta conversa está fechada. Escreva uma mensagem aqui para começar outra."
+        },
+        "problems": {
+          "not_sent": "Esta mensagem não pôde ser repassada por completo à equipe. Tente de novo em instantes.",
+          "unsupported": "Este tipo de mensagem não pode ser repassado à equipe.",
+          "dm_closed": "O membro não recebeu esta mensagem: as DMs dele estão fechadas ou ele bloqueou o Moddy.",
+          "not_sent_staff": "O membro não recebeu esta mensagem por completo. Tente de novo em instantes.",
+          "unsupported_staff": "Este tipo de mensagem não pode ser enviado ao membro.",
+          "opening_dm_closed": "O membro não recebeu a confirmação de abertura: as DMs dele estão fechadas ou ele bloqueou o Moddy."
+        },
+        "config": {
+          "name": "Tickets por DM",
+          "option": "Os membros escrevem ao Moddy por mensagem direta",
+          "on": "ativado",
+          "off": "desativado",
+          "summary": "{categories} categoria(s) · os membros escrevem ao Moddy por mensagem direta",
+          "subtitle": "Um membro escreve ao Moddy por mensagem direta e sua equipe responde a partir de um canal do servidor.",
+          "paused_notice": "Desativado: ninguém pode iniciar uma conversa. As que já estão abertas continuam.",
+          "enable": "Ativar",
+          "modal_title": "Mensagem de contato",
+          "channel_title": "Mensagem de contato",
+          "channel_hint": "Opcional: publica uma mensagem com um botão para escrever à equipe. Sem ela, os membros escrevem diretamente ao Moddy.",
+          "categories_hint": "{count}/{max} · o assunto que o membro escolhe antes de escrever à equipe",
+          "no_category": "Nenhuma categoria. É preciso pelo menos uma, com destino, para que os membros possam escrever.",
+          "no_webhook": "Dê ao Moddy a permissão **Gerenciar webhooks** nesta categoria para que as mensagens dos membros apareçam com nome e avatar.",
+          "open_hint": "O que o membro lê por DM na abertura",
+          "summary_options": "Canais chamados `{format}`"
+        }
       }
     },
     "ai_detector": {
@@ -7028,6 +7128,9 @@
       },
       "set_state": {
         "description": "Pausar ou reativar o módulo Tickets já configurado. Para os membros que gerenciam o servidor."
+      },
+      "open_modmail": {
+        "description": "Abre uma conversa por mensagem direta entre o solicitante e a equipe do servidor (modmail), em uma categoria de tickets por DM. Cada membro só tem uma por vez."
       }
     },
     "welcome_channel": {

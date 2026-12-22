@@ -19,17 +19,18 @@
 10. [The staff thread](#the-staff-thread)
 11. [The `tickets` table](#the-tickets-table)
 12. [Actions](#actions)
-13. [Membership changes](#membership-changes)
-14. [Module settings](#module-settings)
-15. [Transcripts](#transcripts)
-16. [Closure detection](#closure-detection)
-17. [Ratings](#ratings)
-18. [The ticket log](#the-ticket-log)
-19. [Slash commands, published per guild](#slash-commands-published-per-guild)
-20. [Persistence](#persistence)
-21. [i18n](#i18n)
-22. [Backend / dashboard contract](#backend--dashboard-contract)
-23. [Extending the module](#extending-the-module)
+13. [Modmail (tickets by DM)](#modmail-tickets-by-dm)
+14. [Membership changes](#membership-changes)
+15. [Module settings](#module-settings)
+16. [Transcripts](#transcripts)
+17. [Closure detection](#closure-detection)
+18. [Ratings](#ratings)
+19. [The ticket log](#the-ticket-log)
+20. [Slash commands, published per guild](#slash-commands-published-per-guild)
+21. [Persistence](#persistence)
+22. [i18n](#i18n)
+23. [Backend / dashboard contract](#backend--dashboard-contract)
+24. [Extending the module](#extending-the-module)
 
 ---
 
@@ -51,6 +52,9 @@ left up with dead buttons.
 ---
 
 ## Files
+
+Modmail: `services/modmail_service.py` (relay, routing), `utils/modmail_views.py` (DM
+cards and pickers), `cogs/modmail.py` (gateway events), `db/repositories/modmail.py` (links).
 
 ```
 modules/tickets.py                      Config schema, limits, permission model,
@@ -701,6 +705,84 @@ which way the request pointed when it was made.
 Failures are raised as `TicketError` carrying an **i18n key**, never a formatted
 string: the caller decides whether to answer in the actor's language (a slash
 command) or the ticket's (a message posted in the channel).
+
+---
+
+## Modmail (tickets by DM)
+
+A modmail **is** a ticket: `tickets.source = 'modmail'`, same service, same
+commands, same transcripts, ratings and stats. The member stays in their DM with
+Moddy, the staff answer from the ticket channel. `services/modmail_service.py`
+(`bot.modmail`) only owns what a ticket does not have: which server a DM is for,
+and keeping both sides in step.
+
+### Configuration
+
+`modmail`, next to `panels`, one per server, **panel-shaped** (`id: "modmail"`,
+`enabled`: `false` by default, `categories`: the ordinary category schema):
+
+```jsonc
+"modmail": {
+  "id": "modmail", "enabled": true,
+  "channel_id": null,        // optional: where the contact message is posted
+  "message_id": null,        // owned by the bot
+  "title": null, "description": null, "accent_color": 5793266,
+  "categories": [ /* same as a panel's */ ]
+}
+```
+
+It is not counted in the panel quota; its categories follow the per-panel limit.
+`max_open_per_user` is ignored (see below). `/config` → Tickets always lists it.
+
+### Opening
+
+- **By writing to Moddy.** Any DM gets a server picker, then a category picker,
+  when at least one shared server has an active modmail the member may use.
+  Otherwise Moddy stays silent. One picker per five minutes; the servers are
+  cached ten minutes (membership costs REST requests) and capped at 25.
+- **From the contact message** (optional): its button sends the picker by DM, and
+  explains how to allow DMs when they are closed.
+- What the member wrote before choosing is passed on. Reading back **stops at the
+  first other message from Moddy**, so an old picker can never hand one server
+  what was written to another.
+- The picker calls the `tickets.open_modmail` action (humans only).
+- **One open modmail per member, across every server.** No unique index: an import
+  may bring several, and the member then picks which one they are talking in (a
+  native reply to a message of one of them also decides).
+
+### The relay
+
+| | Member → channel | Staff → DM |
+|---|---|---|
+| Form | webhook with the member's name and avatar; without `manage_webhooks`, a message `<icon> @name: …` | plain text `<icon> @username: …` |
+| Native reply | a quoted line linking to the message (a webhook cannot reply) | a real reply |
+| Edit | applied | applied; edited into `//…`: withdrawn |
+| Deletion | copy removed, a trace without the words stays | removed from the DM |
+| Files | copied up to 25 MB (server limit), else a link | copied up to 10 MB, else a link |
+
+- A **check mark** reaction confirms a message went through, removed after a few
+  seconds. A message that did not gets a warning under it.
+- **Never relayed**: a message starting with `//` (internal note), the staff
+  thread, staff commands, bots and webhooks. A note edited into a normal message
+  is not sent after the fact.
+- `modmail_messages` links the copies (ids only, deleted with the ticket).
+- Mentions never ring; role mentions become `@name` in the DM.
+
+### What differs from a channel ticket
+
+- The opener is never in the channel, whatever its state. The pinned card says
+  who is writing and how notes work.
+- Claim, escalation, category change, closure offer, closure and reopening are
+  sent to the member's DM through `bot.notifications`. The messages of the
+  conversation are not (NOTIFICATIONS.md).
+- The member may close from their DM at any time, without permission.
+- Reopening is refused while the member has another open modmail; the staff are
+  not told with which server.
+- `/ticket add` warns that the person will read the internal notes.
+- `/ticket move` only offers modmail categories, and a panel ticket cannot be
+  moved into one.
+- Transcript: `messages` holds what the member saw, `internal` the rest
+  (docs/integration/TICKETS_INTEGRATION.md).
 
 ---
 

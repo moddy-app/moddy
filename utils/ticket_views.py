@@ -67,6 +67,7 @@ from modules.tickets import (
     TICKET_BUTTONS,
     find_category,
     find_panel,
+    is_modmail,
     member_permissions,
     parse_emoji,
     split_message_blocks,
@@ -992,10 +993,11 @@ class TicketOwnerLeftView(BaseView):
     __persistent__ = True
 
     def __init__(self, user: Optional[discord.abc.User] = None,
-                 locale: str = "en-US"):
+                 locale: str = "en-US", *, modmail: bool = False):
         super().__init__()  # timeout=None
         self.user = user
         self.locale = locale
+        self.modmail = modmail
         self._build_view()
 
     def _build_view(self):
@@ -1005,7 +1007,8 @@ class TicketOwnerLeftView(BaseView):
             f"### {WARNING} "
             f"{t('modules.tickets.owner_left.card_title', locale=self.locale)}"))
         container.add_item(ui.TextDisplay(t(
-            'modules.tickets.owner_left.card_description', locale=self.locale,
+            'modules.tickets.modmail.owner_left' if self.modmail
+            else 'modules.tickets.owner_left.card_description', locale=self.locale,
             user=self.user.mention if self.user else "—",
             name=str(self.user) if self.user else "—")))
         self.add_item(container)
@@ -1051,8 +1054,9 @@ class TicketOwnerLeftView(BaseView):
 
 
 def build_owner_left_card(user: discord.abc.User,
-                          locale: str = "en-US") -> TicketOwnerLeftView:
-    return TicketOwnerLeftView(user, locale)
+                          locale: str = "en-US", *,
+                          modmail: bool = False) -> TicketOwnerLeftView:
+    return TicketOwnerLeftView(user, locale, modmail=modmail)
 
 
 # =========================================================================== #
@@ -1541,6 +1545,13 @@ def _merge_participants(current: List[int], selected: List[int],
     return list(dict.fromkeys([*current, *selected]))
 
 
+def notes_warning(ticket: Dict[str, Any], locale: str) -> str:
+    """What adding somebody to a modmail implies: they join on the staff's side."""
+    if not is_modmail(ticket):
+        return ""
+    return f"\n\n{WARNING} {t('modules.tickets.modmail.participants_warning', locale=locale)}"
+
+
 async def _apply_participants(interaction: discord.Interaction, mode: str,
                               users: List[int], roles: List[int]) -> None:
     """Add, remove or replace the ticket's manual participants."""
@@ -1577,7 +1588,8 @@ async def _apply_participants(interaction: discord.Interaction, mode: str,
         t('modules.tickets.participants.saved_title', locale=locale),
         t('modules.tickets.participants.saved_description', locale=locale,
           participants=", ".join(listed)
-          or t('modules.tickets.fields.none', locale=locale))[:2000])
+          or t('modules.tickets.fields.none', locale=locale))[:2000]
+        + (notes_warning(ticket, locale) if listed else ""))
 
 
 # =========================================================================== #

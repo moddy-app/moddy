@@ -38,6 +38,7 @@ from db.repositories.forms import FormsRepository
 from db.repositories.social import SocialSubscriptionsRepository
 from db.repositories.altguard import AltGuardRepository
 from db.repositories.tickets import TicketsRepository
+from db.repositories.modmail import ModmailRepository
 from db.repositories.ticket_transcripts import TicketTranscriptRepository
 from db.repositories.ticket_ratings import TicketRatingRepository
 from db.repositories.notifications import NotificationRepository
@@ -172,6 +173,7 @@ class ModdyDatabase(
     SocialSubscriptionsRepository,
     AltGuardRepository,
     TicketsRepository,
+    ModmailRepository,
     TicketTranscriptRepository,
     TicketRatingRepository,
     NotificationRepository,
@@ -1361,6 +1363,7 @@ class ModdyDatabase(
                     closed_at            TIMESTAMPTZ,
                     closed_by            BIGINT,
                     close_reason         TEXT,
+                    source               TEXT NOT NULL DEFAULT 'panel',
                     CONSTRAINT tickets_guild_number UNIQUE (guild_id, number)
                 )
             """)
@@ -1374,7 +1377,8 @@ class ModdyDatabase(
                     ADD COLUMN IF NOT EXISTS pre_escalation_claim BIGINT,
                     ADD COLUMN IF NOT EXISTS escalation_mute BOOLEAN NOT NULL
                         DEFAULT FALSE,
-                    ADD COLUMN IF NOT EXISTS close_request_to_staff BOOLEAN
+                    ADD COLUMN IF NOT EXISTS close_request_to_staff BOOLEAN,
+                    ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'panel'
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "
@@ -1382,6 +1386,33 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_owner "
                 "ON tickets (guild_id, owner_id, status)")
+            # The open modmails of whoever just sent Moddy a DM. Not UNIQUE on
+            # purpose: an import may bring several for one member.
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tickets_modmail_owner "
+                "ON tickets (owner_id) WHERE source = 'modmail' AND status = 'open'")
+
+            # modmail_messages — which DM message is the copy of which channel
+            # message, so that an edit, a deletion or a reply on one side
+            # reaches the other (docs/features/TICKETS.md, Modmail). Ids only,
+            # never a word of content; the rows go with the ticket. Several
+            # rows may share an id: a long message is relayed in parts.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS modmail_messages (
+                    channel_id         BIGINT NOT NULL
+                        REFERENCES tickets (channel_id) ON DELETE CASCADE,
+                    channel_message_id BIGINT NOT NULL,
+                    dm_message_id      BIGINT NOT NULL,
+                    from_member        BOOLEAN NOT NULL,
+                    PRIMARY KEY (channel_message_id, dm_message_id)
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_modmail_messages_channel "
+                "ON modmail_messages (channel_id)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_modmail_messages_dm "
+                "ON modmail_messages (dm_message_id)")
 
             # ---------------------------------------------------------------
             # Ticket transcripts (docs/features/TICKETS.md, docs/integration/TICKETS_INTEGRATION.md)

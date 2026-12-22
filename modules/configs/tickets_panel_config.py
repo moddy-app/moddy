@@ -35,6 +35,7 @@ from modules.configs._common import (
 from modules.configs.tickets_config import (
     PanelAppearanceModal,
     load_config,
+    panel_label,
     premium_hint,
     render_panel,
     render_root,
@@ -43,6 +44,7 @@ from modules.configs.tickets_config import (
 )
 from modules.tickets import (
     DEFAULT_ACCENT_COLOR,
+    MODMAIL_PANEL_ID,
     PANEL_CHANNEL_TYPES,
     STYLE_BUTTONS,
     STYLE_SELECT,
@@ -52,7 +54,7 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    ADD, BACK, DELETE, EDIT, INFO, PAUSE, PLAY, REQUIRED_FIELDS, SYNC,
+    ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC,
     TICKET_CATEGORY, TICKET_PANEL, WARNING,
 )
 from utils.i18n import i18n, t
@@ -343,6 +345,9 @@ async def _update_panel(interaction: discord.Interaction, panel_id: str,
 class TicketPanelConfigView(BaseView):
     """One panel: its message, its rendering, its categories.
 
+    Also the modmail, which is panel-shaped: it has no style (a DM always shows
+    a list), cannot be deleted, and its message is optional.
+
     Not registered — see the module docstring. Auth: Manage Server, re-checked
     inside every dynamic item's callback.
     """
@@ -355,7 +360,8 @@ class TicketPanelConfigView(BaseView):
         self.locale = locale
         self.panel = panel
         self.limits = limits
-        self.confirm_delete = confirm_delete
+        self.modmail = panel['id'] == MODMAIL_PANEL_ID
+        self.confirm_delete = confirm_delete and not self.modmail
 
         self._build_view()
 
@@ -365,15 +371,17 @@ class TicketPanelConfigView(BaseView):
         container = ui.Container(accent_colour=discord.Colour(
             self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
 
-        container.add_item(crumb(self.locale, 'tickets', self.panel['name']))
+        texts = 'modules.tickets.modmail.config' if self.modmail else 'modules.tickets.panel'
+        name = panel_label(self.panel, self.locale)
+        container.add_item(crumb(self.locale, 'tickets', name))
         container.add_item(ui.TextDisplay(
-            f"### {TICKET_PANEL} {self.panel['name']}"))
+            f"### {MESSAGE if self.modmail else TICKET_PANEL} {name}"))
         container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.panel.subtitle', locale=self.locale)}"))
+            f"-# {t(f'{texts}.subtitle', locale=self.locale)}"))
 
         if not self.panel.get('enabled', True):
             container.add_item(ui.TextDisplay(
-                f"{WARNING} {t('modules.tickets.panel.paused_notice', locale=self.locale)}"))
+                f"{WARNING} {t(f'{texts}.paused_notice', locale=self.locale)}"))
 
         if self.confirm_delete:
             self._build_delete_confirmation(container)
@@ -384,8 +392,9 @@ class TicketPanelConfigView(BaseView):
 
         # 1. Channel.
         container.add_item(ui.TextDisplay(
-            f"**{t('modules.tickets.panel.channel_title', locale=self.locale)}**{REQUIRED_FIELDS}\n"
-            f"-# {t('modules.tickets.panel.channel_hint', locale=self.locale)}"))
+            f"**{t(f'{texts}.channel_title', locale=self.locale)}**"
+            f"{'' if self.modmail else REQUIRED_FIELDS}\n"
+            f"-# {t(f'{texts}.channel_hint', locale=self.locale)}"))
         channel = self.bot.get_channel(self.panel['channel_id']) \
             if self.bot and self.panel.get('channel_id') else None
         channel_row = ui.ActionRow()
@@ -398,6 +407,18 @@ class TicketPanelConfigView(BaseView):
         container.add_item(channel_row)
 
         # 2. Rendering style.
+        if not self.modmail:
+            self._build_style(container)
+
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        # 3. Categories.
+        self._build_categories(container)
+
+        self.add_item(container)
+        self._build_buttons()
+
+    def _build_style(self, container: ui.Container):
         container.add_item(ui.TextDisplay(
             f"**{t('modules.tickets.panel.style_title', locale=self.locale)}**\n"
             f"-# {t('modules.tickets.panel.style_hint', locale=self.locale)}"))
@@ -427,28 +448,24 @@ class TicketPanelConfigView(BaseView):
         ))
         container.add_item(style_row)
 
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-
-        # 3. Categories.
-        self._build_categories(container)
-
-        self.add_item(container)
-        self._build_buttons()
-
     def _build_categories(self, container: ui.Container):
         categories = self.panel.get('categories', [])
         cap = max_categories_for_style(self.panel['style'],
                                        self.limits.get('max_categories', 0))
+        hint_key = ('modules.tickets.modmail.config.categories_hint' if self.modmail
+                    else 'modules.tickets.panel.categories_hint')
         container.add_item(ui.TextDisplay(
             f"**{t('modules.tickets.panel.categories_title', locale=self.locale)}**{REQUIRED_FIELDS}\n"
-            f"-# {t('modules.tickets.panel.categories_hint', locale=self.locale, count=len(categories), max=cap)}"))
+            f"-# {t(hint_key, locale=self.locale, count=len(categories), max=cap)}"))
         hint = premium_hint(self.locale, self.limits)
         if hint:
             container.add_item(ui.TextDisplay(hint))
 
         if not categories:
             container.add_item(ui.TextDisplay(
-                f"{INFO} {t('modules.tickets.panel.no_category', locale=self.locale)}"))
+                f"{INFO} " + t('modules.tickets.modmail.config.no_category' if self.modmail
+                                else 'modules.tickets.panel.no_category',
+                                locale=self.locale)))
             return
 
         for category in categories:
@@ -525,8 +542,18 @@ class TicketPanelConfigView(BaseView):
             style=discord.ButtonStyle.success, emoji=ADD,
             disabled=len(self.panel.get('categories', [])) >= cap))
 
+        # Off is where every modmail starts: switching it on is not an occasional
+        # action, so it gets a button.
+        if self.modmail and not enabled:
+            row.add_item(TicketPanelButton(
+                'toggle', panel_id,
+                label=t('modules.tickets.modmail.config.enable', locale=self.locale),
+                style=discord.ButtonStyle.success, emoji=PLAY))
+            self.add_item(row)
+            return
+
         # Occasional actions live in the "..." menu, next to the primary ones.
-        row.add_item(OverflowMenu(OverflowMenuGroup(
+        actions = [
             TicketPanelMenuAction(
                 'repost', panel_id,
                 label=t('modules.tickets.panel.repost', locale=self.locale),
@@ -536,11 +563,13 @@ class TicketPanelConfigView(BaseView):
                 label=t('modules.tickets.panel.pause' if enabled
                         else 'modules.tickets.panel.resume', locale=self.locale),
                 emoji=PAUSE if enabled else PLAY),
-            TicketPanelMenuAction(
+        ]
+        if not self.modmail:
+            actions.append(TicketPanelMenuAction(
                 'delete', panel_id,
                 label=t('modules.tickets.panel.delete', locale=self.locale),
-                emoji=DELETE, danger=True),
-        )))
+                emoji=DELETE, danger=True))
+        row.add_item(OverflowMenu(OverflowMenuGroup(*actions)))
         self.add_item(row)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:

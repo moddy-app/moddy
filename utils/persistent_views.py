@@ -103,6 +103,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         TicketClosureSuggestionView, TicketOwnerLeftView,
         TicketEscalationView, TicketEscalateConfirmView, TicketsPersistence,
     )
+    from utils.modmail_views import ModmailPersistence
     from utils.notification_views import NotificationsPersistence
     from utils.support_request_views import SupportPersistence
     from utils.bump_prospect_views import BumpProspectPersistence
@@ -230,6 +231,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 12h — the public ticket panel's open buttons / dropdown
         # (dynamic items; public: whoever clicks is the member opening).
         TicketsPersistence,
+        # Group 12h bis — modmail: the DM pickers, the DM card's Close button and
+        # the server message's button (dynamic items; a DM has one user, and the
+        # ticket's owner is checked on every click).
+        ModmailPersistence,
         # Group 12i — the attribution + report buttons carried by every
         # notification Moddy sends, and the staff review panel they feed
         # (dynamic items keyed by the notification / report uuid).

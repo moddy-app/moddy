@@ -178,6 +178,16 @@ await bot.notifications.mark_delivered(record, message)   # or mark_failed(recor
 
 ---
 
+### The modmail conversation
+
+The messages of a modmail (`services/modmail_service.py`) are **not**
+notifications: they are one side of a live conversation the member started,
+signed with the staffer's username. They are sent directly, and so are the
+answers to the member's own DM (the server / category picker, "not delivered").
+Every *event* of that ticket (opened, claimed, escalated, moved, closure offered,
+closed, reopened) does go through `bot.notifications`, like the picker sent when
+a member clicks a server's contact message.
+
 ## The uniform payload
 
 `NotificationContent` is the same object on every platform, which is what makes

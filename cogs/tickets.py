@@ -50,6 +50,7 @@ from utils.ticket_views import (
     TicketRenameModal,
     close_and_offer_rating,
     handle_ticket_error,
+    notes_warning,
     open_participants_modal,
     run_claim,
     run_staff_thread,
@@ -216,9 +217,12 @@ async def _category_autocomplete(interaction: discord.Interaction, current: str
     if not module:
         return []
 
+    # A modmail only moves between modmail categories, a ticket between the
+    # others (TicketService.move_ticket enforces it).
+    modmail = await interaction.client.modmail.is_modmail_channel(interaction.channel_id)
     needle = (current or "").lower()
     choices = []
-    for panel in module.panels:
+    for panel in ([module.modmail] if modmail else module.panels):
         for category in panel.get('categories', []):
             if not category.get('enabled') or not category.get('discord_category_id'):
                 continue
@@ -347,7 +351,8 @@ async def _participant_action(interaction: discord.Interaction,
         interaction,
         t(f'modules.tickets.participants.{key}_title', locale=locale),
         t(f'modules.tickets.participants.{key}_description', locale=locale,
-          target=target.mention))
+          target=target.mention)
+        + (notes_warning(resolved[1], locale) if add else ""))
 
 
 @ticket_group.command(name="participants",
@@ -468,7 +473,7 @@ async def _stats_scope(interaction: discord.Interaction, service
     if module is None:
         return []
     allowed = []
-    for panel in module.panels:
+    for panel in module.all_panels:
         for category in panel['categories']:
             granted = member_permissions(interaction.user, category, None)
             if PERM_STATS in granted or PERM_ADMIN in granted:

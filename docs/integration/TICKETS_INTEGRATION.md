@@ -180,6 +180,30 @@ own author, nor to anyone who is not staff of that guild.** Merging it into
 `messages` would hand a member the thread the staff discussed them in. If your
 renderer cannot make that distinction, drop the key.
 
+### ⚠️ `internal` is staff-only content too
+
+Only in the transcript of a **modmail** (a ticket held by DM, `panel_id =
+"modmail"`):
+
+```jsonc
+"internal": { "messages": [ … ] }   // same entries as "messages"
+```
+
+`messages` then holds exactly what the member and the staff exchanged; the
+member's messages carry the member's own author id, although a webhook posted
+them. `internal` holds everything else in the channel: the staff's `//` notes and
+Moddy's cards. **Never show it to the ticket's author**, same rule as
+`staff_thread`. `message_count` counts `messages` only. `"v"` stays 1: the key is
+additive, but a renderer that ignores it hides the notes from the staff.
+
+### Modmail: the configuration and the live tables
+
+- `guilds.data.modules.tickets.modmail` — one panel-shaped object, described in
+  docs/features/TICKETS.md (Modmail). A write that omits it switches the modmail
+  off, so the dashboard must round-trip it. `message_id` belongs to the bot.
+- `tickets.source` — `'panel'` (default) or `'modmail'`.
+- `modmail_messages` — which message is the copy of which; internal to the bot.
+
 ---
 
 ## 3. `ticket_transcript_authors`
@@ -387,7 +411,7 @@ A server that wants its storage bounded sets `transcript_retention_days`.
 - [ ] Decompress on `codec`, supporting **both** `zstd` and `zlib`.
 - [ ] Reject a body whose `"v"` you do not know.
 - [ ] Treat every optional body key as absent, not as an error.
-- [ ] **Withhold `staff_thread` from non-staff**, the ticket's author included.
+- [ ] **Withhold `staff_thread` and `internal` from non-staff**, the ticket's author included.
 - [ ] Serve `GET /transcripts/<key>`; authorise opener **or** guild staff; 404
       for everything else, indistinguishably.
 - [ ] Join `"a"` to `ticket_transcript_authors`, and render the stored snapshot
