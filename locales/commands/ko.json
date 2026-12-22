@@ -667,7 +667,7 @@
       "name": "about",
       "description": "이 봇에 대해"
     },
-    "clean": {
+    "clear": {
       "name": "청소",
       "description": "이 채널의 최근 메시지를 삭제합니다 (1~1000개)",
       "parameters": {

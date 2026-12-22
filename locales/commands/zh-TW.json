@@ -667,7 +667,7 @@
       "name": "about",
       "description": "關於此機器人"
     },
-    "clean": {
+    "clear": {
       "name": "清理",
       "description": "刪除此頻道的最新訊息（1 至 1000 則）",
       "parameters": {

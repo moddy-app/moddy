@@ -667,7 +667,7 @@
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
     },
-    "clean": {
+    "clear": {
       "name": "wyczyść",
       "description": "Usuwa ostatnie wiadomości z tego kanału (od 1 do 1000)",
       "parameters": {

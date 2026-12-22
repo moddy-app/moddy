@@ -667,7 +667,7 @@
       "name": "acerca-de",
       "description": "Acerca de este bot"
     },
-    "clean": {
+    "clear": {
       "name": "limpiar",
       "description": "Elimina los últimos mensajes de este canal (1 a 1000)",
       "parameters": {

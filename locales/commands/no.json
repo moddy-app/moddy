@@ -667,7 +667,7 @@
       "name": "om",
       "description": "Om denne boten"
     },
-    "clean": {
+    "clear": {
       "name": "rydd",
       "description": "Sletter de siste meldingene i denne kanalen (1 til 1000)",
       "parameters": {

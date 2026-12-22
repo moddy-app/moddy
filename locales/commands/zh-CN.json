@@ -667,7 +667,7 @@
       "name": "about",
       "description": "关于此机器人"
     },
-    "clean": {
+    "clear": {
       "name": "清理",
       "description": "删除此频道的最新消息（1 至 1000 条）",
       "parameters": {

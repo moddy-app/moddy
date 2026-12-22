@@ -667,8 +667,8 @@
       "name": "about",
       "description": "About this bot"
     },
-    "clean": {
-      "name": "clean",
+    "clear": {
+      "name": "clear",
       "description": "Delete the latest messages of this channel (1 to 1000)",
       "parameters": {
         "amount": {

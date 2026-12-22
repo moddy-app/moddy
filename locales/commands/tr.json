@@ -667,7 +667,7 @@
       "name": "hakkında",
       "description": "Bu bot hakkında"
     },
-    "clean": {
+    "clear": {
       "name": "temizle",
       "description": "Bu kanaldaki son mesajları siler (1 ila 1000)",
       "parameters": {

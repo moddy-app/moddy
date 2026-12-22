@@ -667,7 +667,7 @@
       "name": "about",
       "description": "เกี่ยวกับบอทนี้"
     },
-    "clean": {
+    "clear": {
       "name": "ล้างข้อความ",
       "description": "ลบข้อความล่าสุดในช่องนี้ (1 ถึง 1000)",
       "parameters": {

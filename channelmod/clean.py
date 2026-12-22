@@ -1,4 +1,4 @@
-"""``/clean`` — the pure rules: what a request is, which messages it targets.
+"""``/clear`` — the pure rules: what a request is, which messages it targets.
 
 No Discord, no database, no I/O: messages are read through the attributes a
 ``discord.Message`` has (``author.id``, ``author.bot``, ``content``,

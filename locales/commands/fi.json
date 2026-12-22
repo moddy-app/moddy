@@ -667,7 +667,7 @@
       "name": "tietoja",
       "description": "Tietoja tästä botista"
     },
-    "clean": {
+    "clear": {
       "name": "siivoa",
       "description": "Poistaa tämän kanavan viimeisimmät viestit (1–1000)",
       "parameters": {

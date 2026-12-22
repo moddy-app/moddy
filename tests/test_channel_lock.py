@@ -150,22 +150,13 @@ def world():
 
 
 def moderator():
-    return types.SimpleNamespace(id=11, name="mod")
+    return types.SimpleNamespace(
+        id=11, name="mod",
+        display_avatar=types.SimpleNamespace(url="https://cdn.example/a.png"))
 
 
-def text_of(view) -> str:
-    out = []
-
-    def walk(item):
-        content = getattr(item, "content", None)
-        if content:
-            out.append(content)
-        for child in getattr(item, "children", []) or []:
-            walk(child)
-
-    for item in view.children:
-        walk(item)
-    return "\n".join(out)
+def text_of(embed) -> str:
+    return "\n".join(part for part in (embed.description, embed.footer.text) if part)
 
 
 # ── pure rules ───────────────────────────────────────────────────────────────
@@ -339,7 +330,7 @@ class TestLock:
         notice_id = (await world.bot.db.get_channel_lock(900))["notice_message_id"]
         await world.service.unlock(world.channel, audit_reason="y", notice_factory=lambda row: "open")
         assert world.channel.deleted_notices == [notice_id]
-        assert world.channel.sent[-1]["view"] == "open"
+        assert world.channel.sent[-1]["embed"] == "open"
 
     async def test_unlock_that_cannot_restore_keeps_the_row_for_a_retry(self, world):
         await world.service.lock(world.channel, moderator(), reason=None, duration=None, audit_reason="x")
@@ -368,7 +359,7 @@ class TestAutoUnlock:
                                                notice_factory=lambda row: "open")
         assert done and world.channel._overwrites == {}
         assert await world.bot.db.get_channel_lock(900) is None
-        assert world.channel.sent[-1]["view"] == "open"
+        assert world.channel.sent[-1]["embed"] == "open"
 
     async def test_a_lock_unlocked_by_hand_meanwhile_just_disappears(self, world):
         await world.bot.db.create_channel_lock(900, 5, locked_by=3, reason=None, unlock_at=None, snapshot={})
@@ -439,14 +430,14 @@ class TestCommands:
         row = await world.bot.db.get_channel_lock(900)
         assert row["reason"] == "raid" and row["unlock_at"] is not None
         # server language notice, audit reason names the moderator
-        assert "Salon verrouillé" in text_of(world.channel.sent[0]["view"])
+        assert "Salon verrouillé" in text_of(world.channel.sent[0]["embed"])
         assert world.channel.writes[0][2] == "/verrouiller par mod (11) : raid"
 
         second = FakeInteraction(world.channel)
         await cog.unlock.callback(cog, second, None)
         assert world.channel._overwrites == {}
         assert await world.bot.db.get_channel_lock(900) is None
-        assert "scheduled unlock is cancelled" in text_of(second.sent[0]["view"])
+        assert "scheduled unlock is cancelled" in text_of(second.sent[0]["embed"])
         assert not service._BUSY
 
     async def test_the_member_needs_manage_channels(self, world, cog):
@@ -542,20 +533,22 @@ class TestCards:
     @pytest.mark.parametrize("locale", LOCALES)
     def test_every_card_renders_in_every_locale(self, locale):
         until = datetime(2026, 12, 21, 14, 0, tzinfo=timezone.utc)
-        notice = text_of(build_lock_notice(locale=locale, moderator_id=11, reason="spam", unlock_at=until))
-        assert "<@11>" in notice and "spam" in notice and "<t:" in notice and "{" not in notice
-        assert "<@11>" in text_of(build_unlock_notice(locale=locale, moderator_id=11))
-        auto = text_of(build_unlock_notice(locale=locale, moderator_id=None))
-        assert "<@" not in auto and "{" not in auto
+        notice = text_of(build_lock_notice(locale=locale, moderator=moderator(), reason="spam", unlock_at=until))
+        assert "@mod" in notice and "spam" in notice and "<t:" in notice and "{" not in notice
+        assert "@mod" in text_of(build_unlock_notice(locale=locale, moderator=moderator()))
+        auto = text_of(build_unlock_notice(locale=locale, moderator=None))
+        assert "@" not in auto and "{" not in auto
         answer = text_of(build_locked_answer(
             LockOutcome(900, until, "spam", staff_roles=3, staff_roles_total=40, notice_posted=False), locale=locale))
         assert "<#900>" in answer and "{" not in answer and "`3`" in answer and "`40`" in answer
         done = text_of(build_unlocked_answer(UnlockOutcome(900, True, 3, 2), locale=locale))
         assert "<#900>" in done and "{" not in done and "`2`" in done
 
-    def test_the_card_is_moddy_blue(self):
-        view = build_unlock_notice(locale="en-US", moderator_id=None)
-        assert view.children[0].accent_colour.value == 0x5865F2
+    def test_locked_is_orange_and_unlocked_is_green(self):
+        locked = build_lock_notice(locale="en-US", moderator=moderator(), reason=None, unlock_at=None)
+        unlocked = build_unlock_notice(locale="en-US", moderator=moderator())
+        assert (locked.colour.value, unlocked.colour.value) == (0xFFAA00, 0x36CE36)
+        assert locked.footer.icon_url and locked.timestamp is not None
 
     def test_a_manual_lock_points_to_unlock_and_a_timed_one_shows_the_time(self):
         manual = text_of(build_locked_answer(LockOutcome(1, None, None, notice_posted=True), locale="en-US"))

@@ -667,7 +667,7 @@
       "name": "over",
       "description": "Over deze bot"
     },
-    "clean": {
+    "clear": {
       "name": "opruimen",
       "description": "Verwijdert de laatste berichten van dit kanaal (1 tot 1000)",
       "parameters": {

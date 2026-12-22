@@ -667,7 +667,7 @@
       "name": "apie",
       "description": "Apie šį botą"
     },
-    "clean": {
+    "clear": {
       "name": "valyti",
       "description": "Ištrina naujausias šio kanalo žinutes (nuo 1 iki 1000)",
       "parameters": {

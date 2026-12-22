@@ -1,4 +1,4 @@
-"""``/clean``: walk a channel's history, then bulk-delete what the request targets.
+"""``/clear``: walk a channel's history, then bulk-delete what the request targets.
 
 Discord-facing half of ``channelmod/clean.py``. Two steps, so the answer can
 say precisely what happened:
@@ -11,9 +11,8 @@ say precisely what happened:
 2. :func:`delete` removes them 100 at a time. A refusal from Discord ends the
    run with what was already deleted (never a "done" that did not happen).
 
-The bulk-delete endpoint takes an audit-log reason; the server logs
-(``serverlogs``) already turn the gateway's bulk-delete event into one entry
-(count, channel, transcript) and read that reason, so it names the moderator.
+The server logs get one entry per command (moderator, full transcript) through
+``open_log``, instead of the gateway's per-call events.
 """
 
 from __future__ import annotations
@@ -109,8 +108,11 @@ async def collect(channel, request: CleanRequest, *,
     return out
 
 
-async def delete(channel, messages: List[Any], *, reason: str) -> tuple:
-    """Delete ``messages`` in chunks. Returns ``(deleted_count, error or None)``."""
+async def delete(channel, messages: List[Any], *, reason: str,
+                 gone: Optional[list] = None) -> tuple:
+    """Delete ``messages`` in chunks. Returns ``(deleted_count, error or None)``
+    and appends what was really deleted to ``gone``."""
+    gone = [] if gone is None else gone
     deleted = 0
     for start in range(0, len(messages), CHUNK):
         chunk = messages[start:start + CHUNK]
@@ -123,21 +125,23 @@ async def delete(channel, messages: List[Any], *, reason: str) -> tuple:
             # Some messages vanished between the read and the delete: Discord
             # reports the whole chunk as unknown. Retry one by one, counting only
             # what really goes away.
-            deleted += await _delete_one_by_one(channel, chunk, reason)
+            deleted += await _delete_one_by_one(channel, chunk, reason, gone)
             continue
         except discord.HTTPException as exc:
             logger.warning("Clean failed in channel %s: %s", getattr(channel, "id", "?"), exc)
             return deleted, exc
         deleted += len(chunk)
+        gone.extend(chunk)
     return deleted, None
 
 
-async def _delete_one_by_one(channel, chunk: List[Any], reason: str) -> int:
+async def _delete_one_by_one(channel, chunk: List[Any], reason: str, gone: list) -> int:
     done = 0
     for message in chunk:
         try:
             await message.delete()
             done += 1
+            gone.append(message)
         except discord.NotFound:
             continue
         except discord.HTTPException:
@@ -146,8 +150,14 @@ async def _delete_one_by_one(channel, chunk: List[Any], reason: str) -> int:
 
 
 async def run(channel, request: CleanRequest, *, reason: str,
-              now: Optional[datetime] = None, before: Any = None) -> CleanResult:
-    """The whole command: collect, delete, summarise. Never raises on Discord errors."""
+              now: Optional[datetime] = None, before: Any = None, open_log=None) -> CleanResult:
+    """The whole command: collect, delete, summarise. Never raises on Discord errors.
+
+    ``open_log(messages)`` is awaited before anything is deleted and may return
+    a coroutine function, awaited with the messages really deleted
+    (``serverlogs.listeners.messages.open_clear``). A broken log never stops
+    the command.
+    """
     result = CleanResult(request=request)
     collected = await collect(channel, request, now=now, before=before)
     result.skipped_old = collected.skipped_old
@@ -156,7 +166,19 @@ async def run(channel, request: CleanRequest, *, reason: str,
     result.scan_limit_hit = collected.scan_limit_hit
 
     if collected.to_delete:
-        deleted, error = await delete(channel, collected.to_delete, reason=reason)
+        finish = None
+        if open_log is not None:
+            try:
+                finish = await open_log(collected.to_delete)
+            except Exception:  # noqa: BLE001
+                logger.error("Could not prepare the /clear log", exc_info=True)
+        gone: list = []
+        deleted, error = await delete(channel, collected.to_delete, reason=reason, gone=gone)
+        if finish is not None:
+            try:
+                await finish(gone)
+            except Exception:  # noqa: BLE001
+                logger.error("Could not write the /clear log", exc_info=True)
         result.deleted = deleted
         if error is not None:
             result.failed = True

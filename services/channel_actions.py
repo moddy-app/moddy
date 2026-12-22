@@ -22,6 +22,7 @@ from actions.spec import ActionContext, ActionResult, Risk
 from channelmod import lock as lock_rules
 from channelmod.clean import MAX_AMOUNT, MIN_AMOUNT, make_request
 from channelmod.slowmode import MAX_SLOWMODE
+from serverlogs.listeners import messages as messages_log
 from services import channel_clean_service as clean_service
 from services import channel_lock_service as lock_service
 from services import channel_slowmode_service as slowmode_service
@@ -76,6 +77,15 @@ def _lock_refusal(error) -> ActionResult:
     return result
 
 
+def _clear_log(ctx: ActionContext, channel):
+    """The server-logs hook of a purge, or ``None`` without the logs cog."""
+    logs = ctx.bot.get_cog("ServerLogs")
+    if logs is None:
+        return None
+    return lambda messages: messages_log.open_clear(
+        logs.service, channel, messages, ctx.actor.member)
+
+
 @action("moderation.clean", params=CleanParams, module=None, risk=Risk.HIGH,
         member_perms=("manage_messages",),
         bot_perms=("manage_messages", "read_message_history"), scope="channel",
@@ -89,7 +99,8 @@ async def clean(ctx: ActionContext, p: CleanParams) -> ActionResult:
     try:
         outcome = await clean_service.run(
             channel, make_request(p.amount, member_id=p.member_id, kind=p.kind),
-            reason=_audit_reason(ctx), before=ctx.extras.get("before"))
+            reason=_audit_reason(ctx), before=ctx.extras.get("before"),
+            open_log=_clear_log(ctx, channel))
     finally:
         clean_service.release(channel.id)
     result = ActionResult("ok", done={"channel_id": channel.id, "deleted": outcome.deleted})

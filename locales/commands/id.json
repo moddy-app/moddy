@@ -667,7 +667,7 @@
       "name": "tentang",
       "description": "Tentang bot ini"
     },
-    "clean": {
+    "clear": {
       "name": "bersihkan",
       "description": "Hapus pesan terbaru di kanal ini (1 hingga 1000)",
       "parameters": {

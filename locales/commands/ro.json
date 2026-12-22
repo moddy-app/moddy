@@ -667,7 +667,7 @@
       "name": "despre",
       "description": "Despre acest bot"
     },
-    "clean": {
+    "clear": {
       "name": "curăță",
       "description": "Șterge ultimele mesaje din acest canal (1 până la 1000)",
       "parameters": {

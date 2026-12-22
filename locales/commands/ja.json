@@ -667,7 +667,7 @@
       "name": "about",
       "description": "このボットについて"
     },
-    "clean": {
+    "clear": {
       "name": "クリーン",
       "description": "このチャンネルの最新メッセージを削除します（1〜1000件）",
       "parameters": {

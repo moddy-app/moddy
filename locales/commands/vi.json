@@ -667,7 +667,7 @@
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
     },
-    "clean": {
+    "clear": {
       "name": "dọn-dẹp",
       "description": "Xóa các tin nhắn mới nhất trong kênh này (1 đến 1000)",
       "parameters": {

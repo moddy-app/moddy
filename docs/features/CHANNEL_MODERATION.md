@@ -1,7 +1,7 @@
 # Channel moderation
 
-Commands that act on a channel rather than on a member. Today: `/clean`
-(French: `/nettoyer`), `/lock` (`/verrouiller`), `/unlock` (`/déverrouiller`) and
+Commands that act on a channel rather than on a member. Today: `/clear`
+`/lock` (`/verrouiller`), `/unlock` (`/déverrouiller`) and
 `/slowmode` — all in the same cog, `cogs/channel_moderation.py` (MDY-182).
 
 | Layer | File |
@@ -16,7 +16,7 @@ Commands that act on a channel rather than on a member. Today: `/clean`
 | Slash commands, permission gates, auto-unlock sweeper | `cogs/channel_moderation.py` |
 | Tests | `tests/test_channel_clean.py`, `tests/test_channel_lock.py`, `tests/test_channel_slowmode.py` |
 
-## `/clean [amount] [member] [filter]`
+## `/clear [amount] [member] [filter]`
 
 Deletes the latest messages of the channel where it is run (1 to 1000).
 
@@ -80,13 +80,15 @@ channel is enough, and Moddy never needs Administrator.
 
 ### Logs
 
-`/clean` adds nothing to the logs system, on purpose: the bulk delete produces
-the gateway event the **Server logs** already turn into one `message_bulk_delete`
-entry (channel, count, authors, oldest / newest message, `.txt` transcript).
-That entry reads the audit-log reason, and `/clean` passes
-`/nettoyer by <moderator> (<id>)` (in the **server** language), so the entry
-names who ran the command. A single deleted message produces the usual
-`message_delete` entry instead.
+When the Server logs record bulk deletions in that channel, `/clear` writes
+**one** `message_bulk_delete` entry itself
+(`serverlogs.listeners.messages.open_clear`): channel, real count, authors,
+oldest / newest message, `/clear`, the moderator, and a `.txt` transcript of
+**every** deleted message. The gateway's own delete events for those messages
+are muted (`LogService.mute_deletions`): they would give one entry per
+100-message call, a transcript limited to the cached messages, and Moddy as the
+author. The audit-log reason (`/clear by <moderator> (<id>)`, server language)
+stays. If the server does not log bulk deletions, nothing is muted.
 
 The command also writes one INFO line (guild, channel, moderator, requested,
 deleted, old, pinned, scanned, failed).
@@ -94,7 +96,7 @@ deleted, old, pinned, scanned, failed).
 ### Localization
 
 - Command name, description, the three parameters and the three filter choices
-  are in the 32 `locales/commands/*.json` (French name: `nettoyer`). The choice
+  are in the 32 `locales/commands/*.json` (`clear` in French too). The choice
   values (`clean_bots`, `clean_links`, `clean_attachments`) are prefixed because
   the `choices` table is global to every command.
 - Answer texts: `commands.clean.*` in the five locale files. The singular /
@@ -154,13 +156,18 @@ event or sweeper) drops its row. `/unlock` cancels the schedule by deleting it.
 
 ### Messages
 
-- In the channel, in the **server** language: a Components V2 card (moderator
-  mentioned without pinging, reason, auto-unlock time as `<t:…:R>`); taken down on
-  unlock and replaced by an "unlocked" card (with "unlocked automatically" when
-  the duration ended).
+**Embeds, not Components V2** — the one exception to that project rule, asked on
+the review of PR #458. Orange (`#FFAA00`) when locked, green (`#36CE36`) when
+unlocked, the moderator's avatar, `@name` and the date in the footer.
+
+- In the channel, in the **server** language: title, then the reason and the
+  auto-unlock time (`<t:…:R>`) when there are any. The notice is taken down on
+  unlock and replaced by the green card ("unlocked automatically" in the footer
+  when the duration ended). Posting it needs *Embed Links*; without it the
+  answer says the notice could not be posted.
 - To the moderator, in their own language, ephemeral.
-- The cards have no interactive component (nothing to persist) and use Moddy's
-  blue; the unlock icon is the key (`CHANNEL_UNLOCK`), the lock icon `LOCK`.
+- No interactive component (nothing to persist). The lock icon is `LOCK`;
+  `CHANNEL_UNLOCK` for unlocked (`lock_open`).
 
 ### Permissions
 
@@ -226,7 +233,7 @@ the module pauses on that channel**, and the answer card says so.
 
 ## Not done / follow-ups
 
-- Not an `@action` (module foundation, rule 14): `/clean` is a moderation
+- Not an `@action` (module foundation, rule 14): `/clear` is a moderation
   command, not a module feature, like `/ban` and `/mute`. If Shades or the
   dashboard need it, declare `channel.clean` in `services/` and call it from
   the slash command through `actions.adapters.slash`.
