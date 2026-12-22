@@ -24,6 +24,9 @@ MDY-237 / MDY-249. Same branch as Levels.
 - No theft, gambling, transfer between members or XP boost.
 - No import from other bots or from Manage.
 
+- The picture cards (`/balance`, `/level`, level-up with card) are sent without a
+  container: the picture already is a card.
+
 ## Verified
 
 - Test suites, and the repository against a local PostgreSQL 16 (concurrent

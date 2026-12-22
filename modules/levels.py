@@ -276,17 +276,14 @@ def build_level_up_view(config: Dict[str, Any], member: Any, guild: Any, level: 
                                roles=", ".join(f"`{role.name}`" if private else role.mention
                                                for role in roles)))
     view = ui.LayoutView(timeout=None)
-    accent = discord.Colour(COLORS["primary"])
-    if with_card:  # the card already shows the avatar
+    if with_card:  # the card already shows the avatar, and needs no container
         from utils.levels_views import CARD_NAME
-        view.add_item(ui.Container(
-            ui.TextDisplay("\n".join(lines)),
-            ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{CARD_NAME}")),
-            accent_colour=accent))
+        view.add_item(ui.TextDisplay("\n".join(lines)))
+        view.add_item(ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{CARD_NAME}")))
     else:
         view.add_item(ui.Container(
             ui.Section("\n".join(lines), accessory=ui.Thumbnail(member.display_avatar.url)),
-            accent_colour=accent))
+            accent_colour=discord.Colour(COLORS["primary"])))
     return view
 
 

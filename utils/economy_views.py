@@ -130,15 +130,13 @@ async def draw_balance(bot, member: discord.Member, info: Dict[str, Any], curren
 
 def build_balance_view(member: discord.Member, info: Dict[str, Any], currency: Currency,
                        locale: str, *, badge: str = "", mine: bool = True) -> ui.LayoutView:
-    view = BaseView()
-    box = ui.Container()
+    view = BaseView()  # no container: the picture is a card of its own
     if badge:
-        box.add_item(ui.TextDisplay(f"**{_clean(member.display_name)}**{badge}"))
+        view.add_item(ui.TextDisplay(f"**{_clean(member.display_name)}**{badge}"))
     stats, footer = balance_texts(info, currency, locale)
-    box.add_item(ui.MediaGallery(discord.MediaGalleryItem(
+    view.add_item(ui.MediaGallery(discord.MediaGalleryItem(
         f"attachment://{CARD_NAME}", description=", ".join(
             [f"{stat.label} {stat.value}" for stat in stats] + ([footer] if footer else [])))))
-    view.add_item(box)
     row = ui.ActionRow()
     if mine and info["gift"]:
         row.add_item(EconomyButton("daily", _tc("buttons.daily", locale),

@@ -109,12 +109,10 @@ def build_level_view(member: discord.Member, info: Dict[str, Any], locale: str, 
                      badge: str = "") -> ui.LayoutView:
     """The picture, sent with :func:`level_file`. The name is on it; a verified
     member also gets it as text, where the badge can be shown."""
-    view = ui.LayoutView(timeout=None)
-    container = ui.Container()
+    view = ui.LayoutView(timeout=None)  # no container: the picture is a card of its own
     if badge:
         name = discord.utils.escape_markdown(member.display_name)
-        container.add_item(ui.TextDisplay(f"**{name}**{badge}"))
-    container.add_item(ui.MediaGallery(discord.MediaGalleryItem(
+        view.add_item(ui.TextDisplay(f"**{name}**{badge}"))
+    view.add_item(ui.MediaGallery(discord.MediaGalleryItem(
         f"attachment://{CARD_NAME}", description=level_texts(info, locale)[2])))
-    view.add_item(container)
     return view
