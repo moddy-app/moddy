@@ -1,7 +1,7 @@
 """Member XP (``member_levels``), as ``bot.db.levels``.
 
 One row per member and server. Only the XP is stored: the level is computed
-from it (``levels/curve.py``). A member who leaves keeps the row with
+from it (``levels/scale.py``). A member who leaves keeps the row with
 ``present = FALSE``, so coming back restores the level while the leaderboard
 only shows people who are there. See docs/features/LEVELS.md.
 """

@@ -18,8 +18,9 @@ from PIL import Image
 from activity import sources as src
 from activity.service import ActivityEvent, ActivityService, emit_later
 from cogs.activity import Activity, earning_voice_members
-from levels import card, curve
+from levels import card
 from levels.reactions import FOLDER, NAMES, LevelUpReactions, name_for
+from levels.scale import EXAMPLE, XP_CEILING, Scale
 from modules import levels as mod
 from modules.configs import levels_config as panel
 from modules.levels import LevelsModule, normalize_config
@@ -122,14 +123,17 @@ def fixed(amount, **more):
 # --------------------------------------------------------------------------- #
 
 def test_level_and_xp_agree_at_every_boundary():
-    for level in range(0, curve.LEVEL_CEILING + 1):
-        start = curve.total_xp(level)
-        assert curve.level_for(start) == level
-        assert start == 0 or curve.level_for(start - 1) == level - 1
-    assert curve.total_xp(1) == 100 and curve.level_for(curve.XP_CEILING) == curve.LEVEL_CEILING
-    assert curve.level_for(curve.xp_cap(20)) == 20
-    here = curve.progress(curve.total_xp(3) + 28)
-    assert (here.level, here.current, here.needed) == (3, 28, 280)
+    scale = Scale([500, 100, 250])                     # stored in any order
+    assert [scale.level_for(xp) for xp in (0, 99, 100, 249, 250, 499, 500, 9999)] == [
+        0, 0, 1, 1, 2, 2, 3, 3]
+    assert [scale.xp_for(n) for n in (-1, 0, 1, 3, 9)] == [0, 0, 100, 500, 500]
+    here = scale.progress(175)
+    assert (here.level, here.current, here.needed, here.ratio, here.at_max) == (
+        1, 75, 150, 0.5, False)
+    assert scale.progress(800).at_max and scale.progress(800).ratio == 1.0
+    nothing = Scale().progress(800)                    # no level created
+    assert (nothing.level, nothing.ratio, nothing.at_max) == (0, 0.0, False)
+    assert list(EXAMPLE) == sorted(set(EXAMPLE))
 
 
 def test_every_source_has_a_default_amount_and_only_farmable_ones_are_off():
@@ -289,8 +293,7 @@ async def test_gain_multiplier_exclusions_and_limit():
     assert await write(make_member(guild, muted)) == 0
     assert await write(make_member(guild), channel) == 0              # its category is excluded
     assert repo.touched == 1                                          # present all the same
-    module.config["max_level"] = 1
-    repo.xp = 95
+    repo.xp = XP_CEILING - 5
     assert await write(make_member(guild)) == 5
 
 
@@ -305,13 +308,13 @@ async def test_voice_minutes_multiply_the_gain():
 # Module: reward roles
 # --------------------------------------------------------------------------- #
 
-REWARDS = [{"level": 1, "role_id": 1}, {"level": 2, "role_id": 2}]
+LEVELS = [{"xp": 300, "role_ids": [2]}, {"xp": 100, "role_ids": [1]}]
 
 
 async def test_rewards_stack_or_only_the_highest():
     one, two = Role(1), Role(2)
     guild = Guild([one, two])
-    module = await make_module(guild, rewards=REWARDS)
+    module = await make_module(guild, levels=LEVELS)
     member = make_member(guild)
     assert set(await module.sync_roles(member, 2)) == {one, two}
     module.config["rewards_stack"] = False
@@ -323,20 +326,47 @@ async def test_rewards_stack_or_only_the_highest():
 async def test_a_lower_level_takes_roles_back_only_if_asked():
     one, two = Role(1), Role(2)
     guild = Guild([one, two])
-    module = await make_module(guild, rewards=REWARDS)
+    module = await make_module(guild, levels=LEVELS)
     member = make_member(guild, one, two)
-    await module.apply_change(member, curve.total_xp(2), curve.total_xp(1))
+    await module.apply_change(member, 300, 299)
     member.remove_roles.assert_not_awaited()
     module.config["rewards_removed_on_drop"] = True
-    await module.apply_change(member, curve.total_xp(2), curve.total_xp(1))
+    await module.apply_change(member, 300, 299)
     assert member.remove_roles.await_args.args == (two,)
     module.bot.activity_rewards.level_up.assert_not_awaited()
+
+
+async def test_a_level_gives_several_roles_or_none():
+    one, two, three = Role(1), Role(2), Role(3)
+    guild = Guild([one, two, three])
+    module = await make_module(guild, rewards_stack=False, levels=[
+        {"xp": 10, "role_ids": [1, 2]}, {"xp": 20, "role_ids": []}, {"xp": 30, "role_ids": [2, 3]}])
+    assert set(await module.sync_roles(make_member(guild), 2)) == {one, two}  # level 2 gives none
+    member = make_member(guild, one, two)
+    assert await module.sync_roles(member, 3) == [three]
+    assert member.remove_roles.await_args.args == (one,)                      # 2 is still earned
+
+
+async def test_new_levels_reach_members_already_past_them():
+    one = Role(1)
+    guild = Guild([one])
+    module = await make_module(guild, sources=fixed(10), xp=150)
+    member = make_member(guild)
+    event = ActivityEvent("message", guild, member)
+    await module.on_activity(event)
+    member.add_roles.assert_not_awaited()
+    await module.load_config({"state": "active", "sources": fixed(10), "levels": LEVELS})
+    await module.on_activity(event)
+    assert member.add_roles.await_args.args == (one,)
+    module.bot.activity_rewards.level_up.assert_not_awaited()                 # not a level-up
+    await module.on_activity(event)
+    assert member.add_roles.await_count == 1      # taken away by the staff: stays away
 
 
 async def test_role_refusals_are_silent():
     high = Role(1, position=80)
     guild = Guild([high])
-    module = await make_module(guild, rewards=REWARDS)   # role 2 was deleted
+    module = await make_module(guild, levels=LEVELS)   # role 2 was deleted
     member = make_member(guild)
     assert await module.sync_roles(member, 2) == []
     member.add_roles.assert_not_awaited()
@@ -351,6 +381,7 @@ async def test_role_refusals_are_silent():
 
 async def level_up(module, guild, channel, message=None, start=99):
     module.bot.db.levels.xp = start
+    await module.load_config({**module.config, "levels": [{"xp": 100, "role_ids": []}]})
     await module.on_activity(ActivityEvent("message", guild, make_member(guild),
                                            channel=channel, message=message))
 
@@ -414,11 +445,9 @@ def test_a_message_is_replaced_plainly():
     assert text == "<@10> 3 480 Test {oops} {"
 
 
-@pytest.mark.parametrize("level,name", [
-    (1, "level_up"), (20, "level_up_star"), (50, "level_up_rocket"), (200, "level_up_crown")])
-def test_rarer_levels_get_a_rarer_reaction(level, name):
-    assert name_for(level) == name
-    assert name_for(level, max_level=level) == "level_up_crown"
+def test_rarer_levels_get_a_rarer_reaction():
+    assert [name_for(level, 8) for level in range(1, 9)] == [
+        *["level_up"] * 3, *["level_up_star"] * 2, *["level_up_rocket"] * 2, "level_up_crown"]
 
 
 def test_the_reaction_pictures_fit_discord():
@@ -450,10 +479,11 @@ async def test_a_reaction_emoji_is_uploaded_once_and_a_refusal_waits():
     ({}, True), ({"sources": {"message": {"min": -5}}}, False),
     ({"decay_unit": "percent", "decay_amount": 150}, False), ({"decay_after_days": 0}, False),
     ({"announce": ["channel"]}, False), ({"announce": ["channel"], "announce_channel_id": 5}, True),
-    ({"announce": []}, True), ({"rewards": [{"level": 1, "role_id": 1}] * 2}, False),
-    ({"rewards": [{"level": 1, "role_id": 777}]}, True),            # deleted: blocks nothing
-    ({"rewards": [{"level": 1, "role_id": 4}]}, False),             # above Moddy
-    ({"max_level": -1}, False)])
+    ({"announce": []}, True), ({"levels": [{"xp": 5, "role_ids": [1]}] * 2}, False),
+    ({"levels": [{"xp": 5, "role_ids": [777]}]}, True),             # deleted: blocks nothing
+    ({"levels": [{"xp": 5, "role_ids": [1, 4]}]}, False),           # above Moddy
+    ({"levels": [{"xp": 0}]}, False), ({"levels": [{"xp": 5}]}, True),
+    ({"levels": [{"xp": 5, "role_ids": [1, 2, 3, 5, 6, 7]}]}, False), ({"levels": 3}, False)])
 async def test_validation(config, ok):
     guild = Guild([Role(1), Role(4, 80)], [text_channel(5)])
     module = await make_module(guild)
@@ -465,7 +495,7 @@ async def test_permissions_are_asked_only_when_used():
     guild = Guild([Role(1)], perms=discord.Permissions(send_messages=True))
     module = await make_module(guild)
     assert (await module.validate_config(normalize_config(None)))[0]
-    for change in ({"rewards": [{"level": 1, "role_id": 1}]},
+    for change in ({"levels": [{"xp": 5, "role_ids": [1]}]},
                    {"sources": {"invite": {"amount": 10}}}):
         assert not (await module.validate_config(normalize_config(change)))[0]
 
@@ -476,14 +506,14 @@ async def test_inactivity_loss_and_its_clock():
     module.bot.db.levels.decay = decay = AsyncMock(return_value=[])
     assert await module.decay() == 0
     decay.assert_not_awaited()                                         # off by default
-    await module.load_config({"state": "active", "decay_enabled": True, "decay_floor_level": 2,
+    await module.load_config({"state": "active", "decay_enabled": True, "decay_floor_level": 2, "levels": LEVELS,
                               "decay_unit": "percent", "decay_amount": 500})
     await module.after_config_change({})
     assert module.bot.db.levels.touched == 1                           # nobody loses at once
     await module.after_config_change({"decay_enabled": True})
     assert module.bot.db.levels.touched == 1
     await module.decay()
-    assert decay.await_args.kwargs["floor_xp"] == curve.total_xp(2)
+    assert decay.await_args.kwargs["floor_xp"] == 300
     assert decay.await_args.kwargs["amount"] == 100
     # Loss on: presence is followed even when messages earn nothing.
     await module.load_config({"decay_enabled": True, "sources": fixed(0)})
@@ -550,7 +580,7 @@ async def test_the_card_follows_the_server_style(monkeypatch):
     seen = {}
     monkeypatch.setattr(levels_views.card, "render", lambda **kw: seen.update(kw) or b"png")
     bot = NS(db=NS(levels=NS(get_card_image=AsyncMock(return_value=b"bg"))))
-    info = {"xp": 250, "rank": 1, "progress": curve.progress(250), "at_max": False}
+    info = {"xp": 250, "rank": 1, "progress": Scale(EXAMPLE).progress(250)}
     await levels_views.draw_level(bot, member, info, normalize_config(
         {"card_background": "image", "card_color": 0xFF0000, "card_show": ["rank"],
          "card_shade": "strong"}), "fr")
@@ -566,9 +596,10 @@ async def test_the_card_follows_the_server_style(monkeypatch):
 # --------------------------------------------------------------------------- #
 
 FULL = {"state": "active", "announce": list(mod.ANNOUNCE_MODES), "announce_channel_id": 5,
-        "rewards": [{"level": i + 1, "role_id": i + 1} for i in range(mod.MAX_REWARDS)],
+        "levels": [{"xp": (i + 1) * 1_000_000, "role_ids": [10**18 + i * 9 + n for n in range(5)]}
+                   for i in range(mod.MAX_LEVELS)],
         "multipliers": [{"role_id": i + 1, "multiplier": 2} for i in range(mod.MAX_MULTIPLIERS)],
-        "excluded_channel_ids": [1], "excluded_role_ids": [1], "max_level": 50,
+        "excluded_channel_ids": [1], "excluded_role_ids": [1],
         "decay_enabled": True, "decay_floor_level": 3, "card_background": "image",
         "card_color": 0x123456, "announce_card": True,
         "announce_message": "x" * mod.MAX_MESSAGE_LENGTH}
@@ -650,6 +681,41 @@ def fake_interaction(config):
                      channel_id=5, user=NS(id=1), locale="fr", response=NS(
                          is_done=lambda: True), edit_original_response=AsyncMock())
     return interaction, saved
+
+
+def submit(modal, xp, *roles):
+    modal.numbers["xp"][0]._value = xp
+    modal.roles._values = [NS(id=r) for r in roles]
+    return modal.on_submit
+
+
+async def test_creating_changing_and_deleting_levels(monkeypatch):
+    monkeypatch.setattr(panel, "check_guild_perms", AsyncMock(return_value=True))
+    monkeypatch.setattr(panel, "external_view", lambda *a, **k: None)
+    monkeypatch.setattr(panel, "refuse_unassignable_roles", AsyncMock(return_value=False))
+    monkeypatch.setattr(panel, "say", say := AsyncMock())
+    stored = {"state": "active", "levels": LEVELS}
+    config = normalize_config(stored)
+
+    interaction, saved = fake_interaction(stored)
+    await submit(panel.LevelModal("fr", config), "1 500", 3, 4)(interaction)
+    assert saved["levels"][-1] == {"xp": 1500, "role_ids": [3, 4]} and len(saved["levels"]) == 3
+    interaction, saved = fake_interaction(stored)
+    await submit(panel.LevelModal("fr", config), "300")(interaction)      # taken: refused
+    assert not saved and "300" in say.await_args.args[1]
+    await submit(panel.LevelModal("fr", config, config["levels"][0]), "120", 1)(interaction)
+    assert normalize_config(saved)["levels"] == [
+        {"xp": 120, "role_ids": [1]}, {"xp": 300, "role_ids": [2]}]
+
+    interaction, saved = fake_interaction(stored)
+    interaction.data = {"values": ["100"]}
+    await panel.LevelsConfigSelect("level_remove").callback(interaction)
+    assert saved["levels"] == [{"xp": 300, "role_ids": [2]}]
+    await panel.LevelsConfigButton("example").callback(interaction)       # keeps the server's own
+    assert len(saved["levels"]) == 2
+    interaction, saved = fake_interaction({"state": "active"})
+    await panel.LevelsConfigButton("example").callback(interaction)
+    assert [e["xp"] for e in saved["levels"]] == list(EXAMPLE)
 
 
 async def test_picking_ways_to_announce(monkeypatch):

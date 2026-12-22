@@ -13,8 +13,8 @@ from pydantic import BaseModel, Field
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
-from levels.curve import LEVEL_CEILING, XP_CEILING, level_for, progress, total_xp, xp_cap
-from modules.levels import MODULE_ID
+from levels.scale import XP_CEILING
+from modules.levels import MODULE_ID, scale_of
 
 PAGE_SIZE = 10
 
@@ -44,14 +44,13 @@ async def show_level(ctx: ActionContext, p: ShowLevelParams) -> ActionResult:
     member_id = p.member_id or ctx.actor.id
     row = await ctx.bot.db.levels.get(ctx.guild.id, member_id)
     config = await _config(ctx)
-    here = progress(row["xp"])
-    at_max = bool(config["max_level"]) and here.level >= config["max_level"]
+    here = scale_of(config).progress(row["xp"])
     data = {"member_id": str(member_id), "level": here.level, "xp": row["xp"],
-            "rank": row["rank"], "max_level_reached": at_max}
-    if not at_max:
+            "rank": row["rank"], "max_level_reached": here.at_max}
+    if here.needed:
         data["xp_to_next_level"] = here.needed - here.current
     result = ActionResult("ok", data=data)
-    result.native = {"progress": here, "at_max": at_max, "config": config, **row}
+    result.native = {"progress": here, "config": config, **row}
     return result
 
 
@@ -65,12 +64,13 @@ class LeaderboardParams(BaseModel):
         keywords=KEYWORDS)
 async def leaderboard(ctx: ActionContext, p: LeaderboardParams) -> ActionResult:
     db = ctx.bot.db.levels
+    scale = scale_of(await _config(ctx))
     total = await db.count(ctx.guild.id)
     pages = max(1, -(-total // PAGE_SIZE))
     page = min(p.page, pages)   # the list may have shrunk since the page was drawn
     offset = (page - 1) * PAGE_SIZE
     rows = [{"rank": offset + index, "member_id": row["member_id"], "xp": row["xp"],
-             "level": level_for(row["xp"])}
+             "level": scale.level_for(row["xp"])}
             for index, row in enumerate(
                 await db.top(ctx.guild.id, limit=PAGE_SIZE, offset=offset), start=1)]
     own = await db.get(ctx.guild.id, ctx.actor.id) if ctx.actor.id else {"rank": None}
@@ -97,34 +97,37 @@ class EditXpParams(BaseModel):
 @action("levels.edit_xp", module=MODULE_ID, params=EditXpParams, risk=Risk.MEDIUM,
         member_perms=("manage_guild",), keywords=KEYWORDS)
 async def edit_xp(ctx: ActionContext, p: EditXpParams) -> ActionResult:
-    if p.unit == "levels" and p.amount > LEVEL_CEILING:
-        return ActionResult.refused("levels_ceiling", max=LEVEL_CEILING)
+    module = await ctx.bot.module_manager.get_module_instance(ctx.guild.id, MODULE_ID)
+    scale = scale_of(module.config)
+    if p.unit == "levels" and not scale.last:
+        return ActionResult.refused("levels_none")
+    if p.unit == "levels" and p.operation == "set" and p.amount > scale.last:
+        return ActionResult.refused("levels_ceiling", max=scale.last)
     member = await _member(ctx, p.member_id)
     if member is None:
         return ActionResult.refused("target_unknown", param="member_id")
     if member.bot:
         return ActionResult.refused("levels_bot")
 
-    module = await ctx.bot.module_manager.get_module_instance(ctx.guild.id, MODULE_ID)
-    db, guild_id, cap = ctx.bot.db.levels, ctx.guild.id, xp_cap(module.config["max_level"])
+    db, guild_id, cap = ctx.bot.db.levels, ctx.guild.id, XP_CEILING
     if p.unit == "xp" and p.operation != "set":
         delta = p.amount if p.operation == "add" else -p.amount
         before, after = await db.add_xp(guild_id, member.id, delta, cap=cap)
     else:
         value = p.amount
         if p.unit == "levels":
-            current = level_for((await db.get(guild_id, member.id))["xp"])
+            current = scale.level_for((await db.get(guild_id, member.id))["xp"])
             level = {"add": current + p.amount, "remove": current - p.amount,
                      "set": p.amount}[p.operation]
-            value = total_xp(max(0, level))
+            value = scale.xp_for(level)   # the last level at most
         before, after = await db.set_xp(guild_id, member.id, min(value, cap))
     await module.apply_change(member, before, after)
     return ActionResult(
         "ok",
         done={"member_id": str(member.id), "xp_before": before, "xp_after": after},
         data={"member_id": str(member.id), "xp_before": before, "xp_after": after,
-              "level_before": level_for(before), "level_after": level_for(after)},
+              "level_before": scale.level_for(before), "level_after": scale.level_for(after)},
         human_key="actions.levels.edit_xp.human",
-        human_vars={"before": before, "after": after, "level_before": level_for(before),
-                    "level_after": level_for(after)},
+        human_vars={"before": before, "after": after, "level_before": scale.level_for(before),
+                    "level_after": scale.level_for(after)},
         native=member)

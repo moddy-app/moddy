@@ -868,7 +868,8 @@
         "xp": "{current} / {needed} XP bis Level {next}",
         "max": "Höchstes Level erreicht",
         "total": "Gesamte XP",
-        "percent": "{value} %"
+        "percent": "{value} %",
+        "none": "Keine Level auf diesem Server"
       },
       "edit": {
         "title": "XP geändert",
@@ -4296,11 +4297,11 @@
         "default_dm": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** erreicht!"
       },
       "fields": {
-        "rewards": "Belohnungsrollen",
+        "levels": "Level",
         "multipliers": "XP-Multiplikatoren",
         "excluded_channel_ids": "Ausgeschlossene Kanäle",
         "excluded_role_ids": "Ausgeschlossene Rollen",
-        "max_level": "Höchstes Level",
+        "level_roles": "Rollen eines Levels",
         "decay_after_days": "Inaktive Tage bis zum Verlust",
         "decay_amount": "Verlust pro Tag",
         "decay_floor_level": "Unterstes Level (0 = keins)"
@@ -4314,7 +4315,8 @@
         "duplicate": "**{field}** enthält ein Duplikat oder einen ungültigen Wert.",
         "announce_channel": "Wähle den Kanal für Level-Meldungen: Er fehlt oder wurde gelöscht.",
         "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Belohnungsrollen zu vergeben.",
-        "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat."
+        "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat.",
+        "same_xp": "Ein Level beginnt schon bei `{xp}` XP."
       },
       "config": {
         "title": "Level",
@@ -4343,23 +4345,28 @@
             "starboard": "pro hervorgehobener Nachricht"
           }
         },
-        "rewards": {
-          "title": "Belohnungsrollen",
-          "description": "Moddy gibt Mitgliedern eine Rolle, wenn sie ein Level erreichen. Für bereits überschrittene Level kommt die Rolle beim nächsten Aufstieg.",
-          "summary": "{count} Level mit einer Rolle",
-          "empty": "Noch keine Rolle.",
+        "levels": {
+          "title": "Level und Rollen",
+          "description": "Erstelle deine Level: ab wie vielen XP man sie erreicht und welche Rolle oder Rollen sie geben. Sie werden vom niedrigsten zum höchsten nummeriert.",
+          "summary": "{count} Level",
+          "none": "Kein Level: Erstelle das erste, damit Mitglieder aufsteigen",
+          "empty": "Noch kein Level. Erstelle dein eigenes oder starte mit einem Beispiel aus 10 Leveln, die du bearbeiten kannst.",
           "at": "Level {level}",
-          "add": "Rolle hinzufügen",
-          "remove": "Belohnungen entfernen…",
-          "level": "Zu erreichendes Level",
-          "role": "Zu vergebende Rolle",
-          "role_hint": "Ersetzt die für dieses Level schon gesetzte Rolle, falls vorhanden.",
+          "add": "Level erstellen",
+          "example": "Mit Beispiel starten",
+          "edit": "Level bearbeiten…",
+          "remove": "Level löschen…",
+          "xp": "Zu erreichende XP",
+          "xp_hint": "Gesamte XP, ab denen ein Mitglied dieses Level hat.",
+          "roles": "Zu vergebende Rollen",
+          "roles_hint": "Optional, höchstens {max}.",
+          "scale": "Zur Orientierung:",
           "stack": {
-            "title": "Alle verdienten Rollen behalten",
-            "hint": "Wenn aus, bleibt nur die Rolle des höchsten erreichten Levels."
+            "title": "Rollen früherer Level behalten",
+            "hint": "Wenn aus, bleiben nur die Rollen des höchsten erreichten Levels."
           },
           "drop": {
-            "title": "Rolle entziehen, wenn das Level sinkt",
+            "title": "Rollen entziehen, wenn das Level sinkt",
             "hint": "Nach XP-Verlust durch Inaktivität oder einer Korrektur durch das Team."
           }
         },
@@ -4416,9 +4423,8 @@
         },
         "limits": {
           "title": "Ausnahmen und Grenzen",
-          "description": "Wo und für wen XP nicht zählen und wie hoch man steigen kann.",
+          "description": "Wo und für wen XP nicht zählen und was mit den XP eines Mitglieds passiert, das geht.",
           "summary_excluded": "{count} Ausnahme(n)",
-          "summary_max": "bis Level {level}",
           "summary_reset": "XP beim Verlassen gelöscht",
           "channels": "Kanäle ohne XP",
           "channels_hint": "Eine Kategorie schließt alle ihre Kanäle aus, ein Kanal alle seine Threads.",
@@ -4426,7 +4432,6 @@
           "roles": "Rollen ohne XP",
           "roles_hint": "Ein Mitglied mit einer dieser Rollen bekommt nichts.",
           "roles_placeholder": "Keine Rolle ausgeschlossen",
-          "no_max": "Keine Grenze",
           "reset": {
             "title": "XP löschen, wenn ein Mitglied geht",
             "hint": "Wenn aus, bekommt es sein Level bei der Rückkehr zurück."
@@ -7432,7 +7437,7 @@
       "undo_in_progress": "Jemand macht diese Aktion bereits rückgängig.",
       "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht.",
       "levels_bot": "Bots haben kein Level.",
-      "levels_ceiling": "Level {max} ist das höchste mögliche.",
+      "levels_ceiling": "Das letzte Level dieses Servers ist {max}.",
       "economy_no_daily": "Auf diesem Server gibt es kein tägliches Geschenk.",
       "economy_daily_taken": "Du hast dein Geschenk heute schon abgeholt.",
       "economy_unknown_item": "Dieser Artikel wird nicht mehr verkauft.",
@@ -7446,7 +7451,8 @@
       "economy_unknown_order": "Diese Bestellung gibt es auf diesem Server nicht.",
       "economy_order_closed": "Diese Bestellung ist bereits erledigt.",
       "economy_oddies_fixed": "Niemand kann Oddies geben oder nehmen: Sie sind auf allen Servern gleich viel wert. Um Guthaben zu verwalten, wechsle in `/config` zur Währung deines Servers.",
-      "economy_bot": "Bots haben kein Guthaben."
+      "economy_bot": "Bots haben kein Guthaben.",
+      "levels_none": "Dieser Server hat noch kein Level erstellt."
     },
     "slash": {
       "done": "Erledigt",

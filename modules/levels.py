@@ -5,7 +5,7 @@ It answers one question, "how active are you here?". XP is never spent.
 
 - what earns XP: ``activity/`` (shared with any other reward module), received
   through :meth:`LevelsModule.on_activity`;
-- the curve: ``levels/curve.py``; the XP: ``bot.db.levels``;
+- the levels the admins create: ``levels/scale.py``; the XP: ``bot.db.levels``;
 - commands: ``cogs/levels.py`` through ``services/levels_actions.py``;
 - ``/config`` screens: ``modules/configs/levels_config.py``.
 
@@ -15,7 +15,7 @@ See docs/features/LEVELS.md for the stored config.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Set, Tuple
 
 import discord
 from discord import ui
@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 from activity import sources as src
 from activity.service import ActivityEvent, LevelUp, is_excluded
 from config import COLORS
-from levels.curve import LEVEL_CEILING, level_for, progress, total_xp, xp_cap
+from levels.scale import EXAMPLE, XP_CEILING, Scale
 from levels.reactions import name_for
 from modules.config_schema import FREE_TEXT, Snowflake
 from modules.module_manager import ModuleBase, STATE_ACTIVE, STATE_PAUSED
@@ -45,7 +45,8 @@ DECAY_UNITS = ("xp", "percent")
 ANNOUNCE_PERMISSIONS = ["view_channel", "send_messages"]
 REACTION_PERMISSIONS = ["view_channel", "read_message_history", "add_reactions"]
 
-MAX_REWARDS = 25
+MAX_LEVELS = 100
+MAX_LEVEL_ROLES = 5
 MAX_MULTIPLIERS = 10
 MAX_EXCLUDED = 25
 MAX_MESSAGE_LENGTH = 1000
@@ -96,9 +97,12 @@ class SourceSettings(BaseModel):
         "boost: days before boosting again gives XP again."))
 
 
-class Reward(BaseModel):
-    level: int = Field(ge=1, le=LEVEL_CEILING, description="Level that gives the role.")
-    role_id: Snowflake = Field(description="Role given at that level.")
+class Level(BaseModel):
+    xp: int = Field(ge=1, le=XP_CEILING, description=(
+        "Total XP at which the level starts. Two levels never start at the same XP."))
+    role_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=MAX_LEVEL_ROLES,
+        description="Roles given to members who reach the level; may be empty.")
 
 
 class Multiplier(BaseModel):
@@ -139,12 +143,14 @@ class LevelsConfig(BaseModel):
     card_show: List[Literal[CARD_PARTS]] = Field(
         default_factory=lambda: list(CARD_PARTS), description=(
             "What the level card shows besides the name, the level and the progress."))
-    rewards: List[Reward] = Field(default_factory=list, max_length=MAX_REWARDS,
-                                  description="Roles given at a level.")
+    levels: List[Level] = Field(default_factory=list, max_length=MAX_LEVELS, description=(
+        "The levels the server created. They are numbered from the lowest XP: the first "
+        "one is level 1. Empty = members earn XP but no level."))
     rewards_stack: bool = Field(True, description=(
-        "true: members keep every role they earned; false: only the highest one."))
+        "true: members keep the roles of every level they reached; false: only those of the "
+        "highest level that gives some."))
     rewards_removed_on_drop: bool = Field(False, description=(
-        "Take a reward role back when the member falls under its level."))
+        "Take the roles of a level back when the member falls under it."))
     multipliers: List[Multiplier] = Field(default_factory=list, max_length=MAX_MULTIPLIERS,
                                           description="Roles that earn more XP.")
     excluded_channel_ids: List[Snowflake] = Field(
@@ -153,8 +159,6 @@ class LevelsConfig(BaseModel):
     excluded_role_ids: List[Snowflake] = Field(
         default_factory=list, max_length=MAX_EXCLUDED,
         description="Roles whose members earn no XP.")
-    max_level: int = Field(0, ge=0, le=LEVEL_CEILING,
-                           description="Highest level members can reach; 0 = no limit.")
     reset_on_leave: bool = Field(False, description="Delete the XP of a member who leaves.")
     decay_enabled: bool = Field(False, description="Inactive members lose XP every day.")
     decay_after_days: int = Field(14, ge=1, le=365, description=(
@@ -162,7 +166,7 @@ class LevelsConfig(BaseModel):
     decay_unit: Literal[DECAY_UNITS] = Field(
         "xp", description="decay_amount is a number of XP or a percentage of the XP.")
     decay_amount: int = Field(50, ge=1, le=MAX_DECAY_XP, description="Lost per day.")
-    decay_floor_level: int = Field(0, ge=0, le=LEVEL_CEILING, description=(
+    decay_floor_level: int = Field(0, ge=0, le=MAX_LEVELS, description=(
         "Inactivity never takes a member under this level."))
 
 
@@ -187,14 +191,16 @@ def normalize_config(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """The complete config, whatever is stored (absent keys = defaults)."""
     raw = dict(stored or {})
 
-    # One reward per level, one multiplier per role, always in display order.
-    rewards: Dict[int, int] = {}
-    for item in raw.get("rewards") if isinstance(raw.get("rewards"), list) else []:
+    for gone in ("rewards", "max_level"):   # from when levels followed a formula
+        raw.pop(gone, None)
+
+    # One level per XP, one multiplier per role, always in display order.
+    levels: Dict[int, List[int]] = {}
+    for item in raw.get("levels") if isinstance(raw.get("levels"), list) else []:
         if isinstance(item, dict):
-            level = _number(item.get("level"), 0, 0, LEVEL_CEILING)
-            role = _ids([item.get("role_id")], 1)
-            if level and role:
-                rewards[level] = role[0]
+            xp = item.get("xp")
+            if isinstance(xp, int) and not isinstance(xp, bool) and 1 <= xp <= XP_CEILING:
+                levels[xp] = _ids(item.get("role_ids"), MAX_LEVEL_ROLES)
     multipliers: Dict[int, float] = {}
     for item in raw.get("multipliers") if isinstance(raw.get("multipliers"), list) else []:
         if isinstance(item, dict):
@@ -214,8 +220,7 @@ def normalize_config(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         if isinstance(raw.get("announce"), list) else ["same"],
         "announce_channel_id": next(iter(_ids([raw.get("announce_channel_id")], 1)), None),
         "announce_message": message or None,
-        "rewards": [{"level": level, "role_id": rewards[level]}
-                    for level in sorted(rewards)][:MAX_REWARDS],
+        "levels": [{"xp": xp, "role_ids": levels[xp]} for xp in sorted(levels)][:MAX_LEVELS],
         "announce_card": raw.get("announce_card") is True,
         "card_background": (raw.get("card_background")
                             if raw.get("card_background") in CARD_BACKGROUNDS else "avatar"),
@@ -230,15 +235,30 @@ def normalize_config(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
                         ][:MAX_MULTIPLIERS],
         "excluded_channel_ids": _ids(raw.get("excluded_channel_ids"), MAX_EXCLUDED),
         "excluded_role_ids": _ids(raw.get("excluded_role_ids"), MAX_EXCLUDED),
-        "max_level": _number(raw.get("max_level"), 0, 0, LEVEL_CEILING),
         "reset_on_leave": raw.get("reset_on_leave") is True,
         "decay_enabled": raw.get("decay_enabled") is True,
         "decay_after_days": _number(raw.get("decay_after_days"), 14, 1, 365),
         "decay_unit": unit,
         "decay_amount": _number(raw.get("decay_amount"), 50, 1,
                                 100 if unit == "percent" else MAX_DECAY_XP),
-        "decay_floor_level": _number(raw.get("decay_floor_level"), 0, 0, LEVEL_CEILING),
+        "decay_floor_level": _number(raw.get("decay_floor_level"), 0, 0, MAX_LEVELS),
     }
+
+
+def scale_of(config: Dict[str, Any]) -> Scale:
+    """The levels of a normalized config."""
+    return Scale(level["xp"] for level in config["levels"])
+
+
+def example_levels() -> List[Dict[str, Any]]:
+    """The ready-made levels, without roles."""
+    return [{"xp": xp, "role_ids": []} for xp in EXAMPLE]
+
+
+def sample_scale(config: Dict[str, Any]) -> Scale:
+    """The server's levels to show an example of, else the ready-made ones."""
+    scale = scale_of(config)
+    return scale if scale.last else Scale(EXAMPLE)
 
 
 # --------------------------------------------------------------------------- #
@@ -295,8 +315,7 @@ async def draw_level_up(bot, config: Dict[str, Any], member: Any, guild: Any, le
     from utils.levels_views import draw_level
     try:
         row = await bot.db.levels.get(guild.id, member.id)
-        info = {"xp": xp, "rank": row["rank"], "progress": progress(xp),
-                "at_max": bool(config["max_level"]) and level >= config["max_level"]}
+        info = {"xp": xp, "rank": row["rank"], "progress": sample_scale(config).progress(xp)}
         return await draw_level(bot, member, info, config, locale)
     except Exception:  # noqa: BLE001 - the picture never costs the message
         logger.warning("Level card not drawn in %s", guild.id, exc_info=True)
@@ -356,12 +375,14 @@ class LevelsModule(ModuleBase):
     CONFIG_DELETABLE = True
     # Counting XP needs no permission. Manage Roles (reward roles) and Manage
     # Server (reading invitations) are checked by validate_config, only when
-    # the config uses them: a server without rewards never has to grant them.
+    # the config uses them: a server whose levels give no role never has to grant them.
     REQUIRED_BOT_PERMISSIONS: List[str] = []
 
     def __init__(self, bot, guild_id: int):
         super().__init__(bot, guild_id)
         self.config = self.get_default_config()
+        self.scale = scale_of(self.config)
+        self._checked: Set[int] = set()
 
     # ----------------------------------------------------------------- #
     # Configuration
@@ -386,6 +407,8 @@ class LevelsModule(ModuleBase):
         self.config = normalize_config(config_data)
         # An empty stored config is a deleted one: this module is opt-in.
         self.enabled = bool(config_data)
+        self.scale = scale_of(self.config)
+        self._checked = set()   # members whose roles were compared with these levels
         return True
 
     async def validate_config(self, config_data: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
@@ -406,8 +429,7 @@ class LevelsModule(ModuleBase):
                           field=t(f"activity.fields.{problem.field}", locale=locale),
                           min=problem.minimum, max=problem.maximum)
 
-        ranges = {"decay_after_days": (1, 365), "decay_floor_level": (0, LEVEL_CEILING),
-                  "max_level": (0, LEVEL_CEILING),
+        ranges = {"decay_after_days": (1, 365), "decay_floor_level": (0, MAX_LEVELS),
                   "decay_amount": (1, 100 if config_data.get("decay_unit") == "percent"
                                    else MAX_DECAY_XP)}
         for key, (low, high) in ranges.items():
@@ -418,7 +440,7 @@ class LevelsModule(ModuleBase):
                               min=low, max=high)
 
         config = normalize_config(config_data)
-        for key, limit in (("rewards", MAX_REWARDS), ("multipliers", MAX_MULTIPLIERS),
+        for key, limit in (("levels", MAX_LEVELS), ("multipliers", MAX_MULTIPLIERS),
                            ("excluded_channel_ids", MAX_EXCLUDED),
                            ("excluded_role_ids", MAX_EXCLUDED)):
             raw = config_data.get(key) or []
@@ -430,6 +452,12 @@ class LevelsModule(ModuleBase):
             if len(config[key]) != len(raw):
                 # A malformed or duplicated entry normalize_config had to drop.
                 return refuse("duplicate", field=t(f"modules.levels.fields.{key}", locale=locale))
+
+        if any(isinstance(level.get("role_ids") or [], list) is False
+               or len(level.get("role_ids") or []) > MAX_LEVEL_ROLES
+               for level in config_data.get("levels") or []):
+            return refuse("too_many", field=t("modules.levels.fields.level_roles", locale=locale),
+                          max=MAX_LEVEL_ROLES)
 
         if guild is None:
             return refuse("guild_not_found")
@@ -443,7 +471,8 @@ class LevelsModule(ModuleBase):
                 return False, error
 
         # A deleted role gives nothing and blocks nothing: the panel shows it.
-        roles = [r["role_id"] for r in config["rewards"] if guild.get_role(r["role_id"])]
+        roles = list(dict.fromkeys(role for level in config["levels"]
+                                   for role in level["role_ids"] if guild.get_role(role)))
         if roles:
             if guild.me is not None and not guild.me.guild_permissions.manage_roles:
                 return refuse("manage_roles")
@@ -500,8 +529,7 @@ class LevelsModule(ModuleBase):
                 await self.bot.db.levels.touch(self.guild_id, event.member.id)
             return
         before, after = await self.bot.db.levels.add_xp(
-            self.guild_id, event.member.id, gained, cap=xp_cap(self.config["max_level"]),
-            active=present)
+            self.guild_id, event.member.id, gained, cap=XP_CEILING, active=present)
         await self.apply_change(event.member, before, after, channel=event.channel,
                                 message=event.message, announce=True)
 
@@ -513,9 +541,15 @@ class LevelsModule(ModuleBase):
                            channel: Any = None, message: Any = None,
                            announce: bool = False) -> None:
         """Reward roles, message and ``on_level_up`` event after XP moved."""
-        old, new = level_for(before), level_for(after)
+        old, new = self.scale.level_for(before), self.scale.level_for(after)
         if old == new:
+            # The levels may have changed since the member's last level-up:
+            # checked once per member, so a role removed by hand stays removed.
+            if after >= before and new and member.id not in self._checked:
+                self._checked.add(member.id)
+                await self.sync_roles(member, new)
             return
+        self._checked.add(member.id)
         added = await self.sync_roles(member, new, dropped=new < old)
         if new < old:
             return
@@ -528,18 +562,21 @@ class LevelsModule(ModuleBase):
                          dropped: bool = False) -> List[discord.Role]:
         """Give the roles of ``level``, take back the ones it no longer gives.
         Returns the roles really added. Silent when Discord refuses."""
-        rewards = self.config["rewards"]
+        levels = self.config["levels"]
+        giving = [entry["role_ids"] for entry in levels[:level] if entry["role_ids"]]
+        above = [role for entry in levels[level:] for role in entry["role_ids"]]
         removes = self.config["rewards_removed_on_drop"]
-        if not rewards or (dropped and not removes):
+        if not (giving or above) or (dropped and not removes):
             return []
         guild = member.guild
         if guild.me is None or not guild.me.guild_permissions.manage_roles:
             return []
-        earned = [r["role_id"] for r in rewards if r["level"] <= level]
-        wanted = set(earned if self.config["rewards_stack"] else earned[-1:])
-        lost = set() if self.config["rewards_stack"] else set(earned)
+        earned = {role for roles in giving for role in roles}
+        stack = self.config["rewards_stack"]
+        wanted = earned if stack or not giving else set(giving[-1])
+        lost = set() if stack else set(earned)
         if dropped:
-            lost |= {r["role_id"] for r in rewards if r["level"] > level}
+            lost |= set(above)
         owned = {role.id for role in member.roles}
 
         def usable(role_ids) -> List[discord.Role]:
@@ -592,7 +629,7 @@ class LevelsModule(ModuleBase):
         if not can_act_in(message.channel, message.guild.me, REACTION_PERMISSIONS):
             return
         emojis = getattr(self.bot, "level_up_reactions", None)
-        emoji = await emojis.get(name_for(level, self.config["max_level"])) if emojis else None
+        emoji = await emojis.get(name_for(level, self.scale.last)) if emojis else None
         if emoji is None:
             return
         try:
@@ -621,12 +658,12 @@ class LevelsModule(ModuleBase):
         rows = await self.bot.db.levels.decay(
             self.guild_id, after_days=config["decay_after_days"], amount=config["decay_amount"],
             percent=config["decay_unit"] == "percent",
-            floor_xp=total_xp(config["decay_floor_level"]), limit=DECAY_BATCH)
-        if config["rewards"] and config["rewards_removed_on_drop"]:
+            floor_xp=self.scale.xp_for(config["decay_floor_level"]), limit=DECAY_BATCH)
+        if config["rewards_removed_on_drop"] and any(e["role_ids"] for e in config["levels"]):
             from utils.members import get_or_fetch_member
             guild = self.bot.get_guild(self.guild_id)
             for row in rows:
-                if level_for(row["after"]) < level_for(row["before"]):
+                if self.scale.level_for(row["after"]) < self.scale.level_for(row["before"]):
                     member = await get_or_fetch_member(guild, row["member_id"])
                     if member is not None:
                         await self.apply_change(member, row["before"], row["after"])
@@ -638,14 +675,16 @@ class LevelsModule(ModuleBase):
 # --------------------------------------------------------------------------- #
 
 async def send_test(bot, guild: discord.Guild, member: discord.Member, ref: str, locale: str):
-    """Post the level-up message as if ``member`` had just reached level 5.
+    """Post the level-up message as if ``member`` had just reached a middle level.
 
     ``ref``: the channel the panel is open in, used when level-ups are
     announced where they happen."""
     from modules.configs._test_send import TestResult, add_test_marker
 
     config = normalize_config(await bot.module_manager.get_module_config(guild.id, MODULE_ID))
-    modes, level, xp = config["announce"], 5, total_xp(5)
+    modes, scale = config["announce"], sample_scale(config)
+    level = (scale.last + 1) // 2
+    xp = scale.xp_for(level)
     card = await draw_level_up(bot, config, member, guild, level, xp, locale)
     if "dm" in modes and not {"channel", "same"} & set(modes):
         view = build_level_up_view(config, member, guild, level, xp, [], locale,

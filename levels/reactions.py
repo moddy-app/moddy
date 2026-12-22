@@ -1,4 +1,4 @@
-"""The level-up reactions: four playful emojis, bigger levels getting rarer ones."""
+"""The level-up reactions: four playful emojis, higher levels getting rarer ones."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ FOLDER = ASSETS / "levels"
 NAMES = ("level_up", "level_up_star", "level_up_rocket", "level_up_crown")
 
 
-def name_for(level: int, max_level: int = 0) -> str:
-    """The crown for hundreds and the last level, the rocket for fifties, the
-    star for tens, the arrow otherwise."""
-    if level % 100 == 0 or (max_level and level >= max_level):
+def name_for(level: int, last: int) -> str:
+    """The crown for the last level, the rocket for the last quarter, the star
+    from halfway, the arrow before."""
+    if level >= last:
         return "level_up_crown"
-    if level % 50 == 0:
+    if level * 4 >= last * 3:
         return "level_up_rocket"
-    return "level_up_star" if level % 10 == 0 else "level_up"
+    return "level_up_star" if level * 2 >= last else "level_up"
 
 
 class LevelUpReactions(AppEmojis):

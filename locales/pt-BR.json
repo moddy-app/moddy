@@ -868,7 +868,8 @@
         "xp": "{current} / {needed} XP para o nível {next}",
         "max": "Nível máximo atingido",
         "total": "XP total",
-        "percent": "{value}%"
+        "percent": "{value}%",
+        "none": "Este servidor não tem níveis"
       },
       "edit": {
         "title": "XP alterado",
@@ -4296,11 +4297,11 @@
         "default_dm": "Parabéns, {user}! Você chegou ao nível **{level}** em **{server}**."
       },
       "fields": {
-        "rewards": "Cargos de recompensa",
+        "levels": "Níveis",
         "multipliers": "Multiplicadores de XP",
         "excluded_channel_ids": "Canais excluídos",
         "excluded_role_ids": "Cargos excluídos",
-        "max_level": "Nível máximo",
+        "level_roles": "Cargos de um nível",
         "decay_after_days": "Dias de inatividade antes da perda",
         "decay_amount": "Perda por dia",
         "decay_floor_level": "Nível mínimo (0 = nenhum)"
@@ -4314,7 +4315,8 @@
         "duplicate": "**{field}** contém uma duplicata ou um valor inválido.",
         "announce_channel": "Escolha o canal onde anunciar os níveis: ele está ausente ou foi excluído.",
         "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para dar cargos de recompensa.",
-        "manage_guild": "O Moddy precisa da permissão **Gerenciar servidor** para saber quem convidou quem."
+        "manage_guild": "O Moddy precisa da permissão **Gerenciar servidor** para saber quem convidou quem.",
+        "same_xp": "Já existe um nível que começa em `{xp}` XP."
       },
       "config": {
         "title": "Níveis",
@@ -4343,23 +4345,28 @@
             "starboard": "por mensagem destacada"
           }
         },
-        "rewards": {
-          "title": "Cargos de recompensa",
-          "description": "O Moddy dá um cargo aos membros que atingem um nível. Um nível já ultrapassado dá o cargo na próxima subida.",
-          "summary": "{count} nível(is) com um cargo",
-          "empty": "Nenhum cargo por enquanto.",
+        "levels": {
+          "title": "Níveis e cargos",
+          "description": "Crie seus níveis: quanto XP é preciso para alcançá-los e qual cargo ou cargos eles dão. São numerados do menor ao maior.",
+          "summary": "{count} nível(is)",
+          "none": "Nenhum nível: crie o primeiro para que os membros subam",
+          "empty": "Nenhum nível por enquanto. Crie o seu ou comece por um exemplo de 10 níveis que você pode editar.",
           "at": "Nível {level}",
-          "add": "Adicionar um cargo",
-          "remove": "Remover recompensas…",
-          "level": "Nível a atingir",
-          "role": "Cargo a dar",
-          "role_hint": "Substitui o cargo já definido para este nível, se houver.",
+          "add": "Criar um nível",
+          "example": "Começar por um exemplo",
+          "edit": "Editar um nível…",
+          "remove": "Excluir níveis…",
+          "xp": "XP a atingir",
+          "xp_hint": "XP total a partir do qual um membro tem este nível.",
+          "roles": "Cargos a dar",
+          "roles_hint": "Opcional, no máximo {max}.",
+          "scale": "Para referência:",
           "stack": {
-            "title": "Manter todos os cargos ganhos",
-            "hint": "Se desativado, só o cargo do nível mais alto é mantido."
+            "title": "Manter os cargos dos níveis anteriores",
+            "hint": "Se desativado, só os cargos do nível mais alto são mantidos."
           },
           "drop": {
-            "title": "Retirar o cargo se o nível cair",
+            "title": "Retirar os cargos se o nível cair",
             "hint": "Após perda de XP por inatividade ou uma correção da equipe."
           }
         },
@@ -4416,9 +4423,8 @@
         },
         "limits": {
           "title": "Exclusões e limites",
-          "description": "Onde e para quem o XP não conta, e até onde dá para subir.",
+          "description": "Onde e para quem o XP não conta, e o que acontece com o XP de quem sai.",
           "summary_excluded": "{count} exclusão(ões)",
-          "summary_max": "até o nível {level}",
           "summary_reset": "XP apagado ao sair",
           "channels": "Canais sem XP",
           "channels_hint": "Uma categoria exclui todos os seus canais, e um canal todos os seus tópicos.",
@@ -4426,7 +4432,6 @@
           "roles": "Cargos sem XP",
           "roles_hint": "Um membro com um destes cargos não ganha nada.",
           "roles_placeholder": "Nenhum cargo excluído",
-          "no_max": "Sem limite",
           "reset": {
             "title": "Apagar o XP de quem sai",
             "hint": "Se desativado, recupera o nível se voltar."
@@ -7432,7 +7437,7 @@
       "undo_in_progress": "Alguém já está desfazendo esta ação.",
       "undo_changed_since": "Alguém mudou desde então: desfazer não sobrescreve essa mudança.",
       "levels_bot": "Bots não têm nível.",
-      "levels_ceiling": "O nível {max} é o mais alto possível.",
+      "levels_ceiling": "O último nível deste servidor é o {max}.",
       "economy_no_daily": "Não há presente diário neste servidor.",
       "economy_daily_taken": "Você já pegou seu presente hoje.",
       "economy_unknown_item": "Este artigo não está mais à venda.",
@@ -7446,7 +7451,8 @@
       "economy_unknown_order": "Este pedido não existe neste servidor.",
       "economy_order_closed": "Este pedido já foi tratado.",
       "economy_oddies_fixed": "Ninguém pode dar ou tirar Oddies: eles valem o mesmo em todos os servidores. Para gerir os saldos, use a moeda do seu servidor em `/config`.",
-      "economy_bot": "Bots não têm saldo."
+      "economy_bot": "Bots não têm saldo.",
+      "levels_none": "Este servidor ainda não criou nenhum nível."
     },
     "slash": {
       "done": "Feito",

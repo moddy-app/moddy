@@ -867,7 +867,8 @@
         "xp": "{current} / {needed} XP avant le niveau {next}",
         "max": "Niveau maximum atteint",
         "total": "XP totale",
-        "percent": "{value} %"
+        "percent": "{value} %",
+        "none": "Aucun niveau sur ce serveur"
       },
       "edit": {
         "title": "XP modifiée",
@@ -4295,11 +4296,11 @@
         "default_dm": "Bravo {user}, tu passes au niveau **{level}** sur **{server}** !"
       },
       "fields": {
-        "rewards": "Rôles de récompense",
+        "levels": "Niveaux",
         "multipliers": "Multiplicateurs d'XP",
         "excluded_channel_ids": "Salons exclus",
         "excluded_role_ids": "Rôles exclus",
-        "max_level": "Niveau maximum",
+        "level_roles": "Rôles d'un niveau",
         "decay_after_days": "Jours d'inactivité avant la perte",
         "decay_amount": "Perte par jour",
         "decay_floor_level": "Niveau plancher (0 = aucun)"
@@ -4313,7 +4314,8 @@
         "duplicate": "**{field}** contient un doublon ou une valeur invalide.",
         "announce_channel": "Choisis le salon où annoncer les niveaux : il est absent ou supprimé.",
         "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour donner des rôles de récompense.",
-        "manage_guild": "Moddy a besoin de la permission **Gérer le serveur** pour savoir qui a invité qui."
+        "manage_guild": "Moddy a besoin de la permission **Gérer le serveur** pour savoir qui a invité qui.",
+        "same_xp": "Un niveau commence déjà à `{xp}` XP."
       },
       "config": {
         "title": "Niveaux",
@@ -4342,23 +4344,28 @@
             "starboard": "par message mis en avant"
           }
         },
-        "rewards": {
-          "title": "Rôles de récompense",
-          "description": "Moddy donne un rôle aux membres qui atteignent un niveau. Un niveau déjà passé donne son rôle à la prochaine montée de niveau.",
-          "summary": "{count} niveau(x) avec un rôle",
-          "empty": "Aucun rôle pour l'instant.",
+        "levels": {
+          "title": "Niveaux et rôles",
+          "description": "Crée tes niveaux : à partir de combien d'XP on les atteint, et le ou les rôles qu'ils donnent. Ils sont numérotés du plus petit au plus grand.",
+          "summary": "{count} niveau(x)",
+          "none": "Aucun niveau : crée le premier pour que les membres montent",
+          "empty": "Aucun niveau pour l'instant. Crée le tien, ou pars d'un exemple de 10 niveaux que tu pourras modifier.",
           "at": "Niveau {level}",
-          "add": "Ajouter un rôle",
-          "remove": "Retirer des récompenses…",
-          "level": "Niveau à atteindre",
-          "role": "Rôle à donner",
-          "role_hint": "Remplace le rôle déjà prévu à ce niveau, s'il y en a un.",
+          "add": "Créer un niveau",
+          "example": "Partir d'un exemple",
+          "edit": "Modifier un niveau…",
+          "remove": "Supprimer des niveaux…",
+          "xp": "XP à atteindre",
+          "xp_hint": "XP totale du membre à partir de laquelle il a ce niveau.",
+          "roles": "Rôles à donner",
+          "roles_hint": "Facultatif, {max} au maximum.",
+          "scale": "Pour te repérer :",
           "stack": {
-            "title": "Garder tous les rôles gagnés",
-            "hint": "Désactivé, seul le rôle du plus haut niveau atteint est gardé."
+            "title": "Garder les rôles des niveaux précédents",
+            "hint": "Désactivé, seuls les rôles du plus haut niveau atteint sont gardés."
           },
           "drop": {
-            "title": "Retirer le rôle si le niveau baisse",
+            "title": "Retirer les rôles si le niveau baisse",
             "hint": "Après une perte d'XP pour inactivité ou une correction du staff."
           }
         },
@@ -4415,9 +4422,8 @@
         },
         "limits": {
           "title": "Exclusions et limites",
-          "description": "Où et pour qui l'XP ne compte pas, et jusqu'où on peut monter.",
+          "description": "Où et pour qui l'XP ne compte pas, et ce que devient l'XP d'un membre qui part.",
           "summary_excluded": "{count} exclusion(s)",
-          "summary_max": "niveau {level} au maximum",
           "summary_reset": "XP effacée au départ",
           "channels": "Salons sans XP",
           "channels_hint": "Une catégorie exclut tous ses salons, un salon tous ses fils.",
@@ -4425,7 +4431,6 @@
           "roles": "Rôles sans XP",
           "roles_hint": "Un membre qui a l'un de ces rôles ne gagne rien.",
           "roles_placeholder": "Aucun rôle exclu",
-          "no_max": "Aucune limite",
           "reset": {
             "title": "Effacer l'XP d'un membre qui part",
             "hint": "Désactivé, il retrouve son niveau s'il revient."
@@ -7517,7 +7522,7 @@
       "undo_in_progress": "Quelqu'un est déjà en train d'annuler cette action.",
       "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement.",
       "levels_bot": "Les bots n'ont pas de niveau.",
-      "levels_ceiling": "Le niveau {max} est le plus haut possible.",
+      "levels_ceiling": "Le dernier niveau de ce serveur est le {max}.",
       "economy_no_daily": "Il n'y a pas de cadeau quotidien sur ce serveur.",
       "economy_daily_taken": "Tu as déjà pris ton cadeau aujourd'hui.",
       "economy_unknown_item": "Cet article n'est plus en vente.",
@@ -7531,7 +7536,8 @@
       "economy_unknown_order": "Cette commande n'existe pas sur ce serveur.",
       "economy_order_closed": "Cette commande est déjà traitée.",
       "economy_oddies_fixed": "Personne ne peut donner ou retirer des Oddies : ils valent la même chose sur tous les serveurs. Pour gérer les soldes, passe à la monnaie de ton serveur dans `/config`.",
-      "economy_bot": "Les bots n'ont pas de solde."
+      "economy_bot": "Les bots n'ont pas de solde.",
+      "levels_none": "Ce serveur n'a pas encore créé de niveaux."
     },
     "slash": {
       "done": "C'est fait",

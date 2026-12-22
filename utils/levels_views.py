@@ -34,8 +34,10 @@ def level_texts(info: Dict[str, Any], locale: str, show=("rank", "total_xp")) ->
                                card.MEDALS.get(rank, (255, 255, 255))))
     if "total_xp" in show:
         stats.append(card.Stat(label("total"), number(info["xp"])))
-    if info["at_max"]:
+    if here.at_max:
         footer = label("max")
+    elif not here.needed:
+        footer = label("none")
     else:
         footer = t("commands.levels.card.xp", locale=locale, current=number(here.current),
                    needed=number(here.needed), next=here.level + 1)
@@ -72,7 +74,7 @@ async def draw_level(bot, member: discord.Member, info: Dict[str, Any], config: 
     avatar = await read_avatar(member)
     show = config["card_show"]
     stats, footer, _ = level_texts(info, locale, show)
-    ratio = 1.0 if info["at_max"] else info["progress"].ratio
+    ratio = info["progress"].ratio
     # Rounded down: "100 %" is for a finished level only.
     percent = t("commands.levels.card.percent", locale=locale, value=int(ratio * 100))
     # The server's colour, else the member's role colour, else one the card

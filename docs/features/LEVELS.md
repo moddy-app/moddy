@@ -7,7 +7,7 @@ shared with the future Economy module: see [ACTIVITY.md](ACTIVITY.md).
 
 | Piece | Where |
 |---|---|
-| Curve | `levels/curve.py` (pure) |
+| Levels of a server | `levels/scale.py` (pure) |
 | Picture of `/level` | `levels/card.py` (pure, Pillow) |
 | Reaction emojis | `levels/reactions.py`, `assets/emojis/levels/` |
 | Module (config, gains, roles, announcements, decay) | `modules/levels.py` |
@@ -17,17 +17,21 @@ shared with the future Economy module: see [ACTIVITY.md](ACTIVITY.md).
 | Views | `utils/levels_views.py`, `utils/leaderboard_views.py` |
 | Data | `db/repositories/levels.py` (`bot.db.levels`) |
 
-## Curve
+## The levels
 
-Going from level *n* to *n+1* costs `100 + 60n` XP, so reaching level *n* takes
-`30n² + 70n`. **Only the XP is stored**; the level is always computed. In SQL:
+The admins create them in `/config`: each level is a total of XP to reach and 0
+to 5 roles. There is no formula. The number of a level is its place in the list
+sorted by XP, so inserting one renumbers those above it.
 
-```sql
-floor((sqrt(4900 + 120 * xp::numeric) - 70) / 60)
-```
-
-The ceiling is level 1000. With `max_level` set, gains stop at the first XP of
-that level; XP a member already had above it is kept.
+- **Only a member's XP is stored**; the level is always computed
+  (`Scale.level_for`). Changing the levels changes everybody's level at once,
+  silently: no announcement, no role taken away.
+- Roles of a new or changed level reach members already past it at their next
+  XP gain: checked once per member after each config change or restart, so a
+  role the staff removes by hand does not come back at every message.
+- No level created: members earn XP, nobody levels up. "Start from an example"
+  writes 10 editable levels without roles (`levels/scale.py::EXAMPLE`).
+- After the last level, XP keeps counting for the leaderboard.
 
 ## Stored config: `guilds.data.modules.levels`
 
@@ -44,12 +48,11 @@ Absent keys take their default. Opt-in; gains are integers from 0 (off) to 10 00
 | `card_shade` | `medium` | How dark the image is made: `light`, `medium`, `strong` |
 | `card_color` | `null` | RGB integer; `null` = role colour, else a colour of the picture. Lightened when too dark |
 | `card_show` | all | Among `username`, `rank`, `total_xp` |
-| `rewards` | `[]` | `{level, role_id}`, one per level |
-| `rewards_stack` | `true` | `false`: only the highest role is kept |
-| `rewards_removed_on_drop` | `false` | Take a role back when the level drops |
+| `levels` | `[]` | `{xp, role_ids}`: `xp` integer from 1 to 100 000 000, unique; 5 roles at most; 100 levels at most |
+| `rewards_stack` | `true` | `false`: only the roles of the highest level that gives some are kept |
+| `rewards_removed_on_drop` | `false` | Take the roles back when the level drops |
 | `multipliers` | `[]` | `{role_id, multiplier}`; the best one applies, never the sum |
 | `excluded_channel_ids`, `excluded_role_ids` | `[]` | A category excludes its channels, a channel its threads |
-| `max_level` | `0` | 0 = no limit |
 | `reset_on_leave` | `false` | Delete the XP of a member who leaves |
 | `decay_enabled` | `false` | Inactivity loss |
 | `decay_after_days` / `decay_amount` / `decay_unit` / `decay_floor_level` | 14 / 50 / `xp` / 0 | `decay_unit`: `xp` or `percent` (100 at most) |
@@ -66,8 +69,8 @@ update the reward roles.
 
 - **DM**: through `bot.notifications`, service `levels`; reportable when the
   words are the server's.
-- **Reaction**: only when the XP came from a message. Arrow; star every 10
-  levels; rocket every 50; crown every 100 and at the last level. Moddy finds
+- **Reaction**: only when the XP came from a message. Arrow; star
+  from half of the levels; rocket for the last quarter; crown at the last one. Moddy finds
   these emojis by name in its application and **uploads the missing ones itself**
   from `assets/emojis/levels/*.png` (128 px, drawn from the `.svg` next to them).
   To replace one: change the files, then delete the old emoji in the developer portal.
@@ -102,6 +105,5 @@ the module after a pause, restarts everybody's clock.
 
 ## Known limits
 
-- A new reward is given to members already past its level at their next level-up,
-  not at once.
+- The levels cannot be named: only numbered.
 - No dashboard page and no import from another bot yet.

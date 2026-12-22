@@ -1,7 +1,7 @@
 """``/config`` → Levels.
 
-A home that says what earns XP and links to one screen per question: reward
-roles, XP multipliers, level-up message, limits, inactivity. Every change is
+A home that says what earns XP and links to one screen per question: the levels
+and their roles, XP multipliers, level-up message, limits, inactivity. Every change is
 saved at once and the screen redrawn, so there is nothing to lose by leaving.
 
 Persistence: every control is a :class:`discord.ui.DynamicItem` whose custom_id
@@ -20,7 +20,8 @@ from discord import ui
 
 from activity import sources as src
 from cogs.error_handler import BaseModal, BaseView
-from levels.curve import LEVEL_CEILING
+from economy.money import number
+from levels.scale import XP_CEILING
 from modules.configs._common import (
     ack, check_guild_perms, config_state, crumb, external_view, load_before_modal,
     module_manage_button, open_main_config, quote, refuse_unassignable_roles, say,
@@ -32,24 +33,27 @@ from modules.configs._rewards import (
 from modules.configs._test_send import test_button_row
 from modules.levels import (
     ANNOUNCE_MODES, CARD_BACKGROUNDS, CARD_PARTS, CARD_SHADES, DECAY_UNITS, MAX_DECAY_XP, MAX_EXCLUDED, MAX_MESSAGE_LENGTH,
-    MAX_MULTIPLIER, MAX_MULTIPLIERS, MAX_REWARDS, MIN_MULTIPLIER, MODULE_ID, PLACEHOLDERS,
-    normalize_config,
+    MAX_LEVEL_ROLES, MAX_LEVELS, MAX_MULTIPLIER, MAX_MULTIPLIERS, MIN_MULTIPLIER, MODULE_ID,
+    PLACEHOLDERS, example_levels, normalize_config, sample_scale,
 )
 from utils.emojis import (
-    ADD, BACK, DONE, EDIT, ERROR, LEADERBOARD, ROLE, TOGGLE_OFF, TOGGLE_ON,
+    ADD, BACK, DONE, EDIT, ERROR, LEADERBOARD, NEXT, TOGGLE_OFF, TOGGLE_ON,
 )
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.levels_config")
 
-SCREENS = ("rewards", "multipliers", "announce", "card", "limits", "decay")
+#: Levels on one page of their screen.
+PAGE_SIZE = 10
+
+SCREENS = ("levels", "multipliers", "announce", "card", "limits", "decay")
 _ANNOUNCE_CHANNELS = [discord.ChannelType.text, discord.ChannelType.news]
 
 #: toggle button -> (config key, screen it lives on)
 _TOGGLES = {
-    "stack": ("rewards_stack", "rewards"),
+    "stack": ("rewards_stack", "levels"),
     "announce_card": ("announce_card", "announce"),
-    "drop": ("rewards_removed_on_drop", "rewards"),
+    "drop": ("rewards_removed_on_drop", "levels"),
     "reset": ("reset_on_leave", "limits"),
     "decay_on": ("decay_enabled", "decay"),
 }
@@ -88,17 +92,24 @@ async def render(interaction: discord.Interaction, screen: str = "home", **optio
 async def draw_preview(interaction: discord.Interaction, config: Dict[str, Any],
                        locale: str) -> Optional[discord.File]:
     """The card of whoever is configuring, at a flattering level."""
-    from levels.curve import progress, total_xp
     from utils.levels_views import draw_level, level_file
-    xp = total_xp(12) + (total_xp(13) - total_xp(12)) * 62 // 100
+    scale = sample_scale(config)
+    level = scale.last // 2
+    start = scale.xp_for(level)
+    xp = start + (scale.xp_for(level + 1) - start) * 62 // 100
     try:
         return level_file(await draw_level(
             interaction.client, interaction.user,
-            {"xp": xp, "rank": 1, "progress": progress(xp), "at_max": False}, config, locale,
+            {"xp": xp, "rank": 1, "progress": scale.progress(xp)}, config, locale,
             margin=0))
     except Exception:  # noqa: BLE001 - the settings work without their preview
         logger.warning("Level card preview failed in %s", interaction.guild_id, exc_info=True)
         return None
+
+
+def page_of(config: Dict[str, Any], xp: int) -> int:
+    """The page of the levels screen where the level starting at ``xp`` is."""
+    return sum(e["xp"] < xp for e in config["levels"]) // PAGE_SIZE + 1
 
 
 async def build(bot, guild_id: int, locale: str, stored: Optional[Dict[str, Any]],
@@ -128,7 +139,7 @@ async def save(interaction: discord.Interaction, screen: str,
 # Controls
 # --------------------------------------------------------------------------- #
 
-_BUTTONS = ("home", "main", "enable", "message", "reward_add", "multiplier_add", "max_level",
+_BUTTONS = ("home", "main", "enable", "message", "level_add", "example", "multiplier_add",
             "decay_edit", "card_color", "card_auto", "card_image", *SCREENS, *_TOGGLES)
 
 
@@ -158,6 +169,9 @@ class LevelsConfigButton(
             await render(interaction, action)
         elif action == "enable":
             await save(interaction, "home", lambda config: None)
+        elif action == "example":   # never over levels created meanwhile
+            await save(interaction, "levels", lambda c: c.update(
+                levels=c["levels"] or example_levels()))
         elif action == "card_auto":
             await save(interaction, "card", lambda c: c.update(card_color=None))
         elif action in _TOGGLES:
@@ -175,7 +189,7 @@ class LevelsConfigButton(
 
 class LevelsConfigSelect(
     ui.DynamicItem[ui.Select],
-    template=r"moddy:levels:cfgsel:(?P<action>source|reward|multiplier|mode|background|shade|parts)",
+    template=r"moddy:levels:cfgsel:(?P<action>source|level_edit|level_remove|multiplier|mode|background|shade|parts)",
 ):
     def __init__(self, action: str, *, placeholder: Optional[str] = None,
                  options: Optional[List[discord.SelectOption]] = None, max_values: int = 1,
@@ -206,11 +220,32 @@ class LevelsConfigSelect(
             await save(interaction, "card", lambda c: c.update(card_shade=values[0]))
         elif self.action == "source":
             await self._edit_source(interaction, values[0])
+        elif self.action == "level_edit":
+            await self._edit_level(interaction, values[0])
+        elif self.action == "level_remove":
+            await ack(interaction)
+            config = normalize_config(await _load(interaction.client, interaction.guild_id))
+            page = page_of(config, int(values[0]))
+            await save(interaction, "levels", lambda c: c.update(
+                levels=[e for e in c["levels"] if str(e["xp"]) not in values]), page=page)
         else:
-            key, field = {"reward": ("rewards", "level"),
-                          "multiplier": ("multipliers", "role_id")}[self.action]
-            await save(interaction, key, lambda c: c.update(
-                {key: [e for e in c[key] if str(e[field]) not in values]}))
+            await save(interaction, "multipliers", lambda c: c.update(multipliers=[
+                e for e in c["multipliers"] if str(e["role_id"]) not in values]))
+
+    async def _edit_level(self, interaction: discord.Interaction, start: str) -> None:
+        ok, stored = await load_before_modal(
+            interaction, _load(interaction.client, interaction.guild_id))
+        if not ok:
+            return
+        config = normalize_config(stored)
+        level = next((e for e in config["levels"] if str(e["xp"]) == start), None)
+        if level is None:   # removed meanwhile, by someone else
+            await render(interaction, "levels")
+            return
+        modal = LevelModal(i18n.get_user_locale(interaction), config, level,
+                           guild=interaction.guild)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
 
     async def _edit_source(self, interaction: discord.Interaction, source: str) -> None:
         if source not in src.SOURCES:
@@ -245,6 +280,28 @@ class LevelsConfigSelect(
             modes = [mode for mode in modes if mode != "channel"]
         await save(interaction, "announce", lambda c: c.update(announce=modes),
                    picking_channel=picking)
+
+
+class LevelsConfigPage(
+    ui.DynamicItem[ui.Button],
+    template=r"moddy:levels:cfgpage:(?P<side>back|next):(?P<page>\d{1,3})",
+):
+    """An arrow of the list of levels: the page it opens."""
+
+    def __init__(self, side: str, page: int, *, disabled: bool = False):
+        super().__init__(ui.Button(
+            emoji=discord.PartialEmoji.from_str(BACK if side == "back" else NEXT),
+            style=discord.ButtonStyle.secondary, disabled=disabled,
+            custom_id=f"moddy:levels:cfgpage:{side}:{max(0, page)}"))
+        self.page = page
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: "re.Match"):
+        return cls(match["side"], int(match["page"]))
+
+    async def callback(self, interaction: discord.Interaction):
+        if await check_guild_perms(interaction):
+            await render(interaction, "levels", page=self.page)
 
 
 class LevelsConfigChannels(
@@ -302,27 +359,44 @@ class LevelsConfigRoles(
 # Modals
 # --------------------------------------------------------------------------- #
 
-class RewardModal(NumbersModal):
-    def __init__(self, locale: str, config: Dict[str, Any]):
-        super().__init__(_tc("rewards.add", locale), locale)
-        self.add_number("level", _tc("rewards.level", locale), None, 1, LEVEL_CEILING)
-        self.role = ui.RoleSelect(min_values=1, max_values=1, required=True)
-        self.add_item(ui.Label(text=_tc("rewards.role", locale)[:45],
-                               description=_tc("rewards.role_hint", locale)[:100],
-                               component=self.role))
+class LevelModal(NumbersModal):
+    """Creates a level, or changes ``level``. Its number follows from its XP."""
+
+    def __init__(self, locale: str, config: Dict[str, Any],
+                 level: Optional[Dict[str, Any]] = None, guild: Any = None):
+        self.old = level["xp"] if level else None
+        title = _tc("levels.add", locale) if level is None else _tc(
+            "levels.at", locale, level=config["levels"].index(level) + 1)
+        super().__init__(title, locale)
+        self.add_number("xp", _tc("levels.xp", locale), self.old, 1, XP_CEILING,
+                        hint=_tc("levels.xp_hint", locale))
+        self.roles = ui.RoleSelect(
+            min_values=0, max_values=MAX_LEVEL_ROLES, required=False,
+            default_values=[discord.Object(id=i) for i in (level or {}).get("role_ids", ())
+                            if guild is None or guild.get_role(i)])   # not the deleted ones
+        self.add_item(ui.Label(
+            text=_tc("levels.roles", locale)[:45],
+            description=_tc("levels.roles_hint", locale, max=MAX_LEVEL_ROLES)[:100],
+            component=self.roles))
 
     async def on_submit(self, interaction: discord.Interaction):
         values = await self.read(interaction)
         if values is None:
             return
         await ack(interaction)
-        role_id = self.role.values[0].id
-        if await refuse_unassignable_roles(interaction, [role_id]):
+        roles = [role.id for role in self.roles.values]
+        if await refuse_unassignable_roles(interaction, roles):
             return
-        level = values["level"]
-        await save(interaction, "rewards", lambda c: c.update(rewards=[
-            r for r in c["rewards"] if r["level"] != level
-        ] + [{"level": level, "role_id": role_id}]))
+        xp = values["xp"]
+        config = normalize_config(await _load(interaction.client, interaction.guild_id))
+        if xp != self.old and any(e["xp"] == xp for e in config["levels"]):
+            await say(interaction, f"{ERROR} " + t(
+                "modules.levels.errors.same_xp", locale=self.locale, xp=number(xp)))
+            return
+        levels = [e for e in config["levels"] if e["xp"] not in (self.old, xp)]
+        levels.append({"xp": xp, "role_ids": roles})
+        await save(interaction, "levels", lambda c: c.update(levels=levels),
+                   page=page_of({"levels": sorted(levels, key=lambda e: e["xp"])}, xp))
 
 
 class MultiplierModal(NumbersModal):
@@ -361,18 +435,6 @@ class MessageModal(NumbersModal):
         await save(interaction, "announce", lambda c: c.update(announce_message=text))
 
 
-class MaxLevelModal(NumbersModal):
-    def __init__(self, locale: str, config: Dict[str, Any]):
-        super().__init__(t("modules.levels.fields.max_level", locale=locale), locale)
-        self.add_number("max_level", t("modules.levels.fields.max_level", locale=locale),
-                        config["max_level"], 0, LEVEL_CEILING, zero_is_off=True)
-
-    async def on_submit(self, interaction: discord.Interaction):
-        values = await self.read(interaction)
-        if values is not None:
-            await save(interaction, "limits", lambda c: c.update(values))
-
-
 class DecayModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(_tc("decay.title", locale), locale)
@@ -387,7 +449,7 @@ class DecayModal(NumbersModal):
         self.add_item(ui.Label(text=_tc("decay.unit.label", locale)[:45], component=self.unit))
         self.add_number("decay_floor_level", t("modules.levels.fields.decay_floor_level",
                                                locale=locale),
-                        config["decay_floor_level"], 0, LEVEL_CEILING)
+                        config["decay_floor_level"], 0, MAX_LEVELS)
 
     async def on_submit(self, interaction: discord.Interaction):
         values = await self.read(interaction)
@@ -398,8 +460,8 @@ class DecayModal(NumbersModal):
             await save(interaction, "decay", lambda c: c.update(values))
 
 
-_MODALS = {"message": MessageModal, "reward_add": RewardModal, "multiplier_add": MultiplierModal,
-           "max_level": MaxLevelModal, "decay_edit": DecayModal}
+_MODALS = {"message": MessageModal, "level_add": LevelModal, "multiplier_add": MultiplierModal,
+           "decay_edit": DecayModal}
 _CARD_MODALS = {"card_color": CardColorModal, "card_image": CardImageModal}
 
 
@@ -421,7 +483,7 @@ class LevelsConfigView(BaseView):
     def __init__(self, stored: Optional[Dict[str, Any]] = None, locale: str = "en-US",
                  screen: str = "home", *, available: Optional[List[str]] = None,
                  picking_channel: bool = False, preview: Optional[discord.File] = None,
-                 test_channel_id: Optional[int] = None):
+                 test_channel_id: Optional[int] = None, page: int = 1):
         super().__init__()  # timeout=None
         self.stored, self.locale = stored, locale
         self.config = normalize_config(stored)
@@ -429,6 +491,7 @@ class LevelsConfigView(BaseView):
         self.picking_channel = picking_channel
         self.preview = preview
         self.test_channel_id = test_channel_id
+        self.page = page
         self.state = config_state(stored)
         self.box = ui.Container(accent_colour=state_accent(self.state))
         getattr(self, f"_{screen}")()
@@ -441,7 +504,7 @@ class LevelsConfigView(BaseView):
     def _head(self, screen: Optional[str] = None) -> None:
         title = self._tc(f"{screen}.title" if screen else "title")
         self.box.add_item(crumb(self.locale, MODULE_ID, *([title] if screen else [])))
-        icon = {None: f"{LEADERBOARD} ", "rewards": f"{ROLE} "}.get(screen, "")
+        icon = f"{LEADERBOARD} " if screen in (None, "levels") else ""
         self.box.add_item(ui.TextDisplay(f"### {icon}{title}"))
         self.box.add_item(ui.TextDisplay(
             self._tc(f"{screen}.description" if screen else "description")))
@@ -498,9 +561,10 @@ class LevelsConfigView(BaseView):
 
     def _summary(self, screen: str) -> str:
         c = self.config
-        if screen in ("rewards", "multipliers"):
-            count = len(c[screen])
-            return self._tc(f"{screen}.summary", count=f"`{count}`") if count else self._tc("none")
+        if screen in ("levels", "multipliers"):
+            if count := len(c[screen]):
+                return self._tc(f"{screen}.summary", count=f"`{count}`")
+            return self._tc("levels.none" if screen == "levels" else "none")
         if screen == "announce":
             return " · ".join(
                 self._tc("announce.summary", channel=f"<#{c['announce_channel_id']}>")
@@ -511,8 +575,6 @@ class LevelsConfigView(BaseView):
         if screen == "limits":
             parts = [self._tc("limits.summary_excluded", count=f"`{n}`")] if (
                 n := len(c["excluded_channel_ids"]) + len(c["excluded_role_ids"])) else []
-            if c["max_level"]:
-                parts.append(self._tc("limits.summary_max", level=f"`{c['max_level']}`"))
             if c["reset_on_leave"]:
                 parts.append(self._tc("limits.summary_reset"))
             return " · ".join(parts) or self._tc("none")
@@ -527,43 +589,66 @@ class LevelsConfigView(BaseView):
             text += " " + self._tc("decay.summary_floor", level=f"`{c['decay_floor_level']}`")
         return text
 
-    # -- rewards / multipliers --------------------------------------------- #
+    # -- levels / multipliers ---------------------------------------------- #
 
-    def _entries(self, screen: str, add: str, remove: str, field: str, limit: int,
-                 line: Callable[[Dict[str, Any]], str],
-                 label: Callable[[Dict[str, Any]], str]) -> None:
-        entries = self.config[screen]
-        self.box.add_item(ui.TextDisplay(
-            quote("\n".join(line(e) for e in entries)) if entries else self._tc(
-                f"{screen}.empty")))
-        self.box.add_item(ui.ActionRow(LevelsConfigButton(
-            add, label=self._tc(f"{screen}.add"), emoji=ADD,
-            style=discord.ButtonStyle.primary, disabled=len(entries) >= limit)))
-        if entries:
-            self.box.add_item(ui.ActionRow(LevelsConfigSelect(
-                remove, placeholder=self._tc(f"{screen}.remove"), max_values=len(entries),
-                options=[discord.SelectOption(label=label(e)[:100], value=str(e[field]))
-                         for e in entries])))
-
-    def _rewards(self) -> None:
-        self._head("rewards")
-        level = lambda e: self._tc("rewards.at", level=f"`{e['level']}`")  # noqa: E731
-        self._entries("rewards", "reward_add", "reward", "level", MAX_REWARDS,
-                      lambda e: f"{level(e)} · <@&{e['role_id']}>",
-                      lambda e: level(e).replace("`", ""))
-        self._line()
-        self._toggle("stack", "rewards.stack")
-        self._toggle("drop", "rewards.drop")
+    def _levels(self) -> None:
+        self._head("levels")
+        levels = self.config["levels"]
+        pages = max(1, -(-len(levels) // PAGE_SIZE))
+        page = max(1, min(self.page, pages))   # levels may have been removed
+        first = (page - 1) * PAGE_SIZE
+        shown = list(enumerate(levels[first:first + PAGE_SIZE], start=first + 1))
+        self.box.add_item(ui.TextDisplay(quote("\n".join(
+            " · ".join([f"**{self._tc('levels.at', level=n)}**", f"`{number(e['xp'])}` XP",
+                        *([" ".join(f"<@&{r}>" for r in e["role_ids"])] if e["role_ids"] else [])])
+            for n, e in shown)) if levels else self._tc("levels.empty")))
+        message = self.config["sources"]["message"]
+        if src.is_on("message", message):   # what an amount of XP represents
+            self.box.add_item(ui.TextDisplay("-# " + self._tc("levels.scale") + " " + source_line(
+                "message", message, self.locale, lambda n: f"`{n}` XP")))
+        if levels:
+            choices = [(f"{self._tc('levels.at', level=n)} · {number(e['xp'])} XP", str(e["xp"]))
+                       for n, e in shown]
+            for action in ("edit", "remove"):
+                self.box.add_item(ui.ActionRow(LevelsConfigSelect(
+                    f"level_{action}", placeholder=self._tc(f"levels.{action}"),
+                    max_values=len(choices) if action == "remove" else 1,
+                    options=[discord.SelectOption(label=label[:100], value=value)
+                             for label, value in choices])))
+        row = ui.ActionRow(LevelsConfigButton(
+            "level_add", label=self._tc("levels.add"), emoji=ADD,
+            style=discord.ButtonStyle.primary, disabled=len(levels) >= MAX_LEVELS))
+        if not levels:
+            row.add_item(LevelsConfigButton("example", label=self._tc("levels.example")))
+        if pages > 1:
+            row.add_item(LevelsConfigPage("back", page - 1, disabled=page <= 1))
+            # The page indicator, disabled by design.
+            row.add_item(ui.Button(label=f"{page}/{pages}", disabled=True,
+                                   custom_id="moddy:levels:cfgpage:indicator"))
+            row.add_item(LevelsConfigPage("next", page + 1, disabled=page >= pages))
+        self.box.add_item(row)
+        if any(e["role_ids"] for e in levels):
+            self._line()
+            self._toggle("stack", "levels.stack")
+            self._toggle("drop", "levels.drop")
         self._finish()
 
     def _multipliers(self) -> None:
         self._head("multipliers")
-        # A select option cannot show a role mention: numbered like the list.
-        order = {e["role_id"]: i for i, e in enumerate(self.config["multipliers"], start=1)}
-        self._entries("multipliers", "multiplier_add", "multiplier", "role_id", MAX_MULTIPLIERS,
-                      lambda e: f"`{order[e['role_id']]}.` <@&{e['role_id']}> · "
-                                f"`x{e['multiplier']:g}`",
-                      lambda e: f"{order[e['role_id']]}. x{e['multiplier']:g}")
+        entries = list(enumerate(self.config["multipliers"], start=1))
+        self.box.add_item(ui.TextDisplay(quote("\n".join(
+            f"`{n}.` <@&{e['role_id']}> · `x{e['multiplier']:g}`" for n, e in entries))
+            if entries else self._tc("multipliers.empty")))
+        self.box.add_item(ui.ActionRow(LevelsConfigButton(
+            "multiplier_add", label=self._tc("multipliers.add"), emoji=ADD,
+            style=discord.ButtonStyle.primary, disabled=len(entries) >= MAX_MULTIPLIERS)))
+        if entries:
+            # An option cannot show a role mention: numbered like the list.
+            self.box.add_item(ui.ActionRow(LevelsConfigSelect(
+                "multiplier", placeholder=self._tc("multipliers.remove"),
+                max_values=len(entries), options=[discord.SelectOption(
+                    label=f"{n}. x{e['multiplier']:g}", value=str(e["role_id"]))
+                    for n, e in entries])))
         self._finish()
 
     # -- announce ------------------------------------------------------------ #
@@ -645,11 +730,6 @@ class LevelsConfigView(BaseView):
             placeholder=self._tc("limits.roles_placeholder"),
             selected=self.config["excluded_role_ids"])))
         self._line()
-        top = self.config["max_level"]
-        self.box.add_item(ui.Section(
-            f"**{t('modules.levels.fields.max_level', locale=self.locale)}**\n-# "
-            + (f"`{top}`" if top else self._tc("limits.no_max")),
-            accessory=LevelsConfigButton("max_level", label=self._tc("edit"), emoji=EDIT)))
         self._toggle("reset", "limits.reset")
         self._finish()
 
@@ -666,5 +746,5 @@ class LevelsConfigView(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        bot.add_dynamic_items(LevelsConfigButton, LevelsConfigSelect, LevelsConfigChannels,
-                              LevelsConfigRoles)
+        bot.add_dynamic_items(LevelsConfigButton, LevelsConfigSelect, LevelsConfigPage,
+                              LevelsConfigChannels, LevelsConfigRoles)

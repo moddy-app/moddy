@@ -143,7 +143,7 @@ moddy/
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
 │       ├── economy_config.py              # Economy (currency, shop, gains, card, exclusions)
 │       ├── _rewards.py                    # Shared by Levels and Economy: amount / source / card modals
-│       ├── levels_config.py               # Levels (gains, rewards, announcement, card, limits, decay)
+│       ├── levels_config.py               # Levels (gains, levels + roles, announcement, card, limits, decay)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
 ├── actions/                   # One declaration, every surface (slash, button, dashboard, shades) — docs/guides/ACTIONS.md
@@ -203,7 +203,7 @@ moddy/
 ├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
 │
 ├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
-│   ├── curve.py               #   XP ↔ level (only the XP is stored)
+│   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
 │   ├── card.py                #   The /level picture (Pillow)
 │   └── reactions.py           #   Level-up reaction emojis, uploaded from assets/emojis/levels
 │
@@ -873,7 +873,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
-| [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, curve, reward roles, announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
+| [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
