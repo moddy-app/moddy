@@ -167,7 +167,7 @@ unlocked, the moderator's avatar, `@name` and the date in the footer.
   answer says the notice could not be posted.
 - To the moderator, in their own language, ephemeral.
 - No interactive component (nothing to persist). The lock icon is `LOCK`;
-  `CHANNEL_UNLOCK` is empty until an open padlock is uploaded.
+  `CHANNEL_UNLOCK` for unlocked (`lock_open`).
 
 ### Permissions
 

@@ -185,7 +185,8 @@ status page buttons), `LINK` (/link-check), `IMAGE` (/image), `TRANSLATE`
 (/company), `DNS`, `ACCOUNT_TREE` (/subdomains), `ALT_ROUTE` (redirect chain),
 `PERSON_SEARCH` (/username), `ASPECT_RATIO`, `COMPRESS`, `TRANSFORM`,
 `AUTO_FIX_HIGH` (/image, /convert), `FRAME_INSPECT`, `LOCATION_ON`, `OPENSTREETMAP` (unused since `/exif` was removed),
-`IMAGE_SEARCH`, `MOVIE` (/sauce), `MUSIC_NOTE` (/music + module).
+`IMAGE_SEARCH`, `MOVIE` (/sauce), `MUSIC_NOTE` (/music + module),
+`CHANNEL_UNLOCK` (`lock_open`, /unlock).
 
 **/status dots** (coloured, no twin): `STATUS_OK` (`check_circle`),
 `STATUS_DEGRADED` (`degraded`), `STATUS_DOWN` (`down`), `STATUS_MAINTENANCE`
