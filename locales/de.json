@@ -3797,12 +3797,12 @@
         "sent_description_to_staff": "Das Team wurde benachrichtigt und schließt das Ticket, wenn alles erledigt ist.",
         "sent_description_to_member": "Das Mitglied wurde benachrichtigt: Es kann das Ticket schließen oder offen lassen.",
         "card_title": "Schließungsanfrage",
-        "card_title_to_staff": "Schließung angefragt",
-        "card_title_to_member": "Schließung vorgeschlagen",
-        "card_description_to_staff": "{user} möchte, dass dieses Ticket geschlossen wird. Das Team kann es schließen oder offen lassen.",
-        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn du es nicht mehr brauchst, schließe es; sonst lass es offen.",
+        "card_title_to_staff": "Dieses Ticket schließen?",
+        "card_title_to_member": "Dieses Ticket schließen?",
+        "card_description_to_staff": "{user} möchte dieses Ticket schließen. Das Team entscheidet.",
+        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort.",
         "accept": "Ticket schließen",
-        "refuse": "Offen lassen",
+        "refuse": "Gespräch fortsetzen",
         "refused": "{user} hat das Ticket offen gelassen."
       },
       "escalate": {
@@ -3932,7 +3932,7 @@
         "card_title": "Dieses Ticket scheint erledigt",
         "card_description": "Das Gespräch liest sich, als wäre es zu Ende. Wenn alles geklärt ist, markiere das Ticket als erledigt — sonst lass es offen, dann fragt eine Weile lang niemand mehr nach.",
         "resolve": "Als erledigt markieren",
-        "keep_open": "Noch nicht",
+        "keep_open": "Gespräch fortsetzen",
         "dismissed": "{user} möchte dieses Ticket offen lassen."
       },
       "rating": {
@@ -4074,8 +4074,8 @@
           "dm_description": "{staff} hat dein Gespräch mit {server} in die Kategorie `{category}` verschoben."
         },
         "close_offer": {
-          "dm_title": "Gespräch schließen?",
-          "dm_description": "{staff} schlägt vor, dein Gespräch mit {server} zu schließen. Wenn alles geklärt ist, schließe es; sonst lass es offen."
+          "dm_title": "Dieses Ticket schließen?",
+          "dm_description": "{staff} schlägt vor, dein Ticket mit {server} zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort."
         },
         "staff_card": {
           "title": "Modmail #{number}",

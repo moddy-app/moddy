@@ -29,8 +29,8 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_success_message
 from utils.emojis import (
-    BACK, DELETE, INFO, LOADING, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
-    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, UNDONE, WARNING,
+    BACK, DELETE, DONE, INFO, LOADING, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
+    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import (
@@ -389,7 +389,7 @@ async def build_close_offer(bot, guild: discord.Guild, ticket: Dict[str, Any],
                             category: Dict[str, Any], actor: discord.abc.User,
                             reason: Optional[str], locale: str) -> ui.LayoutView:
     """The staff offers to close: the member accepts or keeps it open."""
-    container = _card()
+    container = _card(0xFEE75C)  # as the same card in a ticket channel
     container.add_item(ui.TextDisplay(
         f"### {TICKET_CLOSE_REQUEST} {t(f'{_K}.close_offer.dm_title', locale=locale)}"))
     container.add_item(ui.TextDisplay(_event_text(
@@ -399,10 +399,10 @@ async def build_close_offer(bot, guild: discord.Guild, ticket: Dict[str, Any],
             f"**{t('modules.tickets.fields.reason', locale=locale)}**\n{reason}"))
     channel_id = ticket['channel_id']
     return _view(container, [
-        ModmailButton('accept', channel_id, emoji=TICKET_CLOSE,
+        ModmailButton('accept', channel_id, emoji=DONE,
                       label=t('modules.tickets.close_request.accept', locale=locale),
-                      style=discord.ButtonStyle.danger),
-        ModmailButton('refuse', channel_id, emoji=UNDONE,
+                      style=discord.ButtonStyle.success),
+        ModmailButton('refuse', channel_id, emoji=MESSAGE,
                       label=t('modules.tickets.close_request.refuse', locale=locale),
                       style=discord.ButtonStyle.secondary)])
 

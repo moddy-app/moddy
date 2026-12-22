@@ -74,10 +74,10 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    BACK, DELETE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
+    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MESSAGE, MIC_OFF, TICKET, TICKET_CLAIM,
     TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_PARTICIPANTS,
     TICKET_REOPEN, WARNING,
-    TICKET_STAFF_THREAD, UNDONE,
+    TICKET_STAFF_THREAD,
 )
 from utils.i18n import i18n, t
 
@@ -892,10 +892,10 @@ class TicketClosureSuggestionView(BaseView):
         _add_rows(self, [
             _button(_CID_SUGGEST_CLOSE,
                     t('modules.tickets.closure_detection.resolve', locale=self.locale),
-                    TICKET_CLOSE, discord.ButtonStyle.success, self.on_resolve),
+                    DONE, discord.ButtonStyle.success, self.on_resolve),
             _button(_CID_SUGGEST_DISMISS,
                     t('modules.tickets.closure_detection.keep_open', locale=self.locale),
-                    UNDONE, discord.ButtonStyle.secondary, self.on_dismiss),
+                    MESSAGE, discord.ButtonStyle.secondary, self.on_dismiss),
         ])
 
     async def on_resolve(self, interaction: discord.Interaction):
@@ -1106,13 +1106,15 @@ class TicketCloseRequestView(BaseView):
 
         self.add_item(container)
 
+        # The expected answer is green with a check. The cross means "close"
+        # everywhere else in a ticket, so it would contradict the second one.
         _add_rows(self, [
             _button(_CID_REQUEST_ACCEPT,
                     t('modules.tickets.close_request.accept', locale=self.locale),
-                    TICKET_CLOSE, discord.ButtonStyle.danger, self.on_accept),
+                    DONE, discord.ButtonStyle.success, self.on_accept),
             _button(_CID_REQUEST_REFUSE,
                     t('modules.tickets.close_request.refuse', locale=self.locale),
-                    UNDONE, discord.ButtonStyle.secondary, self.on_refuse),
+                    MESSAGE, discord.ButtonStyle.secondary, self.on_refuse),
         ])
 
     async def on_accept(self, interaction: discord.Interaction):

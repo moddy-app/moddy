@@ -3797,12 +3797,12 @@
         "sent_description_to_staff": "The team has been notified and will close the ticket if it is done.",
         "sent_description_to_member": "The member has been notified: they can close the ticket or keep it open.",
         "card_title": "Closure request",
-        "card_title_to_staff": "Closure requested",
-        "card_title_to_member": "Closure offered",
-        "card_description_to_staff": "{user} would like this ticket to be closed. The team can close it or keep it open.",
-        "card_description_to_member": "{user} suggests closing this ticket. If you no longer need it, close it; otherwise keep it open.",
+        "card_title_to_staff": "Close this ticket?",
+        "card_title_to_member": "Close this ticket?",
+        "card_description_to_staff": "{user} would like to close this ticket. It is up to the team.",
+        "card_description_to_member": "{user} suggests closing this ticket. If everything is settled, close it; otherwise, continue the conversation.",
         "accept": "Close the ticket",
-        "refuse": "Keep it open",
+        "refuse": "Continue the conversation",
         "refused": "{user} kept the ticket open."
       },
       "escalate": {
@@ -3932,7 +3932,7 @@
         "card_title": "This ticket looks finished",
         "card_description": "The conversation reads like it has wrapped up. If everything is sorted, mark this ticket as resolved — otherwise keep it open and nobody will be asked again for a while.",
         "resolve": "Mark as resolved",
-        "keep_open": "Not yet",
+        "keep_open": "Continue the conversation",
         "dismissed": "{user} chose to keep this ticket open."
       },
       "rating": {
@@ -4074,8 +4074,8 @@
           "dm_description": "{staff} moved your conversation with {server} to the category `{category}`."
         },
         "close_offer": {
-          "dm_title": "Close the conversation?",
-          "dm_description": "{staff} suggests closing your conversation with {server}. If everything is settled, close it; otherwise keep it open."
+          "dm_title": "Close this ticket?",
+          "dm_description": "{staff} suggests closing your ticket with {server}. If everything is settled, close it; otherwise, continue the conversation."
         },
         "staff_card": {
           "title": "Modmail #{number}",

@@ -3797,12 +3797,12 @@
         "sent_description_to_staff": "El equipo ha sido avisado y cerrará el ticket si todo está resuelto.",
         "sent_description_to_member": "El miembro ha sido avisado: puede cerrar el ticket o mantenerlo abierto.",
         "card_title": "Solicitud de cierre",
-        "card_title_to_staff": "Cierre solicitado",
-        "card_title_to_member": "Cierre propuesto",
-        "card_description_to_staff": "{user} querría que se cerrara este ticket. El equipo puede cerrarlo o mantenerlo abierto.",
-        "card_description_to_member": "{user} propone cerrar este ticket. Si ya no lo necesitas, ciérralo; si no, mantenlo abierto.",
+        "card_title_to_staff": "¿Cerrar este ticket?",
+        "card_title_to_member": "¿Cerrar este ticket?",
+        "card_description_to_staff": "{user} quiere cerrar este ticket. El equipo decide.",
+        "card_description_to_member": "{user} propone cerrar este ticket. Si todo está resuelto, ciérralo; si no, continúa la conversación.",
         "accept": "Cerrar el ticket",
-        "refuse": "Mantenerlo abierto",
+        "refuse": "Continuar la conversación",
         "refused": "{user} ha mantenido el ticket abierto."
       },
       "escalate": {
@@ -3932,7 +3932,7 @@
         "card_title": "Este ticket parece terminado",
         "card_description": "La conversación parece haber llegado a su fin. Si todo está resuelto, marca este ticket como resuelto; si no, mantenlo abierto y no se volverá a preguntar en un buen rato.",
         "resolve": "Marcar como resuelto",
-        "keep_open": "Todavía no",
+        "keep_open": "Continuar la conversación",
         "dismissed": "{user} ha preferido mantener este ticket abierto."
       },
       "rating": {
@@ -4074,8 +4074,8 @@
           "dm_description": "{staff} ha movido tu conversación con {server} a la categoría `{category}`."
         },
         "close_offer": {
-          "dm_title": "¿Cerrar la conversación?",
-          "dm_description": "{staff} propone cerrar tu conversación con {server}. Si todo está resuelto, ciérrala; si no, mantenla abierta."
+          "dm_title": "¿Cerrar este ticket?",
+          "dm_description": "{staff} propone cerrar tu ticket con {server}. Si todo está resuelto, ciérralo; si no, continúa la conversación."
         },
         "staff_card": {
           "title": "Modmail #{number}",
