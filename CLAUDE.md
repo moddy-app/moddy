@@ -49,6 +49,7 @@ moddy/
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
 │   ├── member_applications.py #   Discord join requests: gateway parser hook + reconciliation poll
+│   ├── sanction_appeals.py    #   Sanction appeals: reminder loop (docs/features/SANCTION_APPEALS.md)
 │   ├── stats_events.py        #   Statistics emitters (commands, members, guild joins)
 │   ├── saved_messages.py      #   Message bookmarking
 │   ├── translate.py           #   /translate + Translate menu (DeepL, through the translate.* actions)
@@ -106,6 +107,7 @@ moddy/
 │   ├── bump_reminder.py       #   Bump reminders (Disboard, DiscordL, French.gg…)
 │   ├── altguard.py            #   AltGuard anti multi-account verification gate
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
+│   ├── sanction_appeals.py    #   Sanction Appeals (appeal button in the sanction DM, form, forum decision)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
@@ -121,6 +123,7 @@ moddy/
 │       ├── adaptive_slowmode_config.py
 │       ├── altguard_config.py             # AltGuard gate (channel, roles, logs)
 │       ├── member_applications_config.py  # Member Applications (channel, roles, preset reasons Modal V2)
+│       ├── sanction_appeals_config.py     # Sanction appeals (forum, form steps, sanctions, roles)
 │       ├── social_notifications_config.py
 │       ├── bump_reminder_config.py        # Bump reminders list + Modal V2
 │       ├── automod_ai_config.py           # Automod: first-run wizard (+ Skip), home (instant save, generic state, delete)
@@ -303,6 +306,7 @@ moddy/
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
+│       ├── sanction_appeals.py  #   Manual sanction appeals (sanction_appeals)
 │       ├── announcement_translations.py # Stored announcement translations
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
 │       ├── app_guilds.py      #   Which app (Moddy / mini-bot) is in which guild + module ownership CAS
@@ -363,6 +367,7 @@ moddy/
 │   ├── bump_views.py          #   Bump thank-you + reminder cards, opt-in button
 │   ├── bump_prospect_views.py #   Bump prospect team card (Invite/Claim/Close, persistent) + scan summary
 │   ├── member_application_views.py # Application review card, Approve/Reject (persistent), reject Modal V2
+│   ├── sanction_appeal_views.py # Sanction appeals: form modals, recap, forum post, decisions, DMs (persistent)
 │   ├── appeal_views.py        #   Automod appeal UI (DM buttons + reviewer panels, persistent)
 │   ├── expiration_views.py    #   Sanction-expiration DM (unban/unmute/unwarn + invite)
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
@@ -419,6 +424,7 @@ moddy/
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket)
+│   ├── sanction_appeal_actions.py # Actions sanction_appeals.submit/decide
 │   ├── module_config_actions.py # <module>.get_config/configure/set_state for the modules with a
 │   │                          #   CONFIG_SCHEMA (CONFIGURABLE list, snapshot) + module_config.restore (undo)
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
@@ -440,6 +446,7 @@ moddy/
 │   ├── ai_detector_service.py #   AI detector: C2PA trust list (Redis 24 h), downloads, to_thread
 │   ├── ticket_service.py      #   Ticket lifecycle (open/close/escalate/move/participants)
 │   ├── member_application_service.py # Join request API calls + review card lifecycle
+│   ├── sanction_appeal_service.py # Sanction appeals: eligibility, forum post, lift + revoke, reminders
 │   ├── ticket_transcript_service.py # Archives a closing ticket's conversation (compressed JSON)
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
@@ -516,6 +523,7 @@ moddy/
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
+    ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
     ├── test_logs_i18n.py      #   Server logs: i18n completeness on the 5 locales
     ├── test_message_vault.py  #   Message vault: crypto, packets, capture/flush/recover, erasures, blocks, retention
@@ -878,6 +886,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clean` (nettoyer): amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs; `/lock` / `/unlock` (verrouiller / déverrouiller): exact permission restore, staff keep writing, auto-unlock that survives a restart; `/slowmode`: 0–6 h, pauses Adaptive Slowmode on the channel |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
+| [docs/features/SANCTION_APPEALS.md](docs/features/SANCTION_APPEALS.md) | **Sanction appeals** — the Appeal button of the sanction DM, the multi-step form, the forum decision, ban/kick DMs sent before the action |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |

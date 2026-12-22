@@ -94,6 +94,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.altguard_views import AltGuardPanelView
     from modules.configs.member_applications_config import MemberApplicationsConfigView
     from utils.member_application_views import MemberApplicationsPersistence
+    from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+    from utils.sanction_appeal_views import SanctionAppealPersistence
     from modules.configs.tickets_config import (
         TicketsConfigView, TicketsSettingsView,
     )
@@ -204,6 +206,12 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # reject modal is excluded like every other modal).
         MemberApplicationsConfigView,
         MemberApplicationsPersistence,
+        # Group 12e ter — /config sanction appeals panel (guild permission
+        # auth) and the appeal's dynamic items: the member's buttons only act on
+        # their own appeal, the staff's re-check Ban Members or the reviewer
+        # roles on every click. The modals are excluded like every modal.
+        SanctionAppealsConfigView,
+        SanctionAppealPersistence,
         # Group 12f — /config server logs: the root and options panels
         # (guild permission auth) plus the category panel's dynamic items,
         # which carry the category and page in their custom_id.

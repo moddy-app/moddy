@@ -4350,6 +4350,144 @@
         "artist_tag": "artist",
         "album_tag": "album"
       }
+    },
+    "sanction_appeals": {
+      "name": "Sanction Appeals",
+      "description": "Let sanctioned members ask for their sanction to be lifted",
+      "types": {
+        "ban": "Ban",
+        "tempban": "Temporary ban",
+        "mute": "Timeout",
+        "warn": "Warning"
+      },
+      "permissions": {
+        "ban_members": "Ban Members",
+        "moderate_members": "Timeout Members"
+      },
+      "config": {
+        "title": "Sanction Appeals",
+        "description": "The private message of a sanction offers an **Appeal** button. The request lands in a forum, where your team accepts or refuses it.",
+        "forum": {
+          "section_title": "Forum channel",
+          "section_description": "Each appeal is posted there as its own post.",
+          "placeholder": "Choose a forum channel"
+        },
+        "form": {
+          "section_title": "Form",
+          "section_description": "Up to {sections} steps of {questions} questions. The member fills one pop-up per step.",
+          "edit_placeholder": "Edit a step",
+          "add": "Add a step",
+          "modal_title": "Step {number}",
+          "modal_name": "Step title",
+          "modal_name_description": "Shown at the top of the member's pop-up.",
+          "modal_questions": "Questions",
+          "modal_questions_description": "One per line, {max} at most. Empty it all to remove the step.",
+          "default_title": "Step {number}"
+        },
+        "types": {
+          "section_title": "Appealable sanctions",
+          "section_description": "Only these sanctions show the appeal button.",
+          "placeholder": "Choose the sanctions"
+        },
+        "reviewer_roles": {
+          "section_title": "Roles allowed to decide",
+          "section_description": "Besides members who can ban ({max} at most).",
+          "placeholder": "Choose roles"
+        },
+        "ping_roles": {
+          "section_title": "Roles to ping",
+          "section_description": "Pinged on each new appeal ({max} at most).",
+          "placeholder": "Choose roles"
+        }
+      },
+      "errors": {
+        "title": "Appeal unavailable",
+        "forum_required": "Choose the forum channel that will receive appeals.",
+        "form_required": "Add at least one step with a question.",
+        "too_many_sections": "The form holds {max} steps at most.",
+        "too_many_roles": "{max} roles at most.",
+        "forum_not_found": "That forum channel can't be found.",
+        "forum_type": "Appeals need a forum channel.",
+        "moderate_members": "To appeal timeouts, Moddy needs the **Timeout Members** permission.",
+        "unavailable": "Appeals are unavailable right now. Try again later.",
+        "inactive": "This server no longer takes sanction appeals.",
+        "case_not_found": "That case can't be found, or it isn't yours.",
+        "already_pending": "Your appeal is already sent; the team hasn't answered yet.",
+        "not_appealable": "This server takes no appeal for this kind of sanction.",
+        "sanction_over": "That sanction is no longer in force.",
+        "draft_gone": "That form no longer exists. Start again from the appeal button.",
+        "incomplete": "Not every step is filled in.",
+        "forum_unavailable": "The server's appeal channel is no longer available.",
+        "post_failed": "Your appeal couldn't be posted. Your answers are kept: try again in a moment.",
+        "not_reviewer": "You need Ban Members or an allowed role to decide an appeal.",
+        "appeal_not_found": "That appeal can't be found.",
+        "already_decided": "That appeal has already been decided.",
+        "missing_permission": "I lack the **{permission}** permission to lift this sanction. The appeal stays pending.",
+        "lift_failed": "Discord refused to lift the sanction. The appeal stays pending."
+      },
+      "form": {
+        "question_n": "Question {number}",
+        "step_title": "Step {done} saved",
+        "step_body": "Carry on with the next step: {section}",
+        "next": "Next step",
+        "cancel": "Cancel",
+        "recap_title": "Check your appeal",
+        "recap_body": "Read your answers before sending: they can't be changed afterwards.",
+        "edit_placeholder": "Edit a step",
+        "send": "Send",
+        "sent_title": "Appeal sent",
+        "sent_body": "The moderation team has it. If no message reaches you, click **Appeal** again to see where it stands.",
+        "cancelled_title": "Appeal cancelled",
+        "cancelled_body": "Nothing was sent. You can start again from the appeal button."
+      },
+      "card": {
+        "title": "Sanction appeal",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Member",
+          "name": "Name",
+          "id": "ID",
+          "type": "Sanction",
+          "case": "Case",
+          "date": "Sanctioned on",
+          "moderator": "Moderator",
+          "reason": "Reason",
+          "status": "Status",
+          "decided_by": "Decided by",
+          "decided_at": "Decided on",
+          "decision_reason": "Refusal reason",
+          "next_appeal": "New appeal possible on"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted, sanction lifted",
+          "refused": "Refused"
+        },
+        "no_reason": "No reason given",
+        "footer": "The answers are below. Discuss them in this post.",
+        "thread_name": "Appeal {reference} · {name}",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_reason": "Refuse with a reason",
+        "undelivered": "The member couldn't be messaged. Clicking “Appeal” again will show them the decision.",
+        "undelivered_invite": "Invite to pass on (single use, 7 days): {url}"
+      },
+      "dm": {
+        "button": "Appeal",
+        "appeal_again": "Appeal again",
+        "accepted_title": "Your appeal is accepted",
+        "accepted_body": "The team lifted your sanction.",
+        "refused_title": "Your appeal is refused",
+        "refused_body": "The team is keeping your sanction.",
+        "reminder_title": "You can appeal again",
+        "reminder_body": "The one-month wait is over.",
+        "rejoin": "Rejoin the server"
+      },
+      "refuse_modal": {
+        "title": "Refuse the appeal",
+        "label": "Refusal reason",
+        "description": "The member will read it."
+      }
     }
   },
   "languages": {
@@ -7491,6 +7629,25 @@
       },
       "slowmode": {
         "description": "Set the slowmode of a channel."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Read the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Sanction Appeals module (sanction appeals: appeal button, form and decision in a forum; always confirmed). For members who manage the server."
+      },
+      "submit": {
+        "description": "Sends the server's team the sanction appeal the member filled in.",
+        "human": "Send the appeal"
+      },
+      "decide": {
+        "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
+        "human": "Decide an appeal"
       }
     }
   }

@@ -323,12 +323,16 @@ def test_owner_self_and_moddy_cannot_be_banned(who):
 ])
 def test_what_discord_refuses_is_never_confirmed(quiet, name, args, target):
     world = World()
+    quiet.return_value = SimpleNamespace(delete=AsyncMock())
     owner, method = target.split(".")
     getattr(getattr(world, owner), method).side_effect = discord.Forbidden(
         SimpleNamespace(status=403, reason="x"), "no")
     answer = world.run(name, f"{TARGET} {args}")
     assert t("commands.moderation.errors.all_failed", locale="en-US") in answer
-    quiet.assert_not_awaited()
+    if name == "mute":
+        quiet.assert_not_awaited()
+    else:  # a ban / kick DM leaves first, and is taken back
+        quiet.return_value.delete.assert_awaited_once()
     assert world.db.actions.runs[-1]["status"] == "failed"
 
 

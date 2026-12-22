@@ -105,6 +105,10 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("tickets", "modules.tickets", "TicketsModule",
                  ("ticket", "support", "panel", "panneau", "billet", "assistance",
                   "soporte", "suporte", "hilfe")),
+    # Who may lift a sanction: a permission change.
+    Configurable("sanction_appeals", "modules.sanction_appeals", "SanctionAppealsModule",
+                 ("appeal", "appel de sanction", "recours", "débannissement", "unban request",
+                  "apelación", "apelação", "einspruch"), risk=Risk.HIGH),
 )
 
 

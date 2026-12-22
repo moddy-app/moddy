@@ -4350,6 +4350,144 @@
         "artist_tag": "Künstler",
         "album_tag": "Album"
       }
+    },
+    "sanction_appeals": {
+      "name": "Sanktionseinsprüche",
+      "description": "Sanktionierte Mitglieder können um Aufhebung ihrer Sanktion bitten",
+      "types": {
+        "ban": "Bann",
+        "tempban": "Temporärer Bann",
+        "mute": "Timeout",
+        "warn": "Verwarnung"
+      },
+      "permissions": {
+        "ban_members": "Mitglieder bannen",
+        "moderate_members": "Mitglieder im Timeout"
+      },
+      "config": {
+        "title": "Sanktionseinsprüche",
+        "description": "Die private Nachricht zu einer Sanktion hat eine Schaltfläche **Einspruch**. Die Anfrage landet in einem Forum, wo dein Team sie annimmt oder ablehnt.",
+        "forum": {
+          "section_title": "Forum-Kanal",
+          "section_description": "Jeder Einspruch wird dort als eigener Beitrag veröffentlicht.",
+          "placeholder": "Forum-Kanal wählen"
+        },
+        "form": {
+          "section_title": "Formular",
+          "section_description": "Bis zu {sections} Schritte mit je {questions} Fragen. Pro Schritt füllt das Mitglied ein Fenster aus.",
+          "edit_placeholder": "Schritt bearbeiten",
+          "add": "Schritt hinzufügen",
+          "modal_title": "Schritt {number}",
+          "modal_name": "Titel des Schritts",
+          "modal_name_description": "Steht oben im Fenster des Mitglieds.",
+          "modal_questions": "Fragen",
+          "modal_questions_description": "Eine pro Zeile, höchstens {max}. Leeren entfernt den Schritt.",
+          "default_title": "Schritt {number}"
+        },
+        "types": {
+          "section_title": "Anfechtbare Sanktionen",
+          "section_description": "Nur diese Sanktionen zeigen die Einspruch-Schaltfläche.",
+          "placeholder": "Sanktionen wählen"
+        },
+        "reviewer_roles": {
+          "section_title": "Rollen mit Entscheidungsrecht",
+          "section_description": "Zusätzlich zu allen, die bannen dürfen (höchstens {max}).",
+          "placeholder": "Rollen wählen"
+        },
+        "ping_roles": {
+          "section_title": "Zu erwähnende Rollen",
+          "section_description": "Werden bei jedem neuen Einspruch erwähnt (höchstens {max}).",
+          "placeholder": "Rollen wählen"
+        }
+      },
+      "errors": {
+        "title": "Einspruch nicht möglich",
+        "forum_required": "Wähle den Forum-Kanal für die Einsprüche.",
+        "form_required": "Füge mindestens einen Schritt mit einer Frage hinzu.",
+        "too_many_sections": "Das Formular hat höchstens {max} Schritte.",
+        "too_many_roles": "Höchstens {max} Rollen.",
+        "forum_not_found": "Dieser Forum-Kanal wurde nicht gefunden.",
+        "forum_type": "Einsprüche brauchen einen Forum-Kanal.",
+        "moderate_members": "Für Einsprüche gegen Timeouts braucht Moddy das Recht **Mitglieder im Timeout**.",
+        "unavailable": "Einsprüche sind gerade nicht verfügbar. Versuch es später.",
+        "inactive": "Dieser Server nimmt keine Einsprüche mehr an.",
+        "case_not_found": "Dieser Fall wurde nicht gefunden oder betrifft dich nicht.",
+        "already_pending": "Dein Einspruch ist schon gesendet; das Team hat noch nicht geantwortet.",
+        "not_appealable": "Gegen diese Art von Sanktion nimmt der Server keinen Einspruch an.",
+        "sanction_over": "Diese Sanktion gilt nicht mehr.",
+        "draft_gone": "Dieses Formular gibt es nicht mehr. Starte erneut über die Einspruch-Schaltfläche.",
+        "incomplete": "Nicht alle Schritte sind ausgefüllt.",
+        "forum_unavailable": "Der Einspruchs-Kanal des Servers ist nicht mehr verfügbar.",
+        "post_failed": "Dein Einspruch konnte nicht gesendet werden. Deine Antworten bleiben gespeichert.",
+        "not_reviewer": "Zum Entscheiden brauchst du das Bann-Recht oder eine berechtigte Rolle.",
+        "appeal_not_found": "Dieser Einspruch wurde nicht gefunden.",
+        "already_decided": "Über diesen Einspruch wurde schon entschieden.",
+        "missing_permission": "Mir fehlt das Recht **{permission}**, um die Sanktion aufzuheben. Der Einspruch bleibt offen.",
+        "lift_failed": "Discord hat das Aufheben abgelehnt. Der Einspruch bleibt offen."
+      },
+      "form": {
+        "question_n": "Frage {number}",
+        "step_title": "Schritt {done} gespeichert",
+        "step_body": "Weiter mit dem nächsten Schritt: {section}",
+        "next": "Nächster Schritt",
+        "cancel": "Abbrechen",
+        "recap_title": "Prüfe deinen Einspruch",
+        "recap_body": "Lies deine Antworten vor dem Senden: Danach lassen sie sich nicht ändern.",
+        "edit_placeholder": "Schritt bearbeiten",
+        "send": "Senden",
+        "sent_title": "Einspruch gesendet",
+        "sent_body": "Das Moderationsteam hat ihn. Kommt keine Nachricht an, klicke erneut auf **Einspruch**, um den Stand zu sehen.",
+        "cancelled_title": "Einspruch abgebrochen",
+        "cancelled_body": "Es wurde nichts gesendet. Du kannst über die Schaltfläche neu beginnen."
+      },
+      "card": {
+        "title": "Einspruch gegen eine Sanktion",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Mitglied",
+          "name": "Name",
+          "id": "ID",
+          "type": "Sanktion",
+          "case": "Fall",
+          "date": "Sanktioniert am",
+          "moderator": "Moderator",
+          "reason": "Grund",
+          "status": "Status",
+          "decided_by": "Entschieden von",
+          "decided_at": "Entschieden am",
+          "decision_reason": "Ablehnungsgrund",
+          "next_appeal": "Neuer Einspruch möglich ab"
+        },
+        "status": {
+          "pending": "Offen",
+          "accepted": "Angenommen, Sanktion aufgehoben",
+          "refused": "Abgelehnt"
+        },
+        "no_reason": "Kein Grund angegeben",
+        "footer": "Die Antworten stehen unten. Besprecht sie in diesem Beitrag.",
+        "thread_name": "Einspruch {reference} · {name}",
+        "accept": "Annehmen",
+        "refuse": "Ablehnen",
+        "refuse_reason": "Mit Grund ablehnen",
+        "undelivered": "Das Mitglied war per Direktnachricht nicht erreichbar. Ein erneuter Klick auf „Einspruch“ zeigt die Entscheidung.",
+        "undelivered_invite": "Einladung zum Weitergeben (einmalig, 7 Tage): {url}"
+      },
+      "dm": {
+        "button": "Einspruch",
+        "appeal_again": "Erneut Einspruch",
+        "accepted_title": "Dein Einspruch wurde angenommen",
+        "accepted_body": "Das Team hat deine Sanktion aufgehoben.",
+        "refused_title": "Dein Einspruch wurde abgelehnt",
+        "refused_body": "Das Team hält die Sanktion aufrecht.",
+        "reminder_title": "Du kannst erneut Einspruch einlegen",
+        "reminder_body": "Die Wartezeit von einem Monat ist vorbei.",
+        "rejoin": "Zum Server zurückkehren"
+      },
+      "refuse_modal": {
+        "title": "Einspruch ablehnen",
+        "label": "Ablehnungsgrund",
+        "description": "Das Mitglied liest ihn."
+      }
     }
   },
   "languages": {
@@ -7405,6 +7543,25 @@
       },
       "slowmode": {
         "description": "Stellt den Slowmode eines Kanals ein."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Konfiguration des Einspruchs-Moduls lesen (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt): Status, Einstellungen und was änderbar ist. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Konfiguration des Einspruchs-Moduls ändern (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Einspruchs-Modul pausieren oder fortsetzen (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt). Für Mitglieder, die den Server verwalten."
+      },
+      "submit": {
+        "description": "Sendet den ausgefüllten Einspruch des Mitglieds an das Serverteam.",
+        "human": "Einspruch senden"
+      },
+      "decide": {
+        "description": "Nimmt einen offenen Einspruch an (Sanktion aufgehoben) oder lehnt ihn ab.",
+        "human": "Über einen Einspruch entscheiden"
       }
     }
   }

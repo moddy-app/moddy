@@ -114,7 +114,7 @@ async def _send_sanction_dm(
     reference: str,
     dm_locale: str,
     attachments: Optional[List[discord.Attachment]] = None,
-) -> None:
+) -> Optional[discord.Message]:
     """Send a sanction DM notification to the sanctioned user.
 
     Shared by the manual /ban /mute /warn modal and the backend-dashboard
@@ -172,10 +172,16 @@ async def _send_sanction_dm(
             )
             dm_view.add_item(gallery)
 
+        # Appeals module: the button that opens the server's form.
+        from services.sanction_service import appeals_offered
+        if reference != "N/A" and await appeals_offered(bot, guild, action):
+            from utils.sanction_appeal_views import start_row
+            dm_view.add_item(start_row(guild_id, reference, dm_locale))
+
         # Through the notification system: the wording (the reason) is the
         # moderator's own, so the DM is attributed to the server and is
         # reportable. See docs/guides/NOTIFICATIONS.md.
-        await bot.notifications.send_dm(
+        result = await bot.notifications.send_dm(
             user,
             content=NotificationContent(
                 title=title,
@@ -190,10 +196,12 @@ async def _send_sanction_dm(
             # The card already ends with its own `sent_by` line.
             attribution=False,
         )
+        return getattr(result, "message", None)
     except discord.Forbidden:
         pass  # DMs disabled
     except Exception as exc:
         logger.warning("Could not send DM to %s: %s", user.id, exc)
+    return None
 
 
 def _make_error_view(title: str, desc: str) -> ui.LayoutView:
@@ -1062,6 +1070,28 @@ class ModerationCommands(commands.Cog):
         if not hasattr(self.bot, "_moddy_initiated_sanctions"):
             self.bot._moddy_initiated_sanctions = {}
 
+        # A banned member often shares no server with Moddy any more: the DM
+        # leaves before the ban, and is taken back if Discord refuses it.
+        from services.sanction_service import take_back
+
+        async def send_dm():
+            target = member
+            if target is None:
+                try:
+                    target = await self.bot.fetch_user(subject_id)
+                except Exception:
+                    return None
+            if not issuer_id:
+                return None
+            return await _send_sanction_dm(
+                self.bot, guild, int(issuer_id), action, target,
+                case_row["reason"], expires_at, case_row["reference"],
+                await _guild_locale(self.bot, guild),
+            )
+
+        early = action == "ban" and bool(issuer_id)
+        early_dm = await send_dm() if early else None
+
         try:
             if action == "ban":
                 self.bot._moddy_initiated_sanctions[(guild_id, subject_id, "ban")] = time.time()
@@ -1076,8 +1106,10 @@ class ModerationCommands(commands.Cog):
                 await member.timeout(duration, reason=discord_reason)
             # warn: no Discord action
         except discord.Forbidden:
+            await take_back(early_dm)
             return {"ok": False, "error": "missing_permissions"}
         except discord.HTTPException:
+            await take_back(early_dm)
             return {"ok": False, "error": "discord_error"}
 
         try:
@@ -1089,18 +1121,8 @@ class ModerationCommands(commands.Cog):
             logger.error("Backend add_sanction failed for case %s: %s", case_uuid, exc)
             return {"ok": False, "error": "bot_error"}
 
-        dm_target = member
-        if dm_target is None:
-            try:
-                dm_target = await self.bot.fetch_user(subject_id)
-            except Exception:
-                dm_target = None
-        if dm_target is not None and issuer_id:
-            await _send_sanction_dm(
-                self.bot, guild, int(issuer_id), action, dm_target,
-                case_row["reason"], expires_at, case_row["reference"],
-                await _guild_locale(self.bot, guild),
-            )
+        if not early:
+            await send_dm()
 
         full = await self.bot.db.get_case_by_id(case_uuid)
         return {"ok": True, "case": full}

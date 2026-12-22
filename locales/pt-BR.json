@@ -4350,6 +4350,144 @@
         "artist_tag": "artista",
         "album_tag": "álbum"
       }
+    },
+    "sanction_appeals": {
+      "name": "Apelações de sanções",
+      "description": "Permite que um membro sancionado peça a retirada da sanção",
+      "types": {
+        "ban": "Banimento",
+        "tempban": "Banimento temporário",
+        "mute": "Silenciamento",
+        "warn": "Advertência"
+      },
+      "permissions": {
+        "ban_members": "Banir membros",
+        "moderate_members": "Silenciar membros"
+      },
+      "config": {
+        "title": "Apelações de sanções",
+        "description": "A mensagem privada de uma sanção traz um botão **Apelar**. O pedido chega a um fórum, onde sua equipe aceita ou recusa.",
+        "forum": {
+          "section_title": "Canal de fórum",
+          "section_description": "Cada apelação é publicada lá como uma postagem.",
+          "placeholder": "Escolha um canal de fórum"
+        },
+        "form": {
+          "section_title": "Formulário",
+          "section_description": "Até {sections} etapas de {questions} perguntas. O membro preenche uma janela por etapa.",
+          "edit_placeholder": "Editar uma etapa",
+          "add": "Adicionar etapa",
+          "modal_title": "Etapa {number}",
+          "modal_name": "Título da etapa",
+          "modal_name_description": "Aparece no topo da janela do membro.",
+          "modal_questions": "Perguntas",
+          "modal_questions_description": "Uma por linha, no máximo {max}. Esvazie para remover a etapa.",
+          "default_title": "Etapa {number}"
+        },
+        "types": {
+          "section_title": "Sanções apeláveis",
+          "section_description": "Só essas sanções mostram o botão de apelação.",
+          "placeholder": "Escolha as sanções"
+        },
+        "reviewer_roles": {
+          "section_title": "Cargos que podem decidir",
+          "section_description": "Além de quem pode banir (máximo {max}).",
+          "placeholder": "Escolha cargos"
+        },
+        "ping_roles": {
+          "section_title": "Cargos a mencionar",
+          "section_description": "Mencionados a cada nova apelação (máximo {max}).",
+          "placeholder": "Escolha cargos"
+        }
+      },
+      "errors": {
+        "title": "Apelação indisponível",
+        "forum_required": "Escolha o canal de fórum que receberá as apelações.",
+        "form_required": "Adicione pelo menos uma etapa com uma pergunta.",
+        "too_many_sections": "O formulário aceita no máximo {max} etapas.",
+        "too_many_roles": "No máximo {max} cargos.",
+        "forum_not_found": "Esse canal de fórum não foi encontrado.",
+        "forum_type": "As apelações precisam de um canal de fórum.",
+        "moderate_members": "Para apelar silenciamentos, o Moddy precisa da permissão **Silenciar membros**.",
+        "unavailable": "As apelações estão indisponíveis agora. Tente mais tarde.",
+        "inactive": "Este servidor não aceita mais apelações.",
+        "case_not_found": "Esse registro não foi encontrado ou não é seu.",
+        "already_pending": "Sua apelação já foi enviada; a equipe ainda não respondeu.",
+        "not_appealable": "Este servidor não aceita apelação desse tipo de sanção.",
+        "sanction_over": "Essa sanção não está mais em vigor.",
+        "draft_gone": "Esse formulário não existe mais. Recomece pelo botão de apelação.",
+        "incomplete": "Nem todas as etapas foram preenchidas.",
+        "forum_unavailable": "O canal de apelações do servidor não está mais disponível.",
+        "post_failed": "Não foi possível publicar sua apelação. Suas respostas foram guardadas: tente novamente.",
+        "not_reviewer": "Você precisa poder banir ou ter um cargo autorizado para decidir.",
+        "appeal_not_found": "Essa apelação não foi encontrada.",
+        "already_decided": "Essa apelação já foi decidida.",
+        "missing_permission": "Falta a permissão **{permission}** para retirar a sanção. A apelação continua pendente.",
+        "lift_failed": "O Discord recusou retirar a sanção. A apelação continua pendente."
+      },
+      "form": {
+        "question_n": "Pergunta {number}",
+        "step_title": "Etapa {done} salva",
+        "step_body": "Continue para a próxima etapa: {section}",
+        "next": "Próxima etapa",
+        "cancel": "Cancelar",
+        "recap_title": "Confira sua apelação",
+        "recap_body": "Revise suas respostas antes de enviar: depois não dá para mudar.",
+        "edit_placeholder": "Editar uma etapa",
+        "send": "Enviar",
+        "sent_title": "Apelação enviada",
+        "sent_body": "A equipe de moderação recebeu. Se nenhuma mensagem chegar, clique em **Apelar** de novo para ver o andamento.",
+        "cancelled_title": "Apelação cancelada",
+        "cancelled_body": "Nada foi enviado. Você pode recomeçar pelo botão."
+      },
+      "card": {
+        "title": "Apelação de sanção",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Membro",
+          "name": "Nome",
+          "id": "ID",
+          "type": "Sanção",
+          "case": "Registro",
+          "date": "Sancionado em",
+          "moderator": "Moderador",
+          "reason": "Motivo",
+          "status": "Status",
+          "decided_by": "Decidido por",
+          "decided_at": "Decidido em",
+          "decision_reason": "Motivo da recusa",
+          "next_appeal": "Nova apelação a partir de"
+        },
+        "status": {
+          "pending": "Pendente",
+          "accepted": "Aceita, sanção retirada",
+          "refused": "Recusada"
+        },
+        "no_reason": "Nenhum motivo informado",
+        "footer": "As respostas estão abaixo. Discutam nesta postagem.",
+        "thread_name": "Apelação {reference} · {name}",
+        "accept": "Aceitar",
+        "refuse": "Recusar",
+        "refuse_reason": "Recusar com motivo",
+        "undelivered": "Não foi possível avisar o membro por mensagem privada. Ele verá a decisão ao clicar em “Apelar” de novo.",
+        "undelivered_invite": "Convite para repassar (uso único, 7 dias): {url}"
+      },
+      "dm": {
+        "button": "Apelar",
+        "appeal_again": "Apelar novamente",
+        "accepted_title": "Sua apelação foi aceita",
+        "accepted_body": "A equipe retirou sua sanção.",
+        "refused_title": "Sua apelação foi recusada",
+        "refused_body": "A equipe manteve sua sanção.",
+        "reminder_title": "Você pode apelar novamente",
+        "reminder_body": "O prazo de um mês passou.",
+        "rejoin": "Voltar ao servidor"
+      },
+      "refuse_modal": {
+        "title": "Recusar a apelação",
+        "label": "Motivo da recusa",
+        "description": "O membro vai ler."
+      }
     }
   },
   "languages": {
@@ -7405,6 +7543,25 @@
       },
       "slowmode": {
         "description": "Ajusta o modo lento de um canal."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado): estado, ajustes e o que pode ser mudado. Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado), com as mesmas verificações do /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado). Para quem gerencia o servidor."
+      },
+      "submit": {
+        "description": "Envia à equipe do servidor a apelação preenchida pelo membro.",
+        "human": "Enviar a apelação"
+      },
+      "decide": {
+        "description": "Aceita (a sanção é retirada) ou recusa uma apelação pendente.",
+        "human": "Decidir uma apelação"
       }
     }
   }

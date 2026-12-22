@@ -42,6 +42,23 @@ def mark_initiated(bot, guild_id: int, user_id: int, action: str) -> None:
     store[(guild_id, user_id, action)] = time.time()
 
 
+async def appeals_offered(bot, guild, action: str) -> bool:
+    """Whether this server lets members appeal ``action``."""
+    from services.sanction_appeal_service import get_service
+
+    return await get_service(bot).offers(guild.id, action)
+
+
+async def take_back(message) -> None:
+    """Delete a DM announcing a sanction Discord then refused."""
+    if message is None:
+        return
+    try:
+        await message.delete()
+    except discord.HTTPException as exc:
+        logger.warning("Could not take back a sanction DM: %s", exc)
+
+
 async def apply_sanction(
     bot,
     guild: discord.Guild,
@@ -89,14 +106,25 @@ async def apply_sanction(
 
     reference = case["reference"] if case else "N/A"
     discord_reason = _build_discord_reason(reference, moderator, expires_at, reason)
-    discord_ok = await _discord_action(guild, user, action, discord_reason, duration)
 
-    if notify_dm and discord_ok:
+    async def send_dm():
         dm_locale = await _guild_locale(bot, guild)
-        await _send_sanction_dm(
+        return await _send_sanction_dm(
             bot, guild, moderator.id, action, user, reason, expires_at,
             reference, dm_locale, list(attachments) or None,
         )
+
+    # A banned or kicked member often shares no server with Moddy any more:
+    # their DM leaves before the action, and is taken back if Discord refuses it.
+    early = notify_dm and (action == "ban" or (
+        action == "kick" and isinstance(user, discord.Member)))
+    early_dm = await send_dm() if early else None
+    discord_ok = await _discord_action(guild, user, action, discord_reason, duration)
+
+    if early and not discord_ok:
+        await take_back(early_dm)
+    elif notify_dm and discord_ok and not early:
+        await send_dm()
 
     return SanctionOutcome(user=user, case=case, discord_ok=discord_ok, expires_at=expires_at)
 

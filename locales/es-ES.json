@@ -4350,6 +4350,144 @@
         "artist_tag": "artista",
         "album_tag": "álbum"
       }
+    },
+    "sanction_appeals": {
+      "name": "Apelaciones de sanciones",
+      "description": "Permite que un miembro sancionado pida que se levante su sanción",
+      "types": {
+        "ban": "Baneo",
+        "tempban": "Baneo temporal",
+        "mute": "Aislamiento temporal",
+        "warn": "Advertencia"
+      },
+      "permissions": {
+        "ban_members": "Banear miembros",
+        "moderate_members": "Aislar temporalmente a miembros"
+      },
+      "config": {
+        "title": "Apelaciones de sanciones",
+        "description": "El mensaje privado de una sanción ofrece un botón **Apelar**. La solicitud llega a un foro, donde tu equipo la acepta o la rechaza.",
+        "forum": {
+          "section_title": "Canal de foro",
+          "section_description": "Cada apelación se publica ahí como una entrada.",
+          "placeholder": "Elige un canal de foro"
+        },
+        "form": {
+          "section_title": "Formulario",
+          "section_description": "Hasta {sections} pasos de {questions} preguntas. El miembro rellena una ventana por paso.",
+          "edit_placeholder": "Editar un paso",
+          "add": "Añadir un paso",
+          "modal_title": "Paso {number}",
+          "modal_name": "Título del paso",
+          "modal_name_description": "Se muestra arriba en la ventana del miembro.",
+          "modal_questions": "Preguntas",
+          "modal_questions_description": "Una por línea, {max} como máximo. Vacíalo para quitar el paso.",
+          "default_title": "Paso {number}"
+        },
+        "types": {
+          "section_title": "Sanciones apelables",
+          "section_description": "Solo estas sanciones muestran el botón de apelación.",
+          "placeholder": "Elige las sanciones"
+        },
+        "reviewer_roles": {
+          "section_title": "Roles que pueden decidir",
+          "section_description": "Además de quienes pueden banear (máximo {max}).",
+          "placeholder": "Elige roles"
+        },
+        "ping_roles": {
+          "section_title": "Roles a mencionar",
+          "section_description": "Se mencionan en cada nueva apelación (máximo {max}).",
+          "placeholder": "Elige roles"
+        }
+      },
+      "errors": {
+        "title": "Apelación no disponible",
+        "forum_required": "Elige el canal de foro que recibirá las apelaciones.",
+        "form_required": "Añade al menos un paso con una pregunta.",
+        "too_many_sections": "El formulario admite {max} pasos como máximo.",
+        "too_many_roles": "{max} roles como máximo.",
+        "forum_not_found": "No se encuentra ese canal de foro.",
+        "forum_type": "Las apelaciones necesitan un canal de foro.",
+        "moderate_members": "Para apelar aislamientos, Moddy necesita el permiso **Aislar temporalmente a miembros**.",
+        "unavailable": "Las apelaciones no están disponibles ahora. Inténtalo más tarde.",
+        "inactive": "Este servidor ya no admite apelaciones.",
+        "case_not_found": "No se encuentra ese expediente o no es tuyo.",
+        "already_pending": "Tu apelación ya está enviada; el equipo aún no ha respondido.",
+        "not_appealable": "Este servidor no admite apelaciones de este tipo de sanción.",
+        "sanction_over": "Esa sanción ya no está en vigor.",
+        "draft_gone": "Ese formulario ya no existe. Empieza de nuevo desde el botón de apelación.",
+        "incomplete": "No todos los pasos están completados.",
+        "forum_unavailable": "El canal de apelaciones del servidor ya no está disponible.",
+        "post_failed": "No se pudo publicar tu apelación. Tus respuestas se guardan: inténtalo en un momento.",
+        "not_reviewer": "Necesitas poder banear o tener un rol autorizado para decidir.",
+        "appeal_not_found": "No se encuentra esa apelación.",
+        "already_decided": "Esa apelación ya fue resuelta.",
+        "missing_permission": "Me falta el permiso **{permission}** para levantar la sanción. La apelación sigue pendiente.",
+        "lift_failed": "Discord se negó a levantar la sanción. La apelación sigue pendiente."
+      },
+      "form": {
+        "question_n": "Pregunta {number}",
+        "step_title": "Paso {done} guardado",
+        "step_body": "Continúa con el siguiente paso: {section}",
+        "next": "Siguiente paso",
+        "cancel": "Cancelar",
+        "recap_title": "Revisa tu apelación",
+        "recap_body": "Revisa tus respuestas antes de enviar: luego no podrás cambiarlas.",
+        "edit_placeholder": "Editar un paso",
+        "send": "Enviar",
+        "sent_title": "Apelación enviada",
+        "sent_body": "El equipo de moderación la tiene. Si no te llega ningún mensaje, pulsa **Apelar** otra vez para ver su estado.",
+        "cancelled_title": "Apelación cancelada",
+        "cancelled_body": "No se envió nada. Puedes empezar de nuevo desde el botón."
+      },
+      "card": {
+        "title": "Apelación de sanción",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Miembro",
+          "name": "Nombre",
+          "id": "ID",
+          "type": "Sanción",
+          "case": "Expediente",
+          "date": "Sancionado el",
+          "moderator": "Moderador",
+          "reason": "Motivo",
+          "status": "Estado",
+          "decided_by": "Decidido por",
+          "decided_at": "Decidido el",
+          "decision_reason": "Motivo del rechazo",
+          "next_appeal": "Nueva apelación a partir del"
+        },
+        "status": {
+          "pending": "Pendiente",
+          "accepted": "Aceptada, sanción levantada",
+          "refused": "Rechazada"
+        },
+        "no_reason": "Sin motivo indicado",
+        "footer": "Las respuestas están abajo. Comentadlas en esta entrada.",
+        "thread_name": "Apelación {reference} · {name}",
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "refuse_reason": "Rechazar con motivo",
+        "undelivered": "No se pudo avisar al miembro por privado. Verá la decisión si vuelve a pulsar «Apelar».",
+        "undelivered_invite": "Invitación para enviarle (un solo uso, 7 días): {url}"
+      },
+      "dm": {
+        "button": "Apelar",
+        "appeal_again": "Apelar de nuevo",
+        "accepted_title": "Tu apelación fue aceptada",
+        "accepted_body": "El equipo levantó tu sanción.",
+        "refused_title": "Tu apelación fue rechazada",
+        "refused_body": "El equipo mantiene tu sanción.",
+        "reminder_title": "Puedes apelar de nuevo",
+        "reminder_body": "Ya pasó el plazo de un mes.",
+        "rejoin": "Volver al servidor"
+      },
+      "refuse_modal": {
+        "title": "Rechazar la apelación",
+        "label": "Motivo del rechazo",
+        "description": "El miembro lo leerá."
+      }
     }
   },
   "languages": {
@@ -7405,6 +7543,25 @@
       },
       "slowmode": {
         "description": "Ajusta el modo lento de un canal."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma): estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma). Para quienes gestionan el servidor."
+      },
+      "submit": {
+        "description": "Envía al equipo del servidor la apelación rellenada por el miembro.",
+        "human": "Enviar la apelación"
+      },
+      "decide": {
+        "description": "Acepta (se levanta la sanción) o rechaza una apelación pendiente.",
+        "human": "Resolver una apelación"
       }
     }
   }

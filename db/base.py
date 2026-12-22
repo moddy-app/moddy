@@ -47,6 +47,7 @@ from db.repositories.channel_locks import ChannelLockRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
+from db.repositories.sanction_appeals import SanctionAppealRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
 from db.repositories.announcement_verifications import AnnouncementVerificationRepository
 from db.repositories.stats import StatsRepository
@@ -183,6 +184,7 @@ class ModdyDatabase(
     ChannelLockRepository,
     SlowmodeHoldRepository,
     BumpProspectRepository,
+    SanctionAppealRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
     AnnouncementVerificationRepository,
@@ -828,6 +830,45 @@ class ModdyDatabase(
             await conn.execute("CREATE INDEX IF NOT EXISTS idx_appeals_subject ON case_appeals (subject_id)")
             await conn.execute("CREATE INDEX IF NOT EXISTS idx_appeals_status ON case_appeals (status)")
             await conn.execute("CREATE INDEX IF NOT EXISTS idx_appeals_sanction ON case_appeals (sanction_id)")
+
+            # sanction_appeals — appeals of manual server sanctions (the
+            # `sanction_appeals` module): a form filled in DM, posted in the
+            # server's forum, accepted or refused by its moderators. One open
+            # appeal per case. See docs/features/SANCTION_APPEALS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS sanction_appeals (
+                    id              UUID        PRIMARY KEY,
+                    case_id         UUID        NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+                    sanction_id     UUID,
+                    guild_id        BIGINT      NOT NULL,
+                    user_id         BIGINT      NOT NULL,
+                    status          TEXT        NOT NULL DEFAULT 'draft'
+                        CHECK (status IN ('draft','pending','accepted','refused')),
+                    form            JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    thread_id       BIGINT,
+                    message_id      BIGINT,
+                    decided_by      BIGINT,
+                    decision_reason TEXT,
+                    decided_at      TIMESTAMPTZ,
+                    next_appeal_at  TIMESTAMPTZ,
+                    reminder_sent   BOOLEAN     NOT NULL DEFAULT FALSE,
+                    submitted_at    TIMESTAMPTZ,
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_sanction_appeals_open "
+                "ON sanction_appeals (case_id) WHERE status IN ('draft','pending')")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sanction_appeals_case "
+                "ON sanction_appeals (case_id, created_at)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sanction_appeals_guild "
+                "ON sanction_appeals (guild_id, status)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_sanction_appeals_reminder "
+                "ON sanction_appeals (next_appeal_at) "
+                "WHERE status = 'refused' AND reminder_sent = FALSE")
 
             # case_enforcements — the appeal countdown of a global sanction
             # *group*. When the Moddy team sanctions someone, the consequences
