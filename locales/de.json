@@ -1145,6 +1145,13 @@
           "dm_closed": "Konnte dir keine DM senden: Deine Direktnachrichten sind für diesen Server geschlossen.",
           "failed": "Der Test konnte nicht gesendet werden. Versuche es gleich noch einmal."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Hilfsfunktionen",
+          "short_description": "Sprachtranskription, KI-Erkennung, Übersetzung, Musiklinks",
+          "description": "Kleine, unabhängige Helfer, jeder mit eigenen Einstellungen. Wähle aus, was du anpassen, aktivieren oder pausieren möchtest."
+        }
       }
     },
     "welcome_channel": {

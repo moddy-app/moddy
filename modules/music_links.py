@@ -91,6 +91,7 @@ class MusicLinksModule(ModuleBase):
     # Empty until the music_note artwork is uploaded: /config renders it as "no icon".
     MODULE_EMOJI = MUSIC_NOTE
     MODULE_ORDER = 106
+    CONFIG_GROUP = "utilities"
     CONFIG_SCHEMA = MusicLinksConfig
     DEFAULT_ENABLED = True
     # Replies in the channel the link was posted in: the baseline (view, send,

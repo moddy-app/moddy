@@ -1145,6 +1145,13 @@
           "dm_closed": "Couldn't DM you: your DMs are closed for this server.",
           "failed": "The test couldn't be sent. Try again in a moment."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilities",
+          "short_description": "Voice transcription, AI detection, translation, music links",
+          "description": "Small independent helpers, each with its own settings. Pick the one you want to tune, enable or pause."
+        }
       }
     },
     "welcome_channel": {

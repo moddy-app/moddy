@@ -82,6 +82,7 @@ AT = "<:at:1519789374898700289>"
 STAR = "<:star:1519789099286925406>"
 EMOJI = "<:emoji:1519800926636867675>"
 PREMIUM = "<:premium:1519795224493424893>"
+UTILITIES = ""  # "Utilities" group in /config: artwork to upload (white + `_dark`), empty = no icon
 # Module icons (the /config list and each module's config screen title)
 FINGERPRINT = "<:fingerprint:1558791867988971620>"  # AltGuard
 NEWSPAPER = "<:newspaper:1558791863228567603>"      # Server logs

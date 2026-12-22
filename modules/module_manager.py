@@ -122,6 +122,12 @@ class ModuleBase(ABC):
     # des fichiers (non déterministe) ni du nom affiché (qui varie par
     # module mais ne reflète pas son importance).
     MODULE_ORDER: int = 100
+
+    #: /config entry this module is listed under (None = its own line in the
+    #: main menu). Display only: the module keeps its id, config and state.
+    #: A group needs ``modules.config.groups.<group>.*`` in every locale and
+    #: an icon in ``cogs/config.py::GROUP_EMOJIS``.
+    CONFIG_GROUP: Optional[str] = None
     # True when the module keeps *messages* written in the server language
     # (a verification panel, a ticket panel). Changing the server language in
     # /config → Server settings has to re-post them, exactly like a dashboard
@@ -658,7 +664,8 @@ class ModuleManager:
                 'id': module_class.MODULE_ID,
                 'name': module_class.MODULE_NAME,
                 'description': module_class.MODULE_DESCRIPTION,
-                'emoji': module_class.MODULE_EMOJI
+                'emoji': module_class.MODULE_EMOJI,
+                'group': module_class.CONFIG_GROUP,
             }
             for module_class in sorted(
                 self.registered_modules.values(),
