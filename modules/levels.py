@@ -33,7 +33,7 @@ from utils.bot_permissions import (
     can_act_in, channel_map, channel_validation_error, role_assignment_error,
     role_assignment_problem,
 )
-from utils.emojis import TRENDING_UP
+from utils.emojis import LEADERBOARD
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.modules.levels")
@@ -350,7 +350,7 @@ class LevelsModule(ModuleBase):
     MODULE_ID = MODULE_ID
     MODULE_NAME = "Levels"
     MODULE_DESCRIPTION = "XP, niveaux et rôles de récompense pour les membres actifs"
-    MODULE_EMOJI = TRENDING_UP
+    MODULE_EMOJI = LEADERBOARD
     MODULE_ORDER = 55
     CONFIG_SCHEMA = LevelsConfig
     CONFIG_DELETABLE = True

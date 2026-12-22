@@ -1248,6 +1248,13 @@
           "dm_closed": "Não foi possível te enviar uma DM: suas DMs estão fechadas para este servidor.",
           "failed": "Não foi possível enviar o teste. Tente novamente em instantes."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilitários",
+          "short_description": "Transcrição de voz, detecção de IA, tradução, links de música",
+          "description": "Pequenas ajudas independentes, cada uma com suas próprias configurações. Escolha a que você quer ajustar, ativar ou pausar."
+        }
       }
     },
     "welcome_channel": {
