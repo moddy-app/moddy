@@ -1,5 +1,5 @@
 """
-Channel moderation commands — ``/clean``, ``/lock``, ``/unlock``, ``/slowmode``.
+Channel moderation commands — ``/clear``, ``/lock``, ``/unlock``, ``/slowmode``.
 
 Guild-only slash commands, gated by Discord permissions where Discord checks
 them (the channel), answered with one Components V2 card. The rules live in
@@ -25,6 +25,7 @@ from channelmod.clean import (
 )
 from channelmod import lock as lock_rules
 from channelmod import slowmode as slowmode_rules
+from serverlogs.listeners import messages as messages_log
 from services import channel_clean_service as clean_service
 from services import channel_lock_service as lock_service
 from services import channel_slowmode_service as slowmode_service
@@ -83,7 +84,7 @@ def lock_error_card(error: LockError, locale: str) -> ModdyError:
 
 
 class ChannelModeration(commands.Cog):
-    """Guild-only channel moderation slash commands: /clean, /lock, /unlock."""
+    """Guild-only channel moderation slash commands: /clear, /lock, /unlock, /slowmode."""
 
     def __init__(self, bot):
         self.bot = bot
@@ -97,7 +98,7 @@ class ChannelModeration(commands.Cog):
         self.sweep_channel_locks.cancel()
 
     @app_commands.command(
-        name="clean",
+        name="clear",
         description="Delete the latest messages of this channel (1 to 1000).",
     )
     @app_commands.guild_only()
@@ -112,7 +113,7 @@ class ChannelModeration(commands.Cog):
         app_commands.Choice(name="Links", value=KIND_LINKS),
         app_commands.Choice(name="Attachments", value=KIND_ATTACHMENTS),
     ])
-    async def clean(
+    async def clear(
         self,
         interaction: discord.Interaction,
         amount: app_commands.Range[int, MIN_AMOUNT, MAX_AMOUNT],
@@ -161,14 +162,16 @@ class ChannelModeration(commands.Cog):
             )
 
             try:
-                result = await clean_service.run(channel, request, reason=reason)
+                result = await clean_service.run(
+                    channel, request, reason=reason,
+                    open_log=self._clear_log(channel, interaction.user))
             except discord.Forbidden:
                 # The pre-check passed but Discord still said no (a race, or
                 # history hidden by an overwrite changed meanwhile).
                 raise BotMissingPermissions(list(BOT_CLEAN_PERMISSIONS))
 
             logger.info(
-                "[clean] guild=%s channel=%s moderator=%s requested=%s deleted=%s "
+                "[clear] guild=%s channel=%s moderator=%s requested=%s deleted=%s "
                 "old=%s pinned=%s scanned=%s failed=%s",
                 interaction.guild_id, channel.id, interaction.user.id, request.amount,
                 result.deleted, result.skipped_old, result.kept_pinned, result.scanned,
@@ -181,6 +184,14 @@ class ChannelModeration(commands.Cog):
             )
         finally:
             clean_service.release(channel.id)
+
+    def _clear_log(self, channel, moderator):
+        """The server-logs hook of ``/clear``, or ``None`` without the logs cog."""
+        logs = self.bot.get_cog("ServerLogs")
+        if logs is None:
+            return None
+        return lambda messages: messages_log.open_clear(
+            logs.service, channel, messages, moderator)
 
     # ── /lock ────────────────────────────────────────────────────────────────
 
@@ -255,7 +266,7 @@ class ChannelModeration(commands.Cog):
                 outcome = await self.locks.lock(
                     target, moderator, reason=reason, duration=delta, audit_reason=audit,
                     notice_factory=lambda unlock_at: build_lock_notice(
-                        locale=guild_lang, moderator_id=moderator.id,
+                        locale=guild_lang, moderator=moderator,
                         reason=reason, unlock_at=unlock_at),
                 )
             except LockError as err:
@@ -270,7 +281,7 @@ class ChannelModeration(commands.Cog):
                 outcome.unlock_at.isoformat() if outcome.unlock_at else "manual",
                 outcome.staff_roles, outcome.notice_posted)
             await interaction.followup.send(
-                view=build_locked_answer(outcome, locale=locale),
+                embed=build_locked_answer(outcome, locale=locale),
                 ephemeral=True, allowed_mentions=NO_MENTIONS)
         finally:
             lock_service.release(target.id)
@@ -304,7 +315,7 @@ class ChannelModeration(commands.Cog):
                 outcome = await self.locks.unlock(
                     target, audit_reason=audit,
                     notice_factory=lambda row: build_unlock_notice(
-                        locale=guild_lang, moderator_id=moderator.id))
+                        locale=guild_lang, moderator=moderator))
             except LockError as err:
                 raise lock_error_card(err, locale)
             except (discord.Forbidden, discord.HTTPException):
@@ -315,7 +326,7 @@ class ChannelModeration(commands.Cog):
                         interaction.guild_id, target.id, moderator.id,
                         outcome.restored, outcome.skipped)
             await interaction.followup.send(
-                view=build_unlocked_answer(outcome, locale=locale),
+                embed=build_unlocked_answer(outcome, locale=locale),
                 ephemeral=True, allowed_mentions=NO_MENTIONS)
         finally:
             lock_service.release(target.id)
@@ -392,7 +403,7 @@ class ChannelModeration(commands.Cog):
                     row,
                     audit_reason=t("commands.lock.audit_auto", locale=lang),
                     notice_factory=lambda _row, lang=lang: build_unlock_notice(
-                        locale=lang, moderator_id=None))
+                        locale=lang, moderator=None))
             except Exception as exc:  # noqa: BLE001 - one channel must not stop the sweep
                 logger.error("Error lifting the lock of channel %s: %s",
                              row.get("channel_id"), exc, exc_info=True)

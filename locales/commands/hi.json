@@ -667,7 +667,7 @@
       "name": "about",
       "description": "इस बॉट के बारे में"
     },
-    "clean": {
+    "clear": {
       "name": "साफ-करें",
       "description": "इस चैनल के नवीनतम संदेश हटाता है (1 से 1000)",
       "parameters": {

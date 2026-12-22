@@ -167,7 +167,7 @@ class ChannelLockService:
         if notice_factory is not None:
             try:
                 sent = await channel.send(
-                    view=notice_factory(unlock_at), allowed_mentions=discord.AllowedMentions.none())
+                    embed=notice_factory(unlock_at), allowed_mentions=discord.AllowedMentions.none())
                 outcome.notice_posted = True
                 await self.bot.db.set_channel_lock_notice(channel.id, sent.id)
             except (discord.Forbidden, discord.HTTPException) as exc:
@@ -191,7 +191,7 @@ class ChannelLockService:
         await self._take_down_notice(channel, row.get("notice_message_id"))
         if notice_factory is not None:
             try:
-                await channel.send(view=notice_factory(row),
+                await channel.send(embed=notice_factory(row),
                                    allowed_mentions=discord.AllowedMentions.none())
             except (discord.Forbidden, discord.HTTPException) as exc:
                 logger.info("Unlock notice not posted in channel %s: %s", channel.id, exc)

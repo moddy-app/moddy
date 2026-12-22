@@ -667,8 +667,8 @@
       "name": "a-propos",
       "description": "En savoir plus sur ce bot"
     },
-    "clean": {
-      "name": "nettoyer",
+    "clear": {
+      "name": "clear",
       "description": "Supprime les derniers messages de ce salon (1 à 1000)",
       "parameters": {
         "amount": {

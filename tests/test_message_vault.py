@@ -670,6 +670,9 @@ def test_raw_delete_log_uses_the_vault():
             bot = type("B", (), {"message_vault": vault})()
             submitted = []
 
+            def is_muted(self, _):
+                return False
+
             async def open(self, *a, **k):
                 return entry
 

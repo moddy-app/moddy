@@ -1,4 +1,4 @@
-"""/clean — channel moderation (docs/features/CHANNEL_MODERATION.md).
+"""/clear — channel moderation (docs/features/CHANNEL_MODERATION.md).
 
 Pure rules (filters, 14-day limit), the history walk + deletion with a fake
 channel (nothing leaves the process), the answer card, the command's
@@ -21,6 +21,8 @@ from channelmod.clean import (
     clamp_amount, has_link, is_bulk_deletable, make_request, matches,
 )
 from cogs import channel_moderation as cog_module
+from serverlogs.listeners import messages as messages_log
+from serverlogs.renderer import LogEntry
 from cogs.channel_moderation import ChannelModeration, bot_missing_for_clean
 from services import channel_clean_service as service
 from utils.clean_views import build_result_card
@@ -368,11 +370,64 @@ def cog(monkeypatch):
         return "fr"
 
     monkeypatch.setattr(cog_module, "guild_locale", fake_locale)
-    return ChannelModeration(bot=types.SimpleNamespace())
+    return ChannelModeration(bot=types.SimpleNamespace(get_cog=lambda name: None))
 
 
 async def run_command(cog, interaction, amount=10, member=None, flt=None):
-    return await cog.clean.callback(cog, interaction, amount, member, flt)
+    return await cog.clear.callback(cog, interaction, amount, member, flt)
+
+
+class FakeLogs:
+    """The two parts of ``LogService`` a ``/clear`` log goes through."""
+
+    def __init__(self, *, logged=True):
+        self.logged, self.submitted, self.muted = logged, [], set()
+
+    async def open(self, guild, event, **kw):
+        return LogEntry(event, "en-US") if self.logged else None
+
+    def mute_deletions(self, ids):
+        self.muted |= set(ids)
+
+    def unmute_deletions(self, ids):
+        self.muted -= set(ids)
+
+    async def submit(self, guild, entry):
+        self.submitted.append(entry)
+
+
+class TestClearLog:
+    async def clear(self, logs, **channel_kw):
+        channel = FakeChannelType(recent(250), id=950, **channel_kw)
+        channel.guild = types.SimpleNamespace(id=5, name="Guild")
+        channel.name = "general"
+        who = types.SimpleNamespace(
+            id=11, mention="<@11>", display_avatar=types.SimpleNamespace(url="https://cdn.example/a.png"))
+        result = await service.run(
+            channel, CleanRequest(amount=250), reason="r", now=NOW,
+            open_log=lambda messages: messages_log.open_clear(logs, channel, messages, who))
+        return result
+
+    async def test_one_entry_with_every_message_and_the_moderator(self):
+        logs = FakeLogs()
+        await self.clear(logs)
+        [entry] = logs.submitted
+        text = entry.to_embed().description
+        assert "`250`" in text and "`/clear`" in text and "<@11>" in text
+        transcript = entry.files[0].fp.read().decode()
+        assert "Messages: 250" in transcript and "Deleted with /clear by" in transcript
+        assert len(logs.muted) == 250
+
+    async def test_a_refusal_logs_only_what_went_away(self):
+        logs = FakeLogs()
+        result = await self.clear(logs, bulk_error=(1, forbidden()))
+        assert result.deleted == 100 and len(logs.muted) == 100
+        assert "Messages: 100" in logs.submitted[0].files[0].fp.read().decode()
+
+    async def test_nothing_is_muted_when_the_server_does_not_log_it(self):
+        logs = FakeLogs(logged=False)
+        await self.clear(logs)
+        assert not logs.muted and not logs.submitted
 
 
 class TestCommand:
@@ -389,7 +444,7 @@ class TestCommand:
     async def test_the_audit_reason_names_the_moderator_in_the_server_language(self, cog):
         channel = FakeChannelType(recent(3), id=901)
         await run_command(cog, FakeInteraction(channel), amount=3)
-        assert channel.bulk_calls[0][1] == "/nettoyer par mod (11)"
+        assert channel.bulk_calls[0][1] == "/clear par mod (11)"
 
     async def test_member_and_filter_reach_the_walk(self, cog):
         messages = [FakeMessage(i, author=FakeAuthor(7 if i % 2 else 8), content="https://a.b" if i % 4 == 1 else "x")
@@ -446,8 +501,8 @@ class TestCommand:
         assert bot_missing_for_clean(full) == []
 
     def test_the_command_is_guild_only_and_hinted_for_manage_messages(self):
-        command = ChannelModeration.clean
-        assert command.name == "clean"
+        command = ChannelModeration.clear
+        assert command.name == "clear"
         assert command.guild_only
         assert command.default_permissions.manage_messages
         assert [p.name for p in command.parameters] == ["amount", "member", "filter"]
@@ -487,11 +542,11 @@ class TestI18n:
         assert len(files) == 32
         for path in files:
             data = json.loads(path.read_text(encoding="utf-8"))
-            entry = data["commands"]["clean"]
+            entry = data["commands"]["clear"]
             assert set(entry["parameters"]) == {"amount", "member", "filter"}, path.name
             for kind in core.KINDS:
                 assert data["choices"][kind]["name"], (path.name, kind)
 
     def test_the_french_command_is_called_nettoyer(self):
         data = json.loads((ROOT / "locales" / "commands" / "fr.json").read_text(encoding="utf-8"))
-        assert data["commands"]["clean"]["name"] == "nettoyer"
+        assert data["commands"]["clear"]["name"] == "clear"

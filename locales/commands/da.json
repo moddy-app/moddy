@@ -667,7 +667,7 @@
       "name": "om",
       "description": "Om denne bot"
     },
-    "clean": {
+    "clear": {
       "name": "ryd",
       "description": "Sletter de seneste beskeder i denne kanal (1 til 1000)",
       "parameters": {

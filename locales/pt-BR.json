@@ -881,7 +881,7 @@
       "failed": "O Discord recusou o restante da exclusão. Verifique se o Moddy pode gerenciar mensagens em {channel} (em um servidor que exige autenticação em duas etapas, o dono precisa tê-la ativada).",
       "empty_all": "Não há nenhuma mensagem para apagar em {channel}.",
       "empty_filtered": "Nenhuma mensagem corresponde a este filtro em {channel}.",
-      "audit_reason": "/limpar por {moderator} ({id})",
+      "audit_reason": "/clear por {moderator} ({id})",
       "errors": {
         "busy_title": "Limpeza em andamento",
         "busy": "Já há uma limpeza em andamento neste canal. Aguarde o término.",
@@ -891,13 +891,9 @@
     },
     "lock": {
       "notice_title": "Canal bloqueado",
-      "notice_body": "Os membros não podem mais escrever neste canal.",
-      "notice_by": "Por",
       "notice_reason": "Motivo",
       "notice_until": "Desbloqueio",
-      "notice_staff_hint": "A equipe ainda pode escrever.",
       "unlock_notice_title": "Canal desbloqueado",
-      "unlock_notice_body": "Você pode voltar a escrever neste canal.",
       "unlock_notice_auto": "Desbloqueado automaticamente: a duração do bloqueio terminou.",
       "answer_locked_title": "Canal bloqueado",
       "answer_locked": "{channel} está bloqueado: os membros não podem mais escrever.",
@@ -3034,6 +3030,7 @@
         "size_limit": "Registro encurtado: excedia o tamanho máximo de uma mensagem do Discord.",
         "merged_with": "Agrupado com: {events}",
         "transcript_attached": "*O conteúdo completo está em anexo (transcrição `.txt`).*",
+        "transcript_cleared_by": "Excluídas com /clear por {name} ({id})",
         "transcript_header": "Transcrição das mensagens excluídas — Moddy",
         "duration": {
           "day": "{count} d",

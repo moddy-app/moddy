@@ -1,4 +1,4 @@
-"""``/clean`` answer card — what was deleted, and why it may be less than asked.
+"""``/clear`` answer card — what was deleted, and why it may be less than asked.
 
 One container in Moddy's colour (like the other tool cards): a heading, the
 outcome in one sentence, the request as a quote block (only the parts that

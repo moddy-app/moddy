@@ -880,7 +880,7 @@
       "failed": "Discord a refusé la suite de la suppression. Vérifiez que Moddy peut gérer les messages dans {channel} (sur un serveur qui impose la double authentification, le propriétaire doit l'avoir activée).",
       "empty_all": "Il n'y a aucun message à supprimer dans {channel}.",
       "empty_filtered": "Aucun message ne correspond à ce filtre dans {channel}.",
-      "audit_reason": "/nettoyer par {moderator} ({id})",
+      "audit_reason": "/clear par {moderator} ({id})",
       "errors": {
         "busy_title": "Nettoyage en cours",
         "busy": "Un nettoyage est déjà en cours dans ce salon. Attendez qu'il se termine.",
@@ -890,13 +890,9 @@
     },
     "lock": {
       "notice_title": "Salon verrouillé",
-      "notice_body": "Les membres ne peuvent plus écrire dans ce salon.",
-      "notice_by": "Par",
       "notice_reason": "Raison",
       "notice_until": "Déverrouillage",
-      "notice_staff_hint": "Le staff peut toujours écrire.",
       "unlock_notice_title": "Salon déverrouillé",
-      "unlock_notice_body": "Vous pouvez de nouveau écrire dans ce salon.",
       "unlock_notice_auto": "Déverrouillé automatiquement : la durée du verrouillage est écoulée.",
       "answer_locked_title": "Salon verrouillé",
       "answer_locked": "{channel} est verrouillé : les membres ne peuvent plus y écrire.",
@@ -3033,6 +3029,7 @@
         "size_limit": "Log raccourci — il dépassait la taille maximale d'un message Discord.",
         "merged_with": "Regroupé avec : {events}",
         "transcript_attached": "*Le contenu complet est en pièce jointe (transcript `.txt`).*",
+        "transcript_cleared_by": "Supprimés avec /clear par {name} ({id})",
         "transcript_header": "Transcript des messages supprimés — Moddy",
         "duration": {
           "day": "{count} j",

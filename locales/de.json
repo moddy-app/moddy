@@ -881,7 +881,7 @@
       "failed": "Discord hat den Rest des Löschens abgelehnt. Prüfe, ob Moddy in {channel} Nachrichten verwalten darf (auf einem Server mit Zwei-Faktor-Pflicht muss der Eigentümer sie aktiviert haben).",
       "empty_all": "In {channel} gibt es keine Nachricht zu löschen.",
       "empty_filtered": "In {channel} passt keine Nachricht zu diesem Filter.",
-      "audit_reason": "/bereinigen von {moderator} ({id})",
+      "audit_reason": "/clear von {moderator} ({id})",
       "errors": {
         "busy_title": "Bereinigung läuft",
         "busy": "In diesem Kanal läuft bereits eine Bereinigung. Warte, bis sie beendet ist.",
@@ -891,13 +891,9 @@
     },
     "lock": {
       "notice_title": "Kanal gesperrt",
-      "notice_body": "Mitglieder können in diesem Kanal nicht mehr schreiben.",
-      "notice_by": "Von",
       "notice_reason": "Grund",
       "notice_until": "Entsperrung",
-      "notice_staff_hint": "Das Team kann weiterhin schreiben.",
       "unlock_notice_title": "Kanal entsperrt",
-      "unlock_notice_body": "Du kannst in diesem Kanal wieder schreiben.",
       "unlock_notice_auto": "Automatisch entsperrt: die Sperrdauer ist abgelaufen.",
       "answer_locked_title": "Kanal gesperrt",
       "answer_locked": "{channel} ist gesperrt: Mitglieder können dort nicht mehr schreiben.",
@@ -3034,6 +3030,7 @@
         "size_limit": "Log gekürzt — es überschritt die maximale Größe einer Discord-Nachricht.",
         "merged_with": "Zusammengefasst mit: {events}",
         "transcript_attached": "*Der vollständige Inhalt ist als `.txt`-Transkript angehängt.*",
+        "transcript_cleared_by": "Mit /clear gelöscht von {name} ({id})",
         "transcript_header": "Transkript gelöschter Nachrichten — Moddy",
         "duration": {
           "day": "{count} T",

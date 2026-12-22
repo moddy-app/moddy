@@ -667,7 +667,7 @@
       "name": "o-botu",
       "description": "O ovom botu"
     },
-    "clean": {
+    "clear": {
       "name": "očisti",
       "description": "Briše posljednje poruke u ovom kanalu (1 do 1000)",
       "parameters": {

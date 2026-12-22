@@ -667,7 +667,7 @@
       "name": "névjegy",
       "description": "A botról"
     },
-    "clean": {
+    "clear": {
       "name": "takarít",
       "description": "Törli a csatorna legutóbbi üzeneteit (1–1000)",
       "parameters": {

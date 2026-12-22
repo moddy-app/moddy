@@ -131,7 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
 LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
-CHANNEL_UNLOCK = "<:key:1540890098743386163>"           # /unlock (a key); /lock reuses LOCK
+CHANNEL_UNLOCK = ""                                 # /unlock: open padlock, not uploaded yet
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
 REGEX = "<:regex:1561781501308313641>"           # /regex — Material `regular_expression`

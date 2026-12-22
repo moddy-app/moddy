@@ -667,7 +667,7 @@
       "name": "om",
       "description": "Om den här boten"
     },
-    "clean": {
+    "clear": {
       "name": "rensa",
       "description": "Raderar de senaste meddelandena i den här kanalen (1 till 1000)",
       "parameters": {

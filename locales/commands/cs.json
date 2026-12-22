@@ -667,7 +667,7 @@
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
     },
-    "clean": {
+    "clear": {
       "name": "vyčistit",
       "description": "Smaže poslední zprávy v tomto kanálu (1 až 1000)",
       "parameters": {

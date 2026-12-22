@@ -881,7 +881,7 @@
       "failed": "Discord refused the rest of the deletion. Check that Moddy can manage messages in {channel} (on a server that requires two-factor authentication, the owner must have it enabled).",
       "empty_all": "There is no message to delete in {channel}.",
       "empty_filtered": "No message matches this filter in {channel}.",
-      "audit_reason": "/clean by {moderator} ({id})",
+      "audit_reason": "/clear by {moderator} ({id})",
       "errors": {
         "busy_title": "Cleanup in progress",
         "busy": "A cleanup is already running in this channel. Wait for it to finish.",
@@ -891,13 +891,9 @@
     },
     "lock": {
       "notice_title": "Channel locked",
-      "notice_body": "Members can no longer write in this channel.",
-      "notice_by": "By",
       "notice_reason": "Reason",
       "notice_until": "Unlocks",
-      "notice_staff_hint": "Staff can still write.",
       "unlock_notice_title": "Channel unlocked",
-      "unlock_notice_body": "You can write in this channel again.",
       "unlock_notice_auto": "Unlocked automatically: the lock duration has ended.",
       "answer_locked_title": "Channel locked",
       "answer_locked": "{channel} is locked: members can no longer write there.",
@@ -3034,6 +3030,7 @@
         "size_limit": "Log shortened — it exceeded the maximum size of a Discord message.",
         "merged_with": "Merged with: {events}",
         "transcript_attached": "*The full content is attached as a `.txt` transcript.*",
+        "transcript_cleared_by": "Deleted with /clear by {name} ({id})",
         "transcript_header": "Transcript of deleted messages — Moddy",
         "duration": {
           "day": "{count}d",
