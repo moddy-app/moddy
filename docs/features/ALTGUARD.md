@@ -4,17 +4,12 @@ AltGuard holds every joining human behind a verification gate until an external
 service (`verify.moddy.app`) decides whether their account looks like a second
 account of someone already on the server.
 
-> **Status (2026-12-15): force-paused on Moddy, still running on the AltGuard
-> mini-bot.** `modules/module_manager.py::FORCED_PAUSE_BY_APP` keeps every
-> Moddy instance at `enabled = False` (stored `state` untouched) while the
-> AltGuard app's Discord flag is appealed. Under Moddy: `/config` shows the
-> panel with a notice + support link and every control disabled; no gate on
-> joins, no membership reports; panels Moddy posted earlier answer
-> *Verification suspended*; `/altguard verify|unverify`, state changes and
-> transfers to Moddy are refused; a dashboard change to a Moddy-run config
-> is put back in the database and refused (`force_paused`).
-> Lift it by removing `"altguard"` from that set. See
-> [docs/sessions/2026-12-15_disable-altguard-module.md](../sessions/2026-12-15_disable-altguard-module.md).
+> **Status: running on Moddy and on the AltGuard mini-bot.** It was
+> force-paused on Moddy from 2026-12-15 to 2026-12-22. To pause it again, set
+> `modules/module_manager.py::FORCED_PAUSE_BY_APP` to `{MODDY_APP: {"altguard"}}`:
+> every Moddy instance then runs `enabled = False` (stored `state` untouched),
+> `/config` shows a notice with every control disabled, and changes are refused.
+> Details: [docs/sessions/2026-12-15_disable-altguard-module.md](../sessions/2026-12-15_disable-altguard-module.md).
 
 The bot **never** sees a personal datum in that process — no fingerprint, no
 email, no IP, no guild list. Everything crossing the boundary is Discord ids

@@ -845,6 +845,20 @@ L'interface utilise les **Composants V2** pour une expérience moderne :
      nom ni par ordre de découverte des fichiers. Un nouveau module doit
      définir `MODULE_ORDER` (voir Étape 1) en le comparant aux autres
      modules dans `modules/*.py` pour se placer au bon rang.
+   - **Groupes** : un petit module déclare `CONFIG_GROUP = "utilities"`. Les
+     modules d'un même groupe partagent une seule ligne du menu (à la place du
+     premier d'entre eux) qui ouvre `ConfigGroupView` : la liste des modules,
+     leur état et un menu déroulant. C'est **uniquement de l'affichage** : id,
+     config stockée, état et actions du module ne changent pas. Le bouton
+     « Retour » d'un module groupé appelle
+     `open_parent_config(interaction, _MODULE_ID)` (`_common.py`), jamais
+     `open_main_config`, et `crumb()` ajoute le groupe au fil d'Ariane.
+     Aujourd'hui : `voice_transcription`, `ai_detector`, `translate_button`,
+     `music_links`. Nouveau groupe = textes
+     `modules.config.groups.<groupe>.{title,short_description,description}`
+     dans les 5 langues + icône dans `cogs/config.py::GROUP_EMOJIS`.
+     Discord limite un menu à 25 options : un nouvel utilitaire va dans le
+     groupe plutôt que dans le menu principal.
 
 2. **Page de configuration d'un module**
    - Titre et description du module
@@ -875,7 +889,7 @@ Cancel → Restauration config originale → Rechargement UI
   ↓
 Delete → Suppression DB → Config par défaut → Rechargement UI
   ↓
-Back → Retour au menu principal
+Back → Retour au menu principal (ou à l'écran du groupe, ex. Utilitaires)
 ```
 
 ---

@@ -301,8 +301,8 @@ container.add_item(ui.TextDisplay("<:warning:...> **Security Warning**"))
   (the current state greyed out), and the red "Delete configuration" opens the
   in-place confirmation. A module home never carries its own delete button.
 - **Collapsible and "…" menus elsewhere**: fold long read-only summaries
-  (category overviews, lists of items) in a `Collapsible` so the controls stay
-  visible; put secondary per-item actions (rename, delete, pause…) in a "…"
+  in a `Collapsible` so the controls stay visible, except on the server logs and
+  social notifications homes, where what is configured is always shown; put secondary per-item actions (rename, delete, pause…) in a "…"
   menu rather than a row of buttons. Never fold the controls themselves.
 - **Breadcrumb**: every /config sub-view (not the main screen) starts with
   `breadcrumb(locale, MODULE_NAME, *segments)` -> `-# Config › Automod › Sanctions › Doxxing`,

@@ -1,4 +1,7 @@
-"""AltGuard force-paused on Moddy (FORCED_PAUSE_BY_APP), not on the mini-bot.
+"""The forced pause (FORCED_PAUSE_BY_APP), with AltGuard paused on Moddy only.
+
+No module is force-paused today: the fixture below sets the pause so the
+mechanism stays covered.
 
 Under Moddy the module stays registered and visible in /config, but every
 instance is paused whatever the guild stored, the panel shows a notice with
@@ -10,6 +13,8 @@ See docs/sessions/2026-12-15_disable-altguard-module.md.
 import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+
+import pytest
 
 import modules.module_manager as mm
 from minibots.ownership import MODDY_APP
@@ -25,6 +30,17 @@ def _client(app):
     return SimpleNamespace(module_manager=SimpleNamespace(app=app),
                            get_channel=lambda cid: None, get_guild=lambda gid: None,
                            db=None)
+
+
+@pytest.fixture(autouse=True)
+def _paused_on_moddy(monkeypatch):
+    monkeypatch.setattr(mm, "FORCED_PAUSE_BY_APP", {MODDY_APP: {"altguard"}})
+
+
+def test_lifting_the_pause_resumes_the_gate_as_stored(monkeypatch):
+    monkeypatch.setattr(mm, "FORCED_PAUSE_BY_APP", {})
+    assert _loaded(MODDY_APP, GATE).enabled is True
+    assert _loaded(MODDY_APP, {**GATE, "state": "paused"}).enabled is False
 
 
 def test_force_paused_on_moddy_only():

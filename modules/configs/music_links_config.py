@@ -28,7 +28,7 @@ from modules.configs._common import (
     config_state,
     crumb,
     module_manage_button,
-    open_main_config,
+    open_parent_config,
     show,
     state_accent,
 )
@@ -232,7 +232,7 @@ class MusicLinksConfigView(BaseView):
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
             return
-        await open_main_config(interaction)
+        await open_parent_config(interaction, _MODULE_ID)
 
     async def on_save(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

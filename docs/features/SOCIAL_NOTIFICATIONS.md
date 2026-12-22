@@ -14,7 +14,7 @@ streams**. The bot never reads/writes the service's database.
 | File | Role |
 |---|---|
 | `modules/social_notifications.py` | Module registration (`/config` entry), platform catalogue, poll-interval policy, Components V2 notification renderer |
-| `modules/configs/social_notifications_config.py` | `/config` panel (list / add / manage / remove); the list is a **Collapsible** with one item per platform (`YouTube (2)`), a single platform starts expanded |
+| `modules/configs/social_notifications_config.py` | `/config` panel (list / add / manage / remove); every followed account is listed, always visible |
 | `cogs/social_notifications.py` | Owns the feeds client, dispatches events to guilds, centralises subscribe/unsubscribe logic, guild cleanup |
 | `services/feeds_client.py` | Redis transport: send commands, await correlated replies, consume the notification queue |
 | `db/repositories/social.py` + `social_subscriptions` table | Source of truth for "who follows what" |

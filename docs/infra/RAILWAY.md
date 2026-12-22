@@ -9,6 +9,15 @@ Ce document liste toutes les variables d'environnement à configurer dans Railwa
 **Description :** Token d'authentification du bot Discord
 **Obtention :** Discord Developer Portal → Applications → Bot → Token
 
+### EMOJI_MIRROR
+**Valeur :** absent par défaut (actif si `ENV_MODE=development`, inactif sinon) ; `1` / `0` pour forcer
+**Description :** Utile quand ce code tourne avec le token d'un **autre bot** que
+Moddy (bot de dev, bot de test). Les icônes de Moddy sont des émojis
+d'application de l'app Moddy : elles sont copiées dans l'application du bot au
+premier démarrage (quelques minutes, puis un seul appel API aux démarrages
+suivants) et leurs ids sont remplacés à l'envoi. Ne pas mettre à `1` sur le vrai
+Moddy. Détails : `docs/features/MINIBOTS.md`.
+
 ### DATABASE_URL
 **Valeur :** `<fournie-par-railway>`
 **Description :** URL de connexion PostgreSQL — **partagée avec le backend**, même base de données
@@ -184,6 +193,26 @@ installée comme roue précompilée, sans compilation, et n'ajoute rien à la
 mémoire résidente. Si elle venait à manquer, `utils/compression.py` retombe sur
 `zlib` de la bibliothèque standard et enregistre le codec utilisé ligne par
 ligne — les deux coexistent sans migration, donc son absence ne casse rien.
+
+### Coffre de messages (contenu des logs hors de la RAM)
+
+Le coffre ([MESSAGE_VAULT.md](../features/MESSAGE_VAULT.md)) garde le contenu
+des messages des serveurs qui journalisent les suppressions/modifications,
+**chiffré, dans un serveur Discord privé**, au lieu d'agrandir le cache mémoire
+de discord.py (`max_messages=1000`). Désactivé tant que les deux premières
+variables manquent.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `MESSAGE_VAULT_MASTER_KEY` | — | 32 octets en base64 ou hex (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Chiffre toutes les clés stockées. **La perdre = perdre tout l'historique.** |
+| `MESSAGE_VAULT_GUILD_ID` | — | Serveur privé de stockage. Moddy y a besoin de *Gérer les salons* et *Gérer les webhooks*. |
+| `MESSAGE_VAULT_RETENTION_DAYS` | `30` | Durée pendant laquelle un message reste récupérable. |
+| `MESSAGE_VAULT_SHARDS` | `1` | Salons de stockage par jour. |
+| `MESSAGE_VAULT_FLUSH_SECONDS` | `5` | Intervalle d'envoi des paquets. |
+| `MESSAGE_VAULT_SCRYPT_LOG_N` | `10` | Coût scrypt (≈ 1,5 ms et 1 Mo par message). |
+
+Coût : RAM quasi nulle (quelques secondes de messages en tampon, ≤ 24 Mo de
+paquets en cache), ~1,5 ms de CPU par message capturé réparti sur 4 threads.
 
 ## Service des mini-bots
 
