@@ -158,8 +158,8 @@
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
-| Economy | `WALLET` | `<:account_balance_wallet:1584929353505177745>` | `account_balance_wallet_dark` |
-| Levels | `TRENDING_UP` | `<:trending_up:1584929369120575631>` | `trending_up_dark` |
+| Economy | `SAVINGS` | `<:savings:1584934511534153868>` | `savings_dark` |
+| Levels | `LEADERBOARD` | `<:leaderboard:1584934506694189116>` | `leaderboard_dark` |
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).

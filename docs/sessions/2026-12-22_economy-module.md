@@ -13,6 +13,8 @@ MDY-237 / MDY-249. Same branch as Levels.
   lines), `utils/app_emojis.py`, `activity.service.is_excluded`.
 - `levels/card.py` can show a picture at the foot of the ring.
 - Icons of both modules (10 uploaded, 2 reused: see `docs/guides/EMOJIS.md`).
+- Module icons then changed at the owner's request: `leaderboard` (Levels) and
+  `savings` (Economy) replace `trending_up` and `account_balance_wallet`.
 - Texts in 5 languages, commands in 32, docs, tests.
 
 ## Decisions

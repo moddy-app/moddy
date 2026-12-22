@@ -11,7 +11,7 @@ from discord import ui
 from cogs.error_handler import BaseView
 from config import COLORS
 from economy.money import Currency, currency_of, number
-from utils.emojis import BACK, NEXT, TRENDING_UP, TROPHY, WALLET
+from utils.emojis import BACK, LEADERBOARD, NEXT, SAVINGS, TROPHY
 from utils.i18n import i18n, t
 
 #: What a leaderboard ranks: the module it belongs to.
@@ -53,7 +53,7 @@ class LeaderboardButton(
     """Turns the page (or shows the other leaderboard). Whoever ran the
     command turns it for everyone; anyone else gets their own copy, privately."""
 
-    ICONS = {"levels": TRENDING_UP, "economy": WALLET}
+    ICONS = {"levels": LEADERBOARD, "economy": SAVINGS}
 
     def __init__(self, way: str, kind: str, owner_id: int, page: int, *,
                  label: Optional[str] = None, disabled: bool = False):

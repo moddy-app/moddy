@@ -36,7 +36,7 @@ from modules.levels import (
     normalize_config,
 )
 from utils.emojis import (
-    ADD, BACK, DONE, EDIT, ERROR, ROLE, TOGGLE_OFF, TOGGLE_ON, TRENDING_UP,
+    ADD, BACK, DONE, EDIT, ERROR, LEADERBOARD, ROLE, TOGGLE_OFF, TOGGLE_ON,
 )
 from utils.i18n import i18n, t
 
@@ -440,7 +440,7 @@ class LevelsConfigView(BaseView):
     def _head(self, screen: Optional[str] = None) -> None:
         title = self._tc(f"{screen}.title" if screen else "title")
         self.box.add_item(crumb(self.locale, MODULE_ID, *([title] if screen else [])))
-        icon = {None: f"{TRENDING_UP} ", "rewards": f"{ROLE} "}.get(screen, "")
+        icon = {None: f"{LEADERBOARD} ", "rewards": f"{ROLE} "}.get(screen, "")
         self.box.add_item(ui.TextDisplay(f"### {icon}{title}"))
         self.box.add_item(ui.TextDisplay(
             self._tc(f"{screen}.description" if screen else "description")))

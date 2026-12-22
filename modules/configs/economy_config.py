@@ -46,7 +46,7 @@ from modules.economy import (
 from modules.levels import CARD_BACKGROUNDS
 from utils.emojis import (
     BACK, BUSINESS, DELETE, DONE, EDIT, ERROR, IMAGE, PACKAGE, ROLE, TOGGLE_OFF, TOGGLE_ON,
-    VISIBILITY_OFF, WALLET,
+    SAVINGS, VISIBILITY_OFF,
 )
 from utils.i18n import i18n, t
 
@@ -639,7 +639,7 @@ class EconomyConfigView(BaseView):
     # -- home -------------------------------------------------------------- #
 
     def _home(self) -> None:
-        self._head(f"{WALLET} {self._tc('title')}", self._tc("description"))
+        self._head(f"{SAVINGS} {self._tc('title')}", self._tc("description"))
         for screen in SCREENS:
             self._section(self._tc(f"{screen}.title"), self._summary(screen), self._edit(screen))
         self.add_item(self.box)
