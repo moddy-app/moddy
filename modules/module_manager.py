@@ -50,13 +50,10 @@ DISABLED_MODULES: set = {
 # whatever each guild stored: the module stays registered and shows in
 # /config, but every instance runs ``enabled = False`` and the stored state is
 # left untouched, so lifting the pause restores each guild exactly as it was.
-# The other apps keep running the module.
-FORCED_PAUSE_BY_APP: dict = {
-    # AltGuard — paused on Moddy 2026-12-15 as a precaution while the AltGuard
-    # app's Discord flag is appealed; the AltGuard mini-bot keeps running it.
-    # See docs/sessions/2026-12-15_disable-altguard-module.md.
-    MODDY_APP: {"altguard"},
-}
+# The other apps keep running the module. Example: ``{MODDY_APP: {"altguard"}}``
+# (AltGuard, 2026-12-15 to 2026-12-22, see
+# docs/sessions/2026-12-22_reenable-altguard-module.md).
+FORCED_PAUSE_BY_APP: dict = {}
 
 
 def is_module_disabled(module_id: str) -> bool:
