@@ -19,8 +19,8 @@ shared with the future Economy module: see [ACTIVITY.md](ACTIVITY.md).
 
 ## The levels
 
-The admins create them in `/config`: each level is a total of XP to reach and 0
-to 5 roles. There is no formula. The number of a level is its place in the list
+The admins create them in `/config`: each level is a total of XP to reach, an
+optional name and 0 to 5 roles. There is no formula. The number of a level is its place in the list
 sorted by XP, so inserting one renumbers those above it.
 
 - **Only a member's XP is stored**; the level is always computed
@@ -42,13 +42,13 @@ Absent keys take their default. Opt-in; gains are integers from 0 (off) to 10 00
 | `sources.<key>` | see ACTIVITY.md | Amounts and guards of a source |
 | `announce` | `["same"]` | Any combination of `same` (where the XP was earned), `channel`, `dm`, `reaction`; `[]` = silent |
 | `announce_channel_id` | `null` | For `channel`; kept when it is unticked |
-| `announce_message` | `null` | Text (1000 characters at most), `null` = Moddy's, in the server language. `{user}` `{username}` `{level}` `{xp}` `{server}` |
+| `announce_message` | `null` | Text (1000 characters at most), `null` = Moddy's, in the server language. `{user}` `{username}` `{level}` `{level_name}` (`Level 7` without a name) `{xp}` `{server}` |
 | `announce_card` | `false` | Adds the level card to the messages |
 | `card_background` | `avatar` | `avatar` (blurred), `color`, `image` (table `level_card_images`) |
 | `card_shade` | `medium` | How dark the image is made: `light`, `medium`, `strong` |
 | `card_color` | `null` | RGB integer; `null` = role colour, else a colour of the picture. Lightened when too dark |
 | `card_show` | all | Among `username`, `rank`, `total_xp` |
-| `levels` | `[]` | `{xp, role_ids}`: `xp` integer from 1 to 100 000 000, unique; 5 roles at most; 100 levels at most |
+| `levels` | `[]` | `{xp, name, role_ids}`: `xp` integer from 1 to 100 000 000, unique; `name` 32 characters at most or `null`; 5 roles at most; 100 levels at most |
 | `rewards_stack` | `true` | `false`: only the roles of the highest level that gives some are kept |
 | `rewards_removed_on_drop` | `false` | Take the roles back when the level drops |
 | `multipliers` | `[]` | `{role_id, multiplier}`; the best one applies, never the sum |
@@ -105,5 +105,4 @@ the module after a pause, restarts everybody's clock.
 
 ## Known limits
 
-- The levels cannot be named: only numbered.
 - No dashboard page and no import from another bot yet.

@@ -47,6 +47,7 @@ REACTION_PERMISSIONS = ["view_channel", "read_message_history", "add_reactions"]
 
 MAX_LEVELS = 100
 MAX_LEVEL_ROLES = 5
+MAX_LEVEL_NAME = 32
 MAX_MULTIPLIERS = 10
 MAX_EXCLUDED = 25
 MAX_MESSAGE_LENGTH = 1000
@@ -55,7 +56,7 @@ MAX_DECAY_XP = 100_000
 #: Members who lose XP in one pass and one server; the rest waits for the next.
 DECAY_BATCH = 500
 
-PLACEHOLDERS = ("{user}", "{username}", "{level}", "{xp}", "{server}")
+PLACEHOLDERS = ("{user}", "{username}", "{level}", "{level_name}", "{xp}", "{server}")
 
 #: XP given out of the box. Reactions and invitations are the easiest to farm:
 #: the server turns them on itself.
@@ -100,6 +101,9 @@ class SourceSettings(BaseModel):
 class Level(BaseModel):
     xp: int = Field(ge=1, le=XP_CEILING, description=(
         "Total XP at which the level starts. Two levels never start at the same XP."))
+    name: Optional[str] = Field(
+        None, max_length=MAX_LEVEL_NAME, json_schema_extra=FREE_TEXT, description=(
+            "Name of the level, shown next to its number; null = only the number."))
     role_ids: List[Snowflake] = Field(
         default_factory=list, max_length=MAX_LEVEL_ROLES,
         description="Roles given to members who reach the level; may be empty.")
@@ -195,12 +199,15 @@ def normalize_config(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         raw.pop(gone, None)
 
     # One level per XP, one multiplier per role, always in display order.
-    levels: Dict[int, List[int]] = {}
+    levels: Dict[int, Dict[str, Any]] = {}
     for item in raw.get("levels") if isinstance(raw.get("levels"), list) else []:
         if isinstance(item, dict):
             xp = item.get("xp")
             if isinstance(xp, int) and not isinstance(xp, bool) and 1 <= xp <= XP_CEILING:
-                levels[xp] = _ids(item.get("role_ids"), MAX_LEVEL_ROLES)
+                name = item.get("name")
+                name = " ".join(name.split())[:MAX_LEVEL_NAME] if isinstance(name, str) else ""
+                levels[xp] = {"xp": xp, "name": name or None,
+                              "role_ids": _ids(item.get("role_ids"), MAX_LEVEL_ROLES)}
     multipliers: Dict[int, float] = {}
     for item in raw.get("multipliers") if isinstance(raw.get("multipliers"), list) else []:
         if isinstance(item, dict):
@@ -220,7 +227,7 @@ def normalize_config(stored: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         if isinstance(raw.get("announce"), list) else ["same"],
         "announce_channel_id": next(iter(_ids([raw.get("announce_channel_id")], 1)), None),
         "announce_message": message or None,
-        "levels": [{"xp": xp, "role_ids": levels[xp]} for xp in sorted(levels)][:MAX_LEVELS],
+        "levels": [levels[xp] for xp in sorted(levels)][:MAX_LEVELS],
         "announce_card": raw.get("announce_card") is True,
         "card_background": (raw.get("card_background")
                             if raw.get("card_background") in CARD_BACKGROUNDS else "avatar"),
@@ -250,9 +257,14 @@ def scale_of(config: Dict[str, Any]) -> Scale:
     return Scale(level["xp"] for level in config["levels"])
 
 
+def level_name(config: Dict[str, Any], level: int) -> Optional[str]:
+    """The name the server gave to ``level``, if any."""
+    return config["levels"][level - 1]["name"] if 0 < level <= len(config["levels"]) else None
+
+
 def example_levels() -> List[Dict[str, Any]]:
-    """The ready-made levels, without roles."""
-    return [{"xp": xp, "role_ids": []} for xp in EXAMPLE]
+    """The ready-made levels, without names nor roles."""
+    return [{"xp": xp, "name": None, "role_ids": []} for xp in EXAMPLE]
 
 
 def sample_scale(config: Dict[str, Any]) -> Scale:
@@ -265,31 +277,38 @@ def sample_scale(config: Dict[str, Any]) -> Scale:
 # Level-up message
 # --------------------------------------------------------------------------- #
 
-def level_up_values(member: Any, guild: Any, level: int, xp: int) -> Dict[str, str]:
+def level_up_values(config: Dict[str, Any], member: Any, guild: Any, level: int, xp: int,
+                    locale: str) -> Dict[str, str]:
     """Placeholder name -> value."""
+    name = level_name(config, level)
     return {"user": member.mention, "username": discord.utils.escape_markdown(
                 getattr(member, "display_name", None) or member.name),
-            "level": str(level), "xp": str(xp), "server": guild.name}
+            "level": str(level),
+            "level_name": discord.utils.escape_markdown(name) if name else t(
+                "modules.levels.config.levels.at", locale=locale, level=level),
+            "xp": str(xp), "server": guild.name}
 
 
-def render_message(template: str, member: Any, guild: Any, level: int, xp: int) -> str:
+def render_message(template: str, values: Dict[str, str]) -> str:
     # Plain replacement, never str.format: the text is typed by people.
-    for name, value in level_up_values(member, guild, level, xp).items():
+    for name, value in values.items():
         template = template.replace(f"{{{name}}}", value)
     return template
 
 
-def level_up_template(config: Dict[str, Any], locale: str, *, private: bool = False) -> str:
+def level_up_template(config: Dict[str, Any], level: int, locale: str, *, private: bool = False) -> str:
     """The server's own text, else Moddy's (which names the server in a DM)."""
     return config.get("announce_message") or t(
-        f"modules.levels.level_up.{'default_dm' if private else 'default'}", locale=locale)
+        "modules.levels.level_up." + ("default_dm" if private else "default")
+        + ("_named" if level_name(config, level) else ""), locale=locale)
 
 
 def build_level_up_view(config: Dict[str, Any], member: Any, guild: Any, level: int, xp: int,
                         roles: List[Any], locale: str, *, with_card: bool = False,
                         private: bool = False) -> ui.LayoutView:
-    template = level_up_template(config, locale, private=private)
-    lines = [render_message(template, member, guild, level, xp)]
+    template = level_up_template(config, level, locale, private=private)
+    lines = [render_message(
+        template, level_up_values(config, member, guild, level, xp, locale))]
     if roles:
         lines.append("-# " + t("modules.levels.level_up.roles", locale=locale, count=len(roles),
                                # A role mention means nothing outside its server.
@@ -344,16 +363,16 @@ async def send_level_up_dm(bot, config: Dict[str, Any], member: Any, guild: Any,
     """The private message, through the notification system. Reportable when the
     words are the server's."""
     from utils.levels_views import level_file
-    own_words = bool(config.get("announce_message"))
+    own_words = bool(config.get("announce_message") or level_name(config, level))
     return await bot.notifications.send_dm(
         member,
         content=NotificationContent(
-            title=guild.name, body=level_up_template(config, locale, private=True),
+            title=guild.name, body=level_up_template(config, level, locale, private=True),
             accent_color=COLORS["primary"], template_id="levels.level_up"),
         source=NotificationSource.service_guild(
             "levels", guild.id,
             author=ContentAuthor.GUILD if own_words else ContentAuthor.MODDY),
-        variables=level_up_values(member, guild, level, xp),
+        variables=level_up_values(config, member, guild, level, xp, locale),
         view=view or build_level_up_view(config, member, guild, level, xp, roles, locale,
                                          with_card=bool(card), private=True),
         files=[level_file(card)] if card else None, locale=locale)
@@ -453,6 +472,9 @@ class LevelsModule(ModuleBase):
                 # A malformed or duplicated entry normalize_config had to drop.
                 return refuse("duplicate", field=t(f"modules.levels.fields.{key}", locale=locale))
 
+        if any(len(level.get("name") or "") > MAX_LEVEL_NAME
+               for level in config_data.get("levels") or []):
+            return refuse("level_name", max=MAX_LEVEL_NAME)
         if any(isinstance(level.get("role_ids") or [], list) is False
                or len(level.get("role_ids") or []) > MAX_LEVEL_ROLES
                for level in config_data.get("levels") or []):

@@ -4294,7 +4294,9 @@
       "level_up": {
         "default": "Glückwunsch {user}, du hast Level **{level}** erreicht!",
         "roles": "Erhaltene Rolle: {roles}",
-        "default_dm": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** erreicht!"
+        "default_dm": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** erreicht!",
+        "default_named": "Glückwunsch {user}, du hast Level **{level}** erreicht: **{level_name}**!",
+        "default_dm_named": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** (**{level_name}**) erreicht!"
       },
       "fields": {
         "levels": "Level",
@@ -4316,7 +4318,8 @@
         "announce_channel": "Wähle den Kanal für Level-Meldungen: Er fehlt oder wurde gelöscht.",
         "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Belohnungsrollen zu vergeben.",
         "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat.",
-        "same_xp": "Ein Level beginnt schon bei `{xp}` XP."
+        "same_xp": "Ein Level beginnt schon bei `{xp}` XP.",
+        "level_name": "Der Name eines Levels hat höchstens `{max}` Zeichen."
       },
       "config": {
         "title": "Level",
@@ -4347,7 +4350,7 @@
         },
         "levels": {
           "title": "Level und Rollen",
-          "description": "Erstelle deine Level: ab wie vielen XP man sie erreicht und welche Rolle oder Rollen sie geben. Sie werden vom niedrigsten zum höchsten nummeriert.",
+          "description": "Erstelle deine Level: die XP, um sie zu erreichen, ihren Namen und die Rolle oder Rollen, die sie geben. Sie werden vom niedrigsten zum höchsten nummeriert.",
           "summary": "{count} Level",
           "none": "Kein Level: Erstelle das erste, damit Mitglieder aufsteigen",
           "empty": "Noch kein Level. Erstelle dein eigenes oder starte mit einem Beispiel aus 10 Leveln, die du bearbeiten kannst.",
@@ -4368,7 +4371,9 @@
           "drop": {
             "title": "Rollen entziehen, wenn das Level sinkt",
             "hint": "Nach XP-Verlust durch Inaktivität oder einer Korrektur durch das Team."
-          }
+          },
+          "name": "Name",
+          "name_hint": "Optional. Neben der Nummer, auf der Karte und in der Rangliste sichtbar."
         },
         "multipliers": {
           "title": "XP-Multiplikatoren",
@@ -4419,7 +4424,8 @@
           "username": "sein Name",
           "level": "das erreichte Level",
           "xp": "seine gesamten XP",
-          "server": "der Servername"
+          "server": "der Servername",
+          "level_name": "der Name des Levels"
         },
         "limits": {
           "title": "Ausnahmen und Grenzen",

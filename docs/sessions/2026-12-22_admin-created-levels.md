@@ -6,6 +6,7 @@ Asked by Jules: the admins create the levels, with the XP to reach and the role(
 - `levels/curve.py` (fixed formula) replaced by `levels/scale.py`.
 - Config: `levels` (`{xp, role_ids}`) replaces `rewards` and `max_level`.
 - `/config` → Levels → *Levels and roles*: list (10 per page, arrows), create, edit, delete, example.
+- Optional name per level: card, leaderboard, level-up message (`{level_name}`), `/config`.
 - Level-up reactions follow the place of the level among the server's.
 - Roles of a new level reach members already past it at their next XP gain.
 - `/levels set … levels` is refused above the last level, or when there is none.

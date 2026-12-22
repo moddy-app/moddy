@@ -12,6 +12,7 @@ from discord import ui
 
 from economy.money import number
 from levels import card
+from modules.levels import level_name
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.utils.levels_views")
@@ -87,7 +88,7 @@ async def draw_level(bot, member: discord.Member, info: Dict[str, Any], config: 
         badge=percent, footer=footer, avatar=avatar, show_username="username" in show,
         accent=color.to_rgb() if color else None, background=background,
         shade=config["card_shade"], plain=config["card_background"] == "color",
-        margin=margin)
+        title=level_name(config, info["progress"].level) or "", margin=margin)
 
 
 def level_file(png: bytes) -> discord.File:

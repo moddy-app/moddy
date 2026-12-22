@@ -33,8 +33,8 @@ from modules.configs._rewards import (
 from modules.configs._test_send import test_button_row
 from modules.levels import (
     ANNOUNCE_MODES, CARD_BACKGROUNDS, CARD_PARTS, CARD_SHADES, DECAY_UNITS, MAX_DECAY_XP, MAX_EXCLUDED, MAX_MESSAGE_LENGTH,
-    MAX_LEVEL_ROLES, MAX_LEVELS, MAX_MULTIPLIER, MAX_MULTIPLIERS, MIN_MULTIPLIER, MODULE_ID,
-    PLACEHOLDERS, example_levels, normalize_config, sample_scale,
+    MAX_LEVEL_NAME, MAX_LEVEL_ROLES, MAX_LEVELS, MAX_MULTIPLIER, MAX_MULTIPLIERS, MIN_MULTIPLIER,
+    MODULE_ID, PLACEHOLDERS, example_levels, normalize_config, sample_scale,
 )
 from utils.emojis import (
     ADD, BACK, DONE, EDIT, ERROR, LEADERBOARD, NEXT, TOGGLE_OFF, TOGGLE_ON,
@@ -370,6 +370,11 @@ class LevelModal(NumbersModal):
         super().__init__(title, locale)
         self.add_number("xp", _tc("levels.xp", locale), self.old, 1, XP_CEILING,
                         hint=_tc("levels.xp_hint", locale))
+        self.name = ui.TextInput(default=(level or {}).get("name"), max_length=MAX_LEVEL_NAME,
+                                 required=False)
+        self.add_item(ui.Label(text=_tc("levels.name", locale)[:45],
+                               description=_tc("levels.name_hint", locale)[:100],
+                               component=self.name))
         self.roles = ui.RoleSelect(
             min_values=0, max_values=MAX_LEVEL_ROLES, required=False,
             default_values=[discord.Object(id=i) for i in (level or {}).get("role_ids", ())
@@ -394,7 +399,7 @@ class LevelModal(NumbersModal):
                 "modules.levels.errors.same_xp", locale=self.locale, xp=number(xp)))
             return
         levels = [e for e in config["levels"] if e["xp"] not in (self.old, xp)]
-        levels.append({"xp": xp, "role_ids": roles})
+        levels.append({"xp": xp, "name": self.name.value.strip() or None, "role_ids": roles})
         await save(interaction, "levels", lambda c: c.update(levels=levels),
                    page=page_of({"levels": sorted(levels, key=lambda e: e["xp"])}, xp))
 
@@ -599,7 +604,9 @@ class LevelsConfigView(BaseView):
         first = (page - 1) * PAGE_SIZE
         shown = list(enumerate(levels[first:first + PAGE_SIZE], start=first + 1))
         self.box.add_item(ui.TextDisplay(quote("\n".join(
-            " · ".join([f"**{self._tc('levels.at', level=n)}**", f"`{number(e['xp'])}` XP",
+            " · ".join([f"**{self._tc('levels.at', level=n)}**",
+                        *([discord.utils.escape_markdown(e["name"])] if e["name"] else []),
+                        f"`{number(e['xp'])}` XP",
                         *([" ".join(f"<@&{r}>" for r in e["role_ids"])] if e["role_ids"] else [])])
             for n, e in shown)) if levels else self._tc("levels.empty")))
         message = self.config["sources"]["message"]
@@ -607,8 +614,9 @@ class LevelsConfigView(BaseView):
             self.box.add_item(ui.TextDisplay("-# " + self._tc("levels.scale") + " " + source_line(
                 "message", message, self.locale, lambda n: f"`{n}` XP")))
         if levels:
-            choices = [(f"{self._tc('levels.at', level=n)} · {number(e['xp'])} XP", str(e["xp"]))
-                       for n, e in shown]
+            choices = [(" · ".join(filter(None, (
+                self._tc("levels.at", level=n), e["name"], f"{number(e['xp'])} XP"))), str(e["xp"]))
+                for n, e in shown]
             for action in ("edit", "remove"):
                 self.box.add_item(ui.ActionRow(LevelsConfigSelect(
                     f"level_{action}", placeholder=self._tc(f"levels.{action}"),

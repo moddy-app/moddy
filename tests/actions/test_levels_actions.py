@@ -39,7 +39,7 @@ class Repo:
 
 
 #: Level 1 at 100 XP, level 2 at 200... level 5 at 500.
-LEVELS = [{"xp": n * 100, "role_ids": []} for n in range(1, 6)]
+LEVELS = [{"xp": n * 100, "name": f"L{n}", "role_ids": []} for n in range(1, 6)]
 
 
 def setup(*, active=True, perms=("manage_guild",), xp=0, surface="slash", **config):
@@ -115,6 +115,7 @@ async def test_show_and_leaderboard():
     result = await runner.run("levels.show", ctx, {})
     assert result.data["member_id"] == str(ALICE)
     assert (result.data["level"], result.data["rank"]) == (4, 3)
+    assert result.data["level_name"] == "L4"
     result = await runner.run("levels.leaderboard", ctx, {"page": 99})
     assert (result.data["page"], result.data["pages"]) == (3, 3)       # back to the last page
     assert [m["rank"] for m in result.data["members"]] == [21, 22, 23]

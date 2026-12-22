@@ -249,12 +249,14 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
            footer: str, accent: Optional[RGB] = None, avatar: Optional[bytes] = None,
            background: Optional[bytes] = None, shade: str = "medium",
            plain: bool = False, show_username: bool = True,
-           icon: Optional[bytes] = None, margin: int = 0) -> bytes:
+           icon: Optional[bytes] = None, title: str = "", margin: int = 0) -> bytes:
     """The card as PNG. CPU-bound: call it through ``asyncio.to_thread``.
 
     ``stats`` go from left to right, the first one bigger and in the accent
     colour; ``badge`` sits on the ring (the percentage; ``icon``, a small
     picture, takes its place when given), ``footer`` under the figures. ``accent`` ``None``: taken from the picture behind the texts.
+
+    ``title`` (the name of the level) goes under the member's name, before the username.
 
     ``margin``: see :data:`MARGIN`.
 
@@ -320,11 +322,16 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
                   _BASE if _luminance(accent) > 120 else _WHITE, "mm")
 
     # Who.
-    two_lines = show_username and name.casefold() != username.casefold()
-    title, title_size = pen.fit(name, 60, 40, _RIGHT - _LEFT)
-    pen.write(_LEFT, 98 if two_lines else 118, title, title_size, _WHITE)
-    if two_lines:
-        pen.write(_LEFT, 142, pen.fit(f"@{username}", 32, 32, _RIGHT - _LEFT)[0], 32, _MUTED)
+    handle = f"@{username}" if show_username and name.casefold() != username.casefold() else ""
+    title = writable_name(title, "") if title else ""
+    shown, name_size = pen.fit(name, 60, 40, _RIGHT - _LEFT)
+    pen.write(_LEFT, 98 if title or handle else 118, shown, name_size, _WHITE)
+    start: float = _LEFT
+    if title:
+        start += pen.write(start, 142, pen.fit(title, 32, 32, _RIGHT - _LEFT)[0], 32, accent)
+        handle = f"  ·  {handle}" if handle else ""
+    if handle and not (title and start + pen.width(handle, 32) > _RIGHT):   # never "@jul…"
+        pen.write(start, 142, pen.fit(handle, 32, 32, _RIGHT - start)[0], 32, _MUTED)
 
     # The figures: spread over the width, closer together when they are long.
     def widths(sizes: List[int]) -> List[float]:

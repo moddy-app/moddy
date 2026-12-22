@@ -4293,7 +4293,9 @@
       "level_up": {
         "default": "Bravo {user}, tu passes au niveau **{level}** !",
         "roles": "Rôle obtenu : {roles}",
-        "default_dm": "Bravo {user}, tu passes au niveau **{level}** sur **{server}** !"
+        "default_dm": "Bravo {user}, tu passes au niveau **{level}** sur **{server}** !",
+        "default_named": "Bravo {user}, tu passes au niveau **{level}** : **{level_name}** !",
+        "default_dm_named": "Bravo {user}, tu passes au niveau **{level}** (**{level_name}**) sur **{server}** !"
       },
       "fields": {
         "levels": "Niveaux",
@@ -4315,7 +4317,8 @@
         "announce_channel": "Choisis le salon où annoncer les niveaux : il est absent ou supprimé.",
         "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour donner des rôles de récompense.",
         "manage_guild": "Moddy a besoin de la permission **Gérer le serveur** pour savoir qui a invité qui.",
-        "same_xp": "Un niveau commence déjà à `{xp}` XP."
+        "same_xp": "Un niveau commence déjà à `{xp}` XP.",
+        "level_name": "Le nom d'un niveau fait `{max}` caractères au maximum."
       },
       "config": {
         "title": "Niveaux",
@@ -4346,7 +4349,7 @@
         },
         "levels": {
           "title": "Niveaux et rôles",
-          "description": "Crée tes niveaux : à partir de combien d'XP on les atteint, et le ou les rôles qu'ils donnent. Ils sont numérotés du plus petit au plus grand.",
+          "description": "Crée tes niveaux : l'XP pour les atteindre, leur nom et le ou les rôles qu'ils donnent. Ils sont numérotés du plus petit au plus grand.",
           "summary": "{count} niveau(x)",
           "none": "Aucun niveau : crée le premier pour que les membres montent",
           "empty": "Aucun niveau pour l'instant. Crée le tien, ou pars d'un exemple de 10 niveaux que tu pourras modifier.",
@@ -4367,7 +4370,9 @@
           "drop": {
             "title": "Retirer les rôles si le niveau baisse",
             "hint": "Après une perte d'XP pour inactivité ou une correction du staff."
-          }
+          },
+          "name": "Nom",
+          "name_hint": "Facultatif. Affiché à côté du numéro, sur la carte et dans le classement."
         },
         "multipliers": {
           "title": "Multiplicateurs d'XP",
@@ -4418,7 +4423,8 @@
           "username": "son nom",
           "level": "le niveau atteint",
           "xp": "son XP totale",
-          "server": "le nom du serveur"
+          "server": "le nom du serveur",
+          "level_name": "le nom du niveau"
         },
         "limits": {
           "title": "Exclusions et limites",

@@ -4294,7 +4294,9 @@
       "level_up": {
         "default": "Well done {user}, you reached level **{level}**!",
         "roles": "Role earned: {roles}",
-        "default_dm": "Well done {user}, you reached level **{level}** on **{server}**!"
+        "default_dm": "Well done {user}, you reached level **{level}** on **{server}**!",
+        "default_named": "Well done {user}, you reached level **{level}**: **{level_name}**!",
+        "default_dm_named": "Well done {user}, you reached level **{level}** (**{level_name}**) on **{server}**!"
       },
       "fields": {
         "levels": "Levels",
@@ -4316,7 +4318,8 @@
         "announce_channel": "Pick the channel where levels are announced: it is missing or deleted.",
         "manage_roles": "Moddy needs the **Manage Roles** permission to give reward roles.",
         "manage_guild": "Moddy needs the **Manage Server** permission to know who invited whom.",
-        "same_xp": "A level already starts at `{xp}` XP."
+        "same_xp": "A level already starts at `{xp}` XP.",
+        "level_name": "A level name has `{max}` characters at most."
       },
       "config": {
         "title": "Levels",
@@ -4347,7 +4350,7 @@
         },
         "levels": {
           "title": "Levels and roles",
-          "description": "Create your levels: how much XP it takes to reach them, and the role or roles they give. They are numbered from lowest to highest.",
+          "description": "Create your levels: the XP to reach them, their name and the role or roles they give. They are numbered from lowest to highest.",
           "summary": "{count} level(s)",
           "none": "No level: create the first one so members can level up",
           "empty": "No level yet. Create your own, or start from an example of 10 levels you can edit.",
@@ -4368,7 +4371,9 @@
           "drop": {
             "title": "Take the roles back if the level drops",
             "hint": "After an XP loss for inactivity or a staff correction."
-          }
+          },
+          "name": "Name",
+          "name_hint": "Optional. Shown next to the number, on the card and in the leaderboard."
         },
         "multipliers": {
           "title": "XP multipliers",
@@ -4419,7 +4424,8 @@
           "username": "their name",
           "level": "the level reached",
           "xp": "their total XP",
-          "server": "the server name"
+          "server": "the server name",
+          "level_name": "the name of the level"
         },
         "limits": {
           "title": "Exclusions and limits",

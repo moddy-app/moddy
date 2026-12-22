@@ -100,7 +100,10 @@ class LeaderboardView(BaseView):
             who = {"rank": row["rank"], "member": f"<@{row['member_id']}>"}
             if kind == "economy":
                 return tb("economy.line", **who, amount=currency.amount(row["balance"]))
-            return tb("levels.line", **who, level=f"`{row['level']}`", xp=f"`{number(row['xp'])}`")
+            level = f"`{row['level']}`"
+            if row.get("level_name"):
+                level += f" · {discord.utils.escape_markdown(row['level_name'])}"
+            return tb("levels.line", **who, level=level, xp=f"`{number(row['xp'])}`")
 
         container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
         container.add_item(ui.TextDisplay(f"### {TROPHY} {tb(f'{kind}.title')}"))

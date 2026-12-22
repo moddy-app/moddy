@@ -436,13 +436,26 @@ async def test_a_private_message_with_the_server_words_is_reportable():
     await level_up(module, guild, None)
     call = module.bot.notifications.send_dm.await_args.kwargs
     assert call["source"].base_reportable and call["variables"]["username"] == "Alice"
+    # So is the name of a level: the server wrote it too.
+    module.config.update(announce_message=None, levels=[{"xp": 1, "name": "Pro", "role_ids": []}])
+    await mod.send_level_up_dm(module.bot, module.config, make_member(guild), guild, 1, 5, [],
+                               "en-US", None)
+    call = module.bot.notifications.send_dm.await_args.kwargs
+    assert call["source"].base_reportable and call["variables"]["level_name"] == "Pro"
 
 
 def test_a_message_is_replaced_plainly():
     guild = Guild()
-    text = mod.render_message("{user} {level} {xp} {server} {oops} {", make_member(guild), guild,
-                              3, 480)
-    assert text == "<@10> 3 480 Test {oops} {"
+    config = normalize_config({"levels": [{"xp": 1, "name": " *Old*  hand "}, {"xp": 2}]})
+
+    def write(level):
+        return mod.render_message(
+            "{user} {level} {level_name} {xp} {server} {oops} {",
+            mod.level_up_values(config, make_member(guild), guild, level, 480, "en-US"))
+    assert write(1) == "<@10> 1 \\*Old\\* hand 480 Test {oops} {"
+    assert write(2) == "<@10> 2 Level 2 480 Test {oops} {"      # no name: still readable
+    assert "{level_name}" in mod.level_up_template(config, 1, "en-US")
+    assert "{level_name}" not in mod.level_up_template(config, 2, "en-US")
 
 
 def test_rarer_levels_get_a_rarer_reaction():
@@ -482,7 +495,7 @@ async def test_a_reaction_emoji_is_uploaded_once_and_a_refusal_waits():
     ({"announce": []}, True), ({"levels": [{"xp": 5, "role_ids": [1]}] * 2}, False),
     ({"levels": [{"xp": 5, "role_ids": [777]}]}, True),             # deleted: blocks nothing
     ({"levels": [{"xp": 5, "role_ids": [1, 4]}]}, False),           # above Moddy
-    ({"levels": [{"xp": 0}]}, False), ({"levels": [{"xp": 5}]}, True),
+    ({"levels": [{"xp": 0}]}, False), ({"levels": [{"xp": 5, "name": "x" * 33}]}, False), ({"levels": [{"xp": 5}]}, True),
     ({"levels": [{"xp": 5, "role_ids": [1, 2, 3, 5, 6, 7]}]}, False), ({"levels": 3}, False)])
 async def test_validation(config, ok):
     guild = Guild([Role(1), Role(4, 80)], [text_channel(5)])
@@ -536,7 +549,7 @@ STATS = [card.Stat("Level", "1000"), card.Stat("Rank", "#12 345"), card.Stat("XP
 @pytest.mark.parametrize("options", [
     {}, {"avatar": b"not a picture"}, {"avatar": picture((255, 0, 0))}, {"plain": True},
     {"background": picture((0, 90, 200), (300, 900))}, {"background": b"broken"},
-    {"accent": (0, 0, 0)}, {"show_username": False}, {"stats": STATS[:1]}])
+    {"accent": (0, 0, 0)}, {"show_username": False}, {"title": "W" * 32}, {"title": "漢字"}, {"stats": STATS[:1]}])
 def test_the_card_is_always_drawn(options):
     png = card.render(**{"name": "A" * 40, "username": "alice", "stats": STATS, "ratio": 2.0,
                          "badge": "100 %", "footer": "x" * 200, **options})
@@ -596,7 +609,7 @@ async def test_the_card_follows_the_server_style(monkeypatch):
 # --------------------------------------------------------------------------- #
 
 FULL = {"state": "active", "announce": list(mod.ANNOUNCE_MODES), "announce_channel_id": 5,
-        "levels": [{"xp": (i + 1) * 1_000_000, "role_ids": [10**18 + i * 9 + n for n in range(5)]}
+        "levels": [{"xp": (i + 1) * 1_000_000, "name": "W" * 32, "role_ids": [10**18 + i * 9 + n for n in range(5)]}
                    for i in range(mod.MAX_LEVELS)],
         "multipliers": [{"role_id": i + 1, "multiplier": 2} for i in range(mod.MAX_MULTIPLIERS)],
         "excluded_channel_ids": [1], "excluded_role_ids": [1],
@@ -683,7 +696,8 @@ def fake_interaction(config):
     return interaction, saved
 
 
-def submit(modal, xp, *roles):
+def submit(modal, xp, *roles, name=""):
+    modal.name._value = name
     modal.numbers["xp"][0]._value = xp
     modal.roles._values = [NS(id=r) for r in roles]
     return modal.on_submit
@@ -698,19 +712,19 @@ async def test_creating_changing_and_deleting_levels(monkeypatch):
     config = normalize_config(stored)
 
     interaction, saved = fake_interaction(stored)
-    await submit(panel.LevelModal("fr", config), "1 500", 3, 4)(interaction)
-    assert saved["levels"][-1] == {"xp": 1500, "role_ids": [3, 4]} and len(saved["levels"]) == 3
+    await submit(panel.LevelModal("fr", config), "1 500", 3, 4, name=" Pro ")(interaction)
+    assert saved["levels"][-1] == {"xp": 1500, "name": "Pro", "role_ids": [3, 4]} and len(saved["levels"]) == 3
     interaction, saved = fake_interaction(stored)
     await submit(panel.LevelModal("fr", config), "300")(interaction)      # taken: refused
     assert not saved and "300" in say.await_args.args[1]
     await submit(panel.LevelModal("fr", config, config["levels"][0]), "120", 1)(interaction)
     assert normalize_config(saved)["levels"] == [
-        {"xp": 120, "role_ids": [1]}, {"xp": 300, "role_ids": [2]}]
+        {"xp": 120, "name": None, "role_ids": [1]}, {"xp": 300, "name": None, "role_ids": [2]}]
 
     interaction, saved = fake_interaction(stored)
     interaction.data = {"values": ["100"]}
     await panel.LevelsConfigSelect("level_remove").callback(interaction)
-    assert saved["levels"] == [{"xp": 300, "role_ids": [2]}]
+    assert saved["levels"] == [{"xp": 300, "name": None, "role_ids": [2]}]
     await panel.LevelsConfigButton("example").callback(interaction)       # keeps the server's own
     assert len(saved["levels"]) == 2
     interaction, saved = fake_interaction({"state": "active"})

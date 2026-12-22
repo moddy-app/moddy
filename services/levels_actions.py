@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
 from levels.scale import XP_CEILING
-from modules.levels import MODULE_ID, scale_of
+from modules.levels import MODULE_ID, level_name, scale_of
 
 PAGE_SIZE = 10
 
@@ -45,7 +45,8 @@ async def show_level(ctx: ActionContext, p: ShowLevelParams) -> ActionResult:
     row = await ctx.bot.db.levels.get(ctx.guild.id, member_id)
     config = await _config(ctx)
     here = scale_of(config).progress(row["xp"])
-    data = {"member_id": str(member_id), "level": here.level, "xp": row["xp"],
+    data = {"member_id": str(member_id), "level": here.level,
+            "level_name": level_name(config, here.level), "xp": row["xp"],
             "rank": row["rank"], "max_level_reached": here.at_max}
     if here.needed:
         data["xp_to_next_level"] = here.needed - here.current
@@ -64,7 +65,8 @@ class LeaderboardParams(BaseModel):
         keywords=KEYWORDS)
 async def leaderboard(ctx: ActionContext, p: LeaderboardParams) -> ActionResult:
     db = ctx.bot.db.levels
-    scale = scale_of(await _config(ctx))
+    config = await _config(ctx)
+    scale = scale_of(config)
     total = await db.count(ctx.guild.id)
     pages = max(1, -(-total // PAGE_SIZE))
     page = min(p.page, pages)   # the list may have shrunk since the page was drawn
@@ -73,6 +75,8 @@ async def leaderboard(ctx: ActionContext, p: LeaderboardParams) -> ActionResult:
              "level": scale.level_for(row["xp"])}
             for index, row in enumerate(
                 await db.top(ctx.guild.id, limit=PAGE_SIZE, offset=offset), start=1)]
+    for row in rows:
+        row["level_name"] = level_name(config, row["level"])
     own = await db.get(ctx.guild.id, ctx.actor.id) if ctx.actor.id else {"rank": None}
     result = ActionResult("ok", data={
         "page": page, "pages": pages, "ranked_members": total, "your_rank": own["rank"],

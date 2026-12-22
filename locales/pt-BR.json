@@ -4294,7 +4294,9 @@
       "level_up": {
         "default": "Parabéns, {user}! Você chegou ao nível **{level}**.",
         "roles": "Cargo recebido: {roles}",
-        "default_dm": "Parabéns, {user}! Você chegou ao nível **{level}** em **{server}**."
+        "default_dm": "Parabéns, {user}! Você chegou ao nível **{level}** em **{server}**.",
+        "default_named": "Parabéns, {user}! Você chegou ao nível **{level}**: **{level_name}**.",
+        "default_dm_named": "Parabéns, {user}! Você chegou ao nível **{level}** (**{level_name}**) em **{server}**."
       },
       "fields": {
         "levels": "Níveis",
@@ -4316,7 +4318,8 @@
         "announce_channel": "Escolha o canal onde anunciar os níveis: ele está ausente ou foi excluído.",
         "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para dar cargos de recompensa.",
         "manage_guild": "O Moddy precisa da permissão **Gerenciar servidor** para saber quem convidou quem.",
-        "same_xp": "Já existe um nível que começa em `{xp}` XP."
+        "same_xp": "Já existe um nível que começa em `{xp}` XP.",
+        "level_name": "O nome de um nível tem no máximo `{max}` caracteres."
       },
       "config": {
         "title": "Níveis",
@@ -4347,7 +4350,7 @@
         },
         "levels": {
           "title": "Níveis e cargos",
-          "description": "Crie seus níveis: quanto XP é preciso para alcançá-los e qual cargo ou cargos eles dão. São numerados do menor ao maior.",
+          "description": "Crie seus níveis: o XP para alcançá-los, o nome e o cargo ou cargos que eles dão. São numerados do menor ao maior.",
           "summary": "{count} nível(is)",
           "none": "Nenhum nível: crie o primeiro para que os membros subam",
           "empty": "Nenhum nível por enquanto. Crie o seu ou comece por um exemplo de 10 níveis que você pode editar.",
@@ -4368,7 +4371,9 @@
           "drop": {
             "title": "Retirar os cargos se o nível cair",
             "hint": "Após perda de XP por inatividade ou uma correção da equipe."
-          }
+          },
+          "name": "Nome",
+          "name_hint": "Opcional. Exibido ao lado do número, no cartão e na classificação."
         },
         "multipliers": {
           "title": "Multiplicadores de XP",
@@ -4419,7 +4424,8 @@
           "username": "o nome dele",
           "level": "o nível atingido",
           "xp": "o XP total dele",
-          "server": "o nome do servidor"
+          "server": "o nome do servidor",
+          "level_name": "o nome do nível"
         },
         "limits": {
           "title": "Exclusões e limites",
