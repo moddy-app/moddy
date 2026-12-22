@@ -41,7 +41,7 @@ async def load(interaction: discord.Interaction, kind: str, page: int = 1
     currency = (await currency_of(interaction.client, board["config"], locale)
                 if kind == "economy" else None)
     others = [k for k in await active_kinds(interaction.client, interaction.guild_id) if k != kind]
-    return True, LeaderboardView(board, interaction.user.id, interaction.guild.name, locale,
+    return True, LeaderboardView(board, interaction.user.id, locale,
                                  kind=kind, currency=currency, others=others)
 
 
@@ -89,7 +89,7 @@ class LeaderboardView(BaseView):
     __persistent__ = True
 
     def __init__(self, board: Optional[Dict[str, Any]] = None, owner_id: int = 0,
-                 guild_name: str = "", locale: str = "en-US", *, kind: str = "levels",
+                 locale: str = "en-US", *, kind: str = "levels",
                  currency: Optional[Currency] = None, others: Optional[List[str]] = None):
         super().__init__()  # timeout=None
         if board is None:
@@ -103,7 +103,7 @@ class LeaderboardView(BaseView):
             return tb("levels.line", **who, level=f"`{row['level']}`", xp=f"`{number(row['xp'])}`")
 
         container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
-        container.add_item(ui.TextDisplay(f"### {TROPHY} {tb(f'{kind}.title')}\n-# {guild_name}"))
+        container.add_item(ui.TextDisplay(f"### {TROPHY} {tb(f'{kind}.title')}"))
         container.add_item(ui.TextDisplay(
             "\n".join(map(line, board["rows"])) or tb(f"{kind}.empty")))
         if board["own_rank"]:

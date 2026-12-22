@@ -337,8 +337,8 @@ def member_views(locale):
     member = NS(display_name="A*b", name="ab")
     until = datetime.now(timezone.utc) + timedelta(days=3)
     yield views.build_balance_view(member, info, COIN, locale, badge="[x](y)")
-    yield views.ShopView(shop_rows, COIN, 42, "Test", locale, 2)
-    yield views.ShopView([], COIN, 42, "Test", locale)
+    yield views.ShopView(shop_rows, COIN, 42, locale, 2)
+    yield views.ShopView([], COIN, 42, locale)
     for item in config["items"]:
         yield views.build_item_view({**item, "left": 2}, COIN, 10, locale)
         yield views.build_bought_view(purchase(kind=item["kind"], content="x", expires_at=until),

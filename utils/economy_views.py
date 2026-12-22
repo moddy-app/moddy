@@ -182,7 +182,7 @@ async def shop_view(interaction: discord.Interaction, page: int = 1) -> ui.Layou
         return _refusal(result, locale)
     currency = await _currency(interaction, result.native["config"], locale)
     return ShopView(result.native["items"], currency, interaction.user.id,
-                    interaction.guild.name, locale, page)
+                    locale, page)
 
 
 async def purchases_view(interaction: discord.Interaction) -> ui.LayoutView:
@@ -228,7 +228,7 @@ class ShopView(BaseView):
     __persistent__ = True
 
     def __init__(self, items: Optional[List[Dict[str, Any]]] = None,
-                 currency: Optional[Currency] = None, owner_id: int = 0, guild_name: str = "",
+                 currency: Optional[Currency] = None, owner_id: int = 0,
                  locale: str = "en-US", page: int = 1):
         super().__init__()  # timeout=None
         if items is None:
@@ -236,7 +236,7 @@ class ShopView(BaseView):
         pages = max(1, -(-len(items) // PAGE_SIZE))
         page = min(max(1, page), pages)
         shown = items[(page - 1) * PAGE_SIZE:page * PAGE_SIZE]
-        box = _box(f"### {BUSINESS} {_tc('shop.title', locale)}\n-# {_clean(guild_name)}")
+        box = _box(f"### {BUSINESS} {_tc('shop.title', locale)}")
         for item in shown:
             details = " · ".join(filter(None, (
                 _clean(short(item["description"] or "", 100)), left_text(item["left"], locale))))

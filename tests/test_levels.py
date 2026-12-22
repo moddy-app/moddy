@@ -598,7 +598,7 @@ def test_every_control_of_the_panel_answers_after_a_restart():
     board = {"page": 2, "pages": 3, "own_rank": 1,
              "rows": [{"rank": 11, "member_id": 5, "level": 1, "xp": 100}]}
     views = [panel.LevelsConfigView(FULL, "fr", s) for s in ("home", *panel.SCREENS)]
-    views += [panel.LevelsConfigView(None, "fr"), LeaderboardView(board, 5, "Test", "fr")]
+    views += [panel.LevelsConfigView(None, "fr"), LeaderboardView(board, 5, "fr")]
     ids = {i.custom_id for v in views for i in v.walk_children()
            if getattr(i, "custom_id", None)
            and re.match("moddy:(levels|board):", i.custom_id)
@@ -615,7 +615,7 @@ def test_the_leaderboard_turns_with_arrows_around_the_page_number():
 
     def buttons(page, pages):
         view = LeaderboardView({"page": page, "pages": pages, "own_rank": None, "rows": [row]},
-                               5, "Test", "fr")
+                               5, "fr")
         return [(b.get("label"), "emoji" in b, b["disabled"]) for row in view.to_components()
                 if row["type"] == 1 for b in row["components"]]
     assert buttons(1, 4) == [(None, True, True), ("1/4", False, True), (None, True, False)]
