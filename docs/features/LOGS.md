@@ -228,7 +228,7 @@ Three screens, **no save button** — every change applies immediately:
 
 | Screen | What it does |
 |---|---|
-| **Root** | The configured categories (channel + `N/N events logged`) folded in one collapsed **Collapsible** item ("Active categories (N)"; a plain hint when nothing is configured), a picker to open one, a "send everything to one channel" shortcut, and the shared **Manage** button (state + delete configuration) |
+| **Root** | One entry per configured category (channel + `N/N events logged`), always visible (a plain hint when nothing is configured), a picker to open one, a "send everything to one channel" shortcut, and the shared **Manage** button (state + delete configuration) |
 | **Category** | The channels this category posts to (up to `MAX_CHANNELS_PER_CATEGORY = 3`) and a paginated checklist of its events (25 per page) |
 | **Options** | Ignored channels, ignored roles, ignore bots, attach transcripts, merge duplicates, log language |
 
@@ -498,6 +498,23 @@ without touching the logs system. The natural hook-ups are
 (`case_update`) — but from **`CaseService`**, not from the DB repository:
 `_log_to_server` is where the guild-scope check and the "a log never breaks
 the moderation action" guarantee live.
+
+### Deleted or edited messages no longer in cache — the message vault
+
+discord.py keeps 1000 messages for every server together, so most deletions
+arrive on `on_raw_message_delete` without the message. When the **message
+vault** is configured ([MESSAGE_VAULT.md](MESSAGE_VAULT.md)), the raw paths ask
+it for the content:
+
+| Listener | With the vault | Without it |
+|---|---|---|
+| `on_raw_message_delete` | author, creation time, text, attachment names, stickers, reply + note `recovered_from_vault` | "content unknown" note (`uncached_message`) |
+| `on_raw_bulk_message_delete` | up to 100 messages recovered into a `.txt` transcript + note `recovered_partial` | `uncached_messages` note |
+| `on_raw_message_edit` (new, `cogs/logs.py`) | before (latest revision older than the edit) / after | not logged (as before) |
+
+The vault captures only servers that log `message_delete`, `message_edit` or
+`message_bulk_delete`, and honours the module's ignored channels and actors at
+capture **and** at read time. The cached paths are unchanged.
 
 ### `channel_voice_status_update`
 

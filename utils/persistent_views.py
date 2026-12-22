@@ -55,7 +55,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         BumpReminderConfigView, ManageBumpReminderView,
     )
     from utils.bump_views import BumpReminderPersistence
-    from cogs.config import ConfigMainView
+    from cogs.config import ConfigGroupView, ConfigMainView
     from modules.configs._common import ModuleStatePersistence
     from modules.configs._test_send import TestSendPersistence
     from modules.configs.server_settings_config import ServerSettingsConfigView
@@ -173,6 +173,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)
         ConfigMainView,
+        ConfigGroupView,
         ServerSettingsConfigView,
         # Group 11b — play/pause button shared by every module's /config
         # home screen (dynamic item carrying module id + target state)

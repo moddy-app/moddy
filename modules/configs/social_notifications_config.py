@@ -29,12 +29,12 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
-from moddy.ui import Collapsible, CollapsibleItem
 from moddy.ui import ColorPicker
 
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from modules.configs._common import (
+    quote,
     ack, show, say, crumb, crumb_segment, open_main_config, state_accent, config_state,
     module_manage_button,
 )
@@ -361,23 +361,8 @@ class SocialNotificationsConfigView(BaseView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         if self.subscriptions:
-            # Grouped by platform, one collapsed item each (a Collapsible holds
-            # at most 10 items; there are fewer platforms). Each group is one
-            # TextDisplay, so a long list costs a handful of components.
-            groups: Dict[str, List[str]] = {}
             for sub in self.subscriptions[:_MAX_LIST_DISPLAY]:
-                groups.setdefault(sub['platform'], []).append(self._render_entry(sub))
-            container.add_item(Collapsible(*(
-                CollapsibleItem(
-                    ui.TextDisplay("\n".join(lines)[:4000]),
-                    label=t('modules.social_notifications.config.list.group_label',
-                            locale=self.locale,
-                            platform=_platform_label(platform, self.locale),
-                            count=len(lines))[:100],
-                    expanded=len(groups) == 1,
-                )
-                for platform, lines in list(groups.items())[:10]
-            )))
+                container.add_item(ui.TextDisplay(quote(self._render_entry(sub))))
             if len(self.subscriptions) > _MAX_LIST_DISPLAY:
                 container.add_item(ui.TextDisplay(
                     f"-# {t('modules.social_notifications.config.list.more', locale=self.locale, count=len(self.subscriptions) - _MAX_LIST_DISPLAY)}"

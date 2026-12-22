@@ -1145,6 +1145,13 @@
           "dm_closed": "Konnte dir keine DM senden: Deine Direktnachrichten sind für diesen Server geschlossen.",
           "failed": "Der Test konnte nicht gesendet werden. Versuche es gleich noch einmal."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Hilfsfunktionen",
+          "short_description": "Sprachtranskription, KI-Erkennung, Übersetzung, Musiklinks",
+          "description": "Kleine, unabhängige Helfer, jeder mit eigenen Einstellungen. Wähle aus, was du anpassen, aktivieren oder pausieren möchtest."
+        }
       }
     },
     "welcome_channel": {
@@ -1554,8 +1561,7 @@
           "roles": "{count} Rolle(n) erwähnt",
           "paused": "pausiert",
           "empty": "Noch kein Konto gefolgt. Füge eines hinzu, um Benachrichtigungen zu erhalten.",
-          "more": "… und {count} weitere",
-          "group_label": "{platform} ({count})"
+          "more": "… und {count} weitere"
         }
       },
       "buttons": {
@@ -2943,7 +2949,9 @@
           "hour": "{count} Std.",
           "minute": "{count} Min.",
           "second": "{count} Sek."
-        }
+        },
+        "recovered_from_vault": "Inhalt aus Moddys verschlüsseltem Nachrichtenverlauf wiederhergestellt.",
+        "recovered_partial": "{recovered} von {total} Nachrichten aus Moddys verschlüsseltem Nachrichtenverlauf wiederhergestellt, Protokoll angehängt."
       },
       "permissions": {
         "add_reactions": "Reaktionen hinzufügen",
@@ -3012,9 +3020,7 @@
         "description": "Wähle eine Kategorie, lege den oder die Kanäle fest, die sie erhalten sollen, und entferne den Haken bei den Events, die dich nicht interessieren. Standardmäßig ist alles aktiviert.",
         "summary": {
           "empty": "Bisher ist keine Kategorie konfiguriert.",
-          "events": "{enabled}/{total} Events werden protokolliert",
-          "label": "Aktive Kategorien ({count})",
-          "description": "Kanal und protokollierte Ereignisse je Kategorie"
+          "events": "{enabled}/{total} Events werden protokolliert"
         },
         "categories": {
           "placeholder": "Kategorie konfigurieren…",
@@ -4767,6 +4773,51 @@
         "title_error": "Nicht verbunden",
         "not_connected": "Moddy ist in keinem Sprachkanal auf diesem Server.",
         "description": "Moddy hat {channel} verlassen."
+      },
+      "vault": {
+        "disabled": {
+          "title": "Nachrichtentresor aus",
+          "description": "Der Nachrichtentresor ist in dieser Bereitstellung nicht konfiguriert (`MESSAGE_VAULT_MASTER_KEY` und `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Verwendung:**\n`d.vault status`\n`d.vault erase guild <Server-ID>`\n`d.vault erase user <Benutzer-ID>`\n`d.vault erase member <Server-ID> <Benutzer-ID>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "Server {guild}",
+          "user": "Benutzer {user} (alle Server)",
+          "member": "Benutzer {user} auf Server {guild}"
+        },
+        "erased": {
+          "title": "Verlauf gelöscht",
+          "description": "Der gespeicherte Verlauf von {target} ist jetzt unlesbar.\nGelöschte Schlüsselpaare: {pairs} · Verworfene gepufferte Nachrichten: {buffered}"
+        },
+        "blocked": {
+          "title": "Erfassung blockiert",
+          "description": "Der Verlauf von {target} wurde gelöscht und es wird nichts mehr erfasst."
+        },
+        "unblocked": {
+          "title": "Erfassung wieder erlaubt",
+          "description": "Nachrichten von {target} werden wieder erfasst (wenn der Server sie protokolliert)."
+        },
+        "not_blocked": {
+          "title": "Nichts zu entsperren",
+          "description": "{target} war nicht blockiert."
+        },
+        "purged": {
+          "title": "Aufbewahrung angewendet",
+          "description": "Gelöschte Tagesschlüssel: {days} · Gelöschte Speicherkanäle: {channels}"
+        },
+        "status": {
+          "title": "Nachrichtentresor",
+          "description": "Shards: {shards} · Speichern alle {flush} s · scrypt 2^{log_n}",
+          "retention": "Aufbewahrung",
+          "pending": "Wartet auf Speicherung",
+          "captured": "Erfasst (seit Start)",
+          "flushed": "Gespeicherte Einträge / Pakete",
+          "recovered": "Suchen gefunden / nicht gefunden",
+          "dropped": "Verworfene Einträge / fehlgeschlagene Speicherungen",
+          "keys": "Schlüssel: Tage / Server / Benutzer / Paare",
+          "blocks": "Blockierungen",
+          "erasures": "Löschungen (insgesamt)"
+        }
       }
     },
     "team": {

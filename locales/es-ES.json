@@ -1145,6 +1145,13 @@
           "dm_closed": "No se pudo enviarte un MD: tus mensajes directos están cerrados para este servidor.",
           "failed": "No se pudo enviar la prueba. Inténtalo de nuevo en un momento."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilidades",
+          "short_description": "Transcripción de voz, detección de IA, traducción, enlaces de música",
+          "description": "Pequeñas ayudas independientes, cada una con sus propios ajustes. Elige la que quieras ajustar, activar o pausar."
+        }
       }
     },
     "welcome_channel": {
@@ -1554,8 +1561,7 @@
           "roles": "{count} rol(es) mencionado(s)",
           "paused": "en pausa",
           "empty": "Todavía no sigues ninguna cuenta. Añade una para empezar a recibir notificaciones.",
-          "more": "… y {count} más",
-          "group_label": "{platform} ({count})"
+          "more": "… y {count} más"
         }
       },
       "buttons": {
@@ -2943,7 +2949,9 @@
           "hour": "{count} h",
           "minute": "{count} min",
           "second": "{count} s"
-        }
+        },
+        "recovered_from_vault": "Contenido recuperado del historial cifrado de mensajes de Moddy.",
+        "recovered_partial": "{recovered} de {total} mensajes recuperados del historial cifrado de Moddy, transcripción adjunta."
       },
       "permissions": {
         "add_reactions": "Añadir reacciones",
@@ -3012,9 +3020,7 @@
         "description": "Elige una categoría, indica el canal o los canales que deben recibirla y desmarca los eventos que no te interesen. Todo está activado de forma predeterminada.",
         "summary": {
           "empty": "Todavía no hay ninguna categoría configurada.",
-          "events": "{enabled}/{total} eventos registrados",
-          "label": "Categorías activas ({count})",
-          "description": "Canal y eventos registrados en cada categoría"
+          "events": "{enabled}/{total} eventos registrados"
         },
         "categories": {
           "placeholder": "Configurar una categoría…",
@@ -4767,6 +4773,51 @@
         "title_error": "No conectado",
         "not_connected": "Moddy no está en ningún canal de voz de este servidor.",
         "description": "Moddy salió de {channel}."
+      },
+      "vault": {
+        "disabled": {
+          "title": "Bóveda de mensajes desactivada",
+          "description": "La bóveda de mensajes no está configurada en este despliegue (`MESSAGE_VAULT_MASTER_KEY` y `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Uso:**\n`d.vault status`\n`d.vault erase guild <id del servidor>`\n`d.vault erase user <id del usuario>`\n`d.vault erase member <id del servidor> <id del usuario>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "el servidor {guild}",
+          "user": "el usuario {user} (todos los servidores)",
+          "member": "el usuario {user} en el servidor {guild}"
+        },
+        "erased": {
+          "title": "Historial borrado",
+          "description": "El historial almacenado de {target} ya es ilegible.\nPares de claves eliminados: {pairs} · Mensajes en espera descartados: {buffered}"
+        },
+        "blocked": {
+          "title": "Recopilación bloqueada",
+          "description": "El historial de {target} se borró y no se recopilará nada más."
+        },
+        "unblocked": {
+          "title": "Recopilación permitida de nuevo",
+          "description": "Los mensajes de {target} se recopilarán de nuevo (si el servidor los registra)."
+        },
+        "not_blocked": {
+          "title": "Nada que desbloquear",
+          "description": "{target} no estaba bloqueado."
+        },
+        "purged": {
+          "title": "Retención aplicada",
+          "description": "Claves de día eliminadas: {days} · Canales de almacenamiento eliminados: {channels}"
+        },
+        "status": {
+          "title": "Bóveda de mensajes",
+          "description": "Shards: {shards} · Envío cada {flush} s · scrypt 2^{log_n}",
+          "retention": "Retención",
+          "pending": "En espera de almacenamiento",
+          "captured": "Capturados (desde el inicio)",
+          "flushed": "Registros / paquetes almacenados",
+          "recovered": "Búsquedas encontradas / no encontradas",
+          "dropped": "Registros descartados / envíos fallidos",
+          "keys": "Claves: días / servidores / usuarios / pares",
+          "blocks": "Bloqueos",
+          "erasures": "Borrados (en total)"
+        }
       }
     },
     "team": {

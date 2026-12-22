@@ -26,8 +26,6 @@ from typing import List, Optional
 import discord
 from discord import ui
 
-from moddy.ui import Collapsible, CollapsibleItem
-
 from cogs.error_handler import BaseView
 from config import COLORS
 from modules.configs._common import (
@@ -167,7 +165,7 @@ class LogsConfigView(BaseView):
         ))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        container.add_item(self._summary_item())
+        container.add_item(ui.TextDisplay(self._summary()))
 
         # Category picker.
         picker_row = ui.ActionRow()
@@ -201,24 +199,6 @@ class LogsConfigView(BaseView):
 
         self.add_item(container)
         self._add_action_buttons()
-
-    def _summary_item(self) -> ui.Item:
-        """The per-category overview: up to ~15 two-line entries, so it sits
-        in a collapsed Collapsible (one line on screen) instead of making the
-        panel very tall. Nothing configured -> a plain hint, nothing to fold."""
-        bound = [c for c in registry.ordered_categories()
-                 if self.module.categories.get(c.id)
-                 and self.module.categories[c.id].is_bound]
-        if not bound:
-            return ui.TextDisplay(self._summary())
-        return Collapsible(CollapsibleItem(
-            ui.TextDisplay(self._summary()),
-            label=t('modules.logs.config.summary.label', locale=self.locale,
-                    count=len(bound))[:100],
-            description=t('modules.logs.config.summary.description',
-                          locale=self.locale)[:100],
-            expanded=False,
-        ))
 
     def _summary(self) -> str:
         bound = [c for c in registry.ordered_categories()

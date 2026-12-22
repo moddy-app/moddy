@@ -36,7 +36,8 @@ moddy/
 │
 ├── cogs/                      # Discord slash commands and event handlers
 │   ├── error_handler.py       #   Centralized error handler (38KB)
-│   ├── config.py              #   /config command (module configuration)
+│   ├── config.py              #   /config command (module configuration; small modules grouped under
+│   │                          #   one entry through ModuleBase.CONFIG_GROUP, e.g. Utilities)
 │   ├── module_events.py       #   Event handlers for modules
 │   ├── team_link_events.py    #   Gateway wiring + boot recovery for the linking window
 │   ├── server_tag_events.py   #   Gateway hooks: server tag text + Auto Role tag roles sync
@@ -66,6 +67,7 @@ moddy/
 │   ├── music_links.py         #   /music (Spotify → Deezer / Apple Music / YouTube Music)
 │   ├── webhook.py             #   Webhook management
 │   ├── logs.py                #   Advanced server logs — Discord wiring only
+│   ├── message_vault.py       #   Message vault: capture (messages + edits) for logged servers, erase on guild remove
 │   ├── social_notifications.py #  Social notifications dispatch + feeds service wiring
 │   ├── altguard.py            #   AltGuard verdicts, membership events, /altguard verify|unverify
 │   ├── automod_profiles.py    #   Automod member profiles: periodic hold sweep (renew / lift timeouts)
@@ -163,6 +165,9 @@ moddy/
 │                              #   invites, assets, scheduled_events, stage, polls,
 │                              #   integrations, automod, moderation
 │
+├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
+│                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
+│
 ├── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │   ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │   ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -240,6 +245,10 @@ moddy/
 │   │   └── import_candidates.py #   annotated candidates → golden JSONL (make eval-import)
 │   └── data/references.json   #   Embedding reference phrases (FR + EN)
 │
+├── devtools/                  # Developer tools, never imported by the bot
+│   └── preview/               #   `python -m devtools.preview TARGET`: a message (Components V2, embed, modal) → PNG
+│                              #   very close to the real Discord, dark + light, no token / DB — docs/guides/MESSAGE_PREVIEW.md
+│
 ├── staff/                     # Staff/dev command system (message + slash)
 │   ├── base.py                #   StaffCommandsCog (auto-delete tracking)
 │   ├── staff_commands.py      #   Entrypoint extension for the new framework
@@ -250,7 +259,8 @@ moddy/
 │   │   ├── registry.py        #     Discovery + dynamic /dev,/team… group build
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
-│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot)
+│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
+│   │                          #   /dev vault — message vault status / erase / block / purge)
 │   ├── commands/team/         #   /team commands (incl. help, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
@@ -297,6 +307,7 @@ moddy/
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
 │       ├── app_guilds.py      #   Which app (Moddy / mini-bot) is in which guild + module ownership CAS
 │       ├── actions.py         #   action_runs: every action run, refusals included — bot.db.actions
+│       ├── message_vault.py   #   Message vault keys (wrapped), blocks, storage channels, erasure audit — bot.db.vault
 │       ├── stats.py           #   Statistics: counters, snapshots, guild lifecycle,
 │       │                      #   acquisition (guild_installs), partitions
 │       └── _utils.py
@@ -428,6 +439,8 @@ moddy/
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
 │   ├── bump_prospect_service.py # Bump prospects: scan queue, one team card per server, follow-up
+│   ├── message_vault_service.py # Message vault (bot.message_vault): buffer → encrypted packets via webhook in a
+│   │                          #   private server, lookup by message id, crypto-shredding erasure, retention
 │   ├── module_transfer.py     #   Mini-bot → Moddy handoff (lock, release, ownership CAS, adopt, logs)
 │   ├── bump_suggestion_service.py # DMs a one-pick Bump Reminder activation when a directory joins
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
@@ -466,6 +479,7 @@ moddy/
     ├── internal_api/          #   pytest suite for the internal API routes
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
+    ├── test_config_groups.py  #   /config groups (Utilities): menu, group screen, Back, breadcrumb, i18n
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -493,6 +507,7 @@ moddy/
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
     ├── test_logs_i18n.py      #   Server logs: i18n completeness on the 5 locales
+    ├── test_message_vault.py  #   Message vault: crypto, packets, capture/flush/recover, erasures, blocks, retention
     ├── test_automod_ai_panel.py #  Automod /config panel: presets, state migration, drafts + Save, screens, persistence, i18n
     ├── test_stats.py          #   Statistics: registry guards, aggregation, flush, rollup
     ├── test_heartbeat.py      #   Health Monitor heartbeat: payload, lifecycle, status decisions
@@ -509,6 +524,7 @@ moddy/
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
+    ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
     ├── test_altguard_minibot.py # AltGuard mini-bot: spec/intents, departures, verdicts, standalone /config, Auto Role hand-off
     └── test_hardening_*.py    #   Chaos resilience + hostile permissions (Top.gg review setups):
@@ -780,6 +796,23 @@ can use it without rewriting it:
 - See → [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md),
   [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) (§ 3 septies → 3 nonies)
 
+### 15. Look at every message you create or change, and show it
+- **Any change to what a user sees in Discord** (new or modified view, card,
+  embed, modal, text, icon, button…) **is drawn with the preview tool before
+  the work is called done**:
+  `python -m devtools.preview "module.path:EXPRESSION"` — no token, no
+  database, one PNG per theme in `previews/` (git-ignored).
+- **Open the PNGs and look at them** (dark **and** light), compare them with
+  [docs/guides/DESIGN.md](docs/guides/DESIGN.md), fix what is wrong, draw again.
+  Draw every state that changed (empty, filled, error, paused, long texts), in
+  French and in English (`-l fr`): the French text is often the longest.
+- **Give the pictures to the person who asked**, in your final answer and on
+  the pull request / ticket when there is one. Say which states you did not draw.
+- If the tool cannot draw something, say so and fix the tool: never replace
+  the picture with a description, and never claim a design was checked without
+  having looked at it.
+- See → [docs/guides/MESSAGE_PREVIEW.md](docs/guides/MESSAGE_PREVIEW.md)
+
 ---
 
 ## Documentation Index
@@ -799,6 +832,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md) | When you need to use an emoji/icon |
 | [docs/guides/ERROR_HANDLING.md](docs/guides/ERROR_HANDLING.md) | Any code with Views, Modals, or error handling |
 | [docs/guides/ICON_THEME.md](docs/guides/ICON_THEME.md) | **Icon theme** — light-theme users get the black `_dark` icons; how the send-time swap works, adding an icon, discord.py upgrade guard |
+| [docs/guides/MESSAGE_PREVIEW.md](docs/guides/MESSAGE_PREVIEW.md) | **Message preview** — drawing a view / embed / modal as a PNG very close to the real Discord, without launching the bot. Mandatory whenever a message is created or changed (rule 15) |
 | [docs/guides/MODALS_V2.md](docs/guides/MODALS_V2.md) | Any code that builds a Modal (Label / TextDisplay / Select in modals) |
 | [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md) | **New components** — Collapsible, "…" Overflow Menu (module Manage menu), Color Picker in modals: usage, limits, persistence, the discord.py patch layer and its removal with 2.8 |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
@@ -828,6 +862,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
+| [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
@@ -962,6 +997,7 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 5. Use custom emojis only
 6. Add the command name/description to `/locales/commands/*.json`
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
+7. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ### New Server Module
 1. Read [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) and [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md)
@@ -970,11 +1006,13 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 4. Create config UI in `modules/configs/`; commands / buttons call the actions
 5. Add i18n keys in `locales/` (incl. `actions.<module>.<verb>.*`)
 6. Register in module manager, `ACTION_MODULES` and `CONFIGURABLE`
+7. Draw every config screen and message with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ### New Staff Command
 1. Read [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)
 2. Add command in the appropriate `staff/` file
 3. Use the permission decorators
+4. Draw its panels with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ---
 
