@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "рейтинг",
-      "description": "Показує найактивніших учасників сервера"
+      "description": "Показує найактивніших або найбагатших учасників сервера",
+      "parameters": {
+        "ranking": {
+          "name": "тип",
+          "description": "Рівні або гроші"
+        }
+      }
     },
     "levels": {
       "name": "рівні",
@@ -738,6 +744,70 @@
           "description": "Очки XP (типово) або цілі рівні"
         }
       }
+    },
+    "balance": {
+      "name": "баланс",
+      "description": "Показує ваші гроші або гроші іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "daily": {
+      "name": "щоденний",
+      "description": "Отримайте свій щоденний подарунок"
+    },
+    "shop": {
+      "name": "крамниця",
+      "description": "Подивіться, що можна купити на цьому сервері"
+    },
+    "economy": {
+      "name": "економіка",
+      "description": "Змінити гроші учасника"
+    },
+    "economy add": {
+      "name": "додати",
+      "description": "Дає гроші учаснику",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки дати"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "відняти",
+      "description": "Забирає гроші в учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки забрати"
+        }
+      }
+    },
+    "economy set": {
+      "name": "задати",
+      "description": "Встановлює точний баланс учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Нове значення"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Рівні"
+    },
+    "money": {
+      "name": "Гроші"
     }
   }
 }

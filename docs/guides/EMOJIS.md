@@ -417,3 +417,10 @@ category, a log says what happened.
 purpose, used only as reactions, no `_dark` twin (their white outline reads on both
 themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
 them itself. See [LEVELS.md](../features/LEVELS.md).
+
+## Oddie coin
+
+`oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of
+Moddy's currency, written after amounts. Same rules as the level-up reactions: no
+`_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
+See [ECONOMY.md](../features/ECONOMY.md).

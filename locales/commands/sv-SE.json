@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "topplista",
-      "description": "Visar serverns mest aktiva medlemmar"
+      "description": "Visar serverns mest aktiva eller rikaste medlemmar",
+      "parameters": {
+        "ranking": {
+          "name": "typ",
+          "description": "Nivåer eller pengar"
+        }
+      }
     },
     "levels": {
       "name": "nivåer",
@@ -738,6 +744,70 @@
           "description": "XP-poäng (standard) eller hela nivåer"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Visar dina pengar eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daglig",
+      "description": "Hämta din dagliga present"
+    },
+    "shop": {
+      "name": "butik",
+      "description": "Se vad du kan köpa på den här servern"
+    },
+    "economy": {
+      "name": "ekonomi",
+      "description": "Ändra en medlems pengar"
+    },
+    "economy add": {
+      "name": "lägg-till",
+      "description": "Ger en medlem pengar",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som ges"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "ta-bort",
+      "description": "Tar pengar från en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som tas"
+        }
+      }
+    },
+    "economy set": {
+      "name": "ange",
+      "description": "Anger en medlems exakta saldo",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Det nya värdet"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Nivåer"
+    },
+    "money": {
+      "name": "Pengar"
     }
   }
 }

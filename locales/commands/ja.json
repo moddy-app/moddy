@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "ランキング",
-      "description": "サーバーで最も活発なメンバーを表示します"
+      "description": "サーバーで最も活発なメンバーや最もお金持ちのメンバーを表示します",
+      "parameters": {
+        "ranking": {
+          "name": "種類",
+          "description": "レベルまたはお金"
+        }
+      }
     },
     "levels": {
       "name": "レベル管理",
@@ -738,6 +744,70 @@
           "description": "XPポイント（既定）またはレベル"
         }
       }
+    },
+    "balance": {
+      "name": "残高",
+      "description": "自分や他のメンバーのお金を表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー（省略すると自分）"
+        }
+      }
+    },
+    "daily": {
+      "name": "デイリー",
+      "description": "毎日のプレゼントを受け取ります"
+    },
+    "shop": {
+      "name": "ショップ",
+      "description": "このサーバーで買えるものを見ます"
+    },
+    "economy": {
+      "name": "経済",
+      "description": "メンバーのお金を変更します"
+    },
+    "economy add": {
+      "name": "追加",
+      "description": "メンバーにお金を与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "与える量"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "減算",
+      "description": "メンバーからお金を減らします",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "差し引く量"
+        }
+      }
+    },
+    "economy set": {
+      "name": "設定",
+      "description": "メンバーの残高を正確に設定します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "新しい値"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "レベル"
+    },
+    "money": {
+      "name": "お金"
     }
   }
 }

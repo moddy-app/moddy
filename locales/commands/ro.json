@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "clasament",
-      "description": "Arată cei mai activi membri ai serverului"
+      "description": "Arată cei mai activi sau cei mai bogați membri ai serverului",
+      "parameters": {
+        "ranking": {
+          "name": "tip",
+          "description": "Niveluri sau bani"
+        }
+      }
     },
     "levels": {
       "name": "niveluri",
@@ -738,6 +744,70 @@
           "description": "Puncte XP (implicit) sau niveluri întregi"
         }
       }
+    },
+    "balance": {
+      "name": "sold",
+      "description": "Arată banii tăi sau ai altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "zilnic",
+      "description": "Ia-ți cadoul zilnic"
+    },
+    "shop": {
+      "name": "magazin",
+      "description": "Vezi ce poți cumpăra pe acest server"
+    },
+    "economy": {
+      "name": "economie",
+      "description": "Modifică banii unui membru"
+    },
+    "economy add": {
+      "name": "adaugă",
+      "description": "Dă bani unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se dă"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "scade",
+      "description": "Ia bani de la un membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se ia"
+        }
+      }
+    },
+    "economy set": {
+      "name": "setează",
+      "description": "Setează soldul exact al unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Noua valoare"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Niveluri"
+    },
+    "money": {
+      "name": "Bani"
     }
   }
 }

@@ -245,12 +245,13 @@ def _avatar(picture: Optional[Image.Image], diameter: int, name: str,
 def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: str,
            footer: str, accent: Optional[RGB] = None, avatar: Optional[bytes] = None,
            background: Optional[bytes] = None, shade: str = "medium",
-           plain: bool = False, show_username: bool = True) -> bytes:
+           plain: bool = False, show_username: bool = True,
+           icon: Optional[bytes] = None) -> bytes:
     """The card as PNG. CPU-bound: call it through ``asyncio.to_thread``.
 
     ``stats`` go from left to right, the first one bigger and in the accent
-    colour; ``badge`` sits on the ring (the percentage), ``footer`` under the
-    figures. ``accent`` ``None``: taken from the picture behind the texts.
+    colour; ``badge`` sits on the ring (the percentage; ``icon``, a small
+    picture, takes its place when given), ``footer`` under the figures. ``accent`` ``None``: taken from the picture behind the texts.
 
     Behind everything: ``background`` (a server's image, darkened by
     ``shade``), else the accent alone (``plain``), else the blurred avatar.
@@ -291,16 +292,27 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
 
     pen = _Pen(image)
     # The badge, at the foot of the ring.
-    half = max(46.0, pen.width(badge, 30) / 2 + 22)
-    top = _CENTER[1] + _RING - 34
-    pen.draw.rounded_rectangle(
-        ((_CENTER[0] - half - 6) * s, (top - 6) * s, (_CENTER[0] + half + 6) * s, (top + 58) * s),
-        32 * s, fill=_BASE)
-    pen.draw.rounded_rectangle(
-        ((_CENTER[0] - half) * s, top * s, (_CENTER[0] + half) * s, (top + 52) * s),
-        26 * s, fill=accent)
-    pen.write(_CENTER[0], top + 26, badge, 30,
-              _BASE if _luminance(accent) > 120 else _WHITE, "mm")
+    symbol = _open(icon)
+    if symbol is not None:
+        side = 92 * s
+        symbol = ImageOps.contain(symbol, (side, side), Image.Resampling.LANCZOS)
+        middle = (cx, cy + r - width // 2)
+        reach = side // 2 + 8 * s
+        pen.draw.ellipse((middle[0] - reach, middle[1] - reach, middle[0] + reach,
+                          middle[1] + reach), fill=_BASE)
+        image.alpha_composite(symbol, (middle[0] - symbol.width // 2,
+                                       middle[1] - symbol.height // 2))
+    elif badge:
+        half = max(46.0, pen.width(badge, 30) / 2 + 22)
+        top = _CENTER[1] + _RING - 34
+        pen.draw.rounded_rectangle(
+            ((_CENTER[0] - half - 6) * s, (top - 6) * s, (_CENTER[0] + half + 6) * s, (top + 58) * s),
+            32 * s, fill=_BASE)
+        pen.draw.rounded_rectangle(
+            ((_CENTER[0] - half) * s, top * s, (_CENTER[0] + half) * s, (top + 52) * s),
+            26 * s, fill=accent)
+        pen.write(_CENTER[0], top + 26, badge, 30,
+                  _BASE if _luminance(accent) > 120 else _WHITE, "mm")
 
     # Who.
     two_lines = show_username and name.casefold() != username.casefold()

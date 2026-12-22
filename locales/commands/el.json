@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "κατάταξη",
-      "description": "Δείχνει τα πιο ενεργά μέλη του διακομιστή"
+      "description": "Δείχνει τα πιο ενεργά ή τα πιο πλούσια μέλη του διακομιστή",
+      "parameters": {
+        "ranking": {
+          "name": "τύπος",
+          "description": "Επίπεδα ή χρήματα"
+        }
+      }
     },
     "levels": {
       "name": "επίπεδα",
@@ -738,6 +744,70 @@
           "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
         }
       }
+    },
+    "balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy": {
+      "name": "οικονομία",
+      "description": "Αλλαγή των χρημάτων ενός μέλους"
+    },
+    "economy add": {
+      "name": "προσθήκη",
+      "description": "Δίνει χρήματα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί χρήματα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        }
+      }
+    },
+    "economy set": {
+      "name": "ορισμός",
+      "description": "Ορίζει το ακριβές υπόλοιπο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Επίπεδα"
+    },
+    "money": {
+      "name": "Χρήματα"
     }
   }
 }

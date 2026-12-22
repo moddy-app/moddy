@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "tulostaulu",
-      "description": "Näyttää palvelimen aktiivisimmat jäsenet"
+      "description": "Näyttää palvelimen aktiivisimmat tai rikkaimmat jäsenet",
+      "parameters": {
+        "ranking": {
+          "name": "tyyppi",
+          "description": "Tasot tai raha"
+        }
+      }
     },
     "levels": {
       "name": "tasot",
@@ -738,6 +744,70 @@
           "description": "XP-pisteet (oletus) tai kokonaiset tasot"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Näyttää rahasi tai toisen jäsenen rahat",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "daily": {
+      "name": "päivittäinen",
+      "description": "Nouda päivittäinen lahjasi"
+    },
+    "shop": {
+      "name": "kauppa",
+      "description": "Katso, mitä voit ostaa tällä palvelimella"
+    },
+    "economy": {
+      "name": "talous",
+      "description": "Muuta jäsenen rahoja"
+    },
+    "economy add": {
+      "name": "lisää",
+      "description": "Antaa jäsenelle rahaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon annetaan"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "poista",
+      "description": "Vie jäseneltä rahaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon viedään"
+        }
+      }
+    },
+    "economy set": {
+      "name": "aseta",
+      "description": "Asettaa jäsenen tarkan saldon",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Uusi arvo"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Tasot"
+    },
+    "money": {
+      "name": "Raha"
     }
   }
 }

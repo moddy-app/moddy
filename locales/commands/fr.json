@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "classement",
-      "description": "Affiche les membres les plus actifs du serveur"
+      "description": "Affiche les membres les plus actifs ou les plus riches du serveur",
+      "parameters": {
+        "ranking": {
+          "name": "type",
+          "description": "Niveaux ou argent"
+        }
+      }
     },
     "levels": {
       "name": "niveaux",
@@ -738,6 +744,70 @@
           "description": "Points d'XP (par défaut) ou niveaux entiers"
         }
       }
+    },
+    "balance": {
+      "name": "solde",
+      "description": "Affiche ton argent ou celui d'un autre membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à regarder (toi par défaut)"
+        }
+      }
+    },
+    "daily": {
+      "name": "journalier",
+      "description": "Prends ton cadeau quotidien"
+    },
+    "shop": {
+      "name": "boutique",
+      "description": "Voir ce que tu peux acheter sur ce serveur"
+    },
+    "economy": {
+      "name": "économie",
+      "description": "Modifier l'argent d'un membre"
+    },
+    "economy add": {
+      "name": "ajouter",
+      "description": "Donne de l'argent à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien donner"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "retirer",
+      "description": "Retire de l'argent à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien retirer"
+        }
+      }
+    },
+    "economy set": {
+      "name": "définir",
+      "description": "Fixe le solde exact d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "La nouvelle valeur"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Niveaux"
+    },
+    "money": {
+      "name": "Argent"
     }
   }
 }

@@ -423,7 +423,7 @@ Règles :
   config, avant la désactivation (ne bloque jamais la suppression).
 
 Modules avec schéma : `welcome_channel`, `welcome_dm`, `auto_role`,
-`starboard`, `levels`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`starboard`, `levels`, `economy`, `adaptive_slowmode`, `music_links`, `translate_button`,
 `ai_detector`, `tickets`. Sans schéma pour l'instant : `automod_ai`, `logs`,
 et les autres modules (à ajouter quand on les touche).
 

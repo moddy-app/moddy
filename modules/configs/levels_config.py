@@ -11,7 +11,6 @@ Auth: Manage Server, re-checked on every click.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
 from typing import Any, Callable, Dict, List, Optional
@@ -21,12 +20,14 @@ from discord import ui
 
 from activity import sources as src
 from cogs.error_handler import BaseModal, BaseView
-from levels.card import HEIGHT, WIDTH
 from levels.curve import LEVEL_CEILING
 from modules.configs._common import (
     ack, check_guild_perms, config_state, crumb, external_view, load_before_modal,
     module_manage_button, open_main_config, quote, refuse_unassignable_roles, say,
     state_accent,
+)
+from modules.configs._rewards import (
+    EXCLUDED_CHANNELS, CardColorModal, CardImageModal, NumbersModal, SourceModal, source_line,
 )
 from modules.configs._test_send import test_button_row
 from modules.levels import (
@@ -34,7 +35,6 @@ from modules.levels import (
     MAX_MULTIPLIER, MAX_MULTIPLIERS, MAX_REWARDS, MIN_MULTIPLIER, MODULE_ID, PLACEHOLDERS,
     normalize_config,
 )
-from moddy.ui import ColorPicker
 from utils.emojis import ADD, BACK, DONE, EDIT, ERROR, TOGGLE_OFF, TOGGLE_ON
 from utils.i18n import i18n, t
 
@@ -42,11 +42,6 @@ logger = logging.getLogger("moddy.modules.levels_config")
 
 SCREENS = ("rewards", "multipliers", "announce", "card", "limits", "decay")
 _ANNOUNCE_CHANNELS = [discord.ChannelType.text, discord.ChannelType.news]
-_EXCLUDED_CHANNELS = [
-    discord.ChannelType.text, discord.ChannelType.news, discord.ChannelType.voice,
-    discord.ChannelType.stage_voice, discord.ChannelType.forum, discord.ChannelType.category]
-
-MAX_CARD_IMAGE_BYTES = 8 * 1024 * 1024
 
 #: toggle button -> (config key, screen it lives on)
 _TOGGLES = {
@@ -169,8 +164,8 @@ class LevelsConfigButton(
             ok, stored = await load_before_modal(
                 interaction, _load(interaction.client, interaction.guild_id))
             if ok:
-                modal = _MODALS[action](i18n.get_user_locale(interaction),
-                                        normalize_config(stored))
+                modal = open_modal(action, i18n.get_user_locale(interaction),
+                                   normalize_config(stored))
                 modal.bot = interaction.client
                 await interaction.response.send_modal(modal)
 
@@ -222,7 +217,7 @@ class LevelsConfigSelect(
             interaction, _load(interaction.client, interaction.guild_id))
         if ok:
             modal = SourceModal(i18n.get_user_locale(interaction), source,
-                                normalize_config(stored)["sources"][source])
+                                normalize_config(stored)["sources"][source], save, "home")
             modal.bot = interaction.client
             await interaction.response.send_modal(modal)
 
@@ -233,7 +228,7 @@ class LevelsConfigSelect(
             if not ok:
                 return
             if not stored:  # nothing to show yet: ask for the picture first
-                modal = CardImageModal(i18n.get_user_locale(interaction), {})
+                modal = CardImageModal(i18n.get_user_locale(interaction), {}, save)
                 modal.bot = interaction.client
                 await interaction.response.send_modal(modal)
                 return
@@ -258,7 +253,7 @@ class LevelsConfigChannels(
         super().__init__(ui.ChannelSelect(
             placeholder=placeholder, min_values=1 if one else 0,
             max_values=1 if one else MAX_EXCLUDED,
-            channel_types=_ANNOUNCE_CHANNELS if one else _EXCLUDED_CHANNELS,
+            channel_types=_ANNOUNCE_CHANNELS if one else EXCLUDED_CHANNELS,
             default_values=[discord.Object(id=i) for i in selected if i],
             custom_id=f"moddy:levels:cfgchan:{action}"))
         self.action = action
@@ -304,64 +299,7 @@ class LevelsConfigRoles(
 # Modals
 # --------------------------------------------------------------------------- #
 
-class _LevelsModal(BaseModal):
-    """Number fields that name the wrong one instead of a generic refusal."""
-
-    def __init__(self, title: str, locale: str):
-        super().__init__(title=title[:45], timeout=None)
-        self.locale = locale
-        self.numbers: Dict[str, tuple] = {}
-
-    def add_number(self, key: str, label: str, value: Any, low, high, *, kind=int,
-                   zero_is_off: bool = False) -> None:
-        hint = _tc("modal.zero_off" if zero_is_off else "modal.range", self.locale,
-                   min=low, max=high)
-        field = ui.TextInput(default=None if value is None else f"{value:g}"
-                             if isinstance(value, float) else str(value),
-                             max_length=9, required=True)
-        self.add_item(ui.Label(text=label[:45], description=hint[:100], component=field))
-        self.numbers[key] = (field, label, low, high, kind)
-
-    async def read(self, interaction: discord.Interaction) -> Optional[Dict[str, Any]]:
-        values = {}
-        for key, (field, label, low, high, kind) in self.numbers.items():
-            try:
-                value = kind(field.value.strip().replace(" ", "").replace(",", "."))
-            except ValueError:
-                value = None
-            if value is None or not low <= value <= high:
-                await ack(interaction)
-                await say(interaction, f"{ERROR} " + t(
-                    "modules.levels.errors.range", locale=self.locale, field=label,
-                    min=low, max=high))
-                return None
-            values[key] = value
-        return values
-
-
-class SourceModal(_LevelsModal):
-    """How much one source gives, and its guards. Built from the registry."""
-
-    def __init__(self, locale: str, source: str, settings: Dict[str, int]):
-        super().__init__(t(f"activity.sources.{source}.name", locale=locale), locale)
-        self.source = source
-        self.add_item(ui.TextDisplay(t(f"activity.sources.{source}.description", locale=locale)))
-        spec = src.SOURCES[source]
-        for name in spec.amounts:
-            self.add_number(name, t(f"activity.fields.{name}", locale=locale), settings[name],
-                            0, src.MAX_AMOUNT, zero_is_off=name != "min")
-        for guard in spec.guards:
-            self.add_number(guard.key, t(f"activity.fields.{guard.key}", locale=locale),
-                            settings[guard.key], guard.minimum, guard.maximum)
-
-    async def on_submit(self, interaction: discord.Interaction):
-        values = await self.read(interaction)
-        if values is not None:
-            await save(interaction, "home",
-                       lambda c: c["sources"].update({self.source: values}))
-
-
-class RewardModal(_LevelsModal):
+class RewardModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(_tc("rewards.add", locale), locale)
         self.add_number("level", _tc("rewards.level", locale), None, 1, LEVEL_CEILING)
@@ -384,7 +322,7 @@ class RewardModal(_LevelsModal):
         ] + [{"level": level, "role_id": role_id}]))
 
 
-class MultiplierModal(_LevelsModal):
+class MultiplierModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(_tc("multipliers.add", locale), locale)
         self.role = ui.RoleSelect(min_values=1, max_values=1, required=True)
@@ -402,7 +340,7 @@ class MultiplierModal(_LevelsModal):
         ] + [{"role_id": role_id, "multiplier": values["multiplier"]}]))
 
 
-class MessageModal(_LevelsModal):
+class MessageModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(_tc("announce.message", locale), locale)
         self.message = ui.TextInput(
@@ -420,51 +358,7 @@ class MessageModal(_LevelsModal):
         await save(interaction, "announce", lambda c: c.update(announce_message=text))
 
 
-class CardColorModal(_LevelsModal):
-    def __init__(self, locale: str, config: Dict[str, Any]):
-        super().__init__(_tc("card.color", locale), locale)
-        self.color = ColorPicker(required=True, default=config["card_color"])
-        self.add_item(ui.Label(text=_tc("card.color", locale)[:45],
-                               description=_tc("card.color_hint", locale)[:100],
-                               component=self.color))
-
-    async def on_submit(self, interaction: discord.Interaction):
-        value = self.color.value
-        await save(interaction, "card", lambda c: c.update(
-            card_color=value.value if value is not None else None))
-
-
-class CardImageModal(_LevelsModal):
-    def __init__(self, locale: str, config: Dict[str, Any]):
-        super().__init__(_tc("card.image", locale), locale)
-        self.upload = ui.FileUpload(min_values=1, max_values=1, required=True)
-        self.add_item(ui.Label(text=_tc("card.image", locale)[:45], description=_tc(
-            "card.image_hint", locale, width=WIDTH, height=HEIGHT)[:100], component=self.upload))
-
-    async def on_submit(self, interaction: discord.Interaction):
-        from tools.media_errors import MediaError
-        await ack(interaction)
-        attachment = self.upload.values[0]
-        try:
-            if attachment.size > MAX_CARD_IMAGE_BYTES:
-                raise MediaError("too_big")
-            image = await asyncio.to_thread(_card_background, await attachment.read())
-        except MediaError as exc:
-            key = "card.image_too_big" if exc.code.startswith("too_") else "card.image_unreadable"
-            await say(interaction, f"{ERROR} " + _tc(
-                key, self.locale, max=MAX_CARD_IMAGE_BYTES // 1024 // 1024))
-            return
-        await interaction.client.db.levels.set_card_image(interaction.guild_id, image)
-        await save(interaction, "card", lambda c: c.update(card_background="image"))
-
-
-def _card_background(raw: bytes) -> bytes:
-    from levels.card import prepare_background
-    from tools.image_ops import load_frames
-    return prepare_background(load_frames(raw)[0][0])
-
-
-class MaxLevelModal(_LevelsModal):
+class MaxLevelModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(t("modules.levels.fields.max_level", locale=locale), locale)
         self.add_number("max_level", t("modules.levels.fields.max_level", locale=locale),
@@ -476,7 +370,7 @@ class MaxLevelModal(_LevelsModal):
             await save(interaction, "limits", lambda c: c.update(values))
 
 
-class DecayModal(_LevelsModal):
+class DecayModal(NumbersModal):
     def __init__(self, locale: str, config: Dict[str, Any]):
         super().__init__(_tc("decay.title", locale), locale)
         self.add_number("decay_after_days", t("modules.levels.fields.decay_after_days",
@@ -502,29 +396,19 @@ class DecayModal(_LevelsModal):
 
 
 _MODALS = {"message": MessageModal, "reward_add": RewardModal, "multiplier_add": MultiplierModal,
-           "card_color": CardColorModal, "card_image": CardImageModal,
            "max_level": MaxLevelModal, "decay_edit": DecayModal}
+_CARD_MODALS = {"card_color": CardColorModal, "card_image": CardImageModal}
+
+
+def open_modal(action: str, locale: str, config: Dict[str, Any]) -> BaseModal:
+    if action in _CARD_MODALS:
+        return _CARD_MODALS[action](locale, config, save)
+    return _MODALS[action](locale, config)
 
 
 # --------------------------------------------------------------------------- #
 # Screens
 # --------------------------------------------------------------------------- #
-
-def source_line(source: str, settings: Dict[str, int], locale: str) -> str:
-    """``**Messages** · `10` to `20` XP · every `60` s``."""
-    spec = src.SOURCES[source]
-    name = f"**{t(f'activity.sources.{source}.name', locale=locale)}**"
-    if not src.is_on(source, settings):
-        return f"{name} · {_tc('sources.off', locale)}"
-    if spec.ranged and settings["min"] != settings["max"]:
-        gain = _tc("sources.between", locale, min=f"`{settings['min']}`",
-                   max=f"`{settings['max']}`")
-    else:
-        gain = _tc("sources.fixed", locale, amount=f"`{settings[spec.amounts[-1]]}`")
-    detail = _tc(f"sources.detail.{source}", locale,
-                 **{g.key: f"`{settings[g.key]}`" for g in spec.guards})
-    return f"{name} · {gain} {detail}"
-
 
 class LevelsConfigView(BaseView):
     """One screen of the panel. Persistent through its dynamic items."""
@@ -585,7 +469,8 @@ class LevelsConfigView(BaseView):
         shown = [key for key in src.SOURCES if key in self.available]
         self.box.add_item(ui.TextDisplay(
             f"**{self._tc('sources.title')}**\n" + quote("\n".join(
-                source_line(key, self.config["sources"][key], self.locale) for key in shown))))
+                source_line(key, self.config["sources"][key], self.locale, lambda n: f"`{n}` XP")
+                for key in shown))))
         self.box.add_item(ui.ActionRow(LevelsConfigSelect(
             "source", placeholder=self._tc("sources.placeholder"),
             options=[discord.SelectOption(

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "lyderiai",
-      "description": "Rodo aktyviausius serverio narius"
+      "description": "Rodo aktyviausius arba turtingiausius serverio narius",
+      "parameters": {
+        "ranking": {
+          "name": "tipas",
+          "description": "Lygiai arba pinigai"
+        }
+      }
     },
     "levels": {
       "name": "lygiai",
@@ -738,6 +744,70 @@
           "description": "XP taškai (numatyta) arba visi lygiai"
         }
       }
+    },
+    "balance": {
+      "name": "balansas",
+      "description": "Rodo tavo arba kito nario pinigus",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kurį nori matyti (numatyta – tu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dienos",
+      "description": "Pasiimk savo dienos dovaną"
+    },
+    "shop": {
+      "name": "parduotuvė",
+      "description": "Pažiūrėk, ką gali nusipirkti šiame serveryje"
+    },
+    "economy": {
+      "name": "ekonomika",
+      "description": "Keisti nario pinigus"
+    },
+    "economy add": {
+      "name": "pridėti",
+      "description": "Suteikia nariui pinigų",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek suteikti"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "atimti",
+      "description": "Atima iš nario pinigų",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek atimti"
+        }
+      }
+    },
+    "economy set": {
+      "name": "nustatyti",
+      "description": "Nustato tikslų nario balansą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Nauja reikšmė"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Lygiai"
+    },
+    "money": {
+      "name": "Pinigai"
     }
   }
 }

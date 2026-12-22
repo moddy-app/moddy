@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "sıralama",
-      "description": "Sunucunun en aktif üyelerini gösterir"
+      "description": "Sunucunun en aktif veya en zengin üyelerini gösterir",
+      "parameters": {
+        "ranking": {
+          "name": "tür",
+          "description": "Seviyeler veya para"
+        }
+      }
     },
     "levels": {
       "name": "seviyeler",
@@ -738,6 +744,70 @@
           "description": "XP puanı (varsayılan) veya tam seviye"
         }
       }
+    },
+    "balance": {
+      "name": "bakiye",
+      "description": "Senin veya başka bir üyenin parasını gösterir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak üye (varsayılan olarak sen)"
+        }
+      }
+    },
+    "daily": {
+      "name": "günlük",
+      "description": "Günlük hediyeni al"
+    },
+    "shop": {
+      "name": "mağaza",
+      "description": "Bu sunucuda neler alabileceğini gör"
+    },
+    "economy": {
+      "name": "ekonomi",
+      "description": "Bir üyenin parasını değiştir"
+    },
+    "economy add": {
+      "name": "ekle",
+      "description": "Bir üyeye para verir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Ne kadar verileceği"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "çıkar",
+      "description": "Bir üyeden para alır",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Ne kadar alınacağı"
+        }
+      }
+    },
+    "economy set": {
+      "name": "ayarla",
+      "description": "Bir üyenin tam bakiyesini ayarlar",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Değiştirilecek üye"
+        },
+        "amount": {
+          "name": "miktar",
+          "description": "Yeni değer"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Seviye"
+    },
+    "money": {
+      "name": "Para"
     }
   }
 }

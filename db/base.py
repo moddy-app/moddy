@@ -52,6 +52,7 @@ from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
 from db.repositories.levels import LevelsRepository
 from db.repositories.activity import ActivityRepository
+from db.repositories.economy import EconomyRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -210,6 +211,7 @@ class ModdyDatabase(
         # XP per member, and what the activity rewards must remember.
         self.levels = LevelsRepository(self)
         self.activity = ActivityRepository(self)
+        self.economy = EconomyRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -945,6 +947,83 @@ class ModdyDatabase(
                     joined_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
                     left_at    TIMESTAMPTZ,
                     PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+
+            # economy_* — balances (scope 0 = Oddies, shared by every server;
+            # otherwise the server's own currency) and purchases, see
+            # docs/features/ECONOMY.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_wallets (
+                    scope_id     BIGINT      NOT NULL,
+                    member_id    BIGINT      NOT NULL,
+                    balance      BIGINT      NOT NULL DEFAULT 0 CHECK (balance >= 0),
+                    earned_day   DATE,
+                    earned_today BIGINT      NOT NULL DEFAULT 0,
+                    daily_day    DATE,
+                    daily_streak INTEGER     NOT NULL DEFAULT 0,
+                    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (scope_id, member_id)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_members (
+                    guild_id  BIGINT  NOT NULL,
+                    member_id BIGINT  NOT NULL,
+                    present   BOOLEAN NOT NULL DEFAULT TRUE,
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+            # status: pending (paid, still owed), done, refunded, expired (role
+            # taken back). expires_at: end of a temporary role.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_purchases (
+                    id               BIGSERIAL   PRIMARY KEY,
+                    guild_id         BIGINT      NOT NULL,
+                    scope_id         BIGINT      NOT NULL,
+                    member_id        BIGINT      NOT NULL,
+                    item_id          TEXT        NOT NULL,
+                    item_name        TEXT        NOT NULL,
+                    kind             TEXT        NOT NULL,
+                    price            BIGINT      NOT NULL,
+                    note             TEXT,
+                    role_id          BIGINT,
+                    status           TEXT        NOT NULL,
+                    expires_at       TIMESTAMPTZ,
+                    order_channel_id BIGINT,
+                    order_message_id BIGINT,
+                    handled_by       BIGINT,
+                    handled_at       TIMESTAMPTZ,
+                    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            for statement in (
+                    "idx_economy_purchases_item ON economy_purchases (guild_id, item_id)",
+                    "idx_economy_purchases_member ON economy_purchases (guild_id, member_id)",
+                    "idx_economy_purchases_expiry ON economy_purchases (expires_at) "
+                    "WHERE status = 'done' AND expires_at IS NOT NULL",
+                    "idx_economy_purchases_owed ON economy_purchases (created_at) "
+                    "WHERE status = 'pending' AND order_message_id IS NULL"):
+                await conn.execute(f"CREATE INDEX IF NOT EXISTS {statement}")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_secrets (
+                    id          BIGSERIAL PRIMARY KEY,
+                    guild_id    BIGINT    NOT NULL,
+                    item_id     TEXT      NOT NULL,
+                    content     TEXT      NOT NULL,
+                    shared      BOOLEAN   NOT NULL DEFAULT FALSE,
+                    purchase_id BIGINT
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_economy_secrets_item "
+                "ON economy_secrets (guild_id, item_id, id) WHERE purchase_id IS NULL")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_item_images (
+                    guild_id BIGINT NOT NULL,
+                    item_id  TEXT   NOT NULL,
+                    image    BYTEA  NOT NULL,
+                    PRIMARY KEY (guild_id, item_id)
                 )
             """)
 

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "bảng-xếp-hạng",
-      "description": "Hiển thị những thành viên tích cực nhất máy chủ"
+      "description": "Hiển thị những thành viên tích cực hoặc giàu nhất máy chủ",
+      "parameters": {
+        "ranking": {
+          "name": "loại",
+          "description": "Cấp độ hoặc tiền"
+        }
+      }
     },
     "levels": {
       "name": "quản-lý-cấp-độ",
@@ -738,6 +744,70 @@
           "description": "Điểm XP (mặc định) hoặc cấp độ"
         }
       }
+    },
+    "balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy": {
+      "name": "kinh-tế",
+      "description": "Thay đổi tiền của một thành viên"
+    },
+    "economy add": {
+      "name": "thêm",
+      "description": "Tặng tiền cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "trừ",
+      "description": "Lấy tiền của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        }
+      }
+    },
+    "economy set": {
+      "name": "đặt",
+      "description": "Đặt số dư chính xác của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Cấp độ"
+    },
+    "money": {
+      "name": "Tiền"
     }
   }
 }

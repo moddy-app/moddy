@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "ranking",
-      "description": "Pokazuje najaktywniejsze osoby na serwerze"
+      "description": "Pokazuje najaktywniejsze lub najbogatsze osoby na serwerze",
+      "parameters": {
+        "ranking": {
+          "name": "rodzaj",
+          "description": "Poziomy lub pieniądze"
+        }
+      }
     },
     "levels": {
       "name": "poziomy",
@@ -738,6 +744,70 @@
           "description": "Punkty XP (domyślnie) lub całe poziomy"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Pokazuje twoje pieniądze lub pieniądze innej osoby",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do sprawdzenia (domyślnie ty)"
+        }
+      }
+    },
+    "daily": {
+      "name": "codzienny",
+      "description": "Odbierz swój codzienny prezent"
+    },
+    "shop": {
+      "name": "sklep",
+      "description": "Zobacz, co możesz kupić na tym serwerze"
+    },
+    "economy": {
+      "name": "ekonomia",
+      "description": "Zmiana pieniędzy członka"
+    },
+    "economy add": {
+      "name": "dodaj",
+      "description": "Daje członkowi pieniądze",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile dodać"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "odejmij",
+      "description": "Odbiera członkowi pieniądze",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile odjąć"
+        }
+      }
+    },
+    "economy set": {
+      "name": "ustaw",
+      "description": "Ustawia dokładne saldo członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Nowa wartość"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Poziomy"
+    },
+    "money": {
+      "name": "Pieniądze"
     }
   }
 }

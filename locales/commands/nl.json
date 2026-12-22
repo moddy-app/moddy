@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "ranglijst",
-      "description": "Toont de actiefste leden van de server"
+      "description": "Toont de actiefste of rijkste leden van de server",
+      "parameters": {
+        "ranking": {
+          "name": "soort",
+          "description": "Levels of geld"
+        }
+      }
     },
     "levels": {
       "name": "levels",
@@ -738,6 +744,70 @@
           "description": "XP-punten (standaard) of hele levels"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy": {
+      "name": "economie",
+      "description": "Het geld van een lid wijzigen"
+    },
+    "economy add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid geld",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "verwijderen",
+      "description": "Neemt geld van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        }
+      }
+    },
+    "economy set": {
+      "name": "instellen",
+      "description": "Stelt het exacte saldo van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Levels"
+    },
+    "money": {
+      "name": "Geld"
     }
   }
 }

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "rangliste",
-      "description": "Zeigt die aktivsten Mitglieder des Servers"
+      "description": "Zeigt die aktivsten oder reichsten Mitglieder des Servers",
+      "parameters": {
+        "ranking": {
+          "name": "art",
+          "description": "Level oder Geld"
+        }
+      }
     },
     "levels": {
       "name": "levels",
@@ -738,6 +744,70 @@
           "description": "XP-Punkte (Standard) oder ganze Level"
         }
       }
+    },
+    "balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy": {
+      "name": "wirtschaft",
+      "description": "Geld eines Mitglieds ändern"
+    },
+    "economy add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied Geld",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied Geld ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        }
+      }
+    },
+    "economy set": {
+      "name": "festlegen",
+      "description": "Legt das genaue Guthaben eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Level"
+    },
+    "money": {
+      "name": "Geld"
     }
   }
 }

@@ -869,16 +869,99 @@
         "total": "XP totale",
         "percent": "{value} %"
       },
-      "board": {
-        "title": "Classement",
-        "empty": "Personne n'a encore gagné d'XP ici. Le premier message compte !",
-        "line": "**{rank}.** {member} · niveau {level} · {xp} XP",
-        "own_rank": "Ta place : {rank}"
-      },
       "edit": {
         "title": "XP modifiée",
         "body": "{member} : niveau {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
       }
+    },
+    "leaderboard": {
+      "levels": {
+        "title": "Classement",
+        "empty": "Personne n'a encore gagné d'XP ici. Le premier message compte !",
+        "line": "**{rank}.** {member} · niveau {level} · {xp} XP",
+        "button": "Voir les niveaux"
+      },
+      "own_rank": "Ta place : {rank}",
+      "none": "Il n'y a pas de classement sur ce serveur.",
+      "economy": {
+        "title": "Les plus riches",
+        "button": "Voir les plus riches",
+        "empty": "Personne n'a encore d'argent ici.",
+        "line": "**{rank}.** {member} · {amount}"
+      }
+    },
+    "economy": {
+      "card": {
+        "rank": "Rang",
+        "gift": "Ton cadeau quotidien t'attend",
+        "streak": "Cadeau quotidien : {days} j d'affilée"
+      },
+      "buttons": {
+        "daily": "Prendre mon cadeau",
+        "shop": "Boutique",
+        "purchases": "Mes achats"
+      },
+      "daily": {
+        "title": "{amount} de plus",
+        "balance": "Tu as maintenant {amount}.",
+        "streak": "Jours d'affilée : {days}. Reviens demain pour en avoir plus.",
+        "next": "Prochain cadeau {when}"
+      },
+      "shop": {
+        "title": "Boutique",
+        "pick": "Voir un article…",
+        "empty": "Il n'y a rien à acheter ici pour l'instant.",
+        "left": "encore {count}",
+        "sold_out": "épuisé"
+      },
+      "item": {
+        "role": "Tu reçois le rôle {role} tout de suite.",
+        "custom": "L'équipe du serveur te le livre.",
+        "secret": "Un contenu caché, envoyé rien qu'à toi.",
+        "days": "Pendant {days} jour(s).",
+        "required": "Réservé aux membres avec {role}.",
+        "per_member": "Maximum par membre : {count}.",
+        "price": "**Prix :** {price}\n**Ton solde :** {balance}",
+        "buy": "Acheter",
+        "question_hint": "L'équipe lira ta réponse. L'achat se fait en envoyant.",
+        "left": "Encore {count} à vendre."
+      },
+      "bought": {
+        "role": "Le rôle {role} est à toi.",
+        "until": "Tu le gardes jusqu'au {when}.",
+        "custom": "Ta commande est chez l'équipe du serveur. Moddy te prévient en privé quand elle est livrée.",
+        "secret": "Toi seul vois ce message.",
+        "dm": "Tu l'as aussi en message privé.",
+        "no_dm": "Tes messages privés sont fermés : tu le retrouveras dans « Mes achats », depuis la commande de solde.",
+        "balance": "Il te reste {amount}."
+      },
+      "purchases": {
+        "title": "Mes achats",
+        "empty": "Tu n'as encore rien acheté ici.",
+        "pending": "en attente de livraison",
+        "done": "reçu",
+        "refunded": "remboursé",
+        "expired": "terminé",
+        "until": "se termine {when}"
+      },
+      "order": {
+        "title": "Commande n° {id}",
+        "body": "**{item}** pour {member}\nPayé {price}",
+        "deliver": "Livré",
+        "refund": "Rembourser",
+        "done": "Livré par {staff}",
+        "refunded": "Remboursé par {staff}"
+      },
+      "dm": {
+        "secret": "Voici ton achat **{item}** sur **{server}** :\n||{content}||",
+        "delivered": "L'équipe de **{server}** a livré ta commande **{item}**.",
+        "refunded": "L'équipe de **{server}** a annulé ta commande **{item}**. Ton argent t'a été rendu."
+      },
+      "edit": {
+        "title": "Solde modifié",
+        "body": "{member} : {before} → {after}"
+      },
+      "refused": "Pas possible pour l'instant"
     }
   },
   "errors": {
@@ -4241,8 +4324,7 @@
           "title": "Ce qui rapporte de l'XP",
           "placeholder": "Modifier un gain…",
           "off": "désactivé",
-          "between": "{min} à {max} XP",
-          "fixed": "{amount} XP",
+          "between": "{min} à {max}",
           "detail": {
             "message": "par message, puis {cooldown} s d'attente",
             "voice": "par minute",
@@ -4390,6 +4472,166 @@
           "image_hint": "Recadrée en {width} x {height}. PNG, JPEG ou WebP, 8 Mo au plus.",
           "image_too_big": "Cette image est trop lourde ou trop grande (`{max}` Mo au plus).",
           "image_unreadable": "Moddy n'arrive pas à lire cette image. Essaie en PNG ou en JPEG."
+        }
+      }
+    },
+    "economy": {
+      "name": "Économie",
+      "description": "Une monnaie, un cadeau quotidien et une boutique pour les membres",
+      "default_currency": "crédits",
+      "fields": {
+        "price": "Prix",
+        "days": "Durée du rôle en jours",
+        "stock": "Nombre d'exemplaires",
+        "per_member": "Achats par membre",
+        "daily_amount": "Montant du cadeau quotidien",
+        "level_up_amount": "Montant par niveau gagné"
+      },
+      "errors": {
+        "invalid": "La configuration est invalide.",
+        "guild_not_found": "Moddy ne trouve pas ce serveur.",
+        "range": "**{field}** doit être un nombre entre `{min}` et `{max}`.",
+        "source_range": "{source} : **{field}** doit être un nombre entre `{min}` et `{max}`.",
+        "too_many_items": "La boutique est pleine : `{max}` articles au maximum.",
+        "item": "Chaque article a besoin d'un nom et d'un prix, et un article « rôle » a besoin de son rôle.",
+        "orders_channel": "Choisis le salon des commandes : il est absent ou supprimé.",
+        "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour vendre des rôles.",
+        "manage_guild": "Moddy a besoin de la permission **Gérer le serveur** pour savoir qui a invité qui."
+      },
+      "config": {
+        "title": "Économie",
+        "description": "Les membres gagnent de l'argent en participant et le dépensent dans la boutique du serveur.",
+        "enable": "Activer",
+        "edit": "Modifier",
+        "on": "Activé",
+        "off": "Désactivé",
+        "currency": {
+          "title": "Monnaie",
+          "description": "Choisis l'argent que tes membres gagnent et dépensent ici.",
+          "kind": {
+            "oddies": {
+              "label": "Oddies, la monnaie de Moddy",
+              "short": "le même solde sur tous les serveurs",
+              "hint": "Un seul solde par membre, partout. Moddy fixe les gains."
+            },
+            "server": {
+              "label": "La monnaie de ton serveur",
+              "short": "la monnaie de ce serveur",
+              "hint": "À toi le nom, le symbole et les gains. Elle reste sur ce serveur."
+            }
+          },
+          "custom": "Nom et symbole",
+          "example": "Affichée ainsi : {amount}",
+          "name": "Nom de la monnaie",
+          "name_hint": "Au pluriel : pièces, étoiles, croissants…",
+          "emoji": "Emoji (facultatif)",
+          "emoji_hint": "Un emoji du serveur (:nom:) ou un emoji classique. Il remplace le nom après les montants.",
+          "emoji_unknown": "Moddy ne reconnaît pas cet emoji. Écris le nom d'un emoji de ce serveur, comme `:piece:`, ou colle un emoji classique.",
+          "switch": "En changeant de monnaie, les prix gardent leur nombre et chaque membre passe à son solde dans l'autre. Rien n'est perdu si tu reviens."
+        },
+        "shop": {
+          "title": "Boutique",
+          "description": "Ce que les membres peuvent acheter avec leur argent.",
+          "summary": "{count} article(s)",
+          "none": "Rien à vendre pour l'instant",
+          "empty": "La boutique est vide. Ajoute un premier article juste en dessous.",
+          "add": "Ajouter un article…",
+          "change": "Modifier un article…",
+          "orders": "Salon des commandes",
+          "orders_hint": "Ton équipe y reçoit les achats à livrer. Choisis un salon réservé au staff.",
+          "kind": {
+            "role": {
+              "label": "Un rôle",
+              "short": "rôle",
+              "hint": "Moddy le donne tout de suite, pour toujours ou quelques jours"
+            },
+            "custom": {
+              "label": "Un article livré par ton équipe",
+              "short": "livré par l'équipe",
+              "hint": "Un dessin, un emoji, un privilège… tout ce que tu veux"
+            },
+            "secret": {
+              "label": "Un contenu caché",
+              "short": "contenu caché",
+              "hint": "Un code, un lien ou un texte, envoyé à l'acheteur en privé"
+            }
+          }
+        },
+        "item": {
+          "role": "Rôle à vendre",
+          "name": "Nom de l'article",
+          "name_role_hint": "Laisse vide pour reprendre le nom du rôle.",
+          "price_hint": "Un nombre entier, dans la monnaie du serveur",
+          "description": "Description (facultatif)",
+          "description_hint": "Une phrase affichée sous le nom",
+          "days_hint": "0 pour le garder pour toujours. Sinon, Moddy le retire à la fin.",
+          "question": "Question à l'acheteur (facultatif)",
+          "question_hint": "Par exemple : quelle couleur veux-tu ?",
+          "content": "Contenu caché",
+          "content_hint": "Envoyé à chaque acheteur. Tu pourras mettre un code différent par acheteur ensuite.",
+          "content_replace": "Remplace ce qui reste à vendre. Ce qui est déjà acheté ne change pas.",
+          "content_length": "Chaque contenu doit faire entre 1 et `{max}` caractères.",
+          "mode": {
+            "title": "Qui reçoit quoi",
+            "shared": {
+              "label": "Le même texte pour tous",
+              "hint": "Un lien, une recette, une histoire"
+            },
+            "codes": {
+              "label": "Un code différent par acheteur",
+              "hint": "Une ligne = un code. L'article est épuisé après le dernier."
+            }
+          },
+          "codes": "{count} code(s) à vendre",
+          "no_codes": "Plus rien à envoyer : l'article s'affiche comme épuisé",
+          "days_value": "{days} jour(s)",
+          "forever": "pour toujours",
+          "question_value": "Question : {question}",
+          "sold": "{count} vendu(s)",
+          "limits": "Limites",
+          "no_limits": "Aucune : tout le monde peut l'acheter, autant de fois que voulu",
+          "stock_value": "{count} en vente au total",
+          "per_member_value": "{count} par membre",
+          "required_value": "réservé à {role}",
+          "stock_hint": "En tout, ceux déjà vendus compris. 0 : sans limite.",
+          "per_member_hint": "Combien de fois un même membre peut l'acheter. 0 : sans limite.",
+          "required_role": "Rôle nécessaire (facultatif)",
+          "required_role_hint": "Seuls les membres qui l'ont peuvent acheter cet article.",
+          "image": "Image de l'article",
+          "image_add": "Ajouter une image",
+          "image_change": "Changer l'image",
+          "image_remove": "Retirer l'image",
+          "delete": "Supprimer l'article",
+          "delete_ask": "Supprimer cet article, son image et son contenu caché ? Les membres gardent ce qu'ils ont déjà acheté.",
+          "keep": "Garder l'article"
+        },
+        "gains": {
+          "title": "Gains",
+          "description": "Ce qui rapporte de l'argent aux membres.",
+          "fixed": "Fixés par Moddy, les mêmes partout",
+          "summary": "Activité et cadeau quotidien de {daily}",
+          "activity": "Activité",
+          "oddies": "Un membre gagne au plus {limit} par jour de cette façon, tous serveurs confondus.\nLe cadeau quotidien vaut {daily}, et jusqu'à {top} en revenant chaque jour.\n-# Moddy fixe ces montants pour qu'un Oddie vaille la même chose partout. Pour choisir les tiens, prends la monnaie de ton serveur.",
+          "daily": "Cadeau quotidien",
+          "daily_value": "{amount} par jour, à venir chercher",
+          "streak": "Récompenser les jours d'affilée",
+          "streak_hint": "Le cadeau grandit de 10 % par jour d'affilée, jusqu'à {top}.",
+          "level_up": "Passage de niveau",
+          "level_up_value": "{amount} par niveau gagné, avec le module Niveaux"
+        },
+        "card": {
+          "title": "Carte de solde",
+          "description": "L'image affichée par la commande de solde, aux couleurs de ton serveur. Voici la tienne, avec un solde d'exemple.",
+          "shared": "La même image que la carte de niveau.",
+          "color_auto": "Automatique : or"
+        },
+        "limits": {
+          "title": "Exclusions",
+          "description": "Où et pour qui l'activité ne rapporte rien. Le cadeau quotidien et la boutique restent ouverts à tous.",
+          "summary": "{count} exclusion(s)",
+          "none": "Aucune",
+          "channels": "Salons sans gains",
+          "roles": "Rôles sans gains"
         }
       }
     }
@@ -5519,7 +5761,8 @@
       "subscription": "Abonnement Moddy",
       "stripe": "Stripe",
       "minibots": "Moddy",
-      "levels": "Niveaux"
+      "levels": "Niveaux",
+      "economy": "Économie"
     },
     "attribution": {
       "unknown_guild": "Serveur inconnu",
@@ -7267,7 +7510,21 @@
       "undo_in_progress": "Quelqu'un est déjà en train d'annuler cette action.",
       "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement.",
       "levels_bot": "Les bots n'ont pas de niveau.",
-      "levels_ceiling": "Le niveau {max} est le plus haut possible."
+      "levels_ceiling": "Le niveau {max} est le plus haut possible.",
+      "economy_no_daily": "Il n'y a pas de cadeau quotidien sur ce serveur.",
+      "economy_daily_taken": "Tu as déjà pris ton cadeau aujourd'hui.",
+      "economy_unknown_item": "Cet article n'est plus en vente.",
+      "economy_price_changed": "Le prix de cet article vient de changer. Rouvre la boutique pour voir le nouveau.",
+      "economy_required_role": "Cet article est réservé à un rôle que tu n'as pas.",
+      "economy_owned": "Tu as déjà ce rôle.",
+      "economy_undeliverable": "Moddy ne peut pas livrer cet article pour l'instant : préviens l'équipe du serveur. Rien n'a été payé.",
+      "economy_sold_out": "Cet article est épuisé.",
+      "economy_limit": "Tu as déjà acheté cet article autant de fois que possible ({max}).",
+      "economy_funds": "Il te manque {missing} pour l'acheter.",
+      "economy_unknown_order": "Cette commande n'existe pas sur ce serveur.",
+      "economy_order_closed": "Cette commande est déjà traitée.",
+      "economy_oddies_fixed": "Personne ne peut donner ou retirer des Oddies : ils valent la même chose sur tous les serveurs. Pour gérer les soldes, passe à la monnaie de ton serveur dans `/config`.",
+      "economy_bot": "Les bots n'ont pas de solde."
     },
     "slash": {
       "done": "C'est fait",
@@ -7458,6 +7715,45 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Niveaux. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "economy": {
+      "show": {
+        "description": "Lire le solde et le rang d'un membre (le demandeur par défaut) dans le module Économie."
+      },
+      "leaderboard": {
+        "description": "Lire le classement des membres les plus riches, page par page."
+      },
+      "daily": {
+        "description": "Prendre son cadeau quotidien."
+      },
+      "shop": {
+        "description": "Lire les articles en vente dans la boutique du serveur, leur prix et ce qu'il en reste."
+      },
+      "buy": {
+        "description": "Acheter un article de la boutique pour soi-même."
+      },
+      "purchases": {
+        "description": "Lire ses propres achats sur ce serveur."
+      },
+      "handle_order": {
+        "description": "Clore une commande de la boutique : livrée, ou annulée et remboursée. Pour les membres qui gèrent les messages.",
+        "done": "La commande est livrée, l'acheteur est prévenu.",
+        "refunded": "La commande est annulée, l'acheteur a récupéré son argent.",
+        "human": "La commande est livrée, l'acheteur est prévenu."
+      },
+      "edit_balance": {
+        "description": "Ajouter, retirer ou fixer l'argent d'un membre, dans la monnaie propre au serveur seulement. Pour les membres qui gèrent le serveur.",
+        "human": "{before} → {after}"
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Économie (monnaie, gains, boutique) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Économie (monnaie, gains, boutique), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Économie. Pour les membres qui gèrent le serveur."
       }
     }
   },

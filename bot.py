@@ -1577,10 +1577,11 @@ class ModdyBot(ModdyFrameworkBot):
         for command in self._guild_only_commands:
             self.tree.add_command(command, guild=guild)
 
-        # Commands owned by an enabled module (e.g. /ticket).
+        # Commands owned by an enabled module (e.g. /ticket). Two modules may
+        # share one (/leaderboard): it is added once.
         for module_id in sorted(module_ids or ()):
             for command in self.module_slash_commands.get(module_id, []):
-                self.tree.add_command(command, guild=guild)
+                self.tree.add_command(command, guild=guild, override=True)
 
         # Staff command groups only on OFFICIAL servers.
         if guild.id in official_ids:

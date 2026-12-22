@@ -22,7 +22,7 @@ from discord import ui
 from pydantic import BaseModel, Field
 
 from activity import sources as src
-from activity.service import ActivityEvent, LevelUp
+from activity.service import ActivityEvent, LevelUp, is_excluded
 from config import COLORS
 from levels.curve import LEVEL_CEILING, level_for, progress, total_xp, xp_cap
 from levels.reactions import name_for
@@ -477,17 +477,6 @@ class LevelsModule(ModuleBase):
             return True
         return self.config["decay_enabled"] and src.SOURCES[source].proves_presence
 
-    def is_excluded(self, member: Any, channel: Any) -> bool:
-        excluded = self.config["excluded_channel_ids"]
-        if channel is not None and excluded:
-            parent = getattr(channel, "parent", None)  # a thread follows its channel
-            ids = {channel.id, getattr(channel, "category_id", None),
-                   getattr(channel, "parent_id", None), getattr(parent, "category_id", None)}
-            if ids & set(excluded):
-                return True
-        roles = self.config["excluded_role_ids"]
-        return bool(roles) and any(role.id in roles for role in member.roles)
-
     def multiplier_for(self, member: Any) -> float:
         """The best multiplier of the member's roles (they never add up)."""
         owned = {role.id for role in member.roles}
@@ -502,7 +491,7 @@ class LevelsModule(ModuleBase):
         present = src.SOURCES[event.source].proves_presence
         gained = 0
         if (src.is_on(event.source, settings)
-                and not self.is_excluded(event.member, event.channel)
+                and not is_excluded(self.config, event.member, event.channel)
                 and await activity.accept(MODULE_ID, event, settings)):
             gained = round(src.roll(event.source, settings, event.units)
                            * self.multiplier_for(event.member))

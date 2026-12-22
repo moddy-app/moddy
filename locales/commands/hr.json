@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "ljestvica",
-      "description": "Prikazuje najaktivnije članove poslužitelja"
+      "description": "Prikazuje najaktivnije ili najbogatije članove poslužitelja",
+      "parameters": {
+        "ranking": {
+          "name": "vrsta",
+          "description": "Razine ili novac"
+        }
+      }
     },
     "levels": {
       "name": "razine",
@@ -738,6 +744,70 @@
           "description": "XP bodovi (zadano) ili cijele razine"
         }
       }
+    },
+    "balance": {
+      "name": "stanje",
+      "description": "Prikazuje tvoj novac ili novac drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dnevno",
+      "description": "Uzmi svoj dnevni dar"
+    },
+    "shop": {
+      "name": "trgovina",
+      "description": "Pogledaj što možeš kupiti na ovom poslužitelju"
+    },
+    "economy": {
+      "name": "ekonomija",
+      "description": "Promjena novca člana"
+    },
+    "economy add": {
+      "name": "dodaj",
+      "description": "Daje članu novac",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko dati"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "oduzmi",
+      "description": "Oduzima članu novac",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko oduzeti"
+        }
+      }
+    },
+    "economy set": {
+      "name": "postavi",
+      "description": "Postavlja točno stanje člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Nova vrijednost"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Razine"
+    },
+    "money": {
+      "name": "Novac"
     }
   }
 }

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "leaderboard",
-      "description": "Show the most active members of the server"
+      "description": "Show the most active or the richest members of the server",
+      "parameters": {
+        "ranking": {
+          "name": "ranking",
+          "description": "Levels or money"
+        }
+      }
     },
     "levels": {
       "name": "levels",
@@ -738,6 +744,70 @@
           "description": "XP points (default) or whole levels"
         }
       }
+    },
+    "balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy": {
+      "name": "economy",
+      "description": "Change a member's money"
+    },
+    "economy add": {
+      "name": "add",
+      "description": "Give money to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "remove",
+      "description": "Take money from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        }
+      }
+    },
+    "economy set": {
+      "name": "set",
+      "description": "Set the exact balance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Levels"
+    },
+    "money": {
+      "name": "Money"
     }
   }
 }

@@ -1,6 +1,6 @@
 """Every way to earn something, declared once (pure: no Discord, no database).
 
-A module that rewards activity (Levels today, Economy next) reads this
+A module that rewards activity (Levels, Economy) reads this
 registry: its config, its validation and its ``/config`` screen all follow.
 **Adding a source** is one :class:`Source` here, its texts under
 ``activity.sources.<key>`` in the 5 locales, and one ``bot.activity_rewards.emit(...)``

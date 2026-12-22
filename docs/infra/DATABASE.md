@@ -748,6 +748,14 @@ attente. **Repositories:** `db/repositories/levels.py`, `db/repositories/activit
 
 See → [LEVELS.md](../features/LEVELS.md), [ACTIVITY.md](../features/ACTIVITY.md).
 
+### 18 ter. Tables `economy_*`
+
+`economy_wallets` (soldes, `scope_id` 0 = Oddies partagés, sinon l'id du serveur),
+`economy_members`, `economy_purchases`, `economy_secrets` (contenus cachés des
+articles), `economy_item_images`. **Repository:** `db/repositories/economy.py`.
+
+See → [ECONOMY.md](../features/ECONOMY.md).
+
 ### 19. Table `bump_reminders`
 
 L'état vivant du module Bump Reminder : ce qui est en attente **maintenant**. La

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "класация",
-      "description": "Показва най-активните членове на сървъра"
+      "description": "Показва най-активните или най-богатите членове на сървъра",
+      "parameters": {
+        "ranking": {
+          "name": "вид",
+          "description": "Нива или пари"
+        }
+      }
     },
     "levels": {
       "name": "нива",
@@ -738,6 +744,70 @@
           "description": "XP точки (по подразбиране) или цели нива"
         }
       }
+    },
+    "balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy": {
+      "name": "икономика",
+      "description": "Промяна на парите на член"
+    },
+    "economy add": {
+      "name": "добави",
+      "description": "Дава пари на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "отнеми",
+      "description": "Взема пари от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        }
+      }
+    },
+    "economy set": {
+      "name": "задай",
+      "description": "Задава точния баланс на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Нива"
+    },
+    "money": {
+      "name": "Пари"
     }
   }
 }

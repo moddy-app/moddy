@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "อันดับ",
-      "description": "แสดงสมาชิกที่แอคทีฟที่สุดในเซิร์ฟเวอร์"
+      "description": "แสดงสมาชิกที่แอคทีฟหรือรวยที่สุดในเซิร์ฟเวอร์",
+      "parameters": {
+        "ranking": {
+          "name": "ประเภท",
+          "description": "เลเวลหรือเงิน"
+        }
+      }
     },
     "levels": {
       "name": "จัดการเลเวล",
@@ -738,6 +744,70 @@
           "description": "แต้ม XP (ค่าเริ่มต้น) หรือเลเวลเต็ม"
         }
       }
+    },
+    "balance": {
+      "name": "ยอดเงิน",
+      "description": "แสดงเงินของคุณหรือสมาชิกคนอื่น",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการดู (ค่าเริ่มต้นคือคุณ)"
+        }
+      }
+    },
+    "daily": {
+      "name": "รายวัน",
+      "description": "รับของขวัญรายวันของคุณ"
+    },
+    "shop": {
+      "name": "ร้านค้า",
+      "description": "ดูสิ่งที่คุณซื้อได้ในเซิร์ฟเวอร์นี้"
+    },
+    "economy": {
+      "name": "เศรษฐกิจ",
+      "description": "เปลี่ยนเงินของสมาชิก"
+    },
+    "economy add": {
+      "name": "เพิ่ม",
+      "description": "ให้เงินแก่สมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะให้"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "ลด",
+      "description": "หักเงินจากสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะหัก"
+        }
+      }
+    },
+    "economy set": {
+      "name": "กำหนด",
+      "description": "กำหนดยอดเงินที่แน่นอนของสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "ค่าใหม่"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "เลเวล"
+    },
+    "money": {
+      "name": "เงิน"
     }
   }
 }

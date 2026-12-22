@@ -111,7 +111,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from cogs.announcement_verification import AnnouncementVerificationView
     from utils.minibot_transfer import MinibotTransferPersistence
     from modules.configs.levels_config import LevelsConfigView
-    from utils.levels_views import LeaderboardView
+    from modules.configs.economy_config import EconomyConfigView
+    from utils.economy_views import OrderView, ShopView
+    from utils.leaderboard_views import LeaderboardView
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -164,9 +166,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         BumpReminderConfigView,
         ManageBumpReminderView,
         BumpReminderPersistence,
-        # Group 10c — /config levels screens (guild permission auth) and the
-        # pages of /leaderboard: dynamic items on both.
+        # Group 10c — /config levels and economy screens (guild permission
+        # auth), the shop, the balance card and the order cards (checked by
+        # their actions), the pages of /leaderboard: dynamic items on all.
         LevelsConfigView,
+        EconomyConfigView,
+        ShopView,
+        OrderView,
         LeaderboardView,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —

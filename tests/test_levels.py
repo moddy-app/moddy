@@ -580,15 +580,17 @@ def test_every_screen_fits_and_has_no_missing_text(screen, locale, stored):
 @pytest.mark.parametrize("locale", LOCALES)
 def test_every_modal_fits(locale):
     config = normalize_config(FULL)
-    modals = [cls(locale, config) for cls in panel._MODALS.values()]
-    modals += [panel.SourceModal(locale, key, config["sources"][key]) for key in src.SOURCES]
+    modals = [panel.open_modal(action, locale, config)
+              for action in (*panel._MODALS, *panel._CARD_MODALS)]
+    modals += [panel.SourceModal(locale, key, config["sources"][key], None, "home")
+               for key in src.SOURCES]
     for modal in modals:
         data = modal.to_dict()
         assert len(data["components"]) <= 5 and "[" not in data["title"]
 
 
 def test_every_control_of_the_panel_answers_after_a_restart():
-    from utils.levels_views import LeaderboardView
+    from utils.leaderboard_views import LeaderboardView
     registered = []
     bot = NS(add_dynamic_items=lambda *items: registered.extend(items))
     panel.LevelsConfigView.register_persistent(bot)
@@ -598,7 +600,8 @@ def test_every_control_of_the_panel_answers_after_a_restart():
     views = [panel.LevelsConfigView(FULL, "fr", s) for s in ("home", *panel.SCREENS)]
     views += [panel.LevelsConfigView(None, "fr"), LeaderboardView(board, 5, "Test", "fr")]
     ids = {i.custom_id for v in views for i in v.walk_children()
-           if getattr(i, "custom_id", None) and "moddy:levels:" in i.custom_id
+           if getattr(i, "custom_id", None)
+           and re.match("moddy:(levels|board):", i.custom_id)
            and not i.custom_id.endswith(":indicator")}
     assert len(ids) > 25
     for cid in ids:
@@ -607,7 +610,7 @@ def test_every_control_of_the_panel_answers_after_a_restart():
 
 
 def test_the_leaderboard_turns_with_arrows_around_the_page_number():
-    from utils.levels_views import LeaderboardView
+    from utils.leaderboard_views import LeaderboardView
     row = {"rank": 1, "member_id": 5, "level": 1, "xp": 100}
 
     def buttons(page, pages):

@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "लीडरबोर्ड",
-      "description": "सर्वर के सबसे सक्रिय सदस्य दिखाता है"
+      "description": "सर्वर के सबसे सक्रिय या सबसे अमीर सदस्य दिखाता है",
+      "parameters": {
+        "ranking": {
+          "name": "प्रकार",
+          "description": "स्तर या पैसा"
+        }
+      }
     },
     "levels": {
       "name": "स्तर-प्रबंधन",
@@ -738,6 +744,70 @@
           "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
         }
       }
+    },
+    "balance": {
+      "name": "शेष",
+      "description": "आपका या किसी अन्य सदस्य का पैसा दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "daily": {
+      "name": "दैनिक",
+      "description": "अपना दैनिक उपहार लें"
+    },
+    "shop": {
+      "name": "दुकान",
+      "description": "देखें कि आप इस सर्वर में क्या खरीद सकते हैं"
+    },
+    "economy": {
+      "name": "अर्थव्यवस्था",
+      "description": "किसी सदस्य का पैसा बदलें"
+    },
+    "economy add": {
+      "name": "जोड़ें",
+      "description": "किसी सदस्य को पैसा देता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना देना है"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "घटाएं",
+      "description": "किसी सदस्य से पैसा लेता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना लेना है"
+        }
+      }
+    },
+    "economy set": {
+      "name": "सेट",
+      "description": "किसी सदस्य का सटीक शेष तय करता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "नया मान"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "स्तर"
+    },
+    "money": {
+      "name": "पैसा"
     }
   }
 }

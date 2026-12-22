@@ -1,8 +1,7 @@
 # Activity events
 
 What members do, delivered to the modules that reward it. Used by
-[Levels](LEVELS.md); the Economy module will plug into the same events. No
-module calls another one.
+[Levels](LEVELS.md) and [Economy](ECONOMY.md). No module calls another one.
 
 ```
 cogs/activity.py, bump listener, starboard  ->  bot.activity_rewards (activity/service.py)
@@ -34,7 +33,8 @@ A source with a `module` is offered in `/config` only while that module is activ
 3. One emission: `bot.activity_rewards.emit(ActivityEvent(...))`, or
    `emit_later(bot, key, guild, user_id, ...)` from a feature that only has an id
    (safe in a mini-bot: it does nothing there).
-4. Its default in `modules/levels.py::DEFAULT_AMOUNTS`.
+4. Its default in `DEFAULT_AMOUNTS` of `modules/levels.py` and `modules/economy.py`
+   (in Oddies only what `economy/money.py::ODDIES_AMOUNTS` lists: nothing a server controls).
 
 The panel, the validation and the guards follow from the declaration.
 

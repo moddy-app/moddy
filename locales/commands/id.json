@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "peringkat",
-      "description": "Menampilkan anggota paling aktif di server"
+      "description": "Menampilkan anggota paling aktif atau terkaya di server",
+      "parameters": {
+        "ranking": {
+          "name": "jenis",
+          "description": "Level atau uang"
+        }
+      }
     },
     "levels": {
       "name": "kelola-level",
@@ -738,6 +744,70 @@
           "description": "Poin XP (bawaan) atau level penuh"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Menampilkan uangmu atau uang anggota lain",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin dilihat (bawaan: kamu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "harian",
+      "description": "Ambil hadiah harianmu"
+    },
+    "shop": {
+      "name": "toko",
+      "description": "Lihat apa yang bisa kamu beli di server ini"
+    },
+    "economy": {
+      "name": "ekonomi",
+      "description": "Mengubah uang anggota"
+    },
+    "economy add": {
+      "name": "tambah",
+      "description": "Memberi uang kepada anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diberikan"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "kurangi",
+      "description": "Mengambil uang dari anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diambil"
+        }
+      }
+    },
+    "economy set": {
+      "name": "atur",
+      "description": "Menetapkan saldo anggota secara tepat",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Nilai baru"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Level"
+    },
+    "money": {
+      "name": "Uang"
     }
   }
 }

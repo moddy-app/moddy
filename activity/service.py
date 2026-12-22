@@ -171,6 +171,20 @@ class ActivityService:
         return self.cooldown((key,), REACTION_WINDOW_S)
 
 
+def is_excluded(config: Mapping[str, Any], member: Any, channel: Any) -> bool:
+    """Whether a module's ``excluded_channel_ids`` / ``excluded_role_ids``
+    leave this gain out. A category excludes its channels, a channel its threads."""
+    excluded = config["excluded_channel_ids"]
+    if channel is not None and excluded:
+        parent = getattr(channel, "parent", None)
+        ids = {channel.id, getattr(channel, "category_id", None),
+               getattr(channel, "parent_id", None), getattr(parent, "category_id", None)}
+        if ids & set(excluded):
+            return True
+    roles = config["excluded_role_ids"]
+    return bool(roles) and any(role.id in roles for role in member.roles)
+
+
 def emit_later(bot, source: str, guild, user_id: Optional[int], *, channel=None,
                ref: Optional[str] = None) -> None:
     """Fire-and-forget emission for the features that detect a source (bump,

@@ -248,7 +248,7 @@ A paginated message has one row under it: `←` `1/4` `→`.
   the page number in the text.
 - One page only: no row at all.
 
-Reference: `utils/levels_views.py::LeaderboardView`, `utils/cases_views.py`.
+Reference: `utils/leaderboard_views.py::LeaderboardView`, `utils/cases_views.py`.
 
 ---
 

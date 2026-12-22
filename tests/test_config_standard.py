@@ -22,6 +22,7 @@ from modules.configs.tickets_config import TicketsConfigView, TicketsSettingsVie
 from modules.configs.logs_config import LogsConfigView, LogsOptionsView
 from modules.configs.server_settings_config import ServerSettingsConfigView
 from modules.configs.social_notifications_config import SocialNotificationsConfigView
+from modules.configs.economy_config import EconomyConfigView
 from modules.configs.levels_config import LevelsConfigView
 
 SHELLS = [
@@ -30,7 +31,7 @@ SHELLS = [
     InterServerConfigView, StarboardConfigView, VoiceTranscriptionConfigView,
     BumpReminderConfigView, WelcomeChannelConfigView, WelcomeDmConfigView,
     TicketsConfigView, TicketsSettingsView, LogsConfigView, LogsOptionsView,
-    SocialNotificationsConfigView, ServerSettingsConfigView, LevelsConfigView,
+    SocialNotificationsConfigView, ServerSettingsConfigView, LevelsConfigView, EconomyConfigView,
 ]
 
 

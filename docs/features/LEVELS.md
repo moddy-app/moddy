@@ -13,8 +13,8 @@ shared with the future Economy module: see [ACTIVITY.md](ACTIVITY.md).
 | Module (config, gains, roles, announcements, decay) | `modules/levels.py` |
 | `/config` | `modules/configs/levels_config.py` |
 | Actions | `services/levels_actions.py`: `levels.show`, `levels.leaderboard`, `levels.edit_xp`, plus `levels.get_config / configure / set_state` |
-| Commands, hourly decay loop | `cogs/levels.py`: `/level`, `/leaderboard`, `/levels add / remove / set` |
-| Views | `utils/levels_views.py` |
+| Commands, hourly decay loop | `cogs/levels.py`: `/level`, `/levels add / remove / set`; `cogs/leaderboard.py`: `/leaderboard`, shared with [Economy](ECONOMY.md) |
+| Views | `utils/levels_views.py`, `utils/leaderboard_views.py` |
 | Data | `db/repositories/levels.py` (`bot.db.levels`) |
 
 ## Curve

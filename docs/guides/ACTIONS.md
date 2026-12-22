@@ -331,7 +331,7 @@ from the schema.
   undo (`module_config.restore`) puts `before` back (null = never configured).
 
 Modules with a schema: `welcome_channel`, `welcome_dm`, `auto_role`,
-`starboard`, `levels`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`starboard`, `levels`, `economy`, `adaptive_slowmode`, `music_links`, `translate_button`,
 `ai_detector`, `tickets`. Everything else has no config action
 (`modules.status` still lists it); `tests/actions/test_module_config_actions.py`
 fails if a module without a schema ever gets a write action.

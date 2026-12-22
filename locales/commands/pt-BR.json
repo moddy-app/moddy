@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "classificação",
-      "description": "Mostra os membros mais ativos do servidor"
+      "description": "Mostra os membros mais ativos ou mais ricos do servidor",
+      "parameters": {
+        "ranking": {
+          "name": "tipo",
+          "description": "Níveis ou dinheiro"
+        }
+      }
     },
     "levels": {
       "name": "níveis",
@@ -738,6 +744,70 @@
           "description": "Pontos de XP (padrão) ou níveis inteiros"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Mostra seu dinheiro ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "daily": {
+      "name": "diário",
+      "description": "Pegue seu presente diário"
+    },
+    "shop": {
+      "name": "loja",
+      "description": "Veja o que você pode comprar neste servidor"
+    },
+    "economy": {
+      "name": "economia",
+      "description": "Alterar o dinheiro de um membro"
+    },
+    "economy add": {
+      "name": "adicionar",
+      "description": "Dá dinheiro a um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto dar"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "remover",
+      "description": "Tira dinheiro de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto tirar"
+        }
+      }
+    },
+    "economy set": {
+      "name": "definir",
+      "description": "Define o saldo exato de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "O novo valor"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Níveis"
+    },
+    "money": {
+      "name": "Dinheiro"
     }
   }
 }

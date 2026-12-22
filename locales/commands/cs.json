@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "žebříček",
-      "description": "Zobrazí nejaktivnější členy serveru"
+      "description": "Zobrazí nejaktivnější nebo nejbohatší členy serveru",
+      "parameters": {
+        "ranking": {
+          "name": "typ",
+          "description": "Úrovně nebo peníze"
+        }
+      }
     },
     "levels": {
       "name": "úrovně",
@@ -738,6 +744,70 @@
           "description": "Body XP (výchozí) nebo celé úrovně"
         }
       }
+    },
+    "balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy": {
+      "name": "ekonomika",
+      "description": "Změna peněz člena"
+    },
+    "economy add": {
+      "name": "přidat",
+      "description": "Dá členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        }
+      }
+    },
+    "economy set": {
+      "name": "nastavit",
+      "description": "Nastaví přesný zůstatek člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Úrovně"
+    },
+    "money": {
+      "name": "Peníze"
     }
   }
 }

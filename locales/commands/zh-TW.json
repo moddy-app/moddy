@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "排行榜",
-      "description": "查看伺服器中最活躍的成員"
+      "description": "查看伺服器中最活躍或最富有的成員",
+      "parameters": {
+        "ranking": {
+          "name": "類型",
+          "description": "等級或金錢"
+        }
+      }
     },
     "levels": {
       "name": "等級管理",
@@ -738,6 +744,70 @@
           "description": "經驗值（預設）或整級"
         }
       }
+    },
+    "balance": {
+      "name": "餘額",
+      "description": "查看你或其他成員的錢",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要查看的成員（預設為你自己）"
+        }
+      }
+    },
+    "daily": {
+      "name": "每日",
+      "description": "領取你的每日禮物"
+    },
+    "shop": {
+      "name": "商店",
+      "description": "查看你可以在此伺服器購買什麼"
+    },
+    "economy": {
+      "name": "經濟",
+      "description": "變更成員的錢"
+    },
+    "economy add": {
+      "name": "增加",
+      "description": "給成員加錢",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "增加多少"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "減少",
+      "description": "扣除成員的錢",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "扣除多少"
+        }
+      }
+    },
+    "economy set": {
+      "name": "設定",
+      "description": "設定成員的確切餘額",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要變更的成員"
+        },
+        "amount": {
+          "name": "數量",
+          "description": "新的數值"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "等級"
+    },
+    "money": {
+      "name": "金錢"
     }
   }
 }

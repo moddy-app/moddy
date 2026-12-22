@@ -679,7 +679,13 @@
     },
     "leaderboard": {
       "name": "toppliste",
-      "description": "Viser de mest aktive medlemmene på serveren"
+      "description": "Viser de mest aktive eller rikeste medlemmene på serveren",
+      "parameters": {
+        "ranking": {
+          "name": "type",
+          "description": "Nivåer eller penger"
+        }
+      }
     },
     "levels": {
       "name": "nivåer",
@@ -738,6 +744,70 @@
           "description": "XP-poeng (standard) eller hele nivåer"
         }
       }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Viser pengene dine eller et annet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (deg som standard)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daglig",
+      "description": "Hent den daglige gaven din"
+    },
+    "shop": {
+      "name": "butikk",
+      "description": "Se hva du kan kjøpe på denne serveren"
+    },
+    "economy": {
+      "name": "økonomi",
+      "description": "Endre pengene til et medlem"
+    },
+    "economy add": {
+      "name": "legg-til",
+      "description": "Gir et medlem penger",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som gis"
+        }
+      }
+    },
+    "economy remove": {
+      "name": "fjern",
+      "description": "Tar penger fra et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som tas"
+        }
+      }
+    },
+    "economy set": {
+      "name": "angi",
+      "description": "Angir nøyaktig saldo for et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Den nye verdien"
+        }
+      }
     }
   },
   "choices": {
@@ -761,6 +831,9 @@
     },
     "levels": {
       "name": "Nivåer"
+    },
+    "money": {
+      "name": "Penger"
     }
   }
 }

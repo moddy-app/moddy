@@ -28,7 +28,7 @@ from tests.actions.config_fakes import (ACCUEIL, ADMIN, BOT, GENERAL, GUILD, HID
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
-            "adaptive_slowmode",
+            "economy", "adaptive_slowmode",
             "music_links", "translate_button", "ai_detector", "tickets")
 VERBS = ("get_config", "configure", "set_state")
 
@@ -47,6 +47,14 @@ STORED = {
                "multipliers": [{"role_id": ROLE_LOW, "multiplier": 1.5}],
                "excluded_channel_ids": [ACCUEIL], "card_background": "color",
                "card_color": 0x57F287, "decay_enabled": True, "state": "active", "app": "moddy"},
+    "economy": {"currency": "server", "currency_name": "crowns", "daily_amount": 80,
+                "sources": {"message": {"min": 2, "max": 4, "cooldown": 30}},
+                "items": [{"id": "a1b2c3d4", "kind": "role", "name": "VIP", "price": 500,
+                           "role_id": ROLE_LOW, "days": 30, "stock": 10},
+                          {"id": "e5f60718", "kind": "custom", "name": "Drawing", "price": 900,
+                           "question": "What should we draw?", "per_member": 1}],
+                "orders_channel_id": GENERAL, "excluded_channel_ids": [ACCUEIL],
+                "state": "active", "app": "moddy"},
     "welcome_channel": {"version": 2, "messages": [
         {"id": "wm_aaaa1111", "channel_id": ACCUEIL, "message": "Hi {user}, welcome to {server}!",
          "accent_color": None, "enabled": True, "created_by": ADMIN,
@@ -95,7 +103,7 @@ def test_three_actions_per_targeted_module_with_their_risk():
             assert spec.bot_perms == ()                    # checked against the config itself
         assert registry.get(f"{module_id}.get_config").risk == Risk.READ
         assert registry.get(f"{module_id}.get_config").sensitivity == "manage_guild"
-        expected = Risk.HIGH if module_id in ("auto_role", "levels") else Risk.MEDIUM
+        expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy") else Risk.MEDIUM
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM

@@ -1,4 +1,4 @@
-"""Levels commands: ``/level``, ``/leaderboard``, ``/levels add | remove | set``.
+"""Levels commands: ``/level``, ``/levels add | remove | set`` (and the shared ``/leaderboard``).
 
 Thin adapters over ``services/levels_actions.py``, published only in servers
 where the Levels module is active. Also runs the daily inactivity loss.
@@ -14,15 +14,14 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from actions.adapters.slash import result_view, run_interaction
+from cogs.leaderboard import leaderboard_command
+from economy.money import number
 from levels.curve import XP_CEILING
 from levels.reactions import LevelUpReactions
 from modules.levels import MODULE_ID
 from utils.components_v2 import create_success_message
-from utils.emojis import format_verification_badge, get_user_verification_badge
 from utils.i18n import i18n, t
-from utils.levels_views import (
-    LeaderboardView, build_level_view, draw_level, level_file, number,
-)
+from utils.levels_views import build_level_view, draw_level, level_file, member_badge
 
 logger = logging.getLogger("moddy.cogs.levels")
 
@@ -46,31 +45,8 @@ async def level_command(interaction: discord.Interaction,
                            result.native["config"], locale)
     await interaction.followup.send(
         view=build_level_view(member, result.native, locale,
-                              badge=await _badge(interaction.client, member)),
+                              badge=await member_badge(interaction.client, member)),
         file=level_file(png))
-
-
-async def _badge(bot, member: discord.Member) -> str:
-    try:
-        row = await bot.db.get_user(member.id) or {}
-    except Exception as exc:  # noqa: BLE001 - a badge never costs the card
-        logger.debug("No badge for %s: %s", member.id, exc)
-        return ""
-    badge, _, _ = get_user_verification_badge(
-        {"public_flags": member.public_flags.value}, row.get("attributes") or {},
-        (row.get("data") or {}).get("verification") or {})
-    return format_verification_badge(badge)
-
-
-@app_commands.command(name="leaderboard", description="Show the most active members of the server")
-@app_commands.guild_only()
-async def leaderboard_command(interaction: discord.Interaction):
-    await interaction.response.defer(thinking=True)
-    locale = i18n.get_user_locale(interaction)
-    result = await run_interaction(interaction, "levels.leaderboard")
-    view = (LeaderboardView(result.native, interaction.user.id, interaction.guild.name, locale)
-            if result.ok else result_view(result, locale))
-    await interaction.followup.send(view=view, allowed_mentions=discord.AllowedMentions.none())
 
 
 levels_group = app_commands.Group(
@@ -156,6 +132,6 @@ class Levels(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Levels(bot))
-    # Per guild, only where the module is active. When the Economy module
-    # exists, /leaderboard will have to be published for either of the two.
+    # Per guild, only where the module is active. /leaderboard is shared with
+    # the Economy module.
     bot.register_module_commands(MODULE_ID, [level_command, leaderboard_command, levels_group])
