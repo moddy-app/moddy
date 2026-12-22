@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "ekonomika",
+      "description": "Tavo pinigai, dienos dovana ir parduotuvė"
+    },
+    "economy balance": {
+      "name": "balansas",
+      "description": "Rodo tavo arba kito nario pinigus",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kurį nori matyti (numatyta – tu)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dienos",
+      "description": "Pasiimk savo dienos dovaną"
+    },
+    "economy shop": {
+      "name": "parduotuvė",
+      "description": "Pažiūrėk, ką gali nusipirkti šiame serveryje"
+    },
+    "economy leaderboard": {
+      "name": "lyderiai",
+      "description": "Rodyti turtingiausius serverio narius"
+    },
+    "economy-staff": {
+      "name": "ekonomika-staff",
       "description": "Keisti nario pinigus"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "pridėti",
       "description": "Suteikia nariui pinigų",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "atimti",
       "description": "Atima iš nario pinigų",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "nustatyti",
       "description": "Nustato tikslų nario balansą",
       "parameters": {

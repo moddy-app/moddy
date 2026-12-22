@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "økonomi",
+      "description": "Dine penge, din daglige gave og butikken"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Viser dine penge eller et andet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (dig som standard)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daglig",
+      "description": "Hent din daglige gave"
+    },
+    "economy shop": {
+      "name": "butik",
+      "description": "Se, hvad du kan købe på denne server"
+    },
+    "economy leaderboard": {
+      "name": "rangliste",
+      "description": "Vis serverens rigeste medlemmer"
+    },
+    "economy-staff": {
+      "name": "økonomi-staff",
       "description": "Ændr et medlems penge"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "tilføj",
       "description": "Giver et medlem penge",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "fjern",
       "description": "Fratager et medlem penge",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "indstil",
       "description": "Angiver et medlems nøjagtige saldo",
       "parameters": {

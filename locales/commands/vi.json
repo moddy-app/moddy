@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "kinh-tế",
+      "description": "Tiền của bạn, quà hằng ngày và cửa hàng"
+    },
+    "economy balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "economy shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên giàu nhất máy chủ"
+    },
+    "economy-staff": {
+      "name": "kinh-tế-staff",
       "description": "Thay đổi tiền của một thành viên"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "thêm",
       "description": "Tặng tiền cho một thành viên",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "trừ",
       "description": "Lấy tiền của một thành viên",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "đặt",
       "description": "Đặt số dư chính xác của một thành viên",
       "parameters": {

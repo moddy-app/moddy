@@ -66,7 +66,7 @@ moddy/
 │   ├── tools_inspect.py       #   /sauce (SauceNAO + trace.moe; no menu: the 5 message menus are taken)
 │   ├── activity.py            #   Activity events: messages, voice, reactions, invitations, boosts → bot.activity_rewards
 │   ├── levels.py              #   /level, /levels add|remove|set + inactivity loop
-│   ├── economy.py             #   /balance, /daily, /shop, /economy add|remove|set + purchases loop
+│   ├── economy.py             #   /balance, /daily, /shop (also under /economy), /economy-staff add|remove|set + purchases loop
 │   ├── leaderboard.py         #   /leaderboard (levels or money), published by either module
 │   ├── music_links.py         #   /music (Spotify → Deezer / Apple Music / YouTube Music)
 │   ├── webhook.py             #   Webhook management

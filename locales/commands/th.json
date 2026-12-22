@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "เศรษฐกิจ",
+      "description": "เงินของคุณ ของขวัญรายวัน และร้านค้า"
+    },
+    "economy balance": {
+      "name": "ยอดเงิน",
+      "description": "แสดงเงินของคุณหรือสมาชิกคนอื่น",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการดู (ค่าเริ่มต้นคือคุณ)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "รายวัน",
+      "description": "รับของขวัญรายวันของคุณ"
+    },
+    "economy shop": {
+      "name": "ร้านค้า",
+      "description": "ดูสิ่งที่คุณซื้อได้ในเซิร์ฟเวอร์นี้"
+    },
+    "economy leaderboard": {
+      "name": "อันดับ",
+      "description": "แสดงสมาชิกที่รวยที่สุดในเซิร์ฟเวอร์"
+    },
+    "economy-staff": {
+      "name": "เศรษฐกิจ-staff",
       "description": "เปลี่ยนเงินของสมาชิก"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "เพิ่ม",
       "description": "ให้เงินแก่สมาชิก",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "ลด",
       "description": "หักเงินจากสมาชิก",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "กำหนด",
       "description": "กำหนดยอดเงินที่แน่นอนของสมาชิก",
       "parameters": {

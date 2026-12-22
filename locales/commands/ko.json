@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "경제",
+      "description": "내 돈, 매일 선물, 상점"
+    },
+    "economy balance": {
+      "name": "잔액",
+      "description": "내 돈이나 다른 멤버의 돈을 보여줍니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "확인할 멤버 (기본값: 나)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "매일",
+      "description": "매일 선물을 받습니다"
+    },
+    "economy shop": {
+      "name": "상점",
+      "description": "이 서버에서 살 수 있는 것을 봅니다"
+    },
+    "economy leaderboard": {
+      "name": "순위표",
+      "description": "서버에서 가장 부유한 멤버를 표시합니다"
+    },
+    "economy-staff": {
+      "name": "경제-staff",
       "description": "멤버의 돈을 변경합니다"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "추가",
       "description": "멤버에게 돈을 줍니다",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "차감",
       "description": "멤버의 돈을 차감합니다",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "설정",
       "description": "멤버의 정확한 잔액을 설정합니다",
       "parameters": {

@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "economia",
+      "description": "Seu dinheiro, seu presente diário e a loja"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Mostra seu dinheiro ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "diário",
+      "description": "Pegue seu presente diário"
+    },
+    "economy shop": {
+      "name": "loja",
+      "description": "Veja o que você pode comprar neste servidor"
+    },
+    "economy leaderboard": {
+      "name": "classificação",
+      "description": "Mostra os membros mais ricos do servidor"
+    },
+    "economy-staff": {
+      "name": "economia-staff",
       "description": "Alterar o dinheiro de um membro"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "adicionar",
       "description": "Dá dinheiro a um membro",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "remover",
       "description": "Tira dinheiro de um membro",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "definir",
       "description": "Define o saldo exato de um membro",
       "parameters": {

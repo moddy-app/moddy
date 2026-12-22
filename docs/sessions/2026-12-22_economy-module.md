@@ -31,6 +31,9 @@ MDY-237 / MDY-249. Same branch as Levels.
 - The picture cards (`/balance`, `/level`, level-up with card) are sent without a
   container: the picture already is a card.
 
+- Member commands also exist under `/economy` so that typing it finds them; the staff ones
+  moved to `/economy-staff`, hidden from members.
+
 ## Verified
 
 - Test suites, and the repository against a local PostgreSQL 16 (concurrent

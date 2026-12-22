@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "ekonomika",
+      "description": "Tvoje peníze, denní dárek a obchod"
+    },
+    "economy balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "economy shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazit nejbohatší členy serveru"
+    },
+    "economy-staff": {
+      "name": "ekonomika-staff",
       "description": "Změna peněz člena"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "přidat",
       "description": "Dá členovi peníze",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "odebrat",
       "description": "Vezme členovi peníze",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "nastavit",
       "description": "Nastaví přesný zůstatek člena",
       "parameters": {

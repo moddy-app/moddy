@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "ekonomi",
+      "description": "Paran, günlük hediyen ve mağaza"
+    },
+    "economy balance": {
+      "name": "bakiye",
+      "description": "Senin veya başka bir üyenin parasını gösterir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak üye (varsayılan olarak sen)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "günlük",
+      "description": "Günlük hediyeni al"
+    },
+    "economy shop": {
+      "name": "mağaza",
+      "description": "Bu sunucuda neler alabileceğini gör"
+    },
+    "economy leaderboard": {
+      "name": "sıralama",
+      "description": "Sunucunun en zengin üyelerini göster"
+    },
+    "economy-staff": {
+      "name": "ekonomi-staff",
       "description": "Bir üyenin parasını değiştir"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "ekle",
       "description": "Bir üyeye para verir",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "çıkar",
       "description": "Bir üyeden para alır",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "ayarla",
       "description": "Bir üyenin tam bakiyesini ayarlar",
       "parameters": {

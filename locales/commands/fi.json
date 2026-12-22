@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "talous",
+      "description": "Rahasi, päivittäinen lahjasi ja kauppa"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Näyttää rahasi tai toisen jäsenen rahat",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "päivittäinen",
+      "description": "Nouda päivittäinen lahjasi"
+    },
+    "economy shop": {
+      "name": "kauppa",
+      "description": "Katso, mitä voit ostaa tällä palvelimella"
+    },
+    "economy leaderboard": {
+      "name": "tulostaulu",
+      "description": "Näytä palvelimen rikkaimmat jäsenet"
+    },
+    "economy-staff": {
+      "name": "talous-staff",
       "description": "Muuta jäsenen rahoja"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "lisää",
       "description": "Antaa jäsenelle rahaa",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "poista",
       "description": "Vie jäseneltä rahaa",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "aseta",
       "description": "Asettaa jäsenen tarkan saldon",
       "parameters": {

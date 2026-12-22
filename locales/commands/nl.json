@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "economie",
+      "description": "Je geld, je dagelijkse cadeau en de winkel"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "economy shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy leaderboard": {
+      "name": "ranglijst",
+      "description": "Toon de rijkste leden van de server"
+    },
+    "economy-staff": {
+      "name": "economie-staff",
       "description": "Het geld van een lid wijzigen"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "toevoegen",
       "description": "Geeft een lid geld",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "verwijderen",
       "description": "Neemt geld van een lid af",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "instellen",
       "description": "Stelt het exacte saldo van een lid in",
       "parameters": {

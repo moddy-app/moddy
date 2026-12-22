@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "अर्थव्यवस्था",
+      "description": "आपका पैसा, दैनिक उपहार और दुकान"
+    },
+    "economy balance": {
+      "name": "शेष",
+      "description": "आपका या किसी अन्य सदस्य का पैसा दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "दैनिक",
+      "description": "अपना दैनिक उपहार लें"
+    },
+    "economy shop": {
+      "name": "दुकान",
+      "description": "देखें कि आप इस सर्वर में क्या खरीद सकते हैं"
+    },
+    "economy leaderboard": {
+      "name": "लीडरबोर्ड",
+      "description": "सर्वर के सबसे अमीर सदस्य दिखाएँ"
+    },
+    "economy-staff": {
+      "name": "अर्थव्यवस्था-staff",
       "description": "किसी सदस्य का पैसा बदलें"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "जोड़ें",
       "description": "किसी सदस्य को पैसा देता है",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "घटाएं",
       "description": "किसी सदस्य से पैसा लेता है",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "सेट",
       "description": "किसी सदस्य का सटीक शेष तय करता है",
       "parameters": {

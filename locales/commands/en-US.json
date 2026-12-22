@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "economy",
+      "description": "Your money, your daily gift and the shop"
+    },
+    "economy balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the richest members of the server"
+    },
+    "economy-staff": {
+      "name": "economy-staff",
       "description": "Change a member's money"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "add",
       "description": "Give money to a member",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "remove",
       "description": "Take money from a member",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "set",
       "description": "Set the exact balance of a member",
       "parameters": {

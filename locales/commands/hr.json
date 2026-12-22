@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "ekonomija",
+      "description": "Tvoj novac, dnevni poklon i trgovina"
+    },
+    "economy balance": {
+      "name": "stanje",
+      "description": "Prikazuje tvoj novac ili novac drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dnevno",
+      "description": "Uzmi svoj dnevni dar"
+    },
+    "economy shop": {
+      "name": "trgovina",
+      "description": "Pogledaj što možeš kupiti na ovom poslužitelju"
+    },
+    "economy leaderboard": {
+      "name": "ljestvica",
+      "description": "Prikaži najbogatije članove poslužitelja"
+    },
+    "economy-staff": {
+      "name": "ekonomija-staff",
       "description": "Promjena novca člana"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "dodaj",
       "description": "Daje članu novac",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "oduzmi",
       "description": "Oduzima članu novac",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "postavi",
       "description": "Postavlja točno stanje člana",
       "parameters": {

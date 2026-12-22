@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "経済",
+      "description": "あなたのお金、デイリーギフト、ショップ"
+    },
+    "economy balance": {
+      "name": "残高",
+      "description": "自分や他のメンバーのお金を表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー（省略すると自分）"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "デイリー",
+      "description": "毎日のプレゼントを受け取ります"
+    },
+    "economy shop": {
+      "name": "ショップ",
+      "description": "このサーバーで買えるものを見ます"
+    },
+    "economy leaderboard": {
+      "name": "ランキング",
+      "description": "サーバーで最もお金持ちのメンバーを表示します"
+    },
+    "economy-staff": {
+      "name": "経済-staff",
       "description": "メンバーのお金を変更します"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "追加",
       "description": "メンバーにお金を与えます",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "減算",
       "description": "メンバーからお金を減らします",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "設定",
       "description": "メンバーの残高を正確に設定します",
       "parameters": {

@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "economie",
+      "description": "Banii tăi, cadoul zilnic și magazinul"
+    },
+    "economy balance": {
+      "name": "sold",
+      "description": "Arată banii tăi sau ai altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "zilnic",
+      "description": "Ia-ți cadoul zilnic"
+    },
+    "economy shop": {
+      "name": "magazin",
+      "description": "Vezi ce poți cumpăra pe acest server"
+    },
+    "economy leaderboard": {
+      "name": "clasament",
+      "description": "Arată cei mai bogați membri ai serverului"
+    },
+    "economy-staff": {
+      "name": "economie-staff",
       "description": "Modifică banii unui membru"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "adaugă",
       "description": "Dă bani unui membru",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "scade",
       "description": "Ia bani de la un membru",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "setează",
       "description": "Setează soldul exact al unui membru",
       "parameters": {

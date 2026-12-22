@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "經濟",
+      "description": "你的錢、每日禮物和商店"
+    },
+    "economy balance": {
+      "name": "餘額",
+      "description": "查看你或其他成員的錢",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要查看的成員（預設為你自己）"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "每日",
+      "description": "領取你的每日禮物"
+    },
+    "economy shop": {
+      "name": "商店",
+      "description": "查看你可以在此伺服器購買什麼"
+    },
+    "economy leaderboard": {
+      "name": "排行榜",
+      "description": "顯示伺服器中最富有的成員"
+    },
+    "economy-staff": {
+      "name": "經濟-staff",
       "description": "變更成員的錢"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "增加",
       "description": "給成員加錢",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "減少",
       "description": "扣除成員的錢",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "設定",
       "description": "設定成員的確切餘額",
       "parameters": {

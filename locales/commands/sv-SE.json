@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "ekonomi",
+      "description": "Dina pengar, din dagliga gåva och butiken"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Visar dina pengar eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daglig",
+      "description": "Hämta din dagliga present"
+    },
+    "economy shop": {
+      "name": "butik",
+      "description": "Se vad du kan köpa på den här servern"
+    },
+    "economy leaderboard": {
+      "name": "topplista",
+      "description": "Visa serverns rikaste medlemmar"
+    },
+    "economy-staff": {
+      "name": "ekonomi-staff",
       "description": "Ändra en medlems pengar"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "lägg-till",
       "description": "Ger en medlem pengar",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "ta-bort",
       "description": "Tar pengar från en medlem",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "ange",
       "description": "Anger en medlems exakta saldo",
       "parameters": {

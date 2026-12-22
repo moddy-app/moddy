@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "економіка",
+      "description": "Ваші гроші, щоденний подарунок і крамниця"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показує ваші гроші або гроші іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "щоденний",
+      "description": "Отримайте свій щоденний подарунок"
+    },
+    "economy shop": {
+      "name": "крамниця",
+      "description": "Подивіться, що можна купити на цьому сервері"
+    },
+    "economy leaderboard": {
+      "name": "рейтинг",
+      "description": "Показати найбагатших учасників сервера"
+    },
+    "economy-staff": {
+      "name": "економіка-staff",
       "description": "Змінити гроші учасника"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "додати",
       "description": "Дає гроші учаснику",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "відняти",
       "description": "Забирає гроші в учасника",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "задати",
       "description": "Встановлює точний баланс учасника",
       "parameters": {

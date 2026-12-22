@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "经济",
+      "description": "你的钱、每日礼物和商店"
+    },
+    "economy balance": {
+      "name": "余额",
+      "description": "查看你或其他成员的钱",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的成员（默认为你自己）"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "每日",
+      "description": "领取你的每日礼物"
+    },
+    "economy shop": {
+      "name": "商店",
+      "description": "查看你可以在此服务器购买什么"
+    },
+    "economy leaderboard": {
+      "name": "排行榜",
+      "description": "显示服务器中最富有的成员"
+    },
+    "economy-staff": {
+      "name": "经济-staff",
       "description": "更改成员的钱"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "增加",
       "description": "给成员加钱",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "减少",
       "description": "扣除成员的钱",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "设置",
       "description": "设置成员的确切余额",
       "parameters": {

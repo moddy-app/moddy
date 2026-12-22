@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "икономика",
+      "description": "Парите ти, дневният подарък и магазинът"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "economy shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy leaderboard": {
+      "name": "класация",
+      "description": "Покажи най-богатите членове на сървъра"
+    },
+    "economy-staff": {
+      "name": "икономика-staff",
       "description": "Промяна на парите на член"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "добави",
       "description": "Дава пари на член",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "отнеми",
       "description": "Взема пари от член",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "задай",
       "description": "Задава точния баланс на член",
       "parameters": {

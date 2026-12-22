@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "gazdaság",
+      "description": "A pénzed, a napi ajándékod és a bolt"
+    },
+    "economy balance": {
+      "name": "egyenleg",
+      "description": "Megmutatja a te vagy egy másik tag pénzét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megtekintendő tag (alapból te)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "napi",
+      "description": "Vedd át a napi ajándékodat"
+    },
+    "economy shop": {
+      "name": "bolt",
+      "description": "Nézd meg, mit vehetsz ezen a szerveren"
+    },
+    "economy leaderboard": {
+      "name": "ranglista",
+      "description": "A szerver leggazdagabb tagjainak megjelenítése"
+    },
+    "economy-staff": {
+      "name": "gazdaság-staff",
       "description": "Egy tag pénzének módosítása"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "hozzáadás",
       "description": "Pénzt ad egy tagnak",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "elvétel",
       "description": "Pénzt vesz el egy tagtól",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "beállítás",
       "description": "Beállítja egy tag pontos egyenlegét",
       "parameters": {

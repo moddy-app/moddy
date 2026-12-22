@@ -1,5 +1,9 @@
-"""Economy commands: ``/balance``, ``/daily``, ``/shop``, ``/economy add | remove | set``
-(and the shared ``/leaderboard``).
+"""Economy commands: ``/balance``, ``/daily``, ``/shop`` (and the shared ``/leaderboard``),
+the same four under ``/economy``, and ``/economy-staff add | remove | set``.
+
+Discord looks commands up by name: the ``/economy`` twins are what makes them
+all come out when someone types "economy". The staff ones have their own group
+because Discord hides a whole command or nothing, never one subcommand.
 
 Thin adapters over ``services/economy_actions.py``, published only in servers
 where the Economy module is active. Also takes back the temporary roles that
@@ -24,6 +28,7 @@ from utils.app_emojis import AppEmojis
 from utils.components_v2 import create_success_message
 from utils.economy_views import build_balance_view, daily_view, draw_balance, shop_view
 from utils.i18n import i18n, t
+from utils.leaderboard_views import load
 from utils.levels_views import member_badge
 
 logger = logging.getLogger("moddy.cogs.economy")
@@ -67,7 +72,21 @@ async def shop_command(interaction: discord.Interaction):
 
 
 economy_group = app_commands.Group(
-    name="economy", description="Change a member's money", guild_only=True,
+    name="economy", description="Your money, your daily gift and the shop", guild_only=True)
+for _command in (balance_command, daily_command, shop_command):
+    economy_group.command(name=_command.name,
+                          description=_command.description)(_command.callback)
+
+
+@economy_group.command(name="leaderboard", description="Show the richest members of the server")
+async def economy_leaderboard(interaction: discord.Interaction):
+    await interaction.response.defer(thinking=True)
+    _, view = await load(interaction, "economy")
+    await interaction.followup.send(view=view, allowed_mentions=discord.AllowedMentions.none())
+
+
+staff_group = app_commands.Group(
+    name="economy-staff", description="Change a member's money", guild_only=True,
     default_permissions=discord.Permissions(manage_guild=True))
 
 
@@ -89,20 +108,20 @@ async def _edit(interaction: discord.Interaction, operation: str, member: discor
     await interaction.followup.send(view=view, ephemeral=True)
 
 
-@economy_group.command(name="add", description="Give money to a member")
+@staff_group.command(name="add", description="Give money to a member")
 @app_commands.describe(member="The member to change", amount="How much to give")
 async def economy_add(interaction: discord.Interaction, member: discord.Member, amount: Amount):
     await _edit(interaction, "add", member, amount)
 
 
-@economy_group.command(name="remove", description="Take money from a member")
+@staff_group.command(name="remove", description="Take money from a member")
 @app_commands.describe(member="The member to change", amount="How much to take")
 async def economy_remove(interaction: discord.Interaction, member: discord.Member,
                          amount: Amount):
     await _edit(interaction, "remove", member, amount)
 
 
-@economy_group.command(name="set", description="Set the exact balance of a member")
+@staff_group.command(name="set", description="Set the exact balance of a member")
 @app_commands.describe(member="The member to change", amount="The new value")
 async def economy_set(interaction: discord.Interaction, member: discord.Member, amount: Amount):
     await _edit(interaction, "set", member, amount)
@@ -137,4 +156,5 @@ class Economy(commands.Cog):
 async def setup(bot):
     await bot.add_cog(Economy(bot))
     bot.register_module_commands(MODULE_ID, [balance_command, daily_command, shop_command,
-                                             leaderboard_command, economy_group])
+                                             leaderboard_command, economy_group,
+                                             staff_group])

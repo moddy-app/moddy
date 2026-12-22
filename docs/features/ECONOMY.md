@@ -52,7 +52,11 @@ impossible (permission lost, member gone), it is tried again 6 hours later.
 
 `/balance [member]`, `/daily`, `/shop`, `/leaderboard [ranking]` (shared with
 Levels: `cogs/leaderboard.py`, `utils/leaderboard_views.py`),
-`/economy add | remove | set` (Manage Server, own currency only).
+`/economy-staff add | remove | set` (Manage Server, own currency only).
+
+`/economy balance | daily | shop | leaderboard` are the same commands again: Discord
+looks commands up by name, so typing "economy" brings them all out. The staff group is
+apart because Discord can only hide a whole command, never one subcommand.
 
 Actions (`services/economy_actions.py`): `economy.show`, `leaderboard`, `shop`,
 `purchases`, `daily`, `buy`, `handle_order` (Manage Messages), `edit_balance`

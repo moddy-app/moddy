@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "οικονομία",
+      "description": "Τα χρήματά σου, το ημερήσιο δώρο και το κατάστημα"
+    },
+    "economy balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "economy shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείξε τα πλουσιότερα μέλη του διακομιστή"
+    },
+    "economy-staff": {
+      "name": "οικονομία-staff",
       "description": "Αλλαγή των χρημάτων ενός μέλους"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "προσθήκη",
       "description": "Δίνει χρήματα σε ένα μέλος",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "αφαίρεση",
       "description": "Αφαιρεί χρήματα από ένα μέλος",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "ορισμός",
       "description": "Ορίζει το ακριβές υπόλοιπο ενός μέλους",
       "parameters": {

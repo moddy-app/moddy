@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "wirtschaft",
+      "description": "Dein Geld, dein tägliches Geschenk und der Shop"
+    },
+    "economy balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die reichsten Mitglieder des Servers"
+    },
+    "economy-staff": {
+      "name": "wirtschaft-staff",
       "description": "Geld eines Mitglieds ändern"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "hinzufügen",
       "description": "Gibt einem Mitglied Geld",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "abziehen",
       "description": "Zieht einem Mitglied Geld ab",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "festlegen",
       "description": "Legt das genaue Guthaben eines Mitglieds fest",
       "parameters": {

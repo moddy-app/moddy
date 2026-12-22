@@ -498,3 +498,15 @@ def test_texts_exist_in_the_five_languages():
             ("reasons", {k: v for k, v in data["actions"]["reasons"].items()
                          if k.startswith("economy_")}))})
     assert all(other == found[0] for other in found)
+
+
+def test_typing_economy_finds_every_command():
+    from cogs import economy as cog
+    twins = {c.name: c for c in cog.economy_group.commands}
+    assert set(twins) == {"balance", "daily", "shop", "leaderboard"}
+    member = twins["balance"].get_parameter("member")
+    assert not member.required and str(member.description).startswith("The member to look at")
+    # Discord hides a whole command or nothing: the staff ones stay apart.
+    assert cog.economy_group.default_permissions is None
+    assert cog.staff_group.default_permissions.manage_guild
+    assert {c.name for c in cog.staff_group.commands} == {"add", "remove", "set"}

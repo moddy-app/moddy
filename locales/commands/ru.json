@@ -765,9 +765,35 @@
     },
     "economy": {
       "name": "экономика",
+      "description": "Ваши деньги, ежедневный подарок и магазин"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показывает ваши деньги или деньги другого участника",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для просмотра (по умолчанию вы)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "ежедневный",
+      "description": "Получите свой ежедневный подарок"
+    },
+    "economy shop": {
+      "name": "магазин",
+      "description": "Посмотрите, что можно купить на этом сервере"
+    },
+    "economy leaderboard": {
+      "name": "рейтинг",
+      "description": "Показать самых богатых участников сервера"
+    },
+    "economy-staff": {
+      "name": "экономика-staff",
       "description": "Изменить деньги участника"
     },
-    "economy add": {
+    "economy-staff add": {
       "name": "добавить",
       "description": "Даёт деньги участнику",
       "parameters": {
@@ -781,7 +807,7 @@
         }
       }
     },
-    "economy remove": {
+    "economy-staff remove": {
       "name": "отнять",
       "description": "Забирает деньги у участника",
       "parameters": {
@@ -795,7 +821,7 @@
         }
       }
     },
-    "economy set": {
+    "economy-staff set": {
       "name": "задать",
       "description": "Задаёт точный баланс участника",
       "parameters": {
