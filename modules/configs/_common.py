@@ -306,6 +306,21 @@ async def open_main_config(interaction: discord.Interaction) -> None:
     await show(interaction, view)
 
 
+async def open_parent_config(interaction: discord.Interaction, module_id: str) -> None:
+    """Back from a module home to the screen that lists it: its group's screen
+    (``ModuleBase.CONFIG_GROUP``), or the main screen when it has none."""
+    group = config_group(module_id)
+    if not group or standalone_module():
+        await open_main_config(interaction)
+        return
+    from cogs.config import ConfigGroupView
+    await ack(interaction)
+    view = await ConfigGroupView.create(
+        interaction.client, interaction.guild_id,
+        i18n.get_user_locale(interaction), group)
+    await show(interaction, view)
+
+
 # ---------------------------------------------------------------------------
 # Module state (play / pause / simulation) -- see docs/guides/MODULE_SYSTEM.md
 # ---------------------------------------------------------------------------
@@ -359,8 +374,13 @@ def breadcrumb(locale: str, module_name: Optional[str] = None, *segments: str) -
 
 
 def crumb(locale: str, module_id: str, *segments: str) -> ui.TextDisplay:
-    """:func:`breadcrumb` for a module id: resolves the localised module name."""
+    """:func:`breadcrumb` for a module id: resolves the localised module name,
+    preceded by its group's ("Config › Utilities › AI Detector")."""
     name = t(f"modules.{module_id}.name", locale=locale)
+    group = config_group(module_id)
+    if group and not standalone_module():
+        return breadcrumb(locale, t(f"modules.config.groups.{group}.title", locale=locale),
+                          name, *segments)
     return breadcrumb(locale, name, *segments)
 
 
@@ -419,6 +439,11 @@ def _static_module_class(module_id: str):
             return cls
         pending.extend(cls.__subclasses__())
     return None
+
+
+def config_group(module_id: str) -> Optional[str]:
+    """The /config group ``module_id`` is listed under, or None."""
+    return getattr(_static_module_class(module_id), "CONFIG_GROUP", None)
 
 
 def _module_class(bot, module_id: str):

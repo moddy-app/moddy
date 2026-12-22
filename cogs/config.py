@@ -2,10 +2,11 @@
 /config — the server configuration panel.
 
 One screen, one dropdown: every module Moddy offers, plus the server-wide
-settings entry that used to sit on its own button. Below the container come the
-two links a server owner reaches for when the panel is not enough — the support
-server and the dashboard — as link buttons *outside* the container, the way
-docs/guides/DESIGN.md wants call-to-actions that leave Discord.
+settings entry that used to sit on its own button. Small modules share one
+entry (``ModuleBase.CONFIG_GROUP``) that opens a screen listing them. Below the
+container come the links a server owner reaches for when the panel is not
+enough — the support server, the dashboard… — as link buttons *outside* the
+container, the way docs/guides/DESIGN.md wants call-to-actions that leave Discord.
 
 Access: anyone with **Manage Server**. The panel used to be gated behind the
 TEAM/BETA attributes while the module system was being built; Moddy is in beta
@@ -20,14 +21,15 @@ import logging
 
 from config import COLORS, DASHBOARD_URL, DOCS_URL, SUPPORT_URL
 from utils.i18n import i18n, t
-from utils.emojis import EMOJIS, SETTINGS
+from utils.emojis import BACK, EMOJIS, SETTINGS, UTILITIES
 from utils import global_sanctions
 from utils.components_v2 import create_limited_message
 from utils.errors import ModdyError, Unavailable
 from cogs.error_handler import BaseView
 from utils.incognito import resolve_default_incognito
 from modules.configs._common import (
-    check_guild_perms, check_bot_perms, ack, show, state_label,
+    ack, breadcrumb, check_bot_perms, check_guild_perms, open_main_config, quote, show,
+    state_label,
 )
 from modules.module_manager import STATUS_NOT_CONFIGURED
 
@@ -38,6 +40,12 @@ _CID_MODULE_SELECT = "moddy:config:main:module_select"
 #: Value of the dropdown entry that opens the server-wide settings screen.
 #: Prefixed so it can never collide with a module id.
 SETTINGS_OPTION = "__server_settings__"
+
+#: Value prefix of the entries that open a group of modules.
+GROUP_OPTION_PREFIX = "__group__:"
+
+#: {ModuleBase.CONFIG_GROUP: icon}. An empty icon = no icon.
+GROUP_EMOJIS = {"utilities": UTILITIES}
 
 
 async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str,
@@ -219,6 +227,93 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
     return config_view
 
 
+async def open_module_config(interaction: discord.Interaction, module_id: str) -> None:
+    """Open the config screen of ``module_id`` in place of the panel, after
+    every check (availability, owner app, bot permissions, global sanction).
+
+    Shared by the main dropdown and by the group screens. The interaction must
+    already be authorized and acknowledged.
+    """
+    bot = interaction.client
+    guild_id = interaction.guild_id
+    user_id = interaction.user.id
+    locale = i18n.get_user_locale(interaction)
+
+    # Le bot ne demande jamais Administrateur (CLAUDE.md #12) : chaque
+    # module déclare les permissions dont IL a besoin, vérifiées ici
+    # avant d'ouvrir son écran de configuration.
+    module_class = bot.module_manager.registered_modules.get(module_id)
+
+    # A module that does not exist here (restricted to some servers, see
+    # ModuleBase.available_in) — an old menu can still carry it.
+    if module_class and not bot.module_manager.is_available(module_id, guild_id):
+        raise Unavailable(t('modules.config.errors.module_unavailable', locale=locale))
+
+    # Récupère la configuration actuelle du module
+    module_config = await bot.module_manager.get_module_config(guild_id, module_id)
+
+    # Run here by a mini-bot: its settings are not editable from Moddy
+    # until they are transferred (manual handoff, docs/features/MINIBOTS.md).
+    if module_class and not bot.module_manager.owns(module_config):
+        from minibots.ownership import config_app
+        from utils.minibot_transfer import build_external_module_view
+        await interaction.edit_original_response(view=build_external_module_view(
+            bot, guild_id, locale, module_id, config_app(module_config),
+            viewer_app=bot.module_manager.app))
+        return
+
+    # One combined check: baseline + module permissions guild-wide AND the
+    # permissions needed in the channels already configured. Everything
+    # missing is listed at once, never one permission per attempt.
+    try:
+        channel_needs = (module_class.channel_requirements(module_config or {})
+                         if module_class else {})
+    except Exception:
+        channel_needs = {}  # malformed stored config: guild-level check still runs
+    if module_class and not await check_bot_perms(
+        interaction, module_class.required_permissions(),
+        module_name=module_class.MODULE_NAME, followup=True,
+        channel_requirements=channel_needs,
+    ):
+        return
+
+    # Sanction globale "limité" : un module jamais configuré ne peut plus
+    # être mis en place. On le dit tout de suite plutôt qu'à la sauvegarde.
+    if (not module_config and not getattr(module_class, 'DEFAULT_ENABLED', False)
+            and await global_sanctions.is_limited(
+        bot, user_id=user_id, guild_id=guild_id
+    )):
+        guild_limited = await global_sanctions.is_limited(bot, guild_id=guild_id)
+        await interaction.followup.send(
+            view=create_limited_message(locale, guild=guild_limited),
+            ephemeral=True,
+        )
+        return
+
+    try:
+        config_view = await build_module_config_view(
+            bot, guild_id, user_id, locale, module_id, module_config)
+    except ModdyError:
+        raise
+    except Exception:
+        # One module's screen failing to build (malformed stored config, a
+        # bug) must not break /config: the main panel stays as it is and the
+        # admin gets a clean card instead of an interaction that hangs.
+        logger.exception("Config screen of module %s failed to build (guild %s)",
+                         module_id, guild_id)
+        raise Unavailable(t('modules.config.errors.unavailable', locale=locale))
+
+    if config_view:
+        # Affiche la vue de configuration du module
+        await interaction.edit_original_response(view=config_view)
+    else:
+        # Module non implémenté
+        await interaction.followup.send(
+            t('modules.config.main.not_implemented', locale=locale, module_name=module_id),
+            ephemeral=True
+        )
+
+
 class ConfigMainView(BaseView):
     """
     Vue principale de la commande /config
@@ -338,7 +433,15 @@ class ConfigMainView(BaseView):
             row.add_item(select)
             return row
 
+        groups_listed = set()
         for module_info in self.bot.module_manager.get_available_modules(self.guild_id):
+            # Grouped modules share one entry, at the place of the first one.
+            group = module_info.get('group')
+            if group:
+                if group not in groups_listed:
+                    groups_listed.add(group)
+                    options.append(self._group_option(group))
+                continue
             description = t(f"modules.{module_info['id']}.description", locale=self.locale)
             status = self.statuses.get(module_info['id'])
             if status:
@@ -372,6 +475,15 @@ class ConfigMainView(BaseView):
             description=t('modules.config.settings.short_description',
                           locale=self.locale)[:100],
             emoji=discord.PartialEmoji.from_str(SETTINGS),
+        )
+
+    def _group_option(self, group: str) -> discord.SelectOption:
+        return discord.SelectOption(
+            label=t(f'modules.config.groups.{group}.title', locale=self.locale)[:100],
+            value=f"{GROUP_OPTION_PREFIX}{group}",
+            description=t(f'modules.config.groups.{group}.short_description',
+                          locale=self.locale)[:100],
+            emoji=GROUP_EMOJIS.get(group) or None,
         )
 
     def _links_row(self) -> ui.ActionRow:
@@ -438,81 +550,12 @@ class ConfigMainView(BaseView):
             await show(interaction, view)
             return
 
-        # (The interaction was already acknowledged by ack() above.)
-
-        # Le bot ne demande jamais Administrateur (CLAUDE.md #12) : chaque
-        # module déclare les permissions dont IL a besoin, vérifiées ici
-        # avant d'ouvrir son écran de configuration.
-        module_class = bot.module_manager.registered_modules.get(module_id)
-
-        # A module that does not exist here (restricted to some servers, see
-        # ModuleBase.available_in) — an old menu can still carry it.
-        if module_class and not bot.module_manager.is_available(module_id, guild_id):
-            raise Unavailable(t('modules.config.errors.module_unavailable', locale=locale))
-
-        # Récupère la configuration actuelle du module
-        module_config = await bot.module_manager.get_module_config(guild_id, module_id)
-
-        # Run here by a mini-bot: its settings are not editable from Moddy
-        # until they are transferred (manual handoff, docs/features/MINIBOTS.md).
-        if module_class and not bot.module_manager.owns(module_config):
-            from minibots.ownership import config_app
-            from utils.minibot_transfer import build_external_module_view
-            await interaction.edit_original_response(view=build_external_module_view(
-                bot, guild_id, locale, module_id, config_app(module_config),
-                viewer_app=bot.module_manager.app))
+        if module_id.startswith(GROUP_OPTION_PREFIX):
+            group = module_id.removeprefix(GROUP_OPTION_PREFIX)
+            await show(interaction, await ConfigGroupView.create(bot, guild_id, locale, group))
             return
 
-        # One combined check: baseline + module permissions guild-wide AND the
-        # permissions needed in the channels already configured. Everything
-        # missing is listed at once, never one permission per attempt.
-        try:
-            channel_needs = (module_class.channel_requirements(module_config or {})
-                             if module_class else {})
-        except Exception:
-            channel_needs = {}  # malformed stored config: guild-level check still runs
-        if module_class and not await check_bot_perms(
-            interaction, module_class.required_permissions(),
-            module_name=module_class.MODULE_NAME, followup=True,
-            channel_requirements=channel_needs,
-        ):
-            return
-
-        # Sanction globale "limité" : un module jamais configuré ne peut plus
-        # être mis en place. On le dit tout de suite plutôt qu'à la sauvegarde.
-        if (not module_config and not getattr(module_class, 'DEFAULT_ENABLED', False)
-                and await global_sanctions.is_limited(
-            bot, user_id=user_id, guild_id=guild_id
-        )):
-            guild_limited = await global_sanctions.is_limited(bot, guild_id=guild_id)
-            await interaction.followup.send(
-                view=create_limited_message(locale, guild=guild_limited),
-                ephemeral=True,
-            )
-            return
-
-        try:
-            config_view = await build_module_config_view(
-                bot, guild_id, user_id, locale, module_id, module_config)
-        except ModdyError:
-            raise
-        except Exception:
-            # One module's screen failing to build (malformed stored config, a
-            # bug) must not break /config: the main panel stays as it is and the
-            # admin gets a clean card instead of an interaction that hangs.
-            logger.exception("Config screen of module %s failed to build (guild %s)",
-                             module_id, guild_id)
-            raise Unavailable(t('modules.config.errors.unavailable', locale=locale))
-
-        if config_view:
-            # Affiche la vue de configuration du module
-            await interaction.edit_original_response(view=config_view)
-        else:
-            # Module non implémenté
-            await interaction.followup.send(
-                t('modules.config.main.not_implemented', locale=locale, module_name=module_id),
-                ephemeral=True
-            )
+        await open_module_config(interaction, module_id)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """Vérifie les permissions pour chaque interaction"""
@@ -522,6 +565,109 @@ class ConfigMainView(BaseView):
     def register_persistent(cls, bot) -> None:
         """Auth model: Manage Server in the guild (checked on every click)."""
         bot.add_view(cls())
+
+
+class ConfigGroupSelect(
+    ui.DynamicItem[ui.Select],
+    template=r"moddy:config:group:(?P<group>[a-z0-9_]{1,40}):select",
+):
+    """Pick a module of the group. Auth: Manage Server, re-checked on every use."""
+
+    def __init__(self, group: str, options=None, *, locale: str = "en-US"):
+        super().__init__(ui.Select(
+            placeholder=t('modules.config.main.select_placeholder', locale=locale),
+            options=options or [discord.SelectOption(label="-", value="-")],
+            min_values=1, max_values=1,
+            custom_id=f"moddy:config:group:{group}:select",
+        ))
+        self.group = group
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Select, match):
+        return cls(match["group"])
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        await open_module_config(interaction, interaction.data["values"][0])
+
+
+class ConfigGroupBackButton(
+    ui.DynamicItem[ui.Button],
+    template=r"moddy:config:group:(?P<group>[a-z0-9_]{1,40}):back",
+):
+    """Back to the main screen. Auth: Manage Server, re-checked on every click."""
+
+    def __init__(self, group: str, *, locale: str = "en-US"):
+        super().__init__(ui.Button(
+            label=t('modules.config.buttons.back', locale=locale),
+            emoji=discord.PartialEmoji.from_str(BACK),
+            style=discord.ButtonStyle.secondary,
+            custom_id=f"moddy:config:group:{group}:back",
+        ))
+        self.group = group
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Button, match):
+        return cls(match["group"])
+
+    async def callback(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await open_main_config(interaction)
+
+
+class ConfigGroupView(BaseView):
+    """``/config`` -> a group (Utilities): its modules, their state, a dropdown.
+
+    Persistent: yes, through its two dynamic items (the group is in the
+    custom_id, the guild comes from the interaction).
+    """
+
+    __persistent__ = True
+
+    def __init__(self, group: str = "utilities", locale: str = "en-US",
+                 modules: Optional[list] = None, statuses: Optional[dict] = None):
+        super().__init__()  # timeout=None
+        statuses = statuses or {}
+        title = t(f'modules.config.groups.{group}.title', locale=locale)
+        icon = GROUP_EMOJIS.get(group)
+
+        container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
+        container.add_item(breadcrumb(locale, title))
+        container.add_item(ui.TextDisplay(f"### {icon} {title}" if icon else f"### {title}"))
+        container.add_item(ui.TextDisplay(
+            t(f'modules.config.groups.{group}.description', locale=locale)))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        options, lines = [], []
+        for info in modules or []:
+            name = t(f"modules.{info['id']}.name", locale=locale)
+            description = t(f"modules.{info['id']}.description", locale=locale)
+            state = state_label(statuses.get(info['id']), locale)
+            head = f"{info['emoji']} **{name}**" if info['emoji'] else f"**{name}**"
+            lines.append(quote(f"{head} · {state}\n-# {description}"))
+            options.append(discord.SelectOption(
+                label=name[:100], value=info['id'], emoji=info['emoji'] or None))
+        if options:
+            container.add_item(ui.TextDisplay("\n\n".join(lines)))
+            container.add_item(ui.ActionRow(
+                ConfigGroupSelect(group, options[:25], locale=locale)))
+        self.add_item(container)
+        self.add_item(ui.ActionRow(ConfigGroupBackButton(group, locale=locale)))
+
+    @classmethod
+    async def create(cls, bot, guild_id: int, locale: str, group: str) -> "ConfigGroupView":
+        modules = [m for m in bot.module_manager.get_available_modules(guild_id)
+                   if m.get('group') == group]
+        statuses = await bot.module_manager.get_module_statuses(guild_id)
+        return cls(group, locale, modules, statuses)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        """Auth model: Manage Server in the guild (checked on every click)."""
+        bot.add_dynamic_items(ConfigGroupSelect, ConfigGroupBackButton)
 
 
 class Config(commands.Cog):
