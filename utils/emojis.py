@@ -160,8 +160,10 @@ LOCATION_ON = "<:location_on:1561781406848262205>"     # /exif GPS — Material 
 IMAGE_SEARCH = "<:image_search:1561781402201231410>"    # /sauce — Material `image_search`
 MOVIE = "<:movie:1561781400561000560>"           # /sauce anime result — Material `movie`
 MUSIC_NOTE = "<:music_note:1561781396366950511>"      # /music + music links module — Material `music_note`
-# Economy and Levels modules (their shop is BUSINESS; roles and gifts reuse the
-# log icons `roleicon_icon` and `Products`, see ROLE and GIFT below).
+# Economy and Levels modules (their shop is BUSINESS). Never use the grey icons
+# of LOG_EMOJIS here: they clash with the white ones.
+ROLE = "<:shield_person:1584930598479208488>"              # a role to buy or to earn — Material `shield_person`
+GIFT = "<:redeem:1584930595002130652>"                     # daily gift — Material `redeem`
 WALLET = "<:account_balance_wallet:1584929353505177745>"   # Economy module — Material `account_balance_wallet`
 TRENDING_UP = "<:trending_up:1584929369120575631>"         # Levels module — Material `trending_up`
 PACKAGE = "<:package_2:1584929356847906847>"               # article delivered by the team, order — Material `package_2`
@@ -876,12 +878,6 @@ LOG_EMOJIS = {
 }
 
 
-# Same drawing, same meaning outside the logs. Light grey, no `_dark` twin:
-# pale but visible on the light theme.
-ROLE = LOG_EMOJIS["roleicon_icon"]
-GIFT = LOG_EMOJIS["Products"]
-
-
 def log_emoji(name: str, default: str = "") -> str:
     """Server-log icon by name — ``""`` when the name is unknown.
 
@@ -901,6 +897,8 @@ def log_emoji(name: str, default: str = "") -> str:
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
     # Economy and Levels
+    "redeem_dark": 1584930596629516409,
+    "shield_person_dark": 1584930603135008850,
     "account_balance_wallet_dark": 1584929355107274752,
     "package_2_dark": 1584929358659985498,
     "receipt_long_dark": 1584929362959016048,

@@ -176,10 +176,11 @@ Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
 | `SHOPPING_CART` | `<:shopping_cart:1584929364829667338>` | Buy |
 | `UNDO` | `<:undo:1584929375495913543>` | Refund an order |
 | `TROPHY` | `<:trophy:1584929372350058586>` | Leaderboard title |
+| `ROLE` | `<:shield_person:1584930598479208488>` | A role to buy or to earn |
+| `GIFT` | `<:redeem:1584930595002130652>` | Daily gift |
 
-**Reused:** `BUSINESS` (shop), `ROLE` (= log icon `roleicon_icon`), `GIFT`
-(= log icon `Products`, daily gift), `IMAGE` (article picture). `ROLE` and `GIFT`
-are light grey and have no twin.
+**Reused:** `BUSINESS` (shop), `IMAGE` (article picture). The grey icons of the
+server logs (`LOG_EMOJIS`) are never used here: they clash with the white ones.
 
 ## Utility tools icons — `utils/emojis.py` block "UTILITY TOOLS"
 
