@@ -874,10 +874,7 @@
         "title": "Leaderboard",
         "empty": "Nobody has earned XP here yet. The first message counts!",
         "line": "**{rank}.** {member} · level {level} · {xp} XP",
-        "own_rank": "Your place: {rank}",
-        "page": "Page {page} of {pages}",
-        "back": "Previous",
-        "next": "Next"
+        "own_rank": "Your place: {rank}"
       },
       "edit": {
         "title": "XP changed",

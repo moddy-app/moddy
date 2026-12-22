@@ -874,10 +874,7 @@
         "title": "Rangliste",
         "empty": "Hier hat noch niemand XP gesammelt. Die erste Nachricht zählt!",
         "line": "**{rank}.** {member} · Level {level} · {xp} XP",
-        "own_rank": "Dein Platz: {rank}",
-        "page": "Seite {page} von {pages}",
-        "back": "Zurück",
-        "next": "Weiter"
+        "own_rank": "Dein Platz: {rank}"
       },
       "edit": {
         "title": "XP geändert",

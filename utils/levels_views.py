@@ -115,10 +115,8 @@ class LeaderboardPageButton(
     """Turns the page. Whoever ran the command turns it for everyone; anyone
     else gets their own copy, privately."""
 
-    def __init__(self, way: str, owner_id: int, page: int, *, disabled: bool = False,
-                 locale: str = "en-US"):
+    def __init__(self, way: str, owner_id: int, page: int, *, disabled: bool = False):
         super().__init__(ui.Button(
-            label=t(f"commands.levels.board.{way}", locale=locale),
             emoji=discord.PartialEmoji.from_str(BACK if way == "back" else NEXT),
             style=discord.ButtonStyle.secondary, disabled=disabled,
             custom_id=f"moddy:levels:board:{way}:{owner_id}:{page}"))
@@ -171,19 +169,21 @@ class LeaderboardView(BaseView):
             tb("line", rank=row["rank"], member=f"<@{row['member_id']}>",
                level=f"`{row['level']}`", xp=f"`{number(row['xp'])}`")
             for row in board["rows"])))
-        footer = tb("page", page=f"`{board['page']}`", pages=f"`{board['pages']}`")
         if board["own_rank"]:
-            footer = tb("own_rank", rank=f"`#{board['own_rank']}`") + " · " + footer
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-        container.add_item(ui.TextDisplay(f"-# {footer}"))
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+            container.add_item(ui.TextDisplay(
+                "-# " + tb("own_rank", rank=f"`#{board['own_rank']}`")))
         self.add_item(container)
         if board["pages"] > 1:
             page = board["page"]
             self.add_item(ui.ActionRow(
-                LeaderboardPageButton("back", owner_id, page - 1, disabled=page <= 1,
-                                      locale=locale),
+                LeaderboardPageButton("back", owner_id, page - 1, disabled=page <= 1),
+                # The page indicator, disabled by design.
+                ui.Button(label=f"{page}/{board['pages']}", disabled=True,
+                          style=discord.ButtonStyle.secondary,
+                          custom_id="moddy:levels:board:indicator"),
                 LeaderboardPageButton("next", owner_id, page + 1,
-                                      disabled=page >= board["pages"], locale=locale)))
+                                      disabled=page >= board["pages"])))
 
     @classmethod
     def register_persistent(cls, bot) -> None:

@@ -598,11 +598,26 @@ def test_every_control_of_the_panel_answers_after_a_restart():
     views = [panel.LevelsConfigView(FULL, "fr", s) for s in ("home", *panel.SCREENS)]
     views += [panel.LevelsConfigView(None, "fr"), LeaderboardView(board, 5, "Test", "fr")]
     ids = {i.custom_id for v in views for i in v.walk_children()
-           if getattr(i, "custom_id", None) and "moddy:levels:" in i.custom_id}
+           if getattr(i, "custom_id", None) and "moddy:levels:" in i.custom_id
+           and not i.custom_id.endswith(":indicator")}
     assert len(ids) > 25
     for cid in ids:
         assert sum(bool(c.__discord_ui_compiled_template__.fullmatch(cid))
                    for c in registered) == 1, cid
+
+
+def test_the_leaderboard_turns_with_arrows_around_the_page_number():
+    from utils.levels_views import LeaderboardView
+    row = {"rank": 1, "member_id": 5, "level": 1, "xp": 100}
+
+    def buttons(page, pages):
+        view = LeaderboardView({"page": page, "pages": pages, "own_rank": None, "rows": [row]},
+                               5, "Test", "fr")
+        return [(b.get("label"), "emoji" in b, b["disabled"]) for row in view.to_components()
+                if row["type"] == 1 for b in row["components"]]
+    assert buttons(1, 4) == [(None, True, True), ("1/4", False, True), (None, True, False)]
+    assert buttons(4, 4) == [(None, True, False), ("4/4", False, True), (None, True, True)]
+    assert buttons(1, 1) == []
 
 
 def test_the_panel_offers_only_available_sources():

@@ -239,6 +239,19 @@ for entry in self.reminders:
     container.add_item(ui.TextDisplay(quote(self._render_entry(entry))))
 ```
 
+## 📄 Pages
+
+A paginated message has one row under it: `←` `1/4` `→`.
+
+- The arrows (`BACK`, `NEXT`) have **no text**, and are disabled at the ends.
+- Between them, a **disabled** secondary button shows `page/total`. Do not repeat
+  the page number in the text.
+- One page only: no row at all.
+
+Reference: `utils/levels_views.py::LeaderboardView`, `utils/cases_views.py`.
+
+---
+
 ## 🧪 "Send a test" on message modules
 
 Every module whose main job is to post a message (welcome channel, welcome DM,

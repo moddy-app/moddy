@@ -874,10 +874,7 @@
         "title": "Classificação",
         "empty": "Ninguém ganhou XP aqui ainda. A primeira mensagem conta!",
         "line": "**{rank}.** {member} · nível {level} · {xp} XP",
-        "own_rank": "Sua posição: {rank}",
-        "page": "Página {page} de {pages}",
-        "back": "Anterior",
-        "next": "Próximo"
+        "own_rank": "Sua posição: {rank}"
       },
       "edit": {
         "title": "XP alterado",
