@@ -35,7 +35,9 @@ from modules.levels import (
     MAX_MULTIPLIER, MAX_MULTIPLIERS, MAX_REWARDS, MIN_MULTIPLIER, MODULE_ID, PLACEHOLDERS,
     normalize_config,
 )
-from utils.emojis import ADD, BACK, DONE, EDIT, ERROR, TOGGLE_OFF, TOGGLE_ON
+from utils.emojis import (
+    ADD, BACK, DONE, EDIT, ERROR, ROLE, TOGGLE_OFF, TOGGLE_ON, TRENDING_UP,
+)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.levels_config")
@@ -438,7 +440,8 @@ class LevelsConfigView(BaseView):
     def _head(self, screen: Optional[str] = None) -> None:
         title = self._tc(f"{screen}.title" if screen else "title")
         self.box.add_item(crumb(self.locale, MODULE_ID, *([title] if screen else [])))
-        self.box.add_item(ui.TextDisplay(f"### {title}"))
+        icon = {None: f"{TRENDING_UP} ", "rewards": f"{ROLE} "}.get(screen, "")
+        self.box.add_item(ui.TextDisplay(f"### {icon}{title}"))
         self.box.add_item(ui.TextDisplay(
             self._tc(f"{screen}.description" if screen else "description")))
         self._line()

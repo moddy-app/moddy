@@ -38,7 +38,7 @@ from modules.module_manager import ModuleBase
 from utils.bot_permissions import (
     channel_map, channel_validation_error, role_assignment_error,
 )
-from utils.emojis import is_standard_discord_emoji
+from utils.emojis import WALLET, is_standard_discord_emoji
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.modules.economy")
@@ -237,7 +237,7 @@ class EconomyModule(ModuleBase):
     MODULE_ID = MODULE_ID
     MODULE_NAME = "Economy"
     MODULE_DESCRIPTION = "Une monnaie, un cadeau quotidien et une boutique pour le serveur"
-    MODULE_EMOJI = ""  # no icon of its own yet (DOLLARS means billing)
+    MODULE_EMOJI = WALLET
     MODULE_ORDER = 56
     CONFIG_SCHEMA = EconomyConfig
     CONFIG_DELETABLE = True

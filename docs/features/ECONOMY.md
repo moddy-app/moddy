@@ -97,4 +97,3 @@ Days turn at midnight UTC.
 - A hidden content sent in DM is also kept with the notification, like any DM.
 - Deleting an article deletes its unsold contents. A text shared by every buyer
   then disappears from *My purchases* too; the DM remains.
-- The module has no icon of its own yet.

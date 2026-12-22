@@ -11,7 +11,7 @@ from discord import ui
 from cogs.error_handler import BaseView
 from config import COLORS
 from economy.money import Currency, currency_of, number
-from utils.emojis import BACK, NEXT
+from utils.emojis import BACK, NEXT, TRENDING_UP, TROPHY, WALLET
 from utils.i18n import i18n, t
 
 #: What a leaderboard ranks: the module it belongs to.
@@ -53,12 +53,14 @@ class LeaderboardButton(
     """Turns the page (or shows the other leaderboard). Whoever ran the
     command turns it for everyone; anyone else gets their own copy, privately."""
 
+    ICONS = {"levels": TRENDING_UP, "economy": WALLET}
+
     def __init__(self, way: str, kind: str, owner_id: int, page: int, *,
                  label: Optional[str] = None, disabled: bool = False):
         super().__init__(ui.Button(
             label=label, style=discord.ButtonStyle.secondary, disabled=disabled,
-            emoji=None if way == "show" and label
-            else discord.PartialEmoji.from_str(BACK if way == "back" else NEXT),
+            emoji=discord.PartialEmoji.from_str(
+                self.ICONS[kind] if way == "show" else BACK if way == "back" else NEXT),
             custom_id=f"moddy:board:{way}:{kind}:{owner_id}:{page}"))
         self.kind, self.owner_id, self.page = kind, owner_id, page
 
@@ -101,7 +103,7 @@ class LeaderboardView(BaseView):
             return tb("levels.line", **who, level=f"`{row['level']}`", xp=f"`{number(row['xp'])}`")
 
         container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
-        container.add_item(ui.TextDisplay(f"### {tb(f'{kind}.title')}\n-# {guild_name}"))
+        container.add_item(ui.TextDisplay(f"### {TROPHY} {tb(f'{kind}.title')}\n-# {guild_name}"))
         container.add_item(ui.TextDisplay(
             "\n".join(map(line, board["rows"])) or tb(f"{kind}.empty")))
         if board["own_rank"]:

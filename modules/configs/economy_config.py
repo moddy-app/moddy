@@ -44,11 +44,15 @@ from modules.economy import (
     normalize_item, read_emoji,
 )
 from modules.levels import CARD_BACKGROUNDS
-from utils.emojis import ADD, BACK, DELETE, DONE, EDIT, ERROR, TOGGLE_OFF, TOGGLE_ON
+from utils.emojis import (
+    BACK, BUSINESS, DELETE, DONE, EDIT, ERROR, IMAGE, PACKAGE, ROLE, TOGGLE_OFF, TOGGLE_ON,
+    VISIBILITY_OFF, WALLET,
+)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.economy_config")
 
+KIND_ICONS = {"role": ROLE, "custom": PACKAGE, "secret": VISIBILITY_OFF}
 SCREENS = ("currency", "shop", "gains", "card", "limits")
 ITEM_IMAGE = "article.jpg"
 MAX_SECRET = 1000                 # one hidden text, shown whole in a message
@@ -607,7 +611,8 @@ class EconomyConfigView(BaseView):
 
     def _screen(self, screen: str) -> None:
         title = self._tc(f"{screen}.title")
-        self._head(title, self._tc(f"{screen}.description"), title)
+        icon = f"{BUSINESS} " if screen == "shop" else ""
+        self._head(icon + title, self._tc(f"{screen}.description"), title)
 
     def _line(self) -> None:
         self.box.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -634,7 +639,7 @@ class EconomyConfigView(BaseView):
     # -- home -------------------------------------------------------------- #
 
     def _home(self) -> None:
-        self._head(self._tc("title"), self._tc("description"))
+        self._head(f"{WALLET} {self._tc('title')}", self._tc("description"))
         for screen in SCREENS:
             self._section(self._tc(f"{screen}.title"), self._summary(screen), self._edit(screen))
         self.add_item(self.box)
@@ -732,12 +737,13 @@ class EconomyConfigView(BaseView):
         if len(items) < MAX_ITEMS:
             self._select("add", [discord.SelectOption(
                 label=self._tc(f"shop.kind.{kind}.label"), value=kind,
-                emoji=discord.PartialEmoji.from_str(ADD),
+                emoji=discord.PartialEmoji.from_str(KIND_ICONS[kind]),
                 description=self._tc(f"shop.kind.{kind}.hint")[:100])
                 for kind in KINDS], self._tc("shop.add"))
         if items:
             self._select("item", [discord.SelectOption(
                 label=item["name"], value=item["id"],
+                emoji=discord.PartialEmoji.from_str(KIND_ICONS[item["kind"]]),
                 description=self.currency.plain(item["price"])[:100]) for item in items],
                 self._tc("shop.change"))
         if self.config["orders_channel_id"] or any(i["kind"] == "custom" for i in items):
@@ -752,7 +758,7 @@ class EconomyConfigView(BaseView):
         button = lambda action, key, **kw: EconomyItemButton(  # noqa: E731
             action, item_id, label=self._tc(key), **kw)
         name = discord.utils.escape_markdown(item["name"])
-        self._head(name, discord.utils.escape_markdown(item["description"] or ""),
+        self._head(f"{KIND_ICONS[item['kind']]} {name}", discord.utils.escape_markdown(item["description"] or ""),
                    self._tc("shop.title"), name)
         if self.preview is not None:
             self.box.add_item(ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{ITEM_IMAGE}")))
@@ -783,7 +789,7 @@ class EconomyConfigView(BaseView):
                 button("show", "item.keep")))
         else:
             row = ui.ActionRow(button(
-                "image", "item.image_change" if self.preview else "item.image_add"))
+                "image", "item.image_change" if self.preview else "item.image_add", emoji=IMAGE))
             if self.preview is not None:
                 row.add_item(button("noimage", "item.image_remove"))
             row.add_item(button("ask", "item.delete", emoji=DELETE))

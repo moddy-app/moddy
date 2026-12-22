@@ -160,6 +160,16 @@ LOCATION_ON = "<:location_on:1561781406848262205>"     # /exif GPS — Material 
 IMAGE_SEARCH = "<:image_search:1561781402201231410>"    # /sauce — Material `image_search`
 MOVIE = "<:movie:1561781400561000560>"           # /sauce anime result — Material `movie`
 MUSIC_NOTE = "<:music_note:1561781396366950511>"      # /music + music links module — Material `music_note`
+# Economy and Levels modules (their shop is BUSINESS; roles and gifts reuse the
+# log icons `roleicon_icon` and `Products`, see ROLE and GIFT below).
+WALLET = "<:account_balance_wallet:1584929353505177745>"   # Economy module — Material `account_balance_wallet`
+TRENDING_UP = "<:trending_up:1584929369120575631>"         # Levels module — Material `trending_up`
+PACKAGE = "<:package_2:1584929356847906847>"               # article delivered by the team, order — Material `package_2`
+VISIBILITY_OFF = "<:visibility_off:1584929379082047648>"   # article with a hidden content — Material `visibility_off`
+RECEIPT = "<:receipt_long:1584929361000267868>"            # my purchases — Material `receipt_long`
+SHOPPING_CART = "<:shopping_cart:1584929364829667338>"     # buy — Material `shopping_cart`
+UNDO = "<:undo:1584929375495913543>"                       # refund an order — Material `undo`
+TROPHY = "<:trophy:1584929372350058586>"                   # leaderboard — Material `trophy`
 # Service logos — shown next to the service name in each tool's footer phrase
 # ("Provided by <logo> **X**", utils/tool_card.source_line) and on
 # link buttons. Coloured brand artwork is visible on both themes: no `_dark`
@@ -866,6 +876,12 @@ LOG_EMOJIS = {
 }
 
 
+# Same drawing, same meaning outside the logs. Light grey, no `_dark` twin:
+# pale but visible on the light theme.
+ROLE = LOG_EMOJIS["roleicon_icon"]
+GIFT = LOG_EMOJIS["Products"]
+
+
 def log_emoji(name: str, default: str = "") -> str:
     """Server-log icon by name — ``""`` when the name is unknown.
 
@@ -884,6 +900,15 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Economy and Levels
+    "account_balance_wallet_dark": 1584929355107274752,
+    "package_2_dark": 1584929358659985498,
+    "receipt_long_dark": 1584929362959016048,
+    "shopping_cart_dark": 1584929366515916830,
+    "trending_up_dark": 1584929370743771186,
+    "trophy_dark": 1584929373683843074,
+    "undo_dark": 1584929377244815430,
+    "visibility_off_dark": 1584929381707681793,
     # Utility tools
     "dictionary_dark": 1561781504231739493,
     "regex_dark": 1561781502839361566,

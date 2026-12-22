@@ -25,7 +25,9 @@ from modules.config_schema import short
 from modules.economy import MODULE_ID, find_item
 from services.economy_service import delivery_problem
 from utils.app_emojis import ASSETS
-from utils.emojis import BACK, DONE, NEXT
+from utils.emojis import (
+    BACK, BUSINESS, DONE, GIFT, NEXT, PACKAGE, RECEIPT, SHOPPING_CART, UNDO,
+)
 from utils.errors import build_error_card
 from utils.i18n import i18n, t
 from utils.levels_views import read_avatar, read_background
@@ -191,7 +193,7 @@ async def purchases_view(interaction: discord.Interaction) -> ui.LayoutView:
     if not result.ok:
         return _refusal(result, locale)
     view = BaseView()
-    view.add_item(_box(f"### {_tc('purchases.title', locale)}",
+    view.add_item(_box(f"### {RECEIPT} {_tc('purchases.title', locale)}",
                        purchases_text(result.native, locale)))
     return view
 
@@ -236,7 +238,7 @@ class ShopView(BaseView):
         pages = max(1, -(-len(items) // PAGE_SIZE))
         page = min(max(1, page), pages)
         shown = items[(page - 1) * PAGE_SIZE:page * PAGE_SIZE]
-        box = _box(f"### {_tc('shop.title', locale)}\n-# {_clean(guild_name)}")
+        box = _box(f"### {BUSINESS} {_tc('shop.title', locale)}\n-# {_clean(guild_name)}")
         for item in shown:
             details = " · ".join(filter(None, (
                 _clean(short(item["description"] or "", 100)), left_text(item["left"], locale))))
@@ -367,9 +369,12 @@ class EconomyButton(
 ):
     """From the balance card. The answer is for whoever clicks."""
 
+    ICONS = {"daily": GIFT, "shop": BUSINESS, "purchases": RECEIPT}
+
     def __init__(self, what: str, label: str = "-",
                  style: discord.ButtonStyle = discord.ButtonStyle.secondary):
         super().__init__(ui.Button(label=label, style=style,
+                                   emoji=discord.PartialEmoji.from_str(self.ICONS[what]),
                                    custom_id=f"moddy:economy:open:{what}"))
         self.what = what
 
@@ -439,6 +444,7 @@ class BuyButton(
     def __init__(self, item_id: str, price: int, *, label: str = "-", disabled: bool = False):
         super().__init__(ui.Button(label=label, style=discord.ButtonStyle.success,
                                    disabled=disabled,
+                                   emoji=discord.PartialEmoji.from_str(SHOPPING_CART),
                                    custom_id=f"moddy:economy:buy:{item_id}:{price}"))
         self.item_id, self.price = item_id, price
 
@@ -489,7 +495,7 @@ class OrderView(BaseView):
         if row is None:
             return
         tc = lambda key, **kw: _tc(f"order.{key}", locale, **kw)  # noqa: E731
-        texts = [f"### {tc('title', id=row['id'])}",
+        texts = [f"### {PACKAGE} {tc('title', id=row['id'])}",
                  tc("body", item=_clean(row["item_name"]), member=f"<@{row['member_id']}>",
                     price=currency.amount(row["price"]))]
         if row["note"]:
@@ -518,7 +524,7 @@ class OrderButton(
         done = outcome == "done"
         super().__init__(ui.Button(
             label=label, custom_id=f"moddy:economy:order:{outcome}:{purchase_id}",
-            emoji=discord.PartialEmoji.from_str(DONE) if done else None,
+            emoji=discord.PartialEmoji.from_str(DONE if done else UNDO),
             style=discord.ButtonStyle.success if done else discord.ButtonStyle.secondary))
         self.outcome, self.purchase_id = outcome, purchase_id
 

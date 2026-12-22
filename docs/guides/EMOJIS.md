@@ -158,9 +158,28 @@
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
+| Economy | `WALLET` | `<:account_balance_wallet:1584929353505177745>` | `account_balance_wallet_dark` |
+| Levels | `TRENDING_UP` | `<:trending_up:1584929369120575631>` | `trending_up_dark` |
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
+
+## Economy and Levels icons
+
+Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `PACKAGE` | `<:package_2:1584929356847906847>` | Article delivered by the team, order card |
+| `VISIBILITY_OFF` | `<:visibility_off:1584929379082047648>` | Article with a hidden content |
+| `RECEIPT` | `<:receipt_long:1584929361000267868>` | My purchases |
+| `SHOPPING_CART` | `<:shopping_cart:1584929364829667338>` | Buy |
+| `UNDO` | `<:undo:1584929375495913543>` | Refund an order |
+| `TROPHY` | `<:trophy:1584929372350058586>` | Leaderboard title |
+
+**Reused:** `BUSINESS` (shop), `ROLE` (= log icon `roleicon_icon`), `GIFT`
+(= log icon `Products`, daily gift), `IMAGE` (article picture). `ROLE` and `GIFT`
+are light grey and have no twin.
 
 ## Utility tools icons — `utils/emojis.py` block "UTILITY TOOLS"
 

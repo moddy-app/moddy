@@ -27,7 +27,6 @@ of another bot.
   real `commands.Bot` (not logged in). Never run on Discord itself.
 
 ## Known Issues / follow-ups
-- A module icon is missing (white + `_dark`).
 - Bumps handled by the mini-bot give no XP.
 - Dashboard page, Economy (MDY-237), import from Manage: not done.
 - `tests/test_translate_button.py::TestDefaultEnabled` already failed before this work.

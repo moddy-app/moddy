@@ -100,5 +100,4 @@ the module after a pause, restarts everybody's clock.
 
 - A new reward is given to members already past its level at their next level-up,
   not at once.
-- No icon of its own yet: the module shows none in `/config`.
 - No dashboard page and no import from another bot yet.

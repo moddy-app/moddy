@@ -12,6 +12,7 @@ MDY-237 / MDY-249. Same branch as Levels.
 - Shared pieces taken out of Levels: `modules/configs/_rewards.py` (modals, source
   lines), `utils/app_emojis.py`, `activity.service.is_excluded`.
 - `levels/card.py` can show a picture at the foot of the ring.
+- Icons of both modules (8 uploaded, 4 reused: see `docs/guides/EMOJIS.md`).
 - Texts in 5 languages, commands in 32, docs, tests.
 
 ## Decisions
@@ -32,4 +33,4 @@ MDY-237 / MDY-249. Same branch as Levels.
 
 ## Left
 
-- Backend and dashboard; an icon for the module (white + `_dark`).
+- Backend and dashboard.
