@@ -861,6 +861,110 @@
         "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
       }
     },
+    "levels": {
+      "card": {
+        "level": "Level",
+        "rank": "Rang",
+        "xp": "{current} / {needed} XP bis Level {next}",
+        "max": "Höchstes Level erreicht",
+        "total": "Gesamte XP",
+        "percent": "{value} %",
+        "none": "Keine Level auf diesem Server"
+      },
+      "edit": {
+        "title": "XP geändert",
+        "body": "{member}: Level {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
+      }
+    },
+    "leaderboard": {
+      "levels": {
+        "title": "Rangliste",
+        "empty": "Hier hat noch niemand XP gesammelt. Die erste Nachricht zählt!",
+        "line": "**{rank}.** {member} · Level {level} · {xp} XP",
+        "button": "Level ansehen"
+      },
+      "own_rank": "Dein Platz: {rank}",
+      "none": "Auf diesem Server gibt es keine Rangliste.",
+      "economy": {
+        "title": "Die Reichsten",
+        "button": "Die Reichsten ansehen",
+        "empty": "Hier hat noch niemand Geld.",
+        "line": "**{rank}.** {member} · {amount}"
+      }
+    },
+    "economy": {
+      "card": {
+        "rank": "Rang",
+        "gift": "Dein tägliches Geschenk wartet",
+        "streak": "Tägliches Geschenk: {days} T. in Folge"
+      },
+      "buttons": {
+        "daily": "Geschenk abholen",
+        "shop": "Shop",
+        "purchases": "Meine Käufe"
+      },
+      "daily": {
+        "title": "{amount} dazu",
+        "balance": "Du hast jetzt {amount}.",
+        "streak": "Tage in Folge: {days}. Komm morgen wieder, dann gibt es mehr.",
+        "next": "Nächstes Geschenk {when}"
+      },
+      "shop": {
+        "title": "Shop",
+        "pick": "Artikel ansehen…",
+        "empty": "Hier gibt es noch nichts zu kaufen.",
+        "left": "noch {count}",
+        "sold_out": "ausverkauft"
+      },
+      "item": {
+        "role": "Du bekommst die Rolle {role} sofort.",
+        "custom": "Das Team des Servers liefert ihn dir.",
+        "secret": "Ein versteckter Inhalt, nur für dich.",
+        "days": "Für {days} Tag(e).",
+        "required": "Nur für Mitglieder mit {role}.",
+        "per_member": "Höchstens pro Mitglied: {count}.",
+        "price": "**Preis:** {price}\n**Dein Guthaben:** {balance}",
+        "buy": "Kaufen",
+        "question_hint": "Das Team liest deine Antwort. Mit dem Absenden kaufst du.",
+        "left": "Noch {count} übrig."
+      },
+      "bought": {
+        "role": "Die Rolle {role} gehört dir.",
+        "until": "Du behältst sie bis {when}.",
+        "custom": "Deine Bestellung ist beim Team des Servers. Moddy schreibt dir, sobald sie geliefert ist.",
+        "secret": "Nur du siehst diese Nachricht.",
+        "dm": "Du hast ihn auch als Privatnachricht.",
+        "no_dm": "Deine Privatnachrichten sind geschlossen: Du findest ihn unter „Meine Käufe“ beim Guthaben-Befehl.",
+        "balance": "Du hast noch {amount}."
+      },
+      "purchases": {
+        "title": "Meine Käufe",
+        "empty": "Du hast hier noch nichts gekauft.",
+        "pending": "wartet auf Lieferung",
+        "done": "erhalten",
+        "refunded": "erstattet",
+        "expired": "abgelaufen",
+        "until": "endet {when}"
+      },
+      "order": {
+        "title": "Bestellung Nr. {id}",
+        "body": "**{item}** für {member}\nBezahlt {price}",
+        "deliver": "Geliefert",
+        "refund": "Erstatten",
+        "done": "Geliefert von {staff}",
+        "refunded": "Erstattet von {staff}"
+      },
+      "dm": {
+        "secret": "Hier ist dein Kauf **{item}** von **{server}**:\n||{content}||",
+        "delivered": "Das Team von **{server}** hat deine Bestellung **{item}** geliefert.",
+        "refunded": "Das Team von **{server}** hat deine Bestellung **{item}** storniert. Du hast dein Geld zurück."
+      },
+      "edit": {
+        "title": "Guthaben geändert",
+        "body": "{member}: {before} → {after}"
+      },
+      "refused": "Gerade nicht möglich"
+    },
     "clean": {
       "title_done": "Kanal bereinigt",
       "title_partial": "Bereinigung unvollständig",
@@ -4273,6 +4377,372 @@
         "artist_tag": "Künstler",
         "album_tag": "Album"
       }
+    },
+    "levels": {
+      "name": "Level",
+      "description": "Belohnt aktive Mitglieder mit XP, Leveln und Rollen",
+      "level_up": {
+        "default": "Glückwunsch {user}, du hast Level **{level}** erreicht!",
+        "roles": "Erhaltene Rolle: {roles}",
+        "default_dm": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** erreicht!",
+        "default_named": "Glückwunsch {user}, du hast Level **{level}** erreicht: **{level_name}**!",
+        "default_dm_named": "Glückwunsch {user}, du hast auf **{server}** Level **{level}** (**{level_name}**) erreicht!"
+      },
+      "fields": {
+        "levels": "Level",
+        "multipliers": "XP-Multiplikatoren",
+        "excluded_channel_ids": "Ausgeschlossene Kanäle",
+        "excluded_role_ids": "Ausgeschlossene Rollen",
+        "level_roles": "Rollen eines Levels",
+        "decay_after_days": "Inaktive Tage bis zum Verlust",
+        "decay_amount": "Verlust pro Tag",
+        "decay_floor_level": "Unterstes Level (0 = keins)"
+      },
+      "errors": {
+        "invalid": "Die Konfiguration ist ungültig.",
+        "guild_not_found": "Moddy findet diesen Server nicht.",
+        "range": "**{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "source_range": "{source}: **{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "too_many": "**{field}**: höchstens {max}.",
+        "duplicate": "**{field}** enthält ein Duplikat oder einen ungültigen Wert.",
+        "announce_channel": "Wähle den Kanal für Level-Meldungen: Er fehlt oder wurde gelöscht.",
+        "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Belohnungsrollen zu vergeben.",
+        "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat.",
+        "same_xp": "Ein Level beginnt schon bei {xp} XP.",
+        "level_name": "Der Name eines Levels hat höchstens {max} Zeichen."
+      },
+      "config": {
+        "title": "Level",
+        "description": "Aktive Mitglieder sammeln XP und steigen auf. XP werden nie ausgegeben: Sie zeigen, wer den Server am Leben hält.",
+        "enable": "Aktivieren",
+        "edit": "Bearbeiten",
+        "on": "An",
+        "off": "Aus",
+        "none": "Keine",
+        "modal": {
+          "range": "Zwischen {min} und {max}",
+          "zero_off": "Bis {max}; 0 zum Ausschalten"
+        },
+        "sources": {
+          "title": "Was XP bringt",
+          "placeholder": "Einen Gewinn ändern…",
+          "off": "aus",
+          "between": "{min} bis {max}",
+          "detail": {
+            "message": "pro Nachricht, dann {cooldown} s Wartezeit",
+            "voice": "pro Minute",
+            "reaction": "pro Reaktion, dann {cooldown} s Wartezeit",
+            "invite": "pro neuem Mitglied, das {stay_days} T. bleibt",
+            "boost": "pro Boost, dann {renew_days} T. Wartezeit",
+            "bump": "pro erfolgreichem Bump",
+            "starboard": "pro hervorgehobener Nachricht"
+          }
+        },
+        "levels": {
+          "title": "Level und Rollen",
+          "description": "Erstelle deine Level: die XP, um sie zu erreichen, ihren Namen und die Rolle oder Rollen, die sie geben. Sie werden vom niedrigsten zum höchsten nummeriert.",
+          "summary": "{count} Level",
+          "none": "Kein Level: Erstelle das erste, damit Mitglieder aufsteigen",
+          "empty": "Noch kein Level. Erstelle dein eigenes oder starte mit einem Beispiel aus 10 Leveln, die du bearbeiten kannst.",
+          "at": "Level {level}",
+          "add": "Level erstellen",
+          "example": "Mit Beispiel starten",
+          "edit": "Level bearbeiten…",
+          "remove": "Level löschen…",
+          "xp": "Zu erreichende XP",
+          "xp_hint": "Gesamte XP, ab denen ein Mitglied dieses Level hat.",
+          "roles": "Zu vergebende Rollen",
+          "roles_hint": "Optional, höchstens {max}.",
+          "scale": "Zur Orientierung:",
+          "stack": {
+            "title": "Rollen früherer Level behalten",
+            "hint": "Wenn aus, bleiben nur die Rollen des höchsten erreichten Levels."
+          },
+          "drop": {
+            "title": "Rollen entziehen, wenn das Level sinkt",
+            "hint": "Nach XP-Verlust durch Inaktivität oder einer Korrektur durch das Team."
+          },
+          "name": "Name",
+          "name_hint": "Optional. Neben der Nummer, auf der Karte und in der Rangliste sichtbar."
+        },
+        "multipliers": {
+          "title": "XP-Multiplikatoren",
+          "description": "Manche Rollen sammeln mehr XP. Hat ein Mitglied mehrere, zählt nur der beste Multiplikator.",
+          "summary": "{count} Rolle(n)",
+          "empty": "Noch kein Multiplikator.",
+          "add": "Multiplikator hinzufügen",
+          "remove": "Multiplikatoren entfernen…",
+          "role": "Rolle",
+          "value": "Multiplikator"
+        },
+        "announce": {
+          "title": "Level-Meldung",
+          "description": "Was Moddy macht, wenn jemand aufsteigt. Wähle eine oder mehrere Arten, oder keine.",
+          "summary": "In {channel}",
+          "channel_placeholder": "Kanal für die Meldungen wählen",
+          "message": "Text der Meldung",
+          "message_hint": "Leer lassen für Moddys eigene Meldung in der Serversprache.",
+          "card": {
+            "title": "Level-Karte anhängen",
+            "hint": "Dasselbe Bild wie beim Level-Befehl, unter der Meldung."
+          },
+          "nothing": "Keine Meldung",
+          "mode": {
+            "same": {
+              "label": "Nachricht im selben Kanal",
+              "short": "Im selben Kanal",
+              "hint": "Dort, wo das Mitglied die XP bekam"
+            },
+            "channel": {
+              "label": "Nachricht in einem bestimmten Kanal",
+              "hint": "Immer am selben Ort, unten auswählbar"
+            },
+            "dm": {
+              "label": "Privatnachricht",
+              "short": "Privatnachricht",
+              "hint": "An das Mitglied, wenn seine Privatnachrichten offen sind"
+            },
+            "reaction": {
+              "label": "Reaktion auf seine Nachricht",
+              "short": "Reaktion",
+              "hint": "Dezent, und nur wenn die XP von einer Nachricht kommen"
+            }
+          }
+        },
+        "placeholders": {
+          "user": "erwähnt das Mitglied",
+          "username": "sein Name",
+          "level": "das erreichte Level",
+          "xp": "seine gesamten XP",
+          "server": "der Servername",
+          "level_name": "der Name des Levels"
+        },
+        "limits": {
+          "title": "Ausnahmen und Grenzen",
+          "description": "Wo und für wen XP nicht zählen und was mit den XP eines Mitglieds passiert, das geht.",
+          "summary_excluded": "{count} Ausnahme(n)",
+          "summary_reset": "XP beim Verlassen gelöscht",
+          "channels": "Kanäle ohne XP",
+          "channels_hint": "Eine Kategorie schließt alle ihre Kanäle aus, ein Kanal alle seine Threads.",
+          "channels_placeholder": "Kein Kanal ausgeschlossen",
+          "roles": "Rollen ohne XP",
+          "roles_hint": "Ein Mitglied mit einer dieser Rollen bekommt nichts.",
+          "roles_placeholder": "Keine Rolle ausgeschlossen",
+          "reset": {
+            "title": "XP löschen, wenn ein Mitglied geht",
+            "hint": "Wenn aus, bekommt es sein Level bei der Rückkehr zurück."
+          }
+        },
+        "decay": {
+          "title": "XP-Verlust bei Inaktivität",
+          "description": "Wer nicht mehr schreibt und nicht mehr im Sprachkanal spricht, verliert jeden Tag etwas XP. Eine einzige Nachricht stoppt das.",
+          "toggle": {
+            "title": "XP bei Inaktivität verlieren",
+            "hint": "Wenn aus, sinken XP nie von selbst."
+          },
+          "rule": "Regel",
+          "summary": "{amount} pro Tag nach {days} Tag(en) ohne Aktivität",
+          "summary_floor": "(nie unter Level {level})",
+          "unit": {
+            "label": "Der Verlust ist angegeben in",
+            "xp": "XP-Punkten",
+            "percent": "Prozent der XP des Mitglieds (höchstens 100)"
+          }
+        },
+        "card": {
+          "title": "Level-Karte",
+          "description": "Das Bild des Level-Befehls in den Farben deines Servers. Hier ist deine Karte mit einem Beispiel-Level.",
+          "background": {
+            "title": "Hintergrund",
+            "avatar": "Avatar des Mitglieds, unscharf",
+            "color": "Farbe der Karte",
+            "image": "Bild des Servers"
+          },
+          "shade": {
+            "title": "Bild abdunkeln",
+            "light": "Leicht",
+            "medium": "Mittel",
+            "strong": "Stark, für ein unruhiges Bild"
+          },
+          "parts": {
+            "title": "Angezeigte Angaben",
+            "hint": "Name, Level und Fortschritt sind immer dabei.",
+            "none": "Sonst nichts",
+            "username": "Benutzername",
+            "rank": "Rang in der Rangliste",
+            "total_xp": "Gesamte XP"
+          },
+          "color": "Farbe",
+          "color_hint": "Für den Ring und das Level. Wird aufgehellt, wenn sie zu dunkel ist.",
+          "color_auto": "Automatisch: die Rollenfarbe des Mitglieds, sonst eine aus dem Bild",
+          "color_reset": "Zurück zur automatischen Farbe",
+          "image": "Hintergrundbild",
+          "image_change": "Bild ändern",
+          "image_hint": "Zugeschnitten auf {width} x {height}. PNG, JPEG oder WebP, höchstens 8 MB.",
+          "image_too_big": "Dieses Bild ist zu groß (höchstens {max} MB).",
+          "image_unreadable": "Moddy kann dieses Bild nicht lesen. Versuch es mit PNG oder JPEG."
+        }
+      }
+    },
+    "economy": {
+      "name": "Wirtschaft",
+      "description": "Eine Währung, ein tägliches Geschenk und ein Shop für die Mitglieder",
+      "default_currency": "Credits",
+      "fields": {
+        "price": "Preis",
+        "days": "Dauer der Rolle in Tagen",
+        "stock": "Verfügbare Anzahl",
+        "per_member": "Käufe pro Mitglied",
+        "daily_amount": "Höhe des täglichen Geschenks",
+        "level_up_amount": "Betrag pro erreichtem Level"
+      },
+      "errors": {
+        "invalid": "Die Konfiguration ist ungültig.",
+        "guild_not_found": "Moddy findet diesen Server nicht.",
+        "range": "**{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "source_range": "{source}: **{field}** muss eine Zahl zwischen {min} und {max} sein.",
+        "too_many_items": "Der Shop ist voll: höchstens {max} Artikel.",
+        "item": "Jeder Artikel braucht einen Namen und einen Preis, ein Rollen-Artikel außerdem seine Rolle.",
+        "orders_channel": "Wähle den Bestellkanal: Er fehlt oder wurde gelöscht.",
+        "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um Rollen zu verkaufen.",
+        "manage_guild": "Moddy braucht die Berechtigung **Server verwalten**, um zu wissen, wer wen eingeladen hat."
+      },
+      "config": {
+        "title": "Wirtschaft",
+        "description": "Mitglieder verdienen Geld, indem sie mitmachen, und geben es im Shop des Servers aus.",
+        "enable": "Aktivieren",
+        "edit": "Bearbeiten",
+        "on": "An",
+        "off": "Aus",
+        "currency": {
+          "title": "Währung",
+          "description": "Wähle das Geld, das deine Mitglieder hier verdienen und ausgeben.",
+          "kind": {
+            "oddies": {
+              "label": "Oddies, die Währung von Moddy",
+              "short": "dasselbe Guthaben auf allen Servern",
+              "hint": "Ein Guthaben pro Mitglied, überall. Moddy legt die Einnahmen fest."
+            },
+            "server": {
+              "label": "Eigene Währung deines Servers",
+              "short": "die Währung dieses Servers",
+              "hint": "Name, Symbol und Einnahmen bestimmst du. Sie bleibt auf diesem Server."
+            }
+          },
+          "custom": "Name und Symbol",
+          "example": "So sieht sie aus: {amount}",
+          "name": "Name der Währung",
+          "name_hint": "Im Plural: Münzen, Sterne, Croissants…",
+          "emoji": "Emoji (optional)",
+          "emoji_hint": "Ein Server-Emoji (:name:) oder ein normales. Es ersetzt den Namen hinter Beträgen.",
+          "emoji_unknown": "Moddy erkennt dieses Emoji nicht. Schreib den Namen eines Emojis dieses Servers, etwa `:muenze:`, oder füge ein normales ein.",
+          "switch": "Beim Wechsel behalten die Preise ihre Zahl und jedes Mitglied hat sein Guthaben in der anderen Währung. Beim Zurückwechseln geht nichts verloren."
+        },
+        "shop": {
+          "title": "Shop",
+          "description": "Was Mitglieder mit ihrem Geld kaufen können.",
+          "summary": "{count} Artikel",
+          "none": "Noch nichts zu kaufen",
+          "empty": "Der Shop ist leer. Füge direkt darunter den ersten Artikel hinzu.",
+          "add": "Artikel hinzufügen…",
+          "change": "Artikel bearbeiten…",
+          "orders": "Bestellkanal",
+          "orders_hint": "Dein Team erhält dort die offenen Käufe. Wähle einen Kanal nur fürs Team.",
+          "kind": {
+            "role": {
+              "label": "Eine Rolle",
+              "short": "Rolle",
+              "hint": "Moddy vergibt sie sofort, für immer oder ein paar Tage"
+            },
+            "custom": {
+              "label": "Ein Artikel, den dein Team liefert",
+              "short": "vom Team geliefert",
+              "hint": "Eine Zeichnung, ein Emoji, ein Vorrecht … was du willst"
+            },
+            "secret": {
+              "label": "Ein versteckter Inhalt",
+              "short": "versteckter Inhalt",
+              "hint": "Ein Code, Link oder Text, privat an den Käufer geschickt"
+            }
+          }
+        },
+        "item": {
+          "role": "Zu verkaufende Rolle",
+          "name": "Name des Artikels",
+          "name_role_hint": "Leer lassen, um den Namen der Rolle zu nehmen.",
+          "price_hint": "Eine ganze Zahl, in der Währung des Servers",
+          "description": "Beschreibung (optional)",
+          "description_hint": "Ein Satz unter dem Namen",
+          "days_hint": "0, um sie für immer zu behalten. Sonst nimmt Moddy sie am Ende zurück.",
+          "question": "Frage an den Käufer (optional)",
+          "question_hint": "Zum Beispiel: Welche Farbe möchtest du?",
+          "content": "Versteckter Inhalt",
+          "content_hint": "Geht an jeden Käufer. Danach kannst du auch einen eigenen Code pro Käufer angeben.",
+          "content_replace": "Ersetzt, was noch zu verkaufen ist. Bereits Gekauftes bleibt gleich.",
+          "content_length": "Jeder Inhalt muss 1 bis {max} Zeichen lang sein.",
+          "mode": {
+            "title": "Wer bekommt was",
+            "shared": {
+              "label": "Derselbe Text für alle",
+              "hint": "Ein Link, ein Rezept, eine Geschichte"
+            },
+            "codes": {
+              "label": "Ein eigener Code pro Käufer",
+              "hint": "Eine Zeile = ein Code. Nach dem letzten ausverkauft."
+            }
+          },
+          "codes": "{count} Code(s) übrig",
+          "no_codes": "Nichts mehr zu verschicken: Der Artikel gilt als ausverkauft",
+          "days_value": "{days} Tag(e)",
+          "forever": "für immer",
+          "question_value": "Frage: {question}",
+          "sold": "{count} verkauft",
+          "limits": "Grenzen",
+          "no_limits": "Keine: Alle können ihn beliebig oft kaufen",
+          "stock_value": "insgesamt {count} im Verkauf",
+          "per_member_value": "{count} pro Mitglied",
+          "required_value": "nur für {role}",
+          "stock_hint": "Insgesamt, bereits Verkaufte eingeschlossen. 0: unbegrenzt.",
+          "per_member_hint": "Wie oft ein Mitglied ihn kaufen kann. 0: unbegrenzt.",
+          "required_role": "Benötigte Rolle (optional)",
+          "required_role_hint": "Nur Mitglieder mit dieser Rolle können den Artikel kaufen.",
+          "image": "Bild des Artikels",
+          "image_add": "Bild hinzufügen",
+          "image_change": "Bild ändern",
+          "image_remove": "Bild entfernen",
+          "delete": "Artikel löschen",
+          "delete_ask": "Diesen Artikel samt Bild und verstecktem Inhalt löschen? Mitglieder behalten, was sie schon gekauft haben.",
+          "keep": "Artikel behalten"
+        },
+        "gains": {
+          "title": "Einnahmen",
+          "description": "Womit Mitglieder Geld verdienen.",
+          "fixed": "Von Moddy festgelegt, überall gleich",
+          "summary": "Aktivität und täglich {daily} geschenkt",
+          "activity": "Aktivität",
+          "oddies": "Ein Mitglied verdient so höchstens {limit} pro Tag, alle Server zusammen.\nDas tägliche Geschenk ist {daily} wert, und bis zu {top}, wenn man jeden Tag kommt.\n-# Moddy legt diese Beträge fest, damit ein Oddie überall gleich viel wert ist. Für eigene Beträge nimm die Währung deines Servers.",
+          "daily": "Tägliches Geschenk",
+          "daily_value": "{amount} pro Tag, zum Abholen",
+          "streak": "Tage in Folge belohnen",
+          "streak_hint": "Das Geschenk wächst um 10 % pro Tag in Folge, bis {top}.",
+          "level_up": "Levelaufstieg",
+          "level_up_value": "{amount} pro Level, mit dem Modul Level"
+        },
+        "card": {
+          "title": "Guthabenkarte",
+          "description": "Das Bild des Guthaben-Befehls, in den Farben deines Servers. Hier ist deins, mit einem Beispielguthaben.",
+          "shared": "Dasselbe Bild wie auf der Levelkarte.",
+          "color_auto": "Automatisch: Gold"
+        },
+        "limits": {
+          "title": "Ausnahmen",
+          "description": "Wo und für wen Aktivität nichts einbringt. Das tägliche Geschenk und der Shop bleiben für alle offen.",
+          "summary": "{count} Ausnahme(n)",
+          "none": "Keine",
+          "channels": "Kanäle ohne Einnahmen",
+          "roles": "Rollen ohne Einnahmen"
+        }
+      }
     }
   },
   "languages": {
@@ -5444,7 +5914,9 @@
       "moddy_team": "Moddy Team",
       "subscription": "Moddy-Abonnement",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "levels": "Level",
+      "economy": "Wirtschaft"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -7104,7 +7576,24 @@
       "undo_no_snapshot": "Kein brauchbarer Schnappschuss: Sie kann nicht rückgängig gemacht werden.",
       "undo_already": "Diese Aktion wurde bereits rückgängig gemacht.",
       "undo_in_progress": "Jemand macht diese Aktion bereits rückgängig.",
-      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht."
+      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht.",
+      "levels_bot": "Bots haben kein Level.",
+      "levels_ceiling": "Das letzte Level dieses Servers ist {max}.",
+      "economy_no_daily": "Auf diesem Server gibt es kein tägliches Geschenk.",
+      "economy_daily_taken": "Du hast dein Geschenk heute schon abgeholt.",
+      "economy_unknown_item": "Dieser Artikel wird nicht mehr verkauft.",
+      "economy_price_changed": "Der Preis dieses Artikels hat sich gerade geändert. Öffne den Shop neu, um den neuen zu sehen.",
+      "economy_required_role": "Dieser Artikel ist nur für eine Rolle, die du nicht hast.",
+      "economy_owned": "Du hast diese Rolle bereits.",
+      "economy_undeliverable": "Moddy kann diesen Artikel gerade nicht liefern: Sag dem Team des Servers Bescheid. Es wurde nichts bezahlt.",
+      "economy_sold_out": "Dieser Artikel ist ausverkauft.",
+      "economy_limit": "Du hast diesen Artikel schon so oft gekauft wie erlaubt ({max}).",
+      "economy_funds": "Dir fehlen {missing}, um ihn zu kaufen.",
+      "economy_unknown_order": "Diese Bestellung gibt es auf diesem Server nicht.",
+      "economy_order_closed": "Diese Bestellung ist bereits erledigt.",
+      "economy_oddies_fixed": "Niemand kann Oddies geben oder nehmen: Sie sind auf allen Servern gleich viel wert. Um Guthaben zu verwalten, wechsle in `/config` zur Währung deines Servers.",
+      "economy_bot": "Bots haben kein Guthaben.",
+      "levels_none": "Dieser Server hat noch kein Level erstellt."
     },
     "slash": {
       "done": "Erledigt",
@@ -7275,6 +7764,107 @@
       "undo": {
         "description": "Eine erledigte Aktion rückgängig machen."
       }
+    },
+    "levels": {
+      "show": {
+        "description": "Level, XP und Rang eines Mitglieds (standardmäßig der anfragenden Person) im Modul Level lesen."
+      },
+      "leaderboard": {
+        "description": "Die Rangliste der aktivsten Mitglieder lesen, Seite für Seite."
+      },
+      "edit_xp": {
+        "description": "XP oder Level eines Mitglieds hinzufügen, abziehen oder festlegen. Belohnungsrollen folgen. Für Mitglieder, die den Server verwalten.",
+        "human": "Level {level_before} → {level_after} ({before} → {after} XP)."
+      },
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Level lesen (XP-Gewinne, Belohnungsrollen, Meldungen, Inaktivität): Status, Einstellungen und was geändert werden kann. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Level ändern (XP-Gewinne, Belohnungsrollen, Meldungen, Inaktivität), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Modul Level pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "economy": {
+      "show": {
+        "description": "Guthaben und Rang eines Mitglieds (standardmäßig des Anfragenden) im Modul Wirtschaft lesen."
+      },
+      "leaderboard": {
+        "description": "Die Rangliste der reichsten Mitglieder Seite für Seite lesen."
+      },
+      "daily": {
+        "description": "Das eigene tägliche Geschenk abholen."
+      },
+      "shop": {
+        "description": "Die Artikel im Shop des Servers lesen, mit Preis und verbleibender Anzahl."
+      },
+      "buy": {
+        "description": "Einen Artikel des Shops für sich selbst kaufen."
+      },
+      "purchases": {
+        "description": "Die eigenen Käufe auf diesem Server lesen."
+      },
+      "handle_order": {
+        "description": "Eine Shop-Bestellung abschließen: geliefert oder storniert und erstattet. Für Mitglieder, die Nachrichten verwalten.",
+        "done": "Die Bestellung ist geliefert, der Käufer weiß Bescheid.",
+        "refunded": "Die Bestellung ist storniert, der Käufer hat sein Geld zurück.",
+        "human": "Die Bestellung ist geliefert, der Käufer weiß Bescheid."
+      },
+      "edit_balance": {
+        "description": "Geld eines Mitglieds hinzufügen, abziehen oder festlegen, nur in der eigenen Währung des Servers. Für Mitglieder, die den Server verwalten.",
+        "human": "{before} → {after}"
+      },
+      "get_config": {
+        "description": "Die Einstellungen des Moduls Wirtschaft lesen (Währung, Einnahmen, Shop): Status, Einstellungen und was geändert werden kann. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Einstellungen des Moduls Wirtschaft ändern (Währung, Einnahmen, Shop), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Modul Wirtschaft pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      }
+    }
+  },
+  "activity": {
+    "sources": {
+      "message": {
+        "name": "Nachrichten",
+        "description": "Ein zufälliger Gewinn zwischen Minimum und Maximum pro Nachricht, danach nichts während der Wartezeit."
+      },
+      "voice": {
+        "name": "Sprachkanäle",
+        "description": "Ein Gewinn pro Minute im Sprachkanal mit mindestens einer weiteren Person und offenem Mikrofon."
+      },
+      "reaction": {
+        "name": "Reaktionen",
+        "description": "Ein Gewinn für eine Reaktion auf die Nachricht einer anderen Person, einmal pro Nachricht."
+      },
+      "invite": {
+        "name": "Einladungen",
+        "description": "Ein Gewinn für die Person, die ein neues Mitglied eingeladen hat, sobald es lange genug geblieben ist. Wer zurückkommt, zählt nicht."
+      },
+      "boost": {
+        "name": "Server-Boost",
+        "description": "Ein Gewinn, wenn ein Mitglied den Server boostet, danach nichts während der Wartezeit."
+      },
+      "bump": {
+        "name": "Bump",
+        "description": "Ein Gewinn für jeden erfolgreichen Bump, erkannt vom Modul Bump-Erinnerung."
+      },
+      "starboard": {
+        "name": "Starboard",
+        "description": "Ein Gewinn für die Person, deren Nachricht das Modul Starboard hervorhebt, einmal pro Nachricht."
+      }
+    },
+    "fields": {
+      "min": "Mindestgewinn",
+      "max": "Höchstgewinn",
+      "amount": "Gewinn",
+      "cooldown": "Wartezeit zwischen Gewinnen (Sekunden)",
+      "stay_days": "Nötige Verweildauer (Tage)",
+      "account_days": "Mindestalter des Kontos (Tage)",
+      "renew_days": "Wartezeit bis zum nächsten Gewinn (Tage)"
     }
   }
 }

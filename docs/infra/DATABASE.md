@@ -740,6 +740,22 @@ demandeur), dans l'ordre.
 
 See → [SUPPORT_REQUESTS.md](../features/SUPPORT_REQUESTS.md).
 
+### 18 bis. Tables `member_levels`, `level_card_images`, `activity_claims`, `activity_invites`
+
+L'XP des membres (seule l'XP est stockée, le niveau se calcule), le fond de carte
+choisi par un serveur, les gains accordés une seule fois et les invitations en
+attente. **Repositories:** `db/repositories/levels.py`, `db/repositories/activity.py`.
+
+See → [LEVELS.md](../features/LEVELS.md), [ACTIVITY.md](../features/ACTIVITY.md).
+
+### 18 ter. Tables `economy_*`
+
+`economy_wallets` (soldes, `scope_id` 0 = Oddies partagés, sinon l'id du serveur),
+`economy_members`, `economy_purchases`, `economy_secrets` (contenus cachés des
+articles), `economy_item_images`. **Repository:** `db/repositories/economy.py`.
+
+See → [ECONOMY.md](../features/ECONOMY.md).
+
 ### 19. Table `bump_reminders`
 
 L'état vivant du module Bump Reminder : ce qui est en attente **maintenant**. La

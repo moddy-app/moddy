@@ -118,6 +118,12 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             user_id,
             locale
         )
+    elif module_id == 'levels':
+        from modules.configs import levels_config
+        config_view = await levels_config.build(bot, guild_id, locale, module_config)
+    elif module_id == 'economy':
+        from modules.configs import economy_config
+        config_view = await economy_config.build(bot, guild_id, locale, module_config)
     elif module_id == 'bump_reminder':
         from modules.configs.bump_reminder_config import BumpReminderConfigView
         config_view = await BumpReminderConfigView.create(

@@ -667,6 +667,174 @@
       "name": "over",
       "description": "Over deze bot"
     },
+    "level": {
+      "name": "level",
+      "description": "Toont jouw level of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranglijst",
+      "description": "Toont de actiefste of rijkste leden van de server",
+      "parameters": {
+        "ranking": {
+          "name": "soort",
+          "description": "Levels of geld"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Het level of de XP van een lid wijzigen"
+    },
+    "levels add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid XP of levels",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "verwijderen",
+      "description": "Neemt XP of levels van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "instellen",
+      "description": "Stelt de exacte XP of het level van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy": {
+      "name": "economie",
+      "description": "Je geld, je dagelijkse cadeau en de winkel"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "economy shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy leaderboard": {
+      "name": "ranglijst",
+      "description": "Toon de rijkste leden van de server"
+    },
+    "economy-staff": {
+      "name": "economie-staff",
+      "description": "Het geld van een lid wijzigen"
+    },
+    "economy-staff add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid geld",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "verwijderen",
+      "description": "Neemt geld van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "instellen",
+      "description": "Stelt het exacte saldo van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        }
+      }
+    },
     "clear": {
       "name": "opruimen",
       "description": "Verwijdert de laatste berichten van dit kanaal (1 tot 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (op tijd gesorteerd)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
+    },
+    "money": {
+      "name": "Geld"
     },
     "clean_bots": {
       "name": "Bots"

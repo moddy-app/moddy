@@ -667,6 +667,174 @@
       "name": "σχετικά",
       "description": "Σχετικά με αυτό το bot"
     },
+    "level": {
+      "name": "επίπεδο",
+      "description": "Δείχνει το επίπεδό σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείχνει τα πιο ενεργά ή τα πιο πλούσια μέλη του διακομιστή",
+      "parameters": {
+        "ranking": {
+          "name": "τύπος",
+          "description": "Επίπεδα ή χρήματα"
+        }
+      }
+    },
+    "levels": {
+      "name": "επίπεδα",
+      "description": "Αλλαγή επιπέδου ή XP ενός μέλους"
+    },
+    "levels add": {
+      "name": "προσθήκη",
+      "description": "Δίνει XP ή επίπεδα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί XP ή επίπεδα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ορισμός",
+      "description": "Ορίζει τα ακριβή XP ή το επίπεδο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy": {
+      "name": "οικονομία",
+      "description": "Τα χρήματά σου, το ημερήσιο δώρο και το κατάστημα"
+    },
+    "economy balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "economy shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείξε τα πλουσιότερα μέλη του διακομιστή"
+    },
+    "economy-staff": {
+      "name": "οικονομία-staff",
+      "description": "Αλλαγή των χρημάτων ενός μέλους"
+    },
+    "economy-staff add": {
+      "name": "προσθήκη",
+      "description": "Δίνει χρήματα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί χρήματα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "ορισμός",
+      "description": "Ορίζει το ακριβές υπόλοιπο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        }
+      }
+    },
     "clear": {
       "name": "καθάρισε",
       "description": "Διαγράφει τα τελευταία μηνύματα αυτού του καναλιού (1 έως 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (χρονικά ταξινομημένο)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Επίπεδα"
+    },
+    "money": {
+      "name": "Χρήματα"
     },
     "clean_bots": {
       "name": "Bots"

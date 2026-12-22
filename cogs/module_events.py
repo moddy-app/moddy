@@ -110,6 +110,22 @@ class ModuleEvents(commands.Cog):
         except Exception as e:
             logger.error(f"Error in on_member_join (auto_role) for guild {member.guild.id}: {e}", exc_info=True)
 
+        await self._reward_membership('on_member_join', member)
+
+    async def _reward_membership(self, method: str, member: discord.Member):
+        """Levels and Economy: who is still here (leaderboards, XP kept or deleted)."""
+        if member.bot:
+            return
+        for module_id in ('levels', 'economy'):
+            try:
+                module = await self.bot.module_manager.get_module_instance(
+                    member.guild.id, module_id)
+                if module and module.enabled:
+                    await getattr(module, method)(member)
+            except Exception as e:
+                logger.error(f"Error in {method} ({module_id}) for guild {member.guild.id}: {e}",
+                             exc_info=True)
+
     @commands.Cog.listener()
     async def on_member_update(self, before: discord.Member, after: discord.Member):
         """Nickname / server avatar change -> Automod AI member profiles."""
@@ -176,6 +192,8 @@ class ModuleEvents(commands.Cog):
 
         except Exception as e:
             logger.error(f"Error in on_member_remove (auto_restore_roles) for guild {member.guild.id}: {e}", exc_info=True)
+
+        await self._reward_membership('on_member_remove', member)
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):

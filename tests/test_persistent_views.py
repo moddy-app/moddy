@@ -155,6 +155,17 @@ def _dynamic_item_cases():
     )
     from utils.staff_flex import FlexSendButton
     from staff.commands.team.team_role import FinishWindowButton
+    from modules.configs.levels_config import (
+        LevelsConfigButton, LevelsConfigChannels, LevelsConfigRoles, LevelsConfigSelect,
+    )
+    from modules.configs.economy_config import (
+        EconomyConfigButton, EconomyConfigChannels, EconomyConfigRoles, EconomyConfigSelect,
+        EconomyItemButton,
+    )
+    from utils.economy_views import (
+        BuyButton, EconomyButton, OrderButton, ShopPageButton, ShopSelect,
+    )
+    from utils.leaderboard_views import LeaderboardButton
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -227,6 +238,21 @@ def _dynamic_item_cases():
         # Utility tools + music links / translate button: each theme lists
         # its own cases (utils/tool_views_registry.py).
         *tool_dynamic_item_cases(),
+        (LevelsConfigButton, ("announce_card",)),
+        (LevelsConfigSelect, ("mode",)),
+        (LevelsConfigChannels, ("announce",)),
+        (LevelsConfigRoles, ()),
+        (EconomyConfigButton, ("card_color",)),
+        (EconomyItemButton, ("edit", "a1b2c3d4")),
+        (EconomyConfigSelect, ("add",)),
+        (EconomyConfigChannels, ("orders",)),
+        (EconomyConfigRoles, ()),
+        (EconomyButton, ("daily",)),
+        (ShopSelect, ()),
+        (ShopPageButton, ("next", _SNOWFLAKE, 2)),
+        (BuyButton, ("a1b2c3d4", 500)),
+        (OrderButton, ("refund", 42)),
+        (LeaderboardButton, ("next", "levels", _SNOWFLAKE, 2)),
     ]
 
 

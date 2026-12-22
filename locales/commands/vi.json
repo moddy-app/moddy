@@ -667,6 +667,174 @@
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
     },
+    "level": {
+      "name": "cấp-độ",
+      "description": "Hiển thị cấp độ của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên tích cực hoặc giàu nhất máy chủ",
+      "parameters": {
+        "ranking": {
+          "name": "loại",
+          "description": "Cấp độ hoặc tiền"
+        }
+      }
+    },
+    "levels": {
+      "name": "quản-lý-cấp-độ",
+      "description": "Thay đổi cấp độ hoặc XP của một thành viên"
+    },
+    "levels add": {
+      "name": "thêm",
+      "description": "Tặng XP hoặc cấp độ cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "trừ",
+      "description": "Lấy bớt XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels set": {
+      "name": "đặt",
+      "description": "Đặt chính xác XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy": {
+      "name": "kinh-tế",
+      "description": "Tiền của bạn, quà hằng ngày và cửa hàng"
+    },
+    "economy balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "economy shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên giàu nhất máy chủ"
+    },
+    "economy-staff": {
+      "name": "kinh-tế-staff",
+      "description": "Thay đổi tiền của một thành viên"
+    },
+    "economy-staff add": {
+      "name": "thêm",
+      "description": "Tặng tiền cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "trừ",
+      "description": "Lấy tiền của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "đặt",
+      "description": "Đặt số dư chính xác của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        }
+      }
+    },
     "clear": {
       "name": "dọn-dẹp",
       "description": "Xóa các tin nhắn mới nhất trong kênh này (1 đến 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (theo thời gian)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Cấp độ"
+    },
+    "money": {
+      "name": "Tiền"
     },
     "clean_bots": {
       "name": "Bot"
