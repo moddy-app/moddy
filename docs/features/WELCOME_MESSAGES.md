@@ -190,8 +190,8 @@ line, one breadcrumb, one "…" menu whose pause / delete apply to both.
 
 ```
 Home: "In a channel" n/5 [Add]  ──► one modal ──► the entry
-      "In private"   n/3 [Add]
-      each message        [Edit] ──────────────► the entry
+      "In private"   n/1 [Add]
+      each message        "…" ──► Edit (the entry) · Send a test · Pause / Resume · Delete (asks first)
 Entry: channel · text [Edit] · image: style menu + [Customize] + the real picture
        [Back] [Send a test] […: pause / resume, remove]
 ```
@@ -212,8 +212,9 @@ Entry: channel · text [Edit] · image: style menu + [Customize] + the real pict
 - Persistent: every component is a `DynamicItem` carrying the kind and the entry id
   (`moddy:welcome:<action>:<channel|dm>:<id>`, `moddy:welcome:menu:…`,
   `moddy:welcome:channel:<id>`, `moddy:welcome:style:<id>`). Auth: Manage Server.
-- The full home (5 + 3 messages) is 39 components out of 40: nothing can be added to it
-  without removing something (`tests/test_welcome_image.py::TestPanel`).
+- The home lists 3 messages per page (`PAGE_SIZE`): each "…" menu costs 5 components (Discord counts
+  its actions) and a message is limited to 40. Test, pause and delete from the list come back to the
+  same page; the first page says on which page the private message is.
 
 
 ## Send a test

@@ -7,7 +7,8 @@ their own stored config (docs/features/WELCOME_MESSAGES.md, WELCOME_DM.md):
 only the screens are shared, through ``ModuleBase.CONFIG_PARENT``.
 
   Home (both lists) ──► Add ──► one modal: channel, text, colour, image ──► entry
-                   └──► Edit ──► the entry: channel, text, image (drawn), "…" menu
+                   └──► "…" of a message ──► edit (the entry: channel, text, image
+                                             drawn), send a test, pause, delete
 
 Every action is applied immediately. The welcome image is offered by the
 creation modal, and the entry's screen shows the real picture, drawn with the
@@ -47,7 +48,8 @@ from modules.module_manager import STATE_PAUSED
 from tools import welcome_image as wimg
 from tools.media_errors import MediaError
 from utils.emojis import (
-    ADD, BACK, DELETE, EDIT, IMAGE, PAUSE, PLAY, REQUIRED_FIELDS, WARNING, WAVING_HAND,
+    ADD, BACK, DELETE, EDIT, IMAGE, NEXT, PAUSE, PLAY, REQUIRED_FIELDS, SEND, WARNING,
+    WAVING_HAND,
 )
 from utils.i18n import i18n, t
 
@@ -58,6 +60,9 @@ _REF = r"[A-Za-z0-9_\-]{1,40}"
 _NO_REF = "-"
 #: The "no image" choice, next to the styles.
 NO_IMAGE = "off"
+#: Messages per page of the home: every action of a "…" menu counts towards
+#: Discord's 40 components, so the 6 possible messages do not fit on one.
+PAGE_SIZE = 3
 
 
 @dataclass(frozen=True)
@@ -84,7 +89,12 @@ def _tw(key: str, locale: str, **values) -> str:
 # --------------------------------------------------------------------------- #
 async def _load_messages(bot, guild_id: int, kind: str) -> List[Dict[str, Any]]:
     saved = await bot.module_manager.get_module_config(guild_id, KINDS[kind].module_id)
-    return KINDS[kind].module.normalize_config(saved)['messages']
+    return _messages_of(kind, saved)
+
+
+def _messages_of(kind: str, saved: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    messages = KINDS[kind].module.normalize_config(saved)['messages']
+    return welcome_dm.only_message(messages) if kind == DM else messages
 
 
 async def _load_entry(bot, guild_id: int, kind: str, ref: str) -> Optional[Dict[str, Any]]:
@@ -143,10 +153,16 @@ async def _show(interaction: discord.Interaction, view: ui.LayoutView,
         view=view, attachments=[picture] if picture else [])
 
 
-async def _show_home(interaction: discord.Interaction) -> None:
+async def _show_home(interaction: discord.Interaction, page: int = 0) -> None:
     await ack(interaction)
     await _show(interaction, await WelcomeConfigView.create(
-        interaction.client, interaction.guild_id, i18n.get_user_locale(interaction)))
+        interaction.client, interaction.guild_id, i18n.get_user_locale(interaction), page))
+
+
+async def _page_of(bot, guild_id: int, kind: str, ref: str) -> int:
+    """The page of the home that lists this message (the first one if none does)."""
+    refs = [(k, m['id']) for k in KINDS for m in await _load_messages(bot, guild_id, k)]
+    return refs.index((kind, ref)) // PAGE_SIZE if (kind, ref) in refs else 0
 
 
 async def _show_entry(interaction: discord.Interaction, kind: str, ref: str) -> None:
@@ -164,15 +180,20 @@ async def _show_entry(interaction: discord.Interaction, kind: str, ref: str) -> 
         rendered = await welcome_channel.render_entry_image(bot, entry, interaction.user, guild)
     picture = rendered[0] if rendered else None
     view = WelcomeEntryView(kind, entry, i18n.get_user_locale(interaction),
-                            index=messages.index(entry) + 1,
                             picture=picture.filename if picture else None)
     await _show(interaction, view, picture)
 
 
 async def _after_update(interaction: discord.Interaction, kind: str, ref: str,
-                        result: Optional[Tuple[bool, Optional[str]]]) -> None:
-    """Redraw the entry, and say why when the save was refused."""
-    await _show_entry(interaction, kind, ref)
+                        result: Optional[Tuple[bool, Optional[str]]], *,
+                        listed: bool = False) -> None:
+    """Redraw the entry (or the home, when ``listed`` there), and say why when
+    the save was refused."""
+    if listed:
+        await _show_home(interaction, await _page_of(
+            interaction.client, interaction.guild_id, kind, ref))
+    else:
+        await _show_entry(interaction, kind, ref)
     if result is not None and not result[0]:
         await say(interaction, t('modules.config.save.error',
                                  locale=i18n.get_user_locale(interaction), error=result[1] or ''))
@@ -213,7 +234,7 @@ class WelcomeConfigView(BaseView):
 
     def __init__(self, locale: str = "en-US",
                  messages: Optional[Dict[str, List[Dict[str, Any]]]] = None,
-                 states: Optional[Dict[str, Optional[str]]] = None):
+                 states: Optional[Dict[str, Optional[str]]] = None, page: int = 0):
         super().__init__()  # timeout=None
         messages, states = messages or {}, states or {}
         known = [states.get(kind) for kind in KINDS]
@@ -223,24 +244,44 @@ class WelcomeConfigView(BaseView):
         container.add_item(crumb(locale, "welcome_channel"))
         container.add_item(ui.TextDisplay(
             f"### {WAVING_HAND} {_tw('home.title', locale)}\n{_tw('home.description', locale)}"))
-        for index, (kind, spec) in enumerate(KINDS.items()):
-            if index:
+
+        rows = [(kind, entry) for kind, spec in KINDS.items()
+                for entry in (messages.get(kind) or [])[:spec.max]]
+        pages = max(1, -(-len(rows) // PAGE_SIZE))
+        page = min(max(page, 0), pages - 1)
+        shown = rows[page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
+        # The first page always offers both kinds; the next ones only what they list.
+        kinds = [kind for kind in KINDS if not page or any(row[0] == kind for row in shown)]
+        for kind in kinds:
+            spec, entries = KINDS[kind], messages.get(kind) or []
+            if kind != kinds[0]:
                 container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-            entries = messages.get(kind) or []
             head = f"**{_tw(f'home.{kind}.title', locale)}** · {len(entries)}/{spec.max}"
             if states.get(kind) == STATE_PAUSED:
                 head += f" · {PAUSE} {state_label(STATE_PAUSED, locale)}"
+            hint = _tw(f'home.{kind}.description', locale)
+            if entries and not any(row[0] == kind for row in shown):
+                first = next(i for i, row in enumerate(rows) if row[0] == kind)
+                hint = _tw('home.on_page', locale, page=first // PAGE_SIZE + 1)
             container.add_item(ui.Section(
-                ui.TextDisplay(f"{head}\n-# {_tw(f'home.{kind}.description', locale)}"),
+                ui.TextDisplay(f"{head}\n-# {hint}"),
                 accessory=WelcomeButton("add", kind, locale=locale,
                                         disabled=len(entries) >= spec.max)))
-            for number, entry in enumerate(entries[:spec.max], start=1):
+            for _, entry in (row for row in shown if row[0] == kind):
                 container.add_item(ui.Section(
-                    ui.TextDisplay(self._line(kind, entry, number, locale)),
-                    accessory=WelcomeButton("edit", kind, entry['id'], locale=locale)))
+                    ui.TextDisplay(self._line(kind, entry, locale)),
+                    accessory=self._menu(kind, entry, locale)))
         self.add_item(container)
 
         row = ui.ActionRow(WelcomeButton("back", locale=locale))
+        if pages > 1:
+            row.add_item(WelcomeButton("page", ref=str(max(page - 1, 0)), icon=BACK,
+                                       disabled=page == 0))
+            # The page indicator, disabled by design.
+            row.add_item(ui.Button(label=f"{page + 1}/{pages}", disabled=True,
+                                   custom_id="moddy:welcome:pages"))
+            row.add_item(WelcomeButton("page", ref=str(page + 1), icon=NEXT,
+                                       disabled=page == pages - 1))
         if state is not None:
             # Two different states: neither is greyed out, one click aligns them.
             mixed = len({s for s in known if s}) > 1
@@ -249,23 +290,34 @@ class WelcomeConfigView(BaseView):
         self.add_item(row)
 
     @staticmethod
-    def _line(kind: str, entry: Dict[str, Any], number: int, locale: str) -> str:
-        parts = [f"<#{entry.get('channel_id')}>" if kind == CHANNEL
-                 else _tw('home.dm.entry', locale, index=number)]
+    def _menu(kind: str, entry: Dict[str, Any], locale: str) -> OverflowMenu:
+        """What can be done with a message without opening it, deletion apart."""
+        toggle = "pause" if entry.get('enabled', True) else "resume"
+
+        def action(name: str) -> WelcomeMenuAction:
+            return WelcomeMenuAction(name, kind, entry['id'], locale=locale, listed=True)
+        return OverflowMenu(
+            OverflowMenuGroup(action("edit"), action("test"), action(toggle)),
+            OverflowMenuGroup(action("remove")))
+
+    @staticmethod
+    def _line(kind: str, entry: Dict[str, Any], locale: str) -> str:
+        parts = [f"<#{entry.get('channel_id')}>"] if kind == CHANNEL else []
         if kind == CHANNEL and welcome_channel.entry_image_enabled(entry):
             parts.append(_tw('home.with_image', locale))
         if not entry.get('enabled', True):
             parts.append(f"{PAUSE} {state_label(STATE_PAUSED, locale)}")
-        return f"> {' · '.join(parts)}\n> -# {_preview(entry)}"
+        head = f"> {' · '.join(parts)}\n" if parts else ""
+        return f"{head}> -# {_preview(entry)}"
 
     @classmethod
-    async def create(cls, bot, guild_id: int, locale: str) -> "WelcomeConfigView":
+    async def create(cls, bot, guild_id: int, locale: str, page: int = 0) -> "WelcomeConfigView":
         messages, states = {}, {}
         for kind, spec in KINDS.items():
             saved = await bot.module_manager.get_module_config(guild_id, spec.module_id)
-            messages[kind] = spec.module.normalize_config(saved)['messages']
+            messages[kind] = _messages_of(kind, saved)
             states[kind] = config_state(saved) if messages[kind] else None
-        return cls(locale, messages, states)
+        return cls(locale, messages, states, page)
 
     @classmethod
     def register_persistent(cls, bot) -> None:
@@ -282,7 +334,7 @@ class WelcomeEntryView(BaseView):
     """
 
     def __init__(self, kind: str, entry: Dict[str, Any], locale: str = "en-US", *,
-                 index: int = 1, picture: Optional[str] = None):
+                 picture: Optional[str] = None):
         super().__init__()  # timeout=None
         spec, ref = KINDS[kind], entry['id']
         enabled = entry.get('enabled', True)
@@ -293,7 +345,7 @@ class WelcomeEntryView(BaseView):
         container.add_item(crumb(locale, spec.module_id, crumb_segment(locale, 'manage')))
         title = _tw(f'entry.{kind}', locale)
         container.add_item(ui.TextDisplay(
-            f"### {WAVING_HAND} {title}" + (f" {index}" if kind == DM else "")))
+            f"### {WAVING_HAND} {title}"))
         if not enabled:
             container.add_item(ui.TextDisplay(f"{WARNING} {_tw('entry.paused', locale)}"))
 
@@ -330,12 +382,31 @@ class WelcomeEntryView(BaseView):
         self.add_item(container)
 
         self.add_item(ui.ActionRow(
-            WelcomeButton("home", locale=locale),
+            WelcomeButton("home", kind, ref, locale=locale),
             TestSendButton(spec.module_id, ref, locale=locale),
             OverflowMenu(
                 OverflowMenuGroup(WelcomeMenuAction(
                     "pause" if enabled else "resume", kind, ref, locale=locale)),
                 OverflowMenuGroup(WelcomeMenuAction("remove", kind, ref, locale=locale)))))
+
+
+class WelcomeRemoveView(BaseView):
+    """Asks before deleting a message: its text would be lost.
+
+    Not registered itself, like :class:`WelcomeEntryView`.
+    """
+
+    def __init__(self, kind: str, entry: Dict[str, Any], locale: str = "en-US"):
+        super().__init__()  # timeout=None
+        container = ui.Container(accent_colour=discord.Colour(COLORS["error"]))
+        container.add_item(crumb(locale, KINDS[kind].module_id, crumb_segment(locale, 'manage')))
+        container.add_item(ui.TextDisplay(
+            f"### {DELETE} {_tw('remove.title', locale)}\n{_tw('remove.body', locale)}"))
+        container.add_item(ui.TextDisplay(WelcomeConfigView._line(kind, entry, locale)))
+        self.add_item(container)
+        self.add_item(ui.ActionRow(
+            WelcomeButton("keep", kind, entry['id'], locale=locale),
+            WelcomeButton("delete", kind, entry['id'], locale=locale)))
 
 
 # --------------------------------------------------------------------------- #
@@ -344,9 +415,11 @@ class WelcomeEntryView(BaseView):
 #: action -> (label key, emoji, style)
 _BUTTONS = {
     "add": ("modules.welcome.buttons.add", ADD, discord.ButtonStyle.success),
-    "edit": ("modules.welcome.buttons.edit", EDIT, discord.ButtonStyle.secondary),
     "text": ("modules.welcome.buttons.edit", EDIT, discord.ButtonStyle.primary),
     "image": ("modules.welcome.buttons.image", IMAGE, discord.ButtonStyle.primary),
+    "delete": ("modules.config.manage.delete.confirm", DELETE, discord.ButtonStyle.danger),
+    "keep": ("modules.config.buttons.cancel", BACK, discord.ButtonStyle.secondary),
+    "page": (None, BACK, discord.ButtonStyle.secondary),
     "home": ("modules.config.buttons.back", BACK, discord.ButtonStyle.secondary),
     "back": ("modules.config.buttons.back", BACK, discord.ButtonStyle.secondary),
 }
@@ -354,16 +427,20 @@ _BUTTONS = {
 
 class WelcomeButton(
     ui.DynamicItem[ui.Button],
-    template=rf"moddy:welcome:(?P<action>add|edit|text|image|home|back)"
+    template=rf"moddy:welcome:(?P<action>add|text|image|delete|keep|page|home|back)"
              rf":(?P<kind>channel|dm):(?P<ref>{_REF})",
 ):
-    """Every button of the two screens. Auth: Manage Server, on every click."""
+    """Every button of these screens. Auth: Manage Server, on every click.
+
+    ``ref`` is the message, or the page number for ``page``.
+    """
 
     def __init__(self, action: str, kind: str = CHANNEL, ref: str = _NO_REF, *,
-                 locale: str = "en-US", disabled: bool = False):
+                 locale: str = "en-US", disabled: bool = False, icon: Optional[str] = None):
         key, emoji, style = _BUTTONS[action]
         super().__init__(ui.Button(
-            label=t(key, locale=locale), emoji=discord.PartialEmoji.from_str(emoji),
+            label=t(key, locale=locale) if key else None,
+            emoji=discord.PartialEmoji.from_str(icon or emoji),
             style=style, disabled=disabled,
             custom_id=f"moddy:welcome:{action}:{kind}:{ref}"))
         self.action, self.kind, self.ref = action, kind, ref
@@ -377,10 +454,14 @@ class WelcomeButton(
             return
         if self.action == "back":
             await open_main_config(interaction)
-        elif self.action == "home":
-            await _show_home(interaction)
-        elif self.action == "edit":
-            await _show_entry(interaction, self.kind, self.ref)
+        elif self.action == "page":
+            await _show_home(interaction, int(self.ref) if self.ref.isdecimal() else 0)
+        elif self.action in ("home", "keep"):   # back to the page that lists it
+            await ack(interaction)
+            await _show_home(interaction, await _page_of(
+                interaction.client, interaction.guild_id, self.kind, self.ref))
+        elif self.action == "delete":
+            await _remove_entry(interaction, self.kind, self.ref)
         elif self.action == "add":
             await self._open(interaction, WelcomeMessageModal(
                 i18n.get_user_locale(interaction), self.kind,
@@ -416,40 +497,71 @@ class WelcomeButton(
 
 class WelcomeMenuAction(
     ui.DynamicItem[OverflowMenuActionItem],
-    template=rf"moddy:welcome:menu:(?P<action>pause|resume|remove)"
+    template=rf"moddy:welcome:(?P<where>menu|list):(?P<action>edit|test|pause|resume|remove)"
              rf":(?P<kind>channel|dm):(?P<ref>{_REF})",
 ):
-    """An action of the entry's "…" menu. Auth: Manage Server, on every click."""
+    """An action of a message's "…" menu, on its own screen (``menu``) or in the
+    home (``list``), where the home is drawn again. Auth: Manage Server, on
+    every click."""
 
-    def __init__(self, action: str, kind: str, ref: str, *, locale: str = "en-US"):
-        emoji = {"pause": PAUSE, "resume": PLAY, "remove": DELETE}[action]
+    def __init__(self, action: str, kind: str, ref: str, *, locale: str = "en-US",
+                 listed: bool = False):
+        emoji = {"edit": EDIT, "test": SEND, "pause": PAUSE, "resume": PLAY,
+                 "remove": DELETE}[action]
+        label = (t('modules.config.test.button', locale=locale) if action == "test"
+                 else _tw(f'menu.{action}', locale))
         extra = {"style": OverflowMenuActionItemStyle.danger} if action == "remove" else {}
         super().__init__(OverflowMenuActionItem(
-            label=_tw(f'menu.{action}', locale)[:80],
+            label=label[:80],
             emoji=discord.PartialEmoji.from_str(emoji),
-            custom_id=f"moddy:welcome:menu:{action}:{kind}:{ref}", **extra))
-        self.action, self.kind, self.ref = action, kind, ref
+            custom_id=f"moddy:welcome:{'list' if listed else 'menu'}:{action}:{kind}:{ref}",
+            **extra))
+        self.action, self.kind, self.ref, self.listed = action, kind, ref, listed
 
     @classmethod
     async def from_custom_id(cls, interaction, item, match: "re.Match"):
-        return cls(match["action"], match["kind"], match["ref"])
+        return cls(match["action"], match["kind"], match["ref"], listed=match["where"] == "list")
 
     async def callback(self, interaction: discord.Interaction):
+        if self.action == "test":   # the shared button: its check, cooldown and answer
+            await TestSendButton(KINDS[self.kind].module_id, self.ref).callback(interaction)
+            return
         if not await check_guild_perms(interaction):
             return
         await ack(interaction)
-        if self.action != "remove":
-            await _after_update(interaction, self.kind, self.ref, await _update_entry(
-                interaction, self.kind, self.ref, enabled=self.action == "resume"))
-            return
-        locale = i18n.get_user_locale(interaction)
-        kept = [m for m in await _load_messages(interaction.client, interaction.guild_id, self.kind)
-                if m['id'] != self.ref]
-        ok, error = await _save_messages(interaction.client, interaction.guild_id, self.kind,
-                                         kept, interaction.user.id)
+        if self.action == "edit":
+            await _show_entry(interaction, self.kind, self.ref)
+        elif self.action == "remove":
+            await _ask_removal(interaction, self.kind, self.ref)
+        else:
+            result = await _update_entry(interaction, self.kind, self.ref,
+                                         enabled=self.action == "resume")
+            await _after_update(interaction, self.kind, self.ref, result, listed=self.listed)
+
+
+async def _ask_removal(interaction: discord.Interaction, kind: str, ref: str) -> None:
+    messages = await _load_messages(interaction.client, interaction.guild_id, kind)
+    entry = next((m for m in messages if m['id'] == ref), None)
+    if entry is None:   # removed meanwhile
         await _show_home(interaction)
-        await say(interaction, _tw('entry.removed', locale) if ok else
-                  t('modules.config.save.error', locale=locale, error=error or ''))
+        return
+    await _show(interaction, WelcomeRemoveView(
+        kind, entry, i18n.get_user_locale(interaction)))
+
+
+async def _remove_entry(interaction: discord.Interaction, kind: str, ref: str) -> None:
+    await ack(interaction)
+    bot, guild_id = interaction.client, interaction.guild_id
+    locale = i18n.get_user_locale(interaction)
+    page = await _page_of(bot, guild_id, kind, ref)
+    messages = await _load_messages(bot, guild_id, kind)
+    kept = [m for m in messages if m['id'] != ref]
+    ok, error = True, None
+    if len(kept) < len(messages):
+        ok, error = await _save_messages(bot, guild_id, kind, kept, interaction.user.id)
+    await _show_home(interaction, page)
+    await say(interaction, _tw('entry.removed', locale) if ok else
+              t('modules.config.save.error', locale=locale, error=error or ''))
 
 
 class WelcomeChannelSelect(

@@ -1355,10 +1355,10 @@
         },
         "dm": {
           "title": "No privado",
-          "description": "Enviada diretamente ao novo membro.",
-          "entry": "Mensagem {index}"
+          "description": "Enviada diretamente ao novo membro."
         },
-        "with_image": "com imagem"
+        "with_image": "com imagem",
+        "on_page": "Na página {page}."
       },
       "buttons": {
         "add": "Adicionar",
@@ -1379,6 +1379,7 @@
         "removed": "Mensagem de boas-vindas removida."
       },
       "menu": {
+        "edit": "Editar",
         "pause": "Pausar",
         "resume": "Retomar",
         "remove": "Remover"
@@ -1441,6 +1442,10 @@
         "portrait_hint": "O avatar grande à esquerda",
         "off": "Sem imagem",
         "off_hint": "Só a mensagem"
+      },
+      "remove": {
+        "title": "Excluir esta mensagem?",
+        "body": "O conteúdo será perdido. Esta ação é irreversível."
       }
     },
     "welcome_channel": {
@@ -1472,7 +1477,7 @@
       "description": "Mensagens de boas-vindas enviadas no privado",
       "default_message": "Bem-vindo(a) ao **{server}**, {display_name}!\n-# Você é o(a) **{member_count}**º membro.",
       "errors": {
-        "too_many": "Você não pode ter mais de {max} mensagens privadas de boas-vindas neste servidor",
+        "too_many": "Um servidor só pode ter uma mensagem privada de boas-vindas",
         "duplicate_id": "Duas mensagens privadas têm o mesmo identificador",
         "empty_message": "A mensagem de boas-vindas não pode estar vazia",
         "message_too_long": "A mensagem de boas-vindas não pode exceder {max} caracteres",

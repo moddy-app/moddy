@@ -1354,10 +1354,10 @@
         },
         "dm": {
           "title": "En message privé",
-          "description": "Envoyé directement au nouveau membre.",
-          "entry": "Message {index}"
+          "description": "Envoyé directement au nouveau membre."
         },
-        "with_image": "avec image"
+        "with_image": "avec image",
+        "on_page": "À la page {page}."
       },
       "buttons": {
         "add": "Ajouter",
@@ -1378,6 +1378,7 @@
         "removed": "Message de bienvenue supprimé."
       },
       "menu": {
+        "edit": "Modifier",
         "pause": "Mettre en pause",
         "resume": "Réactiver",
         "remove": "Supprimer"
@@ -1440,6 +1441,10 @@
         "portrait_hint": "L'avatar en grand sur la gauche",
         "off": "Sans image",
         "off_hint": "Seulement le message"
+      },
+      "remove": {
+        "title": "Supprimer ce message ?",
+        "body": "Son contenu sera perdu. Cette action est irréversible."
       }
     },
     "welcome_channel": {
@@ -1471,7 +1476,7 @@
       "description": "Messages de bienvenue en message privé",
       "default_message": "Bienvenue sur **{server}**, {display_name} !\n-# Tu es le **{member_count}**ᵉ membre à nous rejoindre.",
       "errors": {
-        "too_many": "Tu ne peux pas avoir plus de {max} messages privés de bienvenue sur ce serveur",
+        "too_many": "Un seul message privé de bienvenue est possible par serveur",
         "duplicate_id": "Deux messages privés portent le même identifiant",
         "empty_message": "Le message de bienvenue ne peut pas être vide",
         "message_too_long": "Le message de bienvenue ne peut pas dépasser {max} caractères",

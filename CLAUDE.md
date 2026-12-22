@@ -100,7 +100,7 @@ moddy/
 │   ├── config_schema.py       #   Machine-readable module config: markers (READ_ONLY, FREE_TEXT, AUTO_*),
 │   │                          #   patch model, merge by id / key, diff, snapshot
 │   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2, optional generated image)
-│   ├── welcome_dm.py          #   Welcome DMs to new members (up to 3, Components V2)
+│   ├── welcome_dm.py          #   Welcome DM to new members (one per server, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
 │   ├── starboard.py           #   Reaction-based starboard

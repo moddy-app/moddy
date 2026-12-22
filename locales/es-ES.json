@@ -1355,10 +1355,10 @@
         },
         "dm": {
           "title": "En privado",
-          "description": "Se envía directamente al nuevo miembro.",
-          "entry": "Mensaje {index}"
+          "description": "Se envía directamente al nuevo miembro."
         },
-        "with_image": "con imagen"
+        "with_image": "con imagen",
+        "on_page": "En la página {page}."
       },
       "buttons": {
         "add": "Añadir",
@@ -1379,6 +1379,7 @@
         "removed": "Mensaje de bienvenida eliminado."
       },
       "menu": {
+        "edit": "Editar",
         "pause": "Pausar",
         "resume": "Reanudar",
         "remove": "Eliminar"
@@ -1441,6 +1442,10 @@
         "portrait_hint": "El avatar en grande a la izquierda",
         "off": "Sin imagen",
         "off_hint": "Solo el mensaje"
+      },
+      "remove": {
+        "title": "¿Eliminar este mensaje?",
+        "body": "Su contenido se perderá. Esta acción es irreversible."
       }
     },
     "welcome_channel": {
@@ -1472,7 +1477,7 @@
       "description": "Mensajes de bienvenida enviados por privado",
       "default_message": "¡Bienvenido/a a **{server}**, {display_name}!\n-# Eres el/la miembro n.º **{member_count}**.",
       "errors": {
-        "too_many": "No puedes tener más de {max} mensajes privados de bienvenida en este servidor",
+        "too_many": "Un servidor solo puede tener un mensaje privado de bienvenida",
         "duplicate_id": "Dos mensajes privados comparten el mismo identificador",
         "empty_message": "El mensaje de bienvenida no puede estar vacío",
         "message_too_long": "El mensaje de bienvenida no puede superar los {max} caracteres",

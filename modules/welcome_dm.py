@@ -40,11 +40,11 @@ logger = logging.getLogger('moddy.modules.welcome_dm')
 # --------------------------------------------------------------------------- #
 # Limits & constants
 # --------------------------------------------------------------------------- #
-# Hard cap on welcome DMs per guild — ALL users combined, not per user. Lower
-# than the channel module's cap on purpose: every entry is one more private
-# message pushed to the same person the second they join.
+# One welcome DM per guild: several private messages pushed to the same person
+# the second they join would be spam. Configs saved when the cap was 3 may hold
+# more: only one is sent (see ``only_message``).
 # >>> KEEP IN SYNC WITH THE BACKEND (dashboard enforces the same cap) <<<
-MAX_WELCOME_DMS = 3
+MAX_WELCOME_DMS = 1
 
 # Max length of a single welcome DM template.
 MAX_MESSAGE_LENGTH = 1500
@@ -132,6 +132,14 @@ def normalize_config(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             'enabled': True,
         })],
     }
+
+
+def only_message(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The one message kept from a config saved when several were allowed: the
+    first enabled one, else the first. The stored list is only rewritten by the
+    next save from ``/config``."""
+    kept = next((m for m in messages if m.get('enabled', True)), None)
+    return [kept] if kept else messages[:1]
 
 
 def _normalize_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
@@ -255,14 +263,14 @@ class WelcomeDmConfig(BaseModel):
     version: int = Field(CONFIG_VERSION, json_schema_extra=READ_ONLY)
     messages: List[WelcomeDmEntry] = Field(
         default_factory=list, max_length=MAX_WELCOME_DMS,
-        description=f"Private messages sent to a member who joins (at most {MAX_WELCOME_DMS}).")
+        description="The private message sent to a member who joins (at most one).")
 
 
 # --------------------------------------------------------------------------- #
 # Module
 # --------------------------------------------------------------------------- #
 class WelcomeDmModule(ModuleBase):
-    """Sends one or more welcome DMs when a member joins the guild."""
+    """Sends a welcome DM when a member joins the guild."""
 
     MODULE_ID = "welcome_dm"
     MODULE_NAME = "Welcome DM"
@@ -283,7 +291,7 @@ class WelcomeDmModule(ModuleBase):
         try:
             normalized = normalize_config(config_data)
             self.config = normalized
-            self.messages = normalized['messages']
+            self.messages = only_message(normalized['messages'])
             # Active as soon as at least one message is enabled.
             self.enabled = any(m.get('enabled', True) for m in self.messages)
             return True
@@ -298,7 +306,7 @@ class WelcomeDmModule(ModuleBase):
 
         if len(messages) > MAX_WELCOME_DMS:
             return False, t('modules.welcome_dm.errors.too_many',
-                            locale=locale, max=MAX_WELCOME_DMS)
+                            locale=locale)
 
         seen_ids = set()
         for entry in messages:
@@ -332,7 +340,7 @@ class WelcomeDmModule(ModuleBase):
         return await guild_locale(self.bot, self.guild_id)
 
     async def on_member_join(self, member: discord.Member):
-        """Send every enabled welcome DM to the joining member."""
+        """Send the welcome DM to the joining member."""
         if not self.enabled:
             return
 

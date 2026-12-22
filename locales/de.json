@@ -1355,10 +1355,10 @@
         },
         "dm": {
           "title": "Als Direktnachricht",
-          "description": "Wird direkt an das neue Mitglied gesendet.",
-          "entry": "Nachricht {index}"
+          "description": "Wird direkt an das neue Mitglied gesendet."
         },
-        "with_image": "mit Bild"
+        "with_image": "mit Bild",
+        "on_page": "Auf Seite {page}."
       },
       "buttons": {
         "add": "Hinzufügen",
@@ -1379,6 +1379,7 @@
         "removed": "Willkommensnachricht entfernt."
       },
       "menu": {
+        "edit": "Bearbeiten",
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "remove": "Entfernen"
@@ -1441,6 +1442,10 @@
         "portrait_hint": "Großer Avatar auf der linken Seite",
         "off": "Ohne Bild",
         "off_hint": "Nur die Nachricht"
+      },
+      "remove": {
+        "title": "Diese Nachricht löschen?",
+        "body": "Ihr Inhalt geht verloren. Das kann nicht rückgängig gemacht werden."
       }
     },
     "welcome_channel": {
@@ -1472,7 +1477,7 @@
       "description": "Willkommensnachrichten per Direktnachricht",
       "default_message": "Willkommen auf **{server}**, {display_name}!\n-# Du bist unser **{member_count}**. Mitglied.",
       "errors": {
-        "too_many": "Du kannst auf diesem Server nicht mehr als {max} Willkommens-Direktnachrichten haben",
+        "too_many": "Ein Server kann nur eine private Willkommensnachricht haben",
         "duplicate_id": "Zwei Direktnachrichten haben dieselbe Kennung",
         "empty_message": "Die Willkommensnachricht darf nicht leer sein",
         "message_too_long": "Die Willkommensnachricht darf {max} Zeichen nicht überschreiten",

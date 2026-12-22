@@ -1355,10 +1355,10 @@
         },
         "dm": {
           "title": "In private",
-          "description": "Sent directly to the new member.",
-          "entry": "Message {index}"
+          "description": "Sent directly to the new member."
         },
-        "with_image": "with image"
+        "with_image": "with image",
+        "on_page": "On page {page}."
       },
       "buttons": {
         "add": "Add",
@@ -1379,6 +1379,7 @@
         "removed": "Welcome message removed."
       },
       "menu": {
+        "edit": "Edit",
         "pause": "Pause",
         "resume": "Resume",
         "remove": "Remove"
@@ -1441,6 +1442,10 @@
         "portrait_hint": "Large avatar on the left",
         "off": "No image",
         "off_hint": "Only the message"
+      },
+      "remove": {
+        "title": "Delete this message?",
+        "body": "Its content will be lost. This cannot be undone."
       }
     },
     "welcome_channel": {
@@ -1472,7 +1477,7 @@
       "description": "Welcome messages sent in private",
       "default_message": "Welcome to **{server}**, {display_name}!\n-# You are our **{member_count}**th member.",
       "errors": {
-        "too_many": "You cannot have more than {max} welcome DMs in this server",
+        "too_many": "A server can only have one welcome DM",
         "duplicate_id": "Two welcome DMs share the same identifier",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",

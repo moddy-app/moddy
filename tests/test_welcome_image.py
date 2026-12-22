@@ -653,16 +653,34 @@ def dm_with(**extra):
 class TestPanel:
     def test_the_home_lists_both_kinds_and_fits_when_full(self):
         channel = [entry_with({"enabled": True}, id=f"wm_{i}") for i in range(5)]
-        dms = [dm_with(id=f"wdm_{i}") for i in range(3)]
-        view = cfg.WelcomeConfigView("fr", {"channel": channel, "dm": dms},
-                                     {"channel": "active", "dm": "paused"})
-        ids = ids_of(view)
-        assert len(list(view.walk_children())) <= 40
-        assert len(ids) == len(set(ids)) and all(i.startswith("moddy:") for i in ids)
-        assert {"moddy:welcome:edit:channel:wm_4", "moddy:welcome:edit:dm:wdm_2"} <= set(ids)
-        add = [c.item for c in view.walk_children() if isinstance(c, cfg.WelcomeButton)
-               and c.action == "add"]
-        assert len(add) == 2 and all(b.disabled for b in add)
+        dms = [dm_with(id="wdm_0")]
+        listed = []
+        for page in range(2):
+            view = cfg.WelcomeConfigView("fr", {"channel": channel, "dm": dms},
+                                         {"channel": "active", "dm": "paused"}, page)
+            ids = ids_of(view)
+            assert len(list(view.walk_children())) <= 40
+            assert len(ids) == len(set(ids)) and all(i.startswith("moddy:") for i in ids)
+            add = [c.item for c in view.walk_children() if isinstance(c, cfg.WelcomeButton)
+                   and c.action == "add"]
+            assert add and all(b.disabled for b in add)
+            listed += [i.rsplit(":", 1)[1] for i in ids if ":list:edit:" in i]
+        assert listed == [m["id"] for m in channel + dms]
+
+    def test_the_first_page_says_where_the_other_kind_is(self):
+        view = cfg.WelcomeConfigView("en-US", {
+            "channel": [entry_with(id=f"wm_{i}") for i in range(4)], "dm": [dm_with()]})
+        texts = " ".join(c.content for c in view.walk_children()
+                         if isinstance(c, discord.ui.TextDisplay))
+        assert "On page 2." in texts and "moddy:welcome:add:dm:-" in ids_of(view)
+
+    def test_a_short_list_has_no_pages_and_a_menu_per_message(self):
+        ids = ids_of(cfg.WelcomeConfigView("en-US", {
+            "channel": [entry_with(id="wm_a")], "dm": [dm_with(id="wdm_a", enabled=False)]}))
+        assert not any(":page" in i for i in ids)
+        for expected in ("edit:channel:wm_a", "test:channel:wm_a", "pause:channel:wm_a",
+                         "remove:channel:wm_a", "resume:dm:wdm_a"):
+            assert f"moddy:welcome:list:{expected}" in ids
 
     def test_an_empty_home_offers_both_and_no_manage_menu(self):
         ids = ids_of(cfg.WelcomeConfigView("en-US"))
@@ -690,8 +708,11 @@ class TestPanel:
         classes = (cfg.WelcomeButton, cfg.WelcomeMenuAction, cfg.WelcomeChannelSelect,
                    cfg.WelcomeStyleSelect)
         views = (cfg.WelcomeEntryView("channel", entry_with({"enabled": True})),
-                 cfg.WelcomeEntryView("dm", dm_with(enabled=False)), cfg.WelcomeConfigView())
-        for custom_id in (i for v in views for i in ids_of(v) if i.startswith("moddy:welcome:")):
+                 cfg.WelcomeEntryView("dm", dm_with(enabled=False)), cfg.WelcomeConfigView(),
+                 cfg.WelcomeRemoveView("dm", dm_with()),
+                 cfg.WelcomeConfigView("fr", {"channel": [entry_with(id=f"wm_{i}")
+                                                          for i in range(5)]}))
+        for custom_id in (i for v in views for i in ids_of(v) if i.startswith("moddy:welcome:") and i != "moddy:welcome:pages"):
             hits = [c for c in classes
                     if re.fullmatch(c.__discord_ui_compiled_template__, custom_id)]
             assert len(hits) == 1, (custom_id, hits)
@@ -805,6 +826,83 @@ class TestStyleMenu:
     async def test_a_refusal_is_said(self, ui_stubs):
         await self.pick(config_bot(entry_with(), save_result=(False, "Attach Files")), "simple")
         assert "Attach Files" in ui_stubs.say.await_args.args[1]
+
+
+class TestSinglePrivateMessage:
+    """One private message per server; older configs may store up to three."""
+
+    STORED = {"version": 2, "messages": [
+        {"id": "wdm_a", "message": "A", "enabled": False}, {"id": "wdm_b", "message": "B"},
+        {"id": "wdm_c", "message": "C"}]}
+
+    async def test_only_the_first_enabled_one_is_sent(self):
+        module = wdm.WelcomeDmModule(make_bot(), 1)
+        assert await module.load_config(self.STORED) and module.enabled
+        assert [m["id"] for m in module.messages] == ["wdm_b"]
+
+    def test_the_panel_lists_the_one_that_is_sent(self):
+        assert [m["id"] for m in cfg._messages_of("dm", self.STORED)] == ["wdm_b"]
+        paused = {"messages": [{"id": "wdm_a", "message": "A", "enabled": False}]}
+        assert [m["id"] for m in cfg._messages_of("dm", paused)] == ["wdm_a"]
+        assert cfg._messages_of("dm", None) == []
+
+    async def test_saving_a_second_one_is_refused(self, monkeypatch):
+        module = wdm.WelcomeDmModule(make_bot(), 1)
+        monkeypatch.setattr(module, "_locale", AsyncMock(return_value="en-US"))
+        ok, error = await module.validate_config(self.STORED)
+        assert not ok and "only have one" in error
+
+
+class TestListMenu:
+    """The "…" of each message in the home."""
+
+    async def click(self, bot, action, *, listed=True):
+        await cfg.WelcomeMenuAction(action, "channel", "wm_test0001", listed=listed).callback(
+            interaction_for(bot))
+
+    def shown(self, ui_stubs):
+        return ui_stubs.show.await_args.args[1]
+
+    async def test_edit_opens_the_message(self, ui_stubs):
+        await self.click(config_bot(entry_with()), "edit")
+        assert isinstance(self.shown(ui_stubs), cfg.WelcomeEntryView)
+
+    @pytest.mark.parametrize("listed, view", [(True, cfg.WelcomeConfigView),
+                                              (False, cfg.WelcomeEntryView)])
+    async def test_pausing_stays_on_the_same_screen(self, ui_stubs, listed, view):
+        bot = config_bot(entry_with())
+        await self.click(bot, "pause", listed=listed)
+        assert saved_messages(bot)[0]["enabled"] is False
+        assert isinstance(self.shown(ui_stubs), view)
+
+    async def test_the_test_goes_through_the_shared_button(self, ui_stubs, monkeypatch):
+        sent = AsyncMock()
+        monkeypatch.setattr(cfg.TestSendButton, "callback", sent)
+        await self.click(config_bot(entry_with()), "test")
+        sent.assert_awaited_once()
+
+    async def test_deleting_asks_first(self, ui_stubs):
+        bot = config_bot(entry_with())
+        await self.click(bot, "remove")
+        bot.module_manager.save_module_config.assert_not_awaited()
+        assert isinstance(self.shown(ui_stubs), cfg.WelcomeRemoveView)
+        await cfg.WelcomeButton("delete", "channel", "wm_test0001").callback(interaction_for(bot))
+        assert saved_messages(bot) == []
+        assert isinstance(self.shown(ui_stubs), cfg.WelcomeConfigView)
+
+    async def test_a_refused_deletion_is_said(self, ui_stubs):
+        bot = config_bot(entry_with(), save_result=(False, "nope"))
+        await cfg.WelcomeButton("delete", "channel", "wm_test0001").callback(interaction_for(bot))
+        assert "nope" in ui_stubs.say.await_args.args[1]
+
+    async def test_nothing_happens_without_the_permission(self, ui_stubs, monkeypatch):
+        monkeypatch.setattr(cfg, "check_guild_perms", AsyncMock(return_value=False))
+        bot = config_bot(entry_with())
+        for action in ("edit", "pause", "remove"):
+            await self.click(bot, action)
+        await cfg.WelcomeButton("delete", "channel", "wm_test0001").callback(interaction_for(bot))
+        bot.module_manager.save_module_config.assert_not_awaited()
+        ui_stubs.show.assert_not_awaited()
 
 
 class TestFamily:

@@ -159,6 +159,7 @@ keeps working for messages already sent.
 | Tickets category editor | Options, Pause / Resume, Delete | `moddy:tickets:catmenu:<action>:<panel>:<category>` |
 | `/cases` detail (server mode) | Edit reason, Evidence, Add evidence | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
 | `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
+| Welcome home, one menu per message | Edit, Send a test, Pause / Resume, Delete (asks first) | `moddy:welcome:list:<action>:<kind>:<id>` |
 | `/reminders` card | History, Delete | `moddy:rem:menu:<action>:<owner>` |
 
 Tests: `tests/test_overflow_menus.py`.
