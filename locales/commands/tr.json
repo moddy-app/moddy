@@ -834,6 +834,66 @@
           "description": "Yeni değer"
         }
       }
+    },
+    "clear": {
+      "name": "temizle",
+      "description": "Bu kanaldaki son mesajları siler (1 ila 1000)",
+      "parameters": {
+        "amount": {
+          "name": "sayı",
+          "description": "Silinecek mesaj sayısı (1 ila 1000)"
+        },
+        "member": {
+          "name": "üye",
+          "description": "Yalnızca bu üyenin mesajlarını sil"
+        },
+        "filter": {
+          "name": "filtre",
+          "description": "Yalnızca botların, bağlantı veya ek içeren mesajlar"
+        }
+      }
+    },
+    "lock": {
+      "name": "kilitle",
+      "description": "Üyelerin bir kanala yazmasını engeller, isteğe bağlı olarak belirli bir süre",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kilitlenecek kanal (varsayılan: bu kanal)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Kanal neden kilitleniyor (kanalda gösterilir)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Şu süre sonra otomatik aç: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "kilidi-aç",
+      "description": "Kilitlenen bir kanala yeniden yazılmasına izin verir",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kilidi açılacak kanal (varsayılan: bu kanal)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "yavas-mod",
+      "description": "Bir kanalın yavaş modunu ayarlar (0 kaldırır, en fazla 6 saat)",
+      "parameters": {
+        "duration": {
+          "name": "süre",
+          "description": "İki mesaj arası süre: 10s, 5m, 1h30m veya kaldırmak için 0 (en fazla 6sa)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (varsayılan: bu kanal)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Para"
+    },
+    "clean_bots": {
+      "name": "Botlar"
+    },
+    "clean_links": {
+      "name": "Bağlantılar"
+    },
+    "clean_attachments": {
+      "name": "Ekler"
     }
   }
 }

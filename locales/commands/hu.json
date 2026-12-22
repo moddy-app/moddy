@@ -834,6 +834,66 @@
           "description": "Az új érték"
         }
       }
+    },
+    "clear": {
+      "name": "takarít",
+      "description": "Törli a csatorna legutóbbi üzeneteit (1–1000)",
+      "parameters": {
+        "amount": {
+          "name": "darab",
+          "description": "Hány üzenetet töröljön (1–1000)"
+        },
+        "member": {
+          "name": "tag",
+          "description": "Csak ennek a tagnak az üzeneteit törölje"
+        },
+        "filter": {
+          "name": "szűrő",
+          "description": "Csak botok üzenetei, hivatkozásokkal vagy mellékletekkel"
+        }
+      }
+    },
+    "lock": {
+      "name": "zárol",
+      "description": "Megakadályozza, hogy a tagok írjanak egy csatornában, igény szerint adott ideig",
+      "parameters": {
+        "channel": {
+          "name": "csatorna",
+          "description": "A lezárandó csatorna (alapértelmezett: ez)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért van lezárva a csatorna (megjelenik a csatornában)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Automatikus feloldás ennyi idő után: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "felold",
+      "description": "Újra lehet írni a /zárol paranccsal lezárt csatornában",
+      "parameters": {
+        "channel": {
+          "name": "csatorna",
+          "description": "A feloldandó csatorna (alapértelmezett: ez)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "lassu-mod",
+      "description": "Beállítja a csatorna lassú módját (0 törli, legfeljebb 6 óra)",
+      "parameters": {
+        "duration": {
+          "name": "időtartam",
+          "description": "Két üzenet közti idő: 10s, 5m, 1h30m, vagy 0 a törléshez (max. 6h)"
+        },
+        "channel": {
+          "name": "csatorna",
+          "description": "A csatorna (alapértelmezett: ez)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Pénz"
+    },
+    "clean_bots": {
+      "name": "Botok"
+    },
+    "clean_links": {
+      "name": "Hivatkozások"
+    },
+    "clean_attachments": {
+      "name": "Mellékletek"
     }
   }
 }

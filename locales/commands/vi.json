@@ -834,6 +834,66 @@
           "description": "Giá trị mới"
         }
       }
+    },
+    "clear": {
+      "name": "dọn-dẹp",
+      "description": "Xóa các tin nhắn mới nhất trong kênh này (1 đến 1000)",
+      "parameters": {
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số tin nhắn cần xóa (1 đến 1000)"
+        },
+        "member": {
+          "name": "thành-viên",
+          "description": "Chỉ xóa tin nhắn của thành viên này"
+        },
+        "filter": {
+          "name": "bộ-lọc",
+          "description": "Chỉ tin nhắn của bot, có liên kết hoặc tệp đính kèm"
+        }
+      }
+    },
+    "lock": {
+      "name": "khóa",
+      "description": "Ngăn thành viên nhắn trong kênh, có thể trong một khoảng thời gian",
+      "parameters": {
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh cần khóa (mặc định: kênh này)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Lý do khóa kênh (hiển thị trong kênh)"
+        },
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Tự động mở khóa sau: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "mở-khóa",
+      "description": "Cho phép nhắn lại trong kênh đã khóa bằng /khóa",
+      "parameters": {
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh cần mở khóa (mặc định: kênh này)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "che-do-cham",
+      "description": "Đặt chế độ chậm cho kênh (0 để gỡ, tối đa 6 giờ)",
+      "parameters": {
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Khoảng cách giữa hai tin nhắn: 10s, 5m, 1h30m, hoặc 0 để gỡ (tối đa 6h)"
+        },
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh (mặc định: kênh này)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Tiền"
+    },
+    "clean_bots": {
+      "name": "Bot"
+    },
+    "clean_links": {
+      "name": "Liên kết"
+    },
+    "clean_attachments": {
+      "name": "Tệp đính kèm"
     }
   }
 }

@@ -834,6 +834,66 @@
           "description": "新的數值"
         }
       }
+    },
+    "clear": {
+      "name": "清理",
+      "description": "刪除此頻道的最新訊息（1 至 1000 則）",
+      "parameters": {
+        "amount": {
+          "name": "數量",
+          "description": "要刪除的訊息數量（1 至 1000）"
+        },
+        "member": {
+          "name": "成員",
+          "description": "僅刪除該成員的訊息"
+        },
+        "filter": {
+          "name": "篩選",
+          "description": "僅限機器人訊息、含連結或附件的訊息"
+        }
+      }
+    },
+    "lock": {
+      "name": "鎖定",
+      "description": "禁止成員在頻道發言，可設定時長",
+      "parameters": {
+        "channel": {
+          "name": "頻道",
+          "description": "要鎖定的頻道（預設：目前頻道）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "鎖定頻道的原因（顯示在頻道中）"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "經過多久自動解鎖：30m、2h、1d、1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "解鎖",
+      "description": "讓成員重新可以在被鎖定的頻道發言",
+      "parameters": {
+        "channel": {
+          "name": "頻道",
+          "description": "要解鎖的頻道（預設：目前頻道）"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "慢速模式",
+      "description": "設定頻道的慢速模式（0 為關閉，最長 6 小時）",
+      "parameters": {
+        "duration": {
+          "name": "時長",
+          "description": "兩則訊息的間隔：10s、5m、1h30m，或 0 關閉（最長 6 小時）"
+        },
+        "channel": {
+          "name": "頻道",
+          "description": "頻道（預設：目前頻道）"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "金錢"
+    },
+    "clean_bots": {
+      "name": "機器人"
+    },
+    "clean_links": {
+      "name": "連結"
+    },
+    "clean_attachments": {
+      "name": "附件"
     }
   }
 }

@@ -834,6 +834,66 @@
           "description": "The new value"
         }
       }
+    },
+    "clear": {
+      "name": "clear",
+      "description": "Delete the latest messages of this channel (1 to 1000)",
+      "parameters": {
+        "amount": {
+          "name": "amount",
+          "description": "How many messages to delete (1 to 1000)"
+        },
+        "member": {
+          "name": "member",
+          "description": "Only delete this member's messages"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Only bots' messages, messages with links or with attachments"
+        }
+      }
+    },
+    "lock": {
+      "name": "lock",
+      "description": "Stop members from writing in a channel, optionally for a set time",
+      "parameters": {
+        "channel": {
+          "name": "channel",
+          "description": "The channel to lock (default: this one)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why the channel is locked (shown in the channel)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "Unlock automatically after this long: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "unlock",
+      "description": "Let members write again in a channel locked with /lock",
+      "parameters": {
+        "channel": {
+          "name": "channel",
+          "description": "The channel to unlock (default: this one)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "slowmode",
+      "description": "Set the slowmode of a channel (0 removes it, 6 hours at most)",
+      "parameters": {
+        "duration": {
+          "name": "duration",
+          "description": "Time between two messages: 10s, 5m, 1h30m, or 0 to remove (6h max)"
+        },
+        "channel": {
+          "name": "channel",
+          "description": "The channel (default: this one)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Money"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Attachments"
     }
   }
 }

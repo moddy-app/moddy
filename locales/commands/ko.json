@@ -834,6 +834,66 @@
           "description": "새 값"
         }
       }
+    },
+    "clear": {
+      "name": "청소",
+      "description": "이 채널의 최근 메시지를 삭제합니다 (1~1000개)",
+      "parameters": {
+        "amount": {
+          "name": "개수",
+          "description": "삭제할 메시지 수 (1~1000)"
+        },
+        "member": {
+          "name": "멤버",
+          "description": "이 멤버의 메시지만 삭제"
+        },
+        "filter": {
+          "name": "필터",
+          "description": "봇 메시지, 링크 또는 첨부 파일이 있는 메시지만"
+        }
+      }
+    },
+    "lock": {
+      "name": "잠금",
+      "description": "채널에서 멤버가 글을 쓰지 못하게 합니다 (기간 지정 가능)",
+      "parameters": {
+        "channel": {
+          "name": "채널",
+          "description": "잠글 채널 (기본값: 현재 채널)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "채널을 잠그는 이유 (채널에 표시)"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "이 시간 후 자동 해제: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "잠금해제",
+      "description": "잠근 채널에서 다시 글을 쓸 수 있게 합니다",
+      "parameters": {
+        "channel": {
+          "name": "채널",
+          "description": "잠금 해제할 채널 (기본값: 현재 채널)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "슬로우모드",
+      "description": "채널의 슬로우모드를 설정합니다 (0이면 해제, 최대 6시간)",
+      "parameters": {
+        "duration": {
+          "name": "시간",
+          "description": "메시지 간격: 10s, 5m, 1h30m, 해제하려면 0 (최대 6시간)"
+        },
+        "channel": {
+          "name": "채널",
+          "description": "채널 (기본값: 현재 채널)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "돈"
+    },
+    "clean_bots": {
+      "name": "봇"
+    },
+    "clean_links": {
+      "name": "링크"
+    },
+    "clean_attachments": {
+      "name": "첨부 파일"
     }
   }
 }

@@ -834,6 +834,66 @@
           "description": "La nouvelle valeur"
         }
       }
+    },
+    "clear": {
+      "name": "clear",
+      "description": "Supprime les derniers messages de ce salon (1 à 1000)",
+      "parameters": {
+        "amount": {
+          "name": "nombre",
+          "description": "Nombre de messages à supprimer (1 à 1000)"
+        },
+        "member": {
+          "name": "membre",
+          "description": "Ne supprimer que les messages de ce membre"
+        },
+        "filter": {
+          "name": "filtre",
+          "description": "Uniquement les messages des bots, avec des liens ou des pièces jointes"
+        }
+      }
+    },
+    "lock": {
+      "name": "verrouiller",
+      "description": "Empêche les membres d'écrire dans un salon, éventuellement pour une durée donnée",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à verrouiller (par défaut : celui-ci)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi le salon est verrouillé (affiché dans le salon)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Déverrouillage automatique après : 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "déverrouiller",
+      "description": "Permet de nouveau d'écrire dans un salon verrouillé avec /verrouiller",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à déverrouiller (par défaut : celui-ci)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "mode-lent",
+      "description": "Règle le mode lent d'un salon (0 pour le retirer, 6 h max)",
+      "parameters": {
+        "duration": {
+          "name": "durée",
+          "description": "Délai entre deux messages : 10s, 5m, 1h30m, ou 0 pour retirer (6 h max)"
+        },
+        "channel": {
+          "name": "salon",
+          "description": "Le salon (par défaut : celui-ci)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Argent"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Liens"
+    },
+    "clean_attachments": {
+      "name": "Pièces jointes"
     }
   }
 }

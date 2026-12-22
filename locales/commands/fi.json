@@ -834,6 +834,66 @@
           "description": "Uusi arvo"
         }
       }
+    },
+    "clear": {
+      "name": "siivoa",
+      "description": "Poistaa tämän kanavan viimeisimmät viestit (1–1000)",
+      "parameters": {
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka monta viestiä poistetaan (1–1000)"
+        },
+        "member": {
+          "name": "jäsen",
+          "description": "Poista vain tämän jäsenen viestit"
+        },
+        "filter": {
+          "name": "suodatin",
+          "description": "Vain bottien viestit, linkkejä tai liitteitä sisältävät"
+        }
+      }
+    },
+    "lock": {
+      "name": "lukitse",
+      "description": "Estää jäseniä kirjoittamasta kanavalla, halutessa tietyksi ajaksi",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Lukittava kanava (oletus: tämä)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi kanava lukitaan (näkyy kanavalla)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Avaa automaattisesti: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "avaa",
+      "description": "Sallii kirjoittamisen uudelleen kanavalla, joka lukittiin komennolla /lukitse",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Avattava kanava (oletus: tämä)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "hidastustila",
+      "description": "Asettaa kanavan hidastustilan (0 poistaa sen, enintään 6 tuntia)",
+      "parameters": {
+        "duration": {
+          "name": "kesto",
+          "description": "Aika kahden viestin välillä: 10s, 5m, 1h30m tai 0 poistaaksesi (enintään 6h)"
+        },
+        "channel": {
+          "name": "kanava",
+          "description": "Kanava (oletus: tämä)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Raha"
+    },
+    "clean_bots": {
+      "name": "Botit"
+    },
+    "clean_links": {
+      "name": "Linkit"
+    },
+    "clean_attachments": {
+      "name": "Liitteet"
     }
   }
 }

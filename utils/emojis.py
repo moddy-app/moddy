@@ -131,6 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
 LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
+CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
 REGEX = "<:regex:1561781501308313641>"           # /regex — Material `regular_expression`
@@ -991,6 +992,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "legal_dark": 1558776242575122475,
     "link_dark": 1558776292135149589,
     "lock_dark": 1558776223570726923,
+    "lock_open_dark": 1584974467233489048,
     "logout_dark": 1558776172744146984,
     "manageuser_dark": 1558776215156822036,
     "message_dark": 1558776130306179142,

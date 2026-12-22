@@ -834,6 +834,66 @@
           "description": "新的数值"
         }
       }
+    },
+    "clear": {
+      "name": "清理",
+      "description": "删除此频道的最新消息（1 至 1000 条）",
+      "parameters": {
+        "amount": {
+          "name": "数量",
+          "description": "要删除的消息数量（1 至 1000）"
+        },
+        "member": {
+          "name": "成员",
+          "description": "仅删除该成员的消息"
+        },
+        "filter": {
+          "name": "筛选",
+          "description": "仅限机器人消息、含链接或附件的消息"
+        }
+      }
+    },
+    "lock": {
+      "name": "锁定",
+      "description": "禁止成员在频道发言，可设定时长",
+      "parameters": {
+        "channel": {
+          "name": "频道",
+          "description": "要锁定的频道（默认：当前频道）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "锁定频道的原因（显示在频道中）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "经过多久自动解锁：30m、2h、1d、1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "解锁",
+      "description": "让成员重新可以在被锁定的频道发言",
+      "parameters": {
+        "channel": {
+          "name": "频道",
+          "description": "要解锁的频道（默认：当前频道）"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "慢速模式",
+      "description": "设置频道的慢速模式（0 为关闭，最长 6 小时）",
+      "parameters": {
+        "duration": {
+          "name": "时长",
+          "description": "两条消息的间隔：10s、5m、1h30m，或 0 关闭（最长 6 小时）"
+        },
+        "channel": {
+          "name": "频道",
+          "description": "频道（默认：当前频道）"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "金钱"
+    },
+    "clean_bots": {
+      "name": "机器人"
+    },
+    "clean_links": {
+      "name": "链接"
+    },
+    "clean_attachments": {
+      "name": "附件"
     }
   }
 }

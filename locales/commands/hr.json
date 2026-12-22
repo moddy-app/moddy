@@ -834,6 +834,66 @@
           "description": "Nova vrijednost"
         }
       }
+    },
+    "clear": {
+      "name": "očisti",
+      "description": "Briše posljednje poruke u ovom kanalu (1 do 1000)",
+      "parameters": {
+        "amount": {
+          "name": "broj",
+          "description": "Koliko poruka obrisati (1 do 1000)"
+        },
+        "member": {
+          "name": "član",
+          "description": "Obriši samo poruke ovog člana"
+        },
+        "filter": {
+          "name": "filtar",
+          "description": "Samo poruke botova, s poveznicama ili privicima"
+        }
+      }
+    },
+    "lock": {
+      "name": "zaključaj",
+      "description": "Sprječava članove da pišu u kanalu, po želji na određeno vrijeme",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za zaključavanje (zadano: ovaj)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto je kanal zaključan (prikazuje se u kanalu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Automatski otključaj nakon: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "otključaj",
+      "description": "Ponovno dopušta pisanje u kanalu zaključanom naredbom /zaključaj",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za otključavanje (zadano: ovaj)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "sporo-nacin",
+      "description": "Postavlja spori način rada kanala (0 ga uklanja, najviše 6 sati)",
+      "parameters": {
+        "duration": {
+          "name": "trajanje",
+          "description": "Vrijeme između dvije poruke: 10s, 5m, 1h30m ili 0 za uklanjanje (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (zadano: ovaj)"
+        }
+      }
     }
   },
   "choices": {
@@ -860,6 +920,15 @@
     },
     "money": {
       "name": "Novac"
+    },
+    "clean_bots": {
+      "name": "Botovi"
+    },
+    "clean_links": {
+      "name": "Poveznice"
+    },
+    "clean_attachments": {
+      "name": "Privici"
     }
   }
 }
