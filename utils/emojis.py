@@ -164,12 +164,12 @@ MUSIC_NOTE = "<:music_note:1561781396366950511>"      # /music + music links mod
 # Economy and Levels modules (their shop is BUSINESS). Never use the grey icons
 # of LOG_EMOJIS here: they clash with the white ones.
 ROLE = "<:shield_person:1584930598479208488>"              # a role to buy or to earn — Material `shield_person`
-GIFT = "<:redeem:1584930595002130652>"                     # daily gift — Material `redeem`
+GIFT = "<:gift:1584939777457918024>"                       # daily gift — Material `featured_seasonal_and_gifts`, filled by hand
 SAVINGS = "<:savings:1584934511534153868>"                 # Economy module — Material `savings`
 LEADERBOARD = "<:leaderboard:1584934506694189116>"         # Levels module — Material `leaderboard`
 PACKAGE = "<:package_2:1584929356847906847>"               # article delivered by the team, order — Material `package_2`
 VISIBILITY_OFF = "<:visibility_off:1584929379082047648>"   # article with a hidden content — Material `visibility_off`
-RECEIPT = "<:receipt_long:1584929361000267868>"            # my purchases — Material `receipt_long`
+RECEIPT = "<:receipt:1584939786412752986>"                 # my purchases — Material `receipt`
 SHOPPING_CART = "<:shopping_cart:1584929364829667338>"     # buy — Material `shopping_cart`
 UNDO = "<:undo:1584929375495913543>"                       # refund an order — Material `undo`
 TROPHY = "<:trophy:1584929372350058586>"                   # leaderboard — Material `trophy`
@@ -898,11 +898,11 @@ def log_emoji(name: str, default: str = "") -> str:
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
     # Economy and Levels
-    "redeem_dark": 1584930596629516409,
+    "gift_dark": 1584939779244691605,
     "shield_person_dark": 1584930603135008850,
     "savings_dark": 1584934513664983152,
     "package_2_dark": 1584929358659985498,
-    "receipt_long_dark": 1584929362959016048,
+    "receipt_dark": 1584939788039889066,
     "shopping_cart_dark": 1584929366515916830,
     "leaderboard_dark": 1584934509344980992,
     "trophy_dark": 1584929373683843074,

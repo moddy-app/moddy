@@ -15,6 +15,8 @@ MDY-237 / MDY-249. Same branch as Levels.
 - Icons of both modules (10 uploaded, 2 reused: see `docs/guides/EMOJIS.md`).
 - Module icons then changed at the owner's request: `leaderboard` (Levels) and
   `savings` (Economy) replace `trending_up` and `account_balance_wallet`.
+- `gift` and `receipt` then replaced `redeem` and `receipt_long`, whose "fill" version
+  is still mostly outlined.
 - Texts in 5 languages, commands in 32, docs, tests.
 
 ## Decisions

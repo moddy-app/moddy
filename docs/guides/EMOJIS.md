@@ -172,12 +172,12 @@ Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
 |---|---|---|
 | `PACKAGE` | `<:package_2:1584929356847906847>` | Article delivered by the team, order card |
 | `VISIBILITY_OFF` | `<:visibility_off:1584929379082047648>` | Article with a hidden content |
-| `RECEIPT` | `<:receipt_long:1584929361000267868>` | My purchases |
+| `RECEIPT` | `<:receipt:1584939786412752986>` | My purchases |
 | `SHOPPING_CART` | `<:shopping_cart:1584929364829667338>` | Buy |
 | `UNDO` | `<:undo:1584929375495913543>` | Refund an order |
 | `TROPHY` | `<:trophy:1584929372350058586>` | Leaderboard title |
 | `ROLE` | `<:shield_person:1584930598479208488>` | A role to buy or to earn |
-| `GIFT` | `<:redeem:1584930595002130652>` | Daily gift |
+| `GIFT` | `<:gift:1584939777457918024>` | Daily gift |
 
 **Reused:** `BUSINESS` (shop), `IMAGE` (article picture). The grey icons of the
 server logs (`LOG_EMOJIS`) are never used here: they clash with the white ones.
