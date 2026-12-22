@@ -30,6 +30,8 @@ class InviteTracker:
     def __init__(self) -> None:
         self._uses: Dict[int, Dict[str, int]] = {}
         self._locks: Dict[int, asyncio.Lock] = {}
+        # guild id -> {(member id, joined at): inviter} of the latest joins
+        self._answers: Dict[int, Dict[tuple, Optional[int]]] = {}
 
     # ------------------------------------------------------------------ #
     # Plumbing
@@ -114,8 +116,18 @@ class InviteTracker:
         the next join would be compared against a stale baseline.
         """
         guild = member.guild
+        key = (member.id, getattr(member, "joined_at", None))
         try:
             async with self._lock(guild.id):
+                # AltGuard and the activity rewards both ask about one join;
+                # the counters only move once, so the second gets the answer.
+                answers = self._answers.setdefault(guild.id, {})
+                if key[1] is not None:
+                    if key in answers:
+                        return answers[key]
+                    if len(answers) >= 20:   # joins in progress, not a history
+                        answers.pop(next(iter(answers)))
+                    answers[key] = None
                 before = self._uses.get(guild.id)
                 invites = await self._fetch(guild)
                 if invites is None:
@@ -137,6 +149,8 @@ class InviteTracker:
                 inviter = used.inviter.id if used.inviter else None
                 if inviter is None or inviter == member.id:
                     return None
+                if key in answers:
+                    answers[key] = inviter
                 return inviter
         except Exception as e:
             logger.debug(f"[AltGuard] Inviter resolution failed in guild {guild.id}: {e}")

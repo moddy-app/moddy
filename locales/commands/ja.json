@@ -667,6 +667,174 @@
       "name": "about",
       "description": "このボットについて"
     },
+    "level": {
+      "name": "レベル",
+      "description": "自分や他のメンバーのレベルを表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー（省略すると自分）"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ランキング",
+      "description": "サーバーで最も活発なメンバーや最もお金持ちのメンバーを表示します",
+      "parameters": {
+        "ranking": {
+          "name": "種類",
+          "description": "レベルまたはお金"
+        }
+      }
+    },
+    "levels": {
+      "name": "レベル管理",
+      "description": "メンバーのレベルやXPを変更します"
+    },
+    "levels add": {
+      "name": "追加",
+      "description": "メンバーにXPやレベルを与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "与える量"
+        },
+        "unit": {
+          "name": "単位",
+          "description": "XPポイント（既定）またはレベル"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "減算",
+      "description": "メンバーからXPやレベルを差し引きます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "差し引く量"
+        },
+        "unit": {
+          "name": "単位",
+          "description": "XPポイント（既定）またはレベル"
+        }
+      }
+    },
+    "levels set": {
+      "name": "設定",
+      "description": "メンバーのXPやレベルを正確に設定します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "新しい値"
+        },
+        "unit": {
+          "name": "単位",
+          "description": "XPポイント（既定）またはレベル"
+        }
+      }
+    },
+    "balance": {
+      "name": "残高",
+      "description": "自分や他のメンバーのお金を表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー（省略すると自分）"
+        }
+      }
+    },
+    "daily": {
+      "name": "デイリー",
+      "description": "毎日のプレゼントを受け取ります"
+    },
+    "shop": {
+      "name": "ショップ",
+      "description": "このサーバーで買えるものを見ます"
+    },
+    "economy": {
+      "name": "経済",
+      "description": "あなたのお金、デイリーギフト、ショップ"
+    },
+    "economy balance": {
+      "name": "残高",
+      "description": "自分や他のメンバーのお金を表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー（省略すると自分）"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "デイリー",
+      "description": "毎日のプレゼントを受け取ります"
+    },
+    "economy shop": {
+      "name": "ショップ",
+      "description": "このサーバーで買えるものを見ます"
+    },
+    "economy leaderboard": {
+      "name": "ランキング",
+      "description": "サーバーで最もお金持ちのメンバーを表示します"
+    },
+    "economy-staff": {
+      "name": "経済-staff",
+      "description": "メンバーのお金を変更します"
+    },
+    "economy-staff add": {
+      "name": "追加",
+      "description": "メンバーにお金を与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "与える量"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "減算",
+      "description": "メンバーからお金を減らします",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "差し引く量"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "設定",
+      "description": "メンバーの残高を正確に設定します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "変更するメンバー"
+        },
+        "amount": {
+          "name": "数値",
+          "description": "新しい値"
+        }
+      }
+    },
     "clear": {
       "name": "クリーン",
       "description": "このチャンネルの最新メッセージを削除します（1〜1000件）",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7（時系列順）"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "レベル"
+    },
+    "money": {
+      "name": "お金"
     },
     "clean_bots": {
       "name": "ボット"

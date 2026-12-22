@@ -667,6 +667,174 @@
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
     },
+    "level": {
+      "name": "úroveň",
+      "description": "Zobrazí tvou úroveň nebo úroveň jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazí nejaktivnější nebo nejbohatší členy serveru",
+      "parameters": {
+        "ranking": {
+          "name": "typ",
+          "description": "Úrovně nebo peníze"
+        }
+      }
+    },
+    "levels": {
+      "name": "úrovně",
+      "description": "Změna úrovně nebo XP člena"
+    },
+    "levels add": {
+      "name": "přidat",
+      "description": "Dá členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels set": {
+      "name": "nastavit",
+      "description": "Nastaví přesné XP nebo úroveň člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy": {
+      "name": "ekonomika",
+      "description": "Tvoje peníze, denní dárek a obchod"
+    },
+    "economy balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "economy shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazit nejbohatší členy serveru"
+    },
+    "economy-staff": {
+      "name": "ekonomika-staff",
+      "description": "Změna peněz člena"
+    },
+    "economy-staff add": {
+      "name": "přidat",
+      "description": "Dá členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "nastavit",
+      "description": "Nastaví přesný zůstatek člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        }
+      }
+    },
     "clear": {
       "name": "vyčistit",
       "description": "Smaže poslední zprávy v tomto kanálu (1 až 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (řazené v čase)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Úrovně"
+    },
+    "money": {
+      "name": "Peníze"
     },
     "clean_bots": {
       "name": "Boti"

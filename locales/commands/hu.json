@@ -667,6 +667,174 @@
       "name": "névjegy",
       "description": "A botról"
     },
+    "level": {
+      "name": "szint",
+      "description": "Megmutatja a te vagy egy másik tag szintjét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megtekintendő tag (alapból te)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranglista",
+      "description": "Megmutatja a szerver legaktívabb vagy leggazdagabb tagjait",
+      "parameters": {
+        "ranking": {
+          "name": "típus",
+          "description": "Szintek vagy pénz"
+        }
+      }
+    },
+    "levels": {
+      "name": "szintek",
+      "description": "Egy tag szintjének vagy XP-jének módosítása"
+    },
+    "levels add": {
+      "name": "hozzáadás",
+      "description": "XP-t vagy szinteket ad egy tagnak",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit adjon"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "elvétel",
+      "description": "XP-t vagy szinteket vesz el egy tagtól",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit vegyen el"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
+    },
+    "levels set": {
+      "name": "beállítás",
+      "description": "Beállítja egy tag pontos XP-jét vagy szintjét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Az új érték"
+        },
+        "unit": {
+          "name": "egység",
+          "description": "XP-pontok (alapértelmezett) vagy egész szintek"
+        }
+      }
+    },
+    "balance": {
+      "name": "egyenleg",
+      "description": "Megmutatja a te vagy egy másik tag pénzét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megtekintendő tag (alapból te)"
+        }
+      }
+    },
+    "daily": {
+      "name": "napi",
+      "description": "Vedd át a napi ajándékodat"
+    },
+    "shop": {
+      "name": "bolt",
+      "description": "Nézd meg, mit vehetsz ezen a szerveren"
+    },
+    "economy": {
+      "name": "gazdaság",
+      "description": "A pénzed, a napi ajándékod és a bolt"
+    },
+    "economy balance": {
+      "name": "egyenleg",
+      "description": "Megmutatja a te vagy egy másik tag pénzét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megtekintendő tag (alapból te)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "napi",
+      "description": "Vedd át a napi ajándékodat"
+    },
+    "economy shop": {
+      "name": "bolt",
+      "description": "Nézd meg, mit vehetsz ezen a szerveren"
+    },
+    "economy leaderboard": {
+      "name": "ranglista",
+      "description": "A szerver leggazdagabb tagjainak megjelenítése"
+    },
+    "economy-staff": {
+      "name": "gazdaság-staff",
+      "description": "Egy tag pénzének módosítása"
+    },
+    "economy-staff add": {
+      "name": "hozzáadás",
+      "description": "Pénzt ad egy tagnak",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit adjon"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "elvétel",
+      "description": "Pénzt vesz el egy tagtól",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Mennyit vegyen el"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "beállítás",
+      "description": "Beállítja egy tag pontos egyenlegét",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A módosítandó tag"
+        },
+        "amount": {
+          "name": "mennyiség",
+          "description": "Az új érték"
+        }
+      }
+    },
     "clear": {
       "name": "takarít",
       "description": "Törli a csatorna legutóbbi üzeneteit (1–1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (időrendi)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Szintek"
+    },
+    "money": {
+      "name": "Pénz"
     },
     "clean_bots": {
       "name": "Botok"

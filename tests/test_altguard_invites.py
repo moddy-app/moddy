@@ -211,3 +211,18 @@ async def test_events_ignored_for_untracked_guild():
     tracker = InviteTracker()
     tracker.on_invite_create(invite("x", 0, 1, guild))
     assert not tracker.is_warm(guild.id)
+
+
+async def test_two_features_asking_about_the_same_joins_get_the_same_answers():
+    guild = FakeGuild()
+    guild.current = [invite("a", 1, 100), invite("b", 1, 200)]
+    tracker = InviteTracker()
+    await tracker.warm(guild)
+    first, second = joiner(guild), joiner(guild)
+    first.joined_at, second.joined_at = "t1", "t2"
+    guild.current = [invite("a", 2, 100), invite("b", 1, 200)]
+    assert await tracker.resolve_inviter(first) == 100
+    guild.current = [invite("a", 2, 100), invite("b", 2, 200)]
+    assert await tracker.resolve_inviter(second) == 200
+    assert await tracker.resolve_inviter(first) == 100
+    assert await tracker.resolve_inviter(second) == 200
