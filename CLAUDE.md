@@ -37,7 +37,8 @@ moddy/
 ├── cogs/                      # Discord slash commands and event handlers
 │   ├── error_handler.py       #   Centralized error handler (38KB)
 │   ├── config.py              #   /config command (module configuration; small modules grouped under
-│   │                          #   one entry through ModuleBase.CONFIG_GROUP, e.g. Utilities)
+│   │                          #   one entry through ModuleBase.CONFIG_GROUP, e.g. Utilities; two modules
+│   │                          #   sharing one screen through CONFIG_PARENT, e.g. Welcome)
 │   ├── module_events.py       #   Event handlers for modules
 │   ├── team_link_events.py    #   Gateway wiring + boot recovery for the linking window
 │   ├── server_tag_events.py   #   Gateway hooks: server tag text + Auto Role tag roles sync
@@ -94,7 +95,7 @@ moddy/
 │   │                          #   after_config_change, available_in / is_available)
 │   ├── config_schema.py       #   Machine-readable module config: markers (READ_ONLY, FREE_TEXT, AUTO_*),
 │   │                          #   patch model, merge by id / key, diff, snapshot
-│   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2)
+│   ├── welcome_channel.py     #   Welcome messages in channels (up to 5, Components V2, optional generated image)
 │   ├── welcome_dm.py          #   Welcome DMs to new members (up to 3, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
@@ -127,8 +128,8 @@ moddy/
 │       ├── automod_ai_advanced_config.py  # Automod: monitoring, exemptions, advanced (draft + Save/Cancel)
 │       ├── automod_ai_common.py           # Automod panel: normalize, drafts (pending edits), effective wording, navigation
 │       ├── automod_ai_precedents_view.py  # Learned-precedents browser (persistent dynamic items)
-│       ├── welcome_channel_config.py      # Welcome messages list + add/manage (Modal V2)
-│       ├── welcome_dm_config.py           # Welcome DMs list + add/manage (Modal V2)
+│       ├── welcome_config.py              # Welcome: one screen for welcome_channel + welcome_dm (CONFIG_PARENT),
+│       │                                  # creation modal, image style menu + drawn preview
 │       ├── tickets_config.py              # Tickets: panel list (root screen)
 │       ├── tickets_panel_config.py        # Tickets: one panel (channel, style, categories)
 │       ├── tickets_category_config.py     # Tickets: one category + its per-role permissions
@@ -172,6 +173,7 @@ moddy/
 │   ├── domain/ (rdap, doh, tls, crtsh, names), linkcheck.py                       # domains & links
 │   ├── status_registry.py, company.py, whatsmyname.py                            # lookups
 │   ├── image_ops.py, bg_removal.py (u2netp via onnxruntime), convert/, media_errors.py
+│   ├── welcome_image.py                                                          # welcome banner (4 styles: glow, simple, centered, portrait) + background upload normaliser
 │   ├── sauce.py                                                                  # inspection
 │   └── music.py, langdetect.py (py3langid)                                       # modules
 │
@@ -283,6 +285,7 @@ moddy/
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
+│       ├── welcome_images.py    #   Background pictures of welcome messages (welcome_images, BYTEA)
 │       ├── appeals.py           #   Automod sanction appeals (case_appeals)
 │       ├── enforcements.py      #   Global sanction appeal countdowns (case_enforcements)
 │       ├── eval_candidates.py   #   Automod eval/annotation corpus (automod_eval_candidates)
@@ -459,7 +462,8 @@ moddy/
 ├── internal_api/              # FastAPI internal API
 │   ├── server.py              #   FastAPI app + /health, /ping, /status + router wiring
 │   ├── routes/                #   API route handlers
-│   │   └── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
+│   │   ├── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
+│   │   └── welcome.py         #     PUT/GET/DELETE /welcome/{guild}/{entry}/background (welcome image upload)
 │   └── middleware/             #   Auth middleware
 │
 ├── schemas/                   # Data schemas
@@ -477,7 +481,7 @@ moddy/
     │                          #   result, migration check), module config actions (real ModuleManager +
     │                          #   module classes in config_fakes.py: schema round trip, patch, perms,
     │                          #   snapshot, undo), shade surface refused without judge / moderation
-    ├── internal_api/          #   pytest suite for the internal API routes
+    ├── internal_api/          #   pytest suite for the internal API routes (rules_check, welcome upload)
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     ├── test_config_groups.py  #   /config groups (Utilities): menu, group screen, Back, breadcrumb, i18n
@@ -526,6 +530,7 @@ moddy/
     ├── test_staff_user_command.py # /team user: sections, personal-data gate, i18n (5 locales)
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
+    ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports

@@ -269,6 +269,8 @@ class WelcomeDmModule(ModuleBase):
     MODULE_DESCRIPTION = "Welcome messages sent in private to new members"
     MODULE_EMOJI = WAVING_HAND
     MODULE_ORDER = 50
+    # One /config entry and one screen with the channel messages.
+    CONFIG_PARENT = "welcome_channel"
     CONFIG_SCHEMA = WelcomeDmConfig
     # DMs only (through bot.notifications): nothing to do in any channel.
     SENDS_MESSAGES = False

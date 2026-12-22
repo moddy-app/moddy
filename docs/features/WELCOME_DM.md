@@ -3,7 +3,7 @@
 > Module that sends one or more **Components V2** welcome messages in private to
 > a member who joins the server.
 >
-> Code: `modules/welcome_dm.py` · UI: `modules/configs/welcome_dm_config.py`
+> Code: `modules/welcome_dm.py` · UI: `modules/configs/welcome_config.py`
 > · dispatch: `cogs/module_events.py` (`on_member_join`)
 >
 > Sibling module: [WELCOME_MESSAGES.md](WELCOME_MESSAGES.md) (`welcome_channel`)
@@ -173,31 +173,11 @@ Errors are returned as localized strings under `modules.welcome_dm.errors.*`.
 
 ## 6. Config UI
 
-The `/config` panel follows the Welcome Channel layout (list + add/manage):
-
-```
-Main panel ──► Add message (Modal V2) ──► saved
-          └──► Manage message ──► edit message / pause / remove
-```
-
-- The list of messages is one **Collapsible**, one collapsed item per message (label = number, description = colour + paused state, content = the preview); a single message starts expanded. The select and buttons stay outside.
-
-- There is nothing to pick before writing a DM (no channel), so **"Add" is the
-  customization modal itself** — the modal submits straight into the message
-  list. That is the one deliberate difference with `welcome_channel`, which
-  needs an intermediate view to hold the channel picker.
-- Customization (text + accent colour + placeholder cheat-sheet) is a single
-  **Modal V2** — see [MODALS_V2.md](../guides/MODALS_V2.md).
-- Entries have no channel to name them, so the list numbers them
-  (`Message 1`, `Message 2`, …) in configuration order and shows a one-line
-  preview of the stored text.
-- Actions apply immediately (no Save/Cancel batching): each write goes through
-  `module_manager.save_module_config`, so the config is revalidated and the
-  module instance reloaded on every change.
-- Both views are persistent (`moddy:welcomedm:<view>:<action>` custom_ids) and
-  registered in `utils/persistent_views.py`. The manage view's current entry is
-  not persisted across a restart — same accepted loss as
-  `ManageWelcomeMessageView`, see [PERSISTENT_VIEWS.md](../guides/PERSISTENT_VIEWS.md).
+No screen of its own: private messages are the second list of `/config` →
+**Welcome** (`CONFIG_PARENT = "welcome_channel"`), described in
+[WELCOME_MESSAGES.md § 6](WELCOME_MESSAGES.md#6-config-ui). The stored config, the
+actions (`welcome_dm.*`) and the dashboard contract are unchanged. A private message
+has no channel and no image; the list numbers them (`Message 1`, `Message 2`…).
 
 ---
 

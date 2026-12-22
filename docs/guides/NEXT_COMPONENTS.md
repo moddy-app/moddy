@@ -63,7 +63,7 @@ container.add_item(Collapsible(
 information and primary actions always visible: do not hide what the user
 came for.
 
-**Where Moddy uses it**: welcome channel / welcome DM lists (one item per message), `/moddy` (bot information + links). Labels are plain i18n text, never markdown or emoji. **Not** in the server logs and social notifications `/config` homes: what is configured there stays visible (tried folded, removed on purpose).
+**Where Moddy uses it**: `/moddy` (bot information + links). Labels are plain i18n text, never markdown or emoji. **Not** in the server logs and social notifications `/config` homes: what is configured there stays visible (tried folded, removed on purpose).
 
 ## 2. Overflow Menu and Menu Action Item
 

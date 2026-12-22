@@ -1241,46 +1241,56 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Willkommenskanal",
-      "description": "Willkommensnachrichten in öffentlichen Kanälen",
-      "default_message": "Willkommen {user} auf **{server}**!\n-# Er/sie ist das **{member_count}**. Mitglied",
-      "config": {
-        "title": "Willkommensnachrichten",
-        "description": "Sendet eine Willkommensnachricht in einen Kanal, wenn ein Mitglied dem Server beitritt.",
-        "manage_placeholder": "Eine Willkommensnachricht verwalten",
-        "list": {
-          "count": "{count}/{max} Willkommensnachricht(en)",
-          "empty": "Noch keine Willkommensnachricht. Füge eine hinzu, um zu starten.",
-          "paused": "Pausiert"
-        }
+    "welcome": {
+      "home": {
+        "title": "Willkommen",
+        "description": "Begrüße neue Mitglieder in einem Kanal, privat oder beides.",
+        "channel": {
+          "title": "In einem Kanal",
+          "description": "Für den ganzen Server sichtbar, auf Wunsch mit Bild."
+        },
+        "dm": {
+          "title": "Als Direktnachricht",
+          "description": "Wird direkt an das neue Mitglied gesendet.",
+          "entry": "Nachricht {index}"
+        },
+        "with_image": "mit Bild"
       },
       "buttons": {
         "add": "Hinzufügen",
-        "confirm": "Nachricht hinzufügen"
+        "edit": "Bearbeiten",
+        "image": "Anpassen"
       },
-      "add": {
-        "title": "Neue Willkommensnachricht",
-        "description": "Wähle den Kanal und passe die Nachricht für neue Mitglieder an.",
-        "channel": {
-          "title": "Kanal",
-          "description": "Der Kanal, in den die Nachricht gesendet wird",
-          "placeholder": "Kanal auswählen"
-        },
-        "success": "Willkommensnachricht hinzugefügt."
+      "entry": {
+        "channel": "Nachricht im Kanal",
+        "dm": "Direktnachricht",
+        "paused": "Diese Nachricht ist pausiert: Neue Mitglieder erhalten sie nicht.",
+        "channel_title": "Kanal",
+        "channel_placeholder": "Kanal auswählen",
+        "text_title": "Nachricht",
+        "color": "Akzentfarbe: `{color}`",
+        "image_title": "Willkommensbild",
+        "image_failed": "Die Vorschau konnte nicht erstellt werden. Die Nachricht wird trotzdem gesendet, ohne Bild.",
+        "added": "Willkommensnachricht hinzugefügt.",
+        "removed": "Willkommensnachricht entfernt."
       },
-      "customize": {
-        "title": "Nachricht",
-        "section_description": "Der gesendete Text und seine Akzentfarbe",
-        "button": "Nachricht anpassen",
-        "default_state": "Standardnachricht",
-        "custom_state": "Angepasste Nachricht",
-        "modal_title": "Nachricht anpassen",
+      "menu": {
+        "pause": "Pausieren",
+        "resume": "Fortsetzen",
+        "remove": "Entfernen"
+      },
+      "modal": {
+        "add_channel": "Neue Willkommensnachricht",
+        "add_dm": "Neue Direktnachricht",
+        "edit": "Nachricht bearbeiten",
+        "image_label": "Willkommensbild",
+        "image_description": "Avatar, Name und eine Textzeile unter der Nachricht.",
+        "text_back": "Hier ist dein Text, damit er nicht verloren geht:",
         "message_label": "Nachricht",
         "message_description": "Vollständiger Text — Titel mit ##, # oder ### einfügen.",
         "color_label": "Akzentfarbe",
         "color_description": "Leer lassen für die Standardfarbe.",
-        "placeholders_header": "Verfügbare Platzhalter:",
+        "placeholders": "Verfügbare Platzhalter:",
         "ph_server": "Servername",
         "ph_user": "Erwähnung des Nutzers",
         "ph_display_name": "Anzeigename",
@@ -1288,21 +1298,51 @@
         "ph_member_count": "Mitgliederzahl",
         "ph_timestamp": "Beitrittsdatum — z. B. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Willkommensnachricht",
-        "paused_notice": "Diese Nachricht ist pausiert: Sie wird neuen Mitgliedern nicht gesendet.",
-        "preview_title": "Aktuelle Nachricht",
-        "preview_description": "Der gespeicherte Text, Platzhalter unverändert",
-        "channel": {
-          "title": "Kanal",
-          "description": "Der Kanal, in den die Nachricht gesendet wird",
-          "placeholder": "Kanal auswählen"
+      "image": {
+        "mode_label": "Bildhintergrund",
+        "mode_color": "Farbe",
+        "color_label": "Farbe",
+        "color_description": "Für den Hintergrund „Farbe“ oder wenn der Avatar keine Farbe hat.",
+        "upload_description": "PNG, JPG, WebP oder GIF. Ersetzt die Farbe.",
+        "modal_title": "Willkommensbild",
+        "mode_image": "Hintergrundbild",
+        "text_label": "Text unter dem Namen",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · max. 60 Zeichen",
+        "upload_label": "Hintergrundbild",
+        "state_color": "Hintergrund: Farbe `{color}`",
+        "state_image": "Hintergrund: eigenes Bild",
+        "state_text": "Text: `{text}`",
+        "state_text_default": "Text: Standard",
+        "errors": {
+          "not_an_image": "Diese Datei ist kein Bild.",
+          "file_too_large": "Das Bild ist zu groß (maximal {max} MB).",
+          "unreadable": "Dieses Bild kann nicht gelesen werden.",
+          "too_many_pixels": "Dieses Bild ist zu groß (maximal {max} Millionen Pixel).",
+          "upload_required": "Füge ein Hintergrundbild hinzu, um diesen Modus zu nutzen."
         },
-        "pause": "Pausieren",
-        "resume": "Fortsetzen",
-        "remove": "Entfernen",
-        "removed": "Willkommensnachricht entfernt."
+        "mode_color_hint": "Für alle gleich, unten auswählen",
+        "mode_avatar": "Avatarfarbe",
+        "mode_avatar_hint": "Jedes Mitglied bekommt seine eigene Farbe",
+        "mode_image_hint": "Dein Bild, unten hochladen",
+        "state_avatar": "Hintergrund: Avatarfarbe"
       },
+      "style": {
+        "glow": "Leuchtend",
+        "glow_hint": "Dunkler Hintergrund, Lichtschein und farbiger Ring um den Avatar",
+        "simple": "Einfach",
+        "simple_hint": "Eine einheitliche Farbe, Avatar und Text",
+        "centered": "Zentriert",
+        "centered_hint": "Avatar in der Mitte, Text darunter",
+        "portrait": "Porträt",
+        "portrait_hint": "Großer Avatar auf der linken Seite",
+        "off": "Ohne Bild",
+        "off_hint": "Nur die Nachricht"
+      }
+    },
+    "welcome_channel": {
+      "name": "Willkommen",
+      "description": "Willkommensnachrichten im Kanal oder privat, mit Bild",
+      "default_message": "Willkommen {user} auf **{server}**!\n-# Er/sie ist das **{member_count}**. Mitglied",
       "errors": {
         "guild_not_found": "Server nicht gefunden",
         "too_many": "Du kannst auf diesem Server nicht mehr als {max} Willkommensnachrichten haben",
@@ -1313,57 +1353,20 @@
         "no_send_permission": "Ich habe keine Berechtigung, Nachrichten in {channel} zu senden",
         "empty_message": "Die Willkommensnachricht darf nicht leer sein",
         "message_too_long": "Die Willkommensnachricht darf {max} Zeichen nicht überschreiten",
-        "invalid_color": "Die Akzentfarbe ist ungültig"
+        "invalid_color": "Die Akzentfarbe ist ungültig",
+        "image_text_too_long": "Der Bildtext darf höchstens {max} Zeichen lang sein.",
+        "image_color_invalid": "Die Hintergrundfarbe des Bildes ist ungültig.",
+        "image_background_missing": "Das Hintergrundbild wurde nicht gefunden. Lade es erneut hoch."
+      },
+      "image": {
+        "default_text": "Willkommen auf {server}",
+        "badge": "Willkommen"
       }
     },
     "welcome_dm": {
       "name": "Willkommens-DM",
       "description": "Willkommensnachrichten per Direktnachricht",
       "default_message": "Willkommen auf **{server}**, {display_name}!\n-# Du bist unser **{member_count}**. Mitglied.",
-      "config": {
-        "title": "Willkommens-Direktnachrichten",
-        "description": "Sendet neuen Mitgliedern eine Direktnachricht, wenn sie dem Server beitreten.",
-        "manage_placeholder": "Eine Direktnachricht verwalten",
-        "list": {
-          "count": "{count}/{max} Direktnachricht(en)",
-          "empty": "Noch keine Direktnachricht. Füge eine hinzu, um zu starten.",
-          "entry_label": "Nachricht {index}",
-          "paused": "Pausiert"
-        }
-      },
-      "buttons": {
-        "add": "Hinzufügen"
-      },
-      "add": {
-        "success": "Willkommens-Direktnachricht hinzugefügt."
-      },
-      "customize": {
-        "title": "Nachricht",
-        "section_description": "Der gesendete Text und seine Akzentfarbe",
-        "button": "Nachricht anpassen",
-        "modal_title": "Nachricht anpassen",
-        "message_label": "Nachricht",
-        "message_description": "Vollständiger Text — Titel mit ##, # oder ### einfügen.",
-        "color_label": "Akzentfarbe",
-        "color_description": "Leer lassen für die Standardfarbe.",
-        "placeholders_header": "Verfügbare Platzhalter:",
-        "ph_server": "Servername",
-        "ph_user": "Erwähnung des Nutzers",
-        "ph_display_name": "Anzeigename",
-        "ph_username": "Benutzername",
-        "ph_member_count": "Mitgliederzahl",
-        "ph_timestamp": "Beitrittsdatum — z. B. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Willkommens-Direktnachricht",
-        "paused_notice": "Diese Nachricht ist pausiert: Sie wird neuen Mitgliedern nicht gesendet.",
-        "preview_title": "Aktuelle Nachricht",
-        "preview_description": "Der gespeicherte Text, Platzhalter unverändert",
-        "pause": "Pausieren",
-        "resume": "Fortsetzen",
-        "remove": "Entfernen",
-        "removed": "Willkommens-Direktnachricht entfernt."
-      },
       "errors": {
         "too_many": "Du kannst auf diesem Server nicht mehr als {max} Willkommens-Direktnachrichten haben",
         "duplicate_id": "Zwei Direktnachrichten haben dieselbe Kennung",

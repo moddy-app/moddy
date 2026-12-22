@@ -53,6 +53,7 @@ from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.welcome_images import WelcomeImageRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -188,6 +189,7 @@ class ModdyDatabase(
     AnnouncementVerificationRepository,
     StatsRepository,
     AppGuildsRepository,
+    WelcomeImageRepository,
 ):
     """Gestionnaire principal de la base de données"""
 
@@ -966,6 +968,27 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_bump_prospects_active "
                 "ON bump_prospects (status) WHERE status IN ('open','claimed')")
+
+            # welcome_images — the background picture of one welcome_channel
+            # message, already normalised by tools/welcome_image.py (cover
+            # crop, small JPEG, no metadata). Stored here, not as a Discord
+            # URL, because those expire. The guild config only keeps the
+            # sha256. See docs/features/WELCOME_MESSAGES.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS welcome_images (
+                    guild_id   BIGINT      NOT NULL,
+                    entry_id   TEXT        NOT NULL,
+                    sha256     TEXT        NOT NULL,
+                    mime       TEXT        NOT NULL DEFAULT 'image/jpeg',
+                    width      INTEGER     NOT NULL,
+                    height     INTEGER     NOT NULL,
+                    size_bytes INTEGER     NOT NULL,
+                    data       BYTEA       NOT NULL,
+                    created_by BIGINT,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, entry_id)
+                )
+            """)
 
             # member_applications — one row per Discord join request Moddy put
             # in front of a server's staff ("Apply to Join"). Discord keeps the
