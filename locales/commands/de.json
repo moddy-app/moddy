@@ -667,6 +667,174 @@
       "name": "info",
       "description": "Mehr über diesen Bot erfahren"
     },
+    "level": {
+      "name": "level",
+      "description": "Zeigt dein Level oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die aktivsten oder reichsten Mitglieder des Servers",
+      "parameters": {
+        "ranking": {
+          "name": "art",
+          "description": "Level oder Geld"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Level oder XP eines Mitglieds ändern"
+    },
+    "levels add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied XP oder Level",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied XP oder Level ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels set": {
+      "name": "festlegen",
+      "description": "Legt die genauen XP oder das Level eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy": {
+      "name": "wirtschaft",
+      "description": "Dein Geld, dein tägliches Geschenk und der Shop"
+    },
+    "economy balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die reichsten Mitglieder des Servers"
+    },
+    "economy-staff": {
+      "name": "wirtschaft-staff",
+      "description": "Geld eines Mitglieds ändern"
+    },
+    "economy-staff add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied Geld",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied Geld ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "festlegen",
+      "description": "Legt das genaue Guthaben eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        }
+      }
+    },
     "clear": {
       "name": "bereinigen",
       "description": "Löscht die letzten Nachrichten dieses Kanals (1 bis 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (zeitlich geordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Level"
+    },
+    "money": {
+      "name": "Geld"
     },
     "clean_bots": {
       "name": "Bots"

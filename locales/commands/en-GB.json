@@ -667,6 +667,174 @@
       "name": "about",
       "description": "About this bot"
     },
+    "level": {
+      "name": "level",
+      "description": "Show your level, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the most active or the richest members of the server",
+      "parameters": {
+        "ranking": {
+          "name": "ranking",
+          "description": "Levels or money"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Change a member's level or XP"
+    },
+    "levels add": {
+      "name": "add",
+      "description": "Give XP or levels to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "remove",
+      "description": "Take XP or levels from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "set",
+      "description": "Set the exact XP or level of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy": {
+      "name": "economy",
+      "description": "Your money, your daily gift and the shop"
+    },
+    "economy balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the richest members of the server"
+    },
+    "economy-staff": {
+      "name": "economy-staff",
+      "description": "Change a member's money"
+    },
+    "economy-staff add": {
+      "name": "add",
+      "description": "Give money to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "remove",
+      "description": "Take money from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "set",
+      "description": "Set the exact balance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        }
+      }
+    },
     "clear": {
       "name": "clear",
       "description": "Delete the latest messages of this channel (1 to 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (time-ordered)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
+    },
+    "money": {
+      "name": "Money"
     },
     "clean_bots": {
       "name": "Bots"

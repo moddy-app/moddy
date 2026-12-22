@@ -667,6 +667,174 @@
       "name": "za-bota",
       "description": "Научи повече за този бот"
     },
+    "level": {
+      "name": "ниво",
+      "description": "Показва твоето ниво или това на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "класация",
+      "description": "Показва най-активните или най-богатите членове на сървъра",
+      "parameters": {
+        "ranking": {
+          "name": "вид",
+          "description": "Нива или пари"
+        }
+      }
+    },
+    "levels": {
+      "name": "нива",
+      "description": "Промяна на нивото или XP на член"
+    },
+    "levels add": {
+      "name": "добави",
+      "description": "Дава XP или нива на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "отнеми",
+      "description": "Отнема XP или нива от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задай",
+      "description": "Задава точните XP или ниво на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy": {
+      "name": "икономика",
+      "description": "Парите ти, дневният подарък и магазинът"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "economy shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy leaderboard": {
+      "name": "класация",
+      "description": "Покажи най-богатите членове на сървъра"
+    },
+    "economy-staff": {
+      "name": "икономика-staff",
+      "description": "Промяна на парите на член"
+    },
+    "economy-staff add": {
+      "name": "добави",
+      "description": "Дава пари на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "отнеми",
+      "description": "Взема пари от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "задай",
+      "description": "Задава точния баланс на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        }
+      }
+    },
     "clear": {
       "name": "изчисти",
       "description": "Изтрива последните съобщения в този канал (от 1 до 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (по време)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Нива"
+    },
+    "money": {
+      "name": "Пари"
     },
     "clean_bots": {
       "name": "Ботове"

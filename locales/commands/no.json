@@ -667,6 +667,174 @@
       "name": "om",
       "description": "Om denne boten"
     },
+    "level": {
+      "name": "nivå",
+      "description": "Viser nivået ditt eller et annet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (deg som standard)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "toppliste",
+      "description": "Viser de mest aktive eller rikeste medlemmene på serveren",
+      "parameters": {
+        "ranking": {
+          "name": "type",
+          "description": "Nivåer eller penger"
+        }
+      }
+    },
+    "levels": {
+      "name": "nivåer",
+      "description": "Endre nivået eller XP-en til et medlem"
+    },
+    "levels add": {
+      "name": "legg-til",
+      "description": "Gir et medlem XP eller nivåer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som gis"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "fjern",
+      "description": "Tar XP eller nivåer fra et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som tas"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
+    },
+    "levels set": {
+      "name": "angi",
+      "description": "Angir nøyaktig XP eller nivå for et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Den nye verdien"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poeng (standard) eller hele nivåer"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Viser pengene dine eller et annet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (deg som standard)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daglig",
+      "description": "Hent den daglige gaven din"
+    },
+    "shop": {
+      "name": "butikk",
+      "description": "Se hva du kan kjøpe på denne serveren"
+    },
+    "economy": {
+      "name": "økonomi",
+      "description": "Pengene dine, den daglige gaven og butikken"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Viser pengene dine eller et annet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (deg som standard)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daglig",
+      "description": "Hent den daglige gaven din"
+    },
+    "economy shop": {
+      "name": "butikk",
+      "description": "Se hva du kan kjøpe på denne serveren"
+    },
+    "economy leaderboard": {
+      "name": "toppliste",
+      "description": "Vis de rikeste medlemmene på serveren"
+    },
+    "economy-staff": {
+      "name": "økonomi-staff",
+      "description": "Endre pengene til et medlem"
+    },
+    "economy-staff add": {
+      "name": "legg-til",
+      "description": "Gir et medlem penger",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som gis"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "fjern",
+      "description": "Tar penger fra et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Hvor mye som tas"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "angi",
+      "description": "Angir nøyaktig saldo for et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal endres"
+        },
+        "amount": {
+          "name": "antall",
+          "description": "Den nye verdien"
+        }
+      }
+    },
     "clear": {
       "name": "rydd",
       "description": "Sletter de siste meldingene i denne kanalen (1 til 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Nivåer"
+    },
+    "money": {
+      "name": "Penger"
     },
     "clean_bots": {
       "name": "Roboter"

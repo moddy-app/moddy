@@ -65,6 +65,10 @@ moddy/
 │   ├── tools_lookup.py        #   /status, /company, /username
 │   ├── tools_media.py         #   /image (resize, compress, convert, remove background), /convert
 │   ├── tools_inspect.py       #   /sauce (SauceNAO + trace.moe; no menu: the 5 message menus are taken)
+│   ├── activity.py            #   Activity events: messages, voice, reactions, invitations, boosts → bot.activity_rewards
+│   ├── levels.py              #   /level, /levels add|remove|set + inactivity loop
+│   ├── economy.py             #   /balance, /daily, /shop (also under /economy), /economy-staff add|remove|set + purchases loop
+│   ├── leaderboard.py         #   /leaderboard (levels or money), published by either module
 │   ├── music_links.py         #   /music (Spotify → Deezer / Apple Music / YouTube Music)
 │   ├── webhook.py             #   Webhook management
 │   ├── logs.py                #   Advanced server logs — Discord wiring only
@@ -100,6 +104,8 @@ moddy/
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
 │   ├── starboard.py           #   Reaction-based starboard
+│   ├── levels.py              #   Levels: XP gains, reward roles, announcements, inactivity loss
+│   ├── economy.py             #   Economy: Oddies or the server's currency, daily gift, shop articles
 │   ├── adaptive_slowmode.py   #   Adaptive slowmode (EWMA + hysteresis)
 │   ├── interserver.py         #   Inter-server message relay
 │   ├── social_notifications.py #  Social notifications (via moddy-feeds service)
@@ -138,6 +144,9 @@ moddy/
 │       ├── voice_transcription_config.py  # Voice transcription (status, mode, channels)
 │       ├── ai_detector_config.py          # AI Detector (announced verdicts, ignored channels)
 │       ├── bot_customization_config.py    # Bot customization (identity Modal V2 + name style)
+│       ├── economy_config.py              # Economy (currency, shop, gains, card, exclusions)
+│       ├── _rewards.py                    # Shared by Levels and Economy: amount / source / card modals
+│       ├── levels_config.py               # Levels (gains, levels + roles, announcement, card, limits, decay)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
 ├── actions/                   # One declaration, every surface (slash, button, dashboard, shades) — docs/guides/ACTIONS.md
@@ -193,6 +202,17 @@ moddy/
 │   ├── bots/bump_reminder.py  #   Bump Reminder mini-bot: zero setup, smart welcome, directory added later
 │   └── bots/altguard.py       #   AltGuard mini-bot: joins/departures without member cache, own verdict
 │                              #   subscription, Auto Role hand-off to Moddy (minibots:moddy)
+│
+├── activity/                  # What members do, delivered to the modules that reward it — docs/features/ACTIVITY.md
+│   ├── sources.py             #   Registry of the sources (amounts, guards), pure
+│   └── service.py             #   bot.activity_rewards: emit, guards, emit_later
+│
+├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
+│
+├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
+│   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
+│   ├── card.py                #   The /level picture (Pillow)
+│   └── reactions.py           #   Level-up reaction emojis, uploaded from assets/emojis/levels
 │
 ├── stats/                     # Statistics (aggregate before writing)
 │   ├── registry.py            #   Every metric declared once (no migration to add one)
@@ -282,6 +302,9 @@ moddy/
 │       ├── reminders.py, saved_messages.py, saved_roles.py
 │       ├── moderation.py, interserver.py, attributes.py
 │       ├── altguard.py          #   AltGuard verifications + gate state (altguard_*)
+│       ├── economy.py           #   Balances, purchases, hidden contents (economy_*)
+│       ├── levels.py            #   Member XP, card backgrounds (member_levels, level_card_images)
+│       ├── activity.py          #   One-time gains + invitations (activity_claims, activity_invites)
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
@@ -351,6 +374,10 @@ moddy/
 │   ├── install_welcome.py     #   DM sent to whoever adds Moddy to a server
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
+│   ├── levels_views.py        #   Level card message + what every member card needs
+│   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
+│   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
+│   ├── app_emojis.py          #   Emojis Moddy uploads to its own app from assets/emojis
 │   ├── ticket_views.py        #   Ticket panel, ticket message, cards, claim, participants modal
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
@@ -414,6 +441,9 @@ moddy/
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
+│   ├── economy_service.py     #   Delivering purchases, orders, refunds, temporary roles
+│   ├── economy_actions.py     #   Actions economy.show/leaderboard/shop/buy/daily/purchases/handle_order/edit_balance
+│   ├── levels_actions.py      #   Actions levels.show/leaderboard/edit_xp
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket)
 │   ├── module_config_actions.py # <module>.get_config/configure/set_state for the modules with a
 │   │                          #   CONFIG_SCHEMA (CONFIGURABLE list, snapshot) + module_config.restore (undo)
@@ -531,6 +561,8 @@ moddy/
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
+    ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
+    ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
@@ -617,6 +649,8 @@ moddy/
 
 ### 6. Dynamic Values in Backticks
 - Wrap all dynamic/user-specific data in backticks: `` f"**User:** `{user.id}`" ``
+- **Except numbers in the Levels and Economy modules** (XP, levels, amounts, ranks, days,
+  limits): plain text there, asked by the owner. Backticks stay for what is typed (`{user}`, `/config`)
 
 ### 7. Verification Badge on Usernames
 - **Whenever a command displays a username or display name (outside of mentions), it must show the verification badge** using `get_user_verification_badge()` from `utils/emojis.py`.
@@ -869,6 +903,9 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BUMP_PROSPECTS.md](docs/features/BUMP_PROSPECTS.md) | **Bump prospects** (internal) — servers bumping on a directory with no reminder → team card (Invite / Claim / Close), `/dev bumpscan` |
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
+| [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
+| [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
+| [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
 | [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |

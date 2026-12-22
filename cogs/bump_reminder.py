@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord.ext import commands, tasks
 
+from activity.service import emit_later
 from bumpreminder import bot_by_app_id, bot_by_key
 from notifications.models import NotificationContent, NotificationSource
 from utils.bot_permissions import can_act_in
@@ -261,6 +262,7 @@ class BumpReminder(commands.Cog):
             f"by {hit.bumper_id}, due {hit.due_at.isoformat()}"
             f"{' (stated by the directory)' if hit.stated_by_bot else ''}"
         )
+        emit_later(self.bot, "bump", guild, hit.bumper_id, channel=message.channel)
 
     # ---------------------------------------------------------------- sweeper
     @tasks.loop(seconds=30)

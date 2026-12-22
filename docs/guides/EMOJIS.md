@@ -159,9 +159,29 @@
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
 | Utilities (group) | `UTILITIES` | `<:utilities:1584935948011966506>` | `utilities_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
+| Economy | `SAVINGS` | `<:savings:1584934511534153868>` | `savings_dark` |
+| Levels | `LEADERBOARD` | `<:leaderboard:1584934506694189116>` | `leaderboard_dark` |
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
+
+## Economy and Levels icons
+
+Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `PACKAGE` | `<:package_2:1584929356847906847>` | Article delivered by the team, order card |
+| `VISIBILITY_OFF` | `<:visibility_off:1584929379082047648>` | Article with a hidden content |
+| `RECEIPT` | `<:receipt:1584939786412752986>` | My purchases |
+| `SHOPPING_CART` | `<:shopping_cart:1584929364829667338>` | Buy |
+| `UNDO` | `<:undo:1584929375495913543>` | Refund an order |
+| `TROPHY` | `<:trophy:1584929372350058586>` | Leaderboard title |
+| `ROLE` | `<:shield_person:1584930598479208488>` | A role to buy or to earn |
+| `GIFT` | `<:gift:1584939777457918024>` | Daily gift |
+
+**Reused:** `BUSINESS` (shop), `IMAGE` (article picture). The grey icons of the
+server logs (`LOG_EMOJIS`) are never used here: they clash with the white ones.
 
 ## Utility tools icons — `utils/emojis.py` block "UTILITY TOOLS"
 
@@ -412,3 +432,17 @@ category, a log says what happened.
 <:messages_icon:1540896709863936160>  `messages_icon`
 <:Servers_icon:1540896711378075668>  `Servers_icon`
 <:labs:1560741865915949107>  `labs` — Simulation state (`LABS`; light-theme twin `labs_dark` 1560741864154333225)
+
+## Level-up reactions
+
+`level_up`, `level_up_star`, `level_up_rocket`, `level_up_crown`: colourful on
+purpose, used only as reactions, no `_dark` twin (their white outline reads on both
+themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
+them itself. See [LEVELS.md](../features/LEVELS.md).
+
+## Oddie coin
+
+`oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of
+Moddy's currency, written after amounts. Same rules as the level-up reactions: no
+`_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
+See [ECONOMY.md](../features/ECONOMY.md).

@@ -667,6 +667,174 @@
       "name": "acerca-de",
       "description": "Acerca de este bot"
     },
+    "level": {
+      "name": "nivel",
+      "description": "Muestra tu nivel o el de otro miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que quieres ver (tú por defecto)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "clasificación",
+      "description": "Muestra los miembros más activos o más ricos del servidor",
+      "parameters": {
+        "ranking": {
+          "name": "tipo",
+          "description": "Niveles o dinero"
+        }
+      }
+    },
+    "levels": {
+      "name": "niveles",
+      "description": "Cambiar el nivel o la XP de un miembro"
+    },
+    "levels add": {
+      "name": "añadir",
+      "description": "Da XP o niveles a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "Cuánto dar"
+        },
+        "unit": {
+          "name": "unidad",
+          "description": "Puntos de XP (por defecto) o niveles enteros"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "quitar",
+      "description": "Quita XP o niveles a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "Cuánto quitar"
+        },
+        "unit": {
+          "name": "unidad",
+          "description": "Puntos de XP (por defecto) o niveles enteros"
+        }
+      }
+    },
+    "levels set": {
+      "name": "definir",
+      "description": "Fija la XP o el nivel exacto de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "El nuevo valor"
+        },
+        "unit": {
+          "name": "unidad",
+          "description": "Puntos de XP (por defecto) o niveles enteros"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Muestra tu dinero o el de otro miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que quieres ver (tú por defecto)"
+        }
+      }
+    },
+    "daily": {
+      "name": "diario",
+      "description": "Recoge tu regalo diario"
+    },
+    "shop": {
+      "name": "tienda",
+      "description": "Mira lo que puedes comprar en este servidor"
+    },
+    "economy": {
+      "name": "economía",
+      "description": "Tu dinero, tu regalo diario y la tienda"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Muestra tu dinero o el de otro miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que quieres ver (tú por defecto)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "diario",
+      "description": "Recoge tu regalo diario"
+    },
+    "economy shop": {
+      "name": "tienda",
+      "description": "Mira lo que puedes comprar en este servidor"
+    },
+    "economy leaderboard": {
+      "name": "clasificación",
+      "description": "Muestra los miembros más ricos del servidor"
+    },
+    "economy-staff": {
+      "name": "economía-staff",
+      "description": "Cambiar el dinero de un miembro"
+    },
+    "economy-staff add": {
+      "name": "añadir",
+      "description": "Da dinero a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "Cuánto dar"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "quitar",
+      "description": "Quita dinero a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "Cuánto quitar"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "definir",
+      "description": "Fija el saldo exacto de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro que se va a cambiar"
+        },
+        "amount": {
+          "name": "cantidad",
+          "description": "El nuevo valor"
+        }
+      }
+    },
     "clear": {
       "name": "limpiar",
       "description": "Elimina los últimos mensajes de este canal (1 a 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (ordenado por tiempo)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveles"
+    },
+    "money": {
+      "name": "Dinero"
     },
     "clean_bots": {
       "name": "Bots"

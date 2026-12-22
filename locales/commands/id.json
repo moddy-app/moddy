@@ -667,6 +667,174 @@
       "name": "tentang",
       "description": "Tentang bot ini"
     },
+    "level": {
+      "name": "level",
+      "description": "Menampilkan levelmu atau level anggota lain",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin dilihat (bawaan: kamu)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "peringkat",
+      "description": "Menampilkan anggota paling aktif atau terkaya di server",
+      "parameters": {
+        "ranking": {
+          "name": "jenis",
+          "description": "Level atau uang"
+        }
+      }
+    },
+    "levels": {
+      "name": "kelola-level",
+      "description": "Mengubah level atau XP anggota"
+    },
+    "levels add": {
+      "name": "tambah",
+      "description": "Memberi XP atau level kepada anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diberikan"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "kurangi",
+      "description": "Mengambil XP atau level dari anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diambil"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
+    },
+    "levels set": {
+      "name": "atur",
+      "description": "Menetapkan XP atau level anggota secara tepat",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Nilai baru"
+        },
+        "unit": {
+          "name": "satuan",
+          "description": "Poin XP (bawaan) atau level penuh"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Menampilkan uangmu atau uang anggota lain",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin dilihat (bawaan: kamu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "harian",
+      "description": "Ambil hadiah harianmu"
+    },
+    "shop": {
+      "name": "toko",
+      "description": "Lihat apa yang bisa kamu beli di server ini"
+    },
+    "economy": {
+      "name": "ekonomi",
+      "description": "Uangmu, hadiah harianmu, dan toko"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Menampilkan uangmu atau uang anggota lain",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin dilihat (bawaan: kamu)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "harian",
+      "description": "Ambil hadiah harianmu"
+    },
+    "economy shop": {
+      "name": "toko",
+      "description": "Lihat apa yang bisa kamu beli di server ini"
+    },
+    "economy leaderboard": {
+      "name": "peringkat",
+      "description": "Tampilkan anggota terkaya di server"
+    },
+    "economy-staff": {
+      "name": "ekonomi-staff",
+      "description": "Mengubah uang anggota"
+    },
+    "economy-staff add": {
+      "name": "tambah",
+      "description": "Memberi uang kepada anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diberikan"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "kurangi",
+      "description": "Mengambil uang dari anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Berapa banyak yang diambil"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "atur",
+      "description": "Menetapkan saldo anggota secara tepat",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang ingin diubah"
+        },
+        "amount": {
+          "name": "jumlah",
+          "description": "Nilai baru"
+        }
+      }
+    },
     "clear": {
       "name": "bersihkan",
       "description": "Hapus pesan terbaru di kanal ini (1 hingga 1000)",
@@ -743,6 +911,15 @@
     },
     "v7": {
       "name": "v7 (berurutan waktu)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Level"
+    },
+    "money": {
+      "name": "Uang"
     },
     "clean_bots": {
       "name": "Bot"
