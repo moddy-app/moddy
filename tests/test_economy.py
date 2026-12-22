@@ -336,7 +336,7 @@ def member_views(locale):
     info = {"balance": 10, "rank": 1, "gift": True, "daily_streak": 3, "config": config}
     member = NS(display_name="A*b", name="ab")
     until = datetime.now(timezone.utc) + timedelta(days=3)
-    yield views.build_balance_view(member, info, COIN, locale, badge="[x](y)")
+    yield views.build_balance_view(member, info, COIN, locale)
     yield views.ShopView(shop_rows, COIN, 42, locale, 2)
     yield views.ShopView([], COIN, 42, locale)
     for item in config["items"]:

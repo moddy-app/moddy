@@ -350,7 +350,8 @@ container.add_item(select)
 
 * **Exception : une carte image (PNG) s'envoie sans `ui.Container`.** Pour `/level`,
   `/balance` ou un passage de niveau avec carte, l'image est déjà une carte : la
-  `ui.MediaGallery` va directement dans la vue, avec son texte et ses boutons.
+  `ui.MediaGallery` va directement dans la vue, avec ses boutons. Le nom du membre est
+  déjà sur l'image : ne pas le répéter au-dessus, même pour son badge de vérification.
 
 ---
 

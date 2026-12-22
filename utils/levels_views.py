@@ -12,7 +12,6 @@ from discord import ui
 
 from economy.money import number
 from levels import card
-from utils.emojis import format_verification_badge, get_user_verification_badge
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.utils.levels_views")
@@ -66,9 +65,9 @@ async def read_avatar(member: discord.Member) -> Optional[bytes]:
 
 
 async def draw_level(bot, member: discord.Member, info: Dict[str, Any], config: Dict[str, Any],
-                     locale: str) -> bytes:
+                     locale: str, *, margin: int = card.MARGIN) -> bytes:
     """The card of ``member``, in the style the server chose (``card_*`` of the
-    normalized Levels config)."""
+    normalized Levels config). ``margin=0``: as wide as Discord allows."""
     background = await read_background(bot, member.guild.id, config)
     avatar = await read_avatar(member)
     show = config["card_show"]
@@ -85,34 +84,17 @@ async def draw_level(bot, member: discord.Member, info: Dict[str, Any], config: 
         card.render, name=member.display_name, username=member.name, stats=stats, ratio=ratio,
         badge=percent, footer=footer, avatar=avatar, show_username="username" in show,
         accent=color.to_rgb() if color else None, background=background,
-        shade=config["card_shade"], plain=config["card_background"] == "color")
-
-
-async def member_badge(bot, member: discord.Member) -> str:
-    """The verification badge written after a name, or nothing."""
-    try:
-        row = await bot.db.get_user(member.id) or {}
-    except Exception as exc:  # noqa: BLE001 - a badge never costs the card
-        logger.debug("No badge for %s: %s", member.id, exc)
-        return ""
-    badge, _, _ = get_user_verification_badge(
-        {"public_flags": member.public_flags.value}, row.get("attributes") or {},
-        (row.get("data") or {}).get("verification") or {})
-    return format_verification_badge(badge)
+        shade=config["card_shade"], plain=config["card_background"] == "color",
+        margin=margin)
 
 
 def level_file(png: bytes) -> discord.File:
     return discord.File(io.BytesIO(png), filename=CARD_NAME)
 
 
-def build_level_view(member: discord.Member, info: Dict[str, Any], locale: str, *,
-                     badge: str = "") -> ui.LayoutView:
-    """The picture, sent with :func:`level_file`. The name is on it; a verified
-    member also gets it as text, where the badge can be shown."""
+def build_level_view(member: discord.Member, info: Dict[str, Any], locale: str) -> ui.LayoutView:
+    """The picture alone, sent with :func:`level_file`: the name is on it."""
     view = ui.LayoutView(timeout=None)  # no container: the picture is a card of its own
-    if badge:
-        name = discord.utils.escape_markdown(member.display_name)
-        view.add_item(ui.TextDisplay(f"**{name}**{badge}"))
     view.add_item(ui.MediaGallery(discord.MediaGalleryItem(
         f"attachment://{CARD_NAME}", description=level_texts(info, locale)[2])))
     return view

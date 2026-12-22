@@ -29,7 +29,6 @@ from utils.components_v2 import create_success_message
 from utils.economy_views import build_balance_view, daily_view, draw_balance, shop_view
 from utils.i18n import i18n, t
 from utils.leaderboard_views import load
-from utils.levels_views import member_badge
 
 logger = logging.getLogger("moddy.cogs.economy")
 
@@ -51,8 +50,7 @@ async def balance_command(interaction: discord.Interaction,
     bot, info = interaction.client, result.native
     currency = await currency_of(bot, info["config"], locale)
     await interaction.followup.send(
-        view=build_balance_view(member, info, currency, locale, mine=member == interaction.user,
-                                badge=await member_badge(bot, member)),
+        view=build_balance_view(member, info, currency, locale, mine=member == interaction.user),
         file=await draw_balance(bot, member, info, currency, locale))
 
 

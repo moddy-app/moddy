@@ -94,7 +94,8 @@ async def draw_preview(interaction: discord.Interaction, config: Dict[str, Any],
     try:
         return level_file(await draw_level(
             interaction.client, interaction.user,
-            {"xp": xp, "rank": 1, "progress": progress(xp), "at_max": False}, config, locale))
+            {"xp": xp, "rank": 1, "progress": progress(xp), "at_max": False}, config, locale,
+            margin=0))
     except Exception:  # noqa: BLE001 - the settings work without their preview
         logger.warning("Level card preview failed in %s", interaction.guild_id, exc_info=True)
         return None

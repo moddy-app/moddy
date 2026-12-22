@@ -22,6 +22,9 @@ RGB = Tuple[int, int, int]
 FONT_PATH = Path(__file__).resolve().parents[1] / "assets" / "fonts" / "Inter-Bold.otf"
 
 WIDTH, HEIGHT = 1200, 420
+#: Transparent room right of the card in a message. Discord has no size setting:
+#: it fits the whole file in 550 px, so the card shows 440 px wide and stays sharp.
+MARGIN = 300
 _SCALE = 2                       # drawn twice as big, then reduced: smooth curves
 _RADIUS = 44
 _BASE: RGB = (20, 21, 27)
@@ -246,12 +249,14 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
            footer: str, accent: Optional[RGB] = None, avatar: Optional[bytes] = None,
            background: Optional[bytes] = None, shade: str = "medium",
            plain: bool = False, show_username: bool = True,
-           icon: Optional[bytes] = None) -> bytes:
+           icon: Optional[bytes] = None, margin: int = 0) -> bytes:
     """The card as PNG. CPU-bound: call it through ``asyncio.to_thread``.
 
     ``stats`` go from left to right, the first one bigger and in the accent
     colour; ``badge`` sits on the ring (the percentage; ``icon``, a small
     picture, takes its place when given), ``footer`` under the figures. ``accent`` ``None``: taken from the picture behind the texts.
+
+    ``margin``: see :data:`MARGIN`.
 
     Behind everything: ``background`` (a server's image, darkened by
     ``shade``), else the accent alone (``plain``), else the blurred avatar.
@@ -349,6 +354,11 @@ def render(*, name: str, username: str, stats: List[Stat], ratio: float, badge: 
     ImageDraw.Draw(corners).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), _RADIUS * s,
                                               fill=255)
     image.putalpha(ImageChops.multiply(image.getchannel("A"), corners))
+    image = image.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+    if margin:
+        wide = Image.new("RGBA", (WIDTH + margin, HEIGHT), (0, 0, 0, 0))
+        wide.paste(image)
+        image = wide
     out = io.BytesIO()
-    image.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(out, format="PNG")
+    image.save(out, format="PNG")
     return out.getvalue()

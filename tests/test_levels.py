@@ -514,6 +514,15 @@ def test_the_card_is_always_drawn(options):
     assert image.size == (card.WIDTH, card.HEIGHT) and image.getpixel((0, 0))[3] == 0
 
 
+def test_a_message_shows_the_card_smaller():
+    image = Image.open(io.BytesIO(card.render(
+        name="Alice", username="alice", stats=STATS, ratio=0.5, badge="50 %", footer="x",
+        margin=card.MARGIN)))
+    assert image.size == (card.WIDTH + card.MARGIN, card.HEIGHT)
+    assert image.getpixel((card.WIDTH - 60, 200))[3] == 255
+    assert image.crop((card.WIDTH, 0, *image.size)).getchannel("A").getextrema() == (0, 0)
+
+
 def test_names_the_font_cannot_write():
     assert card.writable_name("𝓙𝓾𝓵𝓮𝓼", "jules") == "Jules"
     assert card.writable_name("✨ Zoé 🐋", "zoe") == "Zoé"

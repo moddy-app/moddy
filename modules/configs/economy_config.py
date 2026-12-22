@@ -110,7 +110,8 @@ async def _draw_preview(interaction: discord.Interaction, config: Dict[str, Any]
             "config": {**config, "daily_amount": config["daily_amount"] or 1}}
     try:
         return await draw_balance(interaction.client, interaction.user, info,
-                                  await currency_of(interaction.client, config, locale), locale)
+                                  await currency_of(interaction.client, config, locale), locale,
+                                  margin=0)
     except Exception:  # noqa: BLE001 - the settings work without their preview
         logger.warning("Balance card preview failed in %s", interaction.guild_id, exc_info=True)
         return None

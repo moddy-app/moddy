@@ -114,7 +114,7 @@ def balance_texts(info: Dict[str, Any], currency: Currency, locale: str):
 
 
 async def draw_balance(bot, member: discord.Member, info: Dict[str, Any], currency: Currency,
-                       locale: str) -> discord.File:
+                       locale: str, *, margin: int = card.MARGIN) -> discord.File:
     config = info["config"]
     background = await read_background(bot, member.guild.id, config)
     avatar, icon = await read_avatar(member), await _symbol_image(bot, currency)
@@ -124,15 +124,14 @@ async def draw_balance(bot, member: discord.Member, info: Dict[str, Any], curren
         card.render, name=member.display_name, username=member.name, stats=stats, ratio=1.0,
         badge="", footer=footer, avatar=avatar, icon=icon, background=background,
         accent=discord.Colour(color).to_rgb() if color is not None else GOLD,
-        shade=config["card_shade"], plain=config["card_background"] == "color")
+        shade=config["card_shade"], plain=config["card_background"] == "color",
+        margin=margin)
     return discord.File(io.BytesIO(png), filename=CARD_NAME)
 
 
 def build_balance_view(member: discord.Member, info: Dict[str, Any], currency: Currency,
-                       locale: str, *, badge: str = "", mine: bool = True) -> ui.LayoutView:
+                       locale: str, *, mine: bool = True) -> ui.LayoutView:
     view = BaseView()  # no container: the picture is a card of its own
-    if badge:
-        view.add_item(ui.TextDisplay(f"**{_clean(member.display_name)}**{badge}"))
     stats, footer = balance_texts(info, currency, locale)
     view.add_item(ui.MediaGallery(discord.MediaGalleryItem(
         f"attachment://{CARD_NAME}", description=", ".join(

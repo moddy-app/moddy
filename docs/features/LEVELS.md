@@ -78,6 +78,10 @@ update the reward roles.
 font cannot write falls back to the username; fancy letters become plain ones
 and emojis are dropped. No avatar: the initial.
 
+In messages the file is 1500 px wide, the last 300 transparent (`card.MARGIN`): Discord
+has no size setting, it fits the file in 550 px, so the card shows 440 px wide. Same for
+`/balance`. The preview in `/config` has no margin.
+
 A server's background is cropped and stored as a JPEG of about 100 KB in
 `level_card_images` (a Discord link would expire). `/config` shows the card
 live. A dashboard must store the same thing: JPEG, 1200 x 420.

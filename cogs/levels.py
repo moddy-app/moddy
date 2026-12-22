@@ -21,7 +21,7 @@ from levels.reactions import LevelUpReactions
 from modules.levels import MODULE_ID
 from utils.components_v2 import create_success_message
 from utils.i18n import i18n, t
-from utils.levels_views import build_level_view, draw_level, level_file, member_badge
+from utils.levels_views import build_level_view, draw_level, level_file
 
 logger = logging.getLogger("moddy.cogs.levels")
 
@@ -44,8 +44,7 @@ async def level_command(interaction: discord.Interaction,
     png = await draw_level(interaction.client, member, result.native,
                            result.native["config"], locale)
     await interaction.followup.send(
-        view=build_level_view(member, result.native, locale,
-                              badge=await member_badge(interaction.client, member)),
+        view=build_level_view(member, result.native, locale),
         file=level_file(png))
 
 
