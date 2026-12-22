@@ -69,6 +69,7 @@ class VoiceTranscriptionModule(ModuleBase):
     MODULE_DESCRIPTION = "Transcrit les messages vocaux en texte"
     MODULE_EMOJI = VOICE_CHAT
     MODULE_ORDER = 110
+    CONFIG_GROUP = "utilities"
 
     # Replying under a voice message needs Send Messages AND Read Message
     # History in the channel (error 160002 otherwise). Attach Files only matters

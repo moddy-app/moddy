@@ -1247,6 +1247,13 @@
           "dm_closed": "Impossible de t'envoyer un message privé : tes MP sont fermés pour ce serveur.",
           "failed": "Le test n'a pas pu être envoyé. Réessaie dans un instant."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilitaires",
+          "short_description": "Transcription vocale, détection d'IA, traduction, liens musique",
+          "description": "De petites aides indépendantes, chacune avec ses propres réglages. Choisis celle que tu veux régler, activer ou mettre en pause."
+        }
       }
     },
     "welcome_channel": {
