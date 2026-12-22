@@ -1344,46 +1344,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Welcome Channel",
-      "description": "Messages de bienvenue dans des salons publics",
-      "default_message": "Bienvenue à {user} sur **{server}** !\n-# Il/elle est le **{member_count}**ᵉ membre",
-      "config": {
-        "title": "Messages de bienvenue",
-        "description": "Envoie un message de bienvenue dans un salon quand un membre rejoint le serveur.",
-        "manage_placeholder": "Gérer un message de bienvenue",
-        "list": {
-          "count": "{count}/{max} message(s) de bienvenue",
-          "empty": "Aucun message de bienvenue pour l'instant. Ajoute-en un pour commencer.",
-          "paused": "En pause"
-        }
+    "welcome": {
+      "home": {
+        "title": "Bienvenue",
+        "description": "Accueille les nouveaux membres dans un salon, en privé, ou les deux.",
+        "channel": {
+          "title": "Dans un salon",
+          "description": "Visible par tout le serveur, avec une image si tu veux."
+        },
+        "dm": {
+          "title": "En message privé",
+          "description": "Envoyé directement au nouveau membre."
+        },
+        "with_image": "avec image",
+        "on_page": "À la page {page}."
       },
       "buttons": {
         "add": "Ajouter",
-        "confirm": "Ajouter le message"
+        "edit": "Modifier",
+        "image": "Personnaliser"
       },
-      "add": {
-        "title": "Nouveau message de bienvenue",
-        "description": "Choisis le salon puis personnalise le message envoyé aux nouveaux membres.",
-        "channel": {
-          "title": "Salon",
-          "description": "Le salon où le message sera envoyé",
-          "placeholder": "Sélectionne un salon"
-        },
-        "success": "Message de bienvenue ajouté."
+      "entry": {
+        "channel": "Message dans un salon",
+        "dm": "Message privé",
+        "paused": "Ce message est en pause : les nouveaux membres ne le reçoivent pas.",
+        "channel_title": "Salon",
+        "channel_placeholder": "Sélectionne un salon",
+        "text_title": "Message",
+        "color": "Couleur du liseré : `{color}`",
+        "image_title": "Image de bienvenue",
+        "image_failed": "L'aperçu n'a pas pu être créé. Le message sera quand même envoyé, sans image.",
+        "added": "Message de bienvenue ajouté.",
+        "removed": "Message de bienvenue supprimé."
       },
-      "customize": {
-        "title": "Message",
-        "section_description": "Le texte envoyé, avec sa couleur de liseré",
-        "button": "Personnaliser le message",
-        "default_state": "Message par défaut",
-        "custom_state": "Message personnalisé",
-        "modal_title": "Personnaliser le message",
+      "menu": {
+        "edit": "Modifier",
+        "pause": "Mettre en pause",
+        "resume": "Réactiver",
+        "remove": "Supprimer"
+      },
+      "modal": {
+        "add_channel": "Nouveau message de bienvenue",
+        "add_dm": "Nouveau message privé",
+        "edit": "Modifier le message",
+        "image_label": "Image de bienvenue",
+        "image_description": "Avatar, pseudo et une ligne de texte, sous le message.",
+        "text_back": "Voici ton texte, pour ne pas le perdre :",
         "message_label": "Message",
         "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
         "color_label": "Couleur du liseré",
         "color_description": "Laisse vide pour la couleur par défaut.",
-        "placeholders_header": "Variables disponibles :",
+        "placeholders": "Variables disponibles :",
         "ph_server": "Nom du serveur",
         "ph_user": "Mention de l'utilisateur",
         "ph_display_name": "Nom d'affichage",
@@ -1391,21 +1402,55 @@
         "ph_member_count": "Nombre de membres",
         "ph_timestamp": "Date d'arrivée — ex. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Message de bienvenue",
-        "paused_notice": "Ce message est en pause : il n'est pas envoyé aux nouveaux membres.",
-        "preview_title": "Message actuel",
-        "preview_description": "Le texte tel qu'il est enregistré, variables non remplacées",
-        "channel": {
-          "title": "Salon",
-          "description": "Le salon où le message est envoyé",
-          "placeholder": "Sélectionne un salon"
+      "image": {
+        "mode_label": "Fond de l'image",
+        "mode_color": "Couleur",
+        "color_label": "Couleur",
+        "color_description": "Sert au fond « Couleur », ou si l'avatar n'a pas de couleur.",
+        "upload_description": "PNG, JPG, WebP ou GIF. Remplace la couleur.",
+        "modal_title": "Image de bienvenue",
+        "mode_image": "Image de fond",
+        "text_label": "Texte sous le pseudo",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. max",
+        "upload_label": "Image de fond",
+        "state_color": "Fond : couleur `{color}`",
+        "state_image": "Fond : image personnalisée",
+        "state_text": "Texte : `{text}`",
+        "state_text_default": "Texte : par défaut",
+        "errors": {
+          "not_an_image": "Ce fichier n'est pas une image.",
+          "file_too_large": "L'image est trop lourde (maximum {max} Mo).",
+          "unreadable": "Impossible de lire cette image.",
+          "too_many_pixels": "Cette image est trop grande (maximum {max} millions de pixels).",
+          "upload_required": "Ajoute une image de fond pour utiliser ce mode."
         },
-        "pause": "Mettre en pause",
-        "resume": "Réactiver",
-        "remove": "Supprimer",
-        "removed": "Message de bienvenue supprimé."
+        "mode_color_hint": "La même pour tout le monde, à choisir ci-dessous",
+        "mode_avatar": "Couleur de l'avatar",
+        "mode_avatar_hint": "Chaque membre a sa propre couleur",
+        "mode_image_hint": "Ton image, à envoyer ci-dessous",
+        "state_avatar": "Fond : couleur de l'avatar"
       },
+      "style": {
+        "glow": "Lumineux",
+        "glow_hint": "Fond sombre, halo et anneau coloré autour de l'avatar",
+        "simple": "Simple",
+        "simple_hint": "Une couleur unie, l'avatar et le texte",
+        "centered": "Centré",
+        "centered_hint": "L'avatar au milieu, le texte en dessous",
+        "portrait": "Portrait",
+        "portrait_hint": "L'avatar en grand sur la gauche",
+        "off": "Sans image",
+        "off_hint": "Seulement le message"
+      },
+      "remove": {
+        "title": "Supprimer ce message ?",
+        "body": "Son contenu sera perdu. Cette action est irréversible."
+      }
+    },
+    "welcome_channel": {
+      "name": "Bienvenue",
+      "description": "Messages de bienvenue dans un salon ou en privé, avec image",
+      "default_message": "Bienvenue à {user} sur **{server}** !\n-# Il/elle est le **{member_count}**ᵉ membre",
       "errors": {
         "guild_not_found": "Serveur introuvable",
         "too_many": "Tu ne peux pas avoir plus de {max} messages de bienvenue sur ce serveur",
@@ -1416,59 +1461,22 @@
         "no_send_permission": "Je n'ai pas la permission d'envoyer des messages dans {channel}",
         "empty_message": "Le message de bienvenue ne peut pas être vide",
         "message_too_long": "Le message de bienvenue ne peut pas dépasser {max} caractères",
-        "invalid_color": "La couleur du liseré est invalide"
+        "invalid_color": "La couleur du liseré est invalide",
+        "image_text_too_long": "Le texte de l'image ne peut pas dépasser {max} caractères.",
+        "image_color_invalid": "La couleur de fond de l'image est invalide.",
+        "image_background_missing": "L'image de fond est introuvable. Envoie-la de nouveau."
+      },
+      "image": {
+        "default_text": "Bienvenue sur {server}",
+        "badge": "Bienvenue"
       }
     },
     "welcome_dm": {
       "name": "Welcome DM",
       "description": "Messages de bienvenue en message privé",
       "default_message": "Bienvenue sur **{server}**, {display_name} !\n-# Tu es le **{member_count}**ᵉ membre à nous rejoindre.",
-      "config": {
-        "title": "Messages privés de bienvenue",
-        "description": "Envoie un message privé aux nouveaux membres quand ils rejoignent le serveur.",
-        "manage_placeholder": "Gérer un message privé",
-        "list": {
-          "count": "{count}/{max} message(s) privé(s)",
-          "empty": "Aucun message privé pour l'instant. Ajoute-en un pour commencer.",
-          "entry_label": "Message {index}",
-          "paused": "En pause"
-        }
-      },
-      "buttons": {
-        "add": "Ajouter"
-      },
-      "add": {
-        "success": "Message privé de bienvenue ajouté."
-      },
-      "customize": {
-        "title": "Message",
-        "section_description": "Le texte envoyé, avec sa couleur de liseré",
-        "button": "Personnaliser le message",
-        "modal_title": "Personnaliser le message",
-        "message_label": "Message",
-        "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
-        "color_label": "Couleur du liseré",
-        "color_description": "Laisse vide pour la couleur par défaut.",
-        "placeholders_header": "Variables disponibles :",
-        "ph_server": "Nom du serveur",
-        "ph_user": "Mention de l'utilisateur",
-        "ph_display_name": "Nom d'affichage",
-        "ph_username": "Pseudo",
-        "ph_member_count": "Nombre de membres",
-        "ph_timestamp": "Date d'arrivée — ex. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Message privé de bienvenue",
-        "paused_notice": "Ce message est en pause : il n'est pas envoyé aux nouveaux membres.",
-        "preview_title": "Message actuel",
-        "preview_description": "Le texte tel qu'il est enregistré, variables non remplacées",
-        "pause": "Mettre en pause",
-        "resume": "Réactiver",
-        "remove": "Supprimer",
-        "removed": "Message privé de bienvenue supprimé."
-      },
       "errors": {
-        "too_many": "Tu ne peux pas avoir plus de {max} messages privés de bienvenue sur ce serveur",
+        "too_many": "Un seul message privé de bienvenue est possible par serveur",
         "duplicate_id": "Deux messages privés portent le même identifiant",
         "empty_message": "Le message de bienvenue ne peut pas être vide",
         "message_too_long": "Le message de bienvenue ne peut pas dépasser {max} caractères",

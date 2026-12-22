@@ -66,14 +66,14 @@ in the git-ignored `previews/` folder:
 
 ```python
 # previews/welcome.py
-from modules.configs.welcome_channel_config import WelcomeChannelConfigView
+from modules.configs.welcome_config import WelcomeConfigView
 
 def filled(locale="fr"):
     message = {"id": "m0", "channel_id": 400, "message": "Hello {user}", "enabled": True}
-    return WelcomeChannelConfigView(None, 1, 2, locale, [message])
+    return WelcomeConfigView(locale, {"channel": [message]}, {"channel": "active"})
 
 def empty(locale="fr"):
-    return WelcomeChannelConfigView(None, 1, 2, locale, [])
+    return WelcomeConfigView(locale)
 ```
 
 ```bash

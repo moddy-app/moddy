@@ -1345,46 +1345,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Welcome Channel",
-      "description": "Welcome messages in public channels",
-      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
-      "config": {
-        "title": "Welcome messages",
-        "description": "Send a welcome message in a channel when a member joins the server.",
-        "manage_placeholder": "Manage a welcome message",
-        "list": {
-          "count": "{count}/{max} welcome message(s)",
-          "empty": "No welcome message yet. Add one to get started.",
-          "paused": "Paused"
-        }
+    "welcome": {
+      "home": {
+        "title": "Welcome",
+        "description": "Greet new members in a channel, in private, or both.",
+        "channel": {
+          "title": "In a channel",
+          "description": "Seen by the whole server, with an image if you like."
+        },
+        "dm": {
+          "title": "In private",
+          "description": "Sent directly to the new member."
+        },
+        "with_image": "with image",
+        "on_page": "On page {page}."
       },
       "buttons": {
         "add": "Add",
-        "confirm": "Add message"
+        "edit": "Edit",
+        "image": "Customize"
       },
-      "add": {
-        "title": "New welcome message",
-        "description": "Pick the channel, then customize the message sent to new members.",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message will be sent in",
-          "placeholder": "Select a channel"
-        },
-        "success": "Welcome message added."
+      "entry": {
+        "channel": "Channel message",
+        "dm": "Private message",
+        "paused": "This message is paused: new members do not get it.",
+        "channel_title": "Channel",
+        "channel_placeholder": "Select a channel",
+        "text_title": "Message",
+        "color": "Accent color: `{color}`",
+        "image_title": "Welcome image",
+        "image_failed": "The preview could not be drawn. The message is still sent, without the image.",
+        "added": "Welcome message added.",
+        "removed": "Welcome message removed."
       },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "default_state": "Default message",
-        "custom_state": "Custom message",
-        "modal_title": "Customize the message",
+      "menu": {
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "remove": "Remove"
+      },
+      "modal": {
+        "add_channel": "New welcome message",
+        "add_dm": "New private message",
+        "edit": "Edit the message",
+        "image_label": "Welcome image",
+        "image_description": "Avatar, name and one line of text, under the message.",
+        "text_back": "Here is your text, so you do not lose it:",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
         "color_label": "Accent color",
         "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
+        "placeholders": "Available placeholders:",
         "ph_server": "Server name",
         "ph_user": "User mention",
         "ph_display_name": "Display name",
@@ -1392,21 +1403,55 @@
         "ph_member_count": "Member count",
         "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Welcome message",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message is sent in",
-          "placeholder": "Select a channel"
+      "image": {
+        "mode_label": "Image background",
+        "mode_color": "Color",
+        "color_label": "Color",
+        "color_description": "Used by the “Color” background, or when the avatar has no color.",
+        "upload_description": "PNG, JPG, WebP or GIF. Replaces the color.",
+        "modal_title": "Welcome image",
+        "mode_image": "Background picture",
+        "text_label": "Text under the name",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 chars max",
+        "upload_label": "Background picture",
+        "state_color": "Background: color `{color}`",
+        "state_image": "Background: custom picture",
+        "state_text": "Text: `{text}`",
+        "state_text_default": "Text: default",
+        "errors": {
+          "not_an_image": "This file is not a picture.",
+          "file_too_large": "The picture is too heavy (maximum {max} MB).",
+          "unreadable": "This picture cannot be read.",
+          "too_many_pixels": "This picture is too large (maximum {max} million pixels).",
+          "upload_required": "Add a background picture to use this mode."
         },
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome message removed."
+        "mode_color_hint": "The same for everyone, picked below",
+        "mode_avatar": "Avatar color",
+        "mode_avatar_hint": "Each member gets their own color",
+        "mode_image_hint": "Your picture, uploaded below",
+        "state_avatar": "Background: avatar color"
       },
+      "style": {
+        "glow": "Glow",
+        "glow_hint": "Dark background, light and a colored ring around the avatar",
+        "simple": "Simple",
+        "simple_hint": "A plain color, the avatar and the text",
+        "centered": "Centered",
+        "centered_hint": "Avatar in the middle, text below",
+        "portrait": "Portrait",
+        "portrait_hint": "Large avatar on the left",
+        "off": "No image",
+        "off_hint": "Only the message"
+      },
+      "remove": {
+        "title": "Delete this message?",
+        "body": "Its content will be lost. This cannot be undone."
+      }
+    },
+    "welcome_channel": {
+      "name": "Welcome",
+      "description": "Welcome messages in a channel or in private, with an image",
+      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
       "errors": {
         "guild_not_found": "Server not found",
         "too_many": "You cannot have more than {max} welcome messages in this server",
@@ -1417,59 +1462,22 @@
         "no_send_permission": "I don't have permission to send messages in {channel}",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",
-        "invalid_color": "The accent color is invalid"
+        "invalid_color": "The accent color is invalid",
+        "image_text_too_long": "The image text cannot exceed {max} characters.",
+        "image_color_invalid": "The image background colour is invalid.",
+        "image_background_missing": "The background picture was not found. Upload it again."
+      },
+      "image": {
+        "default_text": "Welcome to {server}",
+        "badge": "Welcome"
       }
     },
     "welcome_dm": {
       "name": "Welcome DM",
       "description": "Welcome messages sent in private",
       "default_message": "Welcome to **{server}**, {display_name}!\n-# You are our **{member_count}**th member.",
-      "config": {
-        "title": "Welcome DMs",
-        "description": "Send a private message to new members when they join the server.",
-        "manage_placeholder": "Manage a welcome DM",
-        "list": {
-          "count": "{count}/{max} welcome DM(s)",
-          "empty": "No welcome DM yet. Add one to get started.",
-          "entry_label": "Message {index}",
-          "paused": "Paused"
-        }
-      },
-      "buttons": {
-        "add": "Add"
-      },
-      "add": {
-        "success": "Welcome DM added."
-      },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "modal_title": "Customize the message",
-        "message_label": "Message",
-        "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color",
-        "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
-        "ph_server": "Server name",
-        "ph_user": "User mention",
-        "ph_display_name": "Display name",
-        "ph_username": "Username",
-        "ph_member_count": "Member count",
-        "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Welcome DM",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome DM removed."
-      },
       "errors": {
-        "too_many": "You cannot have more than {max} welcome DMs in this server",
+        "too_many": "A server can only have one welcome DM",
         "duplicate_id": "Two welcome DMs share the same identifier",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",

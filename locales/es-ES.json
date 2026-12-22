@@ -1345,46 +1345,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Canal de bienvenida",
-      "description": "Mensajes de bienvenida en canales públicos",
-      "default_message": "¡Bienvenido/a {user} a **{server}**!\n-# Es el/la miembro n.º **{member_count}**",
-      "config": {
-        "title": "Mensajes de bienvenida",
-        "description": "Envía un mensaje de bienvenida en un canal cuando un miembro entra al servidor.",
-        "manage_placeholder": "Gestionar un mensaje de bienvenida",
-        "list": {
-          "count": "{count}/{max} mensaje(s) de bienvenida",
-          "empty": "Todavía no hay mensajes de bienvenida. Añade uno para empezar.",
-          "paused": "En pausa"
-        }
+    "welcome": {
+      "home": {
+        "title": "Bienvenida",
+        "description": "Recibe a los nuevos miembros en un canal, en privado o ambos.",
+        "channel": {
+          "title": "En un canal",
+          "description": "Visible para todo el servidor, con una imagen si quieres."
+        },
+        "dm": {
+          "title": "En privado",
+          "description": "Se envía directamente al nuevo miembro."
+        },
+        "with_image": "con imagen",
+        "on_page": "En la página {page}."
       },
       "buttons": {
         "add": "Añadir",
-        "confirm": "Añadir mensaje"
+        "edit": "Editar",
+        "image": "Personalizar"
       },
-      "add": {
-        "title": "Nuevo mensaje de bienvenida",
-        "description": "Elige el canal y personaliza el mensaje enviado a los nuevos miembros.",
-        "channel": {
-          "title": "Canal",
-          "description": "El canal donde se enviará el mensaje",
-          "placeholder": "Selecciona un canal"
-        },
-        "success": "Mensaje de bienvenida añadido."
+      "entry": {
+        "channel": "Mensaje en un canal",
+        "dm": "Mensaje privado",
+        "paused": "Este mensaje está en pausa: los nuevos miembros no lo reciben.",
+        "channel_title": "Canal",
+        "channel_placeholder": "Selecciona un canal",
+        "text_title": "Mensaje",
+        "color": "Color de acento: `{color}`",
+        "image_title": "Imagen de bienvenida",
+        "image_failed": "No se pudo crear la vista previa. El mensaje se envía igualmente, sin imagen.",
+        "added": "Mensaje de bienvenida añadido.",
+        "removed": "Mensaje de bienvenida eliminado."
       },
-      "customize": {
-        "title": "Mensaje",
-        "section_description": "El texto enviado y su color de acento",
-        "button": "Personalizar el mensaje",
-        "default_state": "Mensaje predeterminado",
-        "custom_state": "Mensaje personalizado",
-        "modal_title": "Personalizar el mensaje",
+      "menu": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Reanudar",
+        "remove": "Eliminar"
+      },
+      "modal": {
+        "add_channel": "Nuevo mensaje de bienvenida",
+        "add_dm": "Nuevo mensaje privado",
+        "edit": "Editar el mensaje",
+        "image_label": "Imagen de bienvenida",
+        "image_description": "Avatar, nombre y una línea de texto, bajo el mensaje.",
+        "text_back": "Aquí tienes tu texto, para que no lo pierdas:",
         "message_label": "Mensaje",
         "message_description": "Texto completo — incluye el título con ##, # o ###.",
         "color_label": "Color de acento",
         "color_description": "Déjalo vacío para el color predeterminado.",
-        "placeholders_header": "Variables disponibles:",
+        "placeholders": "Variables disponibles:",
         "ph_server": "Nombre del servidor",
         "ph_user": "Mención del usuario",
         "ph_display_name": "Nombre visible",
@@ -1392,21 +1403,55 @@
         "ph_member_count": "Número de miembros",
         "ph_timestamp": "Fecha de entrada — p. ej. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Mensaje de bienvenida",
-        "paused_notice": "Este mensaje está en pausa: no se envía a los nuevos miembros.",
-        "preview_title": "Mensaje actual",
-        "preview_description": "El texto tal como está guardado, sin sustituir las variables",
-        "channel": {
-          "title": "Canal",
-          "description": "El canal donde se envía el mensaje",
-          "placeholder": "Selecciona un canal"
+      "image": {
+        "mode_label": "Fondo de la imagen",
+        "mode_color": "Color",
+        "color_label": "Color",
+        "color_description": "Se usa con el fondo «Color», o si el avatar no tiene color.",
+        "upload_description": "PNG, JPG, WebP o GIF. Reemplaza el color.",
+        "modal_title": "Imagen de bienvenida",
+        "mode_image": "Imagen de fondo",
+        "text_label": "Texto bajo el nombre",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. máx.",
+        "upload_label": "Imagen de fondo",
+        "state_color": "Fondo: color `{color}`",
+        "state_image": "Fondo: imagen personalizada",
+        "state_text": "Texto: `{text}`",
+        "state_text_default": "Texto: por defecto",
+        "errors": {
+          "not_an_image": "Este archivo no es una imagen.",
+          "file_too_large": "La imagen pesa demasiado (máximo {max} MB).",
+          "unreadable": "No se puede leer esta imagen.",
+          "too_many_pixels": "Esta imagen es demasiado grande (máximo {max} millones de píxeles).",
+          "upload_required": "Añade una imagen de fondo para usar este modo."
         },
-        "pause": "Pausar",
-        "resume": "Reanudar",
-        "remove": "Eliminar",
-        "removed": "Mensaje de bienvenida eliminado."
+        "mode_color_hint": "El mismo para todos, elígelo abajo",
+        "mode_avatar": "Color del avatar",
+        "mode_avatar_hint": "Cada miembro tiene su propio color",
+        "mode_image_hint": "Tu imagen, súbela abajo",
+        "state_avatar": "Fondo: color del avatar"
       },
+      "style": {
+        "glow": "Luminoso",
+        "glow_hint": "Fondo oscuro, halo y anillo de color alrededor del avatar",
+        "simple": "Simple",
+        "simple_hint": "Un color liso, el avatar y el texto",
+        "centered": "Centrado",
+        "centered_hint": "El avatar en el centro, el texto debajo",
+        "portrait": "Retrato",
+        "portrait_hint": "El avatar en grande a la izquierda",
+        "off": "Sin imagen",
+        "off_hint": "Solo el mensaje"
+      },
+      "remove": {
+        "title": "¿Eliminar este mensaje?",
+        "body": "Su contenido se perderá. Esta acción es irreversible."
+      }
+    },
+    "welcome_channel": {
+      "name": "Bienvenida",
+      "description": "Mensajes de bienvenida en un canal o en privado, con imagen",
+      "default_message": "¡Bienvenido/a {user} a **{server}**!\n-# Es el/la miembro n.º **{member_count}**",
       "errors": {
         "guild_not_found": "Servidor no encontrado",
         "too_many": "No puedes tener más de {max} mensajes de bienvenida en este servidor",
@@ -1417,59 +1462,22 @@
         "no_send_permission": "No tengo permiso para enviar mensajes en {channel}",
         "empty_message": "El mensaje de bienvenida no puede estar vacío",
         "message_too_long": "El mensaje de bienvenida no puede superar los {max} caracteres",
-        "invalid_color": "El color de acento no es válido"
+        "invalid_color": "El color de acento no es válido",
+        "image_text_too_long": "El texto de la imagen no puede superar los {max} caracteres.",
+        "image_color_invalid": "El color de fondo de la imagen no es válido.",
+        "image_background_missing": "No se encuentra la imagen de fondo. Vuelve a enviarla."
+      },
+      "image": {
+        "default_text": "Bienvenido a {server}",
+        "badge": "Bienvenido"
       }
     },
     "welcome_dm": {
       "name": "MD de bienvenida",
       "description": "Mensajes de bienvenida enviados por privado",
       "default_message": "¡Bienvenido/a a **{server}**, {display_name}!\n-# Eres el/la miembro n.º **{member_count}**.",
-      "config": {
-        "title": "Mensajes privados de bienvenida",
-        "description": "Envía un mensaje privado a los nuevos miembros cuando entran al servidor.",
-        "manage_placeholder": "Gestionar un mensaje privado",
-        "list": {
-          "count": "{count}/{max} mensaje(s) privado(s)",
-          "empty": "Todavía no hay mensajes privados. Añade uno para empezar.",
-          "entry_label": "Mensaje {index}",
-          "paused": "En pausa"
-        }
-      },
-      "buttons": {
-        "add": "Añadir"
-      },
-      "add": {
-        "success": "Mensaje privado de bienvenida añadido."
-      },
-      "customize": {
-        "title": "Mensaje",
-        "section_description": "El texto enviado y su color de acento",
-        "button": "Personalizar el mensaje",
-        "modal_title": "Personalizar el mensaje",
-        "message_label": "Mensaje",
-        "message_description": "Texto completo — incluye el título con ##, # o ###.",
-        "color_label": "Color de acento",
-        "color_description": "Déjalo vacío para el color predeterminado.",
-        "placeholders_header": "Variables disponibles:",
-        "ph_server": "Nombre del servidor",
-        "ph_user": "Mención del usuario",
-        "ph_display_name": "Nombre visible",
-        "ph_username": "Nombre de usuario",
-        "ph_member_count": "Número de miembros",
-        "ph_timestamp": "Fecha de entrada — p. ej. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Mensaje privado de bienvenida",
-        "paused_notice": "Este mensaje está en pausa: no se envía a los nuevos miembros.",
-        "preview_title": "Mensaje actual",
-        "preview_description": "El texto tal como está guardado, sin sustituir las variables",
-        "pause": "Pausar",
-        "resume": "Reanudar",
-        "remove": "Eliminar",
-        "removed": "Mensaje privado de bienvenida eliminado."
-      },
       "errors": {
-        "too_many": "No puedes tener más de {max} mensajes privados de bienvenida en este servidor",
+        "too_many": "Un servidor solo puede tener un mensaje privado de bienvenida",
         "duplicate_id": "Dos mensajes privados comparten el mismo identificador",
         "empty_message": "El mensaje de bienvenida no puede estar vacío",
         "message_too_long": "El mensaje de bienvenida no puede superar los {max} caracteres",

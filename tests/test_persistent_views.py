@@ -84,8 +84,8 @@ async def test_custom_ids_are_namespaced(cls):
 async def test_no_duplicate_custom_ids_across_registered_views():
     """Two registered views sharing a custom_id: one silently shadows the other.
 
-    This is the test that would have caught welcome_channel_config and
-    welcome_dm_config shipping identical ids.
+    This is the test that would have caught the two welcome panels
+    shipping identical ids.
     """
     seen: dict[str, str] = {}
     for cls in VIEW_CLASSES:

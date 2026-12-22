@@ -1345,46 +1345,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Canal de Boas-vindas",
-      "description": "Mensagens de boas-vindas em canais públicos",
-      "default_message": "Bem-vindo(a) {user} ao **{server}**!\n-# É o(a) **{member_count}**º membro",
-      "config": {
-        "title": "Mensagens de boas-vindas",
-        "description": "Envia uma mensagem de boas-vindas em um canal quando um membro entra no servidor.",
-        "manage_placeholder": "Gerenciar uma mensagem de boas-vindas",
-        "list": {
-          "count": "{count}/{max} mensagem(ns) de boas-vindas",
-          "empty": "Nenhuma mensagem de boas-vindas ainda. Adicione uma para começar.",
-          "paused": "Pausada"
-        }
+    "welcome": {
+      "home": {
+        "title": "Boas-vindas",
+        "description": "Receba os novos membros em um canal, no privado ou nos dois.",
+        "channel": {
+          "title": "Em um canal",
+          "description": "Visível para todo o servidor, com uma imagem se quiser."
+        },
+        "dm": {
+          "title": "No privado",
+          "description": "Enviada diretamente ao novo membro."
+        },
+        "with_image": "com imagem",
+        "on_page": "Na página {page}."
       },
       "buttons": {
         "add": "Adicionar",
-        "confirm": "Adicionar mensagem"
+        "edit": "Editar",
+        "image": "Personalizar"
       },
-      "add": {
-        "title": "Nova mensagem de boas-vindas",
-        "description": "Escolha o canal e personalize a mensagem enviada aos novos membros.",
-        "channel": {
-          "title": "Canal",
-          "description": "O canal onde a mensagem será enviada",
-          "placeholder": "Selecione um canal"
-        },
-        "success": "Mensagem de boas-vindas adicionada."
+      "entry": {
+        "channel": "Mensagem em um canal",
+        "dm": "Mensagem privada",
+        "paused": "Esta mensagem está pausada: os novos membros não a recebem.",
+        "channel_title": "Canal",
+        "channel_placeholder": "Selecione um canal",
+        "text_title": "Mensagem",
+        "color": "Cor de destaque: `{color}`",
+        "image_title": "Imagem de boas-vindas",
+        "image_failed": "Não foi possível criar a prévia. A mensagem é enviada mesmo assim, sem imagem.",
+        "added": "Mensagem de boas-vindas adicionada.",
+        "removed": "Mensagem de boas-vindas removida."
       },
-      "customize": {
-        "title": "Mensagem",
-        "section_description": "O texto enviado e sua cor de destaque",
-        "button": "Personalizar a mensagem",
-        "default_state": "Mensagem padrão",
-        "custom_state": "Mensagem personalizada",
-        "modal_title": "Personalizar a mensagem",
+      "menu": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "remove": "Remover"
+      },
+      "modal": {
+        "add_channel": "Nova mensagem de boas-vindas",
+        "add_dm": "Nova mensagem privada",
+        "edit": "Editar a mensagem",
+        "image_label": "Imagem de boas-vindas",
+        "image_description": "Avatar, nome e uma linha de texto, abaixo da mensagem.",
+        "text_back": "Aqui está o seu texto, para você não perdê-lo:",
         "message_label": "Mensagem",
         "message_description": "Texto completo — inclua o título com ##, # ou ###.",
         "color_label": "Cor de destaque",
         "color_description": "Deixe vazio para a cor padrão.",
-        "placeholders_header": "Variáveis disponíveis:",
+        "placeholders": "Variáveis disponíveis:",
         "ph_server": "Nome do servidor",
         "ph_user": "Menção do usuário",
         "ph_display_name": "Nome de exibição",
@@ -1392,21 +1403,55 @@
         "ph_member_count": "Número de membros",
         "ph_timestamp": "Data de entrada — ex.: <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Mensagem de boas-vindas",
-        "paused_notice": "Esta mensagem está pausada: ela não é enviada aos novos membros.",
-        "preview_title": "Mensagem atual",
-        "preview_description": "O texto como está salvo, com as variáveis sem substituição",
-        "channel": {
-          "title": "Canal",
-          "description": "O canal onde a mensagem é enviada",
-          "placeholder": "Selecione um canal"
+      "image": {
+        "mode_label": "Fundo da imagem",
+        "mode_color": "Cor",
+        "color_label": "Cor",
+        "color_description": "Usada no fundo “Cor”, ou se o avatar não tiver cor.",
+        "upload_description": "PNG, JPG, WebP ou GIF. Substitui a cor.",
+        "modal_title": "Imagem de boas-vindas",
+        "mode_image": "Imagem de fundo",
+        "text_label": "Texto sob o nome",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. máx.",
+        "upload_label": "Imagem de fundo",
+        "state_color": "Fundo: cor `{color}`",
+        "state_image": "Fundo: imagem personalizada",
+        "state_text": "Texto: `{text}`",
+        "state_text_default": "Texto: padrão",
+        "errors": {
+          "not_an_image": "Este arquivo não é uma imagem.",
+          "file_too_large": "A imagem é pesada demais (máximo {max} MB).",
+          "unreadable": "Não foi possível ler esta imagem.",
+          "too_many_pixels": "Esta imagem é grande demais (máximo {max} milhões de pixels).",
+          "upload_required": "Adicione uma imagem de fundo para usar este modo."
         },
-        "pause": "Pausar",
-        "resume": "Retomar",
-        "remove": "Remover",
-        "removed": "Mensagem de boas-vindas removida."
+        "mode_color_hint": "A mesma para todos, escolha abaixo",
+        "mode_avatar": "Cor do avatar",
+        "mode_avatar_hint": "Cada membro tem a sua própria cor",
+        "mode_image_hint": "Sua imagem, envie abaixo",
+        "state_avatar": "Fundo: cor do avatar"
       },
+      "style": {
+        "glow": "Luminoso",
+        "glow_hint": "Fundo escuro, brilho e anel colorido ao redor do avatar",
+        "simple": "Simples",
+        "simple_hint": "Uma cor lisa, o avatar e o texto",
+        "centered": "Centralizado",
+        "centered_hint": "O avatar no meio, o texto embaixo",
+        "portrait": "Retrato",
+        "portrait_hint": "O avatar grande à esquerda",
+        "off": "Sem imagem",
+        "off_hint": "Só a mensagem"
+      },
+      "remove": {
+        "title": "Excluir esta mensagem?",
+        "body": "O conteúdo será perdido. Esta ação é irreversível."
+      }
+    },
+    "welcome_channel": {
+      "name": "Boas-vindas",
+      "description": "Mensagens de boas-vindas em um canal ou no privado, com imagem",
+      "default_message": "Bem-vindo(a) {user} ao **{server}**!\n-# É o(a) **{member_count}**º membro",
       "errors": {
         "guild_not_found": "Servidor não encontrado",
         "too_many": "Você não pode ter mais de {max} mensagens de boas-vindas neste servidor",
@@ -1417,59 +1462,22 @@
         "no_send_permission": "Não tenho permissão para enviar mensagens em {channel}",
         "empty_message": "A mensagem de boas-vindas não pode estar vazia",
         "message_too_long": "A mensagem de boas-vindas não pode exceder {max} caracteres",
-        "invalid_color": "A cor de destaque é inválida"
+        "invalid_color": "A cor de destaque é inválida",
+        "image_text_too_long": "O texto da imagem não pode passar de {max} caracteres.",
+        "image_color_invalid": "A cor de fundo da imagem é inválida.",
+        "image_background_missing": "A imagem de fundo não foi encontrada. Envie-a novamente."
+      },
+      "image": {
+        "default_text": "Boas-vindas ao {server}",
+        "badge": "Bem-vindo"
       }
     },
     "welcome_dm": {
       "name": "DM de boas-vindas",
       "description": "Mensagens de boas-vindas enviadas no privado",
       "default_message": "Bem-vindo(a) ao **{server}**, {display_name}!\n-# Você é o(a) **{member_count}**º membro.",
-      "config": {
-        "title": "Mensagens privadas de boas-vindas",
-        "description": "Envia uma mensagem privada aos novos membros quando eles entram no servidor.",
-        "manage_placeholder": "Gerenciar uma mensagem privada",
-        "list": {
-          "count": "{count}/{max} mensagem(ns) privada(s)",
-          "empty": "Nenhuma mensagem privada ainda. Adicione uma para começar.",
-          "entry_label": "Mensagem {index}",
-          "paused": "Pausada"
-        }
-      },
-      "buttons": {
-        "add": "Adicionar"
-      },
-      "add": {
-        "success": "Mensagem privada de boas-vindas adicionada."
-      },
-      "customize": {
-        "title": "Mensagem",
-        "section_description": "O texto enviado e sua cor de destaque",
-        "button": "Personalizar a mensagem",
-        "modal_title": "Personalizar a mensagem",
-        "message_label": "Mensagem",
-        "message_description": "Texto completo — inclua o título com ##, # ou ###.",
-        "color_label": "Cor de destaque",
-        "color_description": "Deixe vazio para a cor padrão.",
-        "placeholders_header": "Variáveis disponíveis:",
-        "ph_server": "Nome do servidor",
-        "ph_user": "Menção do usuário",
-        "ph_display_name": "Nome de exibição",
-        "ph_username": "Nome de usuário",
-        "ph_member_count": "Número de membros",
-        "ph_timestamp": "Data de entrada — ex.: <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Mensagem privada de boas-vindas",
-        "paused_notice": "Esta mensagem está pausada: ela não é enviada aos novos membros.",
-        "preview_title": "Mensagem atual",
-        "preview_description": "O texto como está salvo, com as variáveis sem substituição",
-        "pause": "Pausar",
-        "resume": "Retomar",
-        "remove": "Remover",
-        "removed": "Mensagem privada de boas-vindas removida."
-      },
       "errors": {
-        "too_many": "Você não pode ter mais de {max} mensagens privadas de boas-vindas neste servidor",
+        "too_many": "Um servidor só pode ter uma mensagem privada de boas-vindas",
         "duplicate_id": "Duas mensagens privadas têm o mesmo identificador",
         "empty_message": "A mensagem de boas-vindas não pode estar vazia",
         "message_too_long": "A mensagem de boas-vindas não pode exceder {max} caracteres",
