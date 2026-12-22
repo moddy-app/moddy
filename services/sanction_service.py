@@ -1,0 +1,152 @@
+"""One way to apply a member sanction, whatever asked for it.
+
+``/ban``, ``/kick``, ``/mute``, ``/warn`` (their modal) and the ``!`` text
+commands (through ``services/moderation_actions.py``) all end up here, so a
+sanction gives the same case, the same audit log reason and the same DM on
+both surfaces.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional, Sequence
+
+import discord
+
+logger = logging.getLogger("moddy.sanctions")
+
+#: Discord's longest timeout.
+TIMEOUT_MAX = timedelta(days=28)
+
+
+@dataclass
+class SanctionOutcome:
+    user: Any
+    case: Optional[dict]
+    discord_ok: bool
+    expires_at: Optional[datetime] = None
+
+    @property
+    def reference(self) -> Optional[str]:
+        return (self.case or {}).get("reference")
+
+
+def mark_initiated(bot, guild_id: int, user_id: int, action: str) -> None:
+    """Tell ``cogs/case_sync.py`` to skip the audit log echo of our own action."""
+    store = getattr(bot, "_moddy_initiated_sanctions", None)
+    if store is None:
+        store = bot._moddy_initiated_sanctions = {}
+    store[(guild_id, user_id, action)] = time.time()
+
+
+async def apply_sanction(
+    bot,
+    guild: discord.Guild,
+    moderator,
+    user,
+    action: str,
+    *,
+    reason: str,
+    duration: Optional[timedelta] = None,
+    expires_at: Optional[datetime] = None,
+    group_id=None,
+    notify_dm: bool = True,
+    attachments: Sequence[Any] = (),
+) -> SanctionOutcome:
+    """``ban`` / ``kick`` / ``mute`` / ``warn``: case, Discord action, DM.
+
+    The caller has already checked the permissions and the hierarchy.
+    """
+    from cogs.moderation_commands import _build_discord_reason, _guild_locale, _send_sanction_dm
+
+    mark_initiated(bot, guild.id, user.id, action)
+    if duration is not None and expires_at is None:
+        expires_at = datetime.now(timezone.utc) + duration
+
+    # Kick is a plain Discord action — it is no longer recorded as a case.
+    case = None
+    if action != "kick":
+        try:
+            case = await bot.cases.record_sanction(
+                "guild",
+                subject_id=user.id,
+                action=action,
+                reason=reason,
+                issuer_type="discord_user",
+                issuer_id=moderator.id,
+                scope_id=guild.id,
+                expires_at=expires_at,
+                group_id=group_id,
+            )
+        except Exception as exc:
+            logger.error("Failed to record case for %s in guild %s: %s", user.id, guild.id, exc)
+
+    if case and attachments:
+        await attach_evidence(bot, case["id"], moderator.id, attachments)
+
+    reference = case["reference"] if case else "N/A"
+    discord_reason = _build_discord_reason(reference, moderator, expires_at, reason)
+    discord_ok = await _discord_action(guild, user, action, discord_reason, duration)
+
+    if notify_dm and discord_ok:
+        dm_locale = await _guild_locale(bot, guild)
+        await _send_sanction_dm(
+            bot, guild, moderator.id, action, user, reason, expires_at,
+            reference, dm_locale, list(attachments) or None,
+        )
+
+    return SanctionOutcome(user=user, case=case, discord_ok=discord_ok, expires_at=expires_at)
+
+
+async def attach_evidence(bot, case_id, author_id: int, attachments: Sequence[Any]) -> int:
+    """Record files as ``evidence`` timeline events on the case. Returns how many."""
+    saved = 0
+    for att in list(attachments)[:10]:
+        content_type = getattr(att, "content_type", None) or ""
+        if content_type.startswith("image/"):
+            kind = "image"
+        elif content_type.startswith("video/"):
+            kind = "video"
+        else:
+            kind = "evidence"
+        try:
+            await bot.db.add_event(
+                case_id,
+                "evidence",
+                author_type="discord_user",
+                author_id=author_id,
+                payload={"url": att.url, "kind": kind},
+            )
+            saved += 1
+        except Exception as exc:
+            logger.error("Failed to attach evidence to case %s: %s", case_id, exc)
+    return saved
+
+
+async def _discord_action(guild, user, action: str, reason: str,
+                          duration: Optional[timedelta]) -> bool:
+    """Execute the Discord-level sanction; returns True on success."""
+    try:
+        if action == "ban":
+            await guild.ban(discord.Object(id=user.id), reason=reason[:512],
+                            delete_message_seconds=0)
+        elif action == "mute":
+            if not isinstance(user, discord.Member):
+                return False
+            effective = min(duration, TIMEOUT_MAX) if duration else TIMEOUT_MAX
+            await user.timeout(effective, reason=reason[:512])
+        elif action == "kick":
+            if not isinstance(user, discord.Member):
+                return False
+            await user.kick(reason=reason[:512])
+        # warn: no Discord action — case + DM only
+        return True
+    except discord.Forbidden:
+        logger.warning("Missing permissions to %s %s in guild %s", action, user.id, guild.id)
+        return False
+    except Exception as exc:
+        logger.error("Error applying %s to %s: %s", action, user.id, exc)
+        return False

@@ -811,7 +811,10 @@
         "duration": "Duración",
         "case_id": "ID de caso",
         "permanent": "Permanente",
-        "users_sanctioned": "usuarios"
+        "users_sanctioned": "usuarios",
+        "action_unban": "desbaneado",
+        "action_unmute": "ya no está aislado",
+        "action_unwarn": "tiene una advertencia menos"
       },
       "dm": {
         "ban_title": "Has sido expulsado permanentemente :(",
@@ -951,6 +954,77 @@
         "unsupported_title": "Canal no compatible",
         "unsupported": "Solo los canales de texto y de voz tienen modo lento."
       }
+    },
+    "text": {
+      "help_title": "Comandos de moderación",
+      "groups": {
+        "sanctions": "Sanciones",
+        "cases": "Casos",
+        "channels": "Canales"
+      },
+      "done": {
+        "note": "**Comentario añadido** al caso",
+        "proof": "`{count}` prueba(s) **añadida(s)** al caso",
+        "delproof": "`{count}` prueba(s) **retirada(s)** del caso"
+      },
+      "refusals": {
+        "target_bot": "Moddy no puede sancionarse a sí mismo.",
+        "target_unknown": "No se ha encontrado a este miembro en el servidor."
+      },
+      "errors": {
+        "refused_title": "Acción rechazada",
+        "failed_title": "La acción ha fallado",
+        "usage_title": "Sintaxis del comando",
+        "aliases": "También: {aliases}",
+        "reason_too_long_title": "Texto demasiado largo",
+        "reason_too_long": "Acorta el texto e inténtalo de nuevo.",
+        "timeout_too_long_title": "Duración demasiado larga",
+        "timeout_too_long": "Discord limita el aislamiento a `28d`.",
+        "bad_link_title": "Enlace no válido",
+        "bad_link": "La prueba debe ser un enlace `http` o `https`, o un archivo adjunto.",
+        "bad_amount_title": "Número no válido",
+        "bad_amount": "Elige entre `1` y `{max}` mensajes."
+      },
+      "usage": {
+        "ban": "<miembro> [duración] <motivo>",
+        "unban": "<miembro> [motivo]",
+        "kick": "<miembro> <motivo>",
+        "mute": "<miembro> <duración> <motivo>",
+        "unmute": "<miembro> [motivo]",
+        "warn": "<miembro> <motivo>",
+        "unwarn": "<miembro> [#caso] [motivo]",
+        "case": "<caso>",
+        "cases": "[miembro]",
+        "caselist": "[moderador]",
+        "note": "<caso> <texto>",
+        "proof": "<caso> <enlace o archivo>",
+        "delproof": "<caso>",
+        "clear": "<cantidad> [miembro] [bots|links|attachments]",
+        "lock": "[#canal] [duración] [motivo]",
+        "unlock": "[#canal]",
+        "slowmode": "<duración|0> [#canal]"
+      },
+      "help": {
+        "ban": "Banear, para siempre o por un tiempo (`30m`, `7d`, `2mo`).",
+        "unban": "Desbanear con el ID.",
+        "kick": "Expulsar del servidor.",
+        "mute": "Aislar temporalmente (`28d` como máximo).",
+        "unmute": "Quitar el aislamiento.",
+        "warn": "Dar una advertencia.",
+        "unwarn": "Retirar la última advertencia, o la de un caso.",
+        "case": "Abrir un caso.",
+        "cases": "Los casos del servidor, o los de un miembro.",
+        "caselist": "Los casos de un moderador (tú por defecto).",
+        "note": "Comentar un caso.",
+        "proof": "Añadir una prueba a un caso.",
+        "delproof": "Retirar las pruebas de un caso.",
+        "clear": "Borrar los últimos mensajes (`1000` como máximo).",
+        "lock": "Bloquear un canal.",
+        "unlock": "Desbloquear un canal bloqueado por Moddy.",
+        "slowmode": "Ajustar el modo lento (`0` lo quita)."
+      },
+      "help_intro": "Prefijo de este servidor: {prefix}. En la sintaxis, `<…>` es obligatorio y `[…]` opcional.",
+      "help_footer": "Solo se muestran los comandos que puedes usar. Un comando incompleto muestra su sintaxis y sus alias."
     }
   },
   "errors": {
@@ -7056,7 +7130,14 @@
       "undo_no_snapshot": "No hay una instantánea utilizable: no se puede deshacer.",
       "undo_already": "Esta acción ya se deshizo.",
       "undo_in_progress": "Alguien ya está deshaciendo esta acción.",
-      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio."
+      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio.",
+      "target_administrator": "Discord no permite aislar a un administrador.",
+      "not_banned": "Este usuario no está baneado de este servidor.",
+      "not_timed_out": "Este miembro no está aislado.",
+      "case_unknown": "Ese caso no existe en este servidor o es de otra persona.",
+      "no_warning": "No hay ninguna advertencia activa que retirar.",
+      "no_proof": "No hay ninguna prueba.",
+      "lock_duration": "Un bloqueo dura entre `1m` y `30d`."
     },
     "slash": {
       "done": "Hecho",
@@ -7226,6 +7307,53 @@
     "actions": {
       "undo": {
         "description": "Deshacer una acción ya hecha."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Advierte a un miembro y registra el caso."
+      },
+      "ban": {
+        "description": "Banea a una persona del servidor, con o sin duración."
+      },
+      "kick": {
+        "description": "Expulsa a un miembro del servidor."
+      },
+      "timeout": {
+        "description": "Aísla a un miembro durante un tiempo."
+      },
+      "unban": {
+        "description": "Desbanea a una persona."
+      },
+      "untimeout": {
+        "description": "Quita el aislamiento de un miembro."
+      },
+      "unwarn": {
+        "description": "Retira una advertencia."
+      },
+      "cases_view": {
+        "description": "Consulta los casos del servidor."
+      },
+      "case_comment": {
+        "description": "Añade un comentario a un caso."
+      },
+      "case_proof_add": {
+        "description": "Añade una prueba a un caso."
+      },
+      "case_proof_remove": {
+        "description": "Retira las pruebas de un caso."
+      },
+      "clean": {
+        "description": "Borra los últimos mensajes del canal."
+      },
+      "lock": {
+        "description": "Bloquea un canal de texto."
+      },
+      "unlock": {
+        "description": "Desbloquea un canal bloqueado por Moddy."
+      },
+      "slowmode": {
+        "description": "Ajusta el modo lento de un canal."
       }
     }
   }

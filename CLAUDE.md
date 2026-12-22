@@ -78,6 +78,7 @@ moddy/
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
 │   ├── case_sync.py           #   Auto-records guild sanctions as cases (audit log)
+│   ├── text_moderation.py     #   "!" moderation commands (ban, mute, warn, cases, clear, lock…), through the moderation.* actions (docs/features/TEXT_COMMANDS.md)
 │   ├── channel_moderation.py  #   /clean (nettoyer), /lock (verrouiller), /unlock (déverrouiller), /slowmode + the auto-unlock sweeper (docs/features/CHANNEL_MODERATION.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
@@ -148,7 +149,7 @@ moddy/
 │   │                          #   handler → audit in action_runs); resume() / decline() of pending requests
 │   ├── undo.py                #   actions.undo(run_id): 24 h, once, Redis lock, inverse through the runner
 │   ├── builtin.py             #   server.info, modules.status (READ)
-│   └── adapters/slash.py      #   run_from_interaction (ephemeral answer) / run_interaction (command answers)
+│   └── adapters/              #   slash.py: run_from_interaction / run_interaction; prefix.py: run_message ("!" commands)
 │
 ├── serverlogs/                # Advanced server logs (the log messages themselves)
 │   ├── registry.py            #   Single catalogue of categories + events (source of truth)
@@ -160,6 +161,8 @@ moddy/
 │                              #   members, messages, channels, roles, guild, threads, voice,
 │                              #   invites, assets, scheduled_events, stage, polls,
 │                              #   integrations, automod, moderation
+│
+├── textcmd/                   # Text (prefix) command parsing (pure): ids, durations, case references, links
 │
 ├── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │   ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
@@ -340,6 +343,7 @@ moddy/
 │   ├── ticket_views.py        #   Ticket panel, ticket message, cards, claim, participants modal
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
+│   ├── text_moderation_views.py # "!" command cards: confirmations, refusals, syntax, help
 │   ├── clean_views.py         #   /clean answer card (deleted count, old messages, pins, refusals)
 │   ├── lock_views.py          #   /lock + /unlock cards: in-channel notices (server language) and moderator answers
 │   ├── slowmode_views.py      #   /slowmode answer card (value, previous, adaptive paused / resumed)
@@ -397,6 +401,9 @@ moddy/
 │       └── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
 │
 ├── services/                  # External service clients
+│   ├── moderation_actions.py  #   Actions moderation.ban/kick/timeout/warn, lifts, case comment + proofs
+│   ├── channel_actions.py     #   Actions moderation.clean/lock/unlock/slowmode
+│   ├── sanction_service.py    #   One way to apply a sanction (case, audit reason, Discord, DM): slash modal + "!"
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
@@ -489,6 +496,7 @@ moddy/
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
+    ├── test_text_moderation.py #  "!" commands: parsing, permission matrix, Forbidden, cases, i18n
     ├── test_channel_clean.py  #   /clean: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
     ├── test_channel_slowmode.py # /slowmode: duration + 6 h limit, adaptive hand-over (pause, resume, stale hold, restart), card, gates, i18n
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
@@ -839,6 +847,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |
+| [docs/features/TEXT_COMMANDS.md](docs/features/TEXT_COMMANDS.md) | **Text moderation commands** — `!ban`, `!mute`, `!warn`, `!cases`, `!clear`, `!lock`…: syntax, aliases, permissions, the prefix adapter |
 | [docs/features/TEXT_TOOLS.md](docs/features/TEXT_TOOLS.md) | AI text tools — `/fix`, `/rephrase`, `/summarize` (models, presets, mention stripping) |
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |

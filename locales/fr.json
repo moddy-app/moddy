@@ -810,7 +810,10 @@
         "duration": "Durée",
         "case_id": "ID du cas",
         "permanent": "Permanent",
-        "users_sanctioned": "utilisateurs"
+        "users_sanctioned": "utilisateurs",
+        "action_unban": "débanni",
+        "action_unmute": "n'est plus en sourdine",
+        "action_unwarn": "a un avertissement en moins"
       },
       "dm": {
         "ban_title": "Tu as été banni :(",
@@ -950,6 +953,77 @@
         "unsupported_title": "Salon non pris en charge",
         "unsupported": "Seuls les salons textuels et vocaux ont un mode lent."
       }
+    },
+    "text": {
+      "help_title": "Commandes de modération",
+      "groups": {
+        "sanctions": "Sanctions",
+        "cases": "Dossiers",
+        "channels": "Salons"
+      },
+      "done": {
+        "note": "**Commentaire ajouté** au dossier",
+        "proof": "`{count}` preuve(s) **ajoutée(s)** au dossier",
+        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier"
+      },
+      "refusals": {
+        "target_bot": "Moddy ne peut pas se sanctionner lui-même.",
+        "target_unknown": "Ce membre est introuvable sur ce serveur."
+      },
+      "errors": {
+        "refused_title": "Action refusée",
+        "failed_title": "Échec de l'action",
+        "usage_title": "Syntaxe de la commande",
+        "aliases": "Aussi : {aliases}",
+        "reason_too_long_title": "Texte trop long",
+        "reason_too_long": "Raccourcis le texte et recommence.",
+        "timeout_too_long_title": "Durée trop longue",
+        "timeout_too_long": "Discord limite la mise en sourdine à `28j`.",
+        "bad_link_title": "Lien invalide",
+        "bad_link": "La preuve doit être un lien `http` ou `https`, ou un fichier joint.",
+        "bad_amount_title": "Nombre invalide",
+        "bad_amount": "Choisis entre `1` et `{max}` messages."
+      },
+      "usage": {
+        "ban": "<membre> [durée] <raison>",
+        "unban": "<membre> [raison]",
+        "kick": "<membre> <raison>",
+        "mute": "<membre> <durée> <raison>",
+        "unmute": "<membre> [raison]",
+        "warn": "<membre> <raison>",
+        "unwarn": "<membre> [#dossier] [raison]",
+        "case": "<dossier>",
+        "cases": "[membre]",
+        "caselist": "[modérateur]",
+        "note": "<dossier> <texte>",
+        "proof": "<dossier> <lien ou fichier>",
+        "delproof": "<dossier>",
+        "clear": "<nombre> [membre] [bots|liens|fichiers]",
+        "lock": "[#salon] [durée] [raison]",
+        "unlock": "[#salon]",
+        "slowmode": "<durée|0> [#salon]"
+      },
+      "help": {
+        "ban": "Bannir, pour toujours ou pour une durée (`30m`, `7j`, `2mo`).",
+        "unban": "Débannir avec l'identifiant.",
+        "kick": "Expulser du serveur.",
+        "mute": "Mettre en sourdine (`28j` au plus).",
+        "unmute": "Retirer la sourdine.",
+        "warn": "Donner un avertissement.",
+        "unwarn": "Retirer le dernier avertissement, ou celui d'un dossier.",
+        "case": "Ouvrir un dossier.",
+        "cases": "Les dossiers du serveur, ou ceux d'un membre.",
+        "caselist": "Les dossiers d'un modérateur (toi par défaut).",
+        "note": "Commenter un dossier.",
+        "proof": "Ajouter une preuve à un dossier.",
+        "delproof": "Retirer les preuves d'un dossier.",
+        "clear": "Supprimer les derniers messages (`1000` au plus).",
+        "lock": "Verrouiller un salon.",
+        "unlock": "Déverrouiller un salon verrouillé par Moddy.",
+        "slowmode": "Régler le mode lent (`0` pour le retirer)."
+      },
+      "help_intro": "Préfixe de ce serveur : {prefix}. Dans la syntaxe, `<…>` est obligatoire et `[…]` facultatif.",
+      "help_footer": "Seules les commandes que tu peux utiliser sont affichées. Une commande incomplète montre sa syntaxe et ses alias."
     }
   },
   "errors": {
@@ -7141,7 +7215,14 @@
       "undo_no_snapshot": "Pas d'instantané utilisable pour cette action : elle ne peut pas être annulée.",
       "undo_already": "Cette action a déjà été annulée.",
       "undo_in_progress": "Quelqu'un est déjà en train d'annuler cette action.",
-      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement."
+      "undo_changed_since": "Quelqu'un l'a modifié depuis : l'annulation n'écrase pas ce changement.",
+      "target_administrator": "Discord interdit de mettre un administrateur en sourdine.",
+      "not_banned": "Cette personne n'est pas bannie de ce serveur.",
+      "not_timed_out": "Ce membre n'est pas en sourdine.",
+      "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
+      "no_warning": "Aucun avertissement actif à retirer.",
+      "no_proof": "Aucune preuve à traiter.",
+      "lock_duration": "Un verrouillage dure entre `1m` et `30j`."
     },
     "slash": {
       "done": "C'est fait",
@@ -7311,6 +7392,53 @@
     "actions": {
       "undo": {
         "description": "Annuler une action déjà faite, à partir de son instantané."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Avertit un membre et enregistre le dossier."
+      },
+      "ban": {
+        "description": "Bannit une personne du serveur, avec ou sans durée."
+      },
+      "kick": {
+        "description": "Expulse un membre du serveur."
+      },
+      "timeout": {
+        "description": "Met un membre en sourdine pour une durée."
+      },
+      "unban": {
+        "description": "Débannit une personne."
+      },
+      "untimeout": {
+        "description": "Retire la sourdine d'un membre."
+      },
+      "unwarn": {
+        "description": "Retire un avertissement."
+      },
+      "cases_view": {
+        "description": "Consulte les dossiers du serveur."
+      },
+      "case_comment": {
+        "description": "Ajoute un commentaire à un dossier."
+      },
+      "case_proof_add": {
+        "description": "Ajoute une preuve à un dossier."
+      },
+      "case_proof_remove": {
+        "description": "Retire les preuves d'un dossier."
+      },
+      "clean": {
+        "description": "Supprime les derniers messages du salon."
+      },
+      "lock": {
+        "description": "Verrouille un salon textuel."
+      },
+      "unlock": {
+        "description": "Déverrouille un salon verrouillé par Moddy."
+      },
+      "slowmode": {
+        "description": "Règle le mode lent d'un salon."
       }
     }
   }

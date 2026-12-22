@@ -69,14 +69,14 @@ class Collected:
 
 async def collect(channel, request: CleanRequest, *,
                   now: Optional[datetime] = None,
-                  scan_limit: int = SCAN_LIMIT) -> Collected:
+                  scan_limit: int = SCAN_LIMIT, before: Any = None) -> Collected:
     """Read the history and pick the messages to delete (nothing is deleted)."""
     now = now or datetime.now(timezone.utc)
     cutoff = bulk_cutoff(now)
     out = Collected()
     exhausted = True
 
-    async for message in channel.history(limit=scan_limit, before=None, oldest_first=False):
+    async for message in channel.history(limit=scan_limit, before=before, oldest_first=False):
         out.scanned += 1
         if not matches(message, request):
             continue
@@ -146,10 +146,10 @@ async def _delete_one_by_one(channel, chunk: List[Any], reason: str) -> int:
 
 
 async def run(channel, request: CleanRequest, *, reason: str,
-              now: Optional[datetime] = None) -> CleanResult:
+              now: Optional[datetime] = None, before: Any = None) -> CleanResult:
     """The whole command: collect, delete, summarise. Never raises on Discord errors."""
     result = CleanResult(request=request)
-    collected = await collect(channel, request, now=now)
+    collected = await collect(channel, request, now=now, before=before)
     result.skipped_old = collected.skipped_old
     result.kept_pinned = collected.kept_pinned
     result.scanned = collected.scanned

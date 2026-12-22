@@ -811,7 +811,10 @@
         "duration": "Dauer",
         "case_id": "Fall-ID",
         "permanent": "Dauerhaft",
-        "users_sanctioned": "Nutzer"
+        "users_sanctioned": "Nutzer",
+        "action_unban": "entbannt",
+        "action_unmute": "nicht mehr stummgeschaltet",
+        "action_unwarn": "hat eine Verwarnung weniger"
       },
       "dm": {
         "ban_title": "Du wurdest gebannt :(",
@@ -951,6 +954,77 @@
         "unsupported_title": "Kanal nicht unterstützt",
         "unsupported": "Nur Text- und Sprachkanäle haben einen Langsammodus."
       }
+    },
+    "text": {
+      "help_title": "Moderationsbefehle",
+      "groups": {
+        "sanctions": "Sanktionen",
+        "cases": "Fälle",
+        "channels": "Kanäle"
+      },
+      "done": {
+        "note": "**Kommentar** zum Fall **hinzugefügt**",
+        "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
+        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**"
+      },
+      "refusals": {
+        "target_bot": "Moddy kann sich nicht selbst sanktionieren.",
+        "target_unknown": "Dieses Mitglied wurde auf diesem Server nicht gefunden."
+      },
+      "errors": {
+        "refused_title": "Aktion abgelehnt",
+        "failed_title": "Aktion fehlgeschlagen",
+        "usage_title": "Befehlssyntax",
+        "aliases": "Auch: {aliases}",
+        "reason_too_long_title": "Text zu lang",
+        "reason_too_long": "Kürze den Text und versuche es erneut.",
+        "timeout_too_long_title": "Dauer zu lang",
+        "timeout_too_long": "Discord begrenzt eine Stummschaltung auf `28d`.",
+        "bad_link_title": "Ungültiger Link",
+        "bad_link": "Ein Beweis ist ein `http`- oder `https`-Link oder eine angehängte Datei.",
+        "bad_amount_title": "Ungültige Anzahl",
+        "bad_amount": "Wähle zwischen `1` und `{max}` Nachrichten."
+      },
+      "usage": {
+        "ban": "<Mitglied> [Dauer] <Grund>",
+        "unban": "<Mitglied> [Grund]",
+        "kick": "<Mitglied> <Grund>",
+        "mute": "<Mitglied> <Dauer> <Grund>",
+        "unmute": "<Mitglied> [Grund]",
+        "warn": "<Mitglied> <Grund>",
+        "unwarn": "<Mitglied> [#Fall] [Grund]",
+        "case": "<Fall>",
+        "cases": "[Mitglied]",
+        "caselist": "[Moderator]",
+        "note": "<Fall> <Text>",
+        "proof": "<Fall> <Link oder Datei>",
+        "delproof": "<Fall>",
+        "clear": "<Anzahl> [Mitglied] [bots|links|attachments]",
+        "lock": "[#Kanal] [Dauer] [Grund]",
+        "unlock": "[#Kanal]",
+        "slowmode": "<Dauer|0> [#Kanal]"
+      },
+      "help": {
+        "ban": "Bannen, dauerhaft oder auf Zeit (`30m`, `7d`, `2mo`).",
+        "unban": "Per ID entbannen.",
+        "kick": "Vom Server kicken.",
+        "mute": "Stummschalten (höchstens `28d`).",
+        "unmute": "Stummschaltung aufheben.",
+        "warn": "Verwarnen.",
+        "unwarn": "Die letzte Verwarnung oder die eines Falls entfernen.",
+        "case": "Einen Fall öffnen.",
+        "cases": "Die Fälle des Servers oder eines Mitglieds.",
+        "caselist": "Die Fälle eines Moderators (standardmäßig deine).",
+        "note": "Einen Fall kommentieren.",
+        "proof": "Einem Fall einen Beweis hinzufügen.",
+        "delproof": "Die Beweise eines Falls entfernen.",
+        "clear": "Die neuesten Nachrichten löschen (höchstens `1000`).",
+        "lock": "Einen Kanal sperren.",
+        "unlock": "Einen von Moddy gesperrten Kanal entsperren.",
+        "slowmode": "Slowmode einstellen (`0` entfernt ihn)."
+      },
+      "help_intro": "Präfix auf diesem Server: {prefix}. In der Syntax ist `<…>` erforderlich und `[…]` optional.",
+      "help_footer": "Es werden nur Befehle angezeigt, die du nutzen darfst. Ein unvollständiger Befehl zeigt Syntax und Aliasse."
     }
   },
   "errors": {
@@ -7056,7 +7130,14 @@
       "undo_no_snapshot": "Kein brauchbarer Schnappschuss: Sie kann nicht rückgängig gemacht werden.",
       "undo_already": "Diese Aktion wurde bereits rückgängig gemacht.",
       "undo_in_progress": "Jemand macht diese Aktion bereits rückgängig.",
-      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht."
+      "undo_changed_since": "Jemand hat es seitdem geändert: Rückgängig überschreibt diese Änderung nicht.",
+      "target_administrator": "Discord erlaubt es nicht, einen Administrator stummzuschalten.",
+      "not_banned": "Diese Person ist auf diesem Server nicht gebannt.",
+      "not_timed_out": "Dieses Mitglied ist nicht stummgeschaltet.",
+      "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
+      "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
+      "no_proof": "Es gibt keinen Beweis.",
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`."
     },
     "slash": {
       "done": "Erledigt",
@@ -7226,6 +7307,53 @@
     "actions": {
       "undo": {
         "description": "Eine erledigte Aktion rückgängig machen."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Verwarnt ein Mitglied und legt den Fall an."
+      },
+      "ban": {
+        "description": "Bannt eine Person vom Server, mit oder ohne Dauer."
+      },
+      "kick": {
+        "description": "Kickt ein Mitglied vom Server."
+      },
+      "timeout": {
+        "description": "Schaltet ein Mitglied eine Zeit lang stumm."
+      },
+      "unban": {
+        "description": "Entbannt eine Person."
+      },
+      "untimeout": {
+        "description": "Hebt die Stummschaltung eines Mitglieds auf."
+      },
+      "unwarn": {
+        "description": "Entfernt eine Verwarnung."
+      },
+      "cases_view": {
+        "description": "Zeigt die Fälle des Servers."
+      },
+      "case_comment": {
+        "description": "Fügt einem Fall einen Kommentar hinzu."
+      },
+      "case_proof_add": {
+        "description": "Fügt einem Fall einen Beweis hinzu."
+      },
+      "case_proof_remove": {
+        "description": "Entfernt die Beweise eines Falls."
+      },
+      "clean": {
+        "description": "Löscht die neuesten Nachrichten des Kanals."
+      },
+      "lock": {
+        "description": "Sperrt einen Textkanal."
+      },
+      "unlock": {
+        "description": "Entsperrt einen von Moddy gesperrten Kanal."
+      },
+      "slowmode": {
+        "description": "Stellt den Slowmode eines Kanals ein."
       }
     }
   }

@@ -811,7 +811,10 @@
         "duration": "Duração",
         "case_id": "ID do Caso",
         "permanent": "Permanente",
-        "users_sanctioned": "usuários"
+        "users_sanctioned": "usuários",
+        "action_unban": "desbanido",
+        "action_unmute": "não está mais silenciado",
+        "action_unwarn": "tem um aviso a menos"
       },
       "dm": {
         "ban_title": "Você foi banido :(",
@@ -951,6 +954,77 @@
         "unsupported_title": "Canal não compatível",
         "unsupported": "Somente canais de texto e de voz têm modo lento."
       }
+    },
+    "text": {
+      "help_title": "Comandos de moderação",
+      "groups": {
+        "sanctions": "Sanções",
+        "cases": "Casos",
+        "channels": "Canais"
+      },
+      "done": {
+        "note": "**Comentário adicionado** ao caso",
+        "proof": "`{count}` prova(s) **adicionada(s)** ao caso",
+        "delproof": "`{count}` prova(s) **removida(s)** do caso"
+      },
+      "refusals": {
+        "target_bot": "O Moddy não pode sancionar a si mesmo.",
+        "target_unknown": "Este membro não foi encontrado no servidor."
+      },
+      "errors": {
+        "refused_title": "Ação recusada",
+        "failed_title": "A ação falhou",
+        "usage_title": "Sintaxe do comando",
+        "aliases": "Também: {aliases}",
+        "reason_too_long_title": "Texto longo demais",
+        "reason_too_long": "Encurte o texto e tente novamente.",
+        "timeout_too_long_title": "Duração longa demais",
+        "timeout_too_long": "O Discord limita o silenciamento a `28d`.",
+        "bad_link_title": "Link inválido",
+        "bad_link": "A prova deve ser um link `http` ou `https`, ou um arquivo anexado.",
+        "bad_amount_title": "Número inválido",
+        "bad_amount": "Escolha entre `1` e `{max}` mensagens."
+      },
+      "usage": {
+        "ban": "<membro> [duração] <motivo>",
+        "unban": "<membro> [motivo]",
+        "kick": "<membro> <motivo>",
+        "mute": "<membro> <duração> <motivo>",
+        "unmute": "<membro> [motivo]",
+        "warn": "<membro> <motivo>",
+        "unwarn": "<membro> [#caso] [motivo]",
+        "case": "<caso>",
+        "cases": "[membro]",
+        "caselist": "[moderador]",
+        "note": "<caso> <texto>",
+        "proof": "<caso> <link ou arquivo>",
+        "delproof": "<caso>",
+        "clear": "<quantidade> [membro] [bots|links|attachments]",
+        "lock": "[#canal] [duração] [motivo]",
+        "unlock": "[#canal]",
+        "slowmode": "<duração|0> [#canal]"
+      },
+      "help": {
+        "ban": "Banir, para sempre ou por um tempo (`30m`, `7d`, `2mo`).",
+        "unban": "Desbanir pelo ID.",
+        "kick": "Expulsar do servidor.",
+        "mute": "Silenciar (no máximo `28d`).",
+        "unmute": "Remover o silenciamento.",
+        "warn": "Dar um aviso.",
+        "unwarn": "Remover o último aviso, ou o de um caso.",
+        "case": "Abrir um caso.",
+        "cases": "Os casos do servidor, ou os de um membro.",
+        "caselist": "Os casos de um moderador (você por padrão).",
+        "note": "Comentar um caso.",
+        "proof": "Adicionar uma prova a um caso.",
+        "delproof": "Remover as provas de um caso.",
+        "clear": "Apagar as últimas mensagens (no máximo `1000`).",
+        "lock": "Trancar um canal.",
+        "unlock": "Destrancar um canal trancado pelo Moddy.",
+        "slowmode": "Ajustar o modo lento (`0` remove)."
+      },
+      "help_intro": "Prefixo deste servidor: {prefix}. Na sintaxe, `<…>` é obrigatório e `[…]` opcional.",
+      "help_footer": "Só aparecem os comandos que você pode usar. Um comando incompleto mostra a sintaxe e os apelidos."
     }
   },
   "errors": {
@@ -7056,7 +7130,14 @@
       "undo_no_snapshot": "Sem instantâneo utilizável: não pode ser desfeita.",
       "undo_already": "Esta ação já foi desfeita.",
       "undo_in_progress": "Alguém já está desfazendo esta ação.",
-      "undo_changed_since": "Alguém mudou desde então: desfazer não sobrescreve essa mudança."
+      "undo_changed_since": "Alguém mudou desde então: desfazer não sobrescreve essa mudança.",
+      "target_administrator": "O Discord não permite silenciar um administrador.",
+      "not_banned": "Este usuário não está banido deste servidor.",
+      "not_timed_out": "Este membro não está silenciado.",
+      "case_unknown": "Esse caso não existe neste servidor ou é de outra pessoa.",
+      "no_warning": "Não há nenhum aviso ativo para remover.",
+      "no_proof": "Não há nenhuma prova.",
+      "lock_duration": "Um trancamento dura entre `1m` e `30d`."
     },
     "slash": {
       "done": "Feito",
@@ -7226,6 +7307,53 @@
     "actions": {
       "undo": {
         "description": "Desfazer uma ação já feita."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Avisa um membro e registra o caso."
+      },
+      "ban": {
+        "description": "Bane uma pessoa do servidor, com ou sem duração."
+      },
+      "kick": {
+        "description": "Expulsa um membro do servidor."
+      },
+      "timeout": {
+        "description": "Silencia um membro por um tempo."
+      },
+      "unban": {
+        "description": "Desbane uma pessoa."
+      },
+      "untimeout": {
+        "description": "Remove o silenciamento de um membro."
+      },
+      "unwarn": {
+        "description": "Remove um aviso."
+      },
+      "cases_view": {
+        "description": "Consulta os casos do servidor."
+      },
+      "case_comment": {
+        "description": "Adiciona um comentário a um caso."
+      },
+      "case_proof_add": {
+        "description": "Adiciona uma prova a um caso."
+      },
+      "case_proof_remove": {
+        "description": "Remove as provas de um caso."
+      },
+      "clean": {
+        "description": "Apaga as últimas mensagens do canal."
+      },
+      "lock": {
+        "description": "Tranca um canal de texto."
+      },
+      "unlock": {
+        "description": "Destranca um canal trancado pelo Moddy."
+      },
+      "slowmode": {
+        "description": "Ajusta o modo lento de um canal."
       }
     }
   }

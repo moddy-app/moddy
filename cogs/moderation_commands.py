@@ -22,6 +22,8 @@ from discord.ext import commands
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from notifications.models import NotificationContent, NotificationSource
+from services.sanction_service import apply_sanction
+from utils.sanction_cards import sanction_confirmation
 from utils import emojis
 from utils.i18n import t, get_locale
 from utils.members import get_or_fetch_member
@@ -34,8 +36,6 @@ MODDY_CASE_URL = "https://moddy.app/cases?{ref}"
 _DM_ACCENT_WARN = 0xF28500
 _DM_ACCENT_BAN = 0xDA3E27
 _DM_ACCENT_MUTE = 0xDA3E27
-# Accent colour for the moderator's confirmation panel
-_CONFIRM_ACCENT = 0x38B04B
 
 
 # ---------------------------------------------------------------------------
@@ -89,13 +89,6 @@ def _parse_duration(raw: str) -> Optional[timedelta]:
             raise ValueError(f"Invalid duration: {raw!r}")
 
     return total if total.total_seconds() > 0 else None
-
-
-def _expires_text(expires_at: Optional[datetime], locale: str) -> str:
-    """Return a formatted expiry string for the confirmation panel."""
-    if expires_at is None:
-        return t("commands.moderation.confirm.permanent", locale=locale)
-    return f"<t:{int(expires_at.timestamp())}:R>"
 
 
 def _parse_iso(value: Optional[str]) -> Optional[datetime]:
@@ -701,111 +694,16 @@ class SanctionModal(BaseModal):
         notify_dm: bool,
         attachments: List[discord.Attachment],
     ) -> dict:
-        """Record case, execute Discord action, optionally DM the user."""
-        # Mark as Moddy-initiated so case_sync does not double-record
-        if not hasattr(self.bot, "_moddy_initiated_sanctions"):
-            self.bot._moddy_initiated_sanctions = {}
-        self.bot._moddy_initiated_sanctions[(self.guild.id, user.id, self.action)] = time.time()
+        """Record case, execute Discord action, optionally DM the user.
 
-        # Kick is a plain Discord action — it is no longer recorded as a case.
-        case_result = None
-        if self.action != "kick":
-            try:
-                case_result = await self.bot.cases.record_sanction(
-                    "guild",
-                    subject_id=user.id,
-                    action=self.action,
-                    reason=reason,
-                    issuer_type="discord_user",
-                    issuer_id=self.mod.id,
-                    scope_id=self.guild.id,
-                    expires_at=expires_at,
-                    group_id=group_id,
-                )
-            except Exception as exc:
-                logger.error("Failed to record case for %s in guild %s: %s", user.id, self.guild.id, exc)
-
-        if case_result and attachments:
-            await self._attach_evidence(case_result["id"], attachments)
-
-        reference = case_result["reference"] if case_result else "N/A"
-        discord_reason = _build_discord_reason(reference, self.mod, expires_at, reason)
-        discord_ok = await self._discord_action(user, discord_reason, duration)
-
-        if notify_dm and discord_ok:
-            guild_locale = await _guild_locale(self.bot, self.guild)
-            await self._send_dm(user, reason, expires_at, reference, guild_locale, attachments)
-
-        return {"user": user, "case": case_result, "discord_ok": discord_ok}
-
-    async def _attach_evidence(self, case_id, attachments: List[discord.Attachment]) -> None:
-        """Record uploaded evidence files as `evidence` timeline events on the case."""
-        for att in attachments[:10]:
-            content_type = att.content_type or ""
-            if content_type.startswith("image/"):
-                kind = "image"
-            elif content_type.startswith("video/"):
-                kind = "video"
-            else:
-                kind = "evidence"
-            try:
-                await self.bot.db.add_event(
-                    case_id,
-                    "evidence",
-                    author_type="discord_user",
-                    author_id=self.mod.id,
-                    payload={"url": att.url, "kind": kind},
-                )
-            except Exception as exc:
-                logger.error("Failed to attach evidence to case %s: %s", case_id, exc)
-
-    async def _discord_action(
-        self,
-        user: Union[discord.Member, discord.User],
-        reason: str,
-        duration: Optional[timedelta],
-    ) -> bool:
-        """Execute the Discord-level sanction; returns True on success."""
-        try:
-            if self.action == "ban":
-                await self.guild.ban(
-                    discord.Object(id=user.id),
-                    reason=reason[:512],
-                    delete_message_seconds=0,
-                )
-            elif self.action == "mute":
-                if not isinstance(user, discord.Member):
-                    return False
-                # Discord timeout: max 28 days
-                effective = min(duration, timedelta(days=28)) if duration else timedelta(days=28)
-                await user.timeout(effective, reason=reason[:512])
-            elif self.action == "kick":
-                if not isinstance(user, discord.Member):
-                    return False
-                await user.kick(reason=reason[:512])
-            # warn: no Discord action — case + DM only
-            return True
-        except discord.Forbidden:
-            logger.warning("Missing permissions to %s %s in guild %s", self.action, user.id, self.guild.id)
-            return False
-        except Exception as exc:
-            logger.error("Error applying %s to %s: %s", self.action, user.id, exc)
-            return False
-
-    async def _send_dm(
-        self,
-        user: Union[discord.Member, discord.User],
-        reason: str,
-        expires_at: Optional[datetime],
-        reference: str,
-        dm_locale: str,
-        attachments: List[discord.Attachment],
-    ):
-        """Send a sanction DM notification to the sanctioned user."""
-        await _send_sanction_dm(
-            self.bot, self.guild, self.mod.id, self.action,
-            user, reason, expires_at, reference, dm_locale, attachments,
+        Shared with the ``!`` text commands (``services/sanction_service.py``).
+        """
+        outcome = await apply_sanction(
+            self.bot, self.guild, self.mod, user, self.action,
+            reason=reason, duration=duration, expires_at=expires_at, group_id=group_id,
+            notify_dm=notify_dm, attachments=attachments,
         )
+        return {"user": user, "case": outcome.case, "discord_ok": outcome.discord_ok}
 
     # ── Confirmation panel ───────────────────────────────────────────────────
 
@@ -816,40 +714,7 @@ class SanctionModal(BaseModal):
         reason: str,
         expires_at: Optional[datetime],
     ):
-        action_label = t(f"commands.moderation.confirm.action_{self.action}", locale=self.locale)
-        exp_text = _expires_text(expires_at, self.locale)
-
-        if len(results) == 1:
-            r = results[0]
-            user = r["user"]
-            case = r["case"]
-            ref = case["reference"] if case else "N/A"
-            text = (
-                f"### {emojis.CHECK} {user.mention} **{action_label}**\n"
-                f"> **{t('commands.moderation.confirm.reason', locale=self.locale)}:** {reason}\n"
-                f"> **{t('commands.moderation.confirm.duration', locale=self.locale)}:** {exp_text}\n"
-                f"> **{t('commands.moderation.confirm.case_id', locale=self.locale)}:** [``{ref}``]({MODDY_CASE_URL.format(ref=ref)})"
-            )
-        else:
-            lines = [
-                f"### {emojis.CHECK} `{len(results)}` "
-                f"{t('commands.moderation.confirm.users_sanctioned', locale=self.locale)} **{action_label}**\n"
-                f"> **{t('commands.moderation.confirm.reason', locale=self.locale)}:** {reason}\n"
-                f"> **{t('commands.moderation.confirm.duration', locale=self.locale)}:** {exp_text}",
-            ]
-            for r in results:
-                user = r["user"]
-                case = r["case"]
-                ref = case["reference"] if case else "N/A"
-                lines.append(f"- {user.mention} → [``{ref}``]({MODDY_CASE_URL.format(ref=ref)})")
-            text = "\n".join(lines)
-
-        view = BaseView()
-        container = ui.Container(
-            ui.TextDisplay(text),
-            accent_colour=discord.Colour(_CONFIRM_ACCENT),
-        )
-        view.add_item(container)
+        view = sanction_confirmation(self.action, results, reason, expires_at, self.locale)
         await interaction.followup.send(view=view, ephemeral=self.incognito)
 
 

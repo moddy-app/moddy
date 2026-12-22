@@ -811,7 +811,10 @@
         "duration": "Duration",
         "case_id": "Case ID",
         "permanent": "Permanent",
-        "users_sanctioned": "users"
+        "users_sanctioned": "users",
+        "action_unban": "unbanned",
+        "action_unmute": "unmuted",
+        "action_unwarn": "has one warning less"
       },
       "dm": {
         "ban_title": "You got banned :(",
@@ -951,6 +954,77 @@
         "unsupported_title": "Channel not supported",
         "unsupported": "Only text and voice channels have a slowmode."
       }
+    },
+    "text": {
+      "help_title": "Moderation commands",
+      "groups": {
+        "sanctions": "Sanctions",
+        "cases": "Cases",
+        "channels": "Channels"
+      },
+      "done": {
+        "note": "**Comment added** to the case",
+        "proof": "`{count}` proof(s) **added** to the case",
+        "delproof": "`{count}` proof(s) **removed** from the case"
+      },
+      "refusals": {
+        "target_bot": "Moddy cannot sanction itself.",
+        "target_unknown": "This member could not be found on this server."
+      },
+      "errors": {
+        "refused_title": "Action refused",
+        "failed_title": "Action failed",
+        "usage_title": "Command syntax",
+        "aliases": "Also: {aliases}",
+        "reason_too_long_title": "Text too long",
+        "reason_too_long": "Shorten the text and try again.",
+        "timeout_too_long_title": "Duration too long",
+        "timeout_too_long": "Discord limits a timeout to `28d`.",
+        "bad_link_title": "Invalid link",
+        "bad_link": "A proof is an `http` or `https` link, or an attached file.",
+        "bad_amount_title": "Invalid number",
+        "bad_amount": "Choose between `1` and `{max}` messages."
+      },
+      "usage": {
+        "ban": "<member> [duration] <reason>",
+        "unban": "<member> [reason]",
+        "kick": "<member> <reason>",
+        "mute": "<member> <duration> <reason>",
+        "unmute": "<member> [reason]",
+        "warn": "<member> <reason>",
+        "unwarn": "<member> [#case] [reason]",
+        "case": "<case>",
+        "cases": "[member]",
+        "caselist": "[moderator]",
+        "note": "<case> <text>",
+        "proof": "<case> <link or file>",
+        "delproof": "<case>",
+        "clear": "<amount> [member] [bots|links|attachments]",
+        "lock": "[#channel] [duration] [reason]",
+        "unlock": "[#channel]",
+        "slowmode": "<duration|0> [#channel]"
+      },
+      "help": {
+        "ban": "Ban, forever or for a time (`30m`, `7d`, `2mo`).",
+        "unban": "Unban by ID.",
+        "kick": "Kick from the server.",
+        "mute": "Time out (`28d` at most).",
+        "unmute": "Remove the timeout.",
+        "warn": "Give a warning.",
+        "unwarn": "Remove the latest warning, or the one of a case.",
+        "case": "Open a case.",
+        "cases": "The cases of the server, or of one member.",
+        "caselist": "The cases of a moderator (you by default).",
+        "note": "Comment on a case.",
+        "proof": "Add a proof to a case.",
+        "delproof": "Remove the proofs of a case.",
+        "clear": "Delete the latest messages (`1000` at most).",
+        "lock": "Lock a channel.",
+        "unlock": "Unlock a channel locked by Moddy.",
+        "slowmode": "Set the slowmode (`0` removes it)."
+      },
+      "help_intro": "Prefix on this server: {prefix}. In the syntax, `<…>` is required and `[…]` optional.",
+      "help_footer": "Only the commands you may use are listed. An incomplete command shows its syntax and aliases."
     }
   },
   "errors": {
@@ -7142,7 +7216,14 @@
       "undo_no_snapshot": "No usable snapshot for this action: it cannot be undone.",
       "undo_already": "This action was already undone.",
       "undo_in_progress": "Someone is already undoing this action.",
-      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change.",
+      "target_administrator": "Discord does not allow timing out an administrator.",
+      "not_banned": "This user is not banned from this server.",
+      "not_timed_out": "This member is not timed out.",
+      "case_unknown": "This case does not exist on this server, or is about someone else.",
+      "no_warning": "There is no active warning to remove.",
+      "no_proof": "There is no proof to handle.",
+      "lock_duration": "A lock lasts between `1m` and `30d`."
     },
     "slash": {
       "done": "Done",
@@ -7312,6 +7393,53 @@
     "actions": {
       "undo": {
         "description": "Undo a finished action from its snapshot."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Warn a member: records a case and sends them the sanction message."
+      },
+      "ban": {
+        "description": "Ban a user from the server, permanently or for a time."
+      },
+      "kick": {
+        "description": "Kick a member from the server."
+      },
+      "timeout": {
+        "description": "Time a member out for a while."
+      },
+      "unban": {
+        "description": "Unban a user."
+      },
+      "untimeout": {
+        "description": "Remove a member's timeout."
+      },
+      "unwarn": {
+        "description": "Remove a warning from a member."
+      },
+      "cases_view": {
+        "description": "Browse the server's moderation cases."
+      },
+      "case_comment": {
+        "description": "Add a comment to a case."
+      },
+      "case_proof_add": {
+        "description": "Add a proof to a case."
+      },
+      "case_proof_remove": {
+        "description": "Remove the proofs of a case."
+      },
+      "clean": {
+        "description": "Delete the latest messages of the channel."
+      },
+      "lock": {
+        "description": "Lock a text channel."
+      },
+      "unlock": {
+        "description": "Unlock a channel locked by Moddy."
+      },
+      "slowmode": {
+        "description": "Set the slowmode of a channel."
       }
     }
   }
