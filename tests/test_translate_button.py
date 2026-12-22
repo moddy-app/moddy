@@ -826,7 +826,7 @@ class TestModule:
 
 
 # --------------------------------------------------------------------------- #
-# Default-enabled in the ModuleManager
+# Opt-in in the ModuleManager
 # --------------------------------------------------------------------------- #
 
 class FakeDB:
@@ -840,7 +840,7 @@ class FakeDB:
         self.modules[path.split(".", 1)[1]] = value
 
 
-class TestDefaultEnabled:
+class TestOptIn:
     def _manager(self, modules):
         from modules.module_manager import ModuleManager
         from modules.translate_button import TranslateButtonModule
@@ -849,16 +849,25 @@ class TestDefaultEnabled:
         mgr.register_module(TranslateButtonModule)
         return mgr, bot
 
-    async def test_runs_where_nothing_is_stored_and_can_be_paused(self):
+    async def test_is_off_where_nothing_is_stored(self):
         mgr, bot = self._manager({})
         module = await mgr.get_module_instance(1, "translate_button")
-        assert module is not None and module.enabled
-        await mgr.load_guild_modules(1)
-        ok, err = await mgr.set_module_state(1, "translate_button", "paused")
-        assert ok and err is None
-        assert bot.db.modules["translate_button"]["state"] == "paused"
-        mgr.active_modules.clear()
-        assert not (await mgr.get_module_instance(1, "translate_button")).enabled
+        assert module is None or not module.enabled
+        # Saving a config is what turns it on: a state alone is refused.
+        ok, err = await mgr.set_module_state(1, "translate_button", "active")
+        assert not ok and err == "not_configured"
+        assert bot.db.modules == {}
+
+    async def test_runs_once_configured_and_can_be_paused_and_resumed(self):
+        mgr, bot = self._manager({"translate_button": {"delete_after": 60}})
+        assert (await mgr.get_module_instance(1, "translate_button")).enabled
+        for state, enabled in (("paused", False), ("active", True)):
+            ok, err = await mgr.set_module_state(1, "translate_button", state)
+            assert ok and err is None
+            assert bot.db.modules["translate_button"]["state"] == state
+            mgr.active_modules.clear()
+            module = await mgr.get_module_instance(1, "translate_button")
+            assert module.enabled is enabled
 
     def test_module_is_found_by_the_module_directory_scan(self):
         source = Path(__file__).parent.parent / "modules" / "translate_button.py"
