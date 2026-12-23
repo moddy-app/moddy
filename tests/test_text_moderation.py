@@ -69,7 +69,8 @@ class World:
                                   get_case_by_reference=AsyncMock(return_value=None),
                                   get_case_by_id=AsyncMock(), search_cases=AsyncMock(return_value=[]),
                                   revoke_sanction=AsyncMock(return_value=True),
-                                  remove_case_evidence=AsyncMock(return_value=0))
+                                  remove_case_evidence=AsyncMock(return_value=0),
+                                  list_active_bans=AsyncMock(return_value=[]))
         self.cases = SimpleNamespace(
             record_sanction=AsyncMock(return_value={"id": "1", "reference": "ABC234"}),
             revoke_sanction=AsyncMock(return_value=1))
@@ -79,7 +80,8 @@ class World:
             spawn=lambda coro, name=None: self.tasks.append(coro),
             get_cog=lambda name: None, get_user=lambda uid: None,
             fetch_user=AsyncMock(side_effect=lambda uid: SimpleNamespace(id=uid, name="gone")),
-            get_prefix=AsyncMock(return_value=["!"]))
+            get_prefix=AsyncMock(return_value=["!"]),
+            expirations=SimpleNamespace(notify_ban_lifted=AsyncMock(return_value=True)))
         self.sent = []
         self.message = SimpleNamespace(
             guild=self.guild, channel=self.channel, author=self.moderator, attachments=[],
@@ -355,6 +357,119 @@ def test_unban_of_someone_not_banned():
         SimpleNamespace(status=404, reason="x"), "unknown ban")
     assert "not banned" in world.run("unban", str(ABSENT))
     world.guild.unban.assert_not_called()
+
+
+def _temp_banned(world, *, expires_at=datetime(2027, 1, 1)):
+    """ABSENT is banned on Discord and holds one ban sanction on the server."""
+    world.guild.fetch_ban.return_value = SimpleNamespace(user=SimpleNamespace(id=ABSENT))
+    world.db.list_active_bans.return_value = [
+        {"subject_id": str(ABSENT), "reference": "ABC234", "expires_at": expires_at}]
+
+
+def test_untempban_lifts_revokes_and_tells_the_member():
+    world = World()
+    _temp_banned(world)
+    answer = world.run("untempban", f"{ABSENT} good behaviour")
+    assert f"<@{ABSENT}> **unbanned**" in answer and "ABC234" in answer
+    assert "direct message" not in answer
+    world.guild.unban.assert_awaited_once()
+    assert world.cases.revoke_sanction.call_args.kwargs["action"] == "ban"
+    assert (GUILD, ABSENT, "unban") in world.bot._moddy_initiated_sanctions
+    told = world.bot.expirations.notify_ban_lifted.await_args.kwargs
+    assert told == {"reference": "ABC234", "reason": "good behaviour", "moderator_id": MOD}
+
+
+@pytest.mark.parametrize("banned,expires_at,expected", [
+    (True, None, "This ban is permanent"),
+    (True, "none", "no temporary ban"),
+    (False, "none", "not banned"),
+])
+def test_untempban_only_lifts_a_temporary_ban(banned, expires_at, expected):
+    world = World()
+    if expires_at is None:
+        _temp_banned(world, expires_at=None)
+    elif not banned:
+        world.guild.fetch_ban.side_effect = discord.NotFound(
+            SimpleNamespace(status=404, reason="x"), "unknown ban")
+    assert expected in world.run("untempban", str(ABSENT))
+    world.guild.unban.assert_not_called()
+    world.cases.revoke_sanction.assert_not_called()
+
+
+def test_untempban_says_when_the_member_could_not_be_told():
+    world = World()
+    _temp_banned(world)
+    world.bot.expirations.notify_ban_lifted.return_value = False
+    answer = world.run("untempban", str(ABSENT))
+    assert "**unbanned**" in answer and "send them an invite" in answer
+
+
+def test_untempban_refused_by_discord_changes_nothing():
+    world = World()
+    _temp_banned(world)
+    world.guild.unban.side_effect = discord.Forbidden(
+        SimpleNamespace(status=403, reason="x"), "no")
+    assert "**unbanned**" not in world.run("untempban", str(ABSENT))
+    assert world.db.actions.runs[-1]["status"] == "failed"
+    world.cases.revoke_sanction.assert_not_called()
+    world.bot.expirations.notify_ban_lifted.assert_not_called()
+
+
+@pytest.mark.parametrize("who", ["mod_perms", "bot_perms"])
+def test_untempban_needs_ban_members_on_both_sides(who):
+    world = World(**{who: tuple(p for p in MOD_PERMS if p != "ban_members")})
+    _temp_banned(world)
+    world.run("untempban", str(ABSENT))
+    world.guild.unban.assert_not_called()
+
+
+def _slash(world, *, can_ban=True):
+    from cogs.moderation_commands import ModerationCommands
+
+    cog = object.__new__(ModerationCommands)
+    cog.bot = world.bot
+    interaction = SimpleNamespace(
+        guild=world.guild, channel=world.channel, client=world.bot, locale="en-US",
+        type=discord.InteractionType.application_command,
+        user=world.moderator if can_ban else member(TARGET, 1),
+        response=SimpleNamespace(defer=AsyncMock(), send_message=AsyncMock(),
+                                 is_done=lambda: False),
+        followup=SimpleNamespace(send=AsyncMock()))
+    return cog, interaction
+
+
+def test_the_slash_command_answers_with_the_same_card():
+    world = World()
+    _temp_banned(world)
+    cog, interaction = _slash(world)
+    asyncio.run(cog.untempban.callback(cog, interaction, str(ABSENT), None, True))
+    interaction.response.defer.assert_awaited_once_with(ephemeral=True, thinking=True)
+    view = interaction.followup.send.await_args.kwargs["view"]
+    assert f"<@{ABSENT}> **unbanned**" in "\n".join(texts(view))
+
+
+def test_the_slash_command_refuses_a_name_that_is_not_an_id():
+    world = World()
+    cog, interaction = _slash(world)
+    asyncio.run(cog.untempban.callback(cog, interaction, "bob", None, True))
+    assert interaction.response.send_message.await_args.kwargs["ephemeral"] is True
+    world.guild.unban.assert_not_called()
+
+
+def test_the_autocomplete_lists_temporary_bans_to_who_may_ban():
+    world = World()
+    world.db.list_active_bans.return_value = [
+        {"subject_id": str(ABSENT), "reference": "ABC234",
+         "expires_at": datetime(2027, 1, 1, tzinfo=timezone.utc)}]
+    cog, interaction = _slash(world)
+    choices = asyncio.run(cog._untempban_choices(interaction, ""))
+    assert [(c.name, c.value) for c in choices] == [
+        ("gone · 2027-01-01 00:00 UTC · ABC234", str(ABSENT))]
+    assert world.db.list_active_bans.await_args.kwargs["temporary_only"] is True
+    assert asyncio.run(cog._untempban_choices(interaction, "nobody")) == []
+
+    _, outsider = _slash(world, can_ban=False)
+    assert asyncio.run(cog._untempban_choices(outsider, "")) == []
 
 
 def test_unmute():

@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "sbanna-temporaneo",
+      "description": "Rimuove un ban temporaneo prima della scadenza",
+      "parameters": {
+        "user": {
+          "name": "utente",
+          "description": "Utente bannato temporaneamente: sceglilo o incolla l'ID"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Perché il ban viene rimosso (l'utente lo riceve)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Gestisci i messaggi tra server"

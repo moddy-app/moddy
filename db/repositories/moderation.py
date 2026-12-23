@@ -721,6 +721,52 @@ class ModerationRepository:
         return count
 
     # ----------------------------------------------------------- queries
+    async def list_active_bans(
+        self,
+        guild_id: Union[str, int],
+        *,
+        subject_id: Union[str, int, None] = None,
+        temporary_only: bool = False,
+        exclude_sanction_id: Union[str, uuid.UUID, None] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Users a server holds banned, one row per user, soonest end first.
+
+        Each row is ``{"subject_id", "reference", "expires_at"}``; a user with a
+        permanent ban sanction has ``expires_at`` None, whatever else they carry,
+        and is left out with ``temporary_only``. Several bans on one user: the
+        longest wins.
+        """
+        query = """
+            SELECT c.subject_id,
+                   (array_agg(c.reference ORDER BY s.expires_at DESC NULLS FIRST))[1]
+                       AS reference,
+                   CASE WHEN bool_or(s.expires_at IS NULL) THEN NULL
+                        ELSE max(s.expires_at) END AS expires_at
+            FROM case_sanctions s
+            JOIN cases c ON c.id = s.case_id
+            WHERE c.type = 'guild'::case_type
+              AND c.scope_type = 'discord_guild'::scope_type AND c.scope_id = $1
+              AND c.subject_type = 'discord_user'::subject_type
+              AND s.action = 'ban'::sanction_action
+              AND s.status = 'active'::sanction_status
+        """
+        params: List[Any] = [str(guild_id)]
+        if subject_id is not None:
+            params.append(str(subject_id))
+            query += f" AND c.subject_id = ${len(params)}"
+        if exclude_sanction_id is not None:
+            params.append(exclude_sanction_id if isinstance(exclude_sanction_id, uuid.UUID)
+                          else uuid.UUID(str(exclude_sanction_id)))
+            query += f" AND s.id <> ${len(params)}"
+        query += " GROUP BY c.subject_id"
+        if temporary_only:
+            query += " HAVING NOT bool_or(s.expires_at IS NULL)"
+        params.append(limit)
+        query += f" ORDER BY expires_at NULLS LAST LIMIT ${len(params)}"
+        async with self.pool.acquire() as conn:
+            return [dict(row) for row in await conn.fetch(query, *params)]
+
     async def has_active_sanction(
         self,
         subject_type: str,

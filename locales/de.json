@@ -833,6 +833,8 @@
         "body": "Die gegen dich erfasste Strafe ist beendet.",
         "ban_title": "Dein Bann ist abgelaufen",
         "ban_body": "Dein temporärer Bann wurde aufgehoben — du kannst dem Server wieder beitreten.",
+        "lifted_ban_title": "Dein Bann wurde aufgehoben",
+        "lifted_ban_body": "Ein Moderator hat deinen temporären Bann vorzeitig aufgehoben – du kannst dem Server wieder beitreten.",
         "mute_title": "Deine Auszeit ist abgelaufen",
         "mute_body": "Deine Auszeit ist vorbei — du kannst wieder auf dem Server schreiben.",
         "warn_title": "Deine Verwarnung ist abgelaufen",
@@ -861,7 +863,9 @@
         "bot_missing_permission_title": "Berechtigung fehlt",
         "bot_missing_permission": "Moddy braucht für diese Aktion die serverweite Berechtigung \"{permission}\". Vergib sie an seine Rolle unter Servereinstellungen > Rollen (eine nur in einem Kanal vergebene Berechtigung reicht nicht).",
         "cannot_timeout_admin_title": "Administratoren können nicht stummgeschaltet werden",
-        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
+        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer.",
+        "untempban_bad_user_title": "Nutzer nicht gefunden",
+        "untempban_bad_user": "Wähle einen Nutzer aus der Liste oder füge seine ID ein."
       }
     },
     "levels": {
@@ -1065,7 +1069,8 @@
       "done": {
         "note": "**Kommentar** zum Fall **hinzugefügt**",
         "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
-        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**"
+        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**",
+        "untempban_no_dm": "Ich konnte diesem Nutzer keine Direktnachricht senden: Schick ihm eine Einladung."
       },
       "refusals": {
         "target_bot": "Moddy kann sich nicht selbst sanktionieren.",
@@ -1088,6 +1093,7 @@
       "usage": {
         "ban": "<Mitglied> [Dauer] <Grund>",
         "unban": "<Mitglied> [Grund]",
+        "untempban": "<Mitglied> [Grund]",
         "kick": "<Mitglied> <Grund>",
         "mute": "<Mitglied> <Dauer> <Grund>",
         "unmute": "<Mitglied> [Grund]",
@@ -1107,6 +1113,7 @@
       "help": {
         "ban": "Bannen, dauerhaft oder auf Zeit (`30m`, `7d`, `2mo`).",
         "unban": "Per ID entbannen.",
+        "untempban": "Einen temporären Bann vorzeitig aufheben.",
         "kick": "Vom Server kicken.",
         "mute": "Stummschalten (höchstens `28d`).",
         "unmute": "Stummschaltung aufheben.",
@@ -7799,7 +7806,9 @@
       "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
-      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`."
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
+      "not_temp_banned": "Dieser Nutzer hat auf diesem Server keinen laufenden temporären Bann.",
+      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf."
     },
     "slash": {
       "done": "Erledigt",
@@ -8046,6 +8055,9 @@
       },
       "unban": {
         "description": "Entbannt eine Person."
+      },
+      "untempban": {
+        "description": "Hebt einen temporären Bann vorzeitig auf."
       },
       "untimeout": {
         "description": "Hebt die Stummschaltung eines Mitglieds auf."

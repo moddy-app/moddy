@@ -833,6 +833,8 @@
         "body": "The sanction recorded against you has run out.",
         "ban_title": "Your ban has expired",
         "ban_body": "Your temporary ban has been lifted — you can join the server again.",
+        "lifted_ban_title": "Your ban has been lifted",
+        "lifted_ban_body": "A moderator lifted your temporary ban before its end — you can join the server again.",
         "mute_title": "Your timeout has expired",
         "mute_body": "Your timeout is over — you can talk in the server again.",
         "warn_title": "Your warning has expired",
@@ -861,7 +863,9 @@
         "bot_missing_permission_title": "Missing permission",
         "bot_missing_permission": "Moddy needs the server-wide \"{permission}\" permission for this action. Grant it to its role in Server Settings > Roles (a permission granted only in one channel is not enough).",
         "cannot_timeout_admin_title": "Can't time out an administrator",
-        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
+        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner.",
+        "untempban_bad_user_title": "User not found",
+        "untempban_bad_user": "Pick a user from the list, or paste their ID."
       }
     },
     "levels": {
@@ -1065,7 +1069,8 @@
       "done": {
         "note": "**Comment added** to the case",
         "proof": "`{count}` proof(s) **added** to the case",
-        "delproof": "`{count}` proof(s) **removed** from the case"
+        "delproof": "`{count}` proof(s) **removed** from the case",
+        "untempban_no_dm": "I could not send this user a direct message: send them an invite."
       },
       "refusals": {
         "target_bot": "Moddy cannot sanction itself.",
@@ -1088,6 +1093,7 @@
       "usage": {
         "ban": "<member> [duration] <reason>",
         "unban": "<member> [reason]",
+        "untempban": "<member> [reason]",
         "kick": "<member> <reason>",
         "mute": "<member> <duration> <reason>",
         "unmute": "<member> [reason]",
@@ -1107,6 +1113,7 @@
       "help": {
         "ban": "Ban, forever or for a time (`30m`, `7d`, `2mo`).",
         "unban": "Unban by ID.",
+        "untempban": "Lift a temporary ban before it ends.",
         "kick": "Kick from the server.",
         "mute": "Time out (`28d` at most).",
         "unmute": "Remove the timeout.",
@@ -7885,7 +7892,9 @@
       "case_unknown": "This case does not exist on this server, or is about someone else.",
       "no_warning": "There is no active warning to remove.",
       "no_proof": "There is no proof to handle.",
-      "lock_duration": "A lock lasts between `1m` and `30d`."
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "not_temp_banned": "This user has no temporary ban running on this server.",
+      "ban_permanent": "This ban is permanent. The `unban` text command lifts it."
     },
     "slash": {
       "done": "Done",
@@ -8132,6 +8141,9 @@
       },
       "unban": {
         "description": "Unban a user."
+      },
+      "untempban": {
+        "description": "Lift a temporary ban before it ends."
       },
       "untimeout": {
         "description": "Remove a member's timeout."

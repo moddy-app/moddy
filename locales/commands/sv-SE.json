@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "häv-tempban",
+      "description": "Häv en tillfällig bannlysning i förtid",
+      "parameters": {
+        "user": {
+          "name": "användare",
+          "description": "Tillfälligt bannad användare: välj eller klistra in ett ID"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför bannlysningen hävs (användaren får den)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Hantera meddelanden mellan servrar"

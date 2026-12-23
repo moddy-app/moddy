@@ -832,6 +832,8 @@
         "body": "La sanction enregistrée contre vous est arrivée à son terme.",
         "ban_title": "Votre bannissement a expiré",
         "ban_body": "Votre bannissement temporaire a été levé — vous pouvez rejoindre le serveur.",
+        "lifted_ban_title": "Votre bannissement a été levé",
+        "lifted_ban_body": "Un modérateur a levé votre bannissement temporaire avant son terme — vous pouvez rejoindre le serveur.",
         "mute_title": "Votre exclusion temporaire a expiré",
         "mute_body": "Votre exclusion temporaire est terminée — vous pouvez à nouveau parler sur le serveur.",
         "warn_title": "Votre avertissement a expiré",
@@ -860,7 +862,9 @@
         "bot_missing_permission_title": "Permission manquante",
         "bot_missing_permission": "Moddy a besoin de la permission serveur « {permission} » pour cette action. Accordez-la à son rôle dans Paramètres du serveur > Rôles (une permission accordée uniquement dans un salon ne suffit pas).",
         "cannot_timeout_admin_title": "Impossible de mettre un administrateur en sourdine",
-        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur."
+        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur.",
+        "untempban_bad_user_title": "Membre introuvable",
+        "untempban_bad_user": "Choisissez un membre dans la liste, ou collez son identifiant."
       }
     },
     "levels": {
@@ -1064,7 +1068,8 @@
       "done": {
         "note": "**Commentaire ajouté** au dossier",
         "proof": "`{count}` preuve(s) **ajoutée(s)** au dossier",
-        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier"
+        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier",
+        "untempban_no_dm": "Je n'ai pas pu prévenir ce membre en message privé : envoyez-lui une invitation."
       },
       "refusals": {
         "target_bot": "Moddy ne peut pas se sanctionner lui-même.",
@@ -1087,6 +1092,7 @@
       "usage": {
         "ban": "<membre> [durée] <raison>",
         "unban": "<membre> [raison]",
+        "untempban": "<membre> [raison]",
         "kick": "<membre> <raison>",
         "mute": "<membre> <durée> <raison>",
         "unmute": "<membre> [raison]",
@@ -1106,6 +1112,7 @@
       "help": {
         "ban": "Bannir, pour toujours ou pour une durée (`30m`, `7j`, `2mo`).",
         "unban": "Débannir avec l'identifiant.",
+        "untempban": "Lever un ban temporaire avant son terme.",
         "kick": "Expulser du serveur.",
         "mute": "Mettre en sourdine (`28j` au plus).",
         "unmute": "Retirer la sourdine.",
@@ -7884,7 +7891,9 @@
       "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
       "no_warning": "Aucun avertissement actif à retirer.",
       "no_proof": "Aucune preuve à traiter.",
-      "lock_duration": "Un verrouillage dure entre `1m` et `30j`."
+      "lock_duration": "Un verrouillage dure entre `1m` et `30j`.",
+      "not_temp_banned": "Cette personne n'a pas de ban temporaire en cours sur ce serveur.",
+      "ban_permanent": "Ce bannissement est définitif. La commande texte `unban` permet de le lever."
     },
     "slash": {
       "done": "C'est fait",
@@ -8131,6 +8140,9 @@
       },
       "unban": {
         "description": "Débannit une personne."
+      },
+      "untempban": {
+        "description": "Lève un ban temporaire avant son terme."
       },
       "untimeout": {
         "description": "Retire la sourdine d'un membre."

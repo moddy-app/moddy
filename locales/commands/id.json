@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "buka-blokir-sementara",
+      "description": "Cabut blokir sementara sebelum berakhir",
+      "parameters": {
+        "user": {
+          "name": "pengguna",
+          "description": "Pengguna yang diblokir sementara: pilih atau tempel ID"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Alasan blokir dicabut (pengguna menerimanya)"
+        }
+      }
+    },
     "interserver": {
       "name": "antarserver",
       "description": "Kelola pesan antarserver"

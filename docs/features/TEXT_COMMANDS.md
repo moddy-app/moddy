@@ -21,7 +21,8 @@ The cog never calls Discord for a sanction itself: it parses, then
 | Command | Aliases | Member permission | Moddy permission |
 |---|---|---|---|
 | `!ban <member> [duration] <reason>` | `bannir`, `tempban` | `ban_members` | `ban_members` |
-| `!unban <member> [reason]` | `debannir`, `débannir`, `deban`, `untempban` | `ban_members` | `ban_members` |
+| `!unban <member> [reason]` | `debannir`, `débannir`, `deban` | `ban_members` | `ban_members` |
+| `!untempban <member> [reason]` (also `/untempban`) | `detempban` | `ban_members` | `ban_members` |
 | `!kick <member> <reason>` | `expulser` | `kick_members` | `kick_members` |
 | `!mute <member> <duration> <reason>` | `timeout`, `to`, `exclure` | `moderate_members` | `moderate_members` |
 | `!unmute <member> [reason]` | `untimeout`, `demute`, `démute` | `moderate_members` | `moderate_members` |
@@ -42,6 +43,11 @@ The cog never calls Discord for a sanction itself: it parses, then
 `<member>` is a mention or an ID. Someone who left the server can still be
 banned, warned, unbanned and unwarned.
 
+`!unban` lifts any ban and sends nothing. `!untempban` and `/untempban` run
+`moderation.untempban`: only a **temporary** ban known to a case (a permanent
+one is refused), the case is revoked and the member is DMed an invite with the
+reason. `/untempban` offers the server's temporary bans as autocomplete.
+
 ## Rules
 
 - **Always on**, no `/config` switch: the Discord permission is the gate. A
@@ -58,7 +64,8 @@ banned, warned, unbanned and unwarned.
 - **Proofs**: files attached to `!ban` / `!mute` / `!warn` are recorded on the
   case (up to 10) and sent with the DM.
 - **Sanctions** give the same case, audit log reason and DM as the slash
-  commands. A kick records no case. Lifting a sanction sends no DM.
+  commands. A kick records no case. Lifting a sanction sends no DM, except
+  `untempban` (above).
 - **Answers** are public, in the **server** language, and mention nobody.
   Permission names use Discord's own wording (`permission_name`).
 ## Cards: the slash commands' own

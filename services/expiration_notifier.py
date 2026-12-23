@@ -7,13 +7,17 @@ experiences:
 
 - **ban** (guild) — the Discord ban is lifted, then the member is DMed with a
   fresh **invite** to the server, because an unban they cannot act on is
-  invisible to them.
+  invisible to them. Nothing happens while another ban sanction still holds
+  them out (a longer or permanent ban given on top of this one).
 - **mute** (guild) — Discord clears the timeout on its own, so there is nothing
   to reverse; the member is simply told the timeout is over.
 - **warn** (guild) — nothing to reverse either; the member is told the warning
   no longer stands.
 - **global** (platform scope) — no Discord side and its own notice flow
   (``services/global_sanction_service.py``); only the resolver cache is dropped.
+
+``/untempban`` ends a temporary ban before its date and sends the same DM,
+worded as a lift (:meth:`ExpirationNotifier.notify_ban_lifted`).
 
 DM failures are never fatal: a closed DM, a member who left, a guild without
 invite permission — each degrades to "no notification" while the expiry itself
@@ -23,6 +27,7 @@ stands.
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, Optional
 
 import discord
@@ -88,6 +93,8 @@ class ExpirationNotifier:
 
         invite_url: Optional[str] = None
         if action == "ban":
+            if await self._held_by_another_ban(guild.id, subject_id):
+                return False
             if not await self._lift_ban(guild, subject_id):
                 # The ban could not be lifted (missing permission, already
                 # gone): do not promise a way back that does not exist.
@@ -97,9 +104,40 @@ class ExpirationNotifier:
                 max_age=INVITE_MAX_AGE, max_uses=INVITE_MAX_USES,
             )
 
-        return await self._notify(guild, subject_id, row, invite_url)
+        return await self._notify(
+            guild, subject_id, action=action, reference=row.get("reference"),
+            expired_at=row.get("expires_at"), invite_url=invite_url)
+
+    async def notify_ban_lifted(self, guild: discord.Guild, subject_id: int, *,
+                                reference: Optional[str], reason: Optional[str],
+                                moderator_id: int) -> bool:
+        """DM a member whose temporary ban a moderator just lifted, with an invite."""
+        invite_url = await create_guild_invite(
+            guild, reason="[Moddy] temporary ban lifted",
+            max_age=INVITE_MAX_AGE, max_uses=INVITE_MAX_USES,
+        )
+        return await self._notify(
+            guild, subject_id, action="ban", reference=reference, invite_url=invite_url,
+            lifted_early=True, reason=reason, moderator_id=moderator_id)
 
     # --------------------------------------------------------------- helpers
+    async def _held_by_another_ban(self, guild_id: int, subject_id: int) -> bool:
+        """Whether another ban sanction still keeps the subject out.
+
+        On a database error, ``True``: lifting a permanent ban by mistake is
+        worse than leaving a temporary one in place.
+        """
+        if self.bot.db is None:
+            return False  # no cases at all, so nothing else holds them
+        try:
+            bans = await self.bot.db.list_active_bans(guild_id, subject_id=subject_id)
+        except Exception as exc:
+            logger.warning("Could not check the other bans of %s in guild %s: %s",
+                           subject_id, guild_id, exc)
+            return True
+        now = datetime.now(timezone.utc)
+        return any(b["expires_at"] is None or b["expires_at"] > now for b in bans)
+
     async def _lift_ban(self, guild: discord.Guild, subject_id: int) -> bool:
         """Unban the subject. ``True`` when they are no longer banned."""
         me = guild.me
@@ -119,9 +157,12 @@ class ExpirationNotifier:
             )
             return False
 
-    async def _notify(self, guild: discord.Guild, subject_id: int,
-                      row: Dict[str, Any], invite_url: Optional[str]) -> bool:
-        """DM the subject that their sanction expired. Never raises."""
+    async def _notify(self, guild: discord.Guild, subject_id: int, *, action: str,
+                      reference: Optional[str], expired_at: Optional[datetime] = None,
+                      invite_url: Optional[str] = None, lifted_early: bool = False,
+                      reason: Optional[str] = None,
+                      moderator_id: Optional[int] = None) -> bool:
+        """DM the subject that their sanction is over. Never raises."""
         try:
             user = self.bot.get_user(subject_id) or await self.bot.fetch_user(subject_id)
         except discord.HTTPException:
@@ -132,35 +173,48 @@ class ExpirationNotifier:
         locale = await self.guild_locale(guild)
         view = build_expiration_dm_view(
             locale=locale,
-            action=row.get("action"),
+            action=action,
             guild_name=guild.name,
             guild_id=guild.id,
-            reference=row.get("reference"),
-            expired_at=row.get("expires_at"),
+            reference=reference,
+            expired_at=expired_at,
             invite_url=invite_url,
+            lifted_early=lifted_early,
+            reason=reason,
         )
         from notifications.models import NotificationContent, NotificationSource
         from utils.emojis import TIME
         from utils.i18n import t
 
+        key = "commands.moderation.expiry_dm."
+        prefix = f"lifted_{action}_" if lifted_early else ""
+        sections = [{"title": t(f"{key}case_id", locale=locale), "body": "`{reference}`"}]
+        variables = {"server": guild.name, "reference": str(reference or "—")}
+        if reason:
+            sections.insert(0, {
+                "title": t("commands.moderation.confirm.reason", locale=locale),
+                "body": "{reason}"})
+            variables["reason"] = reason
+            # The moderator's own words: attributed to the server, reportable.
+            source = NotificationSource.guild(guild.id, actor_id=moderator_id)
+        else:
+            source = NotificationSource.service_guild("expirations", guild.id)
+
         try:
-            # Through the notification system: Moddy telling the subject a
-            # server sanction is over — attributed to the server, not reportable.
+            # Through the notification system, like every DM.
             result = await self.bot.notifications.send_dm(
                 user,
                 content=NotificationContent(
-                    title=t("commands.moderation.expiry_dm.title", locale=locale),
-                    body=t("commands.moderation.expiry_dm.body", locale=locale),
+                    title=t(f"{key}{prefix}title", locale=locale),
+                    body=t(f"{key}{prefix}body", locale=locale),
                     icon=TIME,
-                    sections=[{"title": t("commands.moderation.expiry_dm.case_id",
-                                          locale=locale),
-                               "body": "`{reference}`"}],
+                    sections=sections,
                     footer="{server}",
-                    template_id=f"expirations.{row.get('action')}",
+                    template_id=("expirations.ban_lifted" if lifted_early
+                                 else f"expirations.{action}"),
                 ),
-                source=NotificationSource.service_guild("expirations", guild.id),
-                variables={"server": guild.name,
-                           "reference": str(row.get("reference") or "—")},
+                source=source,
+                variables=variables,
                 view=view,
                 locale=locale,
                 # build_expiration_dm_view already ends with `sent_by`.

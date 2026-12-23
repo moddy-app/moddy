@@ -833,6 +833,8 @@
         "body": "La sanción registrada en tu contra ha llegado a su fin.",
         "ban_title": "Tu expulsión ha expirado",
         "ban_body": "Tu expulsión temporal ha sido levantada — puedes volver a unirte al servidor.",
+        "lifted_ban_title": "Se ha levantado tu baneo",
+        "lifted_ban_body": "Un moderador ha levantado tu baneo temporal antes de tiempo: ya puedes volver al servidor.",
         "mute_title": "Tu aislamiento ha expirado",
         "mute_body": "Tu aislamiento ha terminado — puedes volver a hablar en el servidor.",
         "warn_title": "Tu advertencia ha expirado",
@@ -861,7 +863,9 @@
         "bot_missing_permission_title": "Permiso faltante",
         "bot_missing_permission": "Moddy necesita el permiso de servidor «{permission}» para esta acción. Concédelo a su rol en Ajustes del servidor > Roles (un permiso concedido solo en un canal no basta).",
         "cannot_timeout_admin_title": "No se puede aislar a un administrador",
-        "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor."
+        "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor.",
+        "untempban_bad_user_title": "Usuario no encontrado",
+        "untempban_bad_user": "Elige un usuario de la lista o pega su ID."
       }
     },
     "levels": {
@@ -1065,7 +1069,8 @@
       "done": {
         "note": "**Comentario añadido** al caso",
         "proof": "`{count}` prueba(s) **añadida(s)** al caso",
-        "delproof": "`{count}` prueba(s) **retirada(s)** del caso"
+        "delproof": "`{count}` prueba(s) **retirada(s)** del caso",
+        "untempban_no_dm": "No he podido enviar un mensaje privado a este usuario: envíale una invitación."
       },
       "refusals": {
         "target_bot": "Moddy no puede sancionarse a sí mismo.",
@@ -1088,6 +1093,7 @@
       "usage": {
         "ban": "<miembro> [duración] <motivo>",
         "unban": "<miembro> [motivo]",
+        "untempban": "<miembro> [motivo]",
         "kick": "<miembro> <motivo>",
         "mute": "<miembro> <duración> <motivo>",
         "unmute": "<miembro> [motivo]",
@@ -1107,6 +1113,7 @@
       "help": {
         "ban": "Banear, para siempre o por un tiempo (`30m`, `7d`, `2mo`).",
         "unban": "Desbanear con el ID.",
+        "untempban": "Levantar un baneo temporal antes de tiempo.",
         "kick": "Expulsar del servidor.",
         "mute": "Aislar temporalmente (`28d` como máximo).",
         "unmute": "Quitar el aislamiento.",
@@ -7799,7 +7806,9 @@
       "case_unknown": "Ese caso no existe en este servidor o es de otra persona.",
       "no_warning": "No hay ninguna advertencia activa que retirar.",
       "no_proof": "No hay ninguna prueba.",
-      "lock_duration": "Un bloqueo dura entre `1m` y `30d`."
+      "lock_duration": "Un bloqueo dura entre `1m` y `30d`.",
+      "not_temp_banned": "Este usuario no tiene ningún baneo temporal en curso en este servidor.",
+      "ban_permanent": "Este baneo es permanente. El comando de texto `unban` permite levantarlo."
     },
     "slash": {
       "done": "Hecho",
@@ -8046,6 +8055,9 @@
       },
       "unban": {
         "description": "Desbanea a una persona."
+      },
+      "untempban": {
+        "description": "Levanta un baneo temporal antes de tiempo."
       },
       "untimeout": {
         "description": "Quita el aislamiento de un miembro."

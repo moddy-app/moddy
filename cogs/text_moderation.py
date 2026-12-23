@@ -33,7 +33,7 @@ from utils.slowmode_views import build_slowmode_card
 from utils.sanction_cards import sanction_confirmation
 from utils.text_moderation_views import (
     NO_MENTIONS, case_not_found, done_card, error_card, help_card, refusal_card,
-    usage_card,
+    untempban_card, usage_card,
 )
 
 logger = logging.getLogger("moddy.text_moderation")
@@ -44,7 +44,8 @@ CLEAN_ANSWER_SECONDS = 15
 #: command -> (action it runs, aliases, help group)
 COMMANDS = {
     "ban": ("moderation.ban", ("bannir", "tempban"), "sanctions"),
-    "unban": ("moderation.unban", ("debannir", "débannir", "deban", "untempban"), "sanctions"),
+    "unban": ("moderation.unban", ("debannir", "débannir", "deban"), "sanctions"),
+    "untempban": ("moderation.untempban", ("detempban",), "sanctions"),
     "kick": ("moderation.kick", ("expulser",), "sanctions"),
     "mute": ("moderation.timeout", ("timeout", "to", "exclure"), "sanctions"),
     "unmute": ("moderation.untimeout", ("untimeout", "demute", "démute"), "sanctions"),
@@ -258,6 +259,14 @@ class TextModeration(commands.Cog):
     @_command("unban")
     async def unban(self, ctx, args: str, locale: str):
         await self._lift(ctx, locale, "moderation.unban", "unban", args)
+
+    @_command("untempban")
+    async def untempban(self, ctx, args: str, locale: str):
+        user_id, reason = _target(args)
+        result = await self._run(ctx, "moderation.untempban", locale, user_id=user_id,
+                                 reason=reason[:500] or None)
+        if result is not None:
+            await self._send(ctx, untempban_card(result.native, reason[:500] or None, locale))
 
     @_command("unmute")
     async def unmute(self, ctx, args: str, locale: str):

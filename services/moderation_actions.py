@@ -8,6 +8,7 @@ Called today by the ``!`` text commands (``cogs/text_moderation.py``) through
 
 The ids match the Shades ones (``moderation.warn``, ``.timeout``, ``.kick``,
 ``.ban``, ``.unban``); Shades adds its own surface when it lands.
+``moderation.untempban`` is what ``/untempban`` and ``!untempban`` run.
 
 Hierarchy: ``kick`` / ``timeout`` / ``untimeout`` declare ``targets`` (the
 Guard checks them). ``ban``, ``warn``, ``unban`` and ``unwarn`` also accept
@@ -247,6 +248,42 @@ async def unban(ctx: ActionContext, p: LiftParams) -> ActionResult:
     revoked = await _revoke_cases(ctx, p.user_id, "ban")
     result = ActionResult("ok", done={"user_id": p.user_id, "revoked": revoked})
     result.native = ban_entry.user
+    return result
+
+
+@action("moderation.untempban", params=LiftParams, module=None, risk=Risk.HIGH,
+        member_perms=("ban_members",), bot_perms=("ban_members",), surfaces=_HUMAN,
+        delegable=False, timeout_s=30.0)
+async def untempban(ctx: ActionContext, p: LiftParams) -> ActionResult:
+    """Lift a temporary ban early, and send the member a way back in."""
+    target = discord.Object(id=p.user_id)
+    try:
+        ban_entry = await ctx.guild.fetch_ban(target)
+    except discord.NotFound:
+        return ActionResult.refused("not_banned")
+    bans = await ctx.bot.db.list_active_bans(ctx.guild.id, subject_id=p.user_id)
+    if not bans:
+        return ActionResult.refused("not_temp_banned")
+    if bans[0]["expires_at"] is None:
+        return ActionResult.refused("ban_permanent")
+
+    sanction_service.mark_initiated(ctx.bot, ctx.guild.id, p.user_id, "unban")
+    await ctx.guild.unban(target, reason=_audit_reason(ctx, p.reason))
+    revoked = await _revoke_cases(ctx, p.user_id, "ban")
+    reference = bans[0]["reference"]
+
+    delivered = False
+    try:
+        delivered = await ctx.bot.expirations.notify_ban_lifted(
+            ctx.guild, p.user_id, reference=reference, reason=p.reason,
+            moderator_id=ctx.actor.id)
+    except Exception as exc:  # noqa: BLE001 - the ban is lifted either way
+        logger.warning("Could not tell %s their ban was lifted in %s: %s",
+                       p.user_id, ctx.guild.id, exc)
+
+    done = {"user_id": p.user_id, "revoked": revoked, "case": reference}
+    result = ActionResult("ok", done=done, data=dict(done))
+    result.native = {"user": ban_entry.user, "reference": reference, "delivered": delivered}
     return result
 
 

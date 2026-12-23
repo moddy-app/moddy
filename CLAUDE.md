@@ -85,7 +85,7 @@ moddy/
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
 │   ├── case_sync.py           #   Auto-records guild sanctions as cases (audit log)
-│   ├── text_moderation.py     #   "!" moderation commands (ban, mute, warn, cases, clear, lock…), through the moderation.* actions (docs/features/TEXT_COMMANDS.md)
+│   ├── text_moderation.py     #   "!" moderation commands (ban, untempban, mute, warn, cases, clear, lock…), through the moderation.* actions (docs/features/TEXT_COMMANDS.md)
 │   ├── channel_moderation.py  #   /clear, /lock (verrouiller), /unlock (déverrouiller), /slowmode + the auto-unlock sweeper (docs/features/CHANNEL_MODERATION.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
@@ -464,7 +464,7 @@ moddy/
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
 │   ├── case_service.py        #   Scalable sanction→case entry point (source registry)
-│   ├── expiration_notifier.py #   Expired sanctions: lift the ban + DM the subject (invite)
+│   ├── expiration_notifier.py #   Expired sanctions: lift the ban + DM the subject (invite); same DM for /untempban
 │   ├── invoice_notifier.py    #   Stripe invoices (notify_invoice): one DM per invoice, trials incl.
 │   ├── global_sanction_service.py # Global sanctions: grouped cases, notice DM, 48h countdown, Redis
 │   ├── appeal_service.py      #   Automod sanction appeals (server / Moddy team, binding)

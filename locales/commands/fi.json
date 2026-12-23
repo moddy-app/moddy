@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "pura-tempban",
+      "description": "Pura väliaikainen porttikielto ennen aikojaan",
+      "parameters": {
+        "user": {
+          "name": "käyttäjä",
+          "description": "Väliaikaisesti estetty käyttäjä: valitse tai liitä ID"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi porttikielto puretaan (käyttäjä saa tämän)"
+        }
+      }
+    },
     "interserver": {
       "name": "palvelinten-välinen",
       "description": "Hallitse palvelinten välisiä viestejä"

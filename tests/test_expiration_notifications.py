@@ -8,7 +8,7 @@ call and no database are involved.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import discord
@@ -243,6 +243,41 @@ async def test_a_ban_that_cannot_be_lifted_promises_nothing():
 
     assert await notifier.handle(row("ban")) is False
     assert user.sent == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bans", [
+    [{"expires_at": None}],
+    [{"expires_at": datetime.now(timezone.utc) + timedelta(days=3)}],
+    RuntimeError("database down"),
+])
+async def test_a_ban_still_held_by_another_sanction_is_left_in_place(bans):
+    guild, user = FakeGuild(), FakeUser()
+    bot = FakeBot(guild, user)
+
+    async def list_active_bans(guild_id, *, subject_id):
+        assert (guild_id, subject_id) == (42, 7)
+        if isinstance(bans, Exception):
+            raise bans
+        return bans
+
+    bot.db = SimpleNamespace(list_active_bans=list_active_bans)
+    assert await ExpirationNotifier(bot).handle(row("ban")) is False
+    assert guild.unbanned == [] and user.sent == []
+
+
+@pytest.mark.asyncio
+async def test_a_ban_lifted_early_is_told_with_the_reason_and_an_invite():
+    guild, user = FakeGuild(), FakeUser()
+    notifier = ExpirationNotifier(FakeBot(guild, user))
+
+    assert await notifier.notify_ban_lifted(
+        guild, 7, reference="A7F2K9", reason="good behaviour", moderator_id=1) is True
+    view = user.sent[0]["view"]
+    text = rendered(view)
+    assert "good behaviour" in text and "A7F2K9" in text and "[" not in text.split("\n")[0]
+    assert [b.url for b in buttons(view) if b.style is discord.ButtonStyle.link]
+    assert guild.unbanned == []  # the action unbanned already
 
 
 @pytest.mark.asyncio
