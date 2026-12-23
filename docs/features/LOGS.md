@@ -148,10 +148,10 @@ log icon:
 
 Pagination inside the category checklist (previous/next page) is a different
 thing — a chevron *within* the logs UI, not a step back to another screen — and
-stays in the logs set (`left` / `right`). "Enable all" / "disable all" on the
-same checklist is a bulk *action* rather than a state to reflect (the icon is
-fixed, it does not flip with anything), so it keeps the logs set's own
-checkmark/cross (`Checked` / `Notchecked`) instead of the toggle pair.
+stays in the logs set (`left` / `right`). "Enable all" / "Disable all" on the
+same checklist use the toggle pair too. Both are grey buttons, and the one that
+would change nothing is disabled: "Enable all" when every event of the category
+is on, "Disable all" when none is.
 
 `tests/test_logs.py::test_the_config_panel_draws_only_from_the_logs_icon_set`
 pins exactly which constant goes where, and

@@ -60,16 +60,11 @@ _ICON_OPTIONS = SETTINGS
 _ICON_PREV = log_emoji("left")
 _ICON_NEXT = log_emoji("right")
 #: The three real on/off settings (ignore bots, attach transcripts, merge
-#: duplicates) use the bot's single toggle icon set — the same one every
-#: other /config panel uses, and the only pair allowed anywhere in the bot
-#: for a state that is actually on or off (see utils/emojis.py).
+#: duplicates) and "Enable all" / "Disable all" use the bot's single toggle
+#: icon pair, the same one as every other /config panel and the only one allowed
+#: in the bot (see utils/emojis.py).
 _ICON_ON = TOGGLE_ON
 _ICON_OFF = TOGGLE_OFF
-#: "Enable all" / "disable all" on the event checklist are a bulk selection
-#: action, not a state to reflect — a fixed checkmark/cross, not a switch —
-#: so they keep the logs set's own icons instead.
-_ICON_ALL = log_emoji("Checked")
-_ICON_NONE = log_emoji("Notchecked")
 
 #: Events shown per page in the category checklist (Discord's select limit).
 EVENTS_PER_PAGE = 25
@@ -431,8 +426,14 @@ class LogsCategoryView(BaseView):
         # --- controls ---------------------------------------------------- #
         controls = ui.ActionRow()
         controls.add_item(LogsCategoryButton("back", self.category_id, self.page, self.locale))
-        controls.add_item(LogsCategoryButton("all", self.category_id, self.page, self.locale))
-        controls.add_item(LogsCategoryButton("none", self.category_id, self.page, self.locale))
+        # Only what would change something is clickable: everything on greys out
+        # "Enable all", everything off greys out "Disable all".
+        controls.add_item(LogsCategoryButton(
+            "all", self.category_id, self.page, self.locale,
+            disabled=config.enabled_count == len(spec.events)))
+        controls.add_item(LogsCategoryButton(
+            "none", self.category_id, self.page, self.locale,
+            disabled=config.enabled_count == 0))
         if self.page_count > 1:
             controls.add_item(LogsCategoryButton("prev", self.category_id, self.page, self.locale))
             controls.add_item(LogsCategoryButton("next", self.category_id, self.page, self.locale))
@@ -563,20 +564,21 @@ class LogsCategoryButton(ui.DynamicItem[ui.Button],
 
     _STYLES = {
         "back": (discord.ButtonStyle.secondary, _ICON_BACK),
-        "all": (discord.ButtonStyle.success, _ICON_ALL),
-        "none": (discord.ButtonStyle.secondary, _ICON_NONE),
+        "all": (discord.ButtonStyle.secondary, _ICON_ON),
+        "none": (discord.ButtonStyle.secondary, _ICON_OFF),
         "prev": (discord.ButtonStyle.secondary, _ICON_PREV),
         "next": (discord.ButtonStyle.secondary, _ICON_NEXT),
     }
 
     def __init__(self, action: str = "back", category_id: str = "server",
-                 page: int = 0, locale: str = "en-US"):
+                 page: int = 0, locale: str = "en-US", *, disabled: bool = False):
         style, emoji = self._STYLES[action]
         super().__init__(ui.Button(
             label=t(f'modules.logs.config.buttons.{action}', locale=locale),
             style=style,
             emoji=discord.PartialEmoji.from_str(emoji),
             custom_id=f"moddy:logs:catbtn:{action}:{category_id}:{page}",
+            disabled=disabled,
         ))
         self.action = action
         self.category_id = category_id

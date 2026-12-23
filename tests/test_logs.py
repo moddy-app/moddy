@@ -540,3 +540,23 @@ def test_the_event_checklist_shows_one_icon_per_event():
     for option in item.item.options:
         assert option.emoji is not None, option.value
         assert str(option.emoji.id) in known, option.value
+
+
+@pytest.mark.parametrize("off, all_disabled, none_disabled", [
+    ([], True, False),                                             # everything on
+    (["message_delete"], False, False),                            # mixed
+    (list(registry.CATEGORIES["messages"].events), False, True),   # everything off
+])
+def test_the_bulk_buttons_only_offer_what_changes_something(off, all_disabled, none_disabled):
+    from modules.configs.logs_config import LogsCategoryView
+    from utils.emojis import TOGGLE_OFF, TOGGLE_ON
+
+    module = config_from_raw(None, 1, {"categories": {
+        "messages": {"channel_ids": [1], "disabled_events": off}}})
+    view = LogsCategoryView(None, 1, "messages", 0, "en-US", module)
+    buttons = {b["custom_id"].split(":")[3]: b for b in view.to_components()[-1]["components"]}
+    assert buttons["all"]["disabled"] is all_disabled
+    assert buttons["none"]["disabled"] is none_disabled
+    assert buttons["all"]["style"] == buttons["none"]["style"]
+    assert buttons["all"]["emoji"]["name"] in TOGGLE_ON
+    assert buttons["none"]["emoji"]["name"] in TOGGLE_OFF

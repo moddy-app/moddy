@@ -29,3 +29,7 @@ first log, reuses it, and replaces it when it was deleted.
 
 ## Known Issues / follow-ups
 - Backend (MDY-208) and dashboard (MDY-209) still have to accept forums.
+
+## Follow-up: "Enable all" / "Disable all"
+- Bot-wide toggle icons instead of the logs ones; no permanent green.
+- The button that would change nothing is disabled.
