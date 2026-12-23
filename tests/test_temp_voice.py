@@ -1125,6 +1125,14 @@ class TestConfigScreens:
         view._build_view()
         return view
 
+    def test_every_panel_action_has_the_icon_of_the_panel(self):
+        from utils.temp_voice_views import ACTION_ICONS
+        select = next(c for c in self._main().walk_children()
+                      if getattr(c, "custom_id", None) == "moddy:tempvoice:config:actions")
+        assert [option.value for option in select.options] == list(ACTIONS)
+        for option in select.options:
+            assert str(option.emoji) == ACTION_ICONS[option.value]
+
     def test_the_moderator_roles_are_on_the_main_screen(self):
         from modules.configs.temp_voice_config import TempVoiceAdvancedConfigView
         assert "moddy:tempvoice:config:moderators" in _ids(self._main())

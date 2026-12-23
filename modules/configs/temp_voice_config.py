@@ -47,6 +47,7 @@ from tempvoice.config import (
 )
 from utils.emojis import BACK, SAVE, TEMP_VOICE, TOGGLE_OFF, TOGGLE_ON, UNDONE, EDIT, SETTINGS
 from utils.i18n import i18n, t
+from utils.temp_voice_views import ACTION_ICONS
 
 logger = logging.getLogger("moddy.modules.temp_voice_config")
 
@@ -378,7 +379,10 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
             min_values=0, max_values=len(ACTIONS), custom_id=f"{CID}:config:actions",
             options=[discord.SelectOption(
                 label=t(f"{_P}.actions.names.{name}", locale=loc)[:100], value=name,
-                default=name in enabled) for name in ACTIONS])
+                # Same wording as the panel; the short label is not cut in the closed select.
+                description=(t("modules.temp_voice.menu.settings", locale=loc)[:100]
+                             if name == "settings" else None),
+                emoji=_pe(ACTION_ICONS[name]), default=name in enabled) for name in ACTIONS])
         actions.callback = self.on_actions
         container.add_item(ui.ActionRow(actions))
 

@@ -226,6 +226,9 @@ _PANEL_BUTTONS = {
     "delete": ("delete", E.TEMP_VOICE_DELETE, discord.ButtonStyle.danger),
 }
 
+#: action -> icon. `/config` shows the same ones in its list of panel actions.
+ACTION_ICONS = {action: icon for action, (_, icon, _) in _PANEL_BUTTONS.items()}
+
 
 #: Every control but "Take over" lives in a "…" menu (8 actions at most each, so two menus), each
 #: one behind a labelled line of the panel. Sub-groups are separated in the menu;

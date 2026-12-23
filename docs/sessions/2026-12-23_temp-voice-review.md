@@ -21,3 +21,7 @@
 ## Follow-ups
 
 - Not run against real Discord (fakes and preview only).
+
+## Added afterwards
+
+- `/config`: every panel action in the select shows its panel icon (`ACTION_ICONS`, one table for both); the settings action is labelled like the panel, with the detail as description.
