@@ -606,7 +606,8 @@ moddy/
 - **New components** come from `moddy.ui` (`Collapsible`, `OverflowMenu`, `ColorPicker`):
   a colour asked in a modal is a `ColorPicker`, never a hex `TextInput`; secondary
   actions go in a "…" menu (each action persistent, like a button); long read-only
-  summaries fold in a `Collapsible`. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
+  summaries fold in a `Collapsible`. **Never put a `ui.Separator` right above or
+  below a `Collapsible`**: Discord draws its own line there, ours doubles it. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
 
 ### 2. BaseView / BaseModal Required
 - **ALL** Views must inherit from `BaseView`
@@ -625,6 +626,14 @@ moddy/
   it should depict, and remind them it needs a white version plus a `_dark`
   twin) so they can upload it. When they give you the IDs, add them to
   `utils/emojis.py` and `docs/guides/EMOJIS.md` and wire them in.
+- **Never use the server-log icons (`LOG_EMOJIS` / `log_emoji()`) outside the log
+  messages and the logs `/config` panel**: they are grey and smaller, and clash
+  with the white set (module icon, panel, menu, button, title…). Copying the id
+  of one into a constant is the same mistake. If one of those pictures is the
+  right one, ask for it redrawn in **white** (`#FFFFFF`), at the size of the main
+  set (128 × 128 px, glyph filling the frame like `user` or `lock`), plus its
+  `_dark` twin, and leave the icon empty until then. Only existing exception: the
+  sanction icons of the Automod panel.
 - **Light-theme twins**: most icons are white, invisible on Discord's light theme.
   A user who picks *Light* in `/preferences` gets every icon that has a
   `<name>_dark` twin swapped automatically at send time (`utils/icon_theme.py`

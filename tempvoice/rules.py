@@ -55,7 +55,7 @@ def channel_overwrites(*, everyone_id: int, bot_id: int, owner_id: int,
                        disabled_features: Iterable[str] = (),
                        allowed: Iterable[int] = (), blocked: Iterable[int] = (),
                        temporary: Iterable[int] = (),
-                       waiting_blocked_only: bool = False) -> List[Overwrite]:
+                       moderator_role_ids: Iterable[int] = ()) -> List[Overwrite]:
     """The complete overwrite set of a temporary channel.
 
     Later entries never contradict earlier ones for the same target: a member
@@ -74,6 +74,7 @@ def channel_overwrites(*, everyone_id: int, bot_id: int, owner_id: int,
     out: List[Overwrite] = [
         Overwrite("role", everyone_id, deny=frozenset(everyone_deny)),
         Overwrite("member", bot_id, allow=BOT_PERMISSIONS),
+        *moderator_overwrites(moderator_role_ids, everyone_id=everyone_id),
     ]
     # The owner and the bot can never be shut out of their own channel.
     blocked_set = {int(b) for b in blocked} - {owner_id, bot_id}
@@ -87,6 +88,15 @@ def channel_overwrites(*, everyone_id: int, bot_id: int, owner_id: int,
             continue
         out.append(Overwrite("member", uid, deny=ACCESS_PERMISSIONS))
     return out
+
+
+def moderator_overwrites(role_ids: Iterable[int], *, everyone_id: int) -> List[Overwrite]:
+    """The moderator roles see and join every channel, locked or hidden.
+
+    ``@everyone`` is never one of them: it would open every private channel.
+    """
+    return [Overwrite("role", rid, allow=ACCESS_PERMISSIONS)
+            for rid in dict.fromkeys(int(r) for r in role_ids) if rid != everyone_id]
 
 
 def waiting_room_overwrites(*, everyone_id: int, bot_id: int,
@@ -138,7 +148,7 @@ def parse_limit(text: str, max_limit: int) -> int:
 def can_manage(*, user_id: int, owner_id: int, role_ids: Iterable[int],
                manager_role_ids: Iterable[int], manage_guild: bool) -> bool:
     """Whether someone may use a channel's panel: its owner, a server manager
-    (Manage Server), or a holder of one of the configured manager roles."""
+    (Manage Server), or a holder of one of the configured moderator roles."""
     if user_id == owner_id or manage_guild:
         return True
     return bool(set(role_ids) & set(manager_role_ids))

@@ -245,30 +245,29 @@ TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 # =============================================================================
 # TEMPORARY VOICE CHANNELS MODULE
 # -----------------------------------------------------------------------------
-# Moddy's own icons only: aliases onto the main set (EDIT, LOCK, PENDING…) and
-# the server-log icon set (key, kick, owner, accept, deny, members_icon…). A
-# control whose meaning flips (hide / show) keeps one icon: its label says which
-# way.
+# White icons of the main set only, never the grey ones of LOG_EMOJIS. The empty
+# ones wait for their upload (white + `_dark`): they render as "no icon", and
+# filling the id here is the only change needed.
 # =============================================================================
-TEMP_VOICE = "<:voice_icon:1540896702360330370>"          # module icon: the speaker of the server-log "voice" category
+TEMP_VOICE = ""                  # module icon — Material `volume_up`, to upload
+TEMP_VOICE_INVITE = ""           # invite a member — Material `person_add`, to upload
+TEMP_VOICE_KICK = ""             # remove from the channel — Material `person_remove`, to upload
+TEMP_VOICE_TRANSFER = ""         # hand the channel over — Material `crown`, to upload
 TEMP_VOICE_RENAME = EDIT         # rename the channel
-TEMP_VOICE_LOCK = LOCK           # lock the channel
-TEMP_VOICE_UNLOCK = "<:key:1540890098743386163>"           # open it again (a key)
+TEMP_VOICE_LOCK = LOCK           # locked / lock the channel
+TEMP_VOICE_UNLOCK = CHANNEL_UNLOCK  # open to everyone / unlock
 TEMP_VOICE_SETTINGS = SETTINGS   # camera / activities / soundboard
-TEMP_VOICE_INVITE = "<:invitemember_icon:1540896701131268106>"  # invite a member (person +)
 TEMP_VOICE_ACCESS = MANAGE_USER  # who is invited / blocked
 TEMP_VOICE_WAITING = PENDING     # waiting room (hourglass)
 TEMP_VOICE_DELETE = DELETE       # delete the channel
 TEMP_VOICE_CLAIM = CLAIM         # take over a channel whose owner left
 TEMP_VOICE_MEMBERS = GROUPS      # who is in the channel
-TEMP_VOICE_ACCEPT = "<:accept:1540890194704867348>"        # waiting room: let in (green check)
-TEMP_VOICE_DENY = "<:deny:1540890131995562044>"            # waiting room: turn away (red cross)
-TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"           # visible in the channel list (eye)
-TEMP_VOICE_HIDE = TEMP_VOICE_SHOW                          # hidden: same eye, the label says which way
-TEMP_VOICE_LIMIT = "<:members_icon:1540896707854733412>"   # user limit (people)
-TEMP_VOICE_KICK = "<:kick:1540890100806721576>"            # remove from the channel (person -)
+TEMP_VOICE_LIMIT = GROUPS        # how many people fit
+TEMP_VOICE_ACCEPT = DONE         # waiting room: let in (white, on a green button)
+TEMP_VOICE_DENY = UNDONE         # waiting room: turn away (white, on a red button)
+TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"           # visible in the channel list
+TEMP_VOICE_HIDE = VISIBILITY_OFF                           # hidden from the channel list
 TEMP_VOICE_BLOCK = "<:person_off:1519796161530171603>"     # block a member
-TEMP_VOICE_TRANSFER = "<:owner:1540890115910402088>"       # hand the channel over (the owner's crown)
 
 # =============================================================================
 # SOCIAL PLATFORMS (Social Notifications module)

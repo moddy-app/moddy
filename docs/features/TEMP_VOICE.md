@@ -10,15 +10,18 @@ when the bot was down while it emptied.
 
 ## What a member sees
 
-The panel is one container: owner avatar and status on top, a **Details** fold
+The panel is one container: name, owner and status beside the owner's avatar
+(the lock and eye icons follow the state), a **Details** fold
 (`Collapsible`: camera / activities / soundboard on or off, invited and blocked
-counts, age), then **no button at all**: every control sits in one of two "…"
+counts, age; no separator next to it, Discord draws its own), then every control
+sits in one of two "…"
 menus (`OverflowMenu`, Discord allows 8 actions per menu), each one the
 accessory of a labelled line. **Channel**: Rename, Limit, Lock / Unlock, Hide /
-Show, Settings, Waiting room, Take over (only when the owner is away), then
-Delete (danger). **People**: Invite, Remove, Block, Access list, Transfer.
+Show, Settings, Waiting room, then Delete (danger). **People**: Invite, Remove, Block, Access list, Transfer.
 Actions keep the ids `moddy:tempvoice:panel:<action>` and the panel's persistent
-shell declares them, so they survive a restart. Accent: Moddy blue.
+shell declares them, so they survive a restart. **Take over** is the one exception: a
+blue button with its own line, shown only when the owner is away, because whoever
+needs it is not the owner. No accent colour.
 
 | Control | What it does |
 |---|---|
@@ -37,7 +40,15 @@ shell declares them, so they survive a restart. Accent: Moddy blue.
 | Take over | Shown only when the owner is not in the channel and the server allows it |
 
 The owner, a member with **Manage Server**, and holders of a configured
-**manager role** may use the panel. Anybody else gets a refusal card.
+**moderator role** may use the panel. Anybody else gets a refusal card.
+
+**Moderator roles** (`manager_role_ids`, main `/config` screen) also see and join
+every temporary channel, locked or hidden: each channel carries a role overwrite
+allowing *View* + *Connect*. An owner cannot block a moderator
+(`target_is_moderator`). When the roles change, live channels follow in the
+background (`set_moderators` → `sync_moderators`). `@everyone` is always ignored.
+A full channel stays full: a moderator without *Move Members* does not go past
+the member limit.
 
 ## Waiting room
 
@@ -53,7 +64,7 @@ straight through, blocked members are disconnected. The room is renamed with the
 main channel and deleted with it.
 
 **Who does not need a request:** the owner, anyone with **Manage Server**
-(administrators and the server owner included), holders of a manager role and
+(administrators and the server owner included), holders of a moderator role and
 invited members go straight in — test the card with a plain member account.
 Every branch of the join is logged at INFO (`Waiting room …`), a failed post at
 WARNING.
@@ -79,12 +90,12 @@ default, unknown keys such as `state` / `app` survive).
 | `max_per_user` | `1 2 3 5`. Joining a creator again with the maximum reached takes the member to their newest channel |
 | `owner_left` | `claim` (anyone inside may take over) / `transfer` (automatic) / `keep` |
 | `waiting_room` | `off` / `optional` / `auto` |
-| `manager_role_ids` | up to 5 roles managing every channel |
+| `manager_role_ids` | up to 5 moderator roles: use every panel, join locked / hidden channels |
 | `logs_channel_id`, `log_lifecycle`, `log_settings`, `log_members` | activity log |
 
 `/config` has two screens (Discord caps a message at 40 components): **main**
-(creators, category, name + limits, panel actions) and **advanced** (lifetime,
-per-member limit, owner-left behaviour, waiting room, managers, log). Moving
+(creators, category, name + limits, panel actions, moderator roles) and
+**advanced** (lifetime, per-member limit, owner-left behaviour, waiting room, log). Moving
 between them is disabled while there are unsaved changes, so the working copy
 never has to travel in a custom_id.
 
@@ -196,9 +207,8 @@ channel on its own, so the exception only applies to this test account.
 
 ## Known limitations
 
-- **Icons.** Every control uses a Moddy icon (main set or server-log set, see
-  [EMOJIS.md](../guides/EMOJIS.md)); lock / unlock and hide / show flip the
-  label, not always the icon.
+- **Icons.** Four are waiting for their upload (module, invite, remove,
+  transfer) and render as no icon, see [EMOJIS.md](../guides/EMOJIS.md).
 - **No `@action` declarations.** The panel calls the service directly, which is
   the one path for permissions here (`resolve`), but it does not yet go through
   the `actions/` runner (no `action_runs` audit, not usable by Shades). Declaring

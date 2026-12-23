@@ -5,10 +5,11 @@ Two screens, because Discord caps a message at 40 components and the module has
 about twenty settings:
 
 - **Main** — what a member sees: the creator channels, where the new channels go,
-  how they are named, the limits and the panel actions an owner may use.
+  how they are named, the limits, the panel actions an owner may use and the
+  moderator roles.
 - **Advanced** — how they live: when an empty channel goes away, how many a
-  member may own, what happens when the owner leaves, the waiting room, the
-  roles that manage every channel, the activity log.
+  member may own, what happens when the owner leaves, the waiting room,
+  the activity log.
 
 Both edit one *working copy*; Save writes it, Cancel throws it away. Moving
 between the two screens is disabled while there are unsaved changes, so the
@@ -63,6 +64,10 @@ def _default_config(bot, guild_id) -> Dict[str, Any]:
 
 def _has_config(config: Optional[Dict[str, Any]]) -> bool:
     return bool(config and config.get("creator_channel_ids"))
+
+
+def _title(text: str) -> str:
+    return f"### {TEMP_VOICE} {text}" if TEMP_VOICE else f"### {text}"
 
 
 def _pe(value: str) -> Optional[discord.PartialEmoji]:
@@ -221,11 +226,11 @@ class _TempVoiceConfigBase(BaseView):
         button.callback = callback
         return button
 
-    def _nav_row(self, *, first: Optional[ui.Button] = None) -> None:
-        """Back (or ``first``), Save / Cancel while there are changes, Manage."""
+    def _nav_row(self, *, first: ui.Button, extra: Optional[ui.Button] = None) -> None:
+        """``first`` (Back), Save / Cancel while there are changes, ``extra``, and
+        the "…" menu, always last."""
         row = ui.ActionRow()
-        if first is not None:
-            row.add_item(first)
+        row.add_item(first)
         # Registration shell (self.bot is None): render every conditional button
         # so discord.py learns each custom_id — docs/guides/PERSISTENT_VIEWS.md.
         is_shell = self.bot is None
@@ -240,6 +245,8 @@ class _TempVoiceConfigBase(BaseView):
                 style=discord.ButtonStyle.danger, custom_id=f"{CID}:{self._ID}:cancel")
             cancel.callback = self.on_cancel
             row.add_item(cancel)
+        if extra is not None:
+            row.add_item(extra)
         if not self.has_changes and self.has_existing_config:
             row.add_item(module_manage_button(
                 MODULE_ID, self.locale, state=config_state(self.current_config)))
@@ -301,7 +308,7 @@ class _TempVoiceConfigBase(BaseView):
 # =========================================================================== #
 
 class TempVoiceConfigView(_TempVoiceConfigBase):
-    """Creator channels, destination, naming, limits, panel actions."""
+    """Creator channels, destination, naming, limits, panel actions, moderators."""
 
     _ID = "config"
 
@@ -310,7 +317,7 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
         loc = self.locale
         config = self.working_config
         container = self._container()
-        container.add_item(ui.TextDisplay(f"### {TEMP_VOICE} {t(f'{_P}.title', locale=loc)}"))
+        container.add_item(ui.TextDisplay(_title(t(f"{_P}.title", locale=loc))))
         container.add_item(ui.TextDisplay(t(f"{_P}.description", locale=loc)))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -375,10 +382,20 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
         actions.callback = self.on_actions
         container.add_item(ui.ActionRow(actions))
 
+        # --- Moderator roles ------------------------------------------------ #
+        self._section(container, "moderators", max=MAX_MANAGER_ROLES)
+        moderators = ui.RoleSelect(
+            placeholder=t(f"{_P}.moderators.placeholder", locale=loc),
+            min_values=0, max_values=MAX_MANAGER_ROLES, custom_id=f"{CID}:config:moderators")
+        if config["manager_role_ids"]:
+            moderators.default_values = [discord.Object(id=i) for i in config["manager_role_ids"]]
+        moderators.callback = self.on_moderators
+        container.add_item(ui.ActionRow(moderators))
+
         self.add_item(container)
 
         advanced = ui.Button(
-            label=t(f"{_P}.buttons.advanced", locale=loc), style=discord.ButtonStyle.secondary,
+            label=t(f"{_P}.buttons.advanced", locale=loc), style=discord.ButtonStyle.primary,
             emoji=_pe(SETTINGS), custom_id=f"{CID}:config:advanced",
             disabled=self.has_changes)
         advanced.callback = self.on_advanced
@@ -386,10 +403,8 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
             label=t("modules.config.buttons.back", locale=loc), style=discord.ButtonStyle.secondary,
             emoji=_pe(BACK), custom_id=f"{CID}:config:back", disabled=self.has_changes)
         back.callback = self.on_back
-        self._nav_row(first=back)
-        # The advanced button sits in the same row when there is room (it is
-        # disabled, not hidden, while there are unsaved changes).
-        self.children[-1].add_item(advanced)
+        # Disabled, not hidden, while there are unsaved changes.
+        self._nav_row(first=back, extra=advanced)
 
     # -- callbacks ------------------------------------------------------------- #
 
@@ -416,6 +431,14 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
             return
         chosen = set((interaction.data or {}).get("values") or [])
         await self._update(interaction, actions=[a for a in ACTIONS if a in chosen])
+
+    async def on_moderators(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        # @everyone (its id is the server's) would open every private channel.
+        values = [i for i in _ids((interaction.data or {}).get("values") or [])
+                  if i != interaction.guild_id][:MAX_MANAGER_ROLES]
+        await self._update(interaction, manager_role_ids=values)
 
     async def on_edit_template(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
@@ -475,7 +498,7 @@ class TempVoiceConfigView(_TempVoiceConfigBase):
 # =========================================================================== #
 
 class TempVoiceAdvancedConfigView(_TempVoiceConfigBase):
-    """Lifetime, ownership, waiting room, managers, log."""
+    """Lifetime, ownership, waiting room, log."""
 
     _ID = "advanced"
 
@@ -502,7 +525,7 @@ class TempVoiceAdvancedConfigView(_TempVoiceConfigBase):
         loc = self.locale
         config = self.working_config
         container = self._container()
-        container.add_item(ui.TextDisplay(f"### {TEMP_VOICE} {t(f'{_P}.advanced.title', locale=loc)}"))
+        container.add_item(ui.TextDisplay(_title(t(f"{_P}.advanced.title", locale=loc))))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         self._single_select(
@@ -517,15 +540,6 @@ class TempVoiceAdvancedConfigView(_TempVoiceConfigBase):
         self._single_select(
             container, "waiting", WAITING_ROOM_CHOICES, config["waiting_room"],
             lambda c: t(f"{_P}.advanced.waiting.options.{c}", locale=loc), self.on_waiting)
-
-        self._section(container, "advanced.roles", max=MAX_MANAGER_ROLES)
-        roles = ui.RoleSelect(
-            placeholder=t(f"{_P}.advanced.roles.placeholder", locale=loc),
-            min_values=0, max_values=MAX_MANAGER_ROLES, custom_id=f"{CID}:advanced:roles")
-        if config["manager_role_ids"]:
-            roles.default_values = [discord.Object(id=i) for i in config["manager_role_ids"]]
-        roles.callback = self.on_roles
-        container.add_item(ui.ActionRow(roles))
 
         self._section(container, "advanced.logs")
         logs = ui.ChannelSelect(
@@ -593,12 +607,6 @@ class TempVoiceAdvancedConfigView(_TempVoiceConfigBase):
         value = self._chosen(interaction)
         if value in WAITING_ROOM_CHOICES:
             await self._update(interaction, waiting_room=value)
-
-    async def on_roles(self, interaction: discord.Interaction):
-        if not await check_guild_perms(interaction):
-            return
-        values = _ids((interaction.data or {}).get("values") or [])[:MAX_MANAGER_ROLES]
-        await self._update(interaction, manager_role_ids=values)
 
     async def on_logs(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

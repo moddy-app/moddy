@@ -407,6 +407,7 @@ class FakeGuild:
         self.id = GUILD_ID
         self.channels = {}
         self.members = {}
+        self.roles = {}
         self.default_role = FakeRole(EVERYONE_ID)
         self.bitrate_limit = 96000
         self.name = "Test Guild"
@@ -422,6 +423,12 @@ class FakeGuild:
 
     def get_member(self, user_id):
         return self.members.get(user_id)
+
+    def add_role(self, role_id):
+        return self.roles.setdefault(role_id, FakeRole(role_id))
+
+    def get_role(self, role_id):
+        return self.default_role if role_id == EVERYONE_ID else self.roles.get(role_id)
 
     def get_channel(self, channel_id):
         return self.channels.get(channel_id)
@@ -1048,6 +1055,93 @@ class TestPanelAuth:
         assert caught.value.key == "action_disabled"
 
 
+class TestModerators:
+    ROLE_ID, OTHER_ROLE_ID = 42, 43
+
+    def _moderated(self, world, *role_ids):
+        for role_id in role_ids:
+            world.guild.add_role(role_id)
+        world.bot.settings = normalize_config({"creator_channel_ids": [world.creator.id],
+                                               "manager_role_ids": list(role_ids)})
+        world.service.set_moderators(GUILD_ID, role_ids)
+
+    @staticmethod
+    def _access(channel, role):
+        overwrite = channel.overwrites_for(role)
+        return overwrite.view_channel, overwrite.connect
+
+    async def test_they_get_into_a_locked_hidden_channel(self, world):
+        self._moderated(world, self.ROLE_ID)
+        record = await join_creator(world, world.guild.add_member(OWNER_ID))
+        await world.service.set_locked(world.guild, record, True, actor_id=OWNER_ID)
+        await world.service.set_hidden(world.guild, record, True, actor_id=OWNER_ID)
+        channel = world.guild.get_channel(record["channel_id"])
+        assert self._access(channel, world.guild.default_role) == (False, False)
+        assert self._access(channel, world.guild.get_role(self.ROLE_ID)) == (True, True)
+
+    async def test_a_deleted_role_does_not_stop_the_creation(self, world):
+        self._moderated(world, self.ROLE_ID)
+        world.guild.roles.clear()
+        assert await join_creator(world, world.guild.add_member(OWNER_ID))
+
+    async def test_live_channels_follow_a_change_of_roles(self, world):
+        self._moderated(world, self.ROLE_ID)
+        record = await join_creator(world, world.guild.add_member(OWNER_ID))
+        channel = world.guild.get_channel(record["channel_id"])
+        self._moderated(world, self.OTHER_ROLE_ID)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert self._access(channel, world.guild.get_role(self.ROLE_ID)) == (None, None)
+        assert self._access(channel, world.guild.get_role(self.OTHER_ROLE_ID)) == (True, True)
+
+    async def test_an_owner_cannot_block_one(self, world):
+        self._moderated(world, self.ROLE_ID)
+        record = await join_creator(world, world.guild.add_member(OWNER_ID))
+        world.guild.add_member(OTHER_ID, roles=[self.ROLE_ID])
+        with pytest.raises(TempVoiceError) as caught:
+            await world.service.block(world.guild, record, OTHER_ID, actor_id=OWNER_ID)
+        assert caught.value.key == "target_is_moderator"
+
+    def test_everyone_is_never_a_moderator_role(self):
+        assert rules.moderator_overwrites([EVERYONE_ID], everyone_id=EVERYONE_ID) == []
+
+    async def test_a_loaded_module_hands_its_roles_to_the_service(self):
+        seen = {}
+        service = SimpleNamespace(set_creators=lambda g, ids: None,
+                                  set_moderators=lambda g, ids: seen.update({g: list(ids)}))
+        module = TempVoiceModule(SimpleNamespace(temp_voice=service), GUILD_ID)
+        assert await module.load_config({"creator_channel_ids": [1], "manager_role_ids": ["42"]})
+        assert seen == {GUILD_ID: [42]}
+
+
+class TestConfigScreens:
+    BOT = SimpleNamespace(module_manager=None)
+    CONFIG = {"creator_channel_ids": [1], "manager_role_ids": [42]}
+
+    def _main(self, changes=False):
+        from modules.configs.temp_voice_config import TempVoiceConfigView
+        view = TempVoiceConfigView(self.BOT, GUILD_ID, OWNER_ID, "fr", current_config=self.CONFIG)
+        view.has_changes = changes
+        view._build_view()
+        return view
+
+    def test_the_moderator_roles_are_on_the_main_screen(self):
+        from modules.configs.temp_voice_config import TempVoiceAdvancedConfigView
+        assert "moddy:tempvoice:config:moderators" in _ids(self._main())
+        assert not any(isinstance(c, discord.ui.RoleSelect)
+                       for c in TempVoiceAdvancedConfigView().walk_children())
+
+    @pytest.mark.parametrize("changes", (False, True))
+    def test_advanced_is_blue_and_the_menu_comes_last(self, changes):
+        view = self._main(changes)
+        row = list(view.children[-1].children)
+        advanced = next(c for c in row if getattr(c, "custom_id", "") == "moddy:tempvoice:config:advanced")
+        assert advanced.style is discord.ButtonStyle.primary and advanced.disabled is changes
+        if not changes:
+            assert row[-2] is advanced and row[-1] is not advanced
+        assert _count(view) <= 40
+
+
 def _state(**kw):
     base = dict(channel_id=1, name="Room", owner_id=OWNER_ID, owner_present=True, members=2,
                 features={"camera": True, "activities": True, "soundboard": True})
@@ -1174,6 +1268,26 @@ class TestViews:
         assert any(isinstance(c, Collapsible) for c in panel.walk_children())
         assert panel.to_components()
 
+    def test_take_over_is_a_visible_button_when_the_owner_is_away(self):
+        config = normalize_config({"creator_channel_ids": [1], "owner_left": "claim"})
+        panel = views.build_panel(_state(owner_present=False), config, "en-US")
+        buttons = [c for c in panel.walk_children() if isinstance(c, discord.ui.Button)]
+        assert [b.custom_id for b in buttons] == ["moddy:tempvoice:panel:claim"]
+        assert buttons[0].style is discord.ButtonStyle.primary
+
+    def test_no_separator_next_to_the_collapsible(self):
+        """Discord already draws a line there: ours would double it."""
+        panel = views.build_panel(_state(), normalize_config({"creator_channel_ids": [1]}), "en-US")
+        assert not any(isinstance(c, discord.ui.Separator) for c in panel.walk_children())
+
+    @pytest.mark.parametrize("state,shown,absent", (
+        ({}, (E.TEMP_VOICE_UNLOCK, E.TEMP_VOICE_SHOW), (E.TEMP_VOICE_LOCK, E.TEMP_VOICE_HIDE)),
+        ({"locked": True, "hidden": True},
+         (E.TEMP_VOICE_LOCK, E.TEMP_VOICE_HIDE), (E.TEMP_VOICE_UNLOCK, E.TEMP_VOICE_SHOW))))
+    def test_status_icons_show_the_state(self, state, shown, absent):
+        text = "\n".join(views._panel_text(_state(**state), {}, "en-US"))
+        assert all(icon in text for icon in shown) and not any(icon in text for icon in absent)
+
     def test_the_panel_container_has_no_accent_colour(self):
         panel = views.build_panel(_state(locked=True), normalize_config({"creator_channel_ids": [1]}),
                                   "en-US")
@@ -1187,12 +1301,22 @@ class TestViews:
         assert any(isinstance(c, discord.ui.Thumbnail) for c in with_avatar.walk_children())
         assert not any(isinstance(c, discord.ui.Thumbnail) for c in without.walk_children())
 
-    def test_every_temp_voice_icon_is_one_of_moddys_own(self):
+    def test_every_temp_voice_icon_is_white_or_waiting_for_its_upload(self):
+        """Never a grey icon of the server-log set (review of the module)."""
+        #: Artwork still to upload; drop a name from here once its id is filled in.
+        to_upload = {"TEMP_VOICE", "TEMP_VOICE_INVITE", "TEMP_VOICE_KICK", "TEMP_VOICE_TRANSFER"}
         names = [n for n in dir(E) if n.startswith("TEMP_VOICE")]
-        assert names
+        assert to_upload <= set(names)
         for name in names:
             value = getattr(E, name)
-            assert re.fullmatch(r"<a?:[A-Za-z0-9_]{2,32}:\d{15,21}>", value), f"{name} has no icon"
+            assert value not in E.LOG_EMOJIS.values(), f"{name} is a server-log icon"
+            if name not in to_upload:
+                assert re.fullmatch(r"<a?:[A-Za-z0-9_]{2,32}:\d{15,21}>", value), f"{name} has no icon"
+
+    def test_titles_have_no_gap_while_their_icon_is_missing(self, monkeypatch):
+        from modules.configs import temp_voice_config as config_ui
+        monkeypatch.setattr(config_ui, "TEMP_VOICE", "")
+        assert config_ui._title("Voice") == "### Voice"
 
     @pytest.mark.parametrize("action", sorted(views._LOG_STYLE))
     @pytest.mark.parametrize("locale", ("en-US", "fr"))
@@ -1225,7 +1349,8 @@ class TestModule:
         assert "manage_channels" in needs[10]
 
     async def test_a_configured_module_is_enabled_and_registers_its_creators(self):
-        service = SimpleNamespace(set_creators=lambda g, ids: seen.update({g: list(ids)}))
+        service = SimpleNamespace(set_creators=lambda g, ids: seen.update({g: list(ids)}),
+                                  set_moderators=lambda g, ids: None)
         seen = {}
         module = TempVoiceModule(SimpleNamespace(temp_voice=service), GUILD_ID)
         assert await module.load_config({"creator_channel_ids": [1, 2]})
@@ -1292,9 +1417,9 @@ def _expected_keys():
     keys.update(f"{base}.config.advanced.delay.options.{d}" for d in EMPTY_DELAYS)
     keys.update(f"{base}.config.advanced.owner_left.options.{o}" for o in ("claim", "transfer", "keep"))
     keys.update(f"{base}.config.advanced.waiting.options.{o}" for o in ("off", "optional", "auto"))
-    for section in ("creators", "category", "naming", "actions"):
+    for section in ("creators", "category", "naming", "actions", "moderators"):
         keys.update(f"{base}.config.{section}.section_{p}" for p in ("title", "description"))
-    for section in ("delay", "per_user", "owner_left", "waiting", "roles", "logs"):
+    for section in ("delay", "per_user", "owner_left", "waiting", "logs"):
         keys.update(f"{base}.config.advanced.{section}.section_{p}" for p in ("title", "description"))
         if section != "per_user":
             pass

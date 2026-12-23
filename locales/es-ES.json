@@ -4400,7 +4400,7 @@
         "discord_error": "Discord rechazó la solicitud. Inténtalo de nuevo en un momento.",
         "not_temp_channel": "Este no es (o ya no es) un canal de voz temporal.",
         "module_off": "Los canales de voz temporales están desactivados en este servidor.",
-        "not_owner": "Solo el propietario de este canal puede hacer eso.",
+        "not_owner": "Solo el propietario y los moderadores de este canal pueden hacer eso.",
         "action_disabled": "Este servidor desactivó esa acción.",
         "name_empty": "El nombre no puede estar vacío.",
         "rename_limited": "Discord permite dos cambios de nombre cada 10 minutos por canal. Inténtalo de nuevo en unos `{minutes}` min.",
@@ -4408,6 +4408,7 @@
         "not_a_member": "Esa persona no está en este servidor.",
         "target_is_bot": "Es un bot.",
         "target_is_owner": "Es el propietario del canal.",
+        "target_is_moderator": "Es un moderador de los canales de voz: no se le puede bloquear.",
         "not_in_channel": "Esa persona no está en el canal.",
         "target_blocked": "Esa persona está bloqueada en este canal. Desbloquéala primero.",
         "claim_disabled": "Este servidor no permite tomar el control de un canal.",
@@ -4437,7 +4438,7 @@
         "waiting_off": "cerrada",
         "access_counts": "Invitados `{allowed}` · Bloqueados `{blocked}`",
         "owner_away_claim": "El propietario no está en el canal. Cualquiera dentro puede tomar su control.",
-        "hint": "Solo el propietario puede usar estos controles.",
+        "hint": "Reservado al propietario y a los moderadores.",
         "details": "Detalles",
         "created": "Creado {when}",
         "on": "activado",
@@ -4544,8 +4545,7 @@
         "lock": "Solo los invitados pueden unirse",
         "unlock": "Dejar que todos se unan",
         "hide": "Ocultarlo de la lista de canales",
-        "show": "Mostrarlo de nuevo en la lista",
-        "claim": "Convertirte en propietario del canal"
+        "show": "Mostrarlo de nuevo en la lista"
       },
       "request": {
         "title": "Solicitud de acceso",
@@ -4637,6 +4637,11 @@
             "delete": "Eliminar el canal"
           }
         },
+        "moderators": {
+          "section_title": "Roles moderadores",
+          "section_description": "Pueden usar el panel de todos los canales temporales y unirse a los bloqueados u ocultos (hasta {max}).",
+          "placeholder": "Elige roles (opcional)…"
+        },
         "buttons": {
           "advanced": "Avanzado"
         },
@@ -4696,11 +4701,6 @@
               "optional": "El propietario puede abrir una",
               "auto": "Cada canal tiene una"
             }
-          },
-          "roles": {
-            "section_title": "Roles gestores",
-            "section_description": "Estos roles pueden usar el panel de todos los canales temporales, como su propietario (hasta {max}). Los miembros con Gestionar servidor ya pueden.",
-            "placeholder": "Elige roles (opcional)…"
           },
           "logs": {
             "section_title": "Registro de actividad",

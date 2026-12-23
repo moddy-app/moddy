@@ -4399,7 +4399,7 @@
         "discord_error": "Discord a refusé la requête. Réessaie dans un instant.",
         "not_temp_channel": "Ce n'est pas (ou plus) un salon vocal temporaire.",
         "module_off": "Les vocaux temporaires sont désactivés sur ce serveur.",
-        "not_owner": "Seul le propriétaire de ce salon peut faire ça.",
+        "not_owner": "Seuls le propriétaire et les modérateurs de ce salon peuvent faire ça.",
         "action_disabled": "Ce serveur a désactivé cette action.",
         "name_empty": "Le nom ne peut pas être vide.",
         "rename_limited": "Discord autorise deux renommages toutes les 10 minutes par salon. Réessaie dans environ `{minutes}` min.",
@@ -4407,6 +4407,7 @@
         "not_a_member": "Cette personne n'est pas sur ce serveur.",
         "target_is_bot": "C'est un bot.",
         "target_is_owner": "C'est le propriétaire du salon.",
+        "target_is_moderator": "C'est un modérateur des salons vocaux : il ne peut pas être bloqué.",
         "not_in_channel": "Cette personne n'est pas dans le salon.",
         "target_blocked": "Cette personne est bloquée dans ce salon. Débloque-la d'abord.",
         "claim_disabled": "Ce serveur ne permet pas de reprendre un salon.",
@@ -4436,7 +4437,7 @@
         "waiting_off": "fermée",
         "access_counts": "Invités `{allowed}` · Bloqués `{blocked}`",
         "owner_away_claim": "Le propriétaire n'est plus dans le salon. N'importe qui à l'intérieur peut le reprendre.",
-        "hint": "Seul le propriétaire peut utiliser ces boutons.",
+        "hint": "Réservé au propriétaire et aux modérateurs.",
         "details": "Détails",
         "created": "Créé {when}",
         "on": "activé",
@@ -4542,9 +4543,8 @@
         "invite": "Inviter des membres, même verrouillé",
         "lock": "Seuls les invités peuvent rejoindre",
         "unlock": "Laisser tout le monde rejoindre",
-        "hide": "La masquer de la liste des salons",
-        "show": "L'afficher à nouveau dans la liste",
-        "claim": "Devenir propriétaire de ce salon"
+        "hide": "Le masquer de la liste des salons",
+        "show": "L'afficher à nouveau dans la liste"
       },
       "request": {
         "title": "Demande d'accès",
@@ -4636,6 +4636,11 @@
             "delete": "Supprimer le salon"
           }
         },
+        "moderators": {
+          "section_title": "Rôles modérateurs",
+          "section_description": "Ils peuvent utiliser le panneau de tous les salons temporaires et rejoindre les salons verrouillés ou masqués (jusqu'à {max}).",
+          "placeholder": "Choisis des rôles (facultatif)…"
+        },
         "buttons": {
           "advanced": "Avancé"
         },
@@ -4695,11 +4700,6 @@
               "optional": "Le propriétaire peut en ouvrir une",
               "auto": "Chaque salon en a une"
             }
-          },
-          "roles": {
-            "section_title": "Rôles gestionnaires",
-            "section_description": "Ces rôles peuvent utiliser le panneau de tous les salons temporaires, comme leur propriétaire (jusqu'à {max}). Les membres avec Gérer le serveur le peuvent déjà.",
-            "placeholder": "Choisis des rôles (facultatif)…"
           },
           "logs": {
             "section_title": "Journal d'activité",

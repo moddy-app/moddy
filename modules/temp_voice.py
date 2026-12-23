@@ -80,7 +80,8 @@ class TempVoiceConfig(BaseModel):
                                          + " (never / owner may open one / every channel gets one).")
     manager_role_ids: List[Snowflake] = Field(
         default_factory=list, max_length=MAX_MANAGER_ROLES,
-        description="Roles that may manage every temporary channel, like their owner.")
+        description="Moderator roles: they may use the panel of every temporary channel, like its owner, "
+                    "and join the locked or hidden ones.")
     logs_channel_id: Optional[Snowflake] = Field(
         default=None, description="Text channel the activity log is posted in; empty = no log channel.")
     log_lifecycle: bool = Field(default=True, description="Log creations and deletions.")
@@ -147,6 +148,7 @@ class TempVoiceModule(ModuleBase):
             service = getattr(self.bot, "temp_voice", None)
             if service is not None:
                 service.set_creators(self.guild_id, self.settings["creator_channel_ids"])
+                service.set_moderators(self.guild_id, self.settings["manager_role_ids"])
             return True
         except Exception as e:
             logger.error(f"Error loading temp_voice config: {e}", exc_info=True)

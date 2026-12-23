@@ -20,7 +20,7 @@ Keys
 ``max_per_user``         channels one member may own at once
 ``owner_left``           ``claim`` | ``transfer`` | ``keep``
 ``waiting_room``         ``off`` | ``optional`` | ``auto``
-``manager_role_ids``     roles that may use any channel's panel
+``manager_role_ids``     moderator roles: use any channel's panel, join private channels
 ``logs_channel_id``      where the activity log is posted
 ``log_lifecycle`` / ``log_settings`` / ``log_members``  which events are logged
 """

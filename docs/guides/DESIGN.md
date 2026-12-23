@@ -273,6 +273,7 @@ Separators should be used sparingly to avoid visual clutter.
 - To separate action buttons from content
 
 **❌ When NOT to use separators:**
+- Right above or below a `Collapsible` (Discord already draws a line there)
 - Between every field
 - Between title and description
 - Just for visual decoration

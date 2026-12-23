@@ -167,26 +167,30 @@ Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 
 ## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
 
-Only Moddy's own icons, from the main set and from the server-log icon set
-(`LOG_EMOJIS`):
+White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
 
 | Constant | Icon |
 |---|---|
-| `TEMP_VOICE` | `voice_icon` (log set) |
 | `_RENAME` / `_SETTINGS` / `_DELETE` | `EDIT` / `SETTINGS` / `DELETE` |
-| `_LOCK` / `_UNLOCK` | `LOCK` / `key` (log set) |
-| `_SHOW` / `_HIDE` | `eye_m` for both (the label says which way) |
-| `_LIMIT` | `members_icon` (log set) |
-| `_INVITE` | `invitemember_icon` (log set) |
-| `_KICK` | `kick` (log set) |
+| `_LOCK` / `_UNLOCK` | `LOCK` / `CHANNEL_UNLOCK` |
+| `_SHOW` / `_HIDE` | `eye_m` / `VISIBILITY_OFF` |
+| `_MEMBERS` / `_LIMIT` | `GROUPS` |
 | `_BLOCK` | `person_off` |
-| `_ACCESS` / `_MEMBERS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `GROUPS` / `CLAIM` / `PENDING` |
-| `_TRANSFER` | `owner` (log set, the crown) |
-| `_ACCEPT` / `_DENY` | `accept` / `deny` (log set) |
+| `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
+| `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
 
-`tests/test_temp_voice.py` fails if one of these constants is not a real emoji.
-A dedicated unlock / hide / user-limit artwork (white + `_dark` twin) would be a
-nice-to-have, not a requirement.
+**To upload** (Material Symbols, Rounded, filled; white + `_dark`). Empty until
+then, which renders as "no icon":
+
+| Constant | Material icon |
+|---|---|
+| `TEMP_VOICE` (module) | `volume_up` |
+| `_INVITE` | `person_add` |
+| `_KICK` | `person_remove` |
+| `_TRANSFER` | `crown` |
+
+Once uploaded: fill the ids in, add the twins to `DARK_VARIANTS`, and drop the
+names from `to_upload` in `tests/test_temp_voice.py`.
 
 ## Economy and Levels icons
 

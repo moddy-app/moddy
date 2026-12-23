@@ -224,43 +224,42 @@ _PANEL_BUTTONS = {
     "transfer": ("transfer", E.TEMP_VOICE_TRANSFER, discord.ButtonStyle.secondary),
     "waiting_room": ("waiting", E.TEMP_VOICE_WAITING, discord.ButtonStyle.secondary),
     "delete": ("delete", E.TEMP_VOICE_DELETE, discord.ButtonStyle.danger),
-    "claim": (BTN_CLAIM, E.TEMP_VOICE_CLAIM, discord.ButtonStyle.primary),
 }
 
 
-#: Every control lives in a "…" menu (8 actions at most each, so two menus), each
+#: Every control but "Take over" lives in a "…" menu (8 actions at most each, so two menus), each
 #: one behind a labelled line of the panel. Sub-groups are separated in the menu;
 #: the destructive action comes last, in the danger style.
 _MENUS = (
     ("panel.group_channel", "panel.menu_channel_hint",
-     (("rename", "limit", "lock", "hide", "settings", "waiting_room", "claim"), ("delete",))),
+     (("rename", "limit", "lock", "hide", "settings", "waiting_room"), ("delete",))),
     ("panel.group_people", "panel.menu_people_hint",
      (("invite", "kick", "block", "access", "transfer"),)),
 )
 
 
 def _panel_text(state: PanelState, settings: Dict[str, Any], locale: str) -> List[str]:
-    """``[title, owner line, status block]``."""
-    lines = [_title(E.TEMP_VOICE, state.name or _tx("panel.default_title", locale)),
-             f"**{_tx('panel.owner', locale)}** {_mention(state.owner_id)}"]
-    body = []
+    """``[title, owner line, status block]``. Each status icon shows the state it
+    is next to (closed / open lock, eye / struck eye), not a fixed picture."""
+    title = _title(E.TEMP_VOICE, state.name or _tx("panel.default_title", locale))
+    owner = f"**{_tx('panel.owner', locale)}** {_mention(state.owner_id)}"
     limit = (f"`{state.members}` / `{state.limit}`" if state.limit
              else f"`{state.members}` · {_tx('panel.unlimited', locale)}")
-    body.append(_line(E.TEMP_VOICE_MEMBERS, f"**{_tx('panel.members', locale)}** {limit}"))
-    body.append(_line(
-        E.TEMP_VOICE_LOCK,
-        f"**{_tx('panel.access', locale)}** "
-        f"{_tx('panel.locked' if state.locked else 'panel.open', locale)}"))
-    body.append(_line(
-        E.TEMP_VOICE_SHOW,
-        f"**{_tx('panel.visibility', locale)}** "
-        f"{_tx('panel.hidden' if state.hidden else 'panel.visible', locale)}"))
+    body = [
+        _line(E.TEMP_VOICE_MEMBERS, f"**{_tx('panel.members', locale)}** {limit}"),
+        _line(E.TEMP_VOICE_LOCK if state.locked else E.TEMP_VOICE_UNLOCK,
+              f"**{_tx('panel.access', locale)}** "
+              f"{_tx('panel.locked' if state.locked else 'panel.open', locale)}"),
+        _line(E.TEMP_VOICE_HIDE if state.hidden else E.TEMP_VOICE_SHOW,
+              f"**{_tx('panel.visibility', locale)}** "
+              f"{_tx('panel.hidden' if state.hidden else 'panel.visible', locale)}"),
+    ]
     if settings.get("waiting_room", "off") != "off":
         body.append(_line(
             E.TEMP_VOICE_WAITING,
             f"**{_tx('panel.waiting_room', locale)}** "
             f"{_tx('panel.waiting_on' if state.waiting_channel_id else 'panel.waiting_off', locale)}"))
-    return lines + ["\n".join(body)]
+    return [title, owner, "\n".join(body)]
 
 
 def _details_text(state: PanelState, locale: str) -> str:
@@ -367,23 +366,25 @@ class TempVoicePanelView(BaseView):
         self.clear_items()
         state = self.state or PanelState()
         container = ui.Container()   # no accent bar: the panel stays neutral
-        title, owner, body = _panel_text(state, self.settings, self.locale)
+        texts = [ui.TextDisplay(text) for text in _panel_text(state, self.settings, self.locale)]
         if state.owner_avatar:
-            container.add_item(ui.Section(
-                ui.TextDisplay(title), ui.TextDisplay(owner),
-                accessory=ui.Thumbnail(state.owner_avatar)))
+            container.add_item(ui.Section(*texts, accessory=ui.Thumbnail(state.owner_avatar)))
         else:
-            container.add_item(ui.TextDisplay(title))
-            container.add_item(ui.TextDisplay(owner))
-        container.add_item(ui.TextDisplay(body))
-        if self.state is not None:
-            container.add_item(Collapsible(CollapsibleItem(
-                ui.TextDisplay(_details_text(state, self.locale)),
-                label=_tx("panel.details", self.locale))))
-        if self.state is not None and not state.owner_present:
-            if self.settings.get("owner_left") == "claim":
-                container.add_item(ui.TextDisplay(f"-# {_tx('panel.owner_away_claim', self.locale)}"))
-        container.add_item(ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small))
+            for text in texts:
+                container.add_item(text)
+
+        # Whoever may take the channel over is not its owner: they get a button
+        # they can see, not an entry of the owner's menus.
+        if self._shown("claim"):
+            claim = _button(f"{CID}:panel:{BTN_CLAIM}", self._label("claim"), E.TEMP_VOICE_CLAIM,
+                            discord.ButtonStyle.primary, self.on_claim)
+            container.add_item(ui.Section(
+                ui.TextDisplay(_tx("panel.owner_away_claim", self.locale)), accessory=claim))
+
+        # No Separator next to the Collapsible: Discord draws its own line.
+        container.add_item(Collapsible(CollapsibleItem(
+            ui.TextDisplay(_details_text(state, self.locale)),
+            label=_tx("panel.details", self.locale))))
 
         for title_key, hint_key, subgroups in _MENUS:
             menu = self._menu(subgroups)

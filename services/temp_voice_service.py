@@ -99,6 +99,8 @@ class TempVoiceService:
         self._waiting: Dict[int, int] = {}
         #: creator channel id -> guild id, kept by the module on every (re)load
         self._creators: Dict[int, int] = {}
+        #: guild id -> its moderator roles, to spot a change of configuration
+        self._moderators: Dict[int, Tuple[int, ...]] = {}
         self._locks: Dict[int, asyncio.Lock] = {}
         self._creating: Set[Tuple[int, int]] = set()
         self._last_creation: Dict[Tuple[int, int], float] = {}
@@ -131,6 +133,45 @@ class TempVoiceService:
         for cid in channel_ids:
             self._creators[int(cid)] = guild_id
 
+    def set_moderators(self, guild_id: int, role_ids: Iterable[int]) -> None:
+        """Remember one guild's moderator roles (called by the module). When they
+        changed, the channels that already exist follow in the background."""
+        new = tuple(int(r) for r in role_ids)
+        old = self._moderators.get(guild_id)
+        self._moderators[guild_id] = new
+        if old is not None and set(old) != set(new):
+            spawn(self.sync_moderators(guild_id, removed=set(old) - set(new)),
+                  name=f"temp-voice-moderators-{guild_id}")
+
+    async def sync_moderators(self, guild_id: int, *, removed: Iterable[int] = ()) -> None:
+        """Give the moderator roles access to the guild's live channels, and take
+        it back from the ``removed`` ones. One refusal never stops the others."""
+        guild = self.bot.get_guild(guild_id)
+        if guild is None:
+            return
+        specs = rules.moderator_overwrites(
+            self._moderators.get(guild_id, ()), everyone_id=guild.default_role.id)
+        wanted = {spec.target_id: _overwrite(spec) for spec in specs}
+        for rid in removed:
+            if rid not in wanted and rid != guild.default_role.id:
+                wanted[rid] = None
+        for record in await self.db.tv_list_channels(guild_id):
+            async with self.lock_for(record["channel_id"]):
+                channel = await self._channel(guild, record["channel_id"])
+                if channel is None:
+                    continue
+                for role_id, overwrite in wanted.items():
+                    role = guild.get_role(role_id)
+                    if role is None:
+                        continue
+                    try:
+                        await channel.set_permissions(
+                            role, overwrite=overwrite,
+                            reason="Temporary voice: moderator roles changed")
+                    except discord.HTTPException:
+                        logger.info("Could not update moderator role %s on temporary channel %s",
+                                    role_id, channel.id, exc_info=True)
+
     def lock_for(self, channel_id: int) -> asyncio.Lock:
         return self._locks.setdefault(channel_id, asyncio.Lock())
 
@@ -144,6 +185,7 @@ class TempVoiceService:
     def forget_guild(self, guild_id: int) -> None:
         """Moddy left a guild: nothing of it stays in memory."""
         self._creators = {c: g for c, g in self._creators.items() if g != guild_id}
+        self._moderators.pop(guild_id, None)
         gone = {cid for cid in self._active
                 if (ch := self.bot.get_channel(cid)) is None or ch.guild.id == guild_id}
         for cid in gone:
@@ -285,6 +327,12 @@ class TempVoiceService:
         return record, settings, member
 
     @staticmethod
+    def is_moderator(member: discord.Member, settings) -> bool:
+        """Whether ``member`` holds one of the server's moderator roles."""
+        roles = {r.id for r in member.roles} - {member.guild.id}   # never @everyone
+        return bool(roles & set((settings or {}).get("manager_role_ids", [])))
+
+    @staticmethod
     def can_manage(member: discord.Member, record, settings) -> bool:
         # Moddy's own account (the staff `d.join` test member) is a plain member
         # here: its server permissions (often Administrator) must not make it a manager.
@@ -292,7 +340,7 @@ class TempVoiceService:
         is_moddy = me is not None and member.id == me.id
         return rules.can_manage(
             user_id=member.id, owner_id=record["owner_id"],
-            role_ids=[r.id for r in member.roles],
+            role_ids=[r.id for r in member.roles if r.id != member.guild.id],   # never @everyone
             manager_role_ids=settings.get("manager_role_ids", []),
             manage_guild=False if is_moddy else member.guild_permissions.manage_guild)
 
@@ -473,11 +521,13 @@ class TempVoiceService:
 
         specs = rules.channel_overwrites(
             everyone_id=guild.default_role.id, bot_id=guild.me.id, owner_id=member.id,
-            locked=locked, hidden=False)
+            locked=locked, hidden=False, moderator_role_ids=settings["manager_role_ids"])
         overwrites = {}
         for spec in specs:
-            if spec.kind == "role":
+            if spec.target_id == guild.default_role.id:
                 target = guild.default_role
+            elif spec.kind == "role":
+                target = guild.get_role(spec.target_id)   # None once deleted
             elif spec.target_id == guild.me.id:
                 target = guild.me
             else:
@@ -925,6 +975,9 @@ class TempVoiceService:
         """Keep ``user_id`` out for good: they cannot see or join the channel."""
         settings = settings or await self.settings(guild.id)
         member = await self._target(guild, record, user_id)
+        if self.is_moderator(member, settings):
+            # A member overwrite beats a role's: it would shut the moderator out.
+            raise TempVoiceError("target_is_moderator")
         async with self.lock_for(record["channel_id"]):
             channel = await self._voice(guild, record)
             await self.db.tv_set_access(channel.id, user_id, "deny", actor_id)

@@ -137,7 +137,8 @@ class ServiceInfo:
     @property
     def emoji(self) -> str:
         from utils import emojis as _emojis
-        return getattr(_emojis, self.emoji_name, _emojis.MODDY_SQUARE_MIN)
+        # An icon still waiting for its upload is an empty string.
+        return getattr(_emojis, self.emoji_name, "") or _emojis.MODDY_SQUARE_MIN
 
 
 def _svc(sid: str, emoji_name: str) -> ServiceInfo:

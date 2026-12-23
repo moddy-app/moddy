@@ -4400,7 +4400,7 @@
         "discord_error": "Discord refused the request. Try again in a moment.",
         "not_temp_channel": "This is not a temporary voice channel (anymore).",
         "module_off": "Temporary voice channels are turned off on this server.",
-        "not_owner": "Only the owner of this channel can do that.",
+        "not_owner": "Only the owner and the moderators of this channel can do that.",
         "action_disabled": "This server turned that action off.",
         "name_empty": "The name cannot be empty.",
         "rename_limited": "Discord allows two renames every 10 minutes per channel. Try again in about `{minutes}` min.",
@@ -4408,6 +4408,7 @@
         "not_a_member": "That person is not on this server.",
         "target_is_bot": "That is a bot.",
         "target_is_owner": "That is the owner of the channel.",
+        "target_is_moderator": "That is a voice channel moderator: they cannot be blocked.",
         "not_in_channel": "That person is not in the channel.",
         "target_blocked": "That person is blocked from this channel. Unblock them first.",
         "claim_disabled": "This server does not let members take over a channel.",
@@ -4437,7 +4438,7 @@
         "waiting_off": "closed",
         "access_counts": "Invited `{allowed}` · Blocked `{blocked}`",
         "owner_away_claim": "The owner is not in the channel. Anyone inside can take it over.",
-        "hint": "Only the owner can use these controls.",
+        "hint": "Only for the owner and the moderators.",
         "details": "Details",
         "created": "Created {when}",
         "on": "on",
@@ -4544,8 +4545,7 @@
         "lock": "Only invited members can join",
         "unlock": "Let everyone join again",
         "hide": "Hide it from the channel list",
-        "show": "Show it in the channel list again",
-        "claim": "Become the owner of this channel"
+        "show": "Show it in the channel list again"
       },
       "request": {
         "title": "Join request",
@@ -4637,6 +4637,11 @@
             "delete": "Delete the channel"
           }
         },
+        "moderators": {
+          "section_title": "Moderator roles",
+          "section_description": "They can use the panel of every temporary channel and join locked or hidden ones (up to {max}).",
+          "placeholder": "Choose roles (optional)…"
+        },
         "buttons": {
           "advanced": "Advanced"
         },
@@ -4696,11 +4701,6 @@
               "optional": "The owner can open one",
               "auto": "Every channel gets one"
             }
-          },
-          "roles": {
-            "section_title": "Managing roles",
-            "section_description": "These roles can use the panel of every temporary channel, like its owner (up to {max}). Members with Manage Server can already.",
-            "placeholder": "Choose roles (optional)…"
           },
           "logs": {
             "section_title": "Activity log",

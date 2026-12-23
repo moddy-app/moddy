@@ -4400,7 +4400,7 @@
         "discord_error": "Discord hat die Anfrage abgelehnt. Versuche es gleich noch einmal.",
         "not_temp_channel": "Das ist (nicht mehr) ein temporärer Sprachkanal.",
         "module_off": "Temporäre Sprachkanäle sind auf diesem Server deaktiviert.",
-        "not_owner": "Das kann nur der Besitzer dieses Kanals.",
+        "not_owner": "Das können nur der Besitzer und die Moderatoren dieses Kanals.",
         "action_disabled": "Dieser Server hat diese Aktion deaktiviert.",
         "name_empty": "Der Name darf nicht leer sein.",
         "rename_limited": "Discord erlaubt zwei Umbenennungen pro Kanal alle 10 Minuten. Versuche es in etwa `{minutes}` Min. erneut.",
@@ -4408,6 +4408,7 @@
         "not_a_member": "Diese Person ist nicht auf diesem Server.",
         "target_is_bot": "Das ist ein Bot.",
         "target_is_owner": "Das ist der Besitzer des Kanals.",
+        "target_is_moderator": "Das ist ein Moderator der Sprachkanäle: Er kann nicht blockiert werden.",
         "not_in_channel": "Diese Person ist nicht im Kanal.",
         "target_blocked": "Diese Person ist in diesem Kanal blockiert. Hebe die Sperre zuerst auf.",
         "claim_disabled": "Dieser Server erlaubt es nicht, einen Kanal zu übernehmen.",
@@ -4437,7 +4438,7 @@
         "waiting_off": "geschlossen",
         "access_counts": "Eingeladen `{allowed}` · Blockiert `{blocked}`",
         "owner_away_claim": "Der Besitzer ist nicht im Kanal. Jeder darin kann ihn übernehmen.",
-        "hint": "Nur der Besitzer kann diese Steuerung nutzen.",
+        "hint": "Nur für den Besitzer und die Moderatoren.",
         "details": "Details",
         "created": "Erstellt {when}",
         "on": "an",
@@ -4544,8 +4545,7 @@
         "lock": "Nur Eingeladene können beitreten",
         "unlock": "Wieder für alle öffnen",
         "hide": "In der Kanalliste verstecken",
-        "show": "Wieder in der Kanalliste zeigen",
-        "claim": "Besitzer dieses Kanals werden"
+        "show": "Wieder in der Kanalliste zeigen"
       },
       "request": {
         "title": "Beitrittsanfrage",
@@ -4637,6 +4637,11 @@
             "delete": "Kanal löschen"
           }
         },
+        "moderators": {
+          "section_title": "Moderatorenrollen",
+          "section_description": "Sie können das Panel jedes temporären Kanals nutzen und gesperrten oder versteckten Kanälen beitreten (bis zu {max}).",
+          "placeholder": "Rollen wählen (optional)…"
+        },
         "buttons": {
           "advanced": "Erweitert"
         },
@@ -4696,11 +4701,6 @@
               "optional": "Der Besitzer kann eines öffnen",
               "auto": "Jeder Kanal bekommt eines"
             }
-          },
-          "roles": {
-            "section_title": "Verwaltende Rollen",
-            "section_description": "Diese Rollen können das Panel jedes temporären Kanals nutzen wie dessen Besitzer (bis zu {max}). Mitglieder mit „Server verwalten“ können es bereits.",
-            "placeholder": "Rollen wählen (optional)…"
           },
           "logs": {
             "section_title": "Aktivitätsprotokoll",
