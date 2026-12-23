@@ -1,3 +1,6 @@
+> **No icon below clearly fits?** Do not take the closest one. Leave the place without an icon and
+> propose a Material Symbols icon to the user, by name and with its link (`CLAUDE.md`, rule 3).
+
 <MFRLogo:1386134999543054477>
 <ModdyLogo:1386152242461016064>
 <1_:1386154327499997275>

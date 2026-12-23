@@ -615,13 +615,24 @@ moddy/
 - **NEVER** use default Unicode emojis (except country flags)
 - Use custom emojis from `/utils/emojis.py`
 - Full list → [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md)
-- **No "close enough" icons.** If no existing icon clearly fits what you are
-  showing, do **not** pick a vaguely related one or reuse an icon that already
-  means something else. Do **not** stop working: carry on with the task, use
-  no icon there for now, and tell the user which icon is missing (describe what
-  it should depict, and remind them it needs a white version plus a `_dark`
-  twin) so they can upload it. When they give you the IDs, add them to
-  `utils/emojis.py` and `docs/guides/EMOJIS.md` and wire them in.
+- **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
+  does it mean exactly this?* If not, or if it already means something else in
+  Moddy, you **MUST**:
+  1. **not use it** — no vaguely related icon "for now", not even in a title;
+     carry on with the task and leave that place without an icon;
+  2. **propose a better one to the user, by name**: one recommended Material
+     Symbols icon (*Rounded*, filled) with its link
+     (`https://fonts.google.com/icons?icon.query=<name>`) and why it fits, plus
+     one or two alternatives. Describing the need without naming an icon is not
+     enough. Check that the name exists;
+  3. **ask for both uploads**: `<name>` in white and `<name>_dark` in black, and
+     their IDs. Then add them to `utils/emojis.py` (constant, `EMOJIS`,
+     `DARK_VARIANTS`) and `docs/guides/EMOJIS.md`, wire them in, draw again.
+
+  This also applies to an icon that is **already there** and does not fit, when
+  you touch that message. **Your final answer must contain the proposal**; never
+  wait for the user to notice. The preview tool lists the icons of what it
+  draws: go through that list every time (rule 15).
 - **Light-theme twins**: most icons are white, invisible on Discord's light theme.
   A user who picks *Light* in `/preferences` gets every icon that has a
   `<name>_dark` twin swapped automatically at send time (`utils/icon_theme.py`
@@ -654,6 +665,8 @@ moddy/
 
 ### 5. Title Format
 - Titles in Components V2 must use: `### <:emoji:id> Title Text`
+- No icon clearly fits: `### Title Text`, and propose one (rule 3). A title without an
+  icon is correct; a title with the wrong icon is not.
 - Example: `### <:settings:1519800032499339354> Configuration`
 
 ### 6. Dynamic Values in Backticks
@@ -858,6 +871,8 @@ can use it without rewriting it:
   [docs/guides/DESIGN.md](docs/guides/DESIGN.md), fix what is wrong, draw again.
   Draw every state that changed (empty, filled, error, paused, long texts), in
   French and in English (`-l fr`): the French text is often the longest.
+- **Check every icon the tool lists** against rule 3. One does not clearly fit, or
+  a place has none: name the Material icon you propose in your final answer.
 - **Give the pictures to the person who asked**, in your final answer and on
   the pull request / ticket when there is one. Say which states you did not draw.
 - If the tool cannot draw something, say so and fix the tool: never replace
@@ -1051,7 +1066,7 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 2. Create cog in `cogs/`
 3. Use `BaseView` for any UI
 4. Use i18n for all text
-5. Use custom emojis only
+5. Use custom emojis only; no icon clearly fits → none, and propose one by name (rule 3)
 6. Add the command name/description to `/locales/commands/*.json`
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
 7. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)

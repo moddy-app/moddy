@@ -6,10 +6,12 @@ would really be sent, not what the source code seems to say.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
 
 Payload = Dict[str, Any]
+_EMOJI = re.compile(r"<a?:(\w{2,32}):\d{15,21}>")
 
 
 @dataclass
@@ -49,6 +51,27 @@ def to_messages(value: Any) -> List[Rendered]:
     raise TypeError(
         f"cannot draw a {type(value).__name__}: expected a view, a modal, an embed, a text, "
         "a dict of send() arguments, or a list of those")
+
+
+def icons_used(value: Any) -> List[str]:
+    """Names of the custom emojis of a target, in order of appearance."""
+    found: Dict[str, None] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("id") and set(node) <= {"id", "name", "animated"} and node.get("name"):
+                found[node["name"]] = None      # the emoji of a button or an option
+            for child in node.values():
+                walk(child)
+        elif isinstance(node, (list, tuple)):
+            for child in node:
+                walk(child)
+        elif isinstance(node, str):
+            found.update(dict.fromkeys(_EMOJI.findall(node)))
+
+    for message in to_messages(value):
+        walk(message.data)
+    return list(found)
 
 
 def _from_kwargs(kwargs: Payload) -> Rendered:

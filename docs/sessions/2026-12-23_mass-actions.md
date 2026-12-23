@@ -16,6 +16,10 @@
 - One log entry for role changes and `/mass unban-all`; individual entries for bans and kicks.
 - No icon on the "Stopped" result: none clearly fits.
 
+- Icon rule made stricter (`CLAUDE.md`, rule 3) after `groups` was used on the preview without
+  telling the owner: an icon that does not fit is not used, and a Material icon is proposed by
+  name. The preview tool lists the icons drawn; rule 5 and DESIGN.md no longer force an icon.
+
 ## Checks
 - `tests/test_mass_actions.py`; the repository was also run once by hand against PostgreSQL 16
   (300,000 targets).
