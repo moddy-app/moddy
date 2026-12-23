@@ -16,6 +16,8 @@ from utils.i18n import i18n, t
 from moddy import Cog, app_commands
 from moddy.ui import ActionRow, Button, Container, LayoutView, Separator, TextDisplay
 
+HELP_CATEGORY = "general"
+
 
 class PublicPing(Cog):
     """Commande ping pour tous les utilisateurs"""

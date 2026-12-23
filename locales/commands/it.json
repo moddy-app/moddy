@@ -208,6 +208,14 @@
         "user": {
           "name": "utente",
           "description": "Utente da bannare (puoi aggiungerne altri nel modulo)"
+        },
+        "duration": {
+          "name": "durata",
+          "description": "Per quanto: 30m, 2h, 7d, 1w… (predefinito: permanente)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Perché (lascia vuoto per compilare un modulo)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "utente",
           "description": "Utente da espellere (puoi aggiungerne altri nel modulo)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Perché (lascia vuoto per compilare un modulo)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "utente",
           "description": "Utente da silenziare (puoi aggiungerne altri nel modulo)"
+        },
+        "duration": {
+          "name": "durata",
+          "description": "Per quanto: 30m, 2h, 7d, 1w… (predefinito e massimo: 28 giorni)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Perché (lascia vuoto per compilare un modulo)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "utente",
           "description": "Utente da avvertire (puoi aggiungerne altri nel modulo)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Perché (lascia vuoto per compilare un modulo)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "canale",
           "description": "Il canale (predefinito: questo)"
+        }
+      }
+    },
+    "help": {
+      "name": "aiuto",
+      "description": "Vedi i comandi che puoi usare e come usarli",
+      "parameters": {
+        "command": {
+          "name": "comando",
+          "description": "Mostra i dettagli di questo comando"
         }
       }
     }

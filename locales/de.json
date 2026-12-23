@@ -1126,6 +1126,14 @@
       "missing_argument": {
         "title": "Fehlendes Argument",
         "description": "{argument} ist erforderlich. Füge es hinzu und versuche es erneut."
+      },
+      "command_not_found": {
+        "title": "Unbekannter Befehl",
+        "description": "{command} gibt es hier nicht, oder das Modul ist nicht aktiv. Alle Befehle: {help}"
+      },
+      "text_message_gone": {
+        "title": "Befehl nicht gefunden",
+        "description": "Die Nachricht mit deinem Befehl wurde gelöscht oder geändert. Gib den Befehl erneut ein."
       }
     },
     "generic": {
@@ -7873,6 +7881,68 @@
       "stay_days": "Nötige Verweildauer (Tage)",
       "account_days": "Mindestalter des Kontos (Tage)",
       "renew_days": "Wartezeit bis zum nächsten Gewinn (Tage)"
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Falsche Syntax",
+      "hint": "Details: {command}",
+      "attachment": "angehängte Datei",
+      "missing": "{parameter} fehlt.",
+      "missing_file": "Hänge eine Datei an deine Nachricht an oder antworte auf eine Nachricht mit Datei.",
+      "too_many": "{value} ist zu viel.",
+      "subcommand": "Sag, was du tun möchtest:",
+      "invalid_user": "{value} ist kein Mitglied für {parameter}: Erwähne es oder gib die ID an.",
+      "invalid_role": "{value} ist keine Rolle für {parameter}: Erwähne sie oder gib die ID an.",
+      "invalid_channel": "{value} ist kein Kanal für {parameter}: Erwähne ihn oder gib die ID an.",
+      "invalid_mentionable": "{value} ist weder ein Mitglied noch eine Rolle für {parameter}: Nutze eine Erwähnung oder die ID.",
+      "invalid_integer": "{value} ist keine ganze Zahl für {parameter}.",
+      "invalid_number": "{value} ist keine Zahl für {parameter}.",
+      "invalid_boolean": "{value} ist weder `ja` noch `nein` für {parameter}.",
+      "invalid_choice": "{value} ist für {parameter} nicht möglich. Zur Auswahl: {choices}.",
+      "unknown_user": "Kein Benutzer für {value} gefunden.",
+      "not_a_member": "{value} ist kein Mitglied dieses Servers.",
+      "unknown_role": "Keine Rolle für {value} gefunden.",
+      "unknown_channel": "Kein Kanal für {value} gefunden.",
+      "wrong_channel_type": "Dieser Befehl funktioniert nicht mit dieser Art von Kanal: {value}.",
+      "out_of_range": "{parameter} muss zwischen {min} und {max} liegen.",
+      "too_small": "{parameter} muss mindestens {min} sein.",
+      "too_big": "{parameter} darf höchstens {max} sein.",
+      "too_long": "{parameter} ist auf {max} Zeichen begrenzt.",
+      "too_short": "{parameter} braucht mindestens {min} Zeichen."
+    },
+    "open": {
+      "button": "Öffnen",
+      "form": "Dieser Befehl öffnet ein Formular. Klicke, um fortzufahren.",
+      "private": "Die Antwort ist nur für dich. Klicke, um sie zu sehen."
+    }
+  },
+  "help": {
+    "title": "Befehle",
+    "home": "Alle Befehle",
+    "placeholder": "Kategorie wählen",
+    "intro": "{count} Befehle, die du hier nutzen kannst, mit `/` oder mit {prefix}.\nDetails zu einem Befehl: {example}",
+    "intro_dm": "{count} Befehle, die du in Privatnachrichten nutzen kannst, mit `/` oder mit {prefix}.\nDetails zu einem Befehl: {example}",
+    "more": "Details zu einem Befehl: {example}",
+    "categories": {
+      "general": "Allgemein",
+      "moderation": "Moderation",
+      "server": "Server",
+      "personal": "Persönlich",
+      "text": "Text",
+      "media": "Medien",
+      "lookup": "Informationen",
+      "web": "Web und Sicherheit",
+      "other": "Sonstiges"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Text",
+      "parameters": "Optionen",
+      "aliases": "Weitere Namen",
+      "permission": "Benötigte Berechtigung",
+      "legend": "<erforderlich> [optional]. Setze mehrere Wörter in Anführungszeichen oder benenne eine Option: Name:Wert",
+      "private": "Als Text öffnet sich die Antwort über einen Button, den nur du nutzen kannst."
     }
   }
 }

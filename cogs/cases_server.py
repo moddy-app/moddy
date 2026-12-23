@@ -22,6 +22,9 @@ from discord.ext import commands
 from staff.framework import design
 from utils.i18n import t, get_locale
 from utils.cases_views import CasesBrowserView, can_view_server_cases
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "moderation"
 
 logger = logging.getLogger('moddy.cases_server')
 
@@ -36,6 +39,7 @@ class CasesServerCog(commands.Cog):
         name="cases",
         description="Browse the moderation cases issued in this server",
     )
+    @surfaces(private=True)
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_messages=True)
     @app_commands.describe(case="Optional: open a specific case directly by its reference (e.g. A7F2K9)")

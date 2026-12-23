@@ -208,6 +208,14 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do zbanowania (możesz dodać kolejnych)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Na jak długo: 30m, 2h, 7d, 1w… (domyślnie: na stałe)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do wyrzucenia (możesz dodać kolejnych)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do wyciszenia (możesz dodać kolejnych)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Na jak długo: 30m, 2h, 7d, 1w… (domyślnie i maksymalnie: 28 dni)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do ostrzeżenia (możesz dodać kolejnych)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanał",
           "description": "Kanał (domyślnie: ten)"
+        }
+      }
+    },
+    "help": {
+      "name": "pomoc",
+      "description": "Zobacz polecenia, których możesz użyć, i jak ich używać",
+      "parameters": {
+        "command": {
+          "name": "polecenie",
+          "description": "Pokaż szczegóły tego polecenia"
         }
       }
     }

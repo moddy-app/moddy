@@ -68,14 +68,15 @@ class Collected:
 
 async def collect(channel, request: CleanRequest, *,
                   now: Optional[datetime] = None,
-                  scan_limit: int = SCAN_LIMIT) -> Collected:
-    """Read the history and pick the messages to delete (nothing is deleted)."""
+                  scan_limit: int = SCAN_LIMIT, before=None) -> Collected:
+    """Read the history (older than ``before``) and pick the messages to delete
+    (nothing is deleted)."""
     now = now or datetime.now(timezone.utc)
     cutoff = bulk_cutoff(now)
     out = Collected()
     exhausted = True
 
-    async for message in channel.history(limit=scan_limit, before=None, oldest_first=False):
+    async for message in channel.history(limit=scan_limit, before=before, oldest_first=False):
         out.scanned += 1
         if not matches(message, request):
             continue
@@ -150,16 +151,17 @@ async def _delete_one_by_one(channel, chunk: List[Any], reason: str, gone: list)
 
 
 async def run(channel, request: CleanRequest, *, reason: str,
-              now: Optional[datetime] = None, open_log=None) -> CleanResult:
+              now: Optional[datetime] = None, open_log=None, before=None) -> CleanResult:
     """The whole command: collect, delete, summarise. Never raises on Discord errors.
 
     ``open_log(messages)`` is awaited before anything is deleted and may return
     a coroutine function, awaited with the messages really deleted
     (``serverlogs.listeners.messages.open_clear``). A broken log never stops
-    the command.
+    the command. ``before``: only messages older than this one (the line that
+    typed the command).
     """
     result = CleanResult(request=request)
-    collected = await collect(channel, request, now=now)
+    collected = await collect(channel, request, now=now, before=before)
     result.skipped_old = collected.skipped_old
     result.kept_pinned = collected.kept_pinned
     result.scanned = collected.scanned

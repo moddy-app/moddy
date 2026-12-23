@@ -208,6 +208,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Yasaklanacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan: kalıcı)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Atılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Susturulacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan ve en fazla: 28 gün)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Uyarılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanal",
           "description": "Kanal (varsayılan: bu kanal)"
+        }
+      }
+    },
+    "help": {
+      "name": "yardım",
+      "description": "Kullanabileceğin komutları ve nasıl kullanıldıklarını gör",
+      "parameters": {
+        "command": {
+          "name": "komut",
+          "description": "Bu komutun ayrıntılarını göster"
         }
       }
     }

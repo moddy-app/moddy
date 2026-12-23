@@ -33,6 +33,8 @@ from modules.configs._common import (
 )
 from modules.module_manager import STATUS_NOT_CONFIGURED
 
+HELP_CATEGORY = "server"
+
 logger = logging.getLogger('moddy.cogs.config')
 
 _CID_MODULE_SELECT = "moddy:config:main:module_select"

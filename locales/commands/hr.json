@@ -208,6 +208,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za zabranu (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano: trajno)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za izbacivanje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za utišavanje (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano i najviše: 28 dana)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za upozorenje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanal",
           "description": "Kanal (zadano: ovaj)"
+        }
+      }
+    },
+    "help": {
+      "name": "pomoć",
+      "description": "Pogledaj naredbe koje možeš koristiti i kako se koriste",
+      "parameters": {
+        "command": {
+          "name": "naredba",
+          "description": "Prikaži detalje ove naredbe"
         }
       }
     }

@@ -208,6 +208,14 @@
         "user": {
           "name": "user",
           "description": "User to ban (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default: permanent)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "user",
           "description": "User to kick (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "user",
           "description": "User to timeout (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default and maximum: 28 days)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "user",
           "description": "User to warn (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "channel",
           "description": "The channel (default: this one)"
+        }
+      }
+    },
+    "help": {
+      "name": "help",
+      "description": "See the commands you can use and how to use them",
+      "parameters": {
+        "command": {
+          "name": "command",
+          "description": "Show the details of this command"
         }
       }
     }

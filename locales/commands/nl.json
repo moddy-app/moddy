@@ -208,6 +208,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te verbannen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard: permanent)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te kicken gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te dempen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard en maximum: 28 dagen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te waarschuwen gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanaal",
           "description": "Het kanaal (standaard: dit)"
+        }
+      }
+    },
+    "help": {
+      "name": "help",
+      "description": "Bekijk de commando’s die je kunt gebruiken en hoe ze werken",
+      "parameters": {
+        "command": {
+          "name": "commando",
+          "description": "Toon de details van dit commando"
         }
       }
     }

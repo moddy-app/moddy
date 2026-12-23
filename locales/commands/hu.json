@@ -208,6 +208,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A kitiltandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett: végleges)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A kirúgandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A némítandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett és legfeljebb: 28 nap)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A figyelmeztetendő felhasználó (továbbiakat is megadhatsz)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "csatorna",
           "description": "A csatorna (alapértelmezett: ez)"
+        }
+      }
+    },
+    "help": {
+      "name": "súgó",
+      "description": "Nézd meg, milyen parancsokat használhatsz és hogyan",
+      "parameters": {
+        "command": {
+          "name": "parancs",
+          "description": "A parancs részleteinek megjelenítése"
         }
       }
     }

@@ -29,6 +29,8 @@ from tools.convert import formats
 from utils import tools_media_views as views
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "media"
+
 logger = logging.getLogger("moddy.tools_media")
 
 

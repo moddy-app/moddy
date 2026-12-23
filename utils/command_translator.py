@@ -211,10 +211,11 @@ class ModdyCommandTranslator(app_commands.Translator):
 
         return self._clean_description(value, None, qualified)
 
-    def _parameter_field(self, data: Dict[str, Any], parameter: Any, field: str, original: str) -> Optional[str]:
+    def _parameter_field(self, data: Dict[str, Any], parameter: Any, field: str, original: str,
+                         command: Any = None) -> Optional[str]:
         """Resolve a parameter name/description (command entry first, then common)."""
         param_name = getattr(parameter, 'name', original)
-        command = getattr(parameter, 'command', None)
+        command = command or getattr(parameter, 'command', None)
         qualified = getattr(command, 'qualified_name', None)
 
         entry = None
@@ -245,6 +246,28 @@ class ModdyCommandTranslator(app_commands.Translator):
 
         return self._clean_description(value, None, f"{qualified} {param_name}")
 
+    # ------------------------------------------------------------------ #
+    # Reading outside a sync (text commands, /help)
+    # ------------------------------------------------------------------ #
+
+    def command_text(self, command: Any, field: str, locale: str) -> str:
+        """The ``name`` or ``description`` Discord shows for ``command`` in
+        ``locale``, the original English one when it is not translated."""
+        original = str(getattr(command, field))
+        data = self._data.get(locale)
+        return (self._command_field(data, command, field, original) if data else None) or original
+
+    def parameter_text(self, command: Any, parameter: Any, field: str, locale: str) -> str:
+        """Same as :meth:`command_text` for a parameter of ``command``."""
+        original = str(parameter.display_name if field == 'name' else parameter.description)
+        data = self._data.get(locale)
+        return (self._parameter_field(data, parameter, field, original, command) if data else None) or original
+
+    def choice_text(self, choice: Any, locale: str) -> str:
+        """The name of a choice in ``locale``."""
+        entry = self._data.get(locale, {}).get('choices', {}).get(str(choice.value))
+        return (entry.get('name') if isinstance(entry, dict) else None) or str(choice.name)
+
     @staticmethod
     def _clean_description(value: Optional[str], _locale: Any, label: str) -> Optional[str]:
         """Trim a description to Discord's 100 character limit."""
@@ -254,3 +277,15 @@ class ModdyCommandTranslator(app_commands.Translator):
             logger.warning(f"Localized description too long for '{label}', truncated")
             return value[:MAX_DESCRIPTION_LENGTH]
         return value
+
+
+_shared: Optional[ModdyCommandTranslator] = None
+
+
+def command_texts() -> ModdyCommandTranslator:
+    """The command translations, loaded once for everything but the sync."""
+    global _shared
+    if _shared is None:
+        _shared = ModdyCommandTranslator()
+        _shared.load_translations()
+    return _shared

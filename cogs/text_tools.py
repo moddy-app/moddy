@@ -37,6 +37,8 @@ from utils.emojis import EMOJIS
 from utils.i18n import i18n
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "text"
+
 logger = logging.getLogger("moddy.text_tools")
 
 # --------------------------------------------------------------------------- #

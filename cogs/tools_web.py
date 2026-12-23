@@ -36,6 +36,8 @@ from utils import tools_web_views as views
 from utils.i18n import i18n, t
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "web"
+
 logger = logging.getLogger("moddy.tools_web")
 
 #: Lookups a member can start per minute (every command fans out to public APIs).

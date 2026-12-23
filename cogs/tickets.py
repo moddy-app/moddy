@@ -57,6 +57,7 @@ from utils.ticket_views import (
     send_success,
     start_escalation,
 )
+from moddy.app_commands import surfaces
 
 logger = logging.getLogger('moddy.cogs.tickets')
 
@@ -479,6 +480,7 @@ async def _stats_scope(interaction: discord.Interaction, service
 @ticket_group.command(
     name="stats",
     description="Ticket handling statistics: volume and member ratings")
+@surfaces(private=True)
 @app_commands.describe(
     staff="Whose individual ratings to show (leave empty for the whole team)",
     days="How far back to look, in days (default 30)")

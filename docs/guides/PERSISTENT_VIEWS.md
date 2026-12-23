@@ -565,6 +565,10 @@ was easier not to" is not one.
 
 ## Current coverage
 
+Text commands: `OpenCommandButton` (`moddy:text:open:<user>:<message>`) and
+`HelpCategorySelect` (`moddy:help:category:<owner>`), see
+[TEXT_COMMANDS.md](TEXT_COMMANDS.md).
+
 Registered persistent views live in
 [`utils/persistent_views.py`](../../utils/persistent_views.py) —
 `_collect_persistent_view_classes()` is the single source of truth for

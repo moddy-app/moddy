@@ -208,6 +208,14 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal bandlyses (du kan tilføje flere i formularen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal sparkes (du kan tilføje flere i formularen)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal mutes (du kan tilføje flere i formularen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe: 30m, 2h, 7d, 1w… (standard og maksimum: 28 dage)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal advares (du kan tilføje flere i formularen)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanal",
           "description": "Kanalen (standard: denne)"
+        }
+      }
+    },
+    "help": {
+      "name": "hjælp",
+      "description": "Se de kommandoer du kan bruge, og hvordan de bruges",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Vis detaljer om denne kommando"
         }
       }
     }

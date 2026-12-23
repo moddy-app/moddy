@@ -208,6 +208,14 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį užblokuoti (formoje gali pridėti daugiau)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko: 30m, 2h, 7d, 1w… (numatyta: visam laikui)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį išmesti (formoje gali pridėti daugiau)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį nutildyti (formoje gali pridėti daugiau)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko: 30m, 2h, 7d, 1w… (numatyta ir daugiausia: 28 dienos)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį įspėti (formoje gali pridėti daugiau)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanalas",
           "description": "Kanalas (numatyta: šis)"
+        }
+      }
+    },
+    "help": {
+      "name": "pagalba",
+      "description": "Peržiūrėk komandas, kurias gali naudoti, ir kaip jas naudoti",
+      "parameters": {
+        "command": {
+          "name": "komanda",
+          "description": "Rodyti šios komandos informaciją"
         }
       }
     }

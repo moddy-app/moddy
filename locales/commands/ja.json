@@ -208,6 +208,14 @@
         "user": {
           "name": "ユーザー",
           "description": "バンするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定：無期限）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "ユーザー",
           "description": "キックするユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "ユーザー",
           "description": "ミュートするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定・最大：28日）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "ユーザー",
           "description": "警告するユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "チャンネル",
           "description": "チャンネル（既定：このチャンネル）"
+        }
+      }
+    },
+    "help": {
+      "name": "ヘルプ",
+      "description": "使えるコマンドとその使い方を表示",
+      "parameters": {
+        "command": {
+          "name": "コマンド",
+          "description": "このコマンドの詳細を表示"
         }
       }
     }

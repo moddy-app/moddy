@@ -208,6 +208,14 @@
         "user": {
           "name": "usuário",
           "description": "Usuário a banir (você pode adicionar mais no formulário)"
+        },
+        "duration": {
+          "name": "duração",
+          "description": "Por quanto tempo: 30m, 2h, 7d, 1w… (padrão: permanente)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por quê (deixe vazio para preencher um formulário)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "usuário",
           "description": "Usuário a expulsar (você pode adicionar mais no formulário)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por quê (deixe vazio para preencher um formulário)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "usuário",
           "description": "Usuário a silenciar (você pode adicionar mais no formulário)"
+        },
+        "duration": {
+          "name": "duração",
+          "description": "Por quanto tempo: 30m, 2h, 7d, 1w… (padrão e máximo: 28 dias)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por quê (deixe vazio para preencher um formulário)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "usuário",
           "description": "Usuário a avisar (você pode adicionar mais no formulário)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por quê (deixe vazio para preencher um formulário)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "canal",
           "description": "O canal (padrão: este)"
+        }
+      }
+    },
+    "help": {
+      "name": "ajuda",
+      "description": "Veja os comandos que você pode usar e como usá-los",
+      "parameters": {
+        "command": {
+          "name": "comando",
+          "description": "Mostrar os detalhes deste comando"
         }
       }
     }

@@ -275,6 +275,11 @@ async def handle_bot_event(bot: MoodyBot, data: dict):
             # Le bot vide son cache et re-poste les panneaux concernés.
             await invalidate_guild_language(guild_id)
 
+        case "prefix_updated":
+            # guilds.data.config.prefix a changé : le bot oublie sa valeur en cache.
+            # Règles de validation : docs/guides/TEXT_COMMANDS.md (Prefix)
+            drop_cached_prefix(guild_id)
+
         case "module_disabled":
             # Un module a été désactivé depuis le dashboard
             module_id = data.get("module_id")

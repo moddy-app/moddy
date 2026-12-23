@@ -208,6 +208,14 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan diblokir (bisa tambah lagi di formulir)"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama: 30m, 2h, 7d, 1w… (bawaan: permanen)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan dikeluarkan (bisa tambah lagi di formulir)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan dibisukan (bisa tambah lagi di formulir)"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama: 30m, 2h, 7d, 1w… (bawaan dan maksimum: 28 hari)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan diperingatkan (bisa tambah lagi)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "kanal",
           "description": "Kanal (default: kanal ini)"
+        }
+      }
+    },
+    "help": {
+      "name": "bantuan",
+      "description": "Lihat perintah yang bisa kamu pakai dan cara memakainya",
+      "parameters": {
+        "command": {
+          "name": "perintah",
+          "description": "Tampilkan detail perintah ini"
         }
       }
     }

@@ -410,6 +410,12 @@ async def offer_rating(interaction: discord.Interaction, bot, guild, *,
     send its usual confirmation instead — the server does not collect ratings,
     there is no transcript to attach one to, or one was already left.
     """
+    from moddy.app_commands import invocation_message
+    if invocation_message(interaction) is not None:
+        # `!ticket close`: no private answer to put the card on. The DM of the
+        # closure carries the same button.
+        return False
+
     service = getattr(bot, 'tickets', None)
     if service is None or not getattr(bot, 'db', None) or guild is None:
         return False

@@ -17,6 +17,9 @@ from utils.components_v2 import create_error_message
 from utils.i18n import i18n, t
 from utils.errors import NotYours
 from utils import user_preferences
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "personal"
 
 # --------------------------------------------------------------------------- #
 # custom_id templates
@@ -423,6 +426,7 @@ class Preferences(commands.Cog):
         name="preferences",
         description="Manage your personal preferences"
     )
+    @surfaces(private=True, aliases=("prefs",))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

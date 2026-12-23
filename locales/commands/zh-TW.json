@@ -208,6 +208,14 @@
         "user": {
           "name": "使用者",
           "description": "要封鎖的使用者（可在表單中新增更多）"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "時長：30m、2h、7d、1w…（預設：永久）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空則填寫表單）"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "使用者",
           "description": "要踢出的使用者（可在表單中新增更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空則填寫表單）"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "使用者",
           "description": "要禁言的使用者（可在表單中新增更多）"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "時長：30m、2h、7d、1w…（預設及最長：28 天）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空則填寫表單）"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "使用者",
           "description": "要警告的使用者（可在表單中新增更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空則填寫表單）"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "頻道",
           "description": "頻道（預設：目前頻道）"
+        }
+      }
+    },
+    "help": {
+      "name": "說明",
+      "description": "查看你可以使用的指令及其用法",
+      "parameters": {
+        "command": {
+          "name": "指令",
+          "description": "顯示此指令的詳細資訊"
         }
       }
     }

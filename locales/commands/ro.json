@@ -208,6 +208,14 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de banat (poți adăuga alții în formular)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp: 30m, 2h, 7d, 1w… (implicit: permanent)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de dat afară (poți adăuga alții în formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de amuțit (poți adăuga alții în formular)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp: 30m, 2h, 7d, 1w… (implicit și maxim: 28 de zile)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de avertizat (poți adăuga alții în formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -892,6 +916,16 @@
         "channel": {
           "name": "canal",
           "description": "Canalul (implicit: acesta)"
+        }
+      }
+    },
+    "help": {
+      "name": "ajutor",
+      "description": "Vezi comenzile pe care le poți folosi și cum se folosesc",
+      "parameters": {
+        "command": {
+          "name": "comandă",
+          "description": "Afișează detaliile acestei comenzi"
         }
       }
     }
