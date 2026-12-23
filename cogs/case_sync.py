@@ -86,6 +86,8 @@ class CaseSync(commands.Cog):
                     issuer_type=issuer_type, issuer_id=issuer_id, scope_id=guild.id,
                 )
             elif action == A.unban:
+                if self._is_moddy_initiated(guild.id, target_id, "unban"):
+                    return      # /unban-all revokes it in the moderator's name
                 await self.bot.cases.revoke_sanction(
                     "guild", subject_id=target_id, action="ban", scope_id=guild.id,
                     by_type=issuer_type, by_id=issuer_id,

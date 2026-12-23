@@ -440,6 +440,13 @@ purpose, used only as reactions, no `_dark` twin (their white outline reads on b
 themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
 them itself. See [LEVELS.md](../features/LEVELS.md).
 
+## Checklist steps
+
+`step_done`, `step_loading`, `step_failed`, `step_todo` (`assets/emojis/steps/`): the
+checklist of a long task, only through `utils/step_icons.py`. Bright colours that read on
+both themes: no `_dark` twin. Uploaded by Moddy.
+See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
+
 ## Oddie coin
 
 `oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of

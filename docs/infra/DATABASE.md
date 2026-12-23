@@ -938,6 +938,23 @@ supprimée que quand les permissions sont réellement revenues.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
+### 19 ter bis. Table `mass_actions`
+
+L'action de masse en cours d'un serveur (une seule à la fois : `guild_id` unique).
+Supprimée à la fin. Voir [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
+
+| Colonne | Rôle |
+|---|---|
+| `kind`, `role_id`, `target`, `filter_role_id`, `reason`, `actor_id` | ce qui a été confirmé |
+| `targets` (`BIGINT[]`), `total` | les cibles exactes confirmées |
+| `position`, `done`, `skipped`, `failed`, `failed_ids` | l'avancement (10 échecs nommés au plus) |
+| `channel_id`, `message_id` | le message de suivi |
+| `status` | `starting` (réservée) ou `running` |
+| `cancelled_by` | qui a demandé l'arrêt |
+| `runner`, `heartbeat_at` | le bail : sans nouvelles depuis 60 s, un autre processus reprend |
+
+**Repository:** `db/repositories/mass_actions.py` — `MassActionRepository`
+
 ### 19 quater. Table `channel_slowmode_holds`
 
 Les slowmodes réglés à la main avec `/slowmode` sur un salon que le module

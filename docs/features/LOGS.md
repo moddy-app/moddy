@@ -562,3 +562,11 @@ python3 -m pytest tests/test_persistent_views.py -q
 * `tests/test_logs_i18n.py` — every event name, title, field label, standalone
   value and Discord permission name exists in all five locales, and no stale
   translation is left behind after a rename.
+
+## Mass actions
+
+While a mass action runs, its role changes and unbans are not logged one by one
+(`LogService.mute_bulk`, 60 s, renewed by the action). One entry per event is written at the
+end by `log_mass_action` (`serverlogs/listeners/members.py`), in the usual events:
+`user_roles_update`, `user_roles_add` / `user_roles_remove`, `ban_remove`.
+See [MASS_ACTIONS.md](MASS_ACTIONS.md).

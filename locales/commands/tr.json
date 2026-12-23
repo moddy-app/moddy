@@ -894,6 +894,92 @@
           "description": "Kanal (varsayılan: bu kanal)"
         }
       }
+    },
+    "roles": {
+      "name": "roller",
+      "description": "Birçok üyeye rol ver veya rolünü al"
+    },
+    "roles add": {
+      "name": "ekle",
+      "description": "Bir üye listesine veya tüm sunucuya rol verir",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Verilecek veya alınacak rol"
+        },
+        "target": {
+          "name": "hedef",
+          "description": "Kimleri kapsadığı"
+        },
+        "members": {
+          "name": "üyeler",
+          "description": "Bahsetmeler veya ID'ler (form açmak için boş bırak)"
+        },
+        "filter_role": {
+          "name": "filtre-rolü",
+          "description": "“Bir role sahip” veya “bir role sahip olmayan” için: bakılacak rol"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "çıkar",
+      "description": "Bir üye listesinden veya tüm sunucudan rol alır",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Verilecek veya alınacak rol"
+        },
+        "target": {
+          "name": "hedef",
+          "description": "Kimleri kapsadığı"
+        },
+        "members": {
+          "name": "üyeler",
+          "description": "Bahsetmeler veya ID'ler (form açmak için boş bırak)"
+        },
+        "filter_role": {
+          "name": "filtre-rolü",
+          "description": "“Bir role sahip” veya “bir role sahip olmayan” için: bakılacak rol"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "tüm-yasakları-kaldır",
+      "description": "Sunucudaki tüm yasakları kaldırır",
+      "parameters": {
+        "reason": {
+          "name": "neden",
+          "description": "Denetim kaydına yazılır"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "toplu-yasakla",
+      "description": "Sunucuda olsun ya da olmasın bir kişi listesini yasaklar",
+      "parameters": {
+        "members": {
+          "name": "üyeler",
+          "description": "Bahsetmeler veya ID'ler (form açmak için boş bırak)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Denetim kaydına yazılır"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "toplu-at",
+      "description": "Bir üye listesini sunucudan atar",
+      "parameters": {
+        "members": {
+          "name": "üyeler",
+          "description": "Bahsetmeler veya ID'ler (form açmak için boş bırak)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Denetim kaydına yazılır"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "Ekler"
+    },
+    "mass_list": {
+      "name": "Bir üye listesi"
+    },
+    "mass_everyone": {
+      "name": "Tüm sunucu"
+    },
+    "mass_humans": {
+      "name": "Yalnızca insanlar"
+    },
+    "mass_bots": {
+      "name": "Yalnızca botlar"
+    },
+    "mass_with_role": {
+      "name": "Bir role sahip üyeler"
+    },
+    "mass_without_role": {
+      "name": "Bir role sahip olmayan üyeler"
     }
   }
 }

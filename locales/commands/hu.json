@@ -894,6 +894,92 @@
           "description": "A csatorna (alapértelmezett: ez)"
         }
       }
+    },
+    "roles": {
+      "name": "rangok",
+      "description": "Rang adása vagy elvétele sok tagtól"
+    },
+    "roles add": {
+      "name": "hozzáadás",
+      "description": "Rangot ad tagok listájának vagy az egész szervernek",
+      "parameters": {
+        "role": {
+          "name": "rang",
+          "description": "Az adandó vagy elveendő rang"
+        },
+        "target": {
+          "name": "cél",
+          "description": "Kiket érint"
+        },
+        "members": {
+          "name": "tagok",
+          "description": "Említések vagy ID-k (hagyd üresen egy űrlap megnyitásához)"
+        },
+        "filter_role": {
+          "name": "szűrőrang",
+          "description": "A „ranggal” és „rang nélkül” célhoz: a figyelt rang"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "elvétel",
+      "description": "Rangot vesz el tagok listájától vagy az egész szervertől",
+      "parameters": {
+        "role": {
+          "name": "rang",
+          "description": "Az adandó vagy elveendő rang"
+        },
+        "target": {
+          "name": "cél",
+          "description": "Kiket érint"
+        },
+        "members": {
+          "name": "tagok",
+          "description": "Említések vagy ID-k (hagyd üresen egy űrlap megnyitásához)"
+        },
+        "filter_role": {
+          "name": "szűrőrang",
+          "description": "A „ranggal” és „rang nélkül” célhoz: a figyelt rang"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "összes-kitiltás-feloldása",
+      "description": "Feloldja a szerver összes kitiltását",
+      "parameters": {
+        "reason": {
+          "name": "ok",
+          "description": "Bekerül a felügyeleti naplóba"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "lista-kitiltása",
+      "description": "Kitilt egy listányi embert, akár a szerveren vannak, akár nem",
+      "parameters": {
+        "members": {
+          "name": "tagok",
+          "description": "Említések vagy ID-k (hagyd üresen egy űrlap megnyitásához)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Bekerül a felügyeleti naplóba"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "lista-kirúgása",
+      "description": "Kirúg egy listányi tagot",
+      "parameters": {
+        "members": {
+          "name": "tagok",
+          "description": "Említések vagy ID-k (hagyd üresen egy űrlap megnyitásához)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Bekerül a felügyeleti naplóba"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "Mellékletek"
+    },
+    "mass_list": {
+      "name": "Tagok listája"
+    },
+    "mass_everyone": {
+      "name": "Az egész szerver"
+    },
+    "mass_humans": {
+      "name": "Csak emberek"
+    },
+    "mass_bots": {
+      "name": "Csak botok"
+    },
+    "mass_with_role": {
+      "name": "Tagok egy ranggal"
+    },
+    "mass_without_role": {
+      "name": "Tagok egy rang nélkül"
     }
   }
 }

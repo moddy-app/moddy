@@ -894,6 +894,92 @@
           "description": "Le salon (par défaut : celui-ci)"
         }
       }
+    },
+    "roles": {
+      "name": "rôles",
+      "description": "Donner ou retirer un rôle à plusieurs membres"
+    },
+    "roles add": {
+      "name": "ajouter",
+      "description": "Donne un rôle à une liste de membres ou à tout le serveur",
+      "parameters": {
+        "role": {
+          "name": "rôle",
+          "description": "Le rôle à donner ou à retirer"
+        },
+        "target": {
+          "name": "cible",
+          "description": "Qui est concerné"
+        },
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "filter_role": {
+          "name": "rôle-filtre",
+          "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "retirer",
+      "description": "Retire un rôle à une liste de membres ou à tout le serveur",
+      "parameters": {
+        "role": {
+          "name": "rôle",
+          "description": "Le rôle à donner ou à retirer"
+        },
+        "target": {
+          "name": "cible",
+          "description": "Qui est concerné"
+        },
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "filter_role": {
+          "name": "rôle-filtre",
+          "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "débannir-tous",
+      "description": "Lève tous les bannissements du serveur",
+      "parameters": {
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "bannir-liste",
+      "description": "Bannit une liste de personnes, présentes sur le serveur ou non",
+      "parameters": {
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "expulser-liste",
+      "description": "Expulse une liste de membres",
+      "parameters": {
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "Pièces jointes"
+    },
+    "mass_list": {
+      "name": "Une liste de membres"
+    },
+    "mass_everyone": {
+      "name": "Tout le serveur"
+    },
+    "mass_humans": {
+      "name": "Les humains uniquement"
+    },
+    "mass_bots": {
+      "name": "Les bots uniquement"
+    },
+    "mass_with_role": {
+      "name": "Les membres avec un rôle"
+    },
+    "mass_without_role": {
+      "name": "Les membres sans un rôle"
     }
   }
 }

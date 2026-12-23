@@ -894,6 +894,92 @@
           "description": "Kênh (mặc định: kênh này)"
         }
       }
+    },
+    "roles": {
+      "name": "vai-trò",
+      "description": "Thêm hoặc gỡ vai trò của nhiều thành viên"
+    },
+    "roles add": {
+      "name": "thêm",
+      "description": "Thêm vai trò cho một danh sách thành viên hoặc cả máy chủ",
+      "parameters": {
+        "role": {
+          "name": "vai-trò",
+          "description": "Vai trò cần thêm hoặc gỡ"
+        },
+        "target": {
+          "name": "đối-tượng",
+          "description": "Ai bị ảnh hưởng"
+        },
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "filter_role": {
+          "name": "vai-trò-lọc",
+          "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "trừ",
+      "description": "Gỡ vai trò của một danh sách thành viên hoặc cả máy chủ",
+      "parameters": {
+        "role": {
+          "name": "vai-trò",
+          "description": "Vai trò cần thêm hoặc gỡ"
+        },
+        "target": {
+          "name": "đối-tượng",
+          "description": "Ai bị ảnh hưởng"
+        },
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "filter_role": {
+          "name": "vai-trò-lọc",
+          "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "bỏ-cấm-tất-cả",
+      "description": "Gỡ mọi lệnh cấm của máy chủ",
+      "parameters": {
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "cấm-hàng-loạt",
+      "description": "Cấm một danh sách người, ở trong máy chủ hay không",
+      "parameters": {
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "đuổi-hàng-loạt",
+      "description": "Đuổi một danh sách thành viên",
+      "parameters": {
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "Tệp đính kèm"
+    },
+    "mass_list": {
+      "name": "Một danh sách thành viên"
+    },
+    "mass_everyone": {
+      "name": "Toàn bộ máy chủ"
+    },
+    "mass_humans": {
+      "name": "Chỉ con người"
+    },
+    "mass_bots": {
+      "name": "Chỉ bot"
+    },
+    "mass_with_role": {
+      "name": "Thành viên có một vai trò"
+    },
+    "mass_without_role": {
+      "name": "Thành viên không có một vai trò"
     }
   }
 }

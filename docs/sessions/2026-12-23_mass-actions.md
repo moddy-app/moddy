@@ -1,0 +1,27 @@
+# Mass actions (MDY-186)
+
+## Done
+- `/roles add`, `/roles remove`, `/unban-all`, `/mass-ban`, `/mass-kick`, with a private
+  preview, a live checklist, a Stop button and a result. See
+  [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
+- Checklist icons and guide taken from moddy-app/moddy#462, in brighter colours (blue,
+  green, red; grey unchanged), renamed `step_*`.
+- The preview tool draws the emojis Moddy uploads itself.
+
+## Decisions
+- Confirmed targets are stored, so a restart continues the same list instead of computing a
+  new one. A lease prevents two processes from running it during a deployment.
+- Ban and kick by list only; no mass mute.
+- One log entry for role changes and `/unban-all`; individual entries for bans and kicks.
+- No icon on the "Stopped" result: none clearly fits.
+
+## Checks
+- `tests/test_mass_actions.py`; the repository was also run once by hand against PostgreSQL 16
+  (300,000 targets).
+- Not run against the real Discord API: the actual speed of role changes is unknown.
+
+## Follow-ups
+- moddy-app/moddy#462 brings the same `utils/step_icons.py`, `utils/app_emojis.py` and
+  `STEP_CHECKLIST.md`, with `soft_*` icons: whichever merges second has a small conflict;
+  keep the `step_*` names.
+- `tests/test_translate_button.py::TestDefaultEnabled` already failed on `main`.

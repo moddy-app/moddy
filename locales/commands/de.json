@@ -894,6 +894,92 @@
           "description": "Der Kanal (Standard: dieser)"
         }
       }
+    },
+    "roles": {
+      "name": "rollen",
+      "description": "Vielen Mitgliedern eine Rolle geben oder entziehen"
+    },
+    "roles add": {
+      "name": "hinzufügen",
+      "description": "Gibt einer Mitgliederliste oder dem ganzen Server eine Rolle",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Die Rolle, die vergeben oder entzogen wird"
+        },
+        "target": {
+          "name": "ziel",
+          "description": "Wer betroffen ist"
+        },
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "abziehen",
+      "description": "Entzieht einer Mitgliederliste oder dem ganzen Server eine Rolle",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Die Rolle, die vergeben oder entzogen wird"
+        },
+        "target": {
+          "name": "ziel",
+          "description": "Wer betroffen ist"
+        },
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "alle-entbannen",
+      "description": "Hebt alle Banns des Servers auf",
+      "parameters": {
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "liste-bannen",
+      "description": "Bannt eine Liste von Personen, auf dem Server oder nicht",
+      "parameters": {
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "liste-kicken",
+      "description": "Kickt eine Liste von Mitgliedern",
+      "parameters": {
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "Anhänge"
+    },
+    "mass_list": {
+      "name": "Eine Liste von Mitgliedern"
+    },
+    "mass_everyone": {
+      "name": "Der ganze Server"
+    },
+    "mass_humans": {
+      "name": "Nur Menschen"
+    },
+    "mass_bots": {
+      "name": "Nur Bots"
+    },
+    "mass_with_role": {
+      "name": "Mitglieder mit einer Rolle"
+    },
+    "mass_without_role": {
+      "name": "Mitglieder ohne eine Rolle"
     }
   }
 }

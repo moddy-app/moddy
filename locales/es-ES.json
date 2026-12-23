@@ -1051,6 +1051,187 @@
         "unsupported_title": "Canal no compatible",
         "unsupported": "Solo los canales de texto y de voz tienen modo lento."
       }
+    },
+    "mass": {
+      "loading": "Buscando a los miembros afectados",
+      "nothing": "No hay nadie que tratar: no se hará nada.",
+      "more": "y {count} más",
+      "cancel": "Cancelar",
+      "stop": "Detener",
+      "stopping_button": "Deteniendo…",
+      "stopping": "Deteniendo, lo hecho se mantiene",
+      "stopped_by": "Detenido por {moderator}. Lo que se hizo se mantiene.",
+      "by": "Iniciado por {moderator}",
+      "eta": "fin estimado {when}",
+      "failed": "Rechazados por Discord:",
+      "no_reason": "Sin motivo indicado",
+      "title": {
+        "add_role": "Añadir un rol",
+        "remove_role": "Quitar un rol",
+        "unban_all": "Desbanear a todos",
+        "ban": "Banear a varias personas",
+        "kick": "Expulsar a varios miembros"
+      },
+      "audit": {
+        "add_role": "Asignación masiva de rol por {moderator}",
+        "remove_role": "Retirada masiva de rol por {moderator}",
+        "unban_all": "Desbaneo de todos por {moderator}",
+        "ban": "Baneo masivo por {moderator}",
+        "kick": "Expulsión masiva por {moderator}"
+      },
+      "targets": {
+        "mass_list": "Una lista de miembros",
+        "mass_everyone": "Todo el servidor",
+        "mass_humans": "Solo los humanos",
+        "mass_bots": "Solo los bots",
+        "mass_with_role": "Los miembros con {role}",
+        "mass_without_role": "Los miembros sin {role}"
+      },
+      "preview": {
+        "add_role": {
+          "one": "**{count} miembro** recibirá {role}.",
+          "other": "**{count} miembros** recibirán {role}."
+        },
+        "remove_role": {
+          "one": "**{count} miembro** perderá {role}.",
+          "other": "**{count} miembros** perderán {role}."
+        },
+        "unban_all": {
+          "one": "**{count} persona** será desbaneada.",
+          "other": "**{count} personas** serán desbaneadas."
+        },
+        "ban": {
+          "one": "**{count} persona** será baneada.",
+          "other": "**{count} personas** serán baneadas."
+        },
+        "kick": {
+          "one": "**{count} miembro** será expulsado.",
+          "other": "**{count} miembros** serán expulsados."
+        }
+      },
+      "button": {
+        "add_role": {
+          "one": "Añadir a {count} miembro",
+          "other": "Añadir a {count} miembros"
+        },
+        "remove_role": {
+          "one": "Quitar a {count} miembro",
+          "other": "Quitar a {count} miembros"
+        },
+        "unban_all": {
+          "one": "Desbanear a {count} persona",
+          "other": "Desbanear a {count} personas"
+        },
+        "ban": {
+          "one": "Banear a {count} persona",
+          "other": "Banear a {count} personas"
+        },
+        "kick": {
+          "one": "Expulsar a {count} miembro",
+          "other": "Expulsar a {count} miembros"
+        }
+      },
+      "running": {
+        "add_role": "Añadiendo {role}",
+        "remove_role": "Quitando {role}",
+        "unban_all": "Desbaneando a todos",
+        "ban": "Baneo masivo",
+        "kick": "Expulsión masiva"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} miembro** recibió {role}.",
+          "other": "**{count} miembros** recibieron {role}."
+        },
+        "remove_role": {
+          "one": "**{count} miembro** perdió {role}.",
+          "other": "**{count} miembros** perdieron {role}."
+        },
+        "unban_all": {
+          "one": "**{count} persona** fue desbaneada.",
+          "other": "**{count} personas** fueron desbaneadas."
+        },
+        "ban": {
+          "one": "**{count} persona** fue baneada.",
+          "other": "**{count} personas** fueron baneadas."
+        },
+        "kick": {
+          "one": "**{count} miembro** fue expulsado.",
+          "other": "**{count} miembros** fueron expulsados."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "remove_role": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "kick": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "unban_all": {
+          "one": "{count} persona ya no estaba baneada.",
+          "other": "{count} personas ya no estaban baneadas."
+        },
+        "ban": {
+          "one": "{count} persona ya estaba baneada o no se encontró.",
+          "other": "{count} personas ya estaban baneadas o no se encontraron."
+        }
+      },
+      "outcome": {
+        "done": "Terminado",
+        "partial": "Terminado, con fallos",
+        "stopped": "Detenido",
+        "interrupted": "Interrumpido"
+      },
+      "stopped": {
+        "role_gone": "El rol ya no existe. Lo que se hizo se mantiene.",
+        "forbidden": "Moddy ya no tiene los permisos necesarios: revisa sus permisos y la posición de su rol, y vuelve a usar el comando.",
+        "ban_limit": "Discord bloqueó el resto: se ha baneado hace poco a demasiadas personas ajenas al servidor. Vuelve a usar el comando en uno o dos días.",
+        "bug": "Un error de Moddy interrumpió la acción. Vuelve a usar el comando para terminar."
+      },
+      "facts": {
+        "target": "Objetivo:",
+        "already": "Ya tienen el rol:",
+        "without": "No tienen el rol:",
+        "protected": "Excluidos:",
+        "outside": "Fuera del servidor (se banean igualmente):",
+        "unknown": "Fuera del servidor (ignorados):",
+        "unreadable": "No se entienden:",
+        "reason": "Motivo:"
+      },
+      "notes": {
+        "sensitive": "Este rol otorga permisos de moderación o de gestión.",
+        "unban_all": "La lista de baneados quedará vacía: Moddy no podrá restaurarla.",
+        "protected_role": "Moddy no modifica sus propios roles.",
+        "protected": "Excluidos: tú, Moddy, el propietario y los miembros con un rol demasiado alto.",
+        "no_dm": "No se enviará ningún mensaje privado.",
+        "long": "Puede tardar un rato. Podrás seguirlo y detenerlo en cualquier momento."
+      },
+      "step": {
+        "list_members": "Miembros seleccionados",
+        "list_bans": "Baneos encontrados",
+        "add_role": "Asignación del rol",
+        "remove_role": "Retirada del rol",
+        "unban_all": "Desbaneos",
+        "ban": "Baneos",
+        "kick": "Expulsiones",
+        "part_members": "Miembros {first} a {last}",
+        "part_bans": "Baneados {first} a {last}"
+      },
+      "modal": {
+        "picked": "Elegir miembros",
+        "picked_hint": "Hasta 25.",
+        "pasted": "O pegar una lista",
+        "pasted_hint": "Menciones o ID, separados por espacios o saltos de línea.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Motivo",
+        "reason_hint": "Se escribe en el registro de auditoría del servidor."
+      }
     }
   },
   "errors": {
@@ -7601,7 +7782,21 @@
       "economy_order_closed": "Este pedido ya se ha gestionado.",
       "economy_oddies_fixed": "Nadie puede dar ni quitar Oddies: valen lo mismo en todos los servidores. Para gestionar los saldos, usa la moneda de tu servidor en `/config`.",
       "economy_bot": "Los bots no tienen saldo.",
-      "levels_none": "Este servidor aún no ha creado ningún nivel."
+      "levels_none": "Este servidor aún no ha creado ningún nivel.",
+      "mass_role_unknown": "Este rol ya no existe.",
+      "mass_role_managed": "Este rol lo gestiona Discord o una integración: no se puede dar ni quitar.",
+      "mass_role_above_bot": "Este rol está por encima del de Moddy. Sube el rol de Moddy e inténtalo de nuevo.",
+      "mass_role_above_member": "Este rol no está por debajo de tu rol más alto.",
+      "mass_list_empty": "No hay ningún miembro en esta lista. Indica menciones o ID.",
+      "mass_list_unused": "Has indicado una lista de miembros, pero el objetivo no es «Una lista de miembros». Elige una de las dos opciones.",
+      "mass_list_only": "Esta acción solo funciona con una lista de miembros.",
+      "mass_filter_needed": "Este objetivo necesita el rol de referencia: rellena también `rol-filtro`.",
+      "mass_filter_unused": "El rol de referencia solo sirve para «con un rol» y «sin un rol». Cambia el objetivo o quítalo.",
+      "mass_busy": "Ya hay una acción masiva en curso en este servidor. Espera a que termine o detenla.",
+      "mass_members_unavailable": "Discord no ha dado la lista completa, así que no se ha hecho nada. Inténtalo de nuevo en un momento.",
+      "mass_expired": "Esta vista previa ya no es válida. Vuelve a usar el comando.",
+      "mass_gone": "Esta acción ya ha terminado.",
+      "mass_no_message": "Moddy no ha podido escribir en este canal, así que no se ha iniciado nada."
     },
     "slash": {
       "done": "Hecho",
@@ -7831,6 +8026,29 @@
       },
       "set_state": {
         "description": "Pausar o reactivar el módulo Economía. Para miembros que gestionan el servidor."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Preparar una acción masiva: decir cuántos miembros se ven afectados y quién queda fuera. No cambia nada."
+      },
+      "add_role": {
+        "description": "Dar un rol a los miembros de una vista previa confirmada."
+      },
+      "remove_role": {
+        "description": "Quitar un rol a los miembros de una vista previa confirmada."
+      },
+      "unban_all": {
+        "description": "Desbanear a todos, tras una vista previa confirmada."
+      },
+      "ban": {
+        "description": "Banear a las personas de una vista previa confirmada."
+      },
+      "kick": {
+        "description": "Expulsar a los miembros de una vista previa confirmada."
+      },
+      "stop": {
+        "description": "Detener una acción masiva en curso. Lo ya hecho se mantiene."
       }
     }
   },

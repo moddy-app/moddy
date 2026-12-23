@@ -50,6 +50,9 @@ emoji id, missing image) go to stderr and must be dealt with.
 | `file.py:EXPRESSION` | Same, from any file (handy for a throwaway script) |
 | `payload.json` | A raw payload: message, modal, or a single component |
 
+Emojis Moddy uploads itself (`assets/emojis`, the checklist icons for instance) are drawn from
+their file.
+
 The expression gives a `LayoutView`, a `View`, a `Modal`, an `Embed` (or a list
 of embeds), a text, a dict of `send()` arguments
 (`{"content": …, "embed": …, "view": …, "file": …}`), or a list of those, drawn

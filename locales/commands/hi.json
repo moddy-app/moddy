@@ -894,6 +894,92 @@
           "description": "चैनल (डिफ़ॉल्ट: यही)"
         }
       }
+    },
+    "roles": {
+      "name": "भूमिकाएँ",
+      "description": "कई सदस्यों को भूमिका दें या हटाएँ"
+    },
+    "roles add": {
+      "name": "जोड़ें",
+      "description": "सदस्यों की सूची या पूरे सर्वर को भूमिका देता है",
+      "parameters": {
+        "role": {
+          "name": "भूमिका",
+          "description": "देने या हटाने वाली भूमिका"
+        },
+        "target": {
+          "name": "लक्ष्य",
+          "description": "किन पर लागू होगा"
+        },
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "filter_role": {
+          "name": "फ़िल्टर-भूमिका",
+          "description": "“भूमिका के साथ” या “भूमिका के बिना” के लिए: देखी जाने वाली भूमिका"
+        }
+      }
+    },
+    "roles remove": {
+      "name": "घटाएं",
+      "description": "सदस्यों की सूची या पूरे सर्वर से भूमिका हटाता है",
+      "parameters": {
+        "role": {
+          "name": "भूमिका",
+          "description": "देने या हटाने वाली भूमिका"
+        },
+        "target": {
+          "name": "लक्ष्य",
+          "description": "किन पर लागू होगा"
+        },
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "filter_role": {
+          "name": "फ़िल्टर-भूमिका",
+          "description": "“भूमिका के साथ” या “भूमिका के बिना” के लिए: देखी जाने वाली भूमिका"
+        }
+      }
+    },
+    "unban-all": {
+      "name": "सभी-अनबैन",
+      "description": "सर्वर के सभी बैन हटाता है",
+      "parameters": {
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass-ban": {
+      "name": "सूची-बैन",
+      "description": "लोगों की सूची को बैन करता है, सर्वर पर हों या नहीं",
+      "parameters": {
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass-kick": {
+      "name": "सूची-किक",
+      "description": "सदस्यों की सूची को किक करता है",
+      "parameters": {
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1015,24 @@
     },
     "clean_attachments": {
       "name": "अटैचमेंट"
+    },
+    "mass_list": {
+      "name": "सदस्यों की सूची"
+    },
+    "mass_everyone": {
+      "name": "पूरा सर्वर"
+    },
+    "mass_humans": {
+      "name": "केवल इंसान"
+    },
+    "mass_bots": {
+      "name": "केवल बॉट"
+    },
+    "mass_with_role": {
+      "name": "भूमिका वाले सदस्य"
+    },
+    "mass_without_role": {
+      "name": "भूमिका के बिना सदस्य"
     }
   }
 }

@@ -47,6 +47,10 @@ MERGE_WINDOW = 3.0
 #: command is deleting (and logging itself). They arrive within seconds.
 MUTE_SECONDS = 300.0
 
+#: How long the per-member events of a mass action stay muted after its last
+#: sign of life.
+BULK_MUTE_SECONDS = 60.0
+
 
 class LogService:
     """Configuration lookup + rendering context + delivery, in one object."""
@@ -60,6 +64,8 @@ class LogService:
         self._merge_tasks: Dict[Tuple[int, str, int], asyncio.Task] = {}
         # message_id -> monotonic expiry, see :meth:`mute_deletions`.
         self._muted: Dict[int, float] = {}
+        # (guild_id, kind, role_id) -> monotonic expiry, see :meth:`mute_bulk`.
+        self._bulk: Dict[Tuple[int, str, Optional[int]], float] = {}
 
     # ------------------------------------------------------------------ #
     # Configuration
@@ -105,6 +111,17 @@ class LogService:
 
     def is_muted(self, message_id: int) -> bool:
         return self._muted.get(message_id, 0.0) > time.monotonic()
+
+    def mute_bulk(self, guild_id: int, kind: str, role_id: Optional[int] = None) -> None:
+        """A mass action is running (docs/features/MASS_ACTIONS.md): it writes one
+        entry at the end, not one per member. Renewed by the action while it
+        runs; expires by itself, late events included."""
+        now = time.monotonic()
+        self._bulk = {key: end for key, end in self._bulk.items() if end > now}
+        self._bulk[(guild_id, kind, role_id)] = now + BULK_MUTE_SECONDS
+
+    def is_bulk_muted(self, guild_id: int, kind: str, role_id: Optional[int] = None) -> bool:
+        return self._bulk.get((guild_id, kind, role_id), 0.0) > time.monotonic()
 
     # ------------------------------------------------------------------ #
     # Entry lifecycle
