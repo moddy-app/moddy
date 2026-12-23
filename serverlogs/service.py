@@ -78,6 +78,16 @@ class LogService:
             return None
         return module
 
+    async def is_log_post(self, thread: discord.Thread) -> bool:
+        """True for a forum post the logs themselves are written in.
+
+        Its creation, archiving and reopening are Moddy's own housekeeping:
+        logging them would reopen the "Threads" post each time Discord
+        archives it, forever.
+        """
+        module = await self.module(thread.guild)
+        return module is not None and module.is_log_post(thread)
+
     async def locale_for(self, guild: discord.Guild) -> str:
         """Language of the log messages: the server language.
 
@@ -153,11 +163,11 @@ class LogService:
             self._hold(guild, entry, family[0])
             return
 
-        self._dispatch(module, entry, module.channels_for(entry.event))
+        self._dispatch(module, entry, module.destinations_for(entry.event))
 
-    def _dispatch(self, module, entry: LogEntry, channel_ids) -> None:
-        """Render once and queue the result for each destination channel."""
-        if not channel_ids:
+    def _dispatch(self, module, entry: LogEntry, destinations) -> None:
+        """Render once and queue the result for each destination."""
+        if not destinations:
             return
         # One counter per *entry*, not per destination: a server sending the
         # same event to three channels logged one thing (see docs/infra/STATS.md).
@@ -169,11 +179,11 @@ class LogService:
             entry.files.clear()
 
         embed = entry.to_embed()
-        for index, channel_id in enumerate(channel_ids):
+        for index, destination in enumerate(destinations):
             # discord.File objects are single-use streams; re-read them for
             # every destination so a fan-out doesn't send empty attachments.
             files = entry.files if index == 0 else _clone_files(entry.files)
-            self.dispatcher.enqueue(channel_id, embed, files)
+            self.dispatcher.enqueue(destination, embed, files)
 
     # ------------------------------------------------------------------ #
     # Merging one act told several times
@@ -202,9 +212,9 @@ class LogService:
     async def flush(self, guild: discord.Guild, key) -> None:
         """Deliver a merged group: the richest entry, enriched by the others.
 
-        Merging happens **per channel**. The winner absorbs a sibling only
-        where both would have landed in the same channel; a sibling routed
-        somewhere the winner does not go is still delivered there, on its
+        Merging happens **per channel** (per post in a forum). The winner
+        absorbs a sibling only where both would have landed in the same place;
+        a sibling routed somewhere the winner does not go is still delivered there, on its
         own. A server that already splits its categories across channels
         therefore loses nothing by turning merging on.
         """
@@ -219,19 +229,19 @@ class LogService:
         # that opened the group wins.
         entries.sort(key=lambda item: -_priority(item.event))
         winner, siblings = entries[0], entries[1:]
-        winner_channels = module.channels_for(winner.event)
+        winner_destinations = module.destinations_for(winner.event)
 
         for sibling in siblings:
-            channels = module.channels_for(sibling.event)
-            elsewhere = [cid for cid in channels if cid not in winner_channels]
+            destinations = module.destinations_for(sibling.event)
+            elsewhere = [d for d in destinations if d not in winner_destinations]
             if elsewhere:
                 self._dispatch(module, sibling, elsewhere)
-            if len(elsewhere) != len(channels):
-                # They share at least one channel: that is the duplicate the
+            if len(elsewhere) != len(destinations):
+                # They share at least one destination: that is the duplicate the
                 # reader complained about.
                 winner.absorb(sibling)
 
-        self._dispatch(module, winner, winner_channels)
+        self._dispatch(module, winner, winner_destinations)
 
     # ------------------------------------------------------------------ #
     # Audit log

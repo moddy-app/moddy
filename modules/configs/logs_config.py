@@ -37,6 +37,7 @@ from modules.logs import (
     LogsModule, config_from_raw,
 )
 from serverlogs import registry
+from serverlogs.forum import is_forum
 from utils.emojis import (
     BACK, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, log_emoji,
 )
@@ -188,6 +189,7 @@ class LogsConfigView(BaseView):
         mass_select = ui.ChannelSelect(
             placeholder=t('modules.logs.config.mass.placeholder', locale=self.locale),
             channel_types=[discord.ChannelType.text, discord.ChannelType.news,
+                           discord.ChannelType.forum,
                            discord.ChannelType.public_thread,
                            discord.ChannelType.private_thread],
             min_values=0, max_values=1,
@@ -399,10 +401,15 @@ class LogsCategoryView(BaseView):
             f"**{t('modules.logs.config.channels.section_title', locale=self.locale)}**\n"
             f"-# {t('modules.logs.config.channels.section_description', locale=self.locale, max=MAX_CHANNELS_PER_CATEGORY)}"
         ))
+        channels = self._resolve_channels(config.channel_ids)
         channel_row = ui.ActionRow()
         channel_row.add_item(LogsCategoryChannels(
-            self.category_id, self.locale, self._resolve_channels(config.channel_ids)))
+            self.category_id, self.locale, channels))
         container.add_item(channel_row)
+        if any(is_forum(channel) for channel in channels):
+            container.add_item(ui.TextDisplay(
+                f"-# {t('modules.logs.config.channels.forum_note', locale=self.locale, post=t(spec.name_key, locale=self.locale))}"
+            ))
 
         # --- event checklist --------------------------------------------- #
         page_label = t('modules.logs.config.events.section_title', locale=self.locale)
@@ -455,6 +462,7 @@ class LogsCategoryChannels(ui.DynamicItem[ui.ChannelSelect],
         select = ui.ChannelSelect(
             placeholder=t('modules.logs.config.channels.placeholder', locale=locale),
             channel_types=[discord.ChannelType.text, discord.ChannelType.news,
+                           discord.ChannelType.forum,
                            discord.ChannelType.public_thread,
                            discord.ChannelType.private_thread],
             min_values=0, max_values=MAX_CHANNELS_PER_CATEGORY,

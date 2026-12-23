@@ -3162,6 +3162,7 @@
         "change_nickname": "Alterar apelido",
         "connect": "Conectar",
         "create_events": "Criar eventos",
+        "create_posts": "Criar postagens",
         "create_expressions": "Criar expressões",
         "create_instant_invite": "Criar convite",
         "create_polls": "Criar enquetes",
@@ -3228,14 +3229,15 @@
           "unbound": "Não configurada · {total} eventos disponíveis"
         },
         "mass": {
-          "section_title": "Enviar tudo para um único canal",
-          "section_description": "Atribui todas as categorias ao canal escolhido de uma só vez.",
-          "placeholder": "Escolher o canal de todos os registros…"
+          "section_title": "Enviar tudo para o mesmo lugar",
+          "section_description": "Atribui todas as categorias ao canal escolhido. Em um fórum, o Moddy cria uma postagem por categoria.",
+          "placeholder": "Escolher um canal ou um fórum…"
         },
         "channels": {
           "section_title": "Canais de destino",
-          "section_description": "Até {max} canais para esta categoria.",
-          "placeholder": "Escolher um ou mais canais…"
+          "section_description": "Até {max} canais ou fóruns para esta categoria.",
+          "placeholder": "Escolher canais ou fóruns…",
+          "forum_note": "No fórum, esses registros vão para a própria postagem, “{post}”, criada no primeiro registro."
         },
         "events": {
           "section_title": "Eventos registrados",
@@ -3277,7 +3279,8 @@
           "invalid_config": "Configuração inválida.",
           "unknown_category": "Categoria desconhecida: `{category}`.",
           "channel_not_found": "O canal `{channel_id}` não foi encontrado.",
-          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}."
+          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}.",
+          "media_channel": "{channel} é um canal de mídia: escolha um canal de texto ou um fórum."
         }
       },
       "categories": {
@@ -3755,6 +3758,9 @@
           "app_remove": "Um aplicativo foi removido do servidor",
           "app_command_permission_update": "Alteração das permissões de um comando"
         }
+      },
+      "forum": {
+        "opening": "O Moddy envia aqui os registros desta categoria."
       }
     },
     "tickets": {

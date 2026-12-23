@@ -94,7 +94,7 @@ python -m devtools.preview "previews/welcome.py:filled(locale)" -l fr --ephemera
 | `--open N` | The Nth visible select or "…" menu, open |
 | `--reveal` | Spoilers shown |
 | `--icons white` | Light theme with the white icons: a **public** message Moddy posts by itself (log, panel, welcome). Default `auto`: `_dark` icons, what a light-theme user gets ([ICON_THEME.md](ICON_THEME.md)) |
-| `--name user:1=Jules` | Name behind a mention; also `role:2=Mods:#e67e22`, `channel:3=general` |
+| `--name user:1=Jules` | Name behind a mention; also `role:2=Mods:#e67e22`, `channel:3=general`, `forum:4=help` |
 
 From Python: `from devtools.preview import render`, then
 `render(view, "previews/name", locale="fr")`.

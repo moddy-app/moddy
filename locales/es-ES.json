@@ -3162,6 +3162,7 @@
         "change_nickname": "Cambiar apodo",
         "connect": "Conectar",
         "create_events": "Crear eventos",
+        "create_posts": "Crear publicaciones",
         "create_expressions": "Crear expresiones",
         "create_instant_invite": "Crear invitación",
         "create_polls": "Crear encuestas",
@@ -3228,14 +3229,15 @@
           "unbound": "Sin configurar · {total} eventos disponibles"
         },
         "mass": {
-          "section_title": "Enviarlo todo a un solo canal",
-          "section_description": "Asigna todas las categorías al canal elegido de una vez.",
-          "placeholder": "Elegir el canal de todos los registros…"
+          "section_title": "Enviarlo todo al mismo sitio",
+          "section_description": "Asigna todas las categorías al canal elegido. En un foro, Moddy crea una publicación por categoría.",
+          "placeholder": "Elegir un canal o un foro…"
         },
         "channels": {
           "section_title": "Canales de destino",
-          "section_description": "Hasta {max} canales para esta categoría.",
-          "placeholder": "Elegir uno o varios canales…"
+          "section_description": "Hasta {max} canales o foros para esta categoría.",
+          "placeholder": "Elegir canales o foros…",
+          "forum_note": "En el foro, estos registros van a su propia publicación, «{post}», creada con el primer registro."
         },
         "events": {
           "section_title": "Eventos registrados",
@@ -3277,7 +3279,8 @@
           "invalid_config": "Configuración no válida.",
           "unknown_category": "Categoría desconocida: `{category}`.",
           "channel_not_found": "No se encuentra el canal `{channel_id}`.",
-          "missing_permissions": "Me faltan los permisos **Ver canal**, **Enviar mensajes** o **Insertar enlaces** en {channel}."
+          "missing_permissions": "Me faltan los permisos **Ver canal**, **Enviar mensajes** o **Insertar enlaces** en {channel}.",
+          "media_channel": "{channel} es un canal multimedia: elige un canal de texto o un foro."
         }
       },
       "categories": {
@@ -3755,6 +3758,9 @@
           "app_remove": "Se ha eliminado una aplicación del servidor",
           "app_command_permission_update": "Se han modificado los permisos de un comando"
         }
+      },
+      "forum": {
+        "opening": "Moddy envía aquí los registros de esta categoría."
       }
     },
     "tickets": {

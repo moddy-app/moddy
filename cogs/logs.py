@@ -247,6 +247,8 @@ class ServerLogs(commands.Cog):
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
         await _safe(channels_listener.on_channel_delete(self.service, channel),
                     "channel_delete")
+        if isinstance(channel, discord.ForumChannel):
+            await self.service.dispatcher.posts.forget_forum(channel.id)
 
     @commands.Cog.listener()
     async def on_guild_channel_update(self, before: discord.abc.GuildChannel,

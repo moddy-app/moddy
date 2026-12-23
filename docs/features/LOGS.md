@@ -15,10 +15,11 @@
 | Event catalogue | [serverlogs/registry.py](../../serverlogs/registry.py) |
 | Rendering | [serverlogs/renderer.py](../../serverlogs/renderer.py) |
 | Delivery | [serverlogs/dispatcher.py](../../serverlogs/dispatcher.py) |
+| Forum posts | [serverlogs/forum.py](../../serverlogs/forum.py), [db/repositories/log_forum_posts.py](../../db/repositories/log_forum_posts.py) |
 | Audit correlation | [serverlogs/audit.py](../../serverlogs/audit.py) |
 | Listener API | [serverlogs/service.py](../../serverlogs/service.py) |
 | Builders | [serverlogs/listeners/](../../serverlogs/listeners/) |
-| Tests | [tests/test_logs.py](../../tests/test_logs.py), [tests/test_logs_i18n.py](../../tests/test_logs_i18n.py) |
+| Tests | [tests/test_logs.py](../../tests/test_logs.py), [tests/test_logs_forum.py](../../tests/test_logs_forum.py), [tests/test_logs_i18n.py](../../tests/test_logs_i18n.py) |
 
 ---
 
@@ -257,7 +258,7 @@ there is no `self` on which to stage pending edits. See
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `categories` | object | `{}` | Only categories the admin actually configured. Unknown category ids are dropped on load. |
-| `categories.<id>.channel_ids` | array of snowflake **strings** | `[]` | Destinations, max **3**. Extra entries are truncated. A category with no channel logs nothing. |
+| `categories.<id>.channel_ids` | array of snowflake **strings** | `[]` | Destinations, max **3**: text / announcement channels, threads, or **forums** (one post per category, see *Forum destinations*). Extra entries are truncated. A category with no channel logs nothing. |
 | `categories.<id>.disabled_events` | array of bare event names | `[]` | **Exclusions only.** Anything not listed is enabled. Names unknown to the registry are dropped. |
 | `ignored_channel_ids` | array of snowflake strings | `[]` | Max **25**. Matches the channel, its parent category, and a thread's parent. |
 | `ignored_role_ids` | array of snowflake strings | `[]` | Max **25**. A member holding one of these roles is never the subject of a log. |
@@ -300,10 +301,11 @@ bot over Redis (see
    a pinned summary), the hook has to be added at the same time.
 2. **Validation is not run on the dashboard's behalf.**
    `LogsModule.validate_config()` (every bound channel exists and the bot
-   can `view_channel` + `send_messages` + `embed_links` there) is what
+   can `view_channel` + `send_messages` + `embed_links` there, plus
+   `send_messages_in_threads` when it is a forum; a media channel is refused) is what
    `/config` enforces. A dashboard write that skips it stores a channel the
    bot cannot post in; delivery then fails silently per channel and only
-   logs a warning bot-side. The dashboard should mirror the same three
+   logs a warning bot-side. The dashboard should mirror the same
    permission checks before saving.
 3. **Changing a channel leaves the old webhook behind.** Moddy creates a
    webhook named `Moddy Logs` in each destination channel on first delivery
@@ -390,6 +392,38 @@ batch retried once; a 400 on a multi-embed batch is resent embed by embed.
 Only non-5xx / non-429 errors invalidate the cached webhook. Without
 `view_audit_log`, `executor()` returns at once: logs are written without
 "who", with no audit wait.
+
+### Forum destinations
+
+A category bound to a **forum** writes in a post of its own, so a server can
+keep every log in one forum, or only some categories, mixed with text channels.
+Nothing extra is stored in the config: a forum id in `channel_ids` is enough
+(MDY-156 imports work as they are).
+
+* `LogsModule.destinations_for(event)` returns a `ForumPost(forum_id, category)`
+  for a forum and the plain channel id otherwise. A ban sent to the same forum
+  by `server` and `moderation` lands in both posts, and duplicates merge per post.
+* **Created by the first log** of the category, named after it in the server
+  language. A later language change does not rename it. No emoji in the name:
+  Discord does not draw custom emojis there and Unicode ones are not used.
+  When the forum makes a tag mandatory, the tag named like the category is used,
+  else the first non-moderated one.
+* **Its first message is plain text** (`opening_message`), the one place where a
+  container would be worse: the forum list shows the text of that message, and
+  only "Click to see message" for an embed.
+* **Reused** through `log_forum_posts`, across restarts. An archived post
+  reopens when a log is written in it. Archived **and** locked needs Manage
+  Threads: without it a new post replaces it.
+* **Deleted**: the next log creates a new post and is delivered in it.
+* An outage while looking a known post up drops the batch rather than creating
+  a duplicate. A refused creation (permission, thread limit) is retried after
+  5 minutes (`RETRY_AFTER`).
+* The creation, archiving and reopening of these posts are **not logged**
+  (`is_log_post`): they would reopen the "Threads" post forever. Renaming,
+  locking and deleting them are.
+* Permissions, checked by `/config` in the forum: `send_messages` ("Create
+  Posts"), `send_messages_in_threads`, `embed_links`, `view_channel`.
+  `manage_webhooks` stays optional; one webhook serves every post of the forum.
 
 **Threads** have no webhook of their own: the parent channel's webhook is
 used with `thread=`.
@@ -559,6 +593,8 @@ python3 -m pytest tests/test_persistent_views.py -q
   attachments, size budget), duplicate merging (one channel, split channels,
   option off), the icon set (every event resolves to one, generic UI chrome
   stays on the bot's normal icons), delivery and batching.
+* `tests/test_logs_forum.py` — forum posts: creation, reuse, archive, lock,
+  deletion, outages, routing, permissions, panel.
 * `tests/test_logs_i18n.py` — every event name, title, field label, standalone
   value and Discord permission name exists in all five locales, and no stale
   translation is left behind after a rename.
