@@ -7840,7 +7840,8 @@
       "mass_members_unavailable": "Discord n'a pas donné la liste complète, donc rien n'a été fait. Réessaie dans un instant.",
       "mass_expired": "Cet aperçu n'est plus valable. Relance la commande.",
       "mass_gone": "Cette action est déjà terminée.",
-      "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé."
+      "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé.",
+      "mass_owner_only": "Seul le propriétaire du serveur peut utiliser les actions de masse."
     },
     "slash": {
       "done": "C'est fait",

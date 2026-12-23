@@ -4,7 +4,10 @@ One action applied to many people: give or take a role, lift every ban, ban or
 kick a list. Built for very long runs: rate limits, restarts and a Stop button
 are part of the design.
 
-| Command | Does | Permission (member **and** Moddy) |
+**The server owner only**, for everything: preview, start and Stop. No permission opens it, not
+even Administrator (`mass_owner_only`, checked by the actions in `services/mass_actions.py`).
+
+| Command | Does | Permission Moddy needs |
 |---|---|---|
 | `/mass add-role`, `/mass remove-role` | a role, for a list or the whole server | Manage Roles |
 | `/mass unban-all` | lifts every ban | Ban Members |
@@ -12,12 +15,12 @@ are part of the design.
 | `/mass kick` | kicks a list | Kick Members |
 
 Everything is under `/mass`, and every action takes an optional `reason` (audit log).
-Discord takes one default permission for a whole group: Manage Messages, which only hides
-`/mass` from ordinary members. The real permission is checked for each action.
+Discord has no "owner" default permission: the group asks for none (`Permissions.none()`), so only
+administrators see `/mass`, and those who are not the owner are refused with a private message.
 
 `target` of the two role actions: a list, the whole server, humans, bots, members with / without
 a role (`filter_role`). Ban and kick only take a list, on purpose: a stolen
-moderator account must not empty a server in one command. There is no mass mute.
+account must not empty a server in one command. There is no mass mute.
 
 A list is mentions and / or ids. Without `members`, a form opens (25 members to pick
 and / or a pasted list). Contradictory options are refused, never ignored.
@@ -77,7 +80,7 @@ are replayed, which changes nothing on Discord.
 
 ## Stop
 
-Anyone who holds the permission of the action, not only its author. Takes effect between
+The server owner only. Takes effect between
 two people (or during a wait). What was done stays.
 
 ## Cases and logs

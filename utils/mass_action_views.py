@@ -324,7 +324,7 @@ class DropButton(ui.DynamicItem[ui.Button],
 
 
 class StopButton(ui.DynamicItem[ui.Button], template=r"moddy:mass:stop:(?P<id>[0-9]+)"):
-    """Stops an action: anyone who could have started it (checked by the action)."""
+    """Stops an action: the server owner only (checked by the action)."""
 
     def __init__(self, action_id: int = 0, label: str = "…", *, disabled: bool = False):
         super().__init__(ui.Button(label=label, style=discord.ButtonStyle.danger,

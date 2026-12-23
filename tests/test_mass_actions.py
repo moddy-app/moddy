@@ -16,6 +16,7 @@ from actions import guard, registry, runner
 from massactions import core
 from massactions.core import Pacer, in_target, parse_members
 from services import mass_action_service as svc
+from services.mass_actions import static_refusal
 from services.mass_action_service import Job, MassActionRunner, Plan, PlanStore, build_plan
 from tests.actions.fakes import (
     ALICE, BOB, BOT, GUILD, OWNER, Guild as BaseGuild, Member as BaseMember, Perms, context, make_bot,
@@ -319,32 +320,54 @@ def test_permission_matrix(kind):
      "mass_filter_unused"),
     ({"kind": "add_role", "role_id": 1, "target": core.BOTS}, "mass_role_unknown"),
     ({"kind": "add_role", "role_id": 50, "target": core.BOTS}, "mass_role_above_bot"),
-    ({"kind": "add_role", "role_id": 10, "target": core.BOTS}, "mass_role_above_member"),
     ({"kind": "add_role", "role_id": 2, "target": core.BOTS}, "mass_role_managed"),
 ])
 async def test_a_preview_refuses_what_is_unclear(monkeypatch, params, code):
     perms = ("manage_roles", "ban_members", "kick_members")
     alice = Member(ALICE, position=10, perms=perms)
-    guild = Guild(alice, roles=[Role(ROLE_ID, 5), Role(50, 50), Role(10, 10),
-                                Role(2, 1, managed=True)])
+    guild = Guild(alice, roles=[Role(ROLE_ID, 5), Role(50, 50), Role(2, 1, managed=True)])
+    guild.owner_id = ALICE
     world = World(monkeypatch, guild)
     result = await runner.run("mass.preview", context(world.bot, guild, alice, surface="slash"), params)
     assert (result.status, result.reason_code) == ("refused", code)
 
 
+async def test_only_the_server_owner(monkeypatch):
+    """Every permission, Administrator included, is not enough: preview, start, stop."""
+    perms = ("administrator", "manage_roles", "ban_members", "kick_members")
+    alice = Member(ALICE, position=40, perms=perms)
+    guild = Guild(alice, Member(OWNER), roles=[Role(ROLE_ID, 5)], banned=[101])
+    world = World(monkeypatch, guild)
+    ctx = context(world.bot, guild, alice, surface="slash")
+    for kind in core.KINDS:
+        assert static_refusal(kind, ctx).reason_code == "mass_owner_only"
+        for name, params in (("preview", {"kind": kind, "target": core.LIST, "members": "101",
+                                          "role_id": ROLE_ID}), (kind, {"plan": "x"})):
+            result = await runner.run(f"mass.{name}", ctx, params)
+            assert (result.status, result.reason_code) == ("refused", "mass_owner_only")
+    stop = await runner.run("mass.stop", ctx, {"mass_action": 1})
+    assert stop.reason_code == "mass_owner_only"
+    assert not world.db.rows and not guild.calls
+
+
 async def test_preview_then_start_then_busy(monkeypatch):
     alice = Member(ALICE, position=10, perms=("ban_members",))
     guild = Guild(alice, banned=[101, 102])
+    guild.owner_id = ALICE
     world = World(monkeypatch, guild)
     ctx = context(world.bot, guild, alice, surface="slash")
     plan = (await runner.run("mass.preview", ctx, {"kind": "unban_all"})).native
     assert list(plan.ids) == [101, 102]
 
-    # Someone else's plan, or another kind: refused.
+    # Another kind, or a server that changed hands since the preview: refused.
+    guild.owner_id = BOB
+    assert (await runner.run("mass.unban_all", ctx, {"plan": plan.token})
+            ).reason_code == "mass_owner_only"
     bob = Member(BOB, position=10, perms=("ban_members",))
     other = await runner.run("mass.unban_all", context(world.bot, guild, bob, surface="slash"),
                              {"plan": plan.token})
     assert other.reason_code == "mass_expired"
+    guild.owner_id = ALICE
     assert (await runner.run("mass.ban", ctx, {"plan": plan.token})).reason_code == "mass_expired"
 
     # No message, no Stop button: nothing starts, and the server is free again.
@@ -362,14 +385,14 @@ async def test_preview_then_start_then_busy(monkeypatch):
     assert not world.db.rows
 
 
-async def test_stop_needs_the_permission_of_the_action(monkeypatch, guild):
+async def test_stop_is_for_the_server_owner(monkeypatch, guild):
     world = World(monkeypatch, guild)
     job = await world.runner.reserve(Plan("ban", GUILD, ALICE, ids=svc.array("q", [1, 2])))
-    bob = Member(BOB, perms=("manage_roles",))
+    bob = Member(BOB, perms=("administrator", "ban_members"))
     ctx = context(world.bot, guild, bob, surface="button")
     params = {"mass_action": job.id}
-    assert (await runner.run("mass.stop", ctx, params)).reason_code == "member_perms"
-    bob.guild_permissions = Perms("ban_members")
+    assert (await runner.run("mass.stop", ctx, params)).reason_code == "mass_owner_only"
+    guild.owner_id = BOB        # the server changed hands: the new owner can stop it
     assert (await runner.run("mass.stop", ctx, params)).native.cancelled_by == BOB
     assert (await runner.run("mass.stop", ctx, {"mass_action": 99})).reason_code == "mass_gone"
 
@@ -679,6 +702,7 @@ def test_the_eta_waits_for_a_measure():
 async def test_the_start_button_replaces_the_preview(monkeypatch):
     alice = Member(ALICE, position=10, perms=("ban_members",))
     guild = Guild(alice, banned=[101])
+    guild.owner_id = ALICE
     world = World(monkeypatch, guild)
     monkeypatch.setattr(views.step_icons, "load", AsyncMock())
     plan = Plan("unban_all", GUILD, ALICE)

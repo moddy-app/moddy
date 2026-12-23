@@ -77,11 +77,11 @@ async def _begin(interaction: discord.Interaction, kind: str, *, target: Optiona
 
 
 class MassActions(commands.Cog):
-    # Discord takes one default permission for a whole group. This one only hides
-    # /mass from ordinary members; each action checks its own permission.
+    # The server owner only, checked by the actions. Discord has no "owner" default:
+    # no permission at all is the closest, it leaves /mass to administrators.
     mass = app_commands.Group(
         name="mass", description="Apply one action to many people", guild_only=True,
-        default_permissions=discord.Permissions(manage_messages=True))
+        default_permissions=discord.Permissions.none())
 
     def __init__(self, bot):
         self.bot = bot

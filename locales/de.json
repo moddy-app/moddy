@@ -7755,7 +7755,8 @@
       "mass_members_unavailable": "Discord hat nicht die vollständige Liste geliefert, daher wurde nichts gemacht. Versuche es gleich noch einmal.",
       "mass_expired": "Diese Vorschau ist nicht mehr gültig. Führe den Befehl erneut aus.",
       "mass_gone": "Diese Aktion ist bereits beendet.",
-      "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet."
+      "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
+      "mass_owner_only": "Nur der Serverbesitzer kann Massenaktionen verwenden."
     },
     "slash": {
       "done": "Erledigt",
