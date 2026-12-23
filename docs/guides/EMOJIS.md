@@ -188,6 +188,7 @@ then, which renders as "no icon":
 | `_INVITE` | `person_add` |
 | `_KICK` | `person_remove` |
 | `_TRANSFER` | `crown` |
+| `_LIMIT` (optional: shows `GROUPS` until then, like the member count) | `reduce_capacity` |
 
 Once uploaded: fill the ids in, add the twins to `DARK_VARIANTS`, and drop the
 names from `to_upload` in `tests/test_temp_voice.py`.

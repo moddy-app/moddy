@@ -629,10 +629,12 @@ moddy/
 - **Never use the server-log icons (`LOG_EMOJIS` / `log_emoji()`) outside the log
   messages and the logs `/config` panel**: they are grey and smaller, and clash
   with the white set (module icon, panel, menu, button, title…). Copying the id
-  of one into a constant is the same mistake. If one of those pictures is the
-  right one, ask for it redrawn in **white** (`#FFFFFF`), at the size of the main
-  set (128 × 128 px, glyph filling the frame like `user` or `lock`), plus its
-  `_dark` twin, and leave the icon empty until then. Only existing exception: the
+  of one into a constant is the same mistake. Do not ask for one of them
+  redrawn in white either: take the **Material Symbols** icon (*Rounded*, filled)
+  that means the same thing, ask for its upload in **white** (`#FFFFFF`,
+  128 × 128 px) plus its `_dark` twin, and leave the icon empty until then. A
+  recoloured log icon is the last resort, when Material has nothing that fits.
+  Only existing exception: the
   sanction icons of the Automod panel.
 - **Light-theme twins**: most icons are white, invisible on Discord's light theme.
   A user who picks *Light* in `/preferences` gets every icon that has a
