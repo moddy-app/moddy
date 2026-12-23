@@ -423,7 +423,7 @@ Règles :
   config, avant la désactivation (ne bloque jamais la suppression).
 
 Modules avec schéma : `welcome_channel`, `welcome_dm`, `auto_role`,
-`starboard`, `adaptive_slowmode`, `music_links`, `translate_button`,
+`starboard`, `levels`, `economy`, `adaptive_slowmode`, `music_links`, `translate_button`,
 `ai_detector`, `tickets`. Sans schéma pour l'instant : `automod_ai`, `logs`,
 et les autres modules (à ajouter quand on les touche).
 
@@ -781,7 +781,7 @@ Le module Welcome Channel est un exemple complet incluant :
 ### Fichiers
 
 - `/modules/welcome_channel.py` - Logique métier (`MODULE_ID = "welcome_channel"`)
-- `/modules/configs/welcome_channel_config.py` - Interface de configuration
+- `/modules/configs/welcome_config.py` - Interface de configuration (partagée avec `welcome_dm`)
 - `/cogs/module_events.py` - Event listener `on_member_join`
 
 ### Fonctionnalités
@@ -859,6 +859,14 @@ L'interface utilise les **Composants V2** pour une expérience moderne :
      dans les 5 langues + icône dans `cogs/config.py::GROUP_EMOJIS`.
      Discord limite un menu à 25 options : un nouvel utilitaire va dans le
      groupe plutôt que dans le menu principal.
+   - **Modules fusionnés** : `CONFIG_PARENT = "<module_id>"` range un module
+     sous l'entrée d'un autre, avec **un seul écran** pour les deux (à la
+     différence d'un groupe, qui liste des écrans séparés). Le module enfant
+     n'a plus de ligne dans le menu ; l'état affiché est celui des deux
+     (`merged_state`), et le menu « … » (pause, suppression) s'applique à toute
+     la famille (`config_family`, `_common.py`). La config stockée, les actions
+     et le contrat dashboard de chaque module ne changent pas. Aujourd'hui :
+     `welcome_dm` sous `welcome_channel`.
 
 2. **Page de configuration d'un module**
    - Titre et description du module

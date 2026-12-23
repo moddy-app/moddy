@@ -666,6 +666,234 @@
     "about": {
       "name": "o-bocie",
       "description": "Informacje o tym bocie"
+    },
+    "level": {
+      "name": "poziom",
+      "description": "Pokazuje twój poziom lub poziom innej osoby",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do sprawdzenia (domyślnie ty)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranking",
+      "description": "Pokazuje najaktywniejsze lub najbogatsze osoby na serwerze",
+      "parameters": {
+        "ranking": {
+          "name": "rodzaj",
+          "description": "Poziomy lub pieniądze"
+        }
+      }
+    },
+    "levels": {
+      "name": "poziomy",
+      "description": "Zmiana poziomu lub XP członka"
+    },
+    "levels add": {
+      "name": "dodaj",
+      "description": "Daje członkowi XP lub poziomy",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile dodać"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "odejmij",
+      "description": "Odbiera członkowi XP lub poziomy",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile odjąć"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ustaw",
+      "description": "Ustawia dokładne XP lub poziom członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Nowa wartość"
+        },
+        "unit": {
+          "name": "jednostka",
+          "description": "Punkty XP (domyślnie) lub całe poziomy"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Pokazuje twoje pieniądze lub pieniądze innej osoby",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do sprawdzenia (domyślnie ty)"
+        }
+      }
+    },
+    "daily": {
+      "name": "codzienny",
+      "description": "Odbierz swój codzienny prezent"
+    },
+    "shop": {
+      "name": "sklep",
+      "description": "Zobacz, co możesz kupić na tym serwerze"
+    },
+    "economy": {
+      "name": "ekonomia",
+      "description": "Twoje pieniądze, codzienny prezent i sklep"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Pokazuje twoje pieniądze lub pieniądze innej osoby",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do sprawdzenia (domyślnie ty)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "codzienny",
+      "description": "Odbierz swój codzienny prezent"
+    },
+    "economy shop": {
+      "name": "sklep",
+      "description": "Zobacz, co możesz kupić na tym serwerze"
+    },
+    "economy leaderboard": {
+      "name": "ranking",
+      "description": "Pokaż najbogatszych członków serwera"
+    },
+    "economy-staff": {
+      "name": "ekonomia-staff",
+      "description": "Zmiana pieniędzy członka"
+    },
+    "economy-staff add": {
+      "name": "dodaj",
+      "description": "Daje członkowi pieniądze",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile dodać"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "odejmij",
+      "description": "Odbiera członkowi pieniądze",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Ile odjąć"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "ustaw",
+      "description": "Ustawia dokładne saldo członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Osoba do zmiany"
+        },
+        "amount": {
+          "name": "ilość",
+          "description": "Nowa wartość"
+        }
+      }
+    },
+    "clear": {
+      "name": "wyczyść",
+      "description": "Usuwa ostatnie wiadomości z tego kanału (od 1 do 1000)",
+      "parameters": {
+        "amount": {
+          "name": "liczba",
+          "description": "Liczba wiadomości do usunięcia (od 1 do 1000)"
+        },
+        "member": {
+          "name": "członek",
+          "description": "Usuń tylko wiadomości tego członka"
+        },
+        "filter": {
+          "name": "filtr",
+          "description": "Tylko wiadomości botów, z linkami lub załącznikami"
+        }
+      }
+    },
+    "lock": {
+      "name": "zablokuj",
+      "description": "Uniemożliwia członkom pisanie na kanale, opcjonalnie na określony czas",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do zablokowania (domyślnie: ten)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego kanał jest zablokowany (widoczne na kanale)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Odblokuj automatycznie po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odblokuj",
+      "description": "Znów pozwala pisać na kanale zablokowanym komendą /zablokuj",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał do odblokowania (domyślnie: ten)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "tryb-powolny",
+      "description": "Ustawia tryb powolny kanału (0 go usuwa, maksymalnie 6 godzin)",
+      "parameters": {
+        "duration": {
+          "name": "czas",
+          "description": "Czas między wiadomościami: 10s, 5m, 1h30m lub 0, aby usunąć (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanał",
+          "description": "Kanał (domyślnie: ten)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (uporządkowany w czasie)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Poziomy"
+    },
+    "money": {
+      "name": "Pieniądze"
+    },
+    "clean_bots": {
+      "name": "Boty"
+    },
+    "clean_links": {
+      "name": "Linki"
+    },
+    "clean_attachments": {
+      "name": "Załączniki"
     }
   }
 }

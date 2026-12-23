@@ -860,6 +860,197 @@
         "cannot_timeout_admin_title": "Can't time out an administrator",
         "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
       }
+    },
+    "levels": {
+      "card": {
+        "level": "Level",
+        "rank": "Rank",
+        "xp": "{current} / {needed} XP to level {next}",
+        "max": "Maximum level reached",
+        "total": "Total XP",
+        "percent": "{value}%",
+        "none": "No levels on this server"
+      },
+      "edit": {
+        "title": "XP changed",
+        "body": "{member}: level {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
+      }
+    },
+    "leaderboard": {
+      "levels": {
+        "title": "Leaderboard",
+        "empty": "Nobody has earned XP here yet. The first message counts!",
+        "line": "**{rank}.** {member} · level {level} · {xp} XP",
+        "button": "See the levels"
+      },
+      "own_rank": "Your rank: {rank}",
+      "none": "There is no leaderboard in this server.",
+      "economy": {
+        "title": "The richest",
+        "button": "See the richest",
+        "empty": "Nobody has any money here yet.",
+        "line": "**{rank}.** {member} · {amount}"
+      }
+    },
+    "economy": {
+      "card": {
+        "rank": "Rank",
+        "gift": "Your daily gift is waiting",
+        "streak": "Daily gift: {days} days in a row"
+      },
+      "buttons": {
+        "daily": "Take my gift",
+        "shop": "Shop",
+        "purchases": "My purchases"
+      },
+      "daily": {
+        "title": "{amount} more",
+        "balance": "You now have {amount}.",
+        "streak": "Days in a row: {days}. Come back tomorrow for more.",
+        "next": "Next gift {when}"
+      },
+      "shop": {
+        "title": "Shop",
+        "pick": "Look at an item…",
+        "empty": "There is nothing to buy here yet.",
+        "left": "{count} left",
+        "sold_out": "sold out"
+      },
+      "item": {
+        "role": "You get the role {role} at once.",
+        "custom": "The server's team delivers it to you.",
+        "secret": "Hidden content, sent only to you.",
+        "days": "For {days} day(s).",
+        "required": "Only for members with {role}.",
+        "per_member": "Maximum per member: {count}.",
+        "price": "**Price:** {price}\n**Your balance:** {balance}",
+        "buy": "Buy",
+        "question_hint": "The team will read your answer. Sending it buys the item.",
+        "left": "{count} left."
+      },
+      "bought": {
+        "role": "The role {role} is yours.",
+        "until": "You keep it until {when}.",
+        "custom": "Your order is with the server's team. Moddy will message you when it is delivered.",
+        "secret": "Only you can see this message.",
+        "dm": "You also have it as a private message.",
+        "no_dm": "Your private messages are closed: find it again under “My purchases”, from the balance command.",
+        "balance": "You have {amount} left."
+      },
+      "purchases": {
+        "title": "My purchases",
+        "empty": "You haven't bought anything here yet.",
+        "pending": "waiting for delivery",
+        "done": "received",
+        "refunded": "refunded",
+        "expired": "over",
+        "until": "ends {when}"
+      },
+      "order": {
+        "title": "Order #{id}",
+        "body": "**{item}** for {member}\nPaid {price}",
+        "deliver": "Delivered",
+        "refund": "Refund",
+        "done": "Delivered by {staff}",
+        "refunded": "Refunded by {staff}"
+      },
+      "dm": {
+        "secret": "Here is your purchase **{item}** from **{server}**:\n||{content}||",
+        "delivered": "The team of **{server}** delivered your order **{item}**.",
+        "refunded": "The team of **{server}** cancelled your order **{item}**. You got your money back."
+      },
+      "edit": {
+        "title": "Balance changed",
+        "body": "{member}: {before} → {after}"
+      },
+      "refused": "Not possible right now"
+    },
+    "clean": {
+      "title_done": "Channel cleaned",
+      "title_partial": "Cleanup incomplete",
+      "title_empty": "Nothing to delete",
+      "deleted_one": "`{count}` message deleted in {channel}.",
+      "deleted_other": "`{count}` messages deleted in {channel}.",
+      "requested": "Requested",
+      "member": "Member",
+      "filter": "Filter",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Links",
+      "filter_clean_attachments": "Attachments",
+      "skipped_old_one": "`{count}` message older than 14 days was not deleted: Discord does not allow bulk deletion beyond 14 days.",
+      "skipped_old_other": "`{count}` messages older than 14 days were not deleted: Discord does not allow bulk deletion beyond 14 days.",
+      "kept_pinned_one": "`{count}` pinned message was kept.",
+      "kept_pinned_other": "`{count}` pinned messages were kept.",
+      "scan_limit": "The search stopped after `{count}` messages were checked.",
+      "failed": "Discord refused the rest of the deletion. Check that Moddy can manage messages in {channel} (on a server that requires two-factor authentication, the owner must have it enabled).",
+      "empty_all": "There is no message to delete in {channel}.",
+      "empty_filtered": "No message matches this filter in {channel}.",
+      "audit_reason": "/clear by {moderator} ({id})",
+      "errors": {
+        "busy_title": "Cleanup in progress",
+        "busy": "A cleanup is already running in this channel. Wait for it to finish.",
+        "unsupported_title": "Channel not supported",
+        "unsupported": "This kind of channel does not allow bulk message deletion."
+      }
+    },
+    "lock": {
+      "notice_title": "Channel locked",
+      "notice_reason": "Reason",
+      "notice_until": "Unlocks",
+      "unlock_notice_title": "Channel unlocked",
+      "unlock_notice_auto": "Unlocked automatically: the lock duration has ended.",
+      "answer_locked_title": "Channel locked",
+      "answer_locked": "{channel} is locked: members can no longer write there.",
+      "answer_manual": "Use /unlock to open it again.",
+      "answer_no_notice": "The information message could not be posted in the channel (missing permission).",
+      "answer_staff_one": "`{count}` moderation role can still write.",
+      "answer_staff_other": "`{count}` moderation roles can still write.",
+      "answer_staff_capped": "Discord limit: only the `{count}` highest of `{total}` roles keep access.",
+      "answer_unlocked_title": "Channel unlocked",
+      "answer_unlocked": "{channel} is open again: the permissions from before the lock are restored.",
+      "answer_schedule_cancelled": "The scheduled unlock is cancelled.",
+      "answer_skipped_one": "`{count}` role or member no longer exists: skipped.",
+      "answer_skipped_other": "`{count}` roles or members no longer exist: skipped.",
+      "audit_lock": "/lock by {moderator} ({id})",
+      "audit_lock_reason": "/lock by {moderator} ({id}): {reason}",
+      "audit_unlock": "/unlock by {moderator} ({id})",
+      "audit_auto": "Automatic unlock (duration ended)",
+      "errors": {
+        "already_locked_title": "Already locked",
+        "already_locked": "This channel is already locked by {moderator}. Use /unlock to open it.",
+        "already_closed_title": "Nothing to lock",
+        "already_closed": "Members already cannot write in this channel: its permissions were set by hand, so there is nothing to lock.",
+        "bot_cannot_deny_title": "Missing permission",
+        "bot_cannot_deny": "Moddy cannot take away message sending here: Discord requires it to hold that permission itself in this channel.",
+        "busy_title": "In progress",
+        "busy": "A lock or unlock is already running on this channel.",
+        "not_locked_title": "Not locked by Moddy",
+        "not_locked": "This channel was not locked by Moddy. For safety, /unlock does not change permissions Moddy did not set.",
+        "bad_duration_title": "Invalid duration",
+        "bad_duration": "`{value}` is not a valid duration. Examples: `30m`, `2h`, `1d`, `1w` (1 minute to 30 days).",
+        "unsupported_title": "Channel not supported",
+        "unsupported": "Only text channels can be locked."
+      }
+    },
+    "slowmode": {
+      "title_set": "Slowmode set",
+      "title_removed": "Slowmode removed",
+      "set": "{channel} now has a slowmode of `{delay}`.",
+      "already_set": "{channel} already had a slowmode of `{delay}`: nothing changed.",
+      "removed": "The slowmode of {channel} is removed.",
+      "already_off": "{channel} had no slowmode: nothing changed.",
+      "previous": "Before",
+      "adaptive_paused": "Adaptive Slowmode is paused on this channel while this value stands. `/slowmode 0` hands the channel back to it.",
+      "adaptive_resumed": "Adaptive Slowmode takes this channel back and may set its own value again.",
+      "audit": "/slowmode by {moderator} ({id}): {delay}",
+      "errors": {
+        "invalid_title": "Invalid duration",
+        "invalid": "`{value}` is not a valid slowmode. Examples: `10s`, `5m`, `1h30m`, or `0` to remove it.",
+        "too_long_title": "Too long",
+        "too_long": "Discord allows a slowmode of 6 hours at most: `{value}` is above that.",
+        "unsupported_title": "Channel not supported",
+        "unsupported": "Only text and voice channels have a slowmode."
+      }
     }
   },
   "errors": {
@@ -1154,46 +1345,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Welcome Channel",
-      "description": "Welcome messages in public channels",
-      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
-      "config": {
-        "title": "Welcome messages",
-        "description": "Send a welcome message in a channel when a member joins the server.",
-        "manage_placeholder": "Manage a welcome message",
-        "list": {
-          "count": "{count}/{max} welcome message(s)",
-          "empty": "No welcome message yet. Add one to get started.",
-          "paused": "Paused"
-        }
+    "welcome": {
+      "home": {
+        "title": "Welcome",
+        "description": "Greet new members in a channel, in private, or both.",
+        "channel": {
+          "title": "In a channel",
+          "description": "Seen by the whole server, with an image if you like."
+        },
+        "dm": {
+          "title": "In private",
+          "description": "Sent directly to the new member."
+        },
+        "with_image": "with image",
+        "on_page": "On page {page}."
       },
       "buttons": {
         "add": "Add",
-        "confirm": "Add message"
+        "edit": "Edit",
+        "image": "Customize"
       },
-      "add": {
-        "title": "New welcome message",
-        "description": "Pick the channel, then customize the message sent to new members.",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message will be sent in",
-          "placeholder": "Select a channel"
-        },
-        "success": "Welcome message added."
+      "entry": {
+        "channel": "Channel message",
+        "dm": "Private message",
+        "paused": "This message is paused: new members do not get it.",
+        "channel_title": "Channel",
+        "channel_placeholder": "Select a channel",
+        "text_title": "Message",
+        "color": "Accent color: `{color}`",
+        "image_title": "Welcome image",
+        "image_failed": "The preview could not be drawn. The message is still sent, without the image.",
+        "added": "Welcome message added.",
+        "removed": "Welcome message removed."
       },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "default_state": "Default message",
-        "custom_state": "Custom message",
-        "modal_title": "Customize the message",
+      "menu": {
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "remove": "Remove"
+      },
+      "modal": {
+        "add_channel": "New welcome message",
+        "add_dm": "New private message",
+        "edit": "Edit the message",
+        "image_label": "Welcome image",
+        "image_description": "Avatar, name and one line of text, under the message.",
+        "text_back": "Here is your text, so you do not lose it:",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
         "color_label": "Accent color",
         "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
+        "placeholders": "Available placeholders:",
         "ph_server": "Server name",
         "ph_user": "User mention",
         "ph_display_name": "Display name",
@@ -1201,21 +1403,55 @@
         "ph_member_count": "Member count",
         "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Welcome message",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message is sent in",
-          "placeholder": "Select a channel"
+      "image": {
+        "mode_label": "Image background",
+        "mode_color": "Color",
+        "color_label": "Color",
+        "color_description": "Used by the “Color” background, or when the avatar has no color.",
+        "upload_description": "PNG, JPG, WebP or GIF. Replaces the color.",
+        "modal_title": "Welcome image",
+        "mode_image": "Background picture",
+        "text_label": "Text under the name",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 chars max",
+        "upload_label": "Background picture",
+        "state_color": "Background: color `{color}`",
+        "state_image": "Background: custom picture",
+        "state_text": "Text: `{text}`",
+        "state_text_default": "Text: default",
+        "errors": {
+          "not_an_image": "This file is not a picture.",
+          "file_too_large": "The picture is too heavy (maximum {max} MB).",
+          "unreadable": "This picture cannot be read.",
+          "too_many_pixels": "This picture is too large (maximum {max} million pixels).",
+          "upload_required": "Add a background picture to use this mode."
         },
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome message removed."
+        "mode_color_hint": "The same for everyone, picked below",
+        "mode_avatar": "Avatar color",
+        "mode_avatar_hint": "Each member gets their own color",
+        "mode_image_hint": "Your picture, uploaded below",
+        "state_avatar": "Background: avatar color"
       },
+      "style": {
+        "glow": "Glow",
+        "glow_hint": "Dark background, light and a colored ring around the avatar",
+        "simple": "Simple",
+        "simple_hint": "A plain color, the avatar and the text",
+        "centered": "Centered",
+        "centered_hint": "Avatar in the middle, text below",
+        "portrait": "Portrait",
+        "portrait_hint": "Large avatar on the left",
+        "off": "No image",
+        "off_hint": "Only the message"
+      },
+      "remove": {
+        "title": "Delete this message?",
+        "body": "Its content will be lost. This cannot be undone."
+      }
+    },
+    "welcome_channel": {
+      "name": "Welcome",
+      "description": "Welcome messages in a channel or in private, with an image",
+      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
       "errors": {
         "guild_not_found": "Server not found",
         "too_many": "You cannot have more than {max} welcome messages in this server",
@@ -1226,59 +1462,22 @@
         "no_send_permission": "I don't have permission to send messages in {channel}",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",
-        "invalid_color": "The accent color is invalid"
+        "invalid_color": "The accent color is invalid",
+        "image_text_too_long": "The image text cannot exceed {max} characters.",
+        "image_color_invalid": "The image background colour is invalid.",
+        "image_background_missing": "The background picture was not found. Upload it again."
+      },
+      "image": {
+        "default_text": "Welcome to {server}",
+        "badge": "Welcome"
       }
     },
     "welcome_dm": {
       "name": "Welcome DM",
       "description": "Welcome messages sent in private",
       "default_message": "Welcome to **{server}**, {display_name}!\n-# You are our **{member_count}**th member.",
-      "config": {
-        "title": "Welcome DMs",
-        "description": "Send a private message to new members when they join the server.",
-        "manage_placeholder": "Manage a welcome DM",
-        "list": {
-          "count": "{count}/{max} welcome DM(s)",
-          "empty": "No welcome DM yet. Add one to get started.",
-          "entry_label": "Message {index}",
-          "paused": "Paused"
-        }
-      },
-      "buttons": {
-        "add": "Add"
-      },
-      "add": {
-        "success": "Welcome DM added."
-      },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "modal_title": "Customize the message",
-        "message_label": "Message",
-        "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color",
-        "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
-        "ph_server": "Server name",
-        "ph_user": "User mention",
-        "ph_display_name": "Display name",
-        "ph_username": "Username",
-        "ph_member_count": "Member count",
-        "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Welcome DM",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome DM removed."
-      },
       "errors": {
-        "too_many": "You cannot have more than {max} welcome DMs in this server",
+        "too_many": "A server can only have one welcome DM",
         "duplicate_id": "Two welcome DMs share the same identifier",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",
@@ -2943,6 +3142,7 @@
         "size_limit": "Log shortened — it exceeded the maximum size of a Discord message.",
         "merged_with": "Merged with: {events}",
         "transcript_attached": "*The full content is attached as a `.txt` transcript.*",
+        "transcript_cleared_by": "Deleted with /clear by {name} ({id})",
         "transcript_header": "Transcript of deleted messages — Moddy",
         "duration": {
           "day": "{count}d",
@@ -4512,6 +4712,372 @@
           }
         }
       }
+    },
+    "levels": {
+      "name": "Levels",
+      "description": "Rewards active members with XP, levels and roles",
+      "level_up": {
+        "default": "Well done {user}, you reached level **{level}**!",
+        "roles": "Role earned: {roles}",
+        "default_dm": "Well done {user}, you reached level **{level}** on **{server}**!",
+        "default_named": "Well done {user}, you reached level **{level}**: **{level_name}**!",
+        "default_dm_named": "Well done {user}, you reached level **{level}** (**{level_name}**) on **{server}**!"
+      },
+      "fields": {
+        "levels": "Levels",
+        "multipliers": "XP multipliers",
+        "excluded_channel_ids": "Excluded channels",
+        "excluded_role_ids": "Excluded roles",
+        "level_roles": "Roles of a level",
+        "decay_after_days": "Days of inactivity before the loss",
+        "decay_amount": "Loss per day",
+        "decay_floor_level": "Lowest level (0 = none)"
+      },
+      "errors": {
+        "invalid": "The configuration is invalid.",
+        "guild_not_found": "Moddy cannot find this server.",
+        "range": "**{field}** must be a number between {min} and {max}.",
+        "source_range": "{source}: **{field}** must be a number between {min} and {max}.",
+        "too_many": "**{field}**: {max} at most.",
+        "duplicate": "**{field}** contains a duplicate or an invalid value.",
+        "announce_channel": "Pick the channel where levels are announced: it is missing or deleted.",
+        "manage_roles": "Moddy needs the **Manage Roles** permission to give reward roles.",
+        "manage_guild": "Moddy needs the **Manage Server** permission to know who invited whom.",
+        "same_xp": "A level already starts at {xp} XP.",
+        "level_name": "A level name has {max} characters at most."
+      },
+      "config": {
+        "title": "Levels",
+        "description": "Active members earn XP and level up. XP is never spent: it shows who keeps the server alive.",
+        "enable": "Turn on",
+        "edit": "Edit",
+        "on": "On",
+        "off": "Off",
+        "none": "None",
+        "modal": {
+          "range": "Between {min} and {max}",
+          "zero_off": "Up to {max}; 0 to turn it off"
+        },
+        "sources": {
+          "title": "What earns XP",
+          "placeholder": "Change a gain…",
+          "off": "off",
+          "between": "{min} to {max}",
+          "detail": {
+            "message": "per message, then a {cooldown} s wait",
+            "voice": "per minute",
+            "reaction": "per reaction, then a {cooldown} s wait",
+            "invite": "per new member who stays {stay_days} d",
+            "boost": "per boost, then a {renew_days} d wait",
+            "bump": "per successful bump",
+            "starboard": "per featured message"
+          }
+        },
+        "levels": {
+          "title": "Levels and roles",
+          "description": "Create your levels: the XP to reach them, their name and the role or roles they give. They are numbered from lowest to highest.",
+          "summary": "{count} level(s)",
+          "none": "No level: create the first one so members can level up",
+          "empty": "No level yet. Create your own, or start from an example of 10 levels you can edit.",
+          "at": "Level {level}",
+          "add": "Create a level",
+          "example": "Start from an example",
+          "edit": "Edit a level…",
+          "remove": "Delete levels…",
+          "xp": "XP to reach",
+          "xp_hint": "Total XP from which a member has this level.",
+          "roles": "Roles to give",
+          "roles_hint": "Optional, {max} at most.",
+          "scale": "For reference:",
+          "stack": {
+            "title": "Keep the roles of previous levels",
+            "hint": "When off, only the roles of the highest level reached are kept."
+          },
+          "drop": {
+            "title": "Take the roles back if the level drops",
+            "hint": "After an XP loss for inactivity or a staff correction."
+          },
+          "name": "Name",
+          "name_hint": "Optional. Shown next to the number, on the card and in the leaderboard."
+        },
+        "multipliers": {
+          "title": "XP multipliers",
+          "description": "Some roles earn more XP. If a member has several, only the best multiplier counts.",
+          "summary": "{count} role(s)",
+          "empty": "No multiplier yet.",
+          "add": "Add a multiplier",
+          "remove": "Remove multipliers…",
+          "role": "Role",
+          "value": "Multiplier"
+        },
+        "announce": {
+          "title": "Level-up announcement",
+          "description": "What Moddy does when someone levels up. Pick one or several ways, or none.",
+          "summary": "In {channel}",
+          "channel_placeholder": "Pick the channel for the messages",
+          "message": "Message text",
+          "message_hint": "Leave empty for Moddy's own message, in the server language.",
+          "card": {
+            "title": "Add the level card",
+            "hint": "The same picture as the level command, under the message."
+          },
+          "nothing": "No announcement",
+          "mode": {
+            "same": {
+              "label": "Message on the spot",
+              "short": "On the spot",
+              "hint": "In the channel where the member earned the XP"
+            },
+            "channel": {
+              "label": "Message in a specific channel",
+              "hint": "Always in the same place, picked below"
+            },
+            "dm": {
+              "label": "Private message",
+              "short": "Private message",
+              "hint": "To the member, if their private messages are open"
+            },
+            "reaction": {
+              "label": "Reaction on their message",
+              "short": "Reaction",
+              "hint": "Discreet, and only when the XP comes from a message"
+            }
+          }
+        },
+        "placeholders": {
+          "user": "mentions the member",
+          "username": "their name",
+          "level": "the level reached",
+          "xp": "their total XP",
+          "server": "the server name",
+          "level_name": "the name of the level"
+        },
+        "limits": {
+          "title": "Exclusions and limits",
+          "description": "Where and for whom XP does not count, and what happens to the XP of a member who leaves.",
+          "summary_excluded": "{count} exclusion(s)",
+          "summary_reset": "XP erased on leave",
+          "channels": "Channels without XP",
+          "channels_hint": "A category excludes all its channels, a channel all its threads.",
+          "channels_placeholder": "No excluded channel",
+          "roles": "Roles without XP",
+          "roles_hint": "A member with one of these roles earns nothing.",
+          "roles_placeholder": "No excluded role",
+          "reset": {
+            "title": "Erase the XP of a member who leaves",
+            "hint": "When off, they get their level back if they return."
+          }
+        },
+        "decay": {
+          "title": "XP loss for inactivity",
+          "description": "Members who stop writing and stop talking in voice lose a little XP every day. A single message stops it.",
+          "toggle": {
+            "title": "Lose XP when inactive",
+            "hint": "When off, XP never goes down on its own."
+          },
+          "rule": "Rule",
+          "summary": "{amount} per day after {days} day(s) without activity",
+          "summary_floor": "(never under level {level})",
+          "unit": {
+            "label": "The loss is a number of",
+            "xp": "XP points",
+            "percent": "Percent of the member's XP (100 at most)"
+          }
+        },
+        "card": {
+          "title": "Level card",
+          "description": "The picture shown by the level command, in your server's colours. Here is yours, with a sample level.",
+          "background": {
+            "title": "Background",
+            "avatar": "The member's avatar, blurred",
+            "color": "The card's colour",
+            "image": "The server's picture"
+          },
+          "shade": {
+            "title": "Darken the picture",
+            "light": "A little",
+            "medium": "Moderately",
+            "strong": "A lot, for a busy picture"
+          },
+          "parts": {
+            "title": "Information shown",
+            "hint": "The name, the level and the progress are always there.",
+            "none": "Nothing else",
+            "username": "Username",
+            "rank": "Rank on the leaderboard",
+            "total_xp": "Total XP"
+          },
+          "color": "Colour",
+          "color_hint": "For the ring and the level. Lightened if it is too dark.",
+          "color_auto": "Automatic: the member's role colour, else one from the picture",
+          "color_reset": "Back to the automatic colour",
+          "image": "Background picture",
+          "image_change": "Change the picture",
+          "image_hint": "Cropped to {width} x {height}. PNG, JPEG or WebP, 8 MB at most.",
+          "image_too_big": "This picture is too heavy or too large ({max} MB at most).",
+          "image_unreadable": "Moddy cannot read this picture. Try a PNG or a JPEG."
+        }
+      }
+    },
+    "economy": {
+      "name": "Economy",
+      "description": "A currency, a daily gift and a shop for your members",
+      "default_currency": "credits",
+      "fields": {
+        "price": "Price",
+        "days": "Role duration in days",
+        "stock": "Number for sale",
+        "per_member": "Purchases per member",
+        "daily_amount": "Daily gift amount",
+        "level_up_amount": "Amount per level gained"
+      },
+      "errors": {
+        "invalid": "The configuration is invalid.",
+        "guild_not_found": "Moddy can't find this server.",
+        "range": "**{field}** must be a number between {min} and {max}.",
+        "source_range": "{source}: **{field}** must be a number between {min} and {max}.",
+        "too_many_items": "The shop is full: {max} items at most.",
+        "item": "Every item needs a name and a price, and a role item needs its role.",
+        "orders_channel": "Pick the orders channel: it is missing or deleted.",
+        "manage_roles": "Moddy needs the **Manage Roles** permission to sell roles.",
+        "manage_guild": "Moddy needs the **Manage Server** permission to know who invited whom."
+      },
+      "config": {
+        "title": "Economy",
+        "description": "Members earn money by taking part and spend it in the server's shop.",
+        "enable": "Enable",
+        "edit": "Edit",
+        "on": "On",
+        "off": "Off",
+        "currency": {
+          "title": "Currency",
+          "description": "Choose the money your members earn and spend here.",
+          "kind": {
+            "oddies": {
+              "label": "Oddies, Moddy's currency",
+              "short": "the same balance in every server",
+              "hint": "One balance per member, everywhere. Moddy sets the gains."
+            },
+            "server": {
+              "label": "Your server's own currency",
+              "short": "this server's own",
+              "hint": "Your name, your symbol, your gains. It stays in this server."
+            }
+          },
+          "custom": "Name and symbol",
+          "example": "Shown like this: {amount}",
+          "name": "Name of the currency",
+          "name_hint": "In the plural: coins, stars, croissants…",
+          "emoji": "Emoji (optional)",
+          "emoji_hint": "A server emoji (:name:) or a standard one. It replaces the name after amounts.",
+          "emoji_unknown": "Moddy doesn't recognise this emoji. Write the name of an emoji of this server, like `:coin:`, or paste a standard one.",
+          "switch": "If you switch, prices keep their number and each member moves to their balance in the other currency. Nothing is lost if you switch back."
+        },
+        "shop": {
+          "title": "Shop",
+          "description": "What members can buy with their money.",
+          "summary": "{count} item(s)",
+          "none": "Nothing for sale yet",
+          "empty": "The shop is empty. Add a first item just below.",
+          "add": "Add an item…",
+          "change": "Edit an item…",
+          "orders": "Orders channel",
+          "orders_hint": "Your team gets the purchases to deliver there. Pick a staff-only channel.",
+          "kind": {
+            "role": {
+              "label": "A role",
+              "short": "role",
+              "hint": "Moddy gives it at once, for good or for a few days"
+            },
+            "custom": {
+              "label": "An item your team delivers",
+              "short": "delivered by the team",
+              "hint": "A drawing, an emoji, a privilege… anything you like"
+            },
+            "secret": {
+              "label": "Hidden content",
+              "short": "hidden content",
+              "hint": "A code, a link or a text, sent to the buyer privately"
+            }
+          }
+        },
+        "item": {
+          "role": "Role to sell",
+          "name": "Name of the item",
+          "name_role_hint": "Leave empty to use the name of the role.",
+          "price_hint": "A whole number, in the server's currency",
+          "description": "Description (optional)",
+          "description_hint": "A sentence shown under the name",
+          "days_hint": "0 to keep it for good. Otherwise Moddy takes it back at the end.",
+          "question": "Question for the buyer (optional)",
+          "question_hint": "For example: which colour would you like?",
+          "content": "Hidden content",
+          "content_hint": "Sent to every buyer. You can set a different code per buyer afterwards.",
+          "content_replace": "Replaces what is left to sell. What was already bought does not change.",
+          "content_length": "Each content must be between 1 and {max} characters.",
+          "mode": {
+            "title": "Who gets what",
+            "shared": {
+              "label": "The same text for everyone",
+              "hint": "A link, a recipe, a story"
+            },
+            "codes": {
+              "label": "A different code per buyer",
+              "hint": "One line = one code. Sold out after the last one."
+            }
+          },
+          "codes": "{count} code(s) left to sell",
+          "no_codes": "Nothing left to send: the item shows as sold out",
+          "days_value": "{days} day(s)",
+          "forever": "for good",
+          "question_value": "Question: {question}",
+          "sold": "{count} sold",
+          "limits": "Limits",
+          "no_limits": "None: anyone can buy it, as often as they like",
+          "stock_value": "{count} for sale in total",
+          "per_member_value": "{count} per member",
+          "required_value": "only for {role}",
+          "stock_hint": "In total, those already sold included. 0: no limit.",
+          "per_member_hint": "How many times one member may buy it. 0: no limit.",
+          "required_role": "Required role (optional)",
+          "required_role_hint": "Only members who have it can buy this item.",
+          "image": "Picture of the item",
+          "image_add": "Add a picture",
+          "image_change": "Change the picture",
+          "image_remove": "Remove the picture",
+          "delete": "Delete the item",
+          "delete_ask": "Delete this item, its picture and its hidden content? Members keep what they already bought.",
+          "keep": "Keep the item"
+        },
+        "gains": {
+          "title": "Earnings",
+          "description": "What earns members money.",
+          "fixed": "Set by Moddy, the same everywhere",
+          "summary": "Activity and a daily gift of {daily}",
+          "activity": "Activity",
+          "oddies": "A member earns at most {limit} a day this way, all servers together.\nThe daily gift is worth {daily}, and up to {top} for coming back every day.\n-# Moddy sets these amounts so that an Oddie is worth the same everywhere. To choose yours, use your server's own currency.",
+          "daily": "Daily gift",
+          "daily_value": "{amount} a day, for whoever comes to take it",
+          "streak": "Reward days in a row",
+          "streak_hint": "The gift grows by 10% per day in a row, up to {top}.",
+          "level_up": "Level-up",
+          "level_up_value": "{amount} per level gained, with the Levels module"
+        },
+        "card": {
+          "title": "Balance card",
+          "description": "The picture shown by the balance command, in your server's colours. Here is yours, with a sample balance.",
+          "shared": "The same picture as the level card.",
+          "color_auto": "Automatic: gold"
+        },
+        "limits": {
+          "title": "Exclusions",
+          "description": "Where and for whom activity earns nothing. The daily gift and the shop stay open to everyone.",
+          "summary": "{count} exclusion(s)",
+          "none": "None",
+          "channels": "Channels without earnings",
+          "roles": "Roles without earnings"
+        }
+      }
     }
   },
   "languages": {
@@ -5698,7 +6264,9 @@
       "subscription": "Moddy Subscription",
       "stripe": "Stripe",
       "minibots": "Moddy",
-      "temp_voice": "Temporary voice"
+      "temp_voice": "Temporary voice",
+      "levels": "Levels",
+      "economy": "Economy"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -7444,7 +8012,24 @@
       "undo_no_snapshot": "No usable snapshot for this action: it cannot be undone.",
       "undo_already": "This action was already undone.",
       "undo_in_progress": "Someone is already undoing this action.",
-      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change."
+      "undo_changed_since": "Someone changed it since: the undo does not overwrite that change.",
+      "levels_bot": "Bots have no level.",
+      "levels_ceiling": "The last level of this server is {max}.",
+      "economy_no_daily": "There is no daily gift in this server.",
+      "economy_daily_taken": "You already took your gift today.",
+      "economy_unknown_item": "This item is no longer for sale.",
+      "economy_price_changed": "The price of this item just changed. Open the shop again to see the new one.",
+      "economy_required_role": "This item is only for a role you don't have.",
+      "economy_owned": "You already have this role.",
+      "economy_undeliverable": "Moddy can't deliver this item right now: tell the server's team. Nothing was paid.",
+      "economy_sold_out": "This item is sold out.",
+      "economy_limit": "You already bought this item as often as allowed ({max}).",
+      "economy_funds": "You need {missing} more to buy it.",
+      "economy_unknown_order": "This order does not exist in this server.",
+      "economy_order_closed": "This order was already dealt with.",
+      "economy_oddies_fixed": "Nobody can give or take Oddies: they are worth the same in every server. To manage balances, switch to your server's own currency in `/config`.",
+      "economy_bot": "Bots have no balance.",
+      "levels_none": "This server has not created any level yet."
     },
     "slash": {
       "done": "Done",
@@ -7615,6 +8200,107 @@
       "undo": {
         "description": "Undo a finished action from its snapshot."
       }
+    },
+    "levels": {
+      "show": {
+        "description": "Read a member's level, XP and rank (the requester's by default) in the Levels module."
+      },
+      "leaderboard": {
+        "description": "Read the leaderboard of the most active members, page by page."
+      },
+      "edit_xp": {
+        "description": "Add, remove or set a member's XP or level. Reward roles follow. For members with Manage Server.",
+        "human": "Level {level_before} → {level_after} ({before} → {after} XP)."
+      },
+      "get_config": {
+        "description": "Read the Levels module's settings on this server (XP gains, reward roles, level-up messages, inactivity): its state, its current config and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Levels module's settings (XP gains, reward roles, level-up messages, inactivity). Send only the fields to change; lists (rewards, multipliers, exclusions) are replaced whole, so read get_config first. The module checks the new config exactly like /config. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Levels module or resume it (active). For members with Manage Server."
+      }
+    },
+    "economy": {
+      "show": {
+        "description": "Read a member's balance and rank (the requester by default) in the Economy module."
+      },
+      "leaderboard": {
+        "description": "Read the leaderboard of the richest members, page by page."
+      },
+      "daily": {
+        "description": "Take one's own daily gift."
+      },
+      "shop": {
+        "description": "Read the items for sale in the server's shop, their price and how many are left."
+      },
+      "buy": {
+        "description": "Buy an item of the shop for oneself."
+      },
+      "purchases": {
+        "description": "Read one's own purchases in this server."
+      },
+      "handle_order": {
+        "description": "Close a shop order: delivered, or cancelled and refunded. For members with Manage Messages.",
+        "done": "The order is delivered, the buyer was told.",
+        "refunded": "The order is cancelled, the buyer got their money back.",
+        "human": "The order is delivered, the buyer was told."
+      },
+      "edit_balance": {
+        "description": "Add, remove or set a member's money, in the server's own currency only. For members with Manage Server.",
+        "human": "{before} → {after}"
+      },
+      "get_config": {
+        "description": "Read the Economy module's settings on this server (currency, earnings, shop): its state, its settings and what can be changed. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Economy module's settings (currency, earnings, shop), with the same checks as /config. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Economy module or resume it (active). For members with Manage Server."
+      }
+    }
+  },
+  "activity": {
+    "sources": {
+      "message": {
+        "name": "Messages",
+        "description": "A random gain between the minimum and the maximum for each message, then nothing during the wait."
+      },
+      "voice": {
+        "name": "Voice",
+        "description": "A gain per minute spent in voice with at least one other person, unmuted."
+      },
+      "reaction": {
+        "name": "Reactions",
+        "description": "A gain for reacting to someone else's message, once per message."
+      },
+      "invite": {
+        "name": "Invitations",
+        "description": "A gain for whoever invited a new member, once that member has stayed long enough. Someone coming back does not count."
+      },
+      "boost": {
+        "name": "Server boost",
+        "description": "A gain when a member boosts the server, then nothing during the wait."
+      },
+      "bump": {
+        "name": "Bump",
+        "description": "A gain for each successful bump, detected by the Bump Reminder module."
+      },
+      "starboard": {
+        "name": "Starboard",
+        "description": "A gain for the author of a message featured by the Starboard module, once per message."
+      }
+    },
+    "fields": {
+      "min": "Minimum gain",
+      "max": "Maximum gain",
+      "amount": "Gain",
+      "cooldown": "Wait between two gains (seconds)",
+      "stay_days": "Time the member must stay (days)",
+      "account_days": "Minimum age of the account (days)",
+      "renew_days": "Wait before a new gain (days)"
     }
   }
 }

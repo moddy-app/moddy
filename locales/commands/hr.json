@@ -666,6 +666,234 @@
     "about": {
       "name": "o-botu",
       "description": "O ovom botu"
+    },
+    "level": {
+      "name": "razina",
+      "description": "Prikazuje tvoju razinu ili razinu drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ljestvica",
+      "description": "Prikazuje najaktivnije ili najbogatije članove poslužitelja",
+      "parameters": {
+        "ranking": {
+          "name": "vrsta",
+          "description": "Razine ili novac"
+        }
+      }
+    },
+    "levels": {
+      "name": "razine",
+      "description": "Promjena razine ili XP-a člana"
+    },
+    "levels add": {
+      "name": "dodaj",
+      "description": "Daje članu XP ili razine",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko dati"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "oduzmi",
+      "description": "Oduzima članu XP ili razine",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko oduzeti"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
+    },
+    "levels set": {
+      "name": "postavi",
+      "description": "Postavlja točan XP ili razinu člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Nova vrijednost"
+        },
+        "unit": {
+          "name": "jedinica",
+          "description": "XP bodovi (zadano) ili cijele razine"
+        }
+      }
+    },
+    "balance": {
+      "name": "stanje",
+      "description": "Prikazuje tvoj novac ili novac drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dnevno",
+      "description": "Uzmi svoj dnevni dar"
+    },
+    "shop": {
+      "name": "trgovina",
+      "description": "Pogledaj što možeš kupiti na ovom poslužitelju"
+    },
+    "economy": {
+      "name": "ekonomija",
+      "description": "Tvoj novac, dnevni poklon i trgovina"
+    },
+    "economy balance": {
+      "name": "stanje",
+      "description": "Prikazuje tvoj novac ili novac drugog člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg želiš vidjeti (zadano ti)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dnevno",
+      "description": "Uzmi svoj dnevni dar"
+    },
+    "economy shop": {
+      "name": "trgovina",
+      "description": "Pogledaj što možeš kupiti na ovom poslužitelju"
+    },
+    "economy leaderboard": {
+      "name": "ljestvica",
+      "description": "Prikaži najbogatije članove poslužitelja"
+    },
+    "economy-staff": {
+      "name": "ekonomija-staff",
+      "description": "Promjena novca člana"
+    },
+    "economy-staff add": {
+      "name": "dodaj",
+      "description": "Daje članu novac",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko dati"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "oduzmi",
+      "description": "Oduzima članu novac",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Koliko oduzeti"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "postavi",
+      "description": "Postavlja točno stanje člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg mijenjaš"
+        },
+        "amount": {
+          "name": "količina",
+          "description": "Nova vrijednost"
+        }
+      }
+    },
+    "clear": {
+      "name": "očisti",
+      "description": "Briše posljednje poruke u ovom kanalu (1 do 1000)",
+      "parameters": {
+        "amount": {
+          "name": "broj",
+          "description": "Koliko poruka obrisati (1 do 1000)"
+        },
+        "member": {
+          "name": "član",
+          "description": "Obriši samo poruke ovog člana"
+        },
+        "filter": {
+          "name": "filtar",
+          "description": "Samo poruke botova, s poveznicama ili privicima"
+        }
+      }
+    },
+    "lock": {
+      "name": "zaključaj",
+      "description": "Sprječava članove da pišu u kanalu, po želji na određeno vrijeme",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za zaključavanje (zadano: ovaj)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto je kanal zaključan (prikazuje se u kanalu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Automatski otključaj nakon: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "otključaj",
+      "description": "Ponovno dopušta pisanje u kanalu zaključanom naredbom /zaključaj",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal za otključavanje (zadano: ovaj)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "sporo-nacin",
+      "description": "Postavlja spori način rada kanala (0 ga uklanja, najviše 6 sati)",
+      "parameters": {
+        "duration": {
+          "name": "trajanje",
+          "description": "Vrijeme između dvije poruke: 10s, 5m, 1h30m ili 0 za uklanjanje (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanal (zadano: ovaj)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (vremenski poredano)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Razine"
+    },
+    "money": {
+      "name": "Novac"
+    },
+    "clean_bots": {
+      "name": "Botovi"
+    },
+    "clean_links": {
+      "name": "Poveznice"
+    },
+    "clean_attachments": {
+      "name": "Privici"
     }
   }
 }

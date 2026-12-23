@@ -666,6 +666,234 @@
     "about": {
       "name": "about",
       "description": "เกี่ยวกับบอทนี้"
+    },
+    "level": {
+      "name": "เลเวล",
+      "description": "แสดงเลเวลของคุณหรือสมาชิกคนอื่น",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการดู (ค่าเริ่มต้นคือคุณ)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "อันดับ",
+      "description": "แสดงสมาชิกที่แอคทีฟหรือรวยที่สุดในเซิร์ฟเวอร์",
+      "parameters": {
+        "ranking": {
+          "name": "ประเภท",
+          "description": "เลเวลหรือเงิน"
+        }
+      }
+    },
+    "levels": {
+      "name": "จัดการเลเวล",
+      "description": "เปลี่ยนเลเวลหรือ XP ของสมาชิก"
+    },
+    "levels add": {
+      "name": "เพิ่ม",
+      "description": "ให้ XP หรือเลเวลแก่สมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะให้"
+        },
+        "unit": {
+          "name": "หน่วย",
+          "description": "แต้ม XP (ค่าเริ่มต้น) หรือเลเวลเต็ม"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "ลด",
+      "description": "หัก XP หรือเลเวลจากสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะหัก"
+        },
+        "unit": {
+          "name": "หน่วย",
+          "description": "แต้ม XP (ค่าเริ่มต้น) หรือเลเวลเต็ม"
+        }
+      }
+    },
+    "levels set": {
+      "name": "กำหนด",
+      "description": "กำหนด XP หรือเลเวลที่แน่นอนของสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "ค่าใหม่"
+        },
+        "unit": {
+          "name": "หน่วย",
+          "description": "แต้ม XP (ค่าเริ่มต้น) หรือเลเวลเต็ม"
+        }
+      }
+    },
+    "balance": {
+      "name": "ยอดเงิน",
+      "description": "แสดงเงินของคุณหรือสมาชิกคนอื่น",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการดู (ค่าเริ่มต้นคือคุณ)"
+        }
+      }
+    },
+    "daily": {
+      "name": "รายวัน",
+      "description": "รับของขวัญรายวันของคุณ"
+    },
+    "shop": {
+      "name": "ร้านค้า",
+      "description": "ดูสิ่งที่คุณซื้อได้ในเซิร์ฟเวอร์นี้"
+    },
+    "economy": {
+      "name": "เศรษฐกิจ",
+      "description": "เงินของคุณ ของขวัญรายวัน และร้านค้า"
+    },
+    "economy balance": {
+      "name": "ยอดเงิน",
+      "description": "แสดงเงินของคุณหรือสมาชิกคนอื่น",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการดู (ค่าเริ่มต้นคือคุณ)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "รายวัน",
+      "description": "รับของขวัญรายวันของคุณ"
+    },
+    "economy shop": {
+      "name": "ร้านค้า",
+      "description": "ดูสิ่งที่คุณซื้อได้ในเซิร์ฟเวอร์นี้"
+    },
+    "economy leaderboard": {
+      "name": "อันดับ",
+      "description": "แสดงสมาชิกที่รวยที่สุดในเซิร์ฟเวอร์"
+    },
+    "economy-staff": {
+      "name": "เศรษฐกิจ-staff",
+      "description": "เปลี่ยนเงินของสมาชิก"
+    },
+    "economy-staff add": {
+      "name": "เพิ่ม",
+      "description": "ให้เงินแก่สมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะให้"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "ลด",
+      "description": "หักเงินจากสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนที่จะหัก"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "กำหนด",
+      "description": "กำหนดยอดเงินที่แน่นอนของสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ต้องการเปลี่ยน"
+        },
+        "amount": {
+          "name": "จำนวน",
+          "description": "ค่าใหม่"
+        }
+      }
+    },
+    "clear": {
+      "name": "ล้างข้อความ",
+      "description": "ลบข้อความล่าสุดในช่องนี้ (1 ถึง 1000)",
+      "parameters": {
+        "amount": {
+          "name": "จำนวน",
+          "description": "จำนวนข้อความที่จะลบ (1 ถึง 1000)"
+        },
+        "member": {
+          "name": "สมาชิก",
+          "description": "ลบเฉพาะข้อความของสมาชิกคนนี้"
+        },
+        "filter": {
+          "name": "ตัวกรอง",
+          "description": "เฉพาะข้อความบอต ที่มีลิงก์ หรือไฟล์แนบ"
+        }
+      }
+    },
+    "lock": {
+      "name": "ล็อก",
+      "description": "ไม่ให้สมาชิกพิมพ์ในช่อง โดยกำหนดเวลาได้",
+      "parameters": {
+        "channel": {
+          "name": "ช่อง",
+          "description": "ช่องที่จะล็อก (ค่าเริ่มต้น: ช่องนี้)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผลที่ล็อกช่อง (แสดงในช่อง)"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "ปลดล็อกอัตโนมัติหลังจาก: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ปลดล็อก",
+      "description": "ให้พิมพ์ในช่องที่ล็อกไว้ได้อีกครั้ง",
+      "parameters": {
+        "channel": {
+          "name": "ช่อง",
+          "description": "ช่องที่จะปลดล็อก (ค่าเริ่มต้น: ช่องนี้)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "โหมดช้า",
+      "description": "ตั้งโหมดช้าของช่อง (0 เพื่อลบ สูงสุด 6 ชั่วโมง)",
+      "parameters": {
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "เวลาระหว่างสองข้อความ: 10s, 5m, 1h30m หรือ 0 เพื่อลบ (สูงสุด 6 ชม.)"
+        },
+        "channel": {
+          "name": "ช่อง",
+          "description": "ช่อง (ค่าเริ่มต้น: ช่องนี้)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (เรียงตามเวลา)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "เลเวล"
+    },
+    "money": {
+      "name": "เงิน"
+    },
+    "clean_bots": {
+      "name": "บอต"
+    },
+    "clean_links": {
+      "name": "ลิงก์"
+    },
+    "clean_attachments": {
+      "name": "ไฟล์แนบ"
     }
   }
 }

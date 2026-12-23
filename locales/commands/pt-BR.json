@@ -666,6 +666,234 @@
     "about": {
       "name": "sobre",
       "description": "Sobre este bot"
+    },
+    "level": {
+      "name": "nível",
+      "description": "Mostra seu nível ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "classificação",
+      "description": "Mostra os membros mais ativos ou mais ricos do servidor",
+      "parameters": {
+        "ranking": {
+          "name": "tipo",
+          "description": "Níveis ou dinheiro"
+        }
+      }
+    },
+    "levels": {
+      "name": "níveis",
+      "description": "Alterar o nível ou o XP de um membro"
+    },
+    "levels add": {
+      "name": "adicionar",
+      "description": "Dá XP ou níveis a um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto dar"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "remover",
+      "description": "Tira XP ou níveis de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto tirar"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
+    },
+    "levels set": {
+      "name": "definir",
+      "description": "Define o XP ou o nível exato de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "O novo valor"
+        },
+        "unit": {
+          "name": "unidade",
+          "description": "Pontos de XP (padrão) ou níveis inteiros"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Mostra seu dinheiro ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "daily": {
+      "name": "diário",
+      "description": "Pegue seu presente diário"
+    },
+    "shop": {
+      "name": "loja",
+      "description": "Veja o que você pode comprar neste servidor"
+    },
+    "economy": {
+      "name": "economia",
+      "description": "Seu dinheiro, seu presente diário e a loja"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Mostra seu dinheiro ou o de outro membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro que você quer ver (você por padrão)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "diário",
+      "description": "Pegue seu presente diário"
+    },
+    "economy shop": {
+      "name": "loja",
+      "description": "Veja o que você pode comprar neste servidor"
+    },
+    "economy leaderboard": {
+      "name": "classificação",
+      "description": "Mostra os membros mais ricos do servidor"
+    },
+    "economy-staff": {
+      "name": "economia-staff",
+      "description": "Alterar o dinheiro de um membro"
+    },
+    "economy-staff add": {
+      "name": "adicionar",
+      "description": "Dá dinheiro a um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto dar"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "remover",
+      "description": "Tira dinheiro de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "Quanto tirar"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "definir",
+      "description": "Define o saldo exato de um membro",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "O membro a alterar"
+        },
+        "amount": {
+          "name": "quantidade",
+          "description": "O novo valor"
+        }
+      }
+    },
+    "clear": {
+      "name": "limpar",
+      "description": "Apaga as últimas mensagens deste canal (1 a 1000)",
+      "parameters": {
+        "amount": {
+          "name": "quantidade",
+          "description": "Quantidade de mensagens a apagar (1 a 1000)"
+        },
+        "member": {
+          "name": "membro",
+          "description": "Apagar apenas as mensagens deste membro"
+        },
+        "filter": {
+          "name": "filtro",
+          "description": "Apenas mensagens de bots, com links ou com anexos"
+        }
+      }
+    },
+    "lock": {
+      "name": "bloquear",
+      "description": "Impede que os membros escrevam em um canal, opcionalmente por um tempo",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "O canal a bloquear (padrão: este)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por que o canal está bloqueado (mostrado no canal)"
+        },
+        "duration": {
+          "name": "duração",
+          "description": "Desbloquear automaticamente após: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "desbloquear",
+      "description": "Permite voltar a escrever em um canal bloqueado com /bloquear",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "O canal a desbloquear (padrão: este)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "modo-lento",
+      "description": "Define o modo lento de um canal (0 remove, no máximo 6 horas)",
+      "parameters": {
+        "duration": {
+          "name": "duração",
+          "description": "Tempo entre duas mensagens: 10s, 5m, 1h30m, ou 0 para remover (máx. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "O canal (padrão: este)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (ordenado no tempo)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Níveis"
+    },
+    "money": {
+      "name": "Dinheiro"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Anexos"
     }
   }
 }

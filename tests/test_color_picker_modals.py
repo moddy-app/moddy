@@ -27,33 +27,31 @@ def _pickers(modal):
     return [c.component for c in modal.children if isinstance(getattr(c, "component", None), ColorPicker)]
 
 
-@pytest.mark.parametrize("which", ["dm", "channel"])
-def test_welcome_modals_store_int_and_none(which):
-    if which == "dm":
-        from modules.configs.welcome_dm_config import WelcomeDmMessageModal as M
-    else:
-        from modules.configs.welcome_channel_config import WelcomeMessageModal as M
-    got = []
+@pytest.mark.parametrize("kind", ["dm", "channel"])
+def test_welcome_modals_store_int_and_none(kind, monkeypatch):
+    from unittest.mock import AsyncMock
+    from modules.configs import welcome_config as cfg
+    update = AsyncMock(return_value=(True, None))
+    monkeypatch.setattr(cfg, "check_guild_perms", AsyncMock(return_value=True))
+    monkeypatch.setattr(cfg, "ack", AsyncMock())
+    monkeypatch.setattr(cfg, "_update_entry", update)
+    monkeypatch.setattr(cfg, "_after_update", AsyncMock())
 
-    async def cb(interaction, message, color):
-        got.append(color)
-
-    modal = M("en-US", "hello", 0xFF0000, cb)
+    modal = cfg.WelcomeMessageModal(
+        "en-US", kind, {"id": "wm_1", "message": "hello", "accent_color": 0xFF0000})
     (picker,) = _pickers(modal)
     assert picker.default == 0xFF0000 and picker.required is False
     _submit(modal, picker, 0x57F287)
     _submit(modal, picker, None)
-    assert got == [0x57F287, None]
+    assert [c.kwargs["accent_color"] for c in update.await_args_list] == [0x57F287, None]
 
 
-def test_welcome_modal_prefills_default_accent_when_nothing_stored():
-    from modules.configs.welcome_dm_config import WelcomeDmMessageModal, DEFAULT_ACCENT_COLOR
+@pytest.mark.parametrize("kind", ["dm", "channel"])
+def test_welcome_modal_prefills_default_accent_when_nothing_stored(kind):
+    from modules.configs import welcome_config as cfg
 
-    async def cb(*a):
-        pass
-
-    (picker,) = _pickers(WelcomeDmMessageModal("en-US", None, None, cb))
-    assert picker.default == DEFAULT_ACCENT_COLOR
+    (picker,) = _pickers(cfg.WelcomeMessageModal("en-US", kind))
+    assert picker.default == cfg.KINDS[kind].module.DEFAULT_ACCENT_COLOR
 
 
 def test_social_modal_stores_int_and_none():

@@ -27,7 +27,8 @@ from tests.actions.config_fakes import (ACCUEIL, ADMIN, BOT, GENERAL, GUILD, HID
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 TICKET_CAT = 555555555555555555
-TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "adaptive_slowmode",
+TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
+            "economy", "adaptive_slowmode",
             "music_links", "translate_button", "ai_detector", "tickets")
 VERBS = ("get_config", "configure", "set_state")
 
@@ -39,6 +40,22 @@ def module_class(module_id):
 
 #: Configs exactly as /config (or the dashboard) stores them.
 STORED = {
+    "levels": {"sources": {"message": {"min": 5, "max": 9, "cooldown": 30}},
+               "announce": ["channel", "dm"], "announce_channel_id": GENERAL,
+               "announce_message": "Well done {user}",
+               "levels": [{"xp": 500, "name": "Regular", "role_ids": [ROLE_LOW]},
+                          {"xp": 900, "name": None, "role_ids": []}], "rewards_stack": False,
+               "multipliers": [{"role_id": ROLE_LOW, "multiplier": 1.5}],
+               "excluded_channel_ids": [ACCUEIL], "card_background": "color",
+               "card_color": 0x57F287, "decay_enabled": True, "state": "active", "app": "moddy"},
+    "economy": {"currency": "server", "currency_name": "crowns", "daily_amount": 80,
+                "sources": {"message": {"min": 2, "max": 4, "cooldown": 30}},
+                "items": [{"id": "a1b2c3d4", "kind": "role", "name": "VIP", "price": 500,
+                           "role_id": ROLE_LOW, "days": 30, "stock": 10},
+                          {"id": "e5f60718", "kind": "custom", "name": "Drawing", "price": 900,
+                           "question": "What should we draw?", "per_member": 1}],
+                "orders_channel_id": GENERAL, "excluded_channel_ids": [ACCUEIL],
+                "state": "active", "app": "moddy"},
     "welcome_channel": {"version": 2, "messages": [
         {"id": "wm_aaaa1111", "channel_id": ACCUEIL, "message": "Hi {user}, welcome to {server}!",
          "accent_color": None, "enabled": True, "created_by": ADMIN,
@@ -87,7 +104,7 @@ def test_three_actions_per_targeted_module_with_their_risk():
             assert spec.bot_perms == ()                    # checked against the config itself
         assert registry.get(f"{module_id}.get_config").risk == Risk.READ
         assert registry.get(f"{module_id}.get_config").sensitivity == "manage_guild"
-        expected = Risk.HIGH if module_id == "auto_role" else Risk.MEDIUM
+        expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy") else Risk.MEDIUM
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM
@@ -493,13 +510,13 @@ async def test_a_shade_may_change_what_is_not_a_text():
 # --------------------------------------------------------------------------- #
 
 async def test_the_same_change_gives_the_same_stored_config_as_config_panel():
-    from modules.configs import welcome_channel_config as panel
+    from modules.configs import welcome_config as panel
 
     via_panel = make_bot()
     entry = {"id": "wm_cccc3333", "channel_id": ACCUEIL, "message": "Hey {user}",
              "accent_color": None, "enabled": True, "created_by": ADMIN,
              "created_at": "2026-12-10T00:00:00+00:00"}
-    ok, error = await panel._save_messages(via_panel, GUILD, [entry], actor_id=ADMIN)
+    ok, error = await panel._save_messages(via_panel, GUILD, "channel", [entry], actor_id=ADMIN)
     assert ok, error
 
     via_action = make_bot()
@@ -521,11 +538,11 @@ async def test_the_same_change_gives_the_same_stored_config_as_config_panel():
 
 
 async def test_the_same_refusal_as_config_panel():
-    from modules.configs import welcome_channel_config as panel
+    from modules.configs import welcome_config as panel
 
     via_panel = make_bot()
     entry = {"id": "wm_dddd4444", "channel_id": GENERAL, "message": "   ", "enabled": True}
-    ok, panel_error = await panel._save_messages(via_panel, GUILD, [entry], actor_id=ADMIN)
+    ok, panel_error = await panel._save_messages(via_panel, GUILD, "channel", [entry], actor_id=ADMIN)
     via_action = make_bot()
     result = await run_confirmed("welcome_channel.configure", ctx_for(via_action, surface="slash"),
                               {"messages": [{"channel_id": GENERAL, "message": "   "}]})

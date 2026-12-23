@@ -1,4 +1,4 @@
-"""Collapsible in the UI: welcome lists and /moddy; server logs and social
+"""Collapsible in the UI: /moddy; server logs and social
 notifications homes stay unfolded. Each screen keeps its primary actions
 outside the folded part and stays inside the 40-component limit."""
 
@@ -8,8 +8,6 @@ from cogs.moddy import ModdyMainView
 from moddy.ui import Collapsible
 from modules.configs.logs_config import LogsConfigView
 from modules.configs.social_notifications_config import SocialNotificationsConfigView
-from modules.configs.welcome_channel_config import WelcomeChannelConfigView
-from modules.configs.welcome_dm_config import WelcomeDmConfigView
 from modules.logs import config_from_raw
 from serverlogs import registry
 
@@ -34,28 +32,6 @@ def test_logs_home_shows_the_category_overview_unfolded():
     assert _collapsibles(view) == []
     texts = [c.content for c in view.walk_children() if isinstance(c, ui.TextDisplay)]
     assert any(text.count("<#111>") == len(cats) for text in texts)
-    assert _count(view) <= 40
-
-
-def test_welcome_channel_one_item_per_message():
-    msgs = [{"id": f"m{i}", "channel_id": 100 + i, "message": f"Hello {i}", "enabled": i != 1}
-            for i in range(3)]
-    view = WelcomeChannelConfigView(None, 1, 2, "en-US", msgs)
-    [coll] = _collapsibles(view)
-    assert len(coll.items) == 3
-    assert all(not i.expanded for i in coll.items)
-    assert all(len(i.label) <= 100 for i in coll.items)
-    assert _count(view) <= 40
-    single = WelcomeChannelConfigView(None, 1, 2, "en-US", msgs[:1])
-    assert _collapsibles(single)[0].items[0].expanded is True
-
-
-def test_welcome_dm_one_item_per_message():
-    msgs = [{"id": f"m{i}", "message": f"Hi {i}"} for i in range(3)]
-    view = WelcomeDmConfigView(None, 1, 2, "en-US", msgs)
-    [coll] = _collapsibles(view)
-    assert len({i.label for i in coll.items}) == 3
-    assert len(coll.items) == 3
     assert _count(view) <= 40
 
 

@@ -666,6 +666,234 @@
     "about": {
       "name": "про-бота",
       "description": "Про цього бота"
+    },
+    "level": {
+      "name": "рівень",
+      "description": "Показує ваш рівень або рівень іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "рейтинг",
+      "description": "Показує найактивніших або найбагатших учасників сервера",
+      "parameters": {
+        "ranking": {
+          "name": "тип",
+          "description": "Рівні або гроші"
+        }
+      }
+    },
+    "levels": {
+      "name": "рівні",
+      "description": "Змінити рівень або XP учасника"
+    },
+    "levels add": {
+      "name": "додати",
+      "description": "Дає учаснику XP або рівні",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки дати"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "відняти",
+      "description": "Забирає в учасника XP або рівні",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки забрати"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задати",
+      "description": "Задає точну кількість XP або рівень учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Нове значення"
+        },
+        "unit": {
+          "name": "одиниця",
+          "description": "Очки XP (типово) або цілі рівні"
+        }
+      }
+    },
+    "balance": {
+      "name": "баланс",
+      "description": "Показує ваші гроші або гроші іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "daily": {
+      "name": "щоденний",
+      "description": "Отримайте свій щоденний подарунок"
+    },
+    "shop": {
+      "name": "крамниця",
+      "description": "Подивіться, що можна купити на цьому сервері"
+    },
+    "economy": {
+      "name": "економіка",
+      "description": "Ваші гроші, щоденний подарунок і крамниця"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показує ваші гроші або гроші іншого учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для перегляду (типово ви)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "щоденний",
+      "description": "Отримайте свій щоденний подарунок"
+    },
+    "economy shop": {
+      "name": "крамниця",
+      "description": "Подивіться, що можна купити на цьому сервері"
+    },
+    "economy leaderboard": {
+      "name": "рейтинг",
+      "description": "Показати найбагатших учасників сервера"
+    },
+    "economy-staff": {
+      "name": "економіка-staff",
+      "description": "Змінити гроші учасника"
+    },
+    "economy-staff add": {
+      "name": "додати",
+      "description": "Дає гроші учаснику",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки дати"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "відняти",
+      "description": "Забирає гроші в учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки забрати"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "задати",
+      "description": "Встановлює точний баланс учасника",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для зміни"
+        },
+        "amount": {
+          "name": "кількість",
+          "description": "Нове значення"
+        }
+      }
+    },
+    "clear": {
+      "name": "очистити",
+      "description": "Видаляє останні повідомлення в цьому каналі (від 1 до 1000)",
+      "parameters": {
+        "amount": {
+          "name": "кількість",
+          "description": "Скільки повідомлень видалити (від 1 до 1000)"
+        },
+        "member": {
+          "name": "учасник",
+          "description": "Видалити лише повідомлення цього учасника"
+        },
+        "filter": {
+          "name": "фільтр",
+          "description": "Лише повідомлення ботів, з посиланнями або вкладеннями"
+        }
+      }
+    },
+    "lock": {
+      "name": "заблокувати",
+      "description": "Забороняє учасникам писати в каналі, за бажанням на певний час",
+      "parameters": {
+        "channel": {
+          "name": "канал",
+          "description": "Канал для блокування (за замовчуванням цей)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому канал заблоковано (показується в каналі)"
+        },
+        "duration": {
+          "name": "тривалість",
+          "description": "Автоматично розблокувати через: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "розблокувати",
+      "description": "Знову дозволяє писати в каналі, заблокованому командою /заблокувати",
+      "parameters": {
+        "channel": {
+          "name": "канал",
+          "description": "Канал для розблокування (за замовчуванням цей)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "повільний-режим",
+      "description": "Встановлює повільний режим каналу (0 прибирає, максимум 6 годин)",
+      "parameters": {
+        "duration": {
+          "name": "тривалість",
+          "description": "Пауза між повідомленнями: 10s, 5m, 1h30m або 0, щоб прибрати (макс. 6г)"
+        },
+        "channel": {
+          "name": "канал",
+          "description": "Канал (за замовчуванням цей)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (за часом)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Рівні"
+    },
+    "money": {
+      "name": "Гроші"
+    },
+    "clean_bots": {
+      "name": "Боти"
+    },
+    "clean_links": {
+      "name": "Посилання"
+    },
+    "clean_attachments": {
+      "name": "Вкладення"
     }
   }
 }

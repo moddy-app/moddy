@@ -666,6 +666,234 @@
     "about": {
       "name": "za-bota",
       "description": "Научи повече за този бот"
+    },
+    "level": {
+      "name": "ниво",
+      "description": "Показва твоето ниво или това на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "класация",
+      "description": "Показва най-активните или най-богатите членове на сървъра",
+      "parameters": {
+        "ranking": {
+          "name": "вид",
+          "description": "Нива или пари"
+        }
+      }
+    },
+    "levels": {
+      "name": "нива",
+      "description": "Промяна на нивото или XP на член"
+    },
+    "levels add": {
+      "name": "добави",
+      "description": "Дава XP или нива на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "отнеми",
+      "description": "Отнема XP или нива от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "levels set": {
+      "name": "задай",
+      "description": "Задава точните XP или ниво на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        },
+        "unit": {
+          "name": "единица",
+          "description": "XP точки (по подразбиране) или цели нива"
+        }
+      }
+    },
+    "balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy": {
+      "name": "икономика",
+      "description": "Парите ти, дневният подарък и магазинът"
+    },
+    "economy balance": {
+      "name": "баланс",
+      "description": "Показва твоите пари или тези на друг член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който искаш да видиш (по подразбиране ти)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "дневно",
+      "description": "Вземи дневния си подарък"
+    },
+    "economy shop": {
+      "name": "магазин",
+      "description": "Виж какво можеш да купиш в този сървър"
+    },
+    "economy leaderboard": {
+      "name": "класация",
+      "description": "Покажи най-богатите членове на сървъра"
+    },
+    "economy-staff": {
+      "name": "икономика-staff",
+      "description": "Промяна на парите на член"
+    },
+    "economy-staff add": {
+      "name": "добави",
+      "description": "Дава пари на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се даде"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "отнеми",
+      "description": "Взема пари от член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Колко да се отнеме"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "задай",
+      "description": "Задава точния баланс на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът за промяна"
+        },
+        "amount": {
+          "name": "количество",
+          "description": "Новата стойност"
+        }
+      }
+    },
+    "clear": {
+      "name": "изчисти",
+      "description": "Изтрива последните съобщения в този канал (от 1 до 1000)",
+      "parameters": {
+        "amount": {
+          "name": "брой",
+          "description": "Колко съобщения да се изтрият (от 1 до 1000)"
+        },
+        "member": {
+          "name": "член",
+          "description": "Изтриване само на съобщенията на този член"
+        },
+        "filter": {
+          "name": "филтър",
+          "description": "Само съобщения на ботове, с връзки или прикачени файлове"
+        }
+      }
+    },
+    "lock": {
+      "name": "заключи",
+      "description": "Забранява на членовете да пишат в канал, по желание за определено време",
+      "parameters": {
+        "channel": {
+          "name": "канал",
+          "description": "Каналът за заключване (по подразбиране този)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо каналът е заключен (показва се в канала)"
+        },
+        "duration": {
+          "name": "продължителност",
+          "description": "Автоматично отключване след: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "отключи",
+      "description": "Позволява отново писането в канал, заключен със /заключи",
+      "parameters": {
+        "channel": {
+          "name": "канал",
+          "description": "Каналът за отключване (по подразбиране този)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "бавен-режим",
+      "description": "Задава бавния режим на канал (0 го премахва, макс. 6 часа)",
+      "parameters": {
+        "duration": {
+          "name": "продължителност",
+          "description": "Време между две съобщения: 10s, 5m, 1h30m или 0 за премахване (макс. 6h)"
+        },
+        "channel": {
+          "name": "канал",
+          "description": "Каналът (по подразбиране този)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (по време)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Нива"
+    },
+    "money": {
+      "name": "Пари"
+    },
+    "clean_bots": {
+      "name": "Ботове"
+    },
+    "clean_links": {
+      "name": "Връзки"
+    },
+    "clean_attachments": {
+      "name": "Прикачени файлове"
     }
   }
 }

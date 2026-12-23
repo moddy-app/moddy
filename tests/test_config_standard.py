@@ -16,20 +16,21 @@ from modules.configs.interserver_config import InterServerConfigView
 from modules.configs.starboard_config import StarboardConfigView
 from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
 from modules.configs.bump_reminder_config import BumpReminderConfigView
-from modules.configs.welcome_channel_config import WelcomeChannelConfigView
-from modules.configs.welcome_dm_config import WelcomeDmConfigView
+from modules.configs.welcome_config import WelcomeConfigView
 from modules.configs.tickets_config import TicketsConfigView, TicketsSettingsView
 from modules.configs.logs_config import LogsConfigView, LogsOptionsView
 from modules.configs.server_settings_config import ServerSettingsConfigView
 from modules.configs.social_notifications_config import SocialNotificationsConfigView
+from modules.configs.economy_config import EconomyConfigView
+from modules.configs.levels_config import LevelsConfigView
 
 SHELLS = [
     AltGuardConfigView, AutoRestoreRolesConfigView, AutoRoleConfigView,
     AdaptiveSlowmodeConfigView, AdaptiveSlowmodeChannelConfigView,
     InterServerConfigView, StarboardConfigView, VoiceTranscriptionConfigView,
-    BumpReminderConfigView, WelcomeChannelConfigView, WelcomeDmConfigView,
+    BumpReminderConfigView, WelcomeConfigView,
     TicketsConfigView, TicketsSettingsView, LogsConfigView, LogsOptionsView,
-    SocialNotificationsConfigView, ServerSettingsConfigView,
+    SocialNotificationsConfigView, ServerSettingsConfigView, LevelsConfigView, EconomyConfigView,
 ]
 
 

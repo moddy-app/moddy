@@ -666,6 +666,234 @@
     "about": {
       "name": "om",
       "description": "Om denne bot"
+    },
+    "level": {
+      "name": "niveau",
+      "description": "Viser dit niveau eller et andet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (dig som standard)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "rangliste",
+      "description": "Viser serverens mest aktive eller rigeste medlemmer",
+      "parameters": {
+        "ranking": {
+          "name": "type",
+          "description": "Niveauer eller penge"
+        }
+      }
+    },
+    "levels": {
+      "name": "niveauer",
+      "description": "Ændr et medlems niveau eller XP"
+    },
+    "levels add": {
+      "name": "tilføj",
+      "description": "Giver et medlem XP eller niveauer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hvor meget der gives"
+        },
+        "unit": {
+          "name": "enhed",
+          "description": "XP-point (standard) eller hele niveauer"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "fjern",
+      "description": "Fratager et medlem XP eller niveauer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hvor meget der fratages"
+        },
+        "unit": {
+          "name": "enhed",
+          "description": "XP-point (standard) eller hele niveauer"
+        }
+      }
+    },
+    "levels set": {
+      "name": "indstil",
+      "description": "Angiver et medlems nøjagtige XP eller niveau",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Den nye værdi"
+        },
+        "unit": {
+          "name": "enhed",
+          "description": "XP-point (standard) eller hele niveauer"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Viser dine penge eller et andet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (dig som standard)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daglig",
+      "description": "Hent din daglige gave"
+    },
+    "shop": {
+      "name": "butik",
+      "description": "Se, hvad du kan købe på denne server"
+    },
+    "economy": {
+      "name": "økonomi",
+      "description": "Dine penge, din daglige gave og butikken"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Viser dine penge eller et andet medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet du vil se (dig som standard)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daglig",
+      "description": "Hent din daglige gave"
+    },
+    "economy shop": {
+      "name": "butik",
+      "description": "Se, hvad du kan købe på denne server"
+    },
+    "economy leaderboard": {
+      "name": "rangliste",
+      "description": "Vis serverens rigeste medlemmer"
+    },
+    "economy-staff": {
+      "name": "økonomi-staff",
+      "description": "Ændr et medlems penge"
+    },
+    "economy-staff add": {
+      "name": "tilføj",
+      "description": "Giver et medlem penge",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hvor meget der gives"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "fjern",
+      "description": "Fratager et medlem penge",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hvor meget der fratages"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "indstil",
+      "description": "Angiver et medlems nøjagtige saldo",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal ændres"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Den nye værdi"
+        }
+      }
+    },
+    "clear": {
+      "name": "ryd",
+      "description": "Sletter de seneste beskeder i denne kanal (1 til 1000)",
+      "parameters": {
+        "amount": {
+          "name": "antal",
+          "description": "Hvor mange beskeder der skal slettes (1 til 1000)"
+        },
+        "member": {
+          "name": "medlem",
+          "description": "Slet kun dette medlems beskeder"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Kun beskeder fra bots, med links eller vedhæftede filer"
+        }
+      }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Forhindrer medlemmer i at skrive i en kanal, eventuelt i en bestemt tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal låses (standard: denne)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor kanalen er låst (vises i kanalen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Lås automatisk op efter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "oplås",
+      "description": "Giver igen mulighed for at skrive i en kanal låst med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen der skal oplåses (standard: denne)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langsom-tilstand",
+      "description": "Indstiller langsom tilstand for en kanal (0 fjerner den, maks. 6 timer)",
+      "parameters": {
+        "duration": {
+          "name": "varighed",
+          "description": "Tid mellem to beskeder: 10s, 5m, 1h30m eller 0 for at fjerne (maks. 6t)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen (standard: denne)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (tidsordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveauer"
+    },
+    "money": {
+      "name": "Penge"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Vedhæftede filer"
     }
   }
 }

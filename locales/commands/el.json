@@ -666,6 +666,234 @@
     "about": {
       "name": "σχετικά",
       "description": "Σχετικά με αυτό το bot"
+    },
+    "level": {
+      "name": "επίπεδο",
+      "description": "Δείχνει το επίπεδό σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείχνει τα πιο ενεργά ή τα πιο πλούσια μέλη του διακομιστή",
+      "parameters": {
+        "ranking": {
+          "name": "τύπος",
+          "description": "Επίπεδα ή χρήματα"
+        }
+      }
+    },
+    "levels": {
+      "name": "επίπεδα",
+      "description": "Αλλαγή επιπέδου ή XP ενός μέλους"
+    },
+    "levels add": {
+      "name": "προσθήκη",
+      "description": "Δίνει XP ή επίπεδα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί XP ή επίπεδα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ορισμός",
+      "description": "Ορίζει τα ακριβή XP ή το επίπεδο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        },
+        "unit": {
+          "name": "μονάδα",
+          "description": "Πόντοι XP (προεπιλογή) ή ολόκληρα επίπεδα"
+        }
+      }
+    },
+    "balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy": {
+      "name": "οικονομία",
+      "description": "Τα χρήματά σου, το ημερήσιο δώρο και το κατάστημα"
+    },
+    "economy balance": {
+      "name": "υπόλοιπο",
+      "description": "Δείχνει τα χρήματά σου ή ενός άλλου μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θέλεις να δεις (εσύ από προεπιλογή)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "ημερήσιο",
+      "description": "Πάρε το ημερήσιο δώρο σου"
+    },
+    "economy shop": {
+      "name": "κατάστημα",
+      "description": "Δες τι μπορείς να αγοράσεις σε αυτόν τον διακομιστή"
+    },
+    "economy leaderboard": {
+      "name": "κατάταξη",
+      "description": "Δείξε τα πλουσιότερα μέλη του διακομιστή"
+    },
+    "economy-staff": {
+      "name": "οικονομία-staff",
+      "description": "Αλλαγή των χρημάτων ενός μέλους"
+    },
+    "economy-staff add": {
+      "name": "προσθήκη",
+      "description": "Δίνει χρήματα σε ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα δοθεί"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "αφαίρεση",
+      "description": "Αφαιρεί χρήματα από ένα μέλος",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Πόσο θα αφαιρεθεί"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "ορισμός",
+      "description": "Ορίζει το ακριβές υπόλοιπο ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που θα αλλάξει"
+        },
+        "amount": {
+          "name": "ποσότητα",
+          "description": "Η νέα τιμή"
+        }
+      }
+    },
+    "clear": {
+      "name": "καθάρισε",
+      "description": "Διαγράφει τα τελευταία μηνύματα αυτού του καναλιού (1 έως 1000)",
+      "parameters": {
+        "amount": {
+          "name": "αριθμός",
+          "description": "Πόσα μηνύματα θα διαγραφούν (1 έως 1000)"
+        },
+        "member": {
+          "name": "μέλος",
+          "description": "Διαγραφή μόνο των μηνυμάτων αυτού του μέλους"
+        },
+        "filter": {
+          "name": "φίλτρο",
+          "description": "Μόνο μηνύματα bots, με συνδέσμους ή συνημμένα"
+        }
+      }
+    },
+    "lock": {
+      "name": "κλείδωσε",
+      "description": "Εμποδίζει τα μέλη να γράφουν σε ένα κανάλι, προαιρετικά για συγκεκριμένο χρόνο",
+      "parameters": {
+        "channel": {
+          "name": "κανάλι",
+          "description": "Το κανάλι προς κλείδωμα (προεπιλογή: αυτό)"
+        },
+        "reason": {
+          "name": "λόγος",
+          "description": "Γιατί κλειδώνει το κανάλι (εμφανίζεται στο κανάλι)"
+        },
+        "duration": {
+          "name": "διάρκεια",
+          "description": "Αυτόματο ξεκλείδωμα μετά από: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ξεκλείδωσε",
+      "description": "Επιτρέπει ξανά το γράψιμο σε κανάλι που κλειδώθηκε με /κλείδωσε",
+      "parameters": {
+        "channel": {
+          "name": "κανάλι",
+          "description": "Το κανάλι προς ξεκλείδωμα (προεπιλογή: αυτό)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "αργός-τρόπος",
+      "description": "Ορίζει τον αργό τρόπο ενός καναλιού (0 τον αφαιρεί, έως 6 ώρες)",
+      "parameters": {
+        "duration": {
+          "name": "διάρκεια",
+          "description": "Χρόνος μεταξύ δύο μηνυμάτων: 10s, 5m, 1h30m ή 0 για αφαίρεση (έως 6h)"
+        },
+        "channel": {
+          "name": "κανάλι",
+          "description": "Το κανάλι (προεπιλογή: αυτό)"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7 (χρονικά ταξινομημένο)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Επίπεδα"
+    },
+    "money": {
+      "name": "Χρήματα"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Σύνδεσμοι"
+    },
+    "clean_attachments": {
+      "name": "Συνημμένα"
     }
   }
 }

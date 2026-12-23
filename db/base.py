@@ -44,6 +44,8 @@ from db.repositories.ticket_ratings import TicketRatingRepository
 from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
+from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
@@ -51,7 +53,11 @@ from db.repositories.announcement_verifications import AnnouncementVerificationR
 from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
+from db.repositories.levels import LevelsRepository
+from db.repositories.activity import ActivityRepository
+from db.repositories.economy import EconomyRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.welcome_images import WelcomeImageRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -180,12 +186,15 @@ class ModdyDatabase(
     NotificationRepository,
     SupportRequestRepository,
     BumpReminderRepository,
+    ChannelLockRepository,
+    SlowmodeHoldRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
     AnnouncementVerificationRepository,
     StatsRepository,
     AppGuildsRepository,
+    WelcomeImageRepository,
 ):
     """Gestionnaire principal de la base de données"""
 
@@ -208,6 +217,10 @@ class ModdyDatabase(
         # action_runs (actions/runner.py): a namespace, not a mixin. Uses
         # self.pool lazily (set by connect()).
         self.actions = ActionsRepository(self)
+        # XP per member, and what the activity rewards must remember.
+        self.levels = LevelsRepository(self)
+        self.activity = ActivityRepository(self)
+        self.economy = EconomyRepository(self)
         # Message vault key tables (services/message_vault_service.py): a
         # namespace too, so its method names never collide with a mixin's.
         self.vault = MessageVaultRepository(self)
@@ -897,6 +910,178 @@ class ModdyDatabase(
                 "CREATE INDEX IF NOT EXISTS idx_bump_reminders_due "
                 "ON bump_reminders (due_at) WHERE sent = FALSE")
 
+            # member_levels — XP per (server, member), see docs/features/LEVELS.md.
+            # The level is computed from the XP, never stored. `present` keeps
+            # members who left out of the leaderboard without losing their XP.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS member_levels (
+                    guild_id         BIGINT      NOT NULL,
+                    member_id        BIGINT      NOT NULL,
+                    xp               BIGINT      NOT NULL DEFAULT 0 CHECK (xp >= 0),
+                    present          BOOLEAN     NOT NULL DEFAULT TRUE,
+                    last_activity_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    decayed_at       TIMESTAMPTZ,
+                    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_member_levels_rank "
+                "ON member_levels (guild_id, xp DESC) WHERE present")
+
+            # level_card_images — the background a server chose for /level,
+            # cropped and re-encoded (~100 KB): a Discord link would expire.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS level_card_images (
+                    guild_id   BIGINT      PRIMARY KEY,
+                    image      BYTEA       NOT NULL,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+
+            # activity_claims / activity_invites — what the activity rewards
+            # must remember across restarts, see docs/features/ACTIVITY.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS activity_claims (
+                    guild_id   BIGINT      NOT NULL,
+                    module_id  TEXT        NOT NULL,
+                    source     TEXT        NOT NULL,
+                    ref        TEXT        NOT NULL,
+                    claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, module_id, source, ref)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS activity_invites (
+                    guild_id   BIGINT      NOT NULL,
+                    member_id  BIGINT      NOT NULL,
+                    inviter_id BIGINT      NOT NULL,
+                    joined_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    left_at    TIMESTAMPTZ,
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+
+            # economy_* — balances (scope 0 = Oddies, shared by every server;
+            # otherwise the server's own currency) and purchases, see
+            # docs/features/ECONOMY.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_wallets (
+                    scope_id     BIGINT      NOT NULL,
+                    member_id    BIGINT      NOT NULL,
+                    balance      BIGINT      NOT NULL DEFAULT 0 CHECK (balance >= 0),
+                    earned_day   DATE,
+                    earned_today BIGINT      NOT NULL DEFAULT 0,
+                    daily_day    DATE,
+                    daily_streak INTEGER     NOT NULL DEFAULT 0,
+                    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (scope_id, member_id)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_members (
+                    guild_id  BIGINT  NOT NULL,
+                    member_id BIGINT  NOT NULL,
+                    present   BOOLEAN NOT NULL DEFAULT TRUE,
+                    PRIMARY KEY (guild_id, member_id)
+                )
+            """)
+            # status: pending (paid, still owed), done, refunded, expired (role
+            # taken back). expires_at: end of a temporary role.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_purchases (
+                    id               BIGSERIAL   PRIMARY KEY,
+                    guild_id         BIGINT      NOT NULL,
+                    scope_id         BIGINT      NOT NULL,
+                    member_id        BIGINT      NOT NULL,
+                    item_id          TEXT        NOT NULL,
+                    item_name        TEXT        NOT NULL,
+                    kind             TEXT        NOT NULL,
+                    price            BIGINT      NOT NULL,
+                    note             TEXT,
+                    role_id          BIGINT,
+                    status           TEXT        NOT NULL,
+                    expires_at       TIMESTAMPTZ,
+                    order_channel_id BIGINT,
+                    order_message_id BIGINT,
+                    handled_by       BIGINT,
+                    handled_at       TIMESTAMPTZ,
+                    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            for statement in (
+                    "idx_economy_purchases_item ON economy_purchases (guild_id, item_id)",
+                    "idx_economy_purchases_member ON economy_purchases (guild_id, member_id)",
+                    "idx_economy_purchases_expiry ON economy_purchases (expires_at) "
+                    "WHERE status = 'done' AND expires_at IS NOT NULL",
+                    "idx_economy_purchases_owed ON economy_purchases (created_at) "
+                    "WHERE status = 'pending' AND order_message_id IS NULL"):
+                await conn.execute(f"CREATE INDEX IF NOT EXISTS {statement}")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_secrets (
+                    id          BIGSERIAL PRIMARY KEY,
+                    guild_id    BIGINT    NOT NULL,
+                    item_id     TEXT      NOT NULL,
+                    content     TEXT      NOT NULL,
+                    shared      BOOLEAN   NOT NULL DEFAULT FALSE,
+                    purchase_id BIGINT
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_economy_secrets_item "
+                "ON economy_secrets (guild_id, item_id, id) WHERE purchase_id IS NULL")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS economy_item_images (
+                    guild_id BIGINT NOT NULL,
+                    item_id  TEXT   NOT NULL,
+                    image    BYTEA  NOT NULL,
+                    PRIMARY KEY (guild_id, item_id)
+                )
+            """)
+
+            # channel_locks — one row per channel Moddy has locked (/lock). The
+            # snapshot holds what every touched permission overwrite said
+            # before, so /unlock restores exactly that; unlock_at schedules the
+            # automatic unlock. Nothing is kept in memory: a restart loses
+            # nothing. See docs/features/CHANNEL_MODERATION.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_locks (
+                    channel_id        BIGINT      PRIMARY KEY,
+                    guild_id          BIGINT      NOT NULL,
+                    locked_by         BIGINT      NOT NULL,
+                    reason            TEXT,
+                    locked_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    unlock_at         TIMESTAMPTZ,
+                    snapshot          JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    notice_message_id BIGINT,
+                    attempts          INTEGER     NOT NULL DEFAULT 0,
+                    retry_after       TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_locks_due "
+                "ON channel_locks (unlock_at) WHERE unlock_at IS NOT NULL")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_locks_guild "
+                "ON channel_locks (guild_id)")
+
+            # channel_slowmode_holds — a slowmode set by hand with /slowmode on a
+            # channel the Adaptive Slowmode module watches: the module leaves
+            # the channel alone while the row exists. See
+            # docs/features/CHANNEL_MODERATION.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_slowmode_holds (
+                    channel_id BIGINT      PRIMARY KEY,
+                    guild_id   BIGINT      NOT NULL,
+                    delay      INTEGER     NOT NULL,
+                    set_by     BIGINT      NOT NULL,
+                    set_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
+                "ON channel_slowmode_holds (guild_id)")
+
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the
             # primary key is what guarantees the team gets one card per server
@@ -921,6 +1106,27 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_bump_prospects_active "
                 "ON bump_prospects (status) WHERE status IN ('open','claimed')")
+
+            # welcome_images — the background picture of one welcome_channel
+            # message, already normalised by tools/welcome_image.py (cover
+            # crop, small JPEG, no metadata). Stored here, not as a Discord
+            # URL, because those expire. The guild config only keeps the
+            # sha256. See docs/features/WELCOME_MESSAGES.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS welcome_images (
+                    guild_id   BIGINT      NOT NULL,
+                    entry_id   TEXT        NOT NULL,
+                    sha256     TEXT        NOT NULL,
+                    mime       TEXT        NOT NULL DEFAULT 'image/jpeg',
+                    width      INTEGER     NOT NULL,
+                    height     INTEGER     NOT NULL,
+                    size_bytes INTEGER     NOT NULL,
+                    data       BYTEA       NOT NULL,
+                    created_by BIGINT,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, entry_id)
+                )
+            """)
 
             # member_applications — one row per Discord join request Moddy put
             # in front of a server's staff ("Apply to Join"). Discord keeps the

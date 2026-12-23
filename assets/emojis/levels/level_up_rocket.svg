@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFD8FF"/></linearGradient><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feGaussianBlur in="d" stdDeviation="1" result="b"/><feComponentTransfer in="b" result="e"><feFuncA type="linear" slope="4" intercept="-1.5"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite in2="e" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#s)" stroke-linejoin="round" stroke-linecap="round" transform="translate(5.5 5.5) scale(.914)">
+
+<g transform="rotate(38 64 64)">
+<path d="M50 96Q46 112 64 127Q82 112 78 96Z" fill="#FF7A2F" stroke="#2B1B4D" stroke-width="6"/><path d="M57 98Q56 107 64 115Q72 107 71 98Z" fill="#FFE45C"/>
+<path d="M42 62Q22 72 24 98L45 90ZM86 62Q106 72 104 98L83 90Z" fill="#FF5C8A" stroke="#2B1B4D" stroke-width="6.5"/>
+<path d="M64 1Q92 24 90 62Q89 84 80 96H48Q39 84 38 62Q36 24 64 1Z" fill="url(#a)" stroke="#2B1B4D" stroke-width="7"/>
+<path d="M64 1Q79 13 85 31H43Q49 13 64 1Z" fill="#FF5C8A" stroke="#2B1B4D" stroke-width="6.5"/>
+<ellipse cx="53" cy="54" rx="6" ry="7.5" fill="#2B1B4D"/><circle cx="54.8" cy="51.0" r="2.4000000000000004" fill="#fff"/><ellipse cx="75" cy="54" rx="6" ry="7.5" fill="#2B1B4D"/><circle cx="76.8" cy="51.0" r="2.4000000000000004" fill="#fff"/><ellipse cx="47" cy="66" rx="6" ry="4" fill="#FF6B8B" opacity=".75"/><ellipse cx="81" cy="66" rx="6" ry="4" fill="#FF6B8B" opacity=".75"/><path d="M55 64H73Q73 77 64 77Q55 77 55 64Z" fill="#2B1B4D" stroke="#2B1B4D" stroke-width="3"/><path d="M59.05 74.66Q64 68.55 68.95 74.66Q64 78.56 59.05 74.66Z" fill="#FF6B8B"/></g>
+<path d="M20 14Q21.68 24.32 32 26Q21.68 27.68 20 38Q18.32 27.68 8 26Q18.32 24.32 20 14Z" fill="#FFE45C" stroke="#2B1B4D" stroke-width="2.5"/><path d="M108 94Q109.4 102.6 118 104Q109.4 105.4 108 114Q106.6 105.4 98 104Q106.6 102.6 108 94Z" fill="#7DE3FF" stroke="#2B1B4D" stroke-width="2.5"/><path d="M44 4Q44.84 9.16 50 10Q44.84 10.84 44 16Q43.16 10.84 38 10Q43.16 9.16 44 4Z" fill="#7DE3FF" stroke="#2B1B4D" stroke-width="2.5"/>
+</g></svg>

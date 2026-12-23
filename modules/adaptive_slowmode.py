@@ -149,6 +149,11 @@ class AdaptiveSlowmodeModule(ModuleBase):
         self._channel_states: Dict[int, ChannelState] = {}
         self._task: Optional[asyncio.Task] = None
 
+        # channel_id -> delay a moderator set by hand with /slowmode. The module
+        # leaves a held channel alone (see hold() / release()). Backed by the
+        # channel_slowmode_holds table so the pause survives a restart.
+        self.held: Dict[int, int] = {}
+
     # -------------------------------------------------------------------------
     # ModuleBase interface
     # -------------------------------------------------------------------------
@@ -179,6 +184,7 @@ class AdaptiveSlowmodeModule(ModuleBase):
                 self._channel_states.setdefault(ch_id, ChannelState())
 
             self.enabled = bool(self.channels_config)
+            await self._load_holds()
             return True
         except Exception as e:
             logger.error(f"Error loading adaptive_slowmode config: {e}")
@@ -227,6 +233,50 @@ class AdaptiveSlowmodeModule(ModuleBase):
 
     def get_default_config(self) -> Dict[str, Any]:
         return {"channels": {}}
+
+    # -------------------------------------------------------------------------
+    # Manual slowmode (/slowmode) — the module steps aside
+    # -------------------------------------------------------------------------
+
+    def watches(self, channel_id: int) -> bool:
+        """Is this channel one the module adjusts right now?"""
+        return self.enabled and channel_id in self.channels_config
+
+    def hold(self, channel_id: int, delay: int) -> None:
+        """A moderator set ``delay`` by hand: stop adjusting this channel."""
+        self.held[channel_id] = delay
+
+    def release(self, channel_id: int) -> bool:
+        """Hand the channel back. The level restarts from scratch so the very
+        next pass applies whatever the activity calls for (even the minimum).
+        ``True`` when the channel was held."""
+        was_held = self.held.pop(channel_id, None) is not None
+        state = self._channel_states.setdefault(channel_id, ChannelState())
+        state.current_level = -1           # below level 0: the next pass always applies
+        state.last_increase_time = 0.0
+        state.blocked_until = 0.0
+        return was_held
+
+    async def _load_holds(self) -> None:
+        """Read the stored holds of this guild. A database hiccup keeps what is
+        already known: the module must keep working."""
+        db = getattr(self.bot, "db", None)
+        if db is None or not hasattr(db, "list_slowmode_holds"):
+            return
+        try:
+            self.held = await db.list_slowmode_holds(self.guild_id)
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"Could not load slowmode holds (guild {self.guild_id}): {e}")
+
+    async def _forget_hold(self, channel_id: int) -> None:
+        """The held value was changed by hand since: the hold is stale."""
+        self.release(channel_id)
+        db = getattr(self.bot, "db", None)
+        if db is not None and hasattr(db, "delete_slowmode_hold"):
+            try:
+                await db.delete_slowmode_hold(channel_id)
+            except Exception as e:  # noqa: BLE001
+                logger.warning(f"Could not drop slowmode hold {channel_id}: {e}")
 
     # -------------------------------------------------------------------------
     # Lifecycle hooks
@@ -331,6 +381,15 @@ class AdaptiveSlowmodeModule(ModuleBase):
 
         # Update EWMA baseline.
         state.baseline = EWMA_ALPHA * activity + (1.0 - EWMA_ALPHA) * state.baseline
+
+        # A slowmode set by hand wins: the activity keeps being measured (so the
+        # baseline stays honest) but nothing is applied. If somebody changed the
+        # value since, the hold is stale and the module takes the channel back.
+        held = self.held.get(ch_id)
+        if held is not None:
+            if channel.slowmode_delay == held:
+                return
+            await self._forget_hold(ch_id)
 
         # Ratio vs. long-term average.
         ratio = activity / max(state.baseline, MIN_BASELINE)

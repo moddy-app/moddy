@@ -28,8 +28,8 @@ from utils.errors import ModdyError, Unavailable
 from cogs.error_handler import BaseView
 from utils.incognito import resolve_default_incognito
 from modules.configs._common import (
-    ack, breadcrumb, check_bot_perms, check_guild_perms, open_main_config, quote, show,
-    state_label,
+    ack, breadcrumb, check_bot_perms, check_guild_perms, config_family, config_home, merged_state,
+    open_main_config, quote, show, state_label,
 )
 from modules.module_manager import STATUS_NOT_CONFIGURED
 
@@ -58,22 +58,9 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
     """
     config_view = None
 
-    if module_id == 'welcome_channel':
-        from modules.configs.welcome_channel_config import WelcomeChannelConfigView
-        config_view = await WelcomeChannelConfigView.create(
-            bot,
-            guild_id,
-            user_id,
-            locale
-        )
-    elif module_id == 'welcome_dm':
-        from modules.configs.welcome_dm_config import WelcomeDmConfigView
-        config_view = await WelcomeDmConfigView.create(
-            bot,
-            guild_id,
-            user_id,
-            locale
-        )
+    if module_id in ('welcome_channel', 'welcome_dm'):   # one screen for both
+        from modules.configs.welcome_config import WelcomeConfigView
+        config_view = await WelcomeConfigView.create(bot, guild_id, locale)
     elif module_id == 'interserver':
         from modules.configs.interserver_config import InterServerConfigView
         config_view = InterServerConfigView(
@@ -118,6 +105,12 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             user_id,
             locale
         )
+    elif module_id == 'levels':
+        from modules.configs import levels_config
+        config_view = await levels_config.build(bot, guild_id, locale, module_config)
+    elif module_id == 'economy':
+        from modules.configs import economy_config
+        config_view = await economy_config.build(bot, guild_id, locale, module_config)
     elif module_id == 'bump_reminder':
         from modules.configs.bump_reminder_config import BumpReminderConfigView
         config_view = await BumpReminderConfigView.create(
@@ -241,6 +234,7 @@ async def open_module_config(interaction: discord.Interaction, module_id: str) -
     guild_id = interaction.guild_id
     user_id = interaction.user.id
     locale = i18n.get_user_locale(interaction)
+    module_id = config_home(module_id)
 
     # Le bot ne demande jamais Administrateur (CLAUDE.md #12) : chaque
     # module déclare les permissions dont IL a besoin, vérifiées ici
@@ -282,7 +276,11 @@ async def open_module_config(interaction: discord.Interaction, module_id: str) -
 
     # Sanction globale "limité" : un module jamais configuré ne peut plus
     # être mis en place. On le dit tout de suite plutôt qu'à la sauvegarde.
-    if (not module_config and not getattr(module_class, 'DEFAULT_ENABLED', False)
+    configured = bool(module_config)
+    for sibling in config_family(bot, module_id)[1:]:
+        configured = configured or bool(
+            await bot.module_manager.get_module_config(guild_id, sibling))
+    if (not configured and not getattr(module_class, 'DEFAULT_ENABLED', False)
             and await global_sanctions.is_limited(
         bot, user_id=user_id, guild_id=guild_id
     )):
@@ -437,7 +435,12 @@ class ConfigMainView(BaseView):
             return row
 
         groups_listed = set()
-        for module_info in self.bot.module_manager.get_available_modules(self.guild_id):
+        available = self.bot.module_manager.get_available_modules(self.guild_id)
+        listed = {info['id'] for info in available}
+        for module_info in available:
+            # Covered by another module's entry (ModuleBase.CONFIG_PARENT).
+            if module_info.get('parent') in listed:
+                continue
             # Grouped modules share one entry, at the place of the first one.
             group = module_info.get('group')
             if group:
@@ -446,7 +449,9 @@ class ConfigMainView(BaseView):
                     options.append(self._group_option(group))
                 continue
             description = t(f"modules.{module_info['id']}.description", locale=self.locale)
-            status = self.statuses.get(module_info['id'])
+            status = merged_state([
+                self.statuses.get(info['id']) for info in available
+                if module_info['id'] in (info['id'], info.get('parent'))])
             if status:
                 # "Paused · Automatically assigns roles..." -- the state leads,
                 # so the list reads as a dashboard of what is running.

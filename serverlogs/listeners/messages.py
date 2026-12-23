@@ -26,7 +26,7 @@ from serverlogs.renderer import (
 
 async def on_message_delete(service, message: discord.Message) -> None:
     guild = message.guild
-    if guild is None:
+    if guild is None or service.is_muted(message.id):
         return
 
     entry = await service.open(guild, "message_delete", channel=message.channel,
@@ -61,6 +61,8 @@ async def on_raw_message_delete(service, guild: discord.Guild,
     holds it (docs/features/MESSAGE_VAULT.md); otherwise the log says the
     content is unknown, as it always did.
     """
+    if service.is_muted(payload.message_id):
+        return
     channel = guild.get_channel_or_thread(payload.channel_id)
     entry = await service.open(guild, "message_delete", channel=channel)
     if entry is None:
@@ -90,6 +92,7 @@ async def on_raw_message_delete(service, guild: discord.Guild,
 
 
 async def on_bulk_message_delete(service, messages: Sequence[discord.Message]) -> None:
+    messages = [m for m in messages if not service.is_muted(m.id)]
     if not messages:
         return
     first = messages[0]
@@ -101,22 +104,7 @@ async def on_bulk_message_delete(service, messages: Sequence[discord.Message]) -
     if entry is None:
         return
 
-    ordered = sorted(messages, key=lambda m: m.created_at or first.created_at)
-    authors = {m.author.id for m in ordered if m.author}
-
-    entry.line("channel", fmt_channel(first.channel))
-    entry.line("count", fmt_number(len(ordered)))
-    entry.line("authors", fmt_number(len(authors)))
-    entry.line("oldest_message", fmt_time(ordered[0].created_at))
-    entry.line("newest_message", fmt_time(ordered[-1].created_at))
-    entry.raw_line(_note(entry, "transcript_attached"))
-
-    entry.attach_file(build_transcript(
-        ordered,
-        guild_name=guild.name,
-        channel_name=getattr(first.channel, "name", str(first.channel.id)),
-        header=_note(entry, "transcript_header"),
-    ))
+    _fill_bulk(entry, guild, first.channel, messages)
 
     who, reason = await service.executor(
         guild, discord.AuditLogAction.message_bulk_delete,
@@ -126,11 +114,49 @@ async def on_bulk_message_delete(service, messages: Sequence[discord.Message]) -
     await service.submit(guild, entry)
 
 
+async def open_clear(service, channel, messages: Sequence[discord.Message],
+                     moderator: discord.abc.User):
+    """Log a ``/clear`` as ONE bulk deletion naming the moderator.
+
+    The gateway would tell it otherwise: one entry per 100-message call, only
+    the messages still in cache in the transcript, and Moddy as the author of
+    the deletion. The command holds every message it deletes, so it logs them.
+
+    Call it BEFORE deleting. Returns ``None`` when the server does not log bulk
+    deletions here (the gateway path then behaves as usual), else a coroutine
+    function to await with the messages really deleted.
+    """
+    guild = channel.guild
+    entry = await service.open(guild, "message_bulk_delete", channel=channel)
+    if entry is None:
+        return None
+    ids = {m.id for m in messages}
+    service.mute_deletions(ids)
+
+    async def finish(deleted: Sequence[discord.Message]) -> None:
+        # What Discord kept can still be deleted (and logged) later.
+        service.unmute_deletions(ids - {m.id for m in deleted})
+        if not deleted:
+            return
+        from utils.i18n import t
+        _fill_bulk(entry, guild, channel, deleted, header=t(
+            "modules.logs.values.transcript_cleared_by", locale=entry.locale,
+            name=str(moderator), id=moderator.id))
+        entry.line("command", "`/clear`")
+        entry.line("moderator", fmt_user(moderator))
+        entry.actor(moderator)
+        await service.submit(guild, entry)
+
+    return finish
+
+
 async def on_raw_bulk_message_delete(service, guild: discord.Guild,
                                      payload: discord.RawBulkMessageDeleteEvent) -> None:
     """Bulk deletion where none of the messages were cached."""
     if payload.cached_messages:
         return  # the cached path already logged it
+    if all(service.is_muted(i) for i in payload.message_ids):
+        return  # /clear logs its own entry
     channel = guild.get_channel_or_thread(payload.channel_id)
     entry = await service.open(guild, "message_bulk_delete", channel=channel)
     if entry is None:
@@ -279,6 +305,28 @@ async def on_command_used(service, interaction: discord.Interaction) -> None:
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
+
+def _fill_bulk(entry, guild, channel, messages: Sequence[discord.Message],
+               header: Optional[str] = None) -> None:
+    """The lines and the transcript of a bulk deletion."""
+    ordered = sorted(messages, key=lambda m: m.created_at)
+    authors = {m.author.id for m in ordered if m.author}
+
+    entry.line("channel", fmt_channel(channel))
+    entry.line("count", fmt_number(len(ordered)))
+    entry.line("authors", fmt_number(len(authors)))
+    entry.line("oldest_message", fmt_time(ordered[0].created_at))
+    entry.line("newest_message", fmt_time(ordered[-1].created_at))
+    entry.raw_line(_note(entry, "transcript_attached"))
+
+    intro = _note(entry, "transcript_header")
+    entry.attach_file(build_transcript(
+        ordered,
+        guild_name=guild.name,
+        channel_name=getattr(channel, "name", str(channel.id)),
+        header=f"{intro}\n{header}" if header else intro,
+    ))
+
 
 def _add_content(entry, message: discord.Message) -> None:
     """Message body, attachments, stickers — the parts worth keeping."""

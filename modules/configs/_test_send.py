@@ -58,6 +58,7 @@ COOLDOWN = 10.0
 _SENDERS: Dict[str, str] = {
     "welcome_channel": "modules.welcome_channel:send_test",
     "welcome_dm": "modules.welcome_dm:send_test",
+    "levels": "modules.levels:send_test",
     "bump_reminder": "modules.bump_reminder:send_test",
     "social_notifications": "modules.social_notifications:send_test",
 }

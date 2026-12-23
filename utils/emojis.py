@@ -131,6 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
 LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
+CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
 REGEX = "<:regex:1561781501308313641>"           # /regex — Material `regular_expression`
@@ -161,6 +162,18 @@ LOCATION_ON = "<:location_on:1561781406848262205>"     # /exif GPS — Material 
 IMAGE_SEARCH = "<:image_search:1561781402201231410>"    # /sauce — Material `image_search`
 MOVIE = "<:movie:1561781400561000560>"           # /sauce anime result — Material `movie`
 MUSIC_NOTE = "<:music_note:1561781396366950511>"      # /music + music links module — Material `music_note`
+# Economy and Levels modules (their shop is BUSINESS). Never use the grey icons
+# of LOG_EMOJIS here: they clash with the white ones.
+ROLE = "<:shield_person:1584930598479208488>"              # a role to buy or to earn — Material `shield_person`
+GIFT = "<:gift:1584939777457918024>"                       # daily gift — Material `featured_seasonal_and_gifts`, filled by hand
+SAVINGS = "<:savings:1584934511534153868>"                 # Economy module — Material `savings`
+LEADERBOARD = "<:leaderboard:1584934506694189116>"         # Levels module — Material `leaderboard`
+PACKAGE = "<:package_2:1584929356847906847>"               # article delivered by the team, order — Material `package_2`
+VISIBILITY_OFF = "<:visibility_off:1584929379082047648>"   # article with a hidden content — Material `visibility_off`
+RECEIPT = "<:receipt:1584939786412752986>"                 # my purchases — Material `receipt`
+SHOPPING_CART = "<:shopping_cart:1584929364829667338>"     # buy — Material `shopping_cart`
+UNDO = "<:undo:1584929375495913543>"                       # refund an order — Material `undo`
+TROPHY = "<:trophy:1584929372350058586>"                   # leaderboard — Material `trophy`
 # Service logos — shown next to the service name in each tool's footer phrase
 # ("Provided by <logo> **X**", utils/tool_card.source_line) and on
 # link buttons. Coloured brand artwork is visible on both themes: no `_dark`
@@ -914,6 +927,17 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Economy and Levels
+    "gift_dark": 1584939779244691605,
+    "shield_person_dark": 1584930603135008850,
+    "savings_dark": 1584934513664983152,
+    "package_2_dark": 1584929358659985498,
+    "receipt_dark": 1584939788039889066,
+    "shopping_cart_dark": 1584929366515916830,
+    "leaderboard_dark": 1584934509344980992,
+    "trophy_dark": 1584929373683843074,
+    "undo_dark": 1584929377244815430,
+    "visibility_off_dark": 1584929381707681793,
     # /config groups
     "utilities_dark": 1584935946183245955,
     # Utility tools
@@ -996,6 +1020,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "legal_dark": 1558776242575122475,
     "link_dark": 1558776292135149589,
     "lock_dark": 1558776223570726923,
+    "lock_open_dark": 1584974467233489048,
     "logout_dark": 1558776172744146984,
     "manageuser_dark": 1558776215156822036,
     "message_dark": 1558776130306179142,

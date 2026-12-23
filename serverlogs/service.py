@@ -23,7 +23,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Dict, List, Optional, Tuple
+import time
+from typing import Dict, Iterable, List, Optional, Tuple
 
 import discord
 
@@ -42,6 +43,10 @@ MODULE_ID = "logs"
 #: no guaranteed order — so the first one to arrive waits for the others.
 MERGE_WINDOW = 3.0
 
+#: How long the gateway's own delete events stay muted for messages a Moddy
+#: command is deleting (and logging itself). They arrive within seconds.
+MUTE_SECONDS = 300.0
+
 
 class LogService:
     """Configuration lookup + rendering context + delivery, in one object."""
@@ -53,6 +58,8 @@ class LogService:
         # (guild_id, family, subject_id) -> entries waiting to be merged.
         self._merging: Dict[Tuple[int, str, int], List[LogEntry]] = {}
         self._merge_tasks: Dict[Tuple[int, str, int], asyncio.Task] = {}
+        # message_id -> monotonic expiry, see :meth:`mute_deletions`.
+        self._muted: Dict[int, float] = {}
 
     # ------------------------------------------------------------------ #
     # Configuration
@@ -80,6 +87,24 @@ class LogService:
         """
         from utils.guild_language import guild_locale
         return await guild_locale(self.bot, guild)
+
+    # ------------------------------------------------------------------ #
+    # Deletions a command logs itself
+    # ------------------------------------------------------------------ #
+
+    def mute_deletions(self, message_ids: Iterable[int]) -> None:
+        """Ignore the delete events of these messages (``/clear`` writes one
+        complete entry for them instead of one per gateway event)."""
+        now = time.monotonic()
+        self._muted = {i: end for i, end in self._muted.items() if end > now}
+        self._muted.update((i, now + MUTE_SECONDS) for i in message_ids)
+
+    def unmute_deletions(self, message_ids: Iterable[int]) -> None:
+        for message_id in message_ids:
+            self._muted.pop(message_id, None)
+
+    def is_muted(self, message_id: int) -> bool:
+        return self._muted.get(message_id, 0.0) > time.monotonic()
 
     # ------------------------------------------------------------------ #
     # Entry lifecycle

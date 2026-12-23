@@ -666,6 +666,234 @@
     "about": {
       "name": "about",
       "description": "关于此机器人"
+    },
+    "level": {
+      "name": "等级",
+      "description": "查看你或其他成员的等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的成员（默认为你自己）"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "排行榜",
+      "description": "查看服务器中最活跃或最富有的成员",
+      "parameters": {
+        "ranking": {
+          "name": "类型",
+          "description": "等级或金钱"
+        }
+      }
+    },
+    "levels": {
+      "name": "等级管理",
+      "description": "更改成员的等级或经验值"
+    },
+    "levels add": {
+      "name": "增加",
+      "description": "给成员增加经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "增加多少"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "减少",
+      "description": "扣除成员的经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "扣除多少"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
+    },
+    "levels set": {
+      "name": "设置",
+      "description": "设置成员的确切经验值或等级",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "新的数值"
+        },
+        "unit": {
+          "name": "单位",
+          "description": "经验值（默认）或整级"
+        }
+      }
+    },
+    "balance": {
+      "name": "余额",
+      "description": "查看你或其他成员的钱",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的成员（默认为你自己）"
+        }
+      }
+    },
+    "daily": {
+      "name": "每日",
+      "description": "领取你的每日礼物"
+    },
+    "shop": {
+      "name": "商店",
+      "description": "查看你可以在此服务器购买什么"
+    },
+    "economy": {
+      "name": "经济",
+      "description": "你的钱、每日礼物和商店"
+    },
+    "economy balance": {
+      "name": "余额",
+      "description": "查看你或其他成员的钱",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的成员（默认为你自己）"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "每日",
+      "description": "领取你的每日礼物"
+    },
+    "economy shop": {
+      "name": "商店",
+      "description": "查看你可以在此服务器购买什么"
+    },
+    "economy leaderboard": {
+      "name": "排行榜",
+      "description": "显示服务器中最富有的成员"
+    },
+    "economy-staff": {
+      "name": "经济-staff",
+      "description": "更改成员的钱"
+    },
+    "economy-staff add": {
+      "name": "增加",
+      "description": "给成员加钱",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "增加多少"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "减少",
+      "description": "扣除成员的钱",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "扣除多少"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "设置",
+      "description": "设置成员的确切余额",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要更改的成员"
+        },
+        "amount": {
+          "name": "数量",
+          "description": "新的数值"
+        }
+      }
+    },
+    "clear": {
+      "name": "清理",
+      "description": "删除此频道的最新消息（1 至 1000 条）",
+      "parameters": {
+        "amount": {
+          "name": "数量",
+          "description": "要删除的消息数量（1 至 1000）"
+        },
+        "member": {
+          "name": "成员",
+          "description": "仅删除该成员的消息"
+        },
+        "filter": {
+          "name": "筛选",
+          "description": "仅限机器人消息、含链接或附件的消息"
+        }
+      }
+    },
+    "lock": {
+      "name": "锁定",
+      "description": "禁止成员在频道发言，可设定时长",
+      "parameters": {
+        "channel": {
+          "name": "频道",
+          "description": "要锁定的频道（默认：当前频道）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "锁定频道的原因（显示在频道中）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "经过多久自动解锁：30m、2h、1d、1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "解锁",
+      "description": "让成员重新可以在被锁定的频道发言",
+      "parameters": {
+        "channel": {
+          "name": "频道",
+          "description": "要解锁的频道（默认：当前频道）"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "慢速模式",
+      "description": "设置频道的慢速模式（0 为关闭，最长 6 小时）",
+      "parameters": {
+        "duration": {
+          "name": "时长",
+          "description": "两条消息的间隔：10s、5m、1h30m，或 0 关闭（最长 6 小时）"
+        },
+        "channel": {
+          "name": "频道",
+          "description": "频道（默认：当前频道）"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +911,24 @@
     },
     "v7": {
       "name": "v7（按时间排序）"
+    },
+    "xp": {
+      "name": "经验值"
+    },
+    "levels": {
+      "name": "等级"
+    },
+    "money": {
+      "name": "金钱"
+    },
+    "clean_bots": {
+      "name": "机器人"
+    },
+    "clean_links": {
+      "name": "链接"
+    },
+    "clean_attachments": {
+      "name": "附件"
     }
   }
 }
