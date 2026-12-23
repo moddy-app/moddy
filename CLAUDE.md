@@ -630,9 +630,12 @@ moddy/
   messages and the logs `/config` panel**: they are grey and smaller, and clash
   with the white set (module icon, panel, menu, button, title…). Copying the id
   of one into a constant is the same mistake. Do not ask for one of them
-  redrawn in white either: take the **Material Symbols** icon (*Rounded*, filled)
-  that means the same thing, ask for its upload in **white** (`#FFFFFF`,
-  128 × 128 px) plus its `_dark` twin, and leave the icon empty until then. A
+  redrawn in white either: take the **Material Symbols** icon (*Outlined*, filled,
+  weight 400) that means the same thing, ask for its upload in **white**
+  (`#FFFFFF`, 128 × 128 px, glyph 98–112 px on its longest side, centred) plus
+  its `_dark` twin (`#28282D`, not pure black), and leave the icon empty until
+  then. A glyph that fills the frame, or a bolder weight, looks oversized next
+  to the others. A
   recoloured log icon is the last resort, when Material has nothing that fits.
   Only existing exception: the
   sanction icons of the Automod panel.

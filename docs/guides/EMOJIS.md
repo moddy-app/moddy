@@ -179,8 +179,11 @@ White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
 | `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
 | `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
 
-Uploaded for the module (Material Symbols, Rounded, filled; each has its `_dark`
-twin in `DARK_VARIANTS`):
+Uploaded for the module (Material Symbols, filled; each has its `_dark` twin in
+`DARK_VARIANTS`). This first upload is oversized (glyph up to the edge of a
+100 px frame, pure black twins) and is to be replaced. Template of the main set:
+128 × 128 px, *Outlined*, weight 400, glyph 98–112 px on its longest side and
+centred, `#FFFFFF` / `#28282D`.
 
 | Constant | Emoji |
 |---|---|
