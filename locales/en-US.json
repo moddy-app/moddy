@@ -1133,7 +1133,9 @@
         "failed_text": "The server was not changed.",
         "interrupted": "Interrupted",
         "server": "Server **{server}**.",
-        "done_text": "Everything is in place."
+        "done_text": "Everything is in place.",
+        "stopped": "Stopped",
+        "stopped_text": "What was already done stays in place."
       },
       "template": {
         "public": "It shows the names of all roles and channels, even private ones.",
@@ -1240,7 +1242,10 @@
         "delete": "Delete",
         "link_create": "Create the link",
         "link_sync": "Update",
-        "link_edit": "Customize"
+        "link_edit": "Customize",
+        "stop": "Stop",
+        "stopping": "Stopping…",
+        "resume": "Resume"
       },
       "code_modal": {
         "code": "Backup code",
@@ -7918,7 +7923,8 @@
       "template_unknown": "This Discord template does not exist, or no longer does.",
       "template_none": "This server has no template.",
       "too_many_channels": "The server would go over Discord's 500 channels.",
-      "too_many_roles": "The server would go over Discord's 250 roles."
+      "too_many_roles": "The server would go over Discord's 250 roles.",
+      "backup_not_running": "No backup is being applied: it is already over."
     },
     "slash": {
       "done": "Done",
@@ -8180,6 +8186,9 @@
       },
       "template_edit": {
         "description": "Change the name and description of the server's discord.new link."
+      },
+      "stop": {
+        "description": "Stop applying a backup (owner only)."
       }
     }
   },

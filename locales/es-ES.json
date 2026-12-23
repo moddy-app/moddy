@@ -1133,7 +1133,9 @@
         "failed_text": "El servidor no se ha modificado.",
         "interrupted": "Aplicación interrumpida",
         "server": "Servidor **{server}**.",
-        "done_text": "Todo está en su sitio."
+        "done_text": "Todo está en su sitio.",
+        "stopped": "Aplicación detenida",
+        "stopped_text": "Lo que ya se hizo se queda como está."
       },
       "template": {
         "public": "Muestra los nombres de todos los roles y canales, incluso privados.",
@@ -1240,7 +1242,10 @@
         "delete": "Eliminar",
         "link_create": "Crear el enlace",
         "link_sync": "Actualizar",
-        "link_edit": "Personalizar"
+        "link_edit": "Personalizar",
+        "stop": "Detener",
+        "stopping": "Deteniendo…",
+        "resume": "Reanudar"
       },
       "code_modal": {
         "code": "Código de la copia",
@@ -7832,7 +7837,8 @@
       "template_unknown": "Esta plantilla de Discord no existe o ya no existe.",
       "template_none": "Este servidor no tiene plantilla.",
       "too_many_channels": "El servidor superaría los 500 canales de Discord.",
-      "too_many_roles": "El servidor superaría los 250 roles de Discord."
+      "too_many_roles": "El servidor superaría los 250 roles de Discord.",
+      "backup_not_running": "No se está aplicando ninguna copia: ya ha terminado."
     },
     "slash": {
       "done": "Hecho",
@@ -8094,6 +8100,9 @@
       },
       "template_edit": {
         "description": "Cambiar el nombre y la descripción del enlace discord.new del servidor."
+      },
+      "stop": {
+        "description": "Detener la aplicación de una copia (solo el propietario)."
       }
     }
   },

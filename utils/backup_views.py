@@ -29,7 +29,7 @@ from services.server_backup_service import (
 )
 from utils import step_icons
 from utils.emojis import (
-    ADD, BACK, DONE, EDIT, ERROR, LINK, REFRESH, SAVE, SETTINGS, SYNC, UNDO, WARNING,
+    ADD, BACK, DONE, EDIT, ERROR, LINK, PLAY, REFRESH, SAVE, SETTINGS, SYNC, UNDO, WARNING,
 )
 from utils.emojis import DELETE as DELETE_ICON
 from utils.errors import build_error_card
@@ -350,7 +350,7 @@ def checklist(steps: Iterable[Step], locale: str) -> str:
         total = len(step.ops)
         if total and step.state == "done":
             label += f" · {total}"
-        elif total and step.state != "todo":
+        elif total and (step.state != "todo" or step.count):
             refused = len(step.failed) if step.state == "failed" else 0
             label += f" · {max(0, step.count - refused)}/{total}"
         lines.append(step_icons.step_line(step.state, label))
@@ -361,7 +361,8 @@ def checklist(steps: Iterable[Step], locale: str) -> str:
 
 
 _STATUS = {"done": (DONE, "success"), "partial": (WARNING, "warning"),
-           "failed": (ERROR, "error"), "interrupted": (WARNING, "warning")}
+           "failed": (ERROR, "error"), "interrupted": (WARNING, "warning"),
+           "stopped": ("", "warning")}      # no icon clearly fits yet
 
 
 def _result_texts(report: Dict[str, Any], safety_code: Optional[str],
@@ -372,27 +373,32 @@ def _result_texts(report: Dict[str, Any], safety_code: Optional[str],
     return [text for text in texts if text]
 
 
-def build_running(steps: Iterable[Step], name: str, locale: str) -> ui.LayoutView:
+def build_running(steps: Iterable[Step], name: str, locale: str, *buttons: ui.Item) -> ui.LayoutView:
     """Brocoli's live checklist: no accent until it is over."""
     return _view(_box(f"### {_tc('step.title', locale, name=_name(name))}", checklist(steps, locale),
-                      f"-# {_tc('step.hint', locale)}", color=None))
+                      f"-# {_tc('step.hint', locale)}", color=None), *buttons)
 
 
 def build_progress(restorer: Restorer) -> ui.LayoutView:
     """The checklist while the backup is applied, then the same one with its result."""
     locale, status, source = restorer.locale, restorer.status, restorer.source
     if status == "running":
-        return build_running(restorer.steps, source.name, locale)
+        return build_running(restorer.steps, source.name, locale,
+                             StopButton(restorer.job["id"], locale, stopping=restorer.stopping))
     icon, color = _STATUS[status]
-    hint = "" if status == "done" else f"-# {_tc(f'result.{status}_text', locale)}"
+    untouched = status == "stopped" and not restorer.count
+    hint = "" if status == "done" else (
+        f"-# {_tc('result.failed_text' if untouched else f'result.{status}_text', locale)}")
     buttons = []
     if status != "done":
         prepared = restorer.prepared
-        buttons.append(RetryButton(source.ref, el.to_mask(prepared.elements), prepared.replace, locale))
-    if restorer.safety:
+        buttons.append(RetryButton(source.ref, el.to_mask(prepared.elements), prepared.replace, locale,
+                                   resume=status == "stopped"))
+    if restorer.safety and not untouched:
         buttons.append(BackupButton("undo", ref_of(restorer.safety), locale))
-    return _view(_box(f"### {icon} {_tc(f'result.{status}', locale)}",
-                      checklist((s for s in restorer.steps if s.state != "todo"), locale),
+    return _view(_box(f"### {icon} {_tc(f'result.{status}', locale)}".replace("###  ", "### "),
+                      checklist((s for s in restorer.steps if s.state != "todo" or status == "stopped"),
+                                locale),
                       hint, color=color), *buttons)
 
 
@@ -402,11 +408,12 @@ def result_content(status: str, report: Dict[str, Any], safety_code: Optional[st
     from notifications.models import NotificationContent
     icon, color = _STATUS[status]
     texts = _result_texts(report, safety_code, locale)
+    untouched = status == "stopped" and not (report.get("done") or report.get("failed"))
     return NotificationContent(
         title=_tc(f"result.{status}", locale), icon=icon, accent_color=COLORS[color],
         body=f"{_tc('result.server', locale, server='{server}')}\n"
-             f"{_tc(f'result.{status}_text', locale)}\n\n{{details}}",
-        template_id=f"backups.{status}"), {
+             f"{_tc('result.failed_text' if untouched else f'result.{status}_text', locale)}\n\n{{details}}",
+        template_id="backups.stopped_untouched" if untouched else f"backups.{status}"), {
             "server": discord.utils.escape_markdown(server), "details": "\n\n".join(texts)[:3000]}
 
 
@@ -611,8 +618,8 @@ class BackupCardView(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        bot.add_dynamic_items(NavButton, BackupButton, OptionsButton, ApplyButton, RetryButton,
-                              BackupPick, TemplateButton)
+        bot.add_dynamic_items(NavButton, BackupButton, OptionsButton, ApplyButton, StopButton,
+                              RetryButton, BackupPick, TemplateButton)
 
 
 class NavButton(ui.DynamicItem[ui.Button],
@@ -754,14 +761,39 @@ class ApplyButton(
                 _tc("refreshed", locale), _tc("refreshed_text", locale), severity="info"))
 
 
+class StopButton(ui.DynamicItem[ui.Button], template=r"moddy:backup:stop:(?P<job>[0-9a-f-]{36})"):
+    """Under the live checklist. What is done stays; the action in progress ends first."""
+
+    def __init__(self, job_id: str, locale: str = "en-US", *, stopping: bool = False):
+        super().__init__(_button("stopping" if stopping else "stop", None, _DANGER,
+                                 f"moddy:backup:stop:{job_id}", locale, stopping))
+        self.job_id = job_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):
+        return cls(match["job"])
+
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+
+        async def progress(restorer: Restorer) -> None:
+            await show(interaction, build_progress(restorer))
+
+        result = await run_interaction(interaction, "backups.stop", extras={"progress": progress},
+                                       job_id=self.job_id)
+        if not result.ok:
+            await refuse(interaction, result, i18n.get_user_locale(interaction))
+
+
 class RetryButton(
     ui.DynamicItem[ui.Button],
     template=rf"moddy:backup:retry:(?P<ref>{codes.REF_PATTERN}):(?P<mask>[0-9]+):(?P<replace>[01])",
 ):
-    """After a partial result: what is still missing, with the same options."""
+    """After a partial result or a stop: what is still missing, with the same options."""
 
-    def __init__(self, ref: str, mask: int, replace: bool, locale: str = "en-US"):
-        super().__init__(_button("retry", REFRESH, _PRIMARY,
+    def __init__(self, ref: str, mask: int, replace: bool, locale: str = "en-US", *,
+                 resume: bool = False):
+        super().__init__(_button("resume" if resume else "retry", PLAY if resume else REFRESH, _PRIMARY,
                                  f"moddy:backup:retry:{ref}:{mask}:{int(replace)}", locale))
         self.ref, self.mask, self.replace = ref, mask, replace
 

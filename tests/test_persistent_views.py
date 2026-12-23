@@ -167,7 +167,8 @@ def _dynamic_item_cases():
     )
     from utils.leaderboard_views import LeaderboardButton
     from utils.backup_views import (
-        ApplyButton, BackupButton, BackupPick, NavButton, OptionsButton, RetryButton, TemplateButton,
+        ApplyButton, BackupButton, BackupPick, NavButton, OptionsButton, RetryButton, StopButton,
+        TemplateButton,
     )
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
@@ -260,6 +261,7 @@ def _dynamic_item_cases():
         (BackupButton, ("use", f"b.{_U}")),
         (OptionsButton, (f"b.{_U}", 127, 3, True)),
         (RetryButton, (f"b.{_U}", 127, True)),
+        (StopButton, (_U,)),
         (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
         (BackupPick, ()),
         (TemplateButton, ("sync",)),

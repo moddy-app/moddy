@@ -15,11 +15,11 @@ each screen has one main action and a way back.
 | **A backup** | its content and code; *Apply here* (owner), *Delete* (asks first) |
 | **What will change** | what is created / changed / deleted; *Apply*, *Options* (what to apply, keep or delete the rest) |
 | **Confirmation** (modal) | every action by name, and the server name to type |
-| **Checklist** | one line per step while it runs, then the same lines with the result: *Try again* (same options), *Go back to before* |
+| **Checklist** | one line per step while it runs, with *Stop*; then the same lines with the result: *Try again* or *Resume* (same options), *Go back to before* |
 
 A code entered by the owner goes straight to *What will change*. The checklist looks like
 Brocoli's (`utils/step_icons.py`): no accent while it runs, a refusal is written under its step.
-A button has an icon only when one clearly fits: *Apply here* and *Use a code* have none yet.
+A button has an icon only when one clearly fits: *Apply here*, *Use a code* and *Stop* have none yet.
 
 ## Files
 
@@ -69,6 +69,10 @@ Rules:
 - Never touched: roles above Moddy, managed roles, channels Moddy cannot see, channels
   Community requires. Moddy only grants permissions it holds.
 - One refusal costs one step and is reported. Too much rate limiting stops the run.
+- *Stop* (owner only, `BackupService.stop`) acts between two actions: the one in progress has
+  15 s to finish (`STOP_GRACE`), longer means it waits for a rate limit. What is done stays, the
+  status is `stopped`, and *Resume* previews what is left. The button carries the job id, so an
+  old message never stops a later run; the click also renews the token that updates the message.
 - A restart cuts a restoration short: the sweeper (60 s) marks it `interrupted` and tells
   the owner. Running the same backup again finishes it.
 
@@ -100,6 +104,7 @@ has `actor_id`, and may have `request_id` and `locale`. The bot applies the same
 | `backup_create` | `name`, `elements` | `ref`, `code`, `kind`, `name`, `server`, `elements`, `counts`, `left_out`, `template` |
 | `backup_preview` | `code`, `elements`, `replace` | `digest`, `elements`, `replace`, `blockers`, `warnings`, `actions`, `reorder`, `skipped` |
 | `backup_restore` | as preview + `confirm_name`, `digest` | `job_id`, `status`, `total` |
+| `backup_stop` | `job_id` | empty; the end comes with `backup_restore_finished` |
 | `backup_delete` | `code` | empty |
 | `backup_template`, `backup_template_publish` | none | `template` (`code`, `name`, `description`, `uses`, `updated_at`, `outdated`) or null |
 | `backup_template_edit` | `name`, `description` (both replace the current ones) | `template` |
@@ -115,7 +120,7 @@ Answers on `moddy:dashboard`:
   `unavailable`, `unknown_task`, `bot_error`).
 - `backup_progress`: `guild_id`, `job_id`, `step`, `done`, `total`.
 - `backup_restore_finished`: `guild_id`, `status` (`done`, `partial`, `failed`,
-  `interrupted`), `report`, `safety_code`.
+  `stopped`, `interrupted`), `report`, `safety_code`.
 
 ## Logs
 

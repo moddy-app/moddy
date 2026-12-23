@@ -1133,7 +1133,9 @@
         "failed_text": "O servidor não foi alterado.",
         "interrupted": "Aplicação interrompida",
         "server": "Servidor **{server}**.",
-        "done_text": "Está tudo no lugar."
+        "done_text": "Está tudo no lugar.",
+        "stopped": "Aplicação parada",
+        "stopped_text": "O que já foi feito continua no lugar."
       },
       "template": {
         "public": "Mostra os nomes de todos os cargos e canais, até os privados.",
@@ -1240,7 +1242,10 @@
         "delete": "Excluir",
         "link_create": "Criar o link",
         "link_sync": "Atualizar",
-        "link_edit": "Personalizar"
+        "link_edit": "Personalizar",
+        "stop": "Parar",
+        "stopping": "Parando…",
+        "resume": "Retomar"
       },
       "code_modal": {
         "code": "Código do backup",
@@ -7832,7 +7837,8 @@
       "template_unknown": "Este modelo do Discord não existe ou deixou de existir.",
       "template_none": "Este servidor não tem modelo.",
       "too_many_channels": "O servidor passaria dos 500 canais do Discord.",
-      "too_many_roles": "O servidor passaria dos 250 cargos do Discord."
+      "too_many_roles": "O servidor passaria dos 250 cargos do Discord.",
+      "backup_not_running": "Nenhum backup está sendo aplicado: já terminou."
     },
     "slash": {
       "done": "Feito",
@@ -8094,6 +8100,9 @@
       },
       "template_edit": {
         "description": "Alterar o nome e a descrição do link discord.new do servidor."
+      },
+      "stop": {
+        "description": "Parar a aplicação de um backup (só o dono)."
       }
     }
   },

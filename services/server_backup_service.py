@@ -46,6 +46,9 @@ MAX_ASSETS = 25 * 1024 * 1024
 #: discord.py waits out rate limits by itself; past this, the restoration stops
 #: and says so instead of hanging for hours (role creation: 250 a day).
 CALL_TIMEOUT = 120.0
+#: Once *Stop* is pressed, how long the action in progress has to finish. Longer
+#: means it is waiting for a rate limit: it was not sent.
+STOP_GRACE = 15.0
 #: Pause between two writes, so a restoration never eats the bot's global limit.
 PAUSE = 0.35
 HEARTBEAT = 20.0
@@ -145,6 +148,8 @@ class BackupService:
     def __init__(self, bot):
         self.bot = bot
         self._creating: set = set()
+        #: job id -> what is being applied right now, by this process.
+        self.running: Dict[str, "Restorer"] = {}
         self._prepared: "OrderedDict[Tuple[int, int], Tuple[float, Prepared]]" = OrderedDict()
 
     @property
@@ -422,9 +427,21 @@ class BackupService:
         if job is None:
             raise BackupError("backup_running")
         self._prepared.pop((guild.id, actor.id), None)
-        restorer = Restorer(self, guild, actor, prepared, job, locale, progress)
+        restorer = self.running[job["id"]] = Restorer(
+            self, guild, actor, prepared, job, locale, progress)
         self.bot.spawn(restorer.run(), name=f"backup-restore-{guild.id}")
         return job
+
+    async def stop(self, guild: discord.Guild, actor, job_id: str, *,
+                   progress: Optional[Callable[["Restorer"], Awaitable[None]]] = None) -> "Restorer":
+        """Ask a running restoration to stop after the action in progress."""
+        if actor.id != guild.owner_id:
+            raise BackupError("backup_owner_only")
+        restorer = self.running.get(job_id)
+        if restorer is None or restorer.guild.id != guild.id:
+            raise BackupError("backup_not_running")
+        await restorer.stop(progress)
+        return restorer
 
     async def sweep(self) -> int:
         """Report the restorations a restart cut short."""
@@ -541,6 +558,7 @@ class Restorer:
         self.done: Dict[str, Dict[str, int]] = {}
         self.failed: List[List[str]] = []
         self.status = "running"
+        self._stop = asyncio.Event()
         self.roles = {k: v for k, v in self.plan.roles.items() if not v.startswith(planner.NEW)}
         self.channels = {k: v for k, v in self.plan.channels.items()
                          if not v.startswith(planner.NEW)}
@@ -552,6 +570,22 @@ class Restorer:
         return {"done": self.done, "failed": self.failed[:100], "failed_total": len(self.failed),
                 "source": self.source.name}
 
+    @property
+    def stopping(self) -> bool:
+        return self._stop.is_set()
+
+    async def stop(self, progress: Optional[Callable[["Restorer"], Awaitable[None]]] = None) -> None:
+        self._stop.set()
+        if self.status != "running":
+            return                         # it just ended: the result is on its way
+        if progress is not None:
+            self._progress = progress      # the click's token is newer than the first one
+        await self._show(force=True)
+
+    def _check_stop(self) -> None:
+        if self.stopping:
+            raise _Stop("stopped")
+
     async def run(self) -> None:
         heart = asyncio.create_task(self._heartbeat())
         try:
@@ -559,14 +593,21 @@ class Restorer:
         except asyncio.CancelledError:
             raise                          # shutdown: the sweeper reports it
         except _Stop as stop:
-            self._fail("", "", str(stop))
-            self.status = "partial"
+            if str(stop) == "stopped":     # asked for: not a failure
+                step = self.steps[self.current]
+                if step.state == "active":
+                    step.state = "failed" if step.failed else "todo"
+                self.status = "stopped"
+            else:
+                self._fail("", "", str(stop))
+                self.status = "partial"
         except Exception:  # noqa: BLE001
             logger.exception("Restoration %s of %s crashed", self.job["id"], self.guild.id)
             self._fail("", "", "internal")
             self.status = "partial" if self.done else "failed"
         finally:
             heart.cancel()
+            self.service.running.pop(self.job["id"], None)
         safety_id = self.safety["id"] if self.safety else None
         try:
             await self.service.db.finish_job(self.job["id"], self.status, done=self.count,
@@ -579,6 +620,7 @@ class Restorer:
 
     async def _run(self) -> str:
         for self.current, step in enumerate(self.steps):
+            self._check_stop()
             step.state = "active"
             await self._show(force=True)
             if step.key == "safety":
@@ -627,12 +669,14 @@ class Restorer:
 
     async def _work(self, step: Step) -> None:
         for op in step.ops:
+            self._check_stop()
             self.step = op.element
             await self._attempt(op.element, op.name, self._apply(op), kind=op.kind)
             step.count += 1
             self.count += 1
             await self._show()
         if step.order:
+            self._check_stop()
             self.step = step.key
             await self._attempt(step.key, "order", getattr(self, f"_order_{step.key}")())
 
@@ -650,7 +694,9 @@ class Restorer:
             raise _Stop("left")
         reason = None
         try:
-            await asyncio.wait_for(coro, CALL_TIMEOUT)
+            await self._bounded(coro)
+        except _Stop:
+            raise
         except asyncio.TimeoutError:
             raise _Stop("rate_limited") from None
         except discord.Forbidden:
@@ -672,6 +718,22 @@ class Restorer:
             counter[kind] = counter.get(kind, 0) + 1
         if PAUSE:
             await asyncio.sleep(PAUSE)
+
+    async def _bounded(self, coro) -> None:
+        """Run one action; a stop does not wait for a long rate limit."""
+        call, stop = asyncio.ensure_future(coro), asyncio.ensure_future(self._stop.wait())
+        try:
+            await asyncio.wait({call, stop}, timeout=CALL_TIMEOUT,
+                               return_when=asyncio.FIRST_COMPLETED)
+            if not call.done() and self.stopping:
+                await asyncio.wait({call}, timeout=STOP_GRACE)
+            if not call.done():
+                self._check_stop()
+                raise asyncio.TimeoutError
+            call.result()
+        finally:
+            call.cancel()
+            stop.cancel()
 
     async def _apply(self, op: Op) -> None:
         await getattr(self, f"_{op.element}")(op)

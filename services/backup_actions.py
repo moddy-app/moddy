@@ -157,6 +157,21 @@ async def restore(ctx: ActionContext, p: RestoreParams) -> ActionResult:
                         data={"job_id": job["id"], "status": "running", "total": job["total"]})
 
 
+class StopParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    job_id: str = Field(..., max_length=36, description="The restoration to stop, from backups.restore.")
+
+
+@action("backups.stop", module=None, params=StopParams, risk=Risk.MEDIUM, member_perms=ADMIN,
+        surfaces=PEOPLE, keywords=KEYWORDS, delegable=False)
+@_refusals
+async def stop(ctx: ActionContext, p: StopParams) -> ActionResult:
+    """What is already done stays; the run reports how it ended on its own."""
+    await ctx.bot.backups.stop(ctx.guild, ctx.actor, p.job_id, progress=ctx.extras.get("progress"))
+    return ActionResult("ok", done={"job_id": p.job_id})
+
+
 async def _locale(ctx: ActionContext) -> str:
     """The owner's language: their /preferences, else Discord's, else the server's."""
     from utils.guild_language import guild_locale, match_supported_locale

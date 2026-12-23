@@ -733,8 +733,8 @@ def ctx(bot, guild, user_id, *, surface="slash", admin=True):
                          actor=Actor(surface=surface, member=member, user_id=user_id))
 
 
-ACTIONS = ("create", "show", "list", "delete", "preview", "restore", "template", "template_publish",
-           "template_edit", "template_delete")
+ACTIONS = ("create", "show", "list", "delete", "preview", "restore", "stop", "template",
+           "template_publish", "template_edit", "template_delete")
 
 
 @pytest.mark.parametrize("name", ACTIONS)
@@ -934,7 +934,7 @@ class Click:
         custom_id = re.search(rf'"(moddy:backup:{action}[^"]*)"', self.shown)
         assert custom_id, f"no {action} in {self.shown}"
         for item in (views.NavButton, views.BackupButton, views.OptionsButton, views.ApplyButton,
-                     views.RetryButton, views.TemplateButton):
+                     views.StopButton, views.RetryButton, views.TemplateButton):
             match = item.__discord_ui_compiled_template__.fullmatch(custom_id[1])
             if match:
                 await (await item.from_custom_id(self, None, match)).callback(self)
@@ -1011,6 +1011,92 @@ async def test_trying_again_keeps_the_same_choices(monkeypatch):
     click.shown = card
     await click.press("retry")
     assert "**Create** 1 role" in click.shown and "channel" not in click.shown
+
+
+async def _stoppable(monkeypatch, blocked):
+    """A run held inside its second role creation, and the owner's click on its message."""
+    bot = FakeBot()
+    source_server(bot)
+    bot.http.add(TARGET, "Target")
+    row, _ = await bot.backups.create(bot.guild(SOURCE), OWNER, "", list(ELEMENTS))
+    guild, service = bot.guild(TARGET), bot.backups
+    create, reached, calls = bot.http.create_role, asyncio.Event(), []
+
+    async def held(*args, **kw):
+        calls.append(kw["name"])
+        if len(calls) == 2:
+            reached.set()
+            await blocked.wait()
+        return await create(*args, **kw)
+    monkeypatch.setattr(bot.http, "create_role", held)
+    source = await service.find(row["code"])
+    prepared = await service.prepare(guild, source, list(ELEMENTS), False)
+    click = Click(bot, guild, OWNER)
+
+    async def progress(restorer):
+        click.shown = text_of(views.build_progress(restorer))
+    job = await service.start(guild, OWNER_ACTOR, source, list(ELEMENTS), False, confirm_name="Target",
+                              digest=prepared.plan.digest, locale="en-US", progress=progress)
+    await asyncio.wait_for(reached.wait(), 5)
+    return bot, guild, job, click
+
+
+async def test_stop_then_resume(monkeypatch):
+    async def no_upload(bot):
+        pass
+    monkeypatch.setattr(views.step_icons, "load", no_upload)
+    blocked = asyncio.Event()
+    bot, guild, job, click = await _stoppable(monkeypatch, blocked)
+    message = click.shown
+    stranger = Click(bot, guild, ADMIN)
+    stranger.shown = message
+    await stranger.press("stop")
+    assert "Only the server owner" in stranger.told[0] and not bot.backups.running[job["id"]].stopping
+
+    await click.press("stop")
+    assert "Stopping" in click.shown and '"disabled": true' in click.shown
+    blocked.set()
+    await asyncio.gather(*bot.tasks)
+    done = bot.db.backups.jobs[job["id"]]
+    assert done["status"] == "stopped" and not done["report"]["failed"] and not bot.backups.running
+    live = bot.http.guilds[TARGET]
+    assert {"Member", "Staff"} <= {r["name"] for r in live["roles"]}, "the action in progress ended"
+    assert "secret" not in str(live["channels"]) and not live["channels"], "nothing after it"
+    assert "What was already done stays" in click.shown and "backup:undo" in click.shown
+    assert bot.sent, "the owner is told by DM too"
+
+    late = Click(bot, guild, OWNER)
+    late.shown = message
+    await late.press("stop")
+    assert "already over" in late.told[0]
+    await click.press("retry")
+    await click.press("apply")
+    await click.submit(name="Target")
+    assert "Backup applied" in click.shown and bot.http.guilds[TARGET]["channels"]
+
+
+async def test_stop_does_not_wait_for_a_rate_limit(monkeypatch):
+    monkeypatch.setattr(service_module, "STOP_GRACE", 0.01)
+    bot, guild, job, click = await _stoppable(monkeypatch, asyncio.Event())
+    await click.press("stop")
+    await asyncio.wait_for(asyncio.gather(*bot.tasks), 5)
+    assert bot.db.backups.jobs[job["id"]]["status"] == "stopped"
+
+
+async def test_stop_before_any_change(monkeypatch):
+    bot = FakeBot()
+    source_server(bot)
+    bot.http.add(TARGET, "Target")
+    row, _ = await bot.backups.create(bot.guild(SOURCE), OWNER, "", list(ELEMENTS))
+    before, shown = copy.deepcopy(bot.http.guilds[TARGET]), []
+
+    async def progress(restorer):
+        restorer._stop.set()
+        shown.append(text_of(views.build_progress(restorer)))
+    job = await restore(bot, bot.guild(TARGET), row["code"], progress=progress)
+    assert job["status"] == "stopped" and bot.http.guilds[TARGET] == before
+    assert "The server was not changed" in shown[-1] and "backup:undo" not in shown[-1]
+    assert "The server was not changed" in bot.sent[-1]["content"].body
 
 
 async def test_an_applied_backup_is_logged():

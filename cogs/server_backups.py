@@ -29,7 +29,8 @@ logger = logging.getLogger("moddy.cogs.server_backups")
 SWEEP_SECONDS = 60
 #: ``moddy:tasks`` type -> action.
 TASKS = {"backup_create": "backups.create", "backup_preview": "backups.preview",
-         "backup_restore": "backups.restore", "backup_delete": "backups.delete",
+         "backup_restore": "backups.restore", "backup_stop": "backups.stop",
+         "backup_delete": "backups.delete",
          "backup_template": "backups.template",
          "backup_template_publish": "backups.template_publish",
          "backup_template_edit": "backups.template_edit",
@@ -93,7 +94,7 @@ class ServerBackups(commands.Cog):
         if member is None:
             return {"ok": False, "error": "actor_not_found"}
         params = {k: v for k, v in payload.items() if k in (
-            "name", "description", "code", "elements", "replace", "confirm_name", "digest") and v is not None}
+            "name", "description", "code", "elements", "replace", "confirm_name", "digest", "job_id") and v is not None}
         ctx = ActionContext(bot=self.bot, guild=guild, channel=None, locale=payload.get("locale"),
                             actor=Actor(surface="dashboard", member=member, user_id=member.id))
         result = await runner.run(TASKS[task_type], ctx, params)

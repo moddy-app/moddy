@@ -1133,7 +1133,9 @@
         "failed_text": "Der Server wurde nicht geändert.",
         "interrupted": "Anwendung unterbrochen",
         "server": "Server **{server}**.",
-        "done_text": "Alles ist an seinem Platz."
+        "done_text": "Alles ist an seinem Platz.",
+        "stopped": "Anwendung gestoppt",
+        "stopped_text": "Was schon erledigt ist, bleibt bestehen."
       },
       "template": {
         "public": "Er zeigt die Namen aller Rollen und Kanäle, auch der privaten.",
@@ -1240,7 +1242,10 @@
         "delete": "Löschen",
         "link_create": "Link erstellen",
         "link_sync": "Aktualisieren",
-        "link_edit": "Anpassen"
+        "link_edit": "Anpassen",
+        "stop": "Stoppen",
+        "stopping": "Wird gestoppt…",
+        "resume": "Fortsetzen"
       },
       "code_modal": {
         "code": "Code der Sicherung",
@@ -7832,7 +7837,8 @@
       "template_unknown": "Diese Discord-Vorlage existiert nicht (mehr).",
       "template_none": "Dieser Server hat keine Vorlage.",
       "too_many_channels": "Der Server würde Discords 500 Kanäle überschreiten.",
-      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten."
+      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten.",
+      "backup_not_running": "Es wird gerade keine Sicherung angewendet: Es ist schon vorbei."
     },
     "slash": {
       "done": "Erledigt",
@@ -8094,6 +8100,9 @@
       },
       "template_edit": {
         "description": "Name und Beschreibung des discord.new-Links des Servers ändern."
+      },
+      "stop": {
+        "description": "Das Anwenden einer Sicherung stoppen (nur Besitzer)."
       }
     }
   },

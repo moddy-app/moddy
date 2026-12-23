@@ -1132,7 +1132,9 @@
         "failed_text": "Le serveur n'a pas été modifié.",
         "interrupted": "Application interrompue",
         "server": "Serveur **{server}**.",
-        "done_text": "Tout est en place."
+        "done_text": "Tout est en place.",
+        "stopped": "Application arrêtée",
+        "stopped_text": "Ce qui a déjà été fait reste en place."
       },
       "template": {
         "public": "Il montre les noms de tous les rôles et salons, même privés.",
@@ -1239,7 +1241,10 @@
         "delete": "Supprimer",
         "link_create": "Créer le lien",
         "link_sync": "Mettre à jour",
-        "link_edit": "Personnaliser"
+        "link_edit": "Personnaliser",
+        "stop": "Arrêter",
+        "stopping": "Arrêt en cours…",
+        "resume": "Reprendre"
       },
       "code_modal": {
         "code": "Code de la sauvegarde",
@@ -7917,7 +7922,8 @@
       "template_unknown": "Ce template Discord n'existe pas ou plus.",
       "template_none": "Ce serveur n'a pas de template.",
       "too_many_channels": "Le serveur dépasserait les 500 salons permis par Discord.",
-      "too_many_roles": "Le serveur dépasserait les 250 rôles permis par Discord."
+      "too_many_roles": "Le serveur dépasserait les 250 rôles permis par Discord.",
+      "backup_not_running": "Aucune sauvegarde n'est en train d'être appliquée : c'est déjà terminé."
     },
     "slash": {
       "done": "C'est fait",
@@ -8179,6 +8185,9 @@
       },
       "template_edit": {
         "description": "Changer le nom et la description du lien discord.new du serveur."
+      },
+      "stop": {
+        "description": "Arrêter l'application d'une sauvegarde (propriétaire seulement)."
       }
     }
   },
