@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "rollen",
-      "description": "Vielen Mitgliedern eine Rolle geben oder entziehen"
+    "mass": {
+      "name": "mass",
+      "description": "Wendet eine Aktion auf viele Personen an"
     },
-    "roles add": {
-      "name": "hinzufügen",
+    "mass add-role": {
+      "name": "rolle-hinzufügen",
       "description": "Gibt einer Mitgliederliste oder dem ganzen Server eine Rolle",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filterrolle",
           "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
         }
       }
     },
-    "roles remove": {
-      "name": "abziehen",
+    "mass remove-role": {
+      "name": "rolle-entfernen",
       "description": "Entzieht einer Mitgliederliste oder dem ganzen Server eine Rolle",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filterrolle",
           "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "alle-entbannen",
       "description": "Hebt alle Banns des Servers auf",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "liste-bannen",
+    "mass ban": {
+      "name": "bannen",
       "description": "Bannt eine Liste von Personen, auf dem Server oder nicht",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "liste-kicken",
+    "mass kick": {
+      "name": "kicken",
       "description": "Kickt eine Liste von Mitgliedern",
       "parameters": {
         "members": {

@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "rollen",
-      "description": "Geef of ontneem veel leden een rol"
+    "mass": {
+      "name": "mass",
+      "description": "Past één actie toe op veel personen"
     },
-    "roles add": {
-      "name": "toevoegen",
+    "mass add-role": {
+      "name": "rol-toevoegen",
       "description": "Geeft een rol aan een lijst leden of aan de hele server",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filterrol",
           "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
         }
       }
     },
-    "roles remove": {
-      "name": "verwijderen",
+    "mass remove-role": {
+      "name": "rol-verwijderen",
       "description": "Ontneemt een rol aan een lijst leden of aan de hele server",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filterrol",
           "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "iedereen-ontbannen",
       "description": "Heft alle bans van de server op",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "lijst-bannen",
+    "mass ban": {
+      "name": "bannen",
       "description": "Bant een lijst personen, op de server of niet",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "lijst-kicken",
+    "mass kick": {
+      "name": "kicken",
       "description": "Kickt een lijst leden",
       "parameters": {
         "members": {

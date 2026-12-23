@@ -1054,7 +1054,6 @@
     },
     "mass": {
       "loading": "Buscando os membros envolvidos",
-      "nothing": "Ninguém para processar: nada será feito.",
       "more": "e mais {count}",
       "cancel": "Cancelar",
       "stop": "Parar",
@@ -1085,50 +1084,28 @@
         "mass_humans": "Somente humanos",
         "mass_bots": "Somente bots",
         "mass_with_role": "Os membros com {role}",
-        "mass_without_role": "Os membros sem {role}"
+        "mass_without_role": "Os membros sem {role}",
+        "mass_banned": "Todas as pessoas banidas"
       },
       "preview": {
-        "add_role": {
-          "one": "**{count} membro** receberá {role}.",
-          "other": "**{count} membros** receberão {role}."
-        },
-        "remove_role": {
-          "one": "**{count} membro** perderá {role}.",
-          "other": "**{count} membros** perderão {role}."
-        },
-        "unban_all": {
-          "one": "**{count} pessoa** será desbanida.",
-          "other": "**{count} pessoas** serão desbanidas."
-        },
-        "ban": {
-          "one": "**{count} pessoa** será banida.",
-          "other": "**{count} pessoas** serão banidas."
-        },
-        "kick": {
-          "one": "**{count} membro** será expulso.",
-          "other": "**{count} membros** serão expulsos."
-        }
-      },
-      "button": {
-        "add_role": {
-          "one": "Adicionar a {count} membro",
-          "other": "Adicionar a {count} membros"
-        },
-        "remove_role": {
-          "one": "Remover de {count} membro",
-          "other": "Remover de {count} membros"
-        },
-        "unban_all": {
-          "one": "Desbanir {count} pessoa",
-          "other": "Desbanir {count} pessoas"
-        },
-        "ban": {
-          "one": "Banir {count} pessoa",
-          "other": "Banir {count} pessoas"
-        },
-        "kick": {
-          "one": "Expulsar {count} membro",
-          "other": "Expulsar {count} membros"
+        "title": "Prévia da ação em massa",
+        "action": "Ação:",
+        "target": "Alvo:",
+        "concerned": "Pessoas afetadas:",
+        "unchanged": "Nada a mudar:",
+        "protected": "Deixadas de fora:",
+        "not_found": "Não encontradas:",
+        "reason": "Motivo:",
+        "warning": "O Moddy não poderá desfazer o que for feito.",
+        "sensitive": "Este cargo concede permissões de moderação ou de gerenciamento.",
+        "hint": "O Moddy e os membros protegidos pelo cargo ficam de fora. Nenhuma mensagem privada é enviada. Você poderá acompanhar e parar a qualquer momento.",
+        "start": "Iniciar",
+        "actions": {
+          "add_role": "Adicionar {role}",
+          "remove_role": "Remover {role}",
+          "unban_all": "Desbanir",
+          "ban": "Banir",
+          "kick": "Expulsar"
         }
       },
       "running": {
@@ -1193,24 +1170,6 @@
         "forbidden": "O Moddy não tem mais as permissões necessárias: verifique as permissões e a posição do cargo dele e use o comando de novo.",
         "ban_limit": "O Discord bloqueou o restante: muitas pessoas de fora do servidor foram banidas recentemente. Use o comando de novo em um ou dois dias.",
         "bug": "Um bug do Moddy interrompeu a ação. Use o comando de novo para terminar."
-      },
-      "facts": {
-        "target": "Alvo:",
-        "already": "Já têm o cargo:",
-        "without": "Não têm o cargo:",
-        "protected": "Deixados de fora:",
-        "outside": "Fora do servidor (banidos mesmo assim):",
-        "unknown": "Fora do servidor (ignorados):",
-        "unreadable": "Não reconhecidos:",
-        "reason": "Motivo:"
-      },
-      "notes": {
-        "sensitive": "Este cargo concede permissões de moderação ou de gerenciamento.",
-        "unban_all": "A lista de banidos será esvaziada: o Moddy não poderá restaurá-la.",
-        "protected_role": "O Moddy não altera os próprios cargos.",
-        "protected": "Deixados de fora: você, o Moddy, o dono e os membros com um cargo alto demais.",
-        "no_dm": "Nenhuma mensagem privada será enviada.",
-        "long": "Isso pode demorar. Você poderá acompanhar e parar a qualquer momento."
       },
       "step": {
         "list_members": "Membros selecionados",

@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "ролі",
-      "description": "Надати або забрати роль у багатьох учасників"
+    "mass": {
+      "name": "mass",
+      "description": "Застосовує одну дію до багатьох людей"
     },
-    "roles add": {
-      "name": "додати",
+    "mass add-role": {
+      "name": "надати-роль",
       "description": "Надає роль списку учасників або всьому серверу",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "роль-фільтр",
           "description": "Для «з роллю» або «без ролі»: роль, яку перевіряють"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Записується в журнал аудиту"
         }
       }
     },
-    "roles remove": {
-      "name": "відняти",
+    "mass remove-role": {
+      "name": "забрати-роль",
       "description": "Забирає роль у списку учасників або в усього сервера",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "роль-фільтр",
           "description": "Для «з роллю» або «без ролі»: роль, яку перевіряють"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Записується в журнал аудиту"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "розбанити-всіх",
       "description": "Знімає всі бани на сервері",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "бан-списком",
+    "mass ban": {
+      "name": "забанити",
       "description": "Банить список людей, на сервері вони чи ні",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "кік-списком",
+    "mass kick": {
+      "name": "вигнати",
       "description": "Виганяє список учасників",
       "parameters": {
         "members": {

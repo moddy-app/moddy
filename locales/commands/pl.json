@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "role",
-      "description": "Nadaj lub odbierz rolę wielu członkom"
+    "mass": {
+      "name": "mass",
+      "description": "Stosuje jedną akcję do wielu osób"
     },
-    "roles add": {
-      "name": "dodaj",
+    "mass add-role": {
+      "name": "dodaj-rolę",
       "description": "Nadaje rolę liście członków lub całemu serwerowi",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "rola-filtr",
           "description": "Dla „z rolą” lub „bez roli”: rola do sprawdzenia"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
         }
       }
     },
-    "roles remove": {
-      "name": "odejmij",
+    "mass remove-role": {
+      "name": "usuń-rolę",
       "description": "Odbiera rolę liście członków lub całemu serwerowi",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "rola-filtr",
           "description": "Dla „z rolą” lub „bez roli”: rola do sprawdzenia"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "odbanuj-wszystkich",
       "description": "Zdejmuje wszystkie bany na serwerze",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "zbanuj-listę",
+    "mass ban": {
+      "name": "zbanuj",
       "description": "Banuje listę osób, będących na serwerze lub nie",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "wyrzuć-listę",
+    "mass kick": {
+      "name": "wyrzuć",
       "description": "Wyrzuca listę członków",
       "parameters": {
         "members": {

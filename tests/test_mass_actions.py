@@ -648,6 +648,25 @@ def test_every_refusal_is_translated(locale):
     assert codes and not codes - set(reasons)
 
 
+def test_the_preview_is_the_same_card_for_every_action():
+    def shape(kind, size, **data):
+        plan = Plan(kind, GUILD, ALICE, role_id=ROLE_ID, token="0" * 12, **data)
+        plan.ids.extend(range(size))
+        box, row = views.build_preview(plan, "en-US", role=Role(ROLE_ID)).to_components()
+        texts = [c["content"] for c in box["components"]]
+        labels = [line.split("**")[1] for line in texts[1].split("\n")]
+        return (box["accent_color"], texts[0], labels, texts[2:],
+                [(b["label"], b["style"]) for b in row["components"]])
+    shapes = [shape(kind, size, **data) for kind in core.KINDS for size in (0, 3)
+              for data in ({}, {"target": core.LIST, "reason": "x"})]
+    assert all(other == shapes[0] for other in shapes)
+
+
+def test_nothing_to_do_cannot_be_started():
+    row = views.build_preview(Plan("ban", GUILD, ALICE), "fr").to_components()[1]
+    assert [b.get("disabled") for b in row["components"]] == [True, False]
+
+
 def test_the_eta_waits_for_a_measure():
     job = make_job(position=5)
     assert job.eta is None

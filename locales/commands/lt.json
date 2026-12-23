@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "rolės",
-      "description": "Suteikti ar atimti rolę iš daugelio narių"
+    "mass": {
+      "name": "mass",
+      "description": "Pritaiko vieną veiksmą daugeliui žmonių"
     },
-    "roles add": {
-      "name": "pridėti",
+    "mass add-role": {
+      "name": "pridėti-rolę",
       "description": "Suteikia rolę narių sąrašui arba visam serveriui",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filtro-rolė",
           "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
         }
       }
     },
-    "roles remove": {
-      "name": "atimti",
+    "mass remove-role": {
+      "name": "pašalinti-rolę",
       "description": "Atima rolę iš narių sąrašo arba viso serverio",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filtro-rolė",
           "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "atblokuoti-visus",
       "description": "Panaikina visus serverio užblokavimus",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "blokuoti-sąrašą",
+    "mass ban": {
+      "name": "blokuoti",
       "description": "Užblokuoja žmonių sąrašą, esančių serveryje ar ne",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "išmesti-sąrašą",
+    "mass kick": {
+      "name": "išmesti",
       "description": "Išmeta narių sąrašą",
       "parameters": {
         "members": {

@@ -1,4 +1,4 @@
-"""Mass actions: ``/roles add | remove``, ``/unban-all``, ``/mass-ban``, ``/mass-kick``.
+"""Mass actions: ``/mass add-role | remove-role | unban-all | ban | kick``.
 
 Thin adapters over ``services/mass_actions.py`` (docs/features/MASS_ACTIONS.md),
 plus the loop that continues what a restart interrupted.
@@ -30,6 +30,9 @@ RESUME_SECONDS = 30
 
 Reason = app_commands.Range[str, 1, 300]
 Members = app_commands.Range[str, 1, 6000]
+MEMBERS = "Mentions or IDs (leave empty to open a form)"
+FILTER_ROLE = "For “with a role” or “without a role”: the role to look at"
+REASON = "Written in the audit log"
 TARGET_CHOICES = [
     app_commands.Choice(name="A list of members", value=LIST),
     app_commands.Choice(name="The whole server", value=EVERYONE),
@@ -74,9 +77,11 @@ async def _begin(interaction: discord.Interaction, kind: str, *, target: Optiona
 
 
 class MassActions(commands.Cog):
-    roles = app_commands.Group(
-        name="roles", description="Give or take a role from many members", guild_only=True,
-        default_permissions=discord.Permissions(manage_roles=True))
+    # Discord takes one default permission for a whole group. This one only hides
+    # /mass from ordinary members; each action checks its own permission.
+    mass = app_commands.Group(
+        name="mass", description="Apply one action to many people", guild_only=True,
+        default_permissions=discord.Permissions(manage_messages=True))
 
     def __init__(self, bot):
         self.bot = bot
@@ -89,54 +94,43 @@ class MassActions(commands.Cog):
         self.resume_loop.cancel()
         await self.bot.mass_actions.close()
 
-    @roles.command(name="add", description="Give a role to a list of members or to the whole server")
-    @app_commands.describe(
-        role="The role to give or take", target="Who is concerned",
-        members="Mentions or IDs (leave empty to open a form)",
-        filter_role="For “with a role” or “without a role”: the role to look at")
+    @mass.command(name="add-role", description="Give a role to a list of members or to the whole server")
+    @app_commands.describe(role="The role to give or take", target="Who is concerned", members=MEMBERS,
+                           filter_role=FILTER_ROLE, reason=REASON)
     @app_commands.choices(target=TARGET_CHOICES)
-    async def roles_add(self, interaction: discord.Interaction, role: discord.Role,
-                        target: app_commands.Choice[str], members: Optional[Members] = None,
-                        filter_role: Optional[discord.Role] = None):
+    async def add_role(self, interaction: discord.Interaction, role: discord.Role,
+                       target: app_commands.Choice[str], members: Optional[Members] = None,
+                       filter_role: Optional[discord.Role] = None,
+                       reason: Optional[Reason] = None):
         await _begin(interaction, ADD_ROLE, target=target.value, role=role, members=members,
-                     filter_role=filter_role)
+                     filter_role=filter_role, reason=reason)
 
-    @roles.command(name="remove",
-                   description="Take a role from a list of members or from the whole server")
-    @app_commands.describe(
-        role="The role to give or take", target="Who is concerned",
-        members="Mentions or IDs (leave empty to open a form)",
-        filter_role="For “with a role” or “without a role”: the role to look at")
+    @mass.command(name="remove-role", description="Take a role from a list of members or from the whole server")
+    @app_commands.describe(role="The role to give or take", target="Who is concerned", members=MEMBERS,
+                           filter_role=FILTER_ROLE, reason=REASON)
     @app_commands.choices(target=TARGET_CHOICES)
-    async def roles_remove(self, interaction: discord.Interaction, role: discord.Role,
-                           target: app_commands.Choice[str], members: Optional[Members] = None,
-                           filter_role: Optional[discord.Role] = None):
+    async def remove_role(self, interaction: discord.Interaction, role: discord.Role,
+                       target: app_commands.Choice[str], members: Optional[Members] = None,
+                       filter_role: Optional[discord.Role] = None,
+                       reason: Optional[Reason] = None):
         await _begin(interaction, REMOVE_ROLE, target=target.value, role=role, members=members,
-                     filter_role=filter_role)
+                     filter_role=filter_role, reason=reason)
 
-    @app_commands.command(name="unban-all", description="Lift every ban of the server")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(ban_members=True)
-    @app_commands.describe(reason="Written in the audit log")
+    @mass.command(name="unban-all", description="Lift every ban of the server")
+    @app_commands.describe(reason=REASON)
     async def unban_all(self, interaction: discord.Interaction, reason: Optional[Reason] = None):
         await _begin(interaction, UNBAN_ALL, reason=reason)
 
-    @app_commands.command(name="mass-ban", description="Ban a list of people, on the server or not")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(ban_members=True)
-    @app_commands.describe(members="Mentions or IDs (leave empty to open a form)",
-                           reason="Written in the audit log")
-    async def mass_ban(self, interaction: discord.Interaction, members: Optional[Members] = None,
-                       reason: Optional[Reason] = None):
+    @mass.command(name="ban", description="Ban a list of people, on the server or not")
+    @app_commands.describe(members=MEMBERS, reason=REASON)
+    async def ban(self, interaction: discord.Interaction, members: Optional[Members] = None,
+                   reason: Optional[Reason] = None):
         await _begin(interaction, BAN, target=LIST, members=members, reason=reason)
 
-    @app_commands.command(name="mass-kick", description="Kick a list of members")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(kick_members=True)
-    @app_commands.describe(members="Mentions or IDs (leave empty to open a form)",
-                           reason="Written in the audit log")
-    async def mass_kick(self, interaction: discord.Interaction, members: Optional[Members] = None,
-                        reason: Optional[Reason] = None):
+    @mass.command(name="kick", description="Kick a list of members")
+    @app_commands.describe(members=MEMBERS, reason=REASON)
+    async def kick(self, interaction: discord.Interaction, members: Optional[Members] = None,
+                   reason: Optional[Reason] = None):
         await _begin(interaction, KICK, target=LIST, members=members, reason=reason)
 
     # -- after a restart ----------------------------------------------------- #

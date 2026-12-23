@@ -95,7 +95,7 @@ async def on_member_ban(service, guild: discord.Guild,
 async def on_member_unban(service, guild: discord.Guild,
                           user: discord.abc.User) -> None:
     if service.is_bulk_muted(guild.id, "unban_all"):
-        return  # /unban-all writes one entry for everyone
+        return  # /mass unban-all writes one entry for everyone
     who, reason = await service.executor(guild, discord.AuditLogAction.unban, user.id)
     entry = await service.open(guild, "ban_remove", subject=user, actor=who)
     if entry is None:

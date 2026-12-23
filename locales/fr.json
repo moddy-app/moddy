@@ -1053,7 +1053,6 @@
     },
     "mass": {
       "loading": "Recherche des membres concernés",
-      "nothing": "Personne à traiter : rien ne sera fait.",
       "more": "et {count} de plus",
       "cancel": "Annuler",
       "stop": "Arrêter",
@@ -1084,50 +1083,28 @@
         "mass_humans": "Les humains uniquement",
         "mass_bots": "Les bots uniquement",
         "mass_with_role": "Les membres avec {role}",
-        "mass_without_role": "Les membres sans {role}"
+        "mass_without_role": "Les membres sans {role}",
+        "mass_banned": "Toutes les personnes bannies"
       },
       "preview": {
-        "add_role": {
-          "one": "**{count} membre** va recevoir {role}.",
-          "other": "**{count} membres** vont recevoir {role}."
-        },
-        "remove_role": {
-          "one": "**{count} membre** va perdre {role}.",
-          "other": "**{count} membres** vont perdre {role}."
-        },
-        "unban_all": {
-          "one": "**{count} personne** va être débannie.",
-          "other": "**{count} personnes** vont être débannies."
-        },
-        "ban": {
-          "one": "**{count} personne** va être bannie.",
-          "other": "**{count} personnes** vont être bannies."
-        },
-        "kick": {
-          "one": "**{count} membre** va être expulsé.",
-          "other": "**{count} membres** vont être expulsés."
-        }
-      },
-      "button": {
-        "add_role": {
-          "one": "Ajouter à {count} membre",
-          "other": "Ajouter à {count} membres"
-        },
-        "remove_role": {
-          "one": "Retirer à {count} membre",
-          "other": "Retirer à {count} membres"
-        },
-        "unban_all": {
-          "one": "Débannir {count} personne",
-          "other": "Débannir {count} personnes"
-        },
-        "ban": {
-          "one": "Bannir {count} personne",
-          "other": "Bannir {count} personnes"
-        },
-        "kick": {
-          "one": "Expulser {count} membre",
-          "other": "Expulser {count} membres"
+        "title": "Aperçu de l'action de masse",
+        "action": "Action :",
+        "target": "Cible :",
+        "concerned": "Personnes concernées :",
+        "unchanged": "Rien à changer :",
+        "protected": "Laissées de côté :",
+        "not_found": "Introuvables :",
+        "reason": "Raison :",
+        "warning": "Moddy ne pourra pas annuler ce qui aura été fait.",
+        "sensitive": "Ce rôle donne des permissions de modération ou de gestion.",
+        "hint": "Moddy et les membres protégés par leur rôle sont laissés de côté. Aucun message privé n'est envoyé. Tu pourras suivre et arrêter à tout moment.",
+        "start": "Lancer",
+        "actions": {
+          "add_role": "Ajouter {role}",
+          "remove_role": "Retirer {role}",
+          "unban_all": "Débannir",
+          "ban": "Bannir",
+          "kick": "Expulser"
         }
       },
       "running": {
@@ -1192,24 +1169,6 @@
         "forbidden": "Moddy n'a plus les droits nécessaires : vérifie ses permissions et la position de son rôle, puis relance la commande.",
         "ban_limit": "Discord a bloqué la suite : trop de personnes hors du serveur ont été bannies récemment. Relance la commande dans un ou deux jours.",
         "bug": "Un bug de Moddy a interrompu l'action. Relance la commande pour finir."
-      },
-      "facts": {
-        "target": "Cible :",
-        "already": "Ont déjà le rôle :",
-        "without": "N'ont pas le rôle :",
-        "protected": "Laissés de côté :",
-        "outside": "Pas sur le serveur (bannis quand même) :",
-        "unknown": "Pas sur le serveur (ignorés) :",
-        "unreadable": "Illisibles :",
-        "reason": "Raison :"
-      },
-      "notes": {
-        "sensitive": "Ce rôle donne des permissions de modération ou de gestion.",
-        "unban_all": "La liste des bannis sera vidée : Moddy ne pourra pas la remettre.",
-        "protected_role": "Moddy ne modifie pas ses propres rôles.",
-        "protected": "Laissés de côté : toi, Moddy, le propriétaire, et les membres dont le rôle est trop haut.",
-        "no_dm": "Aucun message privé ne sera envoyé.",
-        "long": "Cela peut prendre du temps. Tu pourras suivre et arrêter à tout moment."
       },
       "step": {
         "list_members": "Membres sélectionnés",

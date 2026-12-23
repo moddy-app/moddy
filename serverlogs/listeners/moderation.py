@@ -113,7 +113,7 @@ async def log_sanction(bot, *, guild_id: Any, action: str, subject_id: Any,
     if guild is None:
         return
     if revoked and action == "ban" and cog.service.is_bulk_muted(guild.id, "unban_all"):
-        return  # /unban-all writes one entry for everyone
+        return  # /mass unban-all writes one entry for everyone
 
     subject = None
     try:

@@ -6,12 +6,16 @@ are part of the design.
 
 | Command | Does | Permission (member **and** Moddy) |
 |---|---|---|
-| `/roles add`, `/roles remove` | a role, for a list or the whole server | Manage Roles |
-| `/unban-all [reason]` | lifts every ban | Ban Members |
-| `/mass-ban [members] [reason]` | bans a list, on the server or not | Ban Members |
-| `/mass-kick [members] [reason]` | kicks a list | Kick Members |
+| `/mass add-role`, `/mass remove-role` | a role, for a list or the whole server | Manage Roles |
+| `/mass unban-all` | lifts every ban | Ban Members |
+| `/mass ban` | bans a list, on the server or not | Ban Members |
+| `/mass kick` | kicks a list | Kick Members |
 
-`target` of `/roles`: a list, the whole server, humans, bots, members with / without
+Everything is under `/mass`, and every action takes an optional `reason` (audit log).
+Discord takes one default permission for a whole group: Manage Messages, which only hides
+`/mass` from ordinary members. The real permission is checked for each action.
+
+`target` of the two role actions: a list, the whole server, humans, bots, members with / without
 a role (`filter_role`). Ban and kick only take a list, on purpose: a stolen
 moderator account must not empty a server in one command. There is no mass mute.
 
@@ -31,9 +35,11 @@ and / or a pasted list). Contradictory options are refused, never ignored.
 
 ## Flow
 
-1. **Preview** (private). Nothing is changed. Says how many people are concerned, who
-   already has the role, who is left out (requester, owner, Moddy, roles too high), ids
-   not found, words not understood. Up to 20,000 members come from one gateway request;
+1. **Preview** (private). Nothing is changed. **One card for every action**: same title,
+   same lines in the same order (action, target, people concerned, nothing to change, left
+   out, not found, reason), same warning, same buttons. A new action adds a value, never a
+   line. The only extra is a warning when the role to add grants moderation permissions.
+   Nobody concerned: same card, Start disabled. Up to 20,000 members come from one gateway request;
    above, they are read page by page, so the server is never whole in memory. An
    incomplete list is refused.
 2. **Confirmation.** The button carries the plan's token: 14 minutes, its author only,
@@ -79,7 +85,7 @@ two people (or during a wait). What was done stays.
 - Ban: one case per person, in the moderator's name, grouped. Unban: active ban cases
   are revoked in the moderator's name. `cogs/case_sync.py` ignores the matching audit
   entries (`bot._moddy_initiated_sanctions`). No direct message is sent.
-- Server logs: role changes and `/unban-all` write **one** entry at the end (count, role,
+- Server logs: role changes and `/mass unban-all` write **one** entry at the end (count, role,
   moderator, reason) instead of one per person (`LogService.mute_bulk`). Bans and kicks
   by list keep their individual entries.
 - `action_runs` keeps who started and stopped what.

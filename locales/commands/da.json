@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "roller",
-      "description": "Giv eller fjern en rolle fra mange medlemmer"
+    "mass": {
+      "name": "mass",
+      "description": "Anvender én handling på mange personer"
     },
-    "roles add": {
-      "name": "tilføj",
+    "mass add-role": {
+      "name": "tilføj-rolle",
       "description": "Giver en rolle til en liste af medlemmer eller hele serveren",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filterrolle",
           "description": "Til “med en rolle” eller “uden en rolle”: rollen der ses på"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
         }
       }
     },
-    "roles remove": {
-      "name": "fjern",
+    "mass remove-role": {
+      "name": "fjern-rolle",
       "description": "Fjerner en rolle fra en liste af medlemmer eller hele serveren",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filterrolle",
           "description": "Til “med en rolle” eller “uden en rolle”: rollen der ses på"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "fjern-alle-bans",
       "description": "Ophæver alle bans på serveren",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "ban-liste",
+    "mass ban": {
+      "name": "ban",
       "description": "Banner en liste af personer, på serveren eller ej",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "kick-liste",
+    "mass kick": {
+      "name": "kick",
       "description": "Smider en liste af medlemmer ud",
       "parameters": {
         "members": {

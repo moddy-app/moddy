@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "roles",
-      "description": "Dar o quitar un rol a varios miembros"
+    "mass": {
+      "name": "mass",
+      "description": "Aplica una acción a varias personas"
     },
-    "roles add": {
-      "name": "añadir",
+    "mass add-role": {
+      "name": "añadir-rol",
       "description": "Da un rol a una lista de miembros o a todo el servidor",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "rol-filtro",
           "description": "Para «con un rol» o «sin un rol»: el rol de referencia"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
         }
       }
     },
-    "roles remove": {
-      "name": "quitar",
+    "mass remove-role": {
+      "name": "quitar-rol",
       "description": "Quita un rol a una lista de miembros o a todo el servidor",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "rol-filtro",
           "description": "Para «con un rol» o «sin un rol»: el rol de referencia"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "desbanear-todos",
       "description": "Levanta todos los baneos del servidor",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "banear-lista",
+    "mass ban": {
+      "name": "banear",
       "description": "Banea a una lista de personas, estén o no en el servidor",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "expulsar-lista",
+    "mass kick": {
+      "name": "expulsar",
       "description": "Expulsa a una lista de miembros",
       "parameters": {
         "members": {

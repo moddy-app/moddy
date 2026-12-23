@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "roller",
-      "description": "Ge eller ta bort en roll från många medlemmar"
+    "mass": {
+      "name": "mass",
+      "description": "Tillämpar en åtgärd på många personer"
     },
-    "roles add": {
-      "name": "lägg-till",
+    "mass add-role": {
+      "name": "lägg-till-roll",
       "description": "Ger en roll till en lista med medlemmar eller hela servern",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filterroll",
           "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
         }
       }
     },
-    "roles remove": {
-      "name": "ta-bort",
+    "mass remove-role": {
+      "name": "ta-bort-roll",
       "description": "Tar bort en roll från en lista med medlemmar eller hela servern",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filterroll",
           "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "avbanna-alla",
       "description": "Häver alla banningar på servern",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "banna-lista",
+    "mass ban": {
+      "name": "banna",
       "description": "Bannar en lista med personer, på servern eller inte",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "sparka-lista",
+    "mass kick": {
+      "name": "sparka",
       "description": "Sparkar ut en lista med medlemmar",
       "parameters": {
         "members": {

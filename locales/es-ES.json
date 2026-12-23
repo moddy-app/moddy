@@ -1054,7 +1054,6 @@
     },
     "mass": {
       "loading": "Buscando a los miembros afectados",
-      "nothing": "No hay nadie que tratar: no se hará nada.",
       "more": "y {count} más",
       "cancel": "Cancelar",
       "stop": "Detener",
@@ -1085,50 +1084,28 @@
         "mass_humans": "Solo los humanos",
         "mass_bots": "Solo los bots",
         "mass_with_role": "Los miembros con {role}",
-        "mass_without_role": "Los miembros sin {role}"
+        "mass_without_role": "Los miembros sin {role}",
+        "mass_banned": "Todas las personas baneadas"
       },
       "preview": {
-        "add_role": {
-          "one": "**{count} miembro** recibirá {role}.",
-          "other": "**{count} miembros** recibirán {role}."
-        },
-        "remove_role": {
-          "one": "**{count} miembro** perderá {role}.",
-          "other": "**{count} miembros** perderán {role}."
-        },
-        "unban_all": {
-          "one": "**{count} persona** será desbaneada.",
-          "other": "**{count} personas** serán desbaneadas."
-        },
-        "ban": {
-          "one": "**{count} persona** será baneada.",
-          "other": "**{count} personas** serán baneadas."
-        },
-        "kick": {
-          "one": "**{count} miembro** será expulsado.",
-          "other": "**{count} miembros** serán expulsados."
-        }
-      },
-      "button": {
-        "add_role": {
-          "one": "Añadir a {count} miembro",
-          "other": "Añadir a {count} miembros"
-        },
-        "remove_role": {
-          "one": "Quitar a {count} miembro",
-          "other": "Quitar a {count} miembros"
-        },
-        "unban_all": {
-          "one": "Desbanear a {count} persona",
-          "other": "Desbanear a {count} personas"
-        },
-        "ban": {
-          "one": "Banear a {count} persona",
-          "other": "Banear a {count} personas"
-        },
-        "kick": {
-          "one": "Expulsar a {count} miembro",
-          "other": "Expulsar a {count} miembros"
+        "title": "Vista previa de la acción masiva",
+        "action": "Acción:",
+        "target": "Objetivo:",
+        "concerned": "Personas afectadas:",
+        "unchanged": "Sin cambios:",
+        "protected": "Excluidas:",
+        "not_found": "No encontradas:",
+        "reason": "Motivo:",
+        "warning": "Moddy no podrá deshacer lo que se haya hecho.",
+        "sensitive": "Este rol otorga permisos de moderación o de gestión.",
+        "hint": "Moddy y los miembros protegidos por su rol quedan excluidos. No se envía ningún mensaje privado. Podrás seguirlo y detenerlo en cualquier momento.",
+        "start": "Iniciar",
+        "actions": {
+          "add_role": "Añadir {role}",
+          "remove_role": "Quitar {role}",
+          "unban_all": "Desbanear",
+          "ban": "Banear",
+          "kick": "Expulsar"
         }
       },
       "running": {
@@ -1193,24 +1170,6 @@
         "forbidden": "Moddy ya no tiene los permisos necesarios: revisa sus permisos y la posición de su rol, y vuelve a usar el comando.",
         "ban_limit": "Discord bloqueó el resto: se ha baneado hace poco a demasiadas personas ajenas al servidor. Vuelve a usar el comando en uno o dos días.",
         "bug": "Un error de Moddy interrumpió la acción. Vuelve a usar el comando para terminar."
-      },
-      "facts": {
-        "target": "Objetivo:",
-        "already": "Ya tienen el rol:",
-        "without": "No tienen el rol:",
-        "protected": "Excluidos:",
-        "outside": "Fuera del servidor (se banean igualmente):",
-        "unknown": "Fuera del servidor (ignorados):",
-        "unreadable": "No se entienden:",
-        "reason": "Motivo:"
-      },
-      "notes": {
-        "sensitive": "Este rol otorga permisos de moderación o de gestión.",
-        "unban_all": "La lista de baneados quedará vacía: Moddy no podrá restaurarla.",
-        "protected_role": "Moddy no modifica sus propios roles.",
-        "protected": "Excluidos: tú, Moddy, el propietario y los miembros con un rol demasiado alto.",
-        "no_dm": "No se enviará ningún mensaje privado.",
-        "long": "Puede tardar un rato. Podrás seguirlo y detenerlo en cualquier momento."
       },
       "step": {
         "list_members": "Miembros seleccionados",

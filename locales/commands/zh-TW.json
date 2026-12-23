@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "批次身分組",
-      "description": "為多名成員新增或移除身分組"
+    "mass": {
+      "name": "mass",
+      "description": "對多人執行同一操作"
     },
-    "roles add": {
-      "name": "增加",
+    "mass add-role": {
+      "name": "新增身分組",
       "description": "為成員清單或整個伺服器新增身分組",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "篩選身分組",
           "description": "用於「擁有身分組」或「沒有身分組」:要查看的身分組"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
         }
       }
     },
-    "roles remove": {
-      "name": "減少",
+    "mass remove-role": {
+      "name": "移除身分組",
       "description": "從成員清單或整個伺服器移除身分組",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "篩選身分組",
           "description": "用於「擁有身分組」或「沒有身分組」:要查看的身分組"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "全部解除封鎖",
       "description": "解除伺服器的所有封鎖",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "批次封鎖",
+    "mass ban": {
+      "name": "封鎖",
       "description": "封鎖清單中的人,無論是否在伺服器內",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "批次踢出",
+    "mass kick": {
+      "name": "踢出",
       "description": "踢出清單中的成員",
       "parameters": {
         "members": {

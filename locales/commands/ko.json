@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "역할일괄",
-      "description": "여러 멤버에게 역할 부여 또는 제거"
+    "mass": {
+      "name": "mass",
+      "description": "하나의 작업을 여러 사람에게 적용합니다"
     },
-    "roles add": {
-      "name": "추가",
+    "mass add-role": {
+      "name": "역할추가",
       "description": "멤버 목록이나 서버 전체에 역할을 부여합니다",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "기준역할",
           "description": "“역할 있음” 또는 “역할 없음”에서 확인할 역할"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
         }
       }
     },
-    "roles remove": {
-      "name": "차감",
+    "mass remove-role": {
+      "name": "역할제거",
       "description": "멤버 목록이나 서버 전체에서 역할을 제거합니다",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "기준역할",
           "description": "“역할 있음” 또는 “역할 없음”에서 확인할 역할"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "전체차단해제",
       "description": "서버의 모든 차단을 해제합니다",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "일괄차단",
+    "mass ban": {
+      "name": "차단",
       "description": "서버에 있든 없든 목록의 사람들을 차단합니다",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "일괄추방",
+    "mass kick": {
+      "name": "추방",
       "description": "목록의 멤버를 추방합니다",
       "parameters": {
         "members": {

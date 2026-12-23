@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "ロール一括",
-      "description": "多数のメンバーにロールを付与または削除"
+    "mass": {
+      "name": "mass",
+      "description": "1つの操作を多数の人に適用します"
     },
-    "roles add": {
-      "name": "追加",
+    "mass add-role": {
+      "name": "ロール付与",
       "description": "メンバーのリストまたはサーバー全体にロールを付与します",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "基準ロール",
           "description": "「ロールあり」「ロールなし」で確認するロール"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
         }
       }
     },
-    "roles remove": {
-      "name": "減算",
+    "mass remove-role": {
+      "name": "ロール削除",
       "description": "メンバーのリストまたはサーバー全体からロールを外します",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "基準ロール",
           "description": "「ロールあり」「ロールなし」で確認するロール"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "全員のban解除",
       "description": "サーバーのすべてのBANを解除します",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "一括ban",
+    "mass ban": {
+      "name": "ban",
       "description": "サーバー内外を問わず、リストの人をBANします",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "一括キック",
+    "mass kick": {
+      "name": "キック",
       "description": "リストのメンバーをキックします",
       "parameters": {
         "members": {

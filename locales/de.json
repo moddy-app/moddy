@@ -1054,7 +1054,6 @@
     },
     "mass": {
       "loading": "Betroffene Mitglieder werden gesucht",
-      "nothing": "Niemand zu bearbeiten: Es wird nichts gemacht.",
       "more": "und {count} weitere",
       "cancel": "Abbrechen",
       "stop": "Stoppen",
@@ -1085,50 +1084,28 @@
         "mass_humans": "Nur Menschen",
         "mass_bots": "Nur Bots",
         "mass_with_role": "Mitglieder mit {role}",
-        "mass_without_role": "Mitglieder ohne {role}"
+        "mass_without_role": "Mitglieder ohne {role}",
+        "mass_banned": "Alle gebannten Personen"
       },
       "preview": {
-        "add_role": {
-          "one": "**{count} Mitglied** erhält {role}.",
-          "other": "**{count} Mitglieder** erhalten {role}."
-        },
-        "remove_role": {
-          "one": "**{count} Mitglied** verliert {role}.",
-          "other": "**{count} Mitglieder** verlieren {role}."
-        },
-        "unban_all": {
-          "one": "**{count} Person** wird entbannt.",
-          "other": "**{count} Personen** werden entbannt."
-        },
-        "ban": {
-          "one": "**{count} Person** wird gebannt.",
-          "other": "**{count} Personen** werden gebannt."
-        },
-        "kick": {
-          "one": "**{count} Mitglied** wird gekickt.",
-          "other": "**{count} Mitglieder** werden gekickt."
-        }
-      },
-      "button": {
-        "add_role": {
-          "one": "An {count} Mitglied vergeben",
-          "other": "An {count} Mitglieder vergeben"
-        },
-        "remove_role": {
-          "one": "{count} Mitglied entziehen",
-          "other": "{count} Mitgliedern entziehen"
-        },
-        "unban_all": {
-          "one": "{count} Person entbannen",
-          "other": "{count} Personen entbannen"
-        },
-        "ban": {
-          "one": "{count} Person bannen",
-          "other": "{count} Personen bannen"
-        },
-        "kick": {
-          "one": "{count} Mitglied kicken",
-          "other": "{count} Mitglieder kicken"
+        "title": "Vorschau der Massenaktion",
+        "action": "Aktion:",
+        "target": "Ziel:",
+        "concerned": "Betroffene Personen:",
+        "unchanged": "Nichts zu ändern:",
+        "protected": "Ausgelassen:",
+        "not_found": "Nicht gefunden:",
+        "reason": "Grund:",
+        "warning": "Moddy kann nicht rückgängig machen, was erledigt wurde.",
+        "sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte.",
+        "hint": "Moddy und durch ihre Rolle geschützte Mitglieder werden ausgelassen. Es wird keine Direktnachricht gesendet. Du kannst es verfolgen und jederzeit stoppen.",
+        "start": "Starten",
+        "actions": {
+          "add_role": "{role} hinzufügen",
+          "remove_role": "{role} entfernen",
+          "unban_all": "Entbannen",
+          "ban": "Bannen",
+          "kick": "Kicken"
         }
       },
       "running": {
@@ -1193,24 +1170,6 @@
         "forbidden": "Moddy hat nicht mehr die nötigen Rechte: Prüfe seine Berechtigungen und die Position seiner Rolle und führe den Befehl erneut aus.",
         "ban_limit": "Discord hat den Rest blockiert: Zu viele Personen außerhalb des Servers wurden kürzlich gebannt. Führe den Befehl in ein bis zwei Tagen erneut aus.",
         "bug": "Ein Fehler in Moddy hat die Aktion unterbrochen. Führe den Befehl erneut aus, um sie abzuschließen."
-      },
-      "facts": {
-        "target": "Ziel:",
-        "already": "Haben die Rolle bereits:",
-        "without": "Haben die Rolle nicht:",
-        "protected": "Ausgelassen:",
-        "outside": "Nicht auf dem Server (werden trotzdem gebannt):",
-        "unknown": "Nicht auf dem Server (übersprungen):",
-        "unreadable": "Nicht erkannt:",
-        "reason": "Grund:"
-      },
-      "notes": {
-        "sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte.",
-        "unban_all": "Die Bannliste wird geleert: Moddy kann sie nicht wiederherstellen.",
-        "protected_role": "Moddy ändert seine eigenen Rollen nicht.",
-        "protected": "Ausgelassen: du, Moddy, der Eigentümer und Mitglieder mit einer zu hohen Rolle.",
-        "no_dm": "Es wird keine Direktnachricht gesendet.",
-        "long": "Das kann dauern. Du kannst es verfolgen und jederzeit stoppen."
       },
       "step": {
         "list_members": "Ausgewählte Mitglieder",

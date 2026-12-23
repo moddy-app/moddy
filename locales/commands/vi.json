@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "vai-trò",
-      "description": "Thêm hoặc gỡ vai trò của nhiều thành viên"
+    "mass": {
+      "name": "mass",
+      "description": "Áp dụng một hành động cho nhiều người"
     },
-    "roles add": {
-      "name": "thêm",
+    "mass add-role": {
+      "name": "thêm-vai-trò",
       "description": "Thêm vai trò cho một danh sách thành viên hoặc cả máy chủ",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "vai-trò-lọc",
           "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
         }
       }
     },
-    "roles remove": {
-      "name": "trừ",
+    "mass remove-role": {
+      "name": "gỡ-vai-trò",
       "description": "Gỡ vai trò của một danh sách thành viên hoặc cả máy chủ",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "vai-trò-lọc",
           "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "bỏ-cấm-tất-cả",
       "description": "Gỡ mọi lệnh cấm của máy chủ",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "cấm-hàng-loạt",
+    "mass ban": {
+      "name": "cấm",
       "description": "Cấm một danh sách người, ở trong máy chủ hay không",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "đuổi-hàng-loạt",
+    "mass kick": {
+      "name": "đuổi",
       "description": "Đuổi một danh sách thành viên",
       "parameters": {
         "members": {

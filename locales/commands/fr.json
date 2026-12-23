@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "rôles",
-      "description": "Donner ou retirer un rôle à plusieurs membres"
+    "mass": {
+      "name": "mass",
+      "description": "Applique une action à plusieurs personnes"
     },
-    "roles add": {
-      "name": "ajouter",
+    "mass add-role": {
+      "name": "ajouter-rôle",
       "description": "Donne un rôle à une liste de membres ou à tout le serveur",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "rôle-filtre",
           "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
         }
       }
     },
-    "roles remove": {
-      "name": "retirer",
+    "mass remove-role": {
+      "name": "retirer-rôle",
       "description": "Retire un rôle à une liste de membres ou à tout le serveur",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "rôle-filtre",
           "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "débannir-tous",
       "description": "Lève tous les bannissements du serveur",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "bannir-liste",
+    "mass ban": {
+      "name": "bannir",
       "description": "Bannit une liste de personnes, présentes sur le serveur ou non",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "expulser-liste",
+    "mass kick": {
+      "name": "expulser",
       "description": "Expulse une liste de membres",
       "parameters": {
         "members": {

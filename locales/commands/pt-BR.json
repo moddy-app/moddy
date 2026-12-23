@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "cargos",
-      "description": "Dar ou remover um cargo de vários membros"
+    "mass": {
+      "name": "mass",
+      "description": "Aplica uma ação a várias pessoas"
     },
-    "roles add": {
-      "name": "adicionar",
+    "mass add-role": {
+      "name": "adicionar-cargo",
       "description": "Dá um cargo a uma lista de membros ou a todo o servidor",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "cargo-filtro",
           "description": "Para “com um cargo” ou “sem um cargo”: o cargo de referência"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
         }
       }
     },
-    "roles remove": {
-      "name": "remover",
+    "mass remove-role": {
+      "name": "remover-cargo",
       "description": "Remove um cargo de uma lista de membros ou de todo o servidor",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "cargo-filtro",
           "description": "Para “com um cargo” ou “sem um cargo”: o cargo de referência"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "desbanir-todos",
       "description": "Remove todos os banimentos do servidor",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "banir-lista",
+    "mass ban": {
+      "name": "banir",
       "description": "Bane uma lista de pessoas, dentro ou fora do servidor",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "expulsar-lista",
+    "mass kick": {
+      "name": "expulsar",
       "description": "Expulsa uma lista de membros",
       "parameters": {
         "members": {

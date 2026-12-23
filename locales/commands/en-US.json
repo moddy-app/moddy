@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "roles",
-      "description": "Give or take a role from many members"
+    "mass": {
+      "name": "mass",
+      "description": "Apply one action to many people"
     },
-    "roles add": {
-      "name": "add",
+    "mass add-role": {
+      "name": "add-role",
       "description": "Give a role to a list of members or to the whole server",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "filter_role",
           "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
         }
       }
     },
-    "roles remove": {
-      "name": "remove",
+    "mass remove-role": {
+      "name": "remove-role",
       "description": "Take a role from a list of members or from the whole server",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "filter_role",
           "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "unban-all",
       "description": "Lift every ban of the server",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "mass-ban",
+    "mass ban": {
+      "name": "ban",
       "description": "Ban a list of people, on the server or not",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "mass-kick",
+    "mass kick": {
+      "name": "kick",
       "description": "Kick a list of members",
       "parameters": {
         "members": {

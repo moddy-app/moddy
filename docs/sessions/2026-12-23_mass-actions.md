@@ -1,7 +1,7 @@
 # Mass actions (MDY-186)
 
 ## Done
-- `/roles add`, `/roles remove`, `/unban-all`, `/mass-ban`, `/mass-kick`, with a private
+- `/mass add-role`, `remove-role`, `unban-all`, `ban` and `kick`, with a private
   preview, a live checklist, a Stop button and a result. See
   [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
 - Checklist icons and guide taken from moddy-app/moddy#462, in brighter colours (blue,
@@ -9,10 +9,11 @@
 - The preview tool draws the emojis Moddy uploads itself.
 
 ## Decisions
+- Everything under `/mass`, and one identical preview card for every action (asked by the owner).
 - Confirmed targets are stored, so a restart continues the same list instead of computing a
   new one. A lease prevents two processes from running it during a deployment.
 - Ban and kick by list only; no mass mute.
-- One log entry for role changes and `/unban-all`; individual entries for bans and kicks.
+- One log entry for role changes and `/mass unban-all`; individual entries for bans and kicks.
 - No icon on the "Stopped" result: none clearly fits.
 
 ## Checks

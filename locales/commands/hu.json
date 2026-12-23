@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "rangok",
-      "description": "Rang adása vagy elvétele sok tagtól"
+    "mass": {
+      "name": "mass",
+      "description": "Egy műveletet alkalmaz sok emberre"
     },
-    "roles add": {
-      "name": "hozzáadás",
+    "mass add-role": {
+      "name": "rang-hozzáadása",
       "description": "Rangot ad tagok listájának vagy az egész szervernek",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "szűrőrang",
           "description": "A „ranggal” és „rang nélkül” célhoz: a figyelt rang"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Bekerül a felügyeleti naplóba"
         }
       }
     },
-    "roles remove": {
-      "name": "elvétel",
+    "mass remove-role": {
+      "name": "rang-elvétele",
       "description": "Rangot vesz el tagok listájától vagy az egész szervertől",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "szűrőrang",
           "description": "A „ranggal” és „rang nélkül” célhoz: a figyelt rang"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Bekerül a felügyeleti naplóba"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "összes-kitiltás-feloldása",
       "description": "Feloldja a szerver összes kitiltását",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "lista-kitiltása",
+    "mass ban": {
+      "name": "kitiltás",
       "description": "Kitilt egy listányi embert, akár a szerveren vannak, akár nem",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "lista-kirúgása",
+    "mass kick": {
+      "name": "kirúgás",
       "description": "Kirúg egy listányi tagot",
       "parameters": {
         "members": {

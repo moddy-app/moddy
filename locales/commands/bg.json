@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "роли",
-      "description": "Дай или отнеми роля на много членове"
+    "mass": {
+      "name": "mass",
+      "description": "Прилага едно действие към много хора"
     },
-    "roles add": {
-      "name": "добави",
+    "mass add-role": {
+      "name": "добави-роля",
       "description": "Дава роля на списък с членове или на целия сървър",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "роля-филтър",
           "description": "За „с роля“ или „без роля“: ролята, която се проверява"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Записва се в одитния дневник"
         }
       }
     },
-    "roles remove": {
-      "name": "отнеми",
+    "mass remove-role": {
+      "name": "премахни-роля",
       "description": "Отнема роля от списък с членове или от целия сървър",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "роля-филтър",
           "description": "За „с роля“ или „без роля“: ролята, която се проверява"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Записва се в одитния дневник"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "отбани-всички",
       "description": "Премахва всички банове в сървъра",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "бан-списък",
+    "mass ban": {
+      "name": "бан",
       "description": "Банва списък с хора, в сървъра или извън него",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "изгони-списък",
+    "mass kick": {
+      "name": "изгони",
       "description": "Изгонва списък с членове",
       "parameters": {
         "members": {

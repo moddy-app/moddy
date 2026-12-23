@@ -1054,7 +1054,6 @@
     },
     "mass": {
       "loading": "Finding the members concerned",
-      "nothing": "Nobody to process: nothing will be done.",
       "more": "and {count} more",
       "cancel": "Cancel",
       "stop": "Stop",
@@ -1085,50 +1084,28 @@
         "mass_humans": "Humans only",
         "mass_bots": "Bots only",
         "mass_with_role": "Members with {role}",
-        "mass_without_role": "Members without {role}"
+        "mass_without_role": "Members without {role}",
+        "mass_banned": "Everyone who is banned"
       },
       "preview": {
-        "add_role": {
-          "one": "**{count} member** will get {role}.",
-          "other": "**{count} members** will get {role}."
-        },
-        "remove_role": {
-          "one": "**{count} member** will lose {role}.",
-          "other": "**{count} members** will lose {role}."
-        },
-        "unban_all": {
-          "one": "**{count} person** will be unbanned.",
-          "other": "**{count} people** will be unbanned."
-        },
-        "ban": {
-          "one": "**{count} person** will be banned.",
-          "other": "**{count} people** will be banned."
-        },
-        "kick": {
-          "one": "**{count} member** will be kicked.",
-          "other": "**{count} members** will be kicked."
-        }
-      },
-      "button": {
-        "add_role": {
-          "one": "Add to {count} member",
-          "other": "Add to {count} members"
-        },
-        "remove_role": {
-          "one": "Remove from {count} member",
-          "other": "Remove from {count} members"
-        },
-        "unban_all": {
-          "one": "Unban {count} person",
-          "other": "Unban {count} people"
-        },
-        "ban": {
-          "one": "Ban {count} person",
-          "other": "Ban {count} people"
-        },
-        "kick": {
-          "one": "Kick {count} member",
-          "other": "Kick {count} members"
+        "title": "Mass action preview",
+        "action": "Action:",
+        "target": "Target:",
+        "concerned": "People concerned:",
+        "unchanged": "Nothing to change:",
+        "protected": "Left out:",
+        "not_found": "Not found:",
+        "reason": "Reason:",
+        "warning": "Moddy will not be able to undo this.",
+        "sensitive": "This role grants moderation or management permissions.",
+        "hint": "Moddy and members protected by their role are left out. No direct message is sent. You can follow it and stop it at any time.",
+        "start": "Start",
+        "actions": {
+          "add_role": "Add {role}",
+          "remove_role": "Remove {role}",
+          "unban_all": "Unban",
+          "ban": "Ban",
+          "kick": "Kick"
         }
       },
       "running": {
@@ -1193,24 +1170,6 @@
         "forbidden": "Moddy no longer has the rights it needs: check its permissions and the position of its role, then run the command again.",
         "ban_limit": "Discord blocked the rest: too many people outside the server were banned recently. Run the command again in a day or two.",
         "bug": "A Moddy bug interrupted the action. Run the command again to finish."
-      },
-      "facts": {
-        "target": "Target:",
-        "already": "Already have the role:",
-        "without": "Do not have the role:",
-        "protected": "Left out:",
-        "outside": "Not on the server (banned anyway):",
-        "unknown": "Not on the server (skipped):",
-        "unreadable": "Not understood:",
-        "reason": "Reason:"
-      },
-      "notes": {
-        "sensitive": "This role grants moderation or management permissions.",
-        "unban_all": "The ban list will be emptied: Moddy cannot put it back.",
-        "protected_role": "Moddy does not change its own roles.",
-        "protected": "Left out: you, Moddy, the owner, and members whose role is too high.",
-        "no_dm": "No direct message will be sent.",
-        "long": "This can take a while. You can follow it and stop it at any time."
       },
       "step": {
         "list_members": "Members selected",

@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "批量身份组",
-      "description": "为多名成员添加或移除身份组"
+    "mass": {
+      "name": "mass",
+      "description": "对多人执行同一操作"
     },
-    "roles add": {
-      "name": "增加",
+    "mass add-role": {
+      "name": "添加身份组",
       "description": "为成员列表或整个服务器添加身份组",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "筛选身份组",
           "description": "用于“拥有身份组”或“没有身份组”:要查看的身份组"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
         }
       }
     },
-    "roles remove": {
-      "name": "减少",
+    "mass remove-role": {
+      "name": "移除身份组",
       "description": "从成员列表或整个服务器移除身份组",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "筛选身份组",
           "description": "用于“拥有身份组”或“没有身份组”:要查看的身份组"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "全部解封",
       "description": "解除服务器的所有封禁",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "批量封禁",
+    "mass ban": {
+      "name": "封禁",
       "description": "封禁列表中的人,无论是否在服务器内",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "批量踢出",
+    "mass kick": {
+      "name": "踢出",
       "description": "踢出列表中的成员",
       "parameters": {
         "members": {

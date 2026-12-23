@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "บทบาท",
-      "description": "ให้หรือถอดบทบาทของสมาชิกหลายคน"
+    "mass": {
+      "name": "mass",
+      "description": "ใช้การดำเนินการเดียวกับหลายคน"
     },
-    "roles add": {
-      "name": "เพิ่ม",
+    "mass add-role": {
+      "name": "เพิ่มบทบาท",
       "description": "ให้บทบาทแก่รายชื่อสมาชิกหรือทั้งเซิร์ฟเวอร์",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "บทบาทตัวกรอง",
           "description": "สำหรับ “มีบทบาท” หรือ “ไม่มีบทบาท”: บทบาทที่จะดู"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เขียนลงในบันทึกการตรวจสอบ"
         }
       }
     },
-    "roles remove": {
-      "name": "ลด",
+    "mass remove-role": {
+      "name": "ถอดบทบาท",
       "description": "ถอดบทบาทจากรายชื่อสมาชิกหรือทั้งเซิร์ฟเวอร์",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "บทบาทตัวกรอง",
           "description": "สำหรับ “มีบทบาท” หรือ “ไม่มีบทบาท”: บทบาทที่จะดู"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เขียนลงในบันทึกการตรวจสอบ"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "ปลดแบนทั้งหมด",
       "description": "ยกเลิกการแบนทั้งหมดของเซิร์ฟเวอร์",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "แบนตามรายชื่อ",
+    "mass ban": {
+      "name": "แบน",
       "description": "แบนรายชื่อบุคคล ไม่ว่าจะอยู่ในเซิร์ฟเวอร์หรือไม่",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "เตะตามรายชื่อ",
+    "mass kick": {
+      "name": "เตะ",
       "description": "เตะรายชื่อสมาชิก",
       "parameters": {
         "members": {

@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "roluri",
-      "description": "Dă sau retrage un rol mai multor membri"
+    "mass": {
+      "name": "mass",
+      "description": "Aplică o acțiune mai multor persoane"
     },
-    "roles add": {
-      "name": "adaugă",
+    "mass add-role": {
+      "name": "adaugă-rol",
       "description": "Dă un rol unei liste de membri sau întregului server",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "rol-filtru",
           "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
         }
       }
     },
-    "roles remove": {
-      "name": "scade",
+    "mass remove-role": {
+      "name": "elimină-rol",
       "description": "Retrage un rol unei liste de membri sau întregului server",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "rol-filtru",
           "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "debanează-toți",
       "description": "Ridică toate banurile de pe server",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "banează-lista",
+    "mass ban": {
+      "name": "banează",
       "description": "Banează o listă de persoane, aflate sau nu pe server",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "elimină-lista",
+    "mass kick": {
+      "name": "dă-afară",
       "description": "Dă afară o listă de membri",
       "parameters": {
         "members": {

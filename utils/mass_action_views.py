@@ -1,7 +1,7 @@
 """What people see of the mass actions (docs/features/MASS_ACTIONS.md).
 
-A private preview (who is concerned, who is left out, one button that says what
-it will do), then one public message in the channel: the live checklist of
+A private preview, the same card for every action (who is concerned, who is left
+out, Start and Cancel), then one public message in the channel: the live checklist of
 docs/guides/STEP_CHECKLIST.md with a Stop button, which becomes the result.
 Everything about an action is drawn from its row, so the message is the same
 before and after a restart.
@@ -20,16 +20,15 @@ from discord import ui
 from actions.adapters.slash import result_view, run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
-from massactions.core import ADD_ROLE, BAN, KICK, KINDS, LIST, ROLE_KINDS, UNBAN_ALL
+from massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL
 from utils import step_icons
-from utils.emojis import DONE, INFO, LEGAL, LOGOUT, ROLE, WARNING
+from utils.emojis import DONE, GROUPS, WARNING
 from utils.i18n import i18n, t
 from utils.tool_card import format_number, heading, inline
 
 logger = logging.getLogger("moddy.utils.mass_action_views")
 
 NO_PING = discord.AllowedMentions.none()
-ICONS = {"add_role": ROLE, "remove_role": ROLE, "unban_all": LEGAL, "ban": LEGAL, "kick": LOGOUT}
 
 #: A long action is shown in this many equal parts, so there is always a step
 #: that gets done. Below :data:`SPLIT_FROM` one step is enough.
@@ -81,58 +80,37 @@ def build_loading(locale: str, seen: int = 0, total: int = 0) -> ui.LayoutView:
 # Preview
 # --------------------------------------------------------------------------- #
 
-def _target_line(target: Optional[str], filter_role_id: Optional[int], locale: str) -> str:
-    if target is None:
-        return ""
-    return _tm(f"targets.{target}", locale, role=f"<@&{filter_role_id}>")
-
-
 def build_preview(plan, locale: str, *, role=None) -> ui.LayoutView:
-    kind, total, counts = plan.kind, len(plan.ids), plan.counts
-    mention = f"<@&{plan.role_id}>"
-    if total:
-        head = _count(f"preview.{kind}", total, locale, role=mention)
-    else:
-        head = _tm("nothing", locale)
-
-    facts: List[Tuple[str, str]] = []
-    if plan.target:
-        facts.append(("target", _target_line(plan.target, plan.filter_role_id, locale)))
-    if counts.unchanged:
-        facts.append(("already" if kind == ADD_ROLE else "without",
-                      inline(format_number(counts.unchanged, locale))))
-    for key in ("protected", "outside", "unknown"):
-        if getattr(counts, key):
-            facts.append((key, inline(format_number(getattr(counts, key), locale))))
+    """One card for every action: same lines, same order, same buttons. Only the
+    values change, so nothing has to be searched for."""
+    counts, total = plan.counts, len(plan.ids)
+    missing = inline(format_number(counts.unknown + len(counts.unreadable), locale))
     if counts.unreadable:
         shown = ", ".join(inline(text[:30]) for text in counts.unreadable[:5])
         left = len(counts.unreadable) - 5
-        facts.append(("unreadable", shown + (f" {_tm('more', locale, count=left)}" if left > 0 else "")))
-    if plan.reason:
-        facts.append(("reason", discord.utils.escape_markdown(plan.reason)))
-    quote = "\n".join(f"> **{_tm(f'facts.{key}', locale)}** {value}" for key, value in facts)
-
-    notes: List[str] = []
-    if total and kind == ADD_ROLE and role is not None and any(
+        missing += f" ({shown}{f' {_tm("more", locale, count=left)}' if left > 0 else ''})"
+    facts = (
+        ("action", _tm(f"preview.actions.{plan.kind}", locale, role=f"<@&{plan.role_id}>")),
+        ("target", _tm(f"targets.{plan.target or 'mass_banned'}", locale,
+                       role=f"<@&{plan.filter_role_id}>")),
+        ("concerned", inline(format_number(total, locale))),
+        ("unchanged", inline(format_number(counts.unchanged, locale))),
+        ("protected", inline(format_number(counts.protected, locale))),
+        ("not_found", missing),
+        ("reason", discord.utils.escape_markdown(plan.reason) if plan.reason
+         else _tm("no_reason", locale)),
+    )
+    warnings = [f"{WARNING} {_tm('preview.warning', locale)}"]
+    if role is not None and plan.kind == ADD_ROLE and any(
             getattr(role.permissions, key, False) for key in SENSITIVE):
-        notes.append(f"{WARNING} {_tm('notes.sensitive', locale)}")
-    if total and kind == UNBAN_ALL:
-        notes.append(f"{WARNING} {_tm('notes.unban_all', locale)}")
-    if counts.protected:
-        notes.append(f"-# {_tm('notes.protected_role' if kind in ROLE_KINDS else 'notes.protected', locale)}")
-    if total and kind in (BAN, KICK):
-        notes.append(f"-# {_tm('notes.no_dm', locale)}")
-    if total >= SPLIT_FROM:
-        notes.append(f"-# {_tm('notes.long', locale)}")
-
-    icon = ICONS[kind] if total else INFO
-    box = _box(f"### {icon} {_tm(f'title.{kind}', locale)}\n{head}", quote, "\n".join(notes),
-               color="primary" if kind in ROLE_KINDS or not total else "error")
-    if not total:
-        return _view(box)
-    return _view(box, StartButton(kind, plan.token,
-                                  _count(f"button.{kind}", total, locale)),
-                 DropButton(plan.token, _tm("cancel", locale)))
+        warnings.append(f"{WARNING} {_tm('preview.sensitive', locale)}")
+    box = _box(f"### {GROUPS} {_tm('preview.title', locale)}",
+               "\n".join(f"> **{_tm(f'preview.{key}', locale)}** {value}" for key, value in facts),
+               "\n".join(warnings), f"-# {_tm('preview.hint', locale)}")
+    token = plan.token or "0" * 12      # nobody concerned: nothing to start
+    return _view(box, StartButton(plan.kind, token, _tm("preview.start", locale),
+                                  disabled=not total),
+                 DropButton(token, _tm("cancel", locale)))
 
 
 # --------------------------------------------------------------------------- #
@@ -265,7 +243,7 @@ class MembersModal(BaseModal):
     def __init__(self, bot, kind: str, locale: str, *, role_id: Optional[int] = None,
                  reason: Optional[str] = None):
         super().__init__(title=_tm(f"title.{kind}", locale)[:45])
-        self.bot, self.kind, self.role_id, self.reason = bot, kind, role_id, reason
+        self.bot, self.kind, self.role_id = bot, kind, role_id
         self.picked = ui.UserSelect(min_values=0, max_values=25, required=False)
         self.pasted = ui.TextInput(style=discord.TextStyle.paragraph, required=False,
                                    max_length=4000,
@@ -276,31 +254,27 @@ class MembersModal(BaseModal):
         self.add_item(ui.Label(text=_tm("modal.pasted", locale)[:45],
                                description=_tm("modal.pasted_hint", locale)[:100],
                                component=self.pasted))
-        self.why = None
-        if kind in (BAN, KICK):
-            self.why = ui.TextInput(required=False, max_length=300, default=reason)
-            self.add_item(ui.Label(text=_tm("modal.reason", locale)[:45],
-                                   description=_tm("modal.reason_hint", locale)[:100],
-                                   component=self.why))
+        self.why = ui.TextInput(required=False, max_length=300, default=reason)
+        self.add_item(ui.Label(text=_tm("modal.reason", locale)[:45],
+                               description=_tm("modal.reason_hint", locale)[:100],
+                               component=self.why))
 
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        reason = self.why.value.strip() if self.why is not None else self.reason
         await prepare(interaction, self.kind, target=LIST, role_id=self.role_id,
                       members=self.pasted.value or None,
                       member_ids=[user.id for user in self.picked.values],
-                      reason=reason or None)
+                      reason=self.why.value.strip() or None)
 
 
 class StartButton(ui.DynamicItem[ui.Button],
                   template=r"moddy:mass:start:(?P<kind>[a-z_]+):(?P<plan>[0-9a-f]{12})"):
     """Starts what the preview found. Only its author, checked by the action."""
 
-    def __init__(self, kind: str = "ban", plan: str = "0" * 12, label: str = "…"):
+    def __init__(self, kind: str = "ban", plan: str = "0" * 12, label: str = "…", *,
+                 disabled: bool = False):
         super().__init__(ui.Button(
-            label=label[:80],
-            style=(discord.ButtonStyle.primary if kind in ROLE_KINDS else
-                   discord.ButtonStyle.danger),
+            label=label[:80], style=discord.ButtonStyle.primary, disabled=disabled,
             custom_id=f"moddy:mass:start:{kind}:{plan}"))
         self.kind, self.plan = kind, plan
 

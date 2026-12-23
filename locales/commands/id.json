@@ -895,12 +895,12 @@
         }
       }
     },
-    "roles": {
-      "name": "role",
-      "description": "Beri atau cabut role dari banyak anggota"
+    "mass": {
+      "name": "mass",
+      "description": "Menerapkan satu tindakan ke banyak orang"
     },
-    "roles add": {
-      "name": "tambah",
+    "mass add-role": {
+      "name": "tambah-role",
       "description": "Memberi role ke daftar anggota atau seluruh server",
       "parameters": {
         "role": {
@@ -918,11 +918,15 @@
         "filter_role": {
           "name": "role-filter",
           "description": "Untuk “dengan role” atau “tanpa role”: role yang dilihat"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
         }
       }
     },
-    "roles remove": {
-      "name": "kurangi",
+    "mass remove-role": {
+      "name": "cabut-role",
       "description": "Mencabut role dari daftar anggota atau seluruh server",
       "parameters": {
         "role": {
@@ -940,10 +944,14 @@
         "filter_role": {
           "name": "role-filter",
           "description": "Untuk “dengan role” atau “tanpa role”: role yang dilihat"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
         }
       }
     },
-    "unban-all": {
+    "mass unban-all": {
       "name": "buka-semua-ban",
       "description": "Mencabut semua ban di server",
       "parameters": {
@@ -953,8 +961,8 @@
         }
       }
     },
-    "mass-ban": {
-      "name": "ban-daftar",
+    "mass ban": {
+      "name": "ban",
       "description": "Mem-ban daftar orang, ada di server atau tidak",
       "parameters": {
         "members": {
@@ -967,8 +975,8 @@
         }
       }
     },
-    "mass-kick": {
-      "name": "kick-daftar",
+    "mass kick": {
+      "name": "kick",
       "description": "Mengeluarkan daftar anggota",
       "parameters": {
         "members": {

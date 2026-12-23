@@ -694,7 +694,7 @@ class MassActionRunner:
                 view=build_progress(job, await self._locale(guild)),
                 allowed_mentions=discord.AllowedMentions.none())
         except discord.NotFound:
-            job.message_id = None       # deleted: the action goes on, /roles… says it runs
+            job.message_id = None       # deleted: the action goes on, /mass says it runs
         except Exception as exc:  # noqa: BLE001
             logger.info("mass action %s: message not updated: %r", job.id, exc)
 
