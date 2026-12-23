@@ -9,8 +9,8 @@
 - The preview tool draws the emojis Moddy uploads itself.
 
 ## Decisions
-- The server owner only, Stop included (asked by the owner after the first deployment; the ticket
-  spoke of Manage Roles / Ban Members).
+- Roles: Manage Roles, except giving a role with staff permissions. That, bans, unbans and kicks:
+  the server owner only (asked by the owner after the first deployment).
 - Everything under `/mass`, and one identical preview card for every action (asked by the owner).
 - Confirmed targets are stored, so a restart continues the same list instead of computing a
   new one. A lease prevents two processes from running it during a deployment.

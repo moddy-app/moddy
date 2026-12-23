@@ -4,19 +4,21 @@ One action applied to many people: give or take a role, lift every ban, ban or
 kick a list. Built for very long runs: rate limits, restarts and a Stop button
 are part of the design.
 
-**The server owner only**, for everything: preview, start and Stop. No permission opens it, not
-even Administrator (`mass_owner_only`, checked by the actions in `services/mass_actions.py`).
+| Command | Does | Who | Permission Moddy needs |
+|---|---|---|---|
+| `/mass add-role`, `/mass remove-role` | a role, for a list or the whole server | Manage Roles | Manage Roles |
+| `/mass unban-all` | lifts every ban | server owner | Ban Members |
+| `/mass ban` | bans a list, on the server or not | server owner | Ban Members |
+| `/mass kick` | kicks a list | server owner | Kick Members |
 
-| Command | Does | Permission Moddy needs |
-|---|---|---|
-| `/mass add-role`, `/mass remove-role` | a role, for a list or the whole server | Manage Roles |
-| `/mass unban-all` | lifts every ban | Ban Members |
-| `/mass ban` | bans a list, on the server or not | Ban Members |
-| `/mass kick` | kicks a list | Kick Members |
+"Server owner" means nobody else, not even an administrator (`mass_owner_only`). Giving a role
+that holds moderation or management permissions (`SENSITIVE` in `massactions/core.py`) is for the
+owner too (`mass_role_sensitive`). The rule is `_owner_needed` in `services/mass_actions.py`,
+checked at the preview, at the start and for Stop.
 
 Everything is under `/mass`, and every action takes an optional `reason` (audit log).
-Discord has no "owner" default permission: the group asks for none (`Permissions.none()`), so only
-administrators see `/mass`, and those who are not the owner are refused with a private message.
+Discord takes one default permission for a whole group: Manage Roles. Those who have it see the
+owner-only actions too, and are refused with a private message.
 
 `target` of the two role actions: a list, the whole server, humans, bots, members with / without
 a role (`filter_role`). Ban and kick only take a list, on purpose: a stolen
@@ -80,7 +82,7 @@ are replayed, which changes nothing on Discord.
 
 ## Stop
 
-The server owner only. Takes effect between
+Whoever could have started the action, not only its author. Takes effect between
 two people (or during a wait). What was done stays.
 
 ## Cases and logs

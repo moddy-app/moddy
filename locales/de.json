@@ -7756,7 +7756,8 @@
       "mass_expired": "Diese Vorschau ist nicht mehr gültig. Führe den Befehl erneut aus.",
       "mass_gone": "Diese Aktion ist bereits beendet.",
       "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
-      "mass_owner_only": "Nur der Serverbesitzer kann Massenaktionen verwenden."
+      "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
     },
     "slash": {
       "done": "Erledigt",

@@ -59,7 +59,7 @@ async def _begin(interaction: discord.Interaction, kind: str, *, target: Optiona
     missing = _missing_here(interaction)
     if missing:
         raise BotMissingPermissions(missing)
-    refusal = static_refusal(kind, context_from_interaction(interaction))
+    refusal = static_refusal(kind, context_from_interaction(interaction), role)
     if refusal is not None:
         # Said before a form is filled in for nothing.
         await interaction.response.send_message(
@@ -77,11 +77,11 @@ async def _begin(interaction: discord.Interaction, kind: str, *, target: Optiona
 
 
 class MassActions(commands.Cog):
-    # The server owner only, checked by the actions. Discord has no "owner" default:
-    # no permission at all is the closest, it leaves /mass to administrators.
+    # Discord takes one default permission for a whole group: the one of the role
+    # actions. The rest is for the server owner only, checked by the actions.
     mass = app_commands.Group(
         name="mass", description="Apply one action to many people", guild_only=True,
-        default_permissions=discord.Permissions.none())
+        default_permissions=discord.Permissions(manage_roles=True))
 
     def __init__(self, bot):
         self.bot = bot

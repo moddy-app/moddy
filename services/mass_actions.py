@@ -2,8 +2,8 @@
 
 Two steps on purpose. ``mass.preview`` only reads and says who is concerned;
 ``mass.<kind>`` starts what that preview found (its ``plan``), so nobody can
-start a mass action without having seen its size. The server owner only, for
-everything here, Stop included. Humans only: a shade or the dashboard gets no
+start a mass action without having seen its size. Roles need Manage
+Roles; everything else is for the server owner only. Humans only: a shade or the dashboard gets no
 mass action from here. The work itself lives in
 ``services/mass_action_service.py``. See docs/features/MASS_ACTIONS.md.
 """
@@ -19,8 +19,8 @@ from actions import guard, registry
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
 from massactions.core import (
-    ADD_ROLE, BAN, FILTERED_TARGETS, KICK, KINDS, LIST, LIST_KINDS, PERMISSION, REMOVE_ROLE,
-    ROLE_KINDS, TARGETS, UNBAN_ALL,
+    ADD_ROLE, BAN, DELEGATED_KINDS, FILTERED_TARGETS, KICK, KINDS, LIST, LIST_KINDS, PERMISSION, REMOVE_ROLE,
+    ROLE_KINDS, TARGETS, UNBAN_ALL, is_sensitive,
 )
 from services.mass_action_service import PlanError, build_plan, role_problem
 
@@ -48,17 +48,22 @@ class PreviewParams(BaseModel):
     reason: Optional[str] = Field(None, max_length=300, description="Written in the audit log.")
 
 
-def _not_owner(ctx: ActionContext) -> Optional[ActionResult]:
-    """The server owner only: no permission opens mass actions, Administrator
-    included."""
+def _owner_needed(ctx: ActionContext, kind: str, role=None) -> Optional[ActionResult]:
+    """What only the server owner may do, whatever permissions someone holds
+    (Administrator included): bans, kicks, and giving a role with staff permissions."""
     if ctx.guild is not None and ctx.actor.id == ctx.guild.owner_id:
         return None
-    return ActionResult.refused("mass_owner_only")
+    if kind not in DELEGATED_KINDS:
+        return ActionResult.refused("mass_owner_only")
+    if kind == ADD_ROLE and is_sensitive(role):
+        return ActionResult.refused("mass_role_sensitive")
+    return None
 
 
-def static_refusal(kind: str, ctx: ActionContext) -> Optional[ActionResult]:
+def static_refusal(kind: str, ctx: ActionContext, role=None) -> Optional[ActionResult]:
     """Who may run ``mass.<kind>``, checked before asking for anything."""
-    return _not_owner(ctx) or guard.check_static(registry.get(f"mass.{kind}"), ctx)
+    return (_owner_needed(ctx, kind, role)
+            or guard.check_static(registry.get(f"mass.{kind}"), ctx))
 
 
 def _incoherent(p: PreviewParams) -> Optional[str]:
@@ -82,7 +87,7 @@ def _incoherent(p: PreviewParams) -> Optional[str]:
 @action("mass.preview", module=None, params=PreviewParams, risk=Risk.READ, surfaces=HUMAN,
         timeout_s=PREVIEW_TIMEOUT_S)
 async def preview(ctx: ActionContext, p: PreviewParams) -> ActionResult:
-    refusal = static_refusal(p.kind, ctx)
+    refusal = static_refusal(p.kind, ctx, ctx.guild.get_role(p.role_id or 0))
     if refusal is not None:
         return refusal
     code = _incoherent(p)
@@ -117,14 +122,15 @@ class StartParams(BaseModel):
 
 
 async def _start(ctx: ActionContext, p: StartParams, kind: str) -> ActionResult:
-    refusal = _not_owner(ctx)       # the server may have changed hands since the preview
-    if refusal is not None:
-        return refusal
     runner = ctx.bot.mass_actions
     plan = runner.plans.get(p.plan)
     if (plan is None or plan.kind != kind or plan.guild_id != ctx.guild.id
             or plan.actor_id != ctx.actor.id):
         return ActionResult.refused("mass_expired")
+    # The server or the role may have changed since the preview.
+    refusal = _owner_needed(ctx, kind, ctx.guild.get_role(plan.role_id or 0))
+    if refusal is not None:
+        return refusal
     if kind in ROLE_KINDS:
         code = role_problem(ctx.guild, ctx.actor.member, ctx.guild.get_role(plan.role_id))
         if code is not None:
@@ -182,12 +188,16 @@ class StopParams(BaseModel):
 @action("mass.stop", module=None, params=StopParams, risk=Risk.LOW, surfaces=HUMAN,
         delegable=False)
 async def stop(ctx: ActionContext, p: StopParams) -> ActionResult:
-    refusal = _not_owner(ctx)
-    if refusal is not None:
-        return refusal
+    """Whoever could have started it may stop it, not only its author."""
     row = await ctx.bot.db.get_mass_action(action_id=p.mass_action, guild_id=ctx.guild.id)
     if row is None:
         return ActionResult.refused("mass_gone")
+    refusal = _owner_needed(ctx, row["kind"], ctx.guild.get_role(row["role_id"] or 0))
+    if refusal is not None:
+        return refusal
+    needed = PERMISSION[row["kind"]]
+    if not getattr(ctx.actor.member.guild_permissions, needed, False):
+        return ActionResult.refused("member_perms", permissions=[needed])
     job = await ctx.bot.mass_actions.cancel(p.mass_action, ctx.actor.id)
     if job is None:
         return ActionResult.refused("mass_gone")

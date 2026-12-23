@@ -26,6 +26,19 @@ FILTERED_TARGETS = (WITH_ROLE, WITHOUT_ROLE)
 PERMISSION = {ADD_ROLE: "manage_roles", REMOVE_ROLE: "manage_roles",
               UNBAN_ALL: "ban_members", BAN: "ban_members", KICK: "kick_members"}
 
+#: Kinds whose permission is enough. The others are for the server owner only.
+DELEGATED_KINDS = ROLE_KINDS
+
+#: A role with one of these is given to many people by the server owner only.
+SENSITIVE = ("administrator", "manage_guild", "manage_roles", "manage_channels",
+             "manage_webhooks", "manage_messages", "ban_members", "kick_members",
+             "moderate_members", "mention_everyone")
+
+
+def is_sensitive(role) -> bool:
+    return role is not None and any(getattr(role.permissions, key, False) for key in SENSITIVE)
+
+
 #: Discord's bulk-ban endpoint takes 200 users per call.
 BULK_BAN = 200
 

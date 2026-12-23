@@ -7842,7 +7842,8 @@
       "mass_expired": "This preview is no longer valid. Run the command again.",
       "mass_gone": "This action is already over.",
       "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
-      "mass_owner_only": "Only the server owner can use mass actions."
+      "mass_owner_only": "Only the server owner can run this mass action.",
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once."
     },
     "slash": {
       "done": "Done",

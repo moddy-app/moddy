@@ -7756,7 +7756,8 @@
       "mass_expired": "Esta vista previa ya no es válida. Vuelve a usar el comando.",
       "mass_gone": "Esta acción ya ha terminado.",
       "mass_no_message": "Moddy no ha podido escribir en este canal, así que no se ha iniciado nada.",
-      "mass_owner_only": "Solo el propietario del servidor puede usar las acciones masivas."
+      "mass_owner_only": "Solo el propietario del servidor puede hacer esta acción masiva.",
+      "mass_role_sensitive": "Este rol otorga permisos de moderación o de gestión: solo el propietario del servidor puede darlo de forma masiva."
     },
     "slash": {
       "done": "Hecho",

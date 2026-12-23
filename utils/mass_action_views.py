@@ -20,7 +20,7 @@ from discord import ui
 from actions.adapters.slash import result_view, run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
-from massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL
+from massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL, is_sensitive
 from utils import step_icons
 from utils.emojis import DONE, STACKS, WARNING
 from utils.i18n import i18n, t
@@ -34,11 +34,6 @@ NO_PING = discord.AllowedMentions.none()
 #: that gets done. Below :data:`SPLIT_FROM` one step is enough.
 PARTS = 5
 SPLIT_FROM = 100
-
-#: Permissions that make a role worth a second look before giving it to many.
-SENSITIVE = ("administrator", "manage_guild", "manage_roles", "manage_channels",
-             "manage_webhooks", "manage_messages", "ban_members", "kick_members",
-             "moderate_members", "mention_everyone")
 
 
 def _tm(key: str, locale: str, **values) -> str:
@@ -102,8 +97,7 @@ def build_preview(plan, locale: str, *, role=None) -> ui.LayoutView:
          else _tm("no_reason", locale)),
     )
     warnings = [f"{WARNING} {_tm('preview.warning', locale)}"]
-    if role is not None and plan.kind == ADD_ROLE and any(
-            getattr(role.permissions, key, False) for key in SENSITIVE):
+    if plan.kind == ADD_ROLE and is_sensitive(role):
         warnings.append(f"{WARNING} {_tm('preview.sensitive', locale)}")
     box = _box(f"### {STACKS} {_tm('preview.title', locale)}",
                "\n".join(f"> **{_tm(f'preview.{key}', locale)}** {value}" for key, value in facts),
@@ -324,7 +318,7 @@ class DropButton(ui.DynamicItem[ui.Button],
 
 
 class StopButton(ui.DynamicItem[ui.Button], template=r"moddy:mass:stop:(?P<id>[0-9]+)"):
-    """Stops an action: the server owner only (checked by the action)."""
+    """Stops an action: whoever could have started it (checked by the action)."""
 
     def __init__(self, action_id: int = 0, label: str = "…", *, disabled: bool = False):
         super().__init__(ui.Button(label=label, style=discord.ButtonStyle.danger,
