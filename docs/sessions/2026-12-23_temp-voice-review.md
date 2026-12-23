@@ -6,7 +6,7 @@
 
 ## What was done
 
-- **Icons**: no server-log (grey) icon left on the module's screens. Lock / unlock, show / hide, limit, accept / refuse use the white main set. Module, invite, remove and transfer have no white artwork yet: empty until `volume_up`, `person_add`, `person_remove`, `crown` are uploaded (list in EMOJIS.md).
+- **Icons**: no server-log (grey) icon left on the module's screens. Lock / unlock, show / hide, accept / refuse use the white main set. Module, invite, remove, transfer and limit got new Material icons, uploaded with their `_dark` twins: `volume_up`, `person_add`, `person_remove`, `crown`, `reduce_capacity`.
 - **Moderator roles**: the former "managing roles" moved from the advanced to the main `/config` screen (same key `manager_role_ids`, so no migration). They now also get a View + Connect overwrite on every temporary channel, cannot be blocked by an owner, and live channels follow a change of roles.
 - **Panel**: separator next to the Collapsible removed, status moved beside the avatar, icons follow the state, "Take over" is a visible blue button when the owner is away.
 - **/config**: *Advanced* is blue and sits before the "…" menu.
@@ -20,5 +20,4 @@
 
 ## Follow-ups
 
-- Upload the four icons (+ `_dark`) and fill in the ids.
 - Not run against real Discord (fakes and preview only).

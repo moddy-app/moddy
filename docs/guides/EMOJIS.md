@@ -174,24 +174,21 @@ White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
 | `_RENAME` / `_SETTINGS` / `_DELETE` | `EDIT` / `SETTINGS` / `DELETE` |
 | `_LOCK` / `_UNLOCK` | `LOCK` / `CHANNEL_UNLOCK` |
 | `_SHOW` / `_HIDE` | `eye_m` / `VISIBILITY_OFF` |
-| `_MEMBERS` / `_LIMIT` | `GROUPS` |
+| `_MEMBERS` | `GROUPS` |
 | `_BLOCK` | `person_off` |
 | `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
 | `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
 
-**To upload** (Material Symbols, Rounded, filled; white + `_dark`). Empty until
-then, which renders as "no icon":
+Uploaded for the module (Material Symbols, Rounded, filled; each has its `_dark`
+twin in `DARK_VARIANTS`):
 
-| Constant | Material icon |
+| Constant | Emoji |
 |---|---|
-| `TEMP_VOICE` (module) | `volume_up` |
-| `_INVITE` | `person_add` |
-| `_KICK` | `person_remove` |
-| `_TRANSFER` | `crown` |
-| `_LIMIT` (optional: shows `GROUPS` until then, like the member count) | `reduce_capacity` |
-
-Once uploaded: fill the ids in, add the twins to `DARK_VARIANTS`, and drop the
-names from `to_upload` in `tests/test_temp_voice.py`.
+| `TEMP_VOICE` (module) | `<:volume_up:1585423372697739265>` |
+| `_INVITE` | `<:person_add:1585424461006372935>` |
+| `_KICK` | `<:person_remove:1585425172381307051>` |
+| `_TRANSFER` | `<:crown:1585425420248023132>` |
+| `_LIMIT` | `<:reduce_capacity:1585425653002670350>` |
 
 ## Economy and Levels icons
 

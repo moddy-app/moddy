@@ -1301,17 +1301,16 @@ class TestViews:
         assert any(isinstance(c, discord.ui.Thumbnail) for c in with_avatar.walk_children())
         assert not any(isinstance(c, discord.ui.Thumbnail) for c in without.walk_children())
 
-    def test_every_temp_voice_icon_is_white_or_waiting_for_its_upload(self):
+    def test_every_temp_voice_icon_is_white_and_has_its_dark_twin(self):
         """Never a grey icon of the server-log set (review of the module)."""
-        #: Artwork still to upload; drop a name from here once its id is filled in.
-        to_upload = {"TEMP_VOICE", "TEMP_VOICE_INVITE", "TEMP_VOICE_KICK", "TEMP_VOICE_TRANSFER"}
         names = [n for n in dir(E) if n.startswith("TEMP_VOICE")]
-        assert to_upload <= set(names)
+        assert names
         for name in names:
             value = getattr(E, name)
             assert value not in E.LOG_EMOJIS.values(), f"{name} is a server-log icon"
-            if name not in to_upload:
-                assert re.fullmatch(r"<a?:[A-Za-z0-9_]{2,32}:\d{15,21}>", value), f"{name} has no icon"
+            match = re.fullmatch(r"<a?:([A-Za-z0-9_]{2,32}):\d{15,21}>", value)
+            assert match, f"{name} has no icon"
+            assert f"{match[1]}_dark" in E.DARK_VARIANTS, f"{name} has no dark twin"
 
     def test_titles_have_no_gap_while_their_icon_is_missing(self, monkeypatch):
         from modules.configs import temp_voice_config as config_ui

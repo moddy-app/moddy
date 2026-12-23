@@ -207,8 +207,6 @@ channel on its own, so the exception only applies to this test account.
 
 ## Known limitations
 
-- **Icons.** Four are waiting for their upload (module, invite, remove,
-  transfer) and render as no icon, see [EMOJIS.md](../guides/EMOJIS.md).
 - **No `@action` declarations.** The panel calls the service directly, which is
   the one path for permissions here (`resolve`), but it does not yet go through
   the `actions/` runner (no `action_runs` audit, not usable by Shades). Declaring

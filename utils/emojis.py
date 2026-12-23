@@ -245,14 +245,13 @@ TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 # =============================================================================
 # TEMPORARY VOICE CHANNELS MODULE
 # -----------------------------------------------------------------------------
-# White icons of the main set only, never the grey ones of LOG_EMOJIS. The empty
-# ones wait for their upload (white + `_dark`): they render as "no icon", and
-# filling the id here is the only change needed.
+# White icons of the main set only, never the grey ones of LOG_EMOJIS.
 # =============================================================================
-TEMP_VOICE = ""                  # module icon — Material `volume_up`, to upload
-TEMP_VOICE_INVITE = ""           # invite a member — Material `person_add`, to upload
-TEMP_VOICE_KICK = ""             # remove from the channel — Material `person_remove`, to upload
-TEMP_VOICE_TRANSFER = ""         # hand the channel over — Material `crown`, to upload
+TEMP_VOICE = "<:volume_up:1585423372697739265>"               # module icon — Material `volume_up`
+TEMP_VOICE_INVITE = "<:person_add:1585424461006372935>"       # invite a member — Material `person_add`
+TEMP_VOICE_KICK = "<:person_remove:1585425172381307051>"      # remove from the channel — Material `person_remove`
+TEMP_VOICE_TRANSFER = "<:crown:1585425420248023132>"          # hand the channel over — Material `crown`
+TEMP_VOICE_LIMIT = "<:reduce_capacity:1585425653002670350>"   # how many people fit — Material `reduce_capacity`
 TEMP_VOICE_RENAME = EDIT         # rename the channel
 TEMP_VOICE_LOCK = LOCK           # locked / lock the channel
 TEMP_VOICE_UNLOCK = CHANNEL_UNLOCK  # open to everyone / unlock
@@ -262,7 +261,6 @@ TEMP_VOICE_WAITING = PENDING     # waiting room (hourglass)
 TEMP_VOICE_DELETE = DELETE       # delete the channel
 TEMP_VOICE_CLAIM = CLAIM         # take over a channel whose owner left
 TEMP_VOICE_MEMBERS = GROUPS      # who is in the channel
-TEMP_VOICE_LIMIT = GROUPS        # how many people fit
 TEMP_VOICE_ACCEPT = DONE         # waiting room: let in (white, on a green button)
 TEMP_VOICE_DENY = UNDONE         # waiting room: turn away (white, on a red button)
 TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"           # visible in the channel list
@@ -1076,6 +1074,11 @@ DARK_VARIANTS: Dict[str, int] = {
     "assignment_dark": 1558791858505646211,
     "timer_dark": 1558791856844701867,
     "refresh_dark": 1558791852382093332,
+    "volume_up_dark": 1585423375625363506,
+    "person_add_dark": 1585424458791788664,
+    "person_remove_dark": 1585425174755418222,
+    "crown_dark": 1585425418566107247,
+    "reduce_capacity_dark": 1585425654885785710,
 }
 
 # Original ids that are hardcoded outside this module (other .py files or the
