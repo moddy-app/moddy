@@ -1051,6 +1051,207 @@
         "unsupported_title": "Kanal nicht unterstützt",
         "unsupported": "Nur Text- und Sprachkanäle haben einen Langsammodus."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} Rolle",
+          "other": "{count} Rollen"
+        },
+        "channels": {
+          "one": "{count} Kanal",
+          "other": "{count} Kanäle"
+        },
+        "permissions": {
+          "one": "die Berechtigungen von {count} Kanal",
+          "other": "die Berechtigungen von {count} Kanälen"
+        },
+        "settings": {
+          "one": "{count} Einstellung",
+          "other": "{count} Einstellungen"
+        },
+        "emojis": {
+          "one": "{count} Emoji",
+          "other": "{count} Emojis"
+        },
+        "stickers": {
+          "one": "{count} Sticker",
+          "other": "{count} Sticker"
+        },
+        "modules": {
+          "one": "{count} Modul",
+          "other": "{count} Module"
+        }
+      },
+      "short": {
+        "permissions": "Berechtigungen",
+        "settings": "Einstellungen"
+      },
+      "created": "Sicherung erstellt",
+      "code_hint": "Behalte diesen Code für dich: Er öffnet die Sicherung auf jedem Server.",
+      "code_link_hint": "Behalte den Code für dich. Der Link ist öffentlich und erstellt einen neuen, gleichen Server, ohne Emojis und Module.",
+      "left_out": {
+        "hidden": "Moddy sieht {count} deiner Kanäle nicht: Sie sind nicht gesichert.",
+        "pictures": "Nicht gesicherte Bilder: {count}."
+      },
+      "owner_only": "Nur der Serverbesitzer kann wiederherstellen.",
+      "buttons": {
+        "restore": "Hier wiederherstellen",
+        "apply": "Wiederherstellen",
+        "change": "Auswahl ändern",
+        "delete": "Löschen",
+        "purge": "Endgültig löschen"
+      },
+      "list": {
+        "used": "{used} von {max}",
+        "title": "Sicherungen des Servers",
+        "empty": "Noch keine Sicherung. Erstelle die erste mit `/sicherung erstellen`.",
+        "auto": "automatisch",
+        "pick": "Sicherung öffnen"
+      },
+      "plan": {
+        "title": "{name} wiederherstellen?",
+        "create": "Erstellen",
+        "update": "Ändern",
+        "delete": "Löschen",
+        "order": "Neu ordnen",
+        "details": "Details ansehen",
+        "notes": "Was anders bleibt",
+        "more": "und {count} weitere",
+        "nothing": "Der Server entspricht bereits der Sicherung.",
+        "safety": "Moddy sichert zuerst den aktuellen Server, für alle Fälle."
+      },
+      "warnings": {
+        "replace": "Was gelöscht wird, ist endgültig weg, samt Nachrichten.",
+        "role_icons": "Rollensymbole brauchen mehr Boosts: Sie werden weggelassen.",
+        "role_permissions": "Einige Rollenberechtigungen bleiben unverändert: Moddy kann nur ändern, was es selbst hat.",
+        "channel_permissions": "Einige Kanalberechtigungen werden nicht wiederhergestellt: Moddy hat sie nicht.",
+        "missing_targets": "Einige Berechtigungen betreffen Rollen oder Mitglieder, die es hier nicht gibt: Sie entfallen.",
+        "community_types": "Dieser Server ist keine Community: Ankündigungskanäle werden Textkanäle, Stages werden Sprachkanäle.",
+        "channels_public": "Berechtigungen werden nicht wiederhergestellt: Neue Kanäle sind für alle sichtbar.",
+        "hidden_channels": "Moddy sieht nicht alle Kanäle: Diese bleiben unberührt."
+      },
+      "step": {
+        "hint": "Du kannst diese Nachricht schließen, das Ergebnis kommt per DM.",
+        "title": "Wiederherstellung läuft",
+        "safety": "Automatische Sicherung des Servers"
+      },
+      "result": {
+        "done_text": "Alles ist an seinem Platz.",
+        "partial_text": "Ein Teil fehlt. Starte dieselbe Sicherung erneut, um es noch einmal zu versuchen.",
+        "interrupted_text": "Moddy wurde mittendrin neu gestartet. Starte dieselbe Sicherung erneut, um sie abzuschließen.",
+        "safety": "Server von vorher: {code}",
+        "done": "Wiederherstellung abgeschlossen",
+        "partial": "Wiederherstellung unvollständig",
+        "failed": "Wiederherstellung abgebrochen",
+        "failed_text": "Der Server wurde nicht geändert.",
+        "interrupted": "Wiederherstellung unterbrochen",
+        "server": "Server **{server}**."
+      },
+      "template": {
+        "none": "Erstelle einen Link, mit dem jeder einen neuen Server wie deinen öffnen kann.",
+        "public": "Öffentlicher Link: Er zeigt die Namen aller Rollen und Kanäle, auch der privaten.",
+        "dirty": "Der Server hat sich seitdem geändert",
+        "fresh": "Aktuell",
+        "uses": "erstellte Server: {count}",
+        "title": "discord.new-Link",
+        "create": "Link erstellen",
+        "sync": "Aktualisieren",
+        "delete": "Löschen",
+        "edit": "Anpassen",
+        "error_permission": "Kein `discord.new`-Link: Moddy fehlt die Berechtigung `Server verwalten`.",
+        "error_discord": "Discord hat den `discord.new`-Link nicht erstellt. Die Sicherung selbst ist gespeichert."
+      },
+      "create_modal": {
+        "elements_hint": "Module sind nur dabei, wenn alles angehakt ist",
+        "title": "Server sichern",
+        "name": "Name der Sicherung",
+        "name_placeholder": "Vor dem Umbau",
+        "elements": "Was gesichert wird"
+      },
+      "refreshed_text": "Diese Nachricht war alt, der Vergleich wurde neu erstellt. Lies ihn und drücke erneut auf **Wiederherstellen**.",
+      "elements": {
+        "roles": "Rollen",
+        "channels": "Kanäle",
+        "permissions": "Kanalberechtigungen",
+        "settings": "Servereinstellungen",
+        "emojis": "Emojis",
+        "stickers": "Sticker",
+        "modules": "Moddy-Module"
+      },
+      "settings": {
+        "name": "Servername",
+        "description": "Beschreibung",
+        "verification_level": "Verifizierungsstufe",
+        "default_message_notifications": "Standardbenachrichtigungen",
+        "explicit_content_filter": "Filter für explizite Inhalte",
+        "afk_timeout": "AFK-Zeit",
+        "preferred_locale": "Serversprache",
+        "premium_progress_bar_enabled": "Boost-Fortschrittsbalken",
+        "system_channel_flags": "Systemnachrichten",
+        "afk_channel_id": "AFK-Kanal",
+        "system_channel_id": "Kanal für Systemnachrichten",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Einladungshintergrund",
+        "discovery_splash": "Entdecken-Bild"
+      },
+      "language": "Moddys Sprache",
+      "refused": "Gerade nicht möglich",
+      "loading": {
+        "plan": "Vergleich mit dem Server …",
+        "check": "Letzte Prüfung …"
+      },
+      "mode": {
+        "label": "Modus",
+        "add": "Ergänzen",
+        "add_hint": "Ergänzt und korrigiert, löscht nichts",
+        "replace": "Ersetzen",
+        "replace_hint": "Löscht auch, was nicht in der Sicherung ist"
+      },
+      "skipped": {
+        "role_above": "Rollen über Moddy, unverändert: {names}",
+        "community_channel": "Von der Community benötigte Kanäle, behalten: {names}",
+        "channel_missing": "Hier fehlende Kanäle: {names}",
+        "feature": "Braucht mehr Boosts oder Community: {names}",
+        "no_room": "Kein Platz mehr auf diesem Server: {names}"
+      },
+      "failures": {
+        "forbidden": "Von Discord abgelehnt: Berechtigung oder Hierarchie",
+        "not_found": "existiert nicht mehr",
+        "limit": "Discord-Limit erreicht",
+        "rejected": "Wert von Discord abgelehnt",
+        "internal": "Fehler in Moddy",
+        "picture": "Bild fehlt in der Sicherung",
+        "emoji_roles": "für Rollen reserviert, die es hier nicht gibt",
+        "module": "auf diesem Server nicht konfigurierbar",
+        "rate_limited": "Discord begrenzt Aktionen gerade zu stark: vorzeitig beendet.",
+        "left": "Moddy ist nicht mehr auf dem Server.",
+        "safety": "Die automatische Sicherung ist fehlgeschlagen."
+      },
+      "template_modal": {
+        "title": "Link anpassen",
+        "name": "Name",
+        "name_hint": "Leer: der Servername",
+        "description": "Beschreibung",
+        "code_hint": "Der Code am Ende des Links wird von Discord zufällig vergeben: Er ist nicht wählbar."
+      },
+      "restore_modal": {
+        "title": "Auf diesem Server wiederherstellen",
+        "elements": "Was angewendet wird"
+      },
+      "confirm_modal": {
+        "title": "Wiederherstellung bestätigen",
+        "name": "Gib den Servernamen ein",
+        "name_hint": "Genau wie angezeigt"
+      },
+      "delete": {
+        "title": "Diese Sicherung löschen?",
+        "text": "Ihr Code funktioniert dann nirgends mehr. Das ist endgültig.",
+        "done": "Sicherung gelöscht",
+        "done_text": "{name} existiert nicht mehr."
+      },
+      "refreshed": "Übersicht aktualisiert"
     }
   },
   "errors": {
@@ -3119,7 +3320,11 @@
         "uses": "Nutzungen",
         "volume": "Lautstärke",
         "votes": "Stimmen",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Sicherung",
+        "backup_elements": "Elemente",
+        "backup_applied": "Angewendet",
+        "backup_refused": "Nicht angewendet"
       },
       "values": {
         "yes": "Ja",
@@ -3390,7 +3595,10 @@
           "onboarding_channels_update": "Onboarding-Kanäle",
           "onboarding_question_add": "Onboarding-Frage hinzugefügt",
           "onboarding_question_remove": "Onboarding-Frage entfernt",
-          "onboarding_question_update": "Onboarding-Frage geändert"
+          "onboarding_question_update": "Onboarding-Frage geändert",
+          "backup_create": "Sicherung erstellt",
+          "backup_restore": "Sicherung wiederhergestellt",
+          "backup_delete": "Sicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3591,7 +3799,10 @@
           "onboarding_channels_update": "Die Standardkanäle des Onboardings wurden geändert",
           "onboarding_question_add": "Eine Onboarding-Frage wurde hinzugefügt",
           "onboarding_question_remove": "Eine Onboarding-Frage wurde entfernt",
-          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert"
+          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert",
+          "backup_create": "Serversicherung erstellt",
+          "backup_restore": "Sicherung auf dem Server wiederhergestellt",
+          "backup_delete": "Serversicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -5924,7 +6135,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Level",
-      "economy": "Wirtschaft"
+      "economy": "Wirtschaft",
+      "backups": "Sicherungen"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -7601,7 +7813,22 @@
       "economy_order_closed": "Diese Bestellung ist bereits erledigt.",
       "economy_oddies_fixed": "Niemand kann Oddies geben oder nehmen: Sie sind auf allen Servern gleich viel wert. Um Guthaben zu verwalten, wechsle in `/config` zur Währung deines Servers.",
       "economy_bot": "Bots haben kein Guthaben.",
-      "levels_none": "Dieser Server hat noch kein Level erstellt."
+      "levels_none": "Dieser Server hat noch kein Level erstellt.",
+      "backup_unavailable": "Sicherungen sind gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+      "backup_no_element": "Wähle mindestens ein Element dieser Sicherung. Moddy-Module werden nur zusammen mit allem anderen wiederhergestellt.",
+      "backup_limit": "Dieser Server hat bereits {max} Sicherungen, das Maximum. Lösche eine mit `/sicherung liste`.",
+      "backup_busy": "Eine Sicherung dieses Servers läuft bereits.",
+      "backup_unknown": "Keine passende Sicherung. Prüfe den Code oder füge den Link einer Discord-Vorlage ein.",
+      "backup_version": "Diese Sicherung stammt aus einer neueren Moddy-Version.",
+      "backup_owner_only": "Nur der Serverbesitzer kann eine Sicherung wiederherstellen.",
+      "backup_wrong_name": "Der eingegebene Name ist nicht der des Servers: Es wurde nichts getan.",
+      "backup_changed": "Der Server hat sich seit der Übersicht geändert: Es wurde nichts getan. Lies die neue und bestätige dann.",
+      "backup_nothing": "Es gibt nichts zu ändern.",
+      "backup_running": "Auf diesem Server läuft bereits eine Wiederherstellung.",
+      "template_unknown": "Diese Discord-Vorlage existiert nicht (mehr).",
+      "template_none": "Dieser Server hat keine Vorlage.",
+      "too_many_channels": "Der Server würde Discords 500 Kanäle überschreiten.",
+      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten."
     },
     "slash": {
       "done": "Erledigt",
@@ -7831,6 +8058,38 @@
       },
       "set_state": {
         "description": "Das Modul Wirtschaft pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Die Struktur des Servers sichern und einen Code erhalten."
+      },
+      "show": {
+        "description": "Den Inhalt einer Sicherung oder Discord-Vorlage lesen."
+      },
+      "list": {
+        "description": "Die Sicherungen des Servers auflisten."
+      },
+      "delete": {
+        "description": "Eine Sicherung des Servers löschen."
+      },
+      "preview": {
+        "description": "Berechnen, was eine Wiederherstellung ändern würde, ohne etwas zu ändern."
+      },
+      "restore": {
+        "description": "Eine Sicherung auf diesem Server wiederherstellen (nur Besitzer)."
+      },
+      "template": {
+        "description": "Den Stand der Discord-Vorlage des Servers lesen."
+      },
+      "template_publish": {
+        "description": "Die Discord-Vorlage des Servers erstellen oder aktualisieren."
+      },
+      "template_delete": {
+        "description": "Die Discord-Vorlage des Servers löschen."
+      },
+      "template_edit": {
+        "description": "Name und Beschreibung des discord.new-Links des Servers ändern."
       }
     }
   },

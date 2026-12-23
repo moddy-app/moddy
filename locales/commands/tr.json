@@ -894,6 +894,52 @@
           "description": "Kanal (varsayılan: bu kanal)"
         }
       }
+    },
+    "backup": {
+      "name": "yedek",
+      "description": "Sunucunun yapısını kaydet ve geri yükle"
+    },
+    "backup create": {
+      "name": "oluştur",
+      "description": "Bu sunucunun yapısını kaydet"
+    },
+    "backup load": {
+      "name": "yükle",
+      "description": "Bir yedeği veya Discord şablonunu buraya geri yükle",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Yedek kodu veya bir Discord şablonunun bağlantısı"
+        }
+      }
+    },
+    "backup info": {
+      "name": "bilgi",
+      "description": "Bir yedeğin içeriğini gör",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Yedek kodu veya bir Discord şablonunun bağlantısı"
+        }
+      }
+    },
+    "backup list": {
+      "name": "liste",
+      "description": "Bu sunucunun yedekleri"
+    },
+    "backup delete": {
+      "name": "sil",
+      "description": "Bu sunucunun bir yedeğini sil",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Silinecek yedek"
+        }
+      }
+    },
+    "backup template": {
+      "name": "şablon",
+      "description": "Bu sunucunun Discord şablonunu yönet"
     }
   },
   "choices": {

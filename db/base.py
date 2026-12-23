@@ -55,6 +55,7 @@ from db.repositories.actions import ActionsRepository
 from db.repositories.levels import LevelsRepository
 from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
+from db.repositories.backups import BackupsRepository
 from db.repositories.message_vault import MessageVaultRepository
 from db.repositories.welcome_images import WelcomeImageRepository
 
@@ -222,6 +223,8 @@ class ModdyDatabase(
         # Message vault key tables (services/message_vault_service.py): a
         # namespace too, so its method names never collide with a mixin's.
         self.vault = MessageVaultRepository(self)
+        # Server backups and their restorations.
+        self.backups = BackupsRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -1036,6 +1039,60 @@ class ModdyDatabase(
                     PRIMARY KEY (guild_id, item_id)
                 )
             """)
+
+            # guild_backups — saved server structures (/backup), their pictures
+            # and their restorations. A code reads a backup from any server. See
+            # docs/features/SERVER_BACKUPS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backups (
+                    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    code       TEXT        NOT NULL UNIQUE,
+                    guild_id   BIGINT      NOT NULL,
+                    guild_name TEXT        NOT NULL,
+                    name       TEXT        NOT NULL,
+                    author_id  BIGINT      NOT NULL,
+                    kind       TEXT        NOT NULL DEFAULT 'manual',
+                    elements   TEXT[]      NOT NULL,
+                    version    INTEGER     NOT NULL,
+                    snapshot   JSONB       NOT NULL,
+                    counts     JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    size_bytes BIGINT      NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_guild_backups_guild "
+                "ON guild_backups (guild_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_assets (
+                    backup_id UUID  NOT NULL REFERENCES guild_backups(id) ON DELETE CASCADE,
+                    key       TEXT  NOT NULL,
+                    data      BYTEA NOT NULL,
+                    PRIMARY KEY (backup_id, key)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_jobs (
+                    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    guild_id    BIGINT      NOT NULL,
+                    actor_id    BIGINT      NOT NULL,
+                    source_ref  TEXT        NOT NULL,
+                    safety_id   UUID        REFERENCES guild_backups(id) ON DELETE SET NULL,
+                    status      TEXT        NOT NULL DEFAULT 'running',
+                    step        TEXT        NOT NULL DEFAULT 'safety',
+                    done        INTEGER     NOT NULL DEFAULT 0,
+                    total       INTEGER     NOT NULL DEFAULT 0,
+                    report      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    locale      TEXT,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    finished_at TIMESTAMPTZ
+                )
+            """)
+            # One restoration at a time per server.
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
+                "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
 
             # channel_locks — one row per channel Moddy has locked (/lock). The
             # snapshot holds what every touched permission overwrite said

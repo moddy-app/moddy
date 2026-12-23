@@ -894,6 +894,52 @@
           "description": "O canal (padrão: este)"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Salvar e restaurar a estrutura do servidor"
+    },
+    "backup create": {
+      "name": "criar",
+      "description": "Salvar a estrutura deste servidor"
+    },
+    "backup load": {
+      "name": "carregar",
+      "description": "Restaurar aqui um backup ou um modelo do Discord",
+      "parameters": {
+        "code": {
+          "name": "código",
+          "description": "Código do backup ou link de um modelo do Discord"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Ver o que um backup contém",
+      "parameters": {
+        "code": {
+          "name": "código",
+          "description": "Código do backup ou link de um modelo do Discord"
+        }
+      }
+    },
+    "backup list": {
+      "name": "lista",
+      "description": "Os backups deste servidor"
+    },
+    "backup delete": {
+      "name": "excluir",
+      "description": "Excluir um backup deste servidor",
+      "parameters": {
+        "code": {
+          "name": "código",
+          "description": "O backup a excluir"
+        }
+      }
+    },
+    "backup template": {
+      "name": "modelo",
+      "description": "Gerenciar o modelo do Discord deste servidor"
     }
   },
   "choices": {

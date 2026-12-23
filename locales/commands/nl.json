@@ -894,6 +894,52 @@
           "description": "Het kanaal (standaard: dit)"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "De structuur van de server opslaan en herstellen"
+    },
+    "backup create": {
+      "name": "maken",
+      "description": "De structuur van deze server opslaan"
+    },
+    "backup load": {
+      "name": "laden",
+      "description": "Een back-up of Discord-sjabloon hier herstellen",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Back-upcode of link van een Discord-sjabloon"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Bekijk wat een back-up bevat",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Back-upcode of link van een Discord-sjabloon"
+        }
+      }
+    },
+    "backup list": {
+      "name": "lijst",
+      "description": "De back-ups van deze server"
+    },
+    "backup delete": {
+      "name": "verwijderen",
+      "description": "Een back-up van deze server verwijderen",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "De te verwijderen back-up"
+        }
+      }
+    },
+    "backup template": {
+      "name": "sjabloon",
+      "description": "Het Discord-sjabloon van deze server beheren"
     }
   },
   "choices": {

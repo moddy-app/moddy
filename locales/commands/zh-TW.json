@@ -894,6 +894,52 @@
           "description": "頻道（預設：目前頻道）"
         }
       }
+    },
+    "backup": {
+      "name": "備份",
+      "description": "儲存並還原伺服器結構"
+    },
+    "backup create": {
+      "name": "建立",
+      "description": "儲存此伺服器的結構"
+    },
+    "backup load": {
+      "name": "載入",
+      "description": "在此還原備份或 Discord 範本",
+      "parameters": {
+        "code": {
+          "name": "代碼",
+          "description": "備份代碼或 Discord 範本連結"
+        }
+      }
+    },
+    "backup info": {
+      "name": "資訊",
+      "description": "檢視備份的內容",
+      "parameters": {
+        "code": {
+          "name": "代碼",
+          "description": "備份代碼或 Discord 範本連結"
+        }
+      }
+    },
+    "backup list": {
+      "name": "清單",
+      "description": "此伺服器的備份"
+    },
+    "backup delete": {
+      "name": "刪除",
+      "description": "刪除此伺服器的一個備份",
+      "parameters": {
+        "code": {
+          "name": "代碼",
+          "description": "要刪除的備份"
+        }
+      }
+    },
+    "backup template": {
+      "name": "範本",
+      "description": "管理此伺服器的 Discord 範本"
     }
   },
   "choices": {

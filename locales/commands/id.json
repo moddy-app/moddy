@@ -894,6 +894,52 @@
           "description": "Kanal (default: kanal ini)"
         }
       }
+    },
+    "backup": {
+      "name": "cadangan",
+      "description": "Simpan dan pulihkan struktur server"
+    },
+    "backup create": {
+      "name": "buat",
+      "description": "Simpan struktur server ini"
+    },
+    "backup load": {
+      "name": "muat",
+      "description": "Pulihkan cadangan atau templat Discord di sini",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Kode cadangan atau tautan templat Discord"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Lihat isi sebuah cadangan",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Kode cadangan atau tautan templat Discord"
+        }
+      }
+    },
+    "backup list": {
+      "name": "daftar",
+      "description": "Cadangan server ini"
+    },
+    "backup delete": {
+      "name": "hapus",
+      "description": "Hapus cadangan server ini",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Cadangan yang akan dihapus"
+        }
+      }
+    },
+    "backup template": {
+      "name": "templat",
+      "description": "Kelola templat Discord server ini"
     }
   },
   "choices": {

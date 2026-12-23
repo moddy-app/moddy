@@ -894,6 +894,52 @@
           "description": "Le salon (par défaut : celui-ci)"
         }
       }
+    },
+    "backup": {
+      "name": "sauvegarde",
+      "description": "Sauvegarder et restaurer la structure du serveur"
+    },
+    "backup create": {
+      "name": "créer",
+      "description": "Sauvegarder la structure de ce serveur"
+    },
+    "backup load": {
+      "name": "charger",
+      "description": "Restaurer ici une sauvegarde ou un template Discord",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Code de sauvegarde, ou lien d'un template Discord"
+        }
+      }
+    },
+    "backup info": {
+      "name": "infos",
+      "description": "Voir ce que contient une sauvegarde",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Code de sauvegarde, ou lien d'un template Discord"
+        }
+      }
+    },
+    "backup list": {
+      "name": "liste",
+      "description": "Les sauvegardes de ce serveur"
+    },
+    "backup delete": {
+      "name": "supprimer",
+      "description": "Supprimer une sauvegarde de ce serveur",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "La sauvegarde à supprimer"
+        }
+      }
+    },
+    "backup template": {
+      "name": "template",
+      "description": "Gérer le template Discord de ce serveur"
     }
   },
   "choices": {

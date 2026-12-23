@@ -894,6 +894,52 @@
           "description": "Kanalas (numatyta: šis)"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Išsaugoti ir atkurti serverio struktūrą"
+    },
+    "backup create": {
+      "name": "sukurti",
+      "description": "Išsaugoti šio serverio struktūrą"
+    },
+    "backup load": {
+      "name": "įkelti",
+      "description": "Atkurti čia kopiją arba Discord šabloną",
+      "parameters": {
+        "code": {
+          "name": "kodas",
+          "description": "Kopijos kodas arba Discord šablono nuoroda"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Peržiūrėti kopijos turinį",
+      "parameters": {
+        "code": {
+          "name": "kodas",
+          "description": "Kopijos kodas arba Discord šablono nuoroda"
+        }
+      }
+    },
+    "backup list": {
+      "name": "sąrašas",
+      "description": "Šio serverio kopijos"
+    },
+    "backup delete": {
+      "name": "ištrinti",
+      "description": "Ištrinti šio serverio kopiją",
+      "parameters": {
+        "code": {
+          "name": "kodas",
+          "description": "Kopija, kurią ištrinti"
+        }
+      }
+    },
+    "backup template": {
+      "name": "šablonas",
+      "description": "Tvarkyti šio serverio Discord šabloną"
     }
   },
   "choices": {

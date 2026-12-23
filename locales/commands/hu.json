@@ -894,6 +894,52 @@
           "description": "A csatorna (alapértelmezett: ez)"
         }
       }
+    },
+    "backup": {
+      "name": "mentés",
+      "description": "A szerver felépítésének mentése és visszaállítása"
+    },
+    "backup create": {
+      "name": "létrehozás",
+      "description": "A szerver felépítésének mentése"
+    },
+    "backup load": {
+      "name": "betöltés",
+      "description": "Mentés vagy Discord-sablon visszaállítása ide",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "Mentés kódja vagy egy Discord-sablon linkje"
+        }
+      }
+    },
+    "backup info": {
+      "name": "infó",
+      "description": "Nézd meg, mit tartalmaz egy mentés",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "Mentés kódja vagy egy Discord-sablon linkje"
+        }
+      }
+    },
+    "backup list": {
+      "name": "lista",
+      "description": "A szerver mentései"
+    },
+    "backup delete": {
+      "name": "törlés",
+      "description": "A szerver egyik mentésének törlése",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "A törlendő mentés"
+        }
+      }
+    },
+    "backup template": {
+      "name": "sablon",
+      "description": "A szerver Discord-sablonjának kezelése"
     }
   },
   "choices": {

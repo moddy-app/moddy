@@ -894,6 +894,52 @@
           "description": "Der Kanal (Standard: dieser)"
         }
       }
+    },
+    "backup": {
+      "name": "sicherung",
+      "description": "Die Struktur des Servers sichern und wiederherstellen"
+    },
+    "backup create": {
+      "name": "erstellen",
+      "description": "Die Struktur dieses Servers sichern"
+    },
+    "backup load": {
+      "name": "laden",
+      "description": "Eine Sicherung oder Discord-Vorlage hier wiederherstellen",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Sicherungscode oder Link einer Discord-Vorlage"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Den Inhalt einer Sicherung ansehen",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Sicherungscode oder Link einer Discord-Vorlage"
+        }
+      }
+    },
+    "backup list": {
+      "name": "liste",
+      "description": "Die Sicherungen dieses Servers"
+    },
+    "backup delete": {
+      "name": "löschen",
+      "description": "Eine Sicherung dieses Servers löschen",
+      "parameters": {
+        "code": {
+          "name": "code",
+          "description": "Die zu löschende Sicherung"
+        }
+      }
+    },
+    "backup template": {
+      "name": "vorlage",
+      "description": "Die Discord-Vorlage dieses Servers verwalten"
     }
   },
   "choices": {

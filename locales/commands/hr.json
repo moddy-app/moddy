@@ -894,6 +894,52 @@
           "description": "Kanal (zadano: ovaj)"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Spremi i vrati strukturu servera"
+    },
+    "backup create": {
+      "name": "stvori",
+      "description": "Spremi strukturu ovog servera"
+    },
+    "backup load": {
+      "name": "učitaj",
+      "description": "Vrati ovdje kopiju ili Discord predložak",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kod kopije ili poveznica Discord predloška"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Pogledaj što kopija sadrži",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kod kopije ili poveznica Discord predloška"
+        }
+      }
+    },
+    "backup list": {
+      "name": "popis",
+      "description": "Kopije ovog servera"
+    },
+    "backup delete": {
+      "name": "izbriši",
+      "description": "Izbriši kopiju ovog servera",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kopija za brisanje"
+        }
+      }
+    },
+    "backup template": {
+      "name": "predložak",
+      "description": "Upravljaj Discord predloškom ovog servera"
     }
   },
   "choices": {

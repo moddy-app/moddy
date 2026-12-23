@@ -894,6 +894,52 @@
           "description": "Kanál (výchozí: tento)"
         }
       }
+    },
+    "backup": {
+      "name": "záloha",
+      "description": "Uložit a obnovit strukturu serveru"
+    },
+    "backup create": {
+      "name": "vytvořit",
+      "description": "Uložit strukturu tohoto serveru"
+    },
+    "backup load": {
+      "name": "načíst",
+      "description": "Obnovit zde zálohu nebo šablonu Discordu",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "Kód zálohy nebo odkaz na šablonu Discordu"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Zobrazit obsah zálohy",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "Kód zálohy nebo odkaz na šablonu Discordu"
+        }
+      }
+    },
+    "backup list": {
+      "name": "seznam",
+      "description": "Zálohy tohoto serveru"
+    },
+    "backup delete": {
+      "name": "smazat",
+      "description": "Smazat zálohu tohoto serveru",
+      "parameters": {
+        "code": {
+          "name": "kód",
+          "description": "Záloha ke smazání"
+        }
+      }
+    },
+    "backup template": {
+      "name": "šablona",
+      "description": "Spravovat šablonu Discordu tohoto serveru"
     }
   },
   "choices": {

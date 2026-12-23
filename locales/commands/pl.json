@@ -894,6 +894,52 @@
           "description": "Kanał (domyślnie: ten)"
         }
       }
+    },
+    "backup": {
+      "name": "kopia",
+      "description": "Zapisz i przywróć strukturę serwera"
+    },
+    "backup create": {
+      "name": "utwórz",
+      "description": "Zapisz strukturę tego serwera"
+    },
+    "backup load": {
+      "name": "wczytaj",
+      "description": "Przywróć tu kopię lub szablon Discorda",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kod kopii lub link do szablonu Discorda"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Zobacz, co zawiera kopia",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kod kopii lub link do szablonu Discorda"
+        }
+      }
+    },
+    "backup list": {
+      "name": "lista",
+      "description": "Kopie tego serwera"
+    },
+    "backup delete": {
+      "name": "usuń",
+      "description": "Usuń kopię tego serwera",
+      "parameters": {
+        "code": {
+          "name": "kod",
+          "description": "Kopia do usunięcia"
+        }
+      }
+    },
+    "backup template": {
+      "name": "szablon",
+      "description": "Zarządzaj szablonem Discorda tego serwera"
     }
   },
   "choices": {

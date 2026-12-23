@@ -894,6 +894,52 @@
           "description": "Kanalen (standard: denne)"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Gem og gendan serverens struktur"
+    },
+    "backup create": {
+      "name": "opret",
+      "description": "Gem denne servers struktur"
+    },
+    "backup load": {
+      "name": "indlæs",
+      "description": "Gendan en backup eller en Discord-skabelon her",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Backupkode eller link til en Discord-skabelon"
+        }
+      }
+    },
+    "backup info": {
+      "name": "info",
+      "description": "Se hvad en backup indeholder",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Backupkode eller link til en Discord-skabelon"
+        }
+      }
+    },
+    "backup list": {
+      "name": "liste",
+      "description": "Denne servers backups"
+    },
+    "backup delete": {
+      "name": "slet",
+      "description": "Slet en backup af denne server",
+      "parameters": {
+        "code": {
+          "name": "kode",
+          "description": "Den backup der skal slettes"
+        }
+      }
+    },
+    "backup template": {
+      "name": "skabelon",
+      "description": "Administrer denne servers Discord-skabelon"
     }
   },
   "choices": {

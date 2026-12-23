@@ -894,6 +894,52 @@
           "description": "频道（默认：当前频道）"
         }
       }
+    },
+    "backup": {
+      "name": "备份",
+      "description": "保存和恢复服务器结构"
+    },
+    "backup create": {
+      "name": "创建",
+      "description": "保存此服务器的结构"
+    },
+    "backup load": {
+      "name": "加载",
+      "description": "在此恢复备份或 Discord 模板",
+      "parameters": {
+        "code": {
+          "name": "代码",
+          "description": "备份代码或 Discord 模板链接"
+        }
+      }
+    },
+    "backup info": {
+      "name": "信息",
+      "description": "查看备份的内容",
+      "parameters": {
+        "code": {
+          "name": "代码",
+          "description": "备份代码或 Discord 模板链接"
+        }
+      }
+    },
+    "backup list": {
+      "name": "列表",
+      "description": "此服务器的备份"
+    },
+    "backup delete": {
+      "name": "删除",
+      "description": "删除此服务器的一个备份",
+      "parameters": {
+        "code": {
+          "name": "代码",
+          "description": "要删除的备份"
+        }
+      }
+    },
+    "backup template": {
+      "name": "模板",
+      "description": "管理此服务器的 Discord 模板"
     }
   },
   "choices": {
