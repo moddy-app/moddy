@@ -22,7 +22,7 @@ from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL
 from utils import step_icons
-from utils.emojis import DONE, GROUPS, WARNING
+from utils.emojis import DONE, STACKS, WARNING
 from utils.i18n import i18n, t
 from utils.tool_card import format_number, heading, inline
 
@@ -104,7 +104,7 @@ def build_preview(plan, locale: str, *, role=None) -> ui.LayoutView:
     if role is not None and plan.kind == ADD_ROLE and any(
             getattr(role.permissions, key, False) for key in SENSITIVE):
         warnings.append(f"{WARNING} {_tm('preview.sensitive', locale)}")
-    box = _box(f"### {GROUPS} {_tm('preview.title', locale)}",
+    box = _box(f"### {STACKS} {_tm('preview.title', locale)}",
                "\n".join(f"> **{_tm(f'preview.{key}', locale)}** {value}" for key, value in facts),
                "\n".join(warnings), f"-# {_tm('preview.hint', locale)}")
     token = plan.token or "0" * 12      # nobody concerned: nothing to start
