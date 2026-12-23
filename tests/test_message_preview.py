@@ -14,7 +14,7 @@ from devtools.preview.assets import Assets, parse_font_faces
 from devtools.preview.context import NOW, Names, RenderContext
 from devtools.preview.markdown import Markdown, format_timestamp
 from devtools.preview.page import THEMES, _themed, build_html, render
-from devtools.preview.payload import to_messages
+from devtools.preview.payload import icons_used, to_messages
 from devtools.preview.targets import load
 from moddy.ui import (
     Collapsible, CollapsibleItem, ColorPicker, OverflowMenu, OverflowMenuActionItem, OverflowMenuGroup,
@@ -240,6 +240,22 @@ def test_real_picture(tmp_path):
     assert [p.name for p in paths] == ["all.dark.png", "all.light.png"]
     width, height = _size(paths[0])
     assert width == 1520 and height > 600
+
+
+def test_the_icons_of_a_message_are_listed_once():
+    view = ui.LayoutView()
+    view.add_item(ui.TextDisplay(f"### {SETTINGS} Title {SETTINGS}"))
+    view.add_item(ui.ActionRow(ui.Button(label="x", emoji=discord.PartialEmoji.from_str(EDIT))))
+    names = [discord.PartialEmoji.from_str(e).name for e in (SETTINGS, EDIT)]
+    assert icons_used(view) == names
+    assert icons_used("no icon, <@123456789012345678>") == []
+
+
+def test_the_cli_asks_to_check_the_icons(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("devtools.preview.__main__.render", lambda *a, **k: [tmp_path / "x.png"])
+    main(["utils.emojis:SETTINGS"])
+    shown = capsys.readouterr()
+    assert "rule 3" in shown.err and "icons:" not in shown.out
 
 
 def test_cli_rejects_a_bad_name():

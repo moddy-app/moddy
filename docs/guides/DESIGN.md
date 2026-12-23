@@ -96,7 +96,9 @@ class MyView(BaseView):
 
 ### **Titles in Components V2**
 
-Titles **MUST** always use `###` (heading 3) format with an emoji prefix:
+Titles **MUST** always use `###` (heading 3) format with an emoji prefix. **Only exception:** no
+existing icon clearly fits. Then write the title without one, never with an approximate one, and
+propose a Material icon by name to the user (`CLAUDE.md`, rule 3).
 
 **Format:**
 ```
@@ -116,7 +118,8 @@ Titles **MUST** always use `###` (heading 3) format with an emoji prefix:
 # Title (wrong heading level)
 **Title** (bold, not heading)
 Title <:emoji:id> (emoji after title)
-### Title (missing emoji)
+### Title (missing emoji although one clearly fits)
+### <:groups:1519789805456724049> Mass action preview (approximate emoji: "a group", not "one action on many")
 ```
 
 ---

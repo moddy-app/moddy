@@ -894,6 +894,100 @@
           "description": "Kanalen (standard: denna)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Tillämpar en åtgärd på många personer"
+    },
+    "mass add-role": {
+      "name": "lägg-till-roll",
+      "description": "Ger en roll till en lista med medlemmar eller hela servern",
+      "parameters": {
+        "role": {
+          "name": "roll",
+          "description": "Rollen att ge eller ta bort"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Vilka som berörs"
+        },
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "filter_role": {
+          "name": "filterroll",
+          "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "ta-bort-roll",
+      "description": "Tar bort en roll från en lista med medlemmar eller hela servern",
+      "parameters": {
+        "role": {
+          "name": "roll",
+          "description": "Rollen att ge eller ta bort"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Vilka som berörs"
+        },
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "filter_role": {
+          "name": "filterroll",
+          "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "avbanna-alla",
+      "description": "Häver alla banningar på servern",
+      "parameters": {
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banna",
+      "description": "Bannar en lista med personer, på servern eller inte",
+      "parameters": {
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "sparka",
+      "description": "Sparkar ut en lista med medlemmar",
+      "parameters": {
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1023,24 @@
     },
     "clean_attachments": {
       "name": "Bilagor"
+    },
+    "mass_list": {
+      "name": "En lista med medlemmar"
+    },
+    "mass_everyone": {
+      "name": "Hela servern"
+    },
+    "mass_humans": {
+      "name": "Endast människor"
+    },
+    "mass_bots": {
+      "name": "Endast botar"
+    },
+    "mass_with_role": {
+      "name": "Medlemmar med en roll"
+    },
+    "mass_without_role": {
+      "name": "Medlemmar utan en roll"
     }
   }
 }

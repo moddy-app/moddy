@@ -86,6 +86,7 @@ moddy/
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
 │   ├── case_sync.py           #   Auto-records guild sanctions as cases (audit log)
+│   ├── mass_actions.py        #   /mass add-role|remove-role|unban-all|ban|kick + the loop that continues them after a restart (docs/features/MASS_ACTIONS.md)
 │   ├── channel_moderation.py  #   /clear, /lock (verrouiller), /unlock (déverrouiller), /slowmode + the auto-unlock sweeper (docs/features/CHANNEL_MODERATION.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
@@ -235,6 +236,8 @@ moddy/
 ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
 │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
 
+├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
+│
 ├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
 │   ├── registry.py            #   The 7 supported directories + their markers
 │   ├── detect.py              #   Success/failure funnel, next-bump time, intervals
@@ -332,6 +335,7 @@ moddy/
 │       ├── social.py          #   Social notifications subscriptions
 │       ├── bump.py            #   Pending bump reminders (bump_reminders)
 │       ├── bump_prospects.py  #   Servers bumping without a reminder (bump_prospects)
+│       ├── mass_actions.py      #   Mass action running on a server: exact targets, progress, lease (mass_actions)
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
@@ -391,6 +395,8 @@ moddy/
 │   ├── temp_voice_views.py    #   Temp voice panel, pickers, access list, delete confirm, waiting-room request card (persistent), log card
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
+│   ├── mass_action_views.py   #   Mass actions: preview, live checklist, result, list form (persistent)
+│   ├── step_icons.py          #   Checklist icons of a long task (docs/guides/STEP_CHECKLIST.md)
 │   ├── clean_views.py         #   /clear answer card (deleted count, old messages, pins, refusals)
 │   ├── lock_views.py          #   /lock + /unlock cards: in-channel notices (server language) and moderator answers
 │   ├── slowmode_views.py      #   /slowmode answer card (value, previous, adaptive paused / resumed)
@@ -454,6 +460,8 @@ moddy/
 │   ├── economy_service.py     #   Delivering purchases, orders, refunds, temporary roles
 │   ├── economy_actions.py     #   Actions economy.show/leaderboard/shop/buy/daily/purchases/handle_order/edit_balance
 │   ├── levels_actions.py      #   Actions levels.show/leaderboard/edit_xp
+│   ├── mass_action_service.py #   Mass actions (bot.mass_actions): plan (reads only), runner (pace, retries, stop, resume, one log)
+│   ├── mass_actions.py        #   Actions mass.preview / add_role / remove_role / unban_all / ban / kick / stop
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket)
 │   ├── module_config_actions.py # <module>.get_config/configure/set_state for the modules with a
 │   │                          #   CONFIG_SCHEMA (CONFIGURABLE list, snapshot) + module_config.restore (undo)
@@ -526,6 +534,7 @@ moddy/
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     ├── test_config_groups.py  #   /config groups (Utilities): menu, group screen, Back, breadcrumb, i18n
+    ├── test_python_version.py #   No f-string that only Python 3.12+ can read (production runs 3.11: run the tests on 3.11)
     ├── test_guild_language.py #   Server language: auto rule, cache, invalidation
     ├── test_altguard.py       #   AltGuard verdicts, gate roles, auto_role hold-back, consent notice, reason labels
     ├── test_altguard_invites.py # AltGuard inviter attribution + token payload (inviter_id, consent version)
@@ -549,6 +558,7 @@ moddy/
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
+    ├── test_mass_actions.py   #   Mass actions: lists, plans, rights, retries, stop, restart, lease, logs, messages, i18n
     ├── test_channel_clean.py  #   /clear: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
     ├── test_channel_slowmode.py # /slowmode: duration + 6 h limit, adaptive hand-over (pause, resume, stale hold, restart), card, gates, i18n
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
@@ -619,26 +629,36 @@ moddy/
 - **NEVER** use default Unicode emojis (except country flags)
 - Use custom emojis from `/utils/emojis.py`
 - Full list → [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md)
-- **No "close enough" icons.** If no existing icon clearly fits what you are
-  showing, do **not** pick a vaguely related one or reuse an icon that already
-  means something else. Do **not** stop working: carry on with the task, use
-  no icon there for now, and tell the user which icon is missing (describe what
-  it should depict, and remind them it needs a white version plus a `_dark`
-  twin) so they can upload it. When they give you the IDs, add them to
-  `utils/emojis.py` and `docs/guides/EMOJIS.md` and wire them in.
+- **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
+  does it mean exactly this?* If not, or if it already means something else in
+  Moddy, you **MUST**:
+  1. **not use it** — no vaguely related icon "for now", not even in a title;
+     carry on with the task and leave that place without an icon;
+  2. **propose a better one to the user, by name**: one recommended Material
+     Symbols icon (*Rounded*, filled) with its link
+     (`https://fonts.google.com/icons?icon.query=<name>`) and why it fits, plus
+     one or two alternatives. Describing the need without naming an icon is not
+     enough. Check that the name exists;
+  3. **ask for both uploads**: `<name>` in white and `<name>_dark` in black, and
+     their IDs. Then add them to `utils/emojis.py` (constant, `EMOJIS`,
+     `DARK_VARIANTS`) and `docs/guides/EMOJIS.md`, wire them in, draw again.
+
+  This also applies to an icon that is **already there** and does not fit, when
+  you touch that message. **Your final answer must contain the proposal**; never
+  wait for the user to notice. The preview tool lists the icons of what it
+  draws: go through that list every time (rule 15).
 - **Never use the server-log icons (`LOG_EMOJIS` / `log_emoji()`) outside the log
   messages and the logs `/config` panel**: they are grey and smaller, and clash
   with the white set (module icon, panel, menu, button, title…). Copying the id
   of one into a constant is the same mistake. Do not ask for one of them
-  redrawn in white either: take the **Material Symbols** icon (*Outlined*, filled,
-  weight 400) that means the same thing, ask for its upload in **white**
-  (`#FFFFFF`, 128 × 128 px, glyph 98–112 px on its longest side, centred) plus
-  its `_dark` twin (`#28282D`, not pure black), and leave the icon empty until
-  then. A glyph that fills the frame, or a bolder weight, looks oversized next
-  to the others. A
-  recoloured log icon is the last resort, when Material has nothing that fits.
-  Only existing exception: the
-  sanction icons of the Automod panel.
+  redrawn in white either: propose the Material Symbols icon that means the same
+  thing, as above. A recoloured log icon is the last resort, when Material has
+  nothing that fits. Only existing exception: the sanction icons of the Automod
+  panel.
+- **Size of a new icon**: 128 × 128 px, glyph 98–112 px on its longest side and
+  centred, weight 400, `#FFFFFF` and `#28282D` for the `_dark` twin (not pure
+  black). A glyph that fills the frame, or a bolder weight, looks oversized next
+  to the others.
 - **Light-theme twins**: most icons are white, invisible on Discord's light theme.
   A user who picks *Light* in `/preferences` gets every icon that has a
   `<name>_dark` twin swapped automatically at send time (`utils/icon_theme.py`
@@ -671,6 +691,8 @@ moddy/
 
 ### 5. Title Format
 - Titles in Components V2 must use: `### <:emoji:id> Title Text`
+- No icon clearly fits: `### Title Text`, and propose one (rule 3). A title without an
+  icon is correct; a title with the wrong icon is not.
 - Example: `### <:settings:1519800032499339354> Configuration`
 
 ### 6. Dynamic Values in Backticks
@@ -875,6 +897,8 @@ can use it without rewriting it:
   [docs/guides/DESIGN.md](docs/guides/DESIGN.md), fix what is wrong, draw again.
   Draw every state that changed (empty, filled, error, paused, long texts), in
   French and in English (`-l fr`): the French text is often the longest.
+- **Check every icon the tool lists** against rule 3. One does not clearly fit, or
+  a place has none: name the Material icon you propose in your final answer.
 - **Give the pictures to the person who asked**, in your final answer and on
   the pull request / ticket when there is one. Say which states you did not draw.
 - If the tool cannot draw something, say so and fix the tool: never replace
@@ -911,6 +935,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/DISCORD_PERMISSIONS.md](docs/guides/DISCORD_PERMISSIONS.md) | **Discord permission rules, quoted from the official docs** — computation, implicit denies, threads, timeouts, 2FA, per-endpoint "where is it checked", channel obfuscation (2026-11-16). Read before writing ANY permission check |
 | [docs/guides/PREMIUM.md](docs/guides/PREMIUM.md) | **Premium gating** — how to check whether a server (or a user) is premium |
 | [docs/guides/SERVER_LANGUAGE.md](docs/guides/SERVER_LANGUAGE.md) | **Server language** — the single setting every module reads; what follows the server vs. the user |
+| [docs/guides/STEP_CHECKLIST.md](docs/guides/STEP_CHECKLIST.md) | **Loading checklist** — the live list of steps of any task lasting several seconds, its icons, Stop button |
 | [docs/guides/STAFF_COMMANDS_FRAMEWORK.md](docs/guides/STAFF_COMMANDS_FRAMEWORK.md) | Staff command engine internals (message + slash from one definition) |
 | [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md) | Staff/dev commands, permissions, roles |
 
@@ -938,6 +963,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clear`: amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs; `/lock` / `/unlock` (verrouiller / déverrouiller): exact permission restore, staff keep writing, auto-unlock that survives a restart; `/slowmode`: 0–6 h, pauses Adaptive Slowmode on the channel |
+| [docs/features/MASS_ACTIONS.md](docs/features/MASS_ACTIONS.md) | **Mass actions** — `/mass add-role`, `remove-role`, `unban-all`, `ban`, `kick`: who may run each (roles: Manage Roles; the rest: server owner), preview, rate limits, restart, Stop, cases, logs |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
@@ -1067,7 +1093,7 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 2. Create cog in `cogs/`
 3. Use `BaseView` for any UI
 4. Use i18n for all text
-5. Use custom emojis only
+5. Use custom emojis only; no icon clearly fits → none, and propose one by name (rule 3)
 6. Add the command name/description to `/locales/commands/*.json`
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
 7. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)

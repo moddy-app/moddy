@@ -10,7 +10,7 @@ from typing import List
 
 import discord
 
-from serverlogs.renderer import escape, fmt_number, fmt_roles, fmt_time
+from serverlogs.renderer import escape, fmt_number, fmt_roles, fmt_time, fmt_user
 
 
 # --------------------------------------------------------------------------- #
@@ -94,6 +94,8 @@ async def on_member_ban(service, guild: discord.Guild,
 
 async def on_member_unban(service, guild: discord.Guild,
                           user: discord.abc.User) -> None:
+    if service.is_bulk_muted(guild.id, "unban_all"):
+        return  # /mass unban-all writes one entry for everyone
     who, reason = await service.executor(guild, discord.AuditLogAction.unban, user.id)
     entry = await service.open(guild, "ban_remove", subject=user, actor=who)
     if entry is None:
@@ -163,6 +165,11 @@ async def _log_role_change(service, guild, before: discord.Member,
                            after: discord.Member) -> None:
     added = [role for role in after.roles if role not in before.roles]
     removed = [role for role in before.roles if role not in after.roles]
+    # A mass action writes one entry for everyone (log_mass_action).
+    added = [r for r in added if not service.is_bulk_muted(guild.id, "add_role", r.id)]
+    removed = [r for r in removed if not service.is_bulk_muted(guild.id, "remove_role", r.id)]
+    if not added and not removed:
+        return
 
     who, reason = await service.executor(
         guild, discord.AuditLogAction.member_role_update, after.id, wait=1.5)
@@ -192,6 +199,27 @@ async def _log_role_change(service, guild, before: discord.Member,
             entry.line("roles_removed", fmt_roles(removed))
             entry.actor(who, reason)
             await service.submit(guild, entry)
+
+
+async def log_mass_action(service, guild: discord.Guild, kind: str, *, role, actor,
+                          count: int, reason) -> None:
+    """One entry for a whole mass action, in the events its members would have
+    filled one by one (docs/features/MASS_ACTIONS.md)."""
+    events, label = {
+        "add_role": (("user_roles_update", "user_roles_add"), "roles_added"),
+        "remove_role": (("user_roles_update", "user_roles_remove"), "roles_removed"),
+        "unban_all": (("ban_remove",), None),
+    }[kind]
+    for event in events:
+        entry = await service.open(guild, event, actor=actor)
+        if entry is None:
+            continue
+        if label and role is not None:
+            entry.line(label, fmt_roles([role]))
+        entry.line("members", fmt_number(count))
+        entry.line("moderator", fmt_user(actor))
+        entry.actor(actor, reason)
+        await service.submit(guild, entry)
 
 
 async def _log_timeout(service, guild, before: discord.Member,

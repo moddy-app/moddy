@@ -45,6 +45,7 @@ from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
@@ -187,6 +188,7 @@ class ModdyDatabase(
     SupportRequestRepository,
     BumpReminderRepository,
     ChannelLockRepository,
+    MassActionRepository,
     SlowmodeHoldRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
@@ -1081,6 +1083,37 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
                 "ON channel_slowmode_holds (guild_id)")
+
+            # mass_actions — the mass action running on a server (roles, unban,
+            # ban, kick): exact targets, progress, and the lease that lets a
+            # restart continue it. Deleted when it ends. See
+            # docs/features/MASS_ACTIONS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS mass_actions (
+                    id             BIGSERIAL   PRIMARY KEY,
+                    guild_id       BIGINT      NOT NULL UNIQUE,
+                    kind           TEXT        NOT NULL,
+                    role_id        BIGINT,
+                    actor_id       BIGINT      NOT NULL,
+                    target         TEXT,
+                    filter_role_id BIGINT,
+                    reason         TEXT,
+                    channel_id     BIGINT,
+                    message_id     BIGINT,
+                    status         TEXT        NOT NULL DEFAULT 'starting',
+                    targets        BIGINT[]    NOT NULL,
+                    total          INTEGER     NOT NULL,
+                    position       INTEGER     NOT NULL DEFAULT 0,
+                    done           INTEGER     NOT NULL DEFAULT 0,
+                    skipped        INTEGER     NOT NULL DEFAULT 0,
+                    failed         INTEGER     NOT NULL DEFAULT 0,
+                    failed_ids     BIGINT[]    NOT NULL DEFAULT '{}',
+                    cancelled_by   BIGINT,
+                    runner         TEXT        NOT NULL,
+                    heartbeat_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
 
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the
