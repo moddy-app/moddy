@@ -30,3 +30,9 @@
   `STEP_CHECKLIST.md`, with `soft_*` icons: whichever merges second has a small conflict;
   keep the `step_*` names.
 - `tests/test_translate_button.py::TestDefaultEnabled` already failed on `main`.
+
+## Fixed after the first deployment
+`/mass` did not appear on the dev bot: one f-string in `utils/mass_action_views.py` reused its own
+quotes, which only Python 3.12+ accepts. The tests had run on 3.13. The cog did not load, and the
+persistent view registry fell back to the classes already imported. Everything was run again on
+3.11, and `tests/test_python_version.py` now refuses such f-strings on any newer Python.

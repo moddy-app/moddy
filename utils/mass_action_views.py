@@ -88,7 +88,8 @@ def build_preview(plan, locale: str, *, role=None) -> ui.LayoutView:
     if counts.unreadable:
         shown = ", ".join(inline(text[:30]) for text in counts.unreadable[:5])
         left = len(counts.unreadable) - 5
-        missing += f" ({shown}{f' {_tm("more", locale, count=left)}' if left > 0 else ''})"
+        more = " " + _tm("more", locale, count=left) if left > 0 else ""
+        missing += f" ({shown}{more})"
     facts = (
         ("action", _tm(f"preview.actions.{plan.kind}", locale, role=f"<@&{plan.role_id}>")),
         ("target", _tm(f"targets.{plan.target or 'mass_banned'}", locale,
