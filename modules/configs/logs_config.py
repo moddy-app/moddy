@@ -39,7 +39,7 @@ from modules.logs import (
 from serverlogs import registry
 from serverlogs.forum import is_forum
 from utils.emojis import (
-    BACK, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, log_emoji,
+    BACK, DONE, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, UNDONE, log_emoji,
 )
 from utils.i18n import i18n, t
 
@@ -60,11 +60,14 @@ _ICON_OPTIONS = SETTINGS
 _ICON_PREV = log_emoji("left")
 _ICON_NEXT = log_emoji("right")
 #: The three real on/off settings (ignore bots, attach transcripts, merge
-#: duplicates) and "Enable all" / "Disable all" use the bot's single toggle
-#: icon pair, the same one as every other /config panel and the only one allowed
-#: in the bot (see utils/emojis.py).
+#: duplicates) use the bot's single toggle icon pair, the same one as every
+#: other /config panel and the only one allowed in the bot (see utils/emojis.py).
 _ICON_ON = TOGGLE_ON
 _ICON_OFF = TOGGLE_OFF
+#: "Enable all" / "Disable all" tick or untick every event: actions, not
+#: switches, so a check and a cross.
+_ICON_ALL = DONE
+_ICON_NONE = UNDONE
 
 #: Events shown per page in the category checklist (Discord's select limit).
 EVENTS_PER_PAGE = 25
@@ -564,8 +567,8 @@ class LogsCategoryButton(ui.DynamicItem[ui.Button],
 
     _STYLES = {
         "back": (discord.ButtonStyle.secondary, _ICON_BACK),
-        "all": (discord.ButtonStyle.secondary, _ICON_ON),
-        "none": (discord.ButtonStyle.secondary, _ICON_OFF),
+        "all": (discord.ButtonStyle.secondary, _ICON_ALL),
+        "none": (discord.ButtonStyle.secondary, _ICON_NONE),
         "prev": (discord.ButtonStyle.secondary, _ICON_PREV),
         "next": (discord.ButtonStyle.secondary, _ICON_NEXT),
     }

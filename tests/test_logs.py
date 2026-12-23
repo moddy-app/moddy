@@ -492,12 +492,14 @@ def test_the_config_panel_draws_only_from_the_logs_icon_set():
     /config panel."""
     from modules.configs import logs_config
     from utils.emojis import (
-        BACK, DELETE, LOG_EMOJIS, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        BACK, DELETE, DONE, LOG_EMOJIS, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        UNDONE,
     )
 
     generic_ui = {"_ICON_BACK": BACK, "_ICON_OPTIONS": SETTINGS,
                   "_ICON_CLEAR": DELETE, "_ICON_ON": TOGGLE_ON,
-                  "_ICON_OFF": TOGGLE_OFF}
+                  "_ICON_OFF": TOGGLE_OFF, "_ICON_ALL": DONE,
+                  "_ICON_NONE": UNDONE}
     allowed_logs = set(LOG_EMOJIS.values()) | {NOTE}
     icons = {name: value for name, value in vars(logs_config).items()
              if name.startswith("_ICON_")}
@@ -549,7 +551,7 @@ def test_the_event_checklist_shows_one_icon_per_event():
 ])
 def test_the_bulk_buttons_only_offer_what_changes_something(off, all_disabled, none_disabled):
     from modules.configs.logs_config import LogsCategoryView
-    from utils.emojis import TOGGLE_OFF, TOGGLE_ON
+    from utils.emojis import DONE, UNDONE
 
     module = config_from_raw(None, 1, {"categories": {
         "messages": {"channel_ids": [1], "disabled_events": off}}})
@@ -558,5 +560,5 @@ def test_the_bulk_buttons_only_offer_what_changes_something(off, all_disabled, n
     assert buttons["all"]["disabled"] is all_disabled
     assert buttons["none"]["disabled"] is none_disabled
     assert buttons["all"]["style"] == buttons["none"]["style"]
-    assert buttons["all"]["emoji"]["name"] in TOGGLE_ON
-    assert buttons["none"]["emoji"]["name"] in TOGGLE_OFF
+    assert buttons["all"]["emoji"]["name"] == DONE.split(":")[1]
+    assert buttons["none"]["emoji"]["name"] == UNDONE.split(":")[1]

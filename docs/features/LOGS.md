@@ -149,7 +149,8 @@ log icon:
 Pagination inside the category checklist (previous/next page) is a different
 thing — a chevron *within* the logs UI, not a step back to another screen — and
 stays in the logs set (`left` / `right`). "Enable all" / "Disable all" on the
-same checklist use the toggle pair too. Both are grey buttons, and the one that
+same checklist tick or untick every event: they are actions, not switches, so
+they use the bot's check and cross (`DONE` / `UNDONE`). Both are grey buttons, and the one that
 would change nothing is disabled: "Enable all" when every event of the category
 is on, "Disable all" when none is.
 
