@@ -1,0 +1,844 @@
+"""
+/config screens of the Discord AutoMod module.
+
+Home (the protections and where they stand, alert channel), one screen per
+protection, exemptions, and the escalation steps. Every change saves at once
+and is written into Discord's AutoMod before the screen is redrawn.
+
+Persistent: yes. Auth: Manage Server in the guild, re-checked on every click.
+Each protection has its own static custom_ids, so no DynamicItem is needed.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Callable, Dict, List, Mapping, Optional
+
+import discord
+from discord import ui
+
+from automod.actions import format_duration, parse_duration
+from cogs.error_handler import BaseModal, BaseView
+from modules.configs._common import (
+    ack,
+    check_guild_perms,
+    config_state,
+    crumb,
+    module_manage_button,
+    open_parent_config,
+    show,
+    state_accent,
+)
+from modules.module_manager import STATE_PAUSED
+from nativeautomod import rules as core
+from services import discord_automod_service as service
+from utils.emojis import ADD, BACK, EDIT, INFO, SETTINGS, SHIELD, TOGGLE_OFF, TOGGLE_ON, WARNING
+from utils.i18n import i18n, t
+
+logger = logging.getLogger("moddy.modules.discord_automod_config")
+
+MODULE_ID = "discord_automod"
+_P = "modules.discord_automod.config"
+_CID = "moddy:discord_automod"
+_MODAL_LIMIT = 4000
+
+_PROBLEMS = (service.LIMIT, service.MISSING, service.FORBIDDEN, service.REJECTED, service.EMPTY)
+
+
+def _tc(locale: str, key: str, **kwargs) -> str:
+    return t(f"{_P}.{key}", locale=locale, **kwargs)
+
+
+def _rule_label(locale: str, pid: str) -> str:
+    return t(f"modules.discord_automod.rules.{pid}.name", locale=locale)
+
+
+def _status_icon(status: str) -> str:
+    if status == service.ACTIVE:
+        return TOGGLE_ON
+    return WARNING if status in _PROBLEMS else TOGGLE_OFF
+
+
+def _button(label: str, cid: str, callback, *, emoji: Optional[str] = None,
+            style=discord.ButtonStyle.secondary, disabled: bool = False) -> ui.Button:
+    button = ui.Button(
+        label=label[:80], custom_id=cid, style=style, disabled=disabled,
+        emoji=discord.PartialEmoji.from_str(emoji) if emoji else None)
+    button.callback = callback
+    return button
+
+
+def _default_channels(bot, ids) -> list:
+    if bot is None:
+        return []
+    return [c for c in (bot.get_channel(int(i)) for i in ids) if c is not None]
+
+
+# --------------------------------------------------------------------------- #
+# Loading and saving
+# --------------------------------------------------------------------------- #
+
+async def _load(bot, guild_id: int):
+    saved = await bot.module_manager.get_module_config(guild_id, MODULE_ID)
+    return core.normalize_config(saved), config_state(saved)
+
+
+async def _save(interaction: discord.Interaction,
+                mutate: Callable[[Dict[str, Any]], None]) -> bool:
+    """Change the stored config, then write it into Discord's AutoMod."""
+    bot = interaction.client
+    guild_id = interaction.guild_id
+    locale = i18n.get_user_locale(interaction)
+    config, _ = await _load(bot, guild_id)
+    mutate(config)
+    config = core.normalize_config(config)
+    ok, error = await bot.module_manager.save_module_config(
+        guild_id, MODULE_ID, config, actor_id=interaction.user.id, locale=locale)
+    if not ok:
+        await interaction.followup.send(
+            t("modules.config.save.error", locale=locale, error=error), ephemeral=True)
+        return False
+    instance = await bot.module_manager.get_module_instance(guild_id, MODULE_ID)
+    if instance is not None:
+        await instance.apply_rules()
+    return True
+
+
+class _Screen(BaseView):
+    """Shared by every screen of the module."""
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return await check_guild_perms(interaction)
+
+    async def _start(self, interaction: discord.Interaction) -> bool:
+        if not await check_guild_perms(interaction):
+            return False
+        await ack(interaction)
+        return True
+
+
+# --------------------------------------------------------------------------- #
+# Home
+# --------------------------------------------------------------------------- #
+
+class DiscordAutomodConfigView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, guild_id: Optional[int] = None,
+                 user_id: Optional[int] = None, locale: str = "en-US",
+                 config: Optional[Mapping[str, Any]] = None,
+                 statuses: Optional[Mapping[str, str]] = None,
+                 state: Optional[str] = None):
+        super().__init__()  # timeout=None
+        self.bot = bot
+        self.guild_id = guild_id
+        self.user_id = user_id
+        self.locale = locale
+        self.current_config = core.normalize_config(config)
+        self.statuses = dict(statuses or {})
+        self.state = state
+        self._build_view()
+
+    @classmethod
+    async def create(cls, bot, guild_id: int, user_id: Optional[int], locale: str):
+        config, state = await _load(bot, guild_id)
+        guild = bot.get_guild(guild_id)
+        statuses = {}
+        if guild is not None:
+            statuses = await service.get_service(bot).status(
+                guild, config, paused=state == STATE_PAUSED)
+        return cls(bot, guild_id, user_id, locale, config, statuses, state)
+
+    def _build_view(self):
+        self.clear_items()
+        loc = self.locale
+        container = ui.Container(accent_colour=state_accent(self.state))
+        container.add_item(crumb(loc, MODULE_ID))
+        container.add_item(ui.TextDisplay(f"### {SHIELD} {_tc(loc, 'title')}"))
+        container.add_item(ui.TextDisplay(_tc(loc, "description")))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        lines, problems = [], []
+        for pid in core.PROTECTIONS:
+            status = self.statuses.get(pid, service.OFF)
+            lines.append(f"{_status_icon(status)} **{_rule_label(loc, pid)}** · "
+                         f"{_tc(loc, f'status.{status}')}")
+            if status in (service.LIMIT, service.FORBIDDEN, service.REJECTED) \
+                    and status not in problems:
+                problems.append(status)
+        container.add_item(ui.TextDisplay("\n".join(lines)))
+        for status in problems:
+            container.add_item(ui.TextDisplay(f"-# {INFO} {_tc(loc, f'status_help.{status}')}"))
+
+        select = ui.Select(
+            placeholder=_tc(loc, "choose")[:150],
+            custom_id=f"{_CID}:home:protection",
+            options=[
+                discord.SelectOption(
+                    label=_rule_label(loc, pid)[:100], value=pid,
+                    description=t(f"modules.discord_automod.rules.{pid}.description",
+                                  locale=loc)[:100])
+                for pid in core.PROTECTIONS
+            ],
+        )
+        select.callback = self.on_protection
+        container.add_item(ui.ActionRow(select))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        container.add_item(ui.TextDisplay(
+            f"**{_tc(loc, 'alerts.title')}**\n-# {_tc(loc, 'alerts.description')}"))
+        channels = ui.ChannelSelect(
+            placeholder=_tc(loc, "alerts.placeholder")[:150],
+            channel_types=[discord.ChannelType.text], min_values=0, max_values=1,
+            custom_id=f"{_CID}:home:alerts")
+        channel_id = self.current_config["alert_channel_id"]
+        defaults = _default_channels(self.bot, [channel_id] if channel_id else [])
+        if defaults:
+            channels.default_values = defaults
+        channels.callback = self.on_alerts
+        container.add_item(ui.ActionRow(channels))
+
+        container.add_item(ui.ActionRow(
+            _button(_tc(loc, "buttons.exemptions"), f"{_CID}:home:exemptions",
+                    self.on_exemptions, emoji=SETTINGS),
+            _button(_tc(loc, "buttons.escalation"), f"{_CID}:home:escalation",
+                    self.on_escalation, emoji=SETTINGS),
+        ))
+        self.add_item(container)
+
+        footer = ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{_CID}:home:back",
+            self.on_back, emoji=BACK))
+        # The shell registers the menu too, so its ids survive a restart.
+        if self.state is not None or self.bot is None:
+            footer.add_item(module_manage_button(MODULE_ID, loc, state=self.state))
+        self.add_item(footer)
+
+    async def on_protection(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        pid = (interaction.data.get("values") or [core.WORDS])[0]
+        await show(interaction, await ProtectionView.create(interaction, pid))
+
+    async def on_alerts(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        values = interaction.data.get("values") or []
+
+        def mutate(config):
+            config["alert_channel_id"] = int(values[0]) if values else None
+
+        await _save(interaction, mutate)
+        await _show_home(interaction)
+
+    async def on_exemptions(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await show(interaction, await ExemptionsView.create(interaction))
+
+    async def on_escalation(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await show(interaction, await EscalationView.create(interaction))
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await open_parent_config(interaction, MODULE_ID)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        bot.add_view(cls())
+
+
+async def _show_home(interaction: discord.Interaction):
+    view = await DiscordAutomodConfigView.create(
+        interaction.client, interaction.guild_id, interaction.user.id,
+        i18n.get_user_locale(interaction))
+    await show(interaction, view)
+
+
+# --------------------------------------------------------------------------- #
+# One protection
+# --------------------------------------------------------------------------- #
+
+class ProtectionView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, guild_id: Optional[int] = None, locale: str = "en-US",
+                 pid: str = core.WORDS, config: Optional[Mapping[str, Any]] = None,
+                 status: str = service.OFF):
+        super().__init__()
+        self.bot = bot
+        self.guild_id = guild_id
+        self.locale = locale
+        self.pid = pid
+        self.current_config = core.normalize_config(config)
+        self.status = status
+        self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction, pid: str):
+        bot = interaction.client
+        pid = pid if pid in core.PROTECTIONS else core.WORDS
+        config, state = await _load(bot, interaction.guild_id)
+        statuses = await service.get_service(bot).status(
+            interaction.guild, config, paused=state == STATE_PAUSED)
+        return cls(bot, interaction.guild_id, i18n.get_user_locale(interaction), pid,
+                   config, statuses.get(pid, service.OFF))
+
+    def _words(self, words: List[str]) -> str:
+        if not words:
+            return _tc(self.locale, "values.none")
+        shown = ", ".join(f"||`{w.replace('`', '')}`||" for w in words[:8])
+        more = f" +{len(words) - 8}" if len(words) > 8 else ""
+        return f"`{len(words)}` · {shown}{more}"
+
+    def _plain_list(self, entries: List[str]) -> str:
+        if not entries:
+            return _tc(self.locale, "values.none")
+        shown = ", ".join(f"`{e.replace('`', '')}`" for e in entries[:8])
+        more = f" +{len(entries) - 8}" if len(entries) > 8 else ""
+        return f"{shown}{more}"
+
+    def _values(self) -> List[str]:
+        """Settings edited in a modal: the only place they can be read."""
+        loc, pid = self.locale, self.pid
+        protection = self.current_config["protections"][pid]
+        lines = []
+
+        def line(key: str, value: str):
+            lines.append(f"**{_tc(loc, f'values.{key}')}** {value}")
+
+        if pid in (core.WORDS, core.PROFILES):
+            line("words", self._words(protection["words"]))
+        if pid in (core.WORDS, core.PRESETS, core.PROFILES):
+            line("allowed", self._words(protection["allowed"]))
+        elif pid == core.INVITES:
+            line("allowed_invites", self._plain_list(protection["allowed"]))
+        elif pid == core.LINKS:
+            line("allowed_domains", self._plain_list(protection["allowed"]))
+        if pid == core.WORDS:
+            chosen = [_tc(loc, f"options.{name}.label")
+                      for name in ("partial", "anti_bypass") if protection[name]]
+            line("options", ", ".join(chosen) or _tc(loc, "values.none"))
+        if pid == core.MENTIONS:
+            line("limit", f"`{protection['limit']}`")
+            line("raid", _tc(loc, "values.on" if protection["raid_protection"] else "values.off"))
+        if pid == core.SCAMS:
+            line("domains", f"`{len(core.SCAM_DOMAINS)}`")
+        if pid in core.MESSAGE_PROTECTIONS:
+            text = protection["message"]
+            line("message", f"`{text.replace('`', '')}`" if text
+                 else _tc(loc, "values.default_message"))
+        return lines
+
+    def _build_view(self):
+        self.clear_items()
+        loc, pid = self.locale, self.pid
+        protection = self.current_config["protections"][pid]
+        cid = f"{_CID}:{pid}"
+
+        container = ui.Container(accent_colour=state_accent(None))
+        container.add_item(crumb(loc, MODULE_ID, _rule_label(loc, pid)))
+        container.add_item(ui.TextDisplay(f"### {SHIELD} {_rule_label(loc, pid)}"))
+        container.add_item(ui.TextDisplay(
+            t(f"modules.discord_automod.rules.{pid}.description", locale=loc)))
+        container.add_item(ui.TextDisplay(
+            f"{_status_icon(self.status)} {_tc(loc, f'status.{self.status}')}"))
+        if self.status in (service.LIMIT, service.FORBIDDEN, service.REJECTED, service.EMPTY):
+            container.add_item(ui.TextDisplay(
+                f"-# {INFO} {_tc(loc, f'status_help.{self.status}')}"))
+        values = self._values()
+        if values:
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+            container.add_item(ui.TextDisplay("\n".join(values)))
+
+        if pid == core.PRESETS:
+            categories = ui.Select(
+                placeholder=_tc(loc, "categories.placeholder")[:150],
+                custom_id=f"{cid}:categories", min_values=0,
+                max_values=len(core.PRESET_CATEGORIES),
+                options=[
+                    discord.SelectOption(
+                        label=_tc(loc, f"categories.{c}")[:100], value=c,
+                        default=c in protection["categories"])
+                    for c in core.PRESET_CATEGORIES
+                ])
+            categories.callback = self.on_categories
+            container.add_item(ui.ActionRow(categories))
+
+        if pid in core.TIMEOUT_PROTECTIONS:
+            container.add_item(ui.TextDisplay(
+                f"**{_tc(loc, 'timeout.title')}**\n-# {_tc(loc, 'timeout.description')}"))
+            current = protection["timeout_seconds"]
+            # A value set from the dashboard stays selectable.
+            choices = sorted(set(core.TIMEOUT_CHOICES) | {current})
+            timeout = ui.Select(
+                placeholder=_tc(loc, "timeout.title")[:150],
+                custom_id=f"{cid}:timeout", min_values=1, max_values=1,
+                options=[
+                    discord.SelectOption(
+                        label=(format_duration(s, loc) if s else _tc(loc, "timeout.none"))[:100],
+                        value=str(s), default=s == current)
+                    for s in choices
+                ])
+            timeout.callback = self.on_timeout
+            container.add_item(ui.ActionRow(timeout))
+
+        enabled = protection["enabled"]
+        row = ui.ActionRow(_button(
+            _tc(loc, "buttons.disable" if enabled else "buttons.enable"), f"{cid}:toggle",
+            self.on_toggle, emoji=TOGGLE_ON if enabled else TOGGLE_OFF,
+            style=discord.ButtonStyle.secondary if enabled else discord.ButtonStyle.success))
+        if pid not in (core.SCAMS, core.SPAM):
+            row.add_item(_button(_tc(loc, "buttons.edit"), f"{cid}:edit", self.on_edit, emoji=EDIT))
+        if pid in core.MESSAGE_PROTECTIONS:
+            row.add_item(_button(
+                _tc(loc, "buttons.message"), f"{cid}:message", self.on_message, emoji=EDIT))
+        container.add_item(row)
+        self.add_item(container)
+
+        self.add_item(ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{cid}:back", self.on_back,
+            emoji=BACK)))
+
+    async def _redraw(self, interaction: discord.Interaction):
+        await show(interaction, await ProtectionView.create(interaction, self.pid))
+
+    async def _change(self, interaction: discord.Interaction, **values):
+        pid = self.pid
+
+        def mutate(config):
+            config["protections"][pid].update(values)
+
+        await _save(interaction, mutate)
+        await self._redraw(interaction)
+
+    async def on_toggle(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        protection = config["protections"][self.pid]
+        enable = not protection["enabled"]
+        # Nothing to block yet: ask for the list first, and switch on with it.
+        if enable and self.pid in (core.WORDS, core.PROFILES) and not protection["words"]:
+            await interaction.response.send_modal(ProtectionModal(
+                self.pid, i18n.get_user_locale(interaction), protection, enable=True))
+            return
+        await ack(interaction)
+        await self._change(interaction, enabled=enable)
+
+    async def on_timeout(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        values = interaction.data.get("values") or ["0"]
+        await self._change(interaction, timeout_seconds=int(values[0]))
+
+    async def on_categories(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await self._change(interaction, categories=list(interaction.data.get("values") or []))
+
+    async def on_edit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        await interaction.response.send_modal(ProtectionModal(
+            self.pid, i18n.get_user_locale(interaction), config["protections"][self.pid]))
+
+    async def on_message(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        await interaction.response.send_modal(BlockMessageModal(
+            self.pid, i18n.get_user_locale(interaction), config["protections"][self.pid]))
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await _show_home(interaction)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        for pid in core.PROTECTIONS:
+            bot.add_view(cls(pid=pid))
+
+
+class ProtectionModal(BaseModal):
+    """What a protection matches. Fields depend on the protection."""
+
+    def __init__(self, pid: str, locale: str, protection: Mapping[str, Any], *,
+                 enable: bool = False):
+        super().__init__(title=_rule_label(locale, pid)[:45])
+        self.pid = pid
+        self.locale = locale
+        self.enable = enable
+        self.current = dict(protection)
+        self.words = self.allowed = self.limit = self.raid = self.options = None
+
+        if pid in (core.WORDS, core.PROFILES):
+            self.words = self._list_field("words", protection["words"], required=enable)
+        if "allowed" in protection:
+            key = {core.INVITES: "allowed_invites",
+                   core.LINKS: "allowed_domains"}.get(pid, "allowed")
+            self.allowed = self._list_field(key, protection["allowed"])
+        if pid == core.MENTIONS:
+            self.limit = ui.TextInput(default=str(protection["limit"]), max_length=2)
+            self.add_item(ui.Label(
+                text=_tc(locale, "modal.limit.label")[:45],
+                description=_tc(locale, "modal.limit.description")[:100], component=self.limit))
+            self.raid = ui.Select(options=[
+                discord.SelectOption(
+                    label=_tc(locale, f"values.{value}"), value=value,
+                    default=(value == "on") == protection["raid_protection"])
+                for value in ("on", "off")])
+            self.add_item(ui.Label(
+                text=_tc(locale, "modal.raid.label")[:45],
+                description=_tc(locale, "modal.raid.description")[:100], component=self.raid))
+        if pid == core.WORDS:
+            self.options = ui.Select(
+                required=False, min_values=0, max_values=2,
+                placeholder=_tc(locale, "options.placeholder")[:150],
+                options=[
+                    discord.SelectOption(
+                        label=_tc(locale, f"options.{name}.label")[:100],
+                        description=_tc(locale, f"options.{name}.description")[:100],
+                        value=name, default=protection[name])
+                    for name in ("partial", "anti_bypass")])
+            self.add_item(ui.Label(text=_tc(locale, "options.label")[:45], component=self.options))
+
+    def _list_field(self, key: str, entries: List[str], *, required: bool = False) -> ui.TextInput:
+        joined = "\n".join(entries)
+        # A list too long for a modal (set from the dashboard) is not
+        # prefilled; leaving the field empty then keeps it.
+        fits = len(joined) <= _MODAL_LIMIT
+        field = ui.TextInput(
+            style=discord.TextStyle.paragraph, required=required, max_length=_MODAL_LIMIT,
+            default=joined if fits else None,
+            placeholder=_tc(self.locale, "modal.keep" if not fits else f"modal.{key}.placeholder")[:100])
+        self.add_item(ui.Label(
+            text=_tc(self.locale, f"modal.{key}.label")[:45],
+            description=_tc(self.locale, f"modal.{key}.description")[:100], component=field))
+        return field
+
+    def _read_list(self, field: ui.TextInput, key: str) -> Any:
+        too_long = len("\n".join(self.current[key])) > _MODAL_LIMIT
+        return self.current[key] if too_long and not field.value.strip() else field.value
+
+    def values(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {}
+        if self.words is not None:
+            out["words"] = self._read_list(self.words, "words")
+        if self.allowed is not None:
+            out["allowed"] = self._read_list(self.allowed, "allowed")
+        if self.limit is not None:
+            out["limit"] = self.limit.value.strip()
+        if self.raid is not None:
+            out["raid_protection"] = (self.raid.values or ["on"])[0] == "on"
+        if self.options is not None:
+            out["partial"] = "partial" in self.options.values
+            out["anti_bypass"] = "anti_bypass" in self.options.values
+        if self.enable:
+            out["enabled"] = True
+        return out
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        values, pid = self.values(), self.pid
+
+        def mutate(config):
+            config["protections"][pid].update(values)
+
+        await _save(interaction, mutate)
+        await show(interaction, await ProtectionView.create(interaction, pid))
+
+
+class BlockMessageModal(BaseModal):
+    def __init__(self, pid: str, locale: str, protection: Mapping[str, Any]):
+        super().__init__(title=_tc(locale, "modal.message.title")[:45])
+        self.pid = pid
+        self.message = ui.TextInput(
+            required=False, max_length=core.MAX_MESSAGE_LENGTH,
+            default=protection.get("message") or None,
+            placeholder=t(f"modules.discord_automod.rules.{pid}.blocked", locale=locale)[:100])
+        self.add_item(ui.Label(
+            text=_tc(locale, "modal.message.label")[:45],
+            description=_tc(locale, "modal.message.description")[:100], component=self.message))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        pid, text = self.pid, self.message.value
+
+        def mutate(config):
+            config["protections"][pid]["message"] = text
+
+        await _save(interaction, mutate)
+        await show(interaction, await ProtectionView.create(interaction, pid))
+
+
+# --------------------------------------------------------------------------- #
+# Exemptions
+# --------------------------------------------------------------------------- #
+
+class ExemptionsView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, guild: Optional[discord.Guild] = None, locale: str = "en-US",
+                 config: Optional[Mapping[str, Any]] = None):
+        super().__init__()
+        self.bot = bot
+        self.guild = guild
+        self.locale = locale
+        self.current_config = core.normalize_config(config)
+        self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction):
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        return cls(interaction.client, interaction.guild,
+                   i18n.get_user_locale(interaction), config)
+
+    def _build_view(self):
+        self.clear_items()
+        loc = self.locale
+        container = ui.Container(accent_colour=state_accent(None))
+        container.add_item(crumb(loc, MODULE_ID, _tc(loc, "buttons.exemptions")))
+        container.add_item(ui.TextDisplay(f"### {SETTINGS} {_tc(loc, 'exemptions.title')}"))
+        container.add_item(ui.TextDisplay(_tc(loc, "exemptions.description")))
+
+        container.add_item(ui.TextDisplay(f"**{_tc(loc, 'exemptions.roles')}**"))
+        roles = ui.RoleSelect(
+            custom_id=f"{_CID}:exempt:roles", min_values=0, max_values=core.MAX_EXEMPT_ROLES,
+            placeholder=_tc(loc, "exemptions.roles_placeholder")[:150])
+        if self.guild is not None:
+            defaults = [r for r in map(self.guild.get_role,
+                                       self.current_config["exempt_role_ids"]) if r is not None]
+            if defaults:
+                roles.default_values = defaults
+        roles.callback = self.on_roles
+        container.add_item(ui.ActionRow(roles))
+
+        container.add_item(ui.TextDisplay(f"**{_tc(loc, 'exemptions.channels')}**"))
+        ids = self.current_config["exempt_channel_ids"]
+        channels = ui.ChannelSelect(
+            custom_id=f"{_CID}:exempt:channels", min_values=0, max_values=25,
+            channel_types=[discord.ChannelType.text, discord.ChannelType.voice,
+                           discord.ChannelType.category, discord.ChannelType.forum,
+                           discord.ChannelType.news],
+            placeholder=_tc(loc, "exemptions.channels_placeholder")[:150])
+        defaults = _default_channels(self.bot, ids[:25])
+        if defaults:
+            channels.default_values = defaults
+        channels.callback = self.on_channels
+        container.add_item(ui.ActionRow(channels))
+        self.add_item(container)
+
+        self.add_item(ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{_CID}:exempt:back", self.on_back,
+            emoji=BACK)))
+
+    async def _set(self, interaction: discord.Interaction, key: str):
+        if not await self._start(interaction):
+            return
+        ids = [int(v) for v in interaction.data.get("values") or []]
+
+        def mutate(config):
+            config[key] = ids
+
+        await _save(interaction, mutate)
+        await show(interaction, await ExemptionsView.create(interaction))
+
+    async def on_roles(self, interaction: discord.Interaction):
+        await self._set(interaction, "exempt_role_ids")
+
+    async def on_channels(self, interaction: discord.Interaction):
+        await self._set(interaction, "exempt_channel_ids")
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await _show_home(interaction)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        bot.add_view(cls())
+
+
+# --------------------------------------------------------------------------- #
+# Escalation
+# --------------------------------------------------------------------------- #
+
+def _window_label(locale: str, minutes: int) -> str:
+    return format_duration(minutes * 60, locale)
+
+
+def step_line(locale: str, step: Mapping[str, Any]) -> str:
+    action = _tc(locale, f"escalation.actions.{step['action']}")
+    length = ""
+    if step["action"] in core.TIMED_ACTIONS:
+        seconds = step["duration_seconds"]
+        length = (f" `{format_duration(seconds, locale)}`" if seconds
+                  else f" {_tc(locale, 'escalation.permanent')}")
+    return _tc(locale, "escalation.step", count=step["count"], action=action) + length
+
+
+class EscalationView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, locale: str = "en-US",
+                 config: Optional[Mapping[str, Any]] = None):
+        super().__init__()
+        self.bot = bot
+        self.locale = locale
+        self.current_config = core.normalize_config(config)
+        self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction):
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        return cls(interaction.client, i18n.get_user_locale(interaction), config)
+
+    def _build_view(self):
+        self.clear_items()
+        loc = self.locale
+        escalation = self.current_config["escalation"]
+        steps, window = escalation["steps"], escalation["window_minutes"]
+
+        container = ui.Container(accent_colour=state_accent(None))
+        container.add_item(crumb(loc, MODULE_ID, _tc(loc, "buttons.escalation")))
+        container.add_item(ui.TextDisplay(f"### {SETTINGS} {_tc(loc, 'escalation.title')}"))
+        container.add_item(ui.TextDisplay(_tc(loc, "escalation.description")))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(ui.TextDisplay(
+            "\n".join(step_line(loc, s) for s in steps) if steps
+            else _tc(loc, "escalation.empty")))
+
+        container.add_item(ui.TextDisplay(f"**{_tc(loc, 'escalation.window')}**"))
+        window_select = ui.Select(
+            custom_id=f"{_CID}:escalation:window", min_values=1, max_values=1,
+            placeholder=_tc(loc, "escalation.window")[:150],
+            options=[
+                discord.SelectOption(label=_window_label(loc, m)[:100], value=str(m),
+                                     default=m == window)
+                for m in sorted(set(core.WINDOW_CHOICES) | {window})
+            ])
+        window_select.callback = self.on_window
+        container.add_item(ui.ActionRow(window_select))
+
+        if steps or self.bot is None:
+            remove = ui.Select(
+                custom_id=f"{_CID}:escalation:remove", min_values=1, max_values=1,
+                placeholder=_tc(loc, "escalation.remove")[:150],
+                options=[
+                    discord.SelectOption(
+                        label=_tc(loc, "escalation.option", count=s["count"],
+                                  action=_tc(loc, f"escalation.actions.{s['action']}"))[:100],
+                        value=str(s["count"]))
+                    for s in steps
+                ] or [discord.SelectOption(label="-", value="0")])
+            remove.callback = self.on_remove
+            container.add_item(ui.ActionRow(remove))
+
+        container.add_item(ui.ActionRow(_button(
+            _tc(loc, "buttons.add_step"), f"{_CID}:escalation:add", self.on_add, emoji=ADD,
+            style=discord.ButtonStyle.success,
+            disabled=len(steps) >= core.MAX_STEPS)))
+        self.add_item(container)
+
+        self.add_item(ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{_CID}:escalation:back",
+            self.on_back, emoji=BACK)))
+
+    async def _change(self, interaction: discord.Interaction, mutate):
+        await _save(interaction, mutate)
+        await show(interaction, await EscalationView.create(interaction))
+
+    async def on_window(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        minutes = int((interaction.data.get("values") or [core.DEFAULT_WINDOW])[0])
+
+        def mutate(config):
+            config["escalation"]["window_minutes"] = minutes
+
+        await self._change(interaction, mutate)
+
+    async def on_remove(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        count = int((interaction.data.get("values") or ["0"])[0])
+
+        def mutate(config):
+            config["escalation"]["steps"] = [
+                s for s in config["escalation"]["steps"] if s["count"] != count]
+
+        await self._change(interaction, mutate)
+
+    async def on_add(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await interaction.response.send_modal(StepModal(i18n.get_user_locale(interaction)))
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await _show_home(interaction)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        bot.add_view(cls())
+
+
+class StepModal(BaseModal):
+    def __init__(self, locale: str):
+        super().__init__(title=_tc(locale, "modal.step.title")[:45])
+        self.locale = locale
+        self.count = ui.TextInput(max_length=2, placeholder="3")
+        self.add_item(ui.Label(
+            text=_tc(locale, "modal.step.count")[:45],
+            description=_tc(locale, "modal.step.count_description")[:100], component=self.count))
+        self.action = ui.Select(options=[
+            discord.SelectOption(label=_tc(locale, f"escalation.actions.{a}"), value=a)
+            for a in core.ESCALATION_ACTIONS])
+        self.add_item(ui.Label(text=_tc(locale, "modal.step.action")[:45], component=self.action))
+        self.duration = ui.TextInput(required=False, max_length=20, placeholder="1h, 7d")
+        self.add_item(ui.Label(
+            text=_tc(locale, "modal.step.duration")[:45],
+            description=_tc(locale, "modal.step.duration_description")[:100],
+            component=self.duration))
+
+    def step(self) -> Optional[Dict[str, Any]]:
+        """The step typed, or None when the count or the duration is unreadable."""
+        count = self.count.value.strip()
+        if not count.isdigit() or not 1 <= int(count) <= core.MAX_STEP_COUNT:
+            return None
+        raw = self.duration.value.strip()
+        seconds = parse_duration(raw) if raw else 0
+        if seconds is None:
+            return None
+        action = (self.action.values or ["warn"])[0]
+        return {"count": int(count), "action": action, "duration_seconds": seconds}
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        step = self.step()
+        if step is None:
+            await interaction.response.send_message(
+                f"{WARNING} {_tc(self.locale, 'modal.step.invalid', max=core.MAX_STEP_COUNT)}",
+                ephemeral=True)
+            return
+        await ack(interaction)
+
+        def mutate(config):
+            # One step per count: adding it again replaces it.
+            steps = [s for s in config["escalation"]["steps"] if s["count"] != step["count"]]
+            config["escalation"]["steps"] = steps + [step]
+
+        await _save(interaction, mutate)
+        await show(interaction, await EscalationView.create(interaction))

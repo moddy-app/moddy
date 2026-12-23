@@ -4949,6 +4949,200 @@
         "label": "Ablehnungsgrund",
         "description": "Das Mitglied liest ihn."
       }
+    },
+    "discord_automod": {
+      "name": "Discord-AutoMod",
+      "description": "Richtet Discords integrierten AutoMod ein und ahndet Wiederholungen",
+      "reason": "{rule}: {count} blockierte Nachrichten in {minutes} Min. (Discord-AutoMod)",
+      "errors": {
+        "too_many_steps": "Höchstens `{max}` Stufen.",
+        "channel_not_found": "Diesen Warnkanal gibt es nicht mehr.",
+        "escalation_permissions": "Für diese Strafen fehlt mir: {permissions}."
+      },
+      "rules": {
+        "words": {
+          "name": "Verbotene Wörter",
+          "description": "Blockiert die Wörter und Sätze deiner Liste",
+          "blocked": "Dieses Wort ist auf diesem Server nicht erlaubt."
+        },
+        "invites": {
+          "name": "Einladungen",
+          "description": "Blockiert Einladungen auf andere Server",
+          "blocked": "Einladungen sind hier nicht erlaubt."
+        },
+        "links": {
+          "name": "Links",
+          "description": "Blockiert Links außer erlaubten Webseiten",
+          "blocked": "Dieser Link ist auf diesem Server nicht erlaubt."
+        },
+        "scams": {
+          "name": "Bekannte Betrugsseiten",
+          "description": "Blockiert falsche Nitro- und Steam-Seiten und IP-Grabber",
+          "blocked": "Dieser Link ist als gefährlich bekannt."
+        },
+        "mentions": {
+          "name": "Massenerwähnungen",
+          "description": "Blockiert Nachrichten mit zu vielen Erwähnungen",
+          "blocked": "Zu viele Erwähnungen in einer Nachricht."
+        },
+        "spam": {
+          "name": "Spam",
+          "description": "Discords Spam-Erkennung",
+          "blocked": "Diese Nachricht sieht nach Spam aus."
+        },
+        "presets": {
+          "name": "Discord-Wortlisten",
+          "description": "Schimpfwörter, sexuelle Inhalte und Beleidigungen",
+          "blocked": "Diese Nachricht enthält nicht erlaubte Wörter."
+        },
+        "profiles": {
+          "name": "Mitgliederprofile",
+          "description": "Blockiert Namen und Bios mit verbotenen Wörtern",
+          "blocked": "Blockiert Namen und Bios mit verbotenen Wörtern"
+        }
+      },
+      "config": {
+        "title": "Discord-AutoMod",
+        "description": "Moddy legt die Regeln in Discords AutoMod an: Die Nachricht wird blockiert, bevor jemand sie sieht. Deine eigenen Regeln werden nie geändert.",
+        "choose": "Einen Schutz einstellen",
+        "status": {
+          "active": "Aktiv",
+          "off": "Aus",
+          "empty": "Leere Liste",
+          "paused": "Pausiert",
+          "limit": "Kein Platz mehr",
+          "missing": "Nicht angelegt",
+          "forbidden": "Berechtigung fehlt",
+          "rejected": "Von Discord abgelehnt"
+        },
+        "status_help": {
+          "limit": "Discord begrenzt die Regeln dieser Art, und andere Regeln belegen alle Plätze. Lösche eine unter Servereinstellungen → AutoMod.",
+          "forbidden": "Ich brauche die Berechtigung „Server verwalten“, um die Regeln anzulegen.",
+          "rejected": "Discord hat diese Regel abgelehnt. Kürze die Liste oder entferne eine Option.",
+          "empty": "Füge mindestens ein Wort hinzu, um die Regel anzulegen."
+        },
+        "alerts": {
+          "title": "Warnkanal",
+          "description": "Discord meldet dort jede blockierte Nachricht.",
+          "placeholder": "Keine Warnungen"
+        },
+        "buttons": {
+          "exemptions": "Ausnahmen",
+          "escalation": "Gestaffelte Strafen",
+          "enable": "Einschalten",
+          "disable": "Ausschalten",
+          "edit": "Bearbeiten",
+          "message": "Blockiermeldung",
+          "add_step": "Stufe hinzufügen"
+        },
+        "values": {
+          "words": "Verbotene Wörter:",
+          "allowed": "Immer erlaubt:",
+          "allowed_invites": "Erlaubte Einladungen:",
+          "allowed_domains": "Erlaubte Webseiten:",
+          "options": "Optionen:",
+          "limit": "Erwähnungen pro Nachricht:",
+          "raid": "Raid-Schutz:",
+          "domains": "Blockierte Webseiten:",
+          "message": "Angezeigte Meldung:",
+          "none": "`Keine`",
+          "on": "An",
+          "off": "Aus",
+          "default_message": "Standardmeldung"
+        },
+        "options": {
+          "label": "Optionen",
+          "placeholder": "Keine Option",
+          "partial": {
+            "label": "Auch innerhalb anderer Wörter",
+            "description": "Blockiert das Wort auch in längeren Wörtern"
+          },
+          "anti_bypass": {
+            "label": "Umgehungsschutz",
+            "description": "Blockiert auch Ersatzzeichen und Trenner"
+          }
+        },
+        "categories": {
+          "placeholder": "Keine Liste",
+          "profanity": "Schimpfwörter",
+          "sexual_content": "Sexuelle Inhalte",
+          "slurs": "Diskriminierende Beleidigungen"
+        },
+        "timeout": {
+          "title": "Auszeit",
+          "description": "Discord verhängt sie bei der ersten blockierten Nachricht.",
+          "none": "Keine Auszeit"
+        },
+        "modal": {
+          "keep": "Liste zu lang: leer lassen, um sie zu behalten",
+          "words": {
+            "label": "Verbotene Wörter",
+            "description": "Ein Wort oder Satz pro Zeile",
+            "placeholder": "wort\nnoch ein wort"
+          },
+          "allowed": {
+            "label": "Immer erlaubt",
+            "description": "Wörter, die nie blockiert werden dürfen",
+            "placeholder": "wettbewerb"
+          },
+          "allowed_invites": {
+            "label": "Erlaubte Einladungen",
+            "description": "Ein Einladungslink oder Code pro Zeile",
+            "placeholder": "discord.gg/meinserver"
+          },
+          "allowed_domains": {
+            "label": "Erlaubte Webseiten",
+            "description": "Eine Webseite pro Zeile, höchstens 25",
+            "placeholder": "youtube.com"
+          },
+          "limit": {
+            "label": "Erlaubte Erwähnungen pro Nachricht",
+            "description": "Von 1 bis 50"
+          },
+          "raid": {
+            "label": "Raid-Schutz",
+            "description": "Discord reagiert auf Erwähnungswellen"
+          },
+          "message": {
+            "title": "Blockiermeldung",
+            "label": "Meldung für das Mitglied",
+            "description": "Leer lassen für die Standardmeldung"
+          },
+          "step": {
+            "title": "Stufe hinzufügen",
+            "count": "Anzahl der Blockierungen",
+            "count_description": "Von 1 bis 50",
+            "action": "Strafe",
+            "duration": "Dauer",
+            "duration_description": "Für Mute und Ban. Leer: 1 Std. Mute oder Ban für immer",
+            "invalid": "Gib eine Zahl von 1 bis `{max}` und eine Dauer wie `1h` oder `7d` an."
+          }
+        },
+        "exemptions": {
+          "title": "Ausnahmen",
+          "description": "Moddys Regeln ignorieren diese Rollen und Kanäle.",
+          "roles": "Ausgenommene Rollen",
+          "roles_placeholder": "Keine Rolle",
+          "channels": "Ausgenommene Kanäle",
+          "channels_placeholder": "Kein Kanal"
+        },
+        "escalation": {
+          "title": "Gestaffelte Strafen",
+          "description": "Wird dasselbe Mitglied mehrfach blockiert, bestraft Moddy es: Fall, Strafe und Privatnachricht, wie bei deinen Befehlen.",
+          "empty": "Keine Stufe: Discord blockiert die Nachrichten ohne weitere Strafe.",
+          "window": "Gezählter Zeitraum",
+          "remove": "Stufe entfernen",
+          "option": "{count} Blockierungen: {action}",
+          "step": "`{count}` Blockierungen → **{action}**",
+          "permanent": "(dauerhaft)",
+          "actions": {
+            "warn": "Verwarnung",
+            "mute": "Mute",
+            "kick": "Kick",
+            "ban": "Ban"
+          }
+        }
+      }
     }
   },
   "languages": {
@@ -8107,6 +8301,17 @@
       "decide": {
         "description": "Nimmt einen offenen Einspruch an (Sanktion aufgehoben) oder lehnt ihn ab.",
         "human": "Über einen Einspruch entscheiden"
+      }
+    },
+    "discord_automod": {
+      "get_config": {
+        "description": "Die Konfiguration des Moduls Discord-AutoMod lesen (Regeln von Discords integriertem AutoMod): Status, Einstellungen und was änderbar ist. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Moduls Discord-AutoMod ändern (Regeln von Discords integriertem AutoMod), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Modul Discord-AutoMod (Regeln von Discords integriertem AutoMod) pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
       }
     }
   },

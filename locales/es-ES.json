@@ -4949,6 +4949,200 @@
         "label": "Motivo del rechazo",
         "description": "El miembro lo leerá."
       }
+    },
+    "discord_automod": {
+      "name": "AutoMod de Discord",
+      "description": "Configura el AutoMod integrado de Discord y sanciona las reincidencias",
+      "reason": "{rule}: {count} mensajes bloqueados en {minutes} min (AutoMod de Discord)",
+      "errors": {
+        "too_many_steps": "No más de `{max}` niveles.",
+        "channel_not_found": "Este canal de alertas ya no existe.",
+        "escalation_permissions": "Para estas sanciones me falta: {permissions}."
+      },
+      "rules": {
+        "words": {
+          "name": "Palabras prohibidas",
+          "description": "Bloquea las palabras y frases de tu lista",
+          "blocked": "Esa palabra no está permitida en este servidor."
+        },
+        "invites": {
+          "name": "Invitaciones",
+          "description": "Bloquea las invitaciones a otros servidores",
+          "blocked": "Aquí no se permiten invitaciones."
+        },
+        "links": {
+          "name": "Enlaces",
+          "description": "Bloquea los enlaces, salvo los sitios permitidos",
+          "blocked": "Ese enlace no está permitido en este servidor."
+        },
+        "scams": {
+          "name": "Estafas conocidas",
+          "description": "Bloquea sitios falsos de Nitro y Steam y rastreadores de IP",
+          "blocked": "Ese enlace es conocido por ser peligroso."
+        },
+        "mentions": {
+          "name": "Menciones masivas",
+          "description": "Bloquea los mensajes que mencionan a demasiada gente",
+          "blocked": "Demasiadas menciones en un solo mensaje."
+        },
+        "spam": {
+          "name": "Spam",
+          "description": "La detección de spam de Discord",
+          "blocked": "Este mensaje parece spam."
+        },
+        "presets": {
+          "name": "Listas de Discord",
+          "description": "Palabrotas, contenido sexual e insultos",
+          "blocked": "Este mensaje contiene palabras no permitidas."
+        },
+        "profiles": {
+          "name": "Perfiles de miembros",
+          "description": "Bloquea apodos y biografías con palabras prohibidas",
+          "blocked": "Bloquea apodos y biografías con palabras prohibidas"
+        }
+      },
+      "config": {
+        "title": "AutoMod de Discord",
+        "description": "Moddy crea las reglas en el AutoMod de Discord: el mensaje se bloquea antes de que nadie lo vea. Tus propias reglas nunca se modifican.",
+        "choose": "Configurar una protección",
+        "status": {
+          "active": "Activa",
+          "off": "Desactivada",
+          "empty": "Lista vacía",
+          "paused": "En pausa",
+          "limit": "Sin hueco",
+          "missing": "No creada",
+          "forbidden": "Falta un permiso",
+          "rejected": "Rechazada por Discord"
+        },
+        "status_help": {
+          "limit": "Discord limita el número de reglas de este tipo y otras ocupan todos los huecos. Elimina una en Ajustes del servidor → AutoMod.",
+          "forbidden": "Necesito el permiso Gestionar servidor para crear las reglas.",
+          "rejected": "Discord rechazó esta regla. Acorta la lista o quita una opción.",
+          "empty": "Añade al menos una palabra para crear la regla."
+        },
+        "alerts": {
+          "title": "Canal de alertas",
+          "description": "Discord informa allí de cada mensaje bloqueado.",
+          "placeholder": "Sin alertas"
+        },
+        "buttons": {
+          "exemptions": "Excepciones",
+          "escalation": "Sanciones progresivas",
+          "enable": "Activar",
+          "disable": "Desactivar",
+          "edit": "Modificar",
+          "message": "Mensaje de bloqueo",
+          "add_step": "Añadir un nivel"
+        },
+        "values": {
+          "words": "Palabras prohibidas:",
+          "allowed": "Siempre permitidas:",
+          "allowed_invites": "Invitaciones permitidas:",
+          "allowed_domains": "Sitios permitidos:",
+          "options": "Opciones:",
+          "limit": "Menciones por mensaje:",
+          "raid": "Protección antiraid:",
+          "domains": "Sitios bloqueados:",
+          "message": "Mensaje mostrado:",
+          "none": "`Ninguno`",
+          "on": "Activada",
+          "off": "Desactivada",
+          "default_message": "Mensaje predeterminado"
+        },
+        "options": {
+          "label": "Opciones",
+          "placeholder": "Ninguna opción",
+          "partial": {
+            "label": "También dentro de otras palabras",
+            "description": "Bloquea la palabra pegada a otras letras"
+          },
+          "anti_bypass": {
+            "label": "Antievasión",
+            "description": "Bloquea también parecidos y separadores"
+          }
+        },
+        "categories": {
+          "placeholder": "Ninguna lista",
+          "profanity": "Palabrotas",
+          "sexual_content": "Contenido sexual",
+          "slurs": "Insultos discriminatorios"
+        },
+        "timeout": {
+          "title": "Aislamiento temporal",
+          "description": "Discord lo aplica al primer mensaje bloqueado.",
+          "none": "Sin aislamiento"
+        },
+        "modal": {
+          "keep": "Lista demasiado larga: déjalo vacío para conservarla",
+          "words": {
+            "label": "Palabras prohibidas",
+            "description": "Una palabra o frase por línea",
+            "placeholder": "palabra\notra palabra"
+          },
+          "allowed": {
+            "label": "Siempre permitidas",
+            "description": "Palabras que nunca deben bloquearse",
+            "placeholder": "concurso"
+          },
+          "allowed_invites": {
+            "label": "Invitaciones permitidas",
+            "description": "Un enlace o código de invitación por línea",
+            "placeholder": "discord.gg/miservidor"
+          },
+          "allowed_domains": {
+            "label": "Sitios permitidos",
+            "description": "Un sitio por línea, 25 como máximo",
+            "placeholder": "youtube.com"
+          },
+          "limit": {
+            "label": "Menciones permitidas por mensaje",
+            "description": "De 1 a 50"
+          },
+          "raid": {
+            "label": "Protección antiraid",
+            "description": "Discord reacciona a oleadas de menciones"
+          },
+          "message": {
+            "title": "Mensaje de bloqueo",
+            "label": "Mensaje mostrado al miembro",
+            "description": "Déjalo vacío para el mensaje predeterminado"
+          },
+          "step": {
+            "title": "Añadir un nivel",
+            "count": "Número de bloqueos",
+            "count_description": "De 1 a 50",
+            "action": "Sanción",
+            "duration": "Duración",
+            "duration_description": "Para mute y ban. Vacío: 1 h de mute o ban permanente",
+            "invalid": "Indica un número de 1 a `{max}` y una duración como `1h` o `7d`."
+          }
+        },
+        "exemptions": {
+          "title": "Excepciones",
+          "description": "Las reglas de Moddy ignoran estos roles y canales.",
+          "roles": "Roles exentos",
+          "roles_placeholder": "Ningún rol",
+          "channels": "Canales exentos",
+          "channels_placeholder": "Ningún canal"
+        },
+        "escalation": {
+          "title": "Sanciones progresivas",
+          "description": "Cuando un mismo miembro es bloqueado varias veces, Moddy lo sanciona: caso, sanción y mensaje privado, como con tus comandos.",
+          "empty": "Sin niveles: Discord bloquea los mensajes, sin otra sanción.",
+          "window": "Periodo contado",
+          "remove": "Quitar un nivel",
+          "option": "{count} bloqueos: {action}",
+          "step": "`{count}` bloqueos → **{action}**",
+          "permanent": "(permanente)",
+          "actions": {
+            "warn": "Advertencia",
+            "mute": "Mute",
+            "kick": "Expulsión",
+            "ban": "Ban"
+          }
+        }
+      }
     }
   },
   "languages": {
@@ -8107,6 +8301,17 @@
       "decide": {
         "description": "Acepta (se levanta la sanción) o rechaza una apelación pendiente.",
         "human": "Resolver una apelación"
+      }
+    },
+    "discord_automod": {
+      "get_config": {
+        "description": "Leer la configuración del módulo AutoMod de Discord (reglas del AutoMod integrado de Discord): su estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo AutoMod de Discord (reglas del AutoMod integrado de Discord), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reanudar el módulo AutoMod de Discord (reglas del AutoMod integrado de Discord). Para quienes gestionan el servidor."
       }
     }
   },

@@ -196,6 +196,21 @@ class ModuleEvents(commands.Cog):
         await self._reward_membership('on_member_remove', member)
 
     @commands.Cog.listener()
+    async def on_automod_action(self, execution: discord.AutoModAction):
+        """A Discord AutoMod rule fired: the escalation counts Moddy's blocks."""
+        if not self.bot.module_manager:
+            return
+        try:
+            module = await self.bot.module_manager.get_module_instance(
+                execution.guild_id, 'discord_automod')
+            if module and module.enabled:
+                await module.on_automod_action(execution)
+        except Exception as e:
+            logger.error(
+                f"Error in on_automod_action for guild {execution.guild_id}: {e}",
+                exc_info=True)
+
+    @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         """
         Événement déclenché pour chaque message

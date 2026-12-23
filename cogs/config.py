@@ -201,6 +201,14 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             user_id,
             locale
         )
+    elif module_id == 'discord_automod':
+        from modules.configs.discord_automod_config import DiscordAutomodConfigView
+        config_view = await DiscordAutomodConfigView.create(
+            bot,
+            guild_id,
+            user_id,
+            locale
+        )
     elif module_id == 'ai_detector':
         from modules.configs.ai_detector_config import AiDetectorConfigView
         config_view = AiDetectorConfigView(

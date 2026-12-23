@@ -115,6 +115,7 @@ moddy/
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
 │   ├── sanction_appeals.py    #   Sanction Appeals (appeal link in the sanction DM, form on the website, forum decision)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
+│   ├── discord_automod.py     #   Discord AutoMod: sets up Discord's native rules + escalating sanctions
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
@@ -132,6 +133,7 @@ moddy/
 │       ├── sanction_appeals_config.py     # Sanction appeals (forum, form steps, sanctions, roles)
 │       ├── social_notifications_config.py
 │       ├── bump_reminder_config.py        # Bump reminders list + Modal V2
+│       ├── discord_automod_config.py      # Discord AutoMod (protections, exemptions, escalation)
 │       ├── automod_ai_config.py           # Automod: first-run wizard (+ Skip), home (instant save, generic state, delete)
 │       ├── automod_ai_sanctions_config.py # Automod: sanctions list, one infraction (multi-actions, timeout Modal V2, approval), custom infractions
 │       ├── automod_ai_advanced_config.py  # Automod: monitoring, exemptions, advanced (draft + Save/Cancel)
@@ -230,6 +232,9 @@ moddy/
 │
 ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
 │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
+
+├── nativeautomod/             # Discord AutoMod core (pure; no Discord, no DB) — docs/features/DISCORD_AUTOMOD.md
+│   └── rules.py               #   Protections, rule contents, anti-bypass patterns, scam domains, escalation steps
 
 ├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
 │   ├── registry.py            #   The 7 supported directories + their markers
@@ -469,6 +474,7 @@ moddy/
 │   ├── global_sanction_service.py # Global sanctions: grouped cases, notice DM, 48h countdown, Redis
 │   ├── appeal_service.py      #   Automod sanction appeals (server / Moddy team, binding)
 │   ├── precedent_service.py   #   Automod server precedents (record + serve, RAG)
+│   ├── discord_automod_service.py # Discord AutoMod rules kept in step (only Moddy's own) + escalation
 │   ├── automod_image_service.py # Automod images: downloads, hash index, caches, OCR/SafeSearch
 │   ├── automod_profile_service.py # Automod member profiles: avatar/banner/name verdict caches, profile SafeSearch budget
 │   ├── automod_label_service.py # Moddy team labeling queue (learn + revoke bot sanctions)
@@ -560,6 +566,7 @@ moddy/
     ├── test_automod_ai_panel.py #  Automod /config panel: presets, state migration, drafts + Save, screens, persistence, i18n
     ├── test_stats.py          #   Statistics: registry guards, aggregation, flush, rollup
     ├── test_heartbeat.py      #   Health Monitor heartbeat: payload, lifecycle, status decisions
+    ├── test_discord_automod.py # Discord AutoMod: rule contents, sync (never others' rules), escalation, screens, i18n
     ├── test_automod_images.py #   Automod image features, image service, labeling queue + card
     ├── test_automod_profiles.py # Automod member profiles: holds, rename+warn, caches, budget, events, i18n
     ├── test_ocr.py            #   /ocr service: errors, re-encoding, card
@@ -913,6 +920,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BROCOLI_CHANNEL.md](docs/features/BROCOLI_CHANNEL.md) | **Brocoli in a channel** — the AI assistant as a Discord channel, signed identity assertions, confirmation cards, dev-guild gating |
 | [docs/features/BUMP_PROSPECTS.md](docs/features/BUMP_PROSPECTS.md) | **Bump prospects** (internal) — servers bumping on a directory with no reminder → team card (Invite / Claim / Close), `/dev bumpscan` |
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
+| [docs/features/DISCORD_AUTOMOD.md](docs/features/DISCORD_AUTOMOD.md) | **Discord AutoMod** — Discord's native rules set up from `/config`, ownership of rules, Discord limits, escalating sanctions, stored config & dashboard contract (not Moddy's AI Automod) |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
