@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "बैकअप",
-      "description": "सर्वर की संरचना सहेजें और बहाल करें"
-    },
-    "backup create": {
-      "name": "बनाएं",
-      "description": "इस सर्वर की संरचना सहेजें"
-    },
-    "backup load": {
-      "name": "लोड",
-      "description": "यहाँ बैकअप या Discord टेम्पलेट बहाल करें",
-      "parameters": {
-        "code": {
-          "name": "कोड",
-          "description": "बैकअप कोड या Discord टेम्पलेट का लिंक"
-        }
-      }
-    },
-    "backup info": {
-      "name": "जानकारी",
-      "description": "देखें कि बैकअप में क्या है",
-      "parameters": {
-        "code": {
-          "name": "कोड",
-          "description": "बैकअप कोड या Discord टेम्पलेट का लिंक"
-        }
-      }
-    },
-    "backup list": {
-      "name": "सूची",
-      "description": "इस सर्वर के बैकअप"
-    },
-    "backup delete": {
-      "name": "हटाएं",
-      "description": "इस सर्वर का बैकअप हटाएं",
-      "parameters": {
-        "code": {
-          "name": "कोड",
-          "description": "हटाया जाने वाला बैकअप"
-        }
-      }
-    },
-    "backup template": {
-      "name": "टेम्पलेट",
-      "description": "इस सर्वर का Discord टेम्पलेट प्रबंधित करें"
+      "description": "इस सर्वर को सहेजें या इस पर बैकअप लागू करें"
     }
   },
   "choices": {

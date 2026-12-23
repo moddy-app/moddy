@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "copie",
-      "description": "Salvează și restaurează structura serverului"
-    },
-    "backup create": {
-      "name": "creează",
-      "description": "Salvează structura acestui server"
-    },
-    "backup load": {
-      "name": "încarcă",
-      "description": "Restaurează aici o copie sau un șablon Discord",
-      "parameters": {
-        "code": {
-          "name": "cod",
-          "description": "Codul copiei sau linkul unui șablon Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "info",
-      "description": "Vezi ce conține o copie",
-      "parameters": {
-        "code": {
-          "name": "cod",
-          "description": "Codul copiei sau linkul unui șablon Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "listă",
-      "description": "Copiile acestui server"
-    },
-    "backup delete": {
-      "name": "șterge",
-      "description": "Șterge o copie a acestui server",
-      "parameters": {
-        "code": {
-          "name": "cod",
-          "description": "Copia de șters"
-        }
-      }
-    },
-    "backup template": {
-      "name": "șablon",
-      "description": "Gestionează șablonul Discord al acestui server"
+      "description": "Salvează acest server sau aplică-i o copie"
     }
   },
   "choices": {

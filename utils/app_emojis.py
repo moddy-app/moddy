@@ -50,5 +50,8 @@ class AppEmojis:
                 if emoji.name in self.names:
                     self._found[emoji.name] = emoji
         if name not in self._found:
-            image = await asyncio.to_thread((self.folder / f"{name}.png").read_bytes)
+            path = self.folder / f"{name}.gif"          # animated
+            if not path.exists():
+                path = path.with_suffix(".png")
+            image = await asyncio.to_thread(path.read_bytes)
             self._found[name] = await self.bot.create_application_emoji(name=name, image=image)

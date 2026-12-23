@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "αντίγραφο",
-      "description": "Αποθήκευση και επαναφορά της δομής του διακομιστή"
-    },
-    "backup create": {
-      "name": "δημιουργία",
-      "description": "Αποθήκευση της δομής αυτού του διακομιστή"
-    },
-    "backup load": {
-      "name": "φόρτωση",
-      "description": "Επαναφορά αντιγράφου ή προτύπου Discord εδώ",
-      "parameters": {
-        "code": {
-          "name": "κωδικός",
-          "description": "Κωδικός αντιγράφου ή σύνδεσμος προτύπου Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "πληροφορίες",
-      "description": "Δες τι περιέχει ένα αντίγραφο",
-      "parameters": {
-        "code": {
-          "name": "κωδικός",
-          "description": "Κωδικός αντιγράφου ή σύνδεσμος προτύπου Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "λίστα",
-      "description": "Τα αντίγραφα αυτού του διακομιστή"
-    },
-    "backup delete": {
-      "name": "διαγραφή",
-      "description": "Διαγραφή αντιγράφου αυτού του διακομιστή",
-      "parameters": {
-        "code": {
-          "name": "κωδικός",
-          "description": "Το αντίγραφο προς διαγραφή"
-        }
-      }
-    },
-    "backup template": {
-      "name": "πρότυπο",
-      "description": "Διαχείριση του προτύπου Discord αυτού του διακομιστή"
+      "description": "Αποθήκευσε τον διακομιστή ή εφάρμοσε ένα αντίγραφο"
     }
   },
   "choices": {

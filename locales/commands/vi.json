@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "sao-lưu",
-      "description": "Lưu và khôi phục cấu trúc máy chủ"
-    },
-    "backup create": {
-      "name": "tạo",
-      "description": "Lưu cấu trúc của máy chủ này"
-    },
-    "backup load": {
-      "name": "tải",
-      "description": "Khôi phục bản sao lưu hoặc mẫu Discord tại đây",
-      "parameters": {
-        "code": {
-          "name": "mã",
-          "description": "Mã sao lưu hoặc liên kết của một mẫu Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "thông-tin",
-      "description": "Xem nội dung của một bản sao lưu",
-      "parameters": {
-        "code": {
-          "name": "mã",
-          "description": "Mã sao lưu hoặc liên kết của một mẫu Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "danh-sách",
-      "description": "Các bản sao lưu của máy chủ này"
-    },
-    "backup delete": {
-      "name": "xóa",
-      "description": "Xóa một bản sao lưu của máy chủ này",
-      "parameters": {
-        "code": {
-          "name": "mã",
-          "description": "Bản sao lưu cần xóa"
-        }
-      }
-    },
-    "backup template": {
-      "name": "mẫu",
-      "description": "Quản lý mẫu Discord của máy chủ này"
+      "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
     }
   },
   "choices": {

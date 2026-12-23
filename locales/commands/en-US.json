@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "backup",
-      "description": "Save and restore the structure of the server"
-    },
-    "backup create": {
-      "name": "create",
-      "description": "Save the structure of this server"
-    },
-    "backup load": {
-      "name": "load",
-      "description": "Restore a backup or a Discord template here",
-      "parameters": {
-        "code": {
-          "name": "code",
-          "description": "Backup code, or link of a Discord server template"
-        }
-      }
-    },
-    "backup info": {
-      "name": "info",
-      "description": "See what a backup contains",
-      "parameters": {
-        "code": {
-          "name": "code",
-          "description": "Backup code, or link of a Discord server template"
-        }
-      }
-    },
-    "backup list": {
-      "name": "list",
-      "description": "The backups of this server"
-    },
-    "backup delete": {
-      "name": "delete",
-      "description": "Delete a backup of this server",
-      "parameters": {
-        "code": {
-          "name": "code",
-          "description": "The backup to delete"
-        }
-      }
-    },
-    "backup template": {
-      "name": "template",
-      "description": "Manage the Discord template of this server"
+      "description": "Save this server, or apply a backup to it"
     }
   },
   "choices": {

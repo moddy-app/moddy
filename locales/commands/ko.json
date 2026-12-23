@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "백업",
-      "description": "서버 구조를 저장하고 복원합니다"
-    },
-    "backup create": {
-      "name": "생성",
-      "description": "이 서버의 구조를 저장합니다"
-    },
-    "backup load": {
-      "name": "불러오기",
-      "description": "백업 또는 Discord 템플릿을 여기에 복원합니다",
-      "parameters": {
-        "code": {
-          "name": "코드",
-          "description": "백업 코드 또는 Discord 템플릿 링크"
-        }
-      }
-    },
-    "backup info": {
-      "name": "정보",
-      "description": "백업의 내용을 확인합니다",
-      "parameters": {
-        "code": {
-          "name": "코드",
-          "description": "백업 코드 또는 Discord 템플릿 링크"
-        }
-      }
-    },
-    "backup list": {
-      "name": "목록",
-      "description": "이 서버의 백업"
-    },
-    "backup delete": {
-      "name": "삭제",
-      "description": "이 서버의 백업을 삭제합니다",
-      "parameters": {
-        "code": {
-          "name": "코드",
-          "description": "삭제할 백업"
-        }
-      }
-    },
-    "backup template": {
-      "name": "템플릿",
-      "description": "이 서버의 Discord 템플릿을 관리합니다"
+      "description": "서버를 저장하거나 백업을 적용합니다"
     }
   },
   "choices": {

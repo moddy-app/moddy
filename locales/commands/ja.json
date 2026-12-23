@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "バックアップ",
-      "description": "サーバーの構成を保存・復元する"
-    },
-    "backup create": {
-      "name": "作成",
-      "description": "このサーバーの構成を保存する"
-    },
-    "backup load": {
-      "name": "読み込み",
-      "description": "バックアップやDiscordテンプレートをここに復元する",
-      "parameters": {
-        "code": {
-          "name": "コード",
-          "description": "バックアップのコード、またはDiscordテンプレートのリンク"
-        }
-      }
-    },
-    "backup info": {
-      "name": "情報",
-      "description": "バックアップの内容を見る",
-      "parameters": {
-        "code": {
-          "name": "コード",
-          "description": "バックアップのコード、またはDiscordテンプレートのリンク"
-        }
-      }
-    },
-    "backup list": {
-      "name": "一覧",
-      "description": "このサーバーのバックアップ"
-    },
-    "backup delete": {
-      "name": "削除",
-      "description": "このサーバーのバックアップを削除する",
-      "parameters": {
-        "code": {
-          "name": "コード",
-          "description": "削除するバックアップ"
-        }
-      }
-    },
-    "backup template": {
-      "name": "テンプレート",
-      "description": "このサーバーのDiscordテンプレートを管理する"
+      "description": "サーバーを保存、またはバックアップを適用する"
     }
   },
   "choices": {

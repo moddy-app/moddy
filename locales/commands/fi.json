@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "varmuuskopio",
-      "description": "Tallenna ja palauta palvelimen rakenne"
-    },
-    "backup create": {
-      "name": "luo",
-      "description": "Tallenna tämän palvelimen rakenne"
-    },
-    "backup load": {
-      "name": "lataa",
-      "description": "Palauta varmuuskopio tai Discord-malli tänne",
-      "parameters": {
-        "code": {
-          "name": "koodi",
-          "description": "Varmuuskopion koodi tai Discord-mallin linkki"
-        }
-      }
-    },
-    "backup info": {
-      "name": "tiedot",
-      "description": "Katso mitä varmuuskopio sisältää",
-      "parameters": {
-        "code": {
-          "name": "koodi",
-          "description": "Varmuuskopion koodi tai Discord-mallin linkki"
-        }
-      }
-    },
-    "backup list": {
-      "name": "lista",
-      "description": "Tämän palvelimen varmuuskopiot"
-    },
-    "backup delete": {
-      "name": "poista",
-      "description": "Poista tämän palvelimen varmuuskopio",
-      "parameters": {
-        "code": {
-          "name": "koodi",
-          "description": "Poistettava varmuuskopio"
-        }
-      }
-    },
-    "backup template": {
-      "name": "malli",
-      "description": "Hallitse tämän palvelimen Discord-mallia"
+      "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
     }
   },
   "choices": {

@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "sikkerhetskopi",
-      "description": "Lagre og gjenopprett serverens struktur"
-    },
-    "backup create": {
-      "name": "opprett",
-      "description": "Lagre strukturen til denne serveren"
-    },
-    "backup load": {
-      "name": "last",
-      "description": "Gjenopprett en kopi eller en Discord-mal her",
-      "parameters": {
-        "code": {
-          "name": "kode",
-          "description": "Kode for kopien eller lenke til en Discord-mal"
-        }
-      }
-    },
-    "backup info": {
-      "name": "info",
-      "description": "Se hva en kopi inneholder",
-      "parameters": {
-        "code": {
-          "name": "kode",
-          "description": "Kode for kopien eller lenke til en Discord-mal"
-        }
-      }
-    },
-    "backup list": {
-      "name": "liste",
-      "description": "Kopiene av denne serveren"
-    },
-    "backup delete": {
-      "name": "slett",
-      "description": "Slett en kopi av denne serveren",
-      "parameters": {
-        "code": {
-          "name": "kode",
-          "description": "Kopien som skal slettes"
-        }
-      }
-    },
-    "backup template": {
-      "name": "mal",
-      "description": "Administrer Discord-malen til denne serveren"
+      "description": "Lagre serveren, eller bruk en kopi på den"
     }
   },
   "choices": {

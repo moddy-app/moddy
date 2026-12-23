@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "архив",
-      "description": "Запазване и възстановяване на структурата на сървъра"
-    },
-    "backup create": {
-      "name": "създай",
-      "description": "Запази структурата на този сървър"
-    },
-    "backup load": {
-      "name": "зареди",
-      "description": "Възстанови тук архив или шаблон на Discord",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Код на архива или връзка към шаблон на Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "инфо",
-      "description": "Виж какво съдържа един архив",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Код на архива или връзка към шаблон на Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "списък",
-      "description": "Архивите на този сървър"
-    },
-    "backup delete": {
-      "name": "изтрий",
-      "description": "Изтрий архив на този сървър",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Архивът за изтриване"
-        }
-      }
-    },
-    "backup template": {
-      "name": "шаблон",
-      "description": "Управлявай шаблона на Discord за този сървър"
+      "description": "Запази сървъра или приложи архив към него"
     }
   },
   "choices": {

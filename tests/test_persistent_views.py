@@ -166,7 +166,9 @@ def _dynamic_item_cases():
         BuyButton, EconomyButton, OrderButton, ShopPageButton, ShopSelect,
     )
     from utils.leaderboard_views import LeaderboardButton
-    from utils.backup_views import ApplyButton, BackupButton, BackupPick, TemplateButton
+    from utils.backup_views import (
+        ApplyButton, BackupButton, BackupPick, NavButton, OptionsButton, RetryButton, TemplateButton,
+    )
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -254,10 +256,13 @@ def _dynamic_item_cases():
         (BuyButton, ("a1b2c3d4", 500)),
         (OrderButton, ("refund", 42)),
         (LeaderboardButton, ("next", "levels", _SNOWFLAKE, 2)),
-        (BackupButton, ("restore", f"b.{_U}", 127)),
+        (NavButton, ("home",)),
+        (BackupButton, ("use", f"b.{_U}")),
+        (OptionsButton, (f"b.{_U}", 127, 3, True)),
+        (RetryButton, (f"b.{_U}", 127, True)),
         (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
         (BackupPick, ()),
-        (TemplateButton, ("publish",)),
+        (TemplateButton, ("sync",)),
     ]
 
 

@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "สำรอง",
-      "description": "บันทึกและกู้คืนโครงสร้างของเซิร์ฟเวอร์"
-    },
-    "backup create": {
-      "name": "สร้าง",
-      "description": "บันทึกโครงสร้างของเซิร์ฟเวอร์นี้"
-    },
-    "backup load": {
-      "name": "โหลด",
-      "description": "กู้คืนข้อมูลสำรองหรือเทมเพลต Discord ที่นี่",
-      "parameters": {
-        "code": {
-          "name": "รหัส",
-          "description": "รหัสข้อมูลสำรองหรือลิงก์เทมเพลต Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "ข้อมูล",
-      "description": "ดูว่าข้อมูลสำรองมีอะไรบ้าง",
-      "parameters": {
-        "code": {
-          "name": "รหัส",
-          "description": "รหัสข้อมูลสำรองหรือลิงก์เทมเพลต Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "รายการ",
-      "description": "ข้อมูลสำรองของเซิร์ฟเวอร์นี้"
-    },
-    "backup delete": {
-      "name": "ลบ",
-      "description": "ลบข้อมูลสำรองของเซิร์ฟเวอร์นี้",
-      "parameters": {
-        "code": {
-          "name": "รหัส",
-          "description": "ข้อมูลสำรองที่จะลบ"
-        }
-      }
-    },
-    "backup template": {
-      "name": "เทมเพลต",
-      "description": "จัดการเทมเพลต Discord ของเซิร์ฟเวอร์นี้"
+      "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
     }
   },
   "choices": {

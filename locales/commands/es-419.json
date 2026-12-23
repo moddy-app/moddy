@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "copia",
-      "description": "Guardar y restaurar la estructura del servidor"
-    },
-    "backup create": {
-      "name": "crear",
-      "description": "Guardar la estructura de este servidor"
-    },
-    "backup load": {
-      "name": "cargar",
-      "description": "Restaurar aquí una copia o una plantilla de Discord",
-      "parameters": {
-        "code": {
-          "name": "código",
-          "description": "Código de la copia o enlace de una plantilla de Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "info",
-      "description": "Ver lo que contiene una copia",
-      "parameters": {
-        "code": {
-          "name": "código",
-          "description": "Código de la copia o enlace de una plantilla de Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "lista",
-      "description": "Las copias de este servidor"
-    },
-    "backup delete": {
-      "name": "eliminar",
-      "description": "Eliminar una copia de este servidor",
-      "parameters": {
-        "code": {
-          "name": "código",
-          "description": "La copia que se va a eliminar"
-        }
-      }
-    },
-    "backup template": {
-      "name": "plantilla",
-      "description": "Gestionar la plantilla de Discord de este servidor"
+      "description": "Guardar este servidor o aplicarle una copia"
     }
   },
   "choices": {

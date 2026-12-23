@@ -1088,79 +1088,60 @@
         "settings": "ajustes"
       },
       "created": "Copia creada",
-      "code_hint": "Guarda este código: abre la copia en cualquier servidor.",
-      "code_link_hint": "Guarda el código. El enlace es público y crea un servidor nuevo idéntico, sin emojis ni módulos.",
+      "code_hint": "para aplicarla en otro servidor, guárdalo para ti",
       "left_out": {
         "hidden": "Moddy no ve {count} de tus canales: no se han guardado.",
         "pictures": "Imágenes no guardadas: {count}."
       },
-      "owner_only": "Solo el propietario del servidor puede restaurar.",
-      "buttons": {
-        "restore": "Restaurar aquí",
-        "apply": "Restaurar",
-        "change": "Cambiar mi elección",
-        "delete": "Eliminar",
-        "purge": "Eliminar para siempre"
-      },
-      "list": {
-        "used": "{used} de {max}",
-        "title": "Copias del servidor",
-        "empty": "Todavía no hay copias. Crea la primera con `/copia crear`.",
-        "auto": "automática",
-        "pick": "Abrir una copia"
-      },
+      "owner_only": "Solo el propietario del servidor puede aplicarla.",
       "plan": {
-        "title": "¿Restaurar {name}?",
+        "title": "¿Aplicar «{name}»?",
         "create": "Crear",
         "update": "Cambiar",
         "delete": "Eliminar",
         "order": "Reordenar",
-        "details": "Ver los detalles",
         "notes": "Lo que seguirá siendo distinto",
         "more": "y {count} más",
-        "nothing": "El servidor ya es idéntico a la copia.",
-        "safety": "Moddy guarda primero el servidor actual, por si acaso."
+        "nothing": "Nada que cambiar: el servidor ya está así.",
+        "safe": "No se eliminará nada, y antes se guarda el servidor actual.",
+        "before": "Antes se guarda el servidor actual."
       },
       "warnings": {
-        "replace": "Lo que se elimina desaparece para siempre, mensajes incluidos.",
+        "replace": "Los canales eliminados se pierden con sus mensajes, para siempre.",
         "role_icons": "Los iconos de rol necesitan más mejoras: se omiten.",
         "role_permissions": "Algunos permisos de rol quedarán como están: Moddy solo puede cambiar los que tiene.",
-        "channel_permissions": "Algunos permisos de canal no se restaurarán: Moddy no los tiene.",
+        "channel_permissions": "Algunos permisos de canal no se aplicarán: Moddy no los tiene.",
         "missing_targets": "Algunos permisos apuntan a roles o miembros que no están aquí: se omiten.",
         "community_types": "Este servidor no es Comunidad: los canales de anuncios serán de texto y los escenarios de voz.",
-        "channels_public": "Los permisos no se restauran: los canales creados serán visibles para todos.",
+        "channels_public": "Sin sus permisos, los canales creados serán visibles para todos.",
         "hidden_channels": "Moddy no ve todos los canales: esos no se tocarán."
       },
       "step": {
         "hint": "Puedes cerrar este mensaje, el resultado llegará por privado.",
-        "title": "Restaurando",
-        "safety": "Copia automática del servidor"
+        "title": "Aplicando «{name}»",
+        "safety": "Copia del servidor actual",
+        "space": "Eliminaciones para hacer sitio",
+        "cleanup": "Eliminación del resto"
       },
       "result": {
-        "done_text": "Todo está en su sitio.",
-        "partial_text": "Falta una parte. Repite la misma copia para reintentarlo.",
-        "interrupted_text": "Moddy se reinició a mitad. Repite la misma copia para terminar.",
-        "safety": "Servidor de antes: {code}",
-        "done": "Restauración terminada",
-        "partial": "Restauración incompleta",
-        "failed": "Restauración cancelada",
+        "partial_text": "Reintentar solo rehace lo que falta.",
+        "interrupted_text": "Moddy se reinició a mitad. Aplica la misma copia para terminar.",
+        "safety": "Copia del servidor de antes: {code}",
+        "done": "Copia aplicada",
+        "partial": "Copia aplicada en parte",
+        "failed": "Copia no aplicada",
         "failed_text": "El servidor no se ha modificado.",
-        "interrupted": "Restauración interrumpida",
-        "server": "Servidor **{server}**."
+        "interrupted": "Aplicación interrumpida",
+        "server": "Servidor **{server}**.",
+        "done_text": "Todo está en su sitio."
       },
       "template": {
-        "none": "Crea un enlace para que cualquiera abra un servidor nuevo idéntico al tuyo.",
-        "public": "Enlace público: muestra los nombres de todos los roles y canales, incluso privados.",
-        "dirty": "El servidor ha cambiado desde entonces",
-        "fresh": "Actualizado",
-        "uses": "servidores creados: {count}",
+        "public": "Muestra los nombres de todos los roles y canales, incluso privados.",
+        "dirty": "El servidor ha cambiado desde la última actualización del enlace.",
         "title": "Enlace discord.new",
-        "create": "Crear el enlace",
-        "sync": "Actualizar",
-        "delete": "Eliminar",
-        "edit": "Personalizar",
         "error_permission": "Sin enlace `discord.new`: a Moddy le falta el permiso `Gestionar servidor`.",
-        "error_discord": "Discord no creó el enlace `discord.new`. La copia sí está guardada."
+        "error_discord": "Discord no creó el enlace `discord.new`. La copia sí está guardada.",
+        "text": "Quien lo abre crea un servidor nuevo idéntico al tuyo, sin emojis ni módulos."
       },
       "create_modal": {
         "elements_hint": "Los módulos solo se incluyen si todo está marcado",
@@ -1169,7 +1150,7 @@
         "name_placeholder": "Antes del rediseño",
         "elements": "Qué guardar"
       },
-      "refreshed_text": "Este mensaje era antiguo y la comparación se ha rehecho. Revísala y pulsa **Restaurar** de nuevo.",
+      "refreshed_text": "La lista de cambios se acaba de rehacer. Revísala y pulsa **Aplicar** de nuevo.",
       "elements": {
         "roles": "Roles",
         "channels": "Canales",
@@ -1198,17 +1179,6 @@
       },
       "language": "Idioma de Moddy",
       "refused": "No es posible ahora",
-      "loading": {
-        "plan": "Comparando con el servidor…",
-        "check": "Última comprobación…"
-      },
-      "mode": {
-        "label": "Modo",
-        "add": "Completar",
-        "add_hint": "Añade y corrige, no elimina nada",
-        "replace": "Reemplazar",
-        "replace_hint": "También elimina lo que no está en la copia"
-      },
       "skipped": {
         "role_above": "Roles por encima de Moddy, sin cambios: {names}",
         "community_channel": "Canales exigidos por la Comunidad, se conservan: {names}",
@@ -1236,22 +1206,56 @@
         "description": "Descripción",
         "code_hint": "Discord genera al azar el código del final del enlace: no se puede elegir."
       },
-      "restore_modal": {
-        "title": "Restaurar en este servidor",
-        "elements": "Qué aplicar"
-      },
       "confirm_modal": {
-        "title": "Confirmar la restauración",
+        "title": "Aplicar la copia",
         "name": "Escribe el nombre del servidor",
         "name_hint": "Exactamente como se muestra"
       },
       "delete": {
-        "title": "¿Eliminar esta copia?",
+        "title": "¿Eliminar «{name}»?",
         "text": "Su código dejará de funcionar en todas partes. Es definitivo.",
-        "done": "Copia eliminada",
-        "done_text": "{name} ya no existe."
+        "done": "«{name}» se ha eliminado."
       },
-      "refreshed": "Resumen actualizado"
+      "refreshed": "El servidor puede haber cambiado",
+      "home": {
+        "title": "Copias de seguridad",
+        "text": "Guarda una copia de tu servidor y aplícala aquí o en otro.",
+        "pick": "Abrir una copia",
+        "auto": "automática",
+        "full": "Máximo alcanzado ({max}): elimina una para crear otra."
+      },
+      "creating": "Guardando el servidor…",
+      "code": "Código",
+      "link": "Enlace",
+      "link_hint": "para crear un servidor nuevo idéntico, público",
+      "buttons": {
+        "create": "Nueva copia",
+        "code": "Usar un código",
+        "link": "Enlace discord.new",
+        "use": "Aplicar aquí",
+        "apply": "Aplicar",
+        "options": "Opciones",
+        "undo": "Volver a como estaba",
+        "retry": "Reintentar",
+        "delete": "Eliminar",
+        "link_create": "Crear el enlace",
+        "link_sync": "Actualizar",
+        "link_edit": "Personalizar"
+      },
+      "code_modal": {
+        "code": "Código de la copia",
+        "hint": "Un enlace discord.new también funciona"
+      },
+      "options": {
+        "elements": "Qué aplicar"
+      },
+      "rest": {
+        "label": "Lo que no está en la copia",
+        "keep": "Conservarlo",
+        "keep_hint": "No se elimina nada del servidor",
+        "delete": "Eliminarlo",
+        "delete_hint": "El servidor queda idéntico a la copia"
+      }
     }
   },
   "errors": {
@@ -3597,7 +3601,7 @@
           "onboarding_question_remove": "Pregunta de incorporación eliminada",
           "onboarding_question_update": "Pregunta de incorporación modificada",
           "backup_create": "Copia creada",
-          "backup_restore": "Copia restaurada",
+          "backup_restore": "Copia aplicada",
           "backup_delete": "Copia eliminada"
         },
         "messages": {
@@ -3801,7 +3805,7 @@
           "onboarding_question_remove": "Se ha eliminado una pregunta de incorporación",
           "onboarding_question_update": "Se ha modificado una pregunta de incorporación",
           "backup_create": "Copia del servidor creada",
-          "backup_restore": "Copia restaurada en el servidor",
+          "backup_restore": "Copia aplicada al servidor",
           "backup_delete": "Copia del servidor eliminada"
         },
         "messages": {
@@ -7815,16 +7819,16 @@
       "economy_bot": "Los bots no tienen saldo.",
       "levels_none": "Este servidor aún no ha creado ningún nivel.",
       "backup_unavailable": "Las copias no están disponibles ahora. Inténtalo en unos minutos.",
-      "backup_no_element": "Elige al menos un elemento de esta copia. Los módulos de Moddy solo se restauran con todo lo demás.",
-      "backup_limit": "Este servidor ya tiene {max} copias, su máximo. Elimina una con `/copia lista`.",
+      "backup_no_element": "Elige al menos un elemento de esta copia. Los módulos de Moddy solo se aplican con todo lo demás.",
+      "backup_limit": "Este servidor ya tiene {max} copias, su máximo. Elimina una para crear otra.",
       "backup_busy": "Ya se está creando una copia de este servidor.",
-      "backup_unknown": "Ninguna copia coincide. Revisa el código o pega el enlace de una plantilla de Discord.",
+      "backup_unknown": "Ninguna copia coincide. Revisa el código o el enlace.",
       "backup_version": "Esta copia viene de una versión más reciente de Moddy.",
-      "backup_owner_only": "Solo el propietario del servidor puede restaurar una copia.",
+      "backup_owner_only": "Solo el propietario del servidor puede aplicar una copia.",
       "backup_wrong_name": "El nombre escrito no es el del servidor: no se hizo nada.",
-      "backup_changed": "El servidor ha cambiado desde el resumen: no se hizo nada. Lee el nuevo y confirma.",
+      "backup_changed": "El servidor ha cambiado mientras tanto: no se hizo nada. Lee los nuevos cambios y confirma.",
       "backup_nothing": "No hay nada que cambiar.",
-      "backup_running": "Ya hay una restauración en curso en este servidor.",
+      "backup_running": "Ya se está aplicando una copia en este servidor.",
       "template_unknown": "Esta plantilla de Discord no existe o ya no existe.",
       "template_none": "Este servidor no tiene plantilla.",
       "too_many_channels": "El servidor superaría los 500 canales de Discord.",
@@ -8074,10 +8078,10 @@
         "description": "Eliminar una copia del servidor."
       },
       "preview": {
-        "description": "Calcular lo que cambiaría una restauración, sin modificar nada."
+        "description": "Calcular lo que cambiaría una copia, sin modificar nada."
       },
       "restore": {
-        "description": "Restaurar una copia en este servidor (solo el propietario)."
+        "description": "Aplicar una copia en este servidor (solo el propietario)."
       },
       "template": {
         "description": "Leer el estado de la plantilla de Discord del servidor."

@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "backup",
-      "description": "Spara och återställ serverns struktur"
-    },
-    "backup create": {
-      "name": "skapa",
-      "description": "Spara den här serverns struktur"
-    },
-    "backup load": {
-      "name": "ladda",
-      "description": "Återställ en backup eller en Discord-mall här",
-      "parameters": {
-        "code": {
-          "name": "kod",
-          "description": "Backupkod eller länk till en Discord-mall"
-        }
-      }
-    },
-    "backup info": {
-      "name": "info",
-      "description": "Se vad en backup innehåller",
-      "parameters": {
-        "code": {
-          "name": "kod",
-          "description": "Backupkod eller länk till en Discord-mall"
-        }
-      }
-    },
-    "backup list": {
-      "name": "lista",
-      "description": "Den här serverns backuper"
-    },
-    "backup delete": {
-      "name": "radera",
-      "description": "Radera en backup av den här servern",
-      "parameters": {
-        "code": {
-          "name": "kod",
-          "description": "Backupen som ska raderas"
-        }
-      }
-    },
-    "backup template": {
-      "name": "mall",
-      "description": "Hantera den här serverns Discord-mall"
+      "description": "Spara servern, eller använd en backup på den"
     }
   },
   "choices": {

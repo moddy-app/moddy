@@ -897,49 +897,7 @@
     },
     "backup": {
       "name": "копія",
-      "description": "Зберегти й відновити структуру сервера"
-    },
-    "backup create": {
-      "name": "створити",
-      "description": "Зберегти структуру цього сервера"
-    },
-    "backup load": {
-      "name": "завантажити",
-      "description": "Відновити тут копію або шаблон Discord",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Код копії або посилання на шаблон Discord"
-        }
-      }
-    },
-    "backup info": {
-      "name": "інфо",
-      "description": "Переглянути вміст копії",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Код копії або посилання на шаблон Discord"
-        }
-      }
-    },
-    "backup list": {
-      "name": "список",
-      "description": "Копії цього сервера"
-    },
-    "backup delete": {
-      "name": "видалити",
-      "description": "Видалити копію цього сервера",
-      "parameters": {
-        "code": {
-          "name": "код",
-          "description": "Копія для видалення"
-        }
-      }
-    },
-    "backup template": {
-      "name": "шаблон",
-      "description": "Керувати шаблоном Discord цього сервера"
+      "description": "Зберегти сервер або застосувати до нього копію"
     }
   },
   "choices": {

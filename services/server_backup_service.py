@@ -486,6 +486,39 @@ class BackupService:
             logger.warning("Backup event not published: %s", exc)
 
 
+@dataclass
+class Step:
+    """One line of the checklist people see while a backup is applied."""
+
+    key: str                       # safety | space | an element | cleanup
+    ops: List[Op] = field(default_factory=list, repr=False)
+    order: bool = False            # put the roles / channels in order at the end
+    state: str = "todo"            # todo | active | done | failed
+    count: int = 0
+    failed: List[List[str]] = field(default_factory=list)
+
+
+def steps_of(plan: Plan) -> List[Step]:
+    """What will run, in order."""
+    steps = [Step("safety")]
+    first = [op for e in plan.delete_first for op in plan.of(e, DELETE)]
+    if first:
+        steps.append(Step("space", first))
+    # Emojis before the channels: a forum tag may use one.
+    for element in (el.ROLES, el.EMOJIS, el.CHANNELS, el.PERMISSIONS, el.SETTINGS, el.STICKERS,
+                    el.MODULES):
+        ops = plan.of(element, CREATE) + plan.of(element, UPDATE)
+        order = (element == el.ROLES and plan.order_roles
+                 or element == el.CHANNELS and plan.order_channels)
+        if ops or order:
+            steps.append(Step(element, ops, bool(order)))
+    last = [op for e in (el.CHANNELS, el.ROLES, el.EMOJIS, el.STICKERS)
+            if e not in plan.delete_first for op in plan.of(e, DELETE)]
+    if last:
+        steps.append(Step("cleanup", last))
+    return steps
+
+
 class _Stop(Exception):
     """The restoration cannot go on (rate limit, server left)."""
 
@@ -503,6 +536,7 @@ class Restorer:
         self._progress = progress
         self._shown = 0.0
         self.step, self.count, self.total = "safety", 0, len(self.plan.ops)
+        self.steps, self.current = steps_of(self.plan), 0
         self.safety: Optional[Dict[str, Any]] = None
         self.done: Dict[str, Dict[str, int]] = {}
         self.failed: List[List[str]] = []
@@ -525,11 +559,11 @@ class Restorer:
         except asyncio.CancelledError:
             raise                          # shutdown: the sweeper reports it
         except _Stop as stop:
-            self.failed.append(["", "", str(stop)])
+            self._fail("", "", str(stop))
             self.status = "partial"
         except Exception:  # noqa: BLE001
             logger.exception("Restoration %s of %s crashed", self.job["id"], self.guild.id)
-            self.failed.append(["", "", "internal"])
+            self._fail("", "", "internal")
             self.status = "partial" if self.done else "failed"
         finally:
             heart.cancel()
@@ -544,29 +578,18 @@ class Restorer:
                                   self.locale, source_name=self.source.name)
 
     async def _run(self) -> str:
-        await self._show(force=True)
-        if not await self._make_safety():
-            return "failed"
-        plan = self.plan
-        for element in plan.delete_first:
-            await self._each(element, DELETE)
-        await self._each(el.ROLES, CREATE, UPDATE)
-        if plan.order_roles:
-            await self._attempt(el.ROLES, "order", self._order_roles())
-        # Emojis before the channels: a forum tag may use one.
-        await self._each(el.EMOJIS, CREATE, UPDATE)
-        await self._each(el.CHANNELS, CREATE, UPDATE)
-        await self._each(el.PERMISSIONS, UPDATE)
-        if plan.order_channels:
-            await self._attempt(el.CHANNELS, "order", self._order_channels())
-        await self._each(el.SETTINGS, UPDATE)
-        await self._each(el.STICKERS, CREATE)
-        if plan.of(el.MODULES):
-            await asyncio.sleep(2 if PAUSE else 0)   # the gateway catches up with the new channels
-            await self._each(el.MODULES, UPDATE)
-        for element in (el.CHANNELS, el.ROLES, el.EMOJIS, el.STICKERS):
-            if element not in plan.delete_first:
-                await self._each(element, DELETE)
+        for self.current, step in enumerate(self.steps):
+            step.state = "active"
+            await self._show(force=True)
+            if step.key == "safety":
+                if not await self._make_safety():
+                    step.state = "failed"
+                    return "failed"
+            else:
+                if step.key == el.MODULES:
+                    await asyncio.sleep(2 if PAUSE else 0)   # the gateway catches up first
+                await self._work(step)
+            step.state = "failed" if step.failed else "done"
         return "partial" if self.failed else "done"
 
     # -- progress ------------------------------------------------------- #
@@ -602,15 +625,23 @@ class Restorer:
 
     # -- running operations --------------------------------------------- #
 
-    async def _each(self, element: str, *kinds: str) -> None:
-        ops = [op for op in self.plan.ops if op.element == element and op.kind in kinds]
-        if not ops:
-            return
-        self.step = element
-        for op in ops:
-            await self._attempt(element, op.name, self._apply(op), kind=op.kind)
+    async def _work(self, step: Step) -> None:
+        for op in step.ops:
+            self.step = op.element
+            await self._attempt(op.element, op.name, self._apply(op), kind=op.kind)
+            step.count += 1
             self.count += 1
             await self._show()
+        if step.order:
+            self.step = step.key
+            await self._attempt(step.key, "order", getattr(self, f"_order_{step.key}")())
+
+    def _fail(self, element: str, name: str, reason: str) -> None:
+        self.failed.append([element, name, reason])
+        step = self.steps[self.current]
+        step.failed.append(self.failed[-1])
+        if not element:                    # nothing after this will run
+            step.state = "failed"
 
     async def _attempt(self, element: str, name: str, coro, *, kind: Optional[str] = None) -> None:
         """One step. What Discord refuses is reported, and the next one runs."""
@@ -635,7 +666,7 @@ class Restorer:
             logger.exception("Restoration of %s: %s %r failed", self.guild.id, element, name)
             reason = "internal"
         if reason:
-            self.failed.append([element, name, reason])
+            self._fail(element, name, reason)
         elif kind:
             counter = self.done.setdefault(element, {})
             counter[kind] = counter.get(kind, 0) + 1
@@ -657,7 +688,7 @@ class Restorer:
                                                list(el.ELEMENTS), kind="auto")
         except Exception:  # noqa: BLE001
             logger.exception("No safety backup for %s: restoration refused", self.guild.id)
-            self.failed.append(["", "", "safety"])
+            self._fail("", "", "safety")
             return False
         self.safety = row
         await self._beat()

@@ -1,14 +1,34 @@
 # Server backups
 
-`/backup` (`/sauvegarde` in French) saves the structure of a server, and restores it
-there or on another server.
+`/backup` (`/sauvegarde` in French) saves the structure of a server, and applies it
+there or on another server. People read "apply", never "restore": the backup often comes
+from another server. (`restore` stays in the code, the action ids and the dashboard contract.)
+
+## The path
+
+One command, one private message updated in place. The buttons sit under the container;
+each screen has one main action and a way back.
+
+| Screen | Leads to |
+|---|---|
+| **Home** | a menu of the backups, *New backup* (modal: name, what to save), *Use a code* (modal), *discord.new link* |
+| **A backup** | its content and code; *Apply here* (owner), *Delete* (asks first) |
+| **What will change** | what is created / changed / deleted; *Apply*, *Options* (what to apply, keep or delete the rest) |
+| **Confirmation** (modal) | every action by name, and the server name to type |
+| **Checklist** | one line per step while it runs, then the same lines with the result: *Try again* (same options), *Go back to before* |
+
+A code entered by the owner goes straight to *What will change*. The checklist looks like
+Brocoli's (`utils/step_icons.py`): no accent while it runs, a refusal is written under its step.
+A button has an icon only when one clearly fits: *Apply here* and *Use a code* have none yet.
+
+## Files
 
 | Piece | File |
 |---|---|
 | Pure core | `serverbackup/` (`elements`, `code`, `snapshot`, `template`, `plan`, `remap`) |
 | Service (`bot.backups`) | `services/server_backup_service.py` |
 | Actions | `services/backup_actions.py` |
-| Commands, loop, dashboard tasks | `cogs/server_backups.py` |
+| Command, loop, dashboard tasks | `cogs/server_backups.py` |
 | Cards and modals | `utils/backup_views.py` |
 | Tables | `guild_backups`, `guild_backup_assets`, `guild_backup_jobs` (`db/repositories/backups.py`) |
 
@@ -27,21 +47,23 @@ channels Moddy cannot see (the card says how many).
 is never written in the logs. Limits: 3 manual backups per server, 15 with Premium. No expiry.
 Backups made by Moddy Manage are not importable.
 
-## Restoring
+## Applying
 
-1. `/backup load <code or discord.new link>` → choose the elements and the mode:
-   **add** (creates and fixes, deletes nothing) or **replace** (also deletes the rest).
+1. Everything is selected and nothing is deleted by default. *Options* changes both:
+   `replace` also deletes what the backup does not have.
 2. Moddy computes a *plan* and shows it. Nothing has changed yet.
 3. A modal lists every action and asks for the server name.
 4. The plan is computed again: if the server moved since (different `digest`), nothing
    runs and the new plan is shown.
-5. An automatic backup is made. **Without it, no restoration.** One is kept per server.
-6. Roles → channels (with their permissions, so a private channel is never public for a
-   moment) → settings → emojis → stickers → modules (ids remapped).
+5. An automatic backup is made. **Without it, nothing is applied.** One is kept per server;
+   *Go back to before* applies it with `replace`.
+6. `steps_of(plan)`: deletions that make room → roles → emojis → channels (with their
+   permissions, so a private channel is never public for a moment) → permissions → settings →
+   stickers → modules (ids remapped) → the other deletions.
 
 Rules:
 
-- Exporting needs *Administrator*. Restoring is for the **server owner** only; the check
+- Exporting needs *Administrator*. Applying is for the **server owner** only; the check
   is in the service, so no surface avoids it.
 - Matching is by id, then by name: running the same backup twice changes nothing.
 - Never touched: roles above Moddy, managed roles, channels Moddy cannot see, channels
@@ -66,7 +88,7 @@ What Discord allows ([Guild Template](https://docs.discord.com/developers/resour
 
 A **full** manual backup also creates or synchronises the template and shows the link. A
 refusal never costs the backup. The link is public and always shows the last synchronised
-state: it is not tied to one backup. `/backup template` manages it.
+state: it is not tied to one backup. The *discord.new link* screen manages it.
 
 ## Dashboard contract
 

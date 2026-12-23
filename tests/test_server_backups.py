@@ -871,6 +871,13 @@ async def test_every_card_is_translated_and_fits(locale):
         modal = views.ConfirmModal(bot, prepared, "Server", locale)
         assert len(views.recap(result, locale)) <= 3900
         assert "[commands." not in json.dumps(modal.to_dict(), ensure_ascii=False)
+        steps = service_module.steps_of(result)
+        for step in steps:
+            step.state = "failed"
+            step.failed = [[ROLES, "x" * 100, "forbidden"]] * 9
+        cards += [views._view(views._box(views.checklist(steps, locale))),
+                  views.build_delete(found, locale), views.build_template(None, locale),
+                  views.build_template({"code": "abc", "is_dirty": True}, locale)]
         cards.append(views.build_card(found, locale, guild_id=2, owner=False, link={"code": "abc"},
                                       created={"hidden": 2, "pictures": 1}))
         for card in cards:
@@ -878,18 +885,169 @@ async def test_every_card_is_translated_and_fits(locale):
             assert "[commands." not in raw and "[actions." not in raw
             assert card.content_length() <= 4000, card.content_length()
     for modal in (views.CreateModal(bot, locale), views.TemplateModal(bot, locale),
-                   views.RestoreModal(bot, found.ref, list(ELEMENTS), locale)):
+                   views.CodeModal(bot, locale),
+                   views.OptionsModal(bot, found.ref, list(ELEMENTS), [ROLES], True, locale)):
         assert "[commands." not in json.dumps(modal.to_dict(), ensure_ascii=False)
 
 
-async def test_the_list_opens_each_backup():
+async def test_the_home_screen_opens_each_backup():
     bot = FakeBot()
     guild = source_server(bot)
     await bot.backups.create(guild, OWNER, "Mine", [ROLES])
     rows = await bot.db.backups.list(SOURCE)
-    raw = text_of(views.build_list(rows, 3, "en-US"))
+    raw = text_of(views.build_home(rows, 3, "en-US"))
     assert "Mine" in raw and f"b.{rows[0]['id']}" in raw and rows[0]["code"] not in raw
-    assert "[commands." not in raw + text_of(views.build_list([], 3, "en-US"))
+    assert "[commands." not in raw + text_of(views.build_home([], 3, "en-US"))
+    assert '"disabled": true' in text_of(views.build_home(rows, 1, "en-US")), "limit reached"
+
+
+class Click:
+    """An interaction on the one private message ``/backup`` lives in."""
+
+    def __init__(self, bot, guild, user_id):
+        self.client, self.guild, self.guild_id = bot, guild, guild.id
+        self.user = types.SimpleNamespace(id=user_id, roles=[],
+                                          guild_permissions=discord.Permissions.all())
+        self.permissions = discord.Permissions.all()
+        self.locale, self.channel, self.message = discord.Locale.american_english, None, None
+        self.modal, self.shown, self.told, self.history = None, "", [], []
+
+        async def defer(**kw):
+            pass
+
+        async def send_modal(modal):
+            self.modal = modal
+
+        async def send(view, **kw):
+            self.told.append(text_of(view))
+        self.response = types.SimpleNamespace(defer=defer, send_modal=send_modal,
+                                              is_done=lambda: True)
+        self.followup = types.SimpleNamespace(send=send)
+
+    async def edit_original_response(self, *, view, **kw):
+        self.shown = text_of(view)
+        self.history.append(self.shown)
+
+    async def press(self, action):
+        """The button of the current message whose custom_id starts so, rebuilt as after a restart."""
+        import re
+        custom_id = re.search(rf'"(moddy:backup:{action}[^"]*)"', self.shown)
+        assert custom_id, f"no {action} in {self.shown}"
+        for item in (views.NavButton, views.BackupButton, views.OptionsButton, views.ApplyButton,
+                     views.RetryButton, views.TemplateButton):
+            match = item.__discord_ui_compiled_template__.fullmatch(custom_id[1])
+            if match:
+                await (await item.from_custom_id(self, None, match)).callback(self)
+                return
+        raise AssertionError(custom_id[1])
+
+    async def submit(self, **values):
+        for name, value in values.items():
+            setattr(self.modal, name, types.SimpleNamespace(value=value, values=value))
+        await self.modal.on_submit(self)
+        await asyncio.gather(*self.client.tasks)
+
+
+async def test_the_whole_path_by_clicking(monkeypatch):
+    async def no_upload(bot):
+        pass
+    monkeypatch.setattr(views.step_icons, "load", no_upload)
+    monkeypatch.setattr(service_module, "PROGRESS_EVERY", 0)
+    bot = FakeBot()
+    here = Click(bot, source_server(bot), ADMIN)
+    here.shown = text_of(await views.home(here, "en-US"))
+    await here.press("nav:create")
+    await here.submit(name="Mine", elements=list(ELEMENTS))
+    row = next(iter(bot.db.backups.rows.values()))
+    assert code.pretty(row["code"]) in here.shown and "discord.new/35dYK48AVgeW" in here.shown
+    await here.press("use")
+    assert "Only the server owner" in here.shown and "backup:apply" not in here.shown
+
+    # The code, on another server: straight to what will change.
+    bot.http.add(TARGET, "Target", channels=[{"id": "701", "type": 0, "name": "old", "position": 0}])
+    there = Click(bot, bot.guild(TARGET), OWNER)
+    there.shown = text_of(await views.home(there, "en-US"))
+    await there.press("nav:code")
+    await there.submit(code="nope")
+    assert there.told and "nav:code" in there.shown, "the screen stays"
+    await there.press("nav:code")
+    await there.submit(code=code.pretty(row["code"]))
+    assert "Nothing will be deleted" in there.shown
+    await there.press("options")
+    await there.submit(elements=[ROLES, CHANNELS, PERMISSIONS], rest="delete")
+    assert "**Delete** 1 channel" in there.shown and "Moddy modules" not in there.shown
+    await there.press("apply")
+    before = copy.deepcopy(bot.http.guilds[TARGET])
+    await there.submit(name="wrong")
+    assert bot.http.guilds[TARGET] == before and "backup:apply" in there.shown
+    await there.press("apply")
+    there.history.clear()
+    await there.submit(name="Target")
+    assert "Backup of the current server" in there.history[0] and "accent" in there.history[-1]
+    assert "Backup applied" in there.shown and "Deletion of the rest" in there.shown
+    assert "old" not in [c["name"] for c in bot.http.guilds[TARGET]["channels"]]
+
+    # And back, with what was added since removed.
+    await there.press("undo")
+    await there.press("apply")
+    await there.submit(name="Target")
+    assert [c["name"] for c in bot.http.guilds[TARGET]["channels"]] == ["old"]
+
+
+async def test_trying_again_keeps_the_same_choices(monkeypatch):
+    bot = FakeBot()
+    source_server(bot)
+    bot.http.add(TARGET, "Target")
+    row, _ = await bot.backups.create(bot.guild(SOURCE), OWNER, "", list(ELEMENTS))
+    bot.http.refuse["create_role", "Staff"] = http_error(discord.Forbidden, 403)
+    shown = []
+
+    async def progress(restorer):
+        shown.append((text_of(views.build_progress(restorer)), [s.state for s in restorer.steps]))
+    await restore(bot, bot.guild(TARGET), row["code"], [ROLES], progress=progress)
+    card, states = shown[-1]
+    assert states == ["done", "failed"] and "`Staff`" in card and "1/2" in card
+    click = Click(bot, bot.get_guild(TARGET), OWNER)
+    click.shown = card
+    await click.press("retry")
+    assert "**Create** 1 role" in click.shown and "channel" not in click.shown
+
+
+async def test_an_applied_backup_is_logged():
+    from serverlogs.listeners import server_backups as listener
+    lines = {}
+    entry = types.SimpleNamespace(
+        locale="en-US", line=lines.__setitem__, block=lines.__setitem__, actor=lambda actor: None)
+
+    async def open_(guild, event, *, actor):
+        return entry
+
+    async def submit(guild, entry):
+        lines["sent"] = True
+    await listener.write(types.SimpleNamespace(open=open_, submit=submit), None, "backup_restore", None, {
+        "backup": "Mine", "status": "partial", "report": {
+            "done": {ROLES: {"create": 2}}, "failed": [[ROLES, "Staff", "forbidden"]]}})
+    assert lines["sent"] and lines["backup_applied"] == "2 roles" and "Staff" in lines["backup_refused"]
+
+
+async def test_step_icons_are_uploaded_once(monkeypatch):
+    from utils import step_icons
+    monkeypatch.setattr(step_icons, "_markup", dict(step_icons.FALLBACK))
+    assert step_icons.step_line("done", "x").startswith(step_icons.FALLBACK["done"])
+    made = []
+
+    async def fetch():
+        return []
+
+    async def create(*, name, image):
+        made.append(name)
+        assert image[:3] == (b"GIF" if name == "soft_loading" else b"\x89PN")
+        return discord.PartialEmoji(name=name, id=len(made), animated=name == "soft_loading")
+    bot = types.SimpleNamespace(fetch_application_emojis=fetch, create_application_emoji=create)
+    await step_icons.load(bot)
+    await step_icons.load(bot)
+    assert sorted(made) == sorted(step_icons.NAMES.values())
+    assert step_icons.step_line("active", "x").startswith("<a:soft_loading:")
 
 
 def _flat(node, prefix=""):

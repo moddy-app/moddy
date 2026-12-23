@@ -24,10 +24,10 @@ async def write(service, guild: discord.Guild, event: str, actor, info: Dict[str
         entry.line("backup_elements", ", ".join(
             t(f"commands.backup.elements.{e}", locale=entry.locale) for e in info["elements"]))
     if info.get("status"):
-        from utils.backup_views import failure_lines, result_lines
+        from utils.backup_views import applied, failure_lines
         report = info.get("report") or {}
         entry.line("status", t(f"commands.backup.result.{info['status']}", locale=entry.locale))
-        entry.block("backup_applied", "\n".join(result_lines(report, entry.locale)))
+        entry.block("backup_applied", applied(report, entry.locale))
         entry.block("backup_refused", "\n".join(failure_lines(report, entry.locale)))
     entry.actor(actor)
     await service.submit(guild, entry)

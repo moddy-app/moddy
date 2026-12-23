@@ -442,6 +442,10 @@ them itself. See [LEVELS.md](../features/LEVELS.md).
 
 ## Oddie coin
 
+`soft_done`, `soft_loading`, `soft_failed`, `soft_todo` (`assets/emojis/steps/`, copied from
+Brocoli): the checklist of a long task, through `utils/step_icons.py` only. Coloured, readable on
+both themes: no `_dark` twin.
+
 `oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of
 Moddy's currency, written after amounts. Same rules as the level-up reactions: no
 `_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
