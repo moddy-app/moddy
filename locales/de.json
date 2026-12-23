@@ -1051,6 +1051,146 @@
         "unsupported_title": "Kanal nicht unterstützt",
         "unsupported": "Nur Text- und Sprachkanäle haben einen Langsammodus."
       }
+    },
+    "mass": {
+      "loading": "Betroffene Mitglieder werden gesucht",
+      "more": "und {count} weitere",
+      "cancel": "Abbrechen",
+      "stop": "Stoppen",
+      "stopping_button": "Wird gestoppt…",
+      "stopping": "Wird gestoppt, Erledigtes bleibt bestehen",
+      "stopped_by": "Gestoppt von {moderator}. Was erledigt wurde, bleibt bestehen.",
+      "by": "Gestartet von {moderator}",
+      "eta": "voraussichtlich fertig {when}",
+      "failed": "Von Discord abgelehnt:",
+      "no_reason": "Kein Grund angegeben",
+      "title": {
+        "add_role": "Rolle hinzufügen",
+        "remove_role": "Rolle entfernen",
+        "unban_all": "Alle entbannen",
+        "ban": "Mehrere Personen bannen",
+        "kick": "Mehrere Mitglieder kicken"
+      },
+      "audit": {
+        "add_role": "Massenvergabe einer Rolle durch {moderator}",
+        "remove_role": "Massenentzug einer Rolle durch {moderator}",
+        "unban_all": "Entbannung aller durch {moderator}",
+        "ban": "Massenbann durch {moderator}",
+        "kick": "Massenkick durch {moderator}"
+      },
+      "targets": {
+        "mass_list": "Eine Liste von Mitgliedern",
+        "mass_everyone": "Der ganze Server",
+        "mass_humans": "Nur Menschen",
+        "mass_bots": "Nur Bots",
+        "mass_with_role": "Mitglieder mit {role}",
+        "mass_without_role": "Mitglieder ohne {role}",
+        "mass_banned": "Alle gebannten Personen"
+      },
+      "preview": {
+        "title": "Vorschau der Massenaktion",
+        "action": "Aktion:",
+        "target": "Ziel:",
+        "concerned": "Betroffene Personen:",
+        "unchanged": "Nichts zu ändern:",
+        "protected": "Ausgelassen:",
+        "not_found": "Nicht gefunden:",
+        "reason": "Grund:",
+        "warning": "Moddy kann nicht rückgängig machen, was erledigt wurde.",
+        "sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte.",
+        "hint": "Moddy und durch ihre Rolle geschützte Mitglieder werden ausgelassen. Es wird keine Direktnachricht gesendet. Du kannst es verfolgen und jederzeit stoppen.",
+        "start": "Starten",
+        "actions": {
+          "add_role": "{role} hinzufügen",
+          "remove_role": "{role} entfernen",
+          "unban_all": "Entbannen",
+          "ban": "Bannen",
+          "kick": "Kicken"
+        }
+      },
+      "running": {
+        "add_role": "{role} wird vergeben",
+        "remove_role": "{role} wird entzogen",
+        "unban_all": "Alle werden entbannt",
+        "ban": "Massenbann",
+        "kick": "Massenkick"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} Mitglied** hat {role} erhalten.",
+          "other": "**{count} Mitglieder** haben {role} erhalten."
+        },
+        "remove_role": {
+          "one": "**{count} Mitglied** hat {role} verloren.",
+          "other": "**{count} Mitglieder** haben {role} verloren."
+        },
+        "unban_all": {
+          "one": "**{count} Person** wurde entbannt.",
+          "other": "**{count} Personen** wurden entbannt."
+        },
+        "ban": {
+          "one": "**{count} Person** wurde gebannt.",
+          "other": "**{count} Personen** wurden gebannt."
+        },
+        "kick": {
+          "one": "**{count} Mitglied** wurde gekickt.",
+          "other": "**{count} Mitglieder** wurden gekickt."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} Mitglied hat den Server inzwischen verlassen.",
+          "other": "{count} Mitglieder haben den Server inzwischen verlassen."
+        },
+        "remove_role": {
+          "one": "{count} Mitglied hat den Server inzwischen verlassen.",
+          "other": "{count} Mitglieder haben den Server inzwischen verlassen."
+        },
+        "kick": {
+          "one": "{count} Mitglied hat den Server inzwischen verlassen.",
+          "other": "{count} Mitglieder haben den Server inzwischen verlassen."
+        },
+        "unban_all": {
+          "one": "{count} Person war nicht mehr gebannt.",
+          "other": "{count} Personen waren nicht mehr gebannt."
+        },
+        "ban": {
+          "one": "{count} Person war bereits gebannt oder wurde nicht gefunden.",
+          "other": "{count} Personen waren bereits gebannt oder wurden nicht gefunden."
+        }
+      },
+      "outcome": {
+        "done": "Fertig",
+        "partial": "Fertig, mit Fehlern",
+        "stopped": "Gestoppt",
+        "interrupted": "Unterbrochen"
+      },
+      "stopped": {
+        "role_gone": "Die Rolle existiert nicht mehr. Was erledigt wurde, bleibt bestehen.",
+        "forbidden": "Moddy hat nicht mehr die nötigen Rechte: Prüfe seine Berechtigungen und die Position seiner Rolle und führe den Befehl erneut aus.",
+        "ban_limit": "Discord hat den Rest blockiert: Zu viele Personen außerhalb des Servers wurden kürzlich gebannt. Führe den Befehl in ein bis zwei Tagen erneut aus.",
+        "bug": "Ein Fehler in Moddy hat die Aktion unterbrochen. Führe den Befehl erneut aus, um sie abzuschließen."
+      },
+      "step": {
+        "list_members": "Ausgewählte Mitglieder",
+        "list_bans": "Gefundene Banns",
+        "add_role": "Rolle vergeben",
+        "remove_role": "Rolle entziehen",
+        "unban_all": "Entbannungen",
+        "ban": "Banns",
+        "kick": "Kicks",
+        "part_members": "Mitglieder {first} bis {last}",
+        "part_bans": "Banns {first} bis {last}"
+      },
+      "modal": {
+        "picked": "Mitglieder auswählen",
+        "picked_hint": "Bis zu 25.",
+        "pasted": "Oder eine Liste einfügen",
+        "pasted_hint": "Erwähnungen oder IDs, getrennt durch Leerzeichen oder Zeilenumbrüche.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Grund",
+        "reason_hint": "Steht im Audit-Log des Servers."
+      }
     }
   },
   "errors": {
@@ -7601,7 +7741,23 @@
       "economy_order_closed": "Diese Bestellung ist bereits erledigt.",
       "economy_oddies_fixed": "Niemand kann Oddies geben oder nehmen: Sie sind auf allen Servern gleich viel wert. Um Guthaben zu verwalten, wechsle in `/config` zur Währung deines Servers.",
       "economy_bot": "Bots haben kein Guthaben.",
-      "levels_none": "Dieser Server hat noch kein Level erstellt."
+      "levels_none": "Dieser Server hat noch kein Level erstellt.",
+      "mass_role_unknown": "Diese Rolle existiert nicht mehr.",
+      "mass_role_managed": "Diese Rolle wird von Discord oder einer Integration verwaltet: Sie kann weder vergeben noch entzogen werden.",
+      "mass_role_above_bot": "Diese Rolle steht über der von Moddy. Schiebe Moddys Rolle höher und versuche es erneut.",
+      "mass_role_above_member": "Diese Rolle steht nicht unter deiner höchsten Rolle.",
+      "mass_list_empty": "Kein Mitglied in dieser Liste. Gib Erwähnungen oder IDs an.",
+      "mass_list_unused": "Du hast eine Mitgliederliste angegeben, aber das Ziel ist nicht „Eine Liste von Mitgliedern“. Wähle eines von beiden.",
+      "mass_list_only": "Diese Aktion funktioniert nur mit einer Mitgliederliste.",
+      "mass_filter_needed": "Dieses Ziel braucht die Vergleichsrolle: Fülle auch `filterrolle` aus.",
+      "mass_filter_unused": "Die Vergleichsrolle gilt nur für „mit einer Rolle“ und „ohne eine Rolle“. Ändere das Ziel oder entferne sie.",
+      "mass_busy": "Auf diesem Server läuft bereits eine Massenaktion. Warte auf ihr Ende oder stoppe sie.",
+      "mass_members_unavailable": "Discord hat nicht die vollständige Liste geliefert, daher wurde nichts gemacht. Versuche es gleich noch einmal.",
+      "mass_expired": "Diese Vorschau ist nicht mehr gültig. Führe den Befehl erneut aus.",
+      "mass_gone": "Diese Aktion ist bereits beendet.",
+      "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
+      "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
     },
     "slash": {
       "done": "Erledigt",
@@ -7831,6 +7987,29 @@
       },
       "set_state": {
         "description": "Das Modul Wirtschaft pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Eine Massenaktion vorbereiten: sagen, wie viele Mitglieder betroffen sind und wer ausgelassen wird. Ändert nichts."
+      },
+      "add_role": {
+        "description": "Den Mitgliedern einer bestätigten Vorschau eine Rolle geben."
+      },
+      "remove_role": {
+        "description": "Den Mitgliedern einer bestätigten Vorschau eine Rolle entziehen."
+      },
+      "unban_all": {
+        "description": "Alle entbannen, nach einer bestätigten Vorschau."
+      },
+      "ban": {
+        "description": "Die Personen einer bestätigten Vorschau bannen."
+      },
+      "kick": {
+        "description": "Die Mitglieder einer bestätigten Vorschau kicken."
+      },
+      "stop": {
+        "description": "Eine laufende Massenaktion stoppen. Bereits Erledigtes bleibt bestehen."
       }
     }
   },

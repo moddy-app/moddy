@@ -76,6 +76,7 @@ NOTE = "<:note:1519790932663468184>"
 MESSAGE = "<:message:1519790643784843416>"
 SEND = "<:send:1519793414185553940>"  # "send a test message" buttons (/config)
 GROUPS = "<:groups:1519789805456724049>"
+STACKS = "<:stacks:1585108951593123911>"  # mass actions (/mass)
 WAVING_HAND = "<:waving_hand:1519789691711393982>"
 FLAG = "<:flag:1519789496181461183>"
 AT = "<:at:1519789374898700289>"
@@ -397,6 +398,7 @@ EMOJIS = {
     "save": SAVE,
     "reply": REPLY,
     "groups": GROUPS,
+    "stacks": STACKS,
     "waving_hand": WAVING_HAND,
     "flag": FLAG,
     "toggle_off": TOGGLE_OFF,
@@ -899,6 +901,8 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Mass actions
+    "stacks_dark": 1585108948778754058,
     # Economy and Levels
     "gift_dark": 1584939779244691605,
     "shield_person_dark": 1584930603135008850,

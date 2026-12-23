@@ -42,6 +42,10 @@ Two files come out, `previews/<name>.dark.png` and `previews/<name>.light.png`
 (git-ignored: do not commit them). Their paths are printed; warnings (unknown
 emoji id, missing image) go to stderr and must be dealt with.
 
+The names of the icons drawn are listed on stderr too. Go through them: an icon that does not
+clearly mean what it shows is removed, and a better one is proposed to the user by name
+(`CLAUDE.md`, rule 3).
+
 ### Targets
 
 | Target | Meaning |
@@ -49,6 +53,9 @@ emoji id, missing image) go to stderr and must be dealt with.
 | `package.module:EXPRESSION` | Python expression evaluated with the names of that module |
 | `file.py:EXPRESSION` | Same, from any file (handy for a throwaway script) |
 | `payload.json` | A raw payload: message, modal, or a single component |
+
+Emojis Moddy uploads itself (`assets/emojis`, the checklist icons for instance) are drawn from
+their file.
 
 The expression gives a `LayoutView`, a `View`, a `Modal`, an `Embed` (or a list
 of embeds), a text, a dict of `send()` arguments

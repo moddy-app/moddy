@@ -3060,6 +3060,10 @@ class ModdyBot(ModdyFrameworkBot):
         # Wait a bit for tasks to finish
         await asyncio.sleep(0.1)
 
+        # Save the mass actions in progress: the next process continues them
+        if getattr(self, "mass_actions", None):
+            await _step("mass actions", self.mass_actions.close)
+
         # Stop the statistics service (flushes the pending aggregate)
         await _step("stats rollup", self.stats_rollup.stop)
         await _step("stats", self.stats.stop)
