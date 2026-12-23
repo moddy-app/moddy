@@ -180,18 +180,17 @@ White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
 | `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
 
 Uploaded for the module (Material Symbols, filled; each has its `_dark` twin in
-`DARK_VARIANTS`). This first upload is oversized (glyph up to the edge of a
-100 px frame, pure black twins) and is to be replaced. Template of the main set:
+`DARK_VARIANTS`). Template of the main set:
 128 × 128 px, *Outlined*, weight 400, glyph 98–112 px on its longest side and
 centred, `#FFFFFF` / `#28282D`.
 
 | Constant | Emoji |
 |---|---|
-| `TEMP_VOICE` (module) | `<:volume_up:1585423372697739265>` |
-| `_INVITE` | `<:person_add:1585424461006372935>` |
-| `_KICK` | `<:person_remove:1585425172381307051>` |
-| `_TRANSFER` | `<:crown:1585425420248023132>` |
-| `_LIMIT` | `<:reduce_capacity:1585425653002670350>` |
+| `TEMP_VOICE` (module) | `<:volume_up:1585427151287623955>` |
+| `_INVITE` | `<:person_add:1585427144102641675>` |
+| `_KICK` | `<:person_remove:1585427147332518121>` |
+| `_TRANSFER` | `<:crown:1585427136691572837>` |
+| `_LIMIT` | `<:reduce_capacity:1585427140634218698>` |
 
 ## Economy and Levels icons
 

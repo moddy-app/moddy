@@ -247,11 +247,11 @@ TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 # -----------------------------------------------------------------------------
 # White icons of the main set only, never the grey ones of LOG_EMOJIS.
 # =============================================================================
-TEMP_VOICE = "<:volume_up:1585423372697739265>"               # module icon — Material `volume_up`
-TEMP_VOICE_INVITE = "<:person_add:1585424461006372935>"       # invite a member — Material `person_add`
-TEMP_VOICE_KICK = "<:person_remove:1585425172381307051>"      # remove from the channel — Material `person_remove`
-TEMP_VOICE_TRANSFER = "<:crown:1585425420248023132>"          # hand the channel over — Material `crown`
-TEMP_VOICE_LIMIT = "<:reduce_capacity:1585425653002670350>"   # how many people fit — Material `reduce_capacity`
+TEMP_VOICE = "<:volume_up:1585427151287623955>"               # module icon — Material `volume_up`
+TEMP_VOICE_INVITE = "<:person_add:1585427144102641675>"       # invite a member — Material `person_add`
+TEMP_VOICE_KICK = "<:person_remove:1585427147332518121>"      # remove from the channel — Material `person_remove`
+TEMP_VOICE_TRANSFER = "<:crown:1585427136691572837>"          # hand the channel over — Material `crown`
+TEMP_VOICE_LIMIT = "<:reduce_capacity:1585427140634218698>"   # how many people fit — Material `reduce_capacity`
 TEMP_VOICE_RENAME = EDIT         # rename the channel
 TEMP_VOICE_LOCK = LOCK           # locked / lock the channel
 TEMP_VOICE_UNLOCK = CHANNEL_UNLOCK  # open to everyone / unlock
@@ -1074,11 +1074,11 @@ DARK_VARIANTS: Dict[str, int] = {
     "assignment_dark": 1558791858505646211,
     "timer_dark": 1558791856844701867,
     "refresh_dark": 1558791852382093332,
-    "volume_up_dark": 1585423375625363506,
-    "person_add_dark": 1585424458791788664,
-    "person_remove_dark": 1585425174755418222,
-    "crown_dark": 1585425418566107247,
-    "reduce_capacity_dark": 1585425654885785710,
+    "volume_up_dark": 1585427152906748227,
+    "person_add_dark": 1585427145780498482,
+    "person_remove_dark": 1585427149073158184,
+    "crown_dark": 1585427138545324102,
+    "reduce_capacity_dark": 1585427142437634240,
 }
 
 # Original ids that are hardcoded outside this module (other .py files or the
