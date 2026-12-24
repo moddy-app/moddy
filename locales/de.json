@@ -5919,7 +5919,7 @@
         "nothing_open": "Zurzeit ist keine Stelle offen.",
         "places": "Plätze: {count}",
         "conditions": "Voraussetzungen",
-        "link_hint": "Dieser Link gehört dir: Melde dich mit diesem Discord-Konto an.",
+        "link_hint": "Dieser Link gehört dir: Melde dich mit diesem Discord-Konto an. Die Antwort kommt per Direktnachricht.",
         "open_form": "Bewerbung ausfüllen"
       },
       "card": {
@@ -5934,7 +5934,10 @@
           "decided_by": "Bearbeitet von",
           "decided_at": "Bearbeitet am",
           "decision_reason": "Begründung",
-          "server": "Server"
+          "server": "Server",
+          "steps": "Schritte",
+          "questions": "Fragen",
+          "places": "Plätze"
         },
         "status": {
           "pending": "Offen",

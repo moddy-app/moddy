@@ -200,21 +200,29 @@ def build_announcement(config: Dict[str, Any], *, locale: str,
     return view
 
 
-def apply_card(position: Dict[str, Any], url: str, *, locale: str) -> ui.LayoutView:
-    """Private answer to a click: what the position asks, and the member's link."""
-    items: List[ui.Item] = [ui.TextDisplay(f"### {_name(position['name'])}")]
+def apply_card(position: Dict[str, Any], url: str, *, locale: str,
+               icon_url: Optional[str] = None) -> ui.LayoutView:
+    """Private answer to a click: the position, what applying takes, the
+    member's own link. ``icon_url``: the server's icon."""
+    header = [f"### {ASSIGNMENT} {_name(position['name'])}"]
     if position.get("description"):
-        items.append(ui.TextDisplay(discord.utils.escape_mentions(position["description"])))
+        header.append(discord.utils.escape_mentions(position["description"]))
+    head = ui.TextDisplay("\n".join(header))
+    items: List[ui.Item] = [
+        ui.Section(head, accessory=ui.Thumbnail(icon_url)) if icon_url else head,
+        _separator(),
+    ]
 
-    details = []
+    sections = rules.form_sections(position)
+    facts = [_field("steps", str(len(sections)), locale),
+             _field("questions", str(sum(len(s["questions"]) for s in sections)), locale)]
+    if position.get("places"):
+        facts.append(_field("places", str(position["places"]), locale))
+    items.append(ui.TextDisplay("\n".join(facts)))
     if position.get("conditions"):
-        details.append(f"**{t(f'{_P}.panel.conditions', locale=locale)}**\n"
-                       + _quote(position["conditions"]))
-    places = _places_line(position, locale)
-    if places:
-        details.append(places)
-    if details:
-        items += [_separator(), ui.TextDisplay("\n".join(details))]
+        items.append(ui.TextDisplay(
+            f"**{t(f'{_P}.panel.conditions', locale=locale)}**\n"
+            + _quote(position["conditions"])))
 
     items += [
         _separator(),
@@ -230,8 +238,10 @@ async def _answer_apply(interaction: discord.Interaction, position_id: str) -> N
     await interaction.response.defer(ephemeral=True, thinking=True)
     code, position, url = await _service(interaction.client).prepare_application(
         interaction.guild, interaction.user, position_id)
+    icon = interaction.guild.icon if interaction.guild else None
     view = (error_card(code, _locale(interaction)) if code
-            else apply_card(position, url, locale=_locale(interaction)))
+            else apply_card(position, url, locale=_locale(interaction),
+                            icon_url=icon.replace(size=128).url if icon else None))
     await interaction.followup.send(view=view, ephemeral=True)
 
 
