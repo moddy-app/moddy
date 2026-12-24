@@ -150,6 +150,74 @@ moddy/
 │       ├── levels_config.py               # Levels (gains, levels + roles, announcement, card, limits, decay)
 │       ├── logs_config.py                 # Server logs (categories, events, options)
 │
+├── core/                      # Feature cores: the logic behind modules / commands, one package per feature.
+│   │                          #   A new feature's core goes HERE, never at the repository root
+│   ├── activity/                  # What members do, delivered to the modules that reward it — docs/features/ACTIVITY.md
+│   │   ├── sources.py             #   Registry of the sources (amounts, guards), pure
+│   │   └── service.py             #   bot.activity_rewards: emit, guards, emit_later
+│   ├── aidetector/                # AI image detector core (pure; no Discord, no DB)
+│   │   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
+│   │   ├── png_text.py            #   Unsigned SD / ComfyUI parameters in PNG text chunks
+│   │   ├── manifest.py            #   Trusted C2PA store -> verdict + privacy whitelist
+│   │   ├── verify.py              #   c2pa-python read (trust list, EKUs, network off)
+│   │   ├── provenance.py          #   OpenAI provenance check answer (SynthID / OpenAI C2PA) -> finding
+│   │   └── analysis.py            #   One image -> Analysis (verdict or reason)
+│   ├── automod/                   # Automod DETECTION pipeline (decides only; no side effects)
+│   │   ├── infractions.py         #   Infraction catalogue (single source of truth) + per-server `sanctions` schema/validation
+│   │   ├── custom_infractions.py  #   Server-defined infractions: schema, templates, keywords, routing refs
+│   │   ├── image_hash.py          #   Pillow-only pHash/dHash, safe decode, known-hash index
+│   │   ├── scam_anchors.py        #   OCR-noise-tolerant scam anchor scorer (routes to nano)
+│   │   ├── image_policy.py        #   SafeSearch → verdict, monthly pacing, scam pre-rules
+│   │   ├── engine.py              #   Shared per-bot orchestrator (funnel entry)
+│   │   ├── presets.py             #   Wizard protection levels (Light/Balanced/Strict) -> full config
+│   │   ├── prefiltre.py / triviaux.py / blocklist.py / embeddings.py / nano.py
+│   │   ├── relations.py           #   Relationship graph + target-reaction signals (familiarity)
+│   │   ├── routing.py             #   Difficulty router (nano→mini) + heavy-sanction confirm (S6)
+│   │   ├── precedents.py          #   Server precedents matcher (jurisprudence RAG, pure) (S7)
+│   │   ├── normalize.py / injection.py / rules_check.py / schemas.py / constants.py
+│   │   ├── bareme.py              #   Deterministic sanction scale (cran ladder + recidivism, per-server overrides)
+│   │   ├── actions.py             #   Multi-action vocabulary (delete/warn/timeout/kick/ban), exact timeouts parse/format, cran bridge
+│   │   ├── approvals.py           #   Moderator-approval snapshots, permissions, expiry (pure)
+│   │   ├── cache.py               #   LRU+TTL score cache (embedding de-duplication)
+│   │   ├── eval/                  #   Regression harness (golden set, offline runner, shadow annotations)
+│   │   │   ├── golden.jsonl / fixtures.json / golden_baseline.json
+│   │   │   ├── run.py             #     Offline runner (--replay/--live, CI gate on faux_positif_reel)
+│   │   │   └── import_candidates.py #   annotated candidates → golden JSONL (make eval-import)
+│   │   └── data/references.json   #   Embedding reference phrases (FR + EN)
+│   ├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
+│   │   ├── registry.py            #   The 7 supported directories + their markers
+│   │   ├── detect.py              #   Success/failure funnel, next-bump time, intervals
+│   │   └── prospects.py           #   Bump prospects: directory present, no reminder bot
+│   ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
+│   │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
+│   ├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
+│   ├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
+│   │   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
+│   │   ├── card.py                #   The /level picture (Pillow)
+│   │   └── reactions.py           #   Level-up reaction emojis, uploaded from assets/emojis/levels
+│   ├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
+│   ├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
+│   │                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
+│   ├── serverlogs/                # Advanced server logs (the log messages themselves)
+│   │   ├── registry.py            #   Single catalogue of categories + events (source of truth)
+│   │   ├── renderer.py            #   The only place deciding what a log looks like + formatters
+│   │   ├── dispatcher.py          #   Per-channel webhooks, 10-embed batching, bounded queues
+│   │   ├── audit.py               #   Gateway-fed audit-log cache ("who did this", no REST call)
+│   │   ├── service.py             #   Listener API: open() / submit() / executor()
+│   │   └── listeners/             #   One builder module per category + _diff.py (before/after)
+│   │                              #   members, messages, channels, roles, guild, threads, voice,
+│   │                              #   invites, assets, scheduled_events, stage, polls,
+│   │                              #   integrations, automod, moderation
+│   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
+│       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
+│       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
+│       ├── domain/ (rdap, doh, tls, crtsh, names), linkcheck.py                       # domains & links
+│       ├── status_registry.py, company.py, whatsmyname.py                            # lookups
+│       ├── image_ops.py, bg_removal.py (u2netp via onnxruntime), convert/, media_errors.py
+│       ├── welcome_image.py                                                          # welcome banner (4 styles: glow, simple, centered, portrait) + background upload normaliser
+│       ├── sauce.py                                                                  # inspection
+│       └── music.py, langdetect.py (py3langid)                                       # modules
+│
 ├── actions/                   # One declaration, every surface (slash, button, dashboard, shades) — docs/guides/ACTIONS.md
 │   ├── spec.py                #   Risk, ActionSpec, LazyParams, Actor, ActionContext, ActionResult
 │   ├── registry.py            #   @action, explicit ACTION_MODULES, available_for, select_relevant
@@ -162,30 +230,6 @@ moddy/
 │   ├── undo.py                #   actions.undo(run_id): 24 h, once, Redis lock, inverse through the runner
 │   ├── builtin.py             #   server.info, modules.status (READ)
 │   └── adapters/slash.py      #   run_from_interaction (ephemeral answer) / run_interaction (command answers)
-│
-├── serverlogs/                # Advanced server logs (the log messages themselves)
-│   ├── registry.py            #   Single catalogue of categories + events (source of truth)
-│   ├── renderer.py            #   The only place deciding what a log looks like + formatters
-│   ├── dispatcher.py          #   Per-channel webhooks, 10-embed batching, bounded queues
-│   ├── audit.py               #   Gateway-fed audit-log cache ("who did this", no REST call)
-│   ├── service.py             #   Listener API: open() / submit() / executor()
-│   └── listeners/             #   One builder module per category + _diff.py (before/after)
-│                              #   members, messages, channels, roles, guild, threads, voice,
-│                              #   invites, assets, scheduled_events, stage, polls,
-│                              #   integrations, automod, moderation
-│
-├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
-│                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
-│
-├── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
-│   ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
-│   ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
-│   ├── domain/ (rdap, doh, tls, crtsh, names), linkcheck.py                       # domains & links
-│   ├── status_registry.py, company.py, whatsmyname.py                            # lookups
-│   ├── image_ops.py, bg_removal.py (u2netp via onnxruntime), convert/, media_errors.py
-│   ├── welcome_image.py                                                          # welcome banner (4 styles: glow, simple, centered, portrait) + background upload normaliser
-│   ├── sauce.py                                                                  # inspection
-│   └── music.py, langdetect.py (py3langid)                                       # modules
 │
 ├── minibots/                  # Mini-bots core: single-feature Discord apps sharing Moddy's code + DB
 │   ├── ownership.py           #   Pure: who runs a module config (`app` key, absent = moddy), can_claim
@@ -204,17 +248,6 @@ moddy/
 │   └── bots/altguard.py       #   AltGuard mini-bot: joins/departures without member cache, own verdict
 │                              #   subscription, Auto Role hand-off to Moddy (minibots:moddy)
 │
-├── activity/                  # What members do, delivered to the modules that reward it — docs/features/ACTIVITY.md
-│   ├── sources.py             #   Registry of the sources (amounts, guards), pure
-│   └── service.py             #   bot.activity_rewards: emit, guards, emit_later
-│
-├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
-│
-├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
-│   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
-│   ├── card.py                #   The /level picture (Pillow)
-│   └── reactions.py           #   Level-up reaction emojis, uploaded from assets/emojis/levels
-│
 ├── stats/                     # Statistics (aggregate before writing)
 │   ├── registry.py            #   Every metric declared once (no migration to add one)
 │   ├── service.py             #   bot.stats — incr()/observe_unique(), 60s flush to PG
@@ -225,50 +258,10 @@ moddy/
 │   ├── render.py              #   Payload → Components V2 + `sent by` attribution line
 │   └── service.py             #   NotificationService (bot.notifications)
 │
-├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
-│   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
-
-├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
-│
-├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
-│   ├── registry.py            #   The 7 supported directories + their markers
-│   ├── detect.py              #   Success/failure funnel, next-bump time, intervals
-│   └── prospects.py           #   Bump prospects: directory present, no reminder bot
-│
-├── aidetector/                # AI image detector core (pure; no Discord, no DB)
-│   ├── formats.py             #   Magic-byte sniffing + cheap C2PA marker test
-│   ├── png_text.py            #   Unsigned SD / ComfyUI parameters in PNG text chunks
-│   ├── manifest.py            #   Trusted C2PA store -> verdict + privacy whitelist
-│   ├── verify.py              #   c2pa-python read (trust list, EKUs, network off)
-│   ├── provenance.py          #   OpenAI provenance check answer (SynthID / OpenAI C2PA) -> finding
-│   └── analysis.py            #   One image -> Analysis (verdict or reason)
-│
-├── automod/                   # Automod DETECTION pipeline (decides only; no side effects)
-│   ├── infractions.py         #   Infraction catalogue (single source of truth) + per-server `sanctions` schema/validation
-│   ├── custom_infractions.py  #   Server-defined infractions: schema, templates, keywords, routing refs
-│   ├── image_hash.py          #   Pillow-only pHash/dHash, safe decode, known-hash index
-│   ├── scam_anchors.py        #   OCR-noise-tolerant scam anchor scorer (routes to nano)
-│   ├── image_policy.py        #   SafeSearch → verdict, monthly pacing, scam pre-rules
-│   ├── engine.py              #   Shared per-bot orchestrator (funnel entry)
-│   ├── presets.py             #   Wizard protection levels (Light/Balanced/Strict) -> full config
-│   ├── prefiltre.py / triviaux.py / blocklist.py / embeddings.py / nano.py
-│   ├── relations.py           #   Relationship graph + target-reaction signals (familiarity)
-│   ├── routing.py             #   Difficulty router (nano→mini) + heavy-sanction confirm (S6)
-│   ├── precedents.py          #   Server precedents matcher (jurisprudence RAG, pure) (S7)
-│   ├── normalize.py / injection.py / rules_check.py / schemas.py / constants.py
-│   ├── bareme.py              #   Deterministic sanction scale (cran ladder + recidivism, per-server overrides)
-│   ├── actions.py             #   Multi-action vocabulary (delete/warn/timeout/kick/ban), exact timeouts parse/format, cran bridge
-│   ├── approvals.py           #   Moderator-approval snapshots, permissions, expiry (pure)
-│   ├── cache.py               #   LRU+TTL score cache (embedding de-duplication)
-│   ├── eval/                  #   Regression harness (golden set, offline runner, shadow annotations)
-│   │   ├── golden.jsonl / fixtures.json / golden_baseline.json
-│   │   ├── run.py             #     Offline runner (--replay/--live, CI gate on faux_positif_reel)
-│   │   └── import_candidates.py #   annotated candidates → golden JSONL (make eval-import)
-│   └── data/references.json   #   Embedding reference phrases (FR + EN)
-│
 ├── devtools/                  # Developer tools, never imported by the bot
-│   └── preview/               #   `python -m devtools.preview TARGET`: a message (Components V2, embed, modal) → PNG
-│                              #   very close to the real Discord, dark + light, no token / DB — docs/guides/MESSAGE_PREVIEW.md
+│   ├── preview/               #   `python -m devtools.preview TARGET`: a message (Components V2, embed, modal) → PNG
+│   │                          #   very close to the real Discord, dark + light, no token / DB — docs/guides/MESSAGE_PREVIEW.md
+│   └── scripts/               #   Manual one-off scripts (webhooks, badges, SVG → PNG…), run by hand
 │
 ├── staff/                     # Staff/dev command system (message + slash)
 │   ├── base.py                #   StaffCommandsCog (auto-delete tracking)
@@ -504,7 +497,6 @@ moddy/
 │   │   └── welcome.py         #     PUT/GET/DELETE /welcome/{guild}/{entry}/background (welcome image upload)
 │   └── middleware/             #   Auth middleware
 │
-├── schemas/                   # Data schemas
 ├── locales/                   # i18n translation files
 │   ├── fr.json                #   French (primary)
 │   ├── en-US.json             #   English
@@ -881,6 +873,16 @@ can use it without rewriting it:
   having looked at it.
 - See → [docs/guides/MESSAGE_PREVIEW.md](docs/guides/MESSAGE_PREVIEW.md)
 
+### 16. Keep the repository root clean
+- **A feature never adds a folder or a file at the root.** Its logic (rules, parsing,
+  detection, rendering) goes in `core/<feature>/`; the Discord wiring in `cogs/`, the server
+  configuration in `modules/`, the orchestration in `services/`, the views in `utils/`.
+- Only cross-cutting infrastructure lives at the root (`actions/`, `db/`, `gateway/`,
+  `internal_api/`, `minibots/`, `moddy/`, `notifications/`, `staff/`, `stats/`).
+- `core/__init__.py` imports nothing: loading one core must not load the others.
+- `tests/` only holds automated tests; a script run by hand goes in `devtools/scripts/`.
+  Never commit a wheel, an archive or a build output.
+
 ---
 
 ## Documentation Index
@@ -990,7 +992,7 @@ level.
 | [docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md](docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md) | Backend/dashboard change spec (2026-06-14), now folded into [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) |
 | [docs/archive/REDIRECTS_BANNERS_SCHEMA.md](docs/archive/REDIRECTS_BANNERS_SCHEMA.md) | `redirect_links`/banners DB schema note written for the backend team |
 | [docs/archive/UTILITY_TOOLS_PLAN.md](docs/archive/UTILITY_TOOLS_PLAN.md) | Utility tools plan (validated) + the agent brief [UTILITY_TOOLS_AGENT_BRIEF.md](docs/archive/UTILITY_TOOLS_AGENT_BRIEF.md) |
-| [docs/archive/AUTOMOD_V2_PLAN.md](docs/archive/AUTOMOD_V2_PLAN.md) | Automod v2 implementation plan/progress log — all sessions closed; design rationale still cited from `automod/` code comments |
+| [docs/archive/AUTOMOD_V2_PLAN.md](docs/archive/AUTOMOD_V2_PLAN.md) | Automod v2 implementation plan/progress log — all sessions closed; design rationale still cited from `core/automod/` code comments |
 
 ### Session Logs
 | Directory | Purpose |

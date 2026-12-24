@@ -1253,7 +1253,7 @@ def test_bump_reminder_minibot_accent():
     from minibots.builtin import ACCENT, client_accent
     from minibots.spec import SPECS
     from utils.bump_views import ACCENT as MODDY_ACCENT, build_reminder_card, card_accent
-    from bumpreminder import BUMP_BOTS
+    from core.bumpreminder import BUMP_BOTS
 
     spec = next(s for s in SPECS if s.id == "bump_reminder_bot")
     assert spec.accent == 0xE8604C
@@ -1433,7 +1433,7 @@ class TestOfferUnderAMinibot:
         return SimpleNamespace(id=GUILD, name="S")
 
     def test_card_without_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card, suggestion_content
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel],
@@ -1446,7 +1446,7 @@ class TestOfferUnderAMinibot:
             suggestion_content(BUMP_BOTS[0], "fr").title
 
     def test_moddy_keeps_its_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel], locale="fr")
@@ -1457,7 +1457,7 @@ class TestOfferUnderAMinibot:
     async def test_service_picks_the_version(self, monkeypatch, app_id, picker):
         import services.bump_suggestion_service as sugg
         import utils.bump_views as bv
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         seen = {}
 
         def card(spec, guild, channels, *, locale, picker=True):

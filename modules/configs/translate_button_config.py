@@ -35,7 +35,7 @@ from modules.configs._common import (
 )
 from modules.translate_button import MAX_IGNORED_CHANNELS, normalize_config
 from services.translate_button_service import DELETE_AFTER_OPTIONS, Learnt
-from tools import langdetect as ld
+from core.tools import langdetect as ld
 from utils.emojis import BACK, SAVE, TRANSLATE, UNDONE
 from utils.i18n import i18n, t
 

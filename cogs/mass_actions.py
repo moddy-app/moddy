@@ -14,7 +14,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from actions.adapters.slash import context_from_interaction, result_view
-from massactions.core import (
+from core.massactions.core import (
     ADD_ROLE, BAN, BOTS, EVERYONE, HUMANS, KICK, LIST, REMOVE_ROLE, UNBAN_ALL, WITH_ROLE,
     WITHOUT_ROLE,
 )

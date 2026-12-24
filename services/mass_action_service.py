@@ -10,7 +10,7 @@ Two halves, never mixed:
   seconds, renews a lease, continues after a restart and stops on demand.
 
 Rate limits: one request at a time per action, all of them spaced by one shared
-:class:`~massactions.core.Pacer`; discord.py waits for the limit of each route;
+:class:`~core.massactions.core.Pacer`; discord.py waits for the limit of each route;
 an outage or a global 429 is waited out with growing pauses, never counted as a
 failed member straight away. See docs/features/MASS_ACTIONS.md.
 """
@@ -30,7 +30,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 import aiohttp
 import discord
 
-from massactions.core import (
+from core.massactions.core import (
     ADD_ROLE, BAN, BULK_BAN, FAILED_SHOWN, KICK, LIST, PERMISSION, REMOVE_ROLE, ROLE_KINDS,
     UNBAN_ALL, Counts, Pacer, chunks, in_target, parse_members,
 )
@@ -730,7 +730,7 @@ class MassActionRunner:
         logs = self._logs()
         if logs is None or job.kind not in (*ROLE_KINDS, UNBAN_ALL) or not job.done:
             return
-        from serverlogs.listeners.members import log_mass_action
+        from core.serverlogs.listeners.members import log_mass_action
 
         guild = self.bot.get_guild(job.guild_id)
         try:

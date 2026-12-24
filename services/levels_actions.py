@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
-from levels.scale import XP_CEILING
+from core.levels.scale import XP_CEILING
 from modules.levels import MODULE_ID, level_name, scale_of
 
 PAGE_SIZE = 10

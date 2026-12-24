@@ -230,7 +230,7 @@ logos `DISCORD_LOGO`, `GITHUB`, `REDDIT`, `DROPBOX`, `ATLASSIAN`, `VERCEL`,
 ## Bump Reminder directory icons — `utils/emojis.py::BUMP_DIRECTORY_EMOJIS`
 
 One icon per server directory supported by the Bump Reminder module
-([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `bumpreminder/registry.py` reads its
+([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `core/bumpreminder/registry.py` reads its
 `BumpBot.emoji` from this dict: change an icon here, nowhere else.
 
 | Key (`BumpBot.key`) | Directory | Constant | Emoji |

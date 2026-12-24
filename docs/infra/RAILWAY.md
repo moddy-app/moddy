@@ -109,13 +109,13 @@ existent uniquement pour piloter cette empreinte.
 
 ### Boîte à outils : onnxruntime et py3langid (chargés à la demande)
 Rien n'est chargé au démarrage ; le coût n'apparaît qu'au premier usage.
-- **Suppression de fond** (`/image`, `tools/bg_removal.py`) : onnxruntime + numpy
+- **Suppression de fond** (`/image`, `core/tools/bg_removal.py`) : onnxruntime + numpy
   ≈ +87 Mo à l'import, pic ≈ 176 Mo de RSS pendant une image de 12 Mpx, ≈ 124 Mo
   après le déchargement du modèle (10 min sans usage). La bibliothèque onnxruntime
   reste mappée (≈ +95 Mo au-dessus du repos) jusqu'au redémarrage. Le modèle
   u2netp (4,7 Mo) est téléchargé une fois par déploiement (`U2NETP_DIR`,
   `U2NETP_URL`, `U2NETP_SHA256` pour surcharger).
-- **Bouton Traduire** (`tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
+- **Bouton Traduire** (`core/tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
   après le premier message éligible, pic transitoire ≈ 134 Mo pendant le chargement.
 - **ffmpeg** (`imageio-ffmpeg`, `/convert` audio/vidéo) : ≈ 80 Mo de disque, 0 Mo
   de RAM au repos (processus externe, une conversion à la fois).

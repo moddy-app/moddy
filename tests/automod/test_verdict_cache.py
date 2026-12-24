@@ -1,4 +1,4 @@
-"""Verdict-cache tests for ``automod.engine.AutomodEngine`` (session 4.1).
+"""Verdict-cache tests for ``core.automod.engine.AutomodEngine`` (session 4.1).
 
 The nano *qualification* is memoised per (guild, collapsed-text) with a short TTL
 and single-flight, so a copypasta raid that reaches nano costs one chat call, not
@@ -11,9 +11,9 @@ import types
 
 import pytest
 
-from automod import constants
-from automod.engine import AutomodEngine
-from automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
+from core.automod import constants
+from core.automod.engine import AutomodEngine
+from core.automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
 
 
 async def _no_context(_n):

@@ -776,7 +776,7 @@ codé.
 
 **Columns:**
 - `guild_id` (BIGINT) + `bot_key` (TEXT) — PRIMARY KEY ; `bot_key` est une clé
-  de `bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
+  de `core.bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
 - `channel_id` (BIGINT) — le salon surveillé au moment du bump
 - `due_at` (TIMESTAMPTZ) — quand la commande redevient disponible
 - `sent` (BOOLEAN) — le rappel est parti (ou a été réclamé par le balayeur)
@@ -1124,7 +1124,7 @@ MESSAGE_VAULT.md §8).
 ### 23. Table `welcome_images`
 
 Image de fond d'un message de bienvenue (`welcome_channel`). Une ligne par
-message ; l'image est déjà normalisée par `tools/welcome_image.py` (recadrage
+message ; l'image est déjà normalisée par `core/tools/welcome_image.py` (recadrage
 `1200 × 420`, JPEG léger, sans métadonnées). Elle est stockée ici plutôt que
 comme URL Discord, qui expire. La config du serveur
 (`guilds.data.modules.welcome_channel.messages[].image.background_image`) ne

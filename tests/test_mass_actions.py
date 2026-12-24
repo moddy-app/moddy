@@ -13,8 +13,8 @@ import discord
 import pytest
 
 from actions import guard, registry, runner
-from massactions import core
-from massactions.core import Pacer, in_target, parse_members
+from core.massactions import core
+from core.massactions.core import Pacer, in_target, parse_members
 from services import mass_action_service as svc
 from services.mass_actions import static_refusal
 from services.mass_action_service import Job, MassActionRunner, Plan, PlanStore, build_plan
@@ -623,8 +623,8 @@ async def test_only_a_long_action_pings_its_author(monkeypatch, guild):
 # -- logs --------------------------------------------------------------------- #
 
 async def test_one_log_for_everyone():
-    from serverlogs.listeners import members as listener
-    from serverlogs.service import LogService
+    from core.serverlogs.listeners import members as listener
+    from core.serverlogs.service import LogService
 
     service = LogService.__new__(LogService)
     service._bulk = {}

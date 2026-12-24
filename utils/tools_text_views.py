@@ -2,7 +2,7 @@
 Views of the text utility tools — see docs/features/TOOLS_TEXT.md.
 
 Cards are built with ``utils/tool_card.py``; the logic they show lives in
-``tools/`` (wiktionary, regex_test, diffing, textstats, text_escape).
+``core/tools/`` (wiktionary, regex_test, diffing, textstats, text_escape).
 
 Persistence (docs/guides/PERSISTENT_VIEWS.md): every interactive component is a
 ``DynamicItem`` whose ``custom_id`` carries what it needs.
@@ -28,11 +28,11 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseModal, BaseView
-from tools import diffing
-from tools import regex_test as rx
-from tools import text_escape as esc
-from tools import textstats as ts
-from tools import wiktionary as wk
+from core.tools import diffing
+from core.tools import regex_test as rx
+from core.tools import text_escape as esc
+from core.tools import textstats as ts
+from core.tools import wiktionary as wk
 from utils import tool_card as tc
 from utils.emojis import ANALYTICS, DICTIONARY, DIFFERENCE, EDIT, REGEX, TEXT, WIKTIONARY, OPENAI
 from utils.i18n import i18n, t

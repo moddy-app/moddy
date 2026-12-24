@@ -20,7 +20,7 @@ from discord import ui
 from actions.adapters.slash import result_view, run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
-from massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL, is_sensitive
+from core.massactions.core import ADD_ROLE, KINDS, LIST, UNBAN_ALL, is_sensitive
 from utils import step_icons
 from utils.emojis import DONE, STACKS, WARNING
 from utils.i18n import i18n, t

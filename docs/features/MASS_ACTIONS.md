@@ -12,7 +12,7 @@ are part of the design.
 | `/mass kick` | kicks a list | server owner | Kick Members |
 
 "Server owner" means nobody else, not even an administrator (`mass_owner_only`). Giving a role
-that holds moderation or management permissions (`SENSITIVE` in `massactions/core.py`) is for the
+that holds moderation or management permissions (`SENSITIVE` in `core/massactions/core.py`) is for the
 owner too (`mass_role_sensitive`). The rule is `_owner_needed` in `services/mass_actions.py`,
 checked at the preview, at the start and for Stop.
 
@@ -31,7 +31,7 @@ and / or a pasted list). Contradictory options are refused, never ignored.
 
 | File | Role |
 |---|---|
-| `massactions/core.py` | pure rules: kinds, targets, pasted lists, `Pacer` |
+| `core/massactions/core.py` | pure rules: kinds, targets, pasted lists, `Pacer` |
 | `services/mass_action_service.py` | `build_plan` (reads only), `PlanStore`, `MassActionRunner` (`bot.mass_actions`) |
 | `services/mass_actions.py` | the actions: `mass.preview`, `mass.<kind>`, `mass.stop` (humans only) |
 | `utils/mass_action_views.py` | preview, live checklist, result, form, buttons |

@@ -23,7 +23,7 @@ Welcome image
 -------------
 Each message can carry an optional generated banner (member avatar, name, a line
 of text, on a card lit by a colour or filled with an uploaded picture), stored in the
-entry's ``image`` object. The banner is rendered by ``tools/welcome_image.py``,
+entry's ``image`` object. The banner is rendered by ``core/tools/welcome_image.py``,
 attached to the message and shown inside the same container through a media
 gallery. The image is **never** allowed to cost the welcome message: any failure
 (missing background, broken avatar, timeout, no Attach Files permission) sends
@@ -43,7 +43,7 @@ from pydantic import BaseModel, Field
 
 from modules.config_schema import AUTO_ACTOR, AUTO_NOW, FREE_TEXT, READ_ONLY
 from modules.module_manager import ModuleBase
-from tools import welcome_image as wimg
+from core.tools import welcome_image as wimg
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import WAVING_HAND
 from utils.i18n import t
@@ -90,7 +90,7 @@ MAX_IMAGE_TEXT_LENGTH = 60
 # Name of the attachment the container's media gallery points at.
 IMAGE_FILENAME = "welcome.png"
 
-# Background kinds, styles and presets (single source: tools/welcome_image.py).
+# Background kinds, styles and presets (single source: core/tools/welcome_image.py).
 IMAGE_BACKGROUND_TYPES = wimg.BACKGROUND_TYPES
 IMAGE_STYLES = wimg.STYLES
 IMAGE_PRESETS = tuple(wimg.BACKGROUND_PRESETS)

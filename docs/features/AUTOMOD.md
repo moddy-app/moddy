@@ -1,13 +1,13 @@
 # Moddy — Automod (AI message moderation)
 
-> Read this before touching the `automod/` package, `modules/automod_ai.py`, or
+> Read this before touching the `core/automod/` package, `modules/automod_ai.py`, or
 > `modules/configs/automod_ai_*.py` (the `/config` panel).
 
 The automod is split in two clean halves:
 
 | Half | Where | Responsibility |
 |---|---|---|
-| **Detection pipeline** | `automod/` (root package, like `gateway/`) | Take a message → run the funnel → produce a `Decision` (or `None`). **Decides only.** Never applies anything, never touches the DB. |
+| **Detection pipeline** | `core/automod/` (root package, like `gateway/`) | Take a message → run the funnel → produce a `Decision` (or `None`). **Decides only.** Never applies anything, never touches the DB. |
 | **Caller / module** | `modules/automod_ai.py` | Owns configuration, **applies** decisions (delete/warn/mute/ban), records cases + evidence, logs, re-submits flagged messages. |
 
 Every external call (embeddings + nano chat + rules safety check) goes through
@@ -39,7 +39,7 @@ Every external call (embeddings + nano chat + rules safety check) goes through
 * **Sanctions** shows the *effective* sanction (never "Moddy default"): a bullet
   list under icon headings (messages / images / profiles / server's own). One
   infraction = a multi-select of the five actions (conflicts resolved by
-  `automod/actions.py` and explained), the exact timeout duration (button ->
+  `core/automod/actions.py` and explained), the exact timeout duration (button ->
   Modal V2, `parse_duration`, 1 min to 28 days, shown as text), the moderator
   approval toggle, an escalation toggle, on/off, reset, and Edit/Delete for custom
   infractions. Picking actions switches the entry to `mode: "perso"`
@@ -82,7 +82,7 @@ Only **nano decides**. Regex and embedding merely *route*. Output is a
 
 ### Data files (generated, bilingual FR + EN)
 
-- `automod/data/references.json` — embedding reference phrases per category
+- `core/automod/data/references.json` — embedding reference phrases per category
   (insults, harassment, hate/discrimination, threats, self-harm incitement,
   sexual harassment). These capture toxicity **without keywords**. Their
   coverage directly conditions recall.
@@ -217,7 +217,7 @@ reduce surface and impact while the deterministic layers (regex) keep working.
 
 ---
 
-## 2bis. The barème — deterministic sanction scale (`automod/bareme.py`)
+## 2bis. The barème — deterministic sanction scale (`core/automod/bareme.py`)
 
 nano **qualifies**; the **barème computes the sanction**. It is a pure module
 (no I/O, no Discord, no DB — fully table-testable): given the same verdict, the
@@ -276,9 +276,9 @@ messages (`delete_message_seconds=3600`) — compromised accounts spam every cha
 entirely — it is capped to deletion only (cran 0, component `categorie_desactivee`).
 `ConfigBareme.desactivees()` is the union of both sources.
 
-### Infraction catalogue and per-server sanctions (`automod/infractions.py`)
+### Infraction catalogue and per-server sanctions (`core/automod/infractions.py`)
 
-`automod/infractions.py` is the **single source of truth** for what the automod
+`core/automod/infractions.py` is the **single source of truth** for what the automod
 can sanction. Each `InfractionType` carries `id`, `famille` (`message` · `image` ·
 `profil` · `perso`), the default floors per gravity (`plancher`), `sensible`
 (never softened), `ban_direct` (banned on sight) and, for profile types, the
@@ -303,7 +303,7 @@ The breakdown (`composantes`) shows `plancher_perso` instead of `plancher` for a
 custom ladder. Legacy `categories_desactivees` is folded into
 `sanctions[<id>].enabled` when the config is loaded (an explicit `enabled` wins).
 
-### Multiple actions per infraction (`automod/actions.py`)
+### Multiple actions per infraction (`core/automod/actions.py`)
 
 An infraction (catalogue or custom) can apply several actions at once, chosen
 among `delete`, `warn`, `timeout`, `kick`, `ban`, with an **exact** timeout
@@ -356,7 +356,7 @@ status. An **accepted appeal** additionally drops the message from
 
 ---
 
-## 2ter. Relationship graph & target reaction (`automod/relations.py`)
+## 2ter. Relationship graph & target reaction (`core/automod/relations.py`)
 
 nano judges text; text alone never carries the two facts that separate humour
 from a will to harm: **who is talking to whom** (familiarity) and **how the
@@ -364,7 +364,7 @@ target reacted**. Session 5 feeds nano both, as **trusted server data** (not use
 text), so "t'es trop nul mdr" between two regulars who banter constantly is not
 treated like the same words fired at a stranger.
 
-This lives in `automod/relations.py`. The scoring (`familiarite`) and the reaction
+This lives in `core/automod/relations.py`. The scoring (`familiarite`) and the reaction
 classifier (`classify_target_reaction`) are **pure and table-tested**; only
 `RelationStore` touches Redis and is **inert without it** (a missing relation can
 only make nano *stricter*, never laxer).
@@ -435,7 +435,7 @@ block are inert and the pipeline behaves exactly as before session 5.
 
 ---
 
-## 2quater. Difficulty routing — nano → mini (`automod/routing.py`)
+## 2quater. Difficulty routing — nano → mini (`core/automod/routing.py`)
 
 Session 6 puts the expensive model only where it earns its keep: subtle cases and
 heavy sanctions. Structurally it **routes before it judges** rather than judging
@@ -506,7 +506,7 @@ are counted but **not** budget-gated (correctness over economy).
 
 ---
 
-## 2quinquies. Server precedents — jurisprudence RAG (`automod/precedents.py`)
+## 2quinquies. Server precedents — jurisprudence RAG (`core/automod/precedents.py`)
 
 nano judges the text; the barème scales the sanction; the relation graph reads
 the pair. Session 7 adds the last missing axis: **this server's own culture**.
@@ -519,7 +519,7 @@ human "not sanctionable" ruling short-circuits the call entirely. No
 fine-tuning, no new model — the bot learns each server's local norms from the
 corrections its moderators are already making.
 
-The ranking + shortcut logic is **pure and table-tested** (`automod/precedents.py`):
+The ranking + shortcut logic is **pure and table-tested** (`core/automod/precedents.py`):
 it receives an already-computed query vector and the guild's already-loaded
 precedents and returns ranked matches. Storage/loading and the one-off embedding
 of a recorded precedent live in `services/precedent_service.py`; capturing the
@@ -549,7 +549,7 @@ bounded and self-maintaining.
 
 Every embedding vector the bot keeps alive is a **float32 `array.array`**, never a
 `list[float]`: `unpack_vector()` (repository) and `_normalize_vec()`
-(`automod/embeddings.py`) are the two points that produce them. A 1536-dim vector
+(`core/automod/embeddings.py`) are the two points that produce them. A 1536-dim vector
 costs ~6.6 KB as an array against ~49 KB as a list of Python floats (7.4×), and
 since the on-disk format is float32 already, **no precision is lost** — the
 measured drift on a cosine is ~4e-9, against thresholds at 0.80/0.85/0.97. The
@@ -595,7 +595,7 @@ is one query per guild per window. Without a DB the whole feature is inert.
 `/config → Automod → Advanced` shows the learned-precedent count and a **View precedents** button opening a paginated browser with per-item deletion —
 a wrong precedent can always be purged (it also busts the service cache).
 
-### Tunables (session 7, `automod/constants.py`)
+### Tunables (session 7, `core/automod/constants.py`)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -611,7 +611,7 @@ a wrong precedent can always be purged (it also busts the service cache).
 
 ---
 
-## 2sexies. Custom (server-defined) infractions (`automod/custom_infractions.py`)
+## 2sexies. Custom (server-defined) infractions (`core/automod/custom_infractions.py`)
 
 A server declares its own infraction types in `infractions_perso` (max 10):
 `{id [a-z0-9]{1,12}, nom <=40, description <=300, exemples <=5x200, mots_cles <=20x60, modele}`.
@@ -625,7 +625,7 @@ validated on save (`validate` / `validate_entry`); error codes and the full sche
 (`pub_serveur`, `spoilers`, `politique_religion`, `demande_dm`, `langue`, `liens`)
 give one-click starting points, filled in the server language.
 
-> Code comments in `automod/constants.py` / `automod/engine.py` still cite
+> Code comments in `core/automod/constants.py` / `core/automod/engine.py` still cite
 > "§2quinquies" for this feature; that section is the server precedents RAG — the
 > custom infractions are this §2sexies.
 
@@ -811,7 +811,7 @@ Per infraction option. When the plan contains a `warn` / `timeout` / `kick` /
 
 ### Evasion hardening (repeated / concatenated content)
 
-`automod/normalize.collapse_repeats` reduces a repeated word/phrase or a
+`core/automod/normalize.collapse_repeats` reduces a repeated word/phrase or a
 separator-free repeated unit back to one occurrence ("je vais te tuer" ×40 →
 "je vais te tuer"). The blocklist matches both the plain and the collapsed form.
 For the embedder, a spammed message embeds poorly (the repetition dilutes the
@@ -834,7 +834,7 @@ only where a button opens a Modal (the sanction of a type).
 
 | Screen | File | What it is |
 |---|---|---|
-| **Wizard** (no alerts channel yet) | `automod_ai_config.py` | 1. alerts channel · 2. level *Light / Balanced (recommended) / Strict* (`automod/presets.py`, pure) · 3. start in simulation (recommended) or enable now |
+| **Wizard** (no alerts channel yet) | `automod_ai_config.py` | 1. alerts channel · 2. level *Light / Balanced (recommended) / Strict* (`core/automod/presets.py`, pure) · 3. start in simulation (recommended) or enable now |
 | **Home** | `automod_ai_config.py` | status line (Active / Simulation / Off / Needs setup), a four-line summary, on/off, *Switch to real mode*, the alerts channel select, and a menu to the screens below |
 | **What is monitored** | `automod_ai_advanced_config.py` | two multi-selects: messages + 3 image kinds, and avatar / banner / names (`features.profile.*`) |
 | **Sanctions** | `automod_ai_sanctions_config.py` | types grouped Messages · Images · Profiles · Specific to this server, each with its sanction in plain words; a type select; *+ Add an infraction* (Moddy template in one click — no AI check — or from scratch, validated by `rules_check.validate_custom_infraction`, max 10) |
@@ -870,7 +870,7 @@ screens use `DynamicItem`s: `moddy:automod:cfg:tbtn:<action>:<type>` /
 ### Custom-infraction safety check
 
 When an admin creates or edits a custom infraction in `/config`, its text
-(name, description, examples) is run past the AI (`automod/rules_check.py`,
+(name, description, examples) is run past the AI (`core/automod/rules_check.py`,
 call_type `automod_rules_check`) **before** being stored, because it is embedded
 in nano's system prompt. The check **fails closed**. (The former free-text "AI
 guidance" and its check were removed.)
@@ -920,7 +920,7 @@ image into a normal automod decision:
 image posted (attachments only, ≤ 4 / message, ≥ 128 px, ≤ 8 MB)
    │ download + decode ONCE (bot.automod_images, bounded concurrency)
    ▼
-1. perceptual hash (pHash + dHash, automod/image_hash.py)
+1. perceptual hash (pHash + dHash, core/automod/image_hash.py)
    ├─ known "block" (team-validated) → sanction on sight: arnaque_scam / haute /
    │                                    high, decideur="equipe", no AI call
    ├─ known "allow"                   → ignored (never flagged again)
@@ -1163,7 +1163,7 @@ confirmation) are the **session-6** routing calls — see §2quater.
 > embedding call (and the gateway logs every call to the `api_call` webhook with
 > prompt/response files attached).
 >
-> **Embedding score cache (`automod/cache.py`).** The reference vectors are
+> **Embedding score cache (`core/automod/cache.py`).** The reference vectors are
 > embedded once per process and never change, so a message's cosine score is
 > deterministic for the process lifetime. `EmbeddingEngine.score()` therefore
 > memoises `(score, category)` on the exact message text in a bounded LRU+TTL
@@ -1250,7 +1250,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 
 ---
 
-## 6. Tunables (`automod/constants.py`)
+## 6. Tunables (`core/automod/constants.py`)
 
 | Constant | Default | Calibrate? |
 |---|---|---|
@@ -1266,7 +1266,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `NANO_MAX_TOKENS` | 300 | lean v2 contract |
 | `PREFILTRE_MAX_CHARS` | 1500 | embed input cap (collapsed-form truncation) |
 
-### Image tunables (`automod/constants.py`, §4.2/§4.3)
+### Image tunables (`core/automod/constants.py`, §4.2/§4.3)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1282,7 +1282,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `SAFESEARCH_MONTHLY_CAP` / `SAFESEARCH_BURST` / `SAFESEARCH_NORMAL_TIER_RATIO` | 1000 / 30 / 0.7 | smoothed monthly SafeSearch budget |
 | `NSFW_GUILD_DAILY_SHARE` | 15 | SafeSearch calls per guild per day |
 
-### Custom-infraction tunables (`automod/constants.py`, §2sexies)
+### Custom-infraction tunables (`core/automod/constants.py`, §2sexies)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1294,7 +1294,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `custom_infractions.MAX_*` | 10 / 40 / 300 / 5×200 / 20×60 | infractions, name, description, examples, keywords |
 | `custom_infractions.KEYWORD_COMPACT_MIN` | 6 | keywords this long also match inside separator-free text (shorter ones match on word boundaries only) |
 
-### Profile tunables (`automod/constants.py`, §4.4)
+### Profile tunables (`core/automod/constants.py`, §4.4)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1309,7 +1309,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `PROFILE_QUEUE_MAX` | 200 | pending profile screenings process-wide |
 | `PROFILE_HOLD_DURATION_HOURS` / `PROFILE_HOLD_RENEW_WINDOW_HOURS` | 672 (28 d) / 36 | timeout length of a hold / renewed by the sweep when less than this is left |
 
-### Cost-control tunables (session 4, `automod/constants.py`)
+### Cost-control tunables (session 4, `core/automod/constants.py`)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1323,7 +1323,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `NANO_DAILY_SOFT_CAP` | 300 | per-guild daily nano calls before degraded mode |
 | `NANO_DEGRADED_SCORE_MARGIN` | 0.10 | over-cap: embedding must clear `threshold + margin` |
 
-### Relationship / reaction tunables (session 5, `automod/constants.py`)
+### Relationship / reaction tunables (session 5, `core/automod/constants.py`)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1337,7 +1337,7 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `REACTION_SKIP_SCORE` | 0.85 | flagrant regex gravity that skips the wait (immediate verdict) |
 | `CATEGORIES_RELATION_IGNOREE` | hate/self-harm/sexual | relation ignored for these at haute+ |
 
-### Difficulty-routing tunables (session 6, `automod/constants.py`)
+### Difficulty-routing tunables (session 6, `core/automod/constants.py`)
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -1351,11 +1351,11 @@ budget guard (5.3): they bound exactly those two failure modes.
 | `MINI_BUDGET_WEIGHT` | 4 | budget-guard weight of a mini call (routing + confirm) |
 | `RIRE_MOTS` / `RIRE_EMOJIS` | sets | laughter markers, shared with §2ter (single source of truth) |
 
-### Barème tunables (`automod/bareme.py`)
+### Barème tunables (`core/automod/bareme.py`)
 
 | Constant | Default | Meaning |
 |---|---|---|
-| `PLANCHER` | table | floor cran per (category, gravity), **derived** from `automod/infractions.py` (message + image families); a server's `sanctions[...].crans` override it per type |
+| `PLANCHER` | table | floor cran per (category, gravity), **derived** from `core/automod/infractions.py` (message + image families); a server's `sanctions[...].crans` override it per type |
 | `POINTS_GRAVITE` | basse 1 / moyenne 3 / haute 7 / critique 15 | recidivism points per gravity |
 | `DEMI_VIE_JOURS` | 45 | points half-life (decay) |
 | `POIDS_SOURCE` | manuel 1.5 … appel accepté 0 | source-reliability weight |
@@ -1389,12 +1389,12 @@ panel and the member's DM, and the server is always informed. State lives in the
 
 ---
 
-## 8. Évaluation — regression harness & shadow mode (`automod/eval/`)
+## 8. Évaluation — regression harness & shadow mode (`core/automod/eval/`)
 
 > The point: prove a change **improves** the automod instead of moving the
 > problem, and roll it out on a live server with **zero risk** while it calibrates.
 
-### 8.1 Golden set (`automod/eval/golden.jsonl`)
+### 8.1 Golden set (`core/automod/eval/golden.jsonl`)
 
 A committed corpus of labelled cases, one JSON object per line:
 
@@ -1413,7 +1413,7 @@ A committed corpus of labelled cases, one JSON object per line:
   positives across every category, prompt-injection attempts, and English
   messages. It grows continuously from the annotation flow (§8.4).
 
-### 8.2 Offline runner (`python -m automod.eval.run`)
+### 8.2 Offline runner (`python -m core.automod.eval.run`)
 
 Replays the **whole funnel** (prefilter → trivial → blocklist → embedding →
 nano → grounding → barème) over the golden set. Two modes:
@@ -1473,7 +1473,7 @@ Every shadow card — and, over time, every human correction (accepted appeal,
 (`db/repositories/eval_candidates.py`): the message, its context, the verdict,
 the cran + barème breakdown, and (once annotated) the moderator's ruling.
 
-`make eval-import` (`python -m automod.eval.import_candidates`, needs
+`make eval-import` (`python -m core.automod.eval.import_candidates`, needs
 `DATABASE_URL`) turns the **annotated** candidates into golden-shaped JSONL on
 stdout, for a curator to review and fold into `golden.jsonl`:
 

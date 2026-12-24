@@ -33,11 +33,11 @@ P1-05 (porte et cerveau).
   `docs/guides/COMMAND_LOCALIZATION.md`, `docs/guides/PERSISTENT_VIEWS.md`,
   `docs/infra/TECHNICAL_LOGS.md`, `docs/features/LOGS.md` (ajout d'une
   catégorie de logs serveur), `docs/features/GLOBAL_SANCTIONS.md`.
-- **Code existant** : `automod/normalize.py`, `automod/injection.py`,
-  `automod/prefiltre.py`, `automod/blocklist.py`, `utils/tech_logger.py`,
-  `config.py` (`LOG_WEBHOOKS`, `LOG_WEBHOOK_ENV`), `serverlogs/registry.py`
+- **Code existant** : `core/automod/normalize.py`, `core/automod/injection.py`,
+  `core/automod/prefiltre.py`, `core/automod/blocklist.py`, `utils/tech_logger.py`,
+  `config.py` (`LOG_WEBHOOKS`, `LOG_WEBHOOK_ENV`), `core/serverlogs/registry.py`
   (`CATEGORIES`, événements `"<categorie>.<evenement>"`),
-  `serverlogs/service.py`, `staff/commands/mod/` (exemple de sous-groupe :
+  `core/serverlogs/service.py`, `staff/commands/mod/` (exemple de sous-groupe :
   `global_sanction/`, `altguard/`), `utils/global_sanctions.py`,
   `notifications/models.py` (`SERVICES`, `NotificationSource`).
 
@@ -71,7 +71,7 @@ P1-05 (porte et cerveau).
   invisibles (largeur nulle, caractères « tag » Unicode), repli des
   homoglyphes, détection (sans décodage aveugle) de base64 / rot13 / texte
   inversé, retrait des faux blocs « système » et du markdown trompeur.
-  **Réutiliser `automod/normalize.py`** pour ce qui existe ; compléter sans
+  **Réutiliser `core/automod/normalize.py`** pour ce qui existe ; compléter sans
   dupliquer.
 - **Étiquetage** (§8.4 b, spotlighting) : `wrap(chunks) -> str` remplace
   l'implémentation simple de P1-05 ; chaque morceau est entouré de
@@ -85,8 +85,8 @@ P1-05 (porte et cerveau).
 
 ### 5.2 Entrée (`safety.check_input`)
 - Le message du demandeur passe par le préfiltre automod
-  (`automod/prefiltre.py`) et par `bot.gateway.llm.moderate`.
-- `automod/injection.py` (heuristiques existantes) sur le message du
+  (`core/automod/prefiltre.py`) et par `bot.gateway.llm.moderate`.
+- `core/automod/injection.py` (heuristiques existantes) sur le message du
   demandeur **et** sur le contenu non fiable du contexte. Le petit
   classifieur supplémentaire de §8.4 c est **optionnel** ici (rôle
   `injection` dans le catalogue si ajouté) ; les détecteurs externes sont en
@@ -160,8 +160,8 @@ Dans cet ordre, avant tout envoi :
 - Liste des blocages actifs dans le panneau `/config` (avec bouton « lever »
   persistant, `DynamicItem` `moddy:shades:block:<user_id>:lift`).
 - Événement de logs serveur : nouvelle catégorie `shades` dans
-  `serverlogs/registry.py` avec `shades.member_blocked` et
-  `shades.member_unblocked` (rendu dans `serverlogs/renderer.py`, i18n des
+  `core/serverlogs/registry.py` avec `shades.member_blocked` et
+  `shades.member_unblocked` (rendu dans `core/serverlogs/renderer.py`, i18n des
   5 locales, tests du registre).
 
 ### 5.7 Commandes staff `/mod shades …`

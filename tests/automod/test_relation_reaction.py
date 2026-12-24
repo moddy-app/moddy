@@ -18,10 +18,10 @@ import types
 
 import pytest
 
-from automod import constants
-from automod import nano
-from automod.engine import AutomodEngine
-from automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
+from core.automod import constants
+from core.automod import nano
+from core.automod.engine import AutomodEngine
+from core.automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
 
 
 async def _no_context(_n):

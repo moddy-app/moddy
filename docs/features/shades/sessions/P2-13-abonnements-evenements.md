@@ -27,9 +27,9 @@ P2-12 (tour déclenché sans message).
   exclus d'office, réglages, au déclenchement, garde-fous), §8.8 (un événement
   `staff` n'est annoncé que dans un salon au public staff), §9.7, §12
   (`events`), §13 (`shade_event_subscriptions`).
-- **Guides / code** : `docs/features/LOGS.md`, `serverlogs/registry.py`
-  (clés `"<catégorie>.<événement>"`), `serverlogs/service.py`,
-  `serverlogs/listeners/`, `serverlogs/renderer.py` (pour le résumé neutre).
+- **Guides / code** : `docs/features/LOGS.md`, `core/serverlogs/registry.py`
+  (clés `"<catégorie>.<événement>"`), `core/serverlogs/service.py`,
+  `core/serverlogs/listeners/`, `core/serverlogs/renderer.py` (pour le résumé neutre).
 
 ## 4. Périmètre
 

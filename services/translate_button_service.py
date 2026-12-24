@@ -1,7 +1,7 @@
 """
 Translate button service — everything the module and the button share.
 
-* **Detection** (``tools/langdetect.py``): the model is loaded lazily, in a
+* **Detection** (``core/tools/langdetect.py``): the model is loaded lazily, in a
   worker thread, the first time a server produces an eligible message.
 * **Learning**: every confidently detected message bumps a per-server, per-day
   counter. Counters are aggregated in memory and flushed to Redis every
@@ -33,7 +33,7 @@ from typing import Any, Deque, Dict, List, Optional, Tuple
 
 import discord
 
-from tools import langdetect as ld
+from core.tools import langdetect as ld
 
 logger = logging.getLogger("moddy.translate_button")
 

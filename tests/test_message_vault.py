@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from messagevault import crypto
-from messagevault import packet as packets
-from messagevault.records import KIND_EDIT, MessageRecord
-from messagevault.snowflake import (
+from core.messagevault import crypto
+from core.messagevault import packet as packets
+from core.messagevault.records import KIND_EDIT, MessageRecord
+from core.messagevault.snowflake import (
     DISCORD_EPOCH_MS, ms_to_snowflake, snowflake_ms,
 )
 from services.message_vault_service import (
@@ -635,7 +635,7 @@ def test_retention_is_capped_by_the_channel_budget():
 
 def test_raw_delete_log_uses_the_vault():
     import discord
-    from serverlogs.listeners import messages as listener
+    from core.serverlogs.listeners import messages as listener
 
     async def scenario():
         vault, _, _, _ = make_service()

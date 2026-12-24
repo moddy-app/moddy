@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 from discord.ext import commands, tasks
 
-from automod import constants as ac
+from core.automod import constants as ac
 
 logger = logging.getLogger('moddy.cogs.automod_profiles')
 

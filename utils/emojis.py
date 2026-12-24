@@ -261,7 +261,7 @@ INSTAGRAM = "<:web:1519798069191901254>"         # TODO replace with <:instagram
 # =============================================================================
 # BUMP REMINDER — directory icons
 # =============================================================================
-# One per supported server directory. bumpreminder/registry.py reads these
+# One per supported server directory. core/bumpreminder/registry.py reads these
 # (BumpBot.emoji), so the cards, the /config panel and this file can never
 # disagree on a directory's icon.
 DISBOARD = "<:disboard:1545025221612802101>"

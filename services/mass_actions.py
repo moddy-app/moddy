@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from actions import guard, registry
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
-from massactions.core import (
+from core.massactions.core import (
     ADD_ROLE, BAN, DELEGATED_KINDS, FILTERED_TARGETS, KICK, KINDS, LIST, LIST_KINDS, PERMISSION, REMOVE_ROLE,
     ROLE_KINDS, TARGETS, UNBAN_ALL, is_sensitive,
 )

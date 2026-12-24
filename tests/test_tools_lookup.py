@@ -19,9 +19,9 @@ import pytest
 from discord import ui
 
 from services.public_api import PublicAPIError, PublicResponse
-from tools import company as co
-from tools import status_registry as sr
-from tools import whatsmyname as wmn
+from core.tools import company as co
+from core.tools import status_registry as sr
+from core.tools import whatsmyname as wmn
 from utils import tool_card as tc
 from utils import tools_lookup_views as views
 

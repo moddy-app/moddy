@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from tools import langdetect as ld
+from core.tools import langdetect as ld
 
 LOCALES = ["fr", "en-US", "es-ES", "pt-BR", "de"]
 

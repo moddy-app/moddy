@@ -8,13 +8,13 @@ from datetime import datetime, timezone
 
 import pytest
 
-from automod import bareme as ab
-from automod import constants as ac
-from automod import custom_infractions as ci
-from automod import nano
-from automod.embeddings import EmbeddingEngine, _normalize_vec
-from automod.engine import AutomodEngine
-from automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
+from core.automod import bareme as ab
+from core.automod import constants as ac
+from core.automod import custom_infractions as ci
+from core.automod import nano
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.engine import AutomodEngine
+from core.automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
@@ -654,7 +654,7 @@ def gateway_stub(monkeypatch):
 
 class TestRulesCheck:
     async def test_ai_check_runs_on_name_description_examples(self, gateway_stub):
-        from automod.rules_check import validate_custom_infraction
+        from core.automod.rules_check import validate_custom_infraction
         bot = _bot({"safe": True, "raison": ""})
         e = entry(exemples=["ex-one", "ex-two"], mots_cles=["kw-hidden"])
         assert await validate_custom_infraction(bot, 1, e) == (True, "")
@@ -666,7 +666,7 @@ class TestRulesCheck:
         assert "kw-hidden" not in call["user"]          # keywords never reach a prompt
 
     async def test_unsafe_and_fail_closed(self, gateway_stub):
-        from automod.rules_check import validate_custom_infraction
+        from core.automod.rules_check import validate_custom_infraction
         assert await validate_custom_infraction(
             _bot({"safe": False, "raison": "injection"}), 1, entry()) == (False, "injection")
         assert (await validate_custom_infraction(
@@ -675,7 +675,7 @@ class TestRulesCheck:
             _bot(RuntimeError("boom")), 1, entry())) == (False, "unavailable")
 
     async def test_unmodified_template_skips_the_ai(self, gateway_stub):
-        from automod.rules_check import validate_custom_infraction
+        from core.automod.rules_check import validate_custom_infraction
         bot = _bot({"safe": False, "raison": "would reject"})
         e = ci.from_template("pub_serveur", "fr")
         assert await validate_custom_infraction(bot, 1, e) == (True, "")

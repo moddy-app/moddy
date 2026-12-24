@@ -27,7 +27,7 @@ Partie 1 terminée.
   §8.3 (contenu écrit par un admin = donnée, modéré), §8.8 (`audience: staff`),
   §14.2 (embeddings mis en cache), §13 (`shade_skills`).
 - **Code** : `shades/prompt.py`, `shades/gate.py`, `actions/`,
-  `gateway/clients/ai.py` (`embed`), `automod/precedents.py` (embeddings
+  `gateway/clients/ai.py` (`embed`), `core/automod/precedents.py` (embeddings
   stockés).
 
 ## 4. Périmètre

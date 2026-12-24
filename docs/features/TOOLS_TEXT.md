@@ -8,11 +8,11 @@ error cards, Modals V2, persistence, icons).
 |---|---|
 | `cogs/tools_text.py` | The five slash commands + the `/tldr` plumbing (history → transcript → gateway) |
 | `utils/tools_text_views.py` | Cards, Modals V2, persistent dynamic items (`ToolsTextPersistence`) |
-| `tools/wiktionary.py` | Wiktionary parsing for 5 editions + REST fallback + cache (pure) |
-| `tools/regex_test.py` | `regex`-package engine with a match timeout (pure) |
-| `tools/diffing.py` | Line diff on `difflib` (pure) |
-| `tools/textstats.py` | Counts, reading time, language guess, per-language readability (pure) |
-| `tools/text_escape.py` | Safe markdown for user text shown outside a code block (pure) |
+| `core/tools/wiktionary.py` | Wiktionary parsing for 5 editions + REST fallback + cache (pure) |
+| `core/tools/regex_test.py` | `regex`-package engine with a match timeout (pure) |
+| `core/tools/diffing.py` | Line diff on `difflib` (pure) |
+| `core/tools/textstats.py` | Counts, reading time, language guess, per-language readability (pure) |
+| `core/tools/text_escape.py` | Safe markdown for user text shown outside a code block (pure) |
 | `tests/test_tools_text.py` | Logic, cards, modals, state, i18n parity, cog declaration |
 
 ## Commands

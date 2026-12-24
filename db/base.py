@@ -1139,7 +1139,7 @@ class ModdyDatabase(
                 "ON bump_prospects (status) WHERE status IN ('open','claimed')")
 
             # welcome_images — the background picture of one welcome_channel
-            # message, already normalised by tools/welcome_image.py (cover
+            # message, already normalised by core/tools/welcome_image.py (cover
             # crop, small JPEG, no metadata). Stored here, not as a Discord
             # URL, because those expire. The guild config only keeps the
             # sha256. See docs/features/WELCOME_MESSAGES.md.
@@ -1246,7 +1246,7 @@ class ModdyDatabase(
             """)
 
             # automod_eval_candidates — the annotation corpus that feeds the
-            # offline golden set (automod/eval). A row is created for every
+            # offline golden set (core/automod/eval). A row is created for every
             # shadow-mode (dry_run) card and every human correction (accepted
             # appeal, "false positive" button). `verdict_humain` is filled when a
             # moderator annotates the card; `imported` flips once the candidate
@@ -1488,7 +1488,7 @@ class ModdyDatabase(
 
             # automod_learned_references — embedding references taught by the
             # team (a sanctionable text / OCR text), scored like the static
-            # ones in automod/data/references.json. float32-packed BYTEA.
+            # ones in core/automod/data/references.json. float32-packed BYTEA.
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS automod_learned_references (
                     id            BIGSERIAL PRIMARY KEY,

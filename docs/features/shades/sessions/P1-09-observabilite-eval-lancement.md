@@ -33,7 +33,7 @@ P1-01 à P1-08 terminées.
   `docs/infra/RAILWAY.md` (section mémoire), `docs/guides/STAFF_COMMANDS_FRAMEWORK.md`,
   `docs/guides/STAFF_SYSTEM.md`, `docs/infra/API_GATEWAY.md`.
 - **Code existant** : `stats/registry.py`, `stats/service.py` (`bot.stats`),
-  `utils/tech_logger.py`, `automod/eval/run.py` et `Makefile` (cibles
+  `utils/tech_logger.py`, `core/automod/eval/run.py` et `Makefile` (cibles
   `eval-*` : modèle du runner), `tests/test_minibots.py` (test d'imports
   légers), `staff/commands/dev/` (ex. `stats.py`, `minibots.py`),
   `gateway/clients/llm.py` (rappel `on_llm_call` prévu en P1-01).
@@ -100,7 +100,7 @@ P1-01 à P1-08 terminées.
   répétés d'un fournisseur), sans le contenu des messages.
 
 ### 5.4 Évaluation (`shades/eval/`)
-- `shades/eval/run.py` sur le modèle de `automod/eval/run.py` : `--replay`
+- `shades/eval/run.py` sur le modèle de `core/automod/eval/run.py` : `--replay`
   (réponses enregistrées, déterministe, **en CI**) et `--live` (appels réels,
   manuel, met à jour les enregistrements).
 - Charge les cas de `shades/eval/cases/*.jsonl` (ton P1-05, sécurité P1-06) ;

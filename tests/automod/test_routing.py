@@ -8,9 +8,9 @@ branch of §6.1 so a later tweak to the thresholds is a visible, reviewed change
 
 import pytest
 
-from automod import constants as ac
-from automod import routing
-from automod.schemas import Signal
+from core.automod import constants as ac
+from core.automod import routing
+from core.automod.schemas import Signal
 
 
 def _regex(score):
