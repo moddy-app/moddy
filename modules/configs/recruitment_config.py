@@ -45,7 +45,7 @@ from modules.configs._common import (
 )
 from modules.recruitment import FORUM_CHANNEL_TYPES, MODULE_ID, PANEL_CHANNEL_TYPES
 from utils.emojis import (
-    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, RED_STATUS, VISIBILITY_OFF, WARNING,
+    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, PERSON_ADD, RED_STATUS, VISIBILITY_OFF, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -862,7 +862,7 @@ def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
     state = config_state(stored) if stored else None
     container = ui.Container(accent_colour=state_accent(state))
     container.add_item(crumb(locale, MODULE_ID))
-    container.add_item(ui.TextDisplay(f"### {t(f'{_P}.title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(f"### {PERSON_ADD} {t(f'{_P}.title', locale=locale)}"))
     container.add_item(ui.TextDisplay(t(f"{_P}.description", locale=locale)))
     container.add_item(_separator())
 

@@ -55,3 +55,11 @@ See [docs/features/RECRUITMENT.md](../features/RECRUITMENT.md).
   uses `modules.<id>.name`.
 - French names translated: rôle automatique, restauration des rôles, mode lent
   adaptatif, inter-serveur, MP de bienvenue.
+
+## Recruitment icon
+
+- `PERSON_ADD` (Material `person_add`) is the module icon, and replaces the
+  Member applications `assignment` icon on the apply card and application post.
+- **Before merging:** the ids in `utils/emojis.py` are the TEST application's.
+  Upload `person_add` and `person_add_dark` to Moddy's production application and
+  replace the two ids; the production bot cannot use another app's emojis.

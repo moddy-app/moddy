@@ -31,6 +31,7 @@ from core.recruitment import rules
 from modules import config_schema as cs
 from modules.module_manager import EXTERNAL_DELETED, ModuleBase
 from utils.bot_permissions import channel_map, channel_validation_error, role_assignment_error
+from utils.emojis import PERSON_ADD
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.modules.recruitment")
@@ -146,7 +147,7 @@ class RecruitmentModule(ModuleBase):
     CONFIG_DELETABLE = True
     MODULE_NAME = "Recruitment"
     MODULE_DESCRIPTION = "Let members apply to your staff positions"
-    MODULE_EMOJI = ""  # no icon means "recruitment" yet (CLAUDE.md, rule 3)
+    MODULE_EMOJI = PERSON_ADD
     MODULE_ORDER = 24
     CONFIG_SCHEMA = RecruitmentConfig
     # Giving the role of an accepted candidate needs Manage Roles, checked at
