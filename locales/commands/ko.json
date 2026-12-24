@@ -208,6 +208,14 @@
         "user": {
           "name": "사용자",
           "description": "차단할 사용자 (양식에서 추가 가능)"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "기간: 30m, 2h, 7d, 1w… (기본값: 영구)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "이유 (비워 두면 양식이 열립니다)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "사용자",
           "description": "추방할 사용자 (양식에서 추가 가능)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "이유 (비워 두면 양식이 열립니다)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "사용자",
           "description": "뮤트할 사용자 (양식에서 추가 가능)"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "기간: 30m, 2h, 7d, 1w… (기본값 및 최대: 28일)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "이유 (비워 두면 양식이 열립니다)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "사용자",
           "description": "경고할 사용자 (양식에서 추가 가능)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "이유 (비워 두면 양식이 열립니다)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "사유",
           "description": "감사 로그에 기록됩니다"
+        }
+      }
+    },
+    "help": {
+      "name": "도움말",
+      "description": "사용할 수 있는 명령어와 사용법 보기",
+      "parameters": {
+        "command": {
+          "name": "명령어",
+          "description": "이 명령어의 자세한 정보 보기"
         }
       }
     }

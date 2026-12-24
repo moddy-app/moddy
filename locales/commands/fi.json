@@ -208,6 +208,14 @@
         "user": {
           "name": "käyttäjä",
           "description": "Porttikiellon saava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan: 30m, 2h, 7d, 1w… (oletus: pysyvä)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "käyttäjä",
           "description": "Potkaistava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "käyttäjä",
           "description": "Mykistettävä käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan: 30m, 2h, 7d, 1w… (oletus ja enintään: 28 päivää)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "käyttäjä",
           "description": "Varoitettava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "syy",
           "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "help": {
+      "name": "ohje",
+      "description": "Näytä komennot, joita voit käyttää, ja miten niitä käytetään",
+      "parameters": {
+        "command": {
+          "name": "komento",
+          "description": "Näytä tämän komennon tiedot"
         }
       }
     }

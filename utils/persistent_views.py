@@ -30,7 +30,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     trivially auditable in a PR diff.
     """
     # Imported lazily so this module can be imported before cogs are loaded.
+    from actions.adapters.text.views import OpenCommandView
     from cogs.moddy import ModdyMainView, AttributionView, WeSupportView
+    from utils.help_views import HelpListView
     from utils.tool_views_registry import (
         persistent_view_classes as tool_persistent_view_classes,
     )
@@ -310,6 +312,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 16d — `t.role`: the Finish button of the linking window card
         # (dynamic item keyed by guild + staffer; only that staffer may close).
         TeamRoleWindowPersistence,
+        # Group 16e — text commands: the "Open" button of a typed command that
+        # needs a form or a private answer (dynamic item carrying the author
+        # and the message; the line, the permissions and the module are read
+        # again on every click) and the /help category menu (dynamic item
+        # carrying its owner, 0 on a private answer).
+        OpenCommandView,
+        HelpListView,
         # Group 17 — utility tools (/define, /regex, /password, /status,
         # /image…) and the music links / translate button modules. Each theme
         # lists its own classes in its views module; see

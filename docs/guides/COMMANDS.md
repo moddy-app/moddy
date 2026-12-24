@@ -13,6 +13,10 @@ Ce document explique comment créer et gérer les commandes slash (app commands)
 
 ---
 
+> **Toute commande existe aussi en texte** (`!ban`) sans code supplémentaire.
+> Pour la limiter à une surface, ajouter des alias ou choisir sa catégorie dans
+> `/help` : [TEXT_COMMANDS.md](TEXT_COMMANDS.md).
+
 ## Types de Commandes
 
 Moddy supporte deux types de commandes slash :

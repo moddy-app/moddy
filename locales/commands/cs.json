@@ -208,6 +208,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k zabanování (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí: trvale)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k vyhození (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k umlčení (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí a maximum: 28 dní)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k varování (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "důvod",
           "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "help": {
+      "name": "nápověda",
+      "description": "Zobrazí příkazy, které můžeš použít, a jak je používat",
+      "parameters": {
+        "command": {
+          "name": "příkaz",
+          "description": "Zobrazit podrobnosti tohoto příkazu"
         }
       }
     }

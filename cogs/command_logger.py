@@ -61,12 +61,14 @@ class CommandLogger(commands.Cog):
         if isinstance(command, discord.app_commands.ContextMenu):
             kind = "context-menu"
             name = command.name
+        elif interaction.extras.get("surface") == "text":
+            kind = "prefix"  # the same command, typed as text
 
         # Usage logging is best-effort: a dead webhook must never surface as
         # an event-listener error on every single command.
         try:
             await tech.log_command(
-                name=f"/{name}" if kind == "slash" else name,
+                name=f"/{name}" if kind == "slash" else f"!{name}" if kind == "prefix" else name,
                 kind=kind,
                 user=interaction.user,
                 guild=interaction.guild,

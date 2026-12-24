@@ -208,6 +208,14 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à bannir (vous pourrez en ajouter d'autres)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps : 30m, 2h, 7j, 1w… (par défaut : définitif)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à expulser (vous pourrez en ajouter d'autres)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à rendre muet (vous pourrez en ajouter d'autres)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps : 30m, 2h, 7j, 1w… (par défaut et maximum : 28 jours)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à avertir (vous pourrez en ajouter d'autres)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "raison",
           "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "help": {
+      "name": "aide",
+      "description": "Voir les commandes que vous pouvez utiliser et leur syntaxe",
+      "parameters": {
+        "command": {
+          "name": "commande",
+          "description": "Afficher le détail de cette commande"
         }
       }
     }

@@ -21,6 +21,9 @@ from utils.emojis import (
 )
 from utils.i18n import i18n
 from utils.staff_flex import FlexSendButton, is_private_context, staff_roles
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "lookup"
 
 def _format_org_names(orgs: list, locale: str) -> str:
     """Format a list of org names into a readable string with locale-aware joining."""
@@ -661,6 +664,7 @@ class User(commands.Cog):
         name="user",
         description="Display detailed information about a Discord user"
     )
+    @surfaces(aliases=("userinfo", "ui"))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

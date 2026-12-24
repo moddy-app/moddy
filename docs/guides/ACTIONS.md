@@ -263,7 +263,9 @@ human who asked for it themselves is never asked to confirm.
   hooks the handler calls at the right moment (`"before_call"`: post a
   loading card after the local checks; `"before_delete"`: answer before a
   ticket channel is deleted).
-- A prefix-command adapter (MDY-190) goes next to `adapters/slash.py`.
+- **Text** (`adapters/text/`): runs the callback of the slash command for a typed
+  line (`!ban`), so it reaches the runner through the two functions above, with
+  the surface `text`. See [TEXT_COMMANDS.md](TEXT_COMMANDS.md).
 
 ## Migrated modules
 

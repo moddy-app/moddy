@@ -1306,6 +1306,14 @@
       "missing_argument": {
         "title": "Falta un argumento",
         "description": "{argument} es obligatorio. Añádelo e inténtalo de nuevo."
+      },
+      "command_not_found": {
+        "title": "Comando desconocido",
+        "description": "{command} no existe aquí, o su módulo no está activo. Todos los comandos: {help}"
+      },
+      "text_message_gone": {
+        "title": "Comando no encontrado",
+        "description": "El mensaje de tu comando se eliminó o cambió. Escribe el comando de nuevo."
       }
     },
     "generic": {
@@ -8178,6 +8186,68 @@
     "error": {
       "no_permission_title": "No puedo crear el canal",
       "no_permission": "Necesito el permiso **Gestionar canales** para crear el canal."
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Sintaxis incorrecta",
+      "hint": "Detalles: {command}",
+      "attachment": "archivo adjunto",
+      "missing": "Falta {parameter}.",
+      "missing_file": "Adjunta un archivo a tu mensaje, o responde a un mensaje que tenga uno.",
+      "too_many": "{value} sobra.",
+      "subcommand": "Indica qué quieres hacer:",
+      "invalid_user": "{value} no es un miembro para {parameter}: menciónalo o da su ID.",
+      "invalid_role": "{value} no es un rol para {parameter}: menciónalo o da su ID.",
+      "invalid_channel": "{value} no es un canal para {parameter}: menciónalo o da su ID.",
+      "invalid_mentionable": "{value} no es ni un miembro ni un rol para {parameter}: menciónalo o da su ID.",
+      "invalid_integer": "{value} no es un número entero para {parameter}.",
+      "invalid_number": "{value} no es un número para {parameter}.",
+      "invalid_boolean": "{value} no es `sí` ni `no` para {parameter}.",
+      "invalid_choice": "{value} no es posible para {parameter}. A elegir: {choices}.",
+      "unknown_user": "No se encontró ningún usuario para {value}.",
+      "not_a_member": "{value} no es miembro de este servidor.",
+      "unknown_role": "No se encontró ningún rol para {value}.",
+      "unknown_channel": "No se encontró ningún canal para {value}.",
+      "wrong_channel_type": "Este comando no funciona en este tipo de canal: {value}.",
+      "out_of_range": "{parameter} debe estar entre {min} y {max}.",
+      "too_small": "{parameter} debe ser al menos {min}.",
+      "too_big": "{parameter} debe ser como máximo {max}.",
+      "too_long": "{parameter} está limitado a {max} caracteres.",
+      "too_short": "{parameter} necesita al menos {min} caracteres."
+    },
+    "open": {
+      "button": "Abrir",
+      "form": "Este comando abre un formulario. Haz clic para continuar.",
+      "private": "La respuesta es solo para ti. Haz clic para verla."
+    }
+  },
+  "help": {
+    "title": "Comandos",
+    "home": "Todos los comandos",
+    "placeholder": "Elegir una categoría",
+    "intro": "{count} comandos que puedes usar aquí, con `/` o con {prefix}.\nDetalles de un comando: {example}",
+    "intro_dm": "{count} comandos que puedes usar por mensaje privado, con `/` o con {prefix}.\nDetalles de un comando: {example}",
+    "more": "Detalles de un comando: {example}",
+    "categories": {
+      "general": "General",
+      "moderation": "Moderación",
+      "server": "Servidor",
+      "personal": "Personal",
+      "text": "Texto",
+      "media": "Multimedia",
+      "lookup": "Información",
+      "web": "Web y seguridad",
+      "other": "Otros"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Texto",
+      "parameters": "Opciones",
+      "aliases": "Otros nombres",
+      "permission": "Permiso necesario",
+      "legend": "<obligatorio> [opcional]. Pon varias palabras entre comillas, o nombra una opción: nombre:valor",
+      "private": "En texto, la respuesta se abre con un botón que solo tú puedes usar."
     }
   }
 }

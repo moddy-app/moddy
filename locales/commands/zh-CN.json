@@ -208,6 +208,14 @@
         "user": {
           "name": "用户",
           "description": "要封禁的用户（可在表单中添加更多）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "时长：30m、2h、7d、1w…（默认：永久）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "用户",
           "description": "要踢出的用户（可在表单中添加更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "用户",
           "description": "要禁言的用户（可在表单中添加更多）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "时长：30m、2h、7d、1w…（默认及最长：28 天）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "用户",
           "description": "要警告的用户（可在表单中添加更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "原因",
           "description": "写入审核日志"
+        }
+      }
+    },
+    "help": {
+      "name": "帮助",
+      "description": "查看你可以使用的命令及其用法",
+      "parameters": {
+        "command": {
+          "name": "命令",
+          "description": "显示此命令的详细信息"
         }
       }
     }

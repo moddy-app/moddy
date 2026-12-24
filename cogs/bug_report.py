@@ -30,6 +30,8 @@ from utils.components_v2 import create_error_message
 from utils.i18n import i18n, t
 from utils.support_request_views import build_receipt, shorten
 
+HELP_CATEGORY = "general"
+
 logger = logging.getLogger("moddy.cogs.bug_report")
 
 

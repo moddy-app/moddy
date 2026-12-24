@@ -26,6 +26,8 @@ from utils.mass_action_views import MembersModal, prepare
 
 logger = logging.getLogger("moddy.cogs.mass_actions")
 
+HELP_CATEGORY = "moderation"
+
 RESUME_SECONDS = 30
 
 Reason = app_commands.Range[str, 1, 300]

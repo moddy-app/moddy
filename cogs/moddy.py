@@ -17,6 +17,8 @@ from cogs.error_handler import BaseView
 from utils.i18n import i18n, t
 from utils.emojis import EMOJIS
 
+HELP_CATEGORY = "general"
+
 
 # Namespaced custom_id constants for persistent dispatch.
 # Format: moddy:<cog>:<view>:<action>

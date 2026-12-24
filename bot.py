@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Dict, Optional, Set
 import os
 import sys
+import time
 from pathlib import Path
 import traceback
 import aiohttp
@@ -54,6 +55,8 @@ from modules.module_manager import ModuleManager
 # Import du système de configuration des annonces
 from utils.announcement_setup import setup_announcement_channel
 from moddy import Bot as ModdyFrameworkBot
+from moddy.app_commands import CommandTree
+from utils.prefix import PREFIX_CACHE_TTL, PREFIX_RETRY_TTL, is_valid_prefix
 
 logger = logging.getLogger('moddy')
 
@@ -99,6 +102,7 @@ class ModdyBot(ModdyFrameworkBot):
             command_prefix=self.get_prefix,
             intents=intents,
             help_command=None,  # We make our own help command
+            tree_cls=CommandTree,  # text-only commands never reach Discord
             activity=discord.CustomActivity(name=bot_status) if bot_status else None,
             status=discord.Status.online,
             case_insensitive=True,
@@ -228,8 +232,11 @@ class ModdyBot(ModdyFrameworkBot):
         self.maintenance_mode = False
         self.version = None  # Deployed commit (short SHA), see fetch_version
 
-        # Cache for server prefixes
-        self.prefix_cache = {}
+        # Server prefixes: guild id -> (prefix, expiry). See guild_prefix().
+        self.prefix_cache: Dict[int, tuple] = {}
+        # Prefix version of every slash command (docs/guides/TEXT_COMMANDS.md)
+        from actions.adapters.text.dispatcher import TextCommands
+        self.text_commands = TextCommands(self)
 
         # Gestionnaire de modules
         self.module_manager = None
@@ -716,6 +723,9 @@ class ModdyBot(ModdyFrameworkBot):
             # re-apply what the language is baked into (panels).
             await self._handle_settings_push(guild_id)
 
+        elif event_type == "prefix_updated":
+            self._drop_cached_prefix(guild_id)
+
         elif event_type in ("premium_activated", "premium_deactivated"):
             # Guild premium is cached in Redis (utils.subscription.is_guild_premium);
             # drop the entry so the next gate check sees the new state.
@@ -733,6 +743,13 @@ class ModdyBot(ModdyFrameworkBot):
 
         else:
             logger.debug(f"[PubSub] Unknown event type: {event_type}")
+
+    def _drop_cached_prefix(self, guild_id) -> None:
+        """The dashboard changed a prefix: read it again on the next message."""
+        try:
+            self.prefix_cache.pop(int(guild_id), None)
+        except (TypeError, ValueError):
+            logger.warning("[PubSub] prefix_updated without a guild id — ignored")
 
     async def _handle_settings_push(self, guild_id) -> None:
         """Apply server settings the dashboard wrote straight to the database.
@@ -753,6 +770,7 @@ class ModdyBot(ModdyFrameworkBot):
             return
 
         invalidate_guild_language(guild_id)
+        self._drop_cached_prefix(guild_id)
         logger.info(f"[PubSub] Server settings invalidated for guild {guild_id}")
 
         # The mini-bots process caches the language too, and does not listen
@@ -1669,33 +1687,43 @@ class ModdyBot(ModdyFrameworkBot):
 
     async def get_prefix(self, message: discord.Message):
         """Gets the prefix for a message"""
-        # In DMs, use the default prefix
-        if not message.guild:
-            return [DEFAULT_PREFIX, f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
-
-        # Check the cache
-        guild_id = message.guild.id
-        if guild_id in self.prefix_cache:
-            prefix = self.prefix_cache[guild_id]
-        else:
-            # Fetch from DB or use default
-            prefix = await self.get_guild_prefix(guild_id) or DEFAULT_PREFIX
-            self.prefix_cache[guild_id] = prefix
-
-        # Return the prefix and mentions
+        prefix = await self.guild_prefix(message.guild.id if message.guild else None)
+        # Mentioning the bot always works, whatever the prefix is.
         return [prefix, f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
 
-    async def get_guild_prefix(self, guild_id: int) -> Optional[str]:
-        """Gets a server's prefix from the DB"""
-        if not self.db:
-            return None
+    async def guild_prefix(self, guild_id: Optional[int]) -> str:
+        """The prefix of a server (the default one in DMs).
 
+        Set from the dashboard, which announces it on ``moddy:bot``
+        (``prefix_updated``); the expiry only covers a lost event.
+        """
+        if guild_id is None:
+            return DEFAULT_PREFIX
+        cached = self.prefix_cache.get(guild_id)
+        if cached is not None and cached[1] > time.monotonic():
+            return cached[0]
         try:
-            guild_data = await self.db.get_guild(guild_id)
-            return guild_data['data'].get('config', {}).get('prefix')
+            prefix, ttl = await self._read_guild_prefix(guild_id), PREFIX_CACHE_TTL
         except Exception as e:
+            # Database down: the last known prefix, asked again soon.
             logger.error(f"DB Error (prefix): {e}")
-            return None
+            prefix, ttl = (cached[0] if cached else DEFAULT_PREFIX), PREFIX_RETRY_TTL
+        self.prefix_cache[guild_id] = (prefix, time.monotonic() + ttl)
+        return prefix
+
+    async def _read_guild_prefix(self, guild_id: int) -> str:
+        """The stored prefix, or the default one when it is unset or unusable."""
+        if not self.db:
+            if DATABASE_URL:
+                raise RuntimeError("database not connected")
+            return DEFAULT_PREFIX
+        guild_data = await self.db.get_guild(guild_id)
+        prefix = ((guild_data or {}).get('data') or {}).get('config', {}).get('prefix')
+        if not is_valid_prefix(prefix):
+            if prefix:
+                logger.warning("Unusable prefix %r stored for guild %s", prefix, guild_id)
+            return DEFAULT_PREFIX
+        return prefix
 
     async def setup_database(self):
         """Initialize the database connection.
@@ -2420,6 +2448,7 @@ class ModdyBot(ModdyFrameworkBot):
 
         # Clean the cache
         self.prefix_cache.pop(guild.id, None)
+        self.text_commands.rules.forget(guild.id)
 
         # Technical log: bot removed from a server
         if getattr(self, "tech_logger", None):
@@ -2691,8 +2720,17 @@ class ModdyBot(ModdyFrameworkBot):
         # Blacklist check is now handled by the BlacklistCheck cog
         # which intercepts all interactions BEFORE they are processed
 
-        # Process commands
+        # Prefix version of the slash commands, then the legacy developer ones.
+        try:
+            if await self.text_commands.handle(message):
+                return
+        except Exception as e:  # noqa: BLE001 - one message must not cost the rest
+            logger.error("Text command dispatch failed: %s", e, exc_info=True)
         await self.process_commands(message)
+
+    async def on_raw_app_command_permissions_update(self, payload) -> None:
+        """Server Settings > Integrations changed: the text commands follow it."""
+        self.text_commands.rules.forget(payload.guild.id)
 
     async def on_error(self, event_method: str, *args, **kwargs):
         """An event listener raised (discord.py runs each one in its own task,

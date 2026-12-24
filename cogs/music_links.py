@@ -26,6 +26,8 @@ from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.music_links_views import build_link_card
 from utils.tool_card import NO_MENTIONS, ToolError, loading_card, respond, tool_error_card
 
+HELP_CATEGORY = "media"
+
 logger = logging.getLogger("moddy.music_links")
 
 MAX_INPUT_LENGTH = 300

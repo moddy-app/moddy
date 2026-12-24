@@ -1306,6 +1306,14 @@
       "missing_argument": {
         "title": "Argument manquant",
         "description": "{argument} est requis. Ajoutez-le et réessayez."
+      },
+      "command_not_found": {
+        "title": "Commande inconnue",
+        "description": "{command} n'existe pas ici, ou son module n'est pas actif. Toutes les commandes : {help}"
+      },
+      "text_message_gone": {
+        "title": "Commande introuvable",
+        "description": "Le message de votre commande a été supprimé ou modifié. Tapez la commande à nouveau."
       }
     },
     "generic": {
@@ -8178,6 +8186,68 @@
       "stay_days": "Durée de présence demandée (jours)",
       "account_days": "Âge minimum du compte invité (jours)",
       "renew_days": "Délai avant un nouveau gain (jours)"
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Syntaxe incorrecte",
+      "hint": "Détails : {command}",
+      "attachment": "fichier joint",
+      "missing": "Il manque {parameter}.",
+      "missing_file": "Joignez un fichier à votre message, ou répondez à un message qui en contient un.",
+      "too_many": "{value} est en trop.",
+      "subcommand": "Précisez ce que vous voulez faire :",
+      "invalid_user": "{value} n'est pas un membre pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_role": "{value} n'est pas un rôle pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_channel": "{value} n'est pas un salon pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_mentionable": "{value} n'est ni un membre ni un rôle pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_integer": "{value} n'est pas un nombre entier pour {parameter}.",
+      "invalid_number": "{value} n'est pas un nombre pour {parameter}.",
+      "invalid_boolean": "{value} n'est ni `oui` ni `non` pour {parameter}.",
+      "invalid_choice": "{value} n'est pas possible pour {parameter}. Au choix : {choices}.",
+      "unknown_user": "Aucun utilisateur trouvé pour {value}.",
+      "not_a_member": "{value} n'est pas membre de ce serveur.",
+      "unknown_role": "Aucun rôle trouvé pour {value}.",
+      "unknown_channel": "Aucun salon trouvé pour {value}.",
+      "wrong_channel_type": "Cette commande ne fonctionne pas sur ce type de salon : {value}.",
+      "out_of_range": "{parameter} doit être compris entre {min} et {max}.",
+      "too_small": "{parameter} doit être au moins {min}.",
+      "too_big": "{parameter} doit être au plus {max}.",
+      "too_long": "{parameter} est limité à {max} caractères.",
+      "too_short": "{parameter} doit faire au moins {min} caractères."
+    },
+    "open": {
+      "button": "Ouvrir",
+      "form": "Cette commande ouvre un formulaire. Cliquez pour continuer.",
+      "private": "La réponse est réservée à vous. Cliquez pour la voir."
+    }
+  },
+  "help": {
+    "title": "Commandes",
+    "home": "Toutes les commandes",
+    "placeholder": "Choisir une catégorie",
+    "intro": "{count} commandes utilisables ici, avec `/` ou avec {prefix}.\nDétail d'une commande : {example}",
+    "intro_dm": "{count} commandes utilisables en message privé, avec `/` ou avec {prefix}.\nDétail d'une commande : {example}",
+    "more": "Détail d'une commande : {example}",
+    "categories": {
+      "general": "Général",
+      "moderation": "Modération",
+      "server": "Serveur",
+      "personal": "Personnel",
+      "text": "Texte",
+      "media": "Médias",
+      "lookup": "Informations",
+      "web": "Web et sécurité",
+      "other": "Autres"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Texte",
+      "parameters": "Options",
+      "aliases": "Autres noms",
+      "permission": "Permission requise",
+      "legend": "<obligatoire> [facultatif]. Mettez plusieurs mots entre guillemets, ou nommez une option : nom:valeur",
+      "private": "En texte, la réponse s'ouvre avec un bouton que vous seul pouvez utiliser."
     }
   }
 }

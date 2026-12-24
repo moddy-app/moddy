@@ -16,6 +16,8 @@ from utils.emojis import EMOJIS
 from utils.components_v2 import create_error_message, create_info_message, create_success_message
 from cogs.error_handler import BaseView, BaseModal
 
+HELP_CATEGORY = "module:interserver"
+
 logger = logging.getLogger('moddy.cogs.interserver_commands')
 
 # IDs des salons de rapports et de logs

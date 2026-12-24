@@ -29,6 +29,7 @@ from utils.components_v2 import create_success_message
 from utils.economy_views import build_balance_view, daily_view, draw_balance, shop_view
 from utils.i18n import i18n, t
 from utils.leaderboard_views import load
+from moddy.app_commands import surfaces
 
 logger = logging.getLogger("moddy.cogs.economy")
 
@@ -36,6 +37,7 @@ Amount = app_commands.Range[int, 0, MAX_BALANCE]
 
 
 @app_commands.command(name="balance", description="Show your money, or another member's")
+@surfaces(aliases=("bal",))
 @app_commands.guild_only()
 @app_commands.describe(member="The member to look at (you by default)")
 async def balance_command(interaction: discord.Interaction,

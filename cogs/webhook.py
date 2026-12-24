@@ -16,6 +16,9 @@ from utils.errors import NotYours
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from cogs.error_handler import BaseView, BaseModal
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "web"
 
 
 class WebhookView(BaseView):
@@ -405,6 +408,7 @@ class Webhook(commands.Cog):
             return None
 
     @app_commands.command(name="webhook", description="Inspect and manage Discord webhooks")
+    @surfaces("slash")  # its option is a secret URL: never typed in a channel
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

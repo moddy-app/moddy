@@ -208,6 +208,14 @@
         "user": {
           "name": "användare",
           "description": "Användare att banna (du kan lägga till fler i formuläret)"
+        },
+        "duration": {
+          "name": "varaktighet",
+          "description": "Hur länge: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför (lämna tomt för att fylla i ett formulär)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "användare",
           "description": "Användare att sparka (du kan lägga till fler i formuläret)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför (lämna tomt för att fylla i ett formulär)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "användare",
           "description": "Användare att tysta (du kan lägga till fler i formuläret)"
+        },
+        "duration": {
+          "name": "varaktighet",
+          "description": "Hur länge: 30m, 2h, 7d, 1w… (standard och högst: 28 dagar)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför (lämna tomt för att fylla i ett formulär)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "användare",
           "description": "Användare att varna (du kan lägga till fler i formuläret)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför (lämna tomt för att fylla i ett formulär)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "orsak",
           "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "help": {
+      "name": "hjälp",
+      "description": "Se kommandona du kan använda och hur de används",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Visa detaljer om det här kommandot"
         }
       }
     }

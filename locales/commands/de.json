@@ -208,6 +208,14 @@
         "user": {
           "name": "benutzer",
           "description": "Zu bannender Benutzer (weitere im Formular möglich)"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Wie lange: 30m, 2h, 7d, 1w… (Standard: dauerhaft)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum (leer lassen, um ein Formular auszufüllen)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "benutzer",
           "description": "Zu kickender Benutzer (weitere im Formular möglich)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum (leer lassen, um ein Formular auszufüllen)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "benutzer",
           "description": "Stummzuschaltender Benutzer (weitere im Formular möglich)"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Wie lange: 30m, 2h, 7d, 1w… (Standard und Maximum: 28 Tage)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum (leer lassen, um ein Formular auszufüllen)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "benutzer",
           "description": "Zu verwarnender Benutzer (weitere im Formular möglich)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum (leer lassen, um ein Formular auszufüllen)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "grund",
           "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "help": {
+      "name": "hilfe",
+      "description": "Zeigt die Befehle, die du nutzen kannst, und wie sie funktionieren",
+      "parameters": {
+        "command": {
+          "name": "befehl",
+          "description": "Details zu diesem Befehl anzeigen"
         }
       }
     }

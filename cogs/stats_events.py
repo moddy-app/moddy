@@ -46,6 +46,8 @@ class StatsEvents(Cog):
         command,
     ):
         kind = "context" if isinstance(command, discord.app_commands.ContextMenu) else "slash"
+        if interaction.extras.get("surface") == "text":
+            kind = "prefix"
         self._count_command(interaction.guild_id, interaction.user.id,
                             getattr(command, "qualified_name", str(command)), kind)
 

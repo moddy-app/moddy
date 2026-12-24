@@ -31,7 +31,7 @@ moddy/
 ├── bot.py                     # ModdyBot class — core bot logic and events
 ├── config.py                  # Configuration from Railway env vars
 ├── database.py                # Database backward-compat shim
-├── moddy/                      # Internal discord.py-compatible framework
+├── moddy/                      # Internal discord.py-compatible framework (app_commands.py: surfaces, Duration)
 │   └── next_components.py      #   Collapsible, "…" Overflow Menu, Color Picker (not in discord.py 2.7.1 yet;
 │                               #   patches discord.py, exported by moddy.ui) — docs/guides/NEXT_COMPONENTS.md
 │
@@ -43,6 +43,7 @@ moddy/
 │   ├── module_events.py       #   Event handlers for modules
 │   ├── team_link_events.py    #   Gateway wiring + boot recovery for the linking window
 │   ├── server_tag_events.py   #   Gateway hooks: server tag text + Auto Role tag roles sync
+│   ├── help.py                #   /help, !help: every command, from the declarations
 │   ├── invite.py              #   /invite command
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
@@ -229,7 +230,9 @@ moddy/
 │   │                          #   handler → audit in action_runs); resume() / decline() of pending requests
 │   ├── undo.py                #   actions.undo(run_id): 24 h, once, Redis lock, inverse through the runner
 │   ├── builtin.py             #   server.info, modules.status (READ)
-│   └── adapters/slash.py      #   run_from_interaction (ephemeral answer) / run_interaction (command answers)
+│   └── adapters/              #   slash.py: run_from_interaction (ephemeral answer) / run_interaction (command answers)
+│       └── text/              #   Text commands (!ban) from the slash declarations: catalogue, parser, permissions,
+│                              #   TextInteraction, dispatcher (bot.text_commands), Open button
 │
 ├── minibots/                  # Mini-bots core: single-feature Discord apps sharing Moddy's code + DB
 │   ├── ownership.py           #   Pure: who runs a module config (`app` key, absent = moddy), can_claim
@@ -334,6 +337,8 @@ moddy/
 │
 ├── utils/                     # Utility modules
 │   ├── bot_permissions.py     #   Bot permission checks: guild vs channel scope (where Discord checks), obfuscated channels, role hierarchy, all gaps at once
+│   ├── prefix.py              #   What a server's text command prefix may be
+│   ├── help_views.py          #   /help cards + category menu (persistent)
 │   ├── background.py          #   spawn(): fire-and-forget tasks kept referenced + failures logged
 │   ├── i18n.py                #   Internationalization system (honours the /preferences language override)
 │   ├── loop_monitor.py        #   Event-loop lag monitor + watchdog stack dump + late-interaction logging (10062 diagnosis), notifies stalls > 2.5 s
@@ -569,6 +574,7 @@ moddy/
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
+    ├── test_text_commands.py  #   Text commands (fakes in text_fakes.py): surfaces, parsing, permissions, Open button, !ban = /ban, /help, prefix
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
     ├── test_altguard_minibot.py # AltGuard mini-bot: spec/intents, departures, verdicts, standalone /config, Auto Role hand-off
     └── test_hardening_*.py    #   Chaos resilience + hostile permissions (Top.gg review setups):
@@ -897,6 +903,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declaring a feature once (`@action`), the Guard, the runner, the slash adapter, module config actions (`CONFIG_SCHEMA`), undo, the `action_runs` audit. Read before writing ANY module feature |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
+| [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md) | **Text commands** — `!ban` from the `/ban` declaration: `@surfaces`, `HELP_CATEGORY`, parsing, Open button, prefix contract, comparison with `hybrid_command`. Read before writing any command |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
 | [docs/guides/COMPONENTS_V2.md](docs/guides/COMPONENTS_V2.md) | Any code that creates Discord UI elements |
 | [docs/guides/DESIGN.md](docs/guides/DESIGN.md) | Any UI/UX work, configuration panels, interactive components |
@@ -1074,7 +1081,10 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 5. Use custom emojis only; no icon clearly fits → none, and propose one by name (rule 3)
 6. Add the command name/description to `/locales/commands/*.json`
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
-7. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)
+7. Set `HELP_CATEGORY` in the cog file; the command also exists in text: change
+   nothing before a modal or a private answer with buttons
+   (see [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md))
+8. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ### New Server Module
 1. Read [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) and [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md)

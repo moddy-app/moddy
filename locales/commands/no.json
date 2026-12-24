@@ -208,6 +208,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal utestenges (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -218,6 +226,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal kastes ut (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -228,6 +240,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal dempes (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard og maksimum: 28 dager)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -238,6 +258,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal advares (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -986,6 +1010,16 @@
         "reason": {
           "name": "årsak",
           "description": "Skrives i revisjonsloggen"
+        }
+      }
+    },
+    "help": {
+      "name": "hjelp",
+      "description": "Se kommandoene du kan bruke, og hvordan de brukes",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Vis detaljer om denne kommandoen"
         }
       }
     }

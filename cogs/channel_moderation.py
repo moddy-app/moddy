@@ -39,6 +39,9 @@ from utils.lock_views import (
 from utils.slowmode_views import build_slowmode_card
 from utils.guild_language import guild_locale
 from utils.i18n import get_locale, t
+from moddy.app_commands import Duration, invocation_message, surfaces
+
+HELP_CATEGORY = "moderation"
 
 logger = logging.getLogger("moddy.channel_moderation")
 
@@ -101,6 +104,7 @@ class ChannelModeration(commands.Cog):
         name="clear",
         description="Delete the latest messages of this channel (1 to 1000).",
     )
+    @surfaces(aliases=("purge", "clean", "effacer"))
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_messages=True)
     @app_commands.describe(
@@ -161,14 +165,22 @@ class ChannelModeration(commands.Cog):
                 kind=filter.value if filter else None,
             )
 
+            # `!clear 10` is 10 messages above it, and its own line goes too.
+            typed = invocation_message(interaction)
             try:
                 result = await clean_service.run(
-                    channel, request, reason=reason,
+                    channel, request, reason=reason, before=typed,
                     open_log=self._clear_log(channel, interaction.user))
             except discord.Forbidden:
                 # The pre-check passed but Discord still said no (a race, or
                 # history hidden by an overwrite changed meanwhile).
                 raise BotMissingPermissions(list(BOT_CLEAN_PERMISSIONS))
+
+            if typed is not None and not result.failed:
+                try:
+                    await typed.delete()
+                except discord.HTTPException as exc:
+                    logger.debug("Could not delete the /clear line: %s", exc)
 
             logger.info(
                 "[clear] guild=%s channel=%s moderator=%s requested=%s deleted=%s "
@@ -239,7 +251,7 @@ class ChannelModeration(commands.Cog):
         interaction: discord.Interaction,
         channel: Optional[discord.TextChannel] = None,
         reason: Optional[app_commands.Range[str, 1, 300]] = None,
-        duration: Optional[str] = None,
+        duration: Optional[Duration] = None,
     ):
         locale = get_locale(interaction)
         target = self._lock_target(interaction, channel, locale)
@@ -337,6 +349,7 @@ class ChannelModeration(commands.Cog):
         name="slowmode",
         description="Set the slowmode of a channel (0 removes it, 6 hours at most).",
     )
+    @surfaces(aliases=("slow",))
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_channels=True)
     @app_commands.describe(
@@ -346,7 +359,7 @@ class ChannelModeration(commands.Cog):
     async def slowmode(
         self,
         interaction: discord.Interaction,
-        duration: str,
+        duration: Duration,
         channel: Optional[Union[discord.TextChannel, discord.VoiceChannel]] = None,
     ):
         locale = get_locale(interaction)
