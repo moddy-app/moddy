@@ -30,11 +30,16 @@ from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionIte
 
 from cogs.error_handler import BaseView
 from modules.configs._common import (
-    ack, check_guild_perms, crumb, load_before_modal, quote, show, state_accent,
+    ack, check_guild_perms, crumb, load_before_modal, show, state_accent,
 )
 from modules.configs.tickets_config import (
     PanelAppearanceModal,
     PanelNameModal,
+    TicketDeletionView,
+    add_entries,
+    ask_deletion,
+    cancel_deletion,
+    finish_deletion,
     limit_notice,
     load_config,
     modmail_configured,
@@ -53,6 +58,7 @@ from modules.tickets import (
     find_panel,
     get_limits,
     max_categories_for_style,
+    normalize_modmail,
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
@@ -66,7 +72,7 @@ _ENTRY_ID = r"[a-z0-9_]+"
 
 # One template per component *type*, with disjoint action alternations, so no
 # two DynamicItem classes can ever cross-match (see docs/guides/PERSISTENT_VIEWS.md).
-_BUTTON_ACTIONS = "back|open|edit|rename|addcat|repost|toggle|delete|delconfirm"
+_BUTTON_ACTIONS = "back|edit|rename|addcat|repost|toggle|delete|delconfirm|delcancel"
 _SELECT_ACTIONS = "category"
 # The "..." menu of the panel screen carries the occasional actions; each one
 # runs the matching TicketPanelButton handler (same auth, same logic).
@@ -128,10 +134,6 @@ class TicketPanelButton(
                 return
         await render_root(interaction)
 
-    async def _on_open(self, interaction: discord.Interaction):
-        """From the list to this panel, or out of its delete confirmation."""
-        await render_panel(interaction, self.panel_id)
-
     async def _on_edit(self, interaction: discord.Interaction):
         await self._open_form(interaction, PanelAppearanceModal, repost=True)
 
@@ -187,17 +189,17 @@ class TicketPanelButton(
                             {'enabled': not panel.get('enabled', True)}, repost=True)
 
     async def _on_delete(self, interaction: discord.Interaction):
-        """First click: ask. The panel screen re-renders in confirmation mode."""
+        """First click: ask, in a private answer."""
         await ack(interaction)
         panel = await _fetch_panel(interaction, self.panel_id)
         if panel is None:
             await render_root(interaction)
             return
-        bot = interaction.client
-        limits = await get_limits(bot, interaction.guild_id)
-        await show(interaction, TicketPanelConfigView(
-            bot, interaction.guild_id, i18n.get_user_locale(interaction),
-            panel, limits, confirm_delete=True))
+        await ask_deletion(interaction, build_panel_deletion(
+            panel, i18n.get_user_locale(interaction)))
+
+    async def _on_delcancel(self, interaction: discord.Interaction):
+        await cancel_deletion(interaction)
 
     async def _on_delconfirm(self, interaction: discord.Interaction):
         bot = interaction.client
@@ -211,13 +213,20 @@ class TicketPanelButton(
             await module.delete_panel(panel, persist=False)
 
         config = await load_config(bot, interaction.guild_id)
-        config['panels'] = [p for p in config['panels'] if p['id'] != self.panel_id]
+        modmail = self.panel_id == MODMAIL_PANEL_ID
+        if modmail:
+            config['modmail'] = normalize_modmail(None)
+        else:
+            config['panels'] = [p for p in config['panels'] if p['id'] != self.panel_id]
         success, error = await save_config(bot, interaction.guild_id, config,
                                            interaction.user.id)
         if not success:
             await report_save_error(interaction, error)
             return
-        await render_root(interaction)
+        locale = i18n.get_user_locale(interaction)
+        await finish_deletion(
+            interaction, t(f"modules.tickets.{_texts(modmail)}.delete_done", locale=locale),
+            panel_label(panel, locale) if panel else "", render_root)
 
 
 class TicketPanelMenuAction(
@@ -348,6 +357,23 @@ async def _update_panel(interaction: discord.Interaction, panel_id: str,
     await render_panel(interaction, panel_id)
 
 
+def _texts(modmail: bool) -> str:
+    return 'modmail.config' if modmail else 'panel'
+
+
+def build_panel_deletion(panel: Dict[str, Any], locale: str) -> TicketDeletionView:
+    """What deleting this panel (or the tickets by DM) loses, and the two answers."""
+    texts = f"modules.tickets.{_texts(panel['id'] == MODMAIL_PANEL_ID)}"
+    return TicketDeletionView(
+        t(f'{texts}.delete_title', locale=locale, name=panel_label(panel, locale)),
+        t(f'{texts}.delete_description', locale=locale),
+        TicketPanelButton('delcancel', panel['id'],
+                          label=t('modules.config.buttons.cancel', locale=locale)),
+        TicketPanelButton('delconfirm', panel['id'],
+                          label=t(f'{texts}.delete_confirm', locale=locale),
+                          style=discord.ButtonStyle.danger, emoji=DELETE))
+
+
 # =========================================================================== #
 # The panel editor
 # =========================================================================== #
@@ -355,7 +381,7 @@ class TicketPanelConfigView(BaseView):
     """One panel: its channel, its message, its categories.
 
     Also the modmail, which is panel-shaped: it has no style (a DM always shows
-    a list), cannot be deleted, and its message is optional, so it stays out of
+    a list), and its message is optional, so it stays out of
     the way: one form behind the "..." menu, one line once it is posted.
 
     Not registered — see the module docstring. Auth: Manage Server, re-checked
@@ -363,7 +389,7 @@ class TicketPanelConfigView(BaseView):
     """
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 limits: Dict[str, Any], *, confirm_delete: bool = False):
+                 limits: Dict[str, Any]):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
@@ -371,7 +397,6 @@ class TicketPanelConfigView(BaseView):
         self.panel = panel
         self.limits = limits
         self.modmail = panel['id'] == MODMAIL_PANEL_ID
-        self.confirm_delete = confirm_delete and not self.modmail
 
         self._build_view()
 
@@ -388,14 +413,7 @@ class TicketPanelConfigView(BaseView):
         if self.modmail:
             container.add_item(ui.TextDisplay(
                 t('modules.tickets.modmail.config.subtitle', locale=self.locale)))
-        if not self.confirm_delete:
-            container.add_item(ui.TextDisplay(f"-# {panel_status(self.panel, self.locale)}"))
-
-        if self.confirm_delete:
-            self._build_delete_confirmation(container)
-            self.add_item(container)
-            return
-
+        container.add_item(ui.TextDisplay(f"-# {panel_status(self.panel, self.locale)}"))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         if self.modmail:
@@ -466,9 +484,9 @@ class TicketPanelConfigView(BaseView):
                 self.locale, 'limit_categories', self.limits, cap)))
 
     def _build_category_picker(self, container: ui.Container, categories):
-        container.add_item(ui.TextDisplay("\n".join(
-            quote(f"**{self._category_name(category)}**\n"
-                  f"-# {self._category_summary(category)}") for category in categories)))
+        add_entries(container, [
+            f"**{self._category_name(category)}**\n"
+            f"-# {self._category_summary(category)}" for category in categories])
         row = ui.ActionRow()
         row.add_item(TicketPanelSelect(
             'category', self.panel['id'],
@@ -507,23 +525,6 @@ class TicketPanelConfigView(BaseView):
         where = f"<#{parent.id}>"
         return f"{where} · {roles}" if roles else (
             f"{where} · {t('modules.tickets.panel.no_staff', locale=self.locale)}")
-
-    def _build_delete_confirmation(self, container: ui.Container):
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-        container.add_item(ui.TextDisplay(
-            f"{WARNING} **{t('modules.tickets.panel.delete_title', locale=self.locale)}**\n"
-            f"{t('modules.tickets.panel.delete_description', locale=self.locale, categories=len(self.panel.get('categories', [])))}"))
-
-        row = ui.ActionRow()
-        row.add_item(TicketPanelButton(
-            'open', self.panel['id'],
-            label=t('modules.config.buttons.cancel', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=BACK))
-        row.add_item(TicketPanelButton(
-            'delconfirm', self.panel['id'],
-            label=t('modules.tickets.panel.delete_confirm', locale=self.locale),
-            style=discord.ButtonStyle.danger, emoji=DELETE))
-        container.add_item(row)
 
     def _build_buttons(self):
         panel_id = self.panel['id']
@@ -578,7 +579,7 @@ class TicketPanelConfigView(BaseView):
                 label=t('modules.tickets.panel.pause' if enabled
                         else 'modules.tickets.panel.resume', locale=self.locale),
                 emoji=PAUSE if enabled else PLAY))
-        if not self.modmail:
+        if not self.modmail or modmail_configured(self.panel):
             actions.append(TicketPanelMenuAction(
                 'delete', panel_id,
                 label=t('modules.tickets.panel.delete', locale=self.locale),

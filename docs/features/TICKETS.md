@@ -791,7 +791,7 @@ then it is a row of the Settings screen. The contact message (channel, wording, 
 
 | | Member → channel | Staff → DM |
 |---|---|---|
-| Form | webhook with the member's name and avatar; without `manage_webhooks`, a message `<icon> @name: …` | plain text `<icon> @username: …` |
+| Form | webhook with the member's name and avatar; without `manage_webhooks`, the same signature as in a DM | plain text `<icon> [@**username**](https://discord.com/users/<id>): …` (`staff_prefix`) |
 | Native reply | a quoted line linking to the message (a webhook cannot reply) | a real reply |
 | Edit | applied | applied; edited into `//…`: withdrawn |
 | Deletion | copy removed, a trace without the words stays | removed from the DM |
@@ -1190,8 +1190,19 @@ Pause / Resume and Delete for a panel (`TicketPanelMenuAction`,
 category (`TicketCategoryMenuAction`,
 `moddy:tickets:catmenu:<action>:<panel>:<category>`). A menu action builds the
 matching `TicketPanelButton` / `TicketCategoryButton` and runs its callback, so
-the Manage Server check and the logic are the button's; Delete still only opens
-the confirmation.
+the Manage Server check and the logic are the button's.
+
+**Deleting** (a panel, a category, the tickets by DM) asks in a private answer of
+its own (`TicketDeletionView`), the `/config` screen stays behind. `ask_deletion`
+keeps the click in memory: its token brings that screen up to date once confirmed.
+After a restart the deletion still works, the screen behind just stays as it was.
+Deleting the tickets by DM takes the contact message down and resets
+`config.modmail`, so the entry leaves the list. Tickets still open in a deleted
+category can no longer be managed (`resolve` refuses: `category_gone`), hence the
+"close the open tickets first" line.
+
+Lists give each entry its own text block (`add_entries`), the last ones sharing one
+past 15: a message holds 40 components.
 
 The `/config` **root** (`TicketsConfigView`) is a normal registered view:
 `interaction.guild_id` plus a Manage Server check is the whole auth context it

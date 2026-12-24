@@ -812,17 +812,118 @@ class TestConfigScreens:
         assert "moddy:tickets:pnlbtn:addcat:p_a" in ids
         assert view.timeout is None
 
-    def test_panel_delete_confirmation_replaces_the_controls(self):
+    @pytest.mark.parametrize("target", ["panel", "category", "modmail"])
+    @pytest.mark.parametrize("answer", ["delcancel", "delconfirm", "restarted"])
+    def test_deleting_asks_in_its_own_answer(self, target, answer, monkeypatch):
+        from unittest.mock import AsyncMock, MagicMock
+        from modules.configs import tickets_category_config as cat
+        from modules.configs import tickets_config as root
+        from modules.configs import tickets_panel_config as pnl
+
+        config = normalize_config({**self.config, 'modmail': {
+            'enabled': True, 'channel_id': 500, 'message_id': 9, 'categories': [
+                {'id': 'c_m', 'name': "Help", 'discord_category_id': 100}]}})
+        module = SimpleNamespace(get_panel=lambda pid: find_panel(config, pid),
+                                 delete_panel=AsyncMock())
+        client = SimpleNamespace(module_manager=SimpleNamespace(
+            get_module_instance=AsyncMock(return_value=module)))
+        saved = []
+
+        async def save(_bot, _guild, new, *_a, **_k):
+            saved.append(normalize_config(new))
+            return True, None
+
+        async def load(*_a):
+            return normalize_config(config)
+
+        refresh = AsyncMock()
+        for where in (cat, pnl):
+            monkeypatch.setattr(where, 'check_guild_perms', AsyncMock(return_value=True))
+            monkeypatch.setattr(where, 'load_config', load)
+            monkeypatch.setattr(where, 'save_config', save)
+            monkeypatch.setattr(where, 'render_panel', refresh)
+            monkeypatch.setattr(where, 'render_root', refresh)
+
+        def click(message_id):
+            it = MagicMock(client=client, guild_id=1, message=SimpleNamespace(id=message_id))
+            it.response.is_done.return_value = True
+            it.followup.send = AsyncMock(return_value=SimpleNamespace(id=77))
+            it.edit_original_response = AsyncMock()
+            it.delete_original_response = AsyncMock()
+            return it
+
+        def button(action):
+            if target == "category":
+                return cat.TicketCategoryButton(action, 'p_a', 'c_1')
+            return pnl.TicketPanelButton(action, 'modmail' if target == "modmail" else 'p_a')
+
+        async def go():
+            asked = click(1)
+            await button("delete").callback(asked)
+            # The /config screen is not touched, nothing is deleted yet.
+            asked.edit_original_response.assert_not_awaited()
+            assert asked.followup.send.await_args.kwargs['ephemeral'] and not saved
+            ids = self._ids(asked.followup.send.await_args.kwargs['view'])
+            assert any(":delconfirm:" in i for i in ids) and any(":delcancel:" in i for i in ids)
+
+            if answer == "restarted":
+                root._deletion_origins.clear()
+            answered = click(77)
+            await button("delcancel" if answer == "delcancel" else "delconfirm").callback(answered)
+            assert not root._deletion_origins
+            if answer == "delcancel":
+                answered.delete_original_response.assert_awaited_once()
+                assert not saved
+                return
+            answered.edit_original_response.assert_awaited_once()
+            if answer == "restarted":
+                refresh.assert_not_awaited()
+            else:
+                assert refresh.await_args.args[0] is asked  # the screen behind
+            (new,) = saved
+            assert [p['id'] for p in new['panels']] == ([] if target == "panel" else ['p_a'])
+            if target == "category":
+                assert new['panels'][0]['categories'] == []
+            assert root.modmail_configured(new['modmail']) is (target != "modmail")
+            assert module.delete_panel.await_count == (0 if target == "category" else 1)
+
+        asyncio.run(go())
+
+    def test_every_entry_has_its_own_block_within_the_limit(self):
+        from modules.configs.tickets_category_config import TicketPermissionsConfigView
         from modules.configs.tickets_panel_config import TicketPanelConfigView
 
-        view = TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits,
-                                     confirm_delete=True)
-        ids = self._ids(view)
-        assert "moddy:tickets:pnlbtn:delconfirm:p_a" in ids
-        # Cancel comes back to this panel, not to the list.
-        assert "moddy:tickets:pnlbtn:open:p_a" in ids
-        # No way to keep configuring while the confirmation is up.
-        assert "moddy:tickets:pnlchan:p_a" not in ids
+        def blocks(view):
+            return [i.content for i in view.walk_children()
+                    if isinstance(i, discord.ui.TextDisplay) and i.content.startswith("> ")]
+
+        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel, self.category)
+        assert len(blocks(view)) == 2
+        category = {**self.category, 'permissions': {str(i): [PERM_VIEW] for i in range(60)}}
+        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel, category)
+        assert view.total_children_count <= 40
+        assert sum(b.count("<@&") for b in blocks(view)) == 60
+        full = {**self.panel, 'categories': [self.category] * 15}
+        view = TicketPanelConfigView(self.bot, 1, "en-US", full, {
+            'premium': True, 'max_panels': 10, 'max_categories': 15})
+        assert len(blocks(view)) == 15 and view.total_children_count <= 40
+
+    def test_the_choices_of_a_category_show_their_icons(self, monkeypatch):
+        from modules.configs.tickets_category_config import (
+            CategoryIdentityModal, CategoryMessagesModal)
+        from utils import button_color_icons
+        from utils.app_emojis import ASSETS
+
+        for name in button_color_icons.NAMES.values():
+            assert (ASSETS / "buttons" / f"{name}.png").stat().st_size < 256_000
+        monkeypatch.setattr(button_color_icons, '_markup', {})
+        modal = CategoryIdentityModal("fr", self.category, None)  # not uploaded yet
+        assert all(o.emoji is None for o in modal.style_select.options)
+        button_color_icons._markup.update(primary="<:button_blue:111111111111111111>")
+        modal = CategoryIdentityModal("fr", self.category, None)
+        assert modal.style_select.options[0].emoji.name == "button_blue"
+        buttons = CategoryMessagesModal("fr", self.category, None, "fr").buttons_select
+        assert all(o.emoji for o in buttons.options)
 
     def test_category_screen_renders(self):
         from modules.configs.tickets_category_config import TicketCategoryConfigView

@@ -36,8 +36,13 @@ from discord import ui
 from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 
 from cogs.error_handler import BaseModal, BaseView
-from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, quote, say, show, state_accent
+from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, say, show, state_accent
 from modules.configs.tickets_config import (
+    TicketDeletionView,
+    add_entries,
+    ask_deletion,
+    cancel_deletion,
+    finish_deletion,
     load_config,
     panel_label,
     render_panel,
@@ -48,6 +53,7 @@ from modules.configs.tickets_config import (
 )
 from services.ticket_service import destination_blockers
 from modules.tickets import (
+    find_category,
     BUTTON_STYLES,
     DEFAULT_BUTTON_STYLE,
     DEFAULT_MAX_OPEN_PER_USER,
@@ -77,17 +83,19 @@ from modules.tickets import (
     parse_emoji,
 )
 from utils.bot_permissions import can_act_in
+from utils.button_color_icons import color_icon
 from utils.components_v2 import create_error_message
 from utils.emojis import (
     BACK, DELETE, INFO, PAUSE, PLAY, REQUIRED_FIELDS, WARNING,
 )
 from utils.i18n import i18n, t
+from utils.ticket_views import TICKET_BUTTON_ICONS
 
 logger = logging.getLogger('moddy.modules.tickets_category_config')
 
 _ENTRY_ID = r"[a-z0-9_]+"
 
-_CAT_BUTTON_ACTIONS = "back|open|identity|access|messages|options|perms|toggle|delete|delconfirm"
+_CAT_BUTTON_ACTIONS = "back|identity|access|messages|options|perms|toggle|delete|delconfirm|delcancel"
 # The "..." menu of the category screen: each action runs the matching
 # TicketCategoryButton handler (same auth, same logic).
 _CAT_MENU_ACTIONS = "toggle|delete"
@@ -114,7 +122,7 @@ def _guarded(callback):
 # Navigation helpers
 # =========================================================================== #
 async def render_category(interaction: discord.Interaction, panel_id: str,
-                          category_id: str, *, confirm_delete: bool = False) -> None:
+                          category_id: str) -> None:
     """(Re)build and show one category's editor, falling back up the tree."""
     await ack(interaction)
     bot = interaction.client
@@ -127,7 +135,7 @@ async def render_category(interaction: discord.Interaction, panel_id: str,
         return
 
     view = TicketCategoryConfigView(bot, interaction.guild_id, locale, panel,
-                                    category, confirm_delete=confirm_delete)
+                                    category)
     await _edit(interaction, view)
 
 
@@ -349,6 +357,7 @@ class CategoryIdentityModal(BaseModal):
                 discord.SelectOption(
                     label=t(f'modules.tickets.category.color_{name}', locale=locale)[:100],
                     value=name, default=current_style == name,
+                    emoji=color_icon(name),
                 ) for name in BUTTON_STYLES
             ],
             min_values=1, max_values=1,
@@ -485,7 +494,7 @@ class CategoryMessagesModal(BaseModal):
                     value=key,
                     description=t(f'modules.tickets.buttons.{key}_hint',
                                   locale=locale)[:100],
-                    default=key in selected,
+                    default=key in selected, emoji=TICKET_BUTTON_ICONS[key],
                 ) for key in TICKET_BUTTONS
             ],
             min_values=0, max_values=len(TICKET_BUTTONS), required=False,
@@ -646,10 +655,6 @@ class TicketCategoryButton(
     async def _on_back(self, interaction: discord.Interaction):
         await render_panel(interaction, self.panel_id)
 
-    async def _on_open(self, interaction: discord.Interaction):
-        """From the panel to this category, or out of its delete confirmation."""
-        await render_category(interaction, self.panel_id, self.category_id)
-
     async def _on_identity(self, interaction: discord.Interaction):
         # A modal must be the first response: bounded read for the pre-fill.
         ok, config = await load_before_modal(
@@ -735,8 +740,17 @@ class TicketCategoryButton(
                                repost=True)
 
     async def _on_delete(self, interaction: discord.Interaction):
-        await render_category(interaction, self.panel_id, self.category_id,
-                              confirm_delete=True)
+        """First click: ask, in a private answer."""
+        await ack(interaction)
+        category = await self._category(interaction)
+        if not category:
+            await render_panel(interaction, self.panel_id)
+            return
+        await ask_deletion(interaction, build_category_deletion(
+            self.panel_id, category, i18n.get_user_locale(interaction)))
+
+    async def _on_delcancel(self, interaction: discord.Interaction):
+        await cancel_deletion(interaction)
 
     async def _on_delconfirm(self, interaction: discord.Interaction):
         await ack(interaction)
@@ -747,6 +761,7 @@ class TicketCategoryButton(
             await render_root(interaction)
             return
 
+        category = find_category(panel, self.category_id)
         panel['categories'] = [c for c in panel.get('categories', [])
                                if c['id'] != self.category_id]
         success, error = await save_config(bot, interaction.guild_id, config,
@@ -755,7 +770,25 @@ class TicketCategoryButton(
         if not success:
             await report_save_error(interaction, error)
             return
-        await render_panel(interaction, self.panel_id)
+        await finish_deletion(
+            interaction,
+            t('modules.tickets.category.delete_done', locale=i18n.get_user_locale(interaction)),
+            category['name'] if category else "",
+            lambda origin: render_panel(origin, self.panel_id))
+
+
+def build_category_deletion(panel_id: str, category: Dict[str, Any],
+                            locale: str) -> TicketDeletionView:
+    """What deleting this category loses, and the two answers."""
+    texts = 'modules.tickets.category'
+    return TicketDeletionView(
+        t(f'{texts}.delete_title', locale=locale, name=category['name']),
+        t(f'{texts}.delete_description', locale=locale),
+        TicketCategoryButton('delcancel', panel_id, category['id'],
+                             label=t('modules.config.buttons.cancel', locale=locale)),
+        TicketCategoryButton('delconfirm', panel_id, category['id'],
+                             label=t(f'{texts}.delete_confirm', locale=locale),
+                             style=discord.ButtonStyle.danger, emoji=DELETE))
 
 
 class TicketCategoryMenuAction(
@@ -845,14 +878,13 @@ class TicketCategoryConfigView(BaseView):
     """
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 category: Dict[str, Any], *, confirm_delete: bool = False):
+                 category: Dict[str, Any]):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
         self.panel = panel
         self.category = category
-        self.confirm_delete = confirm_delete
         self.modmail = panel['id'] == MODMAIL_PANEL_ID
 
         self._build_view()
@@ -871,11 +903,6 @@ class TicketCategoryConfigView(BaseView):
         if not enabled:
             container.add_item(ui.TextDisplay(
                 f"{WARNING} {t('modules.tickets.category.paused_notice', locale=self.locale)}"))
-
-        if self.confirm_delete:
-            self._build_delete_confirmation(container)
-            self.add_item(container)
-            return
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -946,23 +973,6 @@ class TicketCategoryConfigView(BaseView):
                      else 'summary_claim_on')
         parts.append(self._t(claim))
         return " · ".join(parts)
-
-    def _build_delete_confirmation(self, container: ui.Container):
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-        container.add_item(ui.TextDisplay(
-            f"{WARNING} **{t('modules.tickets.category.delete_title', locale=self.locale)}**\n"
-            f"{t('modules.tickets.category.delete_description', locale=self.locale)}"))
-
-        row = ui.ActionRow()
-        row.add_item(TicketCategoryButton(
-            'open', self.panel['id'], self.category['id'],
-            label=t('modules.config.buttons.cancel', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=BACK))
-        row.add_item(TicketCategoryButton(
-            'delconfirm', self.panel['id'], self.category['id'],
-            label=t('modules.tickets.category.delete_confirm', locale=self.locale),
-            style=discord.ButtonStyle.danger, emoji=DELETE))
-        container.add_item(row)
 
     def _build_buttons(self):
         panel_id, category_id = self.panel['id'], self.category['id']
@@ -1152,9 +1162,8 @@ class TicketPermissionsConfigView(BaseView):
                 f"{WARNING} "
                 f"{t('modules.tickets.permissions.nobody', locale=self.locale)}"))
         else:
-            container.add_item(ui.TextDisplay("\n".join(
-                quote(self._render_role(role_id, perms))
-                for role_id, perms in roles.items())))
+            add_entries(container, [self._render_role(role_id, perms)
+                                    for role_id, perms in roles.items()])
 
         container.add_item(ui.ActionRow(TicketPermRoleSelect(
             self.panel['id'], self.category['id'],

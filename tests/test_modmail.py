@@ -335,9 +335,9 @@ def test_a_staff_message_is_plain_text_signed_with_the_username():
     async def go():
         w = World()
         m = await w.staff_says("hi, see <@&5>")
-        assert w.copy_in_dm(m).content == f"{MESSAGE} @juthing\\_: hi, see @Mods"
+        assert w.copy_in_dm(m).content == f"{MESSAGE} [@**juthing\\_**](https://discord.com/users/{STAFF}): hi, see @Mods"
         long = await w.staff_says("# Title\ntext")
-        assert w.copy_in_dm(long).content == f"{MESSAGE} @juthing\\_:\n# Title\ntext"
+        assert w.copy_in_dm(long).content == f"{MESSAGE} [@**juthing\\_**](https://discord.com/users/{STAFF}):\n# Title\ntext"
     run(go())
 
 
@@ -399,14 +399,14 @@ def test_without_webhook_the_relay_posts_signed_messages():
         first = await w.staff_says("hi")
         m = await w.member_says("hello", reply_to=w.copy_in_dm(first).id)
         copy = w.copy_in_channel(m)
-        assert copy.content == f"{MESSAGE} @alice: hello" and copy.webhook_id is None
+        assert copy.content == f"{MESSAGE} [@**alice**](https://discord.com/users/{ALICE}): hello" and copy.webhook_id is None
         assert copy.reference.message_id == first.id
         # Edited with the signature it was posted with, webhook or not by then.
         w.channel.webhooks_allowed = True
         w.service._no_webhook.clear()
         m.content = "hello!"
         await w.service.on_member_edit(m)
-        assert copy.content == f"{MESSAGE} @alice: hello!"
+        assert copy.content == f"{MESSAGE} [@**alice**](https://discord.com/users/{ALICE}): hello!"
     run(go())
 
 
@@ -648,7 +648,8 @@ class TestConfig:
         ids = {i.custom_id for i in TicketPanelConfigView(
             bot, GUILD, "en-US", modmail, limits).walk_children()
             if getattr(i, 'custom_id', None)}
-        assert not any(":style:" in i or ":delete:" in i or "pnlchan" in i for i in ids)
+        assert not any(":style:" in i or "pnlchan" in i for i in ids)
+        assert f"moddy:tickets:pnlmenu:delete:{MODMAIL_PANEL_ID}" in ids
         # The contact message is one entry of the "..." menu, on or off.
         assert f"moddy:tickets:pnlmenu:edit:{MODMAIL_PANEL_ID}" in ids
         assert f"moddy:tickets:pnlbtn:edit:{MODMAIL_PANEL_ID}" not in ids
@@ -668,6 +669,14 @@ def test_webhook_names_discord_accepts():
     for name in ("Discord Fan", "CLYDE", "x" * 200):
         clean = mm.webhook_name(SimpleNamespace(name="n", id=1, display_name=name))
         assert 0 < len(clean) <= 80 and not re.search("discord|clyde", clean, re.I)
+
+
+def test_every_signature_is_recognised():
+    user = SimpleNamespace(name="a_]b[c", id=12)
+    new = mm.staff_prefix(user)
+    assert new == f"{MESSAGE} [@**a\\_bc**](https://discord.com/users/12): "
+    for prefix in (new, f"{MESSAGE} @a_b: "):  # and the ones posted before
+        assert mm.SIGNATURE.sub("", f"{prefix}hi: there", count=1) == "hi: there"
 
 
 def test_an_excerpt_cannot_break_out_of_its_link():
@@ -900,10 +909,10 @@ def test_everyone_in_the_conversation_reads_everyone():
         await w.staff_says("// between us")
         assert w.channel.texts() == ["hello", "me too", "hi both", "// between us"]
         assert [m.author.display_name for m in w.channel.messages.values()][:2] == ["Alice", "Bob"]
-        assert w.bob_dm.texts() == [f"{MESSAGE} @alice: hello", "me too",
-                                    f"{MESSAGE} @juthing\\_: hi both"]
-        assert w.dm.texts() == ["hello", f"{MESSAGE} @bob: me too",
-                                f"{MESSAGE} @juthing\\_: hi both"]
+        assert w.bob_dm.texts() == [f"{MESSAGE} [@**alice**](https://discord.com/users/{ALICE}): hello", "me too",
+                                    f"{MESSAGE} [@**juthing\\_**](https://discord.com/users/{STAFF}): hi both"]
+        assert w.dm.texts() == ["hello", f"{MESSAGE} [@**bob**](https://discord.com/users/{BOB}): me too",
+                                f"{MESSAGE} [@**juthing\\_**](https://discord.com/users/{STAFF}): hi both"]
         assert [a.data for a in next(iter(w.bob_dm.messages.values())).attachments] == [b"png"]
     run(go())
 
@@ -919,13 +928,13 @@ def test_replies_edits_and_deletions_reach_every_dm():
 
         hello.content = "hello!"
         await w.service.on_member_edit(hello)
-        assert in_bob.content == f"{MESSAGE} @alice: hello!"
+        assert in_bob.content == f"{MESSAGE} [@**alice**](https://discord.com/users/{ALICE}): hello!"
         assert w.copy_in_channel(hello).content == "hello!"
 
         staff = await w.staff_says("hi")
         staff.content = "hi there"
         await w.service.on_staff_edit(staff)
-        assert w.dm.texts()[-1] == w.bob_dm.texts()[-1] == f"{MESSAGE} @juthing\\_: hi there"
+        assert w.dm.texts()[-1] == w.bob_dm.texts()[-1] == f"{MESSAGE} [@**juthing\\_**](https://discord.com/users/{STAFF}): hi there"
         await w.service.on_staff_delete(CHANNEL, [staff.id])
         assert not any("hi there" in x for x in w.dm.texts() + w.bob_dm.texts())
 
@@ -968,7 +977,7 @@ def test_an_escalation_can_leave_them_reading_only():
         await w.member_says("still me")
         assert w.channel.texts() == ["still me"]
         assert "no longer write" in text_of(w.bob_dm.views()[0])
-        assert w.bob_dm.texts()[-1] == f"{MESSAGE} @alice: still me"
+        assert w.bob_dm.texts()[-1] == f"{MESSAGE} [@**alice**](https://discord.com/users/{ALICE}): still me"
     run(go())
 
 

@@ -451,6 +451,12 @@ checklist of a long task, only through `utils/step_icons.py`. Bright colours tha
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
+## Button colours
+
+`button_blue`, `button_grey`, `button_green`, `button_red` (`assets/emojis/buttons/`):
+the colour options of a ticket button, only through `utils/button_color_icons.py`. They
+read on both themes: no `_dark` twin. Uploaded by Moddy.
+
 ## Oddie coin
 
 `oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of

@@ -3990,8 +3990,8 @@
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this panel?",
-        "delete_description": "Its message will be taken down and its {categories} category(ies) will be lost. Tickets already open are not affected.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "Its message will be taken down and its categories will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the panel",
         "repost_failed": "The panel could not be posted. Check that Moddy can write in the channel and that the panel has at least one usable category.",
         "default_title": "Need help?",
@@ -4000,7 +4000,8 @@
         "message_title": "Message",
         "message_summary": "{title} · {style}",
         "rename": "Rename",
-        "no_staff": "no staff role"
+        "no_staff": "no staff role",
+        "delete_done": "Panel deleted"
       },
       "category": {
         "modal_title_new": "New category",
@@ -4028,8 +4029,8 @@
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this category?",
-        "delete_description": "It disappears from the panel and its permissions are lost. Tickets already open in it keep working until they are closed.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "It will disappear from the panel and its permissions will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the category",
         "summary_claim_on": "claiming on",
         "summary_claim_off": "claiming off",
@@ -4046,7 +4047,8 @@
         "denied_label": "Refused roles",
         "summary_max_open": "{max} ticket(s) at a time per member",
         "staff_title": "Staff",
-        "access_button": "Who can open"
+        "access_button": "Who can open",
+        "delete_done": "Category deleted"
       },
       "messages": {
         "modal_title": "Ticket messages",
@@ -4534,7 +4536,11 @@
           "contact_line": "Contact message in {channel}",
           "channel_hint": "Optional: posts a button there to write to the team. Empty: no message.",
           "no_webhook": "Give Moddy the **Manage Webhooks** permission in this category to show members' messages with their name and avatar.",
-          "open_hint": "What the member reads by DM when it opens"
+          "open_hint": "What the member reads by DM when it opens",
+          "delete_title": "Delete tickets by DM?",
+          "delete_description": "Members will no longer be able to write to Moddy to open a ticket. The categories and the contact message will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
+          "delete_confirm": "Delete everything",
+          "delete_done": "Tickets by DM deleted"
         },
         "invited": {
           "dm_title": "You were added to a conversation",

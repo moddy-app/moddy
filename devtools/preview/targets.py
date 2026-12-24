@@ -98,8 +98,10 @@ async def _resolve(expression: str, scope: Dict[str, Any]) -> Any:
 
 
 def _use_step_icons() -> None:
-    """The checklist icons as they are once uploaded (utils/step_icons.py)."""
-    from utils import step_icons
+    """The checklist and button colour icons as they are once uploaded."""
+    from utils import button_color_icons, step_icons
+    for style, name in button_color_icons.NAMES.items():
+        button_color_icons._markup[style] = f"<:{name}:{'1' * 18}>"
     for state, name in step_icons.NAMES.items():
         step_icons._markup[state] = f"<:{name}:{'1' * 18}>"
 

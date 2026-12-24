@@ -96,8 +96,10 @@ _CACHE_SIZE = 5000
 QUOTE_LINE = re.compile(
     r"^-# <:\w+:\d+> \[[^\n]*\]\(https://discord\.com/channels/\d+/\d+/(\d+)\)\n?")
 
-#: ``<icon> @name: `` at the start of a copy posted without a webhook.
-SIGNATURE = re.compile(rf"^{re.escape(MESSAGE)} @\S+:\s")
+#: The signature at the start of a copy posted without a webhook (see
+#: ``staff_prefix``), or the plain ``<icon> @name: `` of the older ones.
+SIGNATURE = re.compile(
+    rf"^{re.escape(MESSAGE)} (?:\[@\*\*[^\n]*?\*\*\]\(https://discord\.com/users/\d+\)|@\S+):\s")
 
 Blob = Tuple[bytes, str, bool]
 
@@ -121,8 +123,10 @@ def is_note(content: Optional[str]) -> bool:
 
 
 def staff_prefix(user: discord.abc.User) -> str:
-    """``<icon> @name: `` — how a message is signed when it has no webhook."""
-    return f"{MESSAGE} @{discord.utils.escape_markdown(user.name)}: "
+    """How a message is signed when it has no webhook: the username, leading to
+    the profile."""
+    name = discord.utils.escape_markdown(re.sub(r"[][]", "", user.name))
+    return f"{MESSAGE} [@**{name}**](https://discord.com/users/{user.id}): "
 
 
 def signed(prefix: str, text: str) -> str:
@@ -1056,7 +1060,7 @@ class _StaffSide:
         label = t('modules.tickets.modmail.reply_unknown', locale=locale)
         try:
             original = await target.fetch()
-            said = excerpt(QUOTE_LINE.sub("", original.content or ""))
+            said = excerpt(SIGNATURE.sub("", QUOTE_LINE.sub("", original.content or "")))
             label = excerpt(original.author.display_name, 32) + (f" · {said}" if said else "")
         except discord.HTTPException:
             pass

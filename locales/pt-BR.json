@@ -3990,8 +3990,8 @@
         "pause": "Pausar",
         "resume": "Retomar",
         "delete": "Excluir",
-        "delete_title": "Excluir este painel?",
-        "delete_description": "A mensagem dele será removida e as suas {categories} categoria(s) serão perdidas. Os tickets já abertos não são afetados.",
+        "delete_title": "Excluir {name}?",
+        "delete_description": "A mensagem dele será removida e as categorias serão perdidas.\nFeche antes os tickets abertos: depois, o Moddy não poderá mais gerenciá-los.",
         "delete_confirm": "Excluir o painel",
         "repost_failed": "O painel não pôde ser publicado. Verifique se o Moddy pode escrever no canal e se o painel tem pelo menos uma categoria utilizável.",
         "default_title": "Precisa de ajuda?",
@@ -4000,7 +4000,8 @@
         "message_title": "Mensagem",
         "message_summary": "{title} · {style}",
         "rename": "Renomear",
-        "no_staff": "nenhum cargo de staff"
+        "no_staff": "nenhum cargo de staff",
+        "delete_done": "Painel excluído"
       },
       "category": {
         "modal_title_new": "Nova categoria",
@@ -4028,8 +4029,8 @@
         "pause": "Pausar",
         "resume": "Retomar",
         "delete": "Excluir",
-        "delete_title": "Excluir esta categoria?",
-        "delete_description": "Ela desaparece do painel e as suas permissões são perdidas. Os tickets já abertos nela continuam funcionando até serem fechados.",
+        "delete_title": "Excluir {name}?",
+        "delete_description": "Ela desaparecerá do painel e as permissões serão perdidas.\nFeche antes os tickets abertos: depois, o Moddy não poderá mais gerenciá-los.",
         "delete_confirm": "Excluir a categoria",
         "summary_claim_on": "atribuição ativada",
         "summary_claim_off": "atribuição desativada",
@@ -4046,7 +4047,8 @@
         "denied_label": "Cargos proibidos",
         "summary_max_open": "{max} ticket(s) por vez por membro",
         "staff_title": "Staff",
-        "access_button": "Quem pode abrir"
+        "access_button": "Quem pode abrir",
+        "delete_done": "Categoria excluída"
       },
       "messages": {
         "modal_title": "Mensagens do ticket",
@@ -4534,7 +4536,11 @@
           "contact_line": "Mensagem de contato em {channel}",
           "channel_hint": "Opcional: publica ali um botão para escrever à equipe. Vazio: nenhuma mensagem.",
           "no_webhook": "Dê ao Moddy a permissão **Gerenciar webhooks** nesta categoria para que as mensagens dos membros apareçam com nome e avatar.",
-          "open_hint": "O que o membro lê por DM na abertura"
+          "open_hint": "O que o membro lê por DM na abertura",
+          "delete_title": "Excluir os tickets por DM?",
+          "delete_description": "Os membros não poderão mais escrever para o Moddy para abrir um ticket. As categorias e a mensagem de contato serão perdidas.\nFeche antes os tickets abertos: depois, o Moddy não poderá mais gerenciá-los.",
+          "delete_confirm": "Excluir tudo",
+          "delete_done": "Tickets por DM excluídos"
         },
         "invited": {
           "dm_title": "Você foi adicionado a uma conversa",

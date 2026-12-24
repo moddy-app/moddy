@@ -3990,8 +3990,8 @@
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Dieses Panel löschen?",
-        "delete_description": "Seine Nachricht wird entfernt und seine {categories} Kategorie(n) gehen verloren. Bereits offene Tickets sind nicht betroffen.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Nachricht wird entfernt und die Kategorien gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Panel löschen",
         "repost_failed": "Das Panel konnte nicht gepostet werden. Prüfe, ob Moddy in den Kanal schreiben darf und ob das Panel mindestens eine nutzbare Kategorie hat.",
         "default_title": "Brauchst du Hilfe?",
@@ -4000,7 +4000,8 @@
         "message_title": "Nachricht",
         "message_summary": "{title} · {style}",
         "rename": "Umbenennen",
-        "no_staff": "keine Staff-Rolle"
+        "no_staff": "keine Staff-Rolle",
+        "delete_done": "Panel gelöscht"
       },
       "category": {
         "modal_title_new": "Neue Kategorie",
@@ -4028,8 +4029,8 @@
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Diese Kategorie löschen?",
-        "delete_description": "Sie verschwindet vom Panel und ihre Rechte gehen verloren. Bereits darin offene Tickets funktionieren bis zu ihrer Schließung weiter.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Kategorie verschwindet vom Panel und ihre Rechte gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Kategorie löschen",
         "summary_claim_on": "Übernahme aktiviert",
         "summary_claim_off": "Übernahme deaktiviert",
@@ -4046,7 +4047,8 @@
         "denied_label": "Verbotene Rollen",
         "summary_max_open": "{max} Ticket(s) gleichzeitig pro Mitglied",
         "staff_title": "Staff",
-        "access_button": "Wer öffnen darf"
+        "access_button": "Wer öffnen darf",
+        "delete_done": "Kategorie gelöscht"
       },
       "messages": {
         "modal_title": "Nachrichten des Tickets",
@@ -4534,7 +4536,11 @@
           "contact_line": "Kontaktnachricht in {channel}",
           "channel_hint": "Optional: postet dort einen Button, um dem Team zu schreiben. Leer: keine Nachricht.",
           "no_webhook": "Gib Moddy in dieser Kategorie die Berechtigung **Webhooks verwalten**, damit Nachrichten von Mitgliedern mit Namen und Avatar erscheinen.",
-          "open_hint": "Was das Mitglied beim Öffnen per DM liest"
+          "open_hint": "Was das Mitglied beim Öffnen per DM liest",
+          "delete_title": "Tickets per DM löschen?",
+          "delete_description": "Mitglieder können Moddy nicht mehr schreiben, um ein Ticket zu öffnen. Die Kategorien und die Kontaktnachricht gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
+          "delete_confirm": "Alles löschen",
+          "delete_done": "Tickets per DM gelöscht"
         },
         "invited": {
           "dm_title": "Du wurdest zu einem Gespräch hinzugefügt",

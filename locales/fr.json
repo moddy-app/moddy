@@ -3990,8 +3990,8 @@
         "pause": "Mettre en pause",
         "resume": "Réactiver",
         "delete": "Supprimer",
-        "delete_title": "Supprimer ce panneau ?",
-        "delete_description": "Son message sera retiré et ses {categories} catégorie(s) seront perdues. Les tickets déjà ouverts ne sont pas affectés.",
+        "delete_title": "Supprimer {name} ?",
+        "delete_description": "Son message sera retiré et ses catégories seront perdues.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
         "delete_confirm": "Supprimer le panneau",
         "repost_failed": "Le panneau n'a pas pu être publié. Vérifiez que Moddy peut écrire dans le salon et que le panneau a au moins une catégorie utilisable.",
         "default_title": "Besoin d'aide ?",
@@ -4000,7 +4000,8 @@
         "message_title": "Message",
         "message_summary": "{title} · {style}",
         "rename": "Renommer",
-        "no_staff": "aucun rôle staff"
+        "no_staff": "aucun rôle staff",
+        "delete_done": "Panneau supprimé"
       },
       "category": {
         "modal_title_new": "Nouvelle catégorie",
@@ -4028,8 +4029,8 @@
         "pause": "Mettre en pause",
         "resume": "Réactiver",
         "delete": "Supprimer",
-        "delete_title": "Supprimer cette catégorie ?",
-        "delete_description": "Elle disparaît du panneau et ses permissions sont perdues. Les tickets déjà ouverts dedans continuent de fonctionner jusqu'à leur fermeture.",
+        "delete_title": "Supprimer {name} ?",
+        "delete_description": "Elle disparaîtra du panneau et ses permissions seront perdues.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
         "delete_confirm": "Supprimer la catégorie",
         "summary_claim_on": "prise en charge activée",
         "summary_claim_off": "prise en charge désactivée",
@@ -4046,7 +4047,8 @@
         "denied_label": "Rôles interdits",
         "summary_max_open": "{max} ticket(s) à la fois par membre",
         "staff_title": "Staff",
-        "access_button": "Qui peut ouvrir"
+        "access_button": "Qui peut ouvrir",
+        "delete_done": "Catégorie supprimée"
       },
       "messages": {
         "modal_title": "Messages du ticket",
@@ -4534,7 +4536,11 @@
           "contact_line": "Message de contact dans {channel}",
           "channel_hint": "Facultatif : y publie un bouton pour écrire à l'équipe. Vide : aucun message.",
           "no_webhook": "Donnez à Moddy la permission **Gérer les webhooks** dans cette catégorie pour que les messages des membres s'affichent avec leur nom et leur avatar.",
-          "open_hint": "Ce que le membre lit en MP à l'ouverture"
+          "open_hint": "Ce que le membre lit en MP à l'ouverture",
+          "delete_title": "Supprimer les tickets par MP ?",
+          "delete_description": "Les membres ne pourront plus écrire à Moddy pour ouvrir un ticket. Les catégories et le message de contact seront perdus.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
+          "delete_confirm": "Tout supprimer",
+          "delete_done": "Tickets par MP supprimés"
         },
         "invited": {
           "dm_title": "Vous avez été ajouté à une conversation",

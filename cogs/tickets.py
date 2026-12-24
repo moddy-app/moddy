@@ -38,6 +38,8 @@ from modules.tickets import (
     member_permissions,
 )
 from services.ticket_service import TicketError
+from utils import button_color_icons
+from utils.background import spawn
 from utils.components_v2 import create_success_message
 from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
@@ -546,6 +548,10 @@ class Tickets(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.purge_transcripts.start()
+
+    async def cog_load(self):
+        # In the background: starting must not wait for an upload.
+        spawn(button_color_icons.load(self.bot), name="tickets-button-colors")
 
     def cog_unload(self):
         self.purge_transcripts.cancel()

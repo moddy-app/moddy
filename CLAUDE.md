@@ -381,6 +381,7 @@ moddy/
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
 │   ├── mass_action_views.py   #   Mass actions: preview, live checklist, result, list form (persistent)
+│   ├── button_color_icons.py  #   Dots of the button colour choices, uploaded from assets/emojis/buttons
 │   ├── step_icons.py          #   Checklist icons of a long task (docs/guides/STEP_CHECKLIST.md)
 │   ├── clean_views.py         #   /clear answer card (deleted count, old messages, pins, refusals)
 │   ├── lock_views.py          #   /lock + /unlock cards: in-channel notices (server language) and moderator answers

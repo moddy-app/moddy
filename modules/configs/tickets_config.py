@@ -34,7 +34,8 @@ can sit open for hours — see docs/guides/PREMIUM.md).
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from collections import OrderedDict
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
@@ -72,7 +73,7 @@ from modules.tickets import (
     normalize_modmail,
     normalize_settings,
 )
-from utils.components_v2 import create_error_message
+from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
     ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TOGGLE_OFF, TOGGLE_ON, WARNING,
 )
@@ -95,9 +96,9 @@ _CID_SET_RETENTION = "moddy:tickets:set:retention"
 _CID_SET_MODMAIL = "moddy:tickets:set:modmail"
 _CID_SET_TOGGLE = "moddy:tickets:set:toggle:"  # + the setting's key
 
-# Up to this many entries, a list is one row per entry with its own button.
-# Longer (premium only), it falls back to text plus a dropdown: a message holds
-# 40 components, and a row takes three.
+# Text blocks one list may use (see add_entries).
+_MAX_BLOCKS = 15
+
 PREMIUM_URL = "https://dashboard.moddy.app/select-premium-servers"
 
 
@@ -234,6 +235,68 @@ def setting_line(title: str, value: str) -> ui.TextDisplay:
     """One thing that is configured: its name and what is stored. Its button is
     under the container, named after it."""
     return ui.TextDisplay(f"**{title}**\n{value}")
+
+
+def add_entries(container: ui.Container, entries: List[str]) -> None:
+    """A list, one text block per entry so that Discord spaces them. A message
+    holds 40 components: past ``_MAX_BLOCKS``, the last ones share a block."""
+    head, tail = entries[:_MAX_BLOCKS - 1], entries[_MAX_BLOCKS - 1:]
+    for text in head:
+        container.add_item(ui.TextDisplay(quote(text)))
+    if tail:
+        container.add_item(ui.TextDisplay("\n".join(quote(text) for text in tail)))
+
+
+# =========================================================================== #
+# Deleting (a panel, a category, the tickets by DM)
+# =========================================================================== #
+#: Confirmation message id -> the click that asked for it, whose token still
+#: edits the /config screen behind. Lost on a restart: that screen then stays
+#: as it was, and falls back to the list on its next click.
+_deletion_origins: "OrderedDict[int, discord.Interaction]" = OrderedDict()
+
+
+class TicketDeletionView(BaseView):
+    """The private answer that asks before deleting. Not registered: both
+    buttons are dynamic items of the panel / category screens."""
+
+    def __init__(self, title: str, description: str, *buttons: ui.Item):
+        super().__init__()  # timeout=None
+        container = ui.Container(accent_colour=discord.Colour(COLORS["error"]))
+        container.add_item(ui.TextDisplay(f"### {WARNING} {title}\n{description}"))
+        self.add_item(container)
+        self.add_item(ui.ActionRow(*buttons))
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return await check_guild_perms(interaction)
+
+
+async def ask_deletion(interaction: discord.Interaction, view: TicketDeletionView) -> None:
+    """Ask in an answer of its own; the /config screen stays as it is."""
+    await ack(interaction)
+    message = await interaction.followup.send(view=view, ephemeral=True, wait=True)
+    _deletion_origins[message.id] = interaction
+    while len(_deletion_origins) > 200:
+        _deletion_origins.popitem(last=False)
+
+
+async def cancel_deletion(interaction: discord.Interaction) -> None:
+    await ack(interaction)
+    _deletion_origins.pop(interaction.message.id, None)
+    await interaction.delete_original_response()
+
+
+async def finish_deletion(interaction: discord.Interaction, title: str, name: str,
+                          refresh: Callable[[discord.Interaction], Awaitable[None]]) -> None:
+    """Say it is done, and bring the /config screen behind up to date."""
+    await show(interaction, create_success_message(title, name))
+    origin = _deletion_origins.pop(interaction.message.id, None)
+    if origin is None:
+        return
+    try:
+        await refresh(origin)
+    except discord.HTTPException as e:  # dismissed, or its token expired
+        logger.debug(f"[Tickets] Could not refresh the screen behind a deletion: {e}")
 
 
 def _switch_row(title: str, hint: str, accessory: ui.Item) -> ui.Section:
@@ -494,9 +557,9 @@ class TicketsConfigView(BaseView):
 
     def _build_entries(self, container: ui.Container, entries: List[Dict[str, Any]]):
         if entries:
-            container.add_item(ui.TextDisplay("\n".join(
-                quote(f"**{panel_label(panel, self.locale)}**\n"
-                      f"-# {panel_status(panel, self.locale)}") for panel in entries)))
+            add_entries(container, [
+                f"**{panel_label(panel, self.locale)}**\n"
+                f"-# {panel_status(panel, self.locale)}" for panel in entries])
         select = ui.Select(
             placeholder=t('modules.tickets.config.manage_placeholder', locale=self.locale),
             options=[discord.SelectOption(

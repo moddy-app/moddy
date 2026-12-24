@@ -481,7 +481,8 @@ was easier not to" is not one.
 - **`modules/configs/tickets_panel_config.py::TicketPanelConfigView`,
   `modules/configs/tickets_category_config.py::TicketCategoryConfigView` /
   `TicketPermissionsConfigView`** — the `/config` → Tickets screens below the
-  module root. Every one of their children is a persistent `DynamicItem`
+  module root, and `TicketDeletionView`, the private answer that asks before
+  deleting. Every one of their children is a persistent `DynamicItem`
   carrying the panel id, and where relevant the category and role ids, in its
   `custom_id` (`moddy:tickets:pnlbtn:<action>:<panel>`,
   `moddy:tickets:catdest:<panel>:<category>`,

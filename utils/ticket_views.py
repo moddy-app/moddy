@@ -97,6 +97,17 @@ logger = logging.getLogger('moddy.tickets.views')
 # from *is* the ticket. Adding an id would only create a second source of truth
 # that could disagree with the channel.
 # --------------------------------------------------------------------------- #
+#: The icon of each action under a ticket: on its button, and where /config
+#: chooses which buttons are shown.
+TICKET_BUTTON_ICONS: Dict[str, str] = {
+    BTN_CLOSE: TICKET_CLOSE,
+    BTN_CLAIM: TICKET_CLAIM,
+    BTN_ESCALATE: TICKET_ESCALATE,
+    BTN_STAFF_THREAD: TICKET_STAFF_THREAD,
+    BTN_PARTICIPANTS: TICKET_PARTICIPANTS,
+    BTN_CLOSE_REQUEST: TICKET_CLOSE_REQUEST,
+}
+
 _CID_CTRL = {
     BTN_CLOSE: "moddy:tickets:ctrl:close",
     BTN_CLAIM: "moddy:tickets:ctrl:claim",
@@ -622,23 +633,23 @@ class TicketControlView(BaseView):
 
         specs = {
             BTN_CLOSE: (t('modules.tickets.actions.close', locale=self.locale),
-                        TICKET_CLOSE, discord.ButtonStyle.danger, self.on_close),
+                        TICKET_BUTTON_ICONS[BTN_CLOSE], discord.ButtonStyle.danger, self.on_close),
             BTN_CLAIM: (t('modules.tickets.actions.claim', locale=self.locale),
-                        TICKET_CLAIM, discord.ButtonStyle.primary, self.on_claim),
+                        TICKET_BUTTON_ICONS[BTN_CLAIM], discord.ButtonStyle.primary, self.on_claim),
             BTN_ESCALATE: (t('modules.tickets.actions.escalate', locale=self.locale),
-                           TICKET_ESCALATE, discord.ButtonStyle.secondary,
+                           TICKET_BUTTON_ICONS[BTN_ESCALATE], discord.ButtonStyle.secondary,
                            self.on_escalate),
             BTN_STAFF_THREAD: (
                 t('modules.tickets.actions.staff_thread', locale=self.locale),
-                TICKET_STAFF_THREAD, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_STAFF_THREAD], discord.ButtonStyle.secondary,
                 self.on_staff_thread),
             BTN_PARTICIPANTS: (
                 t('modules.tickets.actions.participants', locale=self.locale),
-                TICKET_PARTICIPANTS, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_PARTICIPANTS], discord.ButtonStyle.secondary,
                 self.on_participants),
             BTN_CLOSE_REQUEST: (
                 t('modules.tickets.actions.close_request', locale=self.locale),
-                TICKET_CLOSE_REQUEST, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_CLOSE_REQUEST], discord.ButtonStyle.secondary,
                 self.on_close_request),
         }
         items: List[ui.Item] = [
