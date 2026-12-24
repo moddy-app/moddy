@@ -544,7 +544,7 @@ class TicketPanelConfigView(BaseView):
 
         if not self.modmail:
             row.add_item(TicketPanelButton(
-                'edit', panel_id,
+                'edit', panel_id, emoji=MESSAGE,
                 label=t('modules.tickets.panel.message_title', locale=self.locale)))
 
         # Off is where every modmail starts: switching it on is not an occasional
