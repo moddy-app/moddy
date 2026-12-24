@@ -377,6 +377,12 @@ Fermer) pour chaque serveur qui bumpe sur un annuaire sans aucun rappel — voir
 **Description :** Liens publics affichés sous `/config`, les cartes de support
 et les notifications
 
+## Métriques Datadog
+
+`DD_API_KEY` (secret, organisation **US5**) active les métriques du bot ;
+`DD_SITE`, `DD_ENV`, `DD_SERVICE`, `MODDY_DATADOG_METRICS` : voir
+[DATADOG.md](DATADOG.md).
+
 ## Checklist Railway
 
 - [ ] `DISCORD_TOKEN`

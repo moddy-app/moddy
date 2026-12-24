@@ -1799,6 +1799,7 @@ class ModdyBot(ModdyFrameworkBot):
     async def on_app_command_error(self, interaction: discord.Interaction, error: discord.app_commands.AppCommandError):
         """Slash command error handling - delegates to ErrorTracker cog"""
         try:
+            self.dispatch("moddy_app_command_error", interaction, error)  # Datadog counter
             await self._dispatch_app_command_error(interaction, error)
         except asyncio.CancelledError:
             raise

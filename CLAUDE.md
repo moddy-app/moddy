@@ -51,6 +51,7 @@ moddy/
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
 │   ├── member_applications.py #   Discord join requests: gateway parser hook + reconciliation poll
 │   ├── stats_events.py        #   Statistics emitters (commands, members, guild joins)
+│   ├── datadog_metrics.py     #   Bot health + activity → Datadog every 30 s (off without DD_API_KEY)
 │   ├── saved_messages.py      #   Message bookmarking
 │   ├── translate.py           #   /translate + Translate menu (DeepL, through the translate.* actions)
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
@@ -972,6 +973,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 |---|---|
 | [docs/infra/API_GATEWAY.md](docs/infra/API_GATEWAY.md) | API Gateway — all external API calls (OpenAI, DeepL, Groq, Google Vision), quotas, provider rate limits (incl. calendar-month fail-closed), resilience, logging |
 | [docs/infra/DATABASE.md](docs/infra/DATABASE.md) | Database schema, queries, repository pattern |
+| [docs/infra/DATADOG.md](docs/infra/DATADOG.md) | **Datadog** — `moddy.bot.*` health and activity metrics, variables, dashboard behind `datadog.moddy.app` |
 | [docs/infra/HEALTH_MONITOR.md](docs/infra/HEALTH_MONITOR.md) | **Health Monitor heartbeats** — dead man's switch push to `moddy-health-monitor` (`HM_URL`/`HM_INGEST_TOKEN`) and the Better Stack cron ping (`BETTERSTACK_HEARTBEAT_URL`) |
 | [docs/infra/RAILWAY.md](docs/infra/RAILWAY.md) | Environment variables, deployment, troubleshooting, **memory footprint & Railway cost** |
 | [docs/infra/STATS.md](docs/infra/STATS.md) | **Statistics** — recording anything (`bot.stats`), the metric registry, what is stored and for how long, the growth/retention/acquisition queries, the backend UTM contract |
