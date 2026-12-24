@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import discord
 from discord import ui
 
-from bumpreminder import BUMP_BOTS, bot_by_key, format_interval, parse_interval
+from core.bumpreminder import BUMP_BOTS, bot_by_key, format_interval, parse_interval
 from cogs.error_handler import BaseModal, BaseView
 from modules.bump_reminder import (
     CHANNEL_TYPES,

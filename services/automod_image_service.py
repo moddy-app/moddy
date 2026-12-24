@@ -34,9 +34,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 
-from automod import constants as ac
-from automod import image_policy as ip
-from automod.image_hash import (
+from core.automod import constants as ac
+from core.automod import image_policy as ip
+from core.automod.image_hash import (
     HashEntry, HashIndex, HashMatch, ImageDecodeError, PreparedImage,
     from_signed, prepare_image, to_signed,
 )

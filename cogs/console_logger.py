@@ -11,59 +11,8 @@ import io
 import asyncio
 from datetime import datetime, timezone
 from collections import deque
-import traceback
 
 from config import COLORS
-
-
-class ConsoleColors:
-    """ANSI color codes for the console"""
-    RESET = "\033[0m"
-    BOLD = "\033[1m"
-    UNDERLINE = "\033[4m"
-
-    BLACK = "\033[30m"
-    RED = "\033[31m"
-    GREEN = "\033[32m"
-    YELLOW = "\033[33m"
-    BLUE = "\033[34m"
-    MAGENTA = "\033[35m"
-    CYAN = "\033[36m"
-    WHITE = "\033[37m"
-
-
-class ColoredFormatter(logging.Formatter):
-    """
-    Log formatter that adds colors based on the level
-    """
-    LOG_COLORS = {
-        logging.DEBUG: ConsoleColors.CYAN,
-        logging.INFO: ConsoleColors.GREEN,
-        logging.WARNING: ConsoleColors.YELLOW,
-        logging.ERROR: ConsoleColors.RED,
-        logging.CRITICAL: ConsoleColors.BOLD + ConsoleColors.RED,
-    }
-
-    def format(self, record):
-        """Formats the log with colors"""
-        # Copy of the record to avoid modifying the original
-        record_copy = logging.makeLogRecord(record.__dict__)
-
-        # Color for the level
-        level_color = self.LOG_COLORS.get(record_copy.levelno, ConsoleColors.WHITE)
-
-        # Add the color to the level name
-        record_copy.levelname = f"{level_color}{record_copy.levelname}{ConsoleColors.RESET}"
-
-        # Format the complete message
-        message = super().format(record_copy)
-        return message
-
-
-class InfoFilter(logging.Filter):
-    """Filter to keep only INFO and DEBUG logs"""
-    def filter(self, record):
-        return record.levelno <= logging.INFO
 
 
 class ConsoleLogger(commands.Cog):
@@ -125,27 +74,12 @@ class ConsoleLogger(commands.Cog):
         return True
 
     def setup_logging(self):
-        """Configures the logging system to capture everything"""
+        """Adds the Discord channel to the logging system.
+
+        The console handlers are the ones of ``utils/console_logging.py`` and
+        stay in place: this cog only adds its own.
+        """
         root_logger = logging.getLogger()
-        root_logger.handlers.clear()  # Remove old handlers
-        root_logger.setLevel(logging.INFO)  # Global level
-
-        console_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-        console_formatter = ColoredFormatter(console_format, datefmt='%H:%M:%S')
-
-        # --- Handler for stdout (INFO and below) ---
-        info_handler = logging.StreamHandler(sys.stdout)
-        info_handler.setFormatter(console_formatter)
-        info_handler.setLevel(logging.INFO)
-        info_handler.addFilter(InfoFilter())
-        root_logger.addHandler(info_handler)
-
-        # --- Handler for stderr (WARNING and above) ---
-        error_handler = logging.StreamHandler(sys.stderr)
-        error_handler.setFormatter(console_formatter)
-        error_handler.setLevel(logging.WARNING)
-        root_logger.addHandler(error_handler)
-
 
         # --- Handler for Discord (via the cog) ---
         discord_handler = DiscordLogHandler(self)
@@ -296,8 +230,8 @@ class DiscordLogHandler(logging.Handler):
     def emit(self, record):
         """Emits a log to Discord"""
         try:
-            # Ignore discord.py logs
-            if record.name.startswith('discord.'):
+            # Ignore discord.py logs and the API access lines
+            if record.name.startswith('discord.') or record.name == 'uvicorn.access':
                 return
 
             # Format the message

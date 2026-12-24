@@ -10,7 +10,7 @@ Usage:
         metadata={"guild_id": guild_id, "user_id": user_id},
     )
     # -> the raw API JSON ({"results": [...]}); interpret it with
-    #    aidetector.provenance.parse_response.
+    #    core.aidetector.provenance.parse_response.
 
 ``automatic`` only picks the rate-limit accounting key (the module's own
 budget vs the on-demand one, see gateway/config.py); the adapter calls the

@@ -24,7 +24,7 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from modules.configs.translate_button_config import TranslateButtonConfigView
-from tools import langdetect as ld
+from core.tools import langdetect as ld
 from utils.emojis import DEEPL, TRANSLATE
 from utils.errors import build_error_card
 from utils.i18n import i18n, t

@@ -18,7 +18,7 @@ import logging
 import discord
 from discord.ext import commands, tasks
 
-from bumpreminder.prospects import is_watched
+from core.bumpreminder.prospects import is_watched
 from db.repositories.bump_prospects import STATUS_LEFT
 from services.bump_prospect_service import FOLLOW_UP_MINUTES
 

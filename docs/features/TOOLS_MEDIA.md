@@ -9,9 +9,9 @@ default (`incognito` option).
 | Commands | `cogs/tools_media.py` |
 | Cards, modals, persistent components, orchestration | `utils/tools_media_views.py` |
 | Engine room (downloads, CPU pool, CloudConvert path) | `services/media_tools_service.py` |
-| Image operations (Pillow) | `tools/image_ops.py` |
-| Background removal (u2netp) | `tools/bg_removal.py` |
-| Format table, detection, converters | `tools/convert/{formats,detect,local,media}.py` |
+| Image operations (Pillow) | `core/tools/image_ops.py` |
+| Background removal (u2netp) | `core/tools/bg_removal.py` |
+| Format table, detection, converters | `core/tools/convert/{formats,detect,local,media}.py` |
 | CloudConvert provider | `gateway/adapters/cloudconvert.py`, `gateway/clients/conversion.py` |
 | Tests | `tests/test_tools_media.py` |
 
@@ -68,14 +68,14 @@ interaction that opened them).
 
 * The pixel count is checked from the **header, before any decoding**
   (`MAX_PIXELS` = 80 MP) and animations have a frame/pixel budget — the same
-  philosophy as `automod/image_hash.py`.
+  philosophy as `core/automod/image_hash.py`.
 * Everything is re-encoded from decoded pixels: EXIF (GPS included) never
   survives, orientation is baked in.
 * Pillow runs in `asyncio.to_thread` behind a semaphore of 3.
 
 ---
 
-## Background removal (`tools/bg_removal.py`)
+## Background removal (`core/tools/bg_removal.py`)
 
 The **u2netp** model (4.6 MB, the small U²-Net of rembg) is run **directly with
 `onnxruntime` + `numpy`**; the `rembg` package is not installed (it pulls scipy,
@@ -128,7 +128,7 @@ Detects what the file **really is** (magic bytes first, then structure — a
 offers a **select of the formats it can become**, one select per kind
 (*Images, Data, Spreadsheets, Documents, Ebooks, Archives, Audio, Video*).
 `format` (autocomplete) skips the picker; an impossible target answers with the
-list of possible ones. `tools/convert/formats.py` is the single source of truth
+list of possible ones. `core/tools/convert/formats.py` is the single source of truth
 (matrix, caps); the Select options, the direct check, the dispatcher and the
 tests all read it.
 

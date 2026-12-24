@@ -31,7 +31,7 @@ from typing import Any, Dict, Optional
 import discord
 from discord import ui
 
-from bumpreminder import bot_by_key
+from core.bumpreminder import bot_by_key
 from cogs.error_handler import BaseView
 from db.repositories.bump_prospects import (
     STATUS_CLAIMED, STATUS_CLOSED, STATUS_CONVERTED, STATUS_LEFT, STATUS_OPEN,

@@ -11,7 +11,7 @@ shows who is active, money is spent. Both listen to the same
 |---|---|---|
 | Balance | One per member, valid in every server (`scope_id = 0`) | Stays in the server (`scope_id = guild id`) |
 | Name, symbol | Fixed; coin uploaded from `assets/emojis/economy/oddie.png` | Chosen by the server |
-| Gains | Fixed in `economy/money.py`, at most 200 a day from activity | Chosen by the server |
+| Gains | Fixed in `core/economy/money.py`, at most 200 a day from activity | Chosen by the server |
 | Daily gift | 50 a day, once for all servers | Amount and growth chosen by the server |
 | Level-up bonus, boosts, invitations, reactions, Starboard | Never: a server could hand them out | Yes |
 | Staff can edit balances | No | Yes |

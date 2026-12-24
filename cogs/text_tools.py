@@ -30,7 +30,7 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from automod.injection import fence, new_nonce
+from core.automod.injection import fence, new_nonce
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from utils.emojis import EMOJIS

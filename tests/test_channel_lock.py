@@ -16,8 +16,8 @@ from pathlib import Path
 import discord
 import pytest
 
-from channelmod import lock as rules
-from channelmod.lock import SnapshotTarget
+from core.channelmod import lock as rules
+from core.channelmod.lock import SnapshotTarget
 from cogs import channel_moderation as cog_module
 from cogs.channel_moderation import ChannelModeration
 from services import channel_lock_service as service

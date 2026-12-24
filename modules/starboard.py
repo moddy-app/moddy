@@ -14,7 +14,7 @@ from cogs.error_handler import BaseView
 from pydantic import BaseModel, Field
 
 from modules.config_schema import Snowflake
-from activity.service import emit_later
+from core.activity.service import emit_later
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import STAR, is_standard_discord_emoji

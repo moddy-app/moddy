@@ -2,7 +2,7 @@
 Automod evaluation-candidate repository (session 3).
 
 Stores the annotation corpus that feeds the offline golden set
-(``automod/eval``). Rows come from two sources:
+(``core/automod/eval``). Rows come from two sources:
 
 * **shadow mode** (``dry_run``) — every simulated sanction card is written here,
   then a moderator annotates it via the card's ✅ / ❌ / ⚠️ buttons;

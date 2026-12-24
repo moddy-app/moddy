@@ -30,7 +30,7 @@ Partie 1 terminée.
 - **Guides** : `docs/infra/DATABASE.md`, `docs/infra/API_GATEWAY.md`
   (embeddings), `docs/guides/PERSISTENT_VIEWS.md`, `docs/guides/COMPONENTS_V2.md`,
   `docs/guides/COMMANDS.md`, `docs/guides/COMMAND_LOCALIZATION.md`.
-- **Code** : `automod/precedents.py` + `db/repositories/precedents.py`
+- **Code** : `core/automod/precedents.py` + `db/repositories/precedents.py`
   (embeddings stockés et recherche : même principe), `gateway/clients/ai.py`
   (`embed`), `shades/context.py` (part « mémoire » réservée),
   `shades/privacy.py`, `shades/confidentiality.py`, `cogs/preferences.py`.

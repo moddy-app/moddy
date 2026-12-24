@@ -18,7 +18,7 @@ import cogs.text_moderation as tm
 from actions import guard, registry
 from actions.spec import ActionContext, ActionResult, Actor
 from tests.actions.fakes import GUILD, Channel, FakeActionsRepo, Perms, Role
-from textcmd import parsing
+from core.textcmd import parsing
 from utils.i18n import t
 from utils.sanction_cards import CONFIRM_ACCENT, sanction_confirmation
 from utils.text_moderation_views import done_card, help_card, refusal_card, usage_card

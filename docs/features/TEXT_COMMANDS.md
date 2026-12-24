@@ -6,7 +6,7 @@ commands of the "Manage" bot, drawn with Moddy's design.
 
 | Layer | Where |
 |---|---|
-| Reading what was typed | `cogs/text_moderation.py`, `textcmd/parsing.py` (pure) |
+| Reading what was typed | `cogs/text_moderation.py`, `core/textcmd/parsing.py` (pure) |
 | What runs | `services/moderation_actions.py`, `services/channel_actions.py` (actions) |
 | Surface | `actions/adapters/prefix.py` (`Actor(surface="prefix")`, counts as human) |
 | Sanctions | `services/sanction_service.py`, shared with `/ban` `/kick` `/mute` `/warn` |

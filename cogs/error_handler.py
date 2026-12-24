@@ -680,17 +680,19 @@ async def _report_interaction_error(
             return None
         extras[EXPIRED_REPORTED_KEY] = True
 
-    compact_tb = ''.join(
-        traceback.format_exception(type(error), error, error.__traceback__)).replace('\n', ' ⮐ ')
-    logger.error(f"{log_label or error_type} [{command}] - {compact_tb}")
-
     locale = locale_for(interaction)
     too_slow = is_too_slow(error) or kind in DEAD_TOKEN_KINDS
     who = _who(interaction)
-    ctx = interaction_context(interaction, error)
     tracker = bot.get_cog('ErrorTracker') if bot else None
-
     error_code = tracker.generate_error_code(error) if tracker else "UNTRACKED"
+    # Before anything that can fail. The `extra` keys are searchable on Railway:
+    # `@error_code=1A2B3C4D` finds the traceback of the code a member reports.
+    logger.error("%s [%s] %s", log_label or error_type, command, error_code,
+                 exc_info=(type(error), error, error.__traceback__),
+                 extra={"error_code": error_code, "command": command,
+                        "guild_id": who["guild_id"], "user_id": who["user_id"]})
+
+    ctx = interaction_context(interaction, error)
     sentry_event_id = capture_error_to_sentry(error, {
         'error_type': error_type,
         'error_code': error_code,
@@ -1106,6 +1108,11 @@ class ErrorTracker(commands.Cog):
 
         # Capture to Sentry and get event ID
         actual_error = error.original if hasattr(error, 'original') else error
+        logger.error("Command Error [%s] %s", ctx.command, error_code,
+                     exc_info=(type(actual_error), actual_error, actual_error.__traceback__),
+                     extra={"error_code": error_code, "command": str(ctx.command),
+                            "guild_id": ctx.guild.id if ctx.guild else None,
+                            "user_id": ctx.author.id if ctx.author else None})
         sentry_event_id = capture_error_to_sentry(actual_error, {
             'error_type': 'Command Error',
             'error_code': error_code,

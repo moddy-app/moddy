@@ -19,7 +19,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from services import sauce_service as ss
-from tools import sauce as sc
+from core.tools import sauce as sc
 from utils.i18n import i18n
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.tool_card import NO_MENTIONS, ToolError

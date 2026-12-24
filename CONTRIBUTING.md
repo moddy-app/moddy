@@ -46,14 +46,17 @@ Create a `.env` file with your configuration:
 ```env
 DISCORD_TOKEN=your_bot_token_here
 DATABASE_URL=your_postgresql_url_here
-# Add other required environment variables
 ```
+
+Every other variable is listed in [`.env.example`](.env.example).
 
 ### 4. Run the Bot
 
-Start the bot locally:
+The bot reads its settings from the environment, not from the file itself. Load the
+file, then start the bot:
 
 ```bash
+set -a; source .env; set +a
 python main.py
 ```
 

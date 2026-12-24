@@ -19,8 +19,8 @@ from discord import ui
 from actions.adapters.slash import reason_text, result_view, run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
-from economy.money import ODDIES, Currency, currency_of, next_day, number
-from levels import card
+from core.economy.money import ODDIES, Currency, currency_of, next_day, number
+from core.levels import card
 from modules.config_schema import short
 from modules.economy import MODULE_ID, find_item
 from services.economy_service import delivery_problem

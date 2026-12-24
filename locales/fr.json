@@ -36,6 +36,46 @@
           "monthly": "mensuel",
           "yearly": "annuel"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gérer l'abonnement",
+        "button_select": "Choisir les serveurs",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Bienvenue dans Moddy Max !",
+          "body": "Ton abonnement Moddy Max est maintenant actif ! Tes serveurs sont entre de bonnes mains.\nTon soutien nous fait vraiment chaud au cœur <3\n\n**Une dernière étape : choisis tes serveurs.**\nLe premium n'est actif sur aucun serveur tant que tu ne les as pas choisis : ouvre [Choisir les serveurs premium](https://dashboard.moddy.app/select-premium-servers) et sélectionne jusqu'à **5** serveurs.",
+          "footer": "Les fonctions premium sont à toi dès maintenant partout sur Discord en application personnelle, et sur les 5 serveurs que tu choisis. Utilise </subscription:1459599678139011357> pour les détails. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Abonnement renouvelé",
+          "body": "Ton abonnement **Moddy Max** a bien été renouvelé. Merci pour ton soutien !",
+          "footer": "Ton accès premium continue sans interruption. Utilise </subscription:1459599678139011357> pour les détails."
+        },
+        "subscription_cancelled": {
+          "title": "Abonnement résilié",
+          "body": "Ton abonnement **Moddy Max** a été résilié.\nTu gardes l'accès jusqu'à la fin de la période déjà payée.",
+          "footer": "Tu peux réactiver ton abonnement à tout moment depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Abonnement mis à jour",
+          "body": "Ton abonnement **Moddy Max** a été mis à jour.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_upgraded": {
+          "title": "Abonnement amélioré",
+          "body": "Ton abonnement est passé à **Moddy Max** ! Profite de tes nouvelles fonctions premium.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_downgraded": {
+          "title": "Abonnement modifié",
+          "body": "La formule de ton abonnement **Moddy Max** a été modifiée.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problème de paiement",
+          "body": "Le renouvellement de ton abonnement **Moddy Max** a échoué.\nMets à jour tes informations de paiement pour garder l'accès.",
+          "footer": "Mets à jour tes informations de facturation depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -413,7 +453,8 @@
         "time_field": "**Quand :** {time}",
         "relative_field": "**Dans :** {relative}",
         "location_dm": "**Où :** Message privé",
-        "location_channel": "**Où :** <#{channel_id}>"
+        "location_channel": "**Où :** <#{channel_id}>",
+        "footer": "Rappel #{id}"
       },
       "manage": {
         "title": "### <:notifications:1519793619861508147> Vos rappels",
@@ -1054,6 +1095,146 @@
         "unsupported": "Seuls les salons textuels et vocaux ont un mode lent."
       }
     },
+    "mass": {
+      "loading": "Recherche des membres concernés",
+      "more": "et {count} de plus",
+      "cancel": "Annuler",
+      "stop": "Arrêter",
+      "stopping_button": "Arrêt en cours…",
+      "stopping": "Arrêt en cours, ce qui est fait reste fait",
+      "stopped_by": "Arrêté par {moderator}. Ce qui a été fait reste en place.",
+      "by": "Lancé par {moderator}",
+      "eta": "fin estimée {when}",
+      "failed": "Refusés par Discord :",
+      "no_reason": "Aucune raison donnée",
+      "title": {
+        "add_role": "Ajouter un rôle",
+        "remove_role": "Retirer un rôle",
+        "unban_all": "Débannir tout le monde",
+        "ban": "Bannir plusieurs personnes",
+        "kick": "Expulser plusieurs membres"
+      },
+      "audit": {
+        "add_role": "Ajout de rôle en masse par {moderator}",
+        "remove_role": "Retrait de rôle en masse par {moderator}",
+        "unban_all": "Débannissement de tout le monde par {moderator}",
+        "ban": "Bannissement en masse par {moderator}",
+        "kick": "Expulsion en masse par {moderator}"
+      },
+      "targets": {
+        "mass_list": "Une liste de membres",
+        "mass_everyone": "Tout le serveur",
+        "mass_humans": "Les humains uniquement",
+        "mass_bots": "Les bots uniquement",
+        "mass_with_role": "Les membres avec {role}",
+        "mass_without_role": "Les membres sans {role}",
+        "mass_banned": "Toutes les personnes bannies"
+      },
+      "preview": {
+        "title": "Aperçu de l'action de masse",
+        "action": "Action :",
+        "target": "Cible :",
+        "concerned": "Personnes concernées :",
+        "unchanged": "Rien à changer :",
+        "protected": "Laissées de côté :",
+        "not_found": "Introuvables :",
+        "reason": "Raison :",
+        "warning": "Moddy ne pourra pas annuler ce qui aura été fait.",
+        "sensitive": "Ce rôle donne des permissions de modération ou de gestion.",
+        "hint": "Moddy et les membres protégés par leur rôle sont laissés de côté. Aucun message privé n'est envoyé. Tu pourras suivre et arrêter à tout moment.",
+        "start": "Lancer",
+        "actions": {
+          "add_role": "Ajouter {role}",
+          "remove_role": "Retirer {role}",
+          "unban_all": "Débannir",
+          "ban": "Bannir",
+          "kick": "Expulser"
+        }
+      },
+      "running": {
+        "add_role": "Ajout de {role}",
+        "remove_role": "Retrait de {role}",
+        "unban_all": "Débannissement de tout le monde",
+        "ban": "Bannissement en masse",
+        "kick": "Expulsion en masse"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} membre** a reçu {role}.",
+          "other": "**{count} membres** ont reçu {role}."
+        },
+        "remove_role": {
+          "one": "**{count} membre** a perdu {role}.",
+          "other": "**{count} membres** ont perdu {role}."
+        },
+        "unban_all": {
+          "one": "**{count} personne** a été débannie.",
+          "other": "**{count} personnes** ont été débannies."
+        },
+        "ban": {
+          "one": "**{count} personne** a été bannie.",
+          "other": "**{count} personnes** ont été bannies."
+        },
+        "kick": {
+          "one": "**{count} membre** a été expulsé.",
+          "other": "**{count} membres** ont été expulsés."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "remove_role": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "kick": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "unban_all": {
+          "one": "{count} personne n'était déjà plus bannie.",
+          "other": "{count} personnes n'étaient déjà plus bannies."
+        },
+        "ban": {
+          "one": "{count} personne était déjà bannie ou introuvable.",
+          "other": "{count} personnes étaient déjà bannies ou introuvables."
+        }
+      },
+      "outcome": {
+        "done": "Terminé",
+        "partial": "Terminé, avec des échecs",
+        "stopped": "Arrêté",
+        "interrupted": "Interrompu"
+      },
+      "stopped": {
+        "role_gone": "Le rôle n'existe plus. Ce qui a été fait reste en place.",
+        "forbidden": "Moddy n'a plus les droits nécessaires : vérifie ses permissions et la position de son rôle, puis relance la commande.",
+        "ban_limit": "Discord a bloqué la suite : trop de personnes hors du serveur ont été bannies récemment. Relance la commande dans un ou deux jours.",
+        "bug": "Un bug de Moddy a interrompu l'action. Relance la commande pour finir."
+      },
+      "step": {
+        "list_members": "Membres sélectionnés",
+        "list_bans": "Bannissements trouvés",
+        "add_role": "Ajout du rôle",
+        "remove_role": "Retrait du rôle",
+        "unban_all": "Débannissements",
+        "ban": "Bannissements",
+        "kick": "Expulsions",
+        "part_members": "Membres {first} à {last}",
+        "part_bans": "Bannis {first} à {last}"
+      },
+      "modal": {
+        "picked": "Choisir des membres",
+        "picked_hint": "Jusqu'à 25.",
+        "pasted": "Ou coller une liste",
+        "pasted_hint": "Des mentions ou des ID, séparés par des espaces ou des retours à la ligne.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Raison",
+        "reason_hint": "Écrite dans le journal d'audit du serveur."
+      }
+    },
     "text": {
       "help_title": "Commandes de modération",
       "groups": {
@@ -1418,46 +1599,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Welcome Channel",
-      "description": "Messages de bienvenue dans des salons publics",
-      "default_message": "Bienvenue à {user} sur **{server}** !\n-# Il/elle est le **{member_count}**ᵉ membre",
-      "config": {
-        "title": "Messages de bienvenue",
-        "description": "Envoie un message de bienvenue dans un salon quand un membre rejoint le serveur.",
-        "manage_placeholder": "Gérer un message de bienvenue",
-        "list": {
-          "count": "{count}/{max} message(s) de bienvenue",
-          "empty": "Aucun message de bienvenue pour l'instant. Ajoute-en un pour commencer.",
-          "paused": "En pause"
-        }
+    "welcome": {
+      "home": {
+        "title": "Bienvenue",
+        "description": "Accueille les nouveaux membres dans un salon, en privé, ou les deux.",
+        "channel": {
+          "title": "Dans un salon",
+          "description": "Visible par tout le serveur, avec une image si tu veux."
+        },
+        "dm": {
+          "title": "En message privé",
+          "description": "Envoyé directement au nouveau membre."
+        },
+        "with_image": "avec image",
+        "on_page": "À la page {page}."
       },
       "buttons": {
         "add": "Ajouter",
-        "confirm": "Ajouter le message"
+        "edit": "Modifier",
+        "image": "Personnaliser"
       },
-      "add": {
-        "title": "Nouveau message de bienvenue",
-        "description": "Choisis le salon puis personnalise le message envoyé aux nouveaux membres.",
-        "channel": {
-          "title": "Salon",
-          "description": "Le salon où le message sera envoyé",
-          "placeholder": "Sélectionne un salon"
-        },
-        "success": "Message de bienvenue ajouté."
+      "entry": {
+        "channel": "Message dans un salon",
+        "dm": "Message privé",
+        "paused": "Ce message est en pause : les nouveaux membres ne le reçoivent pas.",
+        "channel_title": "Salon",
+        "channel_placeholder": "Sélectionne un salon",
+        "text_title": "Message",
+        "color": "Couleur du liseré : `{color}`",
+        "image_title": "Image de bienvenue",
+        "image_failed": "L'aperçu n'a pas pu être créé. Le message sera quand même envoyé, sans image.",
+        "added": "Message de bienvenue ajouté.",
+        "removed": "Message de bienvenue supprimé."
       },
-      "customize": {
-        "title": "Message",
-        "section_description": "Le texte envoyé, avec sa couleur de liseré",
-        "button": "Personnaliser le message",
-        "default_state": "Message par défaut",
-        "custom_state": "Message personnalisé",
-        "modal_title": "Personnaliser le message",
+      "menu": {
+        "edit": "Modifier",
+        "pause": "Mettre en pause",
+        "resume": "Réactiver",
+        "remove": "Supprimer"
+      },
+      "modal": {
+        "add_channel": "Nouveau message de bienvenue",
+        "add_dm": "Nouveau message privé",
+        "edit": "Modifier le message",
+        "image_label": "Image de bienvenue",
+        "image_description": "Avatar, pseudo et une ligne de texte, sous le message.",
+        "text_back": "Voici ton texte, pour ne pas le perdre :",
         "message_label": "Message",
         "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
         "color_label": "Couleur du liseré",
         "color_description": "Laisse vide pour la couleur par défaut.",
-        "placeholders_header": "Variables disponibles :",
+        "placeholders": "Variables disponibles :",
         "ph_server": "Nom du serveur",
         "ph_user": "Mention de l'utilisateur",
         "ph_display_name": "Nom d'affichage",
@@ -1465,21 +1657,55 @@
         "ph_member_count": "Nombre de membres",
         "ph_timestamp": "Date d'arrivée — ex. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Message de bienvenue",
-        "paused_notice": "Ce message est en pause : il n'est pas envoyé aux nouveaux membres.",
-        "preview_title": "Message actuel",
-        "preview_description": "Le texte tel qu'il est enregistré, variables non remplacées",
-        "channel": {
-          "title": "Salon",
-          "description": "Le salon où le message est envoyé",
-          "placeholder": "Sélectionne un salon"
+      "image": {
+        "mode_label": "Fond de l'image",
+        "mode_color": "Couleur",
+        "color_label": "Couleur",
+        "color_description": "Sert au fond « Couleur », ou si l'avatar n'a pas de couleur.",
+        "upload_description": "PNG, JPG, WebP ou GIF. Remplace la couleur.",
+        "modal_title": "Image de bienvenue",
+        "mode_image": "Image de fond",
+        "text_label": "Texte sous le pseudo",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. max",
+        "upload_label": "Image de fond",
+        "state_color": "Fond : couleur `{color}`",
+        "state_image": "Fond : image personnalisée",
+        "state_text": "Texte : `{text}`",
+        "state_text_default": "Texte : par défaut",
+        "errors": {
+          "not_an_image": "Ce fichier n'est pas une image.",
+          "file_too_large": "L'image est trop lourde (maximum {max} Mo).",
+          "unreadable": "Impossible de lire cette image.",
+          "too_many_pixels": "Cette image est trop grande (maximum {max} millions de pixels).",
+          "upload_required": "Ajoute une image de fond pour utiliser ce mode."
         },
-        "pause": "Mettre en pause",
-        "resume": "Réactiver",
-        "remove": "Supprimer",
-        "removed": "Message de bienvenue supprimé."
+        "mode_color_hint": "La même pour tout le monde, à choisir ci-dessous",
+        "mode_avatar": "Couleur de l'avatar",
+        "mode_avatar_hint": "Chaque membre a sa propre couleur",
+        "mode_image_hint": "Ton image, à envoyer ci-dessous",
+        "state_avatar": "Fond : couleur de l'avatar"
       },
+      "style": {
+        "glow": "Lumineux",
+        "glow_hint": "Fond sombre, halo et anneau coloré autour de l'avatar",
+        "simple": "Simple",
+        "simple_hint": "Une couleur unie, l'avatar et le texte",
+        "centered": "Centré",
+        "centered_hint": "L'avatar au milieu, le texte en dessous",
+        "portrait": "Portrait",
+        "portrait_hint": "L'avatar en grand sur la gauche",
+        "off": "Sans image",
+        "off_hint": "Seulement le message"
+      },
+      "remove": {
+        "title": "Supprimer ce message ?",
+        "body": "Son contenu sera perdu. Cette action est irréversible."
+      }
+    },
+    "welcome_channel": {
+      "name": "Bienvenue",
+      "description": "Messages de bienvenue dans un salon ou en privé, avec image",
+      "default_message": "Bienvenue à {user} sur **{server}** !\n-# Il/elle est le **{member_count}**ᵉ membre",
       "errors": {
         "guild_not_found": "Serveur introuvable",
         "too_many": "Tu ne peux pas avoir plus de {max} messages de bienvenue sur ce serveur",
@@ -1490,59 +1716,22 @@
         "no_send_permission": "Je n'ai pas la permission d'envoyer des messages dans {channel}",
         "empty_message": "Le message de bienvenue ne peut pas être vide",
         "message_too_long": "Le message de bienvenue ne peut pas dépasser {max} caractères",
-        "invalid_color": "La couleur du liseré est invalide"
+        "invalid_color": "La couleur du liseré est invalide",
+        "image_text_too_long": "Le texte de l'image ne peut pas dépasser {max} caractères.",
+        "image_color_invalid": "La couleur de fond de l'image est invalide.",
+        "image_background_missing": "L'image de fond est introuvable. Envoie-la de nouveau."
+      },
+      "image": {
+        "default_text": "Bienvenue sur {server}",
+        "badge": "Bienvenue"
       }
     },
     "welcome_dm": {
       "name": "Welcome DM",
       "description": "Messages de bienvenue en message privé",
       "default_message": "Bienvenue sur **{server}**, {display_name} !\n-# Tu es le **{member_count}**ᵉ membre à nous rejoindre.",
-      "config": {
-        "title": "Messages privés de bienvenue",
-        "description": "Envoie un message privé aux nouveaux membres quand ils rejoignent le serveur.",
-        "manage_placeholder": "Gérer un message privé",
-        "list": {
-          "count": "{count}/{max} message(s) privé(s)",
-          "empty": "Aucun message privé pour l'instant. Ajoute-en un pour commencer.",
-          "entry_label": "Message {index}",
-          "paused": "En pause"
-        }
-      },
-      "buttons": {
-        "add": "Ajouter"
-      },
-      "add": {
-        "success": "Message privé de bienvenue ajouté."
-      },
-      "customize": {
-        "title": "Message",
-        "section_description": "Le texte envoyé, avec sa couleur de liseré",
-        "button": "Personnaliser le message",
-        "modal_title": "Personnaliser le message",
-        "message_label": "Message",
-        "message_description": "Texte complet — inclus le titre avec ##, # ou ###.",
-        "color_label": "Couleur du liseré",
-        "color_description": "Laisse vide pour la couleur par défaut.",
-        "placeholders_header": "Variables disponibles :",
-        "ph_server": "Nom du serveur",
-        "ph_user": "Mention de l'utilisateur",
-        "ph_display_name": "Nom d'affichage",
-        "ph_username": "Pseudo",
-        "ph_member_count": "Nombre de membres",
-        "ph_timestamp": "Date d'arrivée — ex. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Message privé de bienvenue",
-        "paused_notice": "Ce message est en pause : il n'est pas envoyé aux nouveaux membres.",
-        "preview_title": "Message actuel",
-        "preview_description": "Le texte tel qu'il est enregistré, variables non remplacées",
-        "pause": "Mettre en pause",
-        "resume": "Réactiver",
-        "remove": "Supprimer",
-        "removed": "Message privé de bienvenue supprimé."
-      },
       "errors": {
-        "too_many": "Tu ne peux pas avoir plus de {max} messages privés de bienvenue sur ce serveur",
+        "too_many": "Un seul message privé de bienvenue est possible par serveur",
         "duplicate_id": "Deux messages privés portent le même identifiant",
         "empty_message": "Le message de bienvenue ne peut pas être vide",
         "message_too_long": "Le message de bienvenue ne peut pas dépasser {max} caractères",
@@ -7878,6 +8067,22 @@
       "economy_oddies_fixed": "Personne ne peut donner ou retirer des Oddies : ils valent la même chose sur tous les serveurs. Pour gérer les soldes, passe à la monnaie de ton serveur dans `/config`.",
       "economy_bot": "Les bots n'ont pas de solde.",
       "levels_none": "Ce serveur n'a pas encore créé de niveaux.",
+      "mass_role_unknown": "Ce rôle n'existe plus.",
+      "mass_role_managed": "Ce rôle est géré par Discord ou une intégration : il ne peut être ni donné ni retiré.",
+      "mass_role_above_bot": "Ce rôle est au-dessus de celui de Moddy. Place le rôle de Moddy plus haut, puis réessaie.",
+      "mass_role_above_member": "Ce rôle n'est pas sous ton rôle le plus haut.",
+      "mass_list_empty": "Aucun membre dans cette liste. Donne des mentions ou des ID.",
+      "mass_list_unused": "Tu as donné une liste de membres, mais la cible n'est pas « Une liste de membres ». Choisis l'un ou l'autre.",
+      "mass_list_only": "Cette action ne fonctionne que sur une liste de membres.",
+      "mass_filter_needed": "Cette cible a besoin du rôle à regarder : remplis aussi `rôle-filtre`.",
+      "mass_filter_unused": "Le rôle à regarder ne sert que pour « avec un rôle » et « sans un rôle ». Change la cible ou retire-le.",
+      "mass_busy": "Une action de masse est déjà en cours sur ce serveur. Attends sa fin ou arrête-la.",
+      "mass_members_unavailable": "Discord n'a pas donné la liste complète, donc rien n'a été fait. Réessaie dans un instant.",
+      "mass_expired": "Cet aperçu n'est plus valable. Relance la commande.",
+      "mass_gone": "Cette action est déjà terminée.",
+      "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé.",
+      "mass_owner_only": "Seul le propriétaire du serveur peut faire cette action de masse.",
+      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse.",
       "target_administrator": "Discord interdit de mettre un administrateur en sourdine.",
       "not_banned": "Cette personne n'est pas bannie de ce serveur.",
       "not_timed_out": "Ce membre n'est pas en sourdine.",
@@ -8114,6 +8319,29 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Économie. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Préparer une action de masse : dire combien de membres sont concernés et qui est laissé de côté. Ne modifie rien."
+      },
+      "add_role": {
+        "description": "Donner un rôle aux membres d'un aperçu confirmé."
+      },
+      "remove_role": {
+        "description": "Retirer un rôle aux membres d'un aperçu confirmé."
+      },
+      "unban_all": {
+        "description": "Débannir tout le monde, après un aperçu confirmé."
+      },
+      "ban": {
+        "description": "Bannir les personnes d'un aperçu confirmé."
+      },
+      "kick": {
+        "description": "Expulser les membres d'un aperçu confirmé."
+      },
+      "stop": {
+        "description": "Arrêter une action de masse en cours. Ce qui est déjà fait reste en place."
       }
     },
     "moderation": {

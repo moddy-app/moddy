@@ -2,7 +2,7 @@
 
 Six small tools that run (almost) entirely on Moddy. They follow the shared
 contract in [TOOLS.md](TOOLS.md) (card anatomy, phrase-style source footer,
-persistence, icons). Pure logic lives in `tools/`, Discord wiring in
+persistence, icons). Pure logic lives in `core/tools/`, Discord wiring in
 `cogs/tools_security.py`, cards and buttons in `utils/tools_security_views.py`,
 tests in `tests/test_tools_security.py`.
 
@@ -109,7 +109,7 @@ them; it and the sample cases are listed in `PERSISTENT_VIEWS` /
 
 ## Data and assets
 
-- `tools/data/eff_large_wordlist.txt`: the EFF large wordlist (7776 words, CC BY 3.0
+- `core/tools/data/eff_large_wordlist.txt`: the EFF large wordlist (7776 words, CC BY 3.0
   US, https://www.eff.org/dice), checked at load time.
 - `assets/fonts/Inter-Bold.otf`: Inter (SIL OFL 1.1), notice in
   `assets/fonts/README.md`. If missing, Pillow's default font is used.
@@ -145,7 +145,7 @@ Still empty until the artwork is uploaded (the helpers drop them cleanly):
 
 - Discord does not publish the hex values of its current surfaces; the contrast
   table and preview use reference backgrounds (white and `#1A1A1E`), so ratios are
-  indicative for the real themes (see the comment in `tools/color.py`).
+  indicative for the real themes (see the comment in `core/tools/color.py`).
 - `/jwt` never verifies signatures and does not decrypt JWE; tokens above 4000
   characters cannot be pasted (modal limit).
 - `/hash` caps files at 25 MB and hashes a text exactly as typed; Discord may

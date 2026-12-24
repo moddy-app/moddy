@@ -36,6 +36,46 @@
           "monthly": "monthly",
           "yearly": "annual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Manage subscription",
+        "button_select": "Select servers",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Welcome to Moddy Max!",
+          "body": "Your Moddy Max subscription is now active! Your servers are in good hands.\nYour support truly warms our hearts <3\n\n**One last step: pick your servers.**\nPremium is not active on any server until you choose them: open [Select premium servers](https://dashboard.moddy.app/select-premium-servers) and pick up to **5** of the servers you want it on.",
+          "footer": "Premium features are yours everywhere on Discord as a personal app right away, and on the 5 servers you select. Use </subscription:1459599678139011357> for details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Subscription renewed",
+          "body": "Your **Moddy Max** subscription has been successfully renewed. Thanks for your continued support!",
+          "footer": "Your premium access continues uninterrupted. Use </subscription:1459599678139011357> for details."
+        },
+        "subscription_cancelled": {
+          "title": "Subscription cancelled",
+          "body": "Your **Moddy Max** subscription has been cancelled.\nYou'll keep access until the end of your current billing period.",
+          "footer": "You can reactivate your subscription at any time from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Subscription updated",
+          "body": "Your **Moddy Max** subscription has been updated.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_upgraded": {
+          "title": "Subscription upgraded",
+          "body": "Your subscription has been upgraded to **Moddy Max**! Enjoy your new premium features.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_downgraded": {
+          "title": "Subscription changed",
+          "body": "Your **Moddy Max** subscription plan has been changed.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Payment issue",
+          "body": "There was a problem renewing your **Moddy Max** subscription.\nPlease update your payment information to maintain access.",
+          "footer": "Update your billing details from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -1055,6 +1095,146 @@
         "unsupported": "Only text and voice channels have a slowmode."
       }
     },
+    "mass": {
+      "loading": "Finding the members concerned",
+      "more": "and {count} more",
+      "cancel": "Cancel",
+      "stop": "Stop",
+      "stopping_button": "Stopping…",
+      "stopping": "Stopping, what is done stays done",
+      "stopped_by": "Stopped by {moderator}. What was done stays in place.",
+      "by": "Started by {moderator}",
+      "eta": "should end {when}",
+      "failed": "Refused by Discord:",
+      "no_reason": "No reason given",
+      "title": {
+        "add_role": "Add a role",
+        "remove_role": "Remove a role",
+        "unban_all": "Unban everyone",
+        "ban": "Ban several people",
+        "kick": "Kick several members"
+      },
+      "audit": {
+        "add_role": "Mass role add by {moderator}",
+        "remove_role": "Mass role removal by {moderator}",
+        "unban_all": "Unban of everyone by {moderator}",
+        "ban": "Mass ban by {moderator}",
+        "kick": "Mass kick by {moderator}"
+      },
+      "targets": {
+        "mass_list": "A list of members",
+        "mass_everyone": "The whole server",
+        "mass_humans": "Humans only",
+        "mass_bots": "Bots only",
+        "mass_with_role": "Members with {role}",
+        "mass_without_role": "Members without {role}",
+        "mass_banned": "Everyone who is banned"
+      },
+      "preview": {
+        "title": "Mass action preview",
+        "action": "Action:",
+        "target": "Target:",
+        "concerned": "People concerned:",
+        "unchanged": "Nothing to change:",
+        "protected": "Left out:",
+        "not_found": "Not found:",
+        "reason": "Reason:",
+        "warning": "Moddy will not be able to undo this.",
+        "sensitive": "This role grants moderation or management permissions.",
+        "hint": "Moddy and members protected by their role are left out. No direct message is sent. You can follow it and stop it at any time.",
+        "start": "Start",
+        "actions": {
+          "add_role": "Add {role}",
+          "remove_role": "Remove {role}",
+          "unban_all": "Unban",
+          "ban": "Ban",
+          "kick": "Kick"
+        }
+      },
+      "running": {
+        "add_role": "Adding {role}",
+        "remove_role": "Removing {role}",
+        "unban_all": "Unbanning everyone",
+        "ban": "Mass ban",
+        "kick": "Mass kick"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} member** got {role}.",
+          "other": "**{count} members** got {role}."
+        },
+        "remove_role": {
+          "one": "**{count} member** lost {role}.",
+          "other": "**{count} members** lost {role}."
+        },
+        "unban_all": {
+          "one": "**{count} person** was unbanned.",
+          "other": "**{count} people** were unbanned."
+        },
+        "ban": {
+          "one": "**{count} person** was banned.",
+          "other": "**{count} people** were banned."
+        },
+        "kick": {
+          "one": "**{count} member** was kicked.",
+          "other": "**{count} members** were kicked."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "remove_role": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "kick": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "unban_all": {
+          "one": "{count} person was no longer banned.",
+          "other": "{count} people were no longer banned."
+        },
+        "ban": {
+          "one": "{count} person was already banned or not found.",
+          "other": "{count} people were already banned or not found."
+        }
+      },
+      "outcome": {
+        "done": "Done",
+        "partial": "Done, with failures",
+        "stopped": "Stopped",
+        "interrupted": "Interrupted"
+      },
+      "stopped": {
+        "role_gone": "The role no longer exists. What was done stays in place.",
+        "forbidden": "Moddy no longer has the rights it needs: check its permissions and the position of its role, then run the command again.",
+        "ban_limit": "Discord blocked the rest: too many people outside the server were banned recently. Run the command again in a day or two.",
+        "bug": "A Moddy bug interrupted the action. Run the command again to finish."
+      },
+      "step": {
+        "list_members": "Members selected",
+        "list_bans": "Bans found",
+        "add_role": "Adding the role",
+        "remove_role": "Removing the role",
+        "unban_all": "Unbans",
+        "ban": "Bans",
+        "kick": "Kicks",
+        "part_members": "Members {first} to {last}",
+        "part_bans": "Bans {first} to {last}"
+      },
+      "modal": {
+        "picked": "Pick members",
+        "picked_hint": "Up to 25.",
+        "pasted": "Or paste a list",
+        "pasted_hint": "Mentions or IDs, separated by spaces or new lines.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Reason",
+        "reason_hint": "Written in the audit log of the server."
+      }
+    },
     "text": {
       "help_title": "Moderation commands",
       "groups": {
@@ -1419,46 +1599,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Welcome Channel",
-      "description": "Welcome messages in public channels",
-      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
-      "config": {
-        "title": "Welcome messages",
-        "description": "Send a welcome message in a channel when a member joins the server.",
-        "manage_placeholder": "Manage a welcome message",
-        "list": {
-          "count": "{count}/{max} welcome message(s)",
-          "empty": "No welcome message yet. Add one to get started.",
-          "paused": "Paused"
-        }
+    "welcome": {
+      "home": {
+        "title": "Welcome",
+        "description": "Greet new members in a channel, in private, or both.",
+        "channel": {
+          "title": "In a channel",
+          "description": "Seen by the whole server, with an image if you like."
+        },
+        "dm": {
+          "title": "In private",
+          "description": "Sent directly to the new member."
+        },
+        "with_image": "with image",
+        "on_page": "On page {page}."
       },
       "buttons": {
         "add": "Add",
-        "confirm": "Add message"
+        "edit": "Edit",
+        "image": "Customize"
       },
-      "add": {
-        "title": "New welcome message",
-        "description": "Pick the channel, then customize the message sent to new members.",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message will be sent in",
-          "placeholder": "Select a channel"
-        },
-        "success": "Welcome message added."
+      "entry": {
+        "channel": "Channel message",
+        "dm": "Private message",
+        "paused": "This message is paused: new members do not get it.",
+        "channel_title": "Channel",
+        "channel_placeholder": "Select a channel",
+        "text_title": "Message",
+        "color": "Accent color: `{color}`",
+        "image_title": "Welcome image",
+        "image_failed": "The preview could not be drawn. The message is still sent, without the image.",
+        "added": "Welcome message added.",
+        "removed": "Welcome message removed."
       },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "default_state": "Default message",
-        "custom_state": "Custom message",
-        "modal_title": "Customize the message",
+      "menu": {
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "remove": "Remove"
+      },
+      "modal": {
+        "add_channel": "New welcome message",
+        "add_dm": "New private message",
+        "edit": "Edit the message",
+        "image_label": "Welcome image",
+        "image_description": "Avatar, name and one line of text, under the message.",
+        "text_back": "Here is your text, so you do not lose it:",
         "message_label": "Message",
         "message_description": "Full text — include the title with ##, # or ###.",
         "color_label": "Accent color",
         "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
+        "placeholders": "Available placeholders:",
         "ph_server": "Server name",
         "ph_user": "User mention",
         "ph_display_name": "Display name",
@@ -1466,21 +1657,55 @@
         "ph_member_count": "Member count",
         "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Welcome message",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "channel": {
-          "title": "Channel",
-          "description": "The channel the message is sent in",
-          "placeholder": "Select a channel"
+      "image": {
+        "mode_label": "Image background",
+        "mode_color": "Color",
+        "color_label": "Color",
+        "color_description": "Used by the “Color” background, or when the avatar has no color.",
+        "upload_description": "PNG, JPG, WebP or GIF. Replaces the color.",
+        "modal_title": "Welcome image",
+        "mode_image": "Background picture",
+        "text_label": "Text under the name",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 chars max",
+        "upload_label": "Background picture",
+        "state_color": "Background: color `{color}`",
+        "state_image": "Background: custom picture",
+        "state_text": "Text: `{text}`",
+        "state_text_default": "Text: default",
+        "errors": {
+          "not_an_image": "This file is not a picture.",
+          "file_too_large": "The picture is too heavy (maximum {max} MB).",
+          "unreadable": "This picture cannot be read.",
+          "too_many_pixels": "This picture is too large (maximum {max} million pixels).",
+          "upload_required": "Add a background picture to use this mode."
         },
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome message removed."
+        "mode_color_hint": "The same for everyone, picked below",
+        "mode_avatar": "Avatar color",
+        "mode_avatar_hint": "Each member gets their own color",
+        "mode_image_hint": "Your picture, uploaded below",
+        "state_avatar": "Background: avatar color"
       },
+      "style": {
+        "glow": "Glow",
+        "glow_hint": "Dark background, light and a colored ring around the avatar",
+        "simple": "Simple",
+        "simple_hint": "A plain color, the avatar and the text",
+        "centered": "Centered",
+        "centered_hint": "Avatar in the middle, text below",
+        "portrait": "Portrait",
+        "portrait_hint": "Large avatar on the left",
+        "off": "No image",
+        "off_hint": "Only the message"
+      },
+      "remove": {
+        "title": "Delete this message?",
+        "body": "Its content will be lost. This cannot be undone."
+      }
+    },
+    "welcome_channel": {
+      "name": "Welcome",
+      "description": "Welcome messages in a channel or in private, with an image",
+      "default_message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
       "errors": {
         "guild_not_found": "Server not found",
         "too_many": "You cannot have more than {max} welcome messages in this server",
@@ -1491,59 +1716,22 @@
         "no_send_permission": "I don't have permission to send messages in {channel}",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",
-        "invalid_color": "The accent color is invalid"
+        "invalid_color": "The accent color is invalid",
+        "image_text_too_long": "The image text cannot exceed {max} characters.",
+        "image_color_invalid": "The image background colour is invalid.",
+        "image_background_missing": "The background picture was not found. Upload it again."
+      },
+      "image": {
+        "default_text": "Welcome to {server}",
+        "badge": "Welcome"
       }
     },
     "welcome_dm": {
       "name": "Welcome DM",
       "description": "Welcome messages sent in private",
       "default_message": "Welcome to **{server}**, {display_name}!\n-# You are our **{member_count}**th member.",
-      "config": {
-        "title": "Welcome DMs",
-        "description": "Send a private message to new members when they join the server.",
-        "manage_placeholder": "Manage a welcome DM",
-        "list": {
-          "count": "{count}/{max} welcome DM(s)",
-          "empty": "No welcome DM yet. Add one to get started.",
-          "entry_label": "Message {index}",
-          "paused": "Paused"
-        }
-      },
-      "buttons": {
-        "add": "Add"
-      },
-      "add": {
-        "success": "Welcome DM added."
-      },
-      "customize": {
-        "title": "Message",
-        "section_description": "The text that gets sent, and its accent colour",
-        "button": "Customize the message",
-        "modal_title": "Customize the message",
-        "message_label": "Message",
-        "message_description": "Full text — include the title with ##, # or ###.",
-        "color_label": "Accent color",
-        "color_description": "Leave empty for the default color.",
-        "placeholders_header": "Available placeholders:",
-        "ph_server": "Server name",
-        "ph_user": "User mention",
-        "ph_display_name": "Display name",
-        "ph_username": "Username",
-        "ph_member_count": "Member count",
-        "ph_timestamp": "Join date — e.g. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Welcome DM",
-        "paused_notice": "This message is paused: it is not sent to new members.",
-        "preview_title": "Current message",
-        "preview_description": "The text as stored, with placeholders left as-is",
-        "pause": "Pause",
-        "resume": "Resume",
-        "remove": "Remove",
-        "removed": "Welcome DM removed."
-      },
       "errors": {
-        "too_many": "You cannot have more than {max} welcome DMs in this server",
+        "too_many": "A server can only have one welcome DM",
         "duplicate_id": "Two welcome DMs share the same identifier",
         "empty_message": "The welcome message cannot be empty",
         "message_too_long": "The welcome message cannot exceed {max} characters",
@@ -7879,6 +8067,22 @@
       "economy_oddies_fixed": "Nobody can give or take Oddies: they are worth the same in every server. To manage balances, switch to your server's own currency in `/config`.",
       "economy_bot": "Bots have no balance.",
       "levels_none": "This server has not created any level yet.",
+      "mass_role_unknown": "This role no longer exists.",
+      "mass_role_managed": "This role is managed by Discord or an integration: it cannot be given or taken.",
+      "mass_role_above_bot": "This role is above Moddy's. Move Moddy's role higher, then try again.",
+      "mass_role_above_member": "This role is not below your highest role.",
+      "mass_list_empty": "No member in this list. Give mentions or IDs.",
+      "mass_list_unused": "You gave a list of members, but the target is not “A list of members”. Pick one or the other.",
+      "mass_list_only": "This action only works on a list of members.",
+      "mass_filter_needed": "This target needs the role to look at: fill in `filter_role` too.",
+      "mass_filter_unused": "The role to look at is only used by “with a role” and “without a role”. Change the target or remove it.",
+      "mass_busy": "A mass action is already running on this server. Wait for it to end or stop it.",
+      "mass_members_unavailable": "Discord did not give the full list, so nothing was done. Try again in a moment.",
+      "mass_expired": "This preview is no longer valid. Run the command again.",
+      "mass_gone": "This action is already over.",
+      "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
+      "mass_owner_only": "Only the server owner can run this mass action.",
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
       "target_administrator": "Discord does not allow timing out an administrator.",
       "not_banned": "This user is not banned from this server.",
       "not_timed_out": "This member is not timed out.",
@@ -8115,6 +8319,29 @@
       },
       "set_state": {
         "description": "Pause the Economy module or resume it (active). For members with Manage Server."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Prepare a mass action: say how many members are concerned and who is left out. Changes nothing."
+      },
+      "add_role": {
+        "description": "Give a role to the members of a confirmed preview."
+      },
+      "remove_role": {
+        "description": "Take a role from the members of a confirmed preview."
+      },
+      "unban_all": {
+        "description": "Unban everyone, after a confirmed preview."
+      },
+      "ban": {
+        "description": "Ban the people of a confirmed preview."
+      },
+      "kick": {
+        "description": "Kick the members of a confirmed preview."
+      },
+      "stop": {
+        "description": "Stop a running mass action. What is already done stays in place."
       }
     },
     "moderation": {

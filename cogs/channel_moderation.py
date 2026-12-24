@@ -3,7 +3,7 @@ Channel moderation commands — ``/clear``, ``/lock``, ``/unlock``, ``/slowmode`
 
 Guild-only slash commands, gated by Discord permissions where Discord checks
 them (the channel), answered with one Components V2 card. The rules live in
-``channelmod/``, the Discord side in ``services/channel_clean_service.py`` and
+``core/channelmod/``, the Discord side in ``services/channel_clean_service.py`` and
 ``services/channel_lock_service.py`` / ``services/channel_slowmode_service.py``,
 the cards in ``utils/clean_views.py``, ``utils/lock_views.py`` and
 ``utils/slowmode_views.py``. A lock with a duration is lifted by the sweeper below
@@ -20,12 +20,12 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-from channelmod.clean import (
+from core.channelmod.clean import (
     KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, MAX_AMOUNT, MIN_AMOUNT, make_request,
 )
-from channelmod import lock as lock_rules
-from channelmod import slowmode as slowmode_rules
-from serverlogs.listeners import messages as messages_log
+from core.channelmod import lock as lock_rules
+from core.channelmod import slowmode as slowmode_rules
+from core.serverlogs.listeners import messages as messages_log
 from services import channel_clean_service as clean_service
 from services import channel_lock_service as lock_service
 from services import channel_slowmode_service as slowmode_service

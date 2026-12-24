@@ -3,7 +3,7 @@
 The module owns the *configuration*: which channel receives which category of
 events, which events are excluded inside a category, and the server-wide
 ignore lists. It deliberately owns no Discord listener — those live in
-``cogs/logs.py`` (wiring) and :mod:`serverlogs.listeners` (one file per
+``cogs/logs.py`` (wiring) and :mod:`core.serverlogs.listeners` (one file per
 category, where the log messages are built).
 
 Stored configuration (``guilds.data.modules.logs``)::
@@ -37,7 +37,7 @@ import discord
 
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import channel_map, channel_validation_error
-from serverlogs import registry
+from core.serverlogs import registry
 from utils.emojis import NEWSPAPER
 
 logger = logging.getLogger('moddy.modules.logs')

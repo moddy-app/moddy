@@ -41,10 +41,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 import discord
 from discord import ui
 
-from automod import actions as actions_mod
-from automod import constants as ac
-from automod import custom_infractions, infractions
-from automod.presets import blank_config
+from core.automod import actions as actions_mod
+from core.automod import constants as ac
+from core.automod import custom_infractions, infractions
+from core.automod.presets import blank_config
 from cogs.error_handler import BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, show
 from utils import emojis
@@ -662,7 +662,7 @@ def policy_text(cat: str, entry: Optional[Dict[str, Any]], locale: str) -> str:
 def duration_input(seconds: Any) -> str:
     """A duration as the text a Modal input is pre-filled with (``16h 53m``).
 
-    Locale-neutral units, so :func:`automod.actions.parse_duration` reads it back
+    Locale-neutral units, so :func:`core.automod.actions.parse_duration` reads it back
     in every language.
     """
     total = max(0, int(seconds or 0))

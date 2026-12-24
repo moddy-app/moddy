@@ -3,11 +3,12 @@
 > Module that posts one or more **Components V2** welcome messages in public
 > channels when a member joins the server.
 >
-> Code: `modules/welcome_channel.py` · UI: `modules/configs/welcome_channel_config.py`
+> Code: `modules/welcome_channel.py` · UI: `modules/configs/welcome_config.py`
 > · dispatch: `cogs/module_events.py` (`on_member_join`)
 >
-> Sibling module: [WELCOME_DM.md](WELCOME_DM.md) (`welcome_dm`) — same schema
-> and same UI grammar, sent in private instead of a channel.
+> Sibling module: [WELCOME_DM.md](WELCOME_DM.md) (`welcome_dm`) — same schema,
+> sent in private instead of a channel. Both share **one `/config` entry and one
+> screen** (§6); their stored configs stay separate.
 
 ---
 
@@ -22,6 +23,7 @@ independent:
 | `channel_id` | the text/announcement channel the message is posted in |
 | `message` | the full text, with placeholders (see §3) |
 | `accent_color` | the coloured bar on the left of the container (`null` = default) |
+| `image` | optional generated banner attached to the message (§7) |
 | `enabled` | pause a message without deleting it |
 
 When a member joins, **every enabled message** is rendered and sent to its own
@@ -49,6 +51,15 @@ table.
       "message": "Welcome {user} to **{server}**!\n-# They are the **{member_count}**th member",
       "accent_color": 5793266,           // int 0x000000–0xFFFFFF, or null = default
       "enabled": true,                   // bool
+      "image": {                         // optional, see §7 (absent = disabled)
+        "enabled": true,
+        "style": "glow",                 // "glow" | "simple" | "centered" | "portrait"
+        "background_type": "preset",     // "preset" | "color" | "avatar" | "image"
+        "background_preset": "blurple",
+        "background_color": null,        // int 0x000000–0xFFFFFF, used by "color" (and as a spare by "avatar")
+        "background_image": null,        // sha256 hex of the stored picture, used by "image"
+        "text": ""                       // line under the name, "" = localized default
+      },
       "created_by": 987654321098765432,  // int, informational
       "created_at": "2026-08-07T12:34:56.789012+00:00"  // ISO 8601 UTC, informational
     }
@@ -67,6 +78,7 @@ table.
 | `messages[].message` | `string` | yes | Non-empty, **max 1500 characters** (`MAX_MESSAGE_LENGTH`). Markdown allowed, including headings (`#`, `##`, `###`) and subtext (`-#`). |
 | `messages[].accent_color` | `int \| null` | no | `null` (or absent) falls back to `0x5865F2`. Stored as an integer, **not** a hex string. |
 | `messages[].enabled` | `bool` | no | Defaults to `true`. `false` = configured but not sent. |
+| `messages[].image` | `object` | no | The welcome image, see §7. A missing, `null` or malformed object means "no image" (read with the defaults of §7). Existing configs stay valid without it. |
 | `messages[].created_by` | `int \| null` | no | User id, informational only. |
 | `messages[].created_at` | `string \| null` | no | ISO 8601 UTC, informational only. |
 
@@ -109,7 +121,7 @@ in a user's message can never raise, and unknown `{tokens}` are left untouched.
 | `{timestamp}` | join time, **unix seconds** — meant to be wrapped: `<t:{timestamp}:R>` |
 
 Placeholders are advertised to the user inside the customization modal
-(`_placeholder_help()`), one line per placeholder, localized.
+(`WelcomeMessageModal`), one line per placeholder, localized.
 
 ### Default message
 
@@ -138,7 +150,10 @@ avoid a save that the bot refuses:
 3. `channel_id` present, resolvable in the guild, and a text channel;
 4. bot has **View Channel** + **Send Messages** there;
 5. `message` non-empty after trimming, `≤ 1500` characters;
-6. `accent_color` either `null` or an `int` in `[0, 0xFFFFFF]`.
+6. `accent_color` either `null` or an `int` in `[0, 0xFFFFFF]`;
+7. `image.text` at most `60` characters (`MAX_IMAGE_TEXT_LENGTH`), even when the image is disabled;
+8. when `image.enabled`: a `background_type: "color"` needs an `int` `background_color` in `[0, 0xFFFFFF]`, a `background_type: "avatar"` accepts the same or `null`, and a `background_type: "image"` needs a `background_image` whose `welcome_images` row exists **and carries the same sha256** (§7);
+9. when `image.enabled`, the bot also needs **Attach Files** in the channel (reported with the other missing permissions, all at once).
 
 Errors are returned as localized strings under `modules.welcome_channel.errors.*`.
 
@@ -155,7 +170,13 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
   serving the previously loaded config until the next restart.
 - **Constants to mirror** (`modules/welcome_channel.py`):
   `MAX_WELCOME_MESSAGES = 5`, `MAX_MESSAGE_LENGTH = 1500`,
-  `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`.
+  `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`,
+  `MAX_IMAGE_TEXT_LENGTH = 60`; styles, presets and banner size in
+  `core/tools/welcome_image.py` (`STYLES`, `BACKGROUND_PRESETS`, `WIDTH`, `HEIGHT`).
+- **Welcome image from the dashboard**: upload the picture through the bot's
+  internal API (§8), then write the config that references the returned sha256, in
+  that order. A backend that does not know about `image`, or one of its fields
+  (`style`), must keep it when it rewrites an entry, or the setting is lost.
 - **Colour format**: the modal uses a Color Picker (`moddy.ui.ColorPicker`, optional: cleared
   = `null` = default) and the DB stores an `int`; panels show `#RRGGBB` via `f"#{value:06X}"`.
 
@@ -163,25 +184,37 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
 
 ## 6. Config UI
 
-The `/config` panel follows the Social Notifications layout (list + add/manage)
-rather than a single form, because a guild now has *n* messages:
+`/config` → **Welcome** covers the two modules (`WelcomeDmModule.CONFIG_PARENT =
+"welcome_channel"`, see [MODULE_SYSTEM.md](../guides/MODULE_SYSTEM.md)): one menu
+line, one breadcrumb, one "…" menu whose pause / delete apply to both.
 
 ```
-Main panel ──► Add message ──► (channel + message customization) ──► confirm
-          └──► Manage message ──► change channel / edit message / pause / remove
+Home: "In a channel" n/5 [Add]  ──► one modal ──► the entry
+      "In private"   n/1 [Add]
+      each message        "…" ──► Edit (the entry) · Send a test · Pause / Resume · Delete (asks first)
+Entry: channel · text [Edit] · image: style menu + [Customize] + the real picture
+       [Back] [Send a test] […: pause / resume, remove]
 ```
 
-- The list of messages is one **Collapsible**, one collapsed item per message (label = channel / number, description = colour + paused state, content = the preview); a single message starts expanded. The select and buttons stay outside.
-- Customization (text + accent colour + placeholder cheat-sheet) is a single
-  **Modal V2** — see [MODALS_V2.md](../guides/MODALS_V2.md).
-- Actions apply immediately (no Save/Cancel batching): each write goes through
-  `module_manager.save_module_config`, so the config is revalidated and the
-  module instance reloaded on every change.
-- All three views are persistent (`moddy:welcomechan:<view>:<action>` custom_ids)
-  and registered in `utils/persistent_views.py`. The add/manage wizard state is
-  not persisted across a restart — same accepted loss as the Social
-  Notifications add/manage views, see
-  [PERSISTENT_VIEWS.md](../guides/PERSISTENT_VIEWS.md).
+- **Creating asks everything at once** (`WelcomeMessageModal`): channel (the system
+  channel is preselected), text pre-filled with the default in the server language,
+  placeholders, accent colour, and the image: its style, or none. A refused creation
+  hands the typed text back.
+- **The image is configured by looking at it.** The style menu applies at once and the
+  screen shows the real picture, drawn with the person who configures as the newcomer.
+  *Customize* (`WelcomeImageModal`) holds the rest: background (colour / avatar colour /
+  picture), colour, text (pre-filled; left untouched it stays "default" and follows the
+  server language), upload. Sending a picture selects the picture background by itself.
+  "No image" keeps every setting for later.
+- `background_type: "preset"` is a dashboard value: `/config` shows it as its colour and
+  saves a `"color"`.
+- Every action applies immediately, through `module_manager.save_module_config`.
+- Persistent: every component is a `DynamicItem` carrying the kind and the entry id
+  (`moddy:welcome:<action>:<channel|dm>:<id>`, `moddy:welcome:menu:…`,
+  `moddy:welcome:channel:<id>`, `moddy:welcome:style:<id>`). Auth: Manage Server.
+- The home lists 3 messages per page (`PAGE_SIZE`): each "…" menu costs 5 components (Discord counts
+  its actions) and a message is limited to 40. Test, pause and delete from the list come back to the
+  same page; the first page says on which page the private message is.
 
 
 ## Send a test
@@ -191,6 +224,163 @@ test** button (`modules/configs/_test_send.py`, sender `send_test` in the
 module file). It posts the entry in its channel right away with the clicker as the newcomer (same rendering and permission checks as a real join; only the clicker can be pinged). A `-#` line under the card says it is a test and who
 sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
 
+---
+
+## 7. Welcome image
+
+Each message can carry a generated **banner** (`1200 × 420`, PNG with transparent
+rounded corners): the newcomer's avatar, their name and one line of text. It is sent
+as an attachment of the same message and shown **inside the same Components V2
+container**, under the text, through a media gallery (`attachment://welcome.png`, alt
+text = name + line).
+
+| `style` | Look |
+|---|---|
+| `glow` (default) | The look of the level and economy cards: dark, lit by the colour, thin circles, a glowing ring with a **Welcome** badge (`modules.welcome_channel.image.badge`, server language) |
+| `simple` | One plain colour, the avatar, the text; dark or white text depending on the colour |
+| `centered` | The avatar above the name and the text |
+| `portrait` | A large avatar on the left, cut by a slanted edge in the colour |
+
+A style is one `_draw_*` function of `core/tools/welcome_image.py`, listed in `_PAINTERS`
+and `STYLES`; a new one also needs `modules.welcome.style.<id>` and `<id>_hint` in the
+5 locales, and the backend's list.
+
+| `image` field | Type | Notes |
+|---|---|---|
+| `enabled` | `bool` | Off by default. Turning it off keeps the other fields. |
+| `style` | `string` | See above. Anything else falls back to `"glow"`. |
+| `background_type` | `"preset" \| "color" \| "avatar" \| "image"` | Anything else falls back to `"preset"`. |
+| `background_preset` | `string` | One of `blurple`, `dark`, `grey`, `green`, `teal`, `yellow`, `orange`, `red`, `pink`, `purple` (`DEFAULT_PRESET = blurple`). |
+| `background_color` | `int \| null` | `0xRRGGBB`, used by `"color"`, and by `"avatar"` when the avatar is grey or missing (`null` = the preset). |
+| `background_image` | `string \| null` | sha256 (hex) of the stored picture, used by `"image"`. |
+| `text` | `string` | Line under the name, ≤ 60 characters. Empty = localized default (`modules.welcome_channel.image.default_text`, in the **server language**). Placeholders: `{display_name}`, `{user}` (the display name — a mention cannot be drawn), `{username}`, `{server}`, `{member_count}`. |
+
+**Colours.** The colour lights a dark card and is lightened until it stands out on it
+(`readable`); only `simple` uses it as is. With `"avatar"` it is the liveliest colour of
+the newcomer's avatar, brightened (`lively_color`, `_vivid`): each member has their own.
+
+**Picture background.** The stored `1200 × 420` picture fills the card, darkened so
+that white text stays readable on any picture; the ring, badge and stripe take its
+liveliest colour.
+
+A long line of text goes on two lines; a name or text still too long is shrunk, then cut
+with `…`. Without an avatar, the first letter of the name is drawn instead.
+
+### Saving the background picture
+
+An uploaded picture is **not** kept as a Discord attachment URL (they expire). On
+upload (`/config` → *Customize* → *Background picture*):
+
+1. the file is checked (`image/*`, ≤ 8 MB, `MAX_UPLOAD_BYTES`);
+2. `tools.welcome_image.prepare_background` decodes it with the shared safe
+   decoder (`core/tools/image_ops.py`: pixel-count guard against decompression bombs,
+   first frame only, EXIF applied then dropped), transparency is flattened,
+   it is cover-cropped to `1200 × 420` and re-encoded as a JPEG (quality 85,
+   typically < 200 kB, no metadata);
+3. the bytes go to the table below, **then** the config receives the sha256 —
+   saving the config checks the row exists. If that save is refused, the previous
+   picture is put back (or the new row deleted);
+4. switching to a colour, or removing the message, deletes the row. Every save
+   from `/config` also prunes the rows of messages that no longer exist
+   (`prune_welcome_images`); a save from the dashboard does not, so the backend
+   should delete the row of a message it removes.
+
+```sql
+CREATE TABLE welcome_images (
+    guild_id   BIGINT      NOT NULL,
+    entry_id   TEXT        NOT NULL,   -- messages[].id
+    sha256     TEXT        NOT NULL,   -- hex digest of `data`, referenced by the config
+    mime       TEXT        NOT NULL DEFAULT 'image/jpeg',
+    width      INTEGER     NOT NULL,
+    height     INTEGER     NOT NULL,
+    size_bytes INTEGER     NOT NULL,
+    data       BYTEA       NOT NULL,
+    created_by BIGINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (guild_id, entry_id)
+);
+```
+
+One picture per message. At render time the row is read and **refused if its
+sha256 differs from the config's** (stale or replaced): the message then goes out
+without an image. The dashboard does **not** write this table itself: it uses the upload route of §8,
+which applies the same normalisation as `/config`.
+
+### Never costs the message
+
+The image is best effort. Each of these sends the message **without** the image
+and logs why (`moddy.modules.welcome_channel`):
+
+- Moddy has no **Attach Files** in that channel (checked where Discord checks it:
+  the channel; the text still goes out);
+- the background row is missing, stale or unreadable;
+- the avatar cannot be downloaded (5 s) — in that case the banner is still drawn,
+  with a lettered disc instead of the avatar;
+- the render raises or exceeds 15 s (`IMAGE_RENDER_TIMEOUT`);
+- Discord refuses the upload (too large…) — the message is sent again without it.
+
+Rendering runs in a worker thread (`asyncio.to_thread`) behind a process-wide
+semaphore (`IMAGE_MAX_CONCURRENT = 2`), so a join raid cannot starve the thread
+pool; renders queue up and time out individually.
+
+### Known limitations
+
+- The fonts (Inter Bold and Medium) cover Latin, Greek and Cyrillic. Characters it cannot
+  draw (emoji, CJK, Arabic…) are **dropped** from the name and the text rather
+  than drawn as empty boxes. Fancy Unicode letters become plain ones; a name with
+  real letters the font lacks is replaced by the username.
+- Animated avatars and backgrounds are drawn from their first frame.
+- The picture is stored in PostgreSQL (≈ 100–200 kB each, at most 5 per server).
+
+---
+
+## 8. Uploading a background from the dashboard (internal API)
+
+The backend cannot decode pictures like the bot does and must not keep them where
+the bot cannot read them, so the upload goes **through the bot**
+(`internal_api/routes/welcome.py`, same `Authorization: Bearer {INTERNAL_API_SECRET}`
+contract as the rest of the internal API). The bot runs the picture through the
+exact normaliser of §7 and stores it in `welcome_images`, durable and independent
+of Discord's expiring attachment URLs.
+
+| Route | Purpose |
+|---|---|
+| `PUT /welcome/{guild_id}/{entry_id}/background` | Store the background of one message. Body = the **raw picture bytes**, `Content-Type: image/*` (JPEG, PNG, WebP, GIF…), at most 8 MiB. Optional header `X-Actor-Id` (Discord id of the admin, kept as `created_by`). |
+| `GET /welcome/{guild_id}/{entry_id}/background` | The stored picture (`image/jpeg`, `ETag` = its sha256, `If-None-Match` honoured) — for the dashboard preview. |
+| `DELETE /welcome/{guild_id}/{entry_id}/background` | Remove it. Idempotent (`{"ok": true, "deleted": false}` when there was none). |
+
+`PUT` answers `{"ok": true, "sha256", "width", "height", "size_bytes", "mime", "path"}`.
+Failures are `{"ok": false, "error", "reason"}`:
+
+| Status | `error` | When |
+|---|---|---|
+| 400 | `invalid_guild_id`, `invalid_entry_id`, `empty_body` | malformed target or empty body |
+| 401 | `unauthorized` | missing / wrong secret (also when the secret is unset: fail closed) |
+| 404 | `unknown_entry` | the guild has no welcome message with this id — **save the message first** |
+| 413 | `too_large`, `too_many_pixels` | more than 8 MiB (refused while streaming, before decoding) or a decompression bomb |
+| 415 | `unsupported_media_type`, `unsupported_image` | `Content-Type` is not `image/*`, or the bytes are not a readable picture (the real check is the decoder, not the header) |
+| 503 | `bot_not_ready`, `unavailable` | bot not started, database/config unreachable |
+
+### Order of operations
+
+1. Make sure the message exists in `guilds.data.modules.welcome_channel.messages`
+   (the route refuses an unknown `entry_id`, so no orphan rows).
+2. `PUT` the picture; keep the returned `sha256`.
+3. Save the config with `image: {"enabled": true, "background_type": "image",
+   "background_image": "<sha256>", …}` — the bot's validation (§2) checks the row
+   exists and carries that hash.
+4. If step 3 fails, `DELETE` the picture (or re-upload the previous one).
+
+A second `PUT` replaces the picture (one per message); the config must then be
+saved with the new sha256, since the old one is no longer found. Rows of removed
+messages are pruned by `/config` saves; a dashboard that removes a message should
+`DELETE` its picture.
+
+"The stored URL stays reachable" is covered by the storage, not by a URL: the
+config holds a content hash, never a link, and `GET …/background` serves the same
+bytes for as long as the row exists.
+
+---
 
 ## Configuration as actions (`CONFIG_SCHEMA`)
 
@@ -198,4 +388,4 @@ sent it; 10 s cooldown per entry; Manage Server re-checked on every click.
 read with `welcome_channel.get_config` and changed with `welcome_channel.configure` (a partial
 patch) or `welcome_channel.set_state`, for a requester with Manage Server, through
 `save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
-Writable fields: `messages` (merged by `id`; each entry's `message` is `FREE_TEXT`, placeholders kept). Read-only: `version`, `id`, `created_by` / `created_at` (filled for a new entry, as `/config` does).
+Writable fields: `messages` (merged by `id`; each entry's `message` and `image.text` are `FREE_TEXT`, placeholders kept; `image.background_image` is read-only: a picture is uploaded). Read-only: `version`, `id`, `created_by` / `created_at` (filled for a new entry, as `/config` does).

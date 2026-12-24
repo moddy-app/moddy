@@ -18,7 +18,7 @@ Design contract: [TOOLS.md](TOOLS.md). Module rules: [../guides/MODULE_SYSTEM.md
 
 | File | Role |
 |---|---|
-| `tools/langdetect.py` | Pure logic: cleaning, eligibility, the `py3langid` wrapper, the "known languages" rules |
+| `core/tools/langdetect.py` | Pure logic: cleaning, eligibility, the `py3langid` wrapper, the "known languages" rules |
 | `services/translate_button_service.py` | `bot.translate_button`: lazy model load, learning counters (Redis), prompts + bursts, deletion timers, click translation (DeepL via the gateway) |
 | `modules/translate_button.py` | `TranslateButtonModule`: config schema, `on_message` |
 | `modules/configs/translate_button_config.py` | `/config` panel |
@@ -198,4 +198,4 @@ the `/translate` card (`TranslateView`) still call DeepL directly.
 read with `translate_button.get_config` and changed with `translate_button.configure` (a partial
 patch) or `translate_button.set_state`, for a requester with Manage Server, through
 `save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
-Writable fields: `ignored_channel_ids`, `extra_languages` (codes of `tools/langdetect.SUPPORTED_LANGUAGES`), `delete_after` (one of `DELETE_AFTER_OPTIONS`).
+Writable fields: `ignored_channel_ids`, `extra_languages` (codes of `core/tools/langdetect.SUPPORTED_LANGUAGES`), `delete_after` (one of `DELETE_AFTER_OPTIONS`).

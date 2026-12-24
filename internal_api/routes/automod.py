@@ -29,8 +29,8 @@ import logging
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from automod import custom_infractions
-from automod.rules_check import validate_custom_infraction, MAX_RULES_LENGTH
+from core.automod import custom_infractions
+from core.automod.rules_check import validate_custom_infraction, MAX_RULES_LENGTH
 
 logger = logging.getLogger("moddy.internal_api.automod")
 

@@ -7,9 +7,9 @@ shared with the future Economy module: see [ACTIVITY.md](ACTIVITY.md).
 
 | Piece | Where |
 |---|---|
-| Levels of a server | `levels/scale.py` (pure) |
-| Picture of `/level` | `levels/card.py` (pure, Pillow) |
-| Reaction emojis | `levels/reactions.py`, `assets/emojis/levels/` |
+| Levels of a server | `core/levels/scale.py` (pure) |
+| Picture of `/level` | `core/levels/card.py` (pure, Pillow) |
+| Reaction emojis | `core/levels/reactions.py`, `assets/emojis/levels/` |
 | Module (config, gains, roles, announcements, decay) | `modules/levels.py` |
 | `/config` | `modules/configs/levels_config.py` |
 | Actions | `services/levels_actions.py`: `levels.show`, `levels.leaderboard`, `levels.edit_xp`, plus `levels.get_config / configure / set_state` |
@@ -30,7 +30,7 @@ sorted by XP, so inserting one renumbers those above it.
   XP gain: checked once per member after each config change or restart, so a
   role the staff removes by hand does not come back at every message.
 - No level created: members earn XP, nobody levels up. "Start from an example"
-  writes 10 editable levels without roles (`levels/scale.py::EXAMPLE`).
+  writes 10 editable levels without roles (`core/levels/scale.py::EXAMPLE`).
 - After the last level, XP keeps counting for the leaderboard.
 
 ## Stored config: `guilds.data.modules.levels`
