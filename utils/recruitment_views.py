@@ -27,7 +27,7 @@ from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from core.recruitment import rules
 from utils.emojis import (
-    ASSIGNMENT, DONE, PENDING, RED_STATUS, UNDONE, WARNING, format_verification_badge,
+    DONE, PENDING, PERSON_ADD, RED_STATUS, UNDONE, WARNING, format_verification_badge,
 )
 from utils.i18n import i18n, t
 
@@ -204,7 +204,7 @@ def apply_card(position: Dict[str, Any], url: str, *, locale: str,
                icon_url: Optional[str] = None) -> ui.LayoutView:
     """Private answer to a click: the position, what applying takes, the
     member's own link. ``icon_url``: the server's icon."""
-    header = [f"### {ASSIGNMENT} {_name(position['name'])}"]
+    header = [f"### {PERSON_ADD} {_name(position['name'])}"]
     if position.get("description"):
         header.append(discord.utils.escape_mentions(position["description"]))
     head = ui.TextDisplay("\n".join(header))
@@ -371,7 +371,7 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
     if mention_role_ids:
         view.add_item(ui.TextDisplay(" ".join(f"<@&{rid}>" for rid in mention_role_ids)))
     view.add_item(_container(
-        ui.TextDisplay(f"### {ASSIGNMENT} {t(f'{_P}.card.title', locale=locale)}"),
+        ui.TextDisplay(f"### {PERSON_ADD} {t(f'{_P}.card.title', locale=locale)}"),
         identity,
         _separator(),
         ui.TextDisplay("\n".join(what)),
