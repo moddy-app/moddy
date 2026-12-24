@@ -487,17 +487,20 @@ def test_absorbing_keeps_the_subject_and_the_executor():
 
 def test_the_config_panel_draws_only_from_the_logs_icon_set():
     """Category and event icons come from the logs set; generic UI chrome
-    (going back a screen, Options, clearing the config, and the three real
+    (going back a screen, the page arrows, Options, clearing the config, and the three real
     on/off settings) uses the bot's normal icons instead, like every other
     /config panel."""
     from modules.configs import logs_config
     from utils.emojis import (
-        BACK, DELETE, LOG_EMOJIS, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        BACK, DELETE, DONE, LOG_EMOJIS, NEXT, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        UNDONE,
     )
 
     generic_ui = {"_ICON_BACK": BACK, "_ICON_OPTIONS": SETTINGS,
                   "_ICON_CLEAR": DELETE, "_ICON_ON": TOGGLE_ON,
-                  "_ICON_OFF": TOGGLE_OFF}
+                  "_ICON_OFF": TOGGLE_OFF, "_ICON_ALL": DONE,
+                  "_ICON_NONE": UNDONE,
+                  "_ICON_PREV": BACK, "_ICON_NEXT": NEXT}
     allowed_logs = set(LOG_EMOJIS.values()) | {NOTE}
     icons = {name: value for name, value in vars(logs_config).items()
              if name.startswith("_ICON_")}
@@ -540,3 +543,52 @@ def test_the_event_checklist_shows_one_icon_per_event():
     for option in item.item.options:
         assert option.emoji is not None, option.value
         assert str(option.emoji.id) in known, option.value
+
+
+@pytest.mark.parametrize("off, all_disabled, none_disabled", [
+    ([], True, False),                                             # everything on
+    (["message_delete"], False, False),                            # mixed
+    (list(registry.CATEGORIES["messages"].events), False, True),   # everything off
+])
+def test_the_bulk_buttons_only_offer_what_changes_something(off, all_disabled, none_disabled):
+    from modules.configs.logs_config import LogsCategoryView
+    from utils.emojis import DONE, UNDONE
+
+    module = config_from_raw(None, 1, {"categories": {
+        "messages": {"channel_ids": [1], "disabled_events": off}}})
+    view = LogsCategoryView(None, 1, "messages", 0, "en-US", module)
+    buttons = {b["custom_id"].split(":")[3]: b for b in view.to_components()[-1]["components"]}
+    assert buttons["all"]["disabled"] is all_disabled
+    assert buttons["none"]["disabled"] is none_disabled
+    assert buttons["all"]["style"] == buttons["none"]["style"]
+    assert buttons["all"]["emoji"]["name"] == DONE.split(":")[1]
+    assert buttons["none"]["emoji"]["name"] == UNDONE.split(":")[1]
+
+
+@pytest.mark.parametrize("page, prev_disabled, next_disabled", [(0, True, False), (1, False, True)])
+def test_the_page_arrows_sit_under_the_checklist_without_text(page, prev_disabled, next_disabled):
+    from modules.configs.logs_config import LogsCategoryView
+    from utils.emojis import BACK, NEXT
+
+    module = config_from_raw(None, 1, {})
+    container, controls = LogsCategoryView(
+        None, 1, "server", page, "en-US", module).to_components()
+    events_row, pages_row = container["components"][-2:]
+    assert events_row["components"][0]["custom_id"] == f"moddy:logs:catev:server:{page}"
+    previous, following = pages_row["components"]
+    assert previous["custom_id"] == f"moddy:logs:catbtn:prev:server:{page}"
+    assert following["custom_id"] == f"moddy:logs:catbtn:next:server:{page}"
+    assert not previous.get("label") and not following.get("label")
+    assert previous["emoji"]["name"] == BACK.split(":")[1]
+    assert following["emoji"]["name"] == NEXT.split(":")[1]
+    assert previous["disabled"] is prev_disabled
+    assert following["disabled"] is next_disabled
+    assert [b["custom_id"].split(":")[3] for b in controls["components"]] == ["back", "all", "none"]
+
+
+def test_a_single_page_category_has_no_arrows():
+    from modules.configs.logs_config import LogsCategoryView
+
+    view = LogsCategoryView(None, 1, "messages", 0, "en-US", config_from_raw(None, 1, {}))
+    assert "catbtn:prev" not in str(view.to_components())
+    assert "catbtn:next" not in str(view.to_components())

@@ -12,7 +12,7 @@ from .page import DEFAULT_THEMES, DEFAULT_WIDTH, THEMES, render
 from .payload import icons_used
 from .targets import ROOT, load
 
-_NAME = re.compile(r"(user|role|channel):(\d+)=(.+?)(?::#([0-9a-fA-F]{6}))?")
+_NAME = re.compile(r"(user|role|channel|forum):(\d+)=(.+?)(?::#([0-9a-fA-F]{6}))?")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
         help="auto: _dark icons on the light theme, like the bot does for one user; "
              "white: a public message Moddy posts by itself")
     add("--name", action="append", default=[], metavar="KIND:ID=NAME",
-        help="name behind a mention: user:1=Jules, role:2=Mods:#e67e22, channel:3=general (repeatable)")
+        help="name behind a mention: user:1=Jules, role:2=Mods:#e67e22, channel:3=general, forum:4=help (repeatable)")
     add("--offline", action="store_true", help="only use what is already in the cache")
     return parser
 
@@ -66,7 +66,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif kind == "role":
             names.roles[entity_id] = (name, int(colour or "0", 16))
         else:
-            names.channels[entity_id] = (name, 0)
+            names.channels[entity_id] = (name, 15 if kind == "forum" else 0)
     value = load(args.target, names, args.locale)
     output = args.output.removesuffix(".png") if args.output \
         else ROOT / "previews" / _default_output(args.target)

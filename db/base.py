@@ -46,6 +46,7 @@ from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
 from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
+from db.repositories.log_forum_posts import LogForumPostRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
@@ -189,6 +190,7 @@ class ModdyDatabase(
     ChannelLockRepository,
     MassActionRepository,
     SlowmodeHoldRepository,
+    LogForumPostRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
@@ -1138,6 +1140,19 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
                 "ON channel_slowmode_holds (guild_id)")
+
+            # log_forum_posts — the forum post each log category writes in, when
+            # its destination is a forum channel. See docs/features/LOGS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS log_forum_posts (
+                    forum_id   BIGINT      NOT NULL,
+                    category   TEXT        NOT NULL,
+                    guild_id   BIGINT      NOT NULL,
+                    thread_id  BIGINT      NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (forum_id, category)
+                )
+            """)
 
             # mass_actions — the mass action running on a server (roles, unban,
             # ban, kick): exact targets, progress, and the lease that lets a

@@ -989,6 +989,22 @@ See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
 See → [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md).
 
+### 19 sexies. Table `log_forum_posts`
+
+Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
+salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du
+module : `/config` et le dashboard réécrivent cet objet en entier.
+
+**Columns:** `forum_id` (BIGINT), `category` (TEXT), `guild_id` (BIGINT),
+`thread_id` (BIGINT), `created_at` (TIMESTAMPTZ)
+
+**Primary key:** `(forum_id, category)`. Les lignes d'un forum sont effacées
+quand le forum est supprimé.
+
+**Repository:** `db/repositories/log_forum_posts.py` — `LogForumPostRepository`
+
+See → [LOGS.md](../features/LOGS.md#forum-destinations).
+
 ### 20. Tables de statistiques
 
 Cinq tables, un seul principe : **agréger avant d'écrire**. Un événement

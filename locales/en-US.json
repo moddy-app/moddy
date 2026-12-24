@@ -3556,6 +3556,7 @@
         "change_nickname": "Change nickname",
         "connect": "Connect",
         "create_events": "Create events",
+        "create_posts": "Create Posts",
         "create_expressions": "Create expressions",
         "create_instant_invite": "Create invite",
         "create_polls": "Create polls",
@@ -3622,14 +3623,15 @@
           "unbound": "Not configured · {total} events available"
         },
         "mass": {
-          "section_title": "Send everything to one channel",
-          "section_description": "Binds every category to the chosen channel at once.",
-          "placeholder": "Pick the channel for all logs…"
+          "section_title": "Send everything to one place",
+          "section_description": "Binds every category to the chosen channel. In a forum, Moddy creates one post per category.",
+          "placeholder": "Pick a channel or a forum…"
         },
         "channels": {
           "section_title": "Destination channels",
-          "section_description": "Up to {max} channels for this category.",
-          "placeholder": "Pick one or more channels…"
+          "section_description": "Up to {max} channels or forums for this category.",
+          "placeholder": "Pick channels or forums…",
+          "forum_note": "In the forum, these logs go to their own post, “{post}”."
         },
         "events": {
           "section_title": "Logged events",
@@ -3640,9 +3642,7 @@
         "buttons": {
           "back": "Back",
           "all": "Enable all",
-          "none": "Disable all",
-          "prev": "Previous page",
-          "next": "Next page"
+          "none": "Disable all"
         },
         "options": {
           "button": "Options",
@@ -3671,7 +3671,8 @@
           "invalid_config": "Invalid configuration.",
           "unknown_category": "Unknown category: `{category}`.",
           "channel_not_found": "Channel `{channel_id}` could not be found.",
-          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}."
+          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}.",
+          "media_channel": "{channel} is a media channel: pick a text channel or a forum."
         }
       },
       "categories": {
@@ -4155,6 +4156,9 @@
           "app_remove": "An application was removed from the server",
           "app_command_permission_update": "A command's permissions were updated"
         }
+      },
+      "forum": {
+        "opening": "Moddy sends the logs of this category here."
       }
     },
     "tickets": {

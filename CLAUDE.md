@@ -203,6 +203,7 @@ moddy/
 │   ├── serverbackup/              # Server backups core (pure; no Discord, no DB) — docs/features/SERVER_BACKUPS.md
 │   │                              #   elements, codes, snapshot, Discord template → snapshot, plan (what a restoration changes), id remap
 │   ├── serverlogs/                # Advanced server logs (the log messages themselves)
+│   │   ├── forum.py             #   Forum destinations: one post per category (created, reused, recreated)
 │   │   ├── registry.py            #   Single catalogue of categories + events (source of truth)
 │   │   ├── renderer.py            #   The only place deciding what a log looks like + formatters
 │   │   ├── dispatcher.py          #   Per-channel webhooks, 10-embed batching, bounded queues
@@ -327,6 +328,7 @@ moddy/
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
+│       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
 │       ├── announcement_translations.py # Stored announcement translations
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
@@ -556,6 +558,7 @@ moddy/
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
+    ├── test_logs_forum.py     #   Server logs in a forum: posts lifecycle, routing, permissions, panel
     ├── test_logs_i18n.py      #   Server logs: i18n completeness on the 5 locales
     ├── test_message_vault.py  #   Message vault: crypto, packets, capture/flush/recover, erasures, blocks, retention
     ├── test_automod_ai_panel.py #  Automod /config panel: presets, state migration, drafts + Save, screens, persistence, i18n
@@ -946,7 +949,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
-| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 166 events, registry, rendering, webhook delivery, stored config & dashboard contract |
+| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 166 events, registry, rendering, webhook delivery, **forum destinations (one post per category)**, stored config & dashboard contract |
 | [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |

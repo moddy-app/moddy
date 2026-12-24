@@ -3556,6 +3556,7 @@
         "change_nickname": "Nickname ändern",
         "connect": "Verbinden",
         "create_events": "Events erstellen",
+        "create_posts": "Beiträge erstellen",
         "create_expressions": "Ausdrücke erstellen",
         "create_instant_invite": "Einladung erstellen",
         "create_polls": "Umfragen erstellen",
@@ -3622,14 +3623,15 @@
           "unbound": "Nicht konfiguriert · {total} Events verfügbar"
         },
         "mass": {
-          "section_title": "Alles in einen einzigen Kanal senden",
-          "section_description": "Weist alle Kategorien auf einen Schlag dem gewählten Kanal zu.",
-          "placeholder": "Kanal für alle Logs wählen…"
+          "section_title": "Alles an einen Ort senden",
+          "section_description": "Weist alle Kategorien dem gewählten Kanal zu. In einem Forum erstellt Moddy einen Beitrag pro Kategorie.",
+          "placeholder": "Kanal oder Forum wählen…"
         },
         "channels": {
           "section_title": "Zielkanäle",
-          "section_description": "Bis zu {max} Kanäle für diese Kategorie.",
-          "placeholder": "Einen oder mehrere Kanäle wählen…"
+          "section_description": "Bis zu {max} Kanäle oder Foren für diese Kategorie.",
+          "placeholder": "Kanäle oder Foren wählen…",
+          "forum_note": "Im Forum landen diese Logs in einem eigenen Beitrag, „{post}“."
         },
         "events": {
           "section_title": "Protokollierte Events",
@@ -3640,9 +3642,7 @@
         "buttons": {
           "back": "Zurück",
           "all": "Alle aktivieren",
-          "none": "Alle deaktivieren",
-          "prev": "Vorherige Seite",
-          "next": "Nächste Seite"
+          "none": "Alle deaktivieren"
         },
         "options": {
           "button": "Optionen",
@@ -3671,7 +3671,8 @@
           "invalid_config": "Ungültige Konfiguration.",
           "unknown_category": "Unbekannte Kategorie: `{category}`.",
           "channel_not_found": "Der Kanal `{channel_id}` wurde nicht gefunden.",
-          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}."
+          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}.",
+          "media_channel": "{channel} ist ein Medienkanal: Wähle einen Textkanal oder ein Forum."
         }
       },
       "categories": {
@@ -4155,6 +4156,9 @@
           "app_remove": "Eine Anwendung wurde vom Server entfernt",
           "app_command_permission_update": "Die Berechtigungen eines Befehls wurden geändert"
         }
+      },
+      "forum": {
+        "opening": "Moddy sendet die Logs dieser Kategorie hierher."
       }
     },
     "tickets": {

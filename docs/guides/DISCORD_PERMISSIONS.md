@@ -187,6 +187,9 @@ Consequences for Moddy:
 
 ## 6. Moddy conventions derived from the above
 
+- A module that writes in the posts of a forum adds `WRITE_IN_POSTS`
+  (`utils/bot_permissions.py`) to its channel keys: it becomes
+  `send_messages_in_threads` for a forum and nothing for any other channel.
 - Use `utils/bot_permissions.py` helpers; they implement §1 (view_channel
   implies everything, threads use SEND_MESSAGES_IN_THREADS):
   `channel_missing()` / `can_act_in()` for one channel,

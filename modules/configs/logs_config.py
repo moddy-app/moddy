@@ -37,8 +37,9 @@ from modules.logs import (
     LogsModule, config_from_raw,
 )
 from core.serverlogs import registry
+from core.serverlogs.forum import is_forum
 from utils.emojis import (
-    BACK, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, log_emoji,
+    BACK, DONE, NEWSPAPER, NEXT, SETTINGS, TOGGLE_OFF, TOGGLE_ON, UNDONE, log_emoji,
 )
 from utils.i18n import i18n, t
 
@@ -47,28 +48,26 @@ logger = logging.getLogger('moddy.modules.logs_config')
 _MODULE_ID = "logs"
 
 # Every icon of this panel comes from the server-logs set
-# (``utils/emojis.py::LOG_EMOJIS``), with three exceptions kept on the bot's
+# (``utils/emojis.py::LOG_EMOJIS``), with a few exceptions kept on the bot's
 # normal icons: navigating back a screen and opening Options are generic UI
 # actions, not something specific to logs, so they use the same BACK/SETTINGS
 # the rest of /config uses — plus the
 # module icon in the /config picker.
 _ICON_BACK = BACK
 _ICON_OPTIONS = SETTINGS
-#: Pagination chevrons inside the category checklist — distinct from "go back
-#: a screen" above, these stay in the logs set.
-_ICON_PREV = log_emoji("left")
-_ICON_NEXT = log_emoji("right")
+#: Page arrows of the category checklist: the bot's usual pair
+#: (docs/guides/DESIGN.md, "Pages"), never the logs set's ``left`` / ``right``.
+_ICON_PREV = BACK
+_ICON_NEXT = NEXT
 #: The three real on/off settings (ignore bots, attach transcripts, merge
-#: duplicates) use the bot's single toggle icon set — the same one every
-#: other /config panel uses, and the only pair allowed anywhere in the bot
-#: for a state that is actually on or off (see utils/emojis.py).
+#: duplicates) use the bot's single toggle icon pair, the same one as every
+#: other /config panel and the only one allowed in the bot (see utils/emojis.py).
 _ICON_ON = TOGGLE_ON
 _ICON_OFF = TOGGLE_OFF
-#: "Enable all" / "disable all" on the event checklist are a bulk selection
-#: action, not a state to reflect — a fixed checkmark/cross, not a switch —
-#: so they keep the logs set's own icons instead.
-_ICON_ALL = log_emoji("Checked")
-_ICON_NONE = log_emoji("Notchecked")
+#: "Enable all" / "Disable all" tick or untick every event: actions, not
+#: switches, so a check and a cross.
+_ICON_ALL = DONE
+_ICON_NONE = UNDONE
 
 #: Events shown per page in the category checklist (Discord's select limit).
 EVENTS_PER_PAGE = 25
@@ -106,6 +105,14 @@ async def _save(interaction: discord.Interaction, module: LogsModule) -> Optiona
         actor_id=interaction.user.id,
     )
     return None if success else error
+
+
+async def _open_forum_posts(interaction: discord.Interaction) -> None:
+    """A destination was just chosen: create the posts of its categories now."""
+    module = await interaction.client.module_manager.get_module_instance(
+        interaction.guild_id, _MODULE_ID)
+    if module is not None:
+        module.open_forum_posts()
 
 
 async def _refuse(interaction: discord.Interaction, error: str) -> None:
@@ -188,6 +195,7 @@ class LogsConfigView(BaseView):
         mass_select = ui.ChannelSelect(
             placeholder=t('modules.logs.config.mass.placeholder', locale=self.locale),
             channel_types=[discord.ChannelType.text, discord.ChannelType.news,
+                           discord.ChannelType.forum,
                            discord.ChannelType.public_thread,
                            discord.ChannelType.private_thread],
             min_values=0, max_values=1,
@@ -295,6 +303,7 @@ class LogsConfigView(BaseView):
         if error:
             await _refuse(interaction, error)
             return
+        await _open_forum_posts(interaction)
         await _rerender_root(interaction)
 
     async def on_options(self, interaction: discord.Interaction):
@@ -399,10 +408,15 @@ class LogsCategoryView(BaseView):
             f"**{t('modules.logs.config.channels.section_title', locale=self.locale)}**\n"
             f"-# {t('modules.logs.config.channels.section_description', locale=self.locale, max=MAX_CHANNELS_PER_CATEGORY)}"
         ))
+        channels = self._resolve_channels(config.channel_ids)
         channel_row = ui.ActionRow()
         channel_row.add_item(LogsCategoryChannels(
-            self.category_id, self.locale, self._resolve_channels(config.channel_ids)))
+            self.category_id, self.locale, channels))
         container.add_item(channel_row)
+        if any(is_forum(channel) for channel in channels):
+            container.add_item(ui.TextDisplay(
+                f"-# {t('modules.logs.config.channels.forum_note', locale=self.locale, post=t(spec.name_key, locale=self.locale))}"
+            ))
 
         # --- event checklist --------------------------------------------- #
         page_label = t('modules.logs.config.events.section_title', locale=self.locale)
@@ -418,17 +432,31 @@ class LogsCategoryView(BaseView):
             self.category_id, self.page, self.locale,
             self._page_events(), config.disabled_events))
         container.add_item(events_row)
+        # The arrows sit right under the list they turn; the page number is
+        # already in the section title.
+        if self.page_count > 1:
+            pages_row = ui.ActionRow()
+            pages_row.add_item(LogsCategoryButton(
+                "prev", self.category_id, self.page, self.locale,
+                disabled=self.page == 0))
+            pages_row.add_item(LogsCategoryButton(
+                "next", self.category_id, self.page, self.locale,
+                disabled=self.page >= self.page_count - 1))
+            container.add_item(pages_row)
 
         self.add_item(container)
 
         # --- controls ---------------------------------------------------- #
         controls = ui.ActionRow()
         controls.add_item(LogsCategoryButton("back", self.category_id, self.page, self.locale))
-        controls.add_item(LogsCategoryButton("all", self.category_id, self.page, self.locale))
-        controls.add_item(LogsCategoryButton("none", self.category_id, self.page, self.locale))
-        if self.page_count > 1:
-            controls.add_item(LogsCategoryButton("prev", self.category_id, self.page, self.locale))
-            controls.add_item(LogsCategoryButton("next", self.category_id, self.page, self.locale))
+        # Only what would change something is clickable: everything on greys out
+        # "Enable all", everything off greys out "Disable all".
+        controls.add_item(LogsCategoryButton(
+            "all", self.category_id, self.page, self.locale,
+            disabled=config.enabled_count == len(spec.events)))
+        controls.add_item(LogsCategoryButton(
+            "none", self.category_id, self.page, self.locale,
+            disabled=config.enabled_count == 0))
         self.add_item(controls)
 
     def _page_events(self) -> List[str]:
@@ -455,6 +483,7 @@ class LogsCategoryChannels(ui.DynamicItem[ui.ChannelSelect],
         select = ui.ChannelSelect(
             placeholder=t('modules.logs.config.channels.placeholder', locale=locale),
             channel_types=[discord.ChannelType.text, discord.ChannelType.news,
+                           discord.ChannelType.forum,
                            discord.ChannelType.public_thread,
                            discord.ChannelType.private_thread],
             min_values=0, max_values=MAX_CHANNELS_PER_CATEGORY,
@@ -483,6 +512,7 @@ class LogsCategoryChannels(ui.DynamicItem[ui.ChannelSelect],
         if error:
             await _refuse(interaction, error)
             return
+        await _open_forum_posts(interaction)
         await _rerender_category(interaction, self.category_id, page=0)
 
 
@@ -551,24 +581,28 @@ class LogsCategoryEvents(ui.DynamicItem[ui.Select],
 
 class LogsCategoryButton(ui.DynamicItem[ui.Button],
                          template=r"moddy:logs:catbtn:(?P<action>back|all|none|prev|next):(?P<cat>[a-z_]+):(?P<page>\d+)"):
-    """Back / enable all / disable all / previous page / next page."""
+    """Back / enable all / disable all, and the two page arrows (icon only)."""
+
+    _ICON_ONLY = frozenset({"prev", "next"})
 
     _STYLES = {
         "back": (discord.ButtonStyle.secondary, _ICON_BACK),
-        "all": (discord.ButtonStyle.success, _ICON_ALL),
+        "all": (discord.ButtonStyle.secondary, _ICON_ALL),
         "none": (discord.ButtonStyle.secondary, _ICON_NONE),
         "prev": (discord.ButtonStyle.secondary, _ICON_PREV),
         "next": (discord.ButtonStyle.secondary, _ICON_NEXT),
     }
 
     def __init__(self, action: str = "back", category_id: str = "server",
-                 page: int = 0, locale: str = "en-US"):
+                 page: int = 0, locale: str = "en-US", *, disabled: bool = False):
         style, emoji = self._STYLES[action]
         super().__init__(ui.Button(
-            label=t(f'modules.logs.config.buttons.{action}', locale=locale),
+            label=(None if action in self._ICON_ONLY
+                   else t(f'modules.logs.config.buttons.{action}', locale=locale)),
             style=style,
             emoji=discord.PartialEmoji.from_str(emoji),
             custom_id=f"moddy:logs:catbtn:{action}:{category_id}:{page}",
+            disabled=disabled,
         ))
         self.action = action
         self.category_id = category_id
@@ -597,7 +631,7 @@ class LogsCategoryButton(ui.DynamicItem[ui.Button],
 
         if self.action in ("prev", "next"):
             step = -1 if self.action == "prev" else 1
-            page = (self.page + step) % page_count
+            page = min(max(self.page + step, 0), page_count - 1)
             view = await LogsCategoryView.create(interaction, self.category_id, page)
             await show(interaction, view)
             return

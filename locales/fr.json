@@ -3556,6 +3556,7 @@
         "change_nickname": "Changer de pseudo",
         "connect": "Se connecter",
         "create_events": "Créer des événements",
+        "create_posts": "Créer des posts",
         "create_expressions": "Créer des expressions",
         "create_instant_invite": "Créer une invitation",
         "create_polls": "Créer des sondages",
@@ -3622,14 +3623,15 @@
           "unbound": "Non configurée · {total} événements disponibles"
         },
         "mass": {
-          "section_title": "Tout envoyer dans un seul salon",
-          "section_description": "Attribue toutes les catégories au salon choisi, d'un coup.",
-          "placeholder": "Choisir le salon de tous les logs…"
+          "section_title": "Tout envoyer au même endroit",
+          "section_description": "Attribue toutes les catégories au salon choisi. Dans un forum, Moddy crée un post par catégorie.",
+          "placeholder": "Choisir un salon ou un forum…"
         },
         "channels": {
           "section_title": "Salons de destination",
-          "section_description": "Jusqu'à {max} salons pour cette catégorie.",
-          "placeholder": "Choisir un ou plusieurs salons…"
+          "section_description": "Jusqu'à {max} salons ou forums pour cette catégorie.",
+          "placeholder": "Choisir des salons ou des forums…",
+          "forum_note": "Dans le forum, ces logs vont dans leur propre post, « {post} »."
         },
         "events": {
           "section_title": "Événements enregistrés",
@@ -3640,9 +3642,7 @@
         "buttons": {
           "back": "Retour",
           "all": "Tout activer",
-          "none": "Tout désactiver",
-          "prev": "Page précédente",
-          "next": "Page suivante"
+          "none": "Tout désactiver"
         },
         "options": {
           "button": "Options",
@@ -3671,7 +3671,8 @@
           "invalid_config": "Configuration invalide.",
           "unknown_category": "Catégorie inconnue : `{category}`.",
           "channel_not_found": "Le salon `{channel_id}` est introuvable.",
-          "missing_permissions": "Il me manque les permissions **Voir le salon**, **Envoyer des messages** ou **Intégrer des liens** dans {channel}."
+          "missing_permissions": "Il me manque les permissions **Voir le salon**, **Envoyer des messages** ou **Intégrer des liens** dans {channel}.",
+          "media_channel": "{channel} est un salon média : choisissez un salon textuel ou un forum."
         }
       },
       "categories": {
@@ -4155,6 +4156,9 @@
           "app_remove": "Une application a été retirée du serveur",
           "app_command_permission_update": "Modification des permissions d'une commande"
         }
+      },
+      "forum": {
+        "opening": "Moddy envoie ici les logs de cette catégorie."
       }
     },
     "tickets": {
