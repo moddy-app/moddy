@@ -156,6 +156,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("moderation", "LEGAL"),                 # manual sanctions
         _svc("automod_ai", "SHIELD"),                # modules/automod_ai.py
         _svc("appeals", "BALANCE"),                  # services/appeal_service.py
+        _svc("recruitment", "MODDY_SQUARE_MIN"),     # services/recruitment_service.py (no icon yet)
         _svc("altguard", "ALTGUARD"),                # modules/altguard.py
         _svc("tickets", "TICKET"),                   # services/ticket_service.py
         _svc("reminder", "TIME"),                    # cogs/reminder.py

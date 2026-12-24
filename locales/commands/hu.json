@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
+    },
+    "recruitment": {
+      "name": "toborzas",
+      "description": "A csapattoborzás kezelése"
     }
   },
   "choices": {

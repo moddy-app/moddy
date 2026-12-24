@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "yedek",
       "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
+    },
+    "recruitment": {
+      "name": "ekip-alimi",
+      "description": "Ekip alımlarını yönet"
     }
   },
   "choices": {

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "backup",
       "description": "Deze server opslaan of er een back-up op toepassen"
+    },
+    "recruitment": {
+      "name": "werving",
+      "description": "Beheer de werving van het team"
     }
   },
   "choices": {

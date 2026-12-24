@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "sao-lưu",
       "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
+    },
+    "recruitment": {
+      "name": "tuyen-dung",
+      "description": "Quản lý tuyển dụng đội ngũ"
     }
   },
   "choices": {

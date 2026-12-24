@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "kopija",
       "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
+    },
+    "recruitment": {
+      "name": "verbavimas",
+      "description": "Valdyti komandos verbavimą"
     }
   },
   "choices": {

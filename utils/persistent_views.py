@@ -101,6 +101,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.member_application_views import MemberApplicationsPersistence
     from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
     from utils.sanction_appeal_views import SanctionAppealPersistence
+    from modules.configs.recruitment_config import RecruitmentConfigPersistence
+    from utils.recruitment_views import RecruitmentPersistence
     from modules.configs.tickets_config import (
         TicketsConfigView, TicketsSettingsView,
     )
@@ -239,6 +241,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # roles on every click. The modals are excluded like every modal.
         SanctionAppealsConfigView,
         SanctionAppealPersistence,
+        RecruitmentConfigPersistence,
+        RecruitmentPersistence,
         # Group 12f — /config server logs: the root and options panels
         # (guild permission auth) plus the category panel's dynamic items,
         # which carry the category and page in their custom_id.

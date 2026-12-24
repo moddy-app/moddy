@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "sikkerhetskopi",
       "description": "Lagre serveren, eller bruk en kopi på den"
+    },
+    "recruitment": {
+      "name": "rekruttering",
+      "description": "Administrer rekrutteringen til teamet"
     }
   },
   "choices": {

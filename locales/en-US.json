@@ -5751,6 +5751,245 @@
         "not_removed": "I could not delete the message.",
         "refused": "The sanction could not be applied."
       }
+    },
+    "recruitment": {
+      "name": "Recruitment",
+      "description": "Let members apply to your staff positions",
+      "errors": {
+        "title": "Recruitment",
+        "unavailable": "Recruitment is unavailable right now, try again in a moment.",
+        "inactive": "Recruitment is not active on this server.",
+        "closed": "Applications for this position are closed.",
+        "already_pending": "You already have a pending application for this position.",
+        "form_changed": "The form has changed, reload the page before sending.",
+        "invalid_answers": "Some answers are missing or invalid.",
+        "forum_unavailable": "The forum of this position cannot be found, tell the server team.",
+        "not_member": "You need to be a member of the server to apply.",
+        "application_not_found": "This application no longer exists.",
+        "not_reviewer": "Only the recruiters of this position can handle this application.",
+        "already_decided": "This application has already been handled.",
+        "role_unavailable": "I cannot give the role set for this position: check that it exists, sits below my role and that I have Manage Roles. The application is still pending.",
+        "member_left": "This member has left the server: the application cannot be accepted.",
+        "role_refused": "Discord refused to give the role. The application is still pending.",
+        "not_admin": "Reserved for members who manage the server or its recruitment.",
+        "too_many_positions": "{max} positions at most.",
+        "image_url": "The picture must be a link starting with `https://`.",
+        "forum_missing": "The position {position} is open without a forum.",
+        "form_missing": "The position {position} is open without any question.",
+        "channel_not_found": "The announcement channel cannot be found.",
+        "channel_type": "The announcement needs a text or announcement channel.",
+        "forum_not_found": "The forum of {position} cannot be found.",
+        "forum_type": "The channel of {position} must be a forum.",
+        "manage_roles": "I need Manage Roles to give a role to accepted candidates.",
+        "everyone_role": "@everyone cannot be picked as a role.",
+        "name_required": "The position needs a name.",
+        "places_number": "The number of places must be a number.",
+        "open_forum_missing": "Choose the forum before opening this position.",
+        "open_form_missing": "Add at least one question before opening this position.",
+        "choices_required": "A choice question needs at least two choices, one per line.",
+        "question_required": "The question is empty."
+      },
+      "panel": {
+        "default_title": "We are recruiting",
+        "default_description": "Pick the position you want to send your application.",
+        "placeholder": "Choose a position",
+        "apply": "Apply",
+        "closed": "Closed",
+        "nothing_open": "No position is open at the moment.",
+        "places": "Places: {count}",
+        "conditions": "Requirements",
+        "link_hint": "This link is in your name: sign in with this Discord account. The answer reaches you by direct message.",
+        "open_form": "Fill in my application"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Member",
+          "name": "Name",
+          "id": "ID",
+          "position": "Position",
+          "received": "Received",
+          "status": "Status",
+          "decided_by": "Handled by",
+          "decided_at": "Handled on",
+          "decision_reason": "Reason",
+          "server": "Server",
+          "steps": "Steps",
+          "questions": "Questions",
+          "places": "Places"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted",
+          "refused": "Refused"
+        },
+        "title": "Application",
+        "footer": "The answers are below.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "dashboard": "Open on the dashboard",
+        "undelivered": "The candidate did not receive the direct message.",
+        "thread_name": "{name} · {position}",
+        "step": "Step {index} of {total}"
+      },
+      "dm": {
+        "accepted_title": "Application accepted",
+        "accepted_body": "Good news: your application was accepted.",
+        "refused_title": "Application refused",
+        "refused_body": "Your application was not accepted.",
+        "open_page": "View my application"
+      },
+      "answers": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "decision_modal": {
+        "accept_title": "Accept the application",
+        "refuse_title": "Refuse the application",
+        "label": "Reason (optional)",
+        "description": "The candidate receives it with the decision."
+      },
+      "config": {
+        "title": "Recruitment",
+        "description": "Your positions, their forms and the forums applications go to. Every change is saved at once.",
+        "channel": {
+          "title": "Announcement",
+          "description": "The channel where open positions are listed.",
+          "placeholder": "Announcement channel"
+        },
+        "positions": {
+          "title": "Positions",
+          "description": "Up to {max} positions, each with its form, forum and roles.",
+          "placeholder": "Open a position"
+        },
+        "admin_roles": {
+          "title": "Administrator roles",
+          "description": "Every right on recruitment, through `/recruitment` (up to {max} roles).",
+          "placeholder": "Administrator roles"
+        },
+        "retention": {
+          "title": "Retention",
+          "description": "Handled applications are then deleted. The forum posts stay.",
+          "days": "{count} days",
+          "forever": "Forever"
+        },
+        "forum": {
+          "title": "Application forum",
+          "description": "Each application opens a post there.",
+          "placeholder": "Forum"
+        },
+        "reviewer_roles": {
+          "title": "Recruiters",
+          "description": "They accept or refuse the applications of this position (up to {max} roles).",
+          "placeholder": "Recruiter roles"
+        },
+        "ping_roles": {
+          "title": "Roles to mention",
+          "description": "Mentioned on each new application (up to {max}).",
+          "placeholder": "Roles to mention"
+        },
+        "accepted_role": {
+          "title": "Role given when accepted",
+          "description": "Optional. My role must be above it.",
+          "placeholder": "No role"
+        },
+        "buttons": {
+          "announcement": "Customize announcement",
+          "texts": "Button texts",
+          "add_position": "New position",
+          "edit": "Edit",
+          "form": "Form",
+          "open": "Open",
+          "close": "Close",
+          "up": "Move up",
+          "down": "Move down",
+          "hide": "Hide",
+          "show": "Show",
+          "delete": "Delete",
+          "add_section": "New step",
+          "add_question": "New question",
+          "edit_section": "Title and description"
+        },
+        "status": {
+          "open": "Open",
+          "closed": "Closed",
+          "hidden": "Hidden"
+        },
+        "fields": {
+          "status": "Status",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Places",
+          "questions": "Questions",
+          "type": "Answer type",
+          "required": "Required",
+          "choices": "Choices"
+        },
+        "none": "None",
+        "yes": "Yes",
+        "no": "No",
+        "optional": "optional",
+        "problems": {
+          "forum_missing": "Choose a forum to be able to open this position.",
+          "form_missing": "Add a question to be able to open this position."
+        },
+        "delete": {
+          "title": "Delete this position?",
+          "description": "**{position}** and its form will be deleted. Applications already received are kept."
+        },
+        "form": {
+          "title": "Form",
+          "description": "Up to {sections} steps of {questions} questions.",
+          "count": "questions: {count}",
+          "placeholder": "Open a step"
+        },
+        "section": {
+          "placeholder": "Open a question",
+          "empty": "No question yet."
+        },
+        "types": {
+          "short": "Short text",
+          "long": "Long text",
+          "number": "Number",
+          "yes_no": "Yes or no",
+          "single": "Single choice",
+          "multiple": "Multiple choice"
+        },
+        "styles": {
+          "buttons": "One button per position",
+          "select": "A selection menu"
+        },
+        "modals": {
+          "announcement": "Recruitment announcement",
+          "texts": "Button texts",
+          "new_position": "New position",
+          "edit_position": "Edit the position",
+          "new_section": "New step",
+          "edit_section": "Edit the step",
+          "new_question": "New question",
+          "edit_question": "Edit the question",
+          "title": "Title",
+          "panel_description": "Announcement text",
+          "color": "Colour",
+          "image": "Picture",
+          "image_description": "https link of a picture, or empty.",
+          "style": "How to pick",
+          "button_label": "Button text",
+          "placeholder": "Menu text",
+          "name": "Position name",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Number of places",
+          "places_description": "Empty to not show it.",
+          "section_title": "Step title",
+          "section_description": "Step description",
+          "question": "Question",
+          "type": "Answer type",
+          "required": "Answer required",
+          "choices": "Choices",
+          "choices_description": "One per line, for choice questions."
+        }
+      }
     }
   },
   "languages": {
@@ -6925,7 +7164,8 @@
       "minibots": "Moddy",
       "levels": "Levels",
       "economy": "Economy",
-      "backups": "Backups"
+      "backups": "Backups",
+      "recruitment": "Recruitment"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -9108,6 +9348,25 @@
       },
       "stop": {
         "description": "Stop applying a backup (owner only)."
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Sends the application the member filled in to the server team.",
+        "human": "Send the application"
+      },
+      "decide": {
+        "description": "Accepts or refuses a pending application.",
+        "human": "Handle an application"
+      },
+      "get_config": {
+        "description": "Read the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed): its state, its settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Recruitment module (always confirmed). For members who manage the server."
       }
     }
   },

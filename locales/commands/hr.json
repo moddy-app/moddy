@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "kopija",
       "description": "Spremi ovaj server ili primijeni kopiju na njega"
+    },
+    "recruitment": {
+      "name": "regrutacija",
+      "description": "Upravljaj regrutacijom osoblja"
     }
   },
   "choices": {

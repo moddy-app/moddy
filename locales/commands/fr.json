@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "sauvegarde",
       "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
+    },
+    "recruitment": {
+      "name": "recrutement",
+      "description": "Gérer le recrutement du staff"
     }
   },
   "choices": {

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "záloha",
       "description": "Uložit tento server nebo na něj použít zálohu"
+    },
+    "recruitment": {
+      "name": "nabor",
+      "description": "Spravovat nábor do týmu"
     }
   },
   "choices": {

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "архив",
       "description": "Запази сървъра или приложи архив към него"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Управление на набирането на екип"
     }
   },
   "choices": {

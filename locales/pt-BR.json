@@ -5751,6 +5751,245 @@
         "not_removed": "Não consegui apagar a mensagem.",
         "refused": "Não foi possível aplicar a punição."
       }
+    },
+    "recruitment": {
+      "name": "Recrutamento",
+      "description": "Deixe os membros se candidatarem aos cargos da equipe",
+      "errors": {
+        "title": "Recrutamento",
+        "unavailable": "O recrutamento está indisponível agora, tente novamente em instantes.",
+        "inactive": "O recrutamento não está ativo neste servidor.",
+        "closed": "As candidaturas para este cargo estão encerradas.",
+        "already_pending": "Você já tem uma candidatura pendente para este cargo.",
+        "form_changed": "O formulário mudou, recarregue a página antes de enviar.",
+        "invalid_answers": "Algumas respostas estão faltando ou são inválidas.",
+        "forum_unavailable": "O fórum deste cargo não foi encontrado, avise a equipe do servidor.",
+        "not_member": "Você precisa ser membro do servidor para se candidatar.",
+        "application_not_found": "Esta candidatura não existe mais.",
+        "not_reviewer": "Somente os recrutadores deste cargo podem tratar esta candidatura.",
+        "already_decided": "Esta candidatura já foi tratada.",
+        "role_unavailable": "Não consigo dar o cargo previsto: verifique se ele existe, se está abaixo do meu cargo e se tenho Gerenciar cargos. A candidatura continua pendente.",
+        "member_left": "Este membro saiu do servidor: a candidatura não pode ser aceita.",
+        "role_refused": "O Discord recusou dar o cargo. A candidatura continua pendente.",
+        "not_admin": "Reservado a quem gerencia o servidor ou o recrutamento.",
+        "too_many_positions": "No máximo {max} cargos.",
+        "image_url": "A imagem deve ser um link começando com `https://`.",
+        "forum_missing": "O cargo {position} está aberto sem fórum.",
+        "form_missing": "O cargo {position} está aberto sem perguntas.",
+        "channel_not_found": "O canal do anúncio não foi encontrado.",
+        "channel_type": "O anúncio precisa de um canal de texto ou de anúncios.",
+        "forum_not_found": "O fórum de {position} não foi encontrado.",
+        "forum_type": "O canal de {position} precisa ser um fórum.",
+        "manage_roles": "Preciso de Gerenciar cargos para dar um cargo aos candidatos aceitos.",
+        "everyone_role": "@everyone não pode ser escolhido como cargo.",
+        "name_required": "O cargo precisa de um nome.",
+        "places_number": "O número de vagas precisa ser um número.",
+        "open_forum_missing": "Escolha o fórum antes de abrir este cargo.",
+        "open_form_missing": "Adicione pelo menos uma pergunta antes de abrir este cargo.",
+        "choices_required": "Uma pergunta de escolha precisa de pelo menos duas opções, uma por linha.",
+        "question_required": "A pergunta está vazia."
+      },
+      "panel": {
+        "default_title": "Estamos recrutando",
+        "default_description": "Escolha o cargo que você quer para enviar sua candidatura.",
+        "placeholder": "Escolha um cargo",
+        "apply": "Candidatar-se",
+        "closed": "Encerrado",
+        "nothing_open": "Nenhum cargo está aberto no momento.",
+        "places": "Vagas: {count}",
+        "conditions": "Requisitos",
+        "link_hint": "Este link está em seu nome: entre com esta conta do Discord. A resposta chega por mensagem privada.",
+        "open_form": "Preencher minha candidatura"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Membro",
+          "name": "Nome",
+          "id": "ID",
+          "position": "Cargo",
+          "received": "Recebida em",
+          "status": "Status",
+          "decided_by": "Tratada por",
+          "decided_at": "Tratada em",
+          "decision_reason": "Motivo",
+          "server": "Servidor",
+          "steps": "Etapas",
+          "questions": "Perguntas",
+          "places": "Vagas"
+        },
+        "status": {
+          "pending": "Pendente",
+          "accepted": "Aceita",
+          "refused": "Recusada"
+        },
+        "title": "Candidatura",
+        "footer": "As respostas estão abaixo.",
+        "accept": "Aceitar",
+        "refuse": "Recusar",
+        "dashboard": "Ver no painel",
+        "undelivered": "O candidato não recebeu a mensagem direta.",
+        "thread_name": "{name} · {position}",
+        "step": "Etapa {index} de {total}"
+      },
+      "dm": {
+        "accepted_title": "Candidatura aceita",
+        "accepted_body": "Boas notícias: sua candidatura foi aceita.",
+        "refused_title": "Candidatura recusada",
+        "refused_body": "Sua candidatura não foi aceita.",
+        "open_page": "Ver minha candidatura"
+      },
+      "answers": {
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "decision_modal": {
+        "accept_title": "Aceitar a candidatura",
+        "refuse_title": "Recusar a candidatura",
+        "label": "Motivo (opcional)",
+        "description": "O candidato receberá com a decisão."
+      },
+      "config": {
+        "title": "Recrutamento",
+        "description": "Seus cargos, formulários e os fóruns que recebem as candidaturas. Cada mudança é salva na hora.",
+        "channel": {
+          "title": "Anúncio",
+          "description": "O canal onde os cargos abertos aparecem.",
+          "placeholder": "Canal do anúncio"
+        },
+        "positions": {
+          "title": "Cargos",
+          "description": "Até {max} cargos, cada um com formulário, fórum e cargos.",
+          "placeholder": "Abrir um cargo"
+        },
+        "admin_roles": {
+          "title": "Cargos administradores",
+          "description": "Todos os direitos sobre o recrutamento, com `/recruitment` (até {max} cargos).",
+          "placeholder": "Cargos administradores"
+        },
+        "retention": {
+          "title": "Retenção",
+          "description": "As candidaturas tratadas são excluídas depois. As postagens do fórum ficam.",
+          "days": "{count} dias",
+          "forever": "Sempre"
+        },
+        "forum": {
+          "title": "Fórum de candidaturas",
+          "description": "Cada candidatura abre uma postagem.",
+          "placeholder": "Fórum"
+        },
+        "reviewer_roles": {
+          "title": "Recrutadores",
+          "description": "Aceitam ou recusam as candidaturas deste cargo (até {max} cargos).",
+          "placeholder": "Cargos recrutadores"
+        },
+        "ping_roles": {
+          "title": "Cargos a mencionar",
+          "description": "Mencionados a cada nova candidatura (até {max}).",
+          "placeholder": "Cargos a mencionar"
+        },
+        "accepted_role": {
+          "title": "Cargo ao ser aceito",
+          "description": "Opcional. Meu cargo deve estar acima dele.",
+          "placeholder": "Nenhum cargo"
+        },
+        "buttons": {
+          "announcement": "Personalizar anúncio",
+          "texts": "Textos dos botões",
+          "add_position": "Novo cargo",
+          "edit": "Editar",
+          "form": "Formulário",
+          "open": "Abrir",
+          "close": "Encerrar",
+          "up": "Subir",
+          "down": "Descer",
+          "hide": "Ocultar",
+          "show": "Mostrar",
+          "delete": "Excluir",
+          "add_section": "Nova etapa",
+          "add_question": "Nova pergunta",
+          "edit_section": "Título e descrição"
+        },
+        "status": {
+          "open": "Aberto",
+          "closed": "Encerrado",
+          "hidden": "Oculto"
+        },
+        "fields": {
+          "status": "Status",
+          "description": "Descrição",
+          "conditions": "Requisitos",
+          "places": "Vagas",
+          "questions": "Perguntas",
+          "type": "Tipo de resposta",
+          "required": "Obrigatória",
+          "choices": "Opções"
+        },
+        "none": "Nenhum",
+        "yes": "Sim",
+        "no": "Não",
+        "optional": "opcional",
+        "problems": {
+          "forum_missing": "Escolha um fórum para poder abrir este cargo.",
+          "form_missing": "Adicione uma pergunta para poder abrir este cargo."
+        },
+        "delete": {
+          "title": "Excluir este cargo?",
+          "description": "**{position}** e seu formulário serão excluídos. As candidaturas recebidas são mantidas."
+        },
+        "form": {
+          "title": "Formulário",
+          "description": "Até {sections} etapas de {questions} perguntas.",
+          "count": "perguntas: {count}",
+          "placeholder": "Abrir uma etapa"
+        },
+        "section": {
+          "placeholder": "Abrir uma pergunta",
+          "empty": "Nenhuma pergunta ainda."
+        },
+        "types": {
+          "short": "Texto curto",
+          "long": "Texto longo",
+          "number": "Número",
+          "yes_no": "Sim ou não",
+          "single": "Escolha única",
+          "multiple": "Várias escolhas"
+        },
+        "styles": {
+          "buttons": "Um botão por cargo",
+          "select": "Um menu de seleção"
+        },
+        "modals": {
+          "announcement": "Anúncio de recrutamento",
+          "texts": "Textos dos botões",
+          "new_position": "Novo cargo",
+          "edit_position": "Editar o cargo",
+          "new_section": "Nova etapa",
+          "edit_section": "Editar a etapa",
+          "new_question": "Nova pergunta",
+          "edit_question": "Editar a pergunta",
+          "title": "Título",
+          "panel_description": "Texto do anúncio",
+          "color": "Cor",
+          "image": "Imagem",
+          "image_description": "Link https de uma imagem, ou vazio.",
+          "style": "Como escolher",
+          "button_label": "Texto dos botões",
+          "placeholder": "Texto do menu",
+          "name": "Nome do cargo",
+          "description": "Descrição",
+          "conditions": "Requisitos",
+          "places": "Número de vagas",
+          "places_description": "Vazio para não mostrar.",
+          "section_title": "Título da etapa",
+          "section_description": "Descrição da etapa",
+          "question": "Pergunta",
+          "type": "Tipo de resposta",
+          "required": "Resposta obrigatória",
+          "choices": "Opções",
+          "choices_description": "Uma por linha, para perguntas de escolha."
+        }
+      }
     }
   },
   "languages": {
@@ -6925,7 +7164,8 @@
       "minibots": "Moddy",
       "levels": "Níveis",
       "economy": "Economia",
-      "backups": "Backups"
+      "backups": "Backups",
+      "recruitment": "Recrutamento"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -9022,6 +9262,25 @@
       },
       "stop": {
         "description": "Parar a aplicação de um backup (só o dono)."
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Envia à equipe do servidor a candidatura preenchida pelo membro.",
+        "human": "Enviar a candidatura"
+      },
+      "decide": {
+        "description": "Aceita ou recusa uma candidatura pendente.",
+        "human": "Tratar uma candidatura"
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo de recrutamento: estado, ajustes e o que pode ser alterado. Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo de recrutamento, com as mesmas verificações de /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo de recrutamento. Para quem gerencia o servidor."
       }
     }
   },
