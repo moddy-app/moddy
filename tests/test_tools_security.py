@@ -18,10 +18,10 @@ import pytest
 
 from cogs import tools_security as cog_mod
 from services.public_api import PublicAPIError
-from tools import color as colors
-from tools import generators as gen
-from tools import hashing as hs
-from tools import jwt_decode as jwtd
+from core.tools import color as colors
+from core.tools import generators as gen
+from core.tools import hashing as hs
+from core.tools import jwt_decode as jwtd
 from utils import tool_card as tc
 from utils import tools_security_views as views
 from utils.i18n import i18n, t

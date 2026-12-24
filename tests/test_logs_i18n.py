@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from serverlogs import registry
+from core.serverlogs import registry
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
@@ -44,7 +44,7 @@ def _logs_block(locale: str) -> dict:
 
 
 def _sources():
-    for path in (ROOT / "serverlogs").rglob("*.py"):
+    for path in (ROOT / "core" / "serverlogs").rglob("*.py"):
         yield path.read_text(encoding="utf-8")
 
 

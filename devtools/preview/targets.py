@@ -97,6 +97,13 @@ async def _resolve(expression: str, scope: Dict[str, Any]) -> Any:
     return value
 
 
+def _use_step_icons() -> None:
+    """The checklist icons as they are once uploaded (utils/step_icons.py)."""
+    from utils import step_icons
+    for state, name in step_icons.NAMES.items():
+        step_icons._markup[state] = f"<:{name}:{'1' * 18}>"
+
+
 def load(target: str, names: Names, locale: str) -> Any:
     """Evaluate a command line target.
 
@@ -113,6 +120,7 @@ def load(target: str, names: Names, locale: str) -> Any:
         raise SystemExit(f"bad target {target!r}: expected module.path:EXPRESSION, file.py:EXPRESSION "
                          "or payload.json")
     module = _import(where)
+    _use_step_icons()
     # The module's own names win over the stand-ins ("ui", "bot"…).
     scope = {**namespace(names, locale), **vars(module)}
     return asyncio.run(_resolve(expression.strip(), scope))

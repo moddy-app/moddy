@@ -21,8 +21,8 @@ import pytest
 from actions import guard, runner
 from actions.registry import get as get_action
 from actions.spec import ActionContext, Actor
-from serverbackup import code, elements, plan as planner, remap, snapshot, template
-from serverbackup.elements import CHANNELS, ELEMENTS, EMOJIS, MODULES, PERMISSIONS, ROLES, SETTINGS
+from core.serverbackup import code, elements, plan as planner, remap, snapshot, template
+from core.serverbackup.elements import CHANNELS, ELEMENTS, EMOJIS, MODULES, PERMISSIONS, ROLES, SETTINGS
 from services import server_backup_service as service_module
 from services.server_backup_service import BackupError, BackupService
 from utils import backup_views as views
@@ -1100,7 +1100,7 @@ async def test_stop_before_any_change(monkeypatch):
 
 
 async def test_an_applied_backup_is_logged():
-    from serverlogs.listeners import server_backups as listener
+    from core.serverlogs.listeners import server_backups as listener
     lines = {}
     entry = types.SimpleNamespace(
         locale="en-US", line=lines.__setitem__, block=lines.__setitem__, actor=lambda actor: None)
@@ -1127,13 +1127,13 @@ async def test_step_icons_are_uploaded_once(monkeypatch):
 
     async def create(*, name, image):
         made.append(name)
-        assert image[:3] == (b"GIF" if name == "soft_loading" else b"\x89PN")
-        return discord.PartialEmoji(name=name, id=len(made), animated=name == "soft_loading")
+        assert image[:3] == (b"GIF" if name == "step_loading" else b"\x89PN")
+        return discord.PartialEmoji(name=name, id=len(made), animated=name == "step_loading")
     bot = types.SimpleNamespace(fetch_application_emojis=fetch, create_application_emoji=create)
     await step_icons.load(bot)
     await step_icons.load(bot)
     assert sorted(made) == sorted(step_icons.NAMES.values())
-    assert step_icons.step_line("active", "x").startswith("<a:soft_loading:")
+    assert step_icons.step_line("active", "x").startswith("<a:step_loading:")
 
 
 def _flat(node, prefix=""):
@@ -1158,7 +1158,7 @@ def test_same_keys_and_placeholders_in_every_language():
     used |= {f"failures.{r}" for r in ("forbidden", "not_found", "limit", "rejected", "internal",
                                        "picture", "emoji_roles", "module", "rate_limited", "left",
                                        "safety")}
-    source = (ROOT / "serverbackup/plan.py").read_text()
+    source = (ROOT / "core/serverbackup/plan.py").read_text()
     used |= {f"warnings.{w}" for w in re.findall(r'plan\.warn\("(\w+)"\)', source)}
     assert used <= set(texts), used - set(texts)
     reasons = files["en-US"]["actions"]["reasons"]

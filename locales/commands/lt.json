@@ -895,6 +895,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Pritaiko vieną veiksmą daugeliui žmonių"
+    },
+    "mass add-role": {
+      "name": "pridėti-rolę",
+      "description": "Suteikia rolę narių sąrašui arba visam serveriui",
+      "parameters": {
+        "role": {
+          "name": "rolė",
+          "description": "Suteikiama arba atimama rolė"
+        },
+        "target": {
+          "name": "tikslas",
+          "description": "Kam tai taikoma"
+        },
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "filter_role": {
+          "name": "filtro-rolė",
+          "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "pašalinti-rolę",
+      "description": "Atima rolę iš narių sąrašo arba viso serverio",
+      "parameters": {
+        "role": {
+          "name": "rolė",
+          "description": "Suteikiama arba atimama rolė"
+        },
+        "target": {
+          "name": "tikslas",
+          "description": "Kam tai taikoma"
+        },
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "filter_role": {
+          "name": "filtro-rolė",
+          "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "atblokuoti-visus",
+      "description": "Panaikina visus serverio užblokavimus",
+      "parameters": {
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "blokuoti",
+      "description": "Užblokuoja žmonių sąrašą, esančių serveryje ar ne",
+      "parameters": {
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "išmesti",
+      "description": "Išmeta narių sąrašą",
+      "parameters": {
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
     "backup": {
       "name": "kopija",
       "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
@@ -933,6 +1027,24 @@
     },
     "clean_attachments": {
       "name": "Priedai"
+    },
+    "mass_list": {
+      "name": "Narių sąrašas"
+    },
+    "mass_everyone": {
+      "name": "Visas serveris"
+    },
+    "mass_humans": {
+      "name": "Tik žmonės"
+    },
+    "mass_bots": {
+      "name": "Tik botai"
+    },
+    "mass_with_role": {
+      "name": "Nariai su role"
+    },
+    "mass_without_role": {
+      "name": "Nariai be rolės"
     }
   }
 }

@@ -852,7 +852,7 @@ checks is the design:
 4. Only then is the message embedded and scored.
 
 The embedding engine, its cosine maths and its LRU+TTL cache are reused from
-`automod/` rather than rewritten; only the reference corpus
+`core/automod/` rather than rewritten; only the reference corpus
 (`services/data/ticket_closure_references.json`, 40 phrases across the five
 languages) and the threshold are this module's own. The threshold is **0.62**,
 deliberately higher than automod's 0.45: a false positive there routes a message
@@ -964,7 +964,7 @@ which case the results are limited to the categories where the caller holds it.
 number, category, opener, claimer, closer, reason, duration, participant count,
 the transcript link, and the rating as soon as there is one.
 
-It is configured on the module rather than through `serverlogs/` on purpose:
+It is configured on the module rather than through `core/serverlogs/` on purpose:
 that registry catalogues the 166 **Discord** events, and a ticket closing is an
 application event of Moddy's own making. The calque is AltGuard's
 `log_channel_id`, not the server-logs module.

@@ -281,7 +281,7 @@ class CaseService:
         if spec.case_type is not CaseType.GUILD or not scope_id:
             return
         try:
-            from serverlogs.listeners.moderation import log_sanction
+            from core.serverlogs.listeners.moderation import log_sanction
 
             await log_sanction(
                 self.bot, guild_id=scope_id, action=action, subject_id=subject_id,

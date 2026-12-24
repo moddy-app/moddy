@@ -16,7 +16,7 @@ import pytest
 from discord import ui
 
 from cogs import tools_text as cog
-from tools import wiktionary as wk
+from core.tools import wiktionary as wk
 from utils import tool_card as tc
 from utils import tools_text_views as v
 from utils.i18n import i18n

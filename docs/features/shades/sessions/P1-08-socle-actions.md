@@ -37,7 +37,7 @@ P1-07 conseillée (fonctions de vie privée et `result_visible_in`).
   `docs/infra/DATABASE.md`.
 - **Code existant** : `utils/bot_permissions.py` (`channel_missing`,
   `can_act_in`, hiérarchie de rôles), `modules/module_manager.py`
-  (module actif ?), `utils/errors.py`, `serverlogs/registry.py` (catégorie
+  (module actif ?), `utils/errors.py`, `core/serverlogs/registry.py` (catégorie
   `shades` créée en P1-06), `shades/brain.py`, `shades/provenance.py`,
   `shades/abuse.py`, `shades/privacy.py`, `shades/confidentiality.py`,
   `gateway/llm/types.py` (`ToolSpec`, `ToolCall`).

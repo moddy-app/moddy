@@ -81,7 +81,7 @@ def infraction_label(categorie: str, locale: str, infractions_perso=()) -> str:
     * a built-in id -> ``modules.automod_ai.infractions.<id>.name`` (i18n);
     * anything else (or a missing translation) -> the raw category.
     """
-    from automod import custom_infractions
+    from core.automod import custom_infractions
     from utils.i18n import t
 
     if not categorie:
@@ -105,7 +105,7 @@ def label_in_text(text: str, locale: str, infractions_perso=()) -> str:
 def bareme_breakdown(composantes, locale: str, infractions_perso=()) -> str:
     """Localized, line-by-line explanation of how the cran was reached.
 
-    ``composantes`` may be :class:`automod.bareme.Composante` objects or the
+    ``composantes`` may be :class:`core.automod.bareme.Composante` objects or the
     plain dicts stored on the case evidence / eval candidate — both render the
     same, so the live alert card and a rebuilt (post-restart / shadow) card match.
     """
@@ -143,7 +143,7 @@ def action_label(action: str, locale: str, seconds=None) -> str:
     ``action`` is an internal name (``supprimer`` / ``warn`` / ``mute`` /
     ``kick`` / ``ban``).
     """
-    from automod import actions as act
+    from core.automod import actions as act
     from utils.i18n import t
 
     label = t(f"modules.automod_ai.action.{action}", locale=locale)
@@ -154,7 +154,7 @@ def action_label(action: str, locale: str, seconds=None) -> str:
 
 def actions_text(actions, locale: str, seconds=None) -> str:
     """Comma-separated action names in application order ('' if none)."""
-    from automod import actions as act
+    from core.automod import actions as act
 
     got = set(actions or [])
     return ", ".join(action_label(a, locale, seconds)
@@ -167,7 +167,7 @@ def failed_lines(failed, locale: str) -> str:
     ``failed`` maps an internal action (or ``case``) to a reason code
     (``modules.automod_ai.failure.<code>``). Empty string when nothing failed.
     """
-    from automod import actions as act
+    from core.automod import actions as act
     from utils.i18n import t
 
     if not failed:

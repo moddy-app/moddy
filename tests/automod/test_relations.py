@@ -10,8 +10,8 @@ import time
 
 import pytest
 
-from automod import constants as ac
-from automod import relations as ar
+from core.automod import constants as ac
+from core.automod import relations as ar
 
 from _redis_stub import FakeRedis
 

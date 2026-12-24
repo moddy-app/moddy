@@ -9,10 +9,10 @@ from datetime import datetime, timedelta, timezone
 import discord
 import pytest
 
-from automod import actions as act
-from automod import approvals
-from automod import bareme as ab
-from automod.schemas import Decision
+from core.automod import actions as act
+from core.automod import approvals
+from core.automod import bareme as ab
+from core.automod.schemas import Decision
 from modules.automod_ai import AutomodModule
 
 pytestmark = pytest.mark.asyncio

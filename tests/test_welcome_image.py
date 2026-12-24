@@ -1,7 +1,7 @@
 """Welcome image: the pure renderer, the ``image`` config, sending (best effort),
 the /config modal flow and the i18n of every new string.
 
-Covers tools/welcome_image.py, modules/welcome_channel.py (image parts),
+Covers core/tools/welcome_image.py, modules/welcome_channel.py (image parts),
 modules/configs/welcome_config.py (both kinds of message) and
 db/repositories/welcome_images.py. See docs/features/WELCOME_MESSAGES.md.
 """
@@ -20,8 +20,8 @@ from modules import welcome_channel as wc
 from modules import welcome_dm as wdm
 from modules.configs import _common
 from modules.configs import welcome_config as cfg
-from tools import welcome_image as wimg
-from tools.media_errors import MediaError
+from core.tools import welcome_image as wimg
+from core.tools.media_errors import MediaError
 
 LOCALES = ["fr", "en-US", "es-ES", "pt-BR", "de"]
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,7 +88,7 @@ def server_locale(monkeypatch):
 
 
 # --------------------------------------------------------------------------- #
-# tools/welcome_image.py — the renderer
+# core/tools/welcome_image.py — the renderer
 # --------------------------------------------------------------------------- #
 RED = (255, 0, 0)
 #: Where the middle of the avatar is, per style.

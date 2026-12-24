@@ -15,8 +15,8 @@ from pydantic import BaseModel, Field
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
-from serverbackup import code as codes
-from serverbackup.elements import ELEMENTS, clean_order
+from core.serverbackup import code as codes
+from core.serverbackup.elements import ELEMENTS, clean_order
 from services.server_backup_service import BackupError, Source, source_of
 
 PEOPLE = frozenset({"human", "dashboard"})

@@ -1,7 +1,8 @@
 # Loading checklist
 
 The live list of steps shown while a long task runs (several seconds or more), with the same
-look as Brocoli. First used by `/backup`. For a short wait, one `active` line is enough.
+shapes as Brocoli in brighter colours. First used by `/backup`, then by the mass actions
+([MASS_ACTIONS.md](../features/MASS_ACTIONS.md)). For a short wait, one `active` line is enough.
 
 ```
 ### Applying "My backup"
@@ -18,10 +19,10 @@ look as Brocoli. First used by `/backup`. For a short wait, one `active` line is
 |---|---|
 | `utils/step_icons.py` | the only shared code: `await load(bot)`, `step_line(state, label)` |
 | `utils/app_emojis.py` | uploads the icons to the app by itself, `.png` and `.gif` |
-| `assets/emojis/steps/` | `soft_done.png`, `soft_loading.gif`, `soft_failed.png`, `soft_todo.png` |
+| `assets/emojis/steps/` | `step_done.png`, `step_loading.gif`, `step_failed.png`, `step_todo.png` |
 
-These came with the server backups (PR moddy-app/moddy#462). If your branch does not have them,
-take these three paths **and** the `.gif` support of `app_emojis.py`; do not redo them.
+Colours: blue `#1E80FF`, green `#12A84A`, red `#F0303C`, grey for `todo`. To redraw one, give it
+a **new name**: Moddy never replaces an emoji it already uploaded.
 
 States: `done`, `active`, `failed`, `todo`. No emoji ID to write and no `_dark` twin: the colours
 read on both themes. Until the upload is done, `step_line` uses Moddy's usual icons.

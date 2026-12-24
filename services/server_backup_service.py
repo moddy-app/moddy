@@ -1,4 +1,4 @@
-"""Server backups: the Discord side of ``serverbackup/`` (``bot.backups``).
+"""Server backups: the Discord side of ``core/serverbackup/`` (``bot.backups``).
 
 * :meth:`BackupService.create` reads the structure through the API (never the
   cache alone) and stores it with its pictures.
@@ -27,13 +27,13 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 import discord
 
-from serverbackup import code as codes
-from serverbackup import elements as el
-from serverbackup import plan as planner
-from serverbackup import snapshot as snap
-from serverbackup import template as templates
-from serverbackup.plan import CREATE, DELETE, UPDATE, Facts, Op, Plan
-from serverbackup.remap import graft_messages, remap
+from core.serverbackup import code as codes
+from core.serverbackup import elements as el
+from core.serverbackup import plan as planner
+from core.serverbackup import snapshot as snap
+from core.serverbackup import template as templates
+from core.serverbackup.plan import CREATE, DELETE, UPDATE, Facts, Op, Plan
+from core.serverbackup.remap import graft_messages, remap
 
 logger = logging.getLogger("moddy.backups")
 
@@ -71,7 +71,7 @@ class BackupError(Exception):
 class Source:
     """What can be restored: a Moddy backup, or a Discord template."""
 
-    ref: str                       # what buttons carry (serverbackup.code)
+    ref: str                       # what buttons carry (core.serverbackup.code)
     kind: str                      # manual | auto | template
     name: str
     guild_name: str
@@ -484,7 +484,7 @@ class BackupService:
     async def log(self, guild: discord.Guild, event: str, actor, info: Dict[str, Any]) -> None:
         """One line in the server's own logs (module Logs)."""
         try:
-            from serverlogs.listeners.server_backups import write
+            from core.serverlogs.listeners.server_backups import write
             cog = self.bot.get_cog("ServerLogs")
             if cog is not None:
                 await write(cog.service, guild, event, actor, info)

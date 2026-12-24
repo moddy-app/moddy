@@ -5,7 +5,7 @@ The panel is built around one rule: *the only thing a server must decide is
 where Moddy posts its alerts*. Everything else has a sensible ready-made answer.
 
 * **First run** (nothing saved yet) -- a three-step wizard: the alerts channel,
-  a protection level (Light / Balanced / Strict, see ``automod/presets.py``),
+  a protection level (Light / Balanced / Strict, see ``core/automod/presets.py``),
   then "live or simulation". Every step has a **Skip** button: it applies the
   *Balanced* level, **active** (the recommended level; simulation stays one
   click away in step 3 and in the Manage panel) and opens the home.
@@ -36,7 +36,7 @@ from typing import Any, Dict, Optional
 import discord
 from discord import ui
 
-from automod.presets import DEFAULT_PRESET, PRESETS, preset_config
+from core.automod.presets import DEFAULT_PRESET, PRESETS, preset_config
 from cogs.error_handler import BaseView
 from config import COLORS
 from modules.configs import automod_ai_common as common

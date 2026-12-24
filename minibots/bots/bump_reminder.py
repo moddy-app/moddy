@@ -35,7 +35,7 @@ from typing import Dict, List, Optional
 import discord
 from discord.ext import commands
 
-from bumpreminder import BUMP_BOTS, bot_by_app_id, detect
+from core.bumpreminder import BUMP_BOTS, bot_by_app_id, detect
 from cogs.bump_reminder import MODULE_ID, BumpReminder
 
 logger = logging.getLogger("moddy.minibots.bump_reminder")

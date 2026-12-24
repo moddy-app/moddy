@@ -79,11 +79,10 @@ class StaffCommandsRouter(StaffCommandsCog):
         return getattr(self.bot, "staff_logger", None) or _staff_logger_module.staff_logger
 
     def _parse(self, content: str):
-        """Moddy answers its historical mention; a mini-bot answers its own."""
-        perms = self._permissions()
-        if getattr(self.bot, "app_id", None) and self.bot.user:
-            return perms.parse_staff_command(content, bot_id=self.bot.user.id)
-        return perms.parse_staff_command(content)
+        """Every bot answers its own mention (Moddy, a test bot, a mini-bot)."""
+        if not self.bot.user:
+            return None
+        return self._permissions().parse_staff_command(content, bot_id=self.bot.user.id)
 
     async def _unknown_command(self, message, command_type, command_name: str) -> None:
         await self.reply_with_tracking(message, design.error(

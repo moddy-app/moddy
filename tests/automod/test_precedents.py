@@ -12,11 +12,11 @@ import types
 
 import pytest
 
-from automod import constants as ac
-from automod import precedents as ap
-from automod.engine import AutomodEngine
-from automod.embeddings import EmbeddingEngine, _normalize_vec
-from automod.schemas import AuthorHistory
+from core.automod import constants as ac
+from core.automod import precedents as ap
+from core.automod.engine import AutomodEngine
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.schemas import AuthorHistory
 
 # Load the float32 pack/unpack helpers directly from the repository file so the
 # pure test suite stays dependency-free (importing ``db`` would pull in asyncpg).
@@ -156,7 +156,7 @@ def build_engine(monkeypatch, *, mapping=None, refs=None):
 
 
 def _target(content):
-    from automod.schemas import TargetMessage
+    from core.automod.schemas import TargetMessage
     return TargetMessage(id="1", author_id="2", content=content)
 
 

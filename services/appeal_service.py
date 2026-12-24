@@ -326,7 +326,7 @@ class AppealService:
         if not info:
             return
         extrait, categorie, gravite = info
-        from automod import constants as ac
+        from core.automod import constants as ac
         if accepted:
             verdict, source = (ac.PRECEDENT_NON_SANCTIONNABLE,
                                ac.PRECEDENT_SOURCE_APPEL_ACCEPTE)

@@ -15,9 +15,9 @@ from discord.ext import commands, tasks
 
 from actions.adapters.slash import result_view, run_interaction
 from cogs.leaderboard import leaderboard_command
-from economy.money import number
-from levels.scale import XP_CEILING
-from levels.reactions import LevelUpReactions
+from core.economy.money import number
+from core.levels.scale import XP_CEILING
+from core.levels.reactions import LevelUpReactions
 from modules.levels import MODULE_ID
 from utils.components_v2 import create_success_message
 from utils.i18n import i18n, t

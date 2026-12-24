@@ -4,14 +4,14 @@ What members do, delivered to the modules that reward it. Used by
 [Levels](LEVELS.md) and [Economy](ECONOMY.md). No module calls another one.
 
 ```
-cogs/activity.py, bump listener, starboard  ->  bot.activity_rewards (activity/service.py)
+cogs/activity.py, bump listener, starboard  ->  bot.activity_rewards (core/activity/service.py)
     ->  on_activity(ActivityEvent) of every active module that has one
 Levels  ->  on_level_up(LevelUp) of every active module that has one
 ```
 
 The service is `bot.activity_rewards`: `bot.activity` is taken by discord.py.
 
-## Sources (`activity/sources.py`)
+## Sources (`core/activity/sources.py`)
 
 | Key | Settings (default guard) | Default in Levels | Guards |
 |---|---|---|---|
@@ -34,7 +34,7 @@ A source with a `module` is offered in `/config` only while that module is activ
    `emit_later(bot, key, guild, user_id, ...)` from a feature that only has an id
    (safe in a mini-bot: it does nothing there).
 4. Its default in `DEFAULT_AMOUNTS` of `modules/levels.py` and `modules/economy.py`
-   (in Oddies only what `economy/money.py::ODDIES_AMOUNTS` lists: nothing a server controls).
+   (in Oddies only what `core/economy/money.py::ODDIES_AMOUNTS` lists: nothing a server controls).
 
 The panel, the validation and the guards follow from the declaration.
 

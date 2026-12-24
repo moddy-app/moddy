@@ -1,6 +1,6 @@
 """Characterization tests for ``automod.prefiltre`` (step 1)."""
 
-from automod.prefiltre import pre_filter
+from core.automod.prefiltre import pre_filter
 
 
 class TestPreFilter:

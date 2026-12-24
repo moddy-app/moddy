@@ -25,7 +25,7 @@ A button has an icon only when one clearly fits: *Apply here*, *Use a code* and 
 
 | Piece | File |
 |---|---|
-| Pure core | `serverbackup/` (`elements`, `code`, `snapshot`, `template`, `plan`, `remap`) |
+| Pure core | `core/serverbackup/` (`elements`, `code`, `snapshot`, `template`, `plan`, `remap`) |
 | Service (`bot.backups`) | `services/server_backup_service.py` |
 | Actions | `services/backup_actions.py` |
 | Command, loop, dashboard tasks | `cogs/server_backups.py` |
@@ -87,7 +87,7 @@ What Discord allows ([Guild Template](https://docs.discord.com/developers/resour
   template, arrange a server, publish its link, and do not synchronise it afterwards.
 - Anyone can read a template from its code.
 - An app can no longer create a server, and no endpoint applies a template to an existing
-  one. Moddy does the latter itself: `serverbackup/template.py` turns the template into a snapshot.
+  one. Moddy does the latter itself: `core/serverbackup/template.py` turns the template into a snapshot.
 - A template holds no emoji, sticker, picture, module or per-member permission.
 
 A **full** manual backup also creates or synchronises the template and shows the link. A

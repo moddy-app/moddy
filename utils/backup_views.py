@@ -21,9 +21,9 @@ from actions.adapters.slash import reason_text, result_view, run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from moddy.ui import Collapsible, CollapsibleItem
-from serverbackup import code as codes
-from serverbackup import elements as el
-from serverbackup.plan import CREATE, DELETE, UPDATE, Plan
+from core.serverbackup import code as codes
+from core.serverbackup import elements as el
+from core.serverbackup.plan import CREATE, DELETE, UPDATE, Plan
 from services.server_backup_service import (
     BackupError, Prepared, Restorer, Source, Step, ref_of, steps_of,
 )

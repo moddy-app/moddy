@@ -36,6 +36,46 @@
           "monthly": "monthly",
           "yearly": "annual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Manage subscription",
+        "button_select": "Select servers",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Welcome to Moddy Max!",
+          "body": "Your Moddy Max subscription is now active! Your servers are in good hands.\nYour support truly warms our hearts <3\n\n**One last step: pick your servers.**\nPremium is not active on any server until you choose them: open [Select premium servers](https://dashboard.moddy.app/select-premium-servers) and pick up to **5** of the servers you want it on.",
+          "footer": "Premium features are yours everywhere on Discord as a personal app right away, and on the 5 servers you select. Use </subscription:1459599678139011357> for details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Subscription renewed",
+          "body": "Your **Moddy Max** subscription has been successfully renewed. Thanks for your continued support!",
+          "footer": "Your premium access continues uninterrupted. Use </subscription:1459599678139011357> for details."
+        },
+        "subscription_cancelled": {
+          "title": "Subscription cancelled",
+          "body": "Your **Moddy Max** subscription has been cancelled.\nYou'll keep access until the end of your current billing period.",
+          "footer": "You can reactivate your subscription at any time from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Subscription updated",
+          "body": "Your **Moddy Max** subscription has been updated.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_upgraded": {
+          "title": "Subscription upgraded",
+          "body": "Your subscription has been upgraded to **Moddy Max**! Enjoy your new premium features.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_downgraded": {
+          "title": "Subscription changed",
+          "body": "Your **Moddy Max** subscription plan has been changed.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Payment issue",
+          "body": "There was a problem renewing your **Moddy Max** subscription.\nPlease update your payment information to maintain access.",
+          "footer": "Update your billing details from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -1050,6 +1090,146 @@
         "too_long": "Discord allows a slowmode of 6 hours at most: `{value}` is above that.",
         "unsupported_title": "Channel not supported",
         "unsupported": "Only text and voice channels have a slowmode."
+      }
+    },
+    "mass": {
+      "loading": "Finding the members concerned",
+      "more": "and {count} more",
+      "cancel": "Cancel",
+      "stop": "Stop",
+      "stopping_button": "Stopping…",
+      "stopping": "Stopping, what is done stays done",
+      "stopped_by": "Stopped by {moderator}. What was done stays in place.",
+      "by": "Started by {moderator}",
+      "eta": "should end {when}",
+      "failed": "Refused by Discord:",
+      "no_reason": "No reason given",
+      "title": {
+        "add_role": "Add a role",
+        "remove_role": "Remove a role",
+        "unban_all": "Unban everyone",
+        "ban": "Ban several people",
+        "kick": "Kick several members"
+      },
+      "audit": {
+        "add_role": "Mass role add by {moderator}",
+        "remove_role": "Mass role removal by {moderator}",
+        "unban_all": "Unban of everyone by {moderator}",
+        "ban": "Mass ban by {moderator}",
+        "kick": "Mass kick by {moderator}"
+      },
+      "targets": {
+        "mass_list": "A list of members",
+        "mass_everyone": "The whole server",
+        "mass_humans": "Humans only",
+        "mass_bots": "Bots only",
+        "mass_with_role": "Members with {role}",
+        "mass_without_role": "Members without {role}",
+        "mass_banned": "Everyone who is banned"
+      },
+      "preview": {
+        "title": "Mass action preview",
+        "action": "Action:",
+        "target": "Target:",
+        "concerned": "People concerned:",
+        "unchanged": "Nothing to change:",
+        "protected": "Left out:",
+        "not_found": "Not found:",
+        "reason": "Reason:",
+        "warning": "Moddy will not be able to undo this.",
+        "sensitive": "This role grants moderation or management permissions.",
+        "hint": "Moddy and members protected by their role are left out. No direct message is sent. You can follow it and stop it at any time.",
+        "start": "Start",
+        "actions": {
+          "add_role": "Add {role}",
+          "remove_role": "Remove {role}",
+          "unban_all": "Unban",
+          "ban": "Ban",
+          "kick": "Kick"
+        }
+      },
+      "running": {
+        "add_role": "Adding {role}",
+        "remove_role": "Removing {role}",
+        "unban_all": "Unbanning everyone",
+        "ban": "Mass ban",
+        "kick": "Mass kick"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} member** got {role}.",
+          "other": "**{count} members** got {role}."
+        },
+        "remove_role": {
+          "one": "**{count} member** lost {role}.",
+          "other": "**{count} members** lost {role}."
+        },
+        "unban_all": {
+          "one": "**{count} person** was unbanned.",
+          "other": "**{count} people** were unbanned."
+        },
+        "ban": {
+          "one": "**{count} person** was banned.",
+          "other": "**{count} people** were banned."
+        },
+        "kick": {
+          "one": "**{count} member** was kicked.",
+          "other": "**{count} members** were kicked."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "remove_role": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "kick": {
+          "one": "{count} member left in the meantime.",
+          "other": "{count} members left in the meantime."
+        },
+        "unban_all": {
+          "one": "{count} person was no longer banned.",
+          "other": "{count} people were no longer banned."
+        },
+        "ban": {
+          "one": "{count} person was already banned or not found.",
+          "other": "{count} people were already banned or not found."
+        }
+      },
+      "outcome": {
+        "done": "Done",
+        "partial": "Done, with failures",
+        "stopped": "Stopped",
+        "interrupted": "Interrupted"
+      },
+      "stopped": {
+        "role_gone": "The role no longer exists. What was done stays in place.",
+        "forbidden": "Moddy no longer has the rights it needs: check its permissions and the position of its role, then run the command again.",
+        "ban_limit": "Discord blocked the rest: too many people outside the server were banned recently. Run the command again in a day or two.",
+        "bug": "A Moddy bug interrupted the action. Run the command again to finish."
+      },
+      "step": {
+        "list_members": "Members selected",
+        "list_bans": "Bans found",
+        "add_role": "Adding the role",
+        "remove_role": "Removing the role",
+        "unban_all": "Unbans",
+        "ban": "Bans",
+        "kick": "Kicks",
+        "part_members": "Members {first} to {last}",
+        "part_bans": "Bans {first} to {last}"
+      },
+      "modal": {
+        "picked": "Pick members",
+        "picked_hint": "Up to 25.",
+        "pasted": "Or paste a list",
+        "pasted_hint": "Mentions or IDs, separated by spaces or new lines.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Reason",
+        "reason_hint": "Written in the audit log of the server."
       }
     },
     "backup": {
@@ -7909,6 +8089,22 @@
       "economy_oddies_fixed": "Nobody can give or take Oddies: they are worth the same in every server. To manage balances, switch to your server's own currency in `/config`.",
       "economy_bot": "Bots have no balance.",
       "levels_none": "This server has not created any level yet.",
+      "mass_role_unknown": "This role no longer exists.",
+      "mass_role_managed": "This role is managed by Discord or an integration: it cannot be given or taken.",
+      "mass_role_above_bot": "This role is above Moddy's. Move Moddy's role higher, then try again.",
+      "mass_role_above_member": "This role is not below your highest role.",
+      "mass_list_empty": "No member in this list. Give mentions or IDs.",
+      "mass_list_unused": "You gave a list of members, but the target is not “A list of members”. Pick one or the other.",
+      "mass_list_only": "This action only works on a list of members.",
+      "mass_filter_needed": "This target needs the role to look at: fill in `filter_role` too.",
+      "mass_filter_unused": "The role to look at is only used by “with a role” and “without a role”. Change the target or remove it.",
+      "mass_busy": "A mass action is already running on this server. Wait for it to end or stop it.",
+      "mass_members_unavailable": "Discord did not give the full list, so nothing was done. Try again in a moment.",
+      "mass_expired": "This preview is no longer valid. Run the command again.",
+      "mass_gone": "This action is already over.",
+      "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
+      "mass_owner_only": "Only the server owner can run this mass action.",
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
       "backup_unavailable": "Backups are unavailable right now. Try again in a few minutes.",
       "backup_no_element": "Pick at least one element this backup contains. Moddy modules are only applied along with everything else.",
       "backup_limit": "This server already has {max} backups, its maximum. Delete one to create another.",
@@ -8154,6 +8350,29 @@
       },
       "set_state": {
         "description": "Pause the Economy module or resume it (active). For members with Manage Server."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Prepare a mass action: say how many members are concerned and who is left out. Changes nothing."
+      },
+      "add_role": {
+        "description": "Give a role to the members of a confirmed preview."
+      },
+      "remove_role": {
+        "description": "Take a role from the members of a confirmed preview."
+      },
+      "unban_all": {
+        "description": "Unban everyone, after a confirmed preview."
+      },
+      "ban": {
+        "description": "Ban the people of a confirmed preview."
+      },
+      "kick": {
+        "description": "Kick the members of a confirmed preview."
+      },
+      "stop": {
+        "description": "Stop a running mass action. What is already done stays in place."
       }
     },
     "backups": {

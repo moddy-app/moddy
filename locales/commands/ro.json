@@ -895,6 +895,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Aplică o acțiune mai multor persoane"
+    },
+    "mass add-role": {
+      "name": "adaugă-rol",
+      "description": "Dă un rol unei liste de membri sau întregului server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Rolul de dat sau de retras"
+        },
+        "target": {
+          "name": "țintă",
+          "description": "Pe cine vizează"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "filter_role": {
+          "name": "rol-filtru",
+          "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "elimină-rol",
+      "description": "Retrage un rol unei liste de membri sau întregului server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Rolul de dat sau de retras"
+        },
+        "target": {
+          "name": "țintă",
+          "description": "Pe cine vizează"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "filter_role": {
+          "name": "rol-filtru",
+          "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "debanează-toți",
+      "description": "Ridică toate banurile de pe server",
+      "parameters": {
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banează",
+      "description": "Banează o listă de persoane, aflate sau nu pe server",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "dă-afară",
+      "description": "Dă afară o listă de membri",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
     "backup": {
       "name": "copie",
       "description": "Salvează acest server sau aplică-i o copie"
@@ -933,6 +1027,24 @@
     },
     "clean_attachments": {
       "name": "Atașamente"
+    },
+    "mass_list": {
+      "name": "O listă de membri"
+    },
+    "mass_everyone": {
+      "name": "Întregul server"
+    },
+    "mass_humans": {
+      "name": "Doar oamenii"
+    },
+    "mass_bots": {
+      "name": "Doar boții"
+    },
+    "mass_with_role": {
+      "name": "Membri cu un rol"
+    },
+    "mass_without_role": {
+      "name": "Membri fără un rol"
     }
   }
 }

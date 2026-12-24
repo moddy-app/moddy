@@ -1,6 +1,6 @@
 """Tests for ``automod.cache.LruTtlCache``."""
 
-from automod.cache import MISS, LruTtlCache
+from core.automod.cache import MISS, LruTtlCache
 
 
 class FakeClock:

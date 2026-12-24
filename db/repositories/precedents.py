@@ -6,7 +6,7 @@ culture from its human rulings — see docs/features/AUTOMOD.md §2quinquies. Ea
 past message together with the FINAL human verdict and the **normalised** message
 embedding (the one the funnel already computed at detection time), packed as
 float32 bytes so no pgvector extension is required — cosine similarity is a plain
-dot product in Python (``automod/precedents.py``).
+dot product in Python (``core/automod/precedents.py``).
 
 This repository only reads/writes the ``automod_precedents`` table; it never
 decides anything and never calls the embedding API (the service does, once, when
@@ -30,7 +30,7 @@ logger = logging.getLogger("moddy.database")
 # PRECEDENT_MAX_PER_GUILD vectors cached per guild, that difference dominates the
 # bot's resident memory. ``array.array`` is a Sequence, so it supports len(),
 # iteration, indexing and zip() — everything the pure matcher in
-# ``automod/precedents.py`` needs — and empty arrays are falsy like empty lists.
+# ``core/automod/precedents.py`` needs — and empty arrays are falsy like empty lists.
 VECTOR_TYPECODE = "f"
 
 

@@ -895,6 +895,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Použije jednu akci na mnoho lidí"
+    },
+    "mass add-role": {
+      "name": "přidat-roli",
+      "description": "Přidá roli seznamu členů nebo celému serveru",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role k přidání nebo odebrání"
+        },
+        "target": {
+          "name": "cíl",
+          "description": "Koho se to týká"
+        },
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "filter_role": {
+          "name": "filtr-role",
+          "description": "Pro „s rolí“ nebo „bez role“: role, na kterou se dívat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "odebrat-roli",
+      "description": "Odebere roli seznamu členů nebo celému serveru",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role k přidání nebo odebrání"
+        },
+        "target": {
+          "name": "cíl",
+          "description": "Koho se to týká"
+        },
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "filter_role": {
+          "name": "filtr-role",
+          "description": "Pro „s rolí“ nebo „bez role“: role, na kterou se dívat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "odbanovat-všechny",
+      "description": "Zruší všechny bany na serveru",
+      "parameters": {
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "zabanovat",
+      "description": "Zabanuje seznam lidí, ať jsou na serveru, nebo ne",
+      "parameters": {
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "vyhodit",
+      "description": "Vyhodí seznam členů",
+      "parameters": {
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
     "backup": {
       "name": "záloha",
       "description": "Uložit tento server nebo na něj použít zálohu"
@@ -933,6 +1027,24 @@
     },
     "clean_attachments": {
       "name": "Přílohy"
+    },
+    "mass_list": {
+      "name": "Seznam členů"
+    },
+    "mass_everyone": {
+      "name": "Celý server"
+    },
+    "mass_humans": {
+      "name": "Jen lidé"
+    },
+    "mass_bots": {
+      "name": "Jen boti"
+    },
+    "mass_with_role": {
+      "name": "Členové s rolí"
+    },
+    "mass_without_role": {
+      "name": "Členové bez role"
     }
   }
 }

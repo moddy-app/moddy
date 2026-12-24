@@ -8,9 +8,9 @@ contract). Three global commands (servers, DMs, user installs), all answering
 |---|---|
 | `cogs/tools_lookup.py` | The three commands, the `/username` orchestration (cooldown, slots, live progress) |
 | `utils/tools_lookup_views.py` | Cards, persistent views and `DynamicItem`s |
-| `tools/status_registry.py` | Service registry, Statuspage parsing, 60 s cache (pure) |
-| `tools/company.py` | SIREN/SIRET checks, response parsing, INSEE code tables (pure) |
-| `tools/whatsmyname.py` | Dataset parsing, detection rule, search engine, pagination, cooldown/slots (pure) |
+| `core/tools/status_registry.py` | Service registry, Statuspage parsing, 60 s cache (pure) |
+| `core/tools/company.py` | SIREN/SIRET checks, response parsing, INSEE code tables (pure) |
+| `core/tools/whatsmyname.py` | Dataset parsing, detection rule, search engine, pagination, cooldown/slots (pure) |
 | `tests/test_tools_lookup.py` | Logic, cards, custom_id contract, command flows, i18n parity |
 
 Every outgoing request goes through `bot.public_api` (no gateway, no key, no

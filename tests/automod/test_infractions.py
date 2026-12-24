@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from automod import bareme as b
-from automod import constants as ac
-from automod import infractions as inf
+from core.automod import bareme as b
+from core.automod import constants as ac
+from core.automod import infractions as inf
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

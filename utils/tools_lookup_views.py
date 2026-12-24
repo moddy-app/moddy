@@ -27,9 +27,9 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from tools import company as co
-from tools import status_registry as sr
-from tools import whatsmyname as wmn
+from core.tools import company as co
+from core.tools import status_registry as sr
+from core.tools import whatsmyname as wmn
 from utils import emojis as em
 from utils import tool_card as tc
 from utils.automod_render import make_text_file

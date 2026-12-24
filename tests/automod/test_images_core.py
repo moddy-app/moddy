@@ -15,15 +15,15 @@ from array import array
 import pytest
 from PIL import Image, ImageDraw
 
-from automod import constants, image_policy as ip, nano, scam_anchors
-from automod.blocklist import Blocklist
-from automod.embeddings import EmbeddingEngine, _normalize_vec
-from automod.engine import AutomodEngine, detect_doute
-from automod.image_hash import (
+from core.automod import constants, image_policy as ip, nano, scam_anchors
+from core.automod.blocklist import Blocklist
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.engine import AutomodEngine, detect_doute
+from core.automod.image_hash import (
     HashEntry, HashIndex, ImageDecodeError, from_signed, hamming, prepare_image,
     to_signed,
 )
-from automod.schemas import (
+from core.automod.schemas import (
     AuthorHistory, Decision, ORIGINE_IMAGE_OCR, Signal, TargetMessage,
 )
 
@@ -373,12 +373,12 @@ class TestDoubt:
                                       precedent_applique={"similarite": 0.99})) is None
 
     def test_contenu_nsfw_has_bareme_floors(self):
-        from automod import bareme
+        from core.automod import bareme
         assert ("contenu_nsfw", "haute") in bareme.PLANCHER
         assert "contenu_nsfw" in constants.CATEGORIES
 
     def test_contenu_choquant_is_delete_plus_short_mute(self):
-        from automod import bareme
+        from core.automod import bareme
         assert "contenu_choquant" in constants.CATEGORIES
         v = type("V", (), {"categorie": "contenu_choquant", "gravite": "haute",
                            "confiance": "high"})()

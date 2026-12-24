@@ -10,8 +10,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import discord
 from discord import ui
 
-from economy.money import number
-from levels import card
+from core.economy.money import number
+from core.levels import card
 from modules.levels import level_name
 from utils.i18n import t
 
