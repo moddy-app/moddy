@@ -15,7 +15,7 @@ from typing import List
 import discord
 from discord import ui
 
-from channelmod.clean import KINDS, CleanResult
+from core.channelmod.clean import KINDS, CleanResult
 from config import COLORS
 from utils.emojis import DELETE, WARNING
 from utils.i18n import t

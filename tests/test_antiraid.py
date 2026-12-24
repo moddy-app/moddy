@@ -14,8 +14,8 @@ import pytest
 
 from modules.configs import discord_automod_config as screens
 from modules.discord_automod import DiscordAutomodModule, antiraid_permissions
-from nativeautomod import antiraid
-from nativeautomod import rules as core
+from core.nativeautomod import antiraid
+from core.nativeautomod import rules as core
 from services import sanction_service
 from services.antiraid_service import (AntiraidService, LiftReport, LockdownReport, RaidOutcome,
                                         lift_from_dashboard)

@@ -12,9 +12,9 @@ from typing import Any, Callable, Dict, Optional
 import discord
 from discord import ui
 
-from activity import sources as src
+from core.activity import sources as src
 from cogs.error_handler import BaseModal
-from levels.card import HEIGHT, WIDTH, prepare_background
+from core.levels.card import HEIGHT, WIDTH, prepare_background
 from moddy.ui import ColorPicker
 from modules.configs._common import ack, say
 from utils.emojis import ERROR
@@ -132,7 +132,7 @@ class ImageModal(NumbersModal):
         raise NotImplementedError
 
     async def on_submit(self, interaction: discord.Interaction):
-        from tools.media_errors import MediaError
+        from core.tools.media_errors import MediaError
         await ack(interaction)
         attachment = self.upload.values[0]
         try:
@@ -148,7 +148,7 @@ class ImageModal(NumbersModal):
 
 
 def _cropped(raw: bytes) -> bytes:
-    from tools.image_ops import load_frames
+    from core.tools.image_ops import load_frames
     return prepare_background(load_frames(raw)[0][0])
 
 

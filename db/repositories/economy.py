@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from economy.money import MAX_BALANCE, daily_gift
+from core.economy.money import MAX_BALANCE, daily_gift
 
 
 class EconomyRepository:

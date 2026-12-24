@@ -11,7 +11,7 @@
 |---|---|
 | `MODULE_ID` | `automod_ai` |
 | Display name | `Automod` (was "Automod AI"; ids unchanged) |
-| Code | `modules/automod_ai.py` (load / validate / defaults), `automod/infractions.py` (`sanctions`), `automod/custom_infractions.py` (`infractions_perso`), `automod/presets.py` (wizard levels). Config UI `modules/configs/automod_ai_config.py` (home + wizard), `automod_ai_sanctions_config.py`, `automod_ai_advanced_config.py`, `automod_ai_common.py` |
+| Code | `modules/automod_ai.py` (load / validate / defaults), `core/automod/infractions.py` (`sanctions`), `core/automod/custom_infractions.py` (`infractions_perso`), `core/automod/presets.py` (wizard levels). Config UI `modules/configs/automod_ai_config.py` (home + wizard), `automod_ai_sanctions_config.py`, `automod_ai_advanced_config.py`, `automod_ai_common.py` |
 | Storage | `guilds.data.modules.automod_ai` (JSONB) |
 
 **Rename note.** This module was `automod` until 2026-08. The id is now
@@ -154,10 +154,10 @@ the backend must not invent keys. A missing feature block means "off with defaul
 
 An **absent entry is the default** ("auto" = Moddy's ladder); the panel's *Reset to
 default* deletes the key. The effective values — defaults included — are returned
-by `automod.infractions.effective_policy(id, entry, gravite)`; a UI never needs to
+by `core.automod.infractions.effective_policy(id, entry, gravite)`; a UI never needs to
 print "Moddy default".
 
-**Actions** (`automod/actions.py`). Stored names: `delete`, `warn`, `timeout`,
+**Actions** (`core/automod/actions.py`). Stored names: `delete`, `warn`, `timeout`,
 `kick`, `ban` (internally `supprimer`, `warn`, `mute`, `kick`, `ban`). Rules,
 applied by `normalize_sanctions` and the barème (validation accepts conflicts, the
 loader resolves them):
@@ -198,7 +198,7 @@ plan comes from the `moyenne` cran, every gravity that maps to a different plan
 goes to `by_gravity` — the resulting sanctions are identical to the old ladder.
 `crans` of an `auto` entry are ignored, as before.
 
-**Valid ids** (`automod/infractions.py`, the single catalogue):
+**Valid ids** (`core/automod/infractions.py`, the single catalogue):
 
 | Family | Ids | `crans` defaults (`basse/moyenne/haute/critique`) |
 |---|---|---|
@@ -251,7 +251,7 @@ rejected by validation with `sanctions_action_profil_invalid`).
 * **Deleting an infraction = deleting `sanctions["perso:<id>"]` in the same write.** An orphan `perso:*` sanction is rejected by `validate_config` (`Barème d'une infraction personnalisée inconnue (<id>)`), so the save would fail.
 * **Exemptions are shared.** The bot's panel edits ONE exemption list (copied from `features.content`) and writes it on every feature (roles only for `profile`; `profile.exempt_channels` is always `[]`). A dashboard that stores different lists per feature will see them flattened the next time an admin saves from Discord; keep them identical.
 * The panel also keeps `scan_all` (no UI: ops/backend-set), rewrites unknown keys of `features.<id>` away, and never writes `categories_desactivees`.
-* Wizard levels (`automod/presets.py`, **Light / Balanced / Strict**) are plain configs: Light = `content`+`image_nsfw`+`image_scam`, severity 2, `sanctions.insulte = {enabled: true, mode: "perso", actions: ["delete"], recidive: true}` (repeat offenders still escalate); Balanced = + `image_gore`, severity 3, defaults; Strict = + `profile` (avatar, banner, pseudo), severity 4. The wizard applies a level with `state: "paused"` (`notify_channel_id` set, existing custom infractions / exemptions / unrelated sanctions kept); its last step sets `state` to `active` (recommended) or `simulation`. Every wizard step also has a **Skip** button: it applies **Balanced** with `state: "active"` (the recommended level and state) and opens the home. `preset_config` defaults to `state: "active"`. A dashboard offering levels should reproduce the same data (`preset_config`).
+* Wizard levels (`core/automod/presets.py`, **Light / Balanced / Strict**) are plain configs: Light = `content`+`image_nsfw`+`image_scam`, severity 2, `sanctions.insulte = {enabled: true, mode: "perso", actions: ["delete"], recidive: true}` (repeat offenders still escalate); Balanced = + `image_gore`, severity 3, defaults; Strict = + `profile` (avatar, banner, pseudo), severity 4. The wizard applies a level with `state: "paused"` (`notify_channel_id` set, existing custom infractions / exemptions / unrelated sanctions kept); its last step sets `state` to `active` (recommended) or `simulation`. Every wizard step also has a **Skip** button: it applies **Balanced** with `state: "active"` (the recommended level and state) and opens the home. `preset_config` defaults to `state: "active"`. A dashboard offering levels should reproduce the same data (`preset_config`).
 
 ## 4. When is the module actually running?
 
@@ -304,7 +304,7 @@ the **first failure** is returned (French strings, verbatim):
 | 8 | every key of `features` is a known feature id | `Fonctionnalité inconnue : <id>` |
 | 9 | `features.profile.avatar` / `.banner` / `.pseudo`, when present and non-null, are booleans | `Option de profil invalide : <key>` |
 
-`<code>` of the `sanctions` rule (`automod/infractions.py::validate_sanctions`):
+`<code>` of the `sanctions` rule (`core/automod/infractions.py::validate_sanctions`):
 
 | Code | Meaning |
 |---|---|
@@ -393,7 +393,7 @@ Authorization: Bearer {INTERNAL_API_SECRET}
 Run it for each new or edited entry **before** saving (entries that are unchanged
 since their last accepted save need no re-check). Implementation:
 `internal_api/routes/automod.py::_check_infraction` →
-`automod/rules_check.py::validate_custom_infraction`.
+`core/automod/rules_check.py::validate_custom_infraction`.
 
 ## 7. Applying a change (cache invalidation)
 

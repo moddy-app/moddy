@@ -908,6 +908,104 @@
           "description": "Het kanaal (standaard: dit)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Past één actie toe op veel personen"
+    },
+    "mass add-role": {
+      "name": "rol-toevoegen",
+      "description": "Geeft een rol aan een lijst leden of aan de hele server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "De rol om te geven of te ontnemen"
+        },
+        "target": {
+          "name": "doel",
+          "description": "Om wie het gaat"
+        },
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "filter_role": {
+          "name": "filterrol",
+          "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "rol-verwijderen",
+      "description": "Ontneemt een rol aan een lijst leden of aan de hele server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "De rol om te geven of te ontnemen"
+        },
+        "target": {
+          "name": "doel",
+          "description": "Om wie het gaat"
+        },
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "filter_role": {
+          "name": "filterrol",
+          "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "iedereen-ontbannen",
+      "description": "Heft alle bans van de server op",
+      "parameters": {
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannen",
+      "description": "Bant een lijst personen, op de server of niet",
+      "parameters": {
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kicken",
+      "description": "Kickt een lijst leden",
+      "parameters": {
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Deze server opslaan of er een back-up op toepassen"
     }
   },
   "choices": {
@@ -943,6 +1041,24 @@
     },
     "clean_attachments": {
       "name": "Bijlagen"
+    },
+    "mass_list": {
+      "name": "Een lijst leden"
+    },
+    "mass_everyone": {
+      "name": "De hele server"
+    },
+    "mass_humans": {
+      "name": "Alleen mensen"
+    },
+    "mass_bots": {
+      "name": "Alleen bots"
+    },
+    "mass_with_role": {
+      "name": "Leden met een rol"
+    },
+    "mass_without_role": {
+      "name": "Leden zonder een rol"
     }
   }
 }

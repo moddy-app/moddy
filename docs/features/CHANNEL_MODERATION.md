@@ -6,10 +6,10 @@ Commands that act on a channel rather than on a member. Today: `/clear`
 
 | Layer | File |
 |---|---|
-| Pure rules (no Discord, no DB) | `channelmod/clean.py`, `channelmod/lock.py` |
+| Pure rules (no Discord, no DB) | `core/channelmod/clean.py`, `core/channelmod/lock.py` |
 | History walk + deletion | `services/channel_clean_service.py` |
 | Lock / unlock + schedule | `services/channel_lock_service.py` |
-| Slowmode + Adaptive Slowmode hand-over | `services/channel_slowmode_service.py`, `channelmod/slowmode.py` |
+| Slowmode + Adaptive Slowmode hand-over | `services/channel_slowmode_service.py`, `core/channelmod/slowmode.py` |
 | Manual slowmodes that pause the adaptive module (table `channel_slowmode_holds`) | `db/repositories/slowmode_holds.py` |
 | Locked channels (table `channel_locks`) | `db/repositories/channel_locks.py` |
 | Cards | `utils/clean_views.py`, `utils/lock_views.py`, `utils/slowmode_views.py` |
@@ -82,7 +82,7 @@ channel is enough, and Moddy never needs Administrator.
 
 When the Server logs record bulk deletions in that channel, `/clear` writes
 **one** `message_bulk_delete` entry itself
-(`serverlogs.listeners.messages.open_clear`): channel, real count, authors,
+(`core.serverlogs.listeners.messages.open_clear`): channel, real count, authors,
 oldest / newest message, `/clear`, the moderator, and a `.txt` transcript of
 **every** deleted message. The gateway's own delete events for those messages
 are muted (`LogService.mute_deletions`): they would give one entry per
@@ -110,7 +110,7 @@ permissions back **exactly** as they were. Both default to the current channel.
 ### What a lock changes
 
 - **@everyone is denied** `send_messages`, `send_messages_in_threads`,
-  `create_public_threads`, `create_private_threads` (`channelmod.lock.LOCK_PERMISSIONS`).
+  `create_public_threads`, `create_private_threads` (`core.channelmod.lock.LOCK_PERMISSIONS`).
   Only the ones **Moddy itself holds** in the channel are touched: Discord does
   not let a bot allow or deny a permission it does not have (Edit Channel
   Permissions). Without `send_messages` the command refuses with a clear error.

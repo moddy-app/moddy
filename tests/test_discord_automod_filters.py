@@ -15,8 +15,8 @@ import pytest
 
 from cogs.module_events import ModuleEvents
 from modules.discord_automod import DiscordAutomodModule
-from nativeautomod import filters
-from nativeautomod import rules as core
+from core.nativeautomod import filters
+from core.nativeautomod import rules as core
 from services import discord_automod_filters as runtime
 from services import discord_automod_service
 from tests.actions.config_fakes import BOT, GUILD, make_bot, perms

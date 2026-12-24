@@ -32,7 +32,7 @@ from typing import Any, Dict, Optional
 import discord
 from discord import ui
 
-from automod import constants as ac
+from core.automod import constants as ac
 from config import COLORS
 from modules.configs import automod_ai_common as common
 from modules.configs.automod_ai_common import (

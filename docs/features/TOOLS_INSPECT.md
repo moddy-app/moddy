@@ -6,7 +6,7 @@ Part of the utility tools family (design contract: [TOOLS.md](TOOLS.md)).
 |---|---|
 | Cog | `cogs/tools_inspect.py` |
 | Cards | `utils/tools_inspect_views.py` (link buttons only: nothing to persist) |
-| Pure logic | `tools/sauce.py` (parsers, engine URLs) |
+| Pure logic | `core/tools/sauce.py` (parsers, engine URLs) |
 | Service | `services/sauce_service.py` (gateway orchestration) |
 | Gateway providers | `saucenao`, `tracemoe` (`gateway/adapters/`, `gateway/clients/`) |
 | Tests | `tests/test_tools_inspect.py` |
@@ -39,7 +39,7 @@ One search counts once against the `sauce` quota whatever the number of
 providers (**15 / day / user**, 150 / day / server, seeded in `db/base.py`).
 
 Relevance thresholds: SauceNAO 60 %, trace.moe 87 %
-(`tools/sauce.py`: `MIN_SIMILARITY`, `MIN_ANIME_SIMILARITY`). Adult-only SauceNAO
+(`core/tools/sauce.py`: `MIN_SIMILARITY`, `MIN_ANIME_SIMILARITY`). Adult-only SauceNAO
 indexes and trace.moe adult titles are dropped unless the channel is
 age-restricted (`is_nsfw_context`; DMs and user installs are never NSFW).
 

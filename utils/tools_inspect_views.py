@@ -13,7 +13,7 @@ from typing import List, Optional
 from discord import ui
 
 from cogs.error_handler import BaseView
-from tools import sauce as sc
+from core.tools import sauce as sc
 from utils import emojis as em
 from utils.i18n import t
 from utils.tool_card import (

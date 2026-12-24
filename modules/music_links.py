@@ -36,7 +36,7 @@ from pydantic import BaseModel, Field
 
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
-from tools import music as mu
+from core.tools import music as mu
 from utils.bot_permissions import can_act_in
 from utils.emojis import MUSIC_NOTE
 

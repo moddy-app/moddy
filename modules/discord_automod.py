@@ -7,9 +7,9 @@ before anyone sees it, and adds what Discord cannot do — a sanction per rule,
 sanctions that escalate, rules that read the message (flood, duplicates,
 capitals, emojis, repeats, tokens, files) and the anti-raid.
 
-- ``nativeautomod/rules.py``                — protections and rule contents (pure)
+- ``core/nativeautomod/rules.py``                — protections and rule contents (pure)
 - ``services/discord_automod_service.py``   — creating the rules, sanctions
-- ``nativeautomod/filters.py``              — the rules Moddy applies (pure)
+- ``core/nativeautomod/filters.py``              — the rules Moddy applies (pure)
 - ``services/discord_automod_filters.py``   — reading and removing messages
 - ``modules/configs/discord_automod_config.py`` — the /config screens
 
@@ -27,8 +27,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from modules.module_manager import (
     EXTERNAL_DELETED, STATE_PAUSED, ModuleBase,
 )
-from nativeautomod import antiraid, filters
-from nativeautomod import rules as core
+from core.nativeautomod import antiraid, filters
+from core.nativeautomod import rules as core
 from utils.bot_permissions import missing_guild_permissions, permission_name
 from utils.emojis import SHIELD
 from utils.i18n import t

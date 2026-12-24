@@ -20,8 +20,8 @@ from typing import Any, Deque, Dict, List, Mapping, Optional, Tuple
 
 import discord
 
-from nativeautomod import filters
-from nativeautomod import rules as core
+from core.nativeautomod import filters
+from core.nativeautomod import rules as core
 from utils.i18n import t
 
 logger = logging.getLogger("moddy.discord_automod")

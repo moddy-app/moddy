@@ -109,13 +109,13 @@ existent uniquement pour piloter cette empreinte.
 
 ### Boîte à outils : onnxruntime et py3langid (chargés à la demande)
 Rien n'est chargé au démarrage ; le coût n'apparaît qu'au premier usage.
-- **Suppression de fond** (`/image`, `tools/bg_removal.py`) : onnxruntime + numpy
+- **Suppression de fond** (`/image`, `core/tools/bg_removal.py`) : onnxruntime + numpy
   ≈ +87 Mo à l'import, pic ≈ 176 Mo de RSS pendant une image de 12 Mpx, ≈ 124 Mo
   après le déchargement du modèle (10 min sans usage). La bibliothèque onnxruntime
   reste mappée (≈ +95 Mo au-dessus du repos) jusqu'au redémarrage. Le modèle
   u2netp (4,7 Mo) est téléchargé une fois par déploiement (`U2NETP_DIR`,
   `U2NETP_URL`, `U2NETP_SHA256` pour surcharger).
-- **Bouton Traduire** (`tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
+- **Bouton Traduire** (`core/tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
   après le premier message éligible, pic transitoire ≈ 134 Mo pendant le chargement.
 - **ffmpeg** (`imageio-ffmpeg`, `/convert` audio/vidéo) : ≈ 80 Mo de disque, 0 Mo
   de RAM au repos (processus externe, une conversion à la fois).
@@ -169,6 +169,31 @@ bibliothèques des enregistrements que personne ne lit.
 Sur Railway (détecté via `RAILWAY_ENVIRONMENT`), **aucun fichier de log n'est
 écrit** : stdout est déjà collecté et le disque du conteneur est éphémère.
 Ailleurs, un `RotatingFileHandler` plafonne `logs/moddy.log` à 5 Mo × 3.
+
+Tout passe par `utils/console_logging.py` (Moddy et les mini-bots). Sur Railway,
+chaque enregistrement est **une ligne de JSON sur stdout**, le
+[format structuré](https://docs.railway.com/observability/logs#structured-logs) que
+l'explorateur sait lire :
+
+- `level` (`debug`, `info`, `warn`, `error`) donne la couleur et le filtre. Rien n'est
+  écrit sur stderr : Railway l'afficherait en erreur, même pour un avertissement ;
+- `message` garde ses retours à la ligne : un traceback = une seule entrée ;
+- les autres clés se cherchent avec `@` : `logger`, `error_type`, et tout ce qui est
+  passé dans `extra={...}` (`error_code`, `command`, `guild_id`, `user_id`…). Les
+  identifiants Discord sont envoyés en texte, sinon l'explorateur les arrondirait.
+
+Recherches utiles, dans l'onglet *Observability* :
+
+| But | Filtre |
+|---|---|
+| Toutes les erreurs | `logs{level=error}` |
+| Le code d'erreur donné par un membre | `logs{@error_code=1A2B3C4D}` |
+| Les erreurs d'un serveur | `logs{level=error @guild_id=123456789012345678}` |
+| Un module | `logs{@logger=moddy.modules.levels}` |
+| Les refus de permission de Discord | `logs{@error_type=Forbidden}` |
+| Erreurs par service dans le temps | `logs{level=error} rollup count by service` |
+
+Les vérifications de santé réussies (`/health`, `/ping`) ne sont pas journalisées.
 
 ### Stockage des transcriptions de tickets
 
@@ -381,6 +406,12 @@ et les notifications
 **Valeur :** URL du site public (défaut : `https://moddy.app`)
 **Description :** Base du lien « Faire appel » envoyé avec une sanction
 (`/appels/<serveur>/<membre>`) — voir [SANCTION_APPEALS.md](../features/SANCTION_APPEALS.md)
+
+## Métriques Datadog
+
+`DD_API_KEY` (secret, organisation **US5**) active les métriques du bot ;
+`DD_SITE`, `DD_ENV`, `DD_SERVICE`, `MODDY_DATADOG_METRICS` : voir
+[DATADOG.md](DATADOG.md).
 
 ## Checklist Railway
 

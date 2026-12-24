@@ -8,17 +8,10 @@ Redis). Recommended env: ``MALLOC_ARENA_MAX=2`` — see docs/infra/RAILWAY.md.
 from __future__ import annotations
 
 import asyncio
-import logging
 import os
 import signal
 
-
-def _setup_logging() -> None:
-    level = logging.DEBUG if os.environ.get("DEBUG", "").lower() == "true" else logging.INFO
-    logging.basicConfig(level=level,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    # discord.py's gateway chatter, times N bots, is noise.
-    logging.getLogger("discord").setLevel(logging.WARNING)
+from utils.console_logging import setup_console_logging
 
 
 async def run() -> None:
@@ -49,7 +42,7 @@ async def run() -> None:
 
 
 def main() -> None:
-    _setup_logging()
+    setup_console_logging()
     asyncio.run(run())
 
 

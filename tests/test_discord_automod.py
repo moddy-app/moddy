@@ -16,8 +16,8 @@ import pytest
 
 from modules.configs import discord_automod_config as screens
 from modules.discord_automod import DiscordAutomodModule
-from nativeautomod import filters
-from nativeautomod import rules as core
+from core.nativeautomod import filters
+from core.nativeautomod import rules as core
 from services import discord_automod_service as service
 from services.discord_automod_service import DiscordAutomodService
 from tests.actions.config_fakes import (ADMIN, BOT, GENERAL, GUILD, ROLE_LOW, ctx_for, make_bot,

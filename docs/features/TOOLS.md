@@ -20,7 +20,7 @@ This page is the **contract every tool follows**. Per-theme details:
 | Music links | [MUSIC_LINKS.md](MUSIC_LINKS.md) | `cogs/music_links.py`, `modules/music_links.py` | `utils/music_links_views.py` |
 | Translate button | [TRANSLATE_BUTTON.md](TRANSLATE_BUTTON.md) | `modules/translate_button.py` | `utils/translate_button_views.py` |
 
-Pure logic (no Discord, no DB) lives in the `tools/` package and is unit-tested
+Pure logic (no Discord, no DB) lives in the `core/tools/` package and is unit-tested
 on its own.
 
 ---

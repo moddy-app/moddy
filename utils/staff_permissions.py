@@ -87,9 +87,6 @@ COMMAND_TYPE_ROLES = {
 class StaffPermissionManager:
     """Manager for staff permissions and role hierarchy"""
 
-    # Staff command prefix (bot mention)
-    STAFF_PREFIX = "<@1373916203814490194>"
-
     # Super admin user ID (bypasses all permission checks)
     SUPER_ADMIN_ID = 1164597199594852395
 
@@ -236,14 +233,20 @@ class StaffPermissionManager:
 
     def parse_staff_command(self, content: str, bot_id: Optional[int] = None) -> Optional[tuple]:
         """
-        Parse staff command syntax: <@1373916203814490194> [type].[command] [args]
+        Parse staff command syntax: @bot [type].[command] [args]
         Returns: (command_type: CommandType, command_name: str, args: str) or None
 
-        ``bot_id``: the mention to accept instead of Moddy's — a mini-bot answers
-        ``@BumpReminder d.jsk`` (docs/features/MINIBOTS.md).
+        Every bot answers its own mention, and only that one: Moddy ``@Moddy``,
+        a test bot ``@TestBot``, a mini-bot ``@BumpReminder``. ``bot_id`` is the
+        account that received the message, by default this manager's bot
+        (the mini-bots share one manager between several accounts).
         """
-        prefixes = ((f"<@{bot_id}>", f"<@!{bot_id}>") if bot_id is not None
-                    else (self.STAFF_PREFIX,))
+        if bot_id is None:
+            user = getattr(self.bot, "user", None)
+            if user is None:
+                return None
+            bot_id = user.id
+        prefixes = (f"<@{bot_id}>", f"<@!{bot_id}>")
         prefix = next((p for p in prefixes if content.startswith(p)), None)
         if prefix is None:
             return None

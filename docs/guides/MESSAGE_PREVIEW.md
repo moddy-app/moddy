@@ -35,12 +35,16 @@ python -m devtools.preview "utils.components_v2:create_error_message('Oops', 'So
 ```
 
 ```bash
-python -m devtools.preview "utils.embeds:ModdyEmbed.create(title='Hello', description='An embed')"
+python -m devtools.preview "discord:Embed(title='Hello', description='An embed')"
 ```
 
 Two files come out, `previews/<name>.dark.png` and `previews/<name>.light.png`
 (git-ignored: do not commit them). Their paths are printed; warnings (unknown
 emoji id, missing image) go to stderr and must be dealt with.
+
+The names of the icons drawn are listed on stderr too. Go through them: an icon that does not
+clearly mean what it shows is removed, and a better one is proposed to the user by name
+(`CLAUDE.md`, rule 3).
 
 ### Targets
 
@@ -49,6 +53,9 @@ emoji id, missing image) go to stderr and must be dealt with.
 | `package.module:EXPRESSION` | Python expression evaluated with the names of that module |
 | `file.py:EXPRESSION` | Same, from any file (handy for a throwaway script) |
 | `payload.json` | A raw payload: message, modal, or a single component |
+
+Emojis Moddy uploads itself (`assets/emojis`, the checklist icons for instance) are drawn from
+their file.
 
 The expression gives a `LayoutView`, a `View`, a `Modal`, an `Embed` (or a list
 of embeds), a text, a dict of `send()` arguments
@@ -66,14 +73,14 @@ in the git-ignored `previews/` folder:
 
 ```python
 # previews/welcome.py
-from modules.configs.welcome_channel_config import WelcomeChannelConfigView
+from modules.configs.welcome_config import WelcomeConfigView
 
 def filled(locale="fr"):
     message = {"id": "m0", "channel_id": 400, "message": "Hello {user}", "enabled": True}
-    return WelcomeChannelConfigView(None, 1, 2, locale, [message])
+    return WelcomeConfigView(locale, {"channel": [message]}, {"channel": "active"})
 
 def empty(locale="fr"):
-    return WelcomeChannelConfigView(None, 1, 2, locale, [])
+    return WelcomeConfigView(locale)
 ```
 
 ```bash
@@ -94,7 +101,7 @@ python -m devtools.preview "previews/welcome.py:filled(locale)" -l fr --ephemera
 | `--open N` | The Nth visible select or "…" menu, open |
 | `--reveal` | Spoilers shown |
 | `--icons white` | Light theme with the white icons: a **public** message Moddy posts by itself (log, panel, welcome). Default `auto`: `_dark` icons, what a light-theme user gets ([ICON_THEME.md](ICON_THEME.md)) |
-| `--name user:1=Jules` | Name behind a mention; also `role:2=Mods:#e67e22`, `channel:3=general` |
+| `--name user:1=Jules` | Name behind a mention; also `role:2=Mods:#e67e22`, `channel:3=general`, `forum:4=help` |
 
 From Python: `from devtools.preview import render`, then
 `render(view, "previews/name", locale="fr")`.

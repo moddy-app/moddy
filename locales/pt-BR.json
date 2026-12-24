@@ -36,6 +36,46 @@
           "monthly": "mensal",
           "yearly": "anual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gerenciar assinatura",
+        "button_select": "Escolher servidores",
+        "button_support": "Suporte",
+        "subscription_started": {
+          "title": "Boas-vindas ao Moddy Max!",
+          "body": "Sua assinatura do Moddy Max está ativa! Seus servidores estão em boas mãos.\nSeu apoio aquece nossos corações <3\n\n**Um último passo: escolha seus servidores.**\nO premium não fica ativo em nenhum servidor até você escolher: abra [Escolher servidores premium](https://dashboard.moddy.app/select-premium-servers) e selecione até **5** servidores.",
+          "footer": "Os recursos premium já são seus em todo o Discord como aplicativo pessoal, e nos 5 servidores que você escolher. Use </subscription:1459599678139011357> para ver os detalhes. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Assinatura renovada",
+          "body": "Sua assinatura do **Moddy Max** foi renovada. Agradecemos seu apoio!",
+          "footer": "Seu acesso premium continua sem interrupção. Use </subscription:1459599678139011357> para ver os detalhes."
+        },
+        "subscription_cancelled": {
+          "title": "Assinatura cancelada",
+          "body": "Sua assinatura do **Moddy Max** foi cancelada.\nVocê mantém o acesso até o fim do período de cobrança atual.",
+          "footer": "Você pode reativar sua assinatura a qualquer momento pelo painel. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Assinatura atualizada",
+          "body": "Sua assinatura do **Moddy Max** foi atualizada.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura."
+        },
+        "subscription_upgraded": {
+          "title": "Assinatura melhorada",
+          "body": "Sua assinatura passou para o **Moddy Max**! Aproveite seus novos recursos premium.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura."
+        },
+        "subscription_downgraded": {
+          "title": "Assinatura alterada",
+          "body": "O plano da sua assinatura do **Moddy Max** foi alterado.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problema no pagamento",
+          "body": "Houve um problema ao renovar sua assinatura do **Moddy Max**.\nAtualize seus dados de pagamento para manter o acesso.",
+          "footer": "Atualize seus dados de cobrança pelo painel. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -1132,6 +1172,356 @@
       },
       "help_intro": "Prefixo deste servidor: {prefix}. Na sintaxe, `<…>` é obrigatório e `[…]` opcional.",
       "help_footer": "Só aparecem os comandos que você pode usar. Um comando incompleto mostra a sintaxe e os apelidos."
+    },
+    "mass": {
+      "loading": "Buscando os membros envolvidos",
+      "more": "e mais {count}",
+      "cancel": "Cancelar",
+      "stop": "Parar",
+      "stopping_button": "Parando…",
+      "stopping": "Parando, o que foi feito permanece",
+      "stopped_by": "Parado por {moderator}. O que foi feito permanece.",
+      "by": "Iniciado por {moderator}",
+      "eta": "fim estimado {when}",
+      "failed": "Recusados pelo Discord:",
+      "no_reason": "Nenhum motivo informado",
+      "title": {
+        "add_role": "Adicionar um cargo",
+        "remove_role": "Remover um cargo",
+        "unban_all": "Desbanir todos",
+        "ban": "Banir várias pessoas",
+        "kick": "Expulsar vários membros"
+      },
+      "audit": {
+        "add_role": "Adição de cargo em massa por {moderator}",
+        "remove_role": "Remoção de cargo em massa por {moderator}",
+        "unban_all": "Desbanimento de todos por {moderator}",
+        "ban": "Banimento em massa por {moderator}",
+        "kick": "Expulsão em massa por {moderator}"
+      },
+      "targets": {
+        "mass_list": "Uma lista de membros",
+        "mass_everyone": "Todo o servidor",
+        "mass_humans": "Somente humanos",
+        "mass_bots": "Somente bots",
+        "mass_with_role": "Os membros com {role}",
+        "mass_without_role": "Os membros sem {role}",
+        "mass_banned": "Todas as pessoas banidas"
+      },
+      "preview": {
+        "title": "Prévia da ação em massa",
+        "action": "Ação:",
+        "target": "Alvo:",
+        "concerned": "Pessoas afetadas:",
+        "unchanged": "Nada a mudar:",
+        "protected": "Deixadas de fora:",
+        "not_found": "Não encontradas:",
+        "reason": "Motivo:",
+        "warning": "O Moddy não poderá desfazer o que for feito.",
+        "sensitive": "Este cargo concede permissões de moderação ou de gerenciamento.",
+        "hint": "O Moddy e os membros protegidos pelo cargo ficam de fora. Nenhuma mensagem privada é enviada. Você poderá acompanhar e parar a qualquer momento.",
+        "start": "Iniciar",
+        "actions": {
+          "add_role": "Adicionar {role}",
+          "remove_role": "Remover {role}",
+          "unban_all": "Desbanir",
+          "ban": "Banir",
+          "kick": "Expulsar"
+        }
+      },
+      "running": {
+        "add_role": "Adicionando {role}",
+        "remove_role": "Removendo {role}",
+        "unban_all": "Desbanindo todos",
+        "ban": "Banimento em massa",
+        "kick": "Expulsão em massa"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} membro** recebeu {role}.",
+          "other": "**{count} membros** receberam {role}."
+        },
+        "remove_role": {
+          "one": "**{count} membro** perdeu {role}.",
+          "other": "**{count} membros** perderam {role}."
+        },
+        "unban_all": {
+          "one": "**{count} pessoa** foi desbanida.",
+          "other": "**{count} pessoas** foram desbanidas."
+        },
+        "ban": {
+          "one": "**{count} pessoa** foi banida.",
+          "other": "**{count} pessoas** foram banidas."
+        },
+        "kick": {
+          "one": "**{count} membro** foi expulso.",
+          "other": "**{count} membros** foram expulsos."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} membro saiu nesse meio-tempo.",
+          "other": "{count} membros saíram nesse meio-tempo."
+        },
+        "remove_role": {
+          "one": "{count} membro saiu nesse meio-tempo.",
+          "other": "{count} membros saíram nesse meio-tempo."
+        },
+        "kick": {
+          "one": "{count} membro saiu nesse meio-tempo.",
+          "other": "{count} membros saíram nesse meio-tempo."
+        },
+        "unban_all": {
+          "one": "{count} pessoa já não estava banida.",
+          "other": "{count} pessoas já não estavam banidas."
+        },
+        "ban": {
+          "one": "{count} pessoa já estava banida ou não foi encontrada.",
+          "other": "{count} pessoas já estavam banidas ou não foram encontradas."
+        }
+      },
+      "outcome": {
+        "done": "Concluído",
+        "partial": "Concluído, com falhas",
+        "stopped": "Parado",
+        "interrupted": "Interrompido"
+      },
+      "stopped": {
+        "role_gone": "O cargo não existe mais. O que foi feito permanece.",
+        "forbidden": "O Moddy não tem mais as permissões necessárias: verifique as permissões e a posição do cargo dele e use o comando de novo.",
+        "ban_limit": "O Discord bloqueou o restante: muitas pessoas de fora do servidor foram banidas recentemente. Use o comando de novo em um ou dois dias.",
+        "bug": "Um bug do Moddy interrompeu a ação. Use o comando de novo para terminar."
+      },
+      "step": {
+        "list_members": "Membros selecionados",
+        "list_bans": "Banimentos encontrados",
+        "add_role": "Adição do cargo",
+        "remove_role": "Remoção do cargo",
+        "unban_all": "Desbanimentos",
+        "ban": "Banimentos",
+        "kick": "Expulsões",
+        "part_members": "Membros {first} a {last}",
+        "part_bans": "Banidos {first} a {last}"
+      },
+      "modal": {
+        "picked": "Escolher membros",
+        "picked_hint": "Até 25.",
+        "pasted": "Ou colar uma lista",
+        "pasted_hint": "Menções ou IDs, separados por espaços ou quebras de linha.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Motivo",
+        "reason_hint": "Registrado no registro de auditoria do servidor."
+      }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} cargo",
+          "other": "{count} cargos"
+        },
+        "channels": {
+          "one": "{count} canal",
+          "other": "{count} canais"
+        },
+        "permissions": {
+          "one": "as permissões de {count} canal",
+          "other": "as permissões de {count} canais"
+        },
+        "settings": {
+          "one": "{count} configuração",
+          "other": "{count} configurações"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} figurinha",
+          "other": "{count} figurinhas"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        }
+      },
+      "short": {
+        "permissions": "permissões",
+        "settings": "configurações"
+      },
+      "created": "Backup criado",
+      "code_hint": "para aplicá-lo em outro servidor, guarde com você",
+      "left_out": {
+        "hidden": "O Moddy não vê {count} dos seus canais: eles não foram salvos.",
+        "pictures": "Imagens não salvas: {count}."
+      },
+      "owner_only": "Só o dono do servidor pode aplicá-lo.",
+      "plan": {
+        "title": "Aplicar “{name}”?",
+        "create": "Criar",
+        "update": "Alterar",
+        "delete": "Excluir",
+        "order": "Reordenar",
+        "notes": "O que continuará diferente",
+        "more": "e mais {count}",
+        "nothing": "Nada a mudar: o servidor já está assim.",
+        "safe": "Nada será excluído, e o servidor atual é salvo antes.",
+        "before": "O servidor atual é salvo antes."
+      },
+      "warnings": {
+        "replace": "Os canais excluídos somem com as mensagens, de vez.",
+        "role_icons": "Ícones de cargo exigem mais impulsos: serão ignorados.",
+        "role_permissions": "Algumas permissões de cargo ficarão como estão: o Moddy só altera as que possui.",
+        "channel_permissions": "Algumas permissões de canal não serão aplicadas: o Moddy não as possui.",
+        "missing_targets": "Algumas permissões visam cargos ou membros ausentes daqui: serão ignoradas.",
+        "community_types": "Este servidor não é Comunidade: canais de anúncios viram texto e palcos viram voz.",
+        "channels_public": "Sem as permissões, os canais criados ficarão visíveis para todos.",
+        "hidden_channels": "O Moddy não vê todos os canais: esses não serão alterados."
+      },
+      "step": {
+        "hint": "Pode fechar esta mensagem, o resultado chegará no privado.",
+        "title": "Aplicando “{name}”",
+        "safety": "Backup do servidor atual",
+        "space": "Exclusões para abrir espaço",
+        "cleanup": "Exclusão do resto"
+      },
+      "result": {
+        "partial_text": "Tentar de novo só refaz o que falta.",
+        "interrupted_text": "O Moddy reiniciou no meio. Aplique o mesmo backup para terminar.",
+        "safety": "Backup do servidor de antes: {code}",
+        "done": "Backup aplicado",
+        "partial": "Backup aplicado em parte",
+        "failed": "Backup não aplicado",
+        "failed_text": "O servidor não foi alterado.",
+        "interrupted": "Aplicação interrompida",
+        "server": "Servidor **{server}**.",
+        "done_text": "Está tudo no lugar.",
+        "stopped": "Aplicação parada",
+        "stopped_text": "O que já foi feito continua no lugar."
+      },
+      "template": {
+        "public": "Mostra os nomes de todos os cargos e canais, até os privados.",
+        "dirty": "O servidor mudou desde a última atualização do link.",
+        "title": "Link discord.new",
+        "error_permission": "Sem link `discord.new`: falta ao Moddy a permissão `Gerenciar servidor`.",
+        "error_discord": "O Discord não criou o link `discord.new`. O backup, sim, está salvo.",
+        "text": "Quem o abre cria um servidor novo idêntico ao seu, sem emojis nem módulos."
+      },
+      "create_modal": {
+        "elements_hint": "Os módulos só vão junto se tudo estiver marcado",
+        "title": "Salvar o servidor",
+        "name": "Nome do backup",
+        "name_placeholder": "Antes da reforma",
+        "elements": "O que salvar"
+      },
+      "refreshed_text": "A lista de mudanças acabou de ser refeita. Releia e aperte **Aplicar** de novo.",
+      "elements": {
+        "roles": "Cargos",
+        "channels": "Canais",
+        "permissions": "Permissões dos canais",
+        "settings": "Configurações do servidor",
+        "emojis": "Emojis",
+        "stickers": "Figurinhas",
+        "modules": "Módulos do Moddy"
+      },
+      "settings": {
+        "name": "Nome do servidor",
+        "description": "Descrição",
+        "verification_level": "Nível de verificação",
+        "default_message_notifications": "Notificações padrão",
+        "explicit_content_filter": "Filtro de conteúdo explícito",
+        "afk_timeout": "Tempo AFK",
+        "preferred_locale": "Idioma do servidor",
+        "premium_progress_bar_enabled": "Barra de progresso de impulsos",
+        "system_channel_flags": "Mensagens do sistema",
+        "afk_channel_id": "Canal AFK",
+        "system_channel_id": "Canal de mensagens do sistema",
+        "icon": "Ícone",
+        "banner": "Banner",
+        "splash": "Fundo do convite",
+        "discovery_splash": "Imagem de descoberta"
+      },
+      "language": "Idioma do Moddy",
+      "refused": "Não é possível agora",
+      "skipped": {
+        "role_above": "Cargos acima do Moddy, sem alterações: {names}",
+        "community_channel": "Canais exigidos pela Comunidade, mantidos: {names}",
+        "channel_missing": "Canais ausentes aqui: {names}",
+        "feature": "Exige mais impulsos ou a Comunidade: {names}",
+        "no_room": "Sem espaço neste servidor: {names}"
+      },
+      "failures": {
+        "forbidden": "O Discord recusou: permissão ou hierarquia",
+        "not_found": "não existe mais",
+        "limit": "limite do Discord atingido",
+        "rejected": "valor recusado pelo Discord",
+        "internal": "falha do Moddy",
+        "picture": "imagem ausente do backup",
+        "emoji_roles": "reservado a cargos ausentes daqui",
+        "module": "não pode ser configurado neste servidor",
+        "rate_limited": "O Discord está limitando demais as ações agora: parou antes do fim.",
+        "left": "O Moddy não está mais no servidor.",
+        "safety": "O backup automático falhou."
+      },
+      "template_modal": {
+        "title": "Personalizar o link",
+        "name": "Nome",
+        "name_hint": "Vazio: o nome do servidor",
+        "description": "Descrição",
+        "code_hint": "O código no fim do link é sorteado pelo Discord: não pode ser escolhido."
+      },
+      "confirm_modal": {
+        "title": "Aplicar o backup",
+        "name": "Digite o nome do servidor",
+        "name_hint": "Exatamente como aparece"
+      },
+      "delete": {
+        "title": "Excluir “{name}”?",
+        "text": "O código dele deixará de funcionar em todo lugar. É definitivo.",
+        "done": "“{name}” foi excluído."
+      },
+      "refreshed": "O servidor pode ter mudado",
+      "home": {
+        "title": "Backups",
+        "text": "Guarde uma cópia do seu servidor e aplique-a aqui ou em outro.",
+        "pick": "Abrir um backup",
+        "auto": "automático",
+        "full": "Máximo atingido ({max}): exclua um para criar outro."
+      },
+      "creating": "Salvando o servidor…",
+      "code": "Código",
+      "link": "Link",
+      "link_hint": "para criar um servidor novo idêntico, público",
+      "buttons": {
+        "create": "Novo backup",
+        "code": "Usar um código",
+        "link": "Link discord.new",
+        "use": "Aplicar aqui",
+        "apply": "Aplicar",
+        "options": "Opções",
+        "undo": "Voltar a como era",
+        "retry": "Tentar de novo",
+        "delete": "Excluir",
+        "link_create": "Criar o link",
+        "link_sync": "Atualizar",
+        "link_edit": "Personalizar",
+        "stop": "Parar",
+        "stopping": "Parando…",
+        "resume": "Retomar"
+      },
+      "code_modal": {
+        "code": "Código do backup",
+        "hint": "Um link discord.new também funciona"
+      },
+      "options": {
+        "elements": "O que aplicar"
+      },
+      "rest": {
+        "label": "O que não está no backup",
+        "keep": "Manter",
+        "keep_hint": "Nada é excluído do servidor",
+        "delete": "Excluir",
+        "delete_hint": "O servidor fica idêntico ao backup"
+      }
     }
   },
   "errors": {
@@ -1426,46 +1816,57 @@
         }
       }
     },
-    "welcome_channel": {
-      "name": "Canal de Boas-vindas",
-      "description": "Mensagens de boas-vindas em canais públicos",
-      "default_message": "Bem-vindo(a) {user} ao **{server}**!\n-# É o(a) **{member_count}**º membro",
-      "config": {
-        "title": "Mensagens de boas-vindas",
-        "description": "Envia uma mensagem de boas-vindas em um canal quando um membro entra no servidor.",
-        "manage_placeholder": "Gerenciar uma mensagem de boas-vindas",
-        "list": {
-          "count": "{count}/{max} mensagem(ns) de boas-vindas",
-          "empty": "Nenhuma mensagem de boas-vindas ainda. Adicione uma para começar.",
-          "paused": "Pausada"
-        }
+    "welcome": {
+      "home": {
+        "title": "Boas-vindas",
+        "description": "Receba os novos membros em um canal, no privado ou nos dois.",
+        "channel": {
+          "title": "Em um canal",
+          "description": "Visível para todo o servidor, com uma imagem se quiser."
+        },
+        "dm": {
+          "title": "No privado",
+          "description": "Enviada diretamente ao novo membro."
+        },
+        "with_image": "com imagem",
+        "on_page": "Na página {page}."
       },
       "buttons": {
         "add": "Adicionar",
-        "confirm": "Adicionar mensagem"
+        "edit": "Editar",
+        "image": "Personalizar"
       },
-      "add": {
-        "title": "Nova mensagem de boas-vindas",
-        "description": "Escolha o canal e personalize a mensagem enviada aos novos membros.",
-        "channel": {
-          "title": "Canal",
-          "description": "O canal onde a mensagem será enviada",
-          "placeholder": "Selecione um canal"
-        },
-        "success": "Mensagem de boas-vindas adicionada."
+      "entry": {
+        "channel": "Mensagem em um canal",
+        "dm": "Mensagem privada",
+        "paused": "Esta mensagem está pausada: os novos membros não a recebem.",
+        "channel_title": "Canal",
+        "channel_placeholder": "Selecione um canal",
+        "text_title": "Mensagem",
+        "color": "Cor de destaque: `{color}`",
+        "image_title": "Imagem de boas-vindas",
+        "image_failed": "Não foi possível criar a prévia. A mensagem é enviada mesmo assim, sem imagem.",
+        "added": "Mensagem de boas-vindas adicionada.",
+        "removed": "Mensagem de boas-vindas removida."
       },
-      "customize": {
-        "title": "Mensagem",
-        "section_description": "O texto enviado e sua cor de destaque",
-        "button": "Personalizar a mensagem",
-        "default_state": "Mensagem padrão",
-        "custom_state": "Mensagem personalizada",
-        "modal_title": "Personalizar a mensagem",
+      "menu": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "remove": "Remover"
+      },
+      "modal": {
+        "add_channel": "Nova mensagem de boas-vindas",
+        "add_dm": "Nova mensagem privada",
+        "edit": "Editar a mensagem",
+        "image_label": "Imagem de boas-vindas",
+        "image_description": "Avatar, nome e uma linha de texto, abaixo da mensagem.",
+        "text_back": "Aqui está o seu texto, para você não perdê-lo:",
         "message_label": "Mensagem",
         "message_description": "Texto completo — inclua o título com ##, # ou ###.",
         "color_label": "Cor de destaque",
         "color_description": "Deixe vazio para a cor padrão.",
-        "placeholders_header": "Variáveis disponíveis:",
+        "placeholders": "Variáveis disponíveis:",
         "ph_server": "Nome do servidor",
         "ph_user": "Menção do usuário",
         "ph_display_name": "Nome de exibição",
@@ -1473,21 +1874,55 @@
         "ph_member_count": "Número de membros",
         "ph_timestamp": "Data de entrada — ex.: <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Mensagem de boas-vindas",
-        "paused_notice": "Esta mensagem está pausada: ela não é enviada aos novos membros.",
-        "preview_title": "Mensagem atual",
-        "preview_description": "O texto como está salvo, com as variáveis sem substituição",
-        "channel": {
-          "title": "Canal",
-          "description": "O canal onde a mensagem é enviada",
-          "placeholder": "Selecione um canal"
+      "image": {
+        "mode_label": "Fundo da imagem",
+        "mode_color": "Cor",
+        "color_label": "Cor",
+        "color_description": "Usada no fundo “Cor”, ou se o avatar não tiver cor.",
+        "upload_description": "PNG, JPG, WebP ou GIF. Substitui a cor.",
+        "modal_title": "Imagem de boas-vindas",
+        "mode_image": "Imagem de fundo",
+        "text_label": "Texto sob o nome",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. máx.",
+        "upload_label": "Imagem de fundo",
+        "state_color": "Fundo: cor `{color}`",
+        "state_image": "Fundo: imagem personalizada",
+        "state_text": "Texto: `{text}`",
+        "state_text_default": "Texto: padrão",
+        "errors": {
+          "not_an_image": "Este arquivo não é uma imagem.",
+          "file_too_large": "A imagem é pesada demais (máximo {max} MB).",
+          "unreadable": "Não foi possível ler esta imagem.",
+          "too_many_pixels": "Esta imagem é grande demais (máximo {max} milhões de pixels).",
+          "upload_required": "Adicione uma imagem de fundo para usar este modo."
         },
-        "pause": "Pausar",
-        "resume": "Retomar",
-        "remove": "Remover",
-        "removed": "Mensagem de boas-vindas removida."
+        "mode_color_hint": "A mesma para todos, escolha abaixo",
+        "mode_avatar": "Cor do avatar",
+        "mode_avatar_hint": "Cada membro tem a sua própria cor",
+        "mode_image_hint": "Sua imagem, envie abaixo",
+        "state_avatar": "Fundo: cor do avatar"
       },
+      "style": {
+        "glow": "Luminoso",
+        "glow_hint": "Fundo escuro, brilho e anel colorido ao redor do avatar",
+        "simple": "Simples",
+        "simple_hint": "Uma cor lisa, o avatar e o texto",
+        "centered": "Centralizado",
+        "centered_hint": "O avatar no meio, o texto embaixo",
+        "portrait": "Retrato",
+        "portrait_hint": "O avatar grande à esquerda",
+        "off": "Sem imagem",
+        "off_hint": "Só a mensagem"
+      },
+      "remove": {
+        "title": "Excluir esta mensagem?",
+        "body": "O conteúdo será perdido. Esta ação é irreversível."
+      }
+    },
+    "welcome_channel": {
+      "name": "Boas-vindas",
+      "description": "Mensagens de boas-vindas em um canal ou no privado, com imagem",
+      "default_message": "Bem-vindo(a) {user} ao **{server}**!\n-# É o(a) **{member_count}**º membro",
       "errors": {
         "guild_not_found": "Servidor não encontrado",
         "too_many": "Você não pode ter mais de {max} mensagens de boas-vindas neste servidor",
@@ -1498,59 +1933,22 @@
         "no_send_permission": "Não tenho permissão para enviar mensagens em {channel}",
         "empty_message": "A mensagem de boas-vindas não pode estar vazia",
         "message_too_long": "A mensagem de boas-vindas não pode exceder {max} caracteres",
-        "invalid_color": "A cor de destaque é inválida"
+        "invalid_color": "A cor de destaque é inválida",
+        "image_text_too_long": "O texto da imagem não pode passar de {max} caracteres.",
+        "image_color_invalid": "A cor de fundo da imagem é inválida.",
+        "image_background_missing": "A imagem de fundo não foi encontrada. Envie-a novamente."
+      },
+      "image": {
+        "default_text": "Boas-vindas ao {server}",
+        "badge": "Bem-vindo"
       }
     },
     "welcome_dm": {
       "name": "DM de boas-vindas",
       "description": "Mensagens de boas-vindas enviadas no privado",
       "default_message": "Bem-vindo(a) ao **{server}**, {display_name}!\n-# Você é o(a) **{member_count}**º membro.",
-      "config": {
-        "title": "Mensagens privadas de boas-vindas",
-        "description": "Envia uma mensagem privada aos novos membros quando eles entram no servidor.",
-        "manage_placeholder": "Gerenciar uma mensagem privada",
-        "list": {
-          "count": "{count}/{max} mensagem(ns) privada(s)",
-          "empty": "Nenhuma mensagem privada ainda. Adicione uma para começar.",
-          "entry_label": "Mensagem {index}",
-          "paused": "Pausada"
-        }
-      },
-      "buttons": {
-        "add": "Adicionar"
-      },
-      "add": {
-        "success": "Mensagem privada de boas-vindas adicionada."
-      },
-      "customize": {
-        "title": "Mensagem",
-        "section_description": "O texto enviado e sua cor de destaque",
-        "button": "Personalizar a mensagem",
-        "modal_title": "Personalizar a mensagem",
-        "message_label": "Mensagem",
-        "message_description": "Texto completo — inclua o título com ##, # ou ###.",
-        "color_label": "Cor de destaque",
-        "color_description": "Deixe vazio para a cor padrão.",
-        "placeholders_header": "Variáveis disponíveis:",
-        "ph_server": "Nome do servidor",
-        "ph_user": "Menção do usuário",
-        "ph_display_name": "Nome de exibição",
-        "ph_username": "Nome de usuário",
-        "ph_member_count": "Número de membros",
-        "ph_timestamp": "Data de entrada — ex.: <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Mensagem privada de boas-vindas",
-        "paused_notice": "Esta mensagem está pausada: ela não é enviada aos novos membros.",
-        "preview_title": "Mensagem atual",
-        "preview_description": "O texto como está salvo, com as variáveis sem substituição",
-        "pause": "Pausar",
-        "resume": "Retomar",
-        "remove": "Remover",
-        "removed": "Mensagem privada de boas-vindas removida."
-      },
       "errors": {
-        "too_many": "Você não pode ter mais de {max} mensagens privadas de boas-vindas neste servidor",
+        "too_many": "Um servidor só pode ter uma mensagem privada de boas-vindas",
         "duplicate_id": "Duas mensagens privadas têm o mesmo identificador",
         "empty_message": "A mensagem de boas-vindas não pode estar vazia",
         "message_too_long": "A mensagem de boas-vindas não pode exceder {max} caracteres",
@@ -3192,7 +3590,11 @@
         "uses": "Usos",
         "volume": "Volume",
         "votes": "Votos",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elementos",
+        "backup_applied": "Aplicado",
+        "backup_refused": "Não aplicado"
       },
       "values": {
         "yes": "Sim",
@@ -3235,6 +3637,7 @@
         "change_nickname": "Alterar apelido",
         "connect": "Conectar",
         "create_events": "Criar eventos",
+        "create_posts": "Criar postagens",
         "create_expressions": "Criar expressões",
         "create_instant_invite": "Criar convite",
         "create_polls": "Criar enquetes",
@@ -3301,14 +3704,15 @@
           "unbound": "Não configurada · {total} eventos disponíveis"
         },
         "mass": {
-          "section_title": "Enviar tudo para um único canal",
-          "section_description": "Atribui todas as categorias ao canal escolhido de uma só vez.",
-          "placeholder": "Escolher o canal de todos os registros…"
+          "section_title": "Enviar tudo para o mesmo lugar",
+          "section_description": "Atribui todas as categorias ao canal escolhido. Em um fórum, o Moddy cria uma postagem por categoria.",
+          "placeholder": "Escolher um canal ou um fórum…"
         },
         "channels": {
           "section_title": "Canais de destino",
-          "section_description": "Até {max} canais para esta categoria.",
-          "placeholder": "Escolher um ou mais canais…"
+          "section_description": "Até {max} canais ou fóruns para esta categoria.",
+          "placeholder": "Escolher canais ou fóruns…",
+          "forum_note": "No fórum, esses registros vão para a própria postagem, “{post}”."
         },
         "events": {
           "section_title": "Eventos registrados",
@@ -3319,9 +3723,7 @@
         "buttons": {
           "back": "Voltar",
           "all": "Ativar tudo",
-          "none": "Desativar tudo",
-          "prev": "Página anterior",
-          "next": "Próxima página"
+          "none": "Desativar tudo"
         },
         "options": {
           "button": "Opções",
@@ -3350,7 +3752,8 @@
           "invalid_config": "Configuração inválida.",
           "unknown_category": "Categoria desconhecida: `{category}`.",
           "channel_not_found": "O canal `{channel_id}` não foi encontrado.",
-          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}."
+          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}.",
+          "media_channel": "{channel} é um canal de mídia: escolha um canal de texto ou um fórum."
         }
       },
       "categories": {
@@ -3463,7 +3866,10 @@
           "onboarding_channels_update": "Canais de integração",
           "onboarding_question_add": "Pergunta de integração adicionada",
           "onboarding_question_remove": "Pergunta de integração removida",
-          "onboarding_question_update": "Pergunta de integração alterada"
+          "onboarding_question_update": "Pergunta de integração alterada",
+          "backup_create": "Backup criado",
+          "backup_restore": "Backup aplicado",
+          "backup_delete": "Backup excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -3664,7 +4070,10 @@
           "onboarding_channels_update": "Alteração dos canais padrão da integração",
           "onboarding_question_add": "Adição de uma pergunta de integração",
           "onboarding_question_remove": "Exclusão de uma pergunta de integração",
-          "onboarding_question_update": "Alteração de uma pergunta de integração"
+          "onboarding_question_update": "Alteração de uma pergunta de integração",
+          "backup_create": "Backup do servidor criado",
+          "backup_restore": "Backup aplicado ao servidor",
+          "backup_delete": "Backup do servidor excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -3828,6 +4237,9 @@
           "app_remove": "Um aplicativo foi removido do servidor",
           "app_command_permission_update": "Alteração das permissões de um comando"
         }
+      },
+      "forum": {
+        "opening": "O Moddy envia aqui os registros desta categoria."
       }
     },
     "tickets": {
@@ -6512,7 +6924,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Níveis",
-      "economy": "Economia"
+      "economy": "Economia",
+      "backups": "Backups"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -8201,7 +8614,39 @@
       "ban_permanent": "Este banimento é permanente. O comando de texto `unban` permite removê-lo.",
       "lockdown_empty": "Nenhuma ação de bloqueio está marcada na configuração.",
       "lockdown_active": "O servidor já está bloqueado.",
-      "lockdown_none": "O servidor não está bloqueado."
+      "lockdown_none": "O servidor não está bloqueado.",
+      "mass_role_unknown": "Este cargo não existe mais.",
+      "mass_role_managed": "Este cargo é gerenciado pelo Discord ou por uma integração: não pode ser dado nem removido.",
+      "mass_role_above_bot": "Este cargo está acima do cargo do Moddy. Mova o cargo do Moddy para cima e tente de novo.",
+      "mass_role_above_member": "Este cargo não está abaixo do seu cargo mais alto.",
+      "mass_list_empty": "Nenhum membro nesta lista. Informe menções ou IDs.",
+      "mass_list_unused": "Você informou uma lista de membros, mas o alvo não é “Uma lista de membros”. Escolha um dos dois.",
+      "mass_list_only": "Esta ação só funciona com uma lista de membros.",
+      "mass_filter_needed": "Este alvo precisa do cargo de referência: preencha também `cargo-filtro`.",
+      "mass_filter_unused": "O cargo de referência só serve para “com um cargo” e “sem um cargo”. Mude o alvo ou remova-o.",
+      "mass_busy": "Já há uma ação em massa em andamento neste servidor. Espere ela terminar ou pare-a.",
+      "mass_members_unavailable": "O Discord não forneceu a lista completa, então nada foi feito. Tente de novo em instantes.",
+      "mass_expired": "Esta prévia não é mais válida. Use o comando de novo.",
+      "mass_gone": "Esta ação já terminou.",
+      "mass_no_message": "O Moddy não conseguiu escrever neste canal, então nada foi iniciado.",
+      "mass_owner_only": "Só o dono do servidor pode fazer esta ação em massa.",
+      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa.",
+      "backup_unavailable": "Os backups estão indisponíveis agora. Tente em alguns minutos.",
+      "backup_no_element": "Escolha ao menos um elemento deste backup. Os módulos do Moddy só são aplicados junto com todo o resto.",
+      "backup_limit": "Este servidor já tem {max} backups, o máximo. Exclua um para criar outro.",
+      "backup_busy": "Um backup deste servidor já está em andamento.",
+      "backup_unknown": "Nenhum backup corresponde. Confira o código ou o link.",
+      "backup_version": "Este backup vem de uma versão mais recente do Moddy.",
+      "backup_owner_only": "Só o dono do servidor pode aplicar um backup.",
+      "backup_wrong_name": "O nome digitado não é o do servidor: nada foi feito.",
+      "backup_changed": "O servidor mudou nesse meio-tempo: nada foi feito. Leia as novas mudanças e confirme.",
+      "backup_nothing": "Não há nada a mudar.",
+      "backup_running": "Já há um backup sendo aplicado neste servidor.",
+      "template_unknown": "Este modelo do Discord não existe ou deixou de existir.",
+      "template_none": "Este servidor não tem modelo.",
+      "too_many_channels": "O servidor passaria dos 500 canais do Discord.",
+      "too_many_roles": "O servidor passaria dos 250 cargos do Discord.",
+      "backup_not_running": "Nenhum backup está sendo aplicado: já terminou."
     },
     "slash": {
       "done": "Feito",
@@ -8520,6 +8965,64 @@
         "description": "Remove o bloqueio do servidor.",
         "human": "Bloqueio removido, canais reabertos: {reopened}."
       }
+    },
+    "mass": {
+      "preview": {
+        "description": "Preparar uma ação em massa: dizer quantos membros são afetados e quem fica de fora. Não altera nada."
+      },
+      "add_role": {
+        "description": "Dar um cargo aos membros de uma prévia confirmada."
+      },
+      "remove_role": {
+        "description": "Remover um cargo dos membros de uma prévia confirmada."
+      },
+      "unban_all": {
+        "description": "Desbanir todos, após uma prévia confirmada."
+      },
+      "ban": {
+        "description": "Banir as pessoas de uma prévia confirmada."
+      },
+      "kick": {
+        "description": "Expulsar os membros de uma prévia confirmada."
+      },
+      "stop": {
+        "description": "Parar uma ação em massa em andamento. O que já foi feito permanece."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Salvar a estrutura do servidor e obter um código."
+      },
+      "show": {
+        "description": "Ler o conteúdo de um backup ou modelo do Discord."
+      },
+      "list": {
+        "description": "Listar os backups do servidor."
+      },
+      "delete": {
+        "description": "Excluir um backup do servidor."
+      },
+      "preview": {
+        "description": "Calcular o que um backup mudaria, sem alterar nada."
+      },
+      "restore": {
+        "description": "Aplicar um backup neste servidor (só o dono)."
+      },
+      "template": {
+        "description": "Ler o estado do modelo do Discord do servidor."
+      },
+      "template_publish": {
+        "description": "Criar ou atualizar o modelo do Discord do servidor."
+      },
+      "template_delete": {
+        "description": "Excluir o modelo do Discord do servidor."
+      },
+      "template_edit": {
+        "description": "Alterar o nome e a descrição do link discord.new do servidor."
+      },
+      "stop": {
+        "description": "Parar a aplicação de um backup (só o dono)."
+      }
     }
   },
   "activity": {
@@ -8561,6 +9064,92 @@
       "stay_days": "Permanência exigida (dias)",
       "account_days": "Idade mínima da conta (dias)",
       "renew_days": "Espera antes de um novo ganho (dias)"
+    }
+  },
+  "brocoli": {
+    "loading": "**Moddy** está pensando...",
+    "max_iterations": "-# Parei por aqui: isso exigia mais etapas do que posso fazer de uma vez. Peça para eu continuar.",
+    "channel_topic": "Configure este servidor conversando com o assistente do Moddy.",
+    "channel_reason": "Canal do Brocoli criado",
+    "welcome": {
+      "title": "O Brocoli está ouvindo",
+      "body": "Descreva o que você quer configurar e eu cuido disso. Por exemplo: *ative o starboard a partir de 5 estrelas*, ou *por que minha mensagem de boas-vindas não é enviada?*\n\nAntes de mudar qualquer coisa, mostro exatamente o que muda e peço sua confirmação.",
+      "footer": "Comece uma linha com // para falar aqui sem me perguntar nada."
+    },
+    "decision": {
+      "approve": "Aplicar",
+      "deny": "Não aplicar"
+    },
+    "confirm": {
+      "title": "Confirmar esta mudança",
+      "critical": "Esta é delicada: eu pergunto mesmo no modo automático.",
+      "invalid": "Esta configuração não é válida:",
+      "approved": "Aplicado",
+      "denied": "Não aplicado"
+    },
+    "diff": {
+      "added": "adicionado",
+      "removed": "removido",
+      "more": "e mais {count} mudança(s)"
+    },
+    "tools": {
+      "generic": "Trabalhando…",
+      "search_documentation": "Pesquisando na documentação…",
+      "read_documentation_page": "Lendo a documentação…",
+      "read_internal_guide": "Consultando minhas anotações…",
+      "get_guild_overview": "Olhando este servidor…",
+      "list_channels": "Listando os canais…",
+      "list_roles": "Listando os cargos…",
+      "lookup_member": "Procurando um membro…",
+      "get_bot_capabilities": "Verificando minhas permissões…",
+      "list_modules": "Listando os módulos…",
+      "list_module_catalogue": "Percorrendo o catálogo de módulos…",
+      "get_module_config": "Lendo a configuração atual…",
+      "describe_module_config": "Lendo a configuração atual…",
+      "get_module_schema": "Verificando o que este módulo aceita…",
+      "validate_module_config": "Verificando a configuração…",
+      "get_guild_language": "Verificando o idioma do servidor…",
+      "set_module_config": "Salvando a configuração…",
+      "disable_module": "Desativando o módulo…",
+      "set_guild_language": "Mudando o idioma do servidor…"
+    },
+    "notice": {
+      "quota": {
+        "title": "Limite diário atingido",
+        "description": "Respondi tudo o que podia por hoje. O contador reinicia à meia-noite UTC."
+      },
+      "unavailable": {
+        "title": "Estou indisponível",
+        "description": "Não consigo acessar meu cérebro agora. Tente novamente em alguns minutos: nada foi alterado."
+      },
+      "busy": {
+        "title": "Uma coisa de cada vez",
+        "description": "Ainda estou trabalhando na mensagem anterior. Espere eu terminar."
+      },
+      "forbidden": {
+        "title": "Não permitido",
+        "description": "Você precisa ser administrador deste servidor para que eu o configure."
+      },
+      "expired": {
+        "title": "A solicitação expirou",
+        "description": "Passou tempo demais. Peça de novo e preparo uma nova mudança."
+      },
+      "not_configured": {
+        "title": "Não configurado",
+        "description": "Este canal ainda não está conectado a mim. Um desenvolvedor precisa definir `BOT_ASSERT_SECRET`."
+      },
+      "created": {
+        "title": "Canal criado",
+        "description": "Fale comigo em {channel}."
+      },
+      "exists": {
+        "title": "Já existe",
+        "description": "Já estou ouvindo em {channel}."
+      }
+    },
+    "error": {
+      "no_permission_title": "Não consigo criar o canal",
+      "no_permission": "Preciso da permissão **Gerenciar canais** para criar o canal."
     }
   }
 }

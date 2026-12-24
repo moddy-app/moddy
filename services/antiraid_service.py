@@ -1,4 +1,4 @@
-"""The Discord side of the anti-raid (``nativeautomod/antiraid.py``).
+"""The Discord side of the anti-raid (``core/nativeautomod/antiraid.py``).
 
 Joins are kept in memory, per server, just long enough for the longest window.
 A **lockdown** is stored in ``guilds.data.discord_automod.lockdown`` so it
@@ -28,7 +28,7 @@ from typing import Any, Deque, Dict, List, Mapping, Optional, Set, Tuple
 
 import discord
 
-from nativeautomod import antiraid as core
+from core.nativeautomod import antiraid as core
 from services import channel_lock_service
 from services.channel_lock_service import ChannelLockService, LockError
 from utils.i18n import t

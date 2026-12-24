@@ -20,7 +20,7 @@ import discord
 from discord import ui
 
 from actions.adapters.slash import result_view, run_interaction
-from automod.actions import format_duration, parse_duration
+from core.automod.actions import format_duration, parse_duration
 from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import (
     ack,
@@ -33,8 +33,8 @@ from modules.configs._common import (
     state_accent,
 )
 from modules.module_manager import STATE_PAUSED
-from nativeautomod import antiraid, filters
-from nativeautomod import rules as core
+from core.nativeautomod import antiraid, filters
+from core.nativeautomod import rules as core
 from services import antiraid_service
 from services import discord_automod_service as service
 from utils.antiraid_views import deadline_line

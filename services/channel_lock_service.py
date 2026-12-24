@@ -1,4 +1,4 @@
-"""``/lock`` and ``/unlock``: the Discord side of ``channelmod/lock.py``.
+"""``/lock`` and ``/unlock``: the Discord side of ``core/channelmod/lock.py``.
 
 Lock, in order:
 
@@ -26,8 +26,8 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
-from channelmod import lock as rules
-from channelmod.lock import SnapshotTarget
+from core.channelmod import lock as rules
+from core.channelmod.lock import SnapshotTarget
 
 logger = logging.getLogger("moddy.channel_lock")
 

@@ -36,13 +36,13 @@ from typing import Any, Dict, List, Optional
 import discord
 
 import config
-from automod import constants as ac
-from automod import infractions
-from automod.image_hash import (
+from core.automod import constants as ac
+from core.automod import infractions
+from core.automod.image_hash import (
     KIND_GORE, KIND_NSFW, KIND_SCAM, VERDICT_ALLOW, VERDICT_BLOCK, from_hex,
 )
-from automod.normalize import collapse_repeats
-from automod.schemas import (
+from core.automod.normalize import collapse_repeats
+from core.automod.schemas import (
     ORIGINE_IMAGE_HASH, ORIGINE_IMAGE_NSFW, ORIGINE_IMAGE_OCR,
     ORIGINE_PROFIL_AVATAR, ORIGINE_PROFIL_BANNIERE, ORIGINE_PROFIL_PSEUDO,
 )
@@ -446,7 +446,7 @@ class AutomodLabelService:
     # ------------------------------------------------------------------ #
 
     def _engine(self):
-        from automod import get_engine
+        from core.automod import get_engine
         return get_engine(self.bot)
 
     async def learn_reference(self, text: str, categorie: str, *,
@@ -661,7 +661,7 @@ class AutomodLabelService:
 
 
 def _signed_or_none(hex_value: str) -> Optional[int]:
-    from automod.image_hash import to_signed
+    from core.automod.image_hash import to_signed
     try:
         return to_signed(from_hex(hex_value))
     except (TypeError, ValueError):

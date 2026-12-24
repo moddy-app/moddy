@@ -42,7 +42,7 @@ P1-01 (couche LLM) et P1-04 (conversations, contexte).
   `shades/context.py`, `gateway/clients/llm.py`, `db/repositories/shades.py`,
   `utils/compression.py`, `utils/guild_language.py::guild_locale`,
   `utils/bot_permissions.py` (`channel_missing`, `can_act_in`),
-  `automod/blocklist.py`, `automod/prefiltre.py`.
+  `core/automod/blocklist.py`, `core/automod/prefiltre.py`.
 
 ## 4. Périmètre
 
@@ -126,7 +126,7 @@ P1-01 (couche LLM) et P1-04 (conversations, contexte).
   appelle `provenance.wrap(chunks)` (P1-06) — en P1-05, une implémentation
   simple qui balise chaque morceau avec sa source suffit.
 - **Langue** : celle de la conversation (détectée sur les derniers messages
-  du demandeur, détection légère : `tools/langdetect.py` existe), à défaut
+  du demandeur, détection légère : `core/tools/langdetect.py` existe), à défaut
   `await guild_locale(bot, guild)`. La consigne est en anglais ; la réponse
   dans la langue choisie.
 - **Longueur** (§10.3) : consigne d'une fenêtre courte par défaut, variée ;
@@ -162,7 +162,7 @@ P1-01 (couche LLM) et P1-04 (conversations, contexte).
 
 ### 5.7 Modération minimale de la sortie
 En attendant P1-06 : chaque réponse passe par `bot.gateway.llm.moderate` et
-`automod/blocklist.py` avant envoi. Bloquée → refus court ou silence, jamais
+`core/automod/blocklist.py` avant envoi. Bloquée → refus court ou silence, jamais
 le contenu « presque » envoyé ; `outcome="blocked_output"`. P1-06 remplacera
 ce bloc par `safety.check_output` complet.
 

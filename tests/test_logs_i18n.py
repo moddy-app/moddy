@@ -1,6 +1,6 @@
 """Every server-log string must exist in every locale.
 
-The logs system has 163 events across 18 categories and roughly a hundred
+The logs system has 166 events across 18 categories and roughly a hundred
 field labels, all resolved at render time. A missing key does not crash: it
 renders as ``[modules.logs.…]`` in a production log channel. These tests are
 what stops that from shipping.
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from serverlogs import registry
+from core.serverlogs import registry
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
@@ -44,7 +44,7 @@ def _logs_block(locale: str) -> dict:
 
 
 def _sources():
-    for path in (ROOT / "serverlogs").rglob("*.py"):
+    for path in (ROOT / "core" / "serverlogs").rglob("*.py"):
         yield path.read_text(encoding="utf-8")
 
 

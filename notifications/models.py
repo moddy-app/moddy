@@ -152,6 +152,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("welcome_dm", "WAVING_HAND"),           # modules/welcome_dm.py
         _svc("levels", "MODDY_SQUARE_MIN"),          # modules/levels.py (no icon of its own yet)
         _svc("economy", "MODDY_SQUARE_MIN"),         # services/economy_service.py (same)
+        _svc("backups", "SAVE"),                     # services/server_backup_service.py
         _svc("moderation", "LEGAL"),                 # manual sanctions
         _svc("automod_ai", "SHIELD"),                # modules/automod_ai.py
         _svc("appeals", "BALANCE"),                  # services/appeal_service.py
@@ -163,7 +164,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("global_sanctions", "EXCLAMATION"),     # services/global_sanction_service.py
         _svc("expirations", "TIME"),                 # services/expiration_notifier.py
         _svc("support", "SUPPORT"),                  # services/support_request_service.py
-        _svc("subscription", "PREMIUM"),             # bot.py::_send_subscription_dm
+        _svc("subscription", "PREMIUM"),             # services/subscription_notifier.py
         # Stripe is Moddy's payment provider: it issues the invoices and it is
         # its name — not Moddy's — that belongs on a receipt, so the invoice DM
         # attributes itself to Stripe rather than to the subscription service.

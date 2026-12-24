@@ -776,7 +776,7 @@ codé.
 
 **Columns:**
 - `guild_id` (BIGINT) + `bot_key` (TEXT) — PRIMARY KEY ; `bot_key` est une clé
-  de `bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
+  de `core.bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
 - `channel_id` (BIGINT) — le salon surveillé au moment du bump
 - `due_at` (TIMESTAMPTZ) — quand la commande redevient disponible
 - `sent` (BOOLEAN) — le rappel est parti (ou a été réclamé par le balayeur)
@@ -938,6 +938,23 @@ supprimée que quand les permissions sont réellement revenues.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
+### 19 ter bis. Table `mass_actions`
+
+L'action de masse en cours d'un serveur (une seule à la fois : `guild_id` unique).
+Supprimée à la fin. Voir [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
+
+| Colonne | Rôle |
+|---|---|
+| `kind`, `role_id`, `target`, `filter_role_id`, `reason`, `actor_id` | ce qui a été confirmé |
+| `targets` (`BIGINT[]`), `total` | les cibles exactes confirmées |
+| `position`, `done`, `skipped`, `failed`, `failed_ids` | l'avancement (10 échecs nommés au plus) |
+| `channel_id`, `message_id` | le message de suivi |
+| `status` | `starting` (réservée) ou `running` |
+| `cancelled_by` | qui a demandé l'arrêt |
+| `runner`, `heartbeat_at` | le bail : sans nouvelles depuis 60 s, un autre processus reprend |
+
+**Repository:** `db/repositories/mass_actions.py` — `MassActionRepository`
+
 ### 19 quater. Table `channel_slowmode_holds`
 
 Les slowmodes réglés à la main avec `/slowmode` sur un salon que le module
@@ -956,6 +973,37 @@ du module d'un serveur.
 **Repository:** `db/repositories/slowmode_holds.py` — `SlowmodeHoldRepository`
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
+### 19 quinquies. Tables des sauvegardes de serveur
+
+- `guild_backups` — une structure de serveur (`snapshot` JSONB). `code` (UNIQUE)
+  l'ouvre depuis n'importe quel serveur. `kind` : `manual`, ou `auto` (faite avant
+  une restauration ; une seule gardée par serveur, hors limite).
+- `guild_backup_assets` — les images (icône, emojis, stickers…), en BYTEA,
+  supprimées avec la sauvegarde (`ON DELETE CASCADE`).
+- `guild_backup_jobs` — les restaurations. Index unique partiel sur `guild_id`
+  `WHERE status = 'running'` : une seule à la fois. `updated_at` est le battement ;
+  au-delà de 90 s, la boucle la déclare `interrupted`.
+
+**Repository:** `db/repositories/backups.py` — `bot.db.backups`
+
+See → [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md).
+
+### 19 sexies. Table `log_forum_posts`
+
+Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
+salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du
+module : `/config` et le dashboard réécrivent cet objet en entier.
+
+**Columns:** `forum_id` (BIGINT), `category` (TEXT), `guild_id` (BIGINT),
+`thread_id` (BIGINT), `created_at` (TIMESTAMPTZ)
+
+**Primary key:** `(forum_id, category)`. Les lignes d'un forum sont effacées
+quand le forum est supprimé.
+
+**Repository:** `db/repositories/log_forum_posts.py` — `LogForumPostRepository`
+
+See → [LOGS.md](../features/LOGS.md#forum-destinations).
 
 ### 20. Tables de statistiques
 
@@ -1103,6 +1151,30 @@ Effacer = `DELETE` d'une clé : tout ce qui en dépend devient illisible
 immédiatement (crypto-shredding). **Attention aux sauvegardes** : une
 sauvegarde antérieure à l'effacement contient encore les clés (voir
 MESSAGE_VAULT.md §8).
+
+### 23. Table `welcome_images`
+
+Image de fond d'un message de bienvenue (`welcome_channel`). Une ligne par
+message ; l'image est déjà normalisée par `core/tools/welcome_image.py` (recadrage
+`1200 × 420`, JPEG léger, sans métadonnées). Elle est stockée ici plutôt que
+comme URL Discord, qui expire. La config du serveur
+(`guilds.data.modules.welcome_channel.messages[].image.background_image`) ne
+garde que le **sha256** : un rendu relit la ligne et la refuse si le hash a
+changé. Voir → [WELCOME_MESSAGES.md](../features/WELCOME_MESSAGES.md) §7.
+
+**Colonnes :**
+- `guild_id` (BIGINT) + `entry_id` (TEXT) — clé primaire ; `entry_id` est
+  `messages[].id` (`wm_` + 8 hex)
+- `sha256` (TEXT) — empreinte hexadécimale de `data`
+- `mime` (TEXT, défaut `image/jpeg`), `width` / `height` / `size_bytes` (INTEGER)
+- `data` (BYTEA) — l'image
+- `created_by` (BIGINT) — l'administrateur qui l'a envoyée
+- `created_at` (TIMESTAMPTZ)
+
+Les lignes des messages supprimés sont purgées à chaque sauvegarde depuis
+`/config` (`prune_welcome_images`).
+
+---
 
 ## Système d'attributs et de données
 

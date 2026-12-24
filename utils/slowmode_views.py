@@ -10,7 +10,7 @@ from typing import List
 import discord
 from discord import ui
 
-from channelmod.slowmode import format_delay
+from core.channelmod.slowmode import format_delay
 from config import COLORS
 from services.channel_slowmode_service import (
     ADAPTIVE_PAUSED, ADAPTIVE_RESUMED, SlowmodeOutcome,

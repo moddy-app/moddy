@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
-from nativeautomod import rules as core
+from core.nativeautomod import rules as core
 from services.antiraid_service import get_service
 from utils.bot_permissions import missing_guild_permissions
 

@@ -9,10 +9,10 @@ import types
 
 import pytest
 
-from automod import constants
-from automod.embeddings import EmbeddingEngine, _normalize_vec
-from automod.engine import AutomodEngine
-from automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
+from core.automod import constants
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.engine import AutomodEngine
+from core.automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
 
 from _redis_stub import FakeRedis
 

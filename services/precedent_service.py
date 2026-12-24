@@ -1,7 +1,7 @@
 """
 Server-precedents service (session 7) — the caller-side glue for the RAG.
 
-The pure matching lives in ``automod/precedents.py`` (cosine + shortcut). This
+The pure matching lives in ``core/automod/precedents.py`` (cosine + shortcut). This
 service owns the *I/O* side that the pipeline must not touch:
 
 * **recording** a precedent from a human ruling (accepted/refused appeal, shadow
@@ -22,10 +22,10 @@ import time
 from collections import OrderedDict
 from typing import Awaitable, Callable, List, Optional
 
-from automod import constants as ac
-from automod import precedents as ap
-from automod import get_engine
-from automod.normalize import collapse_repeats
+from core.automod import constants as ac
+from core.automod import precedents as ap
+from core.automod import get_engine
+from core.automod.normalize import collapse_repeats
 
 logger = logging.getLogger("moddy.services.precedents")
 

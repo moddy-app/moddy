@@ -12,15 +12,15 @@ The two modules share nothing and can run together.
 
 | File | Role |
 |---|---|
-| `nativeautomod/rules.py` | Pure: protections, stored config, rule contents |
+| `core/nativeautomod/rules.py` | Pure: protections, stored config, rule contents |
 | `services/discord_automod_service.py` | Writing the rules, sanctions, escalation |
-| `nativeautomod/filters.py` | Pure: the message filters, action and exemptions of every rule |
+| `core/nativeautomod/filters.py` | Pure: the message filters, action and exemptions of every rule |
 | `services/discord_automod_filters.py` | Applying the filters: removal, sanction, alert, logs |
 | `utils/discord_automod_views.py` | Filter alert card and in-channel notice |
 | `modules/discord_automod.py` | Module, `CONFIG_SCHEMA`, hooks |
 | `modules/configs/discord_automod_config.py` | `/config` screens |
 | `cogs/module_events.py` | Message, edit, `on_automod_action` and join listeners |
-| `nativeautomod/antiraid.py` | Pure: anti-raid config and detections |
+| `core/nativeautomod/antiraid.py` | Pure: anti-raid config and detections |
 | `services/antiraid_service.py` | Joins, kicks, lockdown, lift, alert card |
 | `services/discord_automod_actions.py` | `lockdown_start` / `lockdown_lift` actions |
 | `cogs/antiraid.py` | 30 s sweeper that lifts expired lockdowns |

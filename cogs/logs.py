@@ -1,9 +1,9 @@
 """Advanced server logs — Discord wiring.
 
 This cog is deliberately dumb: it owns the ``@commands.Cog.listener()``
-methods and forwards each one to a builder in :mod:`serverlogs.listeners`.
+methods and forwards each one to a builder in :mod:`core.serverlogs.listeners`.
 Nothing here decides what a log says, where it goes or what it looks like —
-that lives in ``serverlogs/`` (see ``docs/features/LOGS.md``).
+that lives in ``core/serverlogs/`` (see ``docs/features/LOGS.md``).
 
 Keeping the wiring separate is what makes the system editable: adding a
 field to a log means touching one small builder, and adding an event means
@@ -19,7 +19,7 @@ from typing import List
 import discord
 from discord.ext import commands
 
-from serverlogs.listeners import (
+from core.serverlogs.listeners import (
     automod as automod_listener,
     assets as assets_listener,
     channels as channels_listener,
@@ -35,7 +35,7 @@ from serverlogs.listeners import (
     threads as threads_listener,
     voice as voice_listener,
 )
-from serverlogs.service import LogService
+from core.serverlogs.service import LogService
 
 logger = logging.getLogger('moddy.cogs.logs')
 
@@ -247,6 +247,8 @@ class ServerLogs(commands.Cog):
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
         await _safe(channels_listener.on_channel_delete(self.service, channel),
                     "channel_delete")
+        if isinstance(channel, discord.ForumChannel):
+            await self.service.dispatcher.posts.forget_forum(channel.id)
 
     @commands.Cog.listener()
     async def on_guild_channel_update(self, before: discord.abc.GuildChannel,

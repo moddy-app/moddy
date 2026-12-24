@@ -1,7 +1,7 @@
 """Applies the rules Discord cannot express: Moddy reads the message, removes
 it and sanctions the member.
 
-The detection is pure (``nativeautomod/filters.py``); sanctions and escalation
+The detection is pure (``core/nativeautomod/filters.py``); sanctions and escalation
 counts are shared with the Discord rules (``services/discord_automod_service.py``).
 
 A message taken here never reaches the other message listeners of the module
@@ -19,7 +19,7 @@ from typing import Any, Deque, Dict, List, Mapping, Optional, Sequence, Set, Tup
 
 import discord
 
-from nativeautomod import filters
+from core.nativeautomod import filters
 from utils import global_sanctions
 from utils.bot_permissions import can_act_in
 from utils.i18n import t
@@ -255,7 +255,7 @@ class DiscordAutomodFilters:
         cog = self.bot.get_cog("ServerLogs")
         if cog is None:
             return
-        from serverlogs.renderer import fmt_channel, fmt_code
+        from core.serverlogs.renderer import fmt_channel, fmt_code
 
         try:
             entry = await cog.service.open(

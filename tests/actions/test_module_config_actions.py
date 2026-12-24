@@ -523,13 +523,13 @@ async def test_a_shade_may_change_what_is_not_a_text():
 # --------------------------------------------------------------------------- #
 
 async def test_the_same_change_gives_the_same_stored_config_as_config_panel():
-    from modules.configs import welcome_channel_config as panel
+    from modules.configs import welcome_config as panel
 
     via_panel = make_bot()
     entry = {"id": "wm_cccc3333", "channel_id": ACCUEIL, "message": "Hey {user}",
              "accent_color": None, "enabled": True, "created_by": ADMIN,
              "created_at": "2026-12-10T00:00:00+00:00"}
-    ok, error = await panel._save_messages(via_panel, GUILD, [entry], actor_id=ADMIN)
+    ok, error = await panel._save_messages(via_panel, GUILD, "channel", [entry], actor_id=ADMIN)
     assert ok, error
 
     via_action = make_bot()
@@ -551,11 +551,11 @@ async def test_the_same_change_gives_the_same_stored_config_as_config_panel():
 
 
 async def test_the_same_refusal_as_config_panel():
-    from modules.configs import welcome_channel_config as panel
+    from modules.configs import welcome_config as panel
 
     via_panel = make_bot()
     entry = {"id": "wm_dddd4444", "channel_id": GENERAL, "message": "   ", "enabled": True}
-    ok, panel_error = await panel._save_messages(via_panel, GUILD, [entry], actor_id=ADMIN)
+    ok, panel_error = await panel._save_messages(via_panel, GUILD, "channel", [entry], actor_id=ADMIN)
     via_action = make_bot()
     result = await run_confirmed("welcome_channel.configure", ctx_for(via_action, surface="slash"),
                               {"messages": [{"channel_id": GENERAL, "message": "   "}]})

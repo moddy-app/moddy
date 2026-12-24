@@ -20,9 +20,9 @@ from discord.ext import commands
 
 from actions import guard, registry
 from actions.adapters.prefix import context_from_message, run_message
-from channelmod.clean import KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, MAX_AMOUNT, MIN_AMOUNT
-from channelmod import slowmode as slowmode_rules
-from textcmd import parsing
+from core.channelmod.clean import KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, MAX_AMOUNT, MIN_AMOUNT
+from core.channelmod import slowmode as slowmode_rules
+from core.textcmd import parsing
 from utils import emojis
 from utils.cases_views import CasesBrowserView
 from utils.clean_views import build_result_card

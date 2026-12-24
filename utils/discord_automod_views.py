@@ -11,10 +11,10 @@ from typing import Optional
 import discord
 from discord import ui
 
-from automod.actions import format_duration
+from core.automod.actions import format_duration
 from cogs.error_handler import BaseView
 from config import COLORS
-from nativeautomod import filters
+from core.nativeautomod import filters
 from utils.emojis import SHIELD, WARNING
 from utils.i18n import t
 

@@ -908,6 +908,104 @@
           "description": "Il canale (predefinito: questo)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Applica un'azione a molte persone"
+    },
+    "mass add-role": {
+      "name": "aggiungi-ruolo",
+      "description": "Dà un ruolo a una lista di membri o a tutto il server",
+      "parameters": {
+        "role": {
+          "name": "ruolo",
+          "description": "Il ruolo da dare o togliere"
+        },
+        "target": {
+          "name": "destinatari",
+          "description": "Chi è interessato"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Menzioni o ID (lascia vuoto per aprire un modulo)"
+        },
+        "filter_role": {
+          "name": "ruolo-filtro",
+          "description": "Per “con un ruolo” o “senza un ruolo”: il ruolo da guardare"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Scritto nel registro di controllo"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "rimuovi-ruolo",
+      "description": "Toglie un ruolo a una lista di membri o a tutto il server",
+      "parameters": {
+        "role": {
+          "name": "ruolo",
+          "description": "Il ruolo da dare o togliere"
+        },
+        "target": {
+          "name": "destinatari",
+          "description": "Chi è interessato"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Menzioni o ID (lascia vuoto per aprire un modulo)"
+        },
+        "filter_role": {
+          "name": "ruolo-filtro",
+          "description": "Per “con un ruolo” o “senza un ruolo”: il ruolo da guardare"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Scritto nel registro di controllo"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "sbanna-tutti",
+      "description": "Revoca tutti i ban del server",
+      "parameters": {
+        "reason": {
+          "name": "motivo",
+          "description": "Scritto nel registro di controllo"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banna",
+      "description": "Banna una lista di persone, presenti nel server o no",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Menzioni o ID (lascia vuoto per aprire un modulo)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Scritto nel registro di controllo"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "espelli",
+      "description": "Espelle una lista di membri",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Menzioni o ID (lascia vuoto per aprire un modulo)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Scritto nel registro di controllo"
+        }
+      }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Salva questo server o applicagli un backup"
     }
   },
   "choices": {
@@ -943,6 +1041,24 @@
     },
     "clean_attachments": {
       "name": "Allegati"
+    },
+    "mass_list": {
+      "name": "Una lista di membri"
+    },
+    "mass_everyone": {
+      "name": "Tutto il server"
+    },
+    "mass_humans": {
+      "name": "Solo gli umani"
+    },
+    "mass_bots": {
+      "name": "Solo i bot"
+    },
+    "mass_with_role": {
+      "name": "Membri con un ruolo"
+    },
+    "mass_without_role": {
+      "name": "Membri senza un ruolo"
     }
   }
 }

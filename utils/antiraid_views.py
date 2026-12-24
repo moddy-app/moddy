@@ -14,7 +14,7 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from config import COLORS
-from nativeautomod import antiraid as core
+from core.nativeautomod import antiraid as core
 from utils.emojis import CHANNEL_UNLOCK, LOCK, SHIELD, TIME, WARNING
 from utils.i18n import t
 

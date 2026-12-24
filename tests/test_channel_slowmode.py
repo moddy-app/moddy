@@ -16,8 +16,8 @@ from pathlib import Path
 import discord
 import pytest
 
-from channelmod import slowmode as rules
-from channelmod.slowmode import MAX_SLOWMODE, SlowmodeError
+from core.channelmod import slowmode as rules
+from core.channelmod.slowmode import MAX_SLOWMODE, SlowmodeError
 from cogs import channel_moderation as cog_module
 from cogs.channel_moderation import ChannelModeration
 from modules.adaptive_slowmode import AdaptiveSlowmodeModule

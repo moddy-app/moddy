@@ -44,7 +44,9 @@ from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
+from db.repositories.log_forum_posts import LogForumPostRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.sanction_appeals import SanctionAppealRepository
@@ -56,7 +58,9 @@ from db.repositories.actions import ActionsRepository
 from db.repositories.levels import LevelsRepository
 from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
+from db.repositories.backups import BackupsRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.welcome_images import WelcomeImageRepository
 
 logger = logging.getLogger('moddy.database')
 
@@ -185,7 +189,9 @@ class ModdyDatabase(
     SupportRequestRepository,
     BumpReminderRepository,
     ChannelLockRepository,
+    MassActionRepository,
     SlowmodeHoldRepository,
+    LogForumPostRepository,
     BumpProspectRepository,
     SanctionAppealRepository,
     MemberApplicationRepository,
@@ -193,6 +199,7 @@ class ModdyDatabase(
     AnnouncementVerificationRepository,
     StatsRepository,
     AppGuildsRepository,
+    WelcomeImageRepository,
 ):
     """Gestionnaire principal de la base de données"""
 
@@ -222,6 +229,8 @@ class ModdyDatabase(
         # Message vault key tables (services/message_vault_service.py): a
         # namespace too, so its method names never collide with a mixin's.
         self.vault = MessageVaultRepository(self)
+        # Server backups and their restorations.
+        self.backups = BackupsRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -1076,6 +1085,60 @@ class ModdyDatabase(
                 )
             """)
 
+            # guild_backups — saved server structures (/backup), their pictures
+            # and their restorations. A code reads a backup from any server. See
+            # docs/features/SERVER_BACKUPS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backups (
+                    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    code       TEXT        NOT NULL UNIQUE,
+                    guild_id   BIGINT      NOT NULL,
+                    guild_name TEXT        NOT NULL,
+                    name       TEXT        NOT NULL,
+                    author_id  BIGINT      NOT NULL,
+                    kind       TEXT        NOT NULL DEFAULT 'manual',
+                    elements   TEXT[]      NOT NULL,
+                    version    INTEGER     NOT NULL,
+                    snapshot   JSONB       NOT NULL,
+                    counts     JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    size_bytes BIGINT      NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_guild_backups_guild "
+                "ON guild_backups (guild_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_assets (
+                    backup_id UUID  NOT NULL REFERENCES guild_backups(id) ON DELETE CASCADE,
+                    key       TEXT  NOT NULL,
+                    data      BYTEA NOT NULL,
+                    PRIMARY KEY (backup_id, key)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_jobs (
+                    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    guild_id    BIGINT      NOT NULL,
+                    actor_id    BIGINT      NOT NULL,
+                    source_ref  TEXT        NOT NULL,
+                    safety_id   UUID        REFERENCES guild_backups(id) ON DELETE SET NULL,
+                    status      TEXT        NOT NULL DEFAULT 'running',
+                    step        TEXT        NOT NULL DEFAULT 'safety',
+                    done        INTEGER     NOT NULL DEFAULT 0,
+                    total       INTEGER     NOT NULL DEFAULT 0,
+                    report      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    locale      TEXT,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    finished_at TIMESTAMPTZ
+                )
+            """)
+            # One restoration at a time per server.
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
+                "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
+
             # channel_locks — one row per channel Moddy has locked (/lock). The
             # snapshot holds what every touched permission overwrite said
             # before, so /unlock restores exactly that; unlock_at schedules the
@@ -1119,6 +1182,50 @@ class ModdyDatabase(
                 "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
                 "ON channel_slowmode_holds (guild_id)")
 
+            # log_forum_posts — the forum post each log category writes in, when
+            # its destination is a forum channel. See docs/features/LOGS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS log_forum_posts (
+                    forum_id   BIGINT      NOT NULL,
+                    category   TEXT        NOT NULL,
+                    guild_id   BIGINT      NOT NULL,
+                    thread_id  BIGINT      NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (forum_id, category)
+                )
+            """)
+
+            # mass_actions — the mass action running on a server (roles, unban,
+            # ban, kick): exact targets, progress, and the lease that lets a
+            # restart continue it. Deleted when it ends. See
+            # docs/features/MASS_ACTIONS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS mass_actions (
+                    id             BIGSERIAL   PRIMARY KEY,
+                    guild_id       BIGINT      NOT NULL UNIQUE,
+                    kind           TEXT        NOT NULL,
+                    role_id        BIGINT,
+                    actor_id       BIGINT      NOT NULL,
+                    target         TEXT,
+                    filter_role_id BIGINT,
+                    reason         TEXT,
+                    channel_id     BIGINT,
+                    message_id     BIGINT,
+                    status         TEXT        NOT NULL DEFAULT 'starting',
+                    targets        BIGINT[]    NOT NULL,
+                    total          INTEGER     NOT NULL,
+                    position       INTEGER     NOT NULL DEFAULT 0,
+                    done           INTEGER     NOT NULL DEFAULT 0,
+                    skipped        INTEGER     NOT NULL DEFAULT 0,
+                    failed         INTEGER     NOT NULL DEFAULT 0,
+                    failed_ids     BIGINT[]    NOT NULL DEFAULT '{}',
+                    cancelled_by   BIGINT,
+                    runner         TEXT        NOT NULL,
+                    heartbeat_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+
             # bump_prospects — one row per server that ever looked like a
             # prospect (a bump directory, no reminder at all), never more: the
             # primary key is what guarantees the team gets one card per server
@@ -1143,6 +1250,27 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_bump_prospects_active "
                 "ON bump_prospects (status) WHERE status IN ('open','claimed')")
+
+            # welcome_images — the background picture of one welcome_channel
+            # message, already normalised by core/tools/welcome_image.py (cover
+            # crop, small JPEG, no metadata). Stored here, not as a Discord
+            # URL, because those expire. The guild config only keeps the
+            # sha256. See docs/features/WELCOME_MESSAGES.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS welcome_images (
+                    guild_id   BIGINT      NOT NULL,
+                    entry_id   TEXT        NOT NULL,
+                    sha256     TEXT        NOT NULL,
+                    mime       TEXT        NOT NULL DEFAULT 'image/jpeg',
+                    width      INTEGER     NOT NULL,
+                    height     INTEGER     NOT NULL,
+                    size_bytes INTEGER     NOT NULL,
+                    data       BYTEA       NOT NULL,
+                    created_by BIGINT,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, entry_id)
+                )
+            """)
 
             # member_applications — one row per Discord join request Moddy put
             # in front of a server's staff ("Apply to Join"). Discord keeps the
@@ -1231,7 +1359,7 @@ class ModdyDatabase(
             """)
 
             # automod_eval_candidates — the annotation corpus that feeds the
-            # offline golden set (automod/eval). A row is created for every
+            # offline golden set (core/automod/eval). A row is created for every
             # shadow-mode (dry_run) card and every human correction (accepted
             # appeal, "false positive" button). `verdict_humain` is filled when a
             # moderator annotates the card; `imported` flips once the candidate
@@ -1473,7 +1601,7 @@ class ModdyDatabase(
 
             # automod_learned_references — embedding references taught by the
             # team (a sanctionable text / OCR text), scored like the static
-            # ones in automod/data/references.json. float32-packed BYTEA.
+            # ones in core/automod/data/references.json. float32-packed BYTEA.
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS automod_learned_references (
                     id            BIGSERIAL PRIMARY KEY,

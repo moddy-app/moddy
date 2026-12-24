@@ -21,7 +21,7 @@ import pytest
 from modules.music_links import MAX_IGNORED_CHANNELS, MusicLinksModule, normalize_config
 from services.music_links_service import MusicLinksError, MusicLinksService
 from services.public_api import NETWORK, NOT_FOUND, TIMEOUT, PublicAPIError
-from tools import music as mu
+from core.tools import music as mu
 from utils.i18n import t
 from utils.music_links_views import build_link_card, build_reply_view, reply_line
 

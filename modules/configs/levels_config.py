@@ -18,10 +18,10 @@ from typing import Any, Callable, Dict, List, Optional
 import discord
 from discord import ui
 
-from activity import sources as src
+from core.activity import sources as src
 from cogs.error_handler import BaseModal, BaseView
-from economy.money import number
-from levels.scale import XP_CEILING
+from core.economy.money import number
+from core.levels.scale import XP_CEILING
 from modules.configs._common import (
     ack, check_guild_perms, config_state, crumb, external_view, load_before_modal,
     module_manage_button, open_main_config, quote, refuse_unassignable_roles, say,

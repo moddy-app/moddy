@@ -908,6 +908,104 @@
           "description": "チャンネル（既定：このチャンネル）"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "1つの操作を多数の人に適用します"
+    },
+    "mass add-role": {
+      "name": "ロール付与",
+      "description": "メンバーのリストまたはサーバー全体にロールを付与します",
+      "parameters": {
+        "role": {
+          "name": "ロール",
+          "description": "付与または削除するロール"
+        },
+        "target": {
+          "name": "対象",
+          "description": "誰が対象か"
+        },
+        "members": {
+          "name": "メンバー",
+          "description": "メンションまたはID(空欄でフォームを開く)"
+        },
+        "filter_role": {
+          "name": "基準ロール",
+          "description": "「ロールあり」「ロールなし」で確認するロール"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "ロール削除",
+      "description": "メンバーのリストまたはサーバー全体からロールを外します",
+      "parameters": {
+        "role": {
+          "name": "ロール",
+          "description": "付与または削除するロール"
+        },
+        "target": {
+          "name": "対象",
+          "description": "誰が対象か"
+        },
+        "members": {
+          "name": "メンバー",
+          "description": "メンションまたはID(空欄でフォームを開く)"
+        },
+        "filter_role": {
+          "name": "基準ロール",
+          "description": "「ロールあり」「ロールなし」で確認するロール"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "全員のban解除",
+      "description": "サーバーのすべてのBANを解除します",
+      "parameters": {
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "ban",
+      "description": "サーバー内外を問わず、リストの人をBANします",
+      "parameters": {
+        "members": {
+          "name": "メンバー",
+          "description": "メンションまたはID(空欄でフォームを開く)"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "キック",
+      "description": "リストのメンバーをキックします",
+      "parameters": {
+        "members": {
+          "name": "メンバー",
+          "description": "メンションまたはID(空欄でフォームを開く)"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "監査ログに記録されます"
+        }
+      }
+    },
+    "backup": {
+      "name": "バックアップ",
+      "description": "サーバーを保存、またはバックアップを適用する"
     }
   },
   "choices": {
@@ -943,6 +1041,24 @@
     },
     "clean_attachments": {
       "name": "添付ファイル"
+    },
+    "mass_list": {
+      "name": "メンバーのリスト"
+    },
+    "mass_everyone": {
+      "name": "サーバー全体"
+    },
+    "mass_humans": {
+      "name": "人間のみ"
+    },
+    "mass_bots": {
+      "name": "ボットのみ"
+    },
+    "mass_with_role": {
+      "name": "ロールを持つメンバー"
+    },
+    "mass_without_role": {
+      "name": "ロールを持たないメンバー"
     }
   }
 }
