@@ -38,14 +38,13 @@ from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionIte
 from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, quote, say, show, state_accent
 from modules.configs.tickets_config import (
-    MAX_ROWS,
     load_config,
     panel_label,
     render_panel,
     render_root,
     report_save_error,
     save_config,
-    setting_row,
+    setting_line,
 )
 from services.ticket_service import destination_blockers
 from modules.tickets import (
@@ -80,7 +79,7 @@ from modules.tickets import (
 from utils.bot_permissions import can_act_in
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    BACK, DELETE, EDIT, INFO, PAUSE, PLAY, REQUIRED_FIELDS, WARNING,
+    BACK, DELETE, INFO, PAUSE, PLAY, REQUIRED_FIELDS, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -839,7 +838,7 @@ def _mentions(role_ids) -> str:
 
 
 class TicketCategoryConfigView(BaseView):
-    """One category, one row per question.
+    """One category: what is set in the container, the buttons that change it under.
 
     Not registered — see the module docstring. Auth: Manage Server, re-checked
     inside every dynamic item's callback.
@@ -912,28 +911,16 @@ class TicketCategoryConfigView(BaseView):
                 container.add_item(ui.TextDisplay(
                     f"{INFO} {t('modules.tickets.modmail.config.no_webhook', locale=self.locale)}"))
 
-        # 2. The rest: one row per question, each with its form.
-        self._row(container, 'perms', 'permissions', self._staff_summary())
-        self._row(container, 'access', 'access_title', self._access_summary())
-        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-        dropdown = self.panel['style'] == STYLE_SELECT
-        self._row(container, 'identity', 'identity', self._t(
-            'identity_dropdown' if dropdown else 'identity_button'))
-        customised = self.category.get('open_message') or self.category.get('close_message')
-        self._row(container, 'messages', 'messages', self._t(
-            'messages_custom' if customised else 'messages_default'))
-        self._row(container, 'options', 'options', self._options_summary())
+        # 2. What is set. The buttons are under the container.
+        container.add_item(setting_line(self._t('staff_title'), self._staff_summary()))
+        container.add_item(setting_line(self._t('access_title'), self._access_summary()))
+        container.add_item(setting_line(self._t('options'), self._options_summary()))
 
         self.add_item(container)
         self._build_buttons()
 
     def _t(self, key: str, **values) -> str:
         return t(f'modules.tickets.category.{key}', locale=self.locale, **values)
-
-    def _row(self, container: ui.Container, action: str, title: str, hint: str):
-        container.add_item(setting_row(self._t(title), hint, TicketCategoryButton(
-            action, self.panel['id'], self.category['id'], emoji=EDIT,
-            label=t('modules.tickets.config.edit', locale=self.locale))))
 
     def _staff_summary(self) -> str:
         roles = self.category.get('permissions', {})
@@ -986,6 +973,15 @@ class TicketCategoryConfigView(BaseView):
             'back', panel_id, category_id,
             label=t('modules.config.buttons.back', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
+        for action, label in (('perms', 'permissions'), ('access', 'access_button'),
+                              ('identity', 'identity'), ('messages', 'messages')):
+            row.add_item(TicketCategoryButton(
+                action, panel_id, category_id, label=self._t(label)))
+        self.add_item(row)
+
+        row = ui.ActionRow()
+        row.add_item(TicketCategoryButton(
+            'options', panel_id, category_id, label=self._t('options')))
         row.add_item(OverflowMenu(OverflowMenuGroup(
             TicketCategoryMenuAction(
                 'toggle', panel_id, category_id,
@@ -1125,7 +1121,7 @@ class TicketPermButton(
 # Permissions screen
 # =========================================================================== #
 class TicketPermissionsConfigView(BaseView):
-    """The staff roles of a category, one row each. Not registered — see module docstring."""
+    """The staff roles of a category and their rights. Not registered — see module docstring."""
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
                  category: Dict[str, Any]):
@@ -1155,14 +1151,6 @@ class TicketPermissionsConfigView(BaseView):
             container.add_item(ui.TextDisplay(
                 f"{WARNING} "
                 f"{t('modules.tickets.permissions.nobody', locale=self.locale)}"))
-        elif len(roles) <= MAX_ROWS:
-            for role_id, perms in roles.items():
-                container.add_item(ui.Section(
-                    ui.TextDisplay(self._render_role(role_id, perms)),
-                    accessory=TicketPermButton(
-                        'edit', self.panel['id'], self.category['id'], int(role_id),
-                        label=t('modules.tickets.config.edit', locale=self.locale),
-                        emoji=EDIT)))
         else:
             container.add_item(ui.TextDisplay("\n".join(
                 quote(self._render_role(role_id, perms))
@@ -1170,9 +1158,7 @@ class TicketPermissionsConfigView(BaseView):
 
         container.add_item(ui.ActionRow(TicketPermRoleSelect(
             self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.permissions.role_placeholder'
-                          if len(roles) <= MAX_ROWS
-                          else 'modules.tickets.permissions.role_placeholder_edit',
+            placeholder=t('modules.tickets.permissions.role_placeholder',
                           locale=self.locale))))
         self.add_item(container)
 

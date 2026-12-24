@@ -10,6 +10,7 @@ uses.
 
 from types import SimpleNamespace
 
+import discord
 import pytest
 
 from moddy.ui import OverflowMenu
@@ -728,7 +729,7 @@ class TestConfigScreens:
         ids = self._ids(view)
         assert "moddy:tickets:pnlchan:p_a" in ids
         assert "moddy:tickets:pnlbtn:edit:p_a" in ids
-        assert "moddy:tickets:catbtn:open:p_a:c_1" in ids
+        assert "moddy:tickets:pnlsel:category:p_a" in ids
         assert "moddy:tickets:pnlbtn:addcat:p_a" in ids
         assert view.timeout is None
 
@@ -755,20 +756,36 @@ class TestConfigScreens:
         # The category has no language control: the server has one setting.
         assert not any(i.startswith("moddy:tickets:catlang") for i in ids)
 
-    def test_permissions_screen_has_one_row_per_role(self):
+    def test_permissions_screen_lists_roles_and_one_picker(self):
         from modules.configs.tickets_category_config import TicketPermissionsConfigView
 
         view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
                                            self.category)
-        ids = self._ids(view)
-        assert "moddy:tickets:permrole:p_a:c_1" in ids
-        assert "moddy:tickets:permbtn:edit:p_a:c_1:10" in ids
-        assert "moddy:tickets:permbtn:edit:p_a:c_1:11" in ids
+        assert self._ids(view) == ["moddy:tickets:permrole:p_a:c_1",
+                                   "moddy:tickets:permbtn:back:p_a:c_1:0"]
+        text = "\n".join(i.content for i in view.walk_children()
+                         if isinstance(i, discord.ui.TextDisplay))
+        assert "<@&10>" in text and "<@&11>" in text
+
+    def test_settings_are_shown_inside_and_changed_from_named_buttons(self):
+        """The container says what is set; the buttons are under it and named
+        after what they change. No column of identical Edit buttons."""
+        from modules.configs.tickets_category_config import TicketCategoryConfigView
+        from modules.configs.tickets_panel_config import TicketPanelConfigView
+
+        for view in (TicketCategoryConfigView(self.bot, 1, "fr", self.panel, self.category),
+                     TicketPanelConfigView(self.bot, 1, "fr", self.panel, self.limits)):
+            container = view.children[0]
+            assert not [i for i in container.walk_children()
+                        if isinstance(i, discord.ui.Section)]
+            labels = [i.item.label for i in view.walk_children()
+                      if isinstance(i, discord.ui.DynamicItem)
+                      and isinstance(i.item, discord.ui.Button)]
+            assert len(labels) == len(set(labels)) and "Modifier" not in labels
 
     @pytest.mark.parametrize("count", [0, 1, 5, 6, 15])
     def test_no_screen_goes_over_forty_components(self, count):
-        """Discord refuses a message of more than 40: lists stop being rows
-        with a button before that, and stay reachable from a dropdown."""
+        """Discord refuses a message of more than 40."""
         from modules.configs.tickets_category_config import (
             TicketCategoryConfigView, TicketPermissionsConfigView,
         )
@@ -806,7 +823,9 @@ class TestConfigScreens:
                                  self.limits, modmail=config['modmail'])
         settings = TicketsSettingsView(self.bot, 1, "en-US", config['settings'],
                                        config['modmail'])
-        assert ("moddy:tickets:pnlbtn:open:modmail" in self._ids(root)) is listed
+        offered = [option.value for item in root.walk_children()
+                   if isinstance(item, discord.ui.Select) for option in item.options]
+        assert ("modmail" in offered) is listed
         # Never unreachable: before that, the settings are the way in.
         assert ("moddy:tickets:set:modmail" in self._ids(settings)) is not listed
 

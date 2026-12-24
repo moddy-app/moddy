@@ -3947,7 +3947,6 @@
         "manage_placeholder": "Selecciona un panel para configurarlo",
         "empty": "Aún no hay ningún panel. Crea el primero con el botón de abajo.",
         "add_panel": "Añadir un panel",
-        "edit": "Editar",
         "limit_panels": "Límite alcanzado: {max} paneles.",
         "limit_categories": "Límite alcanzado: {max} categorías.",
         "status": {
@@ -4023,8 +4022,8 @@
         "access_title": "Quién puede abrir un ticket",
         "denied_hint": "Rechazados aunque también tengan un rol permitido",
         "identity": "Apariencia",
-        "permissions": "Staff",
-        "messages": "Mensajes del ticket",
+        "permissions": "Permisos",
+        "messages": "Mensajes",
         "options": "Opciones",
         "pause": "Pausar",
         "resume": "Reanudar",
@@ -4036,8 +4035,6 @@
         "summary_claim_off": "asignación desactivada",
         "summary_claim_locked": "asignación exclusiva",
         "destination_blocked": "Moddy todavía no puede crear tickets en esta categoría: le falta {permissions} en ella. Abre los permisos de la categoría y permite al rol de Moddy (Ver canal, Gestionar canales). Los permisos del servidor no bastan si la categoría los restringe.",
-        "identity_button": "Nombre, emoji y color del botón",
-        "identity_dropdown": "Nombre, emoji y descripción en el menú",
         "destination_label": "Dónde se crean los tickets",
         "destination_missing": "Hasta que lo elijas, los miembros no ven esta categoría.",
         "staff_label": "Roles de staff",
@@ -4047,9 +4044,9 @@
         "allowed_label": "Roles permitidos",
         "allowed_hint": "Déjalo vacío para permitir a todo el mundo",
         "denied_label": "Roles prohibidos",
-        "messages_default": "Apertura, cierre y botones · textos predeterminados",
-        "messages_custom": "Apertura, cierre y botones · textos personalizados",
-        "summary_max_open": "máx. {max} abierto(s) por miembro"
+        "summary_max_open": "{max} ticket(s) a la vez por miembro",
+        "staff_title": "Staff",
+        "access_button": "Quién puede abrir"
       },
       "messages": {
         "modal_title": "Mensajes del ticket",
@@ -4086,7 +4083,7 @@
       "permissions": {
         "description": "Los roles que responden a los tickets de esta categoría. Los administradores del servidor siempre tienen acceso a todo.",
         "nobody": "Ningún rol: solo los administradores del servidor pueden responder",
-        "role_placeholder": "Añadir un rol",
+        "role_placeholder": "Añadir o editar un rol",
         "view": {
           "name": "Ver el ticket",
           "description": "Leer y escribir en los tickets de esta categoría"
@@ -4127,7 +4124,6 @@
           "name": "Ver las estadísticas",
           "description": "Consultar las valoraciones y el volumen de tickets de esta categoría"
         },
-        "role_placeholder_edit": "Añadir o editar un rol",
         "modal_title": "Permisos de {role}",
         "rights_label": "Lo que puede hacer este rol",
         "rights_hint": "Desmarca todo para quitar este rol del staff"
@@ -4370,14 +4366,15 @@
         "rating_enabled_hint": "Pedir al miembro que valore la atención recibida",
         "retention_label": "Conservación de las transcripciones",
         "retention_hint": "Entre 1 y {max} días, o 0 para conservarlas siempre",
-        "retention_forever": "Para siempre",
+        "retention_forever": "conservadas para siempre",
         "log_label": "Canal de registros de tickets",
         "log_hint": "Se publica una tarjeta en cada cierre, con el enlace de la transcripción y la valoración",
         "log_placeholder": "Elige un canal",
         "keep_channel_on_close_label": "Mantener el canal tras cerrar",
         "keep_channel_on_close_hint": "El canal permanece abierto, bloqueado, con Reabrir y Eliminar en la tarjeta",
         "retention_days": "Número de días",
-        "retention_value": "{days} día(s)"
+        "retention_value": "conservadas {days} día(s)",
+        "retention_button": "Conservación"
       },
       "stats": {
         "team_title": "Atención de tickets",

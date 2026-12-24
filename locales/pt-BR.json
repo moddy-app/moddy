@@ -3947,7 +3947,6 @@
         "manage_placeholder": "Selecione um painel para configurar",
         "empty": "Nenhum painel ainda. Crie o primeiro com o botão abaixo.",
         "add_panel": "Adicionar um painel",
-        "edit": "Editar",
         "limit_panels": "Limite atingido: {max} painéis.",
         "limit_categories": "Limite atingido: {max} categorias.",
         "status": {
@@ -4023,8 +4022,8 @@
         "access_title": "Quem pode abrir um ticket",
         "denied_hint": "Recusados mesmo que também tenham um cargo permitido",
         "identity": "Aparência",
-        "permissions": "Staff",
-        "messages": "Mensagens do ticket",
+        "permissions": "Permissões",
+        "messages": "Mensagens",
         "options": "Opções",
         "pause": "Pausar",
         "resume": "Retomar",
@@ -4036,8 +4035,6 @@
         "summary_claim_off": "atribuição desativada",
         "summary_claim_locked": "atribuição exclusiva",
         "destination_blocked": "O Moddy ainda não pode criar tickets nesta categoria: falta {permissions} nela. Abra as permissões da categoria e permita ao cargo do Moddy (Ver canal, Gerenciar canais). As permissões do servidor não bastam quando a categoria as restringe.",
-        "identity_button": "Nome, emoji e cor do botão",
-        "identity_dropdown": "Nome, emoji e descrição no menu",
         "destination_label": "Onde os tickets são criados",
         "destination_missing": "Enquanto não for escolhido, os membros não veem esta categoria.",
         "staff_label": "Cargos de staff",
@@ -4047,9 +4044,9 @@
         "allowed_label": "Cargos permitidos",
         "allowed_hint": "Deixe vazio para permitir todos",
         "denied_label": "Cargos proibidos",
-        "messages_default": "Abertura, fechamento e botões · textos padrão",
-        "messages_custom": "Abertura, fechamento e botões · textos personalizados",
-        "summary_max_open": "máx. {max} aberto(s) por membro"
+        "summary_max_open": "{max} ticket(s) por vez por membro",
+        "staff_title": "Staff",
+        "access_button": "Quem pode abrir"
       },
       "messages": {
         "modal_title": "Mensagens do ticket",
@@ -4086,7 +4083,7 @@
       "permissions": {
         "description": "Os cargos que respondem aos tickets desta categoria. Os administradores do servidor sempre têm acesso a tudo.",
         "nobody": "Nenhum cargo: só os administradores do servidor podem responder",
-        "role_placeholder": "Adicionar um cargo",
+        "role_placeholder": "Adicionar ou editar um cargo",
         "view": {
           "name": "Ver o ticket",
           "description": "Ler e escrever nos tickets desta categoria"
@@ -4127,7 +4124,6 @@
           "name": "Ver as estatísticas",
           "description": "Consultar as avaliações e o volume de tickets desta categoria"
         },
-        "role_placeholder_edit": "Adicionar ou editar um cargo",
         "modal_title": "Permissões de {role}",
         "rights_label": "O que este cargo pode fazer",
         "rights_hint": "Desmarque tudo para remover este cargo do staff"
@@ -4370,14 +4366,15 @@
         "rating_enabled_hint": "Pedir ao membro que avalie o atendimento recebido",
         "retention_label": "Retenção das transcrições",
         "retention_hint": "Entre 1 e {max} dias, ou 0 para guardar para sempre",
-        "retention_forever": "Para sempre",
+        "retention_forever": "guardadas para sempre",
         "log_label": "Canal de logs dos tickets",
         "log_hint": "Um cartão é publicado lá a cada fechamento, com o link da transcrição e a avaliação",
         "log_placeholder": "Escolha um canal",
         "keep_channel_on_close_label": "Manter o canal após o fechamento",
         "keep_channel_on_close_hint": "O canal permanece aberto, trancado, com Reabrir e Excluir no cartão",
         "retention_days": "Número de dias",
-        "retention_value": "{days} dia(s)"
+        "retention_value": "guardadas por {days} dia(s)",
+        "retention_button": "Retenção"
       },
       "stats": {
         "team_title": "Atendimento dos tickets",

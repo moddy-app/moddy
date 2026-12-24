@@ -74,7 +74,7 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    ADD, BACK, EDIT, INFO, PREMIUM, SETTINGS, TICKET, TOGGLE_OFF, TOGGLE_ON, WARNING,
+    ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TOGGLE_OFF, TOGGLE_ON, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -98,8 +98,6 @@ _CID_SET_TOGGLE = "moddy:tickets:set:toggle:"  # + the setting's key
 # Up to this many entries, a list is one row per entry with its own button.
 # Longer (premium only), it falls back to text plus a dropdown: a message holds
 # 40 components, and a row takes three.
-MAX_ROWS = 5
-
 PREMIUM_URL = "https://dashboard.moddy.app/select-premium-servers"
 
 
@@ -232,8 +230,14 @@ def panel_status(panel: Dict[str, Any], locale: str) -> str:
     return text('online', channel=f"<#{panel['channel_id']}>")
 
 
-def setting_row(title: str, hint: str, accessory: ui.Item) -> ui.Section:
-    """One thing to configure: its name, what is stored, its button."""
+def setting_line(title: str, value: str) -> ui.TextDisplay:
+    """One thing that is configured: its name and what is stored. Its button is
+    under the container, named after it."""
+    return ui.TextDisplay(f"**{title}**\n{value}")
+
+
+def _switch_row(title: str, hint: str, accessory: ui.Item) -> ui.Section:
+    """An on/off setting: the button is its state, so it sits beside it."""
     return ui.Section(ui.TextDisplay(f"**{title}**\n-# {hint}"), accessory=accessory)
 
 
@@ -489,17 +493,6 @@ class TicketsConfigView(BaseView):
         self.add_item(button_row)
 
     def _build_entries(self, container: ui.Container, entries: List[Dict[str, Any]]):
-        from modules.configs.tickets_panel_config import TicketPanelButton
-
-        if entries and len(entries) <= MAX_ROWS:
-            for panel in entries:
-                container.add_item(setting_row(
-                    panel_label(panel, self.locale), panel_status(panel, self.locale),
-                    TicketPanelButton(
-                        'open', panel['id'], emoji=EDIT,
-                        label=t('modules.tickets.config.edit', locale=self.locale))))
-            return
-
         if entries:
             container.add_item(ui.TextDisplay("\n".join(
                 quote(f"**{panel_label(panel, self.locale)}**\n"
@@ -701,22 +694,15 @@ class TicketsSettingsView(BaseView):
                 style=discord.ButtonStyle.secondary, custom_id=_CID_SET_TOGGLE + key,
             )
             toggle.callback = self.on_toggle
-            container.add_item(setting_row(
-                t(f'modules.tickets.settings.{key}_label', locale=self.locale),
-                t(f'modules.tickets.settings.{key}_hint', locale=self.locale), toggle))
+            hint = t(f'modules.tickets.settings.{key}_hint', locale=self.locale)
             if key == SETTING_TRANSCRIPTS and on:
-                self._build_retention(container)
-
-        if not modmail_configured(self.modmail):
-            modmail = ui.Button(
-                emoji=discord.PartialEmoji.from_str(EDIT),
-                label=t('modules.tickets.config.edit', locale=self.locale),
-                style=discord.ButtonStyle.secondary, custom_id=_CID_SET_MODMAIL,
-            )
-            modmail.callback = self.on_modmail
-            container.add_item(setting_row(
-                panel_label(self.modmail, self.locale),
-                t('modules.tickets.modmail.config.option', locale=self.locale), modmail))
+                days = self.settings[SETTING_RETENTION]
+                hint += " · " + (
+                    t('modules.tickets.settings.retention_value', locale=self.locale, days=days)
+                    if days else
+                    t('modules.tickets.settings.retention_forever', locale=self.locale))
+            container.add_item(_switch_row(
+                t(f'modules.tickets.settings.{key}_label', locale=self.locale), hint, toggle))
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(ui.TextDisplay(
@@ -749,23 +735,20 @@ class TicketsSettingsView(BaseView):
         )
         back.callback = self.on_back
         buttons.add_item(back)
-
+        if self.settings[SETTING_TRANSCRIPTS]:  # else there is nothing to keep
+            buttons.add_item(self._button(
+                'modules.tickets.settings.retention_button', _CID_SET_RETENTION,
+                self.on_retention))
+        if not modmail_configured(self.modmail):
+            buttons.add_item(self._button(
+                'modules.tickets.modmail.config.name', _CID_SET_MODMAIL, self.on_modmail))
         self.add_item(buttons)
 
-    def _build_retention(self, container: ui.Container):
-        """Only while transcripts are on: there is nothing to keep otherwise."""
-        days = self.settings[SETTING_RETENTION]
-        edit = ui.Button(
-            emoji=discord.PartialEmoji.from_str(EDIT),
-            label=t('modules.tickets.config.edit', locale=self.locale),
-            style=discord.ButtonStyle.secondary, custom_id=_CID_SET_RETENTION,
-        )
-        edit.callback = self.on_retention
-        container.add_item(setting_row(
-            t('modules.tickets.settings.retention_label', locale=self.locale),
-            t('modules.tickets.settings.retention_value', locale=self.locale, days=days)
-            if days else t('modules.tickets.settings.retention_forever', locale=self.locale),
-            edit))
+    def _button(self, label: str, custom_id: str, callback) -> ui.Button:
+        button = ui.Button(label=t(label, locale=self.locale),
+                           style=discord.ButtonStyle.secondary, custom_id=custom_id)
+        button.callback = callback
+        return button
 
     # -- callbacks --------------------------------------------------------- #
     async def _apply(self, interaction: discord.Interaction,

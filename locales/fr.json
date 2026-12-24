@@ -3947,7 +3947,6 @@
         "manage_placeholder": "Sélectionnez un panneau à configurer",
         "empty": "Aucun panneau pour le moment. Créez le premier avec le bouton ci-dessous.",
         "add_panel": "Ajouter un panneau",
-        "edit": "Modifier",
         "limit_panels": "Limite atteinte : {max} panneaux.",
         "limit_categories": "Limite atteinte : {max} catégories.",
         "status": {
@@ -4023,8 +4022,8 @@
         "access_title": "Qui peut ouvrir un ticket",
         "denied_hint": "Refusés même s'ils ont aussi un rôle autorisé",
         "identity": "Apparence",
-        "permissions": "Staff",
-        "messages": "Messages du ticket",
+        "permissions": "Permissions",
+        "messages": "Messages",
         "options": "Options",
         "pause": "Mettre en pause",
         "resume": "Réactiver",
@@ -4036,8 +4035,6 @@
         "summary_claim_off": "prise en charge désactivée",
         "summary_claim_locked": "prise en charge exclusive",
         "destination_blocked": "Moddy ne peut pas encore créer de tickets dans cette catégorie : il lui manque {permissions} dedans. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy (Voir le salon, Gérer les salons). Les permissions du serveur ne suffisent pas quand la catégorie les restreint.",
-        "identity_button": "Nom, émoji et couleur du bouton",
-        "identity_dropdown": "Nom, émoji et description dans le menu",
         "destination_label": "Où créer les tickets",
         "destination_missing": "Tant que ce n'est pas choisi, les membres ne voient pas cette catégorie.",
         "staff_label": "Rôles staff",
@@ -4047,9 +4044,9 @@
         "allowed_label": "Rôles autorisés",
         "allowed_hint": "Laissez vide pour autoriser tout le monde",
         "denied_label": "Rôles interdits",
-        "messages_default": "Ouverture, fermeture et boutons · textes par défaut",
-        "messages_custom": "Ouverture, fermeture et boutons · textes personnalisés",
-        "summary_max_open": "{max} ouvert(s) max par membre"
+        "summary_max_open": "{max} ticket(s) à la fois par membre",
+        "staff_title": "Staff",
+        "access_button": "Qui peut ouvrir"
       },
       "messages": {
         "modal_title": "Messages du ticket",
@@ -4086,7 +4083,7 @@
       "permissions": {
         "description": "Les rôles qui répondent aux tickets de cette catégorie. Les administrateurs du serveur ont toujours accès à tout.",
         "nobody": "Aucun rôle : seuls les administrateurs du serveur peuvent répondre",
-        "role_placeholder": "Ajouter un rôle",
+        "role_placeholder": "Ajouter ou modifier un rôle",
         "view": {
           "name": "Voir le ticket",
           "description": "Lire et écrire dans les tickets de cette catégorie"
@@ -4127,7 +4124,6 @@
           "name": "Voir les statistiques",
           "description": "Consulter les avis et le volume de tickets de cette catégorie"
         },
-        "role_placeholder_edit": "Ajouter ou modifier un rôle",
         "modal_title": "Droits de {role}",
         "rights_label": "Ce que ce rôle peut faire",
         "rights_hint": "Décochez tout pour retirer ce rôle du staff"
@@ -4370,14 +4366,15 @@
         "rating_enabled_hint": "Demander au membre d'évaluer sa prise en charge",
         "retention_label": "Conservation des transcriptions",
         "retention_hint": "Entre 1 et {max} jours, ou 0 pour les garder toujours",
-        "retention_forever": "Pour toujours",
+        "retention_forever": "conservées pour toujours",
         "log_label": "Salon des logs de tickets",
         "log_hint": "Une carte y est publiée à chaque fermeture, avec le lien de la transcription et l'avis",
         "log_placeholder": "Sélectionnez un salon",
         "keep_channel_on_close_label": "Garder le salon après fermeture",
         "keep_channel_on_close_hint": "Le salon reste ouvert, verrouillé, avec Rouvrir et Supprimer sur la carte",
         "retention_days": "Nombre de jours",
-        "retention_value": "{days} jour(s)"
+        "retention_value": "conservées {days} jour(s)",
+        "retention_button": "Conservation"
       },
       "stats": {
         "team_title": "Prise en charge des tickets",

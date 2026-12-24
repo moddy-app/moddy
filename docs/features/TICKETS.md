@@ -855,7 +855,7 @@ accepted flat at the root of the module config, for a dashboard write that
 predates the `settings` object.
 
 Each switch is its own row with an on/off button; the retention window opens a
-one-field form (a typo is refused, it never becomes "forever"); the log channel
+one-field form behind the *Retention* button (a typo is refused, it never becomes "forever"); the log channel
 is a `ChannelSelect`, which displays its own state — see CLAUDE.md rule 9.
 
 ---
@@ -1124,20 +1124,20 @@ three different reasons:
 | The public panel's buttons / dropdown | **`DynamicItem`** (`TicketOpenButton`, `TicketOpenSelect`), registered by `TicketsPersistence` | They carry the panel and category ids. |
 | `/config` panel, category and permission screens | **`DynamicItem`**, registered by `TicketsConfigPersistence`; the wrapper views are deliberately *not* registered | They are scoped to an entity (a panel, a category, a role) that a static custom_id cannot carry — same as `LogsCategoryView`. |
 
-**One row per thing to configure.** Every `/config` screen has the same shape:
-a title, what is stored, and one *Edit* button on the right of the row, which
-opens a form or the next screen. The bottom row only holds Back, the one main
-action (Add a panel / a category) and the "…" menu. Lists show rows up to
-`MAX_ROWS` (5) entries, then a dropdown, because of the 40-component limit. A
-panel or category that cannot work yet says what is missing under its name.
+**Settings inside, buttons outside.** Every `/config` screen has the same
+shape. The container says what is set, in words (staff roles, who may open,
+options…) and holds the selects that show their own value. What changes the rest
+sits under the container, one button per subject and named after it
+(Permissions, Who can open, Appearance, Messages, Options): never a column of
+identical "Edit" buttons. Lists (panels, categories, roles) are text plus one
+dropdown that opens the entry. A panel or category that cannot work yet says
+what is missing under its name. Only the on/off switches of the settings screen
+have a button inside, because that button is the state.
 
-- **Panel**: channel select, Message (title, text, colour, buttons or dropdown),
-  then one row per category.
-- **Category**: destination select, Staff, Who can open, Appearance, Messages,
-  Options. Creating one asks everything it needs to work in a single form
-  (name, emoji, destination, staff roles with `DEFAULT_ROLE_PERMISSIONS`).
-- **Staff**: one row per role; picking a role opens the permissions form
-  (`RolePermissionsModal`, one checkbox per permission).
+Creating a category asks everything it needs to work in a single form (name,
+emoji, destination, staff roles with `DEFAULT_ROLE_PERMISSIONS`). Picking a role
+on the permissions screen opens its rights (`RolePermissionsModal`, one checkbox
+per permission).
 
 **The "…" menus** hold the occasional actions: Edit (modmail), Rename, Repost,
 Pause / Resume and Delete for a panel (`TicketPanelMenuAction`,

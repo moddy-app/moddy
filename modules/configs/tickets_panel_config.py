@@ -33,7 +33,6 @@ from modules.configs._common import (
     ack, check_guild_perms, crumb, load_before_modal, quote, show, state_accent,
 )
 from modules.configs.tickets_config import (
-    MAX_ROWS,
     PanelAppearanceModal,
     PanelNameModal,
     limit_notice,
@@ -46,7 +45,7 @@ from modules.configs.tickets_config import (
     render_settings,
     report_save_error,
     save_config,
-    setting_row,
+    setting_line,
 )
 from modules.tickets import (
     MODMAIL_PANEL_ID,
@@ -258,7 +257,7 @@ class TicketPanelSelect(
     ui.DynamicItem[ui.Select],
     template=rf"moddy:tickets:pnlsel:(?P<action>{_SELECT_ACTIONS}):(?P<panel_id>{_ENTRY_ID})",
 ):
-    """A dropdown on the panel editor (the category picker, when there are too many for rows)."""
+    """A dropdown on the panel editor (the category picker)."""
 
     def __init__(self, action: str, panel_id: str, *,
                  item: Optional[ui.Item] = None):
@@ -422,15 +421,12 @@ class TicketPanelConfigView(BaseView):
         container.add_item(channel_row)
 
         # 2. The message itself.
-        container.add_item(setting_row(
+        container.add_item(setting_line(
             t('modules.tickets.panel.message_title', locale=self.locale),
             t('modules.tickets.panel.message_summary', locale=self.locale,
               title=self.panel.get('title') or self.panel['name'],
               style=t(f"modules.tickets.panel.style_{self.panel['style']}",
-                      locale=self.locale)),
-            TicketPanelButton(
-                'edit', self.panel['id'], emoji=EDIT,
-                label=t('modules.tickets.config.edit', locale=self.locale))))
+                      locale=self.locale))))
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -462,14 +458,6 @@ class TicketPanelConfigView(BaseView):
         if not categories:
             container.add_item(ui.TextDisplay(
                 f"{INFO} {t('modules.tickets.panel.no_category', locale=self.locale)}"))
-        elif len(categories) <= MAX_ROWS:
-            from modules.configs.tickets_category_config import TicketCategoryButton
-            for category in categories:
-                container.add_item(setting_row(
-                    self._category_name(category), self._category_summary(category),
-                    TicketCategoryButton(
-                        'open', self.panel['id'], category['id'], emoji=EDIT,
-                        label=t('modules.tickets.config.edit', locale=self.locale))))
         else:
             self._build_category_picker(container, categories)
 
@@ -553,6 +541,11 @@ class TicketPanelConfigView(BaseView):
             label=t('modules.tickets.panel.add_category', locale=self.locale),
             style=discord.ButtonStyle.success, emoji=ADD,
             disabled=len(self.panel.get('categories', [])) >= cap))
+
+        if not self.modmail:
+            row.add_item(TicketPanelButton(
+                'edit', panel_id,
+                label=t('modules.tickets.panel.message_title', locale=self.locale)))
 
         # Off is where every modmail starts: switching it on is not an occasional
         # action, so it gets a button.

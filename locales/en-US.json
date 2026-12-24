@@ -3947,7 +3947,6 @@
         "manage_placeholder": "Select a panel to configure",
         "empty": "No panel yet. Create the first one with the button below.",
         "add_panel": "Add a panel",
-        "edit": "Edit",
         "limit_panels": "Limit reached: {max} panels.",
         "limit_categories": "Limit reached: {max} categories.",
         "status": {
@@ -4023,8 +4022,8 @@
         "access_title": "Who can open a ticket",
         "denied_hint": "Refused even with an allowed role as well",
         "identity": "Appearance",
-        "permissions": "Staff",
-        "messages": "Ticket messages",
+        "permissions": "Permissions",
+        "messages": "Messages",
         "options": "Options",
         "pause": "Pause",
         "resume": "Resume",
@@ -4036,8 +4035,6 @@
         "summary_claim_off": "claiming off",
         "summary_claim_locked": "exclusive claiming",
         "destination_blocked": "Moddy can't create tickets in this category yet: it is missing {permissions} there. Open the category's permissions and allow Moddy's role (View Channel, Manage Channels). Server-wide permissions are not enough when the category restricts them.",
-        "identity_button": "Name, emoji and colour of the button",
-        "identity_dropdown": "Name, emoji and description in the menu",
         "destination_label": "Where tickets are created",
         "destination_missing": "Until this is chosen, members do not see this category.",
         "staff_label": "Staff roles",
@@ -4047,9 +4044,9 @@
         "allowed_label": "Allowed roles",
         "allowed_hint": "Leave empty to allow everyone",
         "denied_label": "Refused roles",
-        "messages_default": "Opening, closing and buttons · default texts",
-        "messages_custom": "Opening, closing and buttons · custom texts",
-        "summary_max_open": "max {max} open per member"
+        "summary_max_open": "{max} ticket(s) at a time per member",
+        "staff_title": "Staff",
+        "access_button": "Who can open"
       },
       "messages": {
         "modal_title": "Ticket messages",
@@ -4086,7 +4083,7 @@
       "permissions": {
         "description": "The roles that answer the tickets of this category. Server administrators always have full access.",
         "nobody": "No role: only server administrators can answer",
-        "role_placeholder": "Add a role",
+        "role_placeholder": "Add or edit a role",
         "view": {
           "name": "See the ticket",
           "description": "Read and write in the tickets of this category"
@@ -4127,7 +4124,6 @@
           "name": "View statistics",
           "description": "Read the reviews and the ticket volume of this category"
         },
-        "role_placeholder_edit": "Add or edit a role",
         "modal_title": "Rights of {role}",
         "rights_label": "What this role can do",
         "rights_hint": "Untick everything to remove this role from the staff"
@@ -4370,14 +4366,15 @@
         "rating_enabled_hint": "Ask the member to rate how they were looked after",
         "retention_label": "Transcript retention",
         "retention_hint": "Between 1 and {max} days, or 0 to keep them forever",
-        "retention_forever": "Forever",
+        "retention_forever": "kept forever",
         "log_label": "Ticket log channel",
         "log_hint": "A card is posted there on every closure, with the transcript link and the rating",
         "log_placeholder": "Pick a channel",
         "keep_channel_on_close_label": "Keep the channel after closing",
         "keep_channel_on_close_hint": "The channel stays open, locked, with Reopen and Delete on the card",
         "retention_days": "Number of days",
-        "retention_value": "{days} day(s)"
+        "retention_value": "kept {days} day(s)",
+        "retention_button": "Retention"
       },
       "stats": {
         "team_title": "Ticket handling",
