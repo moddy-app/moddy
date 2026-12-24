@@ -5798,7 +5798,7 @@
         "nothing_open": "No position is open at the moment.",
         "places": "Places: {count}",
         "conditions": "Requirements",
-        "link_hint": "This link is yours: sign in with this Discord account.",
+        "link_hint": "This link is in your name: sign in with this Discord account. The answer reaches you by direct message.",
         "open_form": "Fill in my application"
       },
       "card": {
@@ -5813,7 +5813,10 @@
           "decided_by": "Handled by",
           "decided_at": "Handled on",
           "decision_reason": "Reason",
-          "server": "Server"
+          "server": "Server",
+          "steps": "Steps",
+          "questions": "Questions",
+          "places": "Places"
         },
         "status": {
           "pending": "Pending",

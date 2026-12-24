@@ -5798,7 +5798,7 @@
         "nothing_open": "Nenhum cargo está aberto no momento.",
         "places": "Vagas: {count}",
         "conditions": "Requisitos",
-        "link_hint": "Este link é seu: entre com esta conta do Discord.",
+        "link_hint": "Este link está em seu nome: entre com esta conta do Discord. A resposta chega por mensagem privada.",
         "open_form": "Preencher minha candidatura"
       },
       "card": {
@@ -5813,7 +5813,10 @@
           "decided_by": "Tratada por",
           "decided_at": "Tratada em",
           "decision_reason": "Motivo",
-          "server": "Servidor"
+          "server": "Servidor",
+          "steps": "Etapas",
+          "questions": "Perguntas",
+          "places": "Vagas"
         },
         "status": {
           "pending": "Pendente",

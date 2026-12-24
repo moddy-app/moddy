@@ -5798,7 +5798,7 @@
         "nothing_open": "Aucun poste n'est ouvert pour le moment.",
         "places": "Places : {count}",
         "conditions": "Conditions",
-        "link_hint": "Ce lien est à votre nom : connectez-vous avec ce compte Discord.",
+        "link_hint": "Ce lien est à votre nom : connectez-vous avec ce compte Discord. La réponse vous arrivera en message privé.",
         "open_form": "Remplir ma candidature"
       },
       "card": {
@@ -5813,7 +5813,10 @@
           "decided_by": "Traitée par",
           "decided_at": "Traitée le",
           "decision_reason": "Motif",
-          "server": "Serveur"
+          "server": "Serveur",
+          "steps": "Étapes",
+          "questions": "Questions",
+          "places": "Places"
         },
         "status": {
           "pending": "En attente",
