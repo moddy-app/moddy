@@ -39,6 +39,8 @@ ACTION_MODULES: tuple = (
     "services.channel_actions",
     "actions.undo",
     "services.sanction_appeal_actions",
+    # Anti-raid lockdown (/config, the raid alert button, the dashboard).
+    "services.discord_automod_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

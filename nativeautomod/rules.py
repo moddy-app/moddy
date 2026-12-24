@@ -14,6 +14,8 @@ import re
 import unicodedata
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from nativeautomod import antiraid
+
 # --------------------------------------------------------------------------- #
 # Protections
 # --------------------------------------------------------------------------- #
@@ -262,6 +264,7 @@ def normalize_config(raw: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
             "window_minutes": window,
             "steps": normalize_steps(escalation.get("steps")),
         },
+        "antiraid": antiraid.normalize(raw.get("antiraid")),
     }
 
 

@@ -4952,12 +4952,13 @@
     },
     "discord_automod": {
       "name": "AutoMod de Discord",
-      "description": "Configura el AutoMod integrado de Discord y sanciona las reincidencias",
+      "description": "Configura el AutoMod de Discord, sanciona reincidencias y frena raids",
       "reason": "{rule}: {count} mensajes bloqueados en {minutes} min (AutoMod de Discord)",
       "errors": {
         "too_many_steps": "No más de `{max}` niveles.",
         "channel_not_found": "Este canal de alertas ya no existe.",
-        "escalation_permissions": "Para estas sanciones me falta: {permissions}."
+        "escalation_permissions": "Para estas sanciones me falta: {permissions}.",
+        "antiraid_permissions": "Para el antiraid me faltan: {permissions}."
       },
       "rules": {
         "words": {
@@ -5033,7 +5034,8 @@
           "disable": "Desactivar",
           "edit": "Modificar",
           "message": "Mensaje de bloqueo",
-          "add_step": "Añadir un nivel"
+          "add_step": "Añadir un nivel",
+          "antiraid": "Antiraid"
         },
         "values": {
           "words": "Palabras prohibidas:",
@@ -5141,6 +5143,113 @@
             "kick": "Expulsión",
             "ban": "Ban"
           }
+        },
+        "raid": {
+          "title": "Antiraid",
+          "description": "Moddy vigila las llegadas y reacciona ante oleadas de cuentas.",
+          "active": "Bloqueo en curso",
+          "closed": "Canales cerrados: `{count}`",
+          "summary": "`{joins}` en `{seconds}` s → {action}",
+          "choose": "Configurar una detección",
+          "lockdown": "Bloqueo del servidor",
+          "lockdown_description": "Lo activa una detección o tú. Al levantarlo, cada permiso vuelve a como estaba.",
+          "duration": "Duración del bloqueo",
+          "manual": "Hasta levantarlo a mano",
+          "nothing": "Ninguna acción",
+          "options": {
+            "pause_invites": {
+              "label": "Pausar invitaciones",
+              "description": "24 h como máximo, límite de Discord"
+            },
+            "lock_channels": {
+              "label": "Cerrar los canales",
+              "description": "@everyone no puede escribir, el staff sí"
+            },
+            "kick_new_joins": {
+              "label": "Expulsar a los recién llegados",
+              "description": "Mientras dure el bloqueo"
+            }
+          },
+          "ping": "Rol a mencionar",
+          "ping_description": "Se le avisa con la alerta de raid.",
+          "ping_placeholder": "Ningún rol",
+          "no_channel": "Elige un canal de alertas en la pantalla principal para recibir avisos.",
+          "buttons": {
+            "lock": "Bloquear ahora",
+            "confirm": "Confirmar bloqueo",
+            "cancel": "Cancelar"
+          },
+          "confirm": "¿Bloquear el servidor ahora? Los miembros no podrán escribir.",
+          "action": "Reacción",
+          "actions": {
+            "alert": {
+              "label": "Alerta",
+              "description": "Avisa en el canal de alertas"
+            },
+            "kick": {
+              "label": "Expulsión",
+              "description": "Expulsa las cuentas detectadas"
+            },
+            "lockdown": {
+              "label": "Bloqueo",
+              "description": "Bloquea el servidor"
+            }
+          },
+          "values": {
+            "joins": "Llegadas:",
+            "seconds": "En segundos:",
+            "max_age": "Cuenta de menos de (días):"
+          },
+          "modal": {
+            "range": "De {low} a {high}",
+            "invalid": "Indica números dentro de los límites mostrados."
+          }
+        }
+      },
+      "antiraid": {
+        "detections": {
+          "mass_join": {
+            "name": "Oleada de llegadas",
+            "description": "Muchas llegadas en poco tiempo"
+          },
+          "young_accounts": {
+            "name": "Cuentas nuevas",
+            "description": "Cuentas creadas hace muy poco"
+          },
+          "suspicious": {
+            "name": "Perfiles sospechosos",
+            "description": "Varias llegadas con el mismo avatar o nombre"
+          }
+        },
+        "reason": {
+          "mass_join": "Antiraid: oleada de llegadas",
+          "young_accounts": "Antiraid: cuenta demasiado nueva",
+          "suspicious": "Antiraid: perfil sospechoso",
+          "lockdown": "Antiraid: servidor bloqueado, inténtalo más tarde"
+        },
+        "card": {
+          "raid_title": "Raid detectado",
+          "lockdown_title": "Servidor bloqueado",
+          "started_by": "Bloqueado por {user}.",
+          "count": "`{count}` llegadas en `{seconds}` s",
+          "kicked": "Cuentas expulsadas: `{count}`",
+          "refused": "Expulsiones rechazadas: `{count}` (falta permiso)",
+          "invites_paused": "Invitaciones pausadas",
+          "locked": "Canales cerrados: `{count}`",
+          "lock_failed": "Canales imposibles de cerrar: `{count}`",
+          "until": "Se levanta {time}",
+          "until_lifted": "Hasta levantarlo a mano",
+          "alert_only": "Ninguna acción automática.",
+          "lifted_title": "Bloqueo levantado",
+          "lifted_by": "Levantado por {user}.",
+          "lifted_auto": "Ha terminado el tiempo previsto.",
+          "reopened": "Canales reabiertos: `{count}`",
+          "invites_restored": "Invitaciones como antes",
+          "reopen_failed": "Canales que reabrir con `/unlock`: `{count}`",
+          "invites_failed": "No se han podido reabrir las invitaciones"
+        },
+        "buttons": {
+          "lift": "Levantar el bloqueo"
         }
       }
     }
@@ -8002,7 +8111,10 @@
       "no_proof": "No hay ninguna prueba.",
       "lock_duration": "Un bloqueo dura entre `1m` y `30d`.",
       "not_temp_banned": "Este usuario no tiene ningún baneo temporal en curso en este servidor.",
-      "ban_permanent": "Este baneo es permanente. El comando de texto `unban` permite levantarlo."
+      "ban_permanent": "Este baneo es permanente. El comando de texto `unban` permite levantarlo.",
+      "lockdown_empty": "No hay ninguna acción de bloqueo marcada en la configuración.",
+      "lockdown_active": "El servidor ya está bloqueado.",
+      "lockdown_none": "El servidor no está bloqueado."
     },
     "slash": {
       "done": "Hecho",
@@ -8312,6 +8424,14 @@
       },
       "set_state": {
         "description": "Pausar o reanudar el módulo AutoMod de Discord (reglas del AutoMod integrado de Discord). Para quienes gestionan el servidor."
+      },
+      "lockdown_start": {
+        "description": "Bloquea el servidor (antiraid).",
+        "human": "Servidor bloqueado, canales cerrados: {locked}."
+      },
+      "lockdown_lift": {
+        "description": "Levanta el bloqueo del servidor.",
+        "human": "Bloqueo levantado, canales reabiertos: {reopened}."
       }
     }
   },

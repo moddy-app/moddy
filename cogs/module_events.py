@@ -27,6 +27,23 @@ class ModuleEvents(commands.Cog):
         if not self.bot.module_manager:
             return
 
+        # Anti-raid before everything: a member it removes is neither gated,
+        # screened nor welcomed.
+        try:
+            antiraid_module = await self.bot.module_manager.get_module_instance(
+                member.guild.id,
+                'discord_automod'
+            )
+
+            if antiraid_module and await antiraid_module.on_member_join(member):
+                return
+
+        except Exception as e:
+            logger.error(
+                f"Error in on_member_join (discord_automod) for guild {member.guild.id}: {e}",
+                exc_info=True
+            )
+
         # AltGuard first: it decides whether the member is held behind the
         # verification gate, and Auto Role below reads that decision.
         try:

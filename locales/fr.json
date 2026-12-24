@@ -4951,12 +4951,13 @@
     },
     "discord_automod": {
       "name": "AutoMod Discord",
-      "description": "Règle l'AutoMod intégré à Discord et sanctionne les récidives",
+      "description": "Règle l'AutoMod de Discord, sanctionne les récidives et bloque les raids",
       "reason": "{rule} : {count} blocages en {minutes} min (AutoMod Discord)",
       "errors": {
         "too_many_steps": "Pas plus de `{max}` paliers.",
         "channel_not_found": "Ce salon d'alertes n'existe plus.",
-        "escalation_permissions": "Pour ces sanctions, il me manque : {permissions}."
+        "escalation_permissions": "Pour ces sanctions, il me manque : {permissions}.",
+        "antiraid_permissions": "Pour l'anti-raid, il me manque : {permissions}."
       },
       "rules": {
         "words": {
@@ -5032,7 +5033,8 @@
           "disable": "Désactiver",
           "edit": "Modifier",
           "message": "Message de blocage",
-          "add_step": "Ajouter un palier"
+          "add_step": "Ajouter un palier",
+          "antiraid": "Anti-raid"
         },
         "values": {
           "words": "Mots interdits :",
@@ -5140,6 +5142,113 @@
             "kick": "Expulsion",
             "ban": "Ban"
           }
+        },
+        "raid": {
+          "title": "Anti-raid",
+          "description": "Moddy surveille les arrivées et réagit aux vagues de comptes.",
+          "active": "Verrouillage en cours",
+          "closed": "Salons fermés : `{count}`",
+          "summary": "`{joins}` en `{seconds}` s → {action}",
+          "choose": "Régler une détection",
+          "lockdown": "Verrouillage du serveur",
+          "lockdown_description": "Déclenché par une détection ou à la main. À la levée, chaque permission est remise comme avant.",
+          "duration": "Durée du verrouillage",
+          "manual": "Jusqu'à la levée à la main",
+          "nothing": "Aucune action",
+          "options": {
+            "pause_invites": {
+              "label": "Suspendre les invitations",
+              "description": "24 h au maximum, limite de Discord"
+            },
+            "lock_channels": {
+              "label": "Fermer les salons",
+              "description": "@everyone ne peut plus écrire, le staff oui"
+            },
+            "kick_new_joins": {
+              "label": "Expulser les nouveaux arrivants",
+              "description": "Tant que le serveur est verrouillé"
+            }
+          },
+          "ping": "Rôle à mentionner",
+          "ping_description": "Prévenu par l'alerte de raid.",
+          "ping_placeholder": "Aucun rôle",
+          "no_channel": "Choisissez un salon des alertes sur l'écran principal pour être prévenu.",
+          "buttons": {
+            "lock": "Verrouiller maintenant",
+            "confirm": "Confirmer le verrouillage",
+            "cancel": "Annuler"
+          },
+          "confirm": "Verrouiller le serveur maintenant ? Les membres ne pourront plus écrire.",
+          "action": "Réaction",
+          "actions": {
+            "alert": {
+              "label": "Alerte",
+              "description": "Prévient dans le salon des alertes"
+            },
+            "kick": {
+              "label": "Expulsion",
+              "description": "Expulse les comptes détectés"
+            },
+            "lockdown": {
+              "label": "Verrouillage",
+              "description": "Verrouille le serveur"
+            }
+          },
+          "values": {
+            "joins": "Arrivées :",
+            "seconds": "En secondes :",
+            "max_age": "Compte de moins de (jours) :"
+          },
+          "modal": {
+            "range": "De {low} à {high}",
+            "invalid": "Indiquez des nombres dans les limites affichées."
+          }
+        }
+      },
+      "antiraid": {
+        "detections": {
+          "mass_join": {
+            "name": "Vague d'arrivées",
+            "description": "Beaucoup d'arrivées en peu de temps"
+          },
+          "young_accounts": {
+            "name": "Comptes récents",
+            "description": "Des comptes créés il y a peu"
+          },
+          "suspicious": {
+            "name": "Profils suspects",
+            "description": "Plusieurs arrivées avec le même avatar ou le même nom"
+          }
+        },
+        "reason": {
+          "mass_join": "Anti-raid : vague d'arrivées",
+          "young_accounts": "Anti-raid : compte trop récent",
+          "suspicious": "Anti-raid : profil suspect",
+          "lockdown": "Anti-raid : serveur verrouillé, réessayez plus tard"
+        },
+        "card": {
+          "raid_title": "Raid détecté",
+          "lockdown_title": "Serveur verrouillé",
+          "started_by": "Verrouillé par {user}.",
+          "count": "`{count}` arrivées en `{seconds}` s",
+          "kicked": "Comptes expulsés : `{count}`",
+          "refused": "Expulsions refusées : `{count}` (permission manquante)",
+          "invites_paused": "Invitations suspendues",
+          "locked": "Salons fermés : `{count}`",
+          "lock_failed": "Salons impossibles à fermer : `{count}`",
+          "until": "Levée {time}",
+          "until_lifted": "Jusqu'à la levée à la main",
+          "alert_only": "Aucune action automatique.",
+          "lifted_title": "Verrouillage levé",
+          "lifted_by": "Levé par {user}.",
+          "lifted_auto": "La durée prévue est écoulée.",
+          "reopened": "Salons rouverts : `{count}`",
+          "invites_restored": "Invitations remises comme avant",
+          "reopen_failed": "Salons à rouvrir avec `/unlock` : `{count}`",
+          "invites_failed": "Les invitations n'ont pas pu être rouvertes"
+        },
+        "buttons": {
+          "lift": "Lever le verrouillage"
         }
       }
     }
@@ -8087,7 +8196,10 @@
       "no_proof": "Aucune preuve à traiter.",
       "lock_duration": "Un verrouillage dure entre `1m` et `30j`.",
       "not_temp_banned": "Cette personne n'a pas de ban temporaire en cours sur ce serveur.",
-      "ban_permanent": "Ce bannissement est définitif. La commande texte `unban` permet de le lever."
+      "ban_permanent": "Ce bannissement est définitif. La commande texte `unban` permet de le lever.",
+      "lockdown_empty": "Aucune action de verrouillage n'est cochée dans la configuration.",
+      "lockdown_active": "Le serveur est déjà verrouillé.",
+      "lockdown_none": "Le serveur n'est pas verrouillé."
     },
     "slash": {
       "done": "C'est fait",
@@ -8397,6 +8509,14 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module AutoMod Discord (les règles de l'AutoMod intégré à Discord). Pour les membres qui gèrent le serveur."
+      },
+      "lockdown_start": {
+        "description": "Verrouille le serveur (anti-raid).",
+        "human": "Serveur verrouillé, salons fermés : {locked}."
+      },
+      "lockdown_lift": {
+        "description": "Lève le verrouillage du serveur.",
+        "human": "Verrouillage levé, salons rouverts : {reopened}."
       }
     }
   },

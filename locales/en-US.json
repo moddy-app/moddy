@@ -4952,12 +4952,13 @@
     },
     "discord_automod": {
       "name": "Discord AutoMod",
-      "description": "Sets up Discord's built-in AutoMod and sanctions repeat offenders",
+      "description": "Set up Discord's AutoMod, escalate repeat blocks and stop raids",
       "reason": "{rule}: {count} blocked messages in {minutes} min (Discord AutoMod)",
       "errors": {
         "too_many_steps": "No more than `{max}` steps.",
         "channel_not_found": "This alert channel no longer exists.",
-        "escalation_permissions": "For these sanctions, I am missing: {permissions}."
+        "escalation_permissions": "For these sanctions, I am missing: {permissions}.",
+        "antiraid_permissions": "For the anti-raid, I am missing: {permissions}."
       },
       "rules": {
         "words": {
@@ -5033,7 +5034,8 @@
           "disable": "Turn off",
           "edit": "Edit",
           "message": "Block message",
-          "add_step": "Add a step"
+          "add_step": "Add a step",
+          "antiraid": "Anti-raid"
         },
         "values": {
           "words": "Banned words:",
@@ -5141,6 +5143,113 @@
             "kick": "Kick",
             "ban": "Ban"
           }
+        },
+        "raid": {
+          "title": "Anti-raid",
+          "description": "Moddy watches new arrivals and reacts to waves of accounts.",
+          "active": "Lockdown in progress",
+          "closed": "Channels closed: `{count}`",
+          "summary": "`{joins}` in `{seconds}` s → {action}",
+          "choose": "Set up a detection",
+          "lockdown": "Server lockdown",
+          "lockdown_description": "Started by a detection or by hand. When lifted, every permission goes back as it was.",
+          "duration": "Lockdown length",
+          "manual": "Until lifted by hand",
+          "nothing": "No action",
+          "options": {
+            "pause_invites": {
+              "label": "Pause invites",
+              "description": "24 h at most, a Discord limit"
+            },
+            "lock_channels": {
+              "label": "Close the channels",
+              "description": "@everyone cannot write, staff still can"
+            },
+            "kick_new_joins": {
+              "label": "Kick new arrivals",
+              "description": "While the server is locked"
+            }
+          },
+          "ping": "Role to mention",
+          "ping_description": "Pinged by the raid alert.",
+          "ping_placeholder": "No role",
+          "no_channel": "Pick an alert channel on the main screen to be told.",
+          "buttons": {
+            "lock": "Lock down now",
+            "confirm": "Confirm lockdown",
+            "cancel": "Cancel"
+          },
+          "confirm": "Lock the server now? Members will no longer be able to write.",
+          "action": "Reaction",
+          "actions": {
+            "alert": {
+              "label": "Alert",
+              "description": "Posts in the alert channel"
+            },
+            "kick": {
+              "label": "Kick",
+              "description": "Kicks the detected accounts"
+            },
+            "lockdown": {
+              "label": "Lockdown",
+              "description": "Locks the server down"
+            }
+          },
+          "values": {
+            "joins": "Arrivals:",
+            "seconds": "Within (seconds):",
+            "max_age": "Account younger than (days):"
+          },
+          "modal": {
+            "range": "From {low} to {high}",
+            "invalid": "Enter numbers within the limits shown."
+          }
+        }
+      },
+      "antiraid": {
+        "detections": {
+          "mass_join": {
+            "name": "Join wave",
+            "description": "Many arrivals in a short time"
+          },
+          "young_accounts": {
+            "name": "New accounts",
+            "description": "Accounts created very recently"
+          },
+          "suspicious": {
+            "name": "Look-alike profiles",
+            "description": "Several arrivals sharing an avatar or a name"
+          }
+        },
+        "reason": {
+          "mass_join": "Anti-raid: join wave",
+          "young_accounts": "Anti-raid: account too new",
+          "suspicious": "Anti-raid: look-alike profile",
+          "lockdown": "Anti-raid: server locked, try again later"
+        },
+        "card": {
+          "raid_title": "Raid detected",
+          "lockdown_title": "Server locked down",
+          "started_by": "Locked down by {user}.",
+          "count": "`{count}` arrivals in `{seconds}` s",
+          "kicked": "Accounts kicked: `{count}`",
+          "refused": "Kicks refused: `{count}` (missing permission)",
+          "invites_paused": "Invites paused",
+          "locked": "Channels closed: `{count}`",
+          "lock_failed": "Channels that could not be closed: `{count}`",
+          "until": "Lifted {time}",
+          "until_lifted": "Until lifted by hand",
+          "alert_only": "No automatic action.",
+          "lifted_title": "Lockdown lifted",
+          "lifted_by": "Lifted by {user}.",
+          "lifted_auto": "The planned time is over.",
+          "reopened": "Channels reopened: `{count}`",
+          "invites_restored": "Invites back as before",
+          "reopen_failed": "Channels to reopen with `/unlock`: `{count}`",
+          "invites_failed": "Invites could not be reopened"
+        },
+        "buttons": {
+          "lift": "Lift lockdown"
         }
       }
     }
@@ -8088,7 +8197,10 @@
       "no_proof": "There is no proof to handle.",
       "lock_duration": "A lock lasts between `1m` and `30d`.",
       "not_temp_banned": "This user has no temporary ban running on this server.",
-      "ban_permanent": "This ban is permanent. The `unban` text command lifts it."
+      "ban_permanent": "This ban is permanent. The `unban` text command lifts it.",
+      "lockdown_empty": "No lockdown action is ticked in the configuration.",
+      "lockdown_active": "The server is already locked down.",
+      "lockdown_none": "The server is not locked down."
     },
     "slash": {
       "done": "Done",
@@ -8398,6 +8510,14 @@
       },
       "set_state": {
         "description": "Pause or resume the Discord AutoMod module (rules of Discord's built-in AutoMod). For members who manage the server."
+      },
+      "lockdown_start": {
+        "description": "Lock the server down (anti-raid).",
+        "human": "Server locked down, channels closed: {locked}."
+      },
+      "lockdown_lift": {
+        "description": "Lift the server lockdown.",
+        "human": "Lockdown lifted, channels reopened: {reopened}."
       }
     }
   },

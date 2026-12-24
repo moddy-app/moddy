@@ -41,6 +41,15 @@ class GuildRepository:
         """Met à jour une partie spécifique de la data serveur"""
         await self._update_entity_data('guilds', 'guild_id', guild_id, path, value)
 
+    async def get_guilds_in_lockdown(self) -> List[int]:
+        """Servers with an active anti-raid lockdown (services/antiraid_service.py)."""
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT guild_id FROM guilds
+                WHERE data #>> '{discord_automod,lockdown,active}' = 'true'
+            """)
+        return [row["guild_id"] for row in rows]
+
     async def get_guilds_with_attribute(self, attribute: str, value: Any = None) -> List[int]:
         """Récupère tous les serveurs ayant un attribut spécifique"""
         async with self.pool.acquire() as conn:

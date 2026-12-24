@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from modules.module_manager import (
     EXTERNAL_DELETED, STATE_PAUSED, ModuleBase,
 )
+from nativeautomod import antiraid
 from nativeautomod import rules as core
 from utils.bot_permissions import missing_guild_permissions, permission_name
 from utils.emojis import SHIELD
@@ -86,6 +87,48 @@ class EscalationSchema(BaseModel):
         description="Sanctions applied as the same member keeps being blocked.")
 
 
+class DetectionSchema(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    enabled: bool = Field(False, description="Whether this detection watches new arrivals.")
+    joins: Optional[int] = Field(
+        None, ge=1, le=antiraid.MAX_JOINS, description="Arrivals that trip it.")
+    seconds: Optional[int] = Field(
+        None, ge=antiraid.MIN_SECONDS, le=antiraid.MAX_SECONDS,
+        description="Time window the arrivals are counted over.")
+    action: Optional[Literal["alert", "kick", "lockdown"]] = Field(
+        None, description="alert only, kick the accounts, or lock the server.")
+    max_age_days: Optional[int] = Field(
+        None, ge=1, le=antiraid.MAX_AGE_DAYS,
+        description="young_accounts: accounts created less than this many days ago.")
+
+
+class LockdownSchema(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    minutes: int = Field(
+        antiraid.DEFAULT_DURATION, ge=0, le=antiraid.MAX_DURATION,
+        description="Lockdown length (0 = until lifted by hand).")
+    pause_invites: bool = Field(True, description="Pause the server invites.")
+    lock_channels: bool = Field(True, description="Stop @everyone writing.")
+    kick_new_joins: bool = Field(False, description="Kick members arriving during it.")
+
+
+class AntiraidSchema(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    mass_join: DetectionSchema = Field(
+        default_factory=DetectionSchema, description="Join waves.")
+    young_accounts: DetectionSchema = Field(
+        default_factory=DetectionSchema, description="Freshly created accounts.")
+    suspicious: DetectionSchema = Field(
+        default_factory=DetectionSchema, description="Arrivals sharing an avatar or a name.")
+    lockdown: LockdownSchema = Field(
+        default_factory=LockdownSchema, description="What a lockdown does.")
+    ping_role_id: Optional[int] = Field(
+        None, description="Role mentioned by the raid alert.")
+
+
 class DiscordAutomodSchema(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -102,10 +145,30 @@ class DiscordAutomodSchema(BaseModel):
         default_factory=dict, description="One Discord AutoMod rule per protection.")
     escalation: EscalationSchema = Field(
         default_factory=EscalationSchema, description="Sanctions for repeated blocks.")
+    antiraid: AntiraidSchema = Field(
+        default_factory=AntiraidSchema, description="Join waves and server lockdown.")
+
+
+def antiraid_permissions(config: Dict[str, Any]) -> List[str]:
+    """Guild permissions the switched-on detections need (``normalize``d block)."""
+    actions = {config[d]["action"] for d in antiraid.DETECTIONS if config[d]["enabled"]}
+    needed = set()
+    if antiraid.KICK in actions:
+        needed.add("kick_members")
+    if antiraid.LOCKDOWN in actions:
+        lockdown = config["lockdown"]
+        if lockdown["lock_channels"]:
+            needed.add("manage_roles")
+        if lockdown["pause_invites"]:
+            needed.add("manage_guild")
+        if lockdown["kick_new_joins"]:
+            needed.add("kick_members")
+    return sorted(needed)
 
 
 class DiscordAutomodModule(ModuleBase):
-    """Sets up Discord's native AutoMod and escalates repeated blocks."""
+    """Sets up Discord's native AutoMod, escalates repeated blocks and watches
+    arrivals for raids."""
 
     MODULE_ID = MODULE_ID
     MODULE_NAME = "Discord AutoMod"
@@ -117,10 +180,20 @@ class DiscordAutomodModule(ModuleBase):
     # Rule names and block messages are written into Discord in the server
     # language: a language change has to rewrite them.
     LANGUAGE_DEPENDENT_MESSAGES = True
-    # Manage Server: create the rules and receive their executions.
+    # Manage Server: create the rules, receive their executions, pause invites.
     # Moderate Members: a rule that times members out.
     REQUIRED_BOT_PERMISSIONS = ["manage_guild", "moderate_members"]
     SENDS_MESSAGES = False
+
+    @classmethod
+    def channel_requirements(cls, config: Dict[str, Any]) -> Dict[int, List[str]]:
+        # Only Moddy's own raid card needs writing there: Discord posts its
+        # AutoMod alerts without any permission of ours.
+        normalized = core.normalize_config(config)
+        channel_id = normalized["alert_channel_id"]
+        if channel_id and antiraid.any_enabled(normalized["antiraid"]):
+            return {channel_id: ["view_channel", "send_messages"]}
+        return {}
 
     def __init__(self, bot, guild_id: int):
         super().__init__(bot, guild_id)
@@ -138,7 +211,8 @@ class DiscordAutomodModule(ModuleBase):
         try:
             self.config = core.normalize_config(config_data)
             # The escalation only runs on rules that exist.
-            self.enabled = any(p["enabled"] for p in self.config["protections"].values())
+            self.enabled = (any(p["enabled"] for p in self.config["protections"].values())
+                            or antiraid.any_enabled(self.config["antiraid"]))
             return True
         except Exception as e:
             logger.error(f"Error loading discord_automod config: {e}", exc_info=True)
@@ -166,6 +240,12 @@ class DiscordAutomodModule(ModuleBase):
             return False, t("modules.discord_automod.errors.escalation_permissions",
                             locale=locale,
                             permissions=", ".join(permission_name(p, locale) for p in missing))
+        missing = missing_guild_permissions(
+            guild, antiraid_permissions(antiraid.normalize(config_data.get("antiraid"))))
+        if missing:
+            return False, t("modules.discord_automod.errors.antiraid_permissions",
+                            locale=locale,
+                            permissions=", ".join(permission_name(p, locale) for p in missing))
         return True, None
 
     # -- Keeping Discord in step -------------------------------------------- #
@@ -185,14 +265,26 @@ class DiscordAutomodModule(ModuleBase):
 
     async def on_external_config_change(self, action: str) -> Dict[str, Any]:
         if action == EXTERNAL_DELETED:
+            await self._lift_lockdown()
             return {"removed": await self._remove_rules()}
         return {"rules": await self.apply_rules()}
 
     async def on_state_change(self, old: str, new: str) -> None:
+        # A paused module must not leave the server locked behind it.
+        if new == STATE_PAUSED:
+            await self._lift_lockdown()
         await self.apply_rules()
 
     async def on_config_deleted(self) -> None:
+        await self._lift_lockdown()
         await self._remove_rules()
+
+    async def _lift_lockdown(self) -> None:
+        from services.antiraid_service import get_service
+
+        guild = self.bot.get_guild(self.guild_id)
+        if guild is not None:
+            await get_service(self.bot).lift_lockdown(guild)
 
     async def _remove_rules(self) -> int:
         from services.discord_automod_service import get_service
@@ -201,6 +293,22 @@ class DiscordAutomodModule(ModuleBase):
         return await get_service(self.bot).remove_all(guild) if guild else 0
 
     # -- Events -------------------------------------------------------------- #
+
+    async def on_member_join(self, member) -> bool:
+        """Anti-raid. True when the member was removed: nothing else should
+        greet or screen them."""
+        from services.antiraid_service import get_service
+
+        # Not ``self.enabled``: a lockdown started by hand also turns new
+        # arrivals away, with no detection switched on.
+        if self.state == STATE_PAUSED or self.is_force_paused:
+            return False
+        outcome = await get_service(self.bot).handle_join(member, self.config["antiraid"])
+        if outcome is None:
+            return False
+        if outcome.hits:
+            self.count("antiraid")
+        return outcome.removed_newest
 
     async def on_automod_action(self, execution) -> None:
         from services.discord_automod_service import get_service

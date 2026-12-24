@@ -4952,12 +4952,13 @@
     },
     "discord_automod": {
       "name": "Discord-AutoMod",
-      "description": "Richtet Discords integrierten AutoMod ein und ahndet Wiederholungen",
+      "description": "Richtet Discords AutoMod ein, ahndet Wiederholungen und stoppt Raids",
       "reason": "{rule}: {count} blockierte Nachrichten in {minutes} Min. (Discord-AutoMod)",
       "errors": {
         "too_many_steps": "Höchstens `{max}` Stufen.",
         "channel_not_found": "Diesen Warnkanal gibt es nicht mehr.",
-        "escalation_permissions": "Für diese Strafen fehlt mir: {permissions}."
+        "escalation_permissions": "Für diese Strafen fehlt mir: {permissions}.",
+        "antiraid_permissions": "Für den Anti-Raid fehlt mir: {permissions}."
       },
       "rules": {
         "words": {
@@ -5033,7 +5034,8 @@
           "disable": "Ausschalten",
           "edit": "Bearbeiten",
           "message": "Blockiermeldung",
-          "add_step": "Stufe hinzufügen"
+          "add_step": "Stufe hinzufügen",
+          "antiraid": "Anti-Raid"
         },
         "values": {
           "words": "Verbotene Wörter:",
@@ -5141,6 +5143,113 @@
             "kick": "Kick",
             "ban": "Ban"
           }
+        },
+        "raid": {
+          "title": "Anti-Raid",
+          "description": "Moddy beobachtet neue Mitglieder und reagiert auf Kontowellen.",
+          "active": "Sperre aktiv",
+          "closed": "Geschlossene Kanäle: `{count}`",
+          "summary": "`{joins}` in `{seconds}` s → {action}",
+          "choose": "Erkennung einstellen",
+          "lockdown": "Serversperre",
+          "lockdown_description": "Durch eine Erkennung oder von Hand. Beim Aufheben wird jede Berechtigung wiederhergestellt.",
+          "duration": "Dauer der Sperre",
+          "manual": "Bis zur manuellen Aufhebung",
+          "nothing": "Keine Aktion",
+          "options": {
+            "pause_invites": {
+              "label": "Einladungen pausieren",
+              "description": "Höchstens 24 h, Grenze von Discord"
+            },
+            "lock_channels": {
+              "label": "Kanäle schließen",
+              "description": "@everyone kann nicht schreiben, das Team schon"
+            },
+            "kick_new_joins": {
+              "label": "Neuankömmlinge kicken",
+              "description": "Solange die Sperre gilt"
+            }
+          },
+          "ping": "Zu erwähnende Rolle",
+          "ping_description": "Wird beim Raid-Alarm erwähnt.",
+          "ping_placeholder": "Keine Rolle",
+          "no_channel": "Wähle auf der Hauptseite einen Alarmkanal, um benachrichtigt zu werden.",
+          "buttons": {
+            "lock": "Jetzt sperren",
+            "confirm": "Sperre bestätigen",
+            "cancel": "Abbrechen"
+          },
+          "confirm": "Server jetzt sperren? Mitglieder können dann nicht mehr schreiben.",
+          "action": "Reaktion",
+          "actions": {
+            "alert": {
+              "label": "Alarm",
+              "description": "Meldet im Alarmkanal"
+            },
+            "kick": {
+              "label": "Kick",
+              "description": "Kickt die erkannten Konten"
+            },
+            "lockdown": {
+              "label": "Sperre",
+              "description": "Sperrt den Server"
+            }
+          },
+          "values": {
+            "joins": "Beitritte:",
+            "seconds": "In Sekunden:",
+            "max_age": "Konto jünger als (Tage):"
+          },
+          "modal": {
+            "range": "Von {low} bis {high}",
+            "invalid": "Gib Zahlen innerhalb der angezeigten Grenzen an."
+          }
+        }
+      },
+      "antiraid": {
+        "detections": {
+          "mass_join": {
+            "name": "Beitrittswelle",
+            "description": "Viele Beitritte in kurzer Zeit"
+          },
+          "young_accounts": {
+            "name": "Neue Konten",
+            "description": "Erst kürzlich erstellte Konten"
+          },
+          "suspicious": {
+            "name": "Verdächtige Profile",
+            "description": "Mehrere Beitritte mit gleichem Avatar oder Namen"
+          }
+        },
+        "reason": {
+          "mass_join": "Anti-Raid: Beitrittswelle",
+          "young_accounts": "Anti-Raid: Konto zu neu",
+          "suspicious": "Anti-Raid: verdächtiges Profil",
+          "lockdown": "Anti-Raid: Server gesperrt, versuche es später erneut"
+        },
+        "card": {
+          "raid_title": "Raid erkannt",
+          "lockdown_title": "Server gesperrt",
+          "started_by": "Gesperrt von {user}.",
+          "count": "`{count}` Beitritte in `{seconds}` s",
+          "kicked": "Gekickte Konten: `{count}`",
+          "refused": "Abgelehnte Kicks: `{count}` (fehlende Berechtigung)",
+          "invites_paused": "Einladungen pausiert",
+          "locked": "Geschlossene Kanäle: `{count}`",
+          "lock_failed": "Nicht schließbare Kanäle: `{count}`",
+          "until": "Aufhebung {time}",
+          "until_lifted": "Bis zur manuellen Aufhebung",
+          "alert_only": "Keine automatische Aktion.",
+          "lifted_title": "Sperre aufgehoben",
+          "lifted_by": "Aufgehoben von {user}.",
+          "lifted_auto": "Die geplante Zeit ist abgelaufen.",
+          "reopened": "Geöffnete Kanäle: `{count}`",
+          "invites_restored": "Einladungen wie zuvor",
+          "reopen_failed": "Mit `/unlock` zu öffnende Kanäle: `{count}`",
+          "invites_failed": "Einladungen konnten nicht wieder geöffnet werden"
+        },
+        "buttons": {
+          "lift": "Sperre aufheben"
         }
       }
     }
@@ -8002,7 +8111,10 @@
       "no_proof": "Es gibt keinen Beweis.",
       "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
       "not_temp_banned": "Dieser Nutzer hat auf diesem Server keinen laufenden temporären Bann.",
-      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf."
+      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf.",
+      "lockdown_empty": "In der Konfiguration ist keine Sperraktion ausgewählt.",
+      "lockdown_active": "Der Server ist bereits gesperrt.",
+      "lockdown_none": "Der Server ist nicht gesperrt."
     },
     "slash": {
       "done": "Erledigt",
@@ -8312,6 +8424,14 @@
       },
       "set_state": {
         "description": "Das Modul Discord-AutoMod (Regeln von Discords integriertem AutoMod) pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      },
+      "lockdown_start": {
+        "description": "Den Server sperren (Anti-Raid).",
+        "human": "Server gesperrt, geschlossene Kanäle: {locked}."
+      },
+      "lockdown_lift": {
+        "description": "Die Serversperre aufheben.",
+        "human": "Sperre aufgehoben, geöffnete Kanäle: {reopened}."
       }
     }
   },

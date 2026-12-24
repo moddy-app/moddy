@@ -2,7 +2,8 @@
 /config screens of the Discord AutoMod module.
 
 Home (the protections and where they stand, alert channel), one screen per
-protection, exemptions, and the escalation steps. Every change saves at once
+protection, exemptions, the escalation steps, and the anti-raid (detections,
+lockdown). Every change saves at once
 and is written into Discord's AutoMod before the screen is redrawn.
 
 Persistent: yes. Auth: Manage Server in the guild, re-checked on every click.
@@ -17,6 +18,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 import discord
 from discord import ui
 
+from actions.adapters.slash import result_view, run_interaction
 from automod.actions import format_duration, parse_duration
 from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import (
@@ -30,9 +32,15 @@ from modules.configs._common import (
     state_accent,
 )
 from modules.module_manager import STATE_PAUSED
+from nativeautomod import antiraid
 from nativeautomod import rules as core
+from services import antiraid_service
 from services import discord_automod_service as service
-from utils.emojis import ADD, BACK, EDIT, INFO, SETTINGS, SHIELD, TOGGLE_OFF, TOGGLE_ON, WARNING
+from utils.antiraid_views import deadline_line
+from utils.emojis import (
+    ADD, BACK, CHANNEL_UNLOCK, EDIT, INFO, LOCK, SETTINGS, SHIELD, TOGGLE_OFF, TOGGLE_ON,
+    WARNING,
+)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.discord_automod_config")
@@ -128,7 +136,8 @@ class DiscordAutomodConfigView(_Screen):
                  user_id: Optional[int] = None, locale: str = "en-US",
                  config: Optional[Mapping[str, Any]] = None,
                  statuses: Optional[Mapping[str, str]] = None,
-                 state: Optional[str] = None):
+                 state: Optional[str] = None,
+                 lockdown: Optional[Mapping[str, Any]] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
@@ -137,6 +146,7 @@ class DiscordAutomodConfigView(_Screen):
         self.current_config = core.normalize_config(config)
         self.statuses = dict(statuses or {})
         self.state = state
+        self.lockdown = lockdown
         self._build_view()
 
     @classmethod
@@ -147,7 +157,8 @@ class DiscordAutomodConfigView(_Screen):
         if guild is not None:
             statuses = await service.get_service(bot).status(
                 guild, config, paused=state == STATE_PAUSED)
-        return cls(bot, guild_id, user_id, locale, config, statuses, state)
+        lockdown = await antiraid_service.get_service(bot).lockdown(guild_id)
+        return cls(bot, guild_id, user_id, locale, config, statuses, state, lockdown)
 
     def _build_view(self):
         self.clear_items()
@@ -156,6 +167,9 @@ class DiscordAutomodConfigView(_Screen):
         container.add_item(crumb(loc, MODULE_ID))
         container.add_item(ui.TextDisplay(f"### {SHIELD} {_tc(loc, 'title')}"))
         container.add_item(ui.TextDisplay(_tc(loc, "description")))
+        if self.lockdown:
+            container.add_item(ui.TextDisplay(
+                f"{LOCK} **{_tc(loc, 'raid.active')}** · {deadline_line(loc, self.lockdown)}"))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         lines, problems = [], []
@@ -203,6 +217,8 @@ class DiscordAutomodConfigView(_Screen):
                     self.on_exemptions, emoji=SETTINGS),
             _button(_tc(loc, "buttons.escalation"), f"{_CID}:home:escalation",
                     self.on_escalation, emoji=SETTINGS),
+            _button(_tc(loc, "buttons.antiraid"), f"{_CID}:home:antiraid",
+                    self.on_antiraid, emoji=SHIELD),
         ))
         self.add_item(container)
 
@@ -240,6 +256,11 @@ class DiscordAutomodConfigView(_Screen):
         if not await self._start(interaction):
             return
         await show(interaction, await EscalationView.create(interaction))
+
+    async def on_antiraid(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await show(interaction, await AntiraidView.create(interaction))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
@@ -842,3 +863,385 @@ class StepModal(BaseModal):
 
         await _save(interaction, mutate)
         await show(interaction, await EscalationView.create(interaction))
+
+
+# --------------------------------------------------------------------------- #
+# Anti-raid
+# --------------------------------------------------------------------------- #
+
+_LOCKDOWN_OPTIONS = ("pause_invites", "lock_channels", "kick_new_joins")
+
+
+def detection_summary(locale: str, rule: Mapping[str, Any]) -> str:
+    if not rule["enabled"]:
+        return _tc(locale, "status.off")
+    return _tc(locale, "raid.summary", joins=rule["joins"], seconds=rule["seconds"],
+               action=_tc(locale, f"raid.actions.{rule['action']}.label"))
+
+
+def _detection_name(locale: str, detection: str) -> str:
+    return t(f"modules.discord_automod.antiraid.detections.{detection}.name", locale=locale)
+
+
+def _detection_description(locale: str, detection: str) -> str:
+    return t(f"modules.discord_automod.antiraid.detections.{detection}.description",
+             locale=locale)
+
+
+def _duration_label(locale: str, minutes: int) -> str:
+    return format_duration(minutes * 60, locale) if minutes else _tc(locale, "raid.manual")
+
+
+class AntiraidView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, guild: Optional[discord.Guild] = None, locale: str = "en-US",
+                 config: Optional[Mapping[str, Any]] = None,
+                 lockdown: Optional[Mapping[str, Any]] = None, confirming: bool = False):
+        super().__init__()
+        self.bot = bot
+        self.guild = guild
+        self.locale = locale
+        self.current_config = core.normalize_config(config)
+        self.lockdown = lockdown
+        self.confirming = confirming
+        self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction, *, confirming: bool = False):
+        bot = interaction.client
+        config, _ = await _load(bot, interaction.guild_id)
+        lockdown = await antiraid_service.get_service(bot).lockdown(interaction.guild_id)
+        return cls(bot, interaction.guild, i18n.get_user_locale(interaction), config,
+                   lockdown, confirming)
+
+    def _build_view(self):
+        self.clear_items()
+        loc = self.locale
+        settings = self.current_config["antiraid"]
+        lockdown = settings["lockdown"]
+        shell = self.bot is None
+
+        container = ui.Container(accent_colour=state_accent(None))
+        container.add_item(crumb(loc, MODULE_ID, _tc(loc, "buttons.antiraid")))
+        container.add_item(ui.TextDisplay(f"### {SHIELD} {_tc(loc, 'raid.title')}"))
+        container.add_item(ui.TextDisplay(_tc(loc, "raid.description")))
+        if self.lockdown:
+            closed = len(self.lockdown.get("channel_ids") or [])
+            container.add_item(ui.TextDisplay(
+                f"{LOCK} **{_tc(loc, 'raid.active')}** · {deadline_line(loc, self.lockdown)}\n"
+                f"-# {_tc(loc, 'raid.closed', count=closed)}"))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        container.add_item(ui.TextDisplay("\n".join(
+            f"{TOGGLE_ON if settings[d]['enabled'] else TOGGLE_OFF} "
+            f"**{_detection_name(loc, d)}** · {detection_summary(loc, settings[d])}"
+            for d in antiraid.DETECTIONS)))
+        detections = ui.Select(
+            placeholder=_tc(loc, "raid.choose")[:150], custom_id=f"{_CID}:raid:detection",
+            options=[
+                discord.SelectOption(
+                    label=_detection_name(loc, d)[:100], value=d,
+                    description=_detection_description(loc, d)[:100])
+                for d in antiraid.DETECTIONS
+            ])
+        detections.callback = self.on_detection
+        container.add_item(ui.ActionRow(detections))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        container.add_item(ui.TextDisplay(
+            f"**{_tc(loc, 'raid.lockdown')}**\n-# {_tc(loc, 'raid.lockdown_description')}"))
+        minutes = lockdown["minutes"]
+        choices = sorted(set(antiraid.DURATION_CHOICES) | {minutes}, key=lambda m: m or 10**9)
+        duration = ui.Select(
+            custom_id=f"{_CID}:raid:duration", min_values=1, max_values=1,
+            placeholder=_tc(loc, "raid.duration")[:150],
+            options=[
+                discord.SelectOption(label=_duration_label(loc, m)[:100], value=str(m),
+                                     default=m == minutes)
+                for m in choices
+            ])
+        duration.callback = self.on_duration
+        container.add_item(ui.ActionRow(duration))
+        options = ui.Select(
+            custom_id=f"{_CID}:raid:options", min_values=0,
+            max_values=len(_LOCKDOWN_OPTIONS), placeholder=_tc(loc, "raid.nothing")[:150],
+            options=[
+                discord.SelectOption(
+                    label=_tc(loc, f"raid.options.{name}.label")[:100], value=name,
+                    description=_tc(loc, f"raid.options.{name}.description")[:100],
+                    default=lockdown[name])
+                for name in _LOCKDOWN_OPTIONS
+            ])
+        options.callback = self.on_options
+        container.add_item(ui.ActionRow(options))
+
+        container.add_item(ui.TextDisplay(
+            f"**{_tc(loc, 'raid.ping')}**\n-# {_tc(loc, 'raid.ping_description')}"))
+        ping = ui.RoleSelect(
+            custom_id=f"{_CID}:raid:ping", min_values=0, max_values=1,
+            placeholder=_tc(loc, "raid.ping_placeholder")[:150])
+        if self.guild is not None and settings["ping_role_id"]:
+            role = self.guild.get_role(settings["ping_role_id"])
+            if role is not None:
+                ping.default_values = [role]
+        ping.callback = self.on_ping
+        container.add_item(ui.ActionRow(ping))
+        if not shell and not self.current_config["alert_channel_id"]:
+            container.add_item(ui.TextDisplay(f"-# {INFO} {_tc(loc, 'raid.no_channel')}"))
+
+        row = ui.ActionRow()
+        if self.lockdown or shell:
+            row.add_item(_button(
+                t("modules.discord_automod.antiraid.buttons.lift", locale=loc),
+                f"{_CID}:raid:lift_here", self.on_lift, emoji=CHANNEL_UNLOCK))
+        if (not self.lockdown and not self.confirming) or shell:
+            row.add_item(_button(
+                _tc(loc, "raid.buttons.lock"), f"{_CID}:raid:lock", self.on_lock, emoji=LOCK))
+        if (not self.lockdown and self.confirming) or shell:
+            row.add_item(_button(
+                _tc(loc, "raid.buttons.confirm"), f"{_CID}:raid:confirm", self.on_confirm,
+                emoji=LOCK, style=discord.ButtonStyle.danger))
+            row.add_item(_button(
+                _tc(loc, "raid.buttons.cancel"), f"{_CID}:raid:cancel", self.on_cancel))
+        if self.confirming and not self.lockdown:
+            container.add_item(ui.TextDisplay(f"{WARNING} {_tc(loc, 'raid.confirm')}"))
+        container.add_item(row)
+        self.add_item(container)
+
+        self.add_item(ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{_CID}:raid:back", self.on_back,
+            emoji=BACK)))
+
+    async def _redraw(self, interaction: discord.Interaction, **kwargs):
+        await show(interaction, await AntiraidView.create(interaction, **kwargs))
+
+    async def _change(self, interaction: discord.Interaction, mutate):
+        if not await self._start(interaction):
+            return
+        await _save(interaction, mutate)
+        await self._redraw(interaction)
+
+    async def on_detection(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        chosen = (interaction.data.get("values") or [antiraid.MASS_JOIN])[0]
+        await show(interaction, await DetectionView.create(interaction, chosen))
+
+    async def on_duration(self, interaction: discord.Interaction):
+        values = interaction.data.get("values") or [antiraid.DEFAULT_DURATION]
+
+        def mutate(config):
+            config["antiraid"]["lockdown"]["minutes"] = int(values[0])
+
+        await self._change(interaction, mutate)
+
+    async def on_options(self, interaction: discord.Interaction):
+        chosen = set(interaction.data.get("values") or [])
+
+        def mutate(config):
+            for name in _LOCKDOWN_OPTIONS:
+                config["antiraid"]["lockdown"][name] = name in chosen
+
+        await self._change(interaction, mutate)
+
+    async def on_ping(self, interaction: discord.Interaction):
+        values = interaction.data.get("values") or []
+
+        def mutate(config):
+            config["antiraid"]["ping_role_id"] = int(values[0]) if values else None
+
+        await self._change(interaction, mutate)
+
+    async def _run(self, interaction: discord.Interaction, action_id: str):
+        """Start or lift the lockdown, say what happened, redraw."""
+        if not await self._start(interaction):
+            return
+        result = await run_interaction(interaction, action_id)
+        await interaction.followup.send(
+            view=result_view(result, i18n.get_user_locale(interaction)), ephemeral=True)
+        await self._redraw(interaction)
+
+    async def on_lock(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await self._redraw(interaction, confirming=True)
+
+    async def on_cancel(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await self._redraw(interaction)
+
+    async def on_confirm(self, interaction: discord.Interaction):
+        await self._run(interaction, "discord_automod.lockdown_start")
+
+    async def on_lift(self, interaction: discord.Interaction):
+        await self._run(interaction, "discord_automod.lockdown_lift")
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await _show_home(interaction)
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        bot.add_view(cls())
+
+
+class DetectionView(_Screen):
+    __persistent__ = True
+
+    def __init__(self, bot=None, locale: str = "en-US", detection: str = antiraid.MASS_JOIN,
+                 config: Optional[Mapping[str, Any]] = None):
+        super().__init__()
+        self.bot = bot
+        self.locale = locale
+        self.detection = detection
+        self.current_config = core.normalize_config(config)
+        self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction, detection: str):
+        detection = detection if detection in antiraid.DETECTIONS else antiraid.MASS_JOIN
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        return cls(interaction.client, i18n.get_user_locale(interaction), detection, config)
+
+    def _build_view(self):
+        self.clear_items()
+        loc, detection = self.locale, self.detection
+        rule = self.current_config["antiraid"][detection]
+        cid = f"{_CID}:raid:{detection}"
+        name = _detection_name(loc, detection)
+
+        container = ui.Container(accent_colour=state_accent(None))
+        container.add_item(crumb(loc, MODULE_ID, _tc(loc, "buttons.antiraid"), name))
+        container.add_item(ui.TextDisplay(f"### {SHIELD} {name}"))
+        container.add_item(ui.TextDisplay(_detection_description(loc, detection)))
+        container.add_item(ui.TextDisplay(
+            f"{TOGGLE_ON if rule['enabled'] else TOGGLE_OFF} "
+            f"{_tc(loc, 'status.active' if rule['enabled'] else 'status.off')}"))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        lines = [f"**{_tc(loc, 'raid.values.joins')}** `{rule['joins']}`",
+                 f"**{_tc(loc, 'raid.values.seconds')}** `{rule['seconds']}`"]
+        if detection == antiraid.YOUNG_ACCOUNTS:
+            lines.append(f"**{_tc(loc, 'raid.values.max_age')}** `{rule['max_age_days']}`")
+        container.add_item(ui.TextDisplay("\n".join(lines)))
+
+        container.add_item(ui.TextDisplay(f"**{_tc(loc, 'raid.action')}**"))
+        action = ui.Select(
+            custom_id=f"{cid}:action", min_values=1, max_values=1,
+            placeholder=_tc(loc, "raid.action")[:150],
+            options=[
+                discord.SelectOption(
+                    label=_tc(loc, f"raid.actions.{a}.label")[:100], value=a,
+                    description=_tc(loc, f"raid.actions.{a}.description")[:100],
+                    default=a == rule["action"])
+                for a in antiraid.ACTIONS
+            ])
+        action.callback = self.on_action
+        container.add_item(ui.ActionRow(action))
+
+        enabled = rule["enabled"]
+        container.add_item(ui.ActionRow(
+            _button(_tc(loc, "buttons.disable" if enabled else "buttons.enable"),
+                    f"{cid}:toggle", self.on_toggle,
+                    emoji=TOGGLE_ON if enabled else TOGGLE_OFF,
+                    style=(discord.ButtonStyle.secondary if enabled
+                           else discord.ButtonStyle.success)),
+            _button(_tc(loc, "buttons.edit"), f"{cid}:edit", self.on_edit, emoji=EDIT),
+        ))
+        self.add_item(container)
+        self.add_item(ui.ActionRow(_button(
+            t("modules.config.buttons.back", locale=loc), f"{cid}:back", self.on_back,
+            emoji=BACK)))
+
+    async def _change(self, interaction: discord.Interaction, **values):
+        detection = self.detection
+
+        def mutate(config):
+            config["antiraid"][detection].update(values)
+
+        await _save(interaction, mutate)
+        await show(interaction, await DetectionView.create(interaction, detection))
+
+    async def on_toggle(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        await self._change(
+            interaction, enabled=not config["antiraid"][self.detection]["enabled"])
+
+    async def on_action(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        values = interaction.data.get("values") or [antiraid.ALERT]
+        await self._change(interaction, action=values[0])
+
+    async def on_edit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        config, _ = await _load(interaction.client, interaction.guild_id)
+        await interaction.response.send_modal(DetectionModal(
+            self.detection, i18n.get_user_locale(interaction),
+            config["antiraid"][self.detection]))
+
+    async def on_back(self, interaction: discord.Interaction):
+        if not await self._start(interaction):
+            return
+        await show(interaction, await AntiraidView.create(interaction))
+
+    @classmethod
+    def register_persistent(cls, bot) -> None:
+        for detection in antiraid.DETECTIONS:
+            bot.add_view(cls(detection=detection))
+
+
+class DetectionModal(BaseModal):
+    def __init__(self, detection: str, locale: str, rule: Mapping[str, Any]):
+        super().__init__(title=_detection_name(locale, detection)[:45])
+        self.detection = detection
+        self.locale = locale
+        self.fields: Dict[str, ui.TextInput] = {}
+        bounds = {
+            "joins": (antiraid.min_joins(detection), antiraid.MAX_JOINS),
+            "seconds": (antiraid.MIN_SECONDS, antiraid.MAX_SECONDS),
+        }
+        if detection == antiraid.YOUNG_ACCOUNTS:
+            bounds["max_age_days"] = (1, antiraid.MAX_AGE_DAYS)
+        self.bounds = bounds
+        for key, (low, high) in bounds.items():
+            field = ui.TextInput(default=str(rule[key]), max_length=3)
+            self.fields[key] = field
+            label = "max_age" if key == "max_age_days" else key
+            self.add_item(ui.Label(
+                text=_tc(locale, f"raid.values.{label}").rstrip(" :")[:45],
+                description=_tc(locale, "raid.modal.range", low=low, high=high)[:100],
+                component=field))
+
+    def values(self) -> Optional[Dict[str, int]]:
+        """The numbers typed, or None when one is unreadable or out of range."""
+        out = {}
+        for key, field in self.fields.items():
+            text = field.value.strip()
+            low, high = self.bounds[key]
+            if not text.isdigit() or not low <= int(text) <= high:
+                return None
+            out[key] = int(text)
+        return out
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        values = self.values()
+        if values is None:
+            await interaction.response.send_message(
+                f"{WARNING} {_tc(self.locale, 'raid.modal.invalid')}", ephemeral=True)
+            return
+        await ack(interaction)
+        detection = self.detection
+
+        def mutate(config):
+            config["antiraid"][detection].update(values)
+
+        await _save(interaction, mutate)
+        await show(interaction, await DetectionView.create(interaction, detection))

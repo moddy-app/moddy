@@ -86,10 +86,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
     from modules.configs.ai_detector_config import AiDetectorConfigView
     from utils.ai_detector_views import AiDetectorPersistence
+    from utils.antiraid_views import AntiraidAlertView
     from modules.configs.discord_automod_config import (
         DiscordAutomodConfigView, ProtectionView as DiscordAutomodProtectionView,
         ExemptionsView as DiscordAutomodExemptionsView,
         EscalationView as DiscordAutomodEscalationView,
+        AntiraidView as DiscordAutomodAntiraidView,
+        DetectionView as DiscordAutomodDetectionView,
     )
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
@@ -213,6 +216,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         DiscordAutomodProtectionView,
         DiscordAutomodExemptionsView,
         DiscordAutomodEscalationView,
+        DiscordAutomodAntiraidView,
+        DiscordAutomodDetectionView,
+        AntiraidAlertView,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)
         BotCustomizationConfigView,

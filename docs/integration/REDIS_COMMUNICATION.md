@@ -96,7 +96,7 @@ the event was produced: task queues, command/reply RPC, notification feeds.
 
 | Stream | Producer | Consumer | Notes |
 |---|---|---|---|
-| `moddy:tasks` | Backend | Bot | Critical guaranteed tasks (`update_panel`, `send_announcement`, `social_subscribe`, …). Plain `XREAD` + `moddy:tasks:last_id` key to resume (`bot.py::_consume_task_stream`). **Every entry is HMAC-SHA256 signed** — unsigned or invalid entries are skipped, see [TASK_SIGNATURE.md](TASK_SIGNATURE.md). `update_panel` is the durable twin of a `moddy:bot` config push — use it when a save must survive the bot being down |
+| `moddy:tasks` | Backend | Bot | Critical guaranteed tasks (`update_panel`, `send_announcement`, `social_subscribe`, `raid_lockdown_lift`, …). Plain `XREAD` + `moddy:tasks:last_id` key to resume (`bot.py::_consume_task_stream`). **Every entry is HMAC-SHA256 signed** — unsigned or invalid entries are skipped, see [TASK_SIGNATURE.md](TASK_SIGNATURE.md). `update_panel` is the durable twin of a `moddy:bot` config push — use it when a save must survive the bot being down |
 | `feeds:commands` | Bot | `moddy-feeds` service | `subscribe` / `unsubscribe` commands, correlated by `request_id` |
 | `feeds:replies` | `moddy-feeds` service | Bot | Replies to `feeds:commands`, correlated by `request_id`, 10s timeout (`services/feeds_client.py`) |
 | `notifications:queue` | `moddy-feeds` service | Bot (consumer group `discord-bot`) | Normalized notification events, `XACK`ed unconditionally (service dedups) |
