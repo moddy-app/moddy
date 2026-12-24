@@ -485,7 +485,7 @@ was easier not to" is not one.
   carrying the panel id, and where relevant the category and role ids, in its
   `custom_id` (`moddy:tickets:pnlbtn:<action>:<panel>`,
   `moddy:tickets:catdest:<panel>:<category>`,
-  `moddy:tickets:permset:<panel>:<category>:<role>`, …), registered through
+  `moddy:tickets:permbtn:<action>:<panel>:<category>:<role>`, …), registered through
   `TicketsConfigPersistence.register_persistent` (`bot.add_dynamic_items(...)`,
   same marker-view pattern as `LogsPersistence`). Registering the wrappers as
   shells would be meaningless: none of them can be built without the entity
@@ -549,7 +549,7 @@ was easier not to" is not one.
   `TicketsPersistence`; every click re-reads the transcript row and checks that
   the clicker is the ticket's opener.
 
-  `TicketRatingModal` and `TicketsSettingsModal` are Modals, which fall under
+  `TicketRatingModal` and `TicketsRetentionModal` are Modals, which fall under
   the deliberate modal exclusion, as does `TicketParticipantsModal`.
   `utils/ticket_rating_views.py::TicketRatePromptView` is deliberately **not**
   registered: it lives inside a single ephemeral reply, holds the transcript it

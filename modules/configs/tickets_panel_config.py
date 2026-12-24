@@ -1,7 +1,7 @@
 """
 ``/config`` → Tickets → **one panel**.
 
-Where the panel message goes, how it renders, and the categories it offers.
+Where the panel message goes, what it looks like, and the categories it offers.
 
 Persistence
 -----------
@@ -30,32 +30,34 @@ from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionIte
 
 from cogs.error_handler import BaseView
 from modules.configs._common import (
-    ack, check_guild_perms, crumb, load_before_modal, quote, show,
+    ack, check_guild_perms, crumb, load_before_modal, quote, show, state_accent,
 )
 from modules.configs.tickets_config import (
+    MAX_ROWS,
     PanelAppearanceModal,
+    PanelNameModal,
+    limit_notice,
     load_config,
+    modmail_configured,
     panel_label,
-    premium_hint,
+    panel_status,
     render_panel,
     render_root,
+    render_settings,
     report_save_error,
     save_config,
+    setting_row,
 )
 from modules.tickets import (
-    DEFAULT_ACCENT_COLOR,
     MODMAIL_PANEL_ID,
     PANEL_CHANNEL_TYPES,
-    STYLE_BUTTONS,
-    STYLE_SELECT,
     find_panel,
     get_limits,
     max_categories_for_style,
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC,
-    TICKET_CATEGORY, TICKET_PANEL, WARNING,
+    ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -65,11 +67,11 @@ _ENTRY_ID = r"[a-z0-9_]+"
 
 # One template per component *type*, with disjoint action alternations, so no
 # two DynamicItem classes can ever cross-match (see docs/guides/PERSISTENT_VIEWS.md).
-_BUTTON_ACTIONS = "back|edit|addcat|repost|toggle|delete|delconfirm"
-_SELECT_ACTIONS = "style|category"
+_BUTTON_ACTIONS = "back|open|edit|rename|addcat|repost|toggle|delete|delconfirm"
+_SELECT_ACTIONS = "category"
 # The "..." menu of the panel screen carries the occasional actions; each one
 # runs the matching TicketPanelButton handler (same auth, same logic).
-_MENU_ACTIONS = "edit|repost|toggle|delete"
+_MENU_ACTIONS = "edit|rename|repost|toggle|delete"
 
 
 def _guarded(callback):
@@ -118,9 +120,26 @@ class TicketPanelButton(
 
     # -- actions ----------------------------------------------------------- #
     async def _on_back(self, interaction: discord.Interaction):
+        if self.panel_id == MODMAIL_PANEL_ID:
+            # Not configured, it is only reachable from the settings: go back there.
+            await ack(interaction)
+            panel = await _fetch_panel(interaction, self.panel_id)
+            if panel and not modmail_configured(panel):
+                await render_settings(interaction)
+                return
         await render_root(interaction)
 
+    async def _on_open(self, interaction: discord.Interaction):
+        """From the list to this panel, or out of its delete confirmation."""
+        await render_panel(interaction, self.panel_id)
+
     async def _on_edit(self, interaction: discord.Interaction):
+        await self._open_form(interaction, PanelAppearanceModal, repost=True)
+
+    async def _on_rename(self, interaction: discord.Interaction):
+        await self._open_form(interaction, PanelNameModal, repost=False)
+
+    async def _open_form(self, interaction: discord.Interaction, form, *, repost: bool):
         # A modal must be the first response: bounded read for the pre-fill.
         ok, panel = await load_before_modal(
             interaction, _fetch_panel(interaction, self.panel_id))
@@ -129,14 +148,13 @@ class TicketPanelButton(
         if panel is None:
             await render_root(interaction)
             return
-        modal = PanelAppearanceModal(
-            i18n.get_user_locale(interaction), panel, self._apply_edit)
+
+        async def apply(inner: discord.Interaction, fields: Dict[str, Any]):
+            await _update_panel(inner, self.panel_id, fields, repost=repost)
+
+        modal = form(i18n.get_user_locale(interaction), panel, apply)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
-
-    async def _apply_edit(self, interaction: discord.Interaction,
-                          fields: Dict[str, Any]):
-        await _update_panel(interaction, self.panel_id, fields, repost=True)
 
     async def _on_addcat(self, interaction: discord.Interaction):
         from modules.configs.tickets_category_config import start_category_creation
@@ -207,8 +225,8 @@ class TicketPanelMenuAction(
     ui.DynamicItem[OverflowMenuActionItem],
     template=rf"moddy:tickets:pnlmenu:(?P<action>{_MENU_ACTIONS}):(?P<panel_id>{_ENTRY_ID})",
 ):
-    """An action of the panel editor's "..." menu (repost, pause / resume, delete, and
-    the modmail's contact message).
+    """An action of the panel editor's "..." menu (rename, repost, pause / resume,
+    delete, and the modmail's contact message).
 
     Auth: Manage Server, re-checked by the shared handler on every click. The
     panel comes from the custom_id, everything else from the interaction.
@@ -240,7 +258,7 @@ class TicketPanelSelect(
     ui.DynamicItem[ui.Select],
     template=rf"moddy:tickets:pnlsel:(?P<action>{_SELECT_ACTIONS}):(?P<panel_id>{_ENTRY_ID})",
 ):
-    """A dropdown on the panel editor (channel, style, category picker)."""
+    """A dropdown on the panel editor (the category picker, when there are too many for rows)."""
 
     def __init__(self, action: str, panel_id: str, *,
                  item: Optional[ui.Item] = None):
@@ -261,15 +279,6 @@ class TicketPanelSelect(
             return
         values = interaction.data.get('values') or []
 
-        if self.action == 'style':
-            if not values:
-                await ack(interaction)
-                return
-            await _update_panel(interaction, self.panel_id,
-                                {'style': values[0]}, repost=True)
-            return
-
-        # 'category'
         if not values or values[0] == "none":
             await ack(interaction)
             return
@@ -344,7 +353,7 @@ async def _update_panel(interaction: discord.Interaction, panel_id: str,
 # The panel editor
 # =========================================================================== #
 class TicketPanelConfigView(BaseView):
-    """One panel: its message, its rendering, its categories.
+    """One panel: its channel, its message, its categories.
 
     Also the modmail, which is panel-shaped: it has no style (a DM always shows
     a list), cannot be deleted, and its message is optional, so it stays out of
@@ -370,20 +379,18 @@ class TicketPanelConfigView(BaseView):
     # -- construction ------------------------------------------------------ #
     def _build_view(self):
         self.clear_items()
-        container = ui.Container(accent_colour=discord.Colour(
-            self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
+        enabled = self.panel.get('enabled', True)
+        container = ui.Container(accent_colour=state_accent(None if enabled else 'paused'))
 
-        texts = 'modules.tickets.modmail.config' if self.modmail else 'modules.tickets.panel'
         name = panel_label(self.panel, self.locale)
         container.add_item(crumb(self.locale, 'tickets', name))
         container.add_item(ui.TextDisplay(
-            f"### {MESSAGE if self.modmail else TICKET_PANEL} {name}"))
-        container.add_item(ui.TextDisplay(
-            f"-# {t(f'{texts}.subtitle', locale=self.locale)}"))
-
-        if not self.panel.get('enabled', True):
+            f"### {f'{MESSAGE} ' if self.modmail else ''}{name}"))
+        if self.modmail:
             container.add_item(ui.TextDisplay(
-                f"{WARNING} {t(f'{texts}.paused_notice', locale=self.locale)}"))
+                t('modules.tickets.modmail.config.subtitle', locale=self.locale)))
+        if not self.confirm_delete:
+            container.add_item(ui.TextDisplay(f"-# {panel_status(self.panel, self.locale)}"))
 
         if self.confirm_delete:
             self._build_delete_confirmation(container)
@@ -414,8 +421,16 @@ class TicketPanelConfigView(BaseView):
         ))
         container.add_item(channel_row)
 
-        # 2. Rendering style.
-        self._build_style(container)
+        # 2. The message itself.
+        container.add_item(setting_row(
+            t('modules.tickets.panel.message_title', locale=self.locale),
+            t('modules.tickets.panel.message_summary', locale=self.locale,
+              title=self.panel.get('title') or self.panel['name'],
+              style=t(f"modules.tickets.panel.style_{self.panel['style']}",
+                      locale=self.locale)),
+            TicketPanelButton(
+                'edit', self.panel['id'], emoji=EDIT,
+                label=t('modules.tickets.config.edit', locale=self.locale))))
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -433,62 +448,39 @@ class TicketPanelConfigView(BaseView):
                  channel=f"<#{self.panel['channel_id']}>")
         if self.panel.get('enabled') and not self.panel.get('message_id'):
             line += (f"\n-# {WARNING} "
-                     f"{t('modules.tickets.config.not_posted', locale=self.locale)}")
+                     f"{t('modules.tickets.config.status.not_posted', locale=self.locale)}")
         container.add_item(ui.TextDisplay(f"-# {line}"))
-
-    def _build_style(self, container: ui.Container):
-        container.add_item(ui.TextDisplay(
-            f"**{t('modules.tickets.panel.style_title', locale=self.locale)}**\n"
-            f"-# {t('modules.tickets.panel.style_hint', locale=self.locale)}"))
-        style_row = ui.ActionRow()
-        style_row.add_item(TicketPanelSelect(
-            'style', self.panel['id'],
-            item=ui.Select(
-                options=[
-                    discord.SelectOption(
-                        label=t('modules.tickets.panel.style_buttons', locale=self.locale),
-                        value=STYLE_BUTTONS,
-                        description=t('modules.tickets.panel.style_buttons_hint',
-                                      locale=self.locale)[:100],
-                        default=self.panel['style'] == STYLE_BUTTONS,
-                    ),
-                    discord.SelectOption(
-                        label=t('modules.tickets.panel.style_select', locale=self.locale),
-                        value=STYLE_SELECT,
-                        description=t('modules.tickets.panel.style_select_hint',
-                                      locale=self.locale)[:100],
-                        default=self.panel['style'] == STYLE_SELECT,
-                    ),
-                ],
-                min_values=1, max_values=1,
-                custom_id=f"moddy:tickets:pnlsel:style:{self.panel['id']}",
-            ),
-        ))
-        container.add_item(style_row)
 
     def _build_categories(self, container: ui.Container):
         categories = self.panel.get('categories', [])
         cap = max_categories_for_style(self.panel['style'],
                                        self.limits.get('max_categories', 0))
-        hint_key = ('modules.tickets.modmail.config.categories_hint' if self.modmail
-                    else 'modules.tickets.panel.categories_hint')
         container.add_item(ui.TextDisplay(
             f"**{t('modules.tickets.panel.categories_title', locale=self.locale)}**{REQUIRED_FIELDS}\n"
-            f"-# {t(hint_key, locale=self.locale, count=len(categories), max=cap)}"))
-        hint = premium_hint(self.locale, self.limits)
-        if hint:
-            container.add_item(ui.TextDisplay(hint))
+            f"-# {t('modules.tickets.panel.categories_hint', locale=self.locale)}"))
 
         if not categories:
             container.add_item(ui.TextDisplay(
-                f"{INFO} " + t('modules.tickets.modmail.config.no_category' if self.modmail
-                                else 'modules.tickets.panel.no_category',
-                                locale=self.locale)))
-            return
+                f"{INFO} {t('modules.tickets.panel.no_category', locale=self.locale)}"))
+        elif len(categories) <= MAX_ROWS:
+            from modules.configs.tickets_category_config import TicketCategoryButton
+            for category in categories:
+                container.add_item(setting_row(
+                    self._category_name(category), self._category_summary(category),
+                    TicketCategoryButton(
+                        'open', self.panel['id'], category['id'], emoji=EDIT,
+                        label=t('modules.tickets.config.edit', locale=self.locale))))
+        else:
+            self._build_category_picker(container, categories)
 
-        for category in categories:
-            container.add_item(ui.TextDisplay(quote(self._render_category(category))))
+        if categories and len(categories) >= cap:
+            container.add_item(ui.TextDisplay(limit_notice(
+                self.locale, 'limit_categories', self.limits, cap)))
 
+    def _build_category_picker(self, container: ui.Container, categories):
+        container.add_item(ui.TextDisplay("\n".join(
+            quote(f"**{self._category_name(category)}**\n"
+                  f"-# {self._category_summary(category)}") for category in categories)))
         row = ui.ActionRow()
         row.add_item(TicketPanelSelect(
             'category', self.panel['id'],
@@ -507,20 +499,26 @@ class TicketPanelConfigView(BaseView):
         ))
         container.add_item(row)
 
-    def _render_category(self, category: Dict[str, Any]) -> str:
+    @staticmethod
+    def _category_name(category: Dict[str, Any]) -> str:
+        return f"{category.get('emoji') or ''} {category['name']}".strip()
+
+    def _category_summary(self, category: Dict[str, Any]) -> str:
+        """Paused, unfinished, or where its tickets go and who answers them."""
+        if not category.get('enabled', True):
+            return t('modules.tickets.config.status.paused', locale=self.locale)
         parent = self.bot.get_channel(category['discord_category_id']) \
             if self.bot and category.get('discord_category_id') else None
-        target = f"`{parent.name}`" if parent else \
-            f"{WARNING} {t('modules.tickets.panel.no_destination', locale=self.locale)}"
-
-        prefix = category.get('emoji') or TICKET_CATEGORY
-        line = f"{prefix} **{category['name']}** — {target}"
-        if not category.get('enabled', True):
-            line += f" · {t('modules.tickets.config.paused', locale=self.locale)}"
-
-        roles = len(category.get('permissions', {}))
-        line += (f"\n-# {t('modules.tickets.panel.category_summary', locale=self.locale, roles=roles)}")
-        return line
+        if not parent:
+            return (f"{WARNING} "
+                    f"{t('modules.tickets.panel.no_destination', locale=self.locale)}")
+        roles = " ".join(f"<@&{rid}>" for rid in list(category['permissions'])[:3])
+        extra = len(category['permissions']) - 3
+        if extra > 0:
+            roles += f" +{extra}"
+        where = f"<#{parent.id}>"
+        return f"{where} · {roles}" if roles else (
+            f"{where} · {t('modules.tickets.panel.no_staff', locale=self.locale)}")
 
     def _build_delete_confirmation(self, container: ui.Container):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -530,7 +528,7 @@ class TicketPanelConfigView(BaseView):
 
         row = ui.ActionRow()
         row.add_item(TicketPanelButton(
-            'back', self.panel['id'],
+            'open', self.panel['id'],
             label=t('modules.config.buttons.cancel', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
         row.add_item(TicketPanelButton(
@@ -550,11 +548,6 @@ class TicketPanelConfigView(BaseView):
             'back', panel_id,
             label=t('modules.config.buttons.back', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
-        if not self.modmail:
-            row.add_item(TicketPanelButton(
-                'edit', panel_id,
-                label=t('modules.tickets.panel.edit', locale=self.locale),
-                style=discord.ButtonStyle.primary, emoji=EDIT))
         row.add_item(TicketPanelButton(
             'addcat', panel_id,
             label=t('modules.tickets.panel.add_category', locale=self.locale),
@@ -577,6 +570,10 @@ class TicketPanelConfigView(BaseView):
                 'edit', panel_id,
                 label=t('modules.tickets.modmail.config.modal_title', locale=self.locale),
                 emoji=EDIT))
+        else:
+            actions.append(TicketPanelMenuAction(
+                'rename', panel_id,
+                label=t('modules.tickets.panel.rename', locale=self.locale), emoji=EDIT))
         if not self.modmail or (enabled and self.panel.get('channel_id')):
             actions.append(TicketPanelMenuAction(
                 'repost', panel_id,

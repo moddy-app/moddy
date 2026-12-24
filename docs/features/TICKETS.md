@@ -745,8 +745,8 @@ and keeping both sides in step.
 ```
 
 It is not counted in the panel quota; its categories follow the per-panel limit.
-`max_open_per_user` is ignored (see below). `/config` → Tickets always lists it. The contact message (channel,
-wording, colour) is one form behind the screen's "…" menu.
+`max_open_per_user` is ignored (see below). `/config` → Tickets lists it once it is configured; until
+then it is a row of the Settings screen. The contact message (channel, wording, colour) is one form behind the screen's "…" menu.
 
 ### Opening
 
@@ -854,9 +854,9 @@ A config written before these existed loads with the defaults above
 accepted flat at the root of the module config, for a dashboard write that
 predates the `settings` object.
 
-The four switches and the retention window live behind a modal, so the screen
-prints their current value as text; the log channel is a `ChannelSelect`, which
-displays its own state, so it does not — see CLAUDE.md rule 9.
+Each switch is its own row with an on/off button; the retention window opens a
+one-field form (a typo is refused, it never becomes "forever"); the log channel
+is a `ChannelSelect`, which displays its own state — see CLAUDE.md rule 9.
 
 ---
 
@@ -1124,17 +1124,29 @@ three different reasons:
 | The public panel's buttons / dropdown | **`DynamicItem`** (`TicketOpenButton`, `TicketOpenSelect`), registered by `TicketsPersistence` | They carry the panel and category ids. |
 | `/config` panel, category and permission screens | **`DynamicItem`**, registered by `TicketsConfigPersistence`; the wrapper views are deliberately *not* registered | They are scoped to an entity (a panel, a category, a role) that a static custom_id cannot carry — same as `LogsCategoryView`. |
 
-**The "…" menus.** The panel screen and the category screen keep their everyday
-actions as buttons (Back, Edit / Identity, Permissions, Messages, Add category)
-and put the occasional ones in an Overflow Menu on the same row: Repost, Pause /
-Resume and Delete for a panel (`TicketPanelMenuAction`,
-`moddy:tickets:pnlmenu:<repost|toggle|delete>:<panel>`); Options, Pause / Resume
-and Delete for a category (`TicketCategoryMenuAction`,
-`moddy:tickets:catmenu:<options|toggle|delete>:<panel>:<category>`). A menu
-action builds the matching `TicketPanelButton` / `TicketCategoryButton` and runs
-its callback, so the Manage Server check and the logic are the button's; Delete
-still only opens the confirmation. The old `pnlbtn` / `catbtn` ids for those
-actions stay valid.
+**One row per thing to configure.** Every `/config` screen has the same shape:
+a title, what is stored, and one *Edit* button on the right of the row, which
+opens a form or the next screen. The bottom row only holds Back, the one main
+action (Add a panel / a category) and the "…" menu. Lists show rows up to
+`MAX_ROWS` (5) entries, then a dropdown, because of the 40-component limit. A
+panel or category that cannot work yet says what is missing under its name.
+
+- **Panel**: channel select, Message (title, text, colour, buttons or dropdown),
+  then one row per category.
+- **Category**: destination select, Staff, Who can open, Appearance, Messages,
+  Options. Creating one asks everything it needs to work in a single form
+  (name, emoji, destination, staff roles with `DEFAULT_ROLE_PERMISSIONS`).
+- **Staff**: one row per role; picking a role opens the permissions form
+  (`RolePermissionsModal`, one checkbox per permission).
+
+**The "…" menus** hold the occasional actions: Edit (modmail), Rename, Repost,
+Pause / Resume and Delete for a panel (`TicketPanelMenuAction`,
+`moddy:tickets:pnlmenu:<action>:<panel>`); Pause / Resume and Delete for a
+category (`TicketCategoryMenuAction`,
+`moddy:tickets:catmenu:<action>:<panel>:<category>`). A menu action builds the
+matching `TicketPanelButton` / `TicketCategoryButton` and runs its callback, so
+the Manage Server check and the logic are the button's; Delete still only opens
+the confirmation.
 
 The `/config` **root** (`TicketsConfigView`) is a normal registered view:
 `interaction.guild_id` plus a Manage Server check is the whole auth context it
@@ -1232,10 +1244,11 @@ handled automatically, no extra event needed.
 - **A new permission**: add the constant, put it in `TICKET_PERMISSIONS`, add
   `modules.tickets.permissions.<key>.{name,description}` to the five locale
   files. `admin` expands to the whole tuple, so it needs nothing else. The
-  permission dropdown and the audit line pick it up on their own.
+  permissions form and the audit line pick it up on their own (a form's
+  checkbox group holds 10 options: an eleventh permission needs a second one).
 - **A new per-category setting**: add it to `normalize_category()` with a safe
   default (every stored config predates it), then to the right modal —
-  identity, messages or options. A yes/no setting goes into the options
+  appearance, access, messages or options. A yes/no setting goes into the options
   modal's `CheckboxGroup` (`_CATEGORY_SWITCHES`) rather than becoming a
   component of its own: a modal is capped at five top-level components.
 - **A new ticket-message button**: add the constant, put it in

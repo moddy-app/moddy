@@ -92,6 +92,7 @@ class TestTicketMenus:
         view = panel_cfg.TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
+            "moddy:tickets:pnlmenu:rename:p_a",
             "moddy:tickets:pnlmenu:repost:p_a",
             "moddy:tickets:pnlmenu:toggle:p_a",
             "moddy:tickets:pnlmenu:delete:p_a",
@@ -109,7 +110,6 @@ class TestTicketMenus:
         view = cat_cfg.TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
-            "moddy:tickets:catmenu:options:p_a:c_1",
             "moddy:tickets:catmenu:toggle:p_a:c_1",
             "moddy:tickets:catmenu:delete:p_a:c_1",
         ]

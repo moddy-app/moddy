@@ -9,12 +9,12 @@ in ``/config`` -> Server settings (``utils/guild_language.py``).
 
 The screen is split the way the questions are:
 
-- the **category screen** holds what an admin changes often — destination,
-  access — as controls that show their own state;
-- **identity**, **messages** and **options** are wording and numbers, so they
-  live in modals;
-- **permissions** get their own screen, because "pick a role, then tick what it
-  may do" is inherently two steps.
+- the **category screen** says, one row per question, where the tickets go, who
+  answers them, who may open one, and what it looks like;
+- each row's button opens the matching form (a modal), except **staff**, which
+  has one entry per role and gets its own screen;
+- creating a category asks for everything it needs to work (name, destination,
+  staff), so a single form gives a usable one.
 
 Persistence: every control is a :class:`discord.ui.DynamicItem` carrying the
 panel and category ids (and, on the permissions screen, the role id) in its
@@ -36,19 +36,20 @@ from discord import ui
 from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 
 from cogs.error_handler import BaseModal, BaseView
-from modules.configs._common import ack, check_guild_perms, crumb, crumb_segment, load_before_modal, say, show
+from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, quote, say, show, state_accent
 from modules.configs.tickets_config import (
+    MAX_ROWS,
     load_config,
     panel_label,
     render_panel,
     render_root,
     report_save_error,
     save_config,
+    setting_row,
 )
 from services.ticket_service import destination_blockers
 from modules.tickets import (
     BUTTON_STYLES,
-    DEFAULT_ACCENT_COLOR,
     DEFAULT_BUTTON_STYLE,
     DEFAULT_MAX_OPEN_PER_USER,
     DEFAULT_NAME_FORMAT,
@@ -65,6 +66,7 @@ from modules.tickets import (
     PLACEHOLDERS,
     TICKET_PERMISSIONS,
     MODMAIL_PANEL_ID,
+    STYLE_SELECT,
     default_close_message,
     default_modmail_open_message,
     default_open_message,
@@ -78,9 +80,7 @@ from modules.tickets import (
 from utils.bot_permissions import can_act_in
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS,
-    TICKET_ACCESS, TICKET_CATEGORY, TICKET_CLAIM,
-    TICKET_PERMISSIONS as PERM_EMOJI, SETTINGS, WARNING,
+    BACK, DELETE, EDIT, INFO, PAUSE, PLAY, REQUIRED_FIELDS, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -88,12 +88,17 @@ logger = logging.getLogger('moddy.modules.tickets_category_config')
 
 _ENTRY_ID = r"[a-z0-9_]+"
 
-_CAT_BUTTON_ACTIONS = "back|identity|messages|options|perms|toggle|delete|delconfirm"
+_CAT_BUTTON_ACTIONS = "back|open|identity|access|messages|options|perms|toggle|delete|delconfirm"
 # The "..." menu of the category screen: each action runs the matching
 # TicketCategoryButton handler (same auth, same logic).
-_CAT_MENU_ACTIONS = "options|toggle|delete"
-_PERM_BUTTON_ACTIONS = "back|clear"
-_ROLE_SCOPES = "allowed|denied"
+_CAT_MENU_ACTIONS = "toggle|delete"
+_PERM_BUTTON_ACTIONS = "back|edit"
+
+# Roles one access list holds (the module schema allows as many).
+_MAX_ACCESS_ROLES = 25
+# Roles named in a one-line summary before "+N".
+_MAX_SHOWN_ROLES = 5
+
 
 def _guarded(callback):
     """Route a dynamic-item callback error to the central handler."""
@@ -128,8 +133,7 @@ async def render_category(interaction: discord.Interaction, panel_id: str,
 
 
 async def render_permissions(interaction: discord.Interaction, panel_id: str,
-                             category_id: str,
-                             role_id: Optional[int] = None) -> None:
+                             category_id: str) -> None:
     """(Re)build and show the permissions screen of one category."""
     await ack(interaction)
     bot = interaction.client
@@ -142,7 +146,7 @@ async def render_permissions(interaction: discord.Interaction, panel_id: str,
         return
 
     view = TicketPermissionsConfigView(bot, interaction.guild_id, locale, panel,
-                                       category, role_id)
+                                       category)
     await _edit(interaction, view)
 
 
@@ -180,7 +184,7 @@ async def _update_category(interaction: discord.Interaction, panel_id: str,
 
 async def start_category_creation(interaction: discord.Interaction,
                                   panel_id: str) -> None:
-    """Ask for the new category's identity, then open its editor."""
+    """Ask for what a new category needs to work, then open its editor."""
     bot = interaction.client
     locale = i18n.get_user_locale(interaction)
 
@@ -227,7 +231,7 @@ async def start_category_creation(interaction: discord.Interaction,
             return
         await render_category(inner, panel_id, category_id)
 
-    modal = CategoryIdentityModal(locale, None, create)
+    modal = CategoryCreateModal(locale, create)
     modal.bot = bot
     await interaction.response.send_modal(modal)
 
@@ -249,51 +253,97 @@ def _placeholder_help(locale: str, placeholders) -> str:
 # =========================================================================== #
 # Modals
 # =========================================================================== #
-class CategoryIdentityModal(BaseModal):
-    """What the member sees on the panel: name, icon, blurb, button colour."""
+def _name_input(category: Dict[str, Any]) -> ui.TextInput:
+    return ui.TextInput(
+        style=discord.TextStyle.short, required=True,
+        max_length=MAX_CATEGORY_NAME, default=category.get('name'))
 
-    def __init__(self, locale: str, category: Optional[Dict[str, Any]], callback_func):
-        category = category or {}
+
+def _emoji_input(category: Dict[str, Any]) -> ui.TextInput:
+    return ui.TextInput(
+        style=discord.TextStyle.short, required=False,
+        max_length=64, default=category.get('emoji'))
+
+
+def _field(locale: str, key: str, component: ui.Item) -> ui.Label:
+    """A labelled form field: ``category.<key>_label`` and ``category.<key>_hint``."""
+    return ui.Label(
+        text=t(f'modules.tickets.category.{key}_label', locale=locale)[:45],
+        description=t(f'modules.tickets.category.{key}_hint', locale=locale)[:100],
+        component=component)
+
+
+async def _read_emoji(interaction: discord.Interaction, raw: Optional[str]):
+    """``(ok, emoji)``. Refuses an emoji Discord would reject, rather than
+    letting it break the whole panel message the next time it is posted."""
+    emoji = (raw or '').strip() or None
+    if emoji is None or parse_emoji(emoji):
+        return True, emoji
+    locale = i18n.get_user_locale(interaction)
+    await interaction.response.send_message(
+        view=create_error_message(
+            t('modules.tickets.errors.title', locale=locale),
+            t('modules.tickets.errors.invalid_emoji', locale=locale)),
+        ephemeral=True)
+    return False, None
+
+
+class CategoryCreateModal(BaseModal):
+    """Everything a category needs to work, in one form."""
+
+    def __init__(self, locale: str, callback_func):
         super().__init__(
-            title=t('modules.tickets.category.modal_title_new' if not category
-                    else 'modules.tickets.category.modal_title_edit',
-                    locale=locale)[:45],
-            timeout=None,
-        )
-        self.locale = locale
+            title=t('modules.tickets.category.modal_title_new', locale=locale)[:45],
+            timeout=None)
         self.callback_func = callback_func
+        self.name_input = _name_input({})
+        self.add_item(_field(locale, 'name', self.name_input))
+        self.emoji_input = _emoji_input({})
+        self.add_item(_field(locale, 'emoji', self.emoji_input))
+        self.destination_select = ui.ChannelSelect(
+            channel_types=[discord.ChannelType.category],
+            min_values=1, max_values=1, required=True)
+        self.add_item(_field(locale, 'destination', self.destination_select))
+        self.staff_select = ui.RoleSelect(min_values=0, max_values=10, required=False)
+        self.add_item(_field(locale, 'staff', self.staff_select))
 
-        self.name_input = ui.TextInput(
-            style=discord.TextStyle.short, required=True,
-            max_length=MAX_CATEGORY_NAME, default=category.get('name'),
-        )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.category.name_label', locale=locale)[:45],
-            description=t('modules.tickets.category.name_hint', locale=locale)[:100],
-            component=self.name_input,
-        ))
+    async def on_submit(self, interaction: discord.Interaction):
+        ok, emoji = await _read_emoji(interaction, self.emoji_input.value)
+        if not ok:
+            return
+        chosen = self.destination_select.values
+        await self.callback_func(interaction, {
+            'name': (self.name_input.value or '').strip(),
+            'emoji': emoji,
+            'discord_category_id': chosen[0].id if chosen else None,
+            'permissions': {str(role.id): list(DEFAULT_ROLE_PERMISSIONS)
+                            for role in self.staff_select.values},
+        })
 
-        self.emoji_input = ui.TextInput(
-            style=discord.TextStyle.short, required=False,
-            max_length=64, default=category.get('emoji'),
-        )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.category.emoji_label', locale=locale)[:45],
-            description=t('modules.tickets.category.emoji_hint', locale=locale)[:100],
-            component=self.emoji_input,
-        ))
 
-        self.description_input = ui.TextInput(
-            style=discord.TextStyle.short, required=False,
-            max_length=MAX_CATEGORY_DESCRIPTION, default=category.get('description'),
-        )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.category.description_label', locale=locale)[:45],
-            description=t('modules.tickets.category.description_hint',
-                          locale=locale)[:100],
-            component=self.description_input,
-        ))
+class CategoryIdentityModal(BaseModal):
+    """What the member sees: name, icon, then the button's colour or, in a
+    dropdown, the line under the option. Only the one that applies is asked;
+    the other keeps its stored value."""
 
+    def __init__(self, locale: str, category: Dict[str, Any], callback_func, *,
+                 dropdown: bool = False):
+        super().__init__(
+            title=t('modules.tickets.category.identity', locale=locale)[:45],
+            timeout=None)
+        self.callback_func = callback_func
+        self.dropdown = dropdown
+        self.name_input = _name_input(category)
+        self.add_item(_field(locale, 'name', self.name_input))
+        self.emoji_input = _emoji_input(category)
+        self.add_item(_field(locale, 'emoji', self.emoji_input))
+
+        if dropdown:
+            self.description_input = ui.TextInput(
+                style=discord.TextStyle.short, required=False,
+                max_length=MAX_CATEGORY_DESCRIPTION, default=category.get('description'))
+            self.add_item(_field(locale, 'description', self.description_input))
+            return
         current_style = category.get('button_style', DEFAULT_BUTTON_STYLE)
         self.style_select = ui.Select(
             options=[
@@ -306,31 +356,72 @@ class CategoryIdentityModal(BaseModal):
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.category.color_label', locale=locale)[:45],
-            description=t('modules.tickets.category.color_hint', locale=locale)[:100],
-            component=self.style_select,
-        ))
+            component=self.style_select))
 
     async def on_submit(self, interaction: discord.Interaction):
-        emoji_raw = (self.emoji_input.value or '').strip() or None
-        # Reject an emoji Discord would refuse rather than letting it break the
-        # whole panel message the next time it is posted.
-        emoji = emoji_raw if (emoji_raw is None or parse_emoji(emoji_raw)) else None
-        if emoji_raw and emoji is None:
-            locale = i18n.get_user_locale(interaction)
-            await interaction.response.send_message(
-                view=create_error_message(
-                    t('modules.tickets.errors.title', locale=locale),
-                    t('modules.tickets.errors.invalid_emoji', locale=locale)),
-                ephemeral=True)
+        ok, emoji = await _read_emoji(interaction, self.emoji_input.value)
+        if not ok:
             return
+        fields = {'name': (self.name_input.value or '').strip(), 'emoji': emoji}
+        if self.dropdown:
+            fields['description'] = (self.description_input.value or '').strip() or None
+        else:
+            values = self.style_select.values
+            fields['button_style'] = values[0] if values else DEFAULT_BUTTON_STYLE
+        await self.callback_func(interaction, fields)
 
-        values = self.style_select.values
+
+class CategoryAccessModal(BaseModal):
+    """Who may open a ticket here: the allowed roles, the refused ones."""
+
+    def __init__(self, locale: str, category: Dict[str, Any], callback_func):
+        super().__init__(
+            title=t('modules.tickets.category.access_title', locale=locale)[:45],
+            timeout=None)
+        self.callback_func = callback_func
+        self.allowed_select, self.denied_select = (
+            ui.RoleSelect(
+                min_values=0, max_values=_MAX_ACCESS_ROLES, required=False,
+                default_values=[discord.Object(id=rid) for rid in
+                                category.get(key, [])[:_MAX_ACCESS_ROLES]])
+            for key in ('allowed_role_ids', 'denied_role_ids'))
+        self.add_item(_field(locale, 'allowed', self.allowed_select))
+        self.add_item(_field(locale, 'denied', self.denied_select))
+
+    async def on_submit(self, interaction: discord.Interaction):
         await self.callback_func(interaction, {
-            'name': (self.name_input.value or '').strip(),
-            'emoji': emoji,
-            'description': (self.description_input.value or '').strip() or None,
-            'button_style': values[0] if values else DEFAULT_BUTTON_STYLE,
+            'allowed_role_ids': [role.id for role in self.allowed_select.values],
+            'denied_role_ids': [role.id for role in self.denied_select.values],
         })
+
+
+class RolePermissionsModal(BaseModal):
+    """What one staff role may do. Nothing ticked takes the role off the staff."""
+
+    def __init__(self, locale: str, role_name: str, granted: List[str], callback_func):
+        super().__init__(
+            title=t('modules.tickets.permissions.modal_title', locale=locale,
+                    role=role_name)[:45],
+            timeout=None)
+        self.callback_func = callback_func
+        self.rights = ui.CheckboxGroup(
+            options=[
+                discord.CheckboxGroupOption(
+                    label=t(f'modules.tickets.permissions.{perm}.name', locale=locale)[:100],
+                    description=t(f'modules.tickets.permissions.{perm}.description',
+                                  locale=locale)[:100],
+                    value=perm, default=perm in granted,
+                ) for perm in TICKET_PERMISSIONS
+            ],
+            min_values=0, max_values=len(TICKET_PERMISSIONS), required=False)
+        self.add_item(ui.Label(
+            text=t('modules.tickets.permissions.rights_label', locale=locale)[:45],
+            description=t('modules.tickets.permissions.rights_hint', locale=locale)[:100],
+            component=self.rights))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        chosen = self.rights.values or []
+        await self.callback_func(interaction, [p for p in TICKET_PERMISSIONS if p in chosen])
 
 
 class CategoryMessagesModal(BaseModal):
@@ -556,7 +647,31 @@ class TicketCategoryButton(
     async def _on_back(self, interaction: discord.Interaction):
         await render_panel(interaction, self.panel_id)
 
+    async def _on_open(self, interaction: discord.Interaction):
+        """From the panel to this category, or out of its delete confirmation."""
+        await render_category(interaction, self.panel_id, self.category_id)
+
     async def _on_identity(self, interaction: discord.Interaction):
+        # A modal must be the first response: bounded read for the pre-fill.
+        ok, config = await load_before_modal(
+            interaction, load_config(interaction.client, interaction.guild_id))
+        if not ok:
+            return
+        panel, category = locate_category(config, self.panel_id, self.category_id)
+        if not category:
+            await render_panel(interaction, self.panel_id)
+            return
+        modal = CategoryIdentityModal(
+            i18n.get_user_locale(interaction), category, self._apply_identity,
+            dropdown=panel['style'] == STYLE_SELECT)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
+
+    async def _apply_identity(self, interaction, fields):
+        await _update_category(interaction, self.panel_id, self.category_id,
+                               fields, repost=True)
+
+    async def _on_access(self, interaction: discord.Interaction):
         # A modal must be the first response: bounded read for the pre-fill.
         ok, category = await load_before_modal(interaction, self._category(interaction))
         if not ok:
@@ -564,14 +679,10 @@ class TicketCategoryButton(
         if not category:
             await render_panel(interaction, self.panel_id)
             return
-        modal = CategoryIdentityModal(
-            i18n.get_user_locale(interaction), category, self._apply_identity)
+        modal = CategoryAccessModal(
+            i18n.get_user_locale(interaction), category, self._apply_plain)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
-
-    async def _apply_identity(self, interaction, fields):
-        await _update_category(interaction, self.panel_id, self.category_id,
-                               fields, repost=True)
 
     async def _on_messages(self, interaction: discord.Interaction):
         from utils.guild_language import guild_locale
@@ -653,8 +764,7 @@ class TicketCategoryMenuAction(
     template=(rf"moddy:tickets:catmenu:(?P<action>{_CAT_MENU_ACTIONS}):"
               rf"(?P<panel_id>{_ENTRY_ID}):(?P<category_id>{_ENTRY_ID})"),
 ):
-    """An action of the category editor's "..." menu (options, pause / resume,
-    delete). Auth: Manage Server, re-checked by the shared handler."""
+    """An action of the category editor's "..." menu (pause / resume, delete). Auth: Manage Server, re-checked by the shared handler."""
 
     def __init__(self, action: str, panel_id: str, category_id: str, *, label: str = "—",
                  emoji: Optional[str] = None, danger: bool = False):
@@ -717,45 +827,19 @@ class TicketCategoryDestination(
             {'discord_category_id': int(values[0]) if values else None}, repost=True)
 
 
-class TicketCategoryRoles(
-    ui.DynamicItem[ui.RoleSelect],
-    template=(rf"moddy:tickets:catroles:(?P<scope>{_ROLE_SCOPES}):"
-              rf"(?P<panel_id>{_ENTRY_ID}):(?P<category_id>{_ENTRY_ID})"),
-):
-    """The allow list / deny list deciding who may open this category."""
-
-    def __init__(self, scope: str, panel_id: str, category_id: str, *,
-                 placeholder: Optional[str] = None,
-                 current: Optional[List[int]] = None):
-        select = ui.RoleSelect(
-            placeholder=placeholder, min_values=0, max_values=10,
-            custom_id=f"moddy:tickets:catroles:{scope}:{panel_id}:{category_id}",
-        )
-        select.default_values = [discord.Object(id=rid) for rid in (current or [])]
-        super().__init__(select)
-        self.scope = scope
-        self.panel_id = panel_id
-        self.category_id = category_id
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match['scope'], match['panel_id'], match['category_id'])
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        if not await check_guild_perms(interaction):
-            return
-        role_ids = [int(v) for v in (interaction.data.get('values') or [])]
-        field = 'allowed_role_ids' if self.scope == 'allowed' else 'denied_role_ids'
-        await _update_category(interaction, self.panel_id, self.category_id,
-                               {field: role_ids})
-
-
 # =========================================================================== #
 # Category screen
 # =========================================================================== #
+def _mentions(role_ids) -> str:
+    """The first roles as mentions, then "+N"."""
+    ids = list(role_ids)
+    text = " ".join(f"<@&{rid}>" for rid in ids[:_MAX_SHOWN_ROLES])
+    extra = len(ids) - _MAX_SHOWN_ROLES
+    return f"{text} +{extra}" if extra > 0 else text
+
+
 class TicketCategoryConfigView(BaseView):
-    """One category: destination, access, and the way in to the rest.
+    """One category, one row per question.
 
     Not registered — see the module docstring. Auth: Manage Server, re-checked
     inside every dynamic item's callback.
@@ -776,16 +860,16 @@ class TicketCategoryConfigView(BaseView):
 
     def _build_view(self):
         self.clear_items()
-        container = ui.Container(accent_colour=discord.Colour(
-            self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
+        enabled = self.category.get('enabled', True)
+        container = ui.Container(accent_colour=state_accent(None if enabled else 'paused'))
 
-        icon = self.category.get('emoji') or TICKET_CATEGORY
-        container.add_item(crumb(self.locale, 'tickets', panel_label(self.panel, self.locale), self.category['name']))
-        container.add_item(ui.TextDisplay(f"### {icon} {self.category['name']}"))
+        name = self.category['name']
+        container.add_item(crumb(
+            self.locale, 'tickets', panel_label(self.panel, self.locale), name))
         container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.category.subtitle', locale=self.locale, panel=panel_label(self.panel, self.locale))}"))
+            f"### {self.category.get('emoji') or ''} {name}".replace("  ", " ")))
 
-        if not self.category.get('enabled', True):
+        if not enabled:
             container.add_item(ui.TextDisplay(
                 f"{WARNING} {t('modules.tickets.category.paused_notice', locale=self.locale)}"))
 
@@ -810,6 +894,10 @@ class TicketCategoryConfigView(BaseView):
             current=current if isinstance(current, discord.CategoryChannel) else None,
         ))
         container.add_item(dest_row)
+        if not current:
+            container.add_item(ui.TextDisplay(
+                f"-# {WARNING} "
+                f"{t('modules.tickets.category.destination_missing', locale=self.locale)}"))
         # Warn now, not on a member's first click: the category's own
         # permissions can strip what Moddy's role holds server-wide.
         if isinstance(current, discord.CategoryChannel):
@@ -824,63 +912,53 @@ class TicketCategoryConfigView(BaseView):
                 container.add_item(ui.TextDisplay(
                     f"{INFO} {t('modules.tickets.modmail.config.no_webhook', locale=self.locale)}"))
 
-        # 2. Access.
-        container.add_item(ui.TextDisplay(
-            f"**{TICKET_ACCESS} {t('modules.tickets.category.access_title', locale=self.locale)}**\n"
-            f"-# {t('modules.tickets.category.access_hint', locale=self.locale)}"))
-        allowed_row = ui.ActionRow()
-        allowed_row.add_item(TicketCategoryRoles(
-            'allowed', self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.category.allowed_placeholder',
-                          locale=self.locale),
-            current=self.category.get('allowed_role_ids', []),
-        ))
-        container.add_item(allowed_row)
-
-        container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.category.denied_hint', locale=self.locale)}"))
-        denied_row = ui.ActionRow()
-        denied_row.add_item(TicketCategoryRoles(
-            'denied', self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.category.denied_placeholder',
-                          locale=self.locale),
-            current=self.category.get('denied_role_ids', []),
-        ))
-        container.add_item(denied_row)
-
-        # 3. What is configured behind the buttons below.
-        container.add_item(ui.TextDisplay(self._summary()))
+        # 2. The rest: one row per question, each with its form.
+        self._row(container, 'perms', 'permissions', self._staff_summary())
+        self._row(container, 'access', 'access_title', self._access_summary())
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        dropdown = self.panel['style'] == STYLE_SELECT
+        self._row(container, 'identity', 'identity', self._t(
+            'identity_dropdown' if dropdown else 'identity_button'))
+        customised = self.category.get('open_message') or self.category.get('close_message')
+        self._row(container, 'messages', 'messages', self._t(
+            'messages_custom' if customised else 'messages_default'))
+        self._row(container, 'options', 'options', self._options_summary())
 
         self.add_item(container)
         self._build_buttons()
 
-    def _summary(self) -> str:
-        """One line per modal-backed setting — the only way to read them here."""
-        roles = len(self.category.get('permissions', {}))
-        messages = sum(1 for key in ('open_message', 'close_message')
-                       if self.category.get(key))
-        buttons = self.category.get('buttons')
-        if buttons is None:
-            buttons = list(DEFAULT_TICKET_BUTTONS)
+    def _t(self, key: str, **values) -> str:
+        return t(f'modules.tickets.category.{key}', locale=self.locale, **values)
 
-        options_key = ('modules.tickets.modmail.config.summary_options' if self.modmail
-                       else 'modules.tickets.category.summary_options')
-        claim_key = 'summary_claim_off'
+    def _row(self, container: ui.Container, action: str, title: str, hint: str):
+        container.add_item(setting_row(self._t(title), hint, TicketCategoryButton(
+            action, self.panel['id'], self.category['id'], emoji=EDIT,
+            label=t('modules.tickets.config.edit', locale=self.locale))))
+
+    def _staff_summary(self) -> str:
+        roles = self.category.get('permissions', {})
+        return _mentions(roles) if roles else (
+            f"{WARNING} {t('modules.tickets.permissions.nobody', locale=self.locale)}")
+
+    def _access_summary(self) -> str:
+        allowed = self.category.get('allowed_role_ids')
+        denied = self.category.get('denied_role_ids')
+        text = _mentions(allowed) if allowed else self._t('access_everyone')
+        if denied:
+            text += f" · {self._t('access_except', roles=_mentions(denied))}"
+        return text
+
+    def _options_summary(self) -> str:
+        parts = [f"`{self.category.get('name_format', '')}`"]
+        if not self.modmail:  # one modmail at a time, whatever the category
+            parts.append(self._t('summary_max_open',
+                                 max=self.category.get('max_open_per_user', 1)))
+        claim = 'summary_claim_off'
         if self.category.get('claim_enabled', True):
-            claim_key = ('summary_claim_locked' if self.category.get('claim_lock')
-                         else 'summary_claim_on')
-
-        return (
-            f"**{t('modules.tickets.category.summary_title', locale=self.locale)}**\n"
-            f"-# {PERM_EMOJI} "
-            f"{t('modules.tickets.category.summary_permissions', locale=self.locale, roles=roles)}\n"
-            f"-# {MESSAGE} "
-            f"{t('modules.tickets.category.summary_messages', locale=self.locale, count=messages, buttons=len(buttons))}\n"
-            f"-# {TICKET_CLAIM} "
-            f"{t(f'modules.tickets.category.{claim_key}', locale=self.locale)}\n"
-            f"-# {SETTINGS} "
-            f"{t(options_key, locale=self.locale, format=self.category.get('name_format', ''), max=self.category.get('max_open_per_user', 1))}"
-        )
+            claim = ('summary_claim_locked' if self.category.get('claim_lock')
+                     else 'summary_claim_on')
+        parts.append(self._t(claim))
+        return " · ".join(parts)
 
     def _build_delete_confirmation(self, container: ui.Container):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -890,7 +968,7 @@ class TicketCategoryConfigView(BaseView):
 
         row = ui.ActionRow()
         row.add_item(TicketCategoryButton(
-            'back', self.panel['id'], self.category['id'],
+            'open', self.panel['id'], self.category['id'],
             label=t('modules.config.buttons.cancel', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
         row.add_item(TicketCategoryButton(
@@ -908,23 +986,7 @@ class TicketCategoryConfigView(BaseView):
             'back', panel_id, category_id,
             label=t('modules.config.buttons.back', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
-        row.add_item(TicketCategoryButton(
-            'identity', panel_id, category_id,
-            label=t('modules.tickets.category.identity', locale=self.locale),
-            style=discord.ButtonStyle.primary, emoji=EDIT))
-        row.add_item(TicketCategoryButton(
-            'perms', panel_id, category_id,
-            label=t('modules.tickets.category.permissions', locale=self.locale),
-            style=discord.ButtonStyle.primary, emoji=PERM_EMOJI))
-        row.add_item(TicketCategoryButton(
-            'messages', panel_id, category_id,
-            label=t('modules.tickets.category.messages', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=MESSAGE))
         row.add_item(OverflowMenu(OverflowMenuGroup(
-            TicketCategoryMenuAction(
-                'options', panel_id, category_id,
-                label=t('modules.tickets.category.options', locale=self.locale),
-                emoji=SETTINGS),
             TicketCategoryMenuAction(
                 'toggle', panel_id, category_id,
                 label=t('modules.tickets.category.pause' if enabled
@@ -944,23 +1006,60 @@ class TicketCategoryConfigView(BaseView):
 # =========================================================================== #
 # Permissions screen — dynamic items
 # =========================================================================== #
+async def _open_role_form(interaction: discord.Interaction, panel_id: str,
+                          category_id: str, role_id: int) -> None:
+    """The rights of one role, in a form. A role new to the staff starts from
+    the usual set; nothing is stored until the form is sent."""
+    bot = interaction.client
+    # A modal must be the first response: bounded read for the pre-fill.
+    ok, config = await load_before_modal(
+        interaction, load_config(bot, interaction.guild_id))
+    if not ok:
+        return
+    _, category = locate_category(config, panel_id, category_id)
+    if not category:
+        await render_permissions(interaction, panel_id, category_id)
+        return
+
+    async def apply(inner: discord.Interaction, chosen: List[str]):
+        await ack(inner)
+        fresh = await load_config(bot, inner.guild_id)
+        _, target = locate_category(fresh, panel_id, category_id)
+        if not target:
+            await render_root(inner)
+            return
+        # No right left is the same thing as no entry: an empty one would list
+        # a role that can do nothing.
+        if chosen:
+            target['permissions'][str(role_id)] = chosen
+        else:
+            target['permissions'].pop(str(role_id), None)
+        success, error = await save_config(bot, inner.guild_id, fresh, inner.user.id)
+        if not success:
+            await report_save_error(inner, error)
+            return
+        await render_permissions(inner, panel_id, category_id)
+
+    role = interaction.guild.get_role(role_id) if interaction.guild else None
+    modal = RolePermissionsModal(
+        i18n.get_user_locale(interaction), role.name if role else str(role_id),
+        category['permissions'].get(str(role_id)) or list(DEFAULT_ROLE_PERMISSIONS), apply)
+    modal.bot = bot
+    await interaction.response.send_modal(modal)
+
+
 class TicketPermRoleSelect(
     ui.DynamicItem[ui.RoleSelect],
     template=(rf"moddy:tickets:permrole:(?P<panel_id>{_ENTRY_ID}):"
               rf"(?P<category_id>{_ENTRY_ID})"),
 ):
-    """Pick the role whose permissions are being edited."""
+    """Pick a role: its rights open in a form."""
 
     def __init__(self, panel_id: str, category_id: str, *,
-                 placeholder: Optional[str] = None,
-                 current: Optional[int] = None):
-        select = ui.RoleSelect(
+                 placeholder: Optional[str] = None):
+        super().__init__(ui.RoleSelect(
             placeholder=placeholder, min_values=0, max_values=1,
-            custom_id=f"moddy:tickets:permrole:{panel_id}:{category_id}",
-        )
-        if current:
-            select.default_values = [discord.Object(id=current)]
-        super().__init__(select)
+            custom_id=f"moddy:tickets:permrole:{panel_id}:{category_id}"))
         self.panel_id = panel_id
         self.category_id = category_id
 
@@ -973,75 +1072,10 @@ class TicketPermRoleSelect(
         if not await check_guild_perms(interaction):
             return
         values = interaction.data.get('values') or []
-        await render_permissions(interaction, self.panel_id, self.category_id,
-                                 int(values[0]) if values else None)
-
-
-class TicketPermSelect(
-    ui.DynamicItem[ui.Select],
-    template=(rf"moddy:tickets:permset:(?P<panel_id>{_ENTRY_ID}):"
-              rf"(?P<category_id>{_ENTRY_ID}):(?P<role_id>[0-9]+)"),
-):
-    """What the selected role may do inside this category's tickets."""
-
-    def __init__(self, panel_id: str, category_id: str, role_id: int, *,
-                 locale: str = "en-US", granted: Optional[List[str]] = None,
-                 placeholder: Optional[str] = None):
-        granted = granted or []
-        super().__init__(ui.Select(
-            placeholder=placeholder,
-            options=[
-                discord.SelectOption(
-                    label=t(f'modules.tickets.permissions.{perm}.name', locale=locale)[:100],
-                    value=perm,
-                    description=t(f'modules.tickets.permissions.{perm}.description',
-                                  locale=locale)[:100],
-                    default=perm in granted,
-                ) for perm in TICKET_PERMISSIONS
-            ],
-            min_values=0, max_values=len(TICKET_PERMISSIONS),
-            custom_id=f"moddy:tickets:permset:{panel_id}:{category_id}:{role_id}",
-        ))
-        self.panel_id = panel_id
-        self.category_id = category_id
-        self.role_id = role_id
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match['panel_id'], match['category_id'], int(match['role_id']))
-
-    @_guarded
-    async def callback(self, interaction: discord.Interaction):
-        if not await check_guild_perms(interaction):
+        if not values:
+            await ack(interaction)
             return
-        await ack(interaction)
-        chosen = [p for p in TICKET_PERMISSIONS
-                  if p in (interaction.data.get('values') or [])]
-
-        bot = interaction.client
-        config = await load_config(bot, interaction.guild_id)
-        _, category = locate_category(config, self.panel_id, self.category_id)
-        if not category:
-            await render_root(interaction)
-            return
-
-        permissions = dict(category.get('permissions', {}))
-        if chosen:
-            permissions[str(self.role_id)] = chosen
-        else:
-            # No permission left is the same thing as no entry — keeping an
-            # empty one would show a role in the list that can do nothing.
-            permissions.pop(str(self.role_id), None)
-        category['permissions'] = permissions
-
-        await ack(interaction)
-        success, error = await save_config(bot, interaction.guild_id, config,
-                                           interaction.user.id)
-        if not success:
-            await report_save_error(interaction, error)
-            return
-        await render_permissions(interaction, self.panel_id, self.category_id,
-                                 self.role_id if chosen else None)
+        await _open_role_form(interaction, self.panel_id, self.category_id, int(values[0]))
 
 
 class TicketPermButton(
@@ -1050,9 +1084,9 @@ class TicketPermButton(
               rf"(?P<panel_id>{_ENTRY_ID}):(?P<category_id>{_ENTRY_ID}):"
               rf"(?P<role_id>[0-9]+)"),
 ):
-    """Back to the category, or revoke everything from the selected role.
+    """Back to the category, or edit the rights of one role.
 
-    ``role_id`` is ``0`` when no role is selected — always encoding it keeps
+    ``role_id`` is ``0`` on the Back button — always encoding it keeps
     one template for both buttons instead of two that could cross-match.
     """
 
@@ -1084,121 +1118,67 @@ class TicketPermButton(
             await render_category(interaction, self.panel_id, self.category_id)
             return
 
-        # 'clear'
-        await ack(interaction)
-        bot = interaction.client
-        config = await load_config(bot, interaction.guild_id)
-        _, category = locate_category(config, self.panel_id, self.category_id)
-        if not category or not self.role_id:
-            await render_permissions(interaction, self.panel_id, self.category_id)
-            return
-
-        permissions = dict(category.get('permissions', {}))
-        permissions.pop(str(self.role_id), None)
-        category['permissions'] = permissions
-
-        await ack(interaction)
-        success, error = await save_config(bot, interaction.guild_id, config,
-                                           interaction.user.id)
-        if not success:
-            await report_save_error(interaction, error)
-            return
-        await render_permissions(interaction, self.panel_id, self.category_id)
+        await _open_role_form(interaction, self.panel_id, self.category_id, self.role_id)
 
 
 # =========================================================================== #
 # Permissions screen
 # =========================================================================== #
 class TicketPermissionsConfigView(BaseView):
-    """Pick a role, tick what it may do. Not registered — see module docstring."""
+    """The staff roles of a category, one row each. Not registered — see module docstring."""
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 category: Dict[str, Any], role_id: Optional[int] = None):
+                 category: Dict[str, Any]):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
         self.panel = panel
         self.category = category
-        self.role_id = role_id
 
         self._build_view()
 
     def _build_view(self):
         self.clear_items()
-        container = ui.Container(accent_colour=discord.Colour(
-            self.panel.get('accent_color') or DEFAULT_ACCENT_COLOR))
-
+        container = ui.Container(accent_colour=state_accent(None))
+        title = t('modules.tickets.category.permissions', locale=self.locale)
         container.add_item(crumb(
-            self.locale, 'tickets', panel_label(self.panel, self.locale), self.category['name'],
-            crumb_segment(self.locale, 'permissions')))
-        container.add_item(ui.TextDisplay(
-            f"### {PERM_EMOJI} "
-            f"{t('modules.tickets.permissions.title', locale=self.locale)}"))
-        container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.permissions.subtitle', locale=self.locale, category=self.category['name'])}"))
+            self.locale, 'tickets', panel_label(self.panel, self.locale),
+            self.category['name'], title))
+        container.add_item(ui.TextDisplay(f"### {title}"))
         container.add_item(ui.TextDisplay(
             t('modules.tickets.permissions.description', locale=self.locale)))
-
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        # Who is already configured.
-        configured = self.category.get('permissions', {})
-        if configured:
-            container.add_item(ui.TextDisplay(
-                f"**{t('modules.tickets.permissions.configured_title', locale=self.locale)}**"))
-            for role_id, perms in configured.items():
-                container.add_item(ui.TextDisplay(self._render_role(role_id, perms)))
-        else:
+        roles = self.category.get('permissions', {})
+        if not roles:
             container.add_item(ui.TextDisplay(
                 f"{WARNING} "
                 f"{t('modules.tickets.permissions.nobody', locale=self.locale)}"))
+        elif len(roles) <= MAX_ROWS:
+            for role_id, perms in roles.items():
+                container.add_item(ui.Section(
+                    ui.TextDisplay(self._render_role(role_id, perms)),
+                    accessory=TicketPermButton(
+                        'edit', self.panel['id'], self.category['id'], int(role_id),
+                        label=t('modules.tickets.config.edit', locale=self.locale),
+                        emoji=EDIT)))
+        else:
+            container.add_item(ui.TextDisplay("\n".join(
+                quote(self._render_role(role_id, perms))
+                for role_id, perms in roles.items())))
 
-        # Role picker.
-        container.add_item(ui.TextDisplay(
-            f"**{t('modules.tickets.permissions.pick_role', locale=self.locale)}**\n"
-            f"-# {t('modules.tickets.permissions.pick_role_hint', locale=self.locale)}"))
-        role_row = ui.ActionRow()
-        role_row.add_item(TicketPermRoleSelect(
+        container.add_item(ui.ActionRow(TicketPermRoleSelect(
             self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.permissions.role_placeholder',
-                          locale=self.locale),
-            current=self.role_id,
-        ))
-        container.add_item(role_row)
-
-        # Permission picker for the selected role.
-        if self.role_id:
-            granted = configured.get(str(self.role_id))
-            if granted is None:
-                # First time this role is touched: start from a sane set
-                # instead of an empty one nobody would understand.
-                granted = list(DEFAULT_ROLE_PERMISSIONS)
-                container.add_item(ui.TextDisplay(
-                    f"-# {INFO} "
-                    f"{t('modules.tickets.permissions.defaults_hint', locale=self.locale)}"))
-            perm_row = ui.ActionRow()
-            perm_row.add_item(TicketPermSelect(
-                self.panel['id'], self.category['id'], self.role_id,
-                locale=self.locale, granted=granted,
-                placeholder=t('modules.tickets.permissions.perms_placeholder',
-                              locale=self.locale),
-            ))
-            container.add_item(perm_row)
-
+            placeholder=t('modules.tickets.permissions.role_placeholder'
+                          if len(roles) <= MAX_ROWS
+                          else 'modules.tickets.permissions.role_placeholder_edit',
+                          locale=self.locale))))
         self.add_item(container)
 
-        row = ui.ActionRow()
-        row.add_item(TicketPermButton(
-            'back', self.panel['id'], self.category['id'], 0,
-            label=t('modules.config.buttons.back', locale=self.locale),
-            style=discord.ButtonStyle.secondary, emoji=BACK))
-        if self.role_id and str(self.role_id) in configured:
-            row.add_item(TicketPermButton(
-                'clear', self.panel['id'], self.category['id'], self.role_id,
-                label=t('modules.tickets.permissions.clear', locale=self.locale),
-                style=discord.ButtonStyle.danger, emoji=DELETE))
-        self.add_item(row)
+        self.add_item(ui.ActionRow(TicketPermButton(
+            'back', self.panel['id'], self.category['id'],
+            label=t('modules.config.buttons.back', locale=self.locale), emoji=BACK)))
 
     def _render_role(self, role_id: str, perms: List[str]) -> str:
         if PERM_ADMIN in perms:
@@ -1234,7 +1214,7 @@ class TicketsConfigPersistence(BaseView):
         )
         bot.add_dynamic_items(
             TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect,
-            TicketCategoryButton, TicketCategoryDestination, TicketCategoryRoles,
+            TicketCategoryButton, TicketCategoryDestination,
             TicketCategoryMenuAction, TicketPanelMenuAction,
-            TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
+            TicketPermRoleSelect, TicketPermButton,
         )

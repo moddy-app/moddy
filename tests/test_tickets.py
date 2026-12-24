@@ -14,6 +14,7 @@ import pytest
 
 from moddy.ui import OverflowMenu
 from modules.tickets import (
+    DEFAULT_ROLE_PERMISSIONS,
     DEFAULT_SETTINGS,
     DEFAULT_MAX_OPEN_PER_USER,
     FREE_MAX_CATEGORIES,
@@ -726,7 +727,8 @@ class TestConfigScreens:
         view = TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits)
         ids = self._ids(view)
         assert "moddy:tickets:pnlchan:p_a" in ids
-        assert "moddy:tickets:pnlsel:style:p_a" in ids
+        assert "moddy:tickets:pnlbtn:edit:p_a" in ids
+        assert "moddy:tickets:catbtn:open:p_a:c_1" in ids
         assert "moddy:tickets:pnlbtn:addcat:p_a" in ids
         assert view.timeout is None
 
@@ -737,6 +739,8 @@ class TestConfigScreens:
                                      confirm_delete=True)
         ids = self._ids(view)
         assert "moddy:tickets:pnlbtn:delconfirm:p_a" in ids
+        # Cancel comes back to this panel, not to the list.
+        assert "moddy:tickets:pnlbtn:open:p_a" in ids
         # No way to keep configuring while the confirmation is up.
         assert "moddy:tickets:pnlchan:p_a" not in ids
 
@@ -746,29 +750,78 @@ class TestConfigScreens:
         view = TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category)
         ids = self._ids(view)
         assert "moddy:tickets:catdest:p_a:c_1" in ids
-        assert "moddy:tickets:catroles:allowed:p_a:c_1" in ids
-        assert "moddy:tickets:catroles:denied:p_a:c_1" in ids
+        for action in ("perms", "access", "identity", "messages", "options"):
+            assert f"moddy:tickets:catbtn:{action}:p_a:c_1" in ids
         # The category has no language control: the server has one setting.
         assert not any(i.startswith("moddy:tickets:catlang") for i in ids)
-        assert "moddy:tickets:catbtn:perms:p_a:c_1" in ids
 
-    def test_permissions_screen_without_a_role_selected(self):
+    def test_permissions_screen_has_one_row_per_role(self):
         from modules.configs.tickets_category_config import TicketPermissionsConfigView
 
         view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
                                            self.category)
         ids = self._ids(view)
         assert "moddy:tickets:permrole:p_a:c_1" in ids
-        assert not any(cid.startswith("moddy:tickets:permset:") for cid in ids)
+        assert "moddy:tickets:permbtn:edit:p_a:c_1:10" in ids
+        assert "moddy:tickets:permbtn:edit:p_a:c_1:11" in ids
 
-    def test_permissions_screen_with_a_role_selected(self):
-        from modules.configs.tickets_category_config import TicketPermissionsConfigView
+    @pytest.mark.parametrize("count", [0, 1, 5, 6, 15])
+    def test_no_screen_goes_over_forty_components(self, count):
+        """Discord refuses a message of more than 40: lists stop being rows
+        with a button before that, and stay reachable from a dropdown."""
+        from modules.configs.tickets_category_config import (
+            TicketCategoryConfigView, TicketPermissionsConfigView,
+        )
+        from modules.configs.tickets_config import TicketsConfigView
+        from modules.configs.tickets_panel_config import TicketPanelConfigView
 
-        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
-                                           self.category, role_id=10)
-        ids = self._ids(view)
-        assert "moddy:tickets:permset:p_a:c_1:10" in ids
-        assert "moddy:tickets:permbtn:clear:p_a:c_1:10" in ids
+        panel = {**self.panel, 'message_id': None, 'categories': [
+            {**self.category, 'id': f'c_{i}'} for i in range(count)]}
+        category = {**self.category, 'permissions': {
+            str(i + 1): [PERM_VIEW] for i in range(count)}}
+        modmail = normalize_config({'modmail': {'enabled': True}})['modmail']
+        limits = {'premium': False, 'max_panels': count, 'max_categories': count}
+        root = TicketsConfigView(
+            self.bot, 1, 1, "en-US",
+            [{**panel, 'id': f'p_{i}'} for i in range(min(count, 10))], limits,
+            module_state="active", modmail=modmail)
+        screen = TicketPanelConfigView(self.bot, 1, "en-US", panel, limits)
+        staff = TicketPermissionsConfigView(self.bot, 1, "en-US", panel, category)
+        for view in (root, screen, staff,
+                     TicketCategoryConfigView(self.bot, 1, "en-US", panel, category)):
+            assert view.total_children_count <= 40, type(view).__name__
+        if count > 5:
+            assert "moddy:tickets:cfg:manage" in self._ids(root)
+            assert "moddy:tickets:pnlsel:category:p_a" in self._ids(screen)
+
+    @pytest.mark.parametrize("raw, listed", [
+        ({}, False), ({'enabled': True}, True), ({'channel_id': 5}, True),
+        ({'categories': [{'name': "Help"}]}, True),
+    ])
+    def test_tickets_by_dm_are_listed_once_configured(self, raw, listed):
+        from modules.configs.tickets_config import TicketsConfigView, TicketsSettingsView
+
+        config = normalize_config({'modmail': raw})
+        root = TicketsConfigView(self.bot, 1, 1, "en-US", self.config['panels'],
+                                 self.limits, modmail=config['modmail'])
+        settings = TicketsSettingsView(self.bot, 1, "en-US", config['settings'],
+                                       config['modmail'])
+        assert ("moddy:tickets:pnlbtn:open:modmail" in self._ids(root)) is listed
+        # Never unreachable: before that, the settings are the way in.
+        assert ("moddy:tickets:set:modmail" in self._ids(settings)) is not listed
+
+    @pytest.mark.parametrize("change, key", [
+        ({'enabled': False}, 'paused'), ({'channel_id': None}, 'no_channel'),
+        ({'categories': []}, 'no_category'), ({}, 'not_posted'),
+        ({'message_id': 9}, 'online'),
+    ])
+    def test_the_status_line_says_what_is_missing(self, change, key):
+        from modules.configs.tickets_config import panel_status
+        from utils.i18n import t
+
+        expected = t(f'modules.tickets.config.status.{key}', locale="en-US",
+                     channel="<#500>")
+        assert panel_status({**self.panel, **change}, "en-US").endswith(expected)
 
     def test_every_config_custom_id_fits_discords_limit(self):
         from modules.configs.tickets_category_config import (
@@ -780,7 +833,8 @@ class TestConfigScreens:
             TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits),
             TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category),
             TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
-                                        self.category, role_id=123456789012345678),
+                                        {**self.category, 'permissions': {
+                                            "123456789012345678": [PERM_VIEW]}}),
         ]
         for view in views:
             for cid in self._ids(view):
@@ -849,18 +903,26 @@ class TestModals:
 
     def _modals(self):
         from modules.configs.tickets_category_config import (
-            CategoryIdentityModal, CategoryMessagesModal, CategoryOptionsModal,
+            CategoryAccessModal, CategoryCreateModal, CategoryIdentityModal,
+            CategoryMessagesModal, CategoryOptionsModal, RolePermissionsModal,
         )
-        from modules.configs.tickets_config import PanelAppearanceModal
+        from modules.configs.tickets_config import (
+            PanelAppearanceModal, PanelNameModal, TicketsRetentionModal,
+        )
         from utils.ticket_views import (
             TicketParticipantsModal, TicketReasonModal, TicketRenameModal,
         )
 
         return [
-            PanelAppearanceModal("fr", None, _noop),
+            PanelNameModal("fr", None, _noop),
+            PanelNameModal("fr", self.panel, _noop),
             PanelAppearanceModal("fr", self.panel, _noop),
-            CategoryIdentityModal("fr", None, _noop),
+            CategoryCreateModal("fr", _noop),
             CategoryIdentityModal("fr", self.category, _noop),
+            CategoryIdentityModal("fr", self.category, _noop, dropdown=True),
+            CategoryAccessModal("fr", self.category, _noop),
+            RolePermissionsModal("fr", "R" * 100, [PERM_VIEW], _noop),
+            TicketsRetentionModal("fr", {}, _noop),
             CategoryMessagesModal("fr", self.category, _noop),
             CategoryOptionsModal("fr", self.category, _noop),
             TicketReasonModal("fr", "close", _noop),
@@ -884,6 +946,103 @@ class TestModals:
         for modal in self._modals():
             assert not modal.title.startswith("["), \
                 f"{type(modal).__name__}: missing translation {modal.title}"
+
+
+class TestConfigWrites:
+    """The forms of /config, down to what is stored."""
+
+    def setup_method(self):
+        self.stored = normalize_config({'panels': [{
+            'id': 'p_a', 'name': "Support", 'channel_id': 5, 'categories': [{
+                'id': 'c_1', 'name': "General", 'discord_category_id': 100,
+                'description': "kept", 'button_style': 'danger',
+                'permissions': {"10": [PERM_VIEW]}}]}]})
+        self.category = self.stored['panels'][0]['categories'][0]
+
+    async def test_creating_a_category_makes_it_ready_to_use(self):
+        from modules.configs.tickets_category_config import CategoryCreateModal
+
+        got = []
+
+        async def callback(_, fields):
+            got.append(normalize_category(fields))
+
+        modal = CategoryCreateModal("en-US", callback)
+        modal.name_input._value = "Help"
+        modal.destination_select._values = [SimpleNamespace(id=100)]
+        modal.staff_select._values = [SimpleNamespace(id=7)]
+        await modal.on_submit(None)
+        assert got[0]['discord_category_id'] == 100
+        assert got[0]['permissions'] == {"7": list(DEFAULT_ROLE_PERMISSIONS)}
+
+    @pytest.mark.parametrize("dropdown, asked, left", [
+        (True, 'description', 'button_style'), (False, 'button_style', 'description')])
+    async def test_the_field_that_does_not_apply_is_left_alone(self, dropdown, asked, left):
+        from modules.configs.tickets_category_config import CategoryIdentityModal
+
+        got = {}
+
+        async def callback(_, fields):
+            got.update(fields)
+
+        modal = CategoryIdentityModal("en-US", self.category, callback, dropdown=dropdown)
+        await modal.on_submit(None)
+        assert asked in got and left not in got
+
+    async def test_a_typo_never_becomes_keep_forever(self):
+        from modules.configs.tickets_config import TicketsRetentionModal
+
+        got, sent = [], []
+
+        async def callback(_, fields):
+            got.append(fields)
+
+        async def send_message(**kwargs):
+            sent.append(kwargs)
+
+        interaction = SimpleNamespace(
+            user=SimpleNamespace(id=1), locale="en-US", guild_locale=None,
+            response=SimpleNamespace(send_message=send_message))
+        modal = TicketsRetentionModal("en-US", {}, callback)
+        modal.retention_input._value = "3O"
+        await modal.on_submit(interaction)
+        assert not got and sent
+        modal.retention_input._value = "30"
+        await modal.on_submit(interaction)
+        assert got == [{'transcript_retention_days': 30}]
+
+    @pytest.mark.parametrize("chosen", [[PERM_CLOSE], []])
+    async def test_role_rights_are_stored_or_the_role_leaves(self, chosen, monkeypatch):
+        import modules.configs.tickets_category_config as screens
+
+        saved, rendered, modals = [], [], []
+
+        async def load(*_):
+            return self.stored
+
+        async def save(_bot, _guild, config, _actor, **_kwargs):
+            saved.append(config)
+            return True, None
+
+        async def render(*args):
+            rendered.append(args[1:])
+
+        async def send_modal(modal):
+            modals.append(modal)
+
+        monkeypatch.setattr(screens, 'load_config', load)
+        monkeypatch.setattr(screens, 'save_config', save)
+        monkeypatch.setattr(screens, 'render_permissions', render)
+        monkeypatch.setattr(screens, 'ack', _noop)
+        interaction = SimpleNamespace(
+            client=None, guild_id=1, user=SimpleNamespace(id=1), locale="en-US",
+            guild=SimpleNamespace(get_role=lambda _: None),
+            response=SimpleNamespace(send_modal=send_modal))
+        await screens._open_role_form(interaction, 'p_a', 'c_1', 10)
+        assert not saved  # opening the form stores nothing
+        await modals[0].callback_func(interaction, chosen)
+        assert self.category['permissions'] == ({"10": chosen} if chosen else {})
+        assert rendered == [('p_a', 'c_1')]
 
 
 # =========================================================================== #
@@ -1300,7 +1459,7 @@ class TestDefaultsArePrefilled:
         from modules.configs.tickets_config import PanelAppearanceModal
         from modules.tickets import default_panel_description, default_panel_title
 
-        modal = PanelAppearanceModal("fr", None, _noop)
+        modal = PanelAppearanceModal("fr", {'id': 'p_a', 'name': "Support"}, _noop)
         assert modal.title_input.default == default_panel_title("fr")
         assert modal.description_input.default == default_panel_description("fr")
 

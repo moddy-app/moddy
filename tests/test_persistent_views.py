@@ -145,8 +145,8 @@ def _dynamic_item_cases():
         TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect, TicketPanelMenuAction,
     )
     from modules.configs.tickets_category_config import (
-        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination, TicketCategoryRoles,
-        TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
+        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination,
+        TicketPermRoleSelect, TicketPermButton,
     )
     from modules.configs.automod_ai_sanctions_config import (
         TypeActionSelect, TypeActionsSelect, TypeButton,
@@ -213,15 +213,13 @@ def _dynamic_item_cases():
         # …and every /config screen below the module root.
         (TicketPanelButton, ("repost", "p_ab12cd")),
         (TicketPanelMenuAction, ("repost", "p_ab12cd")),
-        (TicketPanelSelect, ("style", "p_ab12cd")),
+        (TicketPanelSelect, ("category", "p_ab12cd")),
         (TicketPanelChannelSelect, ("p_ab12cd",)),
         (TicketCategoryButton, ("perms", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryMenuAction, ("toggle", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryDestination, ("p_ab12cd", "c_ab12cd")),
-        (TicketCategoryRoles, ("allowed", "p_ab12cd", "c_ab12cd")),
         (TicketPermRoleSelect, ("p_ab12cd", "c_ab12cd")),
-        (TicketPermSelect, ("p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
-        (TicketPermButton, ("clear", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
+        (TicketPermButton, ("edit", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
         # Notifications — the staff review panel, keyed by the report uuid.
         # A member's DM carries no button at all: its origin is one greyed
         # `sent by` line (see notifications/render.py).
