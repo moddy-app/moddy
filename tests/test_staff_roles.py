@@ -120,3 +120,14 @@ def test_badges_come_from_the_application_emojis(monkeypatch):
     assert staff_badges.role_badge("Admin") == "<:badge_nova:1>"
     assert staff_badges.role_badge("Supervisor_Mod") == staff_badges.role_badge("Moderator")
     assert staff_badges.role_badge("Unknown") == ""
+
+
+def test_the_old_staff_badges_are_gone():
+    from utils import emojis
+
+    old = ("dev_badge", "manager_badge", "moddyteam_badge", "moderator_badge",
+           "supportagent_badge", "comunication_badge", "supervisor_badge")
+    source = open(emojis.__file__, encoding="utf-8").read()
+    assert not [name for name in old if name in source]
+    for role in staff_badges.ATTRIBUTE_ROLES.values():
+        assert role in staff_badges.ROLE_BADGE_NAMES

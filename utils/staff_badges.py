@@ -31,6 +31,22 @@ ROLE_BADGE_NAMES: Dict[str, str] = {
     "Team": "badge_zephyr",
 }
 
+# Staff user attributes -> the role whose badge they show (/user).
+ATTRIBUTE_ROLES: Dict[str, str] = {
+    "TEAM": "Team",
+    "SUPPORT": "Support",
+    "DEVELOPER": "Dev",
+    "MODDYTEAM": "Team",
+    "MANAGER": "Manager",
+    "SUPERVISOR": "Team",
+    "SUPPORT_SUPERVISOR": "Supervisor_Sup",
+    "COMMUNICATION_SUPERVISOR": "Supervisor_Com",
+    "MOD_SUPERVISOR": "Supervisor_Mod",
+    "MODERATOR": "Moderator",
+    "COMMUNICATION": "Communication",
+    "SUPPORTAGENT": "Support",
+}
+
 _loaded: Dict[str, str] = {}
 
 
@@ -46,3 +62,8 @@ async def load(bot) -> None:
 def role_badge(role_value: str) -> str:
     """The badge emoji of a staff role ("" when unknown or not loaded)."""
     return _loaded.get(ROLE_BADGE_NAMES.get(role_value, ""), "")
+
+
+def team_badge() -> str:
+    """The badge of the Moddy team as a whole (staff card titles)."""
+    return role_badge("Team")

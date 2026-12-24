@@ -103,10 +103,6 @@ BANNER = "<:banner:1519792732716007634>"
 TEXT = "<:text:1519791921462120601>"
 TRANSLATE = "<:translate:1519802660856008834>"
 WEBHOOK = "<:webhook:1519793325329219675>"
-# The `:staff:` artwork was deleted; the Moddy Team badge is the same idea
-# and is defined further down. Aliased rather than re-pointed at each call
-# site so a future dedicated icon is a one-line change again.
-STAFF = "<:moddyteam_badge:1437514344467398837>"
 FILTER = "<:filter:1520586655180783666>"
 FOLDER = "<:folder:1520590405043880107>"
 FOLDERS = "<:folders:1520590403533934713>"
@@ -298,21 +294,9 @@ def get_platform_emoji(platform: str) -> str:
     return PLATFORM_EMOJIS.get(platform, SOCIAL)
 
 # =============================================================================
-# STAFF & MODDY BADGES
+# MODDY USER BADGES (staff role badges: utils/staff_badges.py)
 # =============================================================================
 
-DEV_BADGE = "<:dev_badge:1437514335009247274>"
-MANAGER_BADGE = "<:manager_badge:1437514336355483749>"
-MODDYTEAM_BADGE = "<:moddyteam_badge:1437514344467398837>"
-SUPERVISOR_BADGE = "<:supervisor_badge:1437514346476470405>"
-SUPPORT_SUPERVISOR_BADGE = "<:support_supervisor_badge:1437514347923636435>"
-MOD_SUPERVISOR_BADGE = "<:mod_supervisor_badge:1437514356135821322>"
-COMMUNICATION_SUPERVISOR_BADGE = "<:communication_supervisor_badge:1437514333763535068>"
-MODERATOR_BADGE = "<:moderator_badge:1437514357230796891>"
-COMMUNICATION_BADGE = "<:comunication_badge:1437514353304670268>"
-SUPPORTAGENT_BADGE = "<:supportagent_badge:1437514361861177350>"
-
-# User badges
 PREMIUM_BADGE = "<:premium_badge:1437514360758075514>"
 PARTNER_BADGE = "<:partener_badge:1437514359294263388>"
 CONTRIBUTOR_BADGE = "<:contributor_badge:1437514354802036940>"
@@ -367,7 +351,6 @@ EMOJIS = {
     "moddy_square": MODDY_SQUARE,
     "moddy_square_min": MODDY_SQUARE_MIN,
     "developer": DEV,
-    "staff": STAFF,
     "ping": SUPPORT,
     # Extended
     "sync": SYNC,
@@ -426,18 +409,7 @@ EMOJIS = {
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
     "red_status": RED_STATUS,
-    # Staff badges
-    "supportagent_badge": SUPPORTAGENT_BADGE,
-    "moderator_badge": MODERATOR_BADGE,
-    "mod_supervisor_badge": MOD_SUPERVISOR_BADGE,
-    "comunication_badge": COMMUNICATION_BADGE,
-    "support_supervisor_badge": SUPPORT_SUPERVISOR_BADGE,
-    "supervisor_badge": SUPERVISOR_BADGE,
-    "moddyteam_badge": MODDYTEAM_BADGE,
-    "manager_badge": MANAGER_BADGE,
-    "dev_badge": DEV_BADGE,
-    "communication_supervisor_badge": COMMUNICATION_SUPERVISOR_BADGE,
-    # Other badges
+    # User badges
     "premium_badge": PREMIUM_BADGE,
     "partner_badge": PARTNER_BADGE,
     "contributor_badge": CONTRIBUTOR_BADGE,
@@ -472,22 +444,10 @@ MODDY_BADGES = {
     "CERTIF": CERTIF_BADGE,
     "BUGHUNTER": BUGHUNTER_BADGE,
     "BLACKLISTED": BLACKLISTED_BADGE,
-    "DEVELOPER": DEV_BADGE,
-    "MODDYTEAM": MODDYTEAM_BADGE,
-    "MANAGER": MANAGER_BADGE,
-    "SUPERVISOR": SUPERVISOR_BADGE,
-    "SUPPORT_SUPERVISOR": SUPPORT_SUPERVISOR_BADGE,
-    "COMMUNICATION_SUPERVISOR": COMMUNICATION_SUPERVISOR_BADGE,
-    "MOD_SUPERVISOR": MOD_SUPERVISOR_BADGE,
-    "MODERATOR": MODERATOR_BADGE,
-    "COMMUNICATION": COMMUNICATION_BADGE,
-    "SUPPORTAGENT": SUPPORTAGENT_BADGE,
 }
 
 # Auto-assigned badges based on attributes
 AUTO_MODDY_BADGES = {
-    "TEAM": MODDYTEAM_BADGE,
-    "SUPPORT": SUPPORTAGENT_BADGE,
     "VERIFIED": CERTIF_BADGE,
 }
 

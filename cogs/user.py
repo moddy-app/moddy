@@ -13,6 +13,7 @@ from typing import Optional
 import aiohttp
 from datetime import datetime
 from config import COLORS
+from utils.staff_badges import ATTRIBUTE_ROLES, role_badge
 from utils.emojis import (
     EMOJIS, DISCORD_BADGES, MODDY_BADGES, AUTO_MODDY_BADGES,
     MINI_VERIFIED, CERTIF_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
@@ -307,26 +308,12 @@ class UserInfoView(BaseView):
 
     def _get_moddy_badges(self) -> list:
         """Get Moddy badges based on user attributes"""
-        badges = []
-
-        # First check auto-assigned badges (TEAM, SUPPORT, VERIFIED)
-        for attr_name, badge_emoji in AUTO_MODDY_BADGES.items():
-            if self.moddy_attributes.get(attr_name):
-                badges.append(badge_emoji)
-
-        # Then check regular badges (but skip if already added via auto-badges)
-        for attr_name, badge_emoji in MODDY_BADGES.items():
-            if self.moddy_attributes.get(attr_name):
-                # Skip MODDYTEAM if TEAM was already added
-                if attr_name == "MODDYTEAM" and self.moddy_attributes.get("TEAM"):
-                    continue
-                # Skip SUPPORTAGENT if SUPPORT was already added
-                if attr_name == "SUPPORTAGENT" and self.moddy_attributes.get("SUPPORT"):
-                    continue
-                # Skip CERTIF if VERIFIED was already added
-                if attr_name == "CERTIF" and self.moddy_attributes.get("VERIFIED"):
-                    continue
-                badges.append(badge_emoji)
+        # Staff badges first, then the verification one, then the user badges
+        badges = [role_badge(role) for attr_name, role in ATTRIBUTE_ROLES.items()
+                  if self.moddy_attributes.get(attr_name)]
+        for table in (AUTO_MODDY_BADGES, MODDY_BADGES):
+            badges += [badge_emoji for attr_name, badge_emoji in table.items()
+                       if self.moddy_attributes.get(attr_name)]
 
         # Check if user should have verified emoji (add Certif badge at the end)
         public_flags = self.user_data.get("public_flags", 0)
@@ -340,7 +327,8 @@ class UserInfoView(BaseView):
         if should_show_verified and certif_badge not in badges:
             badges.append(certif_badge)
 
-        return badges
+        # Several attributes can share one badge
+        return list(dict.fromkeys(badge for badge in badges if badge))
 
     async def _get_server_info(self, guild_id: str) -> dict:
         """Try to get server information from Discord API using widget, preview, or invite"""

@@ -24,9 +24,9 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from staff.framework import design
-from utils.emojis import STAFF
 from utils.errors import NotYours
 from utils.i18n import i18n, t
+from utils.staff_badges import team_badge
 
 logger = logging.getLogger("moddy.staff_flex")
 
@@ -117,7 +117,8 @@ class FlexSendButton(ui.DynamicItem[ui.Button],
         super().__init__(ui.Button(
             label=t("commands.user.buttons.flex", locale=locale)[:80],
             style=discord.ButtonStyle.primary,
-            emoji=discord.PartialEmoji.from_str(STAFF),
+            # None on the shell registered at startup, before the badges load
+            emoji=team_badge() or None,
             custom_id=f"moddy:user:flex:send:{owner_id}",
         ))
         self.owner_id = int(owner_id)

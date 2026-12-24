@@ -89,17 +89,6 @@ covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 | Recruit | `badge_recru` |
 | Team | `badge_zephyr` |
 
-------|-------|
-| Dev | `<:dev_badge:1437514335009247274>` |
-| Manager | `<:manager_badge:1437514336355483749>` |
-| Supervisor_Mod | `<:mod_supervisor_badge:1437514356135821322>` |
-| Supervisor_Com | `<:communication_supervisor_badge:1437514333763535068>` |
-| Supervisor_Sup | `<:support_supervisor_badge:1437514347923636435>` |
-| Moderator | `<:moderator_badge:1437514357230796891>` |
-| Communication | `<:comunication_badge:1437514353304670268>` |
-| Support | `<:supportagent_badge:1437514361861177350>` |
-| *(any staff)* | `<:moddyteam_badge:1437514344467398837>` |
-
 ---
 
 ## Permission model

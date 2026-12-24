@@ -19,6 +19,7 @@ from discord import ui
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id
 from staff.framework import badges
+from utils.staff_badges import team_badge
 from utils import emojis
 from utils.i18n import i18n, t
 from utils.components_v2 import create_error_message
@@ -205,7 +206,7 @@ class StaffManagerPanel(BaseView):
 
         container = design.make_container("primary")
         container.add_item(ui.TextDisplay(
-            f"{design.title_line(emojis.MODDYTEAM_BADGE, t('staff.manage.staff.title', locale=loc))}\n"
+            f"{design.title_line(team_badge(), t('staff.manage.staff.title', locale=loc))}\n"
             f"{self.target.mention} (`{self.target.id}`)\n"
             f"-# {t('staff.manage.staff.subtitle', locale=loc)}"
         ))

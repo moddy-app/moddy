@@ -35,6 +35,7 @@ from discord import ui
 from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType, parse_guild_id,
 )
+from utils.staff_badges import team_badge
 from utils import emojis
 from utils.errors import NotYours
 from utils.i18n import i18n, t
@@ -329,7 +330,7 @@ class TeamRoleCommand(StaffCommand):
         created = [role for kind, role in roles if kind.key in created_keys]
         headline = ("created" if created else "exists")
         container.add_item(ui.TextDisplay(
-            f"{design.title_line(emojis.STAFF, t('staff.team.role.title', locale=locale))}\n"
+            f"{design.title_line(team_badge(), t('staff.team.role.title', locale=locale))}\n"
             f"{t('staff.team.role.' + headline, locale=locale, roles=', '.join(r.mention for r in (created or [r for _, r in roles])), guild=f'**{guild.name}**')}"
         ))
 

@@ -37,7 +37,7 @@ from discord import ui
 from cogs.error_handler import BaseView, BaseModal
 from utils.i18n import t, i18n
 from utils.emojis import (
-    SHIELD, WARNING, DONE, ERROR, UNDONE, EDIT, TIME, GROUPS, MESSAGE, STAFF,
+    SHIELD, WARNING, DONE, ERROR, UNDONE, EDIT, TIME, GROUPS, MESSAGE,
     MODDY, INFO, LEGAL, BACK, HAND, LINK, PENDING, SANCTION_ACTION_EMOJIS,
     get_sanction_dm_emoji, get_sanction_accent,
 )

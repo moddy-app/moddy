@@ -25,6 +25,7 @@ from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id,
 )
 from staff.framework import badges
+from utils.staff_badges import team_badge
 from utils import emojis, global_sanctions
 from utils.i18n import t
 from utils.staff_permissions import has_staff_node
@@ -233,7 +234,7 @@ def _staff_field(staff_perms: Dict[str, Any], locale: str) -> Optional[Dict[str,
     lines.append(f"-# {t('staff.team.user.staff_since', locale=locale)} "
                  f"{_stamp((staff_perms or {}).get('created_at'))}")
     return {
-        "name": f"{emojis.STAFF} {t('staff.team.user.staff', locale=locale)}",
+        "name": f"{team_badge()} {t('staff.team.user.staff', locale=locale)}",
         "value": "\n".join(lines),
     }
 

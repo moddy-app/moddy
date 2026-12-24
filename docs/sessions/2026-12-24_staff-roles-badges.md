@@ -27,3 +27,11 @@
   in `staff_permissions` used to open the staff dashboard.
 - The badge pictures were cut out of a screenshot; replace them with the source
   files (same names) if available, after deleting the old application emojis.
+
+## Old badges replaced
+
+- The former `*_badge` staff emojis (and the `STAFF` alias) are gone from
+  `utils/emojis.py`: staff card titles and `/user` now wear the new badges
+  (`Team` = `badge_zephyr` for the team as a whole).
+- Mini-bots do not load the badges: a technical log card they send has no icon
+  in its title.
