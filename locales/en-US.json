@@ -3428,9 +3428,7 @@
         "buttons": {
           "back": "Back",
           "all": "Enable all",
-          "none": "Disable all",
-          "prev": "Previous page",
-          "next": "Next page"
+          "none": "Disable all"
         },
         "options": {
           "button": "Options",

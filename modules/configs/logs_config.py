@@ -39,7 +39,7 @@ from modules.logs import (
 from core.serverlogs import registry
 from core.serverlogs.forum import is_forum
 from utils.emojis import (
-    BACK, DONE, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, UNDONE, log_emoji,
+    BACK, DONE, NEWSPAPER, NEXT, SETTINGS, TOGGLE_OFF, TOGGLE_ON, UNDONE, log_emoji,
 )
 from utils.i18n import i18n, t
 
@@ -48,17 +48,17 @@ logger = logging.getLogger('moddy.modules.logs_config')
 _MODULE_ID = "logs"
 
 # Every icon of this panel comes from the server-logs set
-# (``utils/emojis.py::LOG_EMOJIS``), with three exceptions kept on the bot's
+# (``utils/emojis.py::LOG_EMOJIS``), with a few exceptions kept on the bot's
 # normal icons: navigating back a screen and opening Options are generic UI
 # actions, not something specific to logs, so they use the same BACK/SETTINGS
 # the rest of /config uses — plus the
 # module icon in the /config picker.
 _ICON_BACK = BACK
 _ICON_OPTIONS = SETTINGS
-#: Pagination chevrons inside the category checklist — distinct from "go back
-#: a screen" above, these stay in the logs set.
-_ICON_PREV = log_emoji("left")
-_ICON_NEXT = log_emoji("right")
+#: Page arrows of the category checklist: the bot's usual pair
+#: (docs/guides/DESIGN.md, "Pages"), never the logs set's ``left`` / ``right``.
+_ICON_PREV = BACK
+_ICON_NEXT = NEXT
 #: The three real on/off settings (ignore bots, attach transcripts, merge
 #: duplicates) use the bot's single toggle icon pair, the same one as every
 #: other /config panel and the only one allowed in the bot (see utils/emojis.py).
@@ -423,6 +423,17 @@ class LogsCategoryView(BaseView):
             self.category_id, self.page, self.locale,
             self._page_events(), config.disabled_events))
         container.add_item(events_row)
+        # The arrows sit right under the list they turn; the page number is
+        # already in the section title.
+        if self.page_count > 1:
+            pages_row = ui.ActionRow()
+            pages_row.add_item(LogsCategoryButton(
+                "prev", self.category_id, self.page, self.locale,
+                disabled=self.page == 0))
+            pages_row.add_item(LogsCategoryButton(
+                "next", self.category_id, self.page, self.locale,
+                disabled=self.page >= self.page_count - 1))
+            container.add_item(pages_row)
 
         self.add_item(container)
 
@@ -437,9 +448,6 @@ class LogsCategoryView(BaseView):
         controls.add_item(LogsCategoryButton(
             "none", self.category_id, self.page, self.locale,
             disabled=config.enabled_count == 0))
-        if self.page_count > 1:
-            controls.add_item(LogsCategoryButton("prev", self.category_id, self.page, self.locale))
-            controls.add_item(LogsCategoryButton("next", self.category_id, self.page, self.locale))
         self.add_item(controls)
 
     def _page_events(self) -> List[str]:
@@ -563,7 +571,9 @@ class LogsCategoryEvents(ui.DynamicItem[ui.Select],
 
 class LogsCategoryButton(ui.DynamicItem[ui.Button],
                          template=r"moddy:logs:catbtn:(?P<action>back|all|none|prev|next):(?P<cat>[a-z_]+):(?P<page>\d+)"):
-    """Back / enable all / disable all / previous page / next page."""
+    """Back / enable all / disable all, and the two page arrows (icon only)."""
+
+    _ICON_ONLY = frozenset({"prev", "next"})
 
     _STYLES = {
         "back": (discord.ButtonStyle.secondary, _ICON_BACK),
@@ -577,7 +587,8 @@ class LogsCategoryButton(ui.DynamicItem[ui.Button],
                  page: int = 0, locale: str = "en-US", *, disabled: bool = False):
         style, emoji = self._STYLES[action]
         super().__init__(ui.Button(
-            label=t(f'modules.logs.config.buttons.{action}', locale=locale),
+            label=(None if action in self._ICON_ONLY
+                   else t(f'modules.logs.config.buttons.{action}', locale=locale)),
             style=style,
             emoji=discord.PartialEmoji.from_str(emoji),
             custom_id=f"moddy:logs:catbtn:{action}:{category_id}:{page}",
@@ -610,7 +621,7 @@ class LogsCategoryButton(ui.DynamicItem[ui.Button],
 
         if self.action in ("prev", "next"):
             step = -1 if self.action == "prev" else 1
-            page = (self.page + step) % page_count
+            page = min(max(self.page + step, 0), page_count - 1)
             view = await LogsCategoryView.create(interaction, self.category_id, page)
             await show(interaction, view)
             return

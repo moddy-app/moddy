@@ -3428,9 +3428,7 @@
         "buttons": {
           "back": "Voltar",
           "all": "Ativar tudo",
-          "none": "Desativar tudo",
-          "prev": "Página anterior",
-          "next": "Próxima página"
+          "none": "Desativar tudo"
         },
         "options": {
           "button": "Opções",

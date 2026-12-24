@@ -146,9 +146,10 @@ log icon:
   pair anywhere in the bot** (every other `/config` panel with a switch uses
   the same two constants; there is no second pair).
 
-Pagination inside the category checklist (previous/next page) is a different
-thing — a chevron *within* the logs UI, not a step back to another screen — and
-stays in the logs set (`left` / `right`). "Enable all" / "Disable all" on the
+Pagination inside the category checklist uses the bot's usual page arrows
+(`BACK` / `NEXT`), never `left` / `right` from the logs set. The two arrows have no text and sit
+right under the checklist, inside the container; each is disabled at its end of
+the list, and the page number is in the section title. "Enable all" / "Disable all" on the
 same checklist tick or untick every event: they are actions, not switches, so
 they use the bot's check and cross (`DONE` / `UNDONE`). Both are grey buttons, and the one that
 would change nothing is disabled: "Enable all" when every event of the category
