@@ -908,6 +908,100 @@
           "description": "Kanal (default: kanal ini)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Menerapkan satu tindakan ke banyak orang"
+    },
+    "mass add-role": {
+      "name": "tambah-role",
+      "description": "Memberi role ke daftar anggota atau seluruh server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role yang diberikan atau dicabut"
+        },
+        "target": {
+          "name": "target",
+          "description": "Siapa yang terkena"
+        },
+        "members": {
+          "name": "anggota",
+          "description": "Sebutan atau ID (kosongkan untuk membuka formulir)"
+        },
+        "filter_role": {
+          "name": "role-filter",
+          "description": "Untuk “dengan role” atau “tanpa role”: role yang dilihat"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "cabut-role",
+      "description": "Mencabut role dari daftar anggota atau seluruh server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role yang diberikan atau dicabut"
+        },
+        "target": {
+          "name": "target",
+          "description": "Siapa yang terkena"
+        },
+        "members": {
+          "name": "anggota",
+          "description": "Sebutan atau ID (kosongkan untuk membuka formulir)"
+        },
+        "filter_role": {
+          "name": "role-filter",
+          "description": "Untuk “dengan role” atau “tanpa role”: role yang dilihat"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "buka-semua-ban",
+      "description": "Mencabut semua ban di server",
+      "parameters": {
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "ban",
+      "description": "Mem-ban daftar orang, ada di server atau tidak",
+      "parameters": {
+        "members": {
+          "name": "anggota",
+          "description": "Sebutan atau ID (kosongkan untuk membuka formulir)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kick",
+      "description": "Mengeluarkan daftar anggota",
+      "parameters": {
+        "members": {
+          "name": "anggota",
+          "description": "Sebutan atau ID (kosongkan untuk membuka formulir)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Ditulis di log audit"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "Lampiran"
+    },
+    "mass_list": {
+      "name": "Daftar anggota"
+    },
+    "mass_everyone": {
+      "name": "Seluruh server"
+    },
+    "mass_humans": {
+      "name": "Hanya manusia"
+    },
+    "mass_bots": {
+      "name": "Hanya bot"
+    },
+    "mass_with_role": {
+      "name": "Anggota dengan role"
+    },
+    "mass_without_role": {
+      "name": "Anggota tanpa role"
     }
   }
 }

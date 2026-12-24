@@ -3,7 +3,8 @@
 The staff command system is built around a single, scalable engine that
 exposes every staff command through **two transports** from **one definition**:
 
-- **Message command** — `@Moddy d.jsk …` — available everywhere Moddy is.
+- **Message command** — `@Moddy d.jsk …` — available everywhere Moddy is. Each bot
+  answers its own mention only: on a test bot, write `@TestBot d.jsk …`.
 - **Slash command** — `/dev jsk …` — synced **only** to **OFFICIAL** Moddy
   servers (guilds carrying the `OFFICIAL` attribute).
 

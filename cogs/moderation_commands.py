@@ -25,7 +25,7 @@ from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from notifications.models import NotificationContent, NotificationSource
 from services.sanction_service import apply_sanction
-from textcmd import parsing
+from core.textcmd import parsing
 from utils.sanction_cards import sanction_confirmation
 from utils.text_moderation_views import NO_MENTIONS, refusal_card, untempban_card
 from utils import emojis

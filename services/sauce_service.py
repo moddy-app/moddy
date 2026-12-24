@@ -26,7 +26,7 @@ from typing import List, Optional, Tuple
 
 import discord
 
-from tools import sauce as sc
+from core.tools import sauce as sc
 from utils.tool_card import ToolError
 
 logger = logging.getLogger("moddy.sauce")

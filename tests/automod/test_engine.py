@@ -1,4 +1,4 @@
-"""Funnel-routing tests for ``automod.engine.AutomodEngine``.
+"""Funnel-routing tests for ``core.automod.engine.AutomodEngine``.
 
 These verify the *order* of the funnel and, crucially, that the expensive
 embedding step is skipped whenever a cheaper earlier step already decided the
@@ -10,10 +10,10 @@ import types
 
 import pytest
 
-from automod import constants
-from automod.engine import AutomodEngine
-from automod.embeddings import EmbeddingEngine, _normalize_vec
-from automod.schemas import AuthorHistory, Signal
+from core.automod import constants
+from core.automod.engine import AutomodEngine
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.schemas import AuthorHistory, Signal
 
 
 async def _no_context(_n):
@@ -55,7 +55,7 @@ def build_engine(monkeypatch, *, mapping=None, refs=None):
 
 
 def target(content):
-    from automod.schemas import TargetMessage
+    from core.automod.schemas import TargetMessage
     return TargetMessage(id="1", author_id="2", content=content)
 
 

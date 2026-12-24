@@ -2,7 +2,7 @@
 Bump Reminder suggestion — offer the module the moment a directory arrives.
 
 A server that already has Moddy and then adds DISBOARD (or any directory of
-:data:`bumpreminder.BUMP_BOTS`) is about to start bumping — and about to start
+:data:`core.bumpreminder.BUMP_BOTS`) is about to start bumping — and about to start
 missing bump windows. That is the one moment the Bump Reminder is obviously
 useful, so Moddy offers it right then instead of waiting for someone to find it
 in ``/config``.
@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
-from bumpreminder import BumpBot, bot_by_app_id
+from core.bumpreminder import BumpBot, bot_by_app_id
 
 from minibots.ownership import MODDY_APP
 

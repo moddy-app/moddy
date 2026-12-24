@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
-from aidetector import manifest as mf
+from core.aidetector import manifest as mf
 from typing import Literal
 
 from pydantic import BaseModel, Field

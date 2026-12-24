@@ -908,6 +908,100 @@
           "description": "채널 (기본값: 현재 채널)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "하나의 작업을 여러 사람에게 적용합니다"
+    },
+    "mass add-role": {
+      "name": "역할추가",
+      "description": "멤버 목록이나 서버 전체에 역할을 부여합니다",
+      "parameters": {
+        "role": {
+          "name": "역할",
+          "description": "부여하거나 제거할 역할"
+        },
+        "target": {
+          "name": "대상",
+          "description": "누구에게 적용되는지"
+        },
+        "members": {
+          "name": "멤버",
+          "description": "멘션 또는 ID (비워 두면 양식이 열립니다)"
+        },
+        "filter_role": {
+          "name": "기준역할",
+          "description": "“역할 있음” 또는 “역할 없음”에서 확인할 역할"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "역할제거",
+      "description": "멤버 목록이나 서버 전체에서 역할을 제거합니다",
+      "parameters": {
+        "role": {
+          "name": "역할",
+          "description": "부여하거나 제거할 역할"
+        },
+        "target": {
+          "name": "대상",
+          "description": "누구에게 적용되는지"
+        },
+        "members": {
+          "name": "멤버",
+          "description": "멘션 또는 ID (비워 두면 양식이 열립니다)"
+        },
+        "filter_role": {
+          "name": "기준역할",
+          "description": "“역할 있음” 또는 “역할 없음”에서 확인할 역할"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "전체차단해제",
+      "description": "서버의 모든 차단을 해제합니다",
+      "parameters": {
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "차단",
+      "description": "서버에 있든 없든 목록의 사람들을 차단합니다",
+      "parameters": {
+        "members": {
+          "name": "멤버",
+          "description": "멘션 또는 ID (비워 두면 양식이 열립니다)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "추방",
+      "description": "목록의 멤버를 추방합니다",
+      "parameters": {
+        "members": {
+          "name": "멤버",
+          "description": "멘션 또는 ID (비워 두면 양식이 열립니다)"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "감사 로그에 기록됩니다"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "첨부 파일"
+    },
+    "mass_list": {
+      "name": "멤버 목록"
+    },
+    "mass_everyone": {
+      "name": "서버 전체"
+    },
+    "mass_humans": {
+      "name": "사람만"
+    },
+    "mass_bots": {
+      "name": "봇만"
+    },
+    "mass_with_role": {
+      "name": "역할이 있는 멤버"
+    },
+    "mass_without_role": {
+      "name": "역할이 없는 멤버"
     }
   }
 }

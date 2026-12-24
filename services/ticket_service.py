@@ -712,7 +712,7 @@ class TicketService:
     # Ticket logs
     #
     # A dedicated channel, configured on the module rather than through
-    # `serverlogs/`: that registry catalogues the 163 *Discord* events, and a
+    # `core/serverlogs/`: that registry catalogues the 163 *Discord* events, and a
     # ticket closing is an application event of Moddy's own making. One card
     # per closure, edited in place when a rating lands afterwards — which is
     # why the transcript row remembers where it was posted.

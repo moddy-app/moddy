@@ -1,6 +1,6 @@
 """Domain and link tools: /whois /dns /ssl /subdomains /link-check.
 
-Pure logic (tools/domain, tools/linkcheck), the network service with a fake
+Pure logic (core/tools/domain, core/tools/linkcheck), the network service with a fake
 transport, the cards (walked through ``view.walk_children()``), the persistent
 items and the i18n coverage. Nothing here touches the network.
 """
@@ -15,8 +15,8 @@ from discord import ui
 import pytest
 
 from services import web_tools_service as svc
-from tools import linkcheck as lc
-from tools.domain import crtsh, doh, names, rdap, tls
+from core.tools import linkcheck as lc
+from core.tools.domain import crtsh, doh, names, rdap, tls
 from utils import tool_card as tc
 from utils import tools_web_views as views
 from utils.i18n import i18n

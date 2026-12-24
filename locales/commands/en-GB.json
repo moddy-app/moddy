@@ -908,6 +908,100 @@
           "description": "The channel (default: this one)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Apply one action to many people"
+    },
+    "mass add-role": {
+      "name": "add-role",
+      "description": "Give a role to a list of members or to the whole server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "The role to give or take"
+        },
+        "target": {
+          "name": "target",
+          "description": "Who is concerned"
+        },
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "filter_role": {
+          "name": "filter_role",
+          "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "remove-role",
+      "description": "Take a role from a list of members or from the whole server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "The role to give or take"
+        },
+        "target": {
+          "name": "target",
+          "description": "Who is concerned"
+        },
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "filter_role": {
+          "name": "filter_role",
+          "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "unban-all",
+      "description": "Lift every ban of the server",
+      "parameters": {
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "ban",
+      "description": "Ban a list of people, on the server or not",
+      "parameters": {
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kick",
+      "description": "Kick a list of members",
+      "parameters": {
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "Attachments"
+    },
+    "mass_list": {
+      "name": "A list of members"
+    },
+    "mass_everyone": {
+      "name": "The whole server"
+    },
+    "mass_humans": {
+      "name": "Humans only"
+    },
+    "mass_bots": {
+      "name": "Bots only"
+    },
+    "mass_with_role": {
+      "name": "Members with a role"
+    },
+    "mass_without_role": {
+      "name": "Members without a role"
     }
   }
 }

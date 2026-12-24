@@ -284,7 +284,7 @@ class ModuleEvents(commands.Cog):
         try:
             # Music links: Spotify links get Deezer / Apple Music / YouTube Music
             # buttons. Default-enabled module; replies from a background task.
-            from tools.music import has_spotify_hint
+            from core.tools.music import has_spotify_hint
             if has_spotify_hint(message.content):
                 music_module = await self.bot.module_manager.get_module_instance(
                     message.guild.id,

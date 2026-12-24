@@ -35,7 +35,7 @@ P2-08 (fiche et réglages).
 - **Code** : `modules/bot_customization.py` (`apply_customization`,
   `has_identity_access`, gestion `rate_limited`),
   `modules/configs/bot_customization_config.py`,
-  `internal_api/routes/automod.py` + `automod/rules_check.py`,
+  `internal_api/routes/automod.py` + `core/automod/rules_check.py`,
   `services/automod_image_service.py` (SafeSearch), `shades/builtin.py`.
 
 ## 4. Périmètre

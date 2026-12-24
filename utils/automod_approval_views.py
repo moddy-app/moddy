@@ -25,8 +25,8 @@ from typing import Any, Dict, Optional
 import discord
 from discord import ui
 
-from automod import actions as act
-from automod import approvals
+from core.automod import actions as act
+from core.automod import approvals
 from cogs.error_handler import BaseView
 from config import COLORS
 from utils.automod_render import (

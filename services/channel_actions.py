@@ -19,10 +19,10 @@ from pydantic import BaseModel, Field
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, Risk
-from channelmod import lock as lock_rules
-from channelmod.clean import MAX_AMOUNT, MIN_AMOUNT, make_request
-from channelmod.slowmode import MAX_SLOWMODE
-from serverlogs.listeners import messages as messages_log
+from core.channelmod import lock as lock_rules
+from core.channelmod.clean import MAX_AMOUNT, MIN_AMOUNT, make_request
+from core.channelmod.slowmode import MAX_SLOWMODE
+from core.serverlogs.listeners import messages as messages_log
 from services import channel_clean_service as clean_service
 from services import channel_lock_service as lock_service
 from services import channel_slowmode_service as slowmode_service

@@ -908,6 +908,100 @@
           "description": "El canal (por defecto: este)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Aplica una acción a varias personas"
+    },
+    "mass add-role": {
+      "name": "añadir-rol",
+      "description": "Da un rol a una lista de miembros o a todo el servidor",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "El rol que se da o se quita"
+        },
+        "target": {
+          "name": "objetivo",
+          "description": "A quién afecta"
+        },
+        "members": {
+          "name": "miembros",
+          "description": "Menciones o ID (déjalo vacío para abrir un formulario)"
+        },
+        "filter_role": {
+          "name": "rol-filtro",
+          "description": "Para «con un rol» o «sin un rol»: el rol de referencia"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "quitar-rol",
+      "description": "Quita un rol a una lista de miembros o a todo el servidor",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "El rol que se da o se quita"
+        },
+        "target": {
+          "name": "objetivo",
+          "description": "A quién afecta"
+        },
+        "members": {
+          "name": "miembros",
+          "description": "Menciones o ID (déjalo vacío para abrir un formulario)"
+        },
+        "filter_role": {
+          "name": "rol-filtro",
+          "description": "Para «con un rol» o «sin un rol»: el rol de referencia"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "desbanear-todos",
+      "description": "Levanta todos los baneos del servidor",
+      "parameters": {
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banear",
+      "description": "Banea a una lista de personas, estén o no en el servidor",
+      "parameters": {
+        "members": {
+          "name": "miembros",
+          "description": "Menciones o ID (déjalo vacío para abrir un formulario)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "expulsar",
+      "description": "Expulsa a una lista de miembros",
+      "parameters": {
+        "members": {
+          "name": "miembros",
+          "description": "Menciones o ID (déjalo vacío para abrir un formulario)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Se escribe en el registro de auditoría"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "Archivos adjuntos"
+    },
+    "mass_list": {
+      "name": "Una lista de miembros"
+    },
+    "mass_everyone": {
+      "name": "Todo el servidor"
+    },
+    "mass_humans": {
+      "name": "Solo los humanos"
+    },
+    "mass_bots": {
+      "name": "Solo los bots"
+    },
+    "mass_with_role": {
+      "name": "Miembros con un rol"
+    },
+    "mass_without_role": {
+      "name": "Miembros sin un rol"
     }
   }
 }

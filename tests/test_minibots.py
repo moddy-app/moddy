@@ -822,11 +822,19 @@ class TestEmojis:
 class TestMinibotStaff:
     def test_prefix_is_the_bot_mention(self):
         from utils.staff_permissions import StaffPermissionManager, CommandType
-        perms = StaffPermissionManager(SimpleNamespace(db=None))
+        perms = StaffPermissionManager(SimpleNamespace(db=None, user=SimpleNamespace(id=7)))
         assert perms.parse_staff_command("<@42> d.jsk 1+1", bot_id=42) == (CommandType.DEV, "jsk", "1+1")
         assert perms.parse_staff_command("<@!42> d.jsk", bot_id=42)[1] == "jsk"
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk", bot_id=42) is None
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@7> d.jsk", bot_id=42) is None
+
+    def test_a_test_bot_answers_its_own_mention_not_moddys(self):
+        from utils.staff_permissions import StaffPermissionManager
+        bot = SimpleNamespace(db=None, user=SimpleNamespace(id=7))
+        perms = StaffPermissionManager(bot)
+        assert perms.parse_staff_command("<@7> d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@1373916203814490194> d.jsk") is None
+        bot.user = None     # not logged in yet
+        assert perms.parse_staff_command("<@7> d.jsk") is None
 
     async def test_router_keeps_only_allowed_commands(self):
         from minibots.staff import MINIBOT_STAFF_COMMANDS, make_router_class
@@ -1253,7 +1261,7 @@ def test_bump_reminder_minibot_accent():
     from minibots.builtin import ACCENT, client_accent
     from minibots.spec import SPECS
     from utils.bump_views import ACCENT as MODDY_ACCENT, build_reminder_card, card_accent
-    from bumpreminder import BUMP_BOTS
+    from core.bumpreminder import BUMP_BOTS
 
     spec = next(s for s in SPECS if s.id == "bump_reminder_bot")
     assert spec.accent == 0xE8604C
@@ -1433,7 +1441,7 @@ class TestOfferUnderAMinibot:
         return SimpleNamespace(id=GUILD, name="S")
 
     def test_card_without_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card, suggestion_content
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel],
@@ -1446,7 +1454,7 @@ class TestOfferUnderAMinibot:
             suggestion_content(BUMP_BOTS[0], "fr").title
 
     def test_moddy_keeps_its_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel], locale="fr")
@@ -1457,7 +1465,7 @@ class TestOfferUnderAMinibot:
     async def test_service_picks_the_version(self, monkeypatch, app_id, picker):
         import services.bump_suggestion_service as sugg
         import utils.bump_views as bv
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         seen = {}
 
         def card(spec, guild, channels, *, locale, picker=True):

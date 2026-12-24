@@ -14,7 +14,7 @@ from typing import Any, Dict, Optional
 import discord
 
 from config import COLORS
-from economy.money import ODDIES, SERVER, currency_of
+from core.economy.money import ODDIES, SERVER, currency_of
 from modules.economy import MODULE_ID, ORDER_PERMISSIONS, normalize_config
 from notifications.models import ContentAuthor, NotificationContent, NotificationSource
 from utils.bot_permissions import can_act_in, role_assignment_problem

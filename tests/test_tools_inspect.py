@@ -14,7 +14,7 @@ import discord
 import pytest
 from discord import ui
 
-from tools import sauce as sc
+from core.tools import sauce as sc
 from utils import tools_inspect_views as tv
 from utils.tool_card import ToolError
 
@@ -274,7 +274,7 @@ async def test_sauce_link_respects_channel_permissions(available):
 
 
 # --------------------------------------------------------------------------- #
-# Parsers (tools/sauce.py)
+# Parsers (core/tools/sauce.py)
 # --------------------------------------------------------------------------- #
 
 

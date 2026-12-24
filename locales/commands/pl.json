@@ -908,6 +908,100 @@
           "description": "Kanał (domyślnie: ten)"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Stosuje jedną akcję do wielu osób"
+    },
+    "mass add-role": {
+      "name": "dodaj-rolę",
+      "description": "Nadaje rolę liście członków lub całemu serwerowi",
+      "parameters": {
+        "role": {
+          "name": "rola",
+          "description": "Rola do nadania lub odebrania"
+        },
+        "target": {
+          "name": "cel",
+          "description": "Kogo to dotyczy"
+        },
+        "members": {
+          "name": "członkowie",
+          "description": "Wzmianki lub ID (zostaw puste, aby otworzyć formularz)"
+        },
+        "filter_role": {
+          "name": "rola-filtr",
+          "description": "Dla „z rolą” lub „bez roli”: rola do sprawdzenia"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "usuń-rolę",
+      "description": "Odbiera rolę liście członków lub całemu serwerowi",
+      "parameters": {
+        "role": {
+          "name": "rola",
+          "description": "Rola do nadania lub odebrania"
+        },
+        "target": {
+          "name": "cel",
+          "description": "Kogo to dotyczy"
+        },
+        "members": {
+          "name": "członkowie",
+          "description": "Wzmianki lub ID (zostaw puste, aby otworzyć formularz)"
+        },
+        "filter_role": {
+          "name": "rola-filtr",
+          "description": "Dla „z rolą” lub „bez roli”: rola do sprawdzenia"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "odbanuj-wszystkich",
+      "description": "Zdejmuje wszystkie bany na serwerze",
+      "parameters": {
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "zbanuj",
+      "description": "Banuje listę osób, będących na serwerze lub nie",
+      "parameters": {
+        "members": {
+          "name": "członkowie",
+          "description": "Wzmianki lub ID (zostaw puste, aby otworzyć formularz)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "wyrzuć",
+      "description": "Wyrzuca listę członków",
+      "parameters": {
+        "members": {
+          "name": "członkowie",
+          "description": "Wzmianki lub ID (zostaw puste, aby otworzyć formularz)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Zapisywany w dzienniku zdarzeń"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "Załączniki"
+    },
+    "mass_list": {
+      "name": "Lista członków"
+    },
+    "mass_everyone": {
+      "name": "Cały serwer"
+    },
+    "mass_humans": {
+      "name": "Tylko ludzie"
+    },
+    "mass_bots": {
+      "name": "Tylko boty"
+    },
+    "mass_with_role": {
+      "name": "Członkowie z rolą"
+    },
+    "mass_without_role": {
+      "name": "Członkowie bez roli"
     }
   }
 }

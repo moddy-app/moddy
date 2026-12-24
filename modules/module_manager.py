@@ -128,6 +128,13 @@ class ModuleBase(ABC):
     #: A group needs ``modules.config.groups.<group>.*`` in every locale and
     #: an icon in ``cogs/config.py::GROUP_EMOJIS``.
     CONFIG_GROUP: Optional[str] = None
+
+    #: Module id whose /config entry and screen also cover this module (None =
+    #: its own). Display only, like CONFIG_GROUP: id, stored config and state
+    #: stay separate, but /config lists one line, and its state / delete
+    #: actions apply to every module of the entry that has a config
+    #: (``modules/configs/_common.py::config_family``).
+    CONFIG_PARENT: Optional[str] = None
     # True when the module keeps *messages* written in the server language
     # (a verification panel, a ticket panel). Changing the server language in
     # /config → Server settings has to re-post them, exactly like a dashboard
@@ -666,6 +673,7 @@ class ModuleManager:
                 'description': module_class.MODULE_DESCRIPTION,
                 'emoji': module_class.MODULE_EMOJI,
                 'group': module_class.CONFIG_GROUP,
+                'parent': module_class.CONFIG_PARENT,
             }
             for module_class in sorted(
                 self.registered_modules.values(),

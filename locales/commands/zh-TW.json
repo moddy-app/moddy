@@ -908,6 +908,100 @@
           "description": "頻道（預設：目前頻道）"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "對多人執行同一操作"
+    },
+    "mass add-role": {
+      "name": "新增身分組",
+      "description": "為成員清單或整個伺服器新增身分組",
+      "parameters": {
+        "role": {
+          "name": "身分組",
+          "description": "要新增或移除的身分組"
+        },
+        "target": {
+          "name": "目標",
+          "description": "涉及哪些人"
+        },
+        "members": {
+          "name": "成員",
+          "description": "提及或 ID(留空可開啟表單)"
+        },
+        "filter_role": {
+          "name": "篩選身分組",
+          "description": "用於「擁有身分組」或「沒有身分組」:要查看的身分組"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "移除身分組",
+      "description": "從成員清單或整個伺服器移除身分組",
+      "parameters": {
+        "role": {
+          "name": "身分組",
+          "description": "要新增或移除的身分組"
+        },
+        "target": {
+          "name": "目標",
+          "description": "涉及哪些人"
+        },
+        "members": {
+          "name": "成員",
+          "description": "提及或 ID(留空可開啟表單)"
+        },
+        "filter_role": {
+          "name": "篩選身分組",
+          "description": "用於「擁有身分組」或「沒有身分組」:要查看的身分組"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "全部解除封鎖",
+      "description": "解除伺服器的所有封鎖",
+      "parameters": {
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "封鎖",
+      "description": "封鎖清單中的人,無論是否在伺服器內",
+      "parameters": {
+        "members": {
+          "name": "成員",
+          "description": "提及或 ID(留空可開啟表單)"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "踢出",
+      "description": "踢出清單中的成員",
+      "parameters": {
+        "members": {
+          "name": "成員",
+          "description": "提及或 ID(留空可開啟表單)"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "寫入審核記錄"
+        }
+      }
     }
   },
   "choices": {
@@ -943,6 +1037,24 @@
     },
     "clean_attachments": {
       "name": "附件"
+    },
+    "mass_list": {
+      "name": "成員清單"
+    },
+    "mass_everyone": {
+      "name": "整個伺服器"
+    },
+    "mass_humans": {
+      "name": "僅限真人"
+    },
+    "mass_bots": {
+      "name": "僅限機器人"
+    },
+    "mass_with_role": {
+      "name": "擁有某身分組的成員"
+    },
+    "mass_without_role": {
+      "name": "沒有某身分組的成員"
     }
   }
 }

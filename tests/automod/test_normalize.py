@@ -5,7 +5,7 @@ depend on: accent folding, leetspeak folding, repeat collapsing and the
 repeat/concatenation de-spam used to defeat evasion by repetition.
 """
 
-from automod.normalize import (
+from core.automod.normalize import (
     collapse_repeats,
     fold_accents,
     normalize_compact,

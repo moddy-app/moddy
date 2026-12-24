@@ -3,9 +3,9 @@ Levels module: members earn XP by being active, XP gives levels, levels give rol
 
 It answers one question, "how active are you here?". XP is never spent.
 
-- what earns XP: ``activity/`` (shared with any other reward module), received
+- what earns XP: ``core/activity/`` (shared with any other reward module), received
   through :meth:`LevelsModule.on_activity`;
-- the levels the admins create: ``levels/scale.py``; the XP: ``bot.db.levels``;
+- the levels the admins create: ``core/levels/scale.py``; the XP: ``bot.db.levels``;
 - commands: ``cogs/levels.py`` through ``services/levels_actions.py``;
 - ``/config`` screens: ``modules/configs/levels_config.py``.
 
@@ -21,11 +21,11 @@ import discord
 from discord import ui
 from pydantic import BaseModel, Field
 
-from activity import sources as src
-from activity.service import ActivityEvent, LevelUp, is_excluded
+from core.activity import sources as src
+from core.activity.service import ActivityEvent, LevelUp, is_excluded
 from config import COLORS
-from levels.scale import EXAMPLE, XP_CEILING, Scale
-from levels.reactions import name_for
+from core.levels.scale import EXAMPLE, XP_CEILING, Scale
+from core.levels.reactions import name_for
 from modules.config_schema import FREE_TEXT, Snowflake
 from modules.module_manager import ModuleBase, STATE_ACTIVE, STATE_PAUSED
 from notifications.models import ContentAuthor, NotificationContent, NotificationSource

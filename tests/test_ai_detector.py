@@ -27,8 +27,8 @@ import pytest
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from aidetector import analysis as an
-from aidetector import formats, manifest as mf, png_text, verify
+from core.aidetector import analysis as an
+from core.aidetector import formats, manifest as mf, png_text, verify
 
 DATA = Path(__file__).parent / "data" / "c2pa"
 IPTC = "http://cv.iptc.org/newscodes/digitalsourcetype/"

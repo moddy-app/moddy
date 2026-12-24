@@ -45,12 +45,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.auto_restore_roles_config import AutoRestoreRolesConfigView
     from modules.configs.starboard_config import StarboardConfigView
     from modules.starboard import StarboardCardPersistence
-    from modules.configs.welcome_channel_config import (
-        WelcomeChannelConfigView, AddWelcomeMessageView, ManageWelcomeMessageView,
-    )
-    from modules.configs.welcome_dm_config import (
-        WelcomeDmConfigView, ManageWelcomeDmView,
-    )
+    from modules.configs.welcome_config import WelcomeConfigView
     from modules.configs.bump_reminder_config import (
         BumpReminderConfigView, ManageBumpReminderView,
     )
@@ -116,6 +111,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.economy_config import EconomyConfigView
     from utils.economy_views import OrderView, ShopView
     from utils.leaderboard_views import LeaderboardView
+    from utils.mass_action_views import MassActionView
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -152,14 +148,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # card message itself carries a real discord.Embed, see
         # modules/starboard.py's CLAUDE.md exception note)
         StarboardCardPersistence,
-        # Group 10 — /config welcome panels. The channel module owns three
-        # views (list / add / manage), like Social Notifications; the DM
-        # module owns two (list / manage — "add" is the modal itself).
-        WelcomeChannelConfigView,
-        AddWelcomeMessageView,
-        ManageWelcomeMessageView,
-        WelcomeDmConfigView,
-        ManageWelcomeDmView,
+        # Group 10 — /config welcome panel, channel and DM messages (dynamic
+        # items: the kind and the entry id are in every custom_id).
+        WelcomeConfigView,
         # Group 10b — /config bump reminder panel (guild permission auth), plus
         # the marker registering the thank-you card's opt-in button. That button
         # is a DynamicItem carrying the bumper's user id, re-checked on every
@@ -176,6 +167,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         ShopView,
         OrderView,
         LeaderboardView,
+        MassActionView,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)

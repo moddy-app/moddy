@@ -2,7 +2,7 @@
 
 import pytest
 
-from automod.triviaux import TRIVIAUX, est_trivial
+from core.automod.triviaux import TRIVIAUX, est_trivial
 
 
 class TestEstTrivial:

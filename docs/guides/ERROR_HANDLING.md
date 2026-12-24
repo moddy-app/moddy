@@ -211,7 +211,7 @@ logger = logging.getLogger('moddy.my_module')
 try:
     dangerous_operation()
 except Exception as e:
-    # This will log the full traceback in ONE line
+    # exc_info=True keeps the whole traceback in this one log entry
     logger.error(f"Failed to do operation: {e}", exc_info=True)
     raise  # Re-raise to let error handler process it
 ```
@@ -220,23 +220,18 @@ except Exception as e:
 
 ## Logging
 
-### Compact Traceback Format
+### Console output
 
-All tracebacks are logged in **ONE SINGLE LINE** using the `⮐` separator:
+`utils/console_logging.py` writes every record, for both services. On Railway a
+record is one line of JSON, traceback included, so it is **one** entry in the log
+explorer; elsewhere it is plain text. See
+[RAILWAY.md → Journalisation](../infra/RAILWAY.md#journalisation).
 
-**Before (BAD - multiple lines):**
-```
-2025-12-04 22:52:33 - discord.ui.view - ERROR - Ignoring exception in view
-Traceback (most recent call last):
-  File "/app/cogs/config.py", line 124, in on_module_select
-    from modules.configs.welcome_dm_config import WelcomeDmConfigView
-ModuleNotFoundError: No module named 'modules.configs.welcome_config'
-```
-
-**After (GOOD - single line):**
-```
-2025-12-04 22:52:33 - moddy.error_handler - ERROR - UI Error in ConfigMainView - Item: Select - Traceback (most recent call last): ⮐   File "/app/cogs/config.py", line 124, in on_module_select ⮐     from modules.configs.welcome_dm_config import WelcomeDmConfigView ⮐ ModuleNotFoundError: No module named 'modules.configs.welcome_config' ⮐
-```
+- Pass the exception with `exc_info=True`: never flatten a traceback by hand.
+- Pass what you will want to search in `extra={"guild_id": …}`: each key becomes a
+  filter (`@guild_id=…`).
+- No `[WARN]` / `[FAIL]` prefix in new messages: the level says it. Never `print()`.
+- The code a member reads on an error card is searchable: `@error_code=1A2B3C4D`.
 
 ### Logging Best Practices
 
@@ -369,7 +364,7 @@ class MyConfigView(BaseView):
 
 **For more information, see:**
 - `cogs/error_handler.py` - The complete error handling implementation
-- `main.py` - Logging configuration with `CompactExceptionFormatter`
+- `utils/console_logging.py` - Console output (JSON on Railway, text elsewhere)
 
 ---
 
