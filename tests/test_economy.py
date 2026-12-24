@@ -12,8 +12,8 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from activity.service import ActivityEvent, LevelUp
-from economy.money import (
+from core.activity.service import ActivityEvent, LevelUp
+from core.economy.money import (
     ODDIES, ODDIES_DAILY_LIMIT, SERVER, Currency, currency_of, daily_gift, scope_of,
 )
 from modules import economy as mod

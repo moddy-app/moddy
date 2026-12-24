@@ -3,7 +3,7 @@ AI image detector service (``bot.ai_detector``) — the Discord + Redis side.
 
 Shared by the ``ai_detector`` module (automatic replies under images), the
 persistent "details" button and ``/ai-check``. The decision itself is pure and
-synchronous (``aidetector/analysis.py``); this service only:
+synchronous (``core/aidetector/analysis.py``); this service only:
 
 - keeps the **official C2PA trust list** loaded: read from Redis
   (``moddy:ai_detector:trust_list``, 24 h TTL, shared by every bot process)
@@ -35,9 +35,9 @@ from typing import Dict, List, Optional, Tuple
 
 import discord
 
-from aidetector import analysis as an
-from aidetector import formats, verify
-from aidetector import provenance as pv
+from core.aidetector import analysis as an
+from core.aidetector import formats, verify
+from core.aidetector import provenance as pv
 
 logger = logging.getLogger("moddy.services.ai_detector")
 

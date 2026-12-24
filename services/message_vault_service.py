@@ -9,7 +9,7 @@ cannot afford. The vault keeps that history **outside the process**:
    message and each edit is turned into a :class:`MessageRecord` and buffered
    in memory for a few seconds.
 2. **Flush.** Every ``MESSAGE_VAULT_FLUSH_SECONDS`` the buffer is encrypted
-   (one key per record, see ``messagevault/crypto.py``) and posted as **one**
+   (one key per record, see ``core/messagevault/crypto.py``) and posted as **one**
    attachment per (day, shard) through a webhook, in a private storage server.
 3. **Lookup.** A deleted message's id carries its creation time; that time
    names the day (key + channel) and the packet, so one ``GET`` of a few
@@ -35,10 +35,10 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
-from messagevault import crypto
-from messagevault import packet as packets
-from messagevault.records import KIND_EDIT, MessageRecord, RecordFormatError
-from messagevault.snowflake import ms_to_day, ms_to_snowflake, snowflake_ms
+from core.messagevault import crypto
+from core.messagevault import packet as packets
+from core.messagevault.records import KIND_EDIT, MessageRecord, RecordFormatError
+from core.messagevault.snowflake import ms_to_day, ms_to_snowflake, snowflake_ms
 
 logger = logging.getLogger("moddy.message_vault")
 

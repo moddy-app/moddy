@@ -46,8 +46,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 
-from automod.cache import LruTtlCache
-from automod.embeddings import EmbeddingEngine
+from core.automod.cache import LruTtlCache
+from core.automod.embeddings import EmbeddingEngine
 
 logger = logging.getLogger('moddy.tickets.closure')
 

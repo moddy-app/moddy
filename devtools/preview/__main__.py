@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
 from typing import List, Optional
 
 from .context import Names
 from .page import DEFAULT_THEMES, DEFAULT_WIDTH, THEMES, render
+from .payload import icons_used
 from .targets import ROOT, load
 
 _NAME = re.compile(r"(user|role|channel):(\d+)=(.+?)(?::#([0-9a-fA-F]{6}))?")
@@ -74,6 +76,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         reveal_spoilers=args.reveal, expand=args.expand, open_index=args.open_index, offline=args.offline)
     for path in paths:
         print(path)
+    icons = icons_used(value)
+    if icons:
+        print(f"icons: {', '.join(icons)}\n"
+              "  Does each one, seen alone, mean exactly what it shows? If not: remove it and "
+              "propose\n  a Material icon by name to the user (CLAUDE.md, rule 3).", file=sys.stderr)
     return 0
 
 

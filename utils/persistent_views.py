@@ -116,6 +116,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.economy_config import EconomyConfigView
     from utils.economy_views import OrderView, ShopView
     from utils.leaderboard_views import LeaderboardView
+    from utils.mass_action_views import MassActionView
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -171,6 +172,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         ShopView,
         OrderView,
         LeaderboardView,
+        MassActionView,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)

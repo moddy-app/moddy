@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = ROOT / ".cache" / "discord-preview"
 
 DISCORD = "https://discord.com"
+APP_EMOJIS = Path(__file__).resolve().parents[2] / "assets" / "emojis"
 EMOJI_URL = "https://cdn.discordapp.com/emojis/{id}.{ext}?size=96&quality=lossless"
 TWEMOJI_URL = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/{code}.svg"
 #: Moddy's avatar. After a change of logo, paste its new CDN link here.
@@ -126,8 +127,14 @@ class Assets:
         # A PNG exists for every emoji, animated ones included (first frame).
         return EMOJI_URL.format(id=emoji_id, ext="png")
 
+    @staticmethod
+    def app_emoji(name: str) -> Optional[bytes]:
+        """An emoji Moddy uploads itself (``assets/emojis``), from its file."""
+        found = sorted(APP_EMOJIS.glob(f"*/{name}.*"))
+        return next((f.read_bytes() for f in found if f.suffix in (".png", ".gif")), None)
+
     def custom_emoji(self, name: str, emoji_id: str) -> Optional[str]:
-        data = self.fetch(self.emoji_url(emoji_id))
+        data = self.app_emoji(name) or self.fetch(self.emoji_url(emoji_id))
         if data is None:
             self.warn(f"emoji not found on Discord: <:{name}:{emoji_id}>")
             return None

@@ -8,11 +8,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from automod import actions as act
-from automod import approvals
-from automod import bareme as b
-from automod import infractions as inf
-from automod.schemas import Decision, ImageMeta
+from core.automod import actions as act
+from core.automod import approvals
+from core.automod import bareme as b
+from core.automod import infractions as inf
+from core.automod.schemas import Decision, ImageMeta
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

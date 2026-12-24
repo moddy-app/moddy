@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
-from economy.money import MAX_BALANCE, MAX_PRICE, SERVER, today
+from core.economy.money import MAX_BALANCE, MAX_PRICE, SERVER, today
 from modules.economy import MODULE_ID, find_item
 from services import economy_service as service
 

@@ -6,7 +6,7 @@ anti-circumvention normalization, and the word-boundary safety that keeps the
 worst Scunthorpe-style false positives out.
 """
 
-from automod.blocklist import Blocklist, get_blocklist
+from core.automod.blocklist import Blocklist, get_blocklist
 
 
 def _bl() -> Blocklist:

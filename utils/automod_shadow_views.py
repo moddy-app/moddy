@@ -6,7 +6,7 @@ applied: instead a **SIMULATION** card is posted to the alert channel showing th
 sanction that *would* have been taken, plus three annotation buttons —
 **✅ Correct**, **❌ Faux positif**, **⚠️ Disproportionné**. Each click records a
 moderator's judgement into ``automod_eval_candidates``, feeding the offline
-golden set (``automod/eval``) and, later, per-server precedents (session 7).
+golden set (``core/automod/eval``) and, later, per-server precedents (session 7).
 
 Persistence
 -----------
@@ -231,7 +231,7 @@ class ShadowAnnotateButton(
     @staticmethod
     async def _feed_precedent(bot, row: Dict[str, Any]) -> None:
         """Record a server precedent from a shadow-card ruling (best-effort)."""
-        from automod import constants as ac
+        from core.automod import constants as ac
         mapping = {
             "correct": (ac.PRECEDENT_SANCTIONNABLE, ac.PRECEDENT_SOURCE_BOUTON_OK),
             "faux_positif": (ac.PRECEDENT_NON_SANCTIONNABLE, ac.PRECEDENT_SOURCE_BOUTON_FP),

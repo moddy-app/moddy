@@ -29,8 +29,8 @@ import discord  # noqa: E402
 
 from modules.temp_voice import TempVoiceConfig, TempVoiceModule  # noqa: E402
 from services.temp_voice_service import TempVoiceError, TempVoiceService  # noqa: E402
-from tempvoice import rules, template  # noqa: E402
-from tempvoice.config import (  # noqa: E402
+from core.tempvoice import rules, template  # noqa: E402
+from core.tempvoice.config import (  # noqa: E402
     ACTIONS, CONFIG_DEFAULTS, EMPTY_DELAYS, action_enabled, config_problems,
     normalize_config,
 )

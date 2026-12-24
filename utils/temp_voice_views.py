@@ -43,8 +43,8 @@ from moddy.ui import (
     OverflowMenuActionItemStyle, OverflowMenuGroup,
 )
 from services.temp_voice_service import TempVoiceError
-from tempvoice import rules
-from tempvoice.config import action_enabled
+from core.tempvoice import rules
+from core.tempvoice.config import action_enabled
 from utils import emojis as E
 from utils.components_v2 import create_error_message
 from utils.i18n import i18n, t
@@ -58,7 +58,7 @@ PICK_MAX = 10
 #: Discord shows at most 25 options in a select.
 ACCESS_MAX = 25
 
-#: Panel buttons, in the order they appear (``tempvoice.config.ACTIONS`` order
+#: Panel buttons, in the order they appear (``core.tempvoice.config.ACTIONS`` order
 #: plus the claim button, which is not a server choice).
 BTN_CLAIM = "claim"
 

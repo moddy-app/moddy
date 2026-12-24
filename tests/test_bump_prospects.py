@@ -11,8 +11,8 @@ import string
 import pytest
 
 import config
-from bumpreminder import BUMP_BOTS, bot_by_key
-from bumpreminder.prospects import (
+from core.bumpreminder import BUMP_BOTS, bot_by_key
+from core.bumpreminder.prospects import (
     REMINDER_BOTS, WATCHED_IDS, is_watched, prospect_directories,
 )
 from services import bump_prospect_service as svc

@@ -9,7 +9,7 @@ bot was down while it emptied.
 
 The pieces:
 
-- ``tempvoice/``                        — pure rules (config, names, overwrites, who may do what)
+- ``core/tempvoice/``                        — pure rules (config, names, overwrites, who may do what)
 - ``db/repositories/temp_voice.py``     — live channels, access lists, activity log
 - ``services/temp_voice_service.py``    — everything that touches Discord (``bot.temp_voice``)
 - ``cogs/temp_voice.py``                — gateway events + sweeper + boot recovery
@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
-from tempvoice.config import (
+from core.tempvoice.config import (
     ACTIONS, EMPTY_DELAYS, MAX_CREATORS, MAX_MANAGER_ROLES, MAX_NAME_TEMPLATE,
     MAX_PER_USER_CHOICES, MODULE_ID, OWNER_LEFT_CHOICES, WAITING_ROOM_CHOICES,
     config_problems, normalize_config,

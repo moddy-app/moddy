@@ -9,8 +9,8 @@ import asyncio
 
 import pytest
 
-from automod.cache import LruTtlCache
-from automod.embeddings import EmbeddingEngine, _normalize_vec
+from core.automod.cache import LruTtlCache
+from core.automod.embeddings import EmbeddingEngine, _normalize_vec
 
 
 def make_engine(mapping):
@@ -88,7 +88,7 @@ class TestScore:
 
 class TestPassesThreshold:
     def test_uses_default_when_no_threshold_given(self):
-        from automod import constants
+        from core.automod import constants
         assert EmbeddingEngine.passes_threshold(constants.SEUIL_EMBEDDING) is True
         assert EmbeddingEngine.passes_threshold(constants.SEUIL_EMBEDDING - 0.01) is False
 
@@ -187,7 +187,7 @@ class TestNormalizedCacheKey:
         assert engine.cache_stats()["hits"] == 1
 
     async def test_repetition_padding_shares_cache_entry(self):
-        from automod.embeddings import cache_key
+        from core.automod.embeddings import cache_key
         assert cache_key("aaaa") == cache_key("aaaaa")  # both collapse to "a"
         engine, calls = ready_engine(
             mapping={"aaaa": [1.0, 0.0]},
@@ -198,8 +198,8 @@ class TestNormalizedCacheKey:
         assert len(calls) == 1  # padded duplicate served from cache
 
     async def test_long_message_truncated_to_collapsed_form(self):
-        from automod import constants
-        from automod.embeddings import _segment
+        from core.automod import constants
+        from core.automod.embeddings import _segment
         # A repetitive wall collapses to its unit.
         segs = _segment("spam " * 1000)
         assert len(segs) == 1 and len(segs[0]) <= constants.PREFILTRE_MAX_CHARS

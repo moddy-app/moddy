@@ -14,7 +14,7 @@ and uses only free, keyless endpoints through ``bot.public_api``:
    budget keeps well under it and a skipped lookup simply leaves Apple Music out;
 4. a **YouTube Music search link** (there is no free API).
 
-Matching rules are in ``tools/music.py`` (strict: no link rather than a wrong
+Matching rules are in ``core/tools/music.py`` (strict: no link rather than a wrong
 link). Results are cached per Spotify item for 30 days in Redis (failures one
 hour, partial results ten minutes). Every external call is bounded; concurrency
 is capped; the module never awaits a resolution inside ``on_message`` (see
@@ -37,7 +37,7 @@ from urllib.parse import urljoin, urlsplit
 from services.public_api import (
     NETWORK, NOT_FOUND, TIMEOUT, PublicAPIError,
 )
-from tools import music as mu
+from core.tools import music as mu
 
 logger = logging.getLogger("moddy.music_links")
 

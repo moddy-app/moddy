@@ -1,6 +1,6 @@
 """Pytest bootstrap — ensure the repository root is importable.
 
-Keeps ``import automod`` / ``import utils`` working regardless of the directory
+Keeps ``import core.automod`` / ``import utils`` working regardless of the directory
 pytest is invoked from or the import mode it uses for collected test files.
 """
 

@@ -1,3 +1,6 @@
+> **No icon below clearly fits?** Do not take the closest one. Leave the place without an icon and
+> propose a Material Symbols icon to the user, by name and with its link (`CLAUDE.md`, rule 3).
+
 <MFRLogo:1386134999543054477>
 <ModdyLogo:1386152242461016064>
 <1_:1386154327499997275>
@@ -122,6 +125,7 @@
 <:warning:1519789903100121139>
 <:exclamation:1536767802139082762>
 <:groups:1519789805456724049>
+<:stacks:1585108951593123911>
 <:waving_hand:1519789691711393982>
 <:flag:1519789496181461183>
 <:toogle_off:1541216665688342588>
@@ -253,7 +257,7 @@ logos `DISCORD_LOGO`, `GITHUB`, `REDDIT`, `DROPBOX`, `ATLASSIAN`, `VERCEL`,
 ## Bump Reminder directory icons — `utils/emojis.py::BUMP_DIRECTORY_EMOJIS`
 
 One icon per server directory supported by the Bump Reminder module
-([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `bumpreminder/registry.py` reads its
+([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `core/bumpreminder/registry.py` reads its
 `BumpBot.emoji` from this dict: change an icon here, nowhere else.
 
 | Key (`BumpBot.key`) | Directory | Constant | Emoji |
@@ -466,6 +470,13 @@ category, a log says what happened.
 purpose, used only as reactions, no `_dark` twin (their white outline reads on both
 themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
 them itself. See [LEVELS.md](../features/LEVELS.md).
+
+## Checklist steps
+
+`step_done`, `step_loading`, `step_failed`, `step_todo` (`assets/emojis/steps/`): the
+checklist of a long task, only through `utils/step_icons.py`. Bright colours that read on
+both themes: no `_dark` twin. Uploaded by Moddy.
+See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
 ## Oddie coin
 

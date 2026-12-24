@@ -2,9 +2,6 @@
 # 2.7+ required for Modals V2 Checkbox / CheckboxGroup (Social Notifications).
 discord.py==2.7.1
 
-# Environment variables
-python-dotenv==1.2.3
-
 # HTTP requests
 aiohttp==3.14.3
 
@@ -13,9 +10,6 @@ psutil==5.9.8
 
 # PostgreSQL database
 asyncpg==0.30.0
-
-# Colored logging
-colorlog==6.8.2
 
 # Optional but recommended for Windows color support
 colorama>=0.4.6 ; platform_system=="Windows"
@@ -27,15 +21,11 @@ colorama>=0.4.6 ; platform_system=="Windows"
 # pytest>=7.0.0
 # pytest-asyncio>=0.21.0
 
-# Scheduler for reminders
-APScheduler==3.10.4
-
 # jsk webhook
 fastapi==0.141.1
 uvicorn[standard]==0.32.0
 redis[hiredis]==5.0.1
 pydantic==2.9.2
-python-multipart==0.0.32
 
 # Error tracking and monitoring
 sentry-sdk==2.18.0
@@ -54,7 +44,7 @@ zstandard>=0.22.0
 
 # Automod images (perceptual hashing, safe decode + downscale) and /ocr
 # re-encoding. A plain wheel: no system package, ~10 MB resident. Hashing is
-# implemented on top of it (no numpy/scipy/imagehash) — see automod/image_hash.py.
+# implemented on top of it (no numpy/scipy/imagehash) — see core/automod/image_hash.py.
 Pillow>=10.0.0
 
 # AI detector (modules/ai_detector.py, /ai-check): reads and verifies C2PA

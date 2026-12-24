@@ -23,8 +23,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from bumpreminder.detect import _harvest
-from bumpreminder import (
+from core.bumpreminder.detect import _harvest
+from core.bumpreminder import (
     BUMP_BOTS,
     MAX_INTERVAL,
     MIN_INTERVAL,
@@ -353,7 +353,7 @@ class TestCapturedRefusals:
         Otherwise the day a directory adds a success marker to its refusal — a
         banner, a phrase — the rejection silently becomes an acceptance.
         """
-        from bumpreminder.detect import _FAILURE_TEXT, _harvest, _matches
+        from core.bumpreminder.detect import _FAILURE_TEXT, _harvest, _matches
 
         spec = bot_by_key(key)
         text, media, _ = _harvest(message(REFUSALS[key]))
@@ -985,7 +985,7 @@ class TestSuggestion:
     def test_card_offers_a_picker_naming_server_and_directory(self, locale):
         from utils.i18n import i18n
         i18n.load_translations()
-        from bumpreminder import bot_by_key
+        from core.bumpreminder import bot_by_key
         from utils.bump_views import BumpSuggestChannelSelect, build_suggestion_card
 
         spec = bot_by_key("disboard")
@@ -1001,7 +1001,7 @@ class TestSuggestion:
         assert [o.value for o in selects[0].item.options] == ["5", "6"]
 
     def test_card_without_any_channel_has_no_picker(self):
-        from bumpreminder import bot_by_key
+        from core.bumpreminder import bot_by_key
         from utils.bump_views import BumpSuggestChannelSelect, build_suggestion_card
         view = build_suggestion_card(bot_by_key("dl"), SimpleNamespace(id=1, name="S"), [],
                                      locale="en-US")

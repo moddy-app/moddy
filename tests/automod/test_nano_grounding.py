@@ -11,9 +11,9 @@ See docs/features/AUTOMOD.md §2 and docs/archive/AUTOMOD_V2_PLAN.md (Session 1,
 
 import pytest
 
-from automod import nano
-from automod.nano import parse_verdict, validate_grounding, normalize_categorie
-from automod.schemas import AuthorHistory, Signal, TargetMessage
+from core.automod import nano
+from core.automod.nano import parse_verdict, validate_grounding, normalize_categorie
+from core.automod.schemas import AuthorHistory, Signal, TargetMessage
 
 
 # --- Harness ---------------------------------------------------------------- #

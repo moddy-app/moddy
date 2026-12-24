@@ -16,7 +16,7 @@ from typing import Dict, List, Mapping, Optional, Set, Tuple
 import discord
 from discord.ext import commands, tasks
 
-from activity.service import REACTION_WINDOW_S, ActivityEvent, ActivityService
+from core.activity.service import REACTION_WINDOW_S, ActivityEvent, ActivityService
 from utils.members import get_or_fetch_member
 
 logger = logging.getLogger("moddy.cogs.activity")

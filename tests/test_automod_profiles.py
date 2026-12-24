@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from automod import constants as ac
-from automod.schemas import (
+from core.automod import constants as ac
+from core.automod.schemas import (
     Decision, ORIGINE_PROFIL_AVATAR, ORIGINE_PROFIL_BANNIERE, ORIGINE_PROFIL_PSEUDO,
 )
 from modules.automod_ai import (
@@ -479,7 +479,7 @@ async def test_cached_avatar_costs_no_download_and_no_call(monkeypatch):
     mod = await _module(env, guild)
     asset = FakeAsset("a_seen", _png())
     # An avatar already judged somewhere: only the Redis record exists.
-    from automod.image_hash import prepare_image
+    from core.automod.image_hash import prepare_image
     img = prepare_image(asset._data)
     env.bot.redis.store["automod:avatar:a_seen"] = json.dumps({
         "p": img.phash_hex, "d": img.dhash_hex,
@@ -817,8 +817,8 @@ async def test_clean_names_cost_nothing_and_sanction_nothing(monkeypatch):
 
 
 async def test_pseudo_prompt_block_is_only_for_the_pseudo_origin():
-    from automod.nano import origin_prompt_block, PROFIL_PSEUDO_PROMPT_BLOCK
-    from automod.schemas import TargetMessage
+    from core.automod.nano import origin_prompt_block, PROFIL_PSEUDO_PROMPT_BLOCK
+    from core.automod.schemas import TargetMessage
     pseudo = TargetMessage(id="1", author_id="2", content="x", origine=ORIGINE_PROFIL_PSEUDO)
     plain = TargetMessage(id="1", author_id="2", content="x")
     assert origin_prompt_block(pseudo) == PROFIL_PSEUDO_PROMPT_BLOCK
@@ -950,7 +950,7 @@ async def test_profile_budget_is_read_from_its_own_rule(monkeypatch):
         seen.append(model)
         return [{"rule": "rpmo", "used": 0, "limit": 1000}]
     env.bot.gateway.rate_limit_usage = usage
-    from automod.image_hash import prepare_image
+    from core.automod.image_hash import prepare_image
     img = prepare_image(_png())
     await env.bot.automod_images.safesearch(img, guild_id=1, tier="prioritaire",
                                             profile=True)
@@ -1178,7 +1178,7 @@ async def test_validate_config_rejects_a_non_boolean_profile_option(monkeypatch)
 # --------------------------------------------------------------------------- #
 
 def test_pseudo_can_never_be_configured_with_a_hold():
-    from automod import infractions as inf
+    from core.automod import infractions as inf
     clean = inf.normalize_sanctions({"profil_pseudo": {"action_profil": "hold"},
                                      "profil_avatar_nsfw": {"action_profil": "hold"}})
     assert clean["profil_pseudo"]["action_profil"] == "rename_warn"

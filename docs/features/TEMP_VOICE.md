@@ -75,7 +75,7 @@ Server setting `waiting_room`: `off` / `optional` (the owner opens one) / `auto`
 ## Configuration (`guilds.data.modules.temp_voice`)
 
 Described by `modules.temp_voice.TempVoiceConfig` (`CONFIG_SCHEMA`); normalized
-by `tempvoice.config.normalize_config` (never raises: a bad value becomes its
+by `core.tempvoice.config.normalize_config` (never raises: a bad value becomes its
 default, unknown keys such as `state` / `app` survive).
 
 | Key | Meaning |
@@ -102,7 +102,7 @@ never has to travel in a custom_id.
 ## Architecture
 
 ```
-tempvoice/                 pure rules: config, names, overwrites, who may do what
+core/tempvoice/                 pure rules: config, names, overwrites, who may do what
 db/repositories/temp_voice.py   temp_voice_channels / _access / _logs
 services/temp_voice_service.py  every Discord call — bot.temp_voice
 cogs/temp_voice.py         listeners + 15 s sweeper + boot recovery

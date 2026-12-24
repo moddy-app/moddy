@@ -39,8 +39,8 @@ from modules.configs._common import (
     show,
     state_accent,
 )
-from tempvoice import template
-from tempvoice.config import (
+from core.tempvoice import template
+from core.tempvoice.config import (
     ACTIONS, EMPTY_DELAYS, MAX_CREATORS, MAX_MANAGER_ROLES, MAX_NAME_TEMPLATE,
     MAX_PER_USER_CHOICES, MAX_USER_LIMIT, MODULE_ID, OWNER_LEFT_CHOICES,
     WAITING_ROOM_CHOICES, normalize_config,

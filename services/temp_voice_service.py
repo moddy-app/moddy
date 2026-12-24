@@ -4,7 +4,7 @@ A member joins a *creator* channel; the bot creates a voice channel named after
 them, moves them in, and posts a control panel in the channel's own text chat.
 The channel is deleted once it has been empty long enough. Everything that
 touches Discord lives here; the rules (names, overwrites, who may do what, when
-a channel is due) are the pure functions in ``tempvoice/``, and the database
+a channel is due) are the pure functions in ``core/tempvoice/``, and the database
 half is ``db/repositories/temp_voice.py``.
 
 Three properties the rest of the code relies on:
@@ -36,8 +36,8 @@ from typing import Any, Deque, Dict, Iterable, List, Optional, Set, Tuple
 
 import discord
 
-from tempvoice import rules, template
-from tempvoice.config import MODULE_ID, action_enabled
+from core.tempvoice import rules, template
+from core.tempvoice.config import MODULE_ID, action_enabled
 from utils.background import spawn
 from utils.members import get_or_fetch_member
 

@@ -31,7 +31,7 @@ P2-01 (et P2-03 pour les instantanés de config).
   hiérarchie, 2FA, salons obfusqués), `docs/guides/ACTIONS.md`,
   `docs/features/LOGS.md`.
 - **Code** : `utils/bot_permissions.py`, `actions/`, `shades/render.py`
-  (mentions fixées par le code), `serverlogs/audit.py`.
+  (mentions fixées par le code), `core/serverlogs/audit.py`.
 
 ## 4. Périmètre
 

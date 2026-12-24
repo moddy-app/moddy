@@ -1,6 +1,6 @@
 # Moddy — developer tasks.
 #
-# The automod evaluation harness (session 3) lives under automod/eval. The
+# The automod evaluation harness (session 3) lives under core/automod/eval. The
 # replay targets are offline, free and deterministic (used by CI); the live
 # targets hit the real gateway and cost a few cents.
 
@@ -14,21 +14,21 @@ test:
 # Exits non-zero if a known false positive (faux_positif_reel) regresses.
 eval: eval-replay
 eval-replay:
-	python -m automod.eval.run --replay
+	python -m core.automod.eval.run --replay
 
 # Refresh the committed baseline from the current replay results.
 eval-baseline:
-	python -m automod.eval.run --replay --update-baseline
+	python -m core.automod.eval.run --replay --update-baseline
 
 # Run the REAL funnel through bot.gateway (costs a few cents) and refresh both
 # the baseline and the recorded fixtures. Requires a configured environment.
 eval-live:
-	python -m automod.eval.run --live --update-baseline --update-fixtures
+	python -m core.automod.eval.run --live --update-baseline --update-fixtures
 
 # Convert annotated shadow-mode / correction candidates into golden JSONL for
 # manual review. Requires DATABASE_URL.
 eval-import:
-	python -m automod.eval.import_candidates
+	python -m core.automod.eval.import_candidates
 
 # Draw a message as Discord would (docs/guides/MESSAGE_PREVIEW.md):
 #   make preview T="cogs.moddy:ModdyMainView(locale)" A="-l fr"

@@ -776,7 +776,7 @@ codé.
 
 **Columns:**
 - `guild_id` (BIGINT) + `bot_key` (TEXT) — PRIMARY KEY ; `bot_key` est une clé
-  de `bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
+  de `core.bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
 - `channel_id` (BIGINT) — le salon surveillé au moment du bump
 - `due_at` (TIMESTAMPTZ) — quand la commande redevient disponible
 - `sent` (BOOLEAN) — le rappel est parti (ou a été réclamé par le balayeur)
@@ -937,6 +937,23 @@ l'instruction qui renvoie les lignes (`FOR UPDATE SKIP LOCKED`) ; la ligne n'est
 supprimée que quand les permissions sont réellement revenues.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
+### 19 ter bis. Table `mass_actions`
+
+L'action de masse en cours d'un serveur (une seule à la fois : `guild_id` unique).
+Supprimée à la fin. Voir [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
+
+| Colonne | Rôle |
+|---|---|
+| `kind`, `role_id`, `target`, `filter_role_id`, `reason`, `actor_id` | ce qui a été confirmé |
+| `targets` (`BIGINT[]`), `total` | les cibles exactes confirmées |
+| `position`, `done`, `skipped`, `failed`, `failed_ids` | l'avancement (10 échecs nommés au plus) |
+| `channel_id`, `message_id` | le message de suivi |
+| `status` | `starting` (réservée) ou `running` |
+| `cancelled_by` | qui a demandé l'arrêt |
+| `runner`, `heartbeat_at` | le bail : sans nouvelles depuis 60 s, un autre processus reprend |
+
+**Repository:** `db/repositories/mass_actions.py` — `MassActionRepository`
 
 ### 19 quater. Table `channel_slowmode_holds`
 
@@ -1132,7 +1149,7 @@ MESSAGE_VAULT.md §8).
 ### 23. Table `welcome_images`
 
 Image de fond d'un message de bienvenue (`welcome_channel`). Une ligne par
-message ; l'image est déjà normalisée par `tools/welcome_image.py` (recadrage
+message ; l'image est déjà normalisée par `core/tools/welcome_image.py` (recadrage
 `1200 × 420`, JPEG léger, sans métadonnées). Elle est stockée ici plutôt que
 comme URL Discord, qui expire. La config du serveur
 (`guilds.data.modules.welcome_channel.messages[].image.background_image`) ne

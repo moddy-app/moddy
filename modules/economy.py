@@ -2,10 +2,10 @@
 Economy module: members earn money by being active and spend it in the shop.
 
 It answers one question, "what can I buy here?". Two currencies to pick from
-(``economy/money.py``): Moddy's Oddies, shared by every server and earned under
+(``core/economy/money.py``): Moddy's Oddies, shared by every server and earned under
 Moddy's own rules, or the server's, which it names and gives as it likes.
 
-- what earns money: ``activity/`` (shared with Levels), through
+- what earns money: ``core/activity/`` (shared with Levels), through
   :meth:`EconomyModule.on_activity`, plus the daily gift and level-ups;
 - balances, stock, purchases: ``bot.db.economy``;
 - buying and delivering: ``services/economy_service.py``;
@@ -25,13 +25,13 @@ from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, Field
 
-from activity import sources as src
-from activity.service import ActivityEvent, LevelUp, is_excluded
-from economy.money import (
+from core.activity import sources as src
+from core.activity.service import ActivityEvent, LevelUp, is_excluded
+from core.economy.money import (
     CURRENCIES, MAX_PRICE, ODDIES, ODDIES_AMOUNTS, ODDIES_DAILY_GIFT, ODDIES_DAILY_LIMIT,
     SERVER, scope_of, today,
 )
-from levels.card import SHADES
+from core.levels.card import SHADES
 from modules.config_schema import FREE_TEXT, Snowflake
 from modules.levels import CARD_BACKGROUNDS, SourceSettings, _ids, _number
 from modules.module_manager import ModuleBase
