@@ -988,6 +988,10 @@
           "description": "Skrives i revisjonsloggen"
         }
       }
+    },
+    "backup": {
+      "name": "sikkerhetskopi",
+      "description": "Lagre serveren, eller bruk en kopi på den"
     }
   },
   "choices": {

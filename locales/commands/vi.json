@@ -988,6 +988,10 @@
           "description": "Được ghi vào nhật ký kiểm tra"
         }
       }
+    },
+    "backup": {
+      "name": "sao-lưu",
+      "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
     }
   },
   "choices": {

@@ -988,6 +988,10 @@
           "description": "Ditulis di log audit"
         }
       }
+    },
+    "backup": {
+      "name": "cadangan",
+      "description": "Simpan server ini, atau terapkan cadangan"
     }
   },
   "choices": {

@@ -988,6 +988,10 @@
           "description": "寫入審核記錄"
         }
       }
+    },
+    "backup": {
+      "name": "備份",
+      "description": "儲存此伺服器，或對其套用備份"
     }
   },
   "choices": {

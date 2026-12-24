@@ -988,6 +988,10 @@
           "description": "Zapisywany w dzienniku zdarzeń"
         }
       }
+    },
+    "backup": {
+      "name": "kopia",
+      "description": "Zapisz ten serwer lub zastosuj na nim kopię"
     }
   },
   "choices": {

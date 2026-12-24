@@ -988,6 +988,10 @@
           "description": "Registrado no registro de auditoria"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Salvar este servidor ou aplicar um backup nele"
     }
   },
   "choices": {

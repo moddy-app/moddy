@@ -1231,6 +1231,216 @@
         "reason": "Motivo",
         "reason_hint": "Registrado no registro de auditoria do servidor."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} cargo",
+          "other": "{count} cargos"
+        },
+        "channels": {
+          "one": "{count} canal",
+          "other": "{count} canais"
+        },
+        "permissions": {
+          "one": "as permissões de {count} canal",
+          "other": "as permissões de {count} canais"
+        },
+        "settings": {
+          "one": "{count} configuração",
+          "other": "{count} configurações"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} figurinha",
+          "other": "{count} figurinhas"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        }
+      },
+      "short": {
+        "permissions": "permissões",
+        "settings": "configurações"
+      },
+      "created": "Backup criado",
+      "code_hint": "para aplicá-lo em outro servidor, guarde com você",
+      "left_out": {
+        "hidden": "O Moddy não vê {count} dos seus canais: eles não foram salvos.",
+        "pictures": "Imagens não salvas: {count}."
+      },
+      "owner_only": "Só o dono do servidor pode aplicá-lo.",
+      "plan": {
+        "title": "Aplicar “{name}”?",
+        "create": "Criar",
+        "update": "Alterar",
+        "delete": "Excluir",
+        "order": "Reordenar",
+        "notes": "O que continuará diferente",
+        "more": "e mais {count}",
+        "nothing": "Nada a mudar: o servidor já está assim.",
+        "safe": "Nada será excluído, e o servidor atual é salvo antes.",
+        "before": "O servidor atual é salvo antes."
+      },
+      "warnings": {
+        "replace": "Os canais excluídos somem com as mensagens, de vez.",
+        "role_icons": "Ícones de cargo exigem mais impulsos: serão ignorados.",
+        "role_permissions": "Algumas permissões de cargo ficarão como estão: o Moddy só altera as que possui.",
+        "channel_permissions": "Algumas permissões de canal não serão aplicadas: o Moddy não as possui.",
+        "missing_targets": "Algumas permissões visam cargos ou membros ausentes daqui: serão ignoradas.",
+        "community_types": "Este servidor não é Comunidade: canais de anúncios viram texto e palcos viram voz.",
+        "channels_public": "Sem as permissões, os canais criados ficarão visíveis para todos.",
+        "hidden_channels": "O Moddy não vê todos os canais: esses não serão alterados."
+      },
+      "step": {
+        "hint": "Pode fechar esta mensagem, o resultado chegará no privado.",
+        "title": "Aplicando “{name}”",
+        "safety": "Backup do servidor atual",
+        "space": "Exclusões para abrir espaço",
+        "cleanup": "Exclusão do resto"
+      },
+      "result": {
+        "partial_text": "Tentar de novo só refaz o que falta.",
+        "interrupted_text": "O Moddy reiniciou no meio. Aplique o mesmo backup para terminar.",
+        "safety": "Backup do servidor de antes: {code}",
+        "done": "Backup aplicado",
+        "partial": "Backup aplicado em parte",
+        "failed": "Backup não aplicado",
+        "failed_text": "O servidor não foi alterado.",
+        "interrupted": "Aplicação interrompida",
+        "server": "Servidor **{server}**.",
+        "done_text": "Está tudo no lugar.",
+        "stopped": "Aplicação parada",
+        "stopped_text": "O que já foi feito continua no lugar."
+      },
+      "template": {
+        "public": "Mostra os nomes de todos os cargos e canais, até os privados.",
+        "dirty": "O servidor mudou desde a última atualização do link.",
+        "title": "Link discord.new",
+        "error_permission": "Sem link `discord.new`: falta ao Moddy a permissão `Gerenciar servidor`.",
+        "error_discord": "O Discord não criou o link `discord.new`. O backup, sim, está salvo.",
+        "text": "Quem o abre cria um servidor novo idêntico ao seu, sem emojis nem módulos."
+      },
+      "create_modal": {
+        "elements_hint": "Os módulos só vão junto se tudo estiver marcado",
+        "title": "Salvar o servidor",
+        "name": "Nome do backup",
+        "name_placeholder": "Antes da reforma",
+        "elements": "O que salvar"
+      },
+      "refreshed_text": "A lista de mudanças acabou de ser refeita. Releia e aperte **Aplicar** de novo.",
+      "elements": {
+        "roles": "Cargos",
+        "channels": "Canais",
+        "permissions": "Permissões dos canais",
+        "settings": "Configurações do servidor",
+        "emojis": "Emojis",
+        "stickers": "Figurinhas",
+        "modules": "Módulos do Moddy"
+      },
+      "settings": {
+        "name": "Nome do servidor",
+        "description": "Descrição",
+        "verification_level": "Nível de verificação",
+        "default_message_notifications": "Notificações padrão",
+        "explicit_content_filter": "Filtro de conteúdo explícito",
+        "afk_timeout": "Tempo AFK",
+        "preferred_locale": "Idioma do servidor",
+        "premium_progress_bar_enabled": "Barra de progresso de impulsos",
+        "system_channel_flags": "Mensagens do sistema",
+        "afk_channel_id": "Canal AFK",
+        "system_channel_id": "Canal de mensagens do sistema",
+        "icon": "Ícone",
+        "banner": "Banner",
+        "splash": "Fundo do convite",
+        "discovery_splash": "Imagem de descoberta"
+      },
+      "language": "Idioma do Moddy",
+      "refused": "Não é possível agora",
+      "skipped": {
+        "role_above": "Cargos acima do Moddy, sem alterações: {names}",
+        "community_channel": "Canais exigidos pela Comunidade, mantidos: {names}",
+        "channel_missing": "Canais ausentes aqui: {names}",
+        "feature": "Exige mais impulsos ou a Comunidade: {names}",
+        "no_room": "Sem espaço neste servidor: {names}"
+      },
+      "failures": {
+        "forbidden": "O Discord recusou: permissão ou hierarquia",
+        "not_found": "não existe mais",
+        "limit": "limite do Discord atingido",
+        "rejected": "valor recusado pelo Discord",
+        "internal": "falha do Moddy",
+        "picture": "imagem ausente do backup",
+        "emoji_roles": "reservado a cargos ausentes daqui",
+        "module": "não pode ser configurado neste servidor",
+        "rate_limited": "O Discord está limitando demais as ações agora: parou antes do fim.",
+        "left": "O Moddy não está mais no servidor.",
+        "safety": "O backup automático falhou."
+      },
+      "template_modal": {
+        "title": "Personalizar o link",
+        "name": "Nome",
+        "name_hint": "Vazio: o nome do servidor",
+        "description": "Descrição",
+        "code_hint": "O código no fim do link é sorteado pelo Discord: não pode ser escolhido."
+      },
+      "confirm_modal": {
+        "title": "Aplicar o backup",
+        "name": "Digite o nome do servidor",
+        "name_hint": "Exatamente como aparece"
+      },
+      "delete": {
+        "title": "Excluir “{name}”?",
+        "text": "O código dele deixará de funcionar em todo lugar. É definitivo.",
+        "done": "“{name}” foi excluído."
+      },
+      "refreshed": "O servidor pode ter mudado",
+      "home": {
+        "title": "Backups",
+        "text": "Guarde uma cópia do seu servidor e aplique-a aqui ou em outro.",
+        "pick": "Abrir um backup",
+        "auto": "automático",
+        "full": "Máximo atingido ({max}): exclua um para criar outro."
+      },
+      "creating": "Salvando o servidor…",
+      "code": "Código",
+      "link": "Link",
+      "link_hint": "para criar um servidor novo idêntico, público",
+      "buttons": {
+        "create": "Novo backup",
+        "code": "Usar um código",
+        "link": "Link discord.new",
+        "use": "Aplicar aqui",
+        "apply": "Aplicar",
+        "options": "Opções",
+        "undo": "Voltar a como era",
+        "retry": "Tentar de novo",
+        "delete": "Excluir",
+        "link_create": "Criar o link",
+        "link_sync": "Atualizar",
+        "link_edit": "Personalizar",
+        "stop": "Parar",
+        "stopping": "Parando…",
+        "resume": "Retomar"
+      },
+      "code_modal": {
+        "code": "Código do backup",
+        "hint": "Um link discord.new também funciona"
+      },
+      "options": {
+        "elements": "O que aplicar"
+      },
+      "rest": {
+        "label": "O que não está no backup",
+        "keep": "Manter",
+        "keep_hint": "Nada é excluído do servidor",
+        "delete": "Excluir",
+        "delete_hint": "O servidor fica idêntico ao backup"
+      }
     }
   },
   "errors": {
@@ -3299,7 +3509,11 @@
         "uses": "Usos",
         "volume": "Volume",
         "votes": "Votos",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elementos",
+        "backup_applied": "Aplicado",
+        "backup_refused": "Não aplicado"
       },
       "values": {
         "yes": "Sim",
@@ -3570,7 +3784,10 @@
           "onboarding_channels_update": "Canais de integração",
           "onboarding_question_add": "Pergunta de integração adicionada",
           "onboarding_question_remove": "Pergunta de integração removida",
-          "onboarding_question_update": "Pergunta de integração alterada"
+          "onboarding_question_update": "Pergunta de integração alterada",
+          "backup_create": "Backup criado",
+          "backup_restore": "Backup aplicado",
+          "backup_delete": "Backup excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -3771,7 +3988,10 @@
           "onboarding_channels_update": "Alteração dos canais padrão da integração",
           "onboarding_question_add": "Adição de uma pergunta de integração",
           "onboarding_question_remove": "Exclusão de uma pergunta de integração",
-          "onboarding_question_update": "Alteração de uma pergunta de integração"
+          "onboarding_question_update": "Alteração de uma pergunta de integração",
+          "backup_create": "Backup do servidor criado",
+          "backup_restore": "Backup aplicado ao servidor",
+          "backup_delete": "Backup do servidor excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -6104,7 +6324,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Níveis",
-      "economy": "Economia"
+      "economy": "Economia",
+      "backups": "Backups"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -7797,7 +8018,23 @@
       "mass_gone": "Esta ação já terminou.",
       "mass_no_message": "O Moddy não conseguiu escrever neste canal, então nada foi iniciado.",
       "mass_owner_only": "Só o dono do servidor pode fazer esta ação em massa.",
-      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa."
+      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa.",
+      "backup_unavailable": "Os backups estão indisponíveis agora. Tente em alguns minutos.",
+      "backup_no_element": "Escolha ao menos um elemento deste backup. Os módulos do Moddy só são aplicados junto com todo o resto.",
+      "backup_limit": "Este servidor já tem {max} backups, o máximo. Exclua um para criar outro.",
+      "backup_busy": "Um backup deste servidor já está em andamento.",
+      "backup_unknown": "Nenhum backup corresponde. Confira o código ou o link.",
+      "backup_version": "Este backup vem de uma versão mais recente do Moddy.",
+      "backup_owner_only": "Só o dono do servidor pode aplicar um backup.",
+      "backup_wrong_name": "O nome digitado não é o do servidor: nada foi feito.",
+      "backup_changed": "O servidor mudou nesse meio-tempo: nada foi feito. Leia as novas mudanças e confirme.",
+      "backup_nothing": "Não há nada a mudar.",
+      "backup_running": "Já há um backup sendo aplicado neste servidor.",
+      "template_unknown": "Este modelo do Discord não existe ou deixou de existir.",
+      "template_none": "Este servidor não tem modelo.",
+      "too_many_channels": "O servidor passaria dos 500 canais do Discord.",
+      "too_many_roles": "O servidor passaria dos 250 cargos do Discord.",
+      "backup_not_running": "Nenhum backup está sendo aplicado: já terminou."
     },
     "slash": {
       "done": "Feito",
@@ -8050,6 +8287,41 @@
       },
       "stop": {
         "description": "Parar uma ação em massa em andamento. O que já foi feito permanece."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Salvar a estrutura do servidor e obter um código."
+      },
+      "show": {
+        "description": "Ler o conteúdo de um backup ou modelo do Discord."
+      },
+      "list": {
+        "description": "Listar os backups do servidor."
+      },
+      "delete": {
+        "description": "Excluir um backup do servidor."
+      },
+      "preview": {
+        "description": "Calcular o que um backup mudaria, sem alterar nada."
+      },
+      "restore": {
+        "description": "Aplicar um backup neste servidor (só o dono)."
+      },
+      "template": {
+        "description": "Ler o estado do modelo do Discord do servidor."
+      },
+      "template_publish": {
+        "description": "Criar ou atualizar o modelo do Discord do servidor."
+      },
+      "template_delete": {
+        "description": "Excluir o modelo do Discord do servidor."
+      },
+      "template_edit": {
+        "description": "Alterar o nome e a descrição do link discord.new do servidor."
+      },
+      "stop": {
+        "description": "Parar a aplicação de um backup (só o dono)."
       }
     }
   },
