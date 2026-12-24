@@ -108,6 +108,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.levels_config import LevelsConfigView
     from modules.configs.economy_config import EconomyConfigView
     from utils.economy_views import OrderView, ShopView
+    from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
     from utils.mass_action_views import MassActionView
 
@@ -161,6 +162,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # auth), the shop, the balance card and the order cards (checked by
         # their actions), the pages of /leaderboard: dynamic items on all.
         LevelsConfigView,
+        BackupCardView,
         EconomyConfigView,
         ShopView,
         OrderView,

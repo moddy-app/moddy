@@ -988,6 +988,10 @@
           "description": "Scris în jurnalul de audit"
         }
       }
+    },
+    "backup": {
+      "name": "copie",
+      "description": "Salvează acest server sau aplică-i o copie"
     }
   },
   "choices": {

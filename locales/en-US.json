@@ -1231,6 +1231,216 @@
         "reason": "Reason",
         "reason_hint": "Written in the audit log of the server."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} role",
+          "other": "{count} roles"
+        },
+        "channels": {
+          "one": "{count} channel",
+          "other": "{count} channels"
+        },
+        "permissions": {
+          "one": "the permissions of {count} channel",
+          "other": "the permissions of {count} channels"
+        },
+        "settings": {
+          "one": "{count} setting",
+          "other": "{count} settings"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} sticker",
+          "other": "{count} stickers"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        }
+      },
+      "short": {
+        "permissions": "permissions",
+        "settings": "settings"
+      },
+      "created": "Backup created",
+      "code_hint": "to apply it on another server, keep it to yourself",
+      "left_out": {
+        "hidden": "Moddy cannot see {count} of your channels: they are not saved.",
+        "pictures": "Pictures not saved: {count}."
+      },
+      "owner_only": "Only the server owner can apply it.",
+      "plan": {
+        "title": "Apply “{name}”?",
+        "create": "Create",
+        "update": "Change",
+        "delete": "Delete",
+        "order": "Reorder",
+        "notes": "What will stay different",
+        "more": "and {count} more",
+        "nothing": "Nothing to change: the server is already like this.",
+        "safe": "Nothing will be deleted, and the current server is backed up first.",
+        "before": "The current server is backed up first."
+      },
+      "warnings": {
+        "replace": "Deleted channels go with their messages, for good.",
+        "role_icons": "Role icons need more boosts: they are left out.",
+        "role_permissions": "Some role permissions will stay as they are: Moddy can only change the ones it has.",
+        "channel_permissions": "Some channel permissions will not be applied: Moddy does not have them.",
+        "missing_targets": "Some permissions target roles or members that are not here: they are left out.",
+        "community_types": "This server is not a Community: announcement channels become text channels, stages become voice channels.",
+        "channels_public": "Without their permissions, the created channels will be visible to everyone.",
+        "hidden_channels": "Moddy cannot see every channel: those will not be touched."
+      },
+      "step": {
+        "hint": "You can close this message, the result will come by DM.",
+        "title": "Applying “{name}”",
+        "safety": "Backup of the current server",
+        "space": "Deletions to make room",
+        "cleanup": "Deletion of the rest"
+      },
+      "result": {
+        "partial_text": "Trying again only redoes what is missing.",
+        "interrupted_text": "Moddy restarted halfway. Apply the same backup again to finish.",
+        "safety": "Backup of the server as it was: {code}",
+        "done": "Backup applied",
+        "partial": "Backup partly applied",
+        "failed": "Backup not applied",
+        "failed_text": "The server was not changed.",
+        "interrupted": "Interrupted",
+        "server": "Server **{server}**.",
+        "done_text": "Everything is in place.",
+        "stopped": "Stopped",
+        "stopped_text": "What was already done stays in place."
+      },
+      "template": {
+        "public": "It shows the names of all roles and channels, even private ones.",
+        "dirty": "The server has changed since the link was last updated.",
+        "title": "discord.new link",
+        "error_permission": "No `discord.new` link: Moddy lacks the `Manage Server` permission.",
+        "error_discord": "Discord did not create the `discord.new` link. The backup itself is saved.",
+        "text": "Anyone who opens it creates a new server identical to yours, without emojis or modules."
+      },
+      "create_modal": {
+        "elements_hint": "Modules only follow when everything is ticked",
+        "title": "Back up the server",
+        "name": "Backup name",
+        "name_placeholder": "Before the redesign",
+        "elements": "What to save"
+      },
+      "refreshed_text": "The list of changes was just redone. Read it again, then press **Apply** once more.",
+      "elements": {
+        "roles": "Roles",
+        "channels": "Channels",
+        "permissions": "Channel permissions",
+        "settings": "Server settings",
+        "emojis": "Emojis",
+        "stickers": "Stickers",
+        "modules": "Moddy modules"
+      },
+      "settings": {
+        "name": "Server name",
+        "description": "Description",
+        "verification_level": "Verification level",
+        "default_message_notifications": "Default notifications",
+        "explicit_content_filter": "Explicit content filter",
+        "afk_timeout": "AFK timeout",
+        "preferred_locale": "Server language",
+        "premium_progress_bar_enabled": "Boost progress bar",
+        "system_channel_flags": "System messages",
+        "afk_channel_id": "AFK channel",
+        "system_channel_id": "System messages channel",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Invite background",
+        "discovery_splash": "Discovery image"
+      },
+      "language": "Moddy's language",
+      "refused": "Not possible right now",
+      "skipped": {
+        "role_above": "Roles above Moddy, left as they are: {names}",
+        "community_channel": "Channels required by Community, kept: {names}",
+        "channel_missing": "Channels missing here: {names}",
+        "feature": "Needs more boosts or Community: {names}",
+        "no_room": "No room left on this server: {names}"
+      },
+      "failures": {
+        "forbidden": "Discord refused: permission or hierarchy",
+        "not_found": "no longer exists",
+        "limit": "Discord limit reached",
+        "rejected": "value refused by Discord",
+        "internal": "Moddy bug",
+        "picture": "picture missing from the backup",
+        "emoji_roles": "reserved for roles that are not here",
+        "module": "cannot be configured on this server",
+        "rate_limited": "Discord is limiting actions too much right now: stopped before the end.",
+        "left": "Moddy is no longer on the server.",
+        "safety": "The automatic backup failed."
+      },
+      "template_modal": {
+        "title": "Customize the link",
+        "name": "Name",
+        "name_hint": "Empty: the server name",
+        "description": "Description",
+        "code_hint": "The code at the end of the link is drawn by Discord: it cannot be chosen."
+      },
+      "confirm_modal": {
+        "title": "Apply the backup",
+        "name": "Type the server name to confirm",
+        "name_hint": "Exactly as shown"
+      },
+      "delete": {
+        "title": "Delete “{name}”?",
+        "text": "Its code will stop working everywhere. This cannot be undone.",
+        "done": "“{name}” is deleted."
+      },
+      "refreshed": "The server may have changed",
+      "home": {
+        "title": "Backups",
+        "text": "Keep a copy of your server, and apply it here or on another one.",
+        "pick": "Open a backup",
+        "auto": "automatic",
+        "full": "Maximum reached ({max}): delete one to create another."
+      },
+      "creating": "Backing up the server…",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "to create a new identical server, public",
+      "buttons": {
+        "create": "New backup",
+        "code": "Use a code",
+        "link": "discord.new link",
+        "use": "Apply here",
+        "apply": "Apply",
+        "options": "Options",
+        "undo": "Go back to before",
+        "retry": "Try again",
+        "delete": "Delete",
+        "link_create": "Create the link",
+        "link_sync": "Update",
+        "link_edit": "Customize",
+        "stop": "Stop",
+        "stopping": "Stopping…",
+        "resume": "Resume"
+      },
+      "code_modal": {
+        "code": "Backup code",
+        "hint": "A discord.new link works too"
+      },
+      "options": {
+        "elements": "What to apply"
+      },
+      "rest": {
+        "label": "What is not in the backup",
+        "keep": "Keep it",
+        "keep_hint": "Nothing is deleted from the server",
+        "delete": "Delete it",
+        "delete_hint": "The server becomes identical to the backup"
+      }
     }
   },
   "errors": {
@@ -3299,7 +3509,11 @@
         "uses": "Uses",
         "volume": "Volume",
         "votes": "Votes",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elements",
+        "backup_applied": "Applied",
+        "backup_refused": "Not applied"
       },
       "values": {
         "yes": "Yes",
@@ -3571,7 +3785,10 @@
           "onboarding_channels_update": "Onboarding channels",
           "onboarding_question_add": "Onboarding question added",
           "onboarding_question_remove": "Onboarding question removed",
-          "onboarding_question_update": "Onboarding question updated"
+          "onboarding_question_update": "Onboarding question updated",
+          "backup_create": "Backup created",
+          "backup_restore": "Backup applied",
+          "backup_delete": "Backup deleted"
         },
         "messages": {
           "message_delete": "Message delete",
@@ -3772,7 +3989,10 @@
           "onboarding_channels_update": "Onboarding default channels updated",
           "onboarding_question_add": "An onboarding question was added",
           "onboarding_question_remove": "An onboarding question was removed",
-          "onboarding_question_update": "An onboarding question was updated"
+          "onboarding_question_update": "An onboarding question was updated",
+          "backup_create": "Server backup created",
+          "backup_restore": "Backup applied to the server",
+          "backup_delete": "Server backup deleted"
         },
         "messages": {
           "message_delete": "Message deleted",
@@ -6108,7 +6328,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Levels",
-      "economy": "Economy"
+      "economy": "Economy",
+      "backups": "Backups"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -7887,7 +8108,23 @@
       "mass_gone": "This action is already over.",
       "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
       "mass_owner_only": "Only the server owner can run this mass action.",
-      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once."
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
+      "backup_unavailable": "Backups are unavailable right now. Try again in a few minutes.",
+      "backup_no_element": "Pick at least one element this backup contains. Moddy modules are only applied along with everything else.",
+      "backup_limit": "This server already has {max} backups, its maximum. Delete one to create another.",
+      "backup_busy": "A backup of this server is already being made.",
+      "backup_unknown": "No backup matches. Check the code or the link.",
+      "backup_version": "This backup comes from a newer version of Moddy.",
+      "backup_owner_only": "Only the server owner can apply a backup.",
+      "backup_wrong_name": "The name typed is not the server's name: nothing was done.",
+      "backup_changed": "The server has changed in the meantime: nothing was done. Read the new changes, then confirm.",
+      "backup_nothing": "There is nothing to change.",
+      "backup_running": "A backup is already being applied to this server.",
+      "template_unknown": "This Discord template does not exist, or no longer does.",
+      "template_none": "This server has no template.",
+      "too_many_channels": "The server would go over Discord's 500 channels.",
+      "too_many_roles": "The server would go over Discord's 250 roles.",
+      "backup_not_running": "No backup is being applied: it is already over."
     },
     "slash": {
       "done": "Done",
@@ -8140,6 +8377,41 @@
       },
       "stop": {
         "description": "Stop a running mass action. What is already done stays in place."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Save the structure of the server and get a code."
+      },
+      "show": {
+        "description": "Read what a backup or a Discord template contains."
+      },
+      "list": {
+        "description": "List the backups of the server."
+      },
+      "delete": {
+        "description": "Delete a backup of the server."
+      },
+      "preview": {
+        "description": "Compute what applying a backup would change, without changing anything."
+      },
+      "restore": {
+        "description": "Apply a backup to this server (owner only)."
+      },
+      "template": {
+        "description": "Read the state of the server's Discord template."
+      },
+      "template_publish": {
+        "description": "Create or update the server's Discord template."
+      },
+      "template_delete": {
+        "description": "Delete the server's Discord template."
+      },
+      "template_edit": {
+        "description": "Change the name and description of the server's discord.new link."
+      },
+      "stop": {
+        "description": "Stop applying a backup (owner only)."
       }
     }
   },

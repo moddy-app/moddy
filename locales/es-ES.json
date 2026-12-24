@@ -1231,6 +1231,216 @@
         "reason": "Motivo",
         "reason_hint": "Se escribe en el registro de auditoría del servidor."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} rol",
+          "other": "{count} roles"
+        },
+        "channels": {
+          "one": "{count} canal",
+          "other": "{count} canales"
+        },
+        "permissions": {
+          "one": "los permisos de {count} canal",
+          "other": "los permisos de {count} canales"
+        },
+        "settings": {
+          "one": "{count} ajuste",
+          "other": "{count} ajustes"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} sticker",
+          "other": "{count} stickers"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        }
+      },
+      "short": {
+        "permissions": "permisos",
+        "settings": "ajustes"
+      },
+      "created": "Copia creada",
+      "code_hint": "para aplicarla en otro servidor, guárdalo para ti",
+      "left_out": {
+        "hidden": "Moddy no ve {count} de tus canales: no se han guardado.",
+        "pictures": "Imágenes no guardadas: {count}."
+      },
+      "owner_only": "Solo el propietario del servidor puede aplicarla.",
+      "plan": {
+        "title": "¿Aplicar «{name}»?",
+        "create": "Crear",
+        "update": "Cambiar",
+        "delete": "Eliminar",
+        "order": "Reordenar",
+        "notes": "Lo que seguirá siendo distinto",
+        "more": "y {count} más",
+        "nothing": "Nada que cambiar: el servidor ya está así.",
+        "safe": "No se eliminará nada, y antes se guarda el servidor actual.",
+        "before": "Antes se guarda el servidor actual."
+      },
+      "warnings": {
+        "replace": "Los canales eliminados se pierden con sus mensajes, para siempre.",
+        "role_icons": "Los iconos de rol necesitan más mejoras: se omiten.",
+        "role_permissions": "Algunos permisos de rol quedarán como están: Moddy solo puede cambiar los que tiene.",
+        "channel_permissions": "Algunos permisos de canal no se aplicarán: Moddy no los tiene.",
+        "missing_targets": "Algunos permisos apuntan a roles o miembros que no están aquí: se omiten.",
+        "community_types": "Este servidor no es Comunidad: los canales de anuncios serán de texto y los escenarios de voz.",
+        "channels_public": "Sin sus permisos, los canales creados serán visibles para todos.",
+        "hidden_channels": "Moddy no ve todos los canales: esos no se tocarán."
+      },
+      "step": {
+        "hint": "Puedes cerrar este mensaje, el resultado llegará por privado.",
+        "title": "Aplicando «{name}»",
+        "safety": "Copia del servidor actual",
+        "space": "Eliminaciones para hacer sitio",
+        "cleanup": "Eliminación del resto"
+      },
+      "result": {
+        "partial_text": "Reintentar solo rehace lo que falta.",
+        "interrupted_text": "Moddy se reinició a mitad. Aplica la misma copia para terminar.",
+        "safety": "Copia del servidor de antes: {code}",
+        "done": "Copia aplicada",
+        "partial": "Copia aplicada en parte",
+        "failed": "Copia no aplicada",
+        "failed_text": "El servidor no se ha modificado.",
+        "interrupted": "Aplicación interrumpida",
+        "server": "Servidor **{server}**.",
+        "done_text": "Todo está en su sitio.",
+        "stopped": "Aplicación detenida",
+        "stopped_text": "Lo que ya se hizo se queda como está."
+      },
+      "template": {
+        "public": "Muestra los nombres de todos los roles y canales, incluso privados.",
+        "dirty": "El servidor ha cambiado desde la última actualización del enlace.",
+        "title": "Enlace discord.new",
+        "error_permission": "Sin enlace `discord.new`: a Moddy le falta el permiso `Gestionar servidor`.",
+        "error_discord": "Discord no creó el enlace `discord.new`. La copia sí está guardada.",
+        "text": "Quien lo abre crea un servidor nuevo idéntico al tuyo, sin emojis ni módulos."
+      },
+      "create_modal": {
+        "elements_hint": "Los módulos solo se incluyen si todo está marcado",
+        "title": "Guardar el servidor",
+        "name": "Nombre de la copia",
+        "name_placeholder": "Antes del rediseño",
+        "elements": "Qué guardar"
+      },
+      "refreshed_text": "La lista de cambios se acaba de rehacer. Revísala y pulsa **Aplicar** de nuevo.",
+      "elements": {
+        "roles": "Roles",
+        "channels": "Canales",
+        "permissions": "Permisos de los canales",
+        "settings": "Ajustes del servidor",
+        "emojis": "Emojis",
+        "stickers": "Stickers",
+        "modules": "Módulos de Moddy"
+      },
+      "settings": {
+        "name": "Nombre del servidor",
+        "description": "Descripción",
+        "verification_level": "Nivel de verificación",
+        "default_message_notifications": "Notificaciones por defecto",
+        "explicit_content_filter": "Filtro de contenido explícito",
+        "afk_timeout": "Tiempo AFK",
+        "preferred_locale": "Idioma del servidor",
+        "premium_progress_bar_enabled": "Barra de progreso de mejoras",
+        "system_channel_flags": "Mensajes del sistema",
+        "afk_channel_id": "Canal AFK",
+        "system_channel_id": "Canal de mensajes del sistema",
+        "icon": "Icono",
+        "banner": "Banner",
+        "splash": "Fondo de invitación",
+        "discovery_splash": "Imagen de descubrimiento"
+      },
+      "language": "Idioma de Moddy",
+      "refused": "No es posible ahora",
+      "skipped": {
+        "role_above": "Roles por encima de Moddy, sin cambios: {names}",
+        "community_channel": "Canales exigidos por la Comunidad, se conservan: {names}",
+        "channel_missing": "Canales que faltan aquí: {names}",
+        "feature": "Requiere más mejoras o la Comunidad: {names}",
+        "no_room": "No queda espacio en este servidor: {names}"
+      },
+      "failures": {
+        "forbidden": "Discord lo rechazó: permiso o jerarquía",
+        "not_found": "ya no existe",
+        "limit": "límite de Discord alcanzado",
+        "rejected": "valor rechazado por Discord",
+        "internal": "fallo de Moddy",
+        "picture": "la imagen no está en la copia",
+        "emoji_roles": "reservado a roles que no están aquí",
+        "module": "no se puede configurar en este servidor",
+        "rate_limited": "Discord limita demasiado las acciones ahora: se detuvo antes del final.",
+        "left": "Moddy ya no está en el servidor.",
+        "safety": "La copia automática falló."
+      },
+      "template_modal": {
+        "title": "Personalizar el enlace",
+        "name": "Nombre",
+        "name_hint": "Vacío: el nombre del servidor",
+        "description": "Descripción",
+        "code_hint": "Discord genera al azar el código del final del enlace: no se puede elegir."
+      },
+      "confirm_modal": {
+        "title": "Aplicar la copia",
+        "name": "Escribe el nombre del servidor",
+        "name_hint": "Exactamente como se muestra"
+      },
+      "delete": {
+        "title": "¿Eliminar «{name}»?",
+        "text": "Su código dejará de funcionar en todas partes. Es definitivo.",
+        "done": "«{name}» se ha eliminado."
+      },
+      "refreshed": "El servidor puede haber cambiado",
+      "home": {
+        "title": "Copias de seguridad",
+        "text": "Guarda una copia de tu servidor y aplícala aquí o en otro.",
+        "pick": "Abrir una copia",
+        "auto": "automática",
+        "full": "Máximo alcanzado ({max}): elimina una para crear otra."
+      },
+      "creating": "Guardando el servidor…",
+      "code": "Código",
+      "link": "Enlace",
+      "link_hint": "para crear un servidor nuevo idéntico, público",
+      "buttons": {
+        "create": "Nueva copia",
+        "code": "Usar un código",
+        "link": "Enlace discord.new",
+        "use": "Aplicar aquí",
+        "apply": "Aplicar",
+        "options": "Opciones",
+        "undo": "Volver a como estaba",
+        "retry": "Reintentar",
+        "delete": "Eliminar",
+        "link_create": "Crear el enlace",
+        "link_sync": "Actualizar",
+        "link_edit": "Personalizar",
+        "stop": "Detener",
+        "stopping": "Deteniendo…",
+        "resume": "Reanudar"
+      },
+      "code_modal": {
+        "code": "Código de la copia",
+        "hint": "Un enlace discord.new también funciona"
+      },
+      "options": {
+        "elements": "Qué aplicar"
+      },
+      "rest": {
+        "label": "Lo que no está en la copia",
+        "keep": "Conservarlo",
+        "keep_hint": "No se elimina nada del servidor",
+        "delete": "Eliminarlo",
+        "delete_hint": "El servidor queda idéntico a la copia"
+      }
     }
   },
   "errors": {
@@ -3299,7 +3509,11 @@
         "uses": "Usos",
         "volume": "Volumen",
         "votes": "Votos",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Copia",
+        "backup_elements": "Elementos",
+        "backup_applied": "Aplicado",
+        "backup_refused": "No aplicado"
       },
       "values": {
         "yes": "Sí",
@@ -3571,7 +3785,10 @@
           "onboarding_channels_update": "Canales de incorporación",
           "onboarding_question_add": "Pregunta de incorporación añadida",
           "onboarding_question_remove": "Pregunta de incorporación eliminada",
-          "onboarding_question_update": "Pregunta de incorporación modificada"
+          "onboarding_question_update": "Pregunta de incorporación modificada",
+          "backup_create": "Copia creada",
+          "backup_restore": "Copia aplicada",
+          "backup_delete": "Copia eliminada"
         },
         "messages": {
           "message_delete": "Mensaje eliminado",
@@ -3772,7 +3989,10 @@
           "onboarding_channels_update": "Se han modificado los canales predeterminados de la incorporación",
           "onboarding_question_add": "Se ha añadido una pregunta de incorporación",
           "onboarding_question_remove": "Se ha eliminado una pregunta de incorporación",
-          "onboarding_question_update": "Se ha modificado una pregunta de incorporación"
+          "onboarding_question_update": "Se ha modificado una pregunta de incorporación",
+          "backup_create": "Copia del servidor creada",
+          "backup_restore": "Copia aplicada al servidor",
+          "backup_delete": "Copia del servidor eliminada"
         },
         "messages": {
           "message_delete": "Mensaje eliminado",
@@ -6108,7 +6328,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Niveles",
-      "economy": "Economía"
+      "economy": "Economía",
+      "backups": "Copias de seguridad"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -7801,7 +8022,23 @@
       "mass_gone": "Esta acción ya ha terminado.",
       "mass_no_message": "Moddy no ha podido escribir en este canal, así que no se ha iniciado nada.",
       "mass_owner_only": "Solo el propietario del servidor puede hacer esta acción masiva.",
-      "mass_role_sensitive": "Este rol otorga permisos de moderación o de gestión: solo el propietario del servidor puede darlo de forma masiva."
+      "mass_role_sensitive": "Este rol otorga permisos de moderación o de gestión: solo el propietario del servidor puede darlo de forma masiva.",
+      "backup_unavailable": "Las copias no están disponibles ahora. Inténtalo en unos minutos.",
+      "backup_no_element": "Elige al menos un elemento de esta copia. Los módulos de Moddy solo se aplican con todo lo demás.",
+      "backup_limit": "Este servidor ya tiene {max} copias, su máximo. Elimina una para crear otra.",
+      "backup_busy": "Ya se está creando una copia de este servidor.",
+      "backup_unknown": "Ninguna copia coincide. Revisa el código o el enlace.",
+      "backup_version": "Esta copia viene de una versión más reciente de Moddy.",
+      "backup_owner_only": "Solo el propietario del servidor puede aplicar una copia.",
+      "backup_wrong_name": "El nombre escrito no es el del servidor: no se hizo nada.",
+      "backup_changed": "El servidor ha cambiado mientras tanto: no se hizo nada. Lee los nuevos cambios y confirma.",
+      "backup_nothing": "No hay nada que cambiar.",
+      "backup_running": "Ya se está aplicando una copia en este servidor.",
+      "template_unknown": "Esta plantilla de Discord no existe o ya no existe.",
+      "template_none": "Este servidor no tiene plantilla.",
+      "too_many_channels": "El servidor superaría los 500 canales de Discord.",
+      "too_many_roles": "El servidor superaría los 250 roles de Discord.",
+      "backup_not_running": "No se está aplicando ninguna copia: ya ha terminado."
     },
     "slash": {
       "done": "Hecho",
@@ -8054,6 +8291,41 @@
       },
       "stop": {
         "description": "Detener una acción masiva en curso. Lo ya hecho se mantiene."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Guardar la estructura del servidor y obtener un código."
+      },
+      "show": {
+        "description": "Leer el contenido de una copia o plantilla de Discord."
+      },
+      "list": {
+        "description": "Listar las copias del servidor."
+      },
+      "delete": {
+        "description": "Eliminar una copia del servidor."
+      },
+      "preview": {
+        "description": "Calcular lo que cambiaría una copia, sin modificar nada."
+      },
+      "restore": {
+        "description": "Aplicar una copia en este servidor (solo el propietario)."
+      },
+      "template": {
+        "description": "Leer el estado de la plantilla de Discord del servidor."
+      },
+      "template_publish": {
+        "description": "Crear o actualizar la plantilla de Discord del servidor."
+      },
+      "template_delete": {
+        "description": "Eliminar la plantilla de Discord del servidor."
+      },
+      "template_edit": {
+        "description": "Cambiar el nombre y la descripción del enlace discord.new del servidor."
+      },
+      "stop": {
+        "description": "Detener la aplicación de una copia (solo el propietario)."
       }
     }
   },

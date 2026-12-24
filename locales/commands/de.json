@@ -988,6 +988,10 @@
           "description": "Steht im Audit-Log"
         }
       }
+    },
+    "backup": {
+      "name": "sicherung",
+      "description": "Diesen Server sichern oder eine Sicherung anwenden"
     }
   },
   "choices": {

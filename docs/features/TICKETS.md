@@ -965,7 +965,7 @@ number, category, opener, claimer, closer, reason, duration, participant count,
 the transcript link, and the rating as soon as there is one.
 
 It is configured on the module rather than through `core/serverlogs/` on purpose:
-that registry catalogues the 163 **Discord** events, and a ticket closing is an
+that registry catalogues the 166 **Discord** events, and a ticket closing is an
 application event of Moddy's own making. The calque is AltGuard's
 `log_channel_id`, not the server-logs module.
 

@@ -974,7 +974,22 @@ du module d'un serveur.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
-### 19 quinquies. Table `log_forum_posts`
+### 19 quinquies. Tables des sauvegardes de serveur
+
+- `guild_backups` — une structure de serveur (`snapshot` JSONB). `code` (UNIQUE)
+  l'ouvre depuis n'importe quel serveur. `kind` : `manual`, ou `auto` (faite avant
+  une restauration ; une seule gardée par serveur, hors limite).
+- `guild_backup_assets` — les images (icône, emojis, stickers…), en BYTEA,
+  supprimées avec la sauvegarde (`ON DELETE CASCADE`).
+- `guild_backup_jobs` — les restaurations. Index unique partiel sur `guild_id`
+  `WHERE status = 'running'` : une seule à la fois. `updated_at` est le battement ;
+  au-delà de 90 s, la boucle la déclare `interrupted`.
+
+**Repository:** `db/repositories/backups.py` — `bot.db.backups`
+
+See → [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md).
+
+### 19 sexies. Table `log_forum_posts`
 
 Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
 salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du

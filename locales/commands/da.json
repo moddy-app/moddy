@@ -988,6 +988,10 @@
           "description": "Skrives i revisionsloggen"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Gem serveren, eller anvend en backup på den"
     }
   },
   "choices": {

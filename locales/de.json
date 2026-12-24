@@ -1231,6 +1231,216 @@
         "reason": "Grund",
         "reason_hint": "Steht im Audit-Log des Servers."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} Rolle",
+          "other": "{count} Rollen"
+        },
+        "channels": {
+          "one": "{count} Kanal",
+          "other": "{count} Kanäle"
+        },
+        "permissions": {
+          "one": "die Berechtigungen von {count} Kanal",
+          "other": "die Berechtigungen von {count} Kanälen"
+        },
+        "settings": {
+          "one": "{count} Einstellung",
+          "other": "{count} Einstellungen"
+        },
+        "emojis": {
+          "one": "{count} Emoji",
+          "other": "{count} Emojis"
+        },
+        "stickers": {
+          "one": "{count} Sticker",
+          "other": "{count} Sticker"
+        },
+        "modules": {
+          "one": "{count} Modul",
+          "other": "{count} Module"
+        }
+      },
+      "short": {
+        "permissions": "Berechtigungen",
+        "settings": "Einstellungen"
+      },
+      "created": "Sicherung erstellt",
+      "code_hint": "um sie auf einem anderen Server anzuwenden, behalte ihn für dich",
+      "left_out": {
+        "hidden": "Moddy sieht {count} deiner Kanäle nicht: Sie sind nicht gesichert.",
+        "pictures": "Nicht gesicherte Bilder: {count}."
+      },
+      "owner_only": "Nur der Serverbesitzer kann sie anwenden.",
+      "plan": {
+        "title": "„{name}“ anwenden?",
+        "create": "Erstellen",
+        "update": "Ändern",
+        "delete": "Löschen",
+        "order": "Neu ordnen",
+        "notes": "Was anders bleibt",
+        "more": "und {count} weitere",
+        "nothing": "Nichts zu ändern: Der Server ist bereits so.",
+        "safe": "Nichts wird gelöscht, und der aktuelle Server wird vorher gesichert.",
+        "before": "Der aktuelle Server wird vorher gesichert."
+      },
+      "warnings": {
+        "replace": "Gelöschte Kanäle verschwinden samt Nachrichten, endgültig.",
+        "role_icons": "Rollensymbole brauchen mehr Boosts: Sie werden weggelassen.",
+        "role_permissions": "Einige Rollenberechtigungen bleiben unverändert: Moddy kann nur ändern, was es selbst hat.",
+        "channel_permissions": "Einige Kanalberechtigungen werden nicht angewendet: Moddy hat sie nicht.",
+        "missing_targets": "Einige Berechtigungen betreffen Rollen oder Mitglieder, die es hier nicht gibt: Sie entfallen.",
+        "community_types": "Dieser Server ist keine Community: Ankündigungskanäle werden Textkanäle, Stages werden Sprachkanäle.",
+        "channels_public": "Ohne ihre Berechtigungen sind die neuen Kanäle für alle sichtbar.",
+        "hidden_channels": "Moddy sieht nicht alle Kanäle: Diese bleiben unberührt."
+      },
+      "step": {
+        "hint": "Du kannst diese Nachricht schließen, das Ergebnis kommt per DM.",
+        "title": "„{name}“ wird angewendet",
+        "safety": "Sicherung des aktuellen Servers",
+        "space": "Löschen, um Platz zu schaffen",
+        "cleanup": "Löschen des Rests"
+      },
+      "result": {
+        "partial_text": "Ein neuer Versuch holt nur das Fehlende nach.",
+        "interrupted_text": "Moddy wurde mittendrin neu gestartet. Wende dieselbe Sicherung erneut an, um abzuschließen.",
+        "safety": "Sicherung des vorherigen Servers: {code}",
+        "done": "Sicherung angewendet",
+        "partial": "Sicherung teilweise angewendet",
+        "failed": "Sicherung nicht angewendet",
+        "failed_text": "Der Server wurde nicht geändert.",
+        "interrupted": "Anwendung unterbrochen",
+        "server": "Server **{server}**.",
+        "done_text": "Alles ist an seinem Platz.",
+        "stopped": "Anwendung gestoppt",
+        "stopped_text": "Was schon erledigt ist, bleibt bestehen."
+      },
+      "template": {
+        "public": "Er zeigt die Namen aller Rollen und Kanäle, auch der privaten.",
+        "dirty": "Der Server hat sich seit der letzten Aktualisierung des Links geändert.",
+        "title": "discord.new-Link",
+        "error_permission": "Kein `discord.new`-Link: Moddy fehlt die Berechtigung `Server verwalten`.",
+        "error_discord": "Discord hat den `discord.new`-Link nicht erstellt. Die Sicherung selbst ist gespeichert.",
+        "text": "Wer ihn öffnet, erstellt einen neuen Server wie deinen, ohne Emojis und Module."
+      },
+      "create_modal": {
+        "elements_hint": "Module sind nur dabei, wenn alles angehakt ist",
+        "title": "Server sichern",
+        "name": "Name der Sicherung",
+        "name_placeholder": "Vor dem Umbau",
+        "elements": "Was gesichert wird"
+      },
+      "refreshed_text": "Die Liste der Änderungen wurde neu erstellt. Lies sie und drücke erneut auf **Anwenden**.",
+      "elements": {
+        "roles": "Rollen",
+        "channels": "Kanäle",
+        "permissions": "Kanalberechtigungen",
+        "settings": "Servereinstellungen",
+        "emojis": "Emojis",
+        "stickers": "Sticker",
+        "modules": "Moddy-Module"
+      },
+      "settings": {
+        "name": "Servername",
+        "description": "Beschreibung",
+        "verification_level": "Verifizierungsstufe",
+        "default_message_notifications": "Standardbenachrichtigungen",
+        "explicit_content_filter": "Filter für explizite Inhalte",
+        "afk_timeout": "AFK-Zeit",
+        "preferred_locale": "Serversprache",
+        "premium_progress_bar_enabled": "Boost-Fortschrittsbalken",
+        "system_channel_flags": "Systemnachrichten",
+        "afk_channel_id": "AFK-Kanal",
+        "system_channel_id": "Kanal für Systemnachrichten",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Einladungshintergrund",
+        "discovery_splash": "Entdecken-Bild"
+      },
+      "language": "Moddys Sprache",
+      "refused": "Gerade nicht möglich",
+      "skipped": {
+        "role_above": "Rollen über Moddy, unverändert: {names}",
+        "community_channel": "Von der Community benötigte Kanäle, behalten: {names}",
+        "channel_missing": "Hier fehlende Kanäle: {names}",
+        "feature": "Braucht mehr Boosts oder Community: {names}",
+        "no_room": "Kein Platz mehr auf diesem Server: {names}"
+      },
+      "failures": {
+        "forbidden": "Von Discord abgelehnt: Berechtigung oder Hierarchie",
+        "not_found": "existiert nicht mehr",
+        "limit": "Discord-Limit erreicht",
+        "rejected": "Wert von Discord abgelehnt",
+        "internal": "Fehler in Moddy",
+        "picture": "Bild fehlt in der Sicherung",
+        "emoji_roles": "für Rollen reserviert, die es hier nicht gibt",
+        "module": "auf diesem Server nicht konfigurierbar",
+        "rate_limited": "Discord begrenzt Aktionen gerade zu stark: vorzeitig beendet.",
+        "left": "Moddy ist nicht mehr auf dem Server.",
+        "safety": "Die automatische Sicherung ist fehlgeschlagen."
+      },
+      "template_modal": {
+        "title": "Link anpassen",
+        "name": "Name",
+        "name_hint": "Leer: der Servername",
+        "description": "Beschreibung",
+        "code_hint": "Der Code am Ende des Links wird von Discord zufällig vergeben: Er ist nicht wählbar."
+      },
+      "confirm_modal": {
+        "title": "Sicherung anwenden",
+        "name": "Servernamen zur Bestätigung eingeben",
+        "name_hint": "Genau wie angezeigt"
+      },
+      "delete": {
+        "title": "„{name}“ löschen?",
+        "text": "Ihr Code funktioniert dann nirgends mehr. Das ist endgültig.",
+        "done": "„{name}“ wurde gelöscht."
+      },
+      "refreshed": "Der Server kann sich geändert haben",
+      "home": {
+        "title": "Sicherungen",
+        "text": "Behalte eine Kopie deines Servers und wende sie hier oder auf einem anderen an.",
+        "pick": "Sicherung öffnen",
+        "auto": "automatisch",
+        "full": "Maximum erreicht ({max}): Lösche eine, um eine neue zu erstellen."
+      },
+      "creating": "Server wird gesichert …",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "um einen neuen, gleichen Server zu erstellen, öffentlich",
+      "buttons": {
+        "create": "Neue Sicherung",
+        "code": "Code verwenden",
+        "link": "discord.new-Link",
+        "use": "Hier anwenden",
+        "apply": "Anwenden",
+        "options": "Optionen",
+        "undo": "Rückgängig machen",
+        "retry": "Erneut versuchen",
+        "delete": "Löschen",
+        "link_create": "Link erstellen",
+        "link_sync": "Aktualisieren",
+        "link_edit": "Anpassen",
+        "stop": "Stoppen",
+        "stopping": "Wird gestoppt…",
+        "resume": "Fortsetzen"
+      },
+      "code_modal": {
+        "code": "Code der Sicherung",
+        "hint": "Ein discord.new-Link geht auch"
+      },
+      "options": {
+        "elements": "Was angewendet wird"
+      },
+      "rest": {
+        "label": "Was nicht in der Sicherung ist",
+        "keep": "Behalten",
+        "keep_hint": "Vom Server wird nichts gelöscht",
+        "delete": "Löschen",
+        "delete_hint": "Der Server wird identisch mit der Sicherung"
+      }
     }
   },
   "errors": {
@@ -3299,7 +3509,11 @@
         "uses": "Nutzungen",
         "volume": "Lautstärke",
         "votes": "Stimmen",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Sicherung",
+        "backup_elements": "Elemente",
+        "backup_applied": "Angewendet",
+        "backup_refused": "Nicht angewendet"
       },
       "values": {
         "yes": "Ja",
@@ -3571,7 +3785,10 @@
           "onboarding_channels_update": "Onboarding-Kanäle",
           "onboarding_question_add": "Onboarding-Frage hinzugefügt",
           "onboarding_question_remove": "Onboarding-Frage entfernt",
-          "onboarding_question_update": "Onboarding-Frage geändert"
+          "onboarding_question_update": "Onboarding-Frage geändert",
+          "backup_create": "Sicherung erstellt",
+          "backup_restore": "Sicherung angewendet",
+          "backup_delete": "Sicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3772,7 +3989,10 @@
           "onboarding_channels_update": "Die Standardkanäle des Onboardings wurden geändert",
           "onboarding_question_add": "Eine Onboarding-Frage wurde hinzugefügt",
           "onboarding_question_remove": "Eine Onboarding-Frage wurde entfernt",
-          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert"
+          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert",
+          "backup_create": "Serversicherung erstellt",
+          "backup_restore": "Sicherung auf den Server angewendet",
+          "backup_delete": "Serversicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -6108,7 +6328,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Level",
-      "economy": "Wirtschaft"
+      "economy": "Wirtschaft",
+      "backups": "Sicherungen"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -7801,7 +8022,23 @@
       "mass_gone": "Diese Aktion ist bereits beendet.",
       "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
       "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
-      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben.",
+      "backup_unavailable": "Sicherungen sind gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+      "backup_no_element": "Wähle mindestens ein Element dieser Sicherung. Moddy-Module werden nur zusammen mit allem anderen angewendet.",
+      "backup_limit": "Dieser Server hat bereits {max} Sicherungen, das Maximum. Lösche eine, um eine neue zu erstellen.",
+      "backup_busy": "Eine Sicherung dieses Servers läuft bereits.",
+      "backup_unknown": "Keine passende Sicherung. Prüfe den Code oder den Link.",
+      "backup_version": "Diese Sicherung stammt aus einer neueren Moddy-Version.",
+      "backup_owner_only": "Nur der Serverbesitzer kann eine Sicherung anwenden.",
+      "backup_wrong_name": "Der eingegebene Name ist nicht der des Servers: Es wurde nichts getan.",
+      "backup_changed": "Der Server hat sich inzwischen geändert: Es wurde nichts getan. Lies die neuen Änderungen und bestätige dann.",
+      "backup_nothing": "Es gibt nichts zu ändern.",
+      "backup_running": "Auf diesem Server wird bereits eine Sicherung angewendet.",
+      "template_unknown": "Diese Discord-Vorlage existiert nicht (mehr).",
+      "template_none": "Dieser Server hat keine Vorlage.",
+      "too_many_channels": "Der Server würde Discords 500 Kanäle überschreiten.",
+      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten.",
+      "backup_not_running": "Es wird gerade keine Sicherung angewendet: Es ist schon vorbei."
     },
     "slash": {
       "done": "Erledigt",
@@ -8054,6 +8291,41 @@
       },
       "stop": {
         "description": "Eine laufende Massenaktion stoppen. Bereits Erledigtes bleibt bestehen."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Die Struktur des Servers sichern und einen Code erhalten."
+      },
+      "show": {
+        "description": "Den Inhalt einer Sicherung oder Discord-Vorlage lesen."
+      },
+      "list": {
+        "description": "Die Sicherungen des Servers auflisten."
+      },
+      "delete": {
+        "description": "Eine Sicherung des Servers löschen."
+      },
+      "preview": {
+        "description": "Berechnen, was eine Sicherung ändern würde, ohne etwas zu ändern."
+      },
+      "restore": {
+        "description": "Eine Sicherung auf diesen Server anwenden (nur Besitzer)."
+      },
+      "template": {
+        "description": "Den Stand der Discord-Vorlage des Servers lesen."
+      },
+      "template_publish": {
+        "description": "Die Discord-Vorlage des Servers erstellen oder aktualisieren."
+      },
+      "template_delete": {
+        "description": "Die Discord-Vorlage des Servers löschen."
+      },
+      "template_edit": {
+        "description": "Name und Beschreibung des discord.new-Links des Servers ändern."
+      },
+      "stop": {
+        "description": "Das Anwenden einer Sicherung stoppen (nur Besitzer)."
       }
     }
   },

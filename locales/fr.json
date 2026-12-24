@@ -1231,6 +1231,216 @@
         "reason": "Raison",
         "reason_hint": "Écrite dans le journal d'audit du serveur."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} rôle",
+          "other": "{count} rôles"
+        },
+        "channels": {
+          "one": "{count} salon",
+          "other": "{count} salons"
+        },
+        "permissions": {
+          "one": "les permissions de {count} salon",
+          "other": "les permissions de {count} salons"
+        },
+        "settings": {
+          "one": "{count} réglage",
+          "other": "{count} réglages"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} sticker",
+          "other": "{count} stickers"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        }
+      },
+      "short": {
+        "permissions": "permissions",
+        "settings": "réglages"
+      },
+      "created": "Sauvegarde créée",
+      "code_hint": "pour l'appliquer sur un autre serveur, à garder pour toi",
+      "left_out": {
+        "hidden": "Moddy ne voit pas {count} de tes salons : ils ne sont pas sauvegardés.",
+        "pictures": "Images non sauvegardées : {count}."
+      },
+      "owner_only": "Seul le propriétaire du serveur peut l'appliquer.",
+      "plan": {
+        "title": "Appliquer « {name} » ?",
+        "create": "Créer",
+        "update": "Modifier",
+        "delete": "Supprimer",
+        "order": "Réordonner",
+        "notes": "Ce qui restera différent",
+        "more": "et {count} de plus",
+        "nothing": "Rien à changer : le serveur est déjà comme ça.",
+        "safe": "Rien ne sera supprimé, et le serveur actuel est sauvegardé avant.",
+        "before": "Le serveur actuel est sauvegardé avant."
+      },
+      "warnings": {
+        "replace": "Les salons supprimés le sont avec leurs messages, sans retour possible.",
+        "role_icons": "Les icônes de rôle demandent plus de boosts : elles sont ignorées.",
+        "role_permissions": "Certaines permissions de rôle resteront comme elles sont : Moddy ne peut toucher qu'à celles qu'il possède.",
+        "channel_permissions": "Certaines permissions de salon ne seront pas appliquées : Moddy ne les possède pas.",
+        "missing_targets": "Des permissions visent des rôles ou des membres absents d'ici : elles sont ignorées.",
+        "community_types": "Ce serveur n'a pas la Communauté : les salons d'annonces deviennent textuels, les conférences deviennent vocales.",
+        "channels_public": "Sans leurs permissions, les salons créés seront visibles par tout le monde.",
+        "hidden_channels": "Moddy ne voit pas tous les salons : ceux-là ne seront pas touchés."
+      },
+      "step": {
+        "hint": "Tu peux fermer ce message, le résultat arrivera en privé.",
+        "title": "Application de « {name} »",
+        "safety": "Sauvegarde du serveur actuel",
+        "space": "Suppressions pour faire de la place",
+        "cleanup": "Suppression du reste"
+      },
+      "result": {
+        "partial_text": "Réessayer ne refait que ce qui manque.",
+        "interrupted_text": "Moddy a redémarré en plein milieu. Applique la même sauvegarde pour finir.",
+        "safety": "Sauvegarde du serveur d'avant : {code}",
+        "done": "Sauvegarde appliquée",
+        "partial": "Sauvegarde appliquée en partie",
+        "failed": "Sauvegarde non appliquée",
+        "failed_text": "Le serveur n'a pas été modifié.",
+        "interrupted": "Application interrompue",
+        "server": "Serveur **{server}**.",
+        "done_text": "Tout est en place.",
+        "stopped": "Application arrêtée",
+        "stopped_text": "Ce qui a déjà été fait reste en place."
+      },
+      "template": {
+        "public": "Il montre les noms de tous les rôles et salons, même privés.",
+        "dirty": "Le serveur a changé depuis la dernière mise à jour du lien.",
+        "title": "Lien discord.new",
+        "error_permission": "Pas de lien `discord.new` : il manque à Moddy la permission `Gérer le serveur`.",
+        "error_discord": "Discord n'a pas voulu créer le lien `discord.new`. La sauvegarde, elle, est bien enregistrée.",
+        "text": "Toute personne qui l'ouvre crée un nouveau serveur identique au tien, sans les emojis ni les modules."
+      },
+      "create_modal": {
+        "elements_hint": "Les modules ne suivent que si tout est coché",
+        "title": "Sauvegarder le serveur",
+        "name": "Nom de la sauvegarde",
+        "name_placeholder": "Avant la refonte",
+        "elements": "Quoi sauvegarder"
+      },
+      "refreshed_text": "La liste des changements vient d'être refaite. Relis-la, puis appuie de nouveau sur **Appliquer**.",
+      "elements": {
+        "roles": "Rôles",
+        "channels": "Salons",
+        "permissions": "Permissions des salons",
+        "settings": "Réglages du serveur",
+        "emojis": "Emojis",
+        "stickers": "Stickers",
+        "modules": "Modules Moddy"
+      },
+      "settings": {
+        "name": "Nom du serveur",
+        "description": "Description",
+        "verification_level": "Niveau de vérification",
+        "default_message_notifications": "Notifications par défaut",
+        "explicit_content_filter": "Filtre de contenu explicite",
+        "afk_timeout": "Délai AFK",
+        "preferred_locale": "Langue du serveur",
+        "premium_progress_bar_enabled": "Barre de progression des boosts",
+        "system_channel_flags": "Messages système",
+        "afk_channel_id": "Salon AFK",
+        "system_channel_id": "Salon des messages système",
+        "icon": "Icône",
+        "banner": "Bannière",
+        "splash": "Fond des invitations",
+        "discovery_splash": "Image de découverte"
+      },
+      "language": "Langue de Moddy",
+      "refused": "Impossible pour le moment",
+      "skipped": {
+        "role_above": "Rôles au-dessus de Moddy, laissés tels quels : {names}",
+        "community_channel": "Salons exigés par la Communauté, gardés : {names}",
+        "channel_missing": "Salons absents d'ici : {names}",
+        "feature": "Demande plus de boosts ou la Communauté : {names}",
+        "no_room": "Plus de place sur ce serveur : {names}"
+      },
+      "failures": {
+        "forbidden": "Discord a refusé : permission ou hiérarchie",
+        "not_found": "n'existe plus",
+        "limit": "limite de Discord atteinte",
+        "rejected": "valeur refusée par Discord",
+        "internal": "bug de Moddy",
+        "picture": "image absente de la sauvegarde",
+        "emoji_roles": "réservé à des rôles absents d'ici",
+        "module": "configuration impossible sur ce serveur",
+        "rate_limited": "Discord limite trop les actions en ce moment : arrêt avant la fin.",
+        "left": "Moddy n'est plus sur le serveur.",
+        "safety": "La sauvegarde automatique a échoué."
+      },
+      "template_modal": {
+        "title": "Personnaliser le lien",
+        "name": "Nom",
+        "name_hint": "Vide : le nom du serveur",
+        "description": "Description",
+        "code_hint": "Le code à la fin du lien est tiré au sort par Discord : il ne peut pas être choisi."
+      },
+      "confirm_modal": {
+        "title": "Appliquer la sauvegarde",
+        "name": "Écris le nom du serveur pour confirmer",
+        "name_hint": "Exactement comme il s'affiche"
+      },
+      "delete": {
+        "title": "Supprimer « {name} » ?",
+        "text": "Son code ne marchera plus nulle part. C'est définitif.",
+        "done": "« {name} » est supprimée."
+      },
+      "refreshed": "Le serveur a pu changer",
+      "home": {
+        "title": "Sauvegardes",
+        "text": "Garde une copie de ton serveur, et applique-la ici ou sur un autre.",
+        "pick": "Ouvrir une sauvegarde",
+        "auto": "automatique",
+        "full": "Maximum atteint ({max}) : supprimes-en une pour en créer une autre."
+      },
+      "creating": "Sauvegarde du serveur…",
+      "code": "Code",
+      "link": "Lien",
+      "link_hint": "pour créer un nouveau serveur identique, public",
+      "buttons": {
+        "create": "Nouvelle sauvegarde",
+        "code": "Utiliser un code",
+        "link": "Lien discord.new",
+        "use": "Appliquer ici",
+        "apply": "Appliquer",
+        "options": "Options",
+        "undo": "Revenir en arrière",
+        "retry": "Réessayer",
+        "delete": "Supprimer",
+        "link_create": "Créer le lien",
+        "link_sync": "Mettre à jour",
+        "link_edit": "Personnaliser",
+        "stop": "Arrêter",
+        "stopping": "Arrêt en cours…",
+        "resume": "Reprendre"
+      },
+      "code_modal": {
+        "code": "Code de la sauvegarde",
+        "hint": "Un lien discord.new marche aussi"
+      },
+      "options": {
+        "elements": "Quoi appliquer"
+      },
+      "rest": {
+        "label": "Ce qui n'est pas dans la sauvegarde",
+        "keep": "Le garder",
+        "keep_hint": "Rien n'est supprimé du serveur",
+        "delete": "Le supprimer",
+        "delete_hint": "Le serveur devient identique à la sauvegarde"
+      }
     }
   },
   "errors": {
@@ -3299,7 +3509,11 @@
         "uses": "Utilisations",
         "volume": "Volume",
         "votes": "Votes",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Sauvegarde",
+        "backup_elements": "Éléments",
+        "backup_applied": "Appliqué",
+        "backup_refused": "Non appliqué"
       },
       "values": {
         "yes": "Oui",
@@ -3571,7 +3785,10 @@
           "onboarding_channels_update": "Salons d'intégration",
           "onboarding_question_add": "Question d'intégration ajoutée",
           "onboarding_question_remove": "Question d'intégration retirée",
-          "onboarding_question_update": "Question d'intégration modifiée"
+          "onboarding_question_update": "Question d'intégration modifiée",
+          "backup_create": "Sauvegarde créée",
+          "backup_restore": "Sauvegarde appliquée",
+          "backup_delete": "Sauvegarde supprimée"
         },
         "messages": {
           "message_delete": "Message supprimé",
@@ -3772,7 +3989,10 @@
           "onboarding_channels_update": "Modification des salons par défaut de l'intégration",
           "onboarding_question_add": "Ajout d'une question d'intégration",
           "onboarding_question_remove": "Suppression d'une question d'intégration",
-          "onboarding_question_update": "Modification d'une question d'intégration"
+          "onboarding_question_update": "Modification d'une question d'intégration",
+          "backup_create": "Sauvegarde du serveur créée",
+          "backup_restore": "Sauvegarde appliquée au serveur",
+          "backup_delete": "Sauvegarde du serveur supprimée"
         },
         "messages": {
           "message_delete": "Message supprimé",
@@ -6108,7 +6328,8 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Niveaux",
-      "economy": "Économie"
+      "economy": "Économie",
+      "backups": "Sauvegardes"
     },
     "attribution": {
       "unknown_guild": "Serveur inconnu",
@@ -7887,7 +8108,23 @@
       "mass_gone": "Cette action est déjà terminée.",
       "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé.",
       "mass_owner_only": "Seul le propriétaire du serveur peut faire cette action de masse.",
-      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse."
+      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse.",
+      "backup_unavailable": "Les sauvegardes sont indisponibles pour le moment. Réessaie dans quelques minutes.",
+      "backup_no_element": "Choisis au moins un élément contenu dans cette sauvegarde. Les modules Moddy ne s'appliquent qu'avec tout le reste.",
+      "backup_limit": "Ce serveur a déjà {max} sauvegardes, son maximum. Supprimes-en une pour en créer une autre.",
+      "backup_busy": "Une sauvegarde de ce serveur est déjà en cours.",
+      "backup_unknown": "Aucune sauvegarde ne correspond. Vérifie le code ou le lien.",
+      "backup_version": "Cette sauvegarde vient d'une version plus récente de Moddy.",
+      "backup_owner_only": "Seul le propriétaire du serveur peut appliquer une sauvegarde.",
+      "backup_wrong_name": "Le nom écrit n'est pas celui du serveur : rien n'a été fait.",
+      "backup_changed": "Le serveur a changé entre-temps : rien n'a été fait. Relis les nouveaux changements, puis confirme.",
+      "backup_nothing": "Il n'y a rien à changer.",
+      "backup_running": "Une sauvegarde est déjà en train d'être appliquée sur ce serveur.",
+      "template_unknown": "Ce template Discord n'existe pas ou plus.",
+      "template_none": "Ce serveur n'a pas de template.",
+      "too_many_channels": "Le serveur dépasserait les 500 salons permis par Discord.",
+      "too_many_roles": "Le serveur dépasserait les 250 rôles permis par Discord.",
+      "backup_not_running": "Aucune sauvegarde n'est en train d'être appliquée : c'est déjà terminé."
     },
     "slash": {
       "done": "C'est fait",
@@ -8140,6 +8377,41 @@
       },
       "stop": {
         "description": "Arrêter une action de masse en cours. Ce qui est déjà fait reste en place."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Sauvegarder la structure du serveur et obtenir un code."
+      },
+      "show": {
+        "description": "Lire le contenu d'une sauvegarde ou d'un template Discord."
+      },
+      "list": {
+        "description": "Lister les sauvegardes du serveur."
+      },
+      "delete": {
+        "description": "Supprimer une sauvegarde du serveur."
+      },
+      "preview": {
+        "description": "Calculer ce qu'une sauvegarde changerait, sans rien modifier."
+      },
+      "restore": {
+        "description": "Appliquer une sauvegarde sur ce serveur (propriétaire seulement)."
+      },
+      "template": {
+        "description": "Lire l'état du template Discord du serveur."
+      },
+      "template_publish": {
+        "description": "Créer ou mettre à jour le template Discord du serveur."
+      },
+      "template_delete": {
+        "description": "Supprimer le template Discord du serveur."
+      },
+      "template_edit": {
+        "description": "Changer le nom et la description du lien discord.new du serveur."
+      },
+      "stop": {
+        "description": "Arrêter l'application d'une sauvegarde (propriétaire seulement)."
       }
     }
   },

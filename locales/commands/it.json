@@ -988,6 +988,10 @@
           "description": "Scritto nel registro di controllo"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Salva questo server o applicagli un backup"
     }
   },
   "choices": {

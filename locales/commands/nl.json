@@ -988,6 +988,10 @@
           "description": "Komt in het auditlogboek"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Deze server opslaan of er een back-up op toepassen"
     }
   },
   "choices": {

@@ -988,6 +988,10 @@
           "description": "Skrivs i granskningsloggen"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Spara servern, eller använd en backup på den"
     }
   },
   "choices": {
