@@ -208,7 +208,8 @@ additive, but a renderer that ignores it hides the notes from the staff.
   1. Moddy is on that server, and the author has Manage Server **there too** when the
      server changes or one of the three fields gains something (a role, a
      permission, a category; removing is free);
-  2. changing the server empties the three fields;
+  2. ids of the previous server left in the three fields are refused (`/config` empties
+     them; the dashboard may send the new ones in the same write);
   3. it is refused while `tickets` holds an open modmail of this server
      (`source = 'modmail' AND status = 'open'`), unless Moddy left the previous one.
 - `tickets.source` — `'panel'` (default) or `'modmail'`.
