@@ -3956,7 +3956,8 @@
           "modmail_on": "Activé : les membres écrivent à Moddy en message privé",
           "no_channel": "Pas encore en ligne : choisissez un salon",
           "no_category": "Pas encore en ligne : il faut au moins une catégorie prête",
-          "not_posted": "Pas en ligne : Moddy n'a pas pu publier le message. Vérifiez ses permissions dans le salon."
+          "not_posted": "Pas en ligne : Moddy n'a pas pu publier le message. Vérifiez ses permissions dans le salon.",
+          "staff_server_gone": "Moddy n'est plus sur le serveur du staff"
         }
       },
       "panel": {
@@ -4277,7 +4278,11 @@
           "left": "{who} n'est pas sur ce serveur.",
           "closed": "{who} n'a pas pu être ajouté : ses MP sont fermés.",
           "full": "Au maximum {max} personnes peuvent suivre une conversation en MP."
-        }
+        },
+        "elsewhere_title": "Depuis {server}",
+        "elsewhere_hint": "Pseudos ou IDs, séparés par des espaces. À ajouter en MP.",
+        "elsewhere": "{who} n'est pas sur ce serveur et ne verrait pas le salon. Choisissez l'ajout en MP.",
+        "unknown": "`{who}` est introuvable sur le serveur des membres. Utilisez son nom d'utilisateur exact ou son ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4506,7 +4511,8 @@
           "title": "Modmail #{number}",
           "created": "**Compte créé** {date}",
           "joined": "**A rejoint le serveur** {date}",
-          "help": "Les messages de ce salon sont envoyés au membre en MP, avec votre nom d'utilisateur.\nCommencez un message par `//` pour une note interne : elle n'est pas envoyée. Rien de ce qui est écrit dans le thread staff ne l'est non plus."
+          "help": "Les messages de ce salon sont envoyés au membre en MP, avec votre nom d'utilisateur.\nCommencez un message par `//` pour une note interne : elle n'est pas envoyée. Rien de ce qui est écrit dans le thread staff ne l'est non plus.",
+          "server": "**Écrit depuis** `{server}`"
         },
         "errors": {
           "already_open": "Vous avez déjà une conversation ouverte avec **{server}**. Fermez-la avant d'en ouvrir une autre.",
@@ -4571,6 +4577,25 @@
           "title": "Conversation quittée",
           "description": "Vos messages ne sont plus transmis à {server}.",
           "staff": "{user} a quitté la conversation, suivie en MP."
+        }
+      },
+      "staff_server": {
+        "title": "Serveur du staff",
+        "explanation": "Vos membres écrivent toujours à Moddy depuis ce serveur-ci. Choisissez où votre staff leur répond : ici, ou sur un autre serveur où se trouvent Moddy et votre équipe.\nIl faut pouvoir gérer les deux serveurs. En changer remet à zéro la catégorie Discord, les rôles staff et les rôles à notifier de chaque catégorie.",
+        "here": "Ce serveur",
+        "select_label": "Serveur",
+        "id_label": "Ou l'ID d'un autre serveur",
+        "id_hint": "Seulement s'il manque dans la liste",
+        "gone": "Moddy n'est plus sur le serveur choisi. Ajoutez-le à nouveau, ou choisissez un autre serveur.",
+        "locked": "Il faut pouvoir gérer le serveur du staff pour modifier ce réglage.",
+        "destination_hint": "La catégorie Discord de `{server}` qui contiendra les salons",
+        "no_category": "Ce serveur n'a aucune catégorie Discord. Créez-en une, puis revenez ici.",
+        "permissions_description": "Les rôles de `{server}` qui répondent aux tickets de cette catégorie. Les administrateurs de ce serveur ont toujours accès à tout.",
+        "errors": {
+          "invalid_id": "L'ID d'un serveur ne contient que des chiffres.",
+          "not_there": "Moddy n'est pas sur ce serveur. Ajoutez-le d'abord.",
+          "no_rights": "Il faut la permission **Gérer le serveur** sur le serveur du staff aussi.",
+          "open_conversations": "Des tickets par MP sont encore ouverts. Fermez-les avant de changer le serveur du staff."
         }
       }
     },

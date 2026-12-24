@@ -439,6 +439,21 @@ class ModuleBase(ABC):
         """Hook appelé quand le module est désactivé"""
         pass
 
+    def command_hosts(self) -> set:
+        """Other servers that need this module's slash commands because of this
+        one's configuration (staff answering this server's modmail elsewhere)."""
+        return set()
+
+    async def authorize_change(self, previous: Dict[str, Any], new: Dict[str, Any],
+                               actor_id: Optional[int], locale: str) -> Optional[str]:
+        """Why ``actor_id`` may not save ``new``, in their language, or ``None``.
+
+        For what Manage Server on this guild does not cover (the settings of a
+        modmail that live on another server). Runs on every save that goes
+        through Moddy, whatever the surface.
+        """
+        return None
+
     async def on_external_config_change(self, action: str) -> Dict[str, Any]:
         """Apply the Discord-side consequences of a config change made outside the bot.
 
@@ -511,6 +526,17 @@ class ModuleManager:
         # another app, kept unloaded while the ownership write lands (a lazy
         # reload in between would otherwise start them again).
         self._suspended: Dict[tuple, float] = {}
+        # module_id -> the other servers its commands were last published on.
+        self._command_hosts: Dict[str, set] = {}
+
+    def command_hosts(self, module_id: str) -> set:
+        """Every server that needs this module's commands for another one."""
+        hosts = set()
+        for modules in list(self.active_modules.values()):
+            module = modules.get(module_id)
+            if module is not None and module.enabled:
+                hosts |= module.command_hosts()
+        return hosts
 
     def suspend(self, guild_id: int, module_id: str, seconds: float = 60.0) -> None:
         import time
@@ -1026,6 +1052,12 @@ class ModuleManager:
             return
         try:
             await self.bot.resync_module_commands(guild_id)
+            hosts = self.command_hosts(module_id)
+            changed = hosts ^ self._command_hosts.get(module_id, set())
+            self._command_hosts[module_id] = hosts
+            for host_id in changed - {guild_id}:
+                if self.bot.get_guild(host_id) is not None:
+                    await self.bot.resync_module_commands(host_id)
         except Exception as e:
             logger.error(f"[FAIL] Could not re-sync {module_id} commands for guild "
                          f"{guild_id}: {e}")
@@ -1193,6 +1225,11 @@ class ModuleManager:
                 return False, error_msg
 
             # Valide la configuration (permissions, existence des ressources, etc.)
+            refusal = await temp_instance.authorize_change(
+                previous, config_data, actor_id, locale or 'en-US')
+            if refusal:
+                return False, refusal
+
             is_valid, error_msg = await temp_instance.validate_config(config_data)
 
             if not is_valid:
@@ -1563,6 +1600,12 @@ class ModuleManager:
         # Récupère tous les serveurs
         for guild in self.bot.guilds:
             await self.load_guild_modules(guild.id)
+
+        # What the first command sync publishes: the starting point that lets a
+        # later save notice a server that no longer needs them.
+        self._command_hosts = {
+            module_id: self.command_hosts(module_id)
+            for module_id in getattr(self.bot, 'module_slash_commands', None) or {}}
 
         logger.info("All guild modules loaded")
 

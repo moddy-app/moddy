@@ -3956,7 +3956,8 @@
           "modmail_on": "On: members write to Moddy by direct message",
           "no_channel": "Not online yet: choose a channel",
           "no_category": "Not online yet: at least one category must be ready",
-          "not_posted": "Not online: Moddy could not post the message. Check its permissions in the channel."
+          "not_posted": "Not online: Moddy could not post the message. Check its permissions in the channel.",
+          "staff_server_gone": "Moddy is no longer on the staff server"
         }
       },
       "panel": {
@@ -4277,7 +4278,11 @@
           "left": "{who} is not on this server.",
           "closed": "{who} could not be added: their DMs are closed.",
           "full": "At most {max} people can follow a conversation by DM."
-        }
+        },
+        "elsewhere_title": "From {server}",
+        "elsewhere_hint": "Usernames or IDs, separated by spaces. Add them by DM.",
+        "elsewhere": "{who} is not on this server and would not see the channel. Choose to add them by DM.",
+        "unknown": "`{who}` was not found on the members' server. Use their exact username or their ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4506,7 +4511,8 @@
           "title": "Modmail #{number}",
           "created": "**Account created** {date}",
           "joined": "**Joined the server** {date}",
-          "help": "Messages in this channel are sent to the member by DM, with your username.\nStart a message with `//` for an internal note: it is not sent. Nothing written in the staff thread is sent either."
+          "help": "Messages in this channel are sent to the member by DM, with your username.\nStart a message with `//` for an internal note: it is not sent. Nothing written in the staff thread is sent either.",
+          "server": "**Writing from** `{server}`"
         },
         "errors": {
           "already_open": "You already have an open conversation with **{server}**. Close it before opening another one.",
@@ -4571,6 +4577,25 @@
           "title": "You left the conversation",
           "description": "Your messages are no longer passed on to {server}.",
           "staff": "{user} left the conversation, which they followed by DM."
+        }
+      },
+      "staff_server": {
+        "title": "Staff server",
+        "explanation": "Your members always write to Moddy from this server. Choose where your staff answer them: here, or on another server that has both Moddy and your team.\nYou must be able to manage both servers. Changing it resets the Discord category, the staff roles and the roles to notify of every category.",
+        "here": "This server",
+        "select_label": "Server",
+        "id_label": "Or another server's ID",
+        "id_hint": "Only if it is missing from the list",
+        "gone": "Moddy is no longer on the chosen server. Add it again, or choose another server.",
+        "locked": "You must be able to manage the staff server to change this setting.",
+        "destination_hint": "The Discord category of `{server}` that will hold the channels",
+        "no_category": "This server has no Discord category. Create one, then come back here.",
+        "permissions_description": "The roles of `{server}` that answer this category's tickets. That server's administrators always have access to everything.",
+        "errors": {
+          "invalid_id": "A server ID only contains digits.",
+          "not_there": "Moddy is not on that server. Add it first.",
+          "no_rights": "You need the **Manage Server** permission on the staff server too.",
+          "open_conversations": "Some DM tickets are still open. Close them before changing the staff server."
         }
       }
     },

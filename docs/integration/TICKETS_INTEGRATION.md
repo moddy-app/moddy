@@ -201,7 +201,22 @@ additive, but a renderer that ignores it hides the notes from the staff.
 - `guilds.data.modules.tickets.modmail` — one panel-shaped object, described in
   docs/features/TICKETS.md (Modmail). A write that omits it switches the modmail
   off, so the dashboard must round-trip it. `message_id` belongs to the bot.
+- `modmail.staff_guild_id` — the server the staff answer from, `null` = this one.
+  `discord_category_id`, `permissions` and `ping_role_ids` of the modmail categories
+  are then ids **of that server**; everything else stays on this one. The bot does not
+  check a direct database write, so the backend has to:
+  1. Moddy is on that server, and the author has Manage Server **there too** when the
+     server changes or one of the three fields gains something (a role, a
+     permission, a category; removing is free);
+  2. changing the server empties the three fields;
+  3. it is refused while `tickets` holds an open modmail of this server
+     (`source = 'modmail' AND status = 'open'`), unless Moddy left the previous one.
 - `tickets.source` — `'panel'` (default) or `'modmail'`.
+- `tickets.channel_guild_id` — the server of the channel, `NULL` = `guild_id`. A link
+  to the channel is built with `COALESCE(channel_guild_id, guild_id)`.
+- `tickets.dm_participants`, `tickets.participant_info` (`{"<id>": {"by", "at"}}`) — who
+  follows by DM, and who added each person.
+- Deleting the modmail puts `modmail` back to its defaults: no categories, disabled.
 - `modmail_messages` — which message is the copy of which; internal to the bot.
 
 ---

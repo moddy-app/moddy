@@ -535,6 +535,7 @@ moddy/
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
     ├── test_tickets.py        #   Tickets: schema, permissions, claim, overwrites, screens, i18n
+    ├── test_modmail_staff_server.py # Modmail answered from another server: rights, routing, selectors, people
     ├── test_modmail.py        #   Modmail: relay, replies, edits, deletions, routing, transcript, opening
     ├── test_ticket_transcripts.py # Tickets: compression, export, closure detection,
     │                          #   settings, membership changes

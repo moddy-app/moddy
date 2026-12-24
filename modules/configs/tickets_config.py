@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import logging
 from collections import OrderedDict
+from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 import discord
@@ -65,6 +66,7 @@ from modules.tickets import (
     default_panel_title,
     find_panel,
     get_limits,
+    manages_guild,
     MODMAIL_PANEL_ID,
     default_modmail_description,
     default_modmail_title,
@@ -72,6 +74,7 @@ from modules.tickets import (
     normalize_config,
     normalize_modmail,
     normalize_settings,
+    staff_guild_id,
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
@@ -114,7 +117,7 @@ async def load_config(bot, guild_id: int) -> Dict[str, Any]:
 async def save_config(bot, guild_id: int, config: Dict[str, Any],
                       actor_id: Optional[int] = None,
                       *, repost_panel_id: Optional[str] = None,
-                      repost_all: bool = False) -> Tuple[bool, Optional[str]]:
+                      repost_all: bool = False, locale: Optional[str] = None) -> Tuple[bool, Optional[str]]:
     """Persist the configuration and bring the panel messages back in line.
 
     ``repost_panel_id`` / ``repost_all`` are explicit because re-posting is a
@@ -124,7 +127,7 @@ async def save_config(bot, guild_id: int, config: Dict[str, Any],
     open a category).
     """
     success, error = await bot.module_manager.save_module_config(
-        guild_id, MODULE_ID, normalize_config(config), actor_id=actor_id)
+        guild_id, MODULE_ID, normalize_config(config), actor_id=actor_id, locale=locale)
     if not success:
         return False, error
 
@@ -180,12 +183,72 @@ async def render_panel(interaction: discord.Interaction, panel_id: str) -> None:
         return
     limits = await get_limits(bot, interaction.guild_id)
     await _edit(interaction, TicketPanelConfigView(
-        bot, interaction.guild_id, locale, panel, limits))
+        bot, interaction.guild_id, locale, panel, limits,
+        await staff_side(interaction, panel)))
 
 
 async def _edit(interaction: discord.Interaction, view: ui.LayoutView) -> None:
     """Replace the panel in place, whether or not the interaction was deferred."""
     await show(interaction, view)
+
+
+# =========================================================================== #
+# The server the staff answer from
+# =========================================================================== #
+@dataclass(frozen=True)
+class StaffSide:
+    """Where a panel's Discord category and staff roles are.
+
+    Everywhere but in a modmail answered from another server, that is the server
+    /config is opened on (``LOCAL``). On another one, Discord's own channel and
+    role selects cannot be used (they only list the current server) and a
+    mention shows nothing: the screens list and name things themselves.
+    """
+
+    remote: bool = False
+    guild: Optional[discord.Guild] = None  # remote only; None = Moddy left it
+    editable: bool = True  # this person has Manage Server over there
+
+    @property
+    def name(self) -> str:
+        return self.guild.name if self.guild else "—"
+
+    def role(self, role_id: Any) -> str:
+        if not self.remote:
+            return f"<@&{role_id}>"
+        role = self.guild.get_role(int(role_id)) if self.guild else None
+        return f"`@{role.name}`" if role else f"`{role_id}`"
+
+    def channel(self, channel: discord.abc.GuildChannel) -> str:
+        return f"`{channel.name}`" if self.remote else f"<#{channel.id}>"
+
+    def roles(self) -> List[discord.Role]:
+        """The roles somebody can hold, the highest first: staff roles are there."""
+        return [role for role in reversed(self.guild.roles)
+                if not role.is_default() and not role.managed] if self.guild else []
+
+    def categories(self) -> List[discord.CategoryChannel]:
+        return list(self.guild.categories) if self.guild else []
+
+
+LOCAL = StaffSide()
+
+
+async def staff_side(interaction: discord.Interaction, panel: Dict[str, Any]) -> StaffSide:
+    host = staff_guild_id(panel, interaction.guild_id)
+    if host == interaction.guild_id:
+        return LOCAL
+    guild = interaction.client.get_guild(host)
+    return StaffSide(True, guild, guild is not None and await manages_guild(
+        guild, interaction.user.id))
+
+
+def role_options(side: StaffSide, chosen=()) -> List[discord.SelectOption]:
+    """One list of roles for a form: the chosen ones, then the highest."""
+    chosen = {int(rid) for rid in chosen}
+    roles = sorted(side.roles(), key=lambda role: role.id not in chosen)
+    return [discord.SelectOption(label=role.name[:100], value=str(role.id),
+                                 default=role.id in chosen) for role in roles[:25]]
 
 
 def panel_label(panel: Dict[str, Any], locale: str) -> str:
@@ -210,7 +273,7 @@ def limit_notice(locale: str, key: str, limits: Dict[str, Any], maximum: int) ->
     return text
 
 
-def panel_status(panel: Dict[str, Any], locale: str) -> str:
+def panel_status(panel: Dict[str, Any], locale: str, bot=None) -> str:
     """Can members use this panel, and if not, what is missing. One line."""
     def text(key: str, **values) -> str:
         return t(f'modules.tickets.config.status.{key}', locale=locale, **values)
@@ -225,6 +288,9 @@ def panel_status(panel: Dict[str, Any], locale: str) -> str:
     if not ready:
         return f"{WARNING} {text('no_category')}"
     if modmail:
+        if bot is not None and panel.get('staff_guild_id') \
+                and bot.get_guild(panel['staff_guild_id']) is None:
+            return f"{WARNING} {text('staff_server_gone')}"
         return text('modmail_on')
     if not panel.get('message_id'):
         return f"{WARNING} {text('not_posted')}"
@@ -559,7 +625,7 @@ class TicketsConfigView(BaseView):
         if entries:
             add_entries(container, [
                 f"**{panel_label(panel, self.locale)}**\n"
-                f"-# {panel_status(panel, self.locale)}" for panel in entries])
+                f"-# {panel_status(panel, self.locale, self.bot)}" for panel in entries])
         select = ui.Select(
             placeholder=t('modules.tickets.config.manage_placeholder', locale=self.locale),
             options=[discord.SelectOption(

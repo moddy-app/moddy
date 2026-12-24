@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Dict, Iterable, List, Optional, Tuple, Union
@@ -67,6 +68,7 @@ from modules.tickets import (
     can_open,
     default_open_message,
     dm_members,
+    is_elsewhere,
     is_modmail,
     locate_category,
     member_permissions,
@@ -74,6 +76,7 @@ from modules.tickets import (
     presence_of,
     render_channel_name,
     render_text,
+    staff_guild_id,
     staff_role_ids,
     ticket_status_dot,
 )
@@ -504,6 +507,24 @@ class TicketService:
             raise TicketError('modules.tickets.errors.category_gone')
         return ticket, panel, category
 
+    # ------------------------------------------------------------------ #
+    # The two servers of a modmail
+    #
+    # ``guild_id`` is the members' server: its configuration, its name in every
+    # DM, its log, its archives. ``channel_guild_id`` is where the staff answer:
+    # the channel, its roles, what is written in it. They are the same server
+    # unless the modmail is answered from another one.
+    # ------------------------------------------------------------------ #
+    def home_guild(self, channel: discord.abc.GuildChannel,
+                   ticket: Dict[str, Any]) -> discord.Guild:
+        if ticket.get('guild_id') in (None, channel.guild.id):
+            return channel.guild
+        return self.bot.get_guild(ticket['guild_id']) or channel.guild
+
+    def ticket_channel(self, ticket: Dict[str, Any]) -> Optional[discord.abc.GuildChannel]:
+        guild = self.bot.get_guild(ticket.get('channel_guild_id') or ticket['guild_id'])
+        return guild.get_channel(ticket['channel_id']) if guild else None
+
     async def ticket_locale(self, guild: discord.Guild) -> str:
         """Language a ticket speaks: the server language.
 
@@ -536,7 +557,8 @@ class TicketService:
         One REST fetch per person missing from the cache, only for the handful
         of people actually on a ticket. Feed the result to `build_overwrites`.
         """
-        wanted = {ticket.get('owner_id'), ticket.get('claimed_by'),
+        # The opener of a modmail is never in the channel.
+        wanted = {None if is_modmail(ticket) else ticket.get('owner_id'), ticket.get('claimed_by'),
                   *ticket.get('participants', [])}
         resolved: Dict[int, discord.Member] = {}
         for uid in wanted:
@@ -703,10 +725,12 @@ class TicketService:
         locale = await self.ticket_locale(guild)
         announced = 0
         for ticket in tickets:
-            channel = guild.get_channel(ticket['channel_id'])
+            channel = self.ticket_channel(ticket)
             if not isinstance(channel, discord.TextChannel):
                 continue
             try:
+                if channel.guild.id != guild.id:
+                    locale = await self.ticket_locale(channel.guild)
                 await channel.send(view=build_owner_left_card(
                     user, locale=locale, modmail=is_modmail(ticket)))
                 announced += 1
@@ -779,7 +803,7 @@ class TicketService:
         try:
             message = await channel.send(view=build_ticket_log_card(
                 guild, ticket, category, actor, reason,
-                transcript=transcript, locale=locale))
+                transcript=transcript, locale=locale, bot=self.bot))
         except (discord.Forbidden, discord.HTTPException) as e:
             logger.warning(f"[Tickets] Could not post the ticket log in "
                            f"{channel_id}: {e}")
@@ -826,13 +850,14 @@ class TicketService:
             'closed_at': transcript['closed_at'],
         }
         category = {'name': transcript['category_name']}
-        actor = guild.get_member(transcript['closed_by'])
+        actor = (guild.get_member(transcript['closed_by'])
+                 or self.bot.get_user(transcript['closed_by']))
         locale = await self.ticket_locale(guild)
         try:
             message = channel.get_partial_message(int(message_id))
             await message.edit(view=build_ticket_log_card(
                 guild, ticket, category, actor, transcript.get('close_reason'),
-                transcript=transcript, rating=rating, locale=locale))
+                transcript=transcript, rating=rating, locale=locale, bot=self.bot))
         except (discord.NotFound, discord.Forbidden, discord.HTTPException) as e:
             logger.warning(f"[Tickets] Could not refresh the ticket log card "
                            f"for transcript {transcript['id']}: {e}")
@@ -968,7 +993,13 @@ class TicketService:
         if not can_open(member, category):
             raise TicketError('modules.tickets.errors.cannot_open')
 
-        parent = guild.get_channel(category['discord_category_id']) \
+        # Everything about the channel happens on `host`, the rest on `guild`.
+        host = guild
+        if modmail:
+            host = self.bot.get_guild(staff_guild_id(panel, guild.id))
+            if host is None:
+                raise TicketError('modules.tickets.errors.destination_missing')
+        parent = host.get_channel(category['discord_category_id']) \
             if category.get('discord_category_id') else None
         if not isinstance(parent, discord.CategoryChannel):
             raise TicketError('modules.tickets.errors.destination_missing')
@@ -992,19 +1023,19 @@ class TicketService:
         # afterwards would spend one of the two renames Discord allows per
         # channel per 10 minutes, and a staffer's /ticket rename right after
         # opening would then hang.
-        locale = await self.ticket_locale(guild)
+        locale = await self.ticket_locale(host)
         number = await self.bot.db.next_ticket_number(guild.id)
         draft = {'owner_id': member.id, 'status': 'open', 'escalated': False,
                  'participants': [], 'participant_roles': [], 'claimed_by': None,
                  'source': source}
-        members = await self.resolve_ticket_members(guild, draft)
+        members = await self.resolve_ticket_members(host, draft)
         try:
-            channel = await guild.create_text_channel(
+            channel = await host.create_text_channel(
                 name=apply_status_prefix(
                     render_channel_name(category, member=member, number=number),
                     ticket_status_dot(category, draft)),
                 category=parent,
-                overwrites=self.safe_overwrites(guild, category, draft, members, parent),
+                overwrites=self.safe_overwrites(host, category, draft, members, parent),
                 topic=t('modules.tickets.channel.topic', locale=locale,
                         number=number, category=category['name'],
                         user=str(member), user_id=member.id)[:1024],
@@ -1028,6 +1059,7 @@ class TicketService:
             guild_id=guild.id, channel_id=channel.id, panel_id=panel['id'],
             category_id=category['id'], owner_id=member.id, number=number,
             source=source,
+            **({'channel_guild_id': host.id} if host.id != guild.id else {}),
         )
         if not ticket:
             try:
@@ -1047,7 +1079,9 @@ class TicketService:
         # goes to their DM, and the staff get a card saying who is writing.
         if modmail:
             from utils.modmail_views import staff_card_body
-            rendered = await staff_card_body(self.bot, member, ticket, category, locale)
+            rendered = await staff_card_body(
+                self.bot, member, ticket, category, locale,
+                server=guild.name if host.id != guild.id else None)
         else:
             body = category.get('open_message') or default_open_message(locale)
             rendered = render_text(body, member=member, guild=guild, category=category,
@@ -1063,7 +1097,7 @@ class TicketService:
         # The pings come after, in their own throwaway message: they ring once
         # and leave nothing behind in the ticket.
         await self.ping(channel, self._open_ping_content(
-            guild, category, None if modmail else member))
+            host, category, None if modmail else member))
 
         logger.info(f"[Tickets] #{ticket['number']} opened in guild {guild.id} "
                     f"by {member.id} (category {category['id']})")
@@ -1335,12 +1369,13 @@ class TicketService:
             detector.forget(channel.id)
 
         locale = await self.ticket_locale(channel.guild)
-        settings = await self.settings(channel.guild.id)
+        home = self.home_guild(channel, ticket)
+        settings = await self.settings(home.id)
         keep_channel = bool(settings.get(SETTING_KEEP_CHANNEL))
 
         closing = category.get('close_message')
         rendered = render_text(
-            closing, member=actor, guild=channel.guild, category=category,
+            closing, member=actor, guild=home, category=category,
             number=ticket['number'], channel=channel,
         ) if closing else None
 
@@ -1387,8 +1422,8 @@ class TicketService:
             logger.error(f"[Tickets] Closure DM failed for {channel.id}: {e}",
                          exc_info=True)
         try:
-            await self.post_ticket_log(channel.guild, ticket, category, actor,
-                                       reason, transcript=transcript, locale=locale)
+            await self.post_ticket_log(home, ticket, category, actor,
+                                       reason, transcript=transcript)
         except Exception as e:  # noqa: BLE001
             logger.error(f"[Tickets] Closure log failed for {channel.id}: {e}",
                          exc_info=True)
@@ -1396,7 +1431,7 @@ class TicketService:
         stats = getattr(self.bot, "stats", None)
         if stats is not None:
             stats.incr(
-                "ticket.closed", guild_id=channel.guild.id,
+                "ticket.closed", guild_id=home.id,
                 # Not the free-text reason — a dimension has to have bounded
                 # cardinality (see stats/registry.py).
                 dims={"reason": "with_reason" if reason else "none"},
@@ -1442,7 +1477,8 @@ class TicketService:
         """
         from utils.ticket_views import build_close_dm
 
-        locale = await self.ticket_locale(channel.guild)
+        home = self.home_guild(channel, ticket)
+        locale = await self.ticket_locale(home)
         rating = None
         if transcript and self.bot.db:
             try:
@@ -1452,7 +1488,7 @@ class TicketService:
                                f"transcript {transcript['id']}: {e}")
         await self._dm_owner(
             channel, ticket,
-            build_close_dm(channel.guild, ticket, category, actor, reason,
+            build_close_dm(home, ticket, category, actor, reason,
                            locale=locale, body=body,
                            transcript_key=transcript['key'] if transcript else None,
                            rating=rating, rating_available=rating_available),
@@ -1475,7 +1511,8 @@ class TicketService:
         service + server attribution and a greyed-out report flag.
         """
         user_id = to or ticket['owner_id']
-        owner = channel.guild.get_member(user_id)
+        home = self.home_guild(channel, ticket)
+        owner = home.get_member(user_id)
         if owner is None and is_modmail(ticket):
             # A modmail lives in the DM: it goes on without the member being
             # cached here, or even on the server any more.
@@ -1499,12 +1536,12 @@ class TicketService:
                     template_id=f"tickets.dm.{kind}",
                 ),
                 variables={
-                    "server": channel.guild.name,
+                    "server": home.name,
                     "number": str(ticket.get("number", "—")),
                     "category": (category or {}).get("name", "—"),
                     **values,
                 },
-                source=NotificationSource.service_guild("tickets", channel.guild.id),
+                source=NotificationSource.service_guild("tickets", home.id),
                 view=view,
                 locale=locale,
             )
@@ -1523,13 +1560,14 @@ class TicketService:
         reached = []
         for user_id in (ticket.get('dm_participants') or []) if to is None else to:
             try:
-                locale = await self.ticket_locale(channel.guild)
+                home = self.home_guild(channel, ticket)
+                locale = await self.ticket_locale(home)
                 names = {key: getattr(user, 'display_name', None) or user.name
                          for key, user in who.items()}
                 if await self._dm_owner(
                         channel, ticket,
                         await build_conversation_notice(
-                            self.bot, event, channel.guild, ticket, locale, **who),
+                            self.bot, event, home, ticket, locale, **who),
                         kind=f"modmail.{event}", category=category, locale=locale,
                         to=user_id, **names):
                     reached.append(user_id)
@@ -1550,11 +1588,12 @@ class TicketService:
             return
         from utils.modmail_views import build_member_notice
         try:
-            locale = await self.ticket_locale(channel.guild)
+            home = self.home_guild(channel, ticket)
+            locale = await self.ticket_locale(home)
             staff = getattr(actor, 'display_name', None) or actor.name
             await self._dm_owner(
                 channel, ticket,
-                await build_member_notice(self.bot, event, channel.guild, ticket,
+                await build_member_notice(self.bot, event, home, ticket,
                                           category, actor, locale),
                 kind=f"modmail.{event}", category=category, locale=locale, staff=staff)
         except Exception as e:  # noqa: BLE001
@@ -1594,10 +1633,11 @@ class TicketService:
         # The closure was announced in a DM, so its cancellation has to be too:
         # a member told their ticket was over has no reason to look at a
         # channel that had disappeared from their list.
-        locale = await self.ticket_locale(channel.guild)
+        home = self.home_guild(channel, ticket)
+        locale = await self.ticket_locale(home)
         await self._dm_owner(
             channel, ticket,
-            build_reopen_dm(channel.guild, ticket, category, actor,
+            build_reopen_dm(home, ticket, category, actor,
                             None if is_modmail(ticket) else channel,
                             locale=locale),
             kind="reopen", category=category, locale=locale)
@@ -1678,9 +1718,11 @@ class TicketService:
                             self._role_mentions(channel.guild, category, PERM_CLOSE))
         elif is_modmail(ticket):
             from utils.modmail_views import build_close_offer
+            home = self.home_guild(channel, ticket)
+            locale = await self.ticket_locale(home)
             await self._dm_owner(
                 channel, ticket,
-                await build_close_offer(self.bot, channel.guild, ticket, category,
+                await build_close_offer(self.bot, home, ticket, category,
                                         actor, reason, locale),
                 kind="modmail.close_offer", category=category, locale=locale,
                 staff=getattr(actor, 'display_name', None) or actor.name)
@@ -1941,12 +1983,15 @@ class TicketService:
         ticket, panel, category = await self.resolve(channel)
         self.require(actor, category, ticket, PERM_MOVE)
 
-        module = await self.get_module(channel.guild.id)
+        module = await self.get_module(ticket['guild_id'])
         target_panel, target = locate_category(
             module_config(module), panel_id, category_id)
         if not target or (panel_id == MODMAIL_PANEL_ID and not is_modmail(ticket)):
             # A modmail may go to any team. The other way round makes no sense:
             # the member of a panel ticket is in the channel, not in a DM.
+            raise TicketError('modules.tickets.errors.unknown_category')
+        if ticket.get('channel_guild_id') and panel_id != MODMAIL_PANEL_ID:
+            # Its Discord category and roles are on the members' server.
             raise TicketError('modules.tickets.errors.unknown_category')
         if target['id'] == category['id']:
             raise TicketError('modules.tickets.errors.same_category')
@@ -2065,6 +2110,8 @@ class TicketService:
                 why = 'category_role'
             return TicketError(f'modules.tickets.participants.already.{why}',
                                who=target.mention, role=f"<@&{role_id}>")
+        if via != VIA_DM and is_elsewhere(target, ticket):
+            return TicketError('modules.tickets.participants.elsewhere', who=target.mention)
         if via == VIA_DM:
             if not is_modmail(ticket):
                 return TicketError('modules.tickets.participants.dm.only_modmail')
@@ -2091,6 +2138,33 @@ class TicketService:
             why = 'category_role'
         return TicketError(f'modules.tickets.participants.cannot_remove.{why}',
                            who=target.mention, role=f"<@&{role_id}>")
+
+    async def find_member(self, channel: discord.abc.GuildChannel, ticket: Dict[str, Any],
+                          text: str) -> Optional[discord.abc.User]:
+        """Who ``text`` (an id, a mention or an exact username) names, on the
+        members' server of a modmail. Somebody who is on both servers is
+        returned as a member of the channel's: that is where their access is."""
+        home = self.home_guild(channel, ticket)
+        text = text.strip().lstrip('@')
+        digits = re.fullmatch(r'<?@?!?(\d{15,20})>?', text)
+        if digits:
+            found = await get_or_fetch_member(home, int(digits[1]))
+            if found is None and int(digits[1]) in (ticket.get('dm_participants') or []):
+                # Gone from the server, but still in the conversation.
+                try:
+                    found = await self.bot.fetch_user(int(digits[1]))
+                except discord.HTTPException:
+                    return None
+        else:
+            try:
+                near = await home.query_members(query=text[:32], limit=20, cache=False)
+            except (asyncio.TimeoutError, discord.ClientException, discord.HTTPException) as e:
+                logger.warning(f"[Tickets] Member search failed in {home.id}: {e}")
+                return None
+            found = next((m for m in near if m.name.lower() == text.lower()), None)
+        if found is None:
+            return None
+        return await get_or_fetch_member(channel.guild, found.id) or found
 
     async def update_participants(
             self, channel: discord.TextChannel, actor: discord.Member, *,

@@ -209,8 +209,8 @@ class ModmailService:
             return []
         kept = []
         for ticket in await self.bot.db.list_user_modmails(user_id):
-            guild = self.bot.get_guild(ticket['guild_id'])
-            if guild is None:
+            guild = self.bot.get_guild(ticket.get('channel_guild_id') or ticket['guild_id'])
+            if guild is None or self.bot.get_guild(ticket['guild_id']) is None:
                 continue  # Moddy left: must not block the member for ever
             if guild.get_channel(ticket['channel_id']) is None:
                 if not guild.unavailable:
@@ -234,8 +234,7 @@ class ModmailService:
         return known
 
     def _channel(self, ticket: Dict[str, Any]) -> Optional[discord.TextChannel]:
-        guild = self.bot.get_guild(ticket['guild_id'])
-        return guild.get_channel(ticket['channel_id']) if guild else None
+        return self.bot.tickets.ticket_channel(ticket)
 
     async def _pick_target(self, tickets: List[Dict[str, Any]], message: discord.Message
                            ) -> Optional[Dict[str, Any]]:
@@ -335,7 +334,8 @@ class ModmailService:
             build_opened_card(member.guild, ticket, category, body, locale),
             kind="modmail.opened", category=category, locale=locale)
         if not arrived:
-            await self._tell_staff(channel, 'opening_dm_closed', locale)
+            await self._tell_staff(channel, 'opening_dm_closed',
+                                   await tickets.ticket_locale(channel.guild))
         return channel
 
     async def open_from_dm(self, user: discord.abc.User, guild: discord.Guild,
@@ -548,7 +548,7 @@ class ModmailService:
         if channel is None:  # the server is unavailable for now
             await self._tell_member(message, 'not_sent', guild)
             return
-        locale = await self.bot.tickets.ticket_locale(guild)
+        locale = await self.bot.tickets.ticket_locale(channel.guild)
         text, attachments = self._describe(message, locale)
         if not text and not attachments:
             await self._tell_member(message, 'unsupported', guild)
@@ -557,7 +557,7 @@ class ModmailService:
         await side.prepare()
         quote = await side.quote(message, locale)
         blobs, links = await self._files(
-            attachments, min(guild.filesize_limit, MAX_FILE_BYTES), locale)
+            attachments, min(channel.guild.filesize_limit, MAX_FILE_BYTES), locale)
         sent, error = await self._post(side, quote + text, blobs, links, attachments, locale)
         await self.bot.db.add_modmail_links(
             channel.id, [(copy, message.id) for copy in sent], from_member=True,
@@ -614,7 +614,7 @@ class ModmailService:
         if detector is None or not detector.looks_like_closure(content):
             return
         try:
-            if await self.bot.tickets.setting(channel.guild.id, SETTING_CLOSURE_DETECTION):
+            if await self.bot.tickets.setting(ticket['guild_id'], SETTING_CLOSURE_DETECTION):
                 await detector.consider(
                     SimpleNamespace(channel=channel, content=content), ticket)
         except Exception as e:  # noqa: BLE001 - a suggestion is optional

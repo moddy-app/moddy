@@ -79,6 +79,7 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "closed_by": row["closed_by"],
         "close_reason": row["close_reason"],
         "source": row["source"],
+        "channel_guild_id": row["channel_guild_id"],
     }
 
 
@@ -114,6 +115,7 @@ class TicketsRepository:
         owner_id: int,
         number: Optional[int] = None,
         source: str = "panel",
+        channel_guild_id: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
         """Insert a ticket row, allocating the next per-guild number.
 
@@ -132,27 +134,27 @@ class TicketsRepository:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id, source
+                                number, owner_id, source, channel_guild_id
                             )
-                            VALUES ($1, $2, $3, $4, $5, $6, $7)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                             RETURNING *
                         """, guild_id, channel_id, panel_id, category_id,
-                             number, owner_id, source)
+                             number, owner_id, source, channel_guild_id)
                     else:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id, source
+                                number, owner_id, source, channel_guild_id
                             )
                             VALUES (
                                 $1, $2, $3, $4,
                                 (SELECT COALESCE(MAX(number), 0) + 1
                                    FROM tickets WHERE guild_id = $1),
-                                $5, $6
+                                $5, $6, $7
                             )
                             RETURNING *
                         """, guild_id, channel_id, panel_id, category_id, owner_id,
-                             source)
+                             source, channel_guild_id)
                     return _row_to_dict(row) if row else None
                 except Exception as e:  # asyncpg.UniqueViolationError and friends
                     if 'tickets_guild_number' in str(e) or 'unique' in str(e).lower():
@@ -201,11 +203,13 @@ class TicketsRepository:
         "should this ticket still be open?" needs when they leave: a ticket
         does not lose its point because a bystander left.
         """
-        clause = "owner_id = $2" if owned_only else \
-                 "(owner_id = $2 OR $2 = ANY(participants))"
+        # Whoever was added to the channel is a member of the server it is in.
+        clause = "guild_id = $1 AND owner_id = $2" if owned_only else \
+                 "((guild_id = $1 AND owner_id = $2) OR " \
+                 "(COALESCE(channel_guild_id, guild_id) = $1 AND $2 = ANY(participants)))"
         async with self.pool.acquire() as conn:
             rows = await conn.fetch(
-                f"SELECT * FROM tickets WHERE guild_id = $1 AND status = $3 "
+                f"SELECT * FROM tickets WHERE status = $3 "
                 f"AND {clause} ORDER BY number",
                 guild_id, user_id, STATUS_OPEN)
         return [_row_to_dict(r) for r in rows]
@@ -224,6 +228,13 @@ class TicketsRepository:
                 "AND source = 'modmail' AND status = $2 ORDER BY opened_at",
                 user_id, STATUS_OPEN)
         return [_row_to_dict(r) for r in rows]
+
+    async def count_open_modmails(self, guild_id: int) -> int:
+        """Open conversations by DM of this server, wherever their channel is."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT COUNT(*) FROM tickets WHERE guild_id = $1 "
+                "AND source = 'modmail' AND status = $2", guild_id, STATUS_OPEN) or 0
 
     async def count_open_tickets(self, guild_id: int, owner_id: int,
                                  category_id: Optional[str] = None) -> int:

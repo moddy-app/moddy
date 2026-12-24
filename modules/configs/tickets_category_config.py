@@ -38,6 +38,8 @@ from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionIte
 from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, say, show, state_accent
 from modules.configs.tickets_config import (
+    LOCAL,
+    StaffSide,
     TicketDeletionView,
     add_entries,
     ask_deletion,
@@ -48,8 +50,10 @@ from modules.configs.tickets_config import (
     render_panel,
     render_root,
     report_save_error,
+    role_options,
     save_config,
     setting_line,
+    staff_side,
 )
 from services.ticket_service import destination_blockers
 from modules.tickets import (
@@ -103,6 +107,8 @@ _PERM_BUTTON_ACTIONS = "back|edit"
 
 # Roles one access list holds (the module schema allows as many).
 _MAX_ACCESS_ROLES = 25
+# Selects one list of the staff server may take (100 roles, the highest first).
+_MAX_REMOTE_PAGES = 4
 # Roles named in a one-line summary before "+N".
 _MAX_SHOWN_ROLES = 5
 
@@ -135,7 +141,7 @@ async def render_category(interaction: discord.Interaction, panel_id: str,
         return
 
     view = TicketCategoryConfigView(bot, interaction.guild_id, locale, panel,
-                                    category)
+                                    category, await staff_side(interaction, panel))
     await _edit(interaction, view)
 
 
@@ -153,7 +159,7 @@ async def render_permissions(interaction: discord.Interaction, panel_id: str,
         return
 
     view = TicketPermissionsConfigView(bot, interaction.guild_id, locale, panel,
-                                       category)
+                                       category, await staff_side(interaction, panel))
     await _edit(interaction, view)
 
 
@@ -182,7 +188,8 @@ async def _update_category(interaction: discord.Interaction, panel_id: str,
 
     success, error = await save_config(
         bot, interaction.guild_id, config, interaction.user.id,
-        repost_panel_id=panel_id if repost else None)
+        repost_panel_id=panel_id if repost else None,
+        locale=i18n.get_user_locale(interaction))
     if not success:
         await report_save_error(interaction, error)
         return
@@ -197,14 +204,15 @@ async def start_category_creation(interaction: discord.Interaction,
 
     # A modal must be the first response (no defer possible): bounded read.
     async def _state():
-        return (await load_config(bot, interaction.guild_id),
-                await get_limits(bot, interaction.guild_id))
+        config = await load_config(bot, interaction.guild_id)
+        panel = find_panel(config, panel_id)
+        return (panel, await get_limits(bot, interaction.guild_id),
+                await staff_side(interaction, panel) if panel else LOCAL)
 
     ok, loaded = await load_before_modal(interaction, _state())
     if not ok:
         return
-    config, limits = loaded
-    panel = find_panel(config, panel_id)
+    panel, limits, side = loaded
     if not panel:
         await render_root(interaction)
         return
@@ -232,13 +240,14 @@ async def start_category_creation(interaction: discord.Interaction,
             'id': category_id, 'enabled': True, **fields,
         })
         success, error = await save_config(bot, inner.guild_id, inner_config,
-                                           inner.user.id, repost_panel_id=panel_id)
+                                           inner.user.id, repost_panel_id=panel_id,
+                                           locale=locale)
         if not success:
             await report_save_error(inner, error)
             return
         await render_category(inner, panel_id, category_id)
 
-    modal = CategoryCreateModal(locale, create)
+    modal = CategoryCreateModal(locale, create, side)
     modal.bot = bot
     await interaction.response.send_modal(modal)
 
@@ -295,10 +304,20 @@ async def _read_emoji(interaction: discord.Interaction, raw: Optional[str]):
     return False, None
 
 
-class CategoryCreateModal(BaseModal):
-    """Everything a category needs to work, in one form."""
+def _picked_id(value: Any) -> int:
+    """An id, from Discord's own selects (objects) or from our lists (text)."""
+    return int(getattr(value, 'id', value))
 
-    def __init__(self, locale: str, callback_func):
+
+class CategoryCreateModal(BaseModal):
+    """Everything a category needs to work, in one form.
+
+    When the staff are on another server, its categories and roles are listed
+    here (the first 25; the category's own screens have them all), or left out
+    for somebody who has no rights over there.
+    """
+
+    def __init__(self, locale: str, callback_func, side: StaffSide = LOCAL):
         super().__init__(
             title=t('modules.tickets.category.modal_title_new', locale=locale)[:45],
             timeout=None)
@@ -307,12 +326,25 @@ class CategoryCreateModal(BaseModal):
         self.add_item(_field(locale, 'name', self.name_input))
         self.emoji_input = _emoji_input({})
         self.add_item(_field(locale, 'emoji', self.emoji_input))
-        self.destination_select = ui.ChannelSelect(
+        self.destination_select: Any = ui.ChannelSelect(
             channel_types=[discord.ChannelType.category],
             min_values=1, max_values=1, required=True)
-        self.add_item(_field(locale, 'destination', self.destination_select))
-        self.staff_select = ui.RoleSelect(min_values=0, max_values=10, required=False)
-        self.add_item(_field(locale, 'staff', self.staff_select))
+        self.staff_select: Any = ui.RoleSelect(min_values=0, max_values=10, required=False)
+        if side.remote:
+            places, roles = side.categories(), role_options(side)
+            self.destination_select = ui.Select(
+                options=[discord.SelectOption(label=c.name[:100], value=str(c.id))
+                         for c in places[:25]],
+                min_values=0 if len(places) > 25 else 1, max_values=1,
+                required=len(places) <= 25)
+            self.staff_select = ui.Select(
+                options=roles, min_values=0, max_values=min(10, len(roles)) or 1,
+                required=False)
+        # A list cannot be empty, and is not shown to somebody without rights.
+        if not side.remote or (side.editable and places):
+            self.add_item(_field(locale, 'destination', self.destination_select))
+        if not side.remote or (side.editable and roles):
+            self.add_item(_field(locale, 'staff', self.staff_select))
 
     async def on_submit(self, interaction: discord.Interaction):
         ok, emoji = await _read_emoji(interaction, self.emoji_input.value)
@@ -322,8 +354,8 @@ class CategoryCreateModal(BaseModal):
         await self.callback_func(interaction, {
             'name': (self.name_input.value or '').strip(),
             'emoji': emoji,
-            'discord_category_id': chosen[0].id if chosen else None,
-            'permissions': {str(role.id): list(DEFAULT_ROLE_PERMISSIONS)
+            'discord_category_id': _picked_id(chosen[0]) if chosen else None,
+            'permissions': {str(_picked_id(role)): list(DEFAULT_ROLE_PERMISSIONS)
                             for role in self.staff_select.values},
         })
 
@@ -532,7 +564,7 @@ class CategoryOptionsModal(BaseModal):
     """
 
     def __init__(self, locale: str, category: Dict[str, Any], callback_func, *,
-                 modmail: bool = False):
+                 modmail: bool = False, side: StaffSide = LOCAL):
         super().__init__(
             title=t('modules.tickets.options.modal_title', locale=locale)[:45],
             timeout=None,
@@ -567,15 +599,25 @@ class CategoryOptionsModal(BaseModal):
                 component=self.max_open_input,
             ))
 
-        self.ping_select = ui.RoleSelect(min_values=0, max_values=10, required=False)
-        self.ping_select.default_values = [
-            discord.Object(id=rid) for rid in category.get('ping_role_ids', [])
-        ]
-        self.add_item(ui.Label(
-            text=t('modules.tickets.options.ping_label', locale=locale)[:45],
-            description=t('modules.tickets.options.ping_hint', locale=locale)[:100],
-            component=self.ping_select,
-        ))
+        # The roles to ping are the staff server's. Without rights over there
+        # the question is not asked, and the stored answer stays.
+        self.ping_select: Any = None
+        pinged = category.get('ping_role_ids', [])
+        if not side.remote:
+            self.ping_select = ui.RoleSelect(
+                min_values=0, max_values=10, required=False,
+                default_values=[discord.Object(id=rid) for rid in pinged])
+        elif side.editable and side.roles():
+            options = role_options(side, pinged)
+            self.ping_select = ui.Select(
+                options=options, min_values=0, max_values=min(10, len(options)),
+                required=False)
+        if self.ping_select is not None:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.options.ping_label', locale=locale)[:45],
+                description=t('modules.tickets.options.ping_hint', locale=locale)[:100],
+                component=self.ping_select,
+            ))
 
         defaults = {_OPT_PING_STAFF: True, _OPT_CLAIM: True, _OPT_CLAIM_LOCK: False}
         self.switches = ui.CheckboxGroup(
@@ -609,7 +651,8 @@ class CategoryOptionsModal(BaseModal):
             'name_format': (self.name_format_input.value or '').strip()
                            or DEFAULT_NAME_FORMAT,
             **({} if self.modmail else {'max_open_per_user': max_open}),
-            'ping_role_ids': [role.id for role in self.ping_select.values],
+            **({} if self.ping_select is None else {
+                'ping_role_ids': [_picked_id(role) for role in self.ping_select.values]}),
             **{key: key in chosen for key in _CATEGORY_SWITCHES},
         })
 
@@ -710,16 +753,22 @@ class TicketCategoryButton(
         await interaction.response.send_modal(modal)
 
     async def _on_options(self, interaction: discord.Interaction):
+        async def _state():
+            config = await load_config(interaction.client, interaction.guild_id)
+            panel, category = locate_category(config, self.panel_id, self.category_id)
+            return category, await staff_side(interaction, panel) if panel else LOCAL
+
         # A modal must be the first response: bounded read for the pre-fill.
-        ok, category = await load_before_modal(interaction, self._category(interaction))
+        ok, loaded = await load_before_modal(interaction, _state())
         if not ok:
             return
+        category, side = loaded
         if not category:
             await render_panel(interaction, self.panel_id)
             return
         modal = CategoryOptionsModal(
             i18n.get_user_locale(interaction), category, self._apply_plain,
-            modmail=self.panel_id == MODMAIL_PANEL_ID)
+            modmail=self.panel_id == MODMAIL_PANEL_ID, side=side)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
 
@@ -859,15 +908,78 @@ class TicketCategoryDestination(
             {'discord_category_id': int(values[0]) if values else None}, repost=True)
 
 
+class TicketRemoteSelect(
+    ui.DynamicItem[ui.Select],
+    template=(rf"moddy:tickets:remote:(?P<kind>dest|role):(?P<page>[0-9]):"
+              rf"(?P<panel_id>{_ENTRY_ID}):(?P<category_id>{_ENTRY_ID})"),
+):
+    """A Discord category or a role of the *staff server*, when it is another one.
+
+    Discord's own selects only list the server /config is opened on. A list
+    holds 25 entries: past that, the next ones are in a second select under it.
+    Auth: Manage Server here; the save checks the rights over there
+    (``TicketsModule.authorize_change``).
+    """
+
+    def __init__(self, kind: str, page: int, panel_id: str, category_id: str, *,
+                 item: Optional[ui.Select] = None):
+        custom_id = f"moddy:tickets:remote:{kind}:{page}:{panel_id}:{category_id}"
+        item = item or ui.Select(options=[discord.SelectOption(label="—", value="none")])
+        item.custom_id = custom_id
+        super().__init__(item)
+        self.kind = kind
+        self.panel_id = panel_id
+        self.category_id = category_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match['kind'], int(match['page']), match['panel_id'], match['category_id'])
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        values = interaction.data.get('values') or []
+        chosen = int(values[0]) if values and values[0].isdecimal() else None
+        if self.kind == 'dest':
+            await _update_category(interaction, self.panel_id, self.category_id,
+                                   {'discord_category_id': chosen}, repost=True)
+        elif chosen is None:
+            await ack(interaction)
+        else:
+            await _open_role_form(interaction, self.panel_id, self.category_id, chosen)
+
+
+def add_remote_selects(container: ui.Container, kind: str, entries, panel_id: str,
+                       category_id: str, placeholder: str,
+                       current: Optional[int] = None) -> None:
+    """Everything there is to pick, 25 per select, at most ``_MAX_REMOTE_PAGES``."""
+    pages = [entries[i:i + 25] for i in range(0, len(entries), 25)][:_MAX_REMOTE_PAGES]
+    for number, page in enumerate(pages):
+        label = placeholder if len(pages) == 1 else f"{placeholder} ({number + 1}/{len(pages)})"
+        container.add_item(ui.ActionRow(TicketRemoteSelect(
+            kind, number, panel_id, category_id, item=ui.Select(
+                placeholder=label[:150], min_values=0, max_values=1,
+                options=[discord.SelectOption(
+                    label=entry.name[:100], value=str(entry.id), default=entry.id == current)
+                    for entry in page]))))
+
+
 # =========================================================================== #
 # Category screen
 # =========================================================================== #
-def _mentions(role_ids) -> str:
+def _mentions(role_ids, side: StaffSide = LOCAL) -> str:
     """The first roles as mentions, then "+N"."""
     ids = list(role_ids)
-    text = " ".join(f"<@&{rid}>" for rid in ids[:_MAX_SHOWN_ROLES])
+    text = " ".join(side.role(rid) for rid in ids[:_MAX_SHOWN_ROLES])
     extra = len(ids) - _MAX_SHOWN_ROLES
     return f"{text} +{extra}" if extra > 0 else text
+
+
+def locked_notice(side: StaffSide, locale: str) -> str:
+    """Why nothing can be picked on the staff server."""
+    return f"-# {INFO} " + t(
+        f"modules.tickets.staff_server.{'locked' if side.guild else 'gone'}", locale=locale)
 
 
 class TicketCategoryConfigView(BaseView):
@@ -878,8 +990,9 @@ class TicketCategoryConfigView(BaseView):
     """
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 category: Dict[str, Any]):
+                 category: Dict[str, Any], side: StaffSide = LOCAL):
         super().__init__()  # timeout=None
+        self.side = side
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
@@ -907,19 +1020,30 @@ class TicketCategoryConfigView(BaseView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         # 1. Destination.
+        hint = (t('modules.tickets.staff_server.destination_hint', locale=self.locale,
+                  server=self.side.name) if self.side.remote
+                else t('modules.tickets.category.destination_hint', locale=self.locale))
         container.add_item(ui.TextDisplay(
             f"**{t('modules.tickets.category.destination_title', locale=self.locale)}**{REQUIRED_FIELDS}\n"
-            f"-# {t('modules.tickets.category.destination_hint', locale=self.locale)}"))
+            f"-# {hint}"))
         current = self.bot.get_channel(self.category['discord_category_id']) \
             if self.bot and self.category.get('discord_category_id') else None
-        dest_row = ui.ActionRow()
-        dest_row.add_item(TicketCategoryDestination(
-            self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.category.destination_placeholder',
-                          locale=self.locale),
-            current=current if isinstance(current, discord.CategoryChannel) else None,
-        ))
-        container.add_item(dest_row)
+        placeholder = t('modules.tickets.category.destination_placeholder', locale=self.locale)
+        if not self.side.remote:
+            container.add_item(ui.ActionRow(TicketCategoryDestination(
+                self.panel['id'], self.category['id'], placeholder=placeholder,
+                current=current if isinstance(current, discord.CategoryChannel) else None)))
+        elif self.side.editable:
+            add_remote_selects(
+                container, 'dest', self.side.categories(), self.panel['id'],
+                self.category['id'], placeholder, self.category.get('discord_category_id'))
+            if not self.side.categories():
+                container.add_item(ui.TextDisplay(f"{INFO} " + t(
+                    'modules.tickets.staff_server.no_category', locale=self.locale)))
+        else:
+            if current:
+                container.add_item(ui.TextDisplay(self.side.channel(current)))
+            container.add_item(ui.TextDisplay(locked_notice(self.side, self.locale)))
         if not current:
             container.add_item(ui.TextDisplay(
                 f"-# {WARNING} "
@@ -951,7 +1075,7 @@ class TicketCategoryConfigView(BaseView):
 
     def _staff_summary(self) -> str:
         roles = self.category.get('permissions', {})
-        return _mentions(roles) if roles else (
+        return _mentions(roles, self.side) if roles else (
             f"{WARNING} {t('modules.tickets.permissions.nobody', locale=self.locale)}")
 
     def _access_summary(self) -> str:
@@ -1018,11 +1142,15 @@ async def _open_role_form(interaction: discord.Interaction, panel_id: str,
     the usual set; nothing is stored until the form is sent."""
     bot = interaction.client
     # A modal must be the first response: bounded read for the pre-fill.
-    ok, config = await load_before_modal(
-        interaction, load_config(bot, interaction.guild_id))
+    async def _state():
+        config = await load_config(bot, interaction.guild_id)
+        panel, category = locate_category(config, panel_id, category_id)
+        return category, await staff_side(interaction, panel) if panel else LOCAL
+
+    ok, loaded = await load_before_modal(interaction, _state())
     if not ok:
         return
-    _, category = locate_category(config, panel_id, category_id)
+    category, side = loaded
     if not category:
         await render_permissions(interaction, panel_id, category_id)
         return
@@ -1040,13 +1168,15 @@ async def _open_role_form(interaction: discord.Interaction, panel_id: str,
             target['permissions'][str(role_id)] = chosen
         else:
             target['permissions'].pop(str(role_id), None)
-        success, error = await save_config(bot, inner.guild_id, fresh, inner.user.id)
+        success, error = await save_config(bot, inner.guild_id, fresh, inner.user.id,
+                                           locale=i18n.get_user_locale(inner))
         if not success:
             await report_save_error(inner, error)
             return
         await render_permissions(inner, panel_id, category_id)
 
-    role = interaction.guild.get_role(role_id) if interaction.guild else None
+    host = side.guild if side.remote else interaction.guild
+    role = host.get_role(role_id) if host else None
     modal = RolePermissionsModal(
         i18n.get_user_locale(interaction), role.name if role else str(role_id),
         category['permissions'].get(str(role_id)) or list(DEFAULT_ROLE_PERMISSIONS), apply)
@@ -1134,8 +1264,9 @@ class TicketPermissionsConfigView(BaseView):
     """The staff roles of a category and their rights. Not registered — see module docstring."""
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 category: Dict[str, Any]):
+                 category: Dict[str, Any], side: StaffSide = LOCAL):
         super().__init__()  # timeout=None
+        self.side = side
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
@@ -1152,8 +1283,11 @@ class TicketPermissionsConfigView(BaseView):
             self.locale, 'tickets', panel_label(self.panel, self.locale),
             self.category['name'], title))
         container.add_item(ui.TextDisplay(f"### {title}"))
-        container.add_item(ui.TextDisplay(
-            t('modules.tickets.permissions.description', locale=self.locale)))
+        description = t('modules.tickets.permissions.description', locale=self.locale)
+        if self.side.remote:
+            description = t('modules.tickets.staff_server.permissions_description',
+                            locale=self.locale, server=self.side.name)
+        container.add_item(ui.TextDisplay(description))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         roles = self.category.get('permissions', {})
@@ -1165,10 +1299,15 @@ class TicketPermissionsConfigView(BaseView):
             add_entries(container, [self._render_role(role_id, perms)
                                     for role_id, perms in roles.items()])
 
-        container.add_item(ui.ActionRow(TicketPermRoleSelect(
-            self.panel['id'], self.category['id'],
-            placeholder=t('modules.tickets.permissions.role_placeholder',
-                          locale=self.locale))))
+        placeholder = t('modules.tickets.permissions.role_placeholder', locale=self.locale)
+        if not self.side.remote:
+            container.add_item(ui.ActionRow(TicketPermRoleSelect(
+                self.panel['id'], self.category['id'], placeholder=placeholder)))
+        elif self.side.editable:
+            add_remote_selects(container, 'role', self.side.roles(), self.panel['id'],
+                               self.category['id'], placeholder)
+        else:
+            container.add_item(ui.TextDisplay(locked_notice(self.side, self.locale)))
         self.add_item(container)
 
         self.add_item(ui.ActionRow(TicketPermButton(
@@ -1182,7 +1321,7 @@ class TicketPermissionsConfigView(BaseView):
             summary = ", ".join(
                 t(f'modules.tickets.permissions.{p}.name', locale=self.locale)
                 for p in TICKET_PERMISSIONS if p in perms)
-        return f"<@&{role_id}>\n-# {summary or '—'}"
+        return f"{self.side.role(role_id)}\n-# {summary or '—'}"
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await check_guild_perms(interaction)
@@ -1211,5 +1350,5 @@ class TicketsConfigPersistence(BaseView):
             TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect,
             TicketCategoryButton, TicketCategoryDestination,
             TicketCategoryMenuAction, TicketPanelMenuAction,
-            TicketPermRoleSelect, TicketPermButton,
+            TicketPermRoleSelect, TicketPermButton, TicketRemoteSelect,
         )

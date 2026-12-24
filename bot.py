@@ -1386,7 +1386,8 @@ class ModdyBot(ModdyFrameworkBot):
                 if strict:
                     raise
                 continue
-            if module and module.enabled:
+            if (module and module.enabled) \
+                    or guild_id in self.module_manager.command_hosts(module_id):
                 enabled.add(module_id)
         return enabled
 

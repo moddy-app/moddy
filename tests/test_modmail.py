@@ -20,7 +20,7 @@ from modules.tickets import (
     MODMAIL_PANEL_ID, SOURCE_MODMAIL, TicketsModule, all_panels, find_panel, normalize_config,
 )
 from services.modmail_service import ModmailService
-from services.ticket_service import TicketError
+from services.ticket_service import TicketError, TicketService
 from utils.emojis import DELETE, MESSAGE, REPLY, STATUS_OK
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
@@ -282,7 +282,9 @@ class World:
             module_manager=SimpleNamespace(active_modules={GUILD: {'tickets': self.module}}),
             tickets=SimpleNamespace(
                 get_ticket=get_ticket, ticket_locale=locale, setting=setting, get_module=module,
-                is_open_ticket_channel=lambda cid: cid in self.db.tickets))
+                is_open_ticket_channel=lambda cid: cid in self.db.tickets,
+                ticket_channel=lambda row: TicketService.ticket_channel(
+                    SimpleNamespace(bot=self.bot), row)))
         self.service = self.bot.modmail = ModmailService(self.bot)
 
     async def member_says(self, content="", **kw):

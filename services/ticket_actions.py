@@ -270,6 +270,10 @@ async def add_participant(ctx: ActionContext, p: AddParticipantParams) -> Action
     if channel is None:
         return _refused("not_a_ticket")
     target = await _resolve_target(ctx, p.target)
+    if target is None and p.via == "dm":
+        # A modmail answered from another server: they are on the members' one.
+        ticket = await service.get_ticket(channel.id)
+        target = await service.find_member(channel, ticket, str(p.target)) if ticket else None
     if target is None:
         return ActionResult.refused("target_unknown", param="target")
     try:

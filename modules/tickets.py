@@ -459,7 +459,37 @@ def normalize_modmail(raw: Any) -> Dict[str, Any]:
                              'name': MODMAIL_PANEL_NAME, 'style': STYLE_SELECT,
                              'placeholder': None})
     entry['enabled'] = bool(raw.get('enabled', False))
+    entry['staff_guild_id'] = _as_int(raw.get('staff_guild_id'))
     return entry
+
+
+# What a modmail category says about the server its channels are in. The rest
+# (its name, its messages, who may open one) is about the members' server.
+STAFF_SIDE_KEYS = ('discord_category_id', 'permissions', 'ping_role_ids')
+
+
+def staff_guild_id(modmail: Optional[Dict[str, Any]], guild_id: int) -> int:
+    """The server the staff answer from: this one unless another was chosen."""
+    return (modmail or {}).get('staff_guild_id') or guild_id
+
+
+def clear_staff_side(modmail: Dict[str, Any]) -> None:
+    """Forget the channels and roles of the previous staff server: their ids
+    mean nothing on another one."""
+    for category in modmail['categories']:
+        category.update(discord_category_id=None, permissions={}, ping_role_ids=[])
+
+
+def staff_side_added(previous: Dict[str, Any], new: Dict[str, Any], guild_id: int) -> bool:
+    """Whether ``new`` points at something of another server that ``previous``
+    did not: that takes rights over there. Taking something away does not."""
+    if staff_guild_id(new, guild_id) == guild_id:
+        return False
+    if staff_guild_id(new, guild_id) != staff_guild_id(previous, guild_id):
+        return True
+    before = {c['id']: c for c in previous['categories']}
+    return any(category[key] and category[key] != before.get(category['id'], {}).get(key)
+               for category in new['categories'] for key in STAFF_SIDE_KEYS)
 
 
 def is_modmail(ticket: Optional[Dict[str, Any]]) -> bool:
@@ -667,6 +697,14 @@ def dm_members(ticket: Dict[str, Any]) -> List[int]:
     return [ticket['owner_id'], *(ticket.get('dm_participants') or [])]
 
 
+def is_elsewhere(target: Any, ticket: Dict[str, Any]) -> bool:
+    """Whether ``target`` belongs to the members' server of a modmail whose
+    channel is on another one: they can follow by DM, not see the channel."""
+    host = ticket.get('channel_guild_id')
+    guild = getattr(target, 'guild', None)
+    return bool(host and guild is not None and guild.id != host)
+
+
 def presence_of(target: Any, category: Dict[str, Any], ticket: Dict[str, Any]
                 ) -> Optional[Tuple[str, Optional[int]]]:
     """``(why, role id)`` for a member or a role that is in the ticket, else ``None``.
@@ -688,6 +726,8 @@ def presence_of(target: Any, category: Dict[str, Any], ticket: Dict[str, Any]
         return PRESENCE_MANUAL, None
     if target.id in (ticket.get('dm_participants') or []):
         return PRESENCE_DM, None
+    if is_elsewhere(target, ticket):
+        return None  # their roles and rights are not those of this channel
     held = [role.id for role in getattr(target, 'roles', [])]
     for role_ids, why in ((added_roles, PRESENCE_MANUAL_ROLE), (staff, PRESENCE_CATEGORY)):
         role_id = next((rid for rid in held if rid in role_ids), None)
@@ -697,6 +737,18 @@ def presence_of(target: Any, category: Dict[str, Any], ticket: Dict[str, Any]
     if permissions is not None and permissions.administrator is True:
         return PRESENCE_ADMIN, None
     return None
+
+
+async def manages_guild(guild: discord.Guild, user_id: Optional[int]) -> bool:
+    """Whether this person may configure ``guild`` (Manage Server, as in /config)."""
+    from utils.members import get_or_fetch_member
+
+    if not user_id:
+        return False
+    if guild.owner_id == user_id:
+        return True
+    member = await get_or_fetch_member(guild, user_id)
+    return member is not None and member.guild_permissions.manage_guild
 
 
 def can_open(member: discord.Member, category: Dict[str, Any]) -> bool:
@@ -969,6 +1021,10 @@ class TicketModmailEntry(BaseModel):
                                        json_schema_extra=FREE_TEXT)
     accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF,
                                         description="Accent colour as an integer (0xRRGGBB).")
+    staff_guild_id: Optional[Snowflake] = Field(
+        None, json_schema_extra=READ_ONLY,
+        description="Server the staff answer from, when it is another one. The categories' "
+                    "discord_category_id, permissions and ping_role_ids belong to it.")
     categories: List[TicketCategoryEntry] = Field(
         default_factory=list, max_length=MAX_SELECT_OPTIONS,
         description="What members can choose in the DM. Same fields as a panel's categories; "
@@ -1094,9 +1150,14 @@ class TicketsModule(ModuleBase):
                 if not isinstance(channel, (discord.TextChannel, discord.ForumChannel)):
                     return False, f"Panel '{panel['name']}': not a text channel"
 
+            # The modmail's channels may be on another server. Moddy no longer
+            # being there must not block every other ticket setting.
+            host = guild
+            if panel['id'] == MODMAIL_PANEL_ID and guild:
+                host = self.bot.get_guild(staff_guild_id(panel, self.guild_id))
             for category in panel['categories']:
-                if guild and category['discord_category_id']:
-                    parent = guild.get_channel(category['discord_category_id'])
+                if host and category['discord_category_id']:
+                    parent = host.get_channel(category['discord_category_id'])
                     if parent is None:
                         return False, (f"Category '{category['name']}': "
                                        f"Discord category not found")
@@ -1105,6 +1166,31 @@ class TicketsModule(ModuleBase):
                                        f"the destination is not a category")
 
         return True, None
+
+    async def authorize_change(self, previous, new, actor_id, locale) -> Optional[str]:
+        """The two rules of a modmail answered from another server.
+
+        Its settings over there take Manage Server over there. And it stays
+        where it is while conversations are open: their channels would be left
+        with the roles of the wrong server.
+        """
+        from utils.i18n import t
+
+        before, after = normalize_config(previous)['modmail'], normalize_config(new)['modmail']
+        if staff_side_added(before, after, self.guild_id):
+            host = self.bot.get_guild(staff_guild_id(after, self.guild_id))
+            if host is None:
+                return t('modules.tickets.staff_server.errors.not_there', locale=locale)
+            if not await manages_guild(host, actor_id):
+                return t('modules.tickets.staff_server.errors.no_rights', locale=locale)
+        previous_host = staff_guild_id(before, self.guild_id)
+        moved = previous_host != staff_guild_id(after, self.guild_id)
+        # Moddy gone from the previous server: nobody can close those any more.
+        reachable = previous_host == self.guild_id or self.bot.get_guild(previous_host)
+        if moved and reachable and after['categories'] \
+                and await self.bot.db.count_open_modmails(self.guild_id):
+            return t('modules.tickets.staff_server.errors.open_conversations', locale=locale)
+        return None
 
     async def on_external_config_change(self, action: str) -> Dict[str, Any]:
         """Re-post the panels after a dashboard-side change.
@@ -1172,7 +1258,18 @@ class TicketsModule(ModuleBase):
     @property
     def modmail_active(self) -> bool:
         """Switched on, with at least one category a member could pick."""
-        return bool(self.modmail['enabled'] and self.open_categories(self.modmail))
+        return bool(self.modmail['enabled'] and self.open_categories(self.modmail)
+                    and (not self.modmail['staff_guild_id'] or self.staff_guild is not None))
+
+    @property
+    def staff_guild(self) -> Optional[discord.Guild]:
+        """The server the modmail's channels are in; ``None`` when Moddy left it."""
+        return self.bot.get_guild(staff_guild_id(self.modmail, self.guild_id)) \
+            if self.bot else None
+
+    def command_hosts(self) -> set:
+        host = self.modmail.get('staff_guild_id')
+        return {host} if host and self.modmail.get('enabled') else set()
 
     def get_panel(self, panel_id: str) -> Optional[Dict[str, Any]]:
         return find_panel(module_config(self), panel_id)

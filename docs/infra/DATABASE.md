@@ -535,6 +535,8 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 **Colonnes:**
 - `id` (BIGSERIAL, PRIMARY KEY)
 - `guild_id` / `channel_id` (BIGINT) — `channel_id` UNIQUE
+- `channel_guild_id` (BIGINT) — le serveur du salon quand le staff répond à un modmail
+  depuis un autre serveur ; `NULL` = `guild_id`
 - `panel_id` / `category_id` (TEXT) — les ids stockés dans la config du module
 - `number` (INTEGER) — compteur par serveur, `UNIQUE (guild_id, number)`
 - `source` (TEXT, défaut `'panel'`) — `'panel'` ou `'modmail'` (ticket tenu en MP)

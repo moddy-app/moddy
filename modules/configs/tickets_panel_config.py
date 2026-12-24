@@ -28,13 +28,15 @@ from discord import ui
 
 from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 
-from cogs.error_handler import BaseView
+from cogs.error_handler import BaseModal, BaseView
 from modules.configs._common import (
     ack, check_guild_perms, crumb, load_before_modal, show, state_accent,
 )
 from modules.configs.tickets_config import (
+    LOCAL,
     PanelAppearanceModal,
     PanelNameModal,
+    StaffSide,
     TicketDeletionView,
     add_entries,
     ask_deletion,
@@ -55,10 +57,12 @@ from modules.configs.tickets_config import (
 from modules.tickets import (
     MODMAIL_PANEL_ID,
     PANEL_CHANNEL_TYPES,
+    clear_staff_side,
     find_panel,
     get_limits,
     max_categories_for_style,
     normalize_modmail,
+    staff_guild_id,
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
@@ -69,10 +73,11 @@ from utils.i18n import i18n, t
 logger = logging.getLogger('moddy.modules.tickets_panel_config')
 
 _ENTRY_ID = r"[a-z0-9_]+"
+_SERVER = 'modules.tickets.staff_server'
 
 # One template per component *type*, with disjoint action alternations, so no
 # two DynamicItem classes can ever cross-match (see docs/guides/PERSISTENT_VIEWS.md).
-_BUTTON_ACTIONS = "back|edit|rename|addcat|repost|toggle|delete|delconfirm|delcancel"
+_BUTTON_ACTIONS = "back|edit|rename|addcat|repost|toggle|delete|delconfirm|delcancel|server"
 _SELECT_ACTIONS = "category"
 # The "..." menu of the panel screen carries the occasional actions; each one
 # runs the matching TicketPanelButton handler (same auth, same logic).
@@ -88,6 +93,57 @@ def _guarded(callback):
             from cogs.error_handler import report_component_error
             await report_component_error(interaction, e, self.__class__.__name__)
     return wrapper
+
+
+class StaffServerModal(BaseModal):
+    """Which server the staff answer the modmail from.
+
+    Moddy does not know every server somebody is on: the list holds the ones it
+    has seen them manage, the field takes the id of any other.
+    """
+
+    HERE = "here"
+
+    def __init__(self, bot, locale: str, guild_id: int, user_id: int,
+                 current: Optional[int], callback_func):
+        super().__init__(title=t(f'{_SERVER}.title', locale=locale)[:45], timeout=None)
+        self.callback_func = callback_func
+        self.add_item(ui.TextDisplay(t(f'{_SERVER}.explanation', locale=locale)))
+        options = [discord.SelectOption(
+            label=t(f'{_SERVER}.here', locale=locale)[:100], value=self.HERE,
+            default=not current)]
+        guilds = sorted((g for g in bot.guilds if g.id != guild_id
+                         and (g.id == current or _known_manager(g, user_id))),
+                        key=lambda g: (g.id != current, g.name.lower()))
+        options += [discord.SelectOption(label=g.name[:100], value=str(g.id),
+                                         default=g.id == current) for g in guilds[:24]]
+        self.server_select = ui.Select(options=options, min_values=1, max_values=1)
+        self.add_item(ui.Label(
+            text=t(f'{_SERVER}.select_label', locale=locale)[:45], component=self.server_select))
+        self.id_input = ui.TextInput(
+            style=discord.TextStyle.short, required=False, max_length=20)
+        self.add_item(ui.Label(
+            text=t(f'{_SERVER}.id_label', locale=locale)[:45],
+            description=t(f'{_SERVER}.id_hint', locale=locale)[:100],
+            component=self.id_input))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        typed = (self.id_input.value or '').strip()
+        value = typed or (self.server_select.values or [self.HERE])[0]
+        if value != self.HERE and not value.isdecimal():
+            locale = i18n.get_user_locale(interaction)
+            await interaction.response.send_message(view=create_error_message(
+                t('modules.tickets.errors.title', locale=locale),
+                t(f'{_SERVER}.errors.invalid_id', locale=locale)), ephemeral=True)
+            return
+        await self.callback_func(interaction, None if value == self.HERE else int(value))
+
+
+def _known_manager(guild: discord.Guild, user_id: int) -> bool:
+    if guild.owner_id == user_id:
+        return True
+    member = guild.get_member(user_id)
+    return member is not None and member.guild_permissions.manage_guild
 
 
 # =========================================================================== #
@@ -160,6 +216,18 @@ class TicketPanelButton(
     async def _on_addcat(self, interaction: discord.Interaction):
         from modules.configs.tickets_category_config import start_category_creation
         await start_category_creation(interaction, self.panel_id)
+
+    async def _on_server(self, interaction: discord.Interaction):
+        # A modal must be the first response: bounded read for the pre-fill.
+        ok, panel = await load_before_modal(
+            interaction, _fetch_panel(interaction, self.panel_id))
+        if not ok:
+            return
+        modal = StaffServerModal(
+            interaction.client, i18n.get_user_locale(interaction), interaction.guild_id,
+            interaction.user.id, panel.get('staff_guild_id'), _set_staff_server)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
 
     async def _on_repost(self, interaction: discord.Interaction):
         bot = interaction.client
@@ -357,6 +425,27 @@ async def _update_panel(interaction: discord.Interaction, panel_id: str,
     await render_panel(interaction, panel_id)
 
 
+async def _set_staff_server(interaction: discord.Interaction,
+                            chosen: Optional[int]) -> None:
+    """Store it, and forget what belonged to the previous server."""
+    await ack(interaction)
+    bot, home = interaction.client, interaction.guild_id
+    config = await load_config(bot, home)
+    modmail = config['modmail']
+    previous = staff_guild_id(modmail, home)
+    modmail['staff_guild_id'] = None if chosen == home else chosen
+    if staff_guild_id(modmail, home) != previous:
+        clear_staff_side(modmail)
+        # Nothing to pick any more, so the contact message goes too.
+        success, error = await save_config(
+            bot, home, config, interaction.user.id, repost_panel_id=MODMAIL_PANEL_ID,
+            locale=i18n.get_user_locale(interaction))
+        if not success:
+            await report_save_error(interaction, error)
+            return
+    await render_panel(interaction, MODMAIL_PANEL_ID)
+
+
 def _texts(modmail: bool) -> str:
     return 'modmail.config' if modmail else 'panel'
 
@@ -389,8 +478,9 @@ class TicketPanelConfigView(BaseView):
     """
 
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
-                 limits: Dict[str, Any]):
+                 limits: Dict[str, Any], side: StaffSide = LOCAL):
         super().__init__()  # timeout=None
+        self.side = side
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
@@ -413,10 +503,11 @@ class TicketPanelConfigView(BaseView):
         if self.modmail:
             container.add_item(ui.TextDisplay(
                 t('modules.tickets.modmail.config.subtitle', locale=self.locale)))
-        container.add_item(ui.TextDisplay(f"-# {panel_status(self.panel, self.locale)}"))
+        container.add_item(ui.TextDisplay(f"-# {panel_status(self.panel, self.locale, self.bot)}"))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         if self.modmail:
+            self._build_staff_server(container)
             self._build_categories(container)
             self._build_contact_line(container)
             self.add_item(container)
@@ -453,6 +544,18 @@ class TicketPanelConfigView(BaseView):
 
         self.add_item(container)
         self._build_buttons()
+
+    def _build_staff_server(self, container: ui.Container):
+        if not self.side.remote:
+            value = t(f'{_SERVER}.here', locale=self.locale)
+        elif self.side.guild is None:
+            value = f"{WARNING} {t(f'{_SERVER}.gone', locale=self.locale)}"
+        else:
+            value = f"`{self.side.name}`"
+            if not self.side.editable:
+                value += f"\n-# {INFO} {t(f'{_SERVER}.locked', locale=self.locale)}"
+        container.add_item(setting_line(t(f'{_SERVER}.title', locale=self.locale), value))
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
     def _build_contact_line(self, container: ui.Container):
         """Where the contact message is, only when there is one."""
@@ -518,11 +621,11 @@ class TicketPanelConfigView(BaseView):
         if not parent:
             return (f"{WARNING} "
                     f"{t('modules.tickets.panel.no_destination', locale=self.locale)}")
-        roles = " ".join(f"<@&{rid}>" for rid in list(category['permissions'])[:3])
+        roles = " ".join(self.side.role(rid) for rid in list(category['permissions'])[:3])
         extra = len(category['permissions']) - 3
         if extra > 0:
             roles += f" +{extra}"
-        where = f"<#{parent.id}>"
+        where = self.side.channel(parent)
         return f"{where} · {roles}" if roles else (
             f"{where} · {t('modules.tickets.panel.no_staff', locale=self.locale)}")
 
@@ -547,6 +650,10 @@ class TicketPanelConfigView(BaseView):
             row.add_item(TicketPanelButton(
                 'edit', panel_id, emoji=MESSAGE,
                 label=t('modules.tickets.panel.message_title', locale=self.locale)))
+
+        if self.modmail:
+            row.add_item(TicketPanelButton(
+                'server', panel_id, label=t(f'{_SERVER}.title', locale=self.locale)))
 
         # Off is where every modmail starts: switching it on is not an occasional
         # action, so it gets a button.

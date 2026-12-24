@@ -3956,7 +3956,8 @@
           "modmail_on": "Aktiviert: Mitglieder schreiben Moddy per Direktnachricht",
           "no_channel": "Noch nicht online: Wähle einen Kanal",
           "no_category": "Noch nicht online: Mindestens eine Kategorie muss fertig sein",
-          "not_posted": "Nicht online: Moddy konnte die Nachricht nicht posten. Prüfe seine Berechtigungen im Kanal."
+          "not_posted": "Nicht online: Moddy konnte die Nachricht nicht posten. Prüfe seine Berechtigungen im Kanal.",
+          "staff_server_gone": "Moddy ist nicht mehr auf dem Server des Teams"
         }
       },
       "panel": {
@@ -4277,7 +4278,11 @@
           "left": "{who} ist nicht auf diesem Server.",
           "closed": "{who} konnte nicht hinzugefügt werden: Die DMs sind geschlossen.",
           "full": "Höchstens {max} Personen können einem Gespräch per DM folgen."
-        }
+        },
+        "elsewhere_title": "Von {server}",
+        "elsewhere_hint": "Benutzernamen oder IDs, durch Leerzeichen getrennt. Per DM hinzufügen.",
+        "elsewhere": "{who} ist nicht auf diesem Server und würde den Kanal nicht sehen. Füge die Person per DM hinzu.",
+        "unknown": "`{who}` wurde auf dem Server der Mitglieder nicht gefunden. Nutze den genauen Benutzernamen oder die ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4506,7 +4511,8 @@
           "title": "Modmail #{number}",
           "created": "**Konto erstellt** {date}",
           "joined": "**Dem Server beigetreten** {date}",
-          "help": "Nachrichten in diesem Kanal gehen per DM an das Mitglied, mit deinem Benutzernamen.\nBeginne eine Nachricht mit `//` für eine interne Notiz: Sie wird nicht gesendet. Auch nichts aus dem Team-Thread wird gesendet."
+          "help": "Nachrichten in diesem Kanal gehen per DM an das Mitglied, mit deinem Benutzernamen.\nBeginne eine Nachricht mit `//` für eine interne Notiz: Sie wird nicht gesendet. Auch nichts aus dem Team-Thread wird gesendet.",
+          "server": "**Schreibt von** `{server}`"
         },
         "errors": {
           "already_open": "Du hast bereits ein offenes Gespräch mit **{server}**. Schließe es, bevor du ein neues öffnest.",
@@ -4571,6 +4577,25 @@
           "title": "Gespräch verlassen",
           "description": "Deine Nachrichten werden nicht mehr an {server} weitergeleitet.",
           "staff": "{user} hat das Gespräch verlassen, dem die Person per DM folgte."
+        }
+      },
+      "staff_server": {
+        "title": "Server des Teams",
+        "explanation": "Deine Mitglieder schreiben Moddy immer von diesem Server aus. Wähle, wo dein Team antwortet: hier oder auf einem anderen Server, auf dem Moddy und dein Team sind.\nDu musst beide Server verwalten können. Ein Wechsel setzt Discord-Kategorie, Team-Rollen und zu benachrichtigende Rollen jeder Kategorie zurück.",
+        "here": "Dieser Server",
+        "select_label": "Server",
+        "id_label": "Oder die ID eines anderen Servers",
+        "id_hint": "Nur wenn er in der Liste fehlt",
+        "gone": "Moddy ist nicht mehr auf dem gewählten Server. Füge ihn wieder hinzu oder wähle einen anderen Server.",
+        "locked": "Du musst den Server des Teams verwalten können, um diese Einstellung zu ändern.",
+        "destination_hint": "Die Discord-Kategorie von `{server}`, die die Kanäle enthält",
+        "no_category": "Dieser Server hat keine Discord-Kategorie. Erstelle eine und komm dann hierher zurück.",
+        "permissions_description": "Die Rollen von `{server}`, die Tickets dieser Kategorie beantworten. Die Administratoren dieses Servers haben immer Zugriff auf alles.",
+        "errors": {
+          "invalid_id": "Eine Server-ID besteht nur aus Ziffern.",
+          "not_there": "Moddy ist nicht auf diesem Server. Füge ihn zuerst hinzu.",
+          "no_rights": "Du brauchst die Berechtigung **Server verwalten** auch auf dem Server des Teams.",
+          "open_conversations": "Es sind noch DM-Tickets offen. Schließe sie, bevor du den Server des Teams wechselst."
         }
       }
     },

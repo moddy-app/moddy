@@ -3956,7 +3956,8 @@
           "modmail_on": "Activado: los miembros escriben a Moddy por mensaje privado",
           "no_channel": "Aún no está en línea: elige un canal",
           "no_category": "Aún no está en línea: hace falta al menos una categoría lista",
-          "not_posted": "No está en línea: Moddy no pudo publicar el mensaje. Revisa sus permisos en el canal."
+          "not_posted": "No está en línea: Moddy no pudo publicar el mensaje. Revisa sus permisos en el canal.",
+          "staff_server_gone": "Moddy ya no está en el servidor del staff"
         }
       },
       "panel": {
@@ -4277,7 +4278,11 @@
           "left": "{who} no está en este servidor.",
           "closed": "No se pudo añadir a {who}: tiene los MD cerrados.",
           "full": "Como máximo {max} personas pueden seguir una conversación por MD."
-        }
+        },
+        "elsewhere_title": "Desde {server}",
+        "elsewhere_hint": "Nombres de usuario o ID, separados por espacios. Se añaden por MD.",
+        "elsewhere": "{who} no está en este servidor y no vería el canal. Elige añadirlo por MD.",
+        "unknown": "No se encuentra a `{who}` en el servidor de los miembros. Usa su nombre de usuario exacto o su ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4506,7 +4511,8 @@
           "title": "Modmail #{number}",
           "created": "**Cuenta creada** {date}",
           "joined": "**Se unió al servidor** {date}",
-          "help": "Los mensajes de este canal se envían al miembro por MD, con tu nombre de usuario.\nEmpieza un mensaje con `//` para una nota interna: no se envía. Tampoco se envía nada de lo escrito en el hilo del staff."
+          "help": "Los mensajes de este canal se envían al miembro por MD, con tu nombre de usuario.\nEmpieza un mensaje con `//` para una nota interna: no se envía. Tampoco se envía nada de lo escrito en el hilo del staff.",
+          "server": "**Escribe desde** `{server}`"
         },
         "errors": {
           "already_open": "Ya tienes una conversación abierta con **{server}**. Ciérrala antes de abrir otra.",
@@ -4571,6 +4577,25 @@
           "title": "Has salido de la conversación",
           "description": "Tus mensajes ya no se transmiten a {server}.",
           "staff": "{user} salió de la conversación, que seguía por MD."
+        }
+      },
+      "staff_server": {
+        "title": "Servidor del staff",
+        "explanation": "Tus miembros siempre escriben a Moddy desde este servidor. Elige dónde les responde tu staff: aquí, o en otro servidor donde estén Moddy y tu equipo.\nDebes poder gestionar los dos servidores. Cambiarlo restablece la categoría de Discord, los roles del staff y los roles que se notifican de cada categoría.",
+        "here": "Este servidor",
+        "select_label": "Servidor",
+        "id_label": "O el ID de otro servidor",
+        "id_hint": "Solo si falta en la lista",
+        "gone": "Moddy ya no está en el servidor elegido. Vuelve a añadirlo o elige otro servidor.",
+        "locked": "Debes poder gestionar el servidor del staff para cambiar este ajuste.",
+        "destination_hint": "La categoría de Discord de `{server}` que contendrá los canales",
+        "no_category": "Este servidor no tiene ninguna categoría de Discord. Crea una y vuelve aquí.",
+        "permissions_description": "Los roles de `{server}` que responden a los tickets de esta categoría. Los administradores de ese servidor siempre tienen acceso a todo.",
+        "errors": {
+          "invalid_id": "El ID de un servidor solo contiene cifras.",
+          "not_there": "Moddy no está en ese servidor. Añádelo primero.",
+          "no_rights": "También necesitas el permiso **Gestionar servidor** en el servidor del staff.",
+          "open_conversations": "Todavía hay tickets por MD abiertos. Ciérralos antes de cambiar el servidor del staff."
         }
       }
     },

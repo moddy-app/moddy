@@ -590,6 +590,7 @@ CREATE TABLE tickets (
     panel_id             TEXT NOT NULL,
     category_id          TEXT NOT NULL,
     number               INTEGER NOT NULL,      -- per-guild counter
+    channel_guild_id     BIGINT,                -- where the channel is; NULL = guild_id
     owner_id             BIGINT NOT NULL,
     status               TEXT NOT NULL DEFAULT 'open',   -- open | closed
     escalated            BOOLEAN NOT NULL DEFAULT FALSE,
@@ -760,6 +761,7 @@ and keeping both sides in step.
 ```jsonc
 "modmail": {
   "id": "modmail", "enabled": true,
+  "staff_guild_id": null,    // the server the staff answer from; null = this one
   "channel_id": null,        // optional: where the contact message is posted
   "message_id": null,        // owned by the bot
   "title": null, "description": null, "accent_color": 5793266,
@@ -770,6 +772,38 @@ and keeping both sides in step.
 It is not counted in the panel quota; its categories follow the per-panel limit.
 `max_open_per_user` is ignored (see below). `/config` → Tickets lists it once it is configured; until
 then it is a row of the Settings screen. The contact message (channel, wording, colour) is one form behind the screen's "…" menu.
+
+### Staff on another server
+
+`staff_guild_id` puts the ticket channels, the staff roles and the roles to ping on
+another server that has Moddy. The configuration stays on the members' server.
+
+| Belongs to the **staff** server | Stays on the **members'** server |
+|---|---|
+| `discord_category_id`, `permissions`, `ping_role_ids` | `allowed_role_ids`, `denied_role_ids`, contact message, wording |
+| ticket channel, staff thread, `/ticket` commands, language of the staff cards | numbering, transcripts, ratings, stats, log channel, language of the DMs |
+
+- `tickets.guild_id` is always the members' server; `channel_guild_id` is the
+  other one, `NULL` when there is only one. **Never look a ticket's channel up in
+  `guild_id`**: use `TicketService.ticket_channel()` and `home_guild()`.
+- **Rights** (`TicketsModule.authorize_change`): choosing a server, or adding
+  anything of the left column, takes *Manage Server* on **both**. Removing does not.
+- **Changing server** resets the left column (`clear_staff_side`) and is refused
+  while conversations are open, unless Moddy already left the previous server.
+- **Moddy leaves the staff server**: the modmail closes to members
+  (`modmail_active`) and `/config` says so.
+- `/ticket` is published there through `ModuleBase.command_hosts()`.
+- **Selectors.** Discord's native selects only list the current server, and a
+  mention of something elsewhere shows nothing. `StaffSide` (`tickets_config.py`)
+  tells each screen which case it is in: names in backticks and plain lists
+  (`TicketRemoteSelect`, 25 per list, 4 lists: the 100 highest roles); nothing to
+  pick without rights over there.
+- **People.** Somebody who is only on the members' server can only be added by DM.
+  The form asks for their exact username or id (`TicketService.find_member`), since
+  the native list holds the staff server. Their roles never count (`is_elsewhere`).
+- The member never learns the name of the staff server.
+- Limits: `/ticket add` and `/ticket stats <member>` pick on the server they are run
+  on; reading the archives takes rights on the members' server.
 
 ### Opening
 

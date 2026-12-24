@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
+from utils.ticket_views import person
 from utils.emojis import INFO, STAR, TICKET
 from utils.i18n import t
 from utils.ticket_rating_views import score_label
@@ -111,7 +112,7 @@ def build_staff_stats_card(staff: discord.abc.User, summary: Dict[str, Any],
 def build_stats_leaderboard_card(guild: discord.Guild,
                                  leaderboard: List[Dict[str, Any]],
                                  handled: Dict[int, int], *,
-                                 days: int, locale: str) -> ui.LayoutView:
+                                 days: int, locale: str, bot=None) -> ui.LayoutView:
     """The whole team, ordered by how many tickets they were rated on.
 
     By volume, not by average: a single five-star review must not outrank
@@ -138,7 +139,7 @@ def build_stats_leaderboard_card(guild: discord.Guild,
         staff_id = row['rated_staff_id']
         ratings = int(row.get('ratings') or 0)
         average = _average(row)
-        entry = (f"<@{staff_id}> — "
+        entry = (f"{person(bot, guild, staff_id)} — "
                  f"`{handled.get(staff_id, 0)}` "
                  f"{t('modules.tickets.stats.handled_short', locale=locale)} · "
                  f"`{ratings}` {t('modules.tickets.stats.ratings_short', locale=locale)}")

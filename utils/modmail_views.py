@@ -230,7 +230,7 @@ async def _on_ticket(interaction: discord.Interaction, action: str, channel_id: 
     locale = i18n.get_user_locale(interaction)
     ticket = await bot.tickets.get_ticket(channel_id)
     guild = bot.get_guild(ticket['guild_id']) if ticket else None
-    channel = guild.get_channel(channel_id) if guild else None
+    channel = bot.tickets.ticket_channel(ticket) if guild else None
     if channel is None or ticket['owner_id'] != user.id or ticket['status'] != 'open':
         await _drop_buttons(interaction)
         await send_error(interaction, t(f'{_K}.errors.closed', locale=locale), locale)
@@ -249,7 +249,7 @@ async def _on_ticket(interaction: discord.Interaction, action: str, channel_id: 
         else:
             await bot.tickets.cancel_close_request(channel, member)
             await channel.send(view=build_offer_refused(
-                user, await bot.tickets.ticket_locale(guild)))
+                user, await bot.tickets.ticket_locale(channel.guild)))
     except TicketError as e:
         await handle_ticket_error(interaction, e)
         return
@@ -263,7 +263,7 @@ async def _leave(interaction: discord.Interaction, channel_id: int) -> None:
     locale = i18n.get_user_locale(interaction)
     ticket = await bot.tickets.get_ticket(channel_id)
     guild = bot.get_guild(ticket['guild_id']) if ticket else None
-    channel = guild.get_channel(channel_id) if guild else None
+    channel = bot.tickets.ticket_channel(ticket) if guild else None
     await _drop_buttons(interaction)
     if channel is None or user.id not in (ticket.get('dm_participants') or []):
         await send_error(interaction, t(f'{_K}.errors.not_in', locale=locale), locale)
@@ -464,8 +464,10 @@ async def build_close_offer(bot, guild: discord.Guild, ticket: Dict[str, Any],
 # The staff channel
 # =========================================================================== #
 async def staff_card_body(bot, member: discord.Member, ticket: Dict[str, Any],
-                          category: Dict[str, Any], locale: str) -> str:
-    """The text of the pinned card: who is writing, and how to answer."""
+                          category: Dict[str, Any], locale: str,
+                          server: Optional[str] = None) -> str:
+    """The text of the pinned card: who is writing, and how to answer. ``server``
+    is where they write from, when the staff are on another one."""
     joined = getattr(member, 'joined_at', None)
     lines = [
         f"### {TICKET} {t(f'{_K}.staff_card.title', locale=locale, number=ticket['number'])}",
@@ -474,6 +476,8 @@ async def staff_card_body(bot, member: discord.Member, ticket: Dict[str, Any],
         t(f'{_K}.staff_card.created', locale=locale,
           date=discord.utils.format_dt(member.created_at, 'R')),
     ]
+    if server:
+        lines.insert(2, t(f'{_K}.staff_card.server', locale=locale, server=server))
     if joined:
         lines.append(t(f'{_K}.staff_card.joined', locale=locale,
                        date=discord.utils.format_dt(joined, 'R')))

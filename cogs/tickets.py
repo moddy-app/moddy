@@ -218,13 +218,16 @@ async def _category_autocomplete(interaction: discord.Interaction, current: str
     service = getattr(interaction.client, 'tickets', None)
     if service is None or interaction.guild_id is None:
         return []
-    module = await service.get_module(interaction.guild_id)
+    # The configuration is that of the members' server, which is not always this
+    # one for a modmail.
+    ticket = await service.get_ticket(interaction.channel_id)
+    module = await service.get_module(ticket['guild_id']) if ticket else None
     if not module:
         return []
 
     # A modmail only moves between modmail categories, a ticket between the
     # others (TicketService.move_ticket enforces it).
-    modmail = await interaction.client.modmail.is_modmail_channel(interaction.channel_id)
+    modmail = is_modmail(ticket)
     needle = (current or "").lower()
     choices = []
     for panel in ([module.modmail] if modmail else module.panels):
@@ -362,7 +365,7 @@ async def _participant_action(interaction: discord.Interaction,
         await handle_ticket_error(interaction, e)
         return
     await interaction.followup.send(
-        view=build_participants_card(change, locale), ephemeral=True)
+        view=build_participants_card(change, locale, interaction.client), ephemeral=True)
 
 
 @ticket_group.command(name="participants",
@@ -535,7 +538,7 @@ async def ticket_stats(interaction: discord.Interaction,
         interaction.guild.id, days=days, categories=categories)
     await interaction.followup.send(
         view=build_stats_leaderboard_card(interaction.guild, leaderboard, handled,
-                                          days=days, locale=locale),
+                                          days=days, locale=locale, bot=interaction.client),
         ephemeral=True)
 
 
@@ -619,7 +622,7 @@ class Tickets(commands.Cog):
             ticket = await service.get_ticket(message.channel.id)
             if not ticket or ticket['status'] != 'open':
                 return
-            if not await service.setting(message.guild.id, SETTING_CLOSURE_DETECTION):
+            if not await service.setting(ticket['guild_id'], SETTING_CLOSURE_DETECTION):
                 return
             await detector.consider(message, ticket)
         except TicketError:

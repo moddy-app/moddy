@@ -486,6 +486,7 @@ was easier not to" is not one.
   carrying the panel id, and where relevant the category and role ids, in its
   `custom_id` (`moddy:tickets:pnlbtn:<action>:<panel>`,
   `moddy:tickets:catdest:<panel>:<category>`,
+  `moddy:tickets:remote:<dest|role>:<page>:<panel>:<category>`,
   `moddy:tickets:permbtn:<action>:<panel>:<category>:<role>`, …), registered through
   `TicketsConfigPersistence.register_persistent` (`bot.add_dynamic_items(...)`,
   same marker-view pattern as `LogsPersistence`). Registering the wrappers as

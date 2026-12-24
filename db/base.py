@@ -1607,6 +1607,7 @@ class ModdyDatabase(
                     closed_by            BIGINT,
                     close_reason         TEXT,
                     source               TEXT NOT NULL DEFAULT 'panel',
+                    channel_guild_id     BIGINT,
                     CONSTRAINT tickets_guild_number UNIQUE (guild_id, number)
                 )
             """)
@@ -1627,7 +1628,10 @@ class ModdyDatabase(
                         DEFAULT '{}',
                     -- {"<id>": {"by": <id>, "at": <unix>}} for everyone added by hand
                     ADD COLUMN IF NOT EXISTS participant_info JSONB NOT NULL
-                        DEFAULT '{}'::jsonb
+                        DEFAULT '{}'::jsonb,
+                    -- modmail answered from another server: where its channel is.
+                    -- NULL = in guild_id, like every other ticket
+                    ADD COLUMN IF NOT EXISTS channel_guild_id BIGINT
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "

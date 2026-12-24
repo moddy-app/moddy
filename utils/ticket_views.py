@@ -42,7 +42,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 import discord
 from discord import ui
@@ -500,7 +500,8 @@ async def close_and_offer_rating(interaction: discord.Interaction, service,
         if interaction.user.id == ticket.get('owner_id'):
             try:
                 if await offer_rating(interaction, interaction.client,
-                                      interaction.guild, channel_id=channel.id,
+                                      service.home_guild(channel, ticket),
+                                      channel_id=channel.id,
                                       trigger=trigger or TRIGGER_SELF_CLOSE,
                                       locale=locale):
                     return
@@ -512,7 +513,7 @@ async def close_and_offer_rating(interaction: discord.Interaction, service,
         await send_success(interaction,
                            t('modules.tickets.close.done_title', locale=locale),
                            await _close_done_description(
-                               service, interaction.guild_id, locale))
+                               service, ticket['guild_id'], locale))
 
     async def close(hook) -> None:
         # The tickets.close action (services/ticket_actions.py, P2-02): the same
@@ -1101,7 +1102,7 @@ class TicketOwnerLeftView(BaseView):
             await send_success(interaction,
                                t('modules.tickets.close.done_title', locale=locale),
                                await _close_done_description(
-                                   service, interaction.guild_id, locale))
+                                   service, ticket['guild_id'], locale))
 
         await close_then_answer(
             interaction,
@@ -1199,7 +1200,7 @@ class TicketCloseRequestView(BaseView):
                 from utils.ticket_rating_views import offer_rating
                 try:
                     if await offer_rating(interaction, interaction.client,
-                                          interaction.guild,
+                                          service.home_guild(channel, ticket),
                                           channel_id=channel.id,
                                           trigger=TRIGGER_CLOSE_REQUEST,
                                           locale=locale):
@@ -1209,7 +1210,7 @@ class TicketCloseRequestView(BaseView):
             await send_success(interaction,
                                t('modules.tickets.close.done_title', locale=locale),
                                await _close_done_description(
-                                   service, interaction.guild_id, locale))
+                                   service, ticket['guild_id'], locale))
 
         await close_then_answer(
             interaction,
@@ -1494,13 +1495,20 @@ def build_claim_notice(actor: discord.abc.User, *,
 MAX_LISTED = 15
 
 
-def _people(ids: List[int], info: Dict[str, Any], locale: str, *, role: bool = False
-            ) -> List[str]:
+def _named(bot, ticket: Dict[str, Any], user_id: int) -> str:
+    """Somebody of the members' server: their name too when the channel is on
+    another one, where a mention may show nothing but an id."""
+    user = bot.get_user(user_id) if bot and ticket.get('channel_guild_id') else None
+    return f"<@{user_id}>" + (f" (`{user.name}`)" if user else "")
+
+
+def _people(ids: List[int], info: Dict[str, Any], locale: str, *, role: bool = False,
+            name=None) -> List[str]:
     """One line per person added by hand: who, by whom, since when. Tickets
     older than ``participant_info`` only have the name."""
     lines = []
     for target_id in ids:
-        line = f"- <@{'&' if role else ''}{target_id}>"
+        line = "- " + (name(target_id) if name else f"<@{'&' if role else ''}{target_id}>")
         added = info.get(str(target_id))
         if added:
             line += " · " + t('modules.tickets.participants.added_by', locale=locale,
@@ -1510,14 +1518,17 @@ def _people(ids: List[int], info: Dict[str, Any], locale: str, *, role: bool = F
 
 
 def participants_summary(ticket: Dict[str, Any], category: Dict[str, Any],
-                         locale: str) -> str:
+                         locale: str, bot=None) -> str:
     """Who is in this ticket, grouped by why: that is what tells who stays when
     the ticket changes category and who does not."""
     info = ticket.get('participant_info') or {}
-    groups = [('opener', [f"- <@{ticket['owner_id']}>"])]
+    def name(user_id):
+        return _named(bot, ticket, user_id)
+
+    groups = [('opener', [f"- {name(ticket['owner_id'])}"])]
     groups.append(('manual', _people(ticket.get('participants') or [], info, locale)
                    + _people(ticket.get('participant_roles') or [], info, locale, role=True)))
-    groups.append(('by_dm', _people(ticket.get('dm_participants') or [], info, locale)))
+    groups.append(('by_dm', _people(ticket.get('dm_participants') or [], info, locale, name=name)))
     staff = staff_role_ids(
         category, permission=PERM_ADMIN if ticket.get('escalated') else PERM_VIEW)
     groups.append(('category', ["- " + " ".join(f"<@&{rid}>" for rid in staff[:MAX_LISTED])]
@@ -1533,7 +1544,7 @@ def participants_summary(ticket: Dict[str, Any], category: Dict[str, Any],
     return "\n".join(blocks)
 
 
-def build_participants_card(change, locale: str) -> ui.LayoutView:
+def build_participants_card(change, locale: str, bot=None) -> ui.LayoutView:
     """What an edit did, then who is in the ticket and why."""
     done = bool(change.added or change.removed)
     container = ui.Container(accent_colour=discord.Colour(
@@ -1553,7 +1564,7 @@ def build_participants_card(change, locale: str) -> ui.LayoutView:
             f"-# {t('modules.tickets.modmail.participants_warning', locale=locale)}"))
     container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
     container.add_item(ui.TextDisplay(
-        participants_summary(change.ticket, change.category, locale)))
+        participants_summary(change.ticket, change.category, locale, bot)))
     view = ui.LayoutView(timeout=None)
     view.add_item(container)
     return view
@@ -1577,13 +1588,13 @@ class TicketParticipantsModal(BaseModal):
     MODE_REMOVE = "remove"
 
     def __init__(self, locale: str, ticket: Dict[str, Any], category: Dict[str, Any],
-                 callback_func):
+                 callback_func, *, bot=None, home: Optional[discord.Guild] = None):
         super().__init__(
             title=t('modules.tickets.participants.title', locale=locale)[:45],
             timeout=None,
         )
         self.callback_func = callback_func
-        self.add_item(ui.TextDisplay(participants_summary(ticket, category, locale)))
+        self.add_item(ui.TextDisplay(participants_summary(ticket, category, locale, bot)))
 
         modmail = is_modmail(ticket)
         modes = ([self.MODE_ADD, self.MODE_ADD_DM, self.MODE_REMOVE] if modmail
@@ -1624,11 +1635,24 @@ class TicketParticipantsModal(BaseModal):
                           locale=locale)[:100],
             component=self.role_select))
 
+        # Discord's own lists only hold the server this form is opened on. The
+        # members of a modmail may be on another one: they are typed.
+        self.elsewhere_input = ui.TextInput(
+            style=discord.TextStyle.short, required=False, max_length=200)
+        if home is not None:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.participants.elsewhere_title', locale=locale,
+                       server=home.name)[:45],
+                description=t('modules.tickets.participants.elsewhere_hint',
+                              locale=locale)[:100],
+                component=self.elsewhere_input))
+
     async def on_submit(self, interaction: discord.Interaction):
         values = self.mode_select.values
         await self.callback_func(
             interaction, values[0] if values else self.MODE_ADD,
-            [*self.user_select.values, *self.role_select.values])
+            [*self.user_select.values, *self.role_select.values],
+            [name for name in re.split(r'[,;\s]+', self.elsewhere_input.value or '') if name])
 
 
 async def open_participants_modal(interaction: discord.Interaction,
@@ -1642,13 +1666,16 @@ async def open_participants_modal(interaction: discord.Interaction,
                          locale)
         return
 
-    modal = TicketParticipantsModal(locale, ticket, category, _apply_participants)
-    modal.bot = interaction.client
+    bot = interaction.client
+    home = bot.get_guild(ticket['guild_id']) if ticket.get('channel_guild_id') else None
+    modal = TicketParticipantsModal(locale, ticket, category, _apply_participants,
+                                    bot=bot, home=home)
+    modal.bot = bot
     await interaction.response.send_modal(modal)
 
 
 async def _apply_participants(interaction: discord.Interaction, mode: str,
-                              targets: List[Any]) -> None:
+                              targets: List[Any], names: Sequence[str] = ()) -> None:
     """Add or remove the people picked in the form."""
     from services.ticket_service import VIA_CHANNEL, VIA_DM, TicketError
 
@@ -1656,9 +1683,18 @@ async def _apply_participants(interaction: discord.Interaction, mode: str,
     if not resolved:
         return
     locale = i18n.get_user_locale(interaction)
+    targets, unknown = list(targets), []
+    for name in names[:MAX_LISTED]:
+        found = await resolved[0].find_member(interaction.channel, resolved[1], name)
+        if found is None:
+            unknown.append(TicketError('modules.tickets.participants.unknown',
+                                       who=discord.utils.escape_markdown(name[:40])))
+        elif all(found.id != target.id for target in targets):
+            targets.append(found)
     if not targets:
-        await send_error(interaction, t('modules.tickets.participants.nothing_selected',
-                                        locale=locale), locale)
+        await send_error(interaction, "\n".join(p.message(locale) for p in unknown)
+                         or t('modules.tickets.participants.nothing_selected',
+                              locale=locale), locale)
         return
     removing = mode == TicketParticipantsModal.MODE_REMOVE
     try:
@@ -1669,8 +1705,9 @@ async def _apply_participants(interaction: discord.Interaction, mode: str,
     except TicketError as e:
         await handle_ticket_error(interaction, e)
         return
+    change.refused.extend(unknown)
     await interaction.followup.send(
-        view=build_participants_card(change, locale), ephemeral=True)
+        view=build_participants_card(change, locale, interaction.client), ephemeral=True)
 
 
 class AddParticipantVia(
@@ -1706,7 +1743,7 @@ class AddParticipantVia(
             await handle_ticket_error(interaction, as_ticket_error(result))
             return
         await interaction.edit_original_response(view=build_participants_card(
-            result.native, i18n.get_user_locale(interaction)))
+            result.native, i18n.get_user_locale(interaction), interaction.client))
 
 
 def build_add_choice(target: discord.Member, locale: str) -> ui.LayoutView:
@@ -1894,12 +1931,23 @@ def build_close_dm(guild: discord.Guild, ticket: Dict[str, Any],
     return view
 
 
+def person(bot, guild: Optional[discord.Guild], user_id: int) -> str:
+    """A mention, or the name when they are not on ``guild``: the staff of a
+    modmail answered from another server would read as a bare id here."""
+    if bot is not None and (guild is None or guild.get_member(user_id) is None):
+        user = bot.get_user(user_id)
+        if user is not None:
+            name = discord.utils.escape_markdown(user.name)
+            return f"[@**{name}**](https://discord.com/users/{user_id})"
+    return f"<@{user_id}>"
+
+
 def build_ticket_log_card(guild: discord.Guild, ticket: Dict[str, Any],
                           category: Dict[str, Any], actor: Optional[discord.abc.User],
                           reason: Optional[str], *,
                           transcript: Optional[Dict[str, Any]] = None,
                           rating: Optional[Dict[str, Any]] = None,
-                          locale: str = "en-US") -> ui.LayoutView:
+                          locale: str = "en-US", bot=None) -> ui.LayoutView:
     """The card posted in the ticket log channel when a ticket closes.
 
     Re-rendered in place when a rating arrives afterwards, so this has to be
@@ -1923,10 +1971,10 @@ def build_ticket_log_card(guild: discord.Guild, ticket: Dict[str, Any],
     claimed_by = ticket.get('claimed_by')
     if claimed_by:
         lines.append(f"**{t('modules.tickets.fields.claimed_by', locale=locale)}** "
-                     f"<@{claimed_by}> (`{claimed_by}`)")
+                     f"{person(bot, guild, claimed_by)} (`{claimed_by}`)")
     if actor is not None:
         lines.append(f"**{t('modules.tickets.fields.closed_by', locale=locale)}** "
-                     f"{actor.mention} (`{actor.id}`)")
+                     f"{person(bot, guild, actor.id)} (`{actor.id}`)")
     participants = ticket.get('participants') or []
     if participants:
         lines.append(f"**{t('modules.tickets.fields.participants', locale=locale)}** "
