@@ -18,8 +18,13 @@ fields. `@Moddy t.page` works too.
 |---|---|---|
 | Page address | 2–32 of `a-z 0-9 - _`, not `member` / `index` | the Discord username |
 | Displayed name | 40 characters | the Discord name |
-| Text | 600 characters, plain text | no text |
+| Text | 600 characters of markdown (see below) | no text |
 | Links | 5 lines `Name \| https://…`, `https` only, no `user@host` | no link |
+
+The **text** is read as Discord markdown by the website: bold, italic, underline,
+strikethrough, spoilers, code, headings, `-#` small text, lists, quotes, links
+(`https` only), and also tables. Raw HTML is shown as text and pictures are not
+loaded.
 
 The **banner** is not typed: it is the one of the member's Discord profile. Without
 one, the website shows the Moddy mark on the theme's colour.

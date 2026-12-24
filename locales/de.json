@@ -5472,7 +5472,7 @@
         },
         "bio_field": {
           "label": "Text",
-          "description": "Ein paar Zeilen über dich."
+          "description": "Ein paar Zeilen über dich. Discord-Markdown funktioniert."
         },
         "links_field": {
           "label": "Links",

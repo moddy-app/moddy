@@ -108,7 +108,8 @@ class StaffPageCard(BaseView):
         container.add_item(ui.TextDisplay(f"**{_text('name', locale)}** `{name}`"))
         container.add_item(ui.TextDisplay(
             f"**{_text('bio', locale)}**\n"
-            f"{discord.utils.escape_mentions(esc(bio)) if bio else nothing}"))
+            # Shown as markdown, as on the website.
+            f"{discord.utils.escape_mentions(bio) if bio else nothing}"))
         container.add_item(ui.TextDisplay(f"**{_text('links', locale)}**\n{links or nothing}"))
 
         row = ui.ActionRow()
