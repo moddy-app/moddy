@@ -154,6 +154,15 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'sanction_appeals':
+        from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+        config_view = SanctionAppealsConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'altguard':
         from modules.configs.altguard_config import AltGuardConfigView
         config_view = AltGuardConfigView(

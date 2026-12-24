@@ -245,6 +245,7 @@ class CasesBrowserView(BaseView):
         subject_id: Optional[int] = None,
         scope_type: Optional[str] = None,
         scope_id: Optional[int] = None,
+        issuer_id: Optional[int] = None,
     ):
         # No timeout — every interactive component is registered with a stable
         # custom_id, so the view survives both inactivity and a bot restart.
@@ -259,6 +260,8 @@ class CasesBrowserView(BaseView):
         self.base_subject_id = subject_id
         self.base_scope_type = scope_type
         self.base_scope_id = scope_id
+        # ``!caselist``: only the cases of one moderator (lost after a restart).
+        self.base_issuer_id = issuer_id
 
         # Live filter state.
         self.f_status: Optional[str] = None       # None | "open" | "closed"
@@ -383,13 +386,30 @@ class CasesBrowserView(BaseView):
             scope_type="discord_guild", scope_id=interaction.guild_id,
         )
 
+    async def _may_rehydrate(self, interaction: discord.Interaction) -> bool:
+        """A server browser may be a PUBLIC message (``!cases``): after a
+        restart, whoever clicks must still hold Manage Messages."""
+        if self.mode != "server":
+            return True
+        member = interaction.user
+        if isinstance(member, discord.Member) and can_view_server_cases(member):
+            return True
+        from utils.i18n import i18n as _i18n
+        await _say(interaction, view=_perm_error(_i18n.get_user_locale(interaction)),
+                   ephemeral=True)
+        return False
+
     async def _rehydrate_and_list(self, interaction: discord.Interaction):
+        if not await self._may_rehydrate(interaction):
+            return
         await _ack(interaction)  # the reload below hits the database
         view = self._make_live_from_interaction(interaction, self.mode)
         await view._reload()
         await _edit(interaction, view)
 
     async def _rehydrate_and_detail(self, interaction: discord.Interaction, case_id: str):
+        if not await self._may_rehydrate(interaction):
+            return
         view = self._make_live_from_interaction(interaction, self.mode)
         try:
             await view.show_detail(interaction, case_id)
@@ -429,11 +449,14 @@ class CasesBrowserView(BaseView):
             subject_type = "discord_user"
             subject_id = self.f_subject_id
 
-        return dict(
+        query = dict(
             subject_type=subject_type, subject_id=subject_id,
             scope_type=scope_type, scope_id=scope_id,
             status=self.f_status, action=self.f_action, since=self._since(),
         )
+        if self.base_issuer_id is not None:
+            query["issuer_id"] = self.base_issuer_id
+        return query
 
     async def _reload(self):
         """Re-run the query for the current filters/page and rebuild the list."""

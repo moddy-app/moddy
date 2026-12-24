@@ -851,7 +851,10 @@
         "duration": "Duração",
         "case_id": "ID do Caso",
         "permanent": "Permanente",
-        "users_sanctioned": "usuários"
+        "users_sanctioned": "usuários",
+        "action_unban": "desbanido",
+        "action_unmute": "não está mais silenciado",
+        "action_unwarn": "tem um aviso a menos"
       },
       "dm": {
         "ban_title": "Você foi banido :(",
@@ -1231,6 +1234,77 @@
         "reason": "Motivo",
         "reason_hint": "Registrado no registro de auditoria do servidor."
       }
+    },
+    "text": {
+      "help_title": "Comandos de moderação",
+      "groups": {
+        "sanctions": "Sanções",
+        "cases": "Casos",
+        "channels": "Canais"
+      },
+      "done": {
+        "note": "**Comentário adicionado** ao caso",
+        "proof": "`{count}` prova(s) **adicionada(s)** ao caso",
+        "delproof": "`{count}` prova(s) **removida(s)** do caso"
+      },
+      "refusals": {
+        "target_bot": "O Moddy não pode sancionar a si mesmo.",
+        "target_unknown": "Este membro não foi encontrado no servidor."
+      },
+      "errors": {
+        "refused_title": "Ação recusada",
+        "failed_title": "A ação falhou",
+        "usage_title": "Sintaxe do comando",
+        "aliases": "Também: {aliases}",
+        "reason_too_long_title": "Texto longo demais",
+        "reason_too_long": "Encurte o texto e tente novamente.",
+        "timeout_too_long_title": "Duração longa demais",
+        "timeout_too_long": "O Discord limita o silenciamento a `28d`.",
+        "bad_link_title": "Link inválido",
+        "bad_link": "A prova deve ser um link `http` ou `https`, ou um arquivo anexado.",
+        "bad_amount_title": "Número inválido",
+        "bad_amount": "Escolha entre `1` e `{max}` mensagens."
+      },
+      "usage": {
+        "ban": "<membro> [duração] <motivo>",
+        "unban": "<membro> [motivo]",
+        "kick": "<membro> <motivo>",
+        "mute": "<membro> <duração> <motivo>",
+        "unmute": "<membro> [motivo]",
+        "warn": "<membro> <motivo>",
+        "unwarn": "<membro> [#caso] [motivo]",
+        "case": "<caso>",
+        "cases": "[membro]",
+        "caselist": "[moderador]",
+        "note": "<caso> <texto>",
+        "proof": "<caso> <link ou arquivo>",
+        "delproof": "<caso>",
+        "clear": "<quantidade> [membro] [bots|links|attachments]",
+        "lock": "[#canal] [duração] [motivo]",
+        "unlock": "[#canal]",
+        "slowmode": "<duração|0> [#canal]"
+      },
+      "help": {
+        "ban": "Banir, para sempre ou por um tempo (`30m`, `7d`, `2mo`).",
+        "unban": "Desbanir pelo ID.",
+        "kick": "Expulsar do servidor.",
+        "mute": "Silenciar (no máximo `28d`).",
+        "unmute": "Remover o silenciamento.",
+        "warn": "Dar um aviso.",
+        "unwarn": "Remover o último aviso, ou o de um caso.",
+        "case": "Abrir um caso.",
+        "cases": "Os casos do servidor, ou os de um membro.",
+        "caselist": "Os casos de um moderador (você por padrão).",
+        "note": "Comentar um caso.",
+        "proof": "Adicionar uma prova a um caso.",
+        "delproof": "Remover as provas de um caso.",
+        "clear": "Apagar as últimas mensagens (no máximo `1000`).",
+        "lock": "Trancar um canal.",
+        "unlock": "Destrancar um canal trancado pelo Moddy.",
+        "slowmode": "Ajustar o modo lento (`0` remove)."
+      },
+      "help_intro": "Prefixo deste servidor: {prefix}. Na sintaxe, `<…>` é obrigatório e `[…]` opcional.",
+      "help_footer": "Só aparecem os comandos que você pode usar. Um comando incompleto mostra a sintaxe e os apelidos."
     }
   },
   "errors": {
@@ -4931,6 +5005,131 @@
           "roles": "Cargos sem ganhos"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Apelações de sanções",
+      "description": "Permite que um membro sancionado peça a retirada da sanção",
+      "types": {
+        "ban": "Banimento",
+        "tempban": "Banimento temporário",
+        "mute": "Silenciamento",
+        "warn": "Advertência"
+      },
+      "permissions": {
+        "ban_members": "Banir membros",
+        "moderate_members": "Silenciar membros"
+      },
+      "config": {
+        "title": "Apelações de sanções",
+        "description": "A mensagem privada de uma sanção traz um link **Recorrer** para o site. O pedido chega a um fórum, onde a sua equipe o aceita ou recusa.",
+        "forum": {
+          "section_title": "Canal de fórum",
+          "section_description": "Cada apelação é publicada lá como uma postagem.",
+          "placeholder": "Escolha um canal de fórum"
+        },
+        "form": {
+          "section_title": "Formulário",
+          "section_description": "Até {sections} etapas de {questions} perguntas. O membro preenche uma página por etapa no site.",
+          "edit_placeholder": "Editar uma etapa",
+          "add": "Adicionar etapa",
+          "modal_title": "Etapa {number}",
+          "modal_name": "Título da etapa",
+          "modal_name_description": "Mostrado no topo da página do membro.",
+          "modal_questions": "Perguntas",
+          "modal_questions_description": "Uma por linha, no máximo {max}. Esvazie para remover a etapa.",
+          "default_title": "Etapa {number}"
+        },
+        "types": {
+          "section_title": "Sanções apeláveis",
+          "section_description": "Somente essas sanções oferecem o link de recurso.",
+          "placeholder": "Escolha as sanções"
+        },
+        "reviewer_roles": {
+          "section_title": "Cargos que podem decidir",
+          "section_description": "Além de quem pode banir (máximo {max}).",
+          "placeholder": "Escolha cargos"
+        },
+        "ping_roles": {
+          "section_title": "Cargos a mencionar",
+          "section_description": "Mencionados a cada nova apelação (máximo {max}).",
+          "placeholder": "Escolha cargos"
+        }
+      },
+      "errors": {
+        "title": "Apelação indisponível",
+        "forum_required": "Escolha o canal de fórum que receberá as apelações.",
+        "form_required": "Adicione pelo menos uma etapa com uma pergunta.",
+        "too_many_sections": "O formulário aceita no máximo {max} etapas.",
+        "too_many_roles": "No máximo {max} cargos.",
+        "forum_not_found": "Esse canal de fórum não foi encontrado.",
+        "forum_type": "As apelações precisam de um canal de fórum.",
+        "moderate_members": "Para apelar silenciamentos, o Moddy precisa da permissão **Silenciar membros**.",
+        "unavailable": "As apelações estão indisponíveis agora. Tente mais tarde.",
+        "inactive": "Este servidor não aceita mais apelações.",
+        "case_not_found": "Esse registro não foi encontrado ou não é seu.",
+        "already_pending": "Sua apelação já foi enviada; a equipe ainda não respondeu.",
+        "not_appealable": "Este servidor não aceita apelação desse tipo de sanção.",
+        "sanction_over": "Essa sanção não está mais em vigor.",
+        "forum_unavailable": "O canal de apelações do servidor não está mais disponível.",
+        "post_failed": "Não foi possível publicar o pedido. Tente de novo em instantes.",
+        "not_reviewer": "Você precisa poder banir ou ter um cargo autorizado para decidir.",
+        "appeal_not_found": "Essa apelação não foi encontrada.",
+        "already_decided": "Essa apelação já foi decidida.",
+        "missing_permission": "Falta a permissão **{permission}** para retirar a sanção. A apelação continua pendente.",
+        "lift_failed": "O Discord recusou retirar a sanção. A apelação continua pendente.",
+        "too_soon": "Ainda não é possível fazer um novo pedido.",
+        "form_changed": "O formulário mudou nesse meio-tempo. Recarregue a página.",
+        "invalid_answers": "Todas as perguntas precisam de resposta."
+      },
+      "card": {
+        "title": "Apelação de sanção",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Membro",
+          "name": "Nome",
+          "id": "ID",
+          "type": "Sanção",
+          "case": "Registro",
+          "date": "Sancionado em",
+          "moderator": "Moderador",
+          "reason": "Motivo",
+          "status": "Status",
+          "decided_by": "Decidido por",
+          "decided_at": "Decidido em",
+          "decision_reason": "Motivo da recusa",
+          "next_appeal": "Nova apelação a partir de"
+        },
+        "status": {
+          "pending": "Pendente",
+          "accepted": "Aceita, sanção retirada",
+          "refused": "Recusada"
+        },
+        "no_reason": "Nenhum motivo informado",
+        "footer": "As respostas estão abaixo. Discutam nesta postagem.",
+        "thread_name": "Apelação {reference} · {name}",
+        "accept": "Aceitar",
+        "refuse": "Recusar",
+        "refuse_reason": "Recusar com motivo",
+        "undelivered": "Não foi possível avisar o membro por mensagem privada. A decisão aparece na página de recurso dele, e um e-mail é enviado ao endereço da conta se ele entrou nela.",
+        "undelivered_invite": "Convite para repassar (uso único, 7 dias): {url}"
+      },
+      "dm": {
+        "button": "Apelar",
+        "appeal_again": "Apelar novamente",
+        "accepted_title": "Sua apelação foi aceita",
+        "accepted_body": "A equipe retirou sua sanção.",
+        "refused_title": "Sua apelação foi recusada",
+        "refused_body": "A equipe manteve sua sanção.",
+        "reminder_title": "Você pode apelar novamente",
+        "reminder_body": "O prazo de um mês passou.",
+        "rejoin": "Voltar ao servidor",
+        "open_page": "Ver meu pedido"
+      },
+      "refuse_modal": {
+        "title": "Recusar a apelação",
+        "label": "Motivo da recusa",
+        "description": "O membro vai ler."
+      }
     }
   },
   "languages": {
@@ -7797,7 +7996,14 @@
       "mass_gone": "Esta ação já terminou.",
       "mass_no_message": "O Moddy não conseguiu escrever neste canal, então nada foi iniciado.",
       "mass_owner_only": "Só o dono do servidor pode fazer esta ação em massa.",
-      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa."
+      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa.",
+      "target_administrator": "O Discord não permite silenciar um administrador.",
+      "not_banned": "Este usuário não está banido deste servidor.",
+      "not_timed_out": "Este membro não está silenciado.",
+      "case_unknown": "Esse caso não existe neste servidor ou é de outra pessoa.",
+      "no_warning": "Não há nenhum aviso ativo para remover.",
+      "no_proof": "Não há nenhuma prova.",
+      "lock_duration": "Um trancamento dura entre `1m` e `30d`."
     },
     "slash": {
       "done": "Feito",
@@ -8050,6 +8256,72 @@
       },
       "stop": {
         "description": "Parar uma ação em massa em andamento. O que já foi feito permanece."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Avisa um membro e registra o caso."
+      },
+      "ban": {
+        "description": "Bane uma pessoa do servidor, com ou sem duração."
+      },
+      "kick": {
+        "description": "Expulsa um membro do servidor."
+      },
+      "timeout": {
+        "description": "Silencia um membro por um tempo."
+      },
+      "unban": {
+        "description": "Desbane uma pessoa."
+      },
+      "untimeout": {
+        "description": "Remove o silenciamento de um membro."
+      },
+      "unwarn": {
+        "description": "Remove um aviso."
+      },
+      "cases_view": {
+        "description": "Consulta os casos do servidor."
+      },
+      "case_comment": {
+        "description": "Adiciona um comentário a um caso."
+      },
+      "case_proof_add": {
+        "description": "Adiciona uma prova a um caso."
+      },
+      "case_proof_remove": {
+        "description": "Remove as provas de um caso."
+      },
+      "clean": {
+        "description": "Apaga as últimas mensagens do canal."
+      },
+      "lock": {
+        "description": "Tranca um canal de texto."
+      },
+      "unlock": {
+        "description": "Destranca um canal trancado pelo Moddy."
+      },
+      "slowmode": {
+        "description": "Ajusta o modo lento de um canal."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado): estado, ajustes e o que pode ser mudado. Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado), com as mesmas verificações do /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Apelações (apelações de sanções: botão, formulário e decisão em um fórum; sempre confirmado). Para quem gerencia o servidor."
+      },
+      "submit": {
+        "description": "Envia à equipe do servidor a apelação preenchida pelo membro.",
+        "human": "Enviar a apelação"
+      },
+      "decide": {
+        "description": "Aceita (a sanção é retirada) ou recusa uma apelação pendente.",
+        "human": "Decidir uma apelação"
       }
     }
   },

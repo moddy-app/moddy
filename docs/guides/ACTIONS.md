@@ -43,8 +43,10 @@ fail closed:
 | The output moderation of a shade's text (`shades.safety`) | a `FREE_TEXT` field written by a shade is refused `config_text_refused`; a shade's transcription is refused |
 | The AI tools adapter (`actions/adapters/ai_tools.py`), the shade server logs and the undo button | nothing offers actions to a model; no `shades.*` log is written |
 
-Server actions (channels, roles, pins…), moderation actions and
-`automod.review_message` are shade-only for now: they stay with Shades.
+Server actions (channels, roles, pins…) and `automod.review_message` are not
+here: they stay with Shades. The `moderation.*` actions exist for **people
+only** (`surfaces=("human",)`, see *Migrated modules*); Shades adds its surface
+when it lands.
 
 ## Declaring an action
 
@@ -263,7 +265,10 @@ human who asked for it themselves is never asked to confirm.
   hooks the handler calls at the right moment (`"before_call"`: post a
   loading card after the local checks; `"before_delete"`: answer before a
   ticket channel is deleted).
-- A prefix-command adapter (MDY-190) goes next to `adapters/slash.py`.
+- **Prefix** (`adapters/prefix.py`, `run_message(bot, message, action_id, *,
+  locale, extras, **params)`): a text command (`!ban`). Surface `"prefix"`,
+  counted as human. It sends nothing: the caller draws the answer. See
+  [TEXT_COMMANDS.md](../features/TEXT_COMMANDS.md).
 
 ## Migrated modules
 
@@ -278,6 +283,10 @@ human who asked for it themselves is never asked to confirm.
 | `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
 | `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |
+| `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | `!ban` `!kick` `!mute` `!warn` | `target_*`, `hierarchy_*`, `target_administrator` |
+| `moderation.unban` / `.untimeout` / `.unwarn` | HIGH (unwarn: MEDIUM) | `!unban` `!unmute` `!unwarn` | `not_banned`, `not_timed_out`, `no_warning` |
+| `moderation.cases_view` / `.case_comment` / `.case_proof_add` / `.case_proof_remove` | READ / LOW / LOW / MEDIUM | `!case` `!cases` `!caselist` `!note` `!proof` `!delproof` | `case_unknown`, `no_proof` |
+| `moderation.clean` / `.lock` / `.unlock` / `.slowmode` | HIGH (slowmode: MEDIUM), channel permissions | `!clear` `!lock` `!unlock` `!slowmode` | `commands.clean.errors.*`, `commands.lock.errors.*` |
 
 A refusal reason may be the module's own i18n key (any key, not only
 `actions.reasons.*`): the human sees the message they always saw, the model
