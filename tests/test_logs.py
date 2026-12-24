@@ -13,10 +13,10 @@ import discord
 import pytest
 
 from modules.logs import LogsModule, config_from_raw
-from serverlogs import registry
-from serverlogs.dispatcher import LogDispatcher, MAX_EMBEDS_PER_MESSAGE
-from serverlogs.service import LogService
-from serverlogs.renderer import (
+from core.serverlogs import registry
+from core.serverlogs.dispatcher import LogDispatcher, MAX_EMBEDS_PER_MESSAGE
+from core.serverlogs.service import LogService
+from core.serverlogs.renderer import (
     KIND_COLORS, MAX_EMBED_TOTAL, LogEntry, build_transcript, fmt_duration,
     fmt_number, fmt_time, fmt_user,
 )

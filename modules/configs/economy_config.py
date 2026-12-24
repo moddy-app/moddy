@@ -22,13 +22,13 @@ from typing import Any, Callable, Dict, List, Optional
 import discord
 from discord import ui
 
-from activity import sources as src
+from core.activity import sources as src
 from cogs.error_handler import BaseView
-from economy.money import (
+from core.economy.money import (
     CURRENCIES, MAX_PRICE, ODDIES, ODDIES_DAILY_GIFT, ODDIES_DAILY_LIMIT, ODDIES_NAME, Currency,
     currency_of, daily_gift, today,
 )
-from levels.card import SHADES
+from core.levels.card import SHADES
 from modules.configs._common import (
     ack, check_guild_perms, config_state, crumb, external_view, load_before_modal,
     module_manage_button, open_main_config, quote, refuse_unassignable_roles, say, state_accent,

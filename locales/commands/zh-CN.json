@@ -894,6 +894,100 @@
           "description": "频道（默认：当前频道）"
         }
       }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "对多人执行同一操作"
+    },
+    "mass add-role": {
+      "name": "添加身份组",
+      "description": "为成员列表或整个服务器添加身份组",
+      "parameters": {
+        "role": {
+          "name": "身份组",
+          "description": "要添加或移除的身份组"
+        },
+        "target": {
+          "name": "目标",
+          "description": "涉及哪些人"
+        },
+        "members": {
+          "name": "成员",
+          "description": "提及或 ID(留空可打开表单)"
+        },
+        "filter_role": {
+          "name": "筛选身份组",
+          "description": "用于“拥有身份组”或“没有身份组”:要查看的身份组"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "移除身份组",
+      "description": "从成员列表或整个服务器移除身份组",
+      "parameters": {
+        "role": {
+          "name": "身份组",
+          "description": "要添加或移除的身份组"
+        },
+        "target": {
+          "name": "目标",
+          "description": "涉及哪些人"
+        },
+        "members": {
+          "name": "成员",
+          "description": "提及或 ID(留空可打开表单)"
+        },
+        "filter_role": {
+          "name": "筛选身份组",
+          "description": "用于“拥有身份组”或“没有身份组”:要查看的身份组"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "全部解封",
+      "description": "解除服务器的所有封禁",
+      "parameters": {
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "封禁",
+      "description": "封禁列表中的人,无论是否在服务器内",
+      "parameters": {
+        "members": {
+          "name": "成员",
+          "description": "提及或 ID(留空可打开表单)"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "踢出",
+      "description": "踢出列表中的成员",
+      "parameters": {
+        "members": {
+          "name": "成员",
+          "description": "提及或 ID(留空可打开表单)"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "写入审核日志"
+        }
+      }
     }
   },
   "choices": {
@@ -929,6 +1023,24 @@
     },
     "clean_attachments": {
       "name": "附件"
+    },
+    "mass_list": {
+      "name": "成员列表"
+    },
+    "mass_everyone": {
+      "name": "整个服务器"
+    },
+    "mass_humans": {
+      "name": "仅限真人"
+    },
+    "mass_bots": {
+      "name": "仅限机器人"
+    },
+    "mass_with_role": {
+      "name": "拥有某身份组的成员"
+    },
+    "mass_without_role": {
+      "name": "没有某身份组的成员"
     }
   }
 }

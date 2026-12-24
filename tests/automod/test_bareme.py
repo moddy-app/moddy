@@ -1,4 +1,4 @@
-"""Tests for the deterministic sanction barème (``automod.bareme``).
+"""Tests for the deterministic sanction barème (``core.automod.bareme``).
 
 The barème is pure (no I/O), so everything here is a dry table-driven check:
 floor per (category, gravity), recidivism decay + weighting, confidence caps,
@@ -13,8 +13,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from automod import bareme
-from automod.bareme import (
+from core.automod import bareme
+from core.automod.bareme import (
     SanctionPassee, MembreInfo, ConfigBareme, calculer,
     points_actifs, crans_recidive, ladder_for,
 )

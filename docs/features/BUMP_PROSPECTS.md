@@ -20,9 +20,9 @@ team can pitch Moddy's [Bump Reminder](BUMP_REMINDER.md).
 All three, at once:
 
 1. at least one **bump directory** is a member — any of
-   `bumpreminder/registry.py::BUMP_BOTS`;
+   `core/bumpreminder/registry.py::BUMP_BOTS`;
 2. **no third-party reminder bot** is a member —
-   `bumpreminder/prospects.py::REMINDER_BOTS` (`478321260481478677`,
+   `core/bumpreminder/prospects.py::REMINDER_BOTS` (`478321260481478677`,
    `1441619898756501574`, `735147814878969968`; adding one is a one-line change);
 3. Moddy's **Bump Reminder module is not running** — its stored state is neither
    `active` nor `simulation`. A *paused* module still counts as a prospect: the
@@ -113,7 +113,7 @@ both win.
 
 | File | Role |
 |---|---|
-| `bumpreminder/prospects.py` | Pure: watched ids, reminder bots, `prospect_directories()` |
+| `core/bumpreminder/prospects.py` | Pure: watched ids, reminder bots, `prospect_directories()` |
 | `services/bump_prospect_service.py` | Queue, scan, cards, staff actions, follow-up |
 | `cogs/bump_prospects.py` | Gateway events, startup pass, follow-up loop |
 | `utils/bump_prospect_views.py` | Card, scan summary, persistent buttons |

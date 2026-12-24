@@ -8,8 +8,8 @@ anatomy, phrase-style source footer, loading / error cards, persistence).
 | Commands + menu, orchestration | `cogs/tools_web.py` |
 | Cards, persistent items | `utils/tools_web_views.py` |
 | Network (RDAP, DoH, TLS, crt.sh, redirects, VirusTotal, urlscan.io) | `services/web_tools_service.py` |
-| Pure logic: names, RDAP, DoH, TLS, crt.sh | `tools/domain/` |
-| Pure logic: URLs, redirect chain, signals, verdict | `tools/linkcheck.py` |
+| Pure logic: names, RDAP, DoH, TLS, crt.sh | `core/tools/domain/` |
+| Pure logic: URLs, redirect chain, signals, verdict | `core/tools/linkcheck.py` |
 | Gateway: adapters / clients | `gateway/adapters/virustotal.py`, `gateway/adapters/urlscan.py`, `gateway/clients/web_security.py` |
 | Tests | `tests/test_tools_web.py` |
 
@@ -21,7 +21,7 @@ option (ephemeral by default) and at most 10 lookups a minute per member
 
 Every command accepts a bare domain, an IDN (`bücher.de`) or a whole URL
 (`https://user@www.example.com:8443/x`): the host is extracted, lower-cased and
-converted to punycode (`tools/domain/names.py`). Refused with a clear card:
+converted to punycode (`core/tools/domain/names.py`). Refused with a clear card:
 empty, malformed, too long, `localhost` / `.local` / `.internal`…, private or
 reserved IP addresses, and (except `/ssl`) IP addresses at all.
 
@@ -132,7 +132,7 @@ prints it in a code block.
    credentials in the URL are split off (`paypal.com@evil.example` is a signal, and they
    are never sent anywhere), the host is converted to punycode. Private / reserved hosts
    are refused.
-2. **Redirect chain** (`tools/linkcheck.follow`, fetched by
+2. **Redirect chain** (`core/tools/linkcheck.follow`, fetched by
    `WebToolsService._fetch`): HEAD first, GET when HEAD is not enough (errors, HTML
    bodies), up to 10 hops, HTML `<meta http-equiv="refresh">` followed, each hop validated
    by `utils/safe_http.validate_public_url` (ports 80/443 only) and connected through the

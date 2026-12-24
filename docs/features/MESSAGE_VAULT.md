@@ -6,17 +6,17 @@
 > content** again. Any server's, user's or member's history can be made
 > unreadable in one `DELETE`.
 >
-> Read this before touching `messagevault/`, `services/message_vault_service.py`,
+> Read this before touching `core/messagevault/`, `services/message_vault_service.py`,
 > `cogs/message_vault.py`, `db/repositories/message_vault.py` or the uncached
-> paths of `serverlogs/listeners/messages.py`.
+> paths of `core/serverlogs/listeners/messages.py`.
 
 | | |
 |---|---|
-| Pure core (keys, records, packets, snowflakes) | [messagevault/](../../messagevault/) |
+| Pure core (keys, records, packets, snowflakes) | [core/messagevault/](../../core/messagevault/) |
 | Service (`bot.message_vault`) | [services/message_vault_service.py](../../services/message_vault_service.py) |
 | Discord wiring (capture, guild remove) | [cogs/message_vault.py](../../cogs/message_vault.py) |
 | Key tables (`bot.db.vault`) | [db/repositories/message_vault.py](../../db/repositories/message_vault.py) |
-| Log builders that read it | [serverlogs/listeners/messages.py](../../serverlogs/listeners/messages.py) |
+| Log builders that read it | [core/serverlogs/listeners/messages.py](../../core/serverlogs/listeners/messages.py) |
 | Staff command | [staff/commands/dev/vault.py](../../staff/commands/dev/vault.py) (`/dev vault`, `d.vault`) |
 | Tests | [tests/test_message_vault.py](../../tests/test_message_vault.py) |
 
@@ -77,7 +77,7 @@ Every stored revision is encrypted with a key that needs **all** of:
 | `K_pair` | (user, server) | erase a user on one server |
 | the **message id** | message | (never stored, see § 5) |
 
-Derivation (`messagevault/crypto.py`):
+Derivation (`core/messagevault/crypto.py`):
 
 ```
 slow_salt = HKDF(K_day ‖ K_guild, info = "slow-salt" ‖ guild_id ‖ day)
@@ -190,7 +190,7 @@ copy it, and the deletion log shows it. The protection is against people
 - **Shards** (`MESSAGE_VAULT_SHARDS`, server id modulo N) add channels and
   webhooks if one webhook ever cannot keep up. `retention × shards` is capped
   at 450 (Discord allows 500 channels per server).
-- **Packet** (`messagevault/packet.py`): text `mv1 <first_ms> <last_ms>`, the
+- **Packet** (`core/messagevault/packet.py`): text `mv1 <first_ms> <last_ms>`, the
   only plaintext (time, which the message timestamp already shows), plus
   `packet.bin`:
 
@@ -202,7 +202,7 @@ copy it, and the deletion log shows it. The protection is against people
   Records are **shuffled**. A packet over 8 MiB is split. The scrypt
   parameters travel with the packet, so changing the cost never breaks older
   packets (but see § 10 about the edit index).
-- **Record payload** (`messagevault/records.py`, inside the ciphertext): JSON,
+- **Record payload** (`core/messagevault/records.py`, inside the ciphertext): JSON,
   zlib-compressed from 256 bytes, with channel, author id/name/bot flag, text,
   attachments, stickers, reply, kind (`create` / `edit`), locator time and the
   previous revision's time.

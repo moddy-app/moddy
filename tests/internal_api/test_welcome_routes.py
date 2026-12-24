@@ -20,7 +20,7 @@ pytest.importorskip("httpx", reason="httpx (TestClient) not installed")
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from tools import welcome_image as wimg  # noqa: E402
+from core.tools import welcome_image as wimg  # noqa: E402
 
 SECRET = "test-secret"
 GUILD_ID = 123456789012345678

@@ -15,12 +15,12 @@ import discord
 import pytest
 from PIL import Image
 
-from activity import sources as src
-from activity.service import ActivityEvent, ActivityService, emit_later
+from core.activity import sources as src
+from core.activity.service import ActivityEvent, ActivityService, emit_later
 from cogs.activity import Activity, earning_voice_members
-from levels import card
-from levels.reactions import FOLDER, NAMES, LevelUpReactions, name_for
-from levels.scale import EXAMPLE, XP_CEILING, Scale
+from core.levels import card
+from core.levels.reactions import FOLDER, NAMES, LevelUpReactions, name_for
+from core.levels.scale import EXAMPLE, XP_CEILING, Scale
 from modules import levels as mod
 from modules.configs import levels_config as panel
 from modules.levels import LevelsModule, normalize_config

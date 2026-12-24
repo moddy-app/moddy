@@ -33,7 +33,7 @@ Partie 1 terminée (P1-08 : `actions/`, `action_runs`).
 - **Guides** : `docs/guides/ACTIONS.md` (créé en P1-08),
   `docs/guides/PERSISTENT_VIEWS.md`, `docs/guides/COMPONENTS_V2.md`,
   `docs/guides/DESIGN.md`, `docs/guides/DISCORD_PERMISSIONS.md`.
-- **Code** : `actions/` (guard, policy, runner), `automod/approvals.py`
+- **Code** : `actions/` (guard, policy, runner), `core/automod/approvals.py`
   (modèle d'approbation modérateur existant), `utils/automod_approval_views.py`
   (cartes Approuver / Rejeter persistantes), `gateway/llm/catalog.py`.
 

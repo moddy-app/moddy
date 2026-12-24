@@ -24,7 +24,7 @@ import discord
 from discord import ui
 
 from config import COLORS
-from tools import music as mu
+from core.tools import music as mu
 from utils.emojis import APPLE_MUSIC, DEEZER, MUSIC_NOTE, SPOTIFY, YOUTUBE_MUSIC
 from utils.i18n import t
 from utils.tool_card import (
@@ -86,7 +86,7 @@ def reply_line(info: mu.MusicInfo, locale: str) -> str:
 def build_reply_view(infos: Sequence[mu.MusicInfo], platforms: Sequence[str],
                      locale: str) -> Optional[ui.LayoutView]:
     """The compact reply for up to three Spotify items, or ``None`` when no item
-    is worth a reply with these platforms (see :func:`tools.music.worth_posting`)."""
+    is worth a reply with these platforms (see :func:`core.tools.music.worth_posting`)."""
     view = ui.LayoutView(timeout=None)
     shown = 0
     for info in infos:

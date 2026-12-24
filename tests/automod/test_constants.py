@@ -2,7 +2,7 @@
 
 import pytest
 
-from automod import constants
+from core.automod import constants
 
 
 class TestClampSeverity:

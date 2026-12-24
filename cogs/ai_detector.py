@@ -24,8 +24,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from aidetector import analysis as an
-from aidetector import formats
+from core.aidetector import analysis as an
+from core.aidetector import formats
 from utils.bot_permissions import can_act_in
 from utils.ai_detector_views import (
     NO_MENTIONS, build_check_view, render_error_card, render_loading_card,

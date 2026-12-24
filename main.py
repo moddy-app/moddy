@@ -16,6 +16,8 @@ from typing import Optional, Dict, Any
 import signal
 import atexit
 
+from utils.console_logging import setup_console_logging
+
 # Windows: color fix
 if sys.platform == "win32":
     try:
@@ -165,7 +167,7 @@ class ServiceManager:
             or parsed.username is not None
             or parsed.password is not None
         ):
-            logger.error("Health checks are restricted to local HTTP services")
+            self.logger.error("Health checks are restricted to local HTTP services")
             return False
         path = parsed.path or "/"
         if parsed.query:
@@ -254,78 +256,6 @@ class ServiceManager:
 service_manager = ServiceManager()
 
 
-class CompactExceptionFormatter(logging.Formatter):
-    """
-    Custom formatter that displays exceptions on a SINGLE log line.
-    Instead of multiple lines, tracebacks are compacted with ⮐ as separator.
-    """
-
-    def format(self, record):
-        # Format the base message
-        result = super().format(record)
-
-        # If there's exception info, format it compactly
-        if record.exc_info:
-            # Get the exception traceback as a string
-            import traceback
-            exc_text = ''.join(traceback.format_exception(*record.exc_info))
-            # Replace newlines with arrow separator to keep it on one line
-            compact_exc = exc_text.replace('\n', ' ⮐ ')
-            result = f"{result} ⮐ TRACEBACK: {compact_exc}"
-
-        return result
-
-
-def setup_logging():
-    """Configures the unified logging system."""
-
-    # Log format
-    log_format = '%(asctime)s [%(levelname)-8s] %(name)-25s | %(message)s'
-    date_format = '%Y-%m-%d %H:%M:%S'
-
-    # DEBUG is opt-in. Leaving the root logger at DEBUG means every library on the
-    # stack formats and allocates log records that are then thrown away, which is
-    # pure memory churn in a container where nobody reads them.
-    debug_enabled = os.getenv("DEBUG", "").strip().lower() in ("1", "true", "yes", "on")
-    level = logging.DEBUG if debug_enabled else logging.INFO
-
-    # Console handler
-    console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(level)
-    console_handler.setFormatter(CompactExceptionFormatter(log_format, date_format))
-
-    # Root logger configuration
-    root_logger = logging.getLogger()
-    root_logger.setLevel(level)
-    root_logger.addHandler(console_handler)
-
-    # File handler. On Railway stdout is already collected and the container disk is
-    # ephemeral, so writing a second copy only grows a file nobody reads. Everywhere
-    # else the file is capped and rotated instead of growing forever.
-    if not os.getenv("RAILWAY_ENVIRONMENT"):
-        from logging.handlers import RotatingFileHandler
-
-        log_dir = Path(__file__).parent / 'logs'
-        log_dir.mkdir(exist_ok=True)
-
-        file_handler = RotatingFileHandler(
-            log_dir / 'moddy.log',
-            maxBytes=5_000_000,
-            backupCount=2,
-            encoding='utf-8',
-        )
-        file_handler.setLevel(level)
-        file_handler.setFormatter(CompactExceptionFormatter(log_format, date_format))
-        root_logger.addHandler(file_handler)
-
-    # Reduces noise from certain modules
-    logging.getLogger('discord').setLevel(logging.WARNING)
-    logging.getLogger('discord.http').setLevel(logging.WARNING)
-    logging.getLogger('asyncio').setLevel(logging.WARNING)
-
-    return logging.getLogger('moddy')
-
-
 async def start_services():
     """Starts all necessary services before the bot."""
     logger = logging.getLogger('moddy')
@@ -356,7 +286,10 @@ async def start_api_server():
         app,
         host="0.0.0.0",  # Railway requires binding to 0.0.0.0
         port=port,
-        log_level="info"
+        log_level="info",
+        # No handlers of its own (it writes on stderr, which Railway shows as
+        # errors): its records go through the root logger like all the others.
+        log_config=None,
     )
     server = uvicorn.Server(config)
     await server.serve()
@@ -405,7 +338,7 @@ async def main():
     """Launches the bot and all services."""
 
     # Configuring logging
-    logger = setup_logging()
+    logger = setup_console_logging(log_dir=Path(__file__).parent / 'logs')
     logger.info("Initializing Moddy...")
 
     try:
@@ -417,7 +350,7 @@ async def main():
         from config import TOKEN
 
         if not TOKEN:
-            logger.error("[FAIL] Discord token missing! Check your .env file")
+            logger.error("[FAIL] Discord token missing! Check the environment variables")
             return
 
         # Creates the bot with a reference to the service manager

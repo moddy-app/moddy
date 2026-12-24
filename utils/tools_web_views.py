@@ -3,7 +3,7 @@ Views of the web utility tools (``/whois``, ``/dns``, ``/ssl``, ``/subdomains``,
 ``/link-check``) — see docs/features/TOOLS_WEB.md.
 
 Cards are built with ``utils/tool_card.py``; the logic they show lives in
-``tools/domain/`` and ``tools/linkcheck.py``. Every interactive component is
+``core/tools/domain/`` and ``core/tools/linkcheck.py``. Every interactive component is
 persistent (docs/guides/PERSISTENT_VIEWS.md): they are ``DynamicItem`` s whose
 ``custom_id`` carries the domain (and a page number), so nothing is stored and
 they survive a restart. Their callbacks re-derive everything from the
@@ -25,9 +25,9 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from tools import linkcheck as lc
-from tools.domain import crtsh, doh, rdap, tls
-from tools.domain.names import DomainName
+from core.tools import linkcheck as lc
+from core.tools.domain import crtsh, doh, rdap, tls
+from core.tools.domain.names import DomainName
 from utils import tool_card as tc
 from utils.automod_render import make_text_file
 from utils.emojis import (
@@ -188,7 +188,7 @@ def build_whois_card(record: rdap.DomainRecord, domain: DomainName, locale: str,
 
 
 def rdap_unicode(ascii_name: str) -> str:
-    from tools.domain.names import to_unicode
+    from core.tools.domain.names import to_unicode
     return to_unicode(ascii_name)
 
 

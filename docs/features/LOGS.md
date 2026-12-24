@@ -3,7 +3,7 @@
 > Records **163 events across 18 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
-> Read this before touching `serverlogs/`, `modules/logs.py`,
+> Read this before touching `core/serverlogs/`, `modules/logs.py`,
 > `modules/configs/logs_config.py` or `cogs/logs.py`.
 
 | | |
@@ -12,13 +12,13 @@
 | Module (config + routing) | [modules/logs.py](../../modules/logs.py) |
 | Config UI | [modules/configs/logs_config.py](../../modules/configs/logs_config.py) |
 | Discord wiring | [cogs/logs.py](../../cogs/logs.py) |
-| Event catalogue | [serverlogs/registry.py](../../serverlogs/registry.py) |
-| Rendering | [serverlogs/renderer.py](../../serverlogs/renderer.py) |
-| Delivery | [serverlogs/dispatcher.py](../../serverlogs/dispatcher.py) |
-| Forum posts | [serverlogs/forum.py](../../serverlogs/forum.py), [db/repositories/log_forum_posts.py](../../db/repositories/log_forum_posts.py) |
-| Audit correlation | [serverlogs/audit.py](../../serverlogs/audit.py) |
-| Listener API | [serverlogs/service.py](../../serverlogs/service.py) |
-| Builders | [serverlogs/listeners/](../../serverlogs/listeners/) |
+| Event catalogue | [core/serverlogs/registry.py](../../core/serverlogs/registry.py) |
+| Rendering | [core/serverlogs/renderer.py](../../core/serverlogs/renderer.py) |
+| Delivery | [core/serverlogs/dispatcher.py](../../core/serverlogs/dispatcher.py) |
+| Forum posts | [core/serverlogs/forum.py](../../core/serverlogs/forum.py), [db/repositories/log_forum_posts.py](../../db/repositories/log_forum_posts.py) |
+| Audit correlation | [core/serverlogs/audit.py](../../core/serverlogs/audit.py) |
+| Listener API | [core/serverlogs/service.py](../../core/serverlogs/service.py) |
+| Builders | [core/serverlogs/listeners/](../../core/serverlogs/listeners/) |
 | Tests | [tests/test_logs.py](../../tests/test_logs.py), [tests/test_logs_forum.py](../../tests/test_logs_forum.py), [tests/test_logs_i18n.py](../../tests/test_logs_i18n.py) |
 
 ---
@@ -70,16 +70,16 @@ is moderation, not a creation).
 ## Architecture
 
 ```
-Discord gateway ──▶ cogs/logs.py ──▶ serverlogs/listeners/<category>.py
+Discord gateway ──▶ cogs/logs.py ──▶ core/serverlogs/listeners/<category>.py
                      (wiring only)      (builds the entry)
                           │                    │
                           │                    ▼
-                          │            serverlogs/service.py
+                          │            core/serverlogs/service.py
                           │             open() → is it logged?  ─── modules/logs.py
                           │             submit() → where to?         (config + routing)
                           ▼                    │
-              serverlogs/audit.py              ▼
-              ("who did this")        serverlogs/renderer.py  →  serverlogs/dispatcher.py
+              core/serverlogs/audit.py              ▼
+              ("who did this")        core/serverlogs/renderer.py  →  core/serverlogs/dispatcher.py
                                         (the one renderer)        (webhook, batching)
 ```
 
@@ -87,16 +87,16 @@ Each layer has exactly one job:
 
 * **`cogs/logs.py`** — `@commands.Cog.listener()` methods, nothing else. It
   never decides what a log says. Adding a field to a log never touches it.
-* **`serverlogs/listeners/<category>.py`** — one builder per event: what
+* **`core/serverlogs/listeners/<category>.py`** — one builder per event: what
   lines the log carries. `channels.py` is the reference for style.
-* **`serverlogs/registry.py`** — the catalogue. Categories, events, colour
+* **`core/serverlogs/registry.py`** — the catalogue. Categories, events, colour
   kinds, i18n key names. Everything else reads it instead of hardcoding.
 * **`modules/logs.py`** — the stored configuration and the routing
   (`channels_for(event)`).
-* **`serverlogs/renderer.py`** — the **only** place that decides what a log
+* **`core/serverlogs/renderer.py`** — the **only** place that decides what a log
   looks like, plus the value formatters every listener must use.
-* **`serverlogs/dispatcher.py`** — webhooks, batching, back-pressure.
-* **`serverlogs/audit.py`** — a short-lived audit-log cache so a gateway
+* **`core/serverlogs/dispatcher.py`** — webhooks, batching, back-pressure.
+* **`core/serverlogs/audit.py`** — a short-lived audit-log cache so a gateway
   event can be attributed to a moderator without a single REST call.
 
 ### The listener contract
@@ -454,7 +454,7 @@ entry and the gateway event race, either can arrive first) and expensive
 during a raid.
 
 So `cogs/logs.py` feeds every `on_audit_log_entry_create` into
-`serverlogs/audit.py` — free, it comes over the gateway — and a listener
+`core/serverlogs/audit.py` — free, it comes over the gateway — and a listener
 that needs an executor calls:
 
 ```python
@@ -476,13 +476,13 @@ A log whose executor could not be resolved is still sent, without a footer:
 Three steps, nothing else:
 
 1. **Registry** — add the bare event name to its category in
-   `_CATALOGUE` (`serverlogs/registry.py`). Add a `_KIND_OVERRIDES` entry
+   `_CATALOGUE` (`core/serverlogs/registry.py`). Add a `_KIND_OVERRIDES` entry
    only if the name would infer the wrong colour.
 2. **i18n** — add two keys **in all five locales**
    (`fr`, `en-US`, `es-ES`, `pt-BR`, `de`):
    * `modules.logs.events.<category>.<event>` — the short name in `/config`
    * `modules.logs.titles.<category>.<event>` — the embed title
-3. **Builder** — emit it from a listener in `serverlogs/listeners/`, and
+3. **Builder** — emit it from a listener in `core/serverlogs/listeners/`, and
    wire the gateway event in `cogs/logs.py` if it is a new one.
 
 Optionally, give it its own icon in `registry._EVENT_ICONS` (a name from
@@ -502,8 +502,8 @@ channel.
 
 * **Wording** — edit `locales/<locale>.json` under `modules.logs`. No Python.
 * **A field of one log** — edit that one builder in
-  `serverlogs/listeners/`.
-* **The look of every log** — `serverlogs/renderer.py`, and only there.
+  `core/serverlogs/listeners/`.
+* **The look of every log** — `core/serverlogs/renderer.py`, and only there.
 
 ---
 
@@ -512,11 +512,11 @@ channel.
 ### `moderation` events with no source yet
 
 Wired today: `warn_add/remove`, `mute_add/remove`, `ban_add/remove` (via
-`services/case_service.py::_log_to_server` → `serverlogs/listeners/moderation.py`),
+`services/case_service.py::_log_to_server` → `core/serverlogs/listeners/moderation.py`),
 `kick_add` (Discord audit log), `auto_moderation` (Discord AutoMod).
 
 These are declared in the registry, served by
-`serverlogs/listeners/moderation.py::log_case_event(...)`, and **nothing
+`core/serverlogs/listeners/moderation.py::log_case_event(...)`, and **nothing
 calls them**:
 
 | Event | Why |
@@ -599,3 +599,11 @@ python3 -m pytest tests/test_persistent_views.py -q
 * `tests/test_logs_i18n.py` — every event name, title, field label, standalone
   value and Discord permission name exists in all five locales, and no stale
   translation is left behind after a rename.
+
+## Mass actions
+
+While a mass action runs, its role changes and unbans are not logged one by one
+(`LogService.mute_bulk`, 60 s, renewed by the action). One entry per event is written at the
+end by `log_mass_action` (`core/serverlogs/listeners/members.py`), in the usual events:
+`user_roles_update`, `user_roles_add` / `user_roles_remove`, `ban_remove`.
+See [MASS_ACTIONS.md](MASS_ACTIONS.md).

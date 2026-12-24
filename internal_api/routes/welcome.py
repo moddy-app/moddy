@@ -31,8 +31,8 @@ from typing import Optional
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
-from tools import welcome_image as wimg
-from tools.media_errors import MediaError
+from core.tools import welcome_image as wimg
+from core.tools.media_errors import MediaError
 
 logger = logging.getLogger("moddy.internal_api.welcome")
 

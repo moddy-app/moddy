@@ -10,12 +10,12 @@ import discord
 import pytest
 
 from modules.logs import LogsModule, config_from_raw
-from serverlogs import registry
-from serverlogs.dispatcher import LogDispatcher
-from serverlogs.forum import AUTO_ARCHIVE_MINUTES, ForumPost, opening_message
-from serverlogs.listeners import threads as threads_listener
-from serverlogs.renderer import LogEntry
-from serverlogs.service import LogService
+from core.serverlogs import registry
+from core.serverlogs.dispatcher import LogDispatcher
+from core.serverlogs.forum import AUTO_ARCHIVE_MINUTES, ForumPost, opening_message
+from core.serverlogs.listeners import threads as threads_listener
+from core.serverlogs.renderer import LogEntry
+from core.serverlogs.service import LogService
 from utils.bot_permissions import channel_missing, channel_validation_error
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")

@@ -11,7 +11,7 @@ How a server gets looked at:
 
 * **a scan queue**, worked by one task at :data:`SCAN_DELAY` seconds per
   server. Each look is one gateway member query for the handful of watched ids
-  (:data:`bumpreminder.prospects.WATCHED_IDS`) — cheap, but it shares the
+  (:data:`core.bumpreminder.prospects.WATCHED_IDS`) — cheap, but it shares the
   shard's gateway budget with everything else, hence the pace;
 * fed at startup with every server that has no row yet, by
   ``/dev bumpscan`` with every server, and live by the cog when Moddy joins a
@@ -34,7 +34,7 @@ from typing import Any, Deque, Dict, Iterable, Optional, Set
 import discord
 
 import config
-from bumpreminder.prospects import WATCHED_IDS, prospect_directories
+from core.bumpreminder.prospects import WATCHED_IDS, prospect_directories
 from db.repositories.bump_prospects import (
     ACTIVE_STATUSES, STATUS_CONVERTED, STATUS_LEFT,
 )

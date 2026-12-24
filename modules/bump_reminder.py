@@ -19,7 +19,7 @@ for that directory. Nothing is held in memory, so a restart loses nothing.
 
 The pieces:
 
-- ``bumpreminder/``            — the pure detection core (registry + markers)
+- ``core/bumpreminder/``            — the pure detection core (registry + markers)
 - ``cogs/bump_reminder.py``    — the listener and the sweeper loop
 - ``utils/bump_views.py``      — the thank-you and reminder cards
 - ``modules/configs/bump_reminder_config.py`` — the /config panel
@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 
-from bumpreminder import MAX_INTERVAL, MIN_INTERVAL, bot_by_key, detect
+from core.bumpreminder import MAX_INTERVAL, MIN_INTERVAL, bot_by_key, detect
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import channel_map, channel_validation_error
 from utils.emojis import ROCKET_LAUNCH

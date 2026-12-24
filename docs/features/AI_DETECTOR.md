@@ -9,13 +9,13 @@ finds OpenAI's invisible SynthID watermark even after a screenshot.
 
 | Piece | File |
 |---|---|
-| Pure core (no Discord) | `aidetector/` — `formats.py`, `png_text.py`, `manifest.py`, `verify.py`, `analysis.py` |
+| Pure core (no Discord) | `core/aidetector/` — `formats.py`, `png_text.py`, `manifest.py`, `verify.py`, `analysis.py` |
 | Service (`bot.ai_detector`) | `services/ai_detector_service.py` — trust list, downloads, concurrency, cache |
 | Module (default-enabled) | `modules/ai_detector.py` |
 | `/config` screen | `modules/configs/ai_detector_config.py` |
 | Cards + persistent button | `utils/ai_detector_views.py` |
 | `/ai-check` command | `cogs/ai_detector.py` |
-| OpenAI check (pure parser) | `aidetector/provenance.py` |
+| OpenAI check (pure parser) | `core/aidetector/provenance.py` |
 | OpenAI check (gateway) | `gateway/clients/provenance.py` → `OpenAIAdapter._content_provenance` |
 | Tests | `tests/test_ai_detector.py`, `tests/test_ai_detector_openai.py`, fixtures in `tests/data/c2pa/` |
 
@@ -45,7 +45,7 @@ native c2pa-rs 0.91 library in its wheel).
 6. A verdict → the module replies to the message (no ping) in the **server
    language**, with the "More information" button. No verdict → silence.
 
-### Trust configuration (`aidetector/verify.py`)
+### Trust configuration (`core/aidetector/verify.py`)
 
 ```json
 {
@@ -80,7 +80,7 @@ native c2pa-rs 0.91 library in its wheel).
   metadata can produce a verdict.
 - Without Redis: one download a day per process.
 
-## 2. Classification (`aidetector/manifest.py`)
+## 2. Classification (`core/aidetector/manifest.py`)
 
 The store is walked from the active manifest through its ingredients
 (`parentOf` / `componentOf` only — an `inputTo` reference photo does not make a
@@ -257,7 +257,7 @@ read the second.
   ≥ 256 px (`PROVIDER_MIN_SIDE` — stickers and thumbnails are most of the volume);
 - never without `OPENAI_API_KEY` (the gateway's OpenAI adapter).
 
-**Reading the answer** (`aidetector/provenance.py`): only an explicit
+**Reading the answer** (`core/aidetector/provenance.py`): only an explicit
 `"outcome": "detected"` counts; a C2PA entry must also be `trusted`/`valid`
 (OpenAI's own rule — `invalid` is never evidence). SynthID wins when both are
 detected; the other entry fills a missing model / date / issuer. Everything

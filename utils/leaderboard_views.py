@@ -10,7 +10,7 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from config import COLORS
-from economy.money import Currency, currency_of, number
+from core.economy.money import Currency, currency_of, number
 from utils.emojis import BACK, LEADERBOARD, NEXT, SAVINGS, TROPHY
 from utils.i18n import i18n, t
 

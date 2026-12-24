@@ -3,7 +3,7 @@
 Captures new messages and edits in servers whose logs record message
 deletions or edits, and erases a server's history when Moddy is removed from
 it. Storage, crypto and lookups live in ``services/message_vault_service.py``;
-the log builders read it back (``serverlogs/listeners/messages.py``).
+the log builders read it back (``core/serverlogs/listeners/messages.py``).
 See docs/features/MESSAGE_VAULT.md.
 """
 
@@ -16,8 +16,8 @@ from typing import Optional
 import discord
 from discord.ext import commands
 
-from messagevault.records import MessageRecord
-from messagevault.snowflake import datetime_to_ms, snowflake_ms
+from core.messagevault.records import MessageRecord
+from core.messagevault.snowflake import datetime_to_ms, snowflake_ms
 from services.message_vault_service import MessageVaultService
 
 logger = logging.getLogger("moddy.cogs.message_vault")

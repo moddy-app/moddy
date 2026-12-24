@@ -21,9 +21,9 @@ import discord
 import pytest
 from discord import ui
 
-from automod import actions as actions_mod
-from automod import custom_infractions, infractions
-from automod.presets import PRESETS, blank_config, features_on, preset_config
+from core.automod import actions as actions_mod
+from core.automod import custom_infractions, infractions
+from core.automod.presets import PRESETS, blank_config, features_on, preset_config
 from modules.automod_ai import AutomodModule
 from modules.configs import automod_ai_advanced_config as adv
 from modules.configs import automod_ai_common as common

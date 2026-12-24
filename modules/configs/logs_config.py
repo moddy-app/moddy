@@ -36,8 +36,8 @@ from modules.logs import (
     MAX_CHANNELS_PER_CATEGORY, MAX_IGNORED_CHANNELS, MAX_IGNORED_ROLES,
     LogsModule, config_from_raw,
 )
-from serverlogs import registry
-from serverlogs.forum import is_forum
+from core.serverlogs import registry
+from core.serverlogs.forum import is_forum
 from utils.emojis import (
     BACK, DONE, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, UNDONE, log_emoji,
 )

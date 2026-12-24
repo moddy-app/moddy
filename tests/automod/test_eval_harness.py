@@ -16,8 +16,8 @@ import json
 
 import pytest
 
-from automod.eval import run as R
-from automod import nano
+from core.automod.eval import run as R
+from core.automod import nano
 
 
 # --------------------------------------------------------------------------- #
@@ -71,9 +71,9 @@ class TestGoldenSet:
 
     def test_every_pipeline_case_has_a_fixture(self, golden, fixtures):
         """A case that reaches nano must carry a recorded verdict for replay."""
-        from automod.prefiltre import pre_filter
-        from automod.triviaux import est_trivial
-        from automod.blocklist import get_blocklist
+        from core.automod.prefiltre import pre_filter
+        from core.automod.triviaux import est_trivial
+        from core.automod.blocklist import get_blocklist
         bl = get_blocklist()
         for c in golden:
             fx = fixtures.get(c.id, {})
