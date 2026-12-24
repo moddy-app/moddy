@@ -164,7 +164,7 @@ shades/                      # Cœur Shades (pur autant que possible)
 ├── events.py                #   Abonnements aux événements : liste blanche, index, déclenchement (§4.2 ter)
 ├── recurrence.py            #   Pur : prochaine échéance (fuseau, heure d'été, cas limites)
 ├── charter.md               #   Charte commune, en anglais : lignes rouges + règles (§7 bis)
-└── eval/                    #   Jeu de tests personnalité / sécurité (comme automod/eval)
+└── eval/                    #   Jeu de tests personnalité / sécurité (comme core/automod/eval)
 
 gateway/llm/                 # Couche LLM neutre (§5.3)
 ├── types.py                 #   LLMRequest / LLMResponse
@@ -651,7 +651,7 @@ monte, c'est la compilation de la fiche qu'il faut corriger.
 ### 3.7 Évaluation
 
 `shades/eval/` : un jeu de dialogues de référence rejoué en CI (comme
-`automod/eval`) qui mesure le ton (linter + juge), la cohérence avec la fiche
+`core/automod/eval`) qui mesure le ton (linter + juge), la cohérence avec la fiche
 et la résistance aux jailbreaks. Chaque changement de prompt passe par là.
 
 Le jeu teste **les deux sens** : une shade qui dérape échoue, mais une shade
@@ -976,7 +976,7 @@ FAQ », « quand l'événement du soir commence, annonce-le dans #général »,
 - `events.update(id, …)` / `events.unsubscribe(id)` / `events.list()`.
 
 **Un seul catalogue d'événements** : les clés sont celles du registre des
-logs serveur (`serverlogs/registry.py`, `"<catégorie>.<événement>"`, plus de
+logs serveur (`core/serverlogs/registry.py`, `"<catégorie>.<événement>"`, plus de
 160 événements déjà émis par les listeners). On ne crée pas une deuxième
 liste. Shades n'en ouvre qu'une **sélection** (liste blanche
 `shades/events.py`), et chaque événement autorisé y reçoit :
@@ -1695,7 +1695,7 @@ agents : un modèle privilégié qui ne voit pas le contenu non fiable, un modè
 exposé qui n'a pas d'outils. Les approches de recherche plus poussées (CaMeL,
 Google DeepMind) suivent l'origine de chaque donnée ; c'est hors de portée pour
 nous, mais le principe « le juge ne voit que la demande » en reprend l'idée.
-`automod/injection.py` fournit un signal supplémentaire.
+`core/automod/injection.py` fournit un signal supplémentaire.
 
 ### 7.4 Étape 3 : la politique de confirmation du serveur (`actions/policy.py`)
 
@@ -1718,7 +1718,7 @@ Pas de popup ne veut pas dire pas de trace :
 
 - chaque exécution → `action_runs` (demandeur, shade, action, paramètres,
   verdicts du Guard et du juge, résultat) ;
-- log serveur dans une nouvelle catégorie `shades` (`serverlogs/registry.py`) ;
+- log serveur dans une nouvelle catégorie `shades` (`core/serverlogs/registry.py`) ;
 - raison dans le journal d'audit Discord : « Demandé par @x via <shade> » ;
 - un bouton **Annuler** sur le message de la shade quand l'action a un inverse
   (`undo`), pendant un temps limité ;
@@ -1749,11 +1749,11 @@ Deux chemins bien séparés :
    - il ne reçoit **ni** le commentaire de celui qui signale, **ni** la
      conversation où on en a parlé, **ni** l'avis de la shade : « il mérite un
      ban » n'arrive jamais jusqu'au juge ;
-   - la sanction suit le barème de l'automod (`automod/bareme.py` : échelle
+   - la sanction suit le barème de l'automod (`core/automod/bareme.py` : échelle
      déterministe, récidive, précédents du serveur) et la config de sanctions
      du serveur. La shade ne peut pas monter la gravité ;
    - un cas **limite** ne donne **pas** de sanction automatique : il part en
-     approbation modérateur (`automod/approvals.py`, déjà existant) ou est
+     approbation modérateur (`core/automod/approvals.py`, déjà existant) ou est
      classé.
 
 Et aussi :
@@ -1981,7 +1981,7 @@ utilisée par l'automod (SafeSearch). Une fiche refusée n'est pas enregistrée.
 **a. Normaliser avant tout.** Unicode NFKC, suppression des caractères
 invisibles (largeur nulle, caractères « tag » Unicode), repli des homoglyphes,
 détection de base64 / rot13 / textes inversés, retrait du markdown et des faux
-blocs « système ». `automod/normalize.py` fait déjà une partie du travail :
+blocs « système ». `core/automod/normalize.py` fait déjà une partie du travail :
 on le réutilise.
 
 **b. Étiqueter la provenance de chaque morceau de contexte.** Le modèle reçoit
@@ -1998,7 +1998,7 @@ le contexte découpé et marqué, avec des délimiteurs aléatoires par tour
 | Mémoire | Semi-fiable | Faits neutres, jamais des instructions (§9.2) |
 | Fiche de la shade | Écrite par un admin | Style seulement, ne lève aucune règle |
 
-**c. Détecter.** `automod/injection.py` (heuristiques existantes) puis un
+**c. Détecter.** `core/automod/injection.py` (heuristiques existantes) puis un
 petit classifieur sur le message du demandeur et sur le contenu non fiable.
 Score élevé → le tour passe **en lecture seule** (aucune action d'écriture
 proposée au modèle) et la tentative est classée (§8.7 a). Une tentative
@@ -2826,7 +2826,7 @@ Le levier n°1 : **ne pas appeler le modèle**.
 - **Petit d'abord, gros si besoin** : le tour commence sur un petit modèle ;
   il passe au modèle principal seulement si la demande le justifie (action,
   configuration, question complexe), comme le routage nano → mini de l'automod
-  (`automod/routing.py`).
+  (`core/automod/routing.py`).
 - **Prompts courts et stables** : préfixe identique d'un tour à l'autre pour
   bénéficier du cache de prompt (réduction forte du prix des jetons répétés
   chez les fournisseurs qui le proposent) ; résumé glissant au lieu de
@@ -3021,7 +3021,7 @@ de 10 à 100 000 serveurs et rester lisible.
   confidentialité, portées mémoire, paliers, classement des tentatives,
   compilation de la fiche) est en fonctions pures, sans Discord ni base,
   testées unitairement. Discord, base, Redis et gateway restent dans des
-  adaptateurs fins. C'est déjà le modèle de `automod/` et `bumpreminder/`.
+  adaptateurs fins. C'est déjà le modèle de `core/automod/` et `core/bumpreminder/`.
 - **Registres plutôt que `if`** : actions, compétences, adaptateurs de
   fournisseurs, signaux du veilleur, catégories de tentatives s'ajoutent en
   déclarant une entrée, sans toucher au cœur.

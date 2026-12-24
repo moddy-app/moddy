@@ -2,8 +2,8 @@
 Network side of the domain and link tools: ``/whois``, ``/dns``, ``/ssl``,
 ``/subdomains`` and ``/link-check``.
 
-The pure logic (parsing, verdicts) lives in ``tools/domain/`` and
-``tools/linkcheck.py``; the cards live in ``utils/tools_web_views.py``. This
+The pure logic (parsing, verdicts) lives in ``core/tools/domain/`` and
+``core/tools/linkcheck.py``; the cards live in ``utils/tools_web_views.py``. This
 module only moves bytes:
 
 * RDAP, DNS-over-HTTPS and crt.sh are keyless public APIs on fixed hosts and go
@@ -36,9 +36,9 @@ from urllib.parse import urlsplit
 import aiohttp
 
 from services.public_api import PublicAPIError
-from tools import linkcheck as lc
-from tools.domain import crtsh, doh, rdap, tls
-from tools.domain.names import (
+from core.tools import linkcheck as lc
+from core.tools.domain import crtsh, doh, rdap, tls
+from core.tools.domain.names import (
     DomainError, DomainName, is_public_ip, parse_ip, parse_target, shared_hosting_suffix,
 )
 from utils import safe_http

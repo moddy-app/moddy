@@ -919,6 +919,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Tekee yhden toiminnon monelle henkilölle"
+    },
+    "mass add-role": {
+      "name": "lisää-rooli",
+      "description": "Antaa roolin jäsenlistalle tai koko palvelimelle",
+      "parameters": {
+        "role": {
+          "name": "rooli",
+          "description": "Annettava tai poistettava rooli"
+        },
+        "target": {
+          "name": "kohde",
+          "description": "Ketä tämä koskee"
+        },
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "filter_role": {
+          "name": "suodatinrooli",
+          "description": "Valinnoille ”roolin kanssa” ja ”ilman roolia”: tarkasteltava rooli"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "poista-rooli",
+      "description": "Poistaa roolin jäsenlistalta tai koko palvelimelta",
+      "parameters": {
+        "role": {
+          "name": "rooli",
+          "description": "Annettava tai poistettava rooli"
+        },
+        "target": {
+          "name": "kohde",
+          "description": "Ketä tämä koskee"
+        },
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "filter_role": {
+          "name": "suodatinrooli",
+          "description": "Valinnoille ”roolin kanssa” ja ”ilman roolia”: tarkasteltava rooli"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "poista-kaikki-porttikiellot",
+      "description": "Poistaa palvelimen kaikki porttikiellot",
+      "parameters": {
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannaa",
+      "description": "Antaa porttikiellon listalle henkilöitä, palvelimella tai ei",
+      "parameters": {
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "potki",
+      "description": "Potkii listan jäseniä",
+      "parameters": {
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
     "help": {
       "name": "ohje",
       "description": "Näytä komennot, joita voit käyttää, ja miten niitä käytetään",
@@ -963,6 +1057,24 @@
     },
     "clean_attachments": {
       "name": "Liitteet"
+    },
+    "mass_list": {
+      "name": "Lista jäsenistä"
+    },
+    "mass_everyone": {
+      "name": "Koko palvelin"
+    },
+    "mass_humans": {
+      "name": "Vain ihmiset"
+    },
+    "mass_bots": {
+      "name": "Vain botit"
+    },
+    "mass_with_role": {
+      "name": "Jäsenet, joilla on rooli"
+    },
+    "mass_without_role": {
+      "name": "Jäsenet, joilla ei ole roolia"
     }
   }
 }

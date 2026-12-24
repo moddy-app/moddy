@@ -36,6 +36,46 @@
           "monthly": "mensuel",
           "yearly": "annuel"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gérer l'abonnement",
+        "button_select": "Choisir les serveurs",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Bienvenue dans Moddy Max !",
+          "body": "Ton abonnement Moddy Max est maintenant actif ! Tes serveurs sont entre de bonnes mains.\nTon soutien nous fait vraiment chaud au cœur <3\n\n**Une dernière étape : choisis tes serveurs.**\nLe premium n'est actif sur aucun serveur tant que tu ne les as pas choisis : ouvre [Choisir les serveurs premium](https://dashboard.moddy.app/select-premium-servers) et sélectionne jusqu'à **5** serveurs.",
+          "footer": "Les fonctions premium sont à toi dès maintenant partout sur Discord en application personnelle, et sur les 5 serveurs que tu choisis. Utilise </subscription:1459599678139011357> pour les détails. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Abonnement renouvelé",
+          "body": "Ton abonnement **Moddy Max** a bien été renouvelé. Merci pour ton soutien !",
+          "footer": "Ton accès premium continue sans interruption. Utilise </subscription:1459599678139011357> pour les détails."
+        },
+        "subscription_cancelled": {
+          "title": "Abonnement résilié",
+          "body": "Ton abonnement **Moddy Max** a été résilié.\nTu gardes l'accès jusqu'à la fin de la période déjà payée.",
+          "footer": "Tu peux réactiver ton abonnement à tout moment depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Abonnement mis à jour",
+          "body": "Ton abonnement **Moddy Max** a été mis à jour.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_upgraded": {
+          "title": "Abonnement amélioré",
+          "body": "Ton abonnement est passé à **Moddy Max** ! Profite de tes nouvelles fonctions premium.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_downgraded": {
+          "title": "Abonnement modifié",
+          "body": "La formule de ton abonnement **Moddy Max** a été modifiée.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problème de paiement",
+          "body": "Le renouvellement de ton abonnement **Moddy Max** a échoué.\nMets à jour tes informations de paiement pour garder l'accès.",
+          "footer": "Mets à jour tes informations de facturation depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -413,7 +453,8 @@
         "time_field": "**Quand :** {time}",
         "relative_field": "**Dans :** {relative}",
         "location_dm": "**Où :** Message privé",
-        "location_channel": "**Où :** <#{channel_id}>"
+        "location_channel": "**Où :** <#{channel_id}>",
+        "footer": "Rappel #{id}"
       },
       "manage": {
         "title": "### <:notifications:1519793619861508147> Vos rappels",
@@ -1049,6 +1090,146 @@
         "too_long": "Discord autorise un mode lent de 6 heures au maximum : `{value}` dépasse cette limite.",
         "unsupported_title": "Salon non pris en charge",
         "unsupported": "Seuls les salons textuels et vocaux ont un mode lent."
+      }
+    },
+    "mass": {
+      "loading": "Recherche des membres concernés",
+      "more": "et {count} de plus",
+      "cancel": "Annuler",
+      "stop": "Arrêter",
+      "stopping_button": "Arrêt en cours…",
+      "stopping": "Arrêt en cours, ce qui est fait reste fait",
+      "stopped_by": "Arrêté par {moderator}. Ce qui a été fait reste en place.",
+      "by": "Lancé par {moderator}",
+      "eta": "fin estimée {when}",
+      "failed": "Refusés par Discord :",
+      "no_reason": "Aucune raison donnée",
+      "title": {
+        "add_role": "Ajouter un rôle",
+        "remove_role": "Retirer un rôle",
+        "unban_all": "Débannir tout le monde",
+        "ban": "Bannir plusieurs personnes",
+        "kick": "Expulser plusieurs membres"
+      },
+      "audit": {
+        "add_role": "Ajout de rôle en masse par {moderator}",
+        "remove_role": "Retrait de rôle en masse par {moderator}",
+        "unban_all": "Débannissement de tout le monde par {moderator}",
+        "ban": "Bannissement en masse par {moderator}",
+        "kick": "Expulsion en masse par {moderator}"
+      },
+      "targets": {
+        "mass_list": "Une liste de membres",
+        "mass_everyone": "Tout le serveur",
+        "mass_humans": "Les humains uniquement",
+        "mass_bots": "Les bots uniquement",
+        "mass_with_role": "Les membres avec {role}",
+        "mass_without_role": "Les membres sans {role}",
+        "mass_banned": "Toutes les personnes bannies"
+      },
+      "preview": {
+        "title": "Aperçu de l'action de masse",
+        "action": "Action :",
+        "target": "Cible :",
+        "concerned": "Personnes concernées :",
+        "unchanged": "Rien à changer :",
+        "protected": "Laissées de côté :",
+        "not_found": "Introuvables :",
+        "reason": "Raison :",
+        "warning": "Moddy ne pourra pas annuler ce qui aura été fait.",
+        "sensitive": "Ce rôle donne des permissions de modération ou de gestion.",
+        "hint": "Moddy et les membres protégés par leur rôle sont laissés de côté. Aucun message privé n'est envoyé. Tu pourras suivre et arrêter à tout moment.",
+        "start": "Lancer",
+        "actions": {
+          "add_role": "Ajouter {role}",
+          "remove_role": "Retirer {role}",
+          "unban_all": "Débannir",
+          "ban": "Bannir",
+          "kick": "Expulser"
+        }
+      },
+      "running": {
+        "add_role": "Ajout de {role}",
+        "remove_role": "Retrait de {role}",
+        "unban_all": "Débannissement de tout le monde",
+        "ban": "Bannissement en masse",
+        "kick": "Expulsion en masse"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} membre** a reçu {role}.",
+          "other": "**{count} membres** ont reçu {role}."
+        },
+        "remove_role": {
+          "one": "**{count} membre** a perdu {role}.",
+          "other": "**{count} membres** ont perdu {role}."
+        },
+        "unban_all": {
+          "one": "**{count} personne** a été débannie.",
+          "other": "**{count} personnes** ont été débannies."
+        },
+        "ban": {
+          "one": "**{count} personne** a été bannie.",
+          "other": "**{count} personnes** ont été bannies."
+        },
+        "kick": {
+          "one": "**{count} membre** a été expulsé.",
+          "other": "**{count} membres** ont été expulsés."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "remove_role": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "kick": {
+          "one": "{count} membre a quitté le serveur entre-temps.",
+          "other": "{count} membres ont quitté le serveur entre-temps."
+        },
+        "unban_all": {
+          "one": "{count} personne n'était déjà plus bannie.",
+          "other": "{count} personnes n'étaient déjà plus bannies."
+        },
+        "ban": {
+          "one": "{count} personne était déjà bannie ou introuvable.",
+          "other": "{count} personnes étaient déjà bannies ou introuvables."
+        }
+      },
+      "outcome": {
+        "done": "Terminé",
+        "partial": "Terminé, avec des échecs",
+        "stopped": "Arrêté",
+        "interrupted": "Interrompu"
+      },
+      "stopped": {
+        "role_gone": "Le rôle n'existe plus. Ce qui a été fait reste en place.",
+        "forbidden": "Moddy n'a plus les droits nécessaires : vérifie ses permissions et la position de son rôle, puis relance la commande.",
+        "ban_limit": "Discord a bloqué la suite : trop de personnes hors du serveur ont été bannies récemment. Relance la commande dans un ou deux jours.",
+        "bug": "Un bug de Moddy a interrompu l'action. Relance la commande pour finir."
+      },
+      "step": {
+        "list_members": "Membres sélectionnés",
+        "list_bans": "Bannissements trouvés",
+        "add_role": "Ajout du rôle",
+        "remove_role": "Retrait du rôle",
+        "unban_all": "Débannissements",
+        "ban": "Bannissements",
+        "kick": "Expulsions",
+        "part_members": "Membres {first} à {last}",
+        "part_bans": "Bannis {first} à {last}"
+      },
+      "modal": {
+        "picked": "Choisir des membres",
+        "picked_hint": "Jusqu'à 25.",
+        "pasted": "Ou coller une liste",
+        "pasted_hint": "Des mentions ou des ID, séparés par des espaces ou des retours à la ligne.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Raison",
+        "reason_hint": "Écrite dans le journal d'audit du serveur."
       }
     }
   },
@@ -7694,7 +7875,23 @@
       "economy_order_closed": "Cette commande est déjà traitée.",
       "economy_oddies_fixed": "Personne ne peut donner ou retirer des Oddies : ils valent la même chose sur tous les serveurs. Pour gérer les soldes, passe à la monnaie de ton serveur dans `/config`.",
       "economy_bot": "Les bots n'ont pas de solde.",
-      "levels_none": "Ce serveur n'a pas encore créé de niveaux."
+      "levels_none": "Ce serveur n'a pas encore créé de niveaux.",
+      "mass_role_unknown": "Ce rôle n'existe plus.",
+      "mass_role_managed": "Ce rôle est géré par Discord ou une intégration : il ne peut être ni donné ni retiré.",
+      "mass_role_above_bot": "Ce rôle est au-dessus de celui de Moddy. Place le rôle de Moddy plus haut, puis réessaie.",
+      "mass_role_above_member": "Ce rôle n'est pas sous ton rôle le plus haut.",
+      "mass_list_empty": "Aucun membre dans cette liste. Donne des mentions ou des ID.",
+      "mass_list_unused": "Tu as donné une liste de membres, mais la cible n'est pas « Une liste de membres ». Choisis l'un ou l'autre.",
+      "mass_list_only": "Cette action ne fonctionne que sur une liste de membres.",
+      "mass_filter_needed": "Cette cible a besoin du rôle à regarder : remplis aussi `rôle-filtre`.",
+      "mass_filter_unused": "Le rôle à regarder ne sert que pour « avec un rôle » et « sans un rôle ». Change la cible ou retire-le.",
+      "mass_busy": "Une action de masse est déjà en cours sur ce serveur. Attends sa fin ou arrête-la.",
+      "mass_members_unavailable": "Discord n'a pas donné la liste complète, donc rien n'a été fait. Réessaie dans un instant.",
+      "mass_expired": "Cet aperçu n'est plus valable. Relance la commande.",
+      "mass_gone": "Cette action est déjà terminée.",
+      "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé.",
+      "mass_owner_only": "Seul le propriétaire du serveur peut faire cette action de masse.",
+      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse."
     },
     "slash": {
       "done": "C'est fait",
@@ -7924,6 +8121,29 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Économie. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Préparer une action de masse : dire combien de membres sont concernés et qui est laissé de côté. Ne modifie rien."
+      },
+      "add_role": {
+        "description": "Donner un rôle aux membres d'un aperçu confirmé."
+      },
+      "remove_role": {
+        "description": "Retirer un rôle aux membres d'un aperçu confirmé."
+      },
+      "unban_all": {
+        "description": "Débannir tout le monde, après un aperçu confirmé."
+      },
+      "ban": {
+        "description": "Bannir les personnes d'un aperçu confirmé."
+      },
+      "kick": {
+        "description": "Expulser les membres d'un aperçu confirmé."
+      },
+      "stop": {
+        "description": "Arrêter une action de masse en cours. Ce qui est déjà fait reste en place."
       }
     }
   },

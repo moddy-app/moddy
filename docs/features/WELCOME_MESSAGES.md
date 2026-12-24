@@ -172,7 +172,7 @@ Errors are returned as localized strings under `modules.welcome_channel.errors.*
   `MAX_WELCOME_MESSAGES = 5`, `MAX_MESSAGE_LENGTH = 1500`,
   `DEFAULT_ACCENT_COLOR = 0x5865F2`, `CONFIG_VERSION = 2`,
   `MAX_IMAGE_TEXT_LENGTH = 60`; styles, presets and banner size in
-  `tools/welcome_image.py` (`STYLES`, `BACKGROUND_PRESETS`, `WIDTH`, `HEIGHT`).
+  `core/tools/welcome_image.py` (`STYLES`, `BACKGROUND_PRESETS`, `WIDTH`, `HEIGHT`).
 - **Welcome image from the dashboard**: upload the picture through the bot's
   internal API (§8), then write the config that references the returned sha256, in
   that order. A backend that does not know about `image`, or one of its fields
@@ -241,7 +241,7 @@ text = name + line).
 | `centered` | The avatar above the name and the text |
 | `portrait` | A large avatar on the left, cut by a slanted edge in the colour |
 
-A style is one `_draw_*` function of `tools/welcome_image.py`, listed in `_PAINTERS`
+A style is one `_draw_*` function of `core/tools/welcome_image.py`, listed in `_PAINTERS`
 and `STYLES`; a new one also needs `modules.welcome.style.<id>` and `<id>_hint` in the
 5 locales, and the backend's list.
 
@@ -273,7 +273,7 @@ upload (`/config` → *Customize* → *Background picture*):
 
 1. the file is checked (`image/*`, ≤ 8 MB, `MAX_UPLOAD_BYTES`);
 2. `tools.welcome_image.prepare_background` decodes it with the shared safe
-   decoder (`tools/image_ops.py`: pixel-count guard against decompression bombs,
+   decoder (`core/tools/image_ops.py`: pixel-count guard against decompression bombs,
    first frame only, EXIF applied then dropped), transparency is flattened,
    it is cover-cropped to `1200 × 420` and re-encoded as a JPEG (quality 85,
    typically < 200 kB, no metadata);

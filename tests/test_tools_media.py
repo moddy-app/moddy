@@ -28,9 +28,9 @@ from gateway.errors import (
 )
 from gateway.spec import QuotaTarget
 from services import media_tools_service as svc
-from tools import bg_removal, image_ops
-from tools.convert import detect, formats, local, media
-from tools.media_errors import MediaError
+from core.tools import bg_removal, image_ops
+from core.tools.convert import detect, formats, local, media
+from core.tools.media_errors import MediaError
 from utils import tool_card as tc
 from utils import tools_media_views as views
 from utils.i18n import i18n
@@ -1007,8 +1007,8 @@ def test_keys_and_placeholders_match_in_the_five_locales(root):
 
 
 def test_every_error_code_raised_in_code_has_a_message():
-    sources = [ROOT / "tools" / "image_ops.py", ROOT / "tools" / "bg_removal.py",
-               ROOT / "tools" / "convert" / "local.py", ROOT / "tools" / "convert" / "media.py",
+    sources = [ROOT / "core" / "tools" / "image_ops.py", ROOT / "core" / "tools" / "bg_removal.py",
+               ROOT / "core" / "tools" / "convert" / "local.py", ROOT / "core" / "tools" / "convert" / "media.py",
                ROOT / "services" / "media_tools_service.py", ROOT / "utils" / "tools_media_views.py"]
     codes = set()
     for path in sources:

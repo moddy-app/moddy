@@ -536,6 +536,7 @@ class ModdyBot(ModdyFrameworkBot):
 
     async def _handle_subscription_event(self, data: dict):
         """Handle events from the moddy:subscription:updates channel."""
+        from services.subscription_notifier import send_subscription_dm
         from utils.subscription import invalidate_cache
         event_type = data.get("type")
         user_id_raw = data.get("user_id")
@@ -556,37 +557,31 @@ class ModdyBot(ModdyFrameworkBot):
 
         elif event_type == "notify_payment_late":
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "payment_late")
+            await send_subscription_dm(self, user_id, "payment_late")
 
         elif event_type == "notify_subscription_started":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_started", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_started")
 
         elif event_type == "notify_subscription_renewed":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_renewed", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_renewed")
 
         elif event_type == "notify_subscription_cancelled":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_cancelled", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_cancelled")
 
         elif event_type == "notify_subscription_updated":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_updated", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_updated")
 
         elif event_type == "notify_subscription_upgraded":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_upgraded", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_upgraded")
 
         elif event_type == "notify_subscription_downgraded":
-            tier = data.get("tier")
             await invalidate_cache(self, user_id)
-            await self._send_subscription_dm(user_id, "subscription_downgraded", tier=tier)
+            await send_subscription_dm(self, user_id, "subscription_downgraded")
 
         elif event_type == "notify_invoice":
             # A Stripe invoice was issued — including at 0, because a free
@@ -597,189 +592,6 @@ class ModdyBot(ModdyFrameworkBot):
 
         else:
             logger.debug(f"[SubPubSub] Unknown subscription event type: {event_type}")
-
-    async def _send_subscription_dm(self, user_id: int, event: str, tier: str | None = None):
-        """Send a DM to a user for a subscription lifecycle event."""
-        import discord
-        from discord import ui
-
-        try:
-            user = await self.fetch_user(user_id)
-        except discord.NotFound:
-            logger.warning(f"[SubDM] User {user_id} not found, cannot send DM")
-            return
-        except Exception as e:
-            logger.error(f"[SubDM] Error fetching user {user_id}: {e}")
-            return
-
-        MANAGE_URL = "https://dashboard.moddy.app/billing"
-        SELECT_URL = "https://dashboard.moddy.app/select-premium-servers"
-        SUPPORT_URL = "https://moddy.app/support"
-        ACCENT = discord.Colour(0x245F9F)
-
-        def _action_row(include_select: bool = False) -> ui.ActionRow:
-            row = ui.ActionRow()
-            row.add_item(ui.Button(
-                url=MANAGE_URL,
-                style=discord.ButtonStyle.link,
-                label="Manage subscription",
-            ))
-            if include_select:
-                row.add_item(ui.Button(
-                    url=SELECT_URL,
-                    style=discord.ButtonStyle.link,
-                    label="Select servers",
-                ))
-            row.add_item(ui.Button(
-                url=SUPPORT_URL,
-                style=discord.ButtonStyle.link,
-                label="Support",
-            ))
-            return row
-
-        if event == "subscription_started":
-            container = ui.Container(
-                ui.TextDisplay(
-                    "### <a:GemStone_animated:1509243505845731389> Welcome to Moddy Max !\n"
-                    "Your Moddy Max subscription is now active ! Your servers are in good hands.\n"
-                    "Your support truly warms our hearts <3\n"
-                    "\n"
-                    "**One last step: pick your servers.**\n"
-                    "Premium is not active on any server until you choose them — "
-                    f"open [Select premium servers]({SELECT_URL}) and pick up to **5** "
-                    "of the servers you want it on.\n"
-                ),
-                ui.MediaGallery(
-                    discord.MediaGalleryItem(
-                        media="https://media.tenor.com/eaDPAe9OLSoAAAAM/cat-kissing.gif",
-                    ),
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Premium features are yours everywhere on Discord as a personal app right away, "
-                    "and on the 5 servers you select. Use </subscription:1459599678139011357> for details. "
-                    "Need help? Contact our [support](https://moddy.app/support).\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=True))
-
-        elif event == "subscription_renewed":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Subscription renewed\n"
-                    "Your **Moddy Max** subscription has been successfully renewed. Thanks for your continued support !\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Your premium access continues uninterrupted. Use </subscription:1459599678139011357> for details.\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=False))
-
-        elif event == "subscription_cancelled":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Subscription cancelled\n"
-                    "Your **Moddy Max** subscription has been cancelled.\n"
-                    "You'll keep access until the end of your current billing period.\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# You can reactivate your subscription at any time from the dashboard. Need help? Contact our [support](https://moddy.app/support).\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=False))
-
-        elif event == "subscription_updated":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Subscription updated\n"
-                    "Your **Moddy Max** subscription has been updated.\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Use </subscription:1459599678139011357> to see your current subscription details.\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=False))
-
-        elif event == "subscription_upgraded":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Subscription upgraded\n"
-                    "Your subscription has been upgraded to **Moddy Max** ! Enjoy your new premium features.\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Use </subscription:1459599678139011357> to see your current subscription details.\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=True))
-
-        elif event == "subscription_downgraded":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Subscription changed\n"
-                    "Your **Moddy Max** subscription plan has been changed.\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Use </subscription:1459599678139011357> to see your current subscription details. Need help? Contact our [support](https://moddy.app/support).\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=False))
-
-        elif event == "payment_late":
-            from utils.emojis import PREMIUM
-            container = ui.Container(
-                ui.TextDisplay(
-                    f"### {PREMIUM} Payment issue\n"
-                    "There was a problem renewing your **Moddy Max** subscription.\n"
-                    "Please update your payment information to maintain access.\n"
-                ),
-                ui.Separator(visible=True, spacing=discord.SeparatorSpacing.small),
-                ui.TextDisplay(
-                    "-# Update your billing details from the dashboard. Need help? Contact our [support](https://moddy.app/support).\n"
-                ),
-                accent_colour=ACCENT,
-            )
-            view = ui.LayoutView()
-            view.add_item(container)
-            view.add_item(_action_row(include_select=False))
-
-        else:
-            return
-
-        try:
-            await user.send(view=view)
-            logger.info(f"[SubDM] Sent {event} DM to user {user_id}")
-        except discord.Forbidden:
-            logger.info(f"[SubDM] Cannot DM user {user_id} (DMs closed)")
-        except Exception as e:
-            logger.error(f"[SubDM] Error sending DM to user {user_id}: {e}")
 
     async def _handle_blacklist_event(self, data: dict):
         """Handle events from the moddy:blacklist:updates channel.
@@ -2493,15 +2305,12 @@ class ModdyBot(ModdyFrameworkBot):
         target = refusal.get("notify_user")
         if target is not None:
             try:
-                from utils.global_sanction_views import build_guild_join_refusal
-                await target.send(view=build_guild_join_refusal(
-                    level=level,
-                    guild_name=guild.name,
-                    guild_id=guild.id,
-                    guild_suspended=refusal["guild_suspended"],
-                ))
-            except Exception:
-                pass
+                from utils.global_sanction_views import send_guild_join_refusal
+                await send_guild_join_refusal(
+                    self, target, level=level, guild=guild,
+                    guild_suspended=refusal["guild_suspended"])
+            except Exception as exc:  # leaving the server must happen anyway
+                logger.warning("Join refusal not sent for guild %s: %s", guild.id, exc)
 
         await guild.leave()
 
@@ -3097,6 +2906,10 @@ class ModdyBot(ModdyFrameworkBot):
 
         # Wait a bit for tasks to finish
         await asyncio.sleep(0.1)
+
+        # Save the mass actions in progress: the next process continues them
+        if getattr(self, "mass_actions", None):
+            await _step("mass actions", self.mass_actions.close)
 
         # Stop the statistics service (flushes the pending aggregate)
         await _step("stats rollup", self.stats_rollup.stop)

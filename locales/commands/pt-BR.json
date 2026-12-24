@@ -919,6 +919,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Aplica uma ação a várias pessoas"
+    },
+    "mass add-role": {
+      "name": "adicionar-cargo",
+      "description": "Dá um cargo a uma lista de membros ou a todo o servidor",
+      "parameters": {
+        "role": {
+          "name": "cargo",
+          "description": "O cargo a dar ou remover"
+        },
+        "target": {
+          "name": "alvo",
+          "description": "Quem é afetado"
+        },
+        "members": {
+          "name": "membros",
+          "description": "Menções ou IDs (deixe vazio para abrir um formulário)"
+        },
+        "filter_role": {
+          "name": "cargo-filtro",
+          "description": "Para “com um cargo” ou “sem um cargo”: o cargo de referência"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "remover-cargo",
+      "description": "Remove um cargo de uma lista de membros ou de todo o servidor",
+      "parameters": {
+        "role": {
+          "name": "cargo",
+          "description": "O cargo a dar ou remover"
+        },
+        "target": {
+          "name": "alvo",
+          "description": "Quem é afetado"
+        },
+        "members": {
+          "name": "membros",
+          "description": "Menções ou IDs (deixe vazio para abrir um formulário)"
+        },
+        "filter_role": {
+          "name": "cargo-filtro",
+          "description": "Para “com um cargo” ou “sem um cargo”: o cargo de referência"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "desbanir-todos",
+      "description": "Remove todos os banimentos do servidor",
+      "parameters": {
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banir",
+      "description": "Bane uma lista de pessoas, dentro ou fora do servidor",
+      "parameters": {
+        "members": {
+          "name": "membros",
+          "description": "Menções ou IDs (deixe vazio para abrir um formulário)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "expulsar",
+      "description": "Expulsa uma lista de membros",
+      "parameters": {
+        "members": {
+          "name": "membros",
+          "description": "Menções ou IDs (deixe vazio para abrir um formulário)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Registrado no registro de auditoria"
+        }
+      }
+    },
     "help": {
       "name": "ajuda",
       "description": "Veja os comandos que você pode usar e como usá-los",
@@ -963,6 +1057,24 @@
     },
     "clean_attachments": {
       "name": "Anexos"
+    },
+    "mass_list": {
+      "name": "Uma lista de membros"
+    },
+    "mass_everyone": {
+      "name": "Todo o servidor"
+    },
+    "mass_humans": {
+      "name": "Somente humanos"
+    },
+    "mass_bots": {
+      "name": "Somente bots"
+    },
+    "mass_with_role": {
+      "name": "Membros com um cargo"
+    },
+    "mass_without_role": {
+      "name": "Membros sem um cargo"
     }
   }
 }

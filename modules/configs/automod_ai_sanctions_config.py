@@ -10,7 +10,7 @@ infraction at a time:
   always the effective actions -- and offers "+ Add an infraction" (a Moddy
   template in one click, or from scratch);
 * the **type screen** (a deeper screen: **no Save of its own**) edits one type:
-  its actions (a multi-select validated by ``automod/actions.py``), the exact
+  its actions (a multi-select validated by ``core/automod/actions.py``), the exact
   timeout duration (a Modal V2), the moderator-approval option, escalation, the
   on/off switch, the profile action, and -- for the server's own infractions --
   Edit and Delete. Every edit goes into the ``sanctions`` draft of the list
@@ -37,9 +37,9 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord import ui
 
-from automod import actions as actions_mod
-from automod import custom_infractions, infractions
-from automod.rules_check import validate_custom_infraction
+from core.automod import actions as actions_mod
+from core.automod import custom_infractions, infractions
+from core.automod.rules_check import validate_custom_infraction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from modules.configs import automod_ai_common as common

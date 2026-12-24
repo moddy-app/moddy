@@ -31,8 +31,8 @@ from typing import Any, Dict, List, Optional
 import discord
 from discord.ext import commands, tasks
 
-from activity.service import emit_later
-from bumpreminder import bot_by_app_id, bot_by_key
+from core.activity.service import emit_later
+from core.bumpreminder import bot_by_app_id, bot_by_key
 from notifications.models import NotificationContent, NotificationSource
 from utils.bot_permissions import can_act_in
 from utils.bump_views import (

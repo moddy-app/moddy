@@ -251,8 +251,8 @@ def test_cannot_move_message_in_every_locale(locale):
 # --------------------------------------------------------------------------- #
 # Server logs
 # --------------------------------------------------------------------------- #
-from serverlogs.dispatcher import LogDispatcher, NEGATIVE_WEBHOOK_TTL  # noqa: E402
-from serverlogs.renderer import fmt_channel  # noqa: E402
+from core.serverlogs.dispatcher import LogDispatcher, NEGATIVE_WEBHOOK_TTL  # noqa: E402
+from core.serverlogs.renderer import fmt_channel  # noqa: E402
 
 
 class _LogChannel:
@@ -396,7 +396,7 @@ async def test_webhook_limit_falls_back_without_raising():
 
 @pytest.mark.asyncio
 async def test_executor_does_not_wait_without_view_audit_log():
-    from serverlogs.service import LogService
+    from core.serverlogs.service import LogService
     me = SimpleNamespace(guild_permissions=perms(view_channel=True))
     guild = SimpleNamespace(id=1, me=me)
     service = LogService(SimpleNamespace(module_manager=None))
@@ -522,7 +522,7 @@ async def test_altguard_service_timeout_is_an_altguard_error(monkeypatch):
 # Automod actions
 # --------------------------------------------------------------------------- #
 def test_two_factor_403_is_a_permission_gap_not_a_hierarchy_problem():
-    from automod import actions as act
+    from core.automod import actions as act
     from modules.automod_ai import AutomodModule
     assert AutomodModule._forbidden_code(forbidden(code=60003), act.FAIL_HIERARCHY) \
         == act.FAIL_PERMISSION
@@ -532,7 +532,7 @@ def test_two_factor_403_is_a_permission_gap_not_a_hierarchy_problem():
 
 @pytest.mark.asyncio
 async def test_timeout_on_an_administrator_is_not_attempted():
-    from automod import actions as act
+    from core.automod import actions as act
     from modules.automod_ai import AutomodModule
 
     module = AutomodModule.__new__(AutomodModule)

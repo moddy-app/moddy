@@ -919,6 +919,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Anvender én handling på mange personer"
+    },
+    "mass add-role": {
+      "name": "tilføj-rolle",
+      "description": "Giver en rolle til en liste af medlemmer eller hele serveren",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Rollen der skal gives eller fjernes"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Hvem det gælder"
+        },
+        "members": {
+          "name": "medlemmer",
+          "description": "Omtaler eller ID'er (lad stå tom for at åbne en formular)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Til “med en rolle” eller “uden en rolle”: rollen der ses på"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "fjern-rolle",
+      "description": "Fjerner en rolle fra en liste af medlemmer eller hele serveren",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Rollen der skal gives eller fjernes"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Hvem det gælder"
+        },
+        "members": {
+          "name": "medlemmer",
+          "description": "Omtaler eller ID'er (lad stå tom for at åbne en formular)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Til “med en rolle” eller “uden en rolle”: rollen der ses på"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "fjern-alle-bans",
+      "description": "Ophæver alle bans på serveren",
+      "parameters": {
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "ban",
+      "description": "Banner en liste af personer, på serveren eller ej",
+      "parameters": {
+        "members": {
+          "name": "medlemmer",
+          "description": "Omtaler eller ID'er (lad stå tom for at åbne en formular)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kick",
+      "description": "Smider en liste af medlemmer ud",
+      "parameters": {
+        "members": {
+          "name": "medlemmer",
+          "description": "Omtaler eller ID'er (lad stå tom for at åbne en formular)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Skrives i revisionsloggen"
+        }
+      }
+    },
     "help": {
       "name": "hjælp",
       "description": "Se de kommandoer du kan bruge, og hvordan de bruges",
@@ -963,6 +1057,24 @@
     },
     "clean_attachments": {
       "name": "Vedhæftede filer"
+    },
+    "mass_list": {
+      "name": "En liste af medlemmer"
+    },
+    "mass_everyone": {
+      "name": "Hele serveren"
+    },
+    "mass_humans": {
+      "name": "Kun mennesker"
+    },
+    "mass_bots": {
+      "name": "Kun bots"
+    },
+    "mass_with_role": {
+      "name": "Medlemmer med en rolle"
+    },
+    "mass_without_role": {
+      "name": "Medlemmer uden en rolle"
     }
   }
 }

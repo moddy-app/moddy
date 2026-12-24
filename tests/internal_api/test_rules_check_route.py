@@ -262,7 +262,7 @@ def test_infraction_gateway_failure_fails_closed(client, bot):
 
 
 def test_unmodified_template_skips_the_ai_call(client, bot):
-    from automod import custom_infractions
+    from core.automod import custom_infractions
 
     tpl = custom_infractions.from_template("pub_serveur", "fr")
     resp = _post(client, {"guild_id": str(GUILD_ID), "infraction": tpl})

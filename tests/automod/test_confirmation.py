@@ -17,11 +17,11 @@ import types
 
 import pytest
 
-from automod import bareme as ab
-from automod import constants as ac
-from automod import nano
-from automod.engine import AutomodEngine
-from automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
+from core.automod import bareme as ab
+from core.automod import constants as ac
+from core.automod import nano
+from core.automod.engine import AutomodEngine
+from core.automod.schemas import AuthorHistory, Decision, Signal, TargetMessage
 
 from _redis_stub import FakeRedis
 

@@ -7,7 +7,7 @@ with a richer card (cover, album, year, duration).
 
 | Piece | File |
 |---|---|
-| Pure core (no Discord, no network, no DB) | `tools/music.py` |
+| Pure core (no Discord, no network, no DB) | `core/tools/music.py` |
 | Service (`bot.music_links`) | `services/music_links_service.py` |
 | Module (default-enabled) | `modules/music_links.py` |
 | `/config` screen | `modules/configs/music_links_config.py` |
@@ -196,4 +196,4 @@ helpers drop them): `MUSIC_NOTE` (module and card heading), `SPOTIFY`,
 read with `music_links.get_config` and changed with `music_links.configure` (a partial
 patch) or `music_links.set_state`, for a requester with Manage Server, through
 `save_module_config` like `/config` (see [ACTIONS.md § Module configuration](../guides/ACTIONS.md#module-configuration)).
-Writable fields: `platforms` (at least one of `tools/music.PLATFORMS`), `ignored_channel_ids`.
+Writable fields: `platforms` (at least one of `core/tools/music.PLATFORMS`), `ignored_channel_ids`.

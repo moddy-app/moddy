@@ -45,8 +45,8 @@ from modules.configs._common import (
 )
 from modules.configs._test_send import TestSendButton, confirmation_view
 from modules.module_manager import STATE_PAUSED
-from tools import welcome_image as wimg
-from tools.media_errors import MediaError
+from core.tools import welcome_image as wimg
+from core.tools.media_errors import MediaError
 from utils.emojis import (
     ADD, BACK, DELETE, EDIT, IMAGE, NEXT, PAUSE, PLAY, REQUIRED_FIELDS, SEND, WARNING,
     WAVING_HAND,

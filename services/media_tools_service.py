@@ -3,12 +3,12 @@ Media tools service — the Discord-free engine room of ``/image`` and ``/conver
 
 * downloads (size-guarded) and CPU work in ``asyncio.to_thread`` behind a
   semaphore of 3 (Pillow, converters); ffmpeg is serialised on its own;
-* image operations (``tools/image_ops``) and background removal
-  (``tools/bg_removal``, u2netp through onnxruntime);
-* conversions: local engines first (``tools/convert/local``, ``media``), the
+* image operations (``core/tools/image_ops``) and background removal
+  (``core/tools/bg_removal``, u2netp through onnxruntime);
+* conversions: local engines first (``core/tools/convert/local``, ``media``), the
   CloudConvert path (``bot.gateway.cloudconvert``) only for layout office
   documents and ebooks, with its own per-member daily quota;
-* every expected failure becomes a :class:`tools.media_errors.MediaError` whose
+* every expected failure becomes a :class:`core.tools.media_errors.MediaError` whose
   ``code`` is an i18n key under ``tools.image.errors`` / ``tools.convert.errors``.
 
 See docs/features/TOOLS_MEDIA.md.
@@ -24,9 +24,9 @@ from urllib.parse import urlsplit
 
 import discord
 
-from tools import bg_removal, image_ops
-from tools.convert import detect, formats, local, media
-from tools.media_errors import MediaError
+from core.tools import bg_removal, image_ops
+from core.tools.convert import detect, formats, local, media
+from core.tools.media_errors import MediaError
 
 logger = logging.getLogger("moddy.services.media_tools")
 

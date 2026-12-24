@@ -3,7 +3,7 @@ Automod module — AI-assisted moderation of problematic messages.
 
 This module is the **caller** described in ``docs/features/AUTOMOD.md``: it owns
 configuration and *applies* the decisions produced by the detection pipeline
-(``automod/``). The pipeline only decides; this module deletes / warns / mutes /
+(``core/automod/``). The pipeline only decides; this module deletes / warns / mutes /
 bans, records cases (with evidence) through :class:`CaseService`, logs to the
 configured channel, and re-submits messages nano flagged for re-check.
 
@@ -13,7 +13,7 @@ The module dispatches each message to a set of **features**. Today the only
 feature is ``content`` (insults / problematic messages via the AI funnel).
 Future detectors — anti-link, anti-invite, anti-spam, anti-raid — plug in by
 adding an :class:`AutomodFeature` subclass to ``FEATURE_CLASSES``; they emit the
-same :class:`~automod.schemas.Decision` objects and reuse the shared
+same :class:`~core.automod.schemas.Decision` objects and reuse the shared
 application / case / logging path below. No other file needs to change.
 
 Config (stored in ``guilds.data.modules.automod``)::
@@ -28,8 +28,8 @@ Config (stored in ``guilds.data.modules.automod``)::
       "max_action": "ban",              # barème hard ceiling: warn|mute|ban
       "categories_desactivees": [],      # LEGACY kill-switch (read, migrated into "sanctions")
       "sanctions": {},                   # per-infraction policy: actions, exact timeout,
-                                         # approval option (automod/infractions.py)
-      "infractions_perso": [],           # server-defined infractions (automod/custom_infractions.py)
+                                         # approval option (core/automod/infractions.py)
+      "infractions_perso": [],           # server-defined infractions (core/automod/custom_infractions.py)
       "features": {
         "content": {
           "enabled": true,
@@ -45,7 +45,7 @@ Config (stored in ``guilds.data.modules.automod``)::
 
 The sanction itself is not decided by nano: the detection pipeline only
 *qualifies* the message (category + gravity + confidence) and the deterministic
-barème (``automod/bareme.py``) computes the sanction cran from that
+barème (``core/automod/bareme.py``) computes the sanction cran from that
 qualification, the member's recidivism history and the guild config. See
 ``docs/features/AUTOMOD.md`` §2bis.
 """
@@ -65,19 +65,19 @@ import discord
 from modules.module_manager import (
     STATE_ACTIVE, STATE_KEY, STATE_PAUSED, STATE_SIMULATION, ModuleBase, normalize_state,
 )
-from automod import (
+from core.automod import (
     get_engine, Decision, TargetMessage, ContextMessage, AuthorHistory,
 )
-from automod import constants as ac
-from automod import bareme as ab
-from automod import actions as act
-from automod import approvals
-from automod import infractions
-from automod import custom_infractions
-from automod import image_policy as aip
-from automod import relations as ar
-from automod import scam_anchors
-from automod.schemas import (
+from core.automod import constants as ac
+from core.automod import bareme as ab
+from core.automod import actions as act
+from core.automod import approvals
+from core.automod import infractions
+from core.automod import custom_infractions
+from core.automod import image_policy as aip
+from core.automod import relations as ar
+from core.automod import scam_anchors
+from core.automod.schemas import (
     ImageMeta, ORIGINE_IMAGE_HASH, ORIGINE_IMAGE_NSFW, ORIGINE_IMAGE_OCR,
     ORIGINE_PROFIL_AVATAR, ORIGINE_PROFIL_BANNIERE, ORIGINE_PROFIL_PSEUDO,
 )
@@ -324,7 +324,7 @@ class ImageScamFeature(_ImageFeature):
 
     async def process(self, message: discord.Message) -> List[Decision]:
         from services.automod_image_service import image_attachments
-        from automod.image_hash import KIND_SCAM, VERDICT_ALLOW
+        from core.automod.image_hash import KIND_SCAM, VERDICT_ALLOW
         svc = self._service()
         attachments = image_attachments(message)
         if svc is None or not attachments:
@@ -425,7 +425,7 @@ class _SafeSearchFeature(_ImageFeature):
 
     async def process(self, message: discord.Message) -> List[Decision]:
         from services.automod_image_service import image_attachments
-        from automod.image_hash import VERDICT_ALLOW
+        from core.automod.image_hash import VERDICT_ALLOW
         svc = self._service()
         attachments = image_attachments(message)
         if svc is None or not attachments:
@@ -1994,7 +1994,7 @@ class AutomodModule(ModuleBase):
 
     def response_language(self, guild: Optional[discord.Guild]) -> str:
         """Language name the AI writes its reason/explanation in."""
-        from automod.nano import response_language_name
+        from core.automod.nano import response_language_name
         return response_language_name(self.guild_locale(guild))
 
     async def _send_sanction_dm(self, member: discord.Member, case_id, case_ref: str,

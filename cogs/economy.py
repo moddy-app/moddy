@@ -21,7 +21,7 @@ from discord.ext import commands, tasks
 
 from actions.adapters.slash import result_view, run_interaction
 from cogs.leaderboard import leaderboard_command
-from economy.money import MAX_BALANCE, currency_of
+from core.economy.money import MAX_BALANCE, currency_of
 from modules.economy import MODULE_ID
 from services.economy_service import settle_interrupted, take_back_expired_roles
 from utils.app_emojis import AppEmojis

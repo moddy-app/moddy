@@ -919,6 +919,100 @@
         }
       }
     },
+    "mass": {
+      "name": "mass",
+      "description": "Primjenjuje jednu radnju na mnogo osoba"
+    },
+    "mass add-role": {
+      "name": "dodaj-ulogu",
+      "description": "Daje ulogu popisu članova ili cijelom serveru",
+      "parameters": {
+        "role": {
+          "name": "uloga",
+          "description": "Uloga koja se daje ili oduzima"
+        },
+        "target": {
+          "name": "cilj",
+          "description": "Na koga se odnosi"
+        },
+        "members": {
+          "name": "članovi",
+          "description": "Spominjanja ili ID-ovi (ostavi prazno za otvaranje obrasca)"
+        },
+        "filter_role": {
+          "name": "uloga-filtar",
+          "description": "Za „s ulogom” ili „bez uloge”: uloga koja se gleda"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Upisuje se u zapisnik nadzora"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "ukloni-ulogu",
+      "description": "Oduzima ulogu popisu članova ili cijelom serveru",
+      "parameters": {
+        "role": {
+          "name": "uloga",
+          "description": "Uloga koja se daje ili oduzima"
+        },
+        "target": {
+          "name": "cilj",
+          "description": "Na koga se odnosi"
+        },
+        "members": {
+          "name": "članovi",
+          "description": "Spominjanja ili ID-ovi (ostavi prazno za otvaranje obrasca)"
+        },
+        "filter_role": {
+          "name": "uloga-filtar",
+          "description": "Za „s ulogom” ili „bez uloge”: uloga koja se gleda"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Upisuje se u zapisnik nadzora"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "odbaniraj-sve",
+      "description": "Ukida sve banove na serveru",
+      "parameters": {
+        "reason": {
+          "name": "razlog",
+          "description": "Upisuje se u zapisnik nadzora"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "baniraj",
+      "description": "Banira popis osoba, bile na serveru ili ne",
+      "parameters": {
+        "members": {
+          "name": "članovi",
+          "description": "Spominjanja ili ID-ovi (ostavi prazno za otvaranje obrasca)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Upisuje se u zapisnik nadzora"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "izbaci",
+      "description": "Izbacuje popis članova",
+      "parameters": {
+        "members": {
+          "name": "članovi",
+          "description": "Spominjanja ili ID-ovi (ostavi prazno za otvaranje obrasca)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Upisuje se u zapisnik nadzora"
+        }
+      }
+    },
     "help": {
       "name": "pomoć",
       "description": "Pogledaj naredbe koje možeš koristiti i kako se koriste",
@@ -963,6 +1057,24 @@
     },
     "clean_attachments": {
       "name": "Privici"
+    },
+    "mass_list": {
+      "name": "Popis članova"
+    },
+    "mass_everyone": {
+      "name": "Cijeli server"
+    },
+    "mass_humans": {
+      "name": "Samo ljudi"
+    },
+    "mass_bots": {
+      "name": "Samo botovi"
+    },
+    "mass_with_role": {
+      "name": "Članovi s ulogom"
+    },
+    "mass_without_role": {
+      "name": "Članovi bez uloge"
     }
   }
 }

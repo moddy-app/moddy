@@ -1,6 +1,6 @@
 """``/clear``: walk a channel's history, then bulk-delete what the request targets.
 
-Discord-facing half of ``channelmod/clean.py``. Two steps, so the answer can
+Discord-facing half of ``core/channelmod/clean.py``. Two steps, so the answer can
 say precisely what happened:
 
 1. :func:`collect` reads the history newest first and keeps the messages the
@@ -24,7 +24,7 @@ from typing import Any, List, Optional
 
 import discord
 
-from channelmod.clean import (
+from core.channelmod.clean import (
     SCAN_LIMIT, CleanRequest, CleanResult, bulk_cutoff, matches,
 )
 
@@ -156,7 +156,7 @@ async def run(channel, request: CleanRequest, *, reason: str,
 
     ``open_log(messages)`` is awaited before anything is deleted and may return
     a coroutine function, awaited with the messages really deleted
-    (``serverlogs.listeners.messages.open_clear``). A broken log never stops
+    (``core.serverlogs.listeners.messages.open_clear``). A broken log never stops
     the command. ``before``: only messages older than this one (the line that
     typed the command).
     """

@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import discord
 from discord import ui
 
-from bumpreminder import BumpBot, bot_by_key, format_interval
+from core.bumpreminder import BumpBot, bot_by_key, format_interval
 from cogs.error_handler import BaseView
 from config import COLORS
 from utils import i18n

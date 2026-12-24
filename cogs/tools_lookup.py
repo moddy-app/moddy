@@ -24,9 +24,9 @@ from discord import app_commands
 from discord.ext import commands
 
 from services.public_api import PublicAPIError
-from tools import company as co
-from tools import status_registry as sr
-from tools import whatsmyname as wmn
+from core.tools import company as co
+from core.tools import status_registry as sr
+from core.tools import whatsmyname as wmn
 from utils import tool_card as tc
 from utils import tools_lookup_views as views
 from utils.i18n import i18n

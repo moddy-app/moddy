@@ -20,7 +20,7 @@ Three rules carry the design, and all three exist to keep the DM honest:
   so it is said twice: in the body and as its own field. The mail says the same
   thing, and the two must not contradict.
 * **This DM is a receipt, not a thank-you note.** It is deliberately unlike the
-  subscription lifecycle DMs (``bot.py::_send_subscription_dm``): formal, in
+  subscription lifecycle DMs (``services/subscription_notifier.py``): formal, in
   English whatever the account's language (:data:`INVOICE_LOCALE`), attributed
   to **Stripe** rather than to Moddy, and carrying Stripe's accent colour. The
   attribution is the truth of the matter — Stripe issues the invoice, processes

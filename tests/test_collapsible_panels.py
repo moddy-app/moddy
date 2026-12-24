@@ -9,7 +9,7 @@ from moddy.ui import Collapsible
 from modules.configs.logs_config import LogsConfigView
 from modules.configs.social_notifications_config import SocialNotificationsConfigView
 from modules.logs import config_from_raw
-from serverlogs import registry
+from core.serverlogs import registry
 
 
 def _collapsibles(view):

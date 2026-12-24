@@ -438,7 +438,7 @@ class TestClosurePrefilter:
 class TestClosureScoring:
     def test_the_threshold_is_stricter_than_automod(self):
         """A false positive here is visible to the whole channel."""
-        from automod.constants import SEUIL_EMBEDDING
+        from core.automod.constants import SEUIL_EMBEDDING
         assert CLOSURE_THRESHOLD > SEUIL_EMBEDDING
 
     async def test_no_gateway_means_no_score_and_no_crash(self):

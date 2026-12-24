@@ -27,10 +27,10 @@ P2-01. Le module automod doit être actif sur le serveur pour le chemin 2.
 - **Guides / features** : `docs/features/AUTOMOD.md` (pipeline, barème,
   approbations), `docs/integration/AUTOMOD_CONFIG.md` (ajout d'une clé de
   config), `docs/features/MODERATION_CASES.md`, `docs/guides/ACTIONS.md`.
-- **Code** : `automod/engine.py`, `automod/bareme.py`, `automod/approvals.py`,
+- **Code** : `core/automod/engine.py`, `core/automod/bareme.py`, `core/automod/approvals.py`,
   `modules/automod_ai.py`, `modules/configs/automod_ai_*`,
   `services/case_service.py`, `services/appeal_service.py`,
-  `automod/eval/`.
+  `core/automod/eval/`.
 
 ## 4. Périmètre
 
@@ -49,8 +49,8 @@ droit de signaler en cas d'abus ; jeu d'évaluation « persuasion ».
 - `automod.review_message(message_id)` : le juge de modération reçoit **le
   message**, son **contexte d'origine** (messages autour, dans son salon) et
   les règles du serveur ; **rien** de la conversation avec la shade. La
-  sanction suit `automod/bareme.py` et la config de sanctions ; un cas limite
-  part en approbation (`automod/approvals.py`) ou est classé.
+  sanction suit `core/automod/bareme.py` et la config de sanctions ; un cas limite
+  part en approbation (`core/automod/approvals.py`) ou est classé.
 - Dix signalements du même message = un seul examen (dédoublonnage).
 - Les sanctions ordonnées par un modérateur créent des cas comme les autres
   (source « via shade, ordonné par @X »), avec appel possible.

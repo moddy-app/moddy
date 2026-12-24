@@ -15,14 +15,14 @@ from pathlib import Path
 import discord
 import pytest
 
-from channelmod import clean as core
-from channelmod.clean import (
+from core.channelmod import clean as core
+from core.channelmod.clean import (
     BULK_MAX_AGE, KIND_ATTACHMENTS, KIND_BOTS, KIND_LINKS, CleanRequest, CleanResult,
     clamp_amount, has_link, is_bulk_deletable, make_request, matches,
 )
 from cogs import channel_moderation as cog_module
-from serverlogs.listeners import messages as messages_log
-from serverlogs.renderer import LogEntry
+from core.serverlogs.listeners import messages as messages_log
+from core.serverlogs.renderer import LogEntry
 from cogs.channel_moderation import ChannelModeration, bot_missing_for_clean
 from services import channel_clean_service as service
 from utils.clean_views import build_result_card

@@ -426,10 +426,6 @@ was easier not to" is not one.
   held only in memory; persisting them means re-fetching from that API on
   every click after a restart, which is a real cost/behaviour tradeoff that
   hasn't been made yet. `NEEDS DECISION` if picked up again.
-- **`utils/staff_help_view.py::StaffHelpView`** — overlaps with
-  `staff/commands/team/help.py::HelpView`, which is already persistent and
-  covers the same catalogue. Confirm `StaffHelpView` is still reachable
-  before deciding whether it needs migrating or removing.
 - **Every view with zero interactive children** (`AvatarView`, `BannerView`,
   `RollView`, `TextResultView`, static info/log cards, …) or whose only
   children are `ButtonStyle.link` buttons (e.g. `SubscriptionView`, and
