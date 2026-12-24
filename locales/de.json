@@ -851,7 +851,10 @@
         "duration": "Dauer",
         "case_id": "Fall-ID",
         "permanent": "Dauerhaft",
-        "users_sanctioned": "Nutzer"
+        "users_sanctioned": "Nutzer",
+        "action_unban": "entbannt",
+        "action_unmute": "nicht mehr stummgeschaltet",
+        "action_unwarn": "hat eine Verwarnung weniger"
       },
       "dm": {
         "ban_title": "Du wurdest gebannt :(",
@@ -870,6 +873,8 @@
         "body": "Die gegen dich erfasste Strafe ist beendet.",
         "ban_title": "Dein Bann ist abgelaufen",
         "ban_body": "Dein temporärer Bann wurde aufgehoben — du kannst dem Server wieder beitreten.",
+        "lifted_ban_title": "Dein Bann wurde aufgehoben",
+        "lifted_ban_body": "Ein Moderator hat deinen temporären Bann vorzeitig aufgehoben – du kannst dem Server wieder beitreten.",
         "mute_title": "Deine Auszeit ist abgelaufen",
         "mute_body": "Deine Auszeit ist vorbei — du kannst wieder auf dem Server schreiben.",
         "warn_title": "Deine Verwarnung ist abgelaufen",
@@ -898,7 +903,9 @@
         "bot_missing_permission_title": "Berechtigung fehlt",
         "bot_missing_permission": "Moddy braucht für diese Aktion die serverweite Berechtigung \"{permission}\". Vergib sie an seine Rolle unter Servereinstellungen > Rollen (eine nur in einem Kanal vergebene Berechtigung reicht nicht).",
         "cannot_timeout_admin_title": "Administratoren können nicht stummgeschaltet werden",
-        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
+        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer.",
+        "untempban_bad_user_title": "Nutzer nicht gefunden",
+        "untempban_bad_user": "Wähle einen Nutzer aus der Liste oder füge seine ID ein."
       }
     },
     "levels": {
@@ -1231,6 +1238,80 @@
         "reason": "Grund",
         "reason_hint": "Steht im Audit-Log des Servers."
       }
+    },
+    "text": {
+      "help_title": "Moderationsbefehle",
+      "groups": {
+        "sanctions": "Sanktionen",
+        "cases": "Fälle",
+        "channels": "Kanäle"
+      },
+      "done": {
+        "note": "**Kommentar** zum Fall **hinzugefügt**",
+        "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
+        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**",
+        "untempban_no_dm": "Ich konnte diesem Nutzer keine Direktnachricht senden: Schick ihm eine Einladung."
+      },
+      "refusals": {
+        "target_bot": "Moddy kann sich nicht selbst sanktionieren.",
+        "target_unknown": "Dieses Mitglied wurde auf diesem Server nicht gefunden."
+      },
+      "errors": {
+        "refused_title": "Aktion abgelehnt",
+        "failed_title": "Aktion fehlgeschlagen",
+        "usage_title": "Befehlssyntax",
+        "aliases": "Auch: {aliases}",
+        "reason_too_long_title": "Text zu lang",
+        "reason_too_long": "Kürze den Text und versuche es erneut.",
+        "timeout_too_long_title": "Dauer zu lang",
+        "timeout_too_long": "Discord begrenzt eine Stummschaltung auf `28d`.",
+        "bad_link_title": "Ungültiger Link",
+        "bad_link": "Ein Beweis ist ein `http`- oder `https`-Link oder eine angehängte Datei.",
+        "bad_amount_title": "Ungültige Anzahl",
+        "bad_amount": "Wähle zwischen `1` und `{max}` Nachrichten."
+      },
+      "usage": {
+        "ban": "<Mitglied> [Dauer] <Grund>",
+        "unban": "<Mitglied> [Grund]",
+        "untempban": "<Mitglied> [Grund]",
+        "kick": "<Mitglied> <Grund>",
+        "mute": "<Mitglied> <Dauer> <Grund>",
+        "unmute": "<Mitglied> [Grund]",
+        "warn": "<Mitglied> <Grund>",
+        "unwarn": "<Mitglied> [#Fall] [Grund]",
+        "case": "<Fall>",
+        "cases": "[Mitglied]",
+        "caselist": "[Moderator]",
+        "note": "<Fall> <Text>",
+        "proof": "<Fall> <Link oder Datei>",
+        "delproof": "<Fall>",
+        "clear": "<Anzahl> [Mitglied] [bots|links|attachments]",
+        "lock": "[#Kanal] [Dauer] [Grund]",
+        "unlock": "[#Kanal]",
+        "slowmode": "<Dauer|0> [#Kanal]"
+      },
+      "help": {
+        "ban": "Bannen, dauerhaft oder auf Zeit (`30m`, `7d`, `2mo`).",
+        "unban": "Per ID entbannen.",
+        "untempban": "Einen temporären Bann vorzeitig aufheben.",
+        "kick": "Vom Server kicken.",
+        "mute": "Stummschalten (höchstens `28d`).",
+        "unmute": "Stummschaltung aufheben.",
+        "warn": "Verwarnen.",
+        "unwarn": "Die letzte Verwarnung oder die eines Falls entfernen.",
+        "case": "Einen Fall öffnen.",
+        "cases": "Die Fälle des Servers oder eines Mitglieds.",
+        "caselist": "Die Fälle eines Moderators (standardmäßig deine).",
+        "note": "Einen Fall kommentieren.",
+        "proof": "Einem Fall einen Beweis hinzufügen.",
+        "delproof": "Die Beweise eines Falls entfernen.",
+        "clear": "Die neuesten Nachrichten löschen (höchstens `1000`).",
+        "lock": "Einen Kanal sperren.",
+        "unlock": "Einen von Moddy gesperrten Kanal entsperren.",
+        "slowmode": "Slowmode einstellen (`0` entfernt ihn)."
+      },
+      "help_intro": "Präfix auf diesem Server: {prefix}. In der Syntax ist `<…>` erforderlich und `[…]` optional.",
+      "help_footer": "Es werden nur Befehle angezeigt, die du nutzen darfst. Ein unvollständiger Befehl zeigt Syntax und Aliasse."
     }
   },
   "errors": {
@@ -4931,6 +5012,131 @@
           "roles": "Rollen ohne Einnahmen"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Sanktionseinsprüche",
+      "description": "Sanktionierte Mitglieder können um Aufhebung ihrer Sanktion bitten",
+      "types": {
+        "ban": "Bann",
+        "tempban": "Temporärer Bann",
+        "mute": "Timeout",
+        "warn": "Verwarnung"
+      },
+      "permissions": {
+        "ban_members": "Mitglieder bannen",
+        "moderate_members": "Mitglieder im Timeout"
+      },
+      "config": {
+        "title": "Sanktionseinsprüche",
+        "description": "Die Direktnachricht zu einer Sanktion enthält einen Link **Einspruch einlegen** zur Website. Der Antrag kommt in ein Forum, wo dein Team ihn annimmt oder ablehnt.",
+        "forum": {
+          "section_title": "Forum-Kanal",
+          "section_description": "Jeder Einspruch wird dort als eigener Beitrag veröffentlicht.",
+          "placeholder": "Forum-Kanal wählen"
+        },
+        "form": {
+          "section_title": "Formular",
+          "section_description": "Bis zu {sections} Schritte mit {questions} Fragen. Das Mitglied füllt auf der Website eine Seite pro Schritt aus.",
+          "edit_placeholder": "Schritt bearbeiten",
+          "add": "Schritt hinzufügen",
+          "modal_title": "Schritt {number}",
+          "modal_name": "Titel des Schritts",
+          "modal_name_description": "Steht oben auf der Seite des Mitglieds.",
+          "modal_questions": "Fragen",
+          "modal_questions_description": "Eine pro Zeile, höchstens {max}. Leeren entfernt den Schritt.",
+          "default_title": "Schritt {number}"
+        },
+        "types": {
+          "section_title": "Anfechtbare Sanktionen",
+          "section_description": "Nur diese Sanktionen bieten den Einspruchslink an.",
+          "placeholder": "Sanktionen wählen"
+        },
+        "reviewer_roles": {
+          "section_title": "Rollen mit Entscheidungsrecht",
+          "section_description": "Zusätzlich zu allen, die bannen dürfen (höchstens {max}).",
+          "placeholder": "Rollen wählen"
+        },
+        "ping_roles": {
+          "section_title": "Zu erwähnende Rollen",
+          "section_description": "Werden bei jedem neuen Einspruch erwähnt (höchstens {max}).",
+          "placeholder": "Rollen wählen"
+        }
+      },
+      "errors": {
+        "title": "Einspruch nicht möglich",
+        "forum_required": "Wähle den Forum-Kanal für die Einsprüche.",
+        "form_required": "Füge mindestens einen Schritt mit einer Frage hinzu.",
+        "too_many_sections": "Das Formular hat höchstens {max} Schritte.",
+        "too_many_roles": "Höchstens {max} Rollen.",
+        "forum_not_found": "Dieser Forum-Kanal wurde nicht gefunden.",
+        "forum_type": "Einsprüche brauchen einen Forum-Kanal.",
+        "moderate_members": "Für Einsprüche gegen Timeouts braucht Moddy das Recht **Mitglieder im Timeout**.",
+        "unavailable": "Einsprüche sind gerade nicht verfügbar. Versuch es später.",
+        "inactive": "Dieser Server nimmt keine Einsprüche mehr an.",
+        "case_not_found": "Dieser Fall wurde nicht gefunden oder betrifft dich nicht.",
+        "already_pending": "Dein Einspruch ist schon gesendet; das Team hat noch nicht geantwortet.",
+        "not_appealable": "Gegen diese Art von Sanktion nimmt der Server keinen Einspruch an.",
+        "sanction_over": "Diese Sanktion gilt nicht mehr.",
+        "forum_unavailable": "Der Einspruchs-Kanal des Servers ist nicht mehr verfügbar.",
+        "post_failed": "Der Antrag konnte nicht veröffentlicht werden. Versuch es gleich noch einmal.",
+        "not_reviewer": "Zum Entscheiden brauchst du das Bann-Recht oder eine berechtigte Rolle.",
+        "appeal_not_found": "Dieser Einspruch wurde nicht gefunden.",
+        "already_decided": "Über diesen Einspruch wurde schon entschieden.",
+        "missing_permission": "Mir fehlt das Recht **{permission}**, um die Sanktion aufzuheben. Der Einspruch bleibt offen.",
+        "lift_failed": "Discord hat das Aufheben abgelehnt. Der Einspruch bleibt offen.",
+        "too_soon": "Ein neuer Antrag ist noch nicht möglich.",
+        "form_changed": "Das Formular wurde inzwischen geändert. Lade die Seite neu.",
+        "invalid_answers": "Jede Frage braucht eine Antwort."
+      },
+      "card": {
+        "title": "Einspruch gegen eine Sanktion",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Mitglied",
+          "name": "Name",
+          "id": "ID",
+          "type": "Sanktion",
+          "case": "Fall",
+          "date": "Sanktioniert am",
+          "moderator": "Moderator",
+          "reason": "Grund",
+          "status": "Status",
+          "decided_by": "Entschieden von",
+          "decided_at": "Entschieden am",
+          "decision_reason": "Ablehnungsgrund",
+          "next_appeal": "Neuer Einspruch möglich ab"
+        },
+        "status": {
+          "pending": "Offen",
+          "accepted": "Angenommen, Sanktion aufgehoben",
+          "refused": "Abgelehnt"
+        },
+        "no_reason": "Kein Grund angegeben",
+        "footer": "Die Antworten stehen unten. Besprecht sie in diesem Beitrag.",
+        "thread_name": "Einspruch {reference} · {name}",
+        "accept": "Annehmen",
+        "refuse": "Ablehnen",
+        "refuse_reason": "Mit Grund ablehnen",
+        "undelivered": "Das Mitglied konnte nicht per Direktnachricht benachrichtigt werden. Die Entscheidung steht auf seiner Einspruchsseite, und eine E-Mail geht an die Adresse seines Kontos, falls es sich dort angemeldet hat.",
+        "undelivered_invite": "Einladung zum Weitergeben (einmalig, 7 Tage): {url}"
+      },
+      "dm": {
+        "button": "Einspruch",
+        "appeal_again": "Erneut Einspruch",
+        "accepted_title": "Dein Einspruch wurde angenommen",
+        "accepted_body": "Das Team hat deine Sanktion aufgehoben.",
+        "refused_title": "Dein Einspruch wurde abgelehnt",
+        "refused_body": "Das Team hält die Sanktion aufrecht.",
+        "reminder_title": "Du kannst erneut Einspruch einlegen",
+        "reminder_body": "Die Wartezeit von einem Monat ist vorbei.",
+        "rejoin": "Zum Server zurückkehren",
+        "open_page": "Meinen Antrag ansehen"
+      },
+      "refuse_modal": {
+        "title": "Einspruch ablehnen",
+        "label": "Ablehnungsgrund",
+        "description": "Das Mitglied liest ihn."
+      }
     }
   },
   "languages": {
@@ -7797,7 +8003,16 @@
       "mass_gone": "Diese Aktion ist bereits beendet.",
       "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
       "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
-      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben.",
+      "target_administrator": "Discord erlaubt es nicht, einen Administrator stummzuschalten.",
+      "not_banned": "Diese Person ist auf diesem Server nicht gebannt.",
+      "not_timed_out": "Dieses Mitglied ist nicht stummgeschaltet.",
+      "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
+      "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
+      "no_proof": "Es gibt keinen Beweis.",
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
+      "not_temp_banned": "Dieser Nutzer hat auf diesem Server keinen laufenden temporären Bann.",
+      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf."
     },
     "slash": {
       "done": "Erledigt",
@@ -8050,6 +8265,75 @@
       },
       "stop": {
         "description": "Eine laufende Massenaktion stoppen. Bereits Erledigtes bleibt bestehen."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Verwarnt ein Mitglied und legt den Fall an."
+      },
+      "ban": {
+        "description": "Bannt eine Person vom Server, mit oder ohne Dauer."
+      },
+      "kick": {
+        "description": "Kickt ein Mitglied vom Server."
+      },
+      "timeout": {
+        "description": "Schaltet ein Mitglied eine Zeit lang stumm."
+      },
+      "unban": {
+        "description": "Entbannt eine Person."
+      },
+      "untempban": {
+        "description": "Hebt einen temporären Bann vorzeitig auf."
+      },
+      "untimeout": {
+        "description": "Hebt die Stummschaltung eines Mitglieds auf."
+      },
+      "unwarn": {
+        "description": "Entfernt eine Verwarnung."
+      },
+      "cases_view": {
+        "description": "Zeigt die Fälle des Servers."
+      },
+      "case_comment": {
+        "description": "Fügt einem Fall einen Kommentar hinzu."
+      },
+      "case_proof_add": {
+        "description": "Fügt einem Fall einen Beweis hinzu."
+      },
+      "case_proof_remove": {
+        "description": "Entfernt die Beweise eines Falls."
+      },
+      "clean": {
+        "description": "Löscht die neuesten Nachrichten des Kanals."
+      },
+      "lock": {
+        "description": "Sperrt einen Textkanal."
+      },
+      "unlock": {
+        "description": "Entsperrt einen von Moddy gesperrten Kanal."
+      },
+      "slowmode": {
+        "description": "Stellt den Slowmode eines Kanals ein."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Konfiguration des Einspruchs-Moduls lesen (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt): Status, Einstellungen und was änderbar ist. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Konfiguration des Einspruchs-Moduls ändern (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Einspruchs-Modul pausieren oder fortsetzen (Sanktionseinsprüche: Schaltfläche, Formular und Entscheidung im Forum; immer bestätigt). Für Mitglieder, die den Server verwalten."
+      },
+      "submit": {
+        "description": "Sendet den ausgefüllten Einspruch des Mitglieds an das Serverteam.",
+        "human": "Einspruch senden"
+      },
+      "decide": {
+        "description": "Nimmt einen offenen Einspruch an (Sanktion aufgehoben) oder lehnt ihn ab.",
+        "human": "Über einen Einspruch entscheiden"
       }
     }
   },

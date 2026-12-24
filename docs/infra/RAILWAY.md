@@ -402,6 +402,11 @@ Fermer) pour chaque serveur qui bumpe sur un annuaire sans aucun rappel — voir
 **Description :** Liens publics affichés sous `/config`, les cartes de support
 et les notifications
 
+### MODDY_WEBSITE_URL
+**Valeur :** URL du site public (défaut : `https://moddy.app`)
+**Description :** Base du lien « Faire appel » envoyé avec une sanction
+(`/appels/<serveur>/<membre>`) — voir [SANCTION_APPEALS.md](../features/SANCTION_APPEALS.md)
+
 ## Checklist Railway
 
 - [ ] `DISCORD_TOKEN`

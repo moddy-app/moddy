@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "bỏ-cấm-tạm-thời",
+      "description": "Gỡ lệnh cấm tạm thời trước thời hạn",
+      "parameters": {
+        "user": {
+          "name": "người-dùng",
+          "description": "Người bị cấm tạm thời: chọn hoặc dán ID"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Lý do gỡ lệnh cấm (người dùng sẽ nhận được)"
+        }
+      }
+    },
     "interserver": {
       "name": "liên-máy-chủ",
       "description": "Quản lý tin nhắn liên máy chủ"

@@ -851,7 +851,10 @@
         "duration": "Duration",
         "case_id": "Case ID",
         "permanent": "Permanent",
-        "users_sanctioned": "users"
+        "users_sanctioned": "users",
+        "action_unban": "unbanned",
+        "action_unmute": "unmuted",
+        "action_unwarn": "has one warning less"
       },
       "dm": {
         "ban_title": "You got banned :(",
@@ -870,6 +873,8 @@
         "body": "The sanction recorded against you has run out.",
         "ban_title": "Your ban has expired",
         "ban_body": "Your temporary ban has been lifted — you can join the server again.",
+        "lifted_ban_title": "Your ban has been lifted",
+        "lifted_ban_body": "A moderator lifted your temporary ban before its end — you can join the server again.",
         "mute_title": "Your timeout has expired",
         "mute_body": "Your timeout is over — you can talk in the server again.",
         "warn_title": "Your warning has expired",
@@ -898,7 +903,9 @@
         "bot_missing_permission_title": "Missing permission",
         "bot_missing_permission": "Moddy needs the server-wide \"{permission}\" permission for this action. Grant it to its role in Server Settings > Roles (a permission granted only in one channel is not enough).",
         "cannot_timeout_admin_title": "Can't time out an administrator",
-        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
+        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner.",
+        "untempban_bad_user_title": "User not found",
+        "untempban_bad_user": "Pick a user from the list, or paste their ID."
       }
     },
     "levels": {
@@ -1231,6 +1238,80 @@
         "reason": "Reason",
         "reason_hint": "Written in the audit log of the server."
       }
+    },
+    "text": {
+      "help_title": "Moderation commands",
+      "groups": {
+        "sanctions": "Sanctions",
+        "cases": "Cases",
+        "channels": "Channels"
+      },
+      "done": {
+        "note": "**Comment added** to the case",
+        "proof": "`{count}` proof(s) **added** to the case",
+        "delproof": "`{count}` proof(s) **removed** from the case",
+        "untempban_no_dm": "I could not send this user a direct message: send them an invite."
+      },
+      "refusals": {
+        "target_bot": "Moddy cannot sanction itself.",
+        "target_unknown": "This member could not be found on this server."
+      },
+      "errors": {
+        "refused_title": "Action refused",
+        "failed_title": "Action failed",
+        "usage_title": "Command syntax",
+        "aliases": "Also: {aliases}",
+        "reason_too_long_title": "Text too long",
+        "reason_too_long": "Shorten the text and try again.",
+        "timeout_too_long_title": "Duration too long",
+        "timeout_too_long": "Discord limits a timeout to `28d`.",
+        "bad_link_title": "Invalid link",
+        "bad_link": "A proof is an `http` or `https` link, or an attached file.",
+        "bad_amount_title": "Invalid number",
+        "bad_amount": "Choose between `1` and `{max}` messages."
+      },
+      "usage": {
+        "ban": "<member> [duration] <reason>",
+        "unban": "<member> [reason]",
+        "untempban": "<member> [reason]",
+        "kick": "<member> <reason>",
+        "mute": "<member> <duration> <reason>",
+        "unmute": "<member> [reason]",
+        "warn": "<member> <reason>",
+        "unwarn": "<member> [#case] [reason]",
+        "case": "<case>",
+        "cases": "[member]",
+        "caselist": "[moderator]",
+        "note": "<case> <text>",
+        "proof": "<case> <link or file>",
+        "delproof": "<case>",
+        "clear": "<amount> [member] [bots|links|attachments]",
+        "lock": "[#channel] [duration] [reason]",
+        "unlock": "[#channel]",
+        "slowmode": "<duration|0> [#channel]"
+      },
+      "help": {
+        "ban": "Ban, forever or for a time (`30m`, `7d`, `2mo`).",
+        "unban": "Unban by ID.",
+        "untempban": "Lift a temporary ban before it ends.",
+        "kick": "Kick from the server.",
+        "mute": "Time out (`28d` at most).",
+        "unmute": "Remove the timeout.",
+        "warn": "Give a warning.",
+        "unwarn": "Remove the latest warning, or the one of a case.",
+        "case": "Open a case.",
+        "cases": "The cases of the server, or of one member.",
+        "caselist": "The cases of a moderator (you by default).",
+        "note": "Comment on a case.",
+        "proof": "Add a proof to a case.",
+        "delproof": "Remove the proofs of a case.",
+        "clear": "Delete the latest messages (`1000` at most).",
+        "lock": "Lock a channel.",
+        "unlock": "Unlock a channel locked by Moddy.",
+        "slowmode": "Set the slowmode (`0` removes it)."
+      },
+      "help_intro": "Prefix on this server: {prefix}. In the syntax, `<…>` is required and `[…]` optional.",
+      "help_footer": "Only the commands you may use are listed. An incomplete command shows its syntax and aliases."
     }
   },
   "errors": {
@@ -4931,6 +5012,131 @@
           "roles": "Roles without earnings"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Sanction Appeals",
+      "description": "Let sanctioned members ask for their sanction to be lifted",
+      "types": {
+        "ban": "Ban",
+        "tempban": "Temporary ban",
+        "mute": "Timeout",
+        "warn": "Warning"
+      },
+      "permissions": {
+        "ban_members": "Ban Members",
+        "moderate_members": "Timeout Members"
+      },
+      "config": {
+        "title": "Sanction Appeals",
+        "description": "The DM of a sanction carries an **Appeal** link to the website. The request arrives in a forum, where your team accepts or refuses it.",
+        "forum": {
+          "section_title": "Forum channel",
+          "section_description": "Each appeal is posted there as its own post.",
+          "placeholder": "Choose a forum channel"
+        },
+        "form": {
+          "section_title": "Form",
+          "section_description": "Up to {sections} steps of {questions} questions. The member fills in one page per step on the website.",
+          "edit_placeholder": "Edit a step",
+          "add": "Add a step",
+          "modal_title": "Step {number}",
+          "modal_name": "Step title",
+          "modal_name_description": "Shown at the top of the member's page.",
+          "modal_questions": "Questions",
+          "modal_questions_description": "One per line, {max} at most. Empty it all to remove the step.",
+          "default_title": "Step {number}"
+        },
+        "types": {
+          "section_title": "Appealable sanctions",
+          "section_description": "Only these sanctions offer the appeal link.",
+          "placeholder": "Choose the sanctions"
+        },
+        "reviewer_roles": {
+          "section_title": "Roles allowed to decide",
+          "section_description": "Besides members who can ban ({max} at most).",
+          "placeholder": "Choose roles"
+        },
+        "ping_roles": {
+          "section_title": "Roles to ping",
+          "section_description": "Pinged on each new appeal ({max} at most).",
+          "placeholder": "Choose roles"
+        }
+      },
+      "errors": {
+        "title": "Appeal unavailable",
+        "forum_required": "Choose the forum channel that will receive appeals.",
+        "form_required": "Add at least one step with a question.",
+        "too_many_sections": "The form holds {max} steps at most.",
+        "too_many_roles": "{max} roles at most.",
+        "forum_not_found": "That forum channel can't be found.",
+        "forum_type": "Appeals need a forum channel.",
+        "moderate_members": "To appeal timeouts, Moddy needs the **Timeout Members** permission.",
+        "unavailable": "Appeals are unavailable right now. Try again later.",
+        "inactive": "This server no longer takes sanction appeals.",
+        "case_not_found": "That case can't be found, or it isn't yours.",
+        "already_pending": "Your appeal is already sent; the team hasn't answered yet.",
+        "not_appealable": "This server takes no appeal for this kind of sanction.",
+        "sanction_over": "That sanction is no longer in force.",
+        "forum_unavailable": "The server's appeal channel is no longer available.",
+        "post_failed": "The request could not be posted. Try again in a moment.",
+        "not_reviewer": "You need Ban Members or an allowed role to decide an appeal.",
+        "appeal_not_found": "That appeal can't be found.",
+        "already_decided": "That appeal has already been decided.",
+        "missing_permission": "I lack the **{permission}** permission to lift this sanction. The appeal stays pending.",
+        "lift_failed": "Discord refused to lift the sanction. The appeal stays pending.",
+        "too_soon": "A new request is not possible yet.",
+        "form_changed": "The form changed in the meantime. Reload the page.",
+        "invalid_answers": "Every question needs an answer."
+      },
+      "card": {
+        "title": "Sanction appeal",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Member",
+          "name": "Name",
+          "id": "ID",
+          "type": "Sanction",
+          "case": "Case",
+          "date": "Sanctioned on",
+          "moderator": "Moderator",
+          "reason": "Reason",
+          "status": "Status",
+          "decided_by": "Decided by",
+          "decided_at": "Decided on",
+          "decision_reason": "Refusal reason",
+          "next_appeal": "New appeal possible on"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted, sanction lifted",
+          "refused": "Refused"
+        },
+        "no_reason": "No reason given",
+        "footer": "The answers are below. Discuss them in this post.",
+        "thread_name": "Appeal {reference} · {name}",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_reason": "Refuse with a reason",
+        "undelivered": "The member could not be told by DM. The decision shows on their appeal page, and an e-mail goes to the address of their account if they signed in there.",
+        "undelivered_invite": "Invite to pass on (single use, 7 days): {url}"
+      },
+      "dm": {
+        "button": "Appeal",
+        "appeal_again": "Appeal again",
+        "accepted_title": "Your appeal is accepted",
+        "accepted_body": "The team lifted your sanction.",
+        "refused_title": "Your appeal is refused",
+        "refused_body": "The team is keeping your sanction.",
+        "reminder_title": "You can appeal again",
+        "reminder_body": "The one-month wait is over.",
+        "rejoin": "Rejoin the server",
+        "open_page": "See my request"
+      },
+      "refuse_modal": {
+        "title": "Refuse the appeal",
+        "label": "Refusal reason",
+        "description": "The member will read it."
+      }
     }
   },
   "languages": {
@@ -7883,7 +8089,16 @@
       "mass_gone": "This action is already over.",
       "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
       "mass_owner_only": "Only the server owner can run this mass action.",
-      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once."
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
+      "target_administrator": "Discord does not allow timing out an administrator.",
+      "not_banned": "This user is not banned from this server.",
+      "not_timed_out": "This member is not timed out.",
+      "case_unknown": "This case does not exist on this server, or is about someone else.",
+      "no_warning": "There is no active warning to remove.",
+      "no_proof": "There is no proof to handle.",
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "not_temp_banned": "This user has no temporary ban running on this server.",
+      "ban_permanent": "This ban is permanent. The `unban` text command lifts it."
     },
     "slash": {
       "done": "Done",
@@ -8136,6 +8351,75 @@
       },
       "stop": {
         "description": "Stop a running mass action. What is already done stays in place."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Warn a member: records a case and sends them the sanction message."
+      },
+      "ban": {
+        "description": "Ban a user from the server, permanently or for a time."
+      },
+      "kick": {
+        "description": "Kick a member from the server."
+      },
+      "timeout": {
+        "description": "Time a member out for a while."
+      },
+      "unban": {
+        "description": "Unban a user."
+      },
+      "untempban": {
+        "description": "Lift a temporary ban before it ends."
+      },
+      "untimeout": {
+        "description": "Remove a member's timeout."
+      },
+      "unwarn": {
+        "description": "Remove a warning from a member."
+      },
+      "cases_view": {
+        "description": "Browse the server's moderation cases."
+      },
+      "case_comment": {
+        "description": "Add a comment to a case."
+      },
+      "case_proof_add": {
+        "description": "Add a proof to a case."
+      },
+      "case_proof_remove": {
+        "description": "Remove the proofs of a case."
+      },
+      "clean": {
+        "description": "Delete the latest messages of the channel."
+      },
+      "lock": {
+        "description": "Lock a text channel."
+      },
+      "unlock": {
+        "description": "Unlock a channel locked by Moddy."
+      },
+      "slowmode": {
+        "description": "Set the slowmode of a channel."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Read the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Sanction Appeals module (sanction appeals: appeal button, form and decision in a forum; always confirmed). For members who manage the server."
+      },
+      "submit": {
+        "description": "Sends the server's team the sanction appeal the member filled in.",
+        "human": "Send the appeal"
+      },
+      "decide": {
+        "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
+        "human": "Decide an appeal"
       }
     }
   },

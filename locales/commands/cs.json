@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "zrušit-dočasný-ban",
+      "description": "Zruší dočasný ban před jeho vypršením",
+      "parameters": {
+        "user": {
+          "name": "uživatel",
+          "description": "Dočasně zabanovaný uživatel: vyber ho nebo vlož ID"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč se ban ruší (uživatel to dostane)"
+        }
+      }
+    },
     "interserver": {
       "name": "meziserver",
       "description": "Správa zpráv mezi servery"

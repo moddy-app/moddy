@@ -851,7 +851,10 @@
         "duration": "Durée",
         "case_id": "ID du cas",
         "permanent": "Permanent",
-        "users_sanctioned": "utilisateurs"
+        "users_sanctioned": "utilisateurs",
+        "action_unban": "débanni",
+        "action_unmute": "n'est plus en sourdine",
+        "action_unwarn": "a un avertissement en moins"
       },
       "dm": {
         "ban_title": "Tu as été banni :(",
@@ -870,6 +873,8 @@
         "body": "La sanction enregistrée contre vous est arrivée à son terme.",
         "ban_title": "Votre bannissement a expiré",
         "ban_body": "Votre bannissement temporaire a été levé — vous pouvez rejoindre le serveur.",
+        "lifted_ban_title": "Votre bannissement a été levé",
+        "lifted_ban_body": "Un modérateur a levé votre bannissement temporaire avant son terme — vous pouvez rejoindre le serveur.",
         "mute_title": "Votre exclusion temporaire a expiré",
         "mute_body": "Votre exclusion temporaire est terminée — vous pouvez à nouveau parler sur le serveur.",
         "warn_title": "Votre avertissement a expiré",
@@ -898,7 +903,9 @@
         "bot_missing_permission_title": "Permission manquante",
         "bot_missing_permission": "Moddy a besoin de la permission serveur « {permission} » pour cette action. Accordez-la à son rôle dans Paramètres du serveur > Rôles (une permission accordée uniquement dans un salon ne suffit pas).",
         "cannot_timeout_admin_title": "Impossible de mettre un administrateur en sourdine",
-        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur."
+        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur.",
+        "untempban_bad_user_title": "Membre introuvable",
+        "untempban_bad_user": "Choisissez un membre dans la liste, ou collez son identifiant."
       }
     },
     "levels": {
@@ -1231,6 +1238,80 @@
         "reason": "Raison",
         "reason_hint": "Écrite dans le journal d'audit du serveur."
       }
+    },
+    "text": {
+      "help_title": "Commandes de modération",
+      "groups": {
+        "sanctions": "Sanctions",
+        "cases": "Dossiers",
+        "channels": "Salons"
+      },
+      "done": {
+        "note": "**Commentaire ajouté** au dossier",
+        "proof": "`{count}` preuve(s) **ajoutée(s)** au dossier",
+        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier",
+        "untempban_no_dm": "Je n'ai pas pu prévenir ce membre en message privé : envoyez-lui une invitation."
+      },
+      "refusals": {
+        "target_bot": "Moddy ne peut pas se sanctionner lui-même.",
+        "target_unknown": "Ce membre est introuvable sur ce serveur."
+      },
+      "errors": {
+        "refused_title": "Action refusée",
+        "failed_title": "Échec de l'action",
+        "usage_title": "Syntaxe de la commande",
+        "aliases": "Aussi : {aliases}",
+        "reason_too_long_title": "Texte trop long",
+        "reason_too_long": "Raccourcis le texte et recommence.",
+        "timeout_too_long_title": "Durée trop longue",
+        "timeout_too_long": "Discord limite la mise en sourdine à `28j`.",
+        "bad_link_title": "Lien invalide",
+        "bad_link": "La preuve doit être un lien `http` ou `https`, ou un fichier joint.",
+        "bad_amount_title": "Nombre invalide",
+        "bad_amount": "Choisis entre `1` et `{max}` messages."
+      },
+      "usage": {
+        "ban": "<membre> [durée] <raison>",
+        "unban": "<membre> [raison]",
+        "untempban": "<membre> [raison]",
+        "kick": "<membre> <raison>",
+        "mute": "<membre> <durée> <raison>",
+        "unmute": "<membre> [raison]",
+        "warn": "<membre> <raison>",
+        "unwarn": "<membre> [#dossier] [raison]",
+        "case": "<dossier>",
+        "cases": "[membre]",
+        "caselist": "[modérateur]",
+        "note": "<dossier> <texte>",
+        "proof": "<dossier> <lien ou fichier>",
+        "delproof": "<dossier>",
+        "clear": "<nombre> [membre] [bots|liens|fichiers]",
+        "lock": "[#salon] [durée] [raison]",
+        "unlock": "[#salon]",
+        "slowmode": "<durée|0> [#salon]"
+      },
+      "help": {
+        "ban": "Bannir, pour toujours ou pour une durée (`30m`, `7j`, `2mo`).",
+        "unban": "Débannir avec l'identifiant.",
+        "untempban": "Lever un ban temporaire avant son terme.",
+        "kick": "Expulser du serveur.",
+        "mute": "Mettre en sourdine (`28j` au plus).",
+        "unmute": "Retirer la sourdine.",
+        "warn": "Donner un avertissement.",
+        "unwarn": "Retirer le dernier avertissement, ou celui d'un dossier.",
+        "case": "Ouvrir un dossier.",
+        "cases": "Les dossiers du serveur, ou ceux d'un membre.",
+        "caselist": "Les dossiers d'un modérateur (toi par défaut).",
+        "note": "Commenter un dossier.",
+        "proof": "Ajouter une preuve à un dossier.",
+        "delproof": "Retirer les preuves d'un dossier.",
+        "clear": "Supprimer les derniers messages (`1000` au plus).",
+        "lock": "Verrouiller un salon.",
+        "unlock": "Déverrouiller un salon verrouillé par Moddy.",
+        "slowmode": "Régler le mode lent (`0` pour le retirer)."
+      },
+      "help_intro": "Préfixe de ce serveur : {prefix}. Dans la syntaxe, `<…>` est obligatoire et `[…]` facultatif.",
+      "help_footer": "Seules les commandes que tu peux utiliser sont affichées. Une commande incomplète montre sa syntaxe et ses alias."
     }
   },
   "errors": {
@@ -4931,6 +5012,131 @@
           "roles": "Rôles sans gains"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Appels de sanctions",
+      "description": "Laisser un membre sanctionné demander la levée de sa sanction",
+      "types": {
+        "ban": "Bannissement",
+        "tempban": "Bannissement temporaire",
+        "mute": "Exclusion temporaire",
+        "warn": "Avertissement"
+      },
+      "permissions": {
+        "ban_members": "Bannir des membres",
+        "moderate_members": "Exclure temporairement des membres"
+      },
+      "config": {
+        "title": "Appels de sanctions",
+        "description": "Le message privé d'une sanction propose un lien **Faire appel** vers le site. La demande arrive dans un forum, où ton équipe l'accepte ou la refuse.",
+        "forum": {
+          "section_title": "Salon forum",
+          "section_description": "Chaque appel y est publié dans un post.",
+          "placeholder": "Choisir un salon forum"
+        },
+        "form": {
+          "section_title": "Formulaire",
+          "section_description": "Jusqu'à {sections} étapes de {questions} questions. Le membre remplit une page par étape sur le site.",
+          "edit_placeholder": "Modifier une étape",
+          "add": "Ajouter une étape",
+          "modal_title": "Étape {number}",
+          "modal_name": "Titre de l'étape",
+          "modal_name_description": "Affiché en haut de la page du membre.",
+          "modal_questions": "Questions",
+          "modal_questions_description": "Une par ligne, {max} maximum. Tout vider supprime l'étape.",
+          "default_title": "Étape {number}"
+        },
+        "types": {
+          "section_title": "Sanctions concernées",
+          "section_description": "Seules ces sanctions proposent le lien d'appel.",
+          "placeholder": "Choisir les sanctions"
+        },
+        "reviewer_roles": {
+          "section_title": "Rôles autorisés à décider",
+          "section_description": "En plus des membres qui peuvent bannir ({max} maximum).",
+          "placeholder": "Choisir des rôles"
+        },
+        "ping_roles": {
+          "section_title": "Rôles à mentionner",
+          "section_description": "Mentionnés à chaque nouvel appel ({max} maximum).",
+          "placeholder": "Choisir des rôles"
+        }
+      },
+      "errors": {
+        "title": "Appel impossible",
+        "forum_required": "Choisis le salon forum qui recevra les appels.",
+        "form_required": "Ajoute au moins une étape avec une question.",
+        "too_many_sections": "Le formulaire compte {max} étapes au maximum.",
+        "too_many_roles": "{max} rôles maximum.",
+        "forum_not_found": "Ce salon forum est introuvable.",
+        "forum_type": "Les appels doivent aller dans un salon forum.",
+        "moderate_members": "Pour les appels d'exclusion temporaire, Moddy a besoin de la permission **Exclure temporairement des membres**.",
+        "unavailable": "Les appels sont indisponibles pour le moment. Réessaie plus tard.",
+        "inactive": "Ce serveur ne prend plus les appels de sanctions.",
+        "case_not_found": "Ce dossier est introuvable ou ne te concerne pas.",
+        "already_pending": "Ta demande est déjà envoyée, l'équipe ne l'a pas encore traitée.",
+        "not_appealable": "Ce serveur ne prend pas d'appel pour ce type de sanction.",
+        "sanction_over": "Cette sanction n'est plus en vigueur.",
+        "forum_unavailable": "Le salon de réception des appels n'est plus disponible sur ce serveur.",
+        "post_failed": "La demande n'a pas pu être publiée. Réessaie dans un instant.",
+        "not_reviewer": "Il faut pouvoir bannir ou avoir un rôle autorisé pour traiter un appel.",
+        "appeal_not_found": "Cet appel est introuvable.",
+        "already_decided": "Cet appel a déjà été traité.",
+        "missing_permission": "Il me manque la permission **{permission}** pour lever cette sanction. L'appel reste en attente.",
+        "lift_failed": "Discord a refusé de lever la sanction. L'appel reste en attente.",
+        "too_soon": "Une nouvelle demande n'est pas encore possible.",
+        "form_changed": "Le formulaire a changé entre-temps. Recharge la page.",
+        "invalid_answers": "Toutes les questions doivent être remplies."
+      },
+      "card": {
+        "title": "Demande de levée de sanction",
+        "field": "> **{label} :** {value}",
+        "fields": {
+          "member": "Membre",
+          "name": "Nom",
+          "id": "Identifiant",
+          "type": "Sanction",
+          "case": "Dossier",
+          "date": "Sanctionné le",
+          "moderator": "Modérateur",
+          "reason": "Raison",
+          "status": "Statut",
+          "decided_by": "Décision de",
+          "decided_at": "Décidé le",
+          "decision_reason": "Motif du refus",
+          "next_appeal": "Nouvelle demande possible le"
+        },
+        "status": {
+          "pending": "En attente",
+          "accepted": "Acceptée, sanction levée",
+          "refused": "Refusée"
+        },
+        "no_reason": "Aucune raison fournie",
+        "footer": "Les réponses sont ci-dessous. Discutez-en dans ce post.",
+        "thread_name": "Appel {reference} · {name}",
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "refuse_reason": "Refuser avec un motif",
+        "undelivered": "Le membre n'a pas pu être prévenu en message privé. La décision est visible sur sa page d'appel, et un e-mail part à l'adresse de son compte s'il s'y est connecté.",
+        "undelivered_invite": "Invitation à lui transmettre (une seule utilisation, 7 jours) : {url}"
+      },
+      "dm": {
+        "button": "Faire appel",
+        "appeal_again": "Faire une nouvelle demande",
+        "accepted_title": "Ta demande est acceptée",
+        "accepted_body": "L'équipe a levé ta sanction.",
+        "refused_title": "Ta demande est refusée",
+        "refused_body": "L'équipe maintient ta sanction.",
+        "reminder_title": "Tu peux faire une nouvelle demande",
+        "reminder_body": "Le délai d'un mois est passé.",
+        "rejoin": "Revenir sur le serveur",
+        "open_page": "Voir ma demande"
+      },
+      "refuse_modal": {
+        "title": "Refuser la demande",
+        "label": "Motif du refus",
+        "description": "Le membre le lira."
+      }
     }
   },
   "languages": {
@@ -7883,7 +8089,16 @@
       "mass_gone": "Cette action est déjà terminée.",
       "mass_no_message": "Moddy n'a pas pu écrire dans ce salon, donc rien n'a commencé.",
       "mass_owner_only": "Seul le propriétaire du serveur peut faire cette action de masse.",
-      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse."
+      "mass_role_sensitive": "Ce rôle donne des permissions de modération ou de gestion : seul le propriétaire du serveur peut le donner en masse.",
+      "target_administrator": "Discord interdit de mettre un administrateur en sourdine.",
+      "not_banned": "Cette personne n'est pas bannie de ce serveur.",
+      "not_timed_out": "Ce membre n'est pas en sourdine.",
+      "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
+      "no_warning": "Aucun avertissement actif à retirer.",
+      "no_proof": "Aucune preuve à traiter.",
+      "lock_duration": "Un verrouillage dure entre `1m` et `30j`.",
+      "not_temp_banned": "Cette personne n'a pas de ban temporaire en cours sur ce serveur.",
+      "ban_permanent": "Ce bannissement est définitif. La commande texte `unban` permet de le lever."
     },
     "slash": {
       "done": "C'est fait",
@@ -8136,6 +8351,75 @@
       },
       "stop": {
         "description": "Arrêter une action de masse en cours. Ce qui est déjà fait reste en place."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Avertit un membre et enregistre le dossier."
+      },
+      "ban": {
+        "description": "Bannit une personne du serveur, avec ou sans durée."
+      },
+      "kick": {
+        "description": "Expulse un membre du serveur."
+      },
+      "timeout": {
+        "description": "Met un membre en sourdine pour une durée."
+      },
+      "unban": {
+        "description": "Débannit une personne."
+      },
+      "untempban": {
+        "description": "Lève un ban temporaire avant son terme."
+      },
+      "untimeout": {
+        "description": "Retire la sourdine d'un membre."
+      },
+      "unwarn": {
+        "description": "Retire un avertissement."
+      },
+      "cases_view": {
+        "description": "Consulte les dossiers du serveur."
+      },
+      "case_comment": {
+        "description": "Ajoute un commentaire à un dossier."
+      },
+      "case_proof_add": {
+        "description": "Ajoute une preuve à un dossier."
+      },
+      "case_proof_remove": {
+        "description": "Retire les preuves d'un dossier."
+      },
+      "clean": {
+        "description": "Supprime les derniers messages du salon."
+      },
+      "lock": {
+        "description": "Verrouille un salon textuel."
+      },
+      "unlock": {
+        "description": "Déverrouille un salon verrouillé par Moddy."
+      },
+      "slowmode": {
+        "description": "Règle le mode lent d'un salon."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Lire la configuration du module Appels de sanctions (appels de sanctions : bouton d'appel, formulaire et décision dans un forum ; toujours confirmé) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Appels de sanctions (appels de sanctions : bouton d'appel, formulaire et décision dans un forum ; toujours confirmé), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Appels de sanctions (appels de sanctions : bouton d'appel, formulaire et décision dans un forum ; toujours confirmé). Pour les membres qui gèrent le serveur."
+      },
+      "submit": {
+        "description": "Envoie à l'équipe du serveur la demande de levée de sanction remplie par le membre.",
+        "human": "Envoyer la demande d'appel"
+      },
+      "decide": {
+        "description": "Accepte (la sanction est levée) ou refuse une demande d'appel en attente.",
+        "human": "Traiter une demande d'appel"
       }
     }
   },

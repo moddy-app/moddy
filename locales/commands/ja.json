@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "一時バン解除",
+      "description": "一時的なバンを期限前に解除します",
+      "parameters": {
+        "user": {
+          "name": "ユーザー",
+          "description": "一時バン中のユーザー：選ぶかIDを貼り付けてください"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "解除する理由（ユーザーに届きます）"
+        }
+      }
+    },
     "interserver": {
       "name": "インターサーバー",
       "description": "サーバー間メッセージを管理します"

@@ -1,0 +1,79 @@
+"""The moderator's confirmation card, shared by the slash and ``!`` sanctions.
+
+``/ban``, ``/kick``, ``/mute``, ``/warn`` and their text commands answer with
+this exact card, so a server sees one look for one thing.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, List, Optional, Sequence
+
+import discord
+from discord import ui
+
+from cogs.error_handler import BaseView
+from utils import emojis
+from utils.i18n import t
+
+CONFIRM_ACCENT = 0x38B04B
+CASE_URL = "https://moddy.app/cases?{ref}"
+_NS = "commands.moderation.confirm"
+
+
+def expires_text(expires_at: Optional[datetime], locale: str) -> str:
+    """Formatted expiry for the confirmation card."""
+    if expires_at is None:
+        return t(f"{_NS}.permanent", locale=locale)
+    return f"<t:{int(expires_at.timestamp())}:R>"
+
+
+def case_link(reference: str) -> str:
+    return f"[``{reference}``]({CASE_URL.format(ref=reference)})"
+
+
+def field(name: str, value: str, locale: str) -> str:
+    """One quote line: ``> **Reason:** …``. ``name``: reason, duration, case_id."""
+    return f"> **{t(f'{_NS}.{name}', locale=locale)}:** {value}"
+
+
+def confirmation_card(lines: Sequence[str]) -> ui.LayoutView:
+    """The green card: a heading line, then quote lines."""
+    view = BaseView()
+    view.add_item(ui.Container(
+        ui.TextDisplay("\n".join(lines)),
+        accent_colour=discord.Colour(CONFIRM_ACCENT),
+    ))
+    return view
+
+
+def heading(text: str) -> str:
+    return f"### {emojis.CHECK} {text}"
+
+
+def sanction_confirmation(action: str, results: List[Any], reason: str,
+                          expires_at: Optional[datetime], locale: str) -> ui.LayoutView:
+    """``results``: ``{"user", "case"}`` per sanctioned member (``case`` may be None)."""
+    action_label = t(f"{_NS}.action_{action}", locale=locale)
+    exp_text = expires_text(expires_at, locale)
+
+    if len(results) == 1:
+        user, case = results[0]["user"], results[0]["case"]
+        mention = getattr(user, "mention", None) or f"<@{user.id}>"
+        return confirmation_card([
+            heading(f"{mention} **{action_label}**"),
+            field("reason", reason, locale),
+            field("duration", exp_text, locale),
+            field("case_id", case_link(case["reference"] if case else "N/A"), locale),
+        ])
+
+    lines = [
+        heading(f"`{len(results)}` {t(f'{_NS}.users_sanctioned', locale=locale)} **{action_label}**"),
+        field("reason", reason, locale),
+        field("duration", exp_text, locale),
+    ]
+    for result in results:
+        user, case = result["user"], result["case"]
+        mention = getattr(user, "mention", None) or f"<@{user.id}>"
+        lines.append(f"- {mention} → {case_link(case['reference'] if case else 'N/A')}")
+    return confirmation_card(lines)

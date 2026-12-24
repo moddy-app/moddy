@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "odbanuj-czasowy",
+      "description": "Zdejmuje tymczasowego bana przed czasem",
+      "parameters": {
+        "user": {
+          "name": "użytkownik",
+          "description": "Tymczasowo zbanowany użytkownik: wybierz lub wklej ID"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego ban jest zdejmowany (użytkownik to dostanie)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserwer",
       "description": "Zarządza wiadomościami między serwerami"

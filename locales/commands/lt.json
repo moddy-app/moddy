@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "atblokuoti-laikinai",
+      "description": "Panaikina laikiną užblokavimą anksčiau laiko",
+      "parameters": {
+        "user": {
+          "name": "vartotojas",
+          "description": "Laikinai užblokuotas vartotojas: pasirinkite arba įklijuokite ID"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl blokavimas naikinamas (vartotojas tai gaus)"
+        }
+      }
+    },
     "interserver": {
       "name": "tarpserverinis",
       "description": "Tvarkyti žinutes tarp serverių"

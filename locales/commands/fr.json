@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "débannir-temporaire",
+      "description": "Lève un ban temporaire avant son terme",
+      "parameters": {
+        "user": {
+          "name": "utilisateur",
+          "description": "Membre banni temporairement : choisissez-le ou collez son ID"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi le ban est levé (le membre la reçoit)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserveur",
       "description": "Gère les messages inter-serveurs"

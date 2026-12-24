@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "tempban-opheffen",
+      "description": "Hef een tijdelijke ban eerder op",
+      "parameters": {
+        "user": {
+          "name": "gebruiker",
+          "description": "Tijdelijk verbannen gebruiker: kies of plak een ID"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom de ban wordt opgeheven (de gebruiker ziet dit)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Beheert berichten tussen servers"

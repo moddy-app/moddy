@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "tempban-aufheben",
+      "description": "Hebt einen temporären Bann vorzeitig auf",
+      "parameters": {
+        "user": {
+          "name": "benutzer",
+          "description": "Temporär gebannter Nutzer: auswählen oder ID einfügen"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum der Bann aufgehoben wird (der Nutzer erhält es)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Verwaltet serverübergreifende Nachrichten"

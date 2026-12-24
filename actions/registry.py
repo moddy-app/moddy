@@ -35,7 +35,11 @@ ACTION_MODULES: tuple = (
     # <module>.get_config / configure / set_state for the modules with a
     # CONFIG_SCHEMA, and their undo (module_config.restore).
     "services.module_config_actions",
+    # Sanctions, case notes and channel moderation (the "!" text commands).
+    "services.moderation_actions",
+    "services.channel_actions",
     "actions.undo",
+    "services.sanction_appeal_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

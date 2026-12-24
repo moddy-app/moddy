@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "untempban",
+      "description": "Lift a temporary ban before it ends",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Temporarily banned user: pick one, or paste an ID"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why the ban is lifted (the user receives it)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Manage inter-server messages"
