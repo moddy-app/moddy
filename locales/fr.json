@@ -5450,6 +5450,50 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Ta page publique",
+        "title_other": "Page publique de {name}",
+        "visible": "Visible par tout le monde.",
+        "name": "Nom affiché",
+        "bio": "Texte",
+        "links": "Liens",
+        "banner": "Bannière",
+        "none": "Aucun",
+        "banner_set": "Ajoutée",
+        "edit": "Modifier",
+        "remove_banner": "Retirer la bannière",
+        "view": "Voir la page",
+        "denied": "Seuls les membres de l'équipe ont une page. Un Manager peut modifier celle des autres.",
+        "modal_title": "Ma page moddy.app",
+        "address": {
+          "label": "Adresse de la page",
+          "description": "Ce qui suit moddy.app/team/ : lettres, chiffres, - et _."
+        },
+        "name_field": {
+          "label": "Nom affiché",
+          "description": "Vide : ton nom Discord."
+        },
+        "bio_field": {
+          "label": "Texte",
+          "description": "Quelques lignes sur toi."
+        },
+        "links_field": {
+          "label": "Liens",
+          "description": "Un par ligne : Nom | https://... (5 au plus)."
+        },
+        "banner_field": {
+          "label": "Bannière",
+          "description": "Image en haut de la page, recadrée en 1500 × 600. Vide : inchangée."
+        },
+        "rejected_title": "Une partie n'a pas été enregistrée",
+        "errors": {
+          "slug_invalid": "Adresse refusée : 2 à 32 caractères parmi a-z, 0-9, - et _.",
+          "slug_taken": "L'adresse {address} est déjà prise.",
+          "link_invalid": "Liens refusés (une adresse https:// est attendue) : {lines}.",
+          "too_many_links": "Seuls les {max} premiers liens sont gardés.",
+          "banner": "Bannière refusée : envoie une image de moins de {max} Mo."
+        }
+      },
       "server_notfound_title": "Serveur introuvable",
       "server_notfound": "Moddy n'est pas dans un serveur avec l'id {id}.",
       "user_notfound_title": "Utilisateur introuvable",

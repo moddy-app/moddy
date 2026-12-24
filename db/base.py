@@ -17,6 +17,7 @@ from db.repositories.users import UserRepository
 from db.repositories.guilds import GuildRepository
 from db.repositories.attributes import AttributeRepository
 from db.repositories.staff import StaffRepository
+from db.repositories.staff_profiles import StaffProfileRepository
 from db.repositories.reminders import ReminderRepository
 from db.repositories.saved_messages import SavedMessageRepository
 from db.repositories.interserver import InterserverRepository
@@ -161,6 +162,7 @@ class ModdyDatabase(
     GuildRepository,
     AttributeRepository,
     StaffRepository,
+    StaffProfileRepository,
     ReminderRepository,
     SavedMessageRepository,
     InterserverRepository,
@@ -1228,6 +1230,23 @@ class ModdyDatabase(
                     created_by BIGINT,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                     PRIMARY KEY (guild_id, entry_id)
+                )
+            """)
+
+            # staff_profiles — a staff member's page on moddy.app/team, written
+            # with /team page and read by the backend. `slug` is NULL when the
+            # page keeps the Discord username as its address.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS staff_profiles (
+                    user_id       BIGINT      PRIMARY KEY,
+                    slug          TEXT        UNIQUE,
+                    display_name  TEXT,
+                    bio           TEXT,
+                    links         JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                    banner        BYTEA,
+                    banner_sha256 TEXT,
+                    updated_by    BIGINT,
+                    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
 

@@ -42,3 +42,10 @@ or removes it. It cannot be removed from a developer team member.
   (`Team` = `badge_zephyr` for the team as a whole).
 - Mini-bots do not load the badges: a technical log card they send has no icon
   in its title.
+
+## Personal pages
+
+Asked by the owner: a page per member, `moddy.app/team/<name>`, after a mock-up
+(banner, avatar over its corner, big name, text), without a view counter.
+`/team page` edits it; see `docs/features/TEAM_PAGE.md`. Badge tooltips name the
+role in the language of the site.

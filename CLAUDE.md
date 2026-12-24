@@ -213,6 +213,7 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
+│   ├── teampage/                  # moddy.app/team personal pages: field rules, links, banner (pure) — docs/features/TEAM_PAGE.md
 │   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -280,7 +281,8 @@ moddy/
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
 │   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
 │   │                          #   /dev vault — message vault status / erase / block / purge)
-│   ├── commands/team/         #   /team commands (incl. help, /team user — full
+│   ├── commands/team/         #   /team commands (incl. help, /team page — one's page on
+│   │                          #   moddy.app/team, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
 │   │                          #   two Moddy Team linked roles (team + manager),
@@ -327,6 +329,7 @@ moddy/
 │       ├── mass_actions.py      #   Mass action running on a server: exact targets, progress, lease (mass_actions)
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
+│       ├── staff_profiles.py  #   Pages of the team on moddy.app/team (staff_profiles), read by the backend
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
@@ -962,6 +965,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/SERVER_BACKUPS.md](docs/features/SERVER_BACKUPS.md) | **Server backups** — `/backup` (sauvegarde): the path through the screens, what is saved, codes, applying a backup (add / replace), owner-only gates, automatic backup, `discord.new` template (what Discord allows), tables, dashboard contract |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |
+| [docs/features/TEAM_PAGE.md](docs/features/TEAM_PAGE.md) | **Team pages** — `/team page`, `moddy.app/team/<name>`, the `staff_profiles` table and the public routes |
 | [docs/features/TEXT_TOOLS.md](docs/features/TEXT_TOOLS.md) | AI text tools — `/fix`, `/rephrase`, `/summarize` (models, presets, mention stripping) |
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |

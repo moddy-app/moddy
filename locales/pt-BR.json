@@ -5450,6 +5450,50 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Sua página pública",
+        "title_other": "Página pública de {name}",
+        "visible": "Visível para todo mundo.",
+        "name": "Nome exibido",
+        "bio": "Texto",
+        "links": "Links",
+        "banner": "Banner",
+        "none": "Nenhum",
+        "banner_set": "Adicionado",
+        "edit": "Editar",
+        "remove_banner": "Remover o banner",
+        "view": "Ver a página",
+        "denied": "Só os membros da equipe têm página. Um Manager pode editar a dos outros.",
+        "modal_title": "Minha página no moddy.app",
+        "address": {
+          "label": "Endereço da página",
+          "description": "O que vem depois de moddy.app/team/: letras, números, - e _."
+        },
+        "name_field": {
+          "label": "Nome exibido",
+          "description": "Vazio: seu nome no Discord."
+        },
+        "bio_field": {
+          "label": "Texto",
+          "description": "Algumas linhas sobre você."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Um por linha: Nome | https://... (no máximo 5)."
+        },
+        "banner_field": {
+          "label": "Banner",
+          "description": "Imagem no topo da página, cortada em 1500 × 600. Vazio: sem mudança."
+        },
+        "rejected_title": "Uma parte não foi salva",
+        "errors": {
+          "slug_invalid": "Endereço recusado: de 2 a 32 caracteres entre a-z, 0-9, - e _.",
+          "slug_taken": "O endereço {address} já está em uso.",
+          "link_invalid": "Links recusados (é esperado um endereço https://): {lines}.",
+          "too_many_links": "Só os primeiros {max} links são mantidos.",
+          "banner": "Banner recusado: envie uma imagem com menos de {max} MB."
+        }
+      },
       "server_notfound_title": "Servidor Não Encontrado",
       "server_notfound": "O Moddy não está em um servidor com o id {id}.",
       "user_notfound_title": "Usuário Não Encontrado",

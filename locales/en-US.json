@@ -5450,6 +5450,50 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Your public page",
+        "title_other": "{name}'s public page",
+        "visible": "Visible to everyone.",
+        "name": "Displayed name",
+        "bio": "Text",
+        "links": "Links",
+        "banner": "Banner",
+        "none": "None",
+        "banner_set": "Added",
+        "edit": "Edit",
+        "remove_banner": "Remove banner",
+        "view": "View the page",
+        "denied": "Only team members have a page. A Manager can edit other people's.",
+        "modal_title": "My moddy.app page",
+        "address": {
+          "label": "Page address",
+          "description": "What follows moddy.app/team/: letters, digits, - and _."
+        },
+        "name_field": {
+          "label": "Displayed name",
+          "description": "Empty: your Discord name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "A few lines about you."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "One per line: Name | https://... (5 at most)."
+        },
+        "banner_field": {
+          "label": "Banner",
+          "description": "Picture at the top of the page, cropped to 1500 × 600. Empty: unchanged."
+        },
+        "rejected_title": "Some of it was not saved",
+        "errors": {
+          "slug_invalid": "Address refused: 2 to 32 characters among a-z, 0-9, - and _.",
+          "slug_taken": "The address {address} is already taken.",
+          "link_invalid": "Links refused (an https:// address is expected): {lines}.",
+          "too_many_links": "Only the first {max} links are kept.",
+          "banner": "Banner refused: send a picture smaller than {max} MB."
+        }
+      },
       "server_notfound_title": "Server Not Found",
       "server_notfound": "Moddy is not in a server with id {id}.",
       "user_notfound_title": "User Not Found",
