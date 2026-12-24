@@ -61,6 +61,16 @@ async def test_main_menu_has_one_line_for_the_group(bot):
     assert len(values) == len(listed) - len(UTILITIES) + 2 <= 25
 
 
+@pytest.mark.parametrize("locale", LOCALES)
+async def test_main_menu_names_the_modules_in_the_users_language(bot, locale):
+    """The menu showed ``MODULE_NAME`` (English) whatever the language."""
+    view = await cfg.ConfigMainView.create(bot, 1, 2, locale)
+    modules = json.load(open(f"locales/{locale}.json", encoding="utf-8"))["modules"]
+    for option in _select(view).options:
+        if option.value != cfg.SETTINGS_OPTION and not option.value.startswith("__group__:"):
+            assert option.label == modules[option.value]["name"]
+
+
 async def test_group_entry_opens_the_group_screen(bot):
     inter = _interaction(bot, ["__group__:utilities"])
     await cfg.ConfigMainView(bot, 1, 2, "fr").on_module_select(inter)

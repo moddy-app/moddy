@@ -1944,7 +1944,7 @@
       }
     },
     "welcome_dm": {
-      "name": "Welcome DM",
+      "name": "MP de bienvenue",
       "description": "Messages de bienvenue en message privé",
       "default_message": "Bienvenue sur **{server}**, {display_name} !\n-# Tu es le **{member_count}**ᵉ membre à nous rejoindre.",
       "errors": {
@@ -1963,10 +1963,10 @@
       }
     },
     "interserver": {
-      "name": "Inter-Server",
+      "name": "Inter-serveur",
       "description": "Connecte plusieurs serveurs via des salons dédiés",
       "config": {
-        "title": "Configuration du module Inter-Server",
+        "title": "Configuration du module inter-serveur",
         "description": "Connectez votre serveur avec d'autres serveurs Discord pour créer un portail de communication inter-serveurs.",
         "channel": {
           "section_title": "Salon inter-serveur",
@@ -2056,10 +2056,10 @@
       }
     },
     "auto_role": {
-      "name": "Auto Role",
+      "name": "Rôle automatique",
       "description": "Attribue automatiquement des rôles aux nouveaux membres",
       "config": {
-        "title": "Configuration de l'Auto Role",
+        "title": "Configuration du rôle automatique",
         "description": "Configurez l'attribution automatique de rôles pour les nouveaux membres et les bots qui rejoignent votre serveur.",
         "member_roles": {
           "section_title": "Rôles pour les utilisateurs",
@@ -2080,10 +2080,10 @@
       }
     },
     "auto_restore_roles": {
-      "name": "Auto Restore Roles",
+      "name": "Restauration des rôles",
       "description": "Restaure automatiquement les rôles des utilisateurs qui reviennent",
       "config": {
-        "title": "Configuration de l'Auto Restore Roles",
+        "title": "Configuration de la restauration des rôles",
         "description": "Configurez la restauration automatique des rôles quand un utilisateur qui a quitté le serveur revient.",
         "mode": {
           "section_title": "Mode de sauvegarde",
@@ -2125,8 +2125,8 @@
       "commands": {
         "error": {
           "no_manager": "<:error:1519790252594827264> Le gestionnaire de modules n'est pas disponible.",
-          "not_configured": "<:error:1519790252594827264> Le module Auto Restore Roles n'est pas configuré sur ce serveur.",
-          "not_enabled": "<:error:1519790252594827264> Le module Auto Restore Roles n'est pas activé sur ce serveur.",
+          "not_configured": "<:error:1519790252594827264> Le module Restauration des rôles n'est pas configuré sur ce serveur.",
+          "not_enabled": "<:error:1519790252594827264> Le module Restauration des rôles n'est pas activé sur ce serveur.",
           "internal": "<:error:1519790252594827264> Une erreur interne s'est produite."
         },
         "clear": {
@@ -2151,10 +2151,10 @@
       }
     },
     "adaptive_slowmode": {
-      "name": "Adaptive Slowmode",
+      "name": "Mode lent adaptatif",
       "description": "Ajuste automatiquement le slowmode selon l'activité",
       "config": {
-        "title": "Configuration du Adaptive Slowmode",
+        "title": "Configuration du mode lent adaptatif",
         "description": "Surveillez des salons et laissez Moddy ajuster leur slowmode automatiquement selon l'activité en temps réel. Chaque salon a ses propres paramètres.",
         "channel_list": {
           "section_title": "Salons surveillés",

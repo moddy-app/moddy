@@ -48,3 +48,10 @@ See [docs/features/RECRUITMENT.md](../features/RECRUITMENT.md).
 - Decision DM: separated sections and a button to the application page.
 - `/config`: move / hide / delete are in a "…" menu (`moddy:recruitment:cfg:menu:…`).
 - Still without an icon: the module itself (`person_add` proposed, uploads awaited).
+
+## /config in French
+
+- The main `/config` menu showed `MODULE_NAME` (English) for every module; it now
+  uses `modules.<id>.name`.
+- French names translated: rôle automatique, restauration des rôles, mode lent
+  adaptatif, inter-serveur, MP de bienvenue.

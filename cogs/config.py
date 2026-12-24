@@ -286,7 +286,7 @@ async def open_module_config(interaction: discord.Interaction, module_id: str) -
         channel_needs = {}  # malformed stored config: guild-level check still runs
     if module_class and not await check_bot_perms(
         interaction, module_class.required_permissions(),
-        module_name=module_class.MODULE_NAME, followup=True,
+        module_name=t(f"modules.{module_id}.name", locale=locale), followup=True,
         channel_requirements=channel_needs,
     ):
         return
@@ -474,7 +474,7 @@ class ConfigMainView(BaseView):
                 # so the list reads as a dashboard of what is running.
                 description = f"{state_label(status, self.locale)} · {description}"
             options.append(discord.SelectOption(
-                label=module_info['name'],
+                label=t(f"modules.{module_info['id']}.name", locale=self.locale)[:100],
                 value=module_info['id'],
                 description=description[:100],
                 emoji=module_info['emoji'] or None,  # an empty icon = no icon
