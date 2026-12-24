@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "backup",
       "description": "Save this server, or apply a backup to it"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Manage the server's staff recruitment"
     }
   },
   "choices": {

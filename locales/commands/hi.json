@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "बैकअप",
       "description": "इस सर्वर को सहेजें या इस पर बैकअप लागू करें"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "स्टाफ़ भर्ती प्रबंधित करें"
     }
   },
   "choices": {

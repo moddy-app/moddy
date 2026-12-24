@@ -5751,6 +5751,240 @@
         "not_removed": "Ich konnte die Nachricht nicht löschen.",
         "refused": "Die Sanktion konnte nicht verhängt werden."
       }
+    },
+    "recruitment": {
+      "name": "Bewerbungen",
+      "description": "Mitglieder können sich auf Team-Stellen bewerben",
+      "errors": {
+        "title": "Bewerbungen",
+        "unavailable": "Die Bewerbungen sind gerade nicht verfügbar, versuche es gleich noch einmal.",
+        "inactive": "Bewerbungen sind auf diesem Server nicht aktiv.",
+        "closed": "Für diese Stelle werden keine Bewerbungen angenommen.",
+        "already_pending": "Du hast bereits eine offene Bewerbung für diese Stelle.",
+        "form_changed": "Das Formular wurde geändert, lade die Seite vor dem Senden neu.",
+        "invalid_answers": "Einige Antworten fehlen oder sind ungültig.",
+        "forum_unavailable": "Das Forum dieser Stelle wurde nicht gefunden, informiere das Serverteam.",
+        "not_member": "Du musst Mitglied des Servers sein, um dich zu bewerben.",
+        "application_not_found": "Diese Bewerbung existiert nicht mehr.",
+        "not_reviewer": "Nur die Recruiter dieser Stelle können diese Bewerbung bearbeiten.",
+        "already_decided": "Diese Bewerbung wurde bereits bearbeitet.",
+        "role_unavailable": "Ich kann die vorgesehene Rolle nicht vergeben: Prüfe, ob sie existiert, unter meiner Rolle liegt und ich Rollen verwalten darf. Die Bewerbung bleibt offen.",
+        "member_left": "Dieses Mitglied hat den Server verlassen: Die Bewerbung kann nicht angenommen werden.",
+        "role_refused": "Discord hat die Rollenvergabe abgelehnt. Die Bewerbung bleibt offen.",
+        "not_admin": "Nur für Mitglieder, die den Server oder die Bewerbungen verwalten.",
+        "too_many_positions": "Höchstens {max} Stellen.",
+        "image_url": "Das Bild muss ein Link sein, der mit `https://` beginnt.",
+        "forum_missing": "Die Stelle {position} ist offen, hat aber kein Forum.",
+        "form_missing": "Die Stelle {position} ist offen, hat aber keine Frage.",
+        "channel_not_found": "Der Ankündigungskanal wurde nicht gefunden.",
+        "channel_type": "Die Ankündigung braucht einen Text- oder Ankündigungskanal.",
+        "forum_not_found": "Das Forum von {position} wurde nicht gefunden.",
+        "forum_type": "Der Kanal von {position} muss ein Forum sein.",
+        "manage_roles": "Ich brauche die Berechtigung Rollen verwalten, um angenommenen Bewerbern eine Rolle zu geben.",
+        "everyone_role": "@everyone kann nicht als Rolle gewählt werden.",
+        "name_required": "Die Stelle braucht einen Namen.",
+        "places_number": "Die Anzahl der Plätze muss eine Zahl sein.",
+        "open_forum_missing": "Wähle das Forum, bevor du die Stelle öffnest.",
+        "open_form_missing": "Füge mindestens eine Frage hinzu, bevor du die Stelle öffnest.",
+        "choices_required": "Eine Auswahlfrage braucht mindestens zwei Optionen, eine pro Zeile.",
+        "question_required": "Die Frage ist leer."
+      },
+      "panel": {
+        "default_title": "Wir suchen Verstärkung",
+        "default_description": "Wähle die gewünschte Stelle, um dich zu bewerben.",
+        "placeholder": "Stelle auswählen",
+        "apply": "Bewerben",
+        "closed": "Geschlossen",
+        "nothing_open": "Zurzeit ist keine Stelle offen.",
+        "places": "Plätze: {count}",
+        "conditions": "Voraussetzungen",
+        "link_hint": "Dieser Link gehört dir: Melde dich mit diesem Discord-Konto an.",
+        "open_form": "Bewerbung ausfüllen"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Mitglied",
+          "name": "Name",
+          "id": "ID",
+          "position": "Stelle",
+          "received": "Eingegangen",
+          "status": "Status",
+          "decided_by": "Bearbeitet von",
+          "decided_at": "Bearbeitet am",
+          "decision_reason": "Begründung",
+          "server": "Server"
+        },
+        "status": {
+          "pending": "Offen",
+          "accepted": "Angenommen",
+          "refused": "Abgelehnt"
+        },
+        "title": "Bewerbung",
+        "footer": "Die Antworten stehen darunter.",
+        "accept": "Annehmen",
+        "refuse": "Ablehnen",
+        "dashboard": "Im Dashboard öffnen",
+        "undelivered": "Die Direktnachricht kam beim Bewerber nicht an.",
+        "thread_name": "{name} · {position}"
+      },
+      "dm": {
+        "accepted_title": "Bewerbung angenommen",
+        "accepted_body": "Gute Nachrichten: Deine Bewerbung wurde angenommen.",
+        "refused_title": "Bewerbung abgelehnt",
+        "refused_body": "Deine Bewerbung wurde nicht angenommen.",
+        "open_page": "Meine Bewerbung ansehen"
+      },
+      "answers": {
+        "yes": "Ja",
+        "no": "Nein"
+      },
+      "decision_modal": {
+        "accept_title": "Bewerbung annehmen",
+        "refuse_title": "Bewerbung ablehnen",
+        "label": "Begründung (optional)",
+        "description": "Der Bewerber erhält sie mit der Entscheidung."
+      },
+      "config": {
+        "title": "Bewerbungen",
+        "description": "Deine Stellen, ihre Formulare und die Foren für Bewerbungen. Jede Änderung wird sofort gespeichert.",
+        "channel": {
+          "title": "Ankündigung",
+          "description": "Der Kanal, in dem offene Stellen stehen.",
+          "placeholder": "Ankündigungskanal"
+        },
+        "positions": {
+          "title": "Stellen",
+          "description": "Bis zu {max} Stellen, jede mit eigenem Formular, Forum und Rollen.",
+          "placeholder": "Stelle öffnen"
+        },
+        "admin_roles": {
+          "title": "Administrator-Rollen",
+          "description": "Alle Rechte für Bewerbungen, über `/recruitment` (bis zu {max} Rollen).",
+          "placeholder": "Administrator-Rollen"
+        },
+        "retention": {
+          "title": "Aufbewahrung",
+          "description": "Bearbeitete Bewerbungen werden danach gelöscht. Die Forenbeiträge bleiben.",
+          "days": "{count} Tage",
+          "forever": "Unbegrenzt"
+        },
+        "forum": {
+          "title": "Bewerbungsforum",
+          "description": "Jede Bewerbung eröffnet dort einen Beitrag.",
+          "placeholder": "Forum"
+        },
+        "reviewer_roles": {
+          "title": "Recruiter",
+          "description": "Sie nehmen Bewerbungen dieser Stelle an oder lehnen sie ab (bis zu {max} Rollen).",
+          "placeholder": "Recruiter-Rollen"
+        },
+        "ping_roles": {
+          "title": "Zu erwähnende Rollen",
+          "description": "Bei jeder neuen Bewerbung erwähnt (bis zu {max}).",
+          "placeholder": "Zu erwähnende Rollen"
+        },
+        "accepted_role": {
+          "title": "Rolle bei Annahme",
+          "description": "Optional. Meine Rolle muss darüber liegen.",
+          "placeholder": "Keine Rolle"
+        },
+        "buttons": {
+          "announcement": "Ankündigung anpassen",
+          "texts": "Button-Texte",
+          "add_position": "Neue Stelle",
+          "edit": "Bearbeiten",
+          "form": "Formular",
+          "open": "Öffnen",
+          "close": "Schließen",
+          "up": "Nach oben",
+          "down": "Nach unten",
+          "hide": "Ausblenden",
+          "show": "Anzeigen",
+          "delete": "Löschen",
+          "add_section": "Neuer Schritt",
+          "add_question": "Neue Frage",
+          "edit_section": "Titel und Beschreibung"
+        },
+        "status": {
+          "open": "Offen",
+          "closed": "Geschlossen"
+        },
+        "fields": {
+          "status": "Status",
+          "description": "Beschreibung",
+          "conditions": "Voraussetzungen",
+          "places": "Plätze",
+          "questions": "Fragen",
+          "type": "Antworttyp",
+          "required": "Pflichtfeld",
+          "choices": "Optionen"
+        },
+        "none": "Keine",
+        "yes": "Ja",
+        "no": "Nein",
+        "optional": "optional",
+        "problems": {
+          "forum_missing": "Wähle ein Forum, um die Stelle öffnen zu können.",
+          "form_missing": "Füge eine Frage hinzu, um die Stelle öffnen zu können."
+        },
+        "delete": {
+          "title": "Diese Stelle löschen?",
+          "description": "**{position}** und ihr Formular werden gelöscht. Eingegangene Bewerbungen bleiben erhalten."
+        },
+        "form": {
+          "title": "Formular",
+          "description": "Bis zu {sections} Schritte mit je {questions} Fragen.",
+          "count": "Fragen: {count}",
+          "placeholder": "Schritt öffnen"
+        },
+        "section": {
+          "placeholder": "Frage öffnen",
+          "empty": "Noch keine Frage."
+        },
+        "types": {
+          "short": "Kurzer Text",
+          "long": "Langer Text",
+          "number": "Zahl",
+          "yes_no": "Ja oder Nein",
+          "single": "Einfachauswahl",
+          "multiple": "Mehrfachauswahl"
+        },
+        "styles": {
+          "buttons": "Ein Button pro Stelle",
+          "select": "Ein Auswahlmenü"
+        },
+        "modals": {
+          "announcement": "Ankündigung",
+          "texts": "Button-Texte",
+          "new_position": "Neue Stelle",
+          "edit_position": "Stelle bearbeiten",
+          "new_section": "Neuer Schritt",
+          "edit_section": "Schritt bearbeiten",
+          "new_question": "Neue Frage",
+          "edit_question": "Frage bearbeiten",
+          "title": "Titel",
+          "panel_description": "Text der Ankündigung",
+          "color": "Farbe",
+          "image": "Bild",
+          "image_description": "https-Link eines Bildes, oder leer.",
+          "style": "Auswahl",
+          "button_label": "Button-Text",
+          "placeholder": "Menütext",
+          "name": "Name der Stelle",
+          "description": "Beschreibung",
+          "conditions": "Voraussetzungen",
+          "places": "Anzahl Plätze",
+          "places_description": "Leer lassen, um sie nicht anzuzeigen.",
+          "section_title": "Titel des Schritts",
+          "section_description": "Beschreibung des Schritts",
+          "question": "Frage",
+          "type": "Antworttyp",
+          "required": "Antwort erforderlich",
+          "choices": "Optionen",
+          "choices_description": "Eine pro Zeile, für Auswahlfragen."
+        }
+      }
     }
   },
   "languages": {
@@ -6925,7 +7159,8 @@
       "minibots": "Moddy",
       "levels": "Level",
       "economy": "Wirtschaft",
-      "backups": "Sicherungen"
+      "backups": "Sicherungen",
+      "recruitment": "Bewerbungen"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -9022,6 +9257,25 @@
       },
       "stop": {
         "description": "Das Anwenden einer Sicherung stoppen (nur Besitzer)."
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Sendet die ausgefüllte Bewerbung an das Serverteam.",
+        "human": "Bewerbung senden"
+      },
+      "decide": {
+        "description": "Nimmt eine offene Bewerbung an oder lehnt sie ab.",
+        "human": "Bewerbung bearbeiten"
+      },
+      "get_config": {
+        "description": "Konfiguration des Bewerbungsmoduls lesen: Status, Einstellungen und was geändert werden kann. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Konfiguration des Bewerbungsmoduls ändern, mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Bewerbungsmodul pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
       }
     }
   },

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "cadangan",
       "description": "Simpan server ini, atau terapkan cadangan"
+    },
+    "recruitment": {
+      "name": "rekrutmen",
+      "description": "Kelola perekrutan staf"
     }
   },
   "choices": {

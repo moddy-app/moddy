@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "backup",
       "description": "Spara servern, eller använd en backup på den"
+    },
+    "recruitment": {
+      "name": "rekrytering",
+      "description": "Hantera rekryteringen till teamet"
     }
   },
   "choices": {

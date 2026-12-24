@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "สำรอง",
       "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "จัดการการรับสมัครทีมงาน"
     }
   },
   "choices": {

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "varmuuskopio",
       "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
+    },
+    "recruitment": {
+      "name": "rekrytointi",
+      "description": "Hallitse henkilöstön rekrytointia"
     }
   },
   "choices": {

@@ -5751,6 +5751,240 @@
         "not_removed": "Je n'ai pas pu supprimer le message.",
         "refused": "La sanction n'a pas pu être appliquée."
       }
+    },
+    "recruitment": {
+      "name": "Recrutement",
+      "description": "Laissez vos membres candidater à vos postes du staff",
+      "errors": {
+        "title": "Recrutement",
+        "unavailable": "Le recrutement est momentanément indisponible, réessayez dans un instant.",
+        "inactive": "Le recrutement n'est pas actif sur ce serveur.",
+        "closed": "Le recrutement pour ce poste est fermé.",
+        "already_pending": "Vous avez déjà une candidature en attente pour ce poste.",
+        "form_changed": "Le formulaire a changé, rechargez la page avant d'envoyer.",
+        "invalid_answers": "Certaines réponses sont manquantes ou invalides.",
+        "forum_unavailable": "Le forum de ce poste est introuvable, prévenez l'équipe du serveur.",
+        "not_member": "Vous devez être membre du serveur pour candidater.",
+        "application_not_found": "Cette candidature n'existe plus.",
+        "not_reviewer": "Seuls les recruteurs de ce poste peuvent traiter cette candidature.",
+        "already_decided": "Cette candidature a déjà été traitée.",
+        "role_unavailable": "Je ne peux pas donner le rôle prévu : vérifiez qu'il existe, qu'il est sous mon rôle et que j'ai « Gérer les rôles ». La candidature reste en attente.",
+        "member_left": "Ce membre a quitté le serveur : la candidature ne peut pas être acceptée.",
+        "role_refused": "Discord a refusé de donner le rôle. La candidature reste en attente.",
+        "not_admin": "Réservé aux membres qui gèrent le serveur ou le recrutement.",
+        "too_many_positions": "{max} postes au maximum.",
+        "image_url": "L'image doit être un lien commençant par `https://`.",
+        "forum_missing": "Le poste {position} est ouvert sans forum de réception.",
+        "form_missing": "Le poste {position} est ouvert sans question.",
+        "channel_not_found": "Le salon d'annonce est introuvable.",
+        "channel_type": "L'annonce doit être envoyée dans un salon textuel ou d'annonces.",
+        "forum_not_found": "Le forum du poste {position} est introuvable.",
+        "forum_type": "Le salon de réception du poste {position} doit être un forum.",
+        "manage_roles": "Il me faut la permission « Gérer les rôles » pour donner un rôle aux candidats acceptés.",
+        "everyone_role": "@everyone ne peut pas être choisi comme rôle.",
+        "name_required": "Le poste a besoin d'un nom.",
+        "places_number": "Le nombre de places doit être un nombre.",
+        "open_forum_missing": "Choisissez le forum de réception avant d'ouvrir ce poste.",
+        "open_form_missing": "Ajoutez au moins une question avant d'ouvrir ce poste.",
+        "choices_required": "Une question à choix a besoin d'au moins deux choix, un par ligne.",
+        "question_required": "La question est vide."
+      },
+      "panel": {
+        "default_title": "Recrutement",
+        "default_description": "Choisissez le poste qui vous intéresse pour envoyer votre candidature.",
+        "placeholder": "Choisissez un poste",
+        "apply": "Candidater",
+        "closed": "Fermé",
+        "nothing_open": "Aucun poste n'est ouvert pour le moment.",
+        "places": "Places : {count}",
+        "conditions": "Conditions",
+        "link_hint": "Ce lien est à votre nom : connectez-vous avec ce compte Discord.",
+        "open_form": "Remplir ma candidature"
+      },
+      "card": {
+        "field": "> **{label} :** {value}",
+        "fields": {
+          "member": "Membre",
+          "name": "Nom",
+          "id": "Identifiant",
+          "position": "Poste",
+          "received": "Reçue le",
+          "status": "Statut",
+          "decided_by": "Traitée par",
+          "decided_at": "Traitée le",
+          "decision_reason": "Motif",
+          "server": "Serveur"
+        },
+        "status": {
+          "pending": "En attente",
+          "accepted": "Acceptée",
+          "refused": "Refusée"
+        },
+        "title": "Candidature",
+        "footer": "Les réponses sont ci-dessous.",
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "dashboard": "Voir sur le dashboard",
+        "undelivered": "Le candidat n'a pas reçu le message privé.",
+        "thread_name": "{name} · {position}"
+      },
+      "dm": {
+        "accepted_title": "Candidature acceptée",
+        "accepted_body": "Bonne nouvelle : votre candidature a été acceptée.",
+        "refused_title": "Candidature refusée",
+        "refused_body": "Votre candidature n'a pas été retenue.",
+        "open_page": "Voir ma candidature"
+      },
+      "answers": {
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "decision_modal": {
+        "accept_title": "Accepter la candidature",
+        "refuse_title": "Refuser la candidature",
+        "label": "Motif (facultatif)",
+        "description": "Le candidat le recevra avec la décision."
+      },
+      "config": {
+        "title": "Recrutement",
+        "description": "Vos postes, leurs formulaires et les forums où arrivent les candidatures. Chaque changement est enregistré aussitôt.",
+        "channel": {
+          "title": "Annonce",
+          "description": "Le salon où les postes ouverts sont affichés.",
+          "placeholder": "Salon d'annonce"
+        },
+        "positions": {
+          "title": "Postes",
+          "description": "Jusqu'à {max} postes, chacun avec son formulaire, son forum et ses rôles.",
+          "placeholder": "Ouvrir un poste"
+        },
+        "admin_roles": {
+          "title": "Rôles administrateurs",
+          "description": "Tous les droits sur le recrutement, avec `/recruitment` ({max} rôles au plus).",
+          "placeholder": "Rôles administrateurs"
+        },
+        "retention": {
+          "title": "Durée de conservation",
+          "description": "Les candidatures traitées sont ensuite supprimées. Les posts du forum restent.",
+          "days": "{count} jours",
+          "forever": "Toujours"
+        },
+        "forum": {
+          "title": "Forum de réception",
+          "description": "Chaque candidature y ouvre un post.",
+          "placeholder": "Forum"
+        },
+        "reviewer_roles": {
+          "title": "Recruteurs",
+          "description": "Ils acceptent ou refusent les candidatures de ce poste ({max} rôles au plus).",
+          "placeholder": "Rôles recruteurs"
+        },
+        "ping_roles": {
+          "title": "Rôles à mentionner",
+          "description": "Mentionnés à chaque nouvelle candidature ({max} au plus).",
+          "placeholder": "Rôles à mentionner"
+        },
+        "accepted_role": {
+          "title": "Rôle donné si accepté",
+          "description": "Facultatif. Mon rôle doit être au-dessus.",
+          "placeholder": "Aucun rôle"
+        },
+        "buttons": {
+          "announcement": "Personnaliser l'annonce",
+          "texts": "Textes des boutons",
+          "add_position": "Nouveau poste",
+          "edit": "Modifier",
+          "form": "Formulaire",
+          "open": "Ouvrir",
+          "close": "Fermer",
+          "up": "Monter",
+          "down": "Descendre",
+          "hide": "Masquer",
+          "show": "Afficher",
+          "delete": "Supprimer",
+          "add_section": "Nouvelle étape",
+          "add_question": "Nouvelle question",
+          "edit_section": "Titre et description"
+        },
+        "status": {
+          "open": "Ouvert",
+          "closed": "Fermé"
+        },
+        "fields": {
+          "status": "Statut",
+          "description": "Description",
+          "conditions": "Conditions",
+          "places": "Places",
+          "questions": "Questions",
+          "type": "Type de réponse",
+          "required": "Obligatoire",
+          "choices": "Choix"
+        },
+        "none": "Aucun",
+        "yes": "Oui",
+        "no": "Non",
+        "optional": "facultative",
+        "problems": {
+          "forum_missing": "Choisissez un forum pour pouvoir ouvrir ce poste.",
+          "form_missing": "Ajoutez une question pour pouvoir ouvrir ce poste."
+        },
+        "delete": {
+          "title": "Supprimer ce poste ?",
+          "description": "**{position}** et son formulaire seront supprimés. Les candidatures déjà reçues sont conservées."
+        },
+        "form": {
+          "title": "Formulaire",
+          "description": "Jusqu'à {sections} étapes de {questions} questions.",
+          "count": "questions : {count}",
+          "placeholder": "Ouvrir une étape"
+        },
+        "section": {
+          "placeholder": "Ouvrir une question",
+          "empty": "Aucune question pour l'instant."
+        },
+        "types": {
+          "short": "Texte court",
+          "long": "Texte long",
+          "number": "Nombre",
+          "yes_no": "Oui ou non",
+          "single": "Un seul choix",
+          "multiple": "Plusieurs choix"
+        },
+        "styles": {
+          "buttons": "Un bouton par poste",
+          "select": "Un menu de sélection"
+        },
+        "modals": {
+          "announcement": "Annonce de recrutement",
+          "texts": "Textes des boutons",
+          "new_position": "Nouveau poste",
+          "edit_position": "Modifier le poste",
+          "new_section": "Nouvelle étape",
+          "edit_section": "Modifier l'étape",
+          "new_question": "Nouvelle question",
+          "edit_question": "Modifier la question",
+          "title": "Titre",
+          "panel_description": "Texte de l'annonce",
+          "color": "Couleur",
+          "image": "Image",
+          "image_description": "Lien https d'une image, ou vide.",
+          "style": "Choix du poste",
+          "button_label": "Texte des boutons",
+          "placeholder": "Texte du menu",
+          "name": "Nom du poste",
+          "description": "Description",
+          "conditions": "Conditions",
+          "places": "Nombre de places",
+          "places_description": "Vide si vous ne voulez pas l'afficher.",
+          "section_title": "Titre de l'étape",
+          "section_description": "Description de l'étape",
+          "question": "Question",
+          "type": "Type de réponse",
+          "required": "Réponse obligatoire",
+          "choices": "Choix proposés",
+          "choices_description": "Un par ligne, pour les questions à choix."
+        }
+      }
     }
   },
   "languages": {
@@ -6925,7 +7159,8 @@
       "minibots": "Moddy",
       "levels": "Niveaux",
       "economy": "Économie",
-      "backups": "Sauvegardes"
+      "backups": "Sauvegardes",
+      "recruitment": "Recrutement"
     },
     "attribution": {
       "unknown_guild": "Serveur inconnu",
@@ -9108,6 +9343,25 @@
       },
       "stop": {
         "description": "Arrêter l'application d'une sauvegarde (propriétaire seulement)."
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Envoie à l'équipe du serveur la candidature remplie par le membre.",
+        "human": "Envoyer la candidature"
+      },
+      "decide": {
+        "description": "Accepte ou refuse une candidature en attente.",
+        "human": "Traiter une candidature"
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Recrutement (postes, formulaires et rôles des candidatures au staff ; toujours confirmé) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Recrutement (postes, formulaires et rôles des candidatures au staff ; toujours confirmé), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Recrutement (toujours confirmé). Pour les membres qui gèrent le serveur."
       }
     }
   },

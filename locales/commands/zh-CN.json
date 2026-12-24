@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "备份",
       "description": "保存此服务器，或对其应用备份"
+    },
+    "recruitment": {
+      "name": "招募",
+      "description": "管理服务器的员工招募"
     }
   },
   "choices": {

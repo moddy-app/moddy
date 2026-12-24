@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "スタッフ募集を管理します"
     }
   },
   "choices": {

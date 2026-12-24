@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "αντίγραφο",
       "description": "Αποθήκευσε τον διακομιστή ή εφάρμοσε ένα αντίγραφο"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Διαχείριση στρατολόγησης προσωπικού"
     }
   },
   "choices": {

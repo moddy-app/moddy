@@ -163,6 +163,15 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'recruitment':
+        from modules.configs.recruitment_config import RecruitmentConfigView
+        config_view = RecruitmentConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'altguard':
         from modules.configs.altguard_config import AltGuardConfigView
         config_view = AltGuardConfigView(

@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "백업",
       "description": "서버를 저장하거나 백업을 적용합니다"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "스태프 모집을 관리합니다"
     }
   },
   "choices": {

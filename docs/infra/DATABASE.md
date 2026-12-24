@@ -1176,6 +1176,21 @@ Les lignes des messages supprimés sont purgées à chaque sauvegarde depuis
 
 ---
 
+### 24. Tables du recrutement (`recruitment_applications`, `recruitment_panels`)
+
+`recruitment_applications` : une ligne par candidature (`status` : `draft`,
+`pending`, `accepted`, `refused`). `form` garde une copie du poste, des
+questions, des réponses et du candidat, pour rester lisible si le poste change
+ou disparaît. L'index unique partiel `(guild_id, user_id, position_id)` sur
+`draft`/`pending` empêche deux candidatures ouvertes pour le même poste.
+
+`recruitment_panels` : salon et message de l'annonce de chaque serveur.
+
+La purge supprime les candidatures **traitées** plus anciennes que la durée de
+conservation du serveur. Voir [RECRUITMENT](../features/RECRUITMENT.md).
+
+---
+
 ## Système d'attributs et de données
 
 Moddy utilise deux types de champs JSONB pour stocker les informations:

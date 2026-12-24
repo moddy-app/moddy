@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "sicherung",
       "description": "Diesen Server sichern oder eine Sicherung anwenden"
+    },
+    "recruitment": {
+      "name": "bewerbungen",
+      "description": "Team-Bewerbungen verwalten"
     }
   },
   "choices": {

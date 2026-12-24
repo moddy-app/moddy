@@ -1006,6 +1006,10 @@
     "backup": {
       "name": "copia",
       "description": "Guardar este servidor o aplicarle una copia"
+    },
+    "recruitment": {
+      "name": "reclutamiento",
+      "description": "Gestionar el reclutamiento del equipo"
     }
   },
   "choices": {
