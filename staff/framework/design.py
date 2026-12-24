@@ -40,6 +40,7 @@ KIND_COLOURS = {
 # Per command-type accent colour, used for the "main" panels of a command so
 # each staff department reads at a glance.
 TYPE_COLOURS = {
+    "staff": COLORS["primary"], # the /staff hub
     "d": COLORS["developer"],   # dev
     "t": COLORS["primary"],     # team
     "m": COLORS["premium"] if "premium" in COLORS else COLORS["primary"],
@@ -81,9 +82,12 @@ def make_container(accent: Optional[object] = "neutral") -> ui.Container:
     return ui.Container(accent_colour=accent_colour)
 
 
-def title_line(emoji: str, title: str) -> str:
-    """Build a ``### <emoji> Title`` header line (docs/guides/DESIGN.md standard)."""
-    return f"### {emoji} {title}"
+def title_line(emoji: Optional[str], title: str) -> str:
+    """Build a ``### <emoji> Title`` header line (docs/guides/DESIGN.md standard).
+
+    No emoji when no icon clearly fits (CLAUDE.md, rule 3).
+    """
+    return f"### {emoji} {title}" if emoji else f"### {title}"
 
 
 def _add_fields(container: ui.Container, fields: Optional[List[Dict[str, str]]]):
@@ -147,8 +151,17 @@ def loading(title: str, description: str = "", **kw) -> BaseView:
     return panel("loading", title, description, **kw)
 
 
+#: What ``StaffAccess.refusal`` may answer.
+REFUSALS = ("not_staff", "role", "denied", "database")
+
+
 def permission_denied(locale: str, reason: str = "") -> BaseView:
-    """Standard "permission denied" panel, localized."""
+    """Standard "permission denied" panel, localized.
+
+    ``reason`` is one of :data:`REFUSALS`, or a sentence already written.
+    """
+    if reason in REFUSALS:
+        reason = t(f"staff.common.permission_denied.reasons.{reason}", locale=locale)
     return panel(
         "error",
         t("staff.common.permission_denied.title", locale=locale),
@@ -156,10 +169,11 @@ def permission_denied(locale: str, reason: str = "") -> BaseView:
     )
 
 
-def invalid_usage(locale: str, usage: str) -> BaseView:
-    """Standard "invalid usage" panel, localized. ``usage`` is a code snippet."""
+def invalid_usage(locale: str, usage: str = "") -> BaseView:
+    """Standard "invalid usage" panel, localized. ``usage`` is a code snippet,
+    left out for what is run from a button (nothing was typed)."""
     return panel(
         "error",
         t("staff.common.invalid_usage.title", locale=locale),
-        f"`{usage}`",
+        f"`{usage}`" if usage else t("staff.common.invalid_usage.from_card", locale=locale),
     )

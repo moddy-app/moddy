@@ -24,7 +24,7 @@ Without persistence:
 - A view's buttons stop working after `timeout` seconds (default 180 s in
   raw discord.py).
 - **Every** view in the bot dies on restart (Railway deploys, crashes,
-  manual `d.restart`). Users see "This interaction failed" on every click.
+  manual restart). Users see "This interaction failed" on every click.
 
 With persistence:
 - `BaseView` defaults to `timeout=None` — views never expire in memory.
@@ -179,7 +179,7 @@ today's UX, and document it in a comment above `register_persistent`.
 |---|---|---|
 | Public informational (`/moddy`, `/roll`) | **Public** | No check. Anyone who can see the message can click. |
 | Personal data (reminders, preferences, saved messages, user cases) | **Owner only** | Encode `user_id` in the custom_id (via a `DynamicItem`), compare to `interaction.user.id` on click. Reject mismatches with an ephemeral error. |
-| Guild config panels (`/config`, `modules/configs/*`) | **Guild permission** | `interaction.guild_id` is already on the interaction — a static namespaced custom_id plus a re-checked `manage_guild` permission is enough. No `DynamicItem` needed for this class of view. Use the shared `modules/configs/_common.py::check_guild_perms(interaction)` helper rather than re-implementing the check per panel — it also carries the one staff key (`t.config`: a staffer, on an **ephemeral** panel only), which a hand-rolled check would miss. |
+| Guild config panels (`/config`, `modules/configs/*`) | **Guild permission** | `interaction.guild_id` is already on the interaction — a static namespaced custom_id plus a re-checked `manage_guild` permission is enough. No `DynamicItem` needed for this class of view. Use the shared `modules/configs/_common.py::check_guild_perms(interaction)` helper rather than re-implementing the check per panel — it also carries the one staff key (`/staff server` → *Open /config*: a staffer, on an **ephemeral** panel only), which a hand-rolled check would miss. |
 | Staff tools (`staff/*`) | **Staff rank** | On click, re-run `utils/staff_permissions.py` check — no user_id in custom_id, unless the view is also owner-scoped (e.g. "only the staffer who opened this may use it"), in which case encode `owner_id` too. |
 
 When the auth check fails, respond with an ephemeral
@@ -416,9 +416,6 @@ was easier not to" is not one.
   Python callable supplied by the staff command that opened it; same
   no-stable-identity shape as `ConfirmView` above. A partially-built
   moderation case must not be silently resurrected on restart, either.
-- **`staff/commands/dev/emoji_preview.py::EmojiPreviewView`** — "Temporary
-  by design" per its own docstring: every control is a no-op preview
-  handler with nothing to reconstruct.
 - **`cogs/translate.py::TranslateView`, `cogs/invite.py::InviteView` /
   `ServerInfoView`, `cogs/user.py::UserInfoView` (except its staff Flex button, a persistent `DynamicItem` — `utils/staff_flex.py`),
   `cogs/emoji.py::EmojiNavigationView`** — each renders from a payload
@@ -582,10 +579,7 @@ Reply and Close on the staff card, and the requester's own Reply button on the
 DM, each carrying the request uuid. The **Configure it for me** entry point
 (`moddy:support:confighelp[:<guild_id>]`) is the rare public button with no
 owner in its id at all: whoever clicks it *is* the person asking, so there is
-nothing to authorize. The beta campaign's **Translate** button
-(`BetaPersistence`) is public for the same reason and can show nothing its
-reader was not already sent — it re-renders the recipient's own notification
-from its stored template.
+nothing to authorize.
 
 **Bump prospects** (`BumpProspectPersistence`, see
 [BUMP_PROSPECTS.md](../features/BUMP_PROSPECTS.md)): Invite, Claim/Unclaim,
@@ -608,7 +602,7 @@ not assume. So that one is a `DynamicItem` carrying the transcript key
 `ticket_transcripts` rather than from `tickets` — which is exactly why
 transcripts have no foreign key on that table.
 
-**`/team access`** (`utils/team_access_views.py`, see
+**`t.access`** (`utils/team_access_views.py`, see
 [LINKED_ROLES.md](../features/LINKED_ROLES.md)) is two surfaces with two different auth
 models on the same flow. The staffer's picker is requester-scoped: the
 selection is carried in the *next* view's custom_ids (`…:pick:<requester>:<bitfield>`,
@@ -620,6 +614,12 @@ not one now cannot answer it. The requested bitfield rides in the custom_id and
 is **re-filtered through the catalogue** on the way out (`value_to_keys`), so a
 hand-edited id cannot smuggle `administrator` past the picker. Accepting edits
 a role's permissions: treat that file like the one below.
+
+**The `/staff` cards** (`staff/framework/cards.py::StaffCardPersistence`, see
+[STAFF_SYSTEM.md](STAFF_SYSTEM.md)) are owner-scoped dynamic items: the id holds
+the card, what it is about and who opened it. Rights are read from the database
+on every click, so a button in an old message dies with the role. The *form* a
+button opens is a modal, and dangerous actions go through `ConfirmView` (above).
 
 **`staff/commands/manage/staff.py::StaffManagerPanel`** grants and revokes
 staff roles/permissions. Making it persistent required changing its

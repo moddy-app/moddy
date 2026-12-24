@@ -1,4 +1,4 @@
-"""Linked roles — the `moddy:staff` publication, the Moddy Team role, `/team access`.
+"""Linked roles — the `moddy:staff` publication, the Moddy Team role, `t.access`.
 
 Everything here is pure Python: no gateway, no database, no Discord. The three
 things worth pinning down are the ones a mistake would be silent about:
@@ -241,7 +241,7 @@ class TestTeamRole:
         """Which is exactly why the name lookup must match in full.
 
         A ``startswith`` (or an ``in``) would resolve the base role to
-        "Moddy Team Manager" in a server that has both, and `/team access`
+        "Moddy Team Manager" in a server that has both, and `t.access`
         would then grant the team's permissions to the manager role.
         """
         assert MANAGER.name.startswith(TEAM.name)
@@ -483,10 +483,10 @@ class TestLinkingWindow:
         assert SESSION_PATH != STORE_PATH
 
     def test_channel_access_is_not_moderative(self):
-        """`/team see` opens a channel; it does not hand out moderation.
+        """`t.see` opens a channel; it does not hand out moderation.
 
         Anything beyond taking part in the conversation goes through
-        `/team access`, which an administrator has to accept.
+        `t.access`, which an administrator has to accept.
         """
         from staff.commands.team.see import GRANTED
 
@@ -612,7 +612,7 @@ class TestLocales:
 
 
 # --------------------------------------------------------------------------- #
-# `/team role` finds the staffer even when the member cache does not
+# `t.role` finds the staffer even when the member cache does not
 # --------------------------------------------------------------------------- #
 class TestTeamRoleFindsTheStaffer:
     @pytest.mark.parametrize("already_linked", [False, True])

@@ -1,4 +1,4 @@
-"""`/mod notif` — everything Moddy knows about one notification.
+"""`/staff find` — everything Moddy knows about one notification.
 
 Takes the uuid a recipient reads at the bottom of any Moddy DM (or the
 reference of an abuse report filed against one) and reconstructs the full
@@ -49,7 +49,7 @@ class NotificationInfoCommand(StaffCommand):
     async def execute(self, ctx):
         reference = (ctx.opt("reference") or "").strip()
         if not reference:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "mod.notif <uuid>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         notifications = getattr(ctx.bot, "notifications", None)

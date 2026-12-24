@@ -988,6 +988,132 @@
           "description": "감사 로그에 기록됩니다"
         }
       }
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Moddy 팀 도구"
+    },
+    "staff user": {
+      "name": "user",
+      "description": "사용자의 모든 정보: 계정, 구독, 관리, 배지"
+    },
+    "staff server": {
+      "name": "server",
+      "description": "서버의 모든 정보: 접근, 관리, 초대"
+    },
+    "staff find": {
+      "name": "find",
+      "description": "ID를 붙여넣어 해당 카드를 엽니다"
+    },
+    "staff send": {
+      "name": "send",
+      "description": "사람, 서버 또는 그룹에 메시지 쓰기",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Write to this person"
+        },
+        "server": {
+          "name": "server",
+          "description": "Or to this server (name or id)"
+        },
+        "group": {
+          "name": "group",
+          "description": "Or to a group (users:PREMIUM, guilds:all…)"
+        },
+        "dm_owner": {
+          "name": "dm_owner",
+          "description": "Servers: also write to the owner in private"
+        }
+      }
+    },
+    "staff site": {
+      "name": "site",
+      "description": "웹사이트 배너와 리디렉션"
+    },
+    "staff automod": {
+      "name": "automod",
+      "description": "오토모드 대기열, 할당량, 학습"
+    },
+    "staff team": {
+      "name": "team",
+      "description": "팀에서 누가 무엇을 하는지 보기"
+    },
+    "staff flex": {
+      "name": "flex",
+      "description": "Moddy 팀원임을 보여주기"
+    },
+    "staff help": {
+      "name": "help",
+      "description": "여기서 할 수 있는 일"
+    },
+    "dev": {
+      "name": "dev",
+      "description": "Developer commands"
+    },
+    "dev announcements": {
+      "name": "announcements",
+      "description": "Follow the announcements in a server"
+    },
+    "dev bumpscan": {
+      "name": "bumpscan",
+      "description": "Look for servers that bump"
+    },
+    "dev cogs": {
+      "name": "cogs",
+      "description": "See, turn off or on a part of the bot"
+    },
+    "dev emoji": {
+      "name": "emoji",
+      "description": "Preview or replace an emoji of the bot"
+    },
+    "dev error": {
+      "name": "error",
+      "description": "Read the details of an error"
+    },
+    "dev eval": {
+      "name": "eval",
+      "description": "Run Python code inside the bot"
+    },
+    "dev minibots": {
+      "name": "minibots",
+      "description": "Health of the mini-bots, restart them"
+    },
+    "dev official": {
+      "name": "official",
+      "description": "Mark a server as official"
+    },
+    "dev presence": {
+      "name": "presence",
+      "description": "Change the bot's status"
+    },
+    "dev reload": {
+      "name": "reload",
+      "description": "Reload the code of a part of the bot"
+    },
+    "dev servers": {
+      "name": "servers",
+      "description": "List every server"
+    },
+    "dev shutdown": {
+      "name": "shutdown",
+      "description": "Shut the bot down"
+    },
+    "dev sql": {
+      "name": "sql",
+      "description": "Read and change the database"
+    },
+    "dev stats": {
+      "name": "stats",
+      "description": "See the technical statistics"
+    },
+    "dev sync": {
+      "name": "sync",
+      "description": "Sync the slash commands again"
+    },
+    "dev vault": {
+      "name": "vault",
+      "description": "Erase or block the message history"
     }
   },
   "choices": {

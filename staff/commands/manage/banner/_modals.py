@@ -60,7 +60,7 @@ class TypedBannerModal(BaseModal):
         cur_type = (prefill or {}).get("type") or "announcement"
         self.type_select = ui.Select(
             min_values=1, max_values=1,
-            options=[discord.SelectOption(label=tp.title(), value=tp, default=(tp == cur_type)) for tp in VALID_TYPES],
+            options=[discord.SelectOption(label=t(f"staff.manage.banner.kinds.{tp}", locale=locale), value=tp, default=(tp == cur_type)) for tp in VALID_TYPES],
         )
         self.message_input = ui.TextInput(style=discord.TextStyle.paragraph, max_length=1000,
                                           default=(prefill or {}).get("message", ""))
@@ -77,7 +77,7 @@ class TypedBannerModal(BaseModal):
                           dash="dashboard" in vis, web="website" in vis)
         await interaction.response.send_message(view=design.success(
             t("staff.manage.banner.saved", locale=self.locale),
-            f"**ID:** `{row['id']}` • **{row['type']}**\n{row['message'][:300]}",
+            f"**ID:** `{row['id']}` • **{t('staff.manage.banner.kinds.' + row['type'], locale=self.locale)}**\n{row['message'][:300]}",
         ), ephemeral=True)
 
 
@@ -112,7 +112,7 @@ class CustomBannerModal(BaseModal):
                           dash="dashboard" in vis, web="website" in vis)
         await interaction.response.send_message(view=design.success(
             t("staff.manage.banner.saved", locale=self.locale),
-            f"**ID:** `{row['id']}` • custom • `{color}`\n{row['message'][:300]}",
+            f"**ID:** `{row['id']}` • {t('staff.manage.banner.kinds.custom', locale=self.locale)} • `{color}`\n{row['message'][:300]}",
         ), ephemeral=True)
 
 

@@ -1,4 +1,4 @@
-"""`/manage stripe resume` — resume a user's cancelled Stripe subscription."""
+"""`m.stripe.resume` — resume a user's cancelled Stripe subscription."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.manage.stripe._shared import GROUP, GROUP_DESCRIPTION, resolve_target, send_result_panel
@@ -22,7 +22,7 @@ class StripeResumeCommand(StaffCommand):
     async def execute(self, ctx):
         uid = resolve_target(ctx)
         if not uid:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.stripe resume <@user|user_id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         await ctx.defer()

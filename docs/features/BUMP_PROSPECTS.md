@@ -82,7 +82,7 @@ pass without it.
 
 ## `/dev bumpscan`
 
-Queues **every** server Moddy is in (message form: `d.bumpscan`). Answers with
+Queues **every** server Moddy is in (message form: `@Moddy d.bumpscan`). Answers with
 the count and an ETA (one second per server), then posts a summary in the
 prospect channel when the queue is empty: servers scanned, new prospects,
 converted, not checked (lookup timed out, server unavailable). A rescan never

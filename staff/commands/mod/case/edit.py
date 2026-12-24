@@ -1,4 +1,4 @@
-"""`/mod case edit` — edit the reason of a moderation case (opens a modal)."""
+"""`mod.case.edit` — edit the reason of a moderation case (opens a modal)."""
 
 import discord
 

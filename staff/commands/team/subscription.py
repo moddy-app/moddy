@@ -1,4 +1,4 @@
-"""`/team subscription` — view a user's subscription details.
+"""`t.subscription` — view a user's subscription details.
 
 Note: this is read-only. When the /support group is built it can be gated with
 the ``subscription_view`` permission node; left open to all staff for now to
@@ -37,7 +37,7 @@ class SubscriptionCommand(StaffCommand):
         target = ctx.opt("user")
         user_id = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not user_id:
-            await ctx.send(view=design.invalid_usage(locale, "t.subscription <user_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         try:

@@ -1,8 +1,12 @@
 # Linked roles — the Moddy Team roles, and how a server gives us access
 
 > How Discord knows who is on the Moddy team, what the bot owes the backend for
-> that to work, and the three staff commands built on top of it:
-> `/team role`, `/team access`, `/team ticket`.
+> that to work, and the staff actions built on top of it.
+>
+> They are the buttons of `/staff server` → **Access**: *Create the Moddy roles*
+> (`t.role`), *Delete the roles* (`t.role_delete`), *Open / close this channel*
+> (`t.see`), *Ask for permissions* (`t.access`), *Open a ticket* (`t.ticket`).
+> A name such as `t.role` is the action's identity (see [STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md#actions-and-their-identity)), not something to type.
 
 ---
 
@@ -12,11 +16,11 @@
 2. [The bot's only obligation: `moddy:staff`](#the-bots-only-obligation-moddystaff)
 3. [What the bot must never do](#what-the-bot-must-never-do)
 4. [The Moddy Team roles](#the-moddy-team-roles)
-5. [`/team role` — creating them](#team-role--creating-them)
-6. [`/team role_delete` — removing them](#team-role_delete--removing-them)
-7. [`/team see` — opening one channel](#team-see--opening-one-channel)
-8. [`/team access` — asking for permissions](#team-access--asking-for-permissions)
-9. [`/team ticket` — a ticket of our own](#team-ticket--a-ticket-of-our-own)
+5. [`t.role` — creating them](#trole--creating-them)
+6. [`t.role_delete` — removing them](#trole_delete--removing-them)
+7. [`t.see` — opening one channel](#tsee--opening-one-channel)
+8. [`t.access` — asking for permissions](#taccess--asking-for-permissions)
+9. [`t.ticket` — a ticket of our own](#tticket--a-ticket-of-our-own)
 10. [Files](#files)
 11. [Checking it works](#checking-it-works)
 12. [The traps](#the-traps)
@@ -118,7 +122,7 @@ base role never has to be granted twice. Granting to the manager role is
 therefore how a permission is kept to the people who lead the team rather than
 handed to everybody on it.
 
-**One role is the default.** `/team role` creates and links **Moddy Team** alone
+**One role is the default.** `t.role` creates and links **Moddy Team** alone
 unless it is told otherwise; `manager` and `both` are opt-ins. A server that
 started with one role can come back for the second at any time — the two are
 independent, and asking for one never disturbs the other.
@@ -126,10 +130,10 @@ independent, and asking for one never disturbs the other.
 Everything Moddy staff can do in somebody else's server goes through these
 roles, and nothing goes anywhere else:
 
-- `/team access` grants permissions **to one of them only** — the base role by
+- `t.access` grants permissions **to one of them only** — the base role by
   default, the manager one on request; never to a staff member's account, never
   to a role the server uses for something else.
-- `/team ticket` opens its channel **to them only** (plus the server's own
+- `t.ticket` opens its channel **to them only** (plus the server's own
   administrators, who bypass overwrites by Discord's own rule). Both are put on
   the channel when both exist: it changes nothing for a manager, who holds the
   base role too, and it covers a server that only ever created the manager role.
@@ -147,7 +151,7 @@ bot knew about it. A stored id that no longer resolves is forgotten on the spot.
 
 > **The name match is exact, and it has to be.** `Moddy Team Manager` contains
 > `Moddy Team`. A `startswith` there would resolve the base role to the manager
-> role in a server that has both, and `/team access` would then grant the team's
+> role in a server that has both, and `t.access` would then grant the team's
 > permissions to the wrong one. A role already stored as the other kind is
 > skipped for the same reason.
 
@@ -166,7 +170,7 @@ fills:
   existing `moddy:staff` publication already triggers its recomputation. **No
   new channel, no new message, no bot-side change.**
 - `team` stays true for a manager. A schema where the two are exclusive would
-  silently take the base role — and everything `/team access` granted to it —
+  silently take the base role — and everything `t.access` granted to it —
   away from the people who lead the team.
 
 ### Why a human has to do the linking
@@ -195,7 +199,7 @@ self-botting. **The step belongs to a human, and that is final.**
 
 ### The linking window
 
-Since a human must do it, `/team role` lends the permission to the staffer who
+Since a human must do it, `t.role` lends the permission to the staffer who
 ran it instead of sending them to find an administrator. See
 [`services/team_link_session.py`](../../services/team_link_session.py).
 
@@ -247,7 +251,7 @@ who were still in the middle of the clicks.
 #### Say what it is
 
 This is a privilege escalation, and a deliberate one: **no administrator of the
-server approves it**, unlike `/team access`. It is short, confined, reverted and
+server approves it**, unlike `t.access`. It is short, confined, reverted and
 logged, but the honest sentence is that Moddy hands one of its own staff
 `Manage Roles` in somebody else's server until they press Finish — twenty
 minutes at most.
@@ -302,10 +306,10 @@ removes on its next check. `_restorable()` filters both out of the restore
 explicitly, in case the staffer already had one, and a test asserts that.
 
 
-## `/team role` — creating them
+## `t.role` — creating them
 
 ```
-/team role [guild_id] [team|manager|both]      @Moddy t.role [guild_id] [team|manager|both]
+t.role [guild_id] [team|manager|both]
 ```
 
 Defaults to the server it is run in, and to **`team` — one role**. Creates each
@@ -379,21 +383,21 @@ half way (`window_partial`) is finished off.
 
 ---
 
-## `/team role_delete` — removing them
+## `t.role_delete` — removing them
 
 ```
-/team role_delete [guild_id] [team|manager|both]   @Moddy t.role_delete [guild_id] [team|manager|both]
+t.role_delete [guild_id] [team|manager|both]
                                                    @Moddy t.unrole [guild_id] [team|manager|both]
 ```
 
-Takes the same scope as `/team role`, and the same default: **the base role
+Takes the same scope as `t.role`, and the same default: **the base role
 alone**. The whole undo, because everything hangs off the roles: Discord drops
 the linked-role requirement with a role and takes it off everybody who held it.
-`/team access` and `/team ticket` then find nothing to grant or to open a
+`t.access` and `t.ticket` then find nothing to grant or to open a
 channel for.
 
 No confirmation dialog: the roles carry no permissions of their own and
-`/team role` recreates them in one command. It **does** refuse while a linking
+`t.role` recreates them in one command. It **does** refuse while a linking
 window is running (`blocked_busy`) — deleting a role out from under one would
 leave it putting back a role that no longer exists.
 
@@ -401,25 +405,25 @@ With `both`, each id is forgotten right after its own deletion rather than at
 the end: a refusal on the second role must not leave the first one remembered.
 
 The stored id is forgotten (`remember_role(bot, guild_id, None, kind)`), so the
-next `/team role` creates a fresh one rather than pointing at a ghost.
+next `t.role` creates a fresh one rather than pointing at a ghost.
 
 ---
 
-## `/team see` — opening one channel
+## `t.see` — opening one channel
 
 ```
-/team see [grant|revoke]      @Moddy t.see [grant|revoke]
+t.see [grant|revoke]
                               @Moddy t.channel [grant|revoke]
 ```
 
-The narrow counterpart of `/team access`: that one grants guild-wide
+The narrow counterpart of `t.access`: that one grants guild-wide
 permissions an administrator accepts; this one opens **the channel it is run
 in** to the Moddy Team role, and nothing else. A staffer looking at a bug in one
 channel needs their colleagues in that channel, not in the whole server.
 
 The overwrite grants `view_channel`, `read_message_history`, `send_messages` and
 `send_messages_in_threads` — see it, read what was said, take part. **Nothing
-moderative**: managing messages or the channel stays a `/team access` decision.
+moderative**: managing messages or the channel stays a `t.access` decision.
 
 **There is deliberately no `channel` option.** It acts on the current channel and
 refuses when the staffer cannot see it themselves (`not_yours`) — you open a door
@@ -447,10 +451,10 @@ to grant, in an overwrite, a permission the actor does not have.
 
 ---
 
-## `/team access` — asking for permissions
+## `t.access` — asking for permissions
 
 ```
-/team access [role]            @Moddy t.access [role]
+t.access [role]
 ```
 
 Run it in the server concerned, in the channel where the conversation is
@@ -501,10 +505,10 @@ out, so a hand-edited id cannot smuggle `administrator` past the picker.
 
 ---
 
-## `/team ticket` — a ticket of our own
+## `t.ticket` — a ticket of our own
 
 ```
-/team ticket [reason] [guild_id]      @Moddy t.ticket [guild_id] [reason]
+t.ticket [reason] [guild_id]
 ```
 
 A channel to talk to a server's administrators, opened by us, **without going
@@ -536,7 +540,7 @@ owner and the Moddy Team role are pinged once, in a message that deletes itself.
 **A Moddy Team role is always on a staff ticket** — without one the channel
 would be readable by the server's administrators and by nobody on our side. A
 server that does not have the base role yet gets it here (same creation as
-`/team role`, no permissions) rather than the staffer being sent away to run
+`t.role`, no permissions) rather than the staffer being sent away to run
 another command first. **Both** roles go on the channel when both exist: that
 changes nothing for a manager, who holds the base role too, and it covers a
 server that only ever created the manager role. When a role is not bound to its
@@ -552,11 +556,11 @@ services/staff_events.py             The moddy:staff publication (the obligation
 utils/moddy_team_role.py             The two TeamRoleKinds; find / create / remember, linked-state check.
 services/team_link_session.py        The linking window: containment, watchdog, teardown, recovery.
 cogs/team_link_events.py             Gateway wiring for the window + the boot sweep.
-utils/team_access_views.py           /team access: picker, request card, the grant itself.
-staff/commands/team/team_role.py     /team role
-staff/commands/team/role_delete.py   /team role_delete
-staff/commands/team/access.py        /team access
-staff/commands/team/ticket.py        /team ticket
+utils/team_access_views.py           t.access: picker, request card, the grant itself.
+staff/commands/team/team_role.py     t.role
+staff/commands/team/role_delete.py   t.role_delete
+staff/commands/team/access.py        t.access
+staff/commands/team/ticket.py        t.ticket
 services/ticket_service.py           open_staff_ticket + staff_ticket_context.
 tests/test_linked_roles.py           Publication order, bitfield safety, category shape, i18n.
 ```
@@ -607,13 +611,13 @@ is only for the rest.
   the bot does. The backend answers `absent` and moves on — that is normal, not
   something to investigate.
 - **Assuming the binding is guaranteed.** No API does it; a human clicks it in
-  a borrowed window. Read the state line on the `/team role` card rather than the
+  a borrowed window. Read the state line on the `t.role` card rather than the
   fact that the command answered.
 - **Matching the role by name loosely.** `Moddy Team Manager` starts with
   `Moddy Team`. An `in` or a `startswith` there hands the base role's permissions
   to the manager role, in exactly the servers that have both.
 - **Making `team` and `manager` exclusive backend-side.** A manager holds both.
-  Flipping `team` off for them takes away everything `/team access` granted to
+  Flipping `team` off for them takes away everything `t.access` granted to
   the base role, in every server at once, with nothing bot-side to notice it.
 - **Several backend workers get the same message**; a 15 s Redis lock means only
   one writes to Discord. Nothing to handle bot-side, but do not be surprised to

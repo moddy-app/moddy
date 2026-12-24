@@ -3,7 +3,7 @@
 Discord refuses the binding to bot tokens (``20001 — Bots cannot use this
 endpoint``, established the hard way; see docs/features/LINKED_ROLES.md). Only a human
 holding **Manage Roles** can go through *Server Settings → Roles → Moddy Team →
-Links*. So `/team role` lends that permission to the staffer who ran it, for the
+Links*. So `t.role` lends that permission to the staffer who ran it, for the
 length of one window, inside a box built to be as small as a box can be:
 
 - the roles to link — **Moddy Team** and **Moddy Team Manager** — are pushed to
@@ -22,7 +22,7 @@ length of one window, inside a box built to be as small as a box can be:
 ### What this is not
 
 It is a privilege escalation, and it is a deliberate one: no administrator of
-the server approves it, unlike `/team access`. It is confined, undone, logged
+the server approves it, unlike `t.access`. It is confined, undone, logged
 and short — but the honest description is that Moddy hands one of its own staff
 `Manage Roles` in somebody else's server until they press Finish — twenty
 minutes at most.
@@ -121,7 +121,7 @@ def _int(value) -> Optional[int]:
 class LinkSession:
     """One live window. At most one per guild, held in :data:`_sessions`.
 
-    It tracks **every** role the staffer is here to link, not one: `/team role`
+    It tracks **every** role the staffer is here to link, not one: `t.role`
     opens a single window for both Moddy Team roles rather than stripping
     somebody twice in a row.
     """
@@ -169,7 +169,7 @@ class LinkSession:
         return max(0, int(round(self.deadline - time.monotonic())))
 
 
-#: Live sessions, by guild id. A second `/team role` in the same guild is
+#: Live sessions, by guild id. A second `t.role` in the same guild is
 #: refused rather than queued: two staffers editing the same role at once is
 #: how a restore ends up writing the wrong set of roles back.
 _sessions: Dict[int, LinkSession] = {}

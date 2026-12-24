@@ -29,26 +29,26 @@ class CogManager(commands.Cog):
         """Disable a cog. Returns (success, message)."""
         cog = self.bot.get_cog(cog_name)
         if not cog:
-            return False, f"Cog '{cog_name}' not found."
+            return False, "not_found"
 
         if cog_name in self.disabled_cogs:
-            return False, f"Cog '{cog_name}' is already disabled."
+            return False, "already_disabled"
 
         if cog_name in ("ErrorTracker", "CogManager", "BlacklistCheck"):
-            return False, f"Cog '{cog_name}' cannot be disabled (critical system)."
+            return False, "critical"
 
         self.disabled_cogs.add(cog_name)
         logger.info(f"Cog disabled: {cog_name}")
-        return True, f"Cog '{cog_name}' has been disabled."
+        return True, "disabled"
 
     async def enable_cog(self, cog_name: str) -> tuple[bool, str]:
         """Re-enable a cog. Returns (success, message)."""
         if cog_name not in self.disabled_cogs:
-            return False, f"Cog '{cog_name}' is not disabled."
+            return False, "not_disabled"
 
         self.disabled_cogs.discard(cog_name)
         logger.info(f"Cog re-enabled: {cog_name}")
-        return True, f"Cog '{cog_name}' has been re-enabled."
+        return True, "enabled"
 
     def get_disabled_cogs(self) -> list[str]:
         return sorted(self.disabled_cogs)

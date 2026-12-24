@@ -27,7 +27,7 @@ class InterserverDeleteCommand(StaffCommand):
         locale = ctx.locale
         moddy_id = (ctx.opt("moddy_id") or "").strip().upper()
         if not moddy_id:
-            await ctx.send(view=design.invalid_usage(locale, "mod.interserver_delete <moddy_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         data = await bot.db.get_interserver_message(moddy_id)

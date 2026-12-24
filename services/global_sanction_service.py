@@ -44,7 +44,7 @@ SANCTION_CHANNEL = "moddy:sanctions"
 
 #: Grace period, in hours, before the deferred consequences are executed.
 #: The subject is told this deadline in their notice DM and can stop it by
-#: appealing (a staff member then runs ``/mod global halt``).
+#: appealing (a staff member then halts it from the sanction panel).
 ENFORCEMENT_GRACE_HOURS = 48
 
 #: Public URLs quoted in the notice DM.

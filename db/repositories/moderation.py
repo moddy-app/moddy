@@ -775,6 +775,30 @@ class ModerationRepository:
             )
         return [{"action": r["action"], "expires_at": r["expires_at"]} for r in rows]
 
+    async def latest_global_group(self, subject_id: Union[str, int], *,
+                                  prefer: str = "discord_user") -> Optional[str]:
+        """Group of the latest Moddy-team sanction of a user or a server.
+
+        Active ones first. An id belongs to one or the other, ``prefer`` only
+        breaks a tie that should not happen.
+        """
+        async with self.pool.acquire() as conn:
+            group_id = await conn.fetchval(
+                """
+                SELECT c.group_id FROM cases c
+                WHERE c.subject_id = $1 AND c.type = 'global'::case_type
+                  AND c.group_id IS NOT NULL
+                ORDER BY EXISTS (
+                    SELECT 1 FROM case_sanctions s
+                    WHERE s.case_id = c.id AND s.status = 'active'::sanction_status
+                      AND (s.expires_at IS NULL OR s.expires_at > now())
+                ) DESC, (c.subject_type::text = $2) DESC, c.created_at DESC
+                LIMIT 1
+                """,
+                str(subject_id), prefer,
+            )
+        return str(group_id) if group_id else None
+
     async def migrate_legacy_blacklist_attributes(self) -> int:
         """One-shot migration of the legacy ``BLACKLISTED`` attribute to cases.
 

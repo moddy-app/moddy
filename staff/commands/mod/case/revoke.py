@@ -1,4 +1,4 @@
-"""`/mod case revoke` — revoke an active sanction of a case."""
+"""`mod.case.revoke` — revoke an active sanction of a case."""
 
 import discord
 

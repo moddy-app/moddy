@@ -199,7 +199,7 @@ class InterServerCommands(commands.GroupCog, name="interserver", description="Ma
                     user_roles = await staff_permissions.get_user_roles(interaction.user.id)
 
                     # Vérifie si l'utilisateur est au moins modérateur
-                    allowed_roles = [StaffRole.DEV, StaffRole.MANAGER, StaffRole.SUPERVISOR_MOD, StaffRole.MODERATOR]
+                    allowed_roles = [StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.MODERATOR]
                     if not any(role in allowed_roles for role in user_roles):
                         await interaction.followup.send(
                             "You don't have permission to claim reports.",
@@ -225,7 +225,7 @@ class InterServerCommands(commands.GroupCog, name="interserver", description="Ma
                     from utils.staff_permissions import staff_permissions, StaffRole
                     user_roles = await staff_permissions.get_user_roles(interaction.user.id)
 
-                    allowed_roles = [StaffRole.DEV, StaffRole.MANAGER, StaffRole.SUPERVISOR_MOD, StaffRole.MODERATOR]
+                    allowed_roles = [StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.MODERATOR]
                     if not any(role in allowed_roles for role in user_roles):
                         await interaction.followup.send(
                             "You don't have permission to skip reports.",

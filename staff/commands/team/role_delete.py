@@ -1,6 +1,6 @@
-"""`/team role_delete` — remove a server's **Moddy Team** roles.
+"""`t.role_delete` — remove a server's **Moddy Team** roles.
 
-The counterpart of `/team role`, and it takes the same scope: the base role by
+The counterpart of `t.role`, and it takes the same scope: the base role by
 default, `manager` for the manager one, `both` for the pair. A server that no
 longer wants us on site, a role created by mistake, a linking that has to be
 redone from scratch: deleting the role is the whole undo, because everything
@@ -8,13 +8,13 @@ else hangs off it. Discord drops the linked-role requirement with the role, and
 takes the role off everybody who held it.
 
 Deliberately destructive and deliberately simple — the roles carry no
-permissions of their own and `/team role` recreates them in one command, so
+permissions of their own and `t.role` recreates them in one command, so
 there is nothing here worth a confirmation dialog. What it does refuse is
 deleting a role out from under a running linking window, which would leave that
 window putting back a role that no longer exists.
 
 The stored ids under ``guilds.data.moddy_team`` are forgotten too, so a later
-`/team role` creates fresh ones instead of pointing at a ghost.
+`t.role` creates fresh ones instead of pointing at a ghost.
 """
 
 import logging
@@ -67,8 +67,7 @@ class TeamRoleDeleteCommand(StaffCommand):
         raw = (ctx.opt("guild_id") or "").strip()
         gid = parse_guild_id(raw) if raw else (ctx.guild.id if ctx.guild else None)
         if not gid:
-            await ctx.send(view=design.invalid_usage(
-                locale, "t.role_delete [guild_id] [team|manager|both]"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         guild = ctx.bot.get_guild(gid)
@@ -127,7 +126,7 @@ class TeamRoleDeleteCommand(StaffCommand):
                 ))
                 return
 
-            # Forget the id, or the next `/team role` points at a role that is
+            # Forget the id, or the next `t.role` points at a role that is
             # gone. Done per role, right after its deletion: a failure on the
             # second must not leave the first one remembered.
             await remember_role(ctx.bot, guild.id, None, kind)

@@ -191,7 +191,7 @@ Welcome DMs are not sent with `member.send(...)`. They go through
 changes three things:
 
 - **Every DM is recorded.** One `notifications` row per member, carrying its
-  uuid (what staff look up with `/mod notif`), the delivery result, and the
+  uuid (what staff look up with `/staff find`), the delivery result, and the
   `variables` that were substituted (`message_variables()`), so the exact
   wording sent to a given member can be rebuilt later. The body itself is
   stored **as a template**, placeholders unresolved (`welcome_content()` keeps

@@ -1063,7 +1063,7 @@ class TicketService:
             'id': STAFF_CATEGORY_ID,
             'name': name,
             # The Moddy Team roles are the *only* roles that get anything here
-            # — the same rule as /team access. Server administrators keep full
+            # — the same rule as t.access. Server administrators keep full
             # access through member_permissions' administrator branch, which is
             # what makes this readable to the people who own the server.
             'permissions': permissions,

@@ -1,4 +1,4 @@
-"""`/mod global view` — the status of a global sanction group.
+"""`mod.global.view` — the status of a global sanction group.
 
 Takes a group id **or** any case reference belonging to it, and shows the whole
 infraction: level, every case, and the enforcement countdown (with a live
@@ -7,8 +7,9 @@ infraction: level, every case, and the enforcement countdown (with a live
 
 from staff.framework import StaffCommand, SlashOption, staff_command, CommandType
 from staff.commands.mod.global_sanction._shared import (
-    GROUP, GROUP_DESCRIPTION, resolve_group, group_level, not_found,
+    GROUP, GROUP_DESCRIPTION, resolve_group, group_level, has_active, not_found,
 )
+from staff.framework import cards
 from utils.global_sanction_views import build_group_panel
 
 
@@ -32,7 +33,7 @@ class GlobalViewCommand(StaffCommand):
             return
 
         enforcement = await ctx.bot.db.get_enforcement(group_id)
-        await ctx.send(view=build_group_panel(
+        view = build_group_panel(
             bot=ctx.bot,
             level=group_level(cases),
             group_id=group_id,
@@ -44,4 +45,7 @@ class GlobalViewCommand(StaffCommand):
             notified=bool(enforcement.get("notified")) if enforcement else None,
             reason=cases[0]["reason"] if cases else None,
             locale=ctx.locale,
-        ))
+        )
+        await ctx.send(view=cards.attach(
+            ctx, view, "global", group_id,
+            hidden=() if has_active(cases) else ("global_lift",)))

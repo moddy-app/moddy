@@ -10,7 +10,7 @@ single word does:
   :func:`build_guild_join_refusal`.
 - **Staff, applying** — :class:`GlobalSanctionModal`, a single Modals V2 form
   (level select + reason + duration + grace period) opened from
-  ``/mod global apply``.
+  ``mod.global.apply``.
 - **Staff, following up** — :func:`build_group_panel`, the group's status with
   live *Halt countdown* / *Lift* buttons (persistent ``DynamicItem``s that
   re-check staff permissions on every click).
@@ -803,18 +803,14 @@ async def _may_manage(interaction: discord.Interaction) -> bool:
     A persistent button outlives the panel that carried it, so authorization is
     resolved from scratch on every click.
     """
-    bot = interaction.client
     try:
-        from utils.staff_permissions import (
-            staff_permissions, has_staff_node, CommandType,
-        )
+        from utils.staff_permissions import staff_permissions, CommandType
         if staff_permissions is None:
             return False
         allowed, _ = await staff_permissions.check_command_permission(
-            interaction.user.id, CommandType.MODERATOR, "global")
-        if not allowed:
-            return False
-        return await has_staff_node(bot, interaction.user.id, "global_sanction")
+            interaction.user.id, CommandType.MODERATOR, "global",
+            node="global_sanction")
+        return allowed
     except Exception:
         logger.exception("Global sanction permission check failed")
         return False

@@ -475,7 +475,7 @@ class AutomodImageService:
                 else ac.SAFESEARCH_MONTHLY_CAP)
 
     async def budget_snapshot(self) -> dict:
-        """Monthly usage of both Vision features — for ``/mod automod``."""
+        """Monthly usage of both Vision features — for ``/staff automod``."""
         gateway = getattr(self.bot, "gateway", None)
         out = {}
         for model in ("safe_search", "safe_search_profile", "document_text"):

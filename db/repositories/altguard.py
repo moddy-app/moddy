@@ -7,7 +7,7 @@ Two tables (created in ``db/base.py``):
   published by the AltGuard service on ``altguard:verdict``. The primary key is
   the service's ``verification_id``, which makes verdict handling idempotent
   (a Pub/Sub message replayed after a reconnect inserts nothing) and gives
-  Moddy staff a lookup key for ``/mod altguard refusal``.
+  Moddy staff a lookup key for ``mod.altguard.refusal``.
 - ``altguard_members`` — the state the bot acts on: is this member allowed
   through the gate in this guild, and who decided.
 

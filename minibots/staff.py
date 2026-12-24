@@ -33,7 +33,10 @@ MINIBOT_STAFF_COMMANDS = (
 )
 
 #: Persistent views the allowed commands need on each client.
-MINIBOT_STAFF_VIEWS = ("staff.commands.dev.serverlist:ServerListView",)
+MINIBOT_STAFF_VIEWS = (
+    "staff.commands.dev.serverlist:ServerListView",
+    "staff.framework.cards:StaffCardPersistence",
+)
 
 
 class StaffFacade:
@@ -64,30 +67,20 @@ def make_router_class():
     from staff.framework import design, registry
     from staff.framework.cog import StaffCommandsRouter
     from utils.i18n import t
-    from utils.staff_permissions import CommandType
 
     class MiniBotStaffRouter(StaffCommandsRouter):
         async def setup(self):
             for path in MINIBOT_STAFF_COMMANDS:
                 importlib.import_module(path)
-            allowed = set(MINIBOT_STAFF_COMMANDS)
-            message_index, subgroup_index, _groups = registry.build(self.bot, self._run_slash)
-            self.message_index = {k: c for k, c in message_index.items()
-                                  if type(c).__module__ in allowed}
-            self.subgroup_index = {}
-            for key, bucket in subgroup_index.items():
-                kept = {n: c for n, c in bucket.items() if type(c).__module__ in allowed}
-                if kept:
-                    self.subgroup_index[key] = kept
-            # Every type is answered here (there is no legacy cog on a mini-bot)
-            # and no slash group is published: message transport only.
-            self.groups = []
-            self.owned_types = {ct.value for ct in CommandType}
+            # No slash group is published: message transport only.
+            self.message_index, self.actions, _groups = registry.build(
+                self.bot, self._run_slash, self._may_run, only=set(MINIBOT_STAFF_COMMANDS))
+            self.bot.staff_router = self
 
-        async def _unknown_command(self, message, command_type, command_name: str) -> None:
+        async def _unknown_command(self, message, command_type, command_name: str, locale: str) -> None:
             await self.reply_with_tracking(message, design.error(
-                t("minibots.staff.moddy_only.title", locale="en-US"),
-                t("minibots.staff.moddy_only.description", locale="en-US",
+                t("minibots.staff.moddy_only.title", locale=locale),
+                t("minibots.staff.moddy_only.description", locale=locale,
                   command=f"{command_type.value}.{command_name}", name=self.bot.spec.name),
             ))
 

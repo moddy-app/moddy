@@ -239,7 +239,7 @@ moddy/
 │   ├── resources.py           #   Shared once: 1 small DB pool, Redis, i18n, TechLogger
 │   ├── client.py              #   MiniBotClient(commands.Bot): lean cache (no members/messages), ModuleManager(app=…)
 │   ├── builtin.py             #   Automatic per bot: /config (single module), /about, welcome DM, command sync
-│   ├── staff.py               #   Staff commands on a mini-bot (@Bot d.jsk …), allowlist
+│   ├── staff.py               #   Staff commands on a mini-bot (@Bot d.eval …), allowlist
 │   ├── queries.py             #   Info questions Moddy's staff commands ask the mini-bots (mutuals, servers…)
 │   ├── emojis.py              #   Moddy's app emojis copied to each mini-bot app + send-time id swap
 │   ├── branding.py            #   Under a mini-bot, translated texts name the bot instead of "Moddy"
@@ -271,26 +271,18 @@ moddy/
 │   │   ├── cog.py             #     Dispatcher: routing, perms, logging, incognito
 │   │   ├── command.py         #     StaffCommand base + SlashOption + registry
 │   │   ├── context.py         #     StaffContext (unifies message + slash)
-│   │   ├── registry.py        #     Discovery + dynamic /dev,/team… group build
+│   │   ├── registry.py        #     Discovery + build of the two slash groups (/staff, /dev)
+│   │   ├── layout.py          #     THE table: which buttons are on which /staff card
+│   │   ├── cards.py           #     Draws and runs those buttons (persistent, rights re-read per click)
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
-│   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
-│   │                          #   /dev vault — message vault status / erase / block / purge)
-│   ├── commands/team/         #   /team commands (incl. help, /team user — full
-│   │                          #   user card: account, billing, cases, notifications;
-│   │                          #   /team role, /team access, /team ticket — the
-│   │                          #   two Moddy Team linked roles (team + manager),
-│   │                          #   /team config — a server's /config panel, staff-only,
-│   │                          #   permission requests and staff tickets,
-│   │                          #   see docs/features/LINKED_ROLES.md)
-│   ├── commands/mod/          #   /mod commands + case/, global/ and altguard/ sub-groups
-│   │                          #   (incl. /mod notif — notification lookup by uuid)
-│   ├── commands/com/          #   /com commands (/com send — notification to a user,
-│   │                          #   a server, or thousands of them; /com beta — the
-│   │                          #   one-off beta-launch campaign to server owners)
-│   ├── commands/manage/       #   /manage commands (staff panel, badge, redirect/, banner/…)
-│   ├── support_commands.py    #   sup. commands — legacy (not yet migrated)
-│   └── communication_commands.py  # com. commands — legacy (not yet migrated)
+│   ├── commands/hub/          #   /staff find, site, team
+│   ├── commands/team/         #   /staff user, server, flex, help + the actions of the server card
+│   │                          #   (Moddy Team roles, access, staff ticket, /config: docs/features/LINKED_ROLES.md)
+│   ├── commands/com/          #   /staff send — notification to a user, a server, or a group
+│   ├── commands/mod/          #   /staff automod + case/, global_sanction/, altguard/, notification actions
+│   ├── commands/manage/       #   Actions: team member panel, badges, stripe/, redirect/, banner/…
+│   └── commands/dev/          #   /dev commands (one file each, one permission node each)
 │
 ├── db/                        # Database layer (repository pattern)
 │   ├── base.py                #   ModdyDatabase core class
@@ -356,7 +348,7 @@ moddy/
 │   ├── cases_views.py         #   /cases & /mycases browser (CasesBrowserView, persistent)
 │   ├── altguard_views.py      #   AltGuard panel (persistent), consent Modal V2, link + log cards
 │   ├── moddy_team_role.py     #   The two Moddy Team roles: kinds, find/create/remember, linked state
-│   ├── team_access_views.py   #   /team access: permission picker + admin request card (persistent)
+│   ├── team_access_views.py   #   t.access: permission picker + admin request card (persistent)
 │   ├── staff_config_views.py  #   t.config: launcher card + staff key into /config (private panels only)
 │   ├── staff_flex.py          #   Staff flex card (t.flex) + /user Flex button in DMs (persistent, public answer)
 │   ├── automod_shadow_views.py #  Automod shadow-mode (dry_run) SIMULATION card + annotation buttons (persistent)
@@ -370,7 +362,6 @@ moddy/
 │   ├── support_request_views.py # Support requests: staff card, reply DM, modals, buttons
 │   ├── install_welcome.py     #   DM sent to whoever adds Moddy to a server
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
-│   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
@@ -480,7 +471,7 @@ moddy/
 │   ├── channel_slowmode_service.py # /slowmode: set the delay, pause / resume Adaptive Slowmode (hold before the edit, rollback)
 │   ├── channel_lock_service.py # /lock + /unlock: snapshot → row → staff/Moddy allow → @everyone deny, exact restore, rollback, auto-unlock
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
-│   ├── team_link_session.py   #   /team role: the window in which a staffer links the roles
+│   ├── team_link_session.py   #   t.role: the window in which a staffer links the roles
 │   ├── heartbeat.py           #   Moddy Health Monitor heartbeat (dead man's switch)
 │   ├── betterstack_heartbeat.py #  Better Stack cron/heartbeat monitor ping (3 min)
 │   ├── railway_diagnostic.py  #   Railway diagnostics
@@ -534,12 +525,12 @@ moddy/
     ├── test_ticket_transcripts.py # Tickets: compression, export, closure detection,
     │                          #   settings, membership changes
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
-    ├── test_linked_roles.py   #   moddy:staff publication, /team access catalogue, staff tickets
+    ├── test_linked_roles.py   #   moddy:staff publication, t.access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card
     ├── test_staff_flex.py     #   Flex card, /user Flex button (owner-only, public, DM-only)
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
-    ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
+    ├── test_support_requests.py #  Support requests: cards, buttons, welcome DM
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
     ├── test_mass_actions.py   #   Mass actions: lists, plans, rights, retries, stop, restart, lease, logs, messages, i18n
     ├── test_channel_clean.py  #   /clear: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
@@ -562,7 +553,8 @@ moddy/
     │                          #   adapter, service, opt-in, cards, i18n
     ├── test_icon_theme.py     #   Icon theme: light→dark mapping, payload swap, discord.py patch guard
     ├── test_user_preferences.py # Preferences cache, language override, /preferences selects
-    ├── test_staff_user_command.py # /team user: sections, personal-data gate, i18n (5 locales)
+    ├── test_staff_hub.py      #   Staff: roles matrix, /staff cards layout + clicks, messages, member panel, find
+    ├── test_staff_user_command.py # /staff user: sections, personal-data gate, i18n (5 locales)
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
@@ -909,7 +901,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md) | **New components** — Collapsible, "…" Overflow Menu (module Manage menu), Color Picker in modals: usage, limits, persistence, the discord.py patch layer and its removal with 2.8 |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
 | [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules (incl. `available_in`, `CONFIG_SCHEMA`, features as actions) |
-| [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/com send`, `/mod notif` |
+| [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/staff send`, `/staff find` |
 | [docs/guides/PERSISTENT_VIEWS.md](docs/guides/PERSISTENT_VIEWS.md) | Any view that should survive a bot restart (most views) |
 | [docs/guides/DISCORD_PERMISSIONS.md](docs/guides/DISCORD_PERMISSIONS.md) | **Discord permission rules, quoted from the official docs** — computation, implicit denies, threads, timeouts, 2FA, per-endpoint "where is it checked", channel obfuscation (2026-11-16). Read before writing ANY permission check |
 | [docs/guides/PREMIUM.md](docs/guides/PREMIUM.md) | **Premium gating** — how to check whether a server (or a user) is premium |
@@ -936,7 +928,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
-| [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
+| [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `t.role` / `t.access` / `t.ticket` |
 | [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
 | [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
@@ -947,7 +939,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
-| [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |
+| [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow |
 | [docs/features/TEXT_TOOLS.md](docs/features/TEXT_TOOLS.md) | AI text tools — `/fix`, `/rephrase`, `/summarize` (models, presets, mention stripping) |
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |
@@ -1025,12 +1017,14 @@ Server features are implemented as modules in `modules/`:
 - See → [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md)
 
 ### Staff Command System
-Prefix-based commands triggered by mentioning the bot:
-- Each bot answers its own mention: `@TestBot t.help` on a test bot
-- `@Moddy t.help` → team commands
-- `@Moddy d.reload cog_name` → dev commands
-- `@Moddy m.rank @user Manager` → management commands
-- `@Moddy mod.blacklist @user reason` → moderation commands
+- Two slash groups, on official servers only: `/staff` (9 commands opening cards with
+  buttons) and `/dev` (precise developer commands). **A new staff feature is a button**
+  (an `Action` in `staff/framework/layout.py`), not a new command.
+- By message, mention the bot: `@Moddy user @someone`, `@Moddy d.reload cog_name`. Each
+  bot answers its own mention: `@TestBot help` on a test bot.
+- Admin = the bot's Discord developer team, always everything. Assignable roles: Manager,
+  Developer (its `/dev` commands picked one by one), Moderator, Support, Communication.
+- See → [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)
 
 ### Command Sync (Global vs Guild-Only)
 - **Global commands** (e.g., `/ping`, `/user`): available everywhere including DMs
@@ -1089,8 +1083,8 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 
 ### New Staff Command
 1. Read [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)
-2. Add command in the appropriate `staff/` file
-3. Use the permission decorators
+2. Declare it in `staff/commands/` with its `permission` node
+3. Add its button in `staff/framework/layout.py` and its texts under `staff.hub.actions` (5 locales)
 4. Draw its panels with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ---

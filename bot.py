@@ -2009,29 +2009,19 @@ class ModdyBot(ModdyFrameworkBot):
                     )
                     logger.info(f"TEAM attribute set for {dev_id}")
 
-                    # Auto-assign Manager + Dev roles for dev team members
+                    # They are Admins, which is read live from Discord and never
+                    # stored. "Manager" is, because the backend's linked roles
+                    # read this table (docs/features/LINKED_ROLES.md).
                     from utils.staff_permissions import StaffRole
-                    perms = await self.db.get_staff_permissions(dev_id)
-                    roles = perms['roles']
-
-                    # Ensure they have Manager and Dev roles
-                    updated = False
+                    roles = (await self.db.get_staff_permissions(dev_id))['roles']
                     if StaffRole.MANAGER.value not in roles:
                         roles.append(StaffRole.MANAGER.value)
-                        updated = True
-                    if StaffRole.DEV.value not in roles:
-                        roles.append(StaffRole.DEV.value)
-                        updated = True
-
-                    if updated:
                         await self.db.set_staff_roles(dev_id, roles, self.user.id)
-                        logger.info(f"Auto-assigned Manager+Dev roles for {dev_id}")
+                        logger.info(f"Stored the Manager role of admin {dev_id}")
                         # Linked roles: only when something actually changed —
                         # republishing every boot would be pure noise.
                         from services.staff_events import notify_staff_change, EVENT_RANKED
                         await notify_staff_change(self, dev_id, event=EVENT_RANKED, roles=roles)
-                    else:
-                        logger.info(f"Dev {dev_id} already has Manager+Dev roles")
 
                 except Exception as e:
                     logger.error(f"[FAIL] Error setting DEVELOPER attribute for {dev_id}: {e}")

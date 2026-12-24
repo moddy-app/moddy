@@ -988,6 +988,132 @@
           "description": "Записва се в одитния дневник"
         }
       }
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Инструменти на екипа на Moddy"
+    },
+    "staff user": {
+      "name": "user",
+      "description": "Всичко за човек: акаунт, абонамент, модерация, значки"
+    },
+    "staff server": {
+      "name": "server",
+      "description": "Всичко за сървър: достъп, модерация, покана"
+    },
+    "staff find": {
+      "name": "find",
+      "description": "Постави ID, за да се отвори правилната карта"
+    },
+    "staff send": {
+      "name": "send",
+      "description": "Пиши на човек, сървър или група",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Write to this person"
+        },
+        "server": {
+          "name": "server",
+          "description": "Or to this server (name or id)"
+        },
+        "group": {
+          "name": "group",
+          "description": "Or to a group (users:PREMIUM, guilds:all…)"
+        },
+        "dm_owner": {
+          "name": "dm_owner",
+          "description": "Servers: also write to the owner in private"
+        }
+      }
+    },
+    "staff site": {
+      "name": "site",
+      "description": "Банери и пренасочвания на сайта"
+    },
+    "staff automod": {
+      "name": "automod",
+      "description": "Опашка, квоти и обучение на автомода"
+    },
+    "staff team": {
+      "name": "team",
+      "description": "Кой какво прави в екипа"
+    },
+    "staff flex": {
+      "name": "flex",
+      "description": "Покажи, че си от екипа на Moddy"
+    },
+    "staff help": {
+      "name": "help",
+      "description": "Какво можеш да правиш тук"
+    },
+    "dev": {
+      "name": "dev",
+      "description": "Developer commands"
+    },
+    "dev announcements": {
+      "name": "announcements",
+      "description": "Follow the announcements in a server"
+    },
+    "dev bumpscan": {
+      "name": "bumpscan",
+      "description": "Look for servers that bump"
+    },
+    "dev cogs": {
+      "name": "cogs",
+      "description": "See, turn off or on a part of the bot"
+    },
+    "dev emoji": {
+      "name": "emoji",
+      "description": "Preview or replace an emoji of the bot"
+    },
+    "dev error": {
+      "name": "error",
+      "description": "Read the details of an error"
+    },
+    "dev eval": {
+      "name": "eval",
+      "description": "Run Python code inside the bot"
+    },
+    "dev minibots": {
+      "name": "minibots",
+      "description": "Health of the mini-bots, restart them"
+    },
+    "dev official": {
+      "name": "official",
+      "description": "Mark a server as official"
+    },
+    "dev presence": {
+      "name": "presence",
+      "description": "Change the bot's status"
+    },
+    "dev reload": {
+      "name": "reload",
+      "description": "Reload the code of a part of the bot"
+    },
+    "dev servers": {
+      "name": "servers",
+      "description": "List every server"
+    },
+    "dev shutdown": {
+      "name": "shutdown",
+      "description": "Shut the bot down"
+    },
+    "dev sql": {
+      "name": "sql",
+      "description": "Read and change the database"
+    },
+    "dev stats": {
+      "name": "stats",
+      "description": "See the technical statistics"
+    },
+    "dev sync": {
+      "name": "sync",
+      "description": "Sync the slash commands again"
+    },
+    "dev vault": {
+      "name": "vault",
+      "description": "Erase or block the message history"
     }
   },
   "choices": {

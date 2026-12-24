@@ -1,4 +1,4 @@
-"""`/team access` — asking a server's administrator for permissions, in front of them.
+"""`t.access` — asking a server's administrator for permissions, in front of them.
 
 The Moddy team sometimes needs real permissions in a server to do what it was
 asked to do: read a log channel, reproduce a bug in a private category, fix a

@@ -26,13 +26,17 @@ from cogs.error_handler import BaseView
 
 
 def resolve_message_locale(bot, user_id: int, guild: Optional[discord.Guild]) -> str:
-    """Locale for a message command.
+    """Locale for a message command, which carries no language of its own.
 
-    Message commands carry no per-user language signal, so they are always
-    rendered in English for now. Slash commands use the real
-    ``interaction.locale``.
+    The language the person forced in ``/preferences``, else the server's.
+    Slash commands and buttons use the real ``interaction.locale``.
     """
-    return "en-US"
+    from utils.guild_language import guild_locale_cached
+    from utils.user_preferences import get_language_override
+    forced = get_language_override(user_id)
+    if forced:
+        return forced
+    return guild_locale_cached(bot, guild) if guild else "en-US"
 
 
 class StaffContext:
@@ -66,6 +70,12 @@ class StaffContext:
         self.raw_args = raw_args
         self.incognito = incognito
         self.cog = cog
+        #: What the author may do (``StaffAccess``), set by the router. Cards
+        #: read it to show only the buttons that will work.
+        self.access = None
+        #: Answer by replacing the clicked message (a card read again, a
+        #: confirmation carried out). The first ``send`` only.
+        self.edit = False
 
     # --- factories ---------------------------------------------------------
 
@@ -119,6 +129,11 @@ class StaffContext:
                    content: Optional[str] = None) -> Optional[discord.Message]:
         """Send the first/follow-up response and return the message."""
         if self.is_slash:
+            if self.edit:
+                self.edit = False
+                if not self.interaction.response.is_done():
+                    await self.interaction.response.defer()
+                return await self.interaction.edit_original_response(content=content, view=view)
             if self.interaction.response.is_done():
                 return await self.interaction.followup.send(
                     content=content, view=view, ephemeral=self.incognito, wait=True
@@ -137,7 +152,10 @@ class StaffContext:
 
     async def defer(self, thinking: bool = True):
         if self.is_slash and not self.interaction.response.is_done():
-            await self.interaction.response.defer(ephemeral=self.incognito, thinking=thinking)
+            if self.edit:
+                await self.interaction.response.defer()
+            else:
+                await self.interaction.response.defer(ephemeral=self.incognito, thinking=thinking)
 
     async def open_modal(self, modal_factory: Callable[[], discord.ui.Modal], *,
                          label: str, emoji: Optional[str] = None,

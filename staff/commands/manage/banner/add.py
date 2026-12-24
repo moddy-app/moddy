@@ -1,4 +1,4 @@
-"""`/manage banner add` — create a banner (pick typed or custom, then a modal)."""
+"""`m.banner.add` — create a banner (pick typed or custom, then a modal)."""
 
 from staff.framework import StaffCommand, staff_command, CommandType
 from staff.commands.manage.banner._modals import BannerTypeSelectView

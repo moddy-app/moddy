@@ -1,4 +1,4 @@
-"""`/mod altguard unverify` — send a member back behind the AltGuard gate."""
+"""`mod.altguard.unverify` — send a member back behind the AltGuard gate."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.mod.altguard._shared import (

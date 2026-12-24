@@ -241,7 +241,7 @@ async def has_identity_access(bot, guild_id: int) -> bool:
     """Return True if this guild may use the identity fields (nickname/avatar/
     banner/bio) — either through an active premium subscription, or through
     the ``BOT_CUSTOMIZATION`` guild attribute a staff member granted with
-    ``/manage customization grant``. The free name style is never gated.
+    ``m.customization.grant``. The free name style is never gated.
     """
     from utils.subscription import is_guild_premium
     if await is_guild_premium(bot, guild_id):

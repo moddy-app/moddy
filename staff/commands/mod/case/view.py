@@ -1,4 +1,4 @@
-"""`/mod case view` — show a moderation case (sidebar + timeline) by reference."""
+"""`mod.case.view` — show a moderation case (sidebar + timeline) by reference."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.mod.case._shared import validate_reference, load_case, build_case_panel

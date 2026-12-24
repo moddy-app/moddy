@@ -1,4 +1,4 @@
-"""`/mod case sanction` — add a new sanction to an existing case."""
+"""`mod.case.sanction` — add a new sanction to an existing case."""
 
 import discord
 

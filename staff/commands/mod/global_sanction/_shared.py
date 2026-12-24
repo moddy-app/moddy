@@ -1,4 +1,4 @@
-"""Shared helpers for the ``/mod global`` sub-group."""
+"""Shared helpers for the ``mod.global`` sub-group."""
 
 from __future__ import annotations
 
@@ -29,14 +29,14 @@ def parse_guild_ids(raw: Optional[str]) -> List[int]:
     return out
 
 
-def targets_recap(bot, user, guild_ids: List[int]) -> str:
+def targets_recap(bot, user, guild_ids: List[int], locale: str) -> str:
     """Human-readable recap of who a sanction is about to hit."""
     lines: List[str] = []
     if user is not None:
         lines.append(f"{emojis.USER} {user} (`{user.id}`)")
     for guild_id in guild_ids:
         guild = bot.get_guild(guild_id)
-        name = guild.name if guild else "Unknown server"
+        name = guild.name if guild else t("staff.common.unknown_server", locale=locale)
         lines.append(f"{emojis.GROUPS} {name} (`{guild_id}`)")
     return "\n".join(lines) if lines else "—"
 
@@ -46,6 +46,7 @@ async def resolve_group(bot, raw: str) -> Tuple[Optional[str], List[Dict[str, An
 
     Staff should never have to care which of the two they have at hand: a case
     reference from a report and the group id from the apply panel both work.
+    So does the id of a user or a server: its latest global sanction.
     """
     raw = (raw or "").strip()
     if not raw:
@@ -58,11 +59,24 @@ async def resolve_group(bot, raw: str) -> Tuple[Optional[str], List[Dict[str, An
             return None, []
         return str(group_id), await bot.db.list_group_cases(group_id)
 
+    if raw.isdigit():
+        subject = "discord_guild" if bot.get_guild(int(raw)) else "discord_user"
+        group_id = await bot.db.latest_global_group(raw, prefer=subject)
+        if group_id is None:
+            return None, []
+        return group_id, await bot.db.list_group_cases(group_id)
+
     try:
         cases = await bot.db.list_group_cases(raw)
     except (ValueError, TypeError):
         return None, []
     return (raw, cases) if cases else (None, [])
+
+
+def has_active(cases: List[Dict[str, Any]]) -> bool:
+    """Is there anything left to lift in this group?"""
+    return any(str(s.get("status")) == "active"
+               for case in cases for s in case.get("sanctions", []))
 
 
 def group_level(cases: List[Dict[str, Any]]) -> GlobalLevel:

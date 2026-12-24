@@ -988,6 +988,132 @@
           "description": "Bekerül a felügyeleti naplóba"
         }
       }
+    },
+    "staff": {
+      "name": "staff",
+      "description": "A Moddy csapat eszközei"
+    },
+    "staff user": {
+      "name": "user",
+      "description": "Minden egy személyről: fiók, előfizetés, moderálás, jelvények"
+    },
+    "staff server": {
+      "name": "server",
+      "description": "Minden egy szerverről: hozzáférés, moderálás, meghívó"
+    },
+    "staff find": {
+      "name": "find",
+      "description": "Illessz be egy azonosítót a megfelelő kártyához"
+    },
+    "staff send": {
+      "name": "send",
+      "description": "Írj egy személynek, szervernek vagy csoportnak",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Write to this person"
+        },
+        "server": {
+          "name": "server",
+          "description": "Or to this server (name or id)"
+        },
+        "group": {
+          "name": "group",
+          "description": "Or to a group (users:PREMIUM, guilds:all…)"
+        },
+        "dm_owner": {
+          "name": "dm_owner",
+          "description": "Servers: also write to the owner in private"
+        }
+      }
+    },
+    "staff site": {
+      "name": "site",
+      "description": "A weboldal bannerei és átirányításai"
+    },
+    "staff automod": {
+      "name": "automod",
+      "description": "Az automod sora, kvótái és tanulása"
+    },
+    "staff team": {
+      "name": "team",
+      "description": "Ki mit csinál a csapatban"
+    },
+    "staff flex": {
+      "name": "flex",
+      "description": "Mutasd meg, hogy a Moddy csapat tagja vagy"
+    },
+    "staff help": {
+      "name": "help",
+      "description": "Mit tehetsz itt"
+    },
+    "dev": {
+      "name": "dev",
+      "description": "Developer commands"
+    },
+    "dev announcements": {
+      "name": "announcements",
+      "description": "Follow the announcements in a server"
+    },
+    "dev bumpscan": {
+      "name": "bumpscan",
+      "description": "Look for servers that bump"
+    },
+    "dev cogs": {
+      "name": "cogs",
+      "description": "See, turn off or on a part of the bot"
+    },
+    "dev emoji": {
+      "name": "emoji",
+      "description": "Preview or replace an emoji of the bot"
+    },
+    "dev error": {
+      "name": "error",
+      "description": "Read the details of an error"
+    },
+    "dev eval": {
+      "name": "eval",
+      "description": "Run Python code inside the bot"
+    },
+    "dev minibots": {
+      "name": "minibots",
+      "description": "Health of the mini-bots, restart them"
+    },
+    "dev official": {
+      "name": "official",
+      "description": "Mark a server as official"
+    },
+    "dev presence": {
+      "name": "presence",
+      "description": "Change the bot's status"
+    },
+    "dev reload": {
+      "name": "reload",
+      "description": "Reload the code of a part of the bot"
+    },
+    "dev servers": {
+      "name": "servers",
+      "description": "List every server"
+    },
+    "dev shutdown": {
+      "name": "shutdown",
+      "description": "Shut the bot down"
+    },
+    "dev sql": {
+      "name": "sql",
+      "description": "Read and change the database"
+    },
+    "dev stats": {
+      "name": "stats",
+      "description": "See the technical statistics"
+    },
+    "dev sync": {
+      "name": "sync",
+      "description": "Sync the slash commands again"
+    },
+    "dev vault": {
+      "name": "vault",
+      "description": "Erase or block the message history"
     }
   },
   "choices": {

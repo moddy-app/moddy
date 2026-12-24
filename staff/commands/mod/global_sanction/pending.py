@@ -1,4 +1,4 @@
-"""`/mod global pending` — the enforcement queue.
+"""`mod.global.pending` — the enforcement queue.
 
 Lists the global sanction groups whose grace period is still running: who is
 about to lose their subscription, which servers Moddy is about to leave, and
@@ -10,6 +10,7 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
+from staff.framework import cards
 from staff.commands.mod.global_sanction._shared import GROUP, GROUP_DESCRIPTION
 from utils import emojis
 from utils.global_sanctions import GlobalLevel, level_accent, level_emoji
@@ -58,7 +59,7 @@ class GlobalPendingCommand(StaffCommand):
             f"### {emojis.TIME} {t('global_sanctions.staff.pending_title', locale=ctx.locale)}"
         ))
         container.add_item(ui.TextDisplay(
-            f"-# {t('global_sanctions.staff.pending_hint', locale=ctx.locale, status=status)}"
+            f"-# {t('global_sanctions.staff.pending_hint', locale=ctx.locale, status=t(f'staff.hub.choices.{status}', locale=ctx.locale))}"
         ))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
@@ -74,7 +75,16 @@ class GlobalPendingCommand(StaffCommand):
             ))
 
         view.add_item(container)
+        view.add_item(cards.pick_row(ctx, t("staff.hub.pick.sanction", locale=ctx.locale), (
+            ("global", row["group_id"], _subject_name(ctx.bot, row["subject_id"]),
+             str(row["subject_id"]), level_emoji(_level_of(row))) for row in rows)))
         await ctx.send(view=view)
+
+
+def _subject_name(bot, subject_id) -> str:
+    """Best name at hand, without asking Discord for a whole list."""
+    subject = bot.get_user(int(subject_id)) if str(subject_id).isdigit() else None
+    return subject.name if subject else str(subject_id)
 
 
 def _level_of(row) -> GlobalLevel:

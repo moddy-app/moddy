@@ -50,9 +50,9 @@ class ErrorCommand(StaffCommand):
         timestamp = db_error.get("timestamp") if db_error else cached.get("timestamp")
 
         details = [
-            f"**Code:** `{code}`",
+            f"**{t('staff.dev.error.code', locale=locale)}:** `{code}`",
             f"**Type:** `{data.get('error_type') or data.get('type')}`",
-            f"**File:** `{data.get('file_source') or data.get('file')}:{data.get('line_number') or data.get('line')}`",
+            f"**{t('staff.dev.error.file', locale=locale)}:** `{data.get('file_source') or data.get('file')}:{data.get('line_number') or data.get('line')}`",
         ]
         if data.get("sentry_issue_id"):
             sid = data["sentry_issue_id"]
@@ -65,11 +65,11 @@ class ErrorCommand(StaffCommand):
 
         context_parts = []
         if data.get("command"):
-            context_parts.append(f"**Command:** `{data['command']}`")
+            context_parts.append(f"**{t('staff.dev.error.command', locale=locale)}:** `{data['command']}`")
         if data.get("user_id"):
-            context_parts.append(f"**User:** `{data['user_id']}`")
+            context_parts.append(f"**{t('staff.dev.error.user', locale=locale)}:** `{data['user_id']}`")
         if data.get("guild_id"):
-            context_parts.append(f"**Guild:** `{data['guild_id']}`")
+            context_parts.append(f"**{t('staff.dev.error.guild', locale=locale)}:** `{data['guild_id']}`")
         fields.append({
             "name": f"{emojis.INFO} {t('staff.dev.error.context', locale=locale)}",
             "value": "\n".join(context_parts) if context_parts else f"-# {t('staff.dev.error.no_context', locale=locale)}",
@@ -85,7 +85,7 @@ class ErrorCommand(StaffCommand):
             except Exception:
                 pass
 
-        source = "Database" if db_error else "Cache"
+        source = t("staff.dev.error.from_database" if db_error else "staff.dev.error.from_cache", locale=locale)
         await ctx.send(view=design.panel(
             "error",
             t("staff.dev.error.title", locale=locale, code=code),

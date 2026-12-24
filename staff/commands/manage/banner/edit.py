@@ -1,4 +1,4 @@
-"""`/manage banner edit` — edit a banner (pick typed or custom, then a modal)."""
+"""`m.banner.edit` — edit a banner (pick typed or custom, then a modal)."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.manage.banner._modals import BannerTypeSelectView
@@ -24,7 +24,7 @@ class BannerEditCommand(StaffCommand):
     async def execute(self, ctx):
         bid = ctx.opt("id")
         if bid is None:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.banner edit <id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
         row = await ctx.bot.db.get_banner(int(bid))
         if not row:

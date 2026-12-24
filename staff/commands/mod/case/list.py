@@ -1,6 +1,7 @@
-"""`/mod case list` — list moderation cases for a user or guild."""
+"""`mod.case.list` — list moderation cases for a user or guild."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
+from staff.framework import cards
 from staff.commands.mod.case._shared import resolve_subject
 from utils import emojis
 from utils.i18n import t
@@ -51,10 +52,16 @@ class CaseListCommand(StaffCommand):
         if total > 15:
             body += f"\n-# {t('staff.mod.case.list_more', locale=ctx.locale)}"
 
-        await ctx.send(view=design.panel(
+        view = design.panel(
             "info",
             t("staff.mod.case.list_title", locale=ctx.locale, name=subject_name),
             f"**{t('staff.mod.case.list_count', locale=ctx.locale, shown=min(15, len(rows)), total=total)}**\n\n{body}",
-            emoji=emojis.BLACKLIST,
+            emoji=emojis.LEGAL,
             accent="error",
-        ))
+        )
+        view.add_item(cards.pick_row(ctx, t("staff.hub.pick.case", locale=ctx.locale), (
+            ("case", row["reference"], row["reference"],
+             t("staff.mod.case.type_value." + row["type"], locale=ctx.locale),
+             emojis.GREEN_STATUS if row["status"] == CaseStatus.OPEN.value else emojis.RED_STATUS)
+            for row in rows)))
+        await ctx.send(view=view)

@@ -1533,7 +1533,7 @@ bounds the channel.
 
 **Learned data** is global and bounded: hashes (index in memory, 20 000 max),
 embedding references (1000 max, oldest evicted, near-duplicates cos ≥ 0.97
-skipped), blocklist terms. `/mod automod` shows the queue, the monthly Google
+skipped), blocklist terms. `/staff automod` shows the queue, the monthly Google
 Vision budget and the learned sets, and purges a wrong entry by id.
 
 Tables: `automod_label_items`, `automod_image_hashes`,

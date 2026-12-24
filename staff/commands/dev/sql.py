@@ -41,7 +41,7 @@ async def _execute_query(bot, query: str, locale: str) -> BaseView:
         return design.error(
             t("staff.dev.sql.fail_title", locale=locale),
             f"```sql\n{query[:400]}\n```",
-            fields=[{"name": "Error", "value": f"```{str(exc)[:500]}```"}],
+            fields=[{"name": t("staff.dev.error_label", locale=locale), "value": f"```{str(exc)[:500]}```"}],
         )
 
 

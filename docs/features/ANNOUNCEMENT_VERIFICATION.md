@@ -1,6 +1,6 @@
 # Announcement Verification
 
-> Support-server only. A Manager or Developer of the Moddy team authenticates an
+> Support-server only. A Manager or Admin of the Moddy team authenticates an
 > announcement; every copy Discord relays into a server that follows the
 > channel then gets a `check_circle` reaction and a **Translate** button.
 
@@ -21,8 +21,8 @@ that, and the Translate button lets anyone read it in their own language.
 1. A message is posted in a watched channel of the support server
    (`ANNOUNCEMENT_VERIFICATION_CHANNEL_IDS`). Moddy replies with an
    **Authenticate** card (server language). Moddy's own messages are ignored.
-2. A Manager or Developer presses **Authenticate** (`can_verify`: `StaffRole.MANAGER`
-   or `StaffRole.DEV`, re-checked on every click; anyone else gets an ephemeral
+2. A Manager or Admin presses **Authenticate** (`can_verify`: `StaffRole.MANAGER`
+   or an Admin, re-checked on every click; anyone else gets an ephemeral
    refusal). Moddy re-fetches the announcement, translates it once into every
    language but its own (the same `_translate_all` as
    [ANNOUNCEMENT_TRANSLATION.md](ANNOUNCEMENT_TRANSLATION.md), stored in
@@ -72,7 +72,7 @@ the team can post or edit in that channel.
 |---|---|
 | Source guild | `MODDY_TEAM_GUILD_ID` |
 | Source channels | `ANNOUNCEMENT_VERIFICATION_CHANNEL_IDS` — defaults to `1410338969107042515` (the followed channel) |
-| Who can authenticate | Moddy team Managers and Developers (super-admin and Discord dev team included) |
+| Who can authenticate | Moddy team Managers and Admins (the Discord dev team). The Developer role does not count |
 | Languages | `fr`, `en`, `es`, `pt`, `de` (DeepL via `bot.gateway.translation`) |
 
 A server where Moddy cannot react (`add_reactions`) or send in the updates channel simply gets no

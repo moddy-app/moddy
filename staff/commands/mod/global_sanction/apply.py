@@ -1,4 +1,4 @@
-"""`/mod global apply` — sanction a user and/or servers as one infraction.
+"""`mod.global.apply` — sanction a user and/or servers as one infraction.
 
 The command takes the *targets*; a Modals V2 form takes everything else (level,
 reason, duration, grace period), so a full global sanction is one command and
@@ -55,8 +55,7 @@ class GlobalApplyCommand(StaffCommand):
                     user = None
 
         if user is None and not guild_ids:
-            await ctx.send(view=design.invalid_usage(
-                ctx.locale, "mod.global apply <user_id> [guild_id ...]"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         # Never sanction the team itself.
@@ -82,7 +81,7 @@ class GlobalApplyCommand(StaffCommand):
                 ephemeral=True,
             )
 
-        recap = targets_recap(bot, user, guild_ids)
+        recap = targets_recap(bot, user, guild_ids, locale)
 
         await ctx.open_modal(
             lambda: GlobalSanctionModal(

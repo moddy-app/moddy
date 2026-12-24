@@ -1,4 +1,4 @@
-"""`/mod case close` — manually close (or reopen) a moderation case.
+"""`mod.case.close` — manually close (or reopen) a moderation case.
 
 Manual status changes lock the case status: an expiring/revoked sanction will
 not auto-reopen or auto-close a case a moderator has set by hand.
@@ -20,6 +20,7 @@ class CaseCloseCommand(StaffCommand):
     description = "Close a case (or reopen it if already closed)."
     options = [
         SlashOption("reference", "string", "The public case reference.", required=True),
+        SlashOption("status", "string", "Leave empty to switch.", choices=["open", "closed"]),
     ]
 
     async def execute(self, ctx):
@@ -36,7 +37,11 @@ class CaseCloseCommand(StaffCommand):
             ))
             return
 
-        new_status = CaseStatus.OPEN if case.status == CaseStatus.CLOSED else CaseStatus.CLOSED
+        # The button says which one: on a card left open while a colleague acted,
+        # a plain toggle would do the opposite of what is written on it.
+        wanted = ctx.opt("status")
+        new_status = CaseStatus(wanted) if wanted else (
+            CaseStatus.OPEN if case.status == CaseStatus.CLOSED else CaseStatus.CLOSED)
         await ctx.bot.db.set_status_manual(
             case.id, new_status.value, "moddy_staff", ctx.author.id,
         )

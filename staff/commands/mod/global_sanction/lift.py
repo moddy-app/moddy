@@ -1,4 +1,4 @@
-"""`/mod global lift` — lift a whole global sanction group.
+"""`mod.global.lift` — lift a whole global sanction group.
 
 Revokes every active sanction of every case in the group (user *and* servers)
 and cancels the enforcement countdown. This is the "the appeal was accepted"

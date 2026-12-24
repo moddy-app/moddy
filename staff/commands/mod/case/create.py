@@ -1,4 +1,4 @@
-"""`/mod case create` — open the case-creation flow for a user or guild."""
+"""`mod.case.create` — open the case-creation flow for a user or guild."""
 
 import discord
 

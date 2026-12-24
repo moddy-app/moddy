@@ -50,7 +50,7 @@ Two sources back it in the registry (`services/case_service.py`):
 | `global` | `discord_user` | warn, restrict, ban |
 | `global_guild` | `discord_guild` | warn, restrict, ban |
 
-Both are `manual = True`, so `/mod case create` offers them — and only them —
+Both are `manual = True`, so `mod.case.create` offers them — and only them —
 depending on whether the target is a user or a guild
 (`_manual_sources(subject_type)` in `utils/case_management_views.py`).
 
@@ -138,7 +138,7 @@ A breach rarely hits one subject. Shutting down a raid means sanctioning the
 **user** *and* the **server** they run — two cases, one infraction. That is what
 `cases.group_id` is for, and global sanctions lean on it heavily:
 
-- `/mod global apply` opens **one case per target, all sharing a fresh
+- `mod.global.apply` opens **one case per target, all sharing a fresh
   `group_id`**, with the same level and reason.
 - The subject gets **one** notice DM listing every case of the group — never one
   DM per case.
@@ -151,14 +151,19 @@ Groups are the existing `group_id` column — no new mechanism was added for thi
 
 ---
 
-## 7. Staff commands (`/mod global`)
+## 7. Staff actions (`mod.global`)
 
-| Command | Permission | Purpose |
+On the `/staff user` and `/staff server` cards → **Moderation**: *Sanction*
+(`apply`) and *Current sanction* (`view`, the latest group on that target). The
+sanction card carries *Lift*, and *Halt* / *Restart countdown* are buttons of the
+panel itself, not commands. The queue (`pending`) opens from `/staff find`.
+
+| Action | Permission | Purpose |
 |---|---|---|
 | `apply` | `global_sanction` | Sanction a user and/or servers as one group |
 | `view` | `case_view` | Group status: level, cases, countdown |
-| `halt` | `global_enforcement` | Stop the countdown — an appeal was filed |
-| `resume` | `global_enforcement` | Restart the countdown — the appeal was refused |
+| *Halt countdown* (button) | `global_enforcement` | Stop the countdown — an appeal was filed |
+| *Restart countdown* (button) | `global_enforcement` | Restart the countdown — the appeal was refused |
 | `lift` | `global_sanction` | Revoke the whole group and cancel the countdown |
 | `pending` | `case_list` | The enforcement queue, soonest deadline first |
 
@@ -236,11 +241,11 @@ The schedule is one `case_enforcements` row **per group**
 appeal was filed) / `executed` / `cancelled` (the sanction was lifted).
 
 - The notice DM states the deadline and how to stop it (moddy.app/support).
-- **An appeal freezes the clock, a refusal restarts it.** `/mod global halt`
-  sets `halted`; `/mod global resume` sets `pending` again with a **fresh**
+- **An appeal freezes the clock, a refusal restarts it.** The panel's *Halt*
+  button sets `halted`; *Restart* sets `pending` again with a **fresh**
   grace period (the clock was frozen, and the subject is told the new deadline,
   so restarting from zero is simpler and fairer than resuming a partly-elapsed
-  delay). Accepting the appeal is `/mod global lift`, which cancels the
+  delay). Accepting the appeal is `mod.global.lift`, which cancels the
   countdown outright. A group can cycle halt → resume → halt as many times as
   there are appeals.
 - The resume notice does **not** offer another appeal in its deadline footnote

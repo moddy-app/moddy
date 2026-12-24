@@ -1,4 +1,4 @@
-"""`/team access` — ask a server's administrator for permissions, in front of them.
+"""`t.access` — ask a server's administrator for permissions, in front of them.
 
 Run it in the channel where the conversation is happening (a ticket, usually).
 The staffer picks what they need from a fixed catalogue; the administrator gets
@@ -25,7 +25,7 @@ from utils.team_access_views import TeamAccessPickerView
 
 logger = logging.getLogger("moddy.staff.team.access")
 
-#: The two roles, by key — the same words `/team role` takes.
+#: The two roles, by key — the same words `t.role` takes.
 ROLE_CHOICES = [kind.key for kind in KINDS]
 
 

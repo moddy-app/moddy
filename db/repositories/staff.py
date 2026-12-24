@@ -2,6 +2,8 @@ import json
 import logging
 from typing import Dict, Any, List
 
+from utils.staff_permissions import normalize_roles
+
 logger = logging.getLogger('moddy.database')
 
 
@@ -28,7 +30,7 @@ class StaffRepository:
 
             return {
                 'user_id': row['user_id'],
-                'roles': self._parse_jsonb_list(row['roles']),
+                'roles': normalize_roles(self._parse_jsonb_list(row['roles'])),
                 'denied_commands': self._parse_jsonb_list(row['denied_commands']),
                 'role_permissions': self._parse_jsonb(row.get('role_permissions')),
                 'created_at': row.get('created_at'),
@@ -117,7 +119,7 @@ class StaffRepository:
 
             return [{
                 'user_id': row['user_id'],
-                'roles': self._parse_jsonb_list(row['roles']),
+                'roles': normalize_roles(self._parse_jsonb_list(row['roles'])),
                 'denied_commands': self._parse_jsonb_list(row['denied_commands']),
                 'role_permissions': self._parse_jsonb(row.get('role_permissions')),
                 'created_at': row.get('created_at'),

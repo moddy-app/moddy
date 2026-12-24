@@ -1,4 +1,4 @@
-"""`/manage stripe trial` — start a Stripe trial subscription for a user."""
+"""`m.stripe.trial` — start a Stripe trial subscription for a user."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.manage.stripe._shared import GROUP, GROUP_DESCRIPTION, resolve_target, send_result_panel
@@ -46,8 +46,7 @@ class StripeTrialCommand(StaffCommand):
         uid = resolve_target(ctx)
         email = (ctx.opt("email") or "").strip()
         if not uid or not email or not EMAIL_RE.match(email):
-            await ctx.send(view=design.invalid_usage(
-                ctx.locale, "m.stripe trial <@user|user_id> <email> [plan] [trial_days]"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         plan = ctx.opt("plan") or "monthly"

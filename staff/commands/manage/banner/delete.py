@@ -1,4 +1,4 @@
-"""`/manage banner delete` — delete a banner (confirmed)."""
+"""`m.banner.delete` — delete a banner (confirmed)."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, ConfirmView
 from utils import emojis
@@ -24,7 +24,7 @@ class BannerDeleteCommand(StaffCommand):
     async def execute(self, ctx):
         bid = ctx.opt("id")
         if bid is None:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.banner delete <id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
         row = await ctx.bot.db.get_banner(int(bid))
         if not row:

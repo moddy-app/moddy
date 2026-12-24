@@ -1,4 +1,4 @@
-"""Shared helpers for the ``/mod altguard`` sub-group."""
+"""Shared helpers for the ``mod.altguard`` sub-group."""
 
 from __future__ import annotations
 

@@ -13,7 +13,7 @@ module-level registry, which the dispatcher cog discovers at load time.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any, Awaitable, Callable, List, Optional, Tuple
 
 from utils.staff_permissions import CommandType
 
@@ -34,6 +34,9 @@ class SlashOption:
     required: bool = False
     default: Any = None
     choices: Optional[List[str]] = None  # turns the option into a fixed choice list
+    #: ``async (bot, typed_text, locale) -> [(label, value), …]``. Asked only for people
+    #: allowed to run the command (see ``registry._build_app_command``).
+    autocomplete: Optional[Callable[[Any, str, str], Awaitable[List[Tuple[str, str]]]]] = None
 
 
 # --- Registry --------------------------------------------------------------
@@ -59,14 +62,15 @@ class StaffCommand:
     Subclasses set the class attributes and implement :meth:`execute`.
     """
 
-    #: Command type (drives the message prefix and the slash group).
+    #: ``STAFF`` and ``DEV`` commands are typed (``/staff user``, ``/dev sql``,
+    #: ``@Moddy user``, ``@Moddy d.sql``). Every other type is an **action**: it
+    #: has no slash command, a button of a card runs it (``layout.py``).
     command_type: CommandType = CommandType.DEV
-    #: Command name (slash subcommand + message ``<type>.<name>``).
+    #: Command name.
     name: str = ""
-    #: Optional slash sub-group (e.g. "case" -> ``/mod case create`` and the
-    #: message form ``mod.case create``). ``None`` = top-level under the type.
+    #: Optional family of actions (e.g. "case" -> ``mod.case.create``).
     group: Optional[str] = None
-    #: English description for the sub-group (shown once per group).
+    #: What the family is about (documentation only).
     group_description: str = "…"
     #: Short English description shown in the Discord command list.
     description: str = "…"
@@ -74,9 +78,9 @@ class StaffCommand:
     aliases: tuple = ()
     #: Declarative slash options.
     options: List[SlashOption] = []
-    #: Fine-grained permission node (checked against role_permissions). When
-    #: ``None`` the command-type role requirement is used as-is. Setting this
-    #: lets a command live in a department without being gated only by role.
+    #: Permission node (``utils/staff_role_permissions.py``). Set, it decides
+    #: alone who may run the command; ``None``, the command type does. ``/dev``
+    #: commands need none: theirs is ``dev_<name>``.
     permission: Optional[str] = None
     #: Redact arguments in the staff audit log (for ``sql`` / ``jsk``).
     sensitive: bool = False
@@ -93,6 +97,16 @@ class StaffCommand:
 
     def __init__(self, bot):
         self.bot = bot
+
+    @property
+    def identity(self) -> str:
+        """``type[.group].name``: how cards and the documentation name it."""
+        return ".".join(filter(None, (self.command_type.value, self.group, self.name)))
+
+    @property
+    def exposed(self) -> bool:
+        """Typed by people, or only run by a card button?"""
+        return self.command_type in (CommandType.STAFF, CommandType.DEV)
 
     # --- message argument parsing -----------------------------------------
 

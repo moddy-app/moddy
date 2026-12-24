@@ -1,4 +1,4 @@
-"""`/team flex` — post a public message proving Moddy team membership.
+"""`/staff flex` — post a public message proving Moddy team membership.
 
 The card itself is built by ``utils/staff_flex.py``, shared with the Flex
 button ``/user`` shows a staffer looking themselves up in a DM.
@@ -17,9 +17,9 @@ logger = logging.getLogger("moddy.staff.team.flex")
 
 @staff_command
 class FlexCommand(StaffCommand):
-    command_type = CommandType.TEAM
+    command_type = CommandType.STAFF
     name = "flex"
-    description = "Post a public message proving you're a Moddy team member."
+    description = "Prove to everyone here that you are in the Moddy team."
 
     async def execute(self, ctx):
         locale = ctx.locale

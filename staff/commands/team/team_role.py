@@ -1,4 +1,4 @@
-"""`/team role` — create (or inspect) a server's **Moddy Team** roles.
+"""`t.role` — create (or inspect) a server's **Moddy Team** roles.
 
 Two roles exist, and a server takes as many of them as it needs:
 
@@ -228,8 +228,7 @@ class TeamRoleCommand(StaffCommand):
         raw = (ctx.opt("guild_id") or "").strip()
         gid = parse_guild_id(raw) if raw else (ctx.guild.id if ctx.guild else None)
         if not gid:
-            await ctx.send(view=design.invalid_usage(
-                locale, "t.role [guild_id] [team|manager|both]"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         guild = ctx.bot.get_guild(gid)

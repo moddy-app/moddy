@@ -32,7 +32,7 @@ class UnrankCommand(StaffCommand):
         target = ctx.opt("user")
         uid = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not uid:
-            await ctx.send(view=design.invalid_usage(locale, "m.unrank <@user|user_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         try:

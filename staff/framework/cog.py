@@ -2,11 +2,12 @@
 StaffCommandsRouter — the single dispatcher cog for the staff command system.
 
 Responsibilities:
-- Discover and build all staff commands (message index + slash groups).
-- Publish the slash groups on ``bot.staff_slash_groups`` so the per-guild sync
-  (see ``bot.py``) can register them on OFFICIAL guilds only.
-- Route message commands (``@Moddy d.jsk …``) to the right command.
-- Provide the slash runner (``/dev jsk …``) with the shared ``incognito`` flag.
+- Discover and build all staff commands (what can be typed, what card buttons
+  run, slash groups).
+- Publish ``/staff`` and ``/dev`` on ``bot.staff_slash_groups`` so the per-guild
+  sync (see ``bot.py``) can register them on OFFICIAL guilds only.
+- Route message commands (``@Moddy user 123``, ``@Moddy d.jsk …``).
+- Provide the slash runner (``/staff user``) with the shared ``incognito`` flag.
 - Centralize permission checks, audit logging and error handling so individual
   commands stay focused on their behaviour.
 """
@@ -20,7 +21,7 @@ from discord.ext import commands
 
 from staff.base import StaffCommandsCog
 from staff.framework import design, registry
-from staff.framework.context import StaffContext
+from staff.framework.context import StaffContext, resolve_message_locale
 from utils import staff_permissions as _perms_module
 from utils import staff_logger as _staff_logger_module
 from utils.staff_permissions import CommandType
@@ -34,37 +35,28 @@ class StaffCommandsRouter(StaffCommandsCog):
 
     def __init__(self, bot):
         super().__init__(bot)
+        #: What people type: ``("staff", "user") -> command``.
         self.message_index = {}
-        self.subgroup_index = {}
+        #: Every command by identity, for the card buttons.
+        self.actions = {}
         self.groups = []
-        # Types fully owned by the new framework. Message commands of these
-        # types are handled here; legacy cogs keep handling the rest.
-        self.owned_types = set()
 
     async def setup(self):
         """Discover commands and register the slash groups on the bot."""
         registry.discover_commands()
-        self.message_index, self.subgroup_index, self.groups = registry.build(self.bot, self._run_slash)
-        self.owned_types = {ct for (ct, _) in self.message_index} | {ct for (ct, _) in self.subgroup_index}
+        self.message_index, self.actions, self.groups = registry.build(
+            self.bot, self._run_slash, self._may_run)
         self.bot.staff_slash_groups = self.groups
-        all_cmds = set(map(id, self.message_index.values()))
-        for bucket in self.subgroup_index.values():
-            all_cmds |= set(map(id, bucket.values()))
-        logger.info("Staff router ready: %d command(s), %d slash group(s)", len(all_cmds), len(self.groups))
-
-    def is_migrated(self, type_value: str, command_name: str) -> bool:
-        """True if a (type, name) command has been migrated to the framework.
-
-        Legacy cogs call this to defer migrated commands and avoid double
-        dispatch. ``command_name`` may be a flat command or a sub-group name.
-        """
-        return ((type_value, command_name) in self.message_index
-                or (type_value, command_name) in self.subgroup_index)
+        self.bot.staff_router = self
+        logger.info("Staff router ready: %d command(s), %d of them typed",
+                    len(self.actions), sum(c.exposed for c in self.actions.values()))
 
     async def cog_unload(self):
         # Drop our slash groups so a reload doesn't leave stale references.
         if getattr(self.bot, "staff_slash_groups", None) is self.groups:
             self.bot.staff_slash_groups = []
+        if getattr(self.bot, "staff_router", None) is self:
+            self.bot.staff_router = None
 
     # --- permission helpers ------------------------------------------------
 
@@ -84,29 +76,21 @@ class StaffCommandsRouter(StaffCommandsCog):
             return None
         return self._permissions().parse_staff_command(content, bot_id=self.bot.user.id)
 
-    async def _unknown_command(self, message, command_type, command_name: str) -> None:
+    async def _unknown_command(self, message, command_type, command_name: str, locale: str) -> None:
         await self.reply_with_tracking(message, design.error(
-            t("staff.common.unknown_command.title", locale="en-US"),
-            t("staff.common.unknown_command.description", locale="en-US",
-              command=f"{command_type.value}.{command_name}"),
+            t("staff.common.unknown_command.title", locale=locale),
+            t("staff.common.unknown_command.description", locale=locale,
+              command=command_name if command_type is CommandType.STAFF
+              else f"{command_type.value}.{command_name}"),
         ))
 
-    async def _has_permission(self, command, user_id: int) -> tuple[bool, str]:
-        allowed, reason = await self._permissions().check_command_permission(
-            user_id, command.command_type, command.name
-        )
-        if not allowed:
-            return False, reason
-        # Optional fine-grained permission node.
-        node = getattr(command, "permission", None)
-        if node and not await self._has_node(user_id, node):
-            return False, t("staff.common.permission_denied.description", locale="en-US")
-        return True, ""
+    async def load_access(self, user_id: int):
+        """What this person may do, read now (``StaffAccess``)."""
+        return await self._permissions().load_access(user_id)
 
-    async def _has_node(self, user_id: int, node: str) -> bool:
-        # Shared with persistent components that re-check on every click.
-        from utils.staff_permissions import has_staff_node
-        return await has_staff_node(self.bot, user_id, node)
+    async def _may_run(self, command, user_id: int) -> bool:
+        access = await self.load_access(user_id)
+        return not access.refusal(command.command_type, command.name, command.permission)
 
     # --- message transport -------------------------------------------------
 
@@ -118,64 +102,56 @@ class StaffCommandsRouter(StaffCommandsCog):
         if not parsed:
             return
         command_type, command_name, args = parsed
+        command = self.message_index.get((command_type.value, command_name))
+        # "@Moddy hello": somebody talking, not a command.
+        if command is None and command_type is CommandType.STAFF:
+            return
 
-        # Only handle types owned by the new framework; legacy cogs handle others.
-        if command_type.value not in self.owned_types:
+        locale = resolve_message_locale(self.bot, message.author.id, message.guild)
+        try:
+            access = await self.load_access(message.author.id)
+        except Exception as exc:  # noqa: BLE001 - permission store (database) unreachable
+            logger.error("Staff permission check failed for %s.%s: %s",
+                         command_type.value, command_name, exc)
+            if command_type is not CommandType.STAFF:
+                self.begin_command(message)
+                await self.reply_with_tracking(message, design.error(
+                    t("staff.common.error.title", locale=locale),
+                    t("staff.common.error.description", locale=locale),
+                ))
+            return
+        # "user", "help" or "send" are ordinary words: outside the team, silence.
+        if command_type is CommandType.STAFF and not access.team:
             return
 
         # Tracked from here on, before anything is sent: a command deleted
         # before its first reply must still take that reply with it.
         self.begin_command(message)
 
-        # Flat command, or a sub-group command (`mod.case create ...`).
-        command = self.message_index.get((command_type.value, command_name))
-        raw_args = args
         if command is None:
-            bucket = self.subgroup_index.get((command_type.value, command_name))
-            if not bucket:
-                # Owned type but unknown command — the legacy cog is gone.
-                await self._unknown_command(message, command_type, command_name)
-                return
-            parts = (args or "").split(maxsplit=1)
-            sub = parts[0].lower() if parts else ""
-            raw_args = parts[1] if len(parts) > 1 else ""
-            command = bucket.get(sub)
-            if command is None:
-                subs = ", ".join(f"`{s}`" for s in sorted({c.name for c in bucket.values()}))
-                await self.reply_with_tracking(message, design.error(
-                    t("staff.common.unknown_subcommand.title", locale="en-US"),
-                    t("staff.common.unknown_subcommand.description", locale="en-US",
-                      group=f"{command_type.value}.{command_name}", subs=subs),
-                ))
-                return
-
-        try:
-            allowed, reason = await self._has_permission(command, message.author.id)
-        except Exception as exc:  # noqa: BLE001 - permission store (database) unreachable
-            logger.error("Staff permission check failed for %s.%s: %s",
-                         command_type.value, command_name, exc)
-            await self.reply_with_tracking(message, design.error(
-                t("staff.common.error.title", locale="en-US"),
-                t("staff.common.error.description", locale="en-US"),
-            ))
+            await self._unknown_command(message, command_type, command_name, locale)
             return
-        if not allowed:
-            await self.reply_with_tracking(message, design.permission_denied("en-US", reason))
+        reason = access.refusal(command.command_type, command.name, command.permission)
+        if reason:
+            await self.reply_with_tracking(message, design.permission_denied(locale, reason))
             return
 
         try:
-            options = command.parse_message(raw_args)
+            options = command.parse_message(args)
         except Exception:
             options = {}
-        ctx = StaffContext.from_message(self.bot, command, message, options, raw_args, cog=self)
+        ctx = StaffContext.from_message(self.bot, command, message, options, args, cog=self)
+        ctx.access = access
         await self._invoke(command, ctx)
 
     # --- slash transport ---------------------------------------------------
 
     async def _run_slash(self, command, interaction: discord.Interaction, options: dict, incognito: bool):
-        allowed, reason = await self._has_permission(command, interaction.user.id)
+        access = await self.load_access(interaction.user.id)
         ctx = StaffContext.from_interaction(self.bot, command, interaction, options, incognito, cog=self)
-        if not allowed:
+        ctx.access = access
+        reason = access.refusal(command.command_type, command.name, command.permission)
+        if reason:
             await interaction.response.send_message(
                 view=design.permission_denied(ctx.locale, reason), ephemeral=True
             )
@@ -202,6 +178,9 @@ class StaffCommandsRouter(StaffCommandsCog):
         try:
             await command.execute(ctx)
         except Exception as exc:
+            from utils.errors import ModdyError
+            if ctx.is_slash and isinstance(exc, ModdyError):
+                raise  # expected: the global handler shows its card
             logger.error("Error in staff command %s.%s: %s",
                          command.command_type.value, command.name, exc, exc_info=True)
             # For a not-yet-answered slash, let the global handler produce the

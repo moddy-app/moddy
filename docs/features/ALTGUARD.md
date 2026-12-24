@@ -102,7 +102,7 @@ no role ever moves, that field is the first thing to check.
 `score`, `reasons` and `matches` (the accounts a verification matched with) are
 audit data, never shown to anything the verified member receives. `score` and
 `reasons` appear in the guild's log channel and are persisted, so they also
-show up in `/mod altguard refusal`; `matches` is not persisted — it appears on
+show up in `mod.altguard.refusal`; `matches` is not persisted — it appears on
 the log card only, at the moment the verdict is applied. The service
 deliberately withholds all three from the browser so a bypass attempt gets no
 oracle; reproducing them bot-side would break the same guarantee.
@@ -111,7 +111,7 @@ oracle; reproducing them bot-side would break the same guarantee.
 
 `reasons` only lists the signals that actually scored, and `matches` only the
 accounts that weigh in the decision (a certain link, or a score ≥ 30). Each
-label is rendered on the log card and in `/mod altguard refusal` as a localized
+label is rendered on the log card and in `mod.altguard.refusal` as a localized
 description followed by the raw code (`modules.altguard.reasons.<code>`,
 `format_reason()` in `utils/altguard_views.py`). **An unknown label is shown
 as-is**, never dropped nor treated as an error — the service may add more.
@@ -349,13 +349,16 @@ permission that covers approving/rejecting membership applications)
 | `/altguard verify <member>` | Let a member through manually (`source=server_staff`), then hand them to Auto Role |
 | `/altguard unverify <member>` | Send them back behind the gate |
 
-### Moddy staff — `/mod altguard` (permission node `altguard_manage`)
+### Moddy staff — `mod.altguard` (permission node `altguard_manage`)
+
+*Validate / cancel AltGuard* on the `/staff user` and `/staff server` cards →
+**Moderation**; a refusal opens from its id with `/staff find`.
 
 | Command | Effect |
 |---|---|
-| `/mod altguard verify <user> <guild>` | Same, from outside the server (`source=moddy_staff`) |
-| `/mod altguard unverify <user> <guild>` | Idem |
-| `/mod altguard refusal <verification_id>` | The only place a decision is explained: verdict, score, signals, enforcement, current state |
+| `mod.altguard.verify <user> <guild>` | Same, from outside the server (`source=moddy_staff`) |
+| `mod.altguard.unverify <user> <guild>` | Idem |
+| `mod.altguard.refusal <verification_id>` | The only place a decision is explained: verdict, score, signals, enforcement, current state |
 
 ---
 

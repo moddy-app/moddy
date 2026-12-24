@@ -1,4 +1,4 @@
-"""`/com send` — send a Moddy notification to a user, a server, or thousands.
+"""`/staff send` — send a Moddy notification to a user, a server, or thousands.
 
 Four audiences from one command:
 
@@ -27,7 +27,8 @@ import discord
 
 from cogs.error_handler import BaseView
 from notifications.models import ContentAuthor, NotificationContent, NotificationSource
-from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
+from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id
+from staff.framework.parsing import complete_guild, find_guilds
 from staff.commands.com._send_modal import NotificationComposeModal
 from staff.framework.views import ConfirmView
 from utils import emojis
@@ -43,39 +44,66 @@ SEGMENT_ALL = "all"
 LARGE_AUDIENCE = 500
 
 
+async def complete_group(bot, text: str, locale: str) -> List[Tuple[str, str]]:
+    """Groups worth suggesting. Any attribute can still be typed by hand."""
+    known = [(f"{kind}:{segment}", t(f"staff.com.send.groups.{kind}_{segment.lower()}", locale=locale))
+             for kind, segment in (("users", SEGMENT_ALL), ("users", "PREMIUM"), ("users", "TEAM"),
+                                   ("guilds", SEGMENT_ALL), ("guilds", "OFFICIAL"))]
+    wanted = text.strip().casefold()
+    return [(label, value) for value, label in known
+            if wanted in label.casefold() or wanted in value.casefold()]
+
+
 @staff_command
-class ComSendCommand(StaffCommand):
-    command_type = CommandType.COMMUNICATION
+class SendCommand(StaffCommand):
+    command_type = CommandType.STAFF
     name = "send"
     permission = "broadcast"
-    description = "Send a Moddy notification to a user, a server, or a group of them."
+    description = "Write to a person, a server, or a whole group."
     options = [
-        SlashOption("target", "string", "Who receives it.", required=True,
-                    choices=["user", "guild", "users", "guilds"]),
-        SlashOption("recipient", "string",
-                    "A Discord id, or a segment: 'all' or an attribute (PREMIUM, OFFICIAL…).",
-                    required=True),
-        SlashOption("dm_owner", "boolean",
-                    "Server targets: also DM the server owner.", required=False, default=False),
+        SlashOption("user", "user", "Write to this person."),
+        SlashOption("server", "string", "Or to this server (name or id).", autocomplete=complete_guild),
+        SlashOption("group", "string", "Or to a group (users:PREMIUM, guilds:all…).",
+                    autocomplete=complete_group),
+        SlashOption("dm_owner", "boolean", "Servers: also write to the owner in private."),
     ]
 
     def parse_message(self, raw: str) -> dict:
+        """``send <@user|id>``, ``send <server id>`` or ``send users:PREMIUM``."""
         parts = (raw or "").split()
-        return {
-            "target": parts[0] if parts else None,
-            "recipient": parts[1] if len(parts) > 1 else None,
-            "dm_owner": len(parts) > 2 and parts[2].lower() in ("true", "yes", "1"),
-        }
+        if not parts:
+            return {}
+        options = {"dm_owner": len(parts) > 1 and parts[1].lower() in ("owner", "true", "yes", "1")}
+        user_id = parse_user_id(parts[0])
+        if ":" in parts[0] and not parts[0].startswith("<"):
+            options["group"] = parts[0]
+        elif user_id and self.bot.get_guild(user_id):
+            options["server"] = str(user_id)
+        else:
+            options["user"] = user_id or parts[0]
+        return options
 
     async def execute(self, ctx):
-        target = (ctx.opt("target") or "").lower()
-        recipient = (ctx.opt("recipient") or "").strip()
-        dm_owner = bool(ctx.opt("dm_owner", False))
-
-        if target not in ("user", "guild", "users", "guilds") or not recipient:
-            await ctx.send(view=design.invalid_usage(
-                ctx.locale, "com.send <user|guild|users|guilds> <id|segment> [dm_owner]"))
+        chosen = {name: ctx.opt(name) for name in ("user", "server", "group") if ctx.opt(name)}
+        if len(chosen) != 1:
+            await ctx.send(view=design.info(
+                t("staff.com.send.how.title", locale=ctx.locale),
+                t("staff.com.send.how.several" if chosen else "staff.com.send.how.description",
+                  locale=ctx.locale), emoji=emojis.SEND))
             return
+        dm_owner = bool(ctx.opt("dm_owner", False))
+        (kind, value), = chosen.items()
+        if kind == "group":
+            target, _, recipient = str(value).partition(":")
+            if target not in ("users", "guilds") or not recipient:
+                await ctx.send(view=design.invalid_usage(ctx.locale, "users:PREMIUM · guilds:all"))
+                return
+        elif kind == "server":
+            found = find_guilds(ctx.bot, str(value))
+            target = "guild"
+            recipient = str(found[0].id) if len(found) == 1 else str(value).strip()
+        else:
+            target, recipient = "user", str(getattr(value, "id", value))
 
         audience, error = await _resolve_audience(ctx.bot, target, recipient, ctx.locale)
         if error is not None:

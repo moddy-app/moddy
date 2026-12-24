@@ -1,4 +1,4 @@
-"""Shared helpers for the ``/mod case`` sub-group."""
+"""Shared helpers for the ``mod.case`` sub-group."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Optional, Tuple
 import discord
 from discord import ui
 
-from staff.framework import design, parse_user_id, parse_guild_id
+from staff.framework import cards, design, parse_user_id, parse_guild_id
 from utils import emojis
 from utils.i18n import t
 from utils.moderation_cases import (
@@ -22,6 +22,9 @@ from utils.moderation_cases import (
     REFERENCE_LENGTH,
 )
 
+
+#: Sanctions and events shown on a case (the latest ones).
+MAX_SANCTIONS = 8
 
 # --------------------------------------------------------------- resolution
 
@@ -49,13 +52,13 @@ async def resolve_subject(ctx) -> Tuple[Optional[SubjectType], Optional[int], Op
 
     if guild_id:
         guild = bot.get_guild(guild_id)
-        return SubjectType.DISCORD_GUILD, guild_id, (guild.name if guild else f"Guild {guild_id}"), None
+        return SubjectType.DISCORD_GUILD, guild_id, (guild.name if guild else f"{t('staff.common.unknown_server', locale=ctx.locale)} ({guild_id})"), None
     if user_id:
         try:
             user = await bot.fetch_user(user_id)
             name = f"{user} ({user.id})"
         except Exception:
-            name = f"User {user_id}"
+            name = str(user_id)
         return SubjectType.DISCORD_USER, user_id, name, None
 
     return None, None, None, design.error(
@@ -85,14 +88,23 @@ def validate_reference(raw: str, locale: str):
 
 # --------------------------------------------------------------- formatting
 
-def _subject_display(bot, case: Case) -> str:
+def _subject_display(bot, case: Case, locale: str) -> str:
     if case.subject_type == SubjectType.DISCORD_USER:
         return f"<@{case.subject_id}> (`{case.subject_id}`)"
     if case.subject_type == SubjectType.DISCORD_GUILD:
         guild = bot.get_guild(int(case.subject_id)) if str(case.subject_id).isdigit() else None
-        name = guild.name if guild else "Guild"
+        name = guild.name if guild else t("staff.common.unknown_server", locale=locale)
         return f"{name} (`{case.subject_id}`)"
     return f"`{case.subject_type.value}` `{case.subject_id}`"
+
+
+def _scope_display(bot, case: Case, locale: str) -> str:
+    if case.scope_type.value != "discord_guild":
+        return f"`{t('staff.mod.case.scope_type.' + case.scope_type.value, locale=locale)}`" \
+            + (f" `{case.scope_id}`" if case.scope_id else "")
+    guild = bot.get_guild(int(case.scope_id)) if str(case.scope_id).isdigit() else None
+    name = guild.name if guild else t("staff.common.unknown_server", locale=locale)
+    return f"{name} (`{case.scope_id}`)"
 
 
 def _issuer_display(case: Case) -> str:
@@ -119,7 +131,7 @@ def _sanction_line(s, locale: str, case_type=None) -> str:
     status_dot = emojis.GREEN_STATUS if s.status == SanctionStatus.ACTIVE else emojis.RED_STATUS
     action = _action_label(s.action, locale, case_type)
     parts = [f"{status_dot} {s.emoji()} **{action}**"]
-    parts.append(f"`{s.status.value}`")
+    parts.append(f"`{t('staff.mod.case.sanction_status.' + s.status.value, locale=locale)}`")
     if s.expires_at:
         parts.append(f"{emojis.TIME} {_ts(s.expires_at)}")
     elif s.is_active:
@@ -132,6 +144,10 @@ def _sanction_line(s, locale: str, case_type=None) -> str:
     if s.note:
         line += f"\n-# {s.note[:150]}"
     return line
+
+
+def _status(value: Optional[str], locale: str) -> str:
+    return t(f"staff.mod.case.status_value.{value}", locale=locale) if value else "?"
 
 
 def _event_line(e, locale: str, case_type=None) -> str:
@@ -158,7 +174,7 @@ def _event_line(e, locale: str, case_type=None) -> str:
     if e.type == EventType.STATUS_CHANGE:
         p = e.payload or {}
         return (
-            f"{emojis.SYNC} {t('staff.mod.case.evt.status_change', locale=locale, frm=p.get('from', '?'), to=p.get('to', '?'), trigger=p.get('trigger', '?'))}"
+            f"{emojis.SYNC} {t('staff.mod.case.evt.status_change', locale=locale, frm=_status(p.get('from'), locale), to=_status(p.get('to'), locale), trigger=p.get('trigger', '?'))}"
             f" • {when}"
         )
     return f"{emojis.INFO} {e.type.value} • {when}"
@@ -195,9 +211,8 @@ def build_case_panel(ctx, case: Case, *, show_internal: bool = True) -> design.B
     # Sidebar fields.
     container.add_item(ui.TextDisplay(
         f"**{t('staff.mod.case.type', locale=locale)}:** `{t(f'staff.mod.case.type_value.{case.type.value}', locale=locale)}`\n"
-        f"**{t('staff.mod.case.subject', locale=locale)}:** {_subject_display(bot, case)}\n"
-        f"**{t('staff.mod.case.scope', locale=locale)}:** `{case.scope_type.value}`"
-        + (f" `{case.scope_id}`" if case.scope_id else "") + "\n"
+        f"**{t('staff.mod.case.subject', locale=locale)}:** {_subject_display(bot, case, locale)}\n"
+        f"**{t('staff.mod.case.scope', locale=locale)}:** {_scope_display(bot, case, locale)}\n"
         f"**{t('staff.mod.case.issuer', locale=locale)}:** {_issuer_display(case)} • {_ts(case.created_at)}"
     ))
     container.add_item(ui.TextDisplay(f"**{t('staff.mod.case.reason', locale=locale)}:**\n{case.reason[:800]}"))
@@ -206,8 +221,7 @@ def build_case_panel(ctx, case: Case, *, show_internal: bool = True) -> design.B
     container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
     if case.sanctions:
         container.add_item(ui.TextDisplay(f"**{t('staff.mod.case.sanctions', locale=locale)}**"))
-        for s in case.sanctions:
-            container.add_item(ui.TextDisplay(_sanction_line(s, locale, case.type)))
+        _add_lines(container, [_sanction_line(s, locale, case.type) for s in case.sanctions[-MAX_SANCTIONS:]])
     else:
         container.add_item(ui.TextDisplay(f"-# {t('staff.mod.case.no_sanctions', locale=locale)}"))
 
@@ -219,11 +233,30 @@ def build_case_panel(ctx, case: Case, *, show_internal: bool = True) -> design.B
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(ui.TextDisplay(f"**{t('staff.mod.case.timeline', locale=locale)}**"))
         # Most recent last, but cap to avoid overflowing the component.
-        shown = events[-12:]
+        shown = events[-8:]
         if len(events) > len(shown):
             container.add_item(ui.TextDisplay(f"-# {t('staff.mod.case.timeline_more', locale=locale, count=len(events) - len(shown))}"))
-        for e in shown:
-            container.add_item(ui.TextDisplay(_event_line(e, locale, case.type)))
+        _add_lines(container, [_event_line(e, locale, case.type) for e in shown])
 
     view.add_item(container)
-    return view
+    has_active = any(s.is_active for s in case.sanctions)
+    return cards.attach(ctx, view, "case", case.reference, hidden=(
+        "case_reopen" if case.is_open else "case_close",
+        *(() if has_active else ("case_revoke",)),
+    ))
+
+
+def _add_lines(container: ui.Container, lines: list, budget: int = 1300) -> None:
+    """Several entries in one text, the oldest left out when it gets too long.
+
+    A message holds 40 components and 4000 characters; the buttons under the
+    card need their share of both.
+    """
+    kept, size = [], 0
+    for line in reversed(lines):
+        line = line if len(line) <= 500 else line[:499] + "…"
+        if kept and size + len(line) > budget:
+            break
+        kept.insert(0, line)
+        size += len(line) + 1
+    container.add_item(ui.TextDisplay("\n".join(kept)))

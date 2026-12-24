@@ -63,7 +63,7 @@ Those of them that read as a named entity (`ARTICLE_SERVICES`: `moddy_team`,
 `support`) use `sent_by_moddy`, whose article sits **outside** the bold —
 "Sent by the **Moddy Team**", never "**the Moddy Team**".
 
-A card rebuilt *after* delivery (the beta announcement's Translate button)
+A card rebuilt *after* delivery (in another language, for example)
 re-appends the same line through `NotificationService.attribution_line()` +
 `append_attribution()`: a re-render that drops it would leave a message stating
 no origin at all.
@@ -277,22 +277,27 @@ Configuration:
 
 ## Staff commands
 
-### `/mod notif <reference>` — look one up
+### `/staff find <reference>` — look one up
 
-Takes a notification uuid **or** a report reference (staff copy whichever id is
+Opens the right card for any id (case, error, user, server…); here, a
+notification uuid **or** a report reference (staff copy whichever id is
 in front of them) and shows everything: origin, reportability and why, recipient
 and batch, per-platform delivery with message ids, the resolved content, the
 template hash and how many times that exact wording has been sent, plus every
 report filed against it. Node: `notif_lookup`.
 
-### `/com send <target> <recipient> [dm_owner]` — send one
+### `/staff send [user] [server] [group] [dm_owner]` — send one
 
-| `target` | `recipient` | Result |
+Fill in **one** box:
+
+| Option | Value | Result |
 |---|---|---|
-| `user` | a user id | one DM |
-| `guild` | a server id | the server's Moddy channel, optionally its owner |
-| `users` | `all`, or an attribute (`PREMIUM`, `BETA`…) | a DM per user |
-| `guilds` | `all`, or an attribute (`OFFICIAL`, `PARTNER`…) | a notice per server |
+| `user` | a user | one DM |
+| `server` | a server, by name or id | the server's Moddy channel; also its owner with `dm_owner` |
+| `group` | `users:all`, `users:PREMIUM`… (suggested) | a DM per user |
+| `group` | `guilds:all`, `guilds:OFFICIAL`… (suggested) | a notice per server |
+
+Same thing with the *Write* button of a `/staff user` or `/staff server` card.
 
 The wording is written in a Modal V2 (title, body, optional button label + URL)
 and stored as a uniform payload, so the same announcement can be rendered by the
@@ -334,10 +339,8 @@ notifications/
 
 utils/notification_views.py     # staff review panel, decision modal, report log
 db/repositories/notifications.py
-staff/commands/mod/notification.py   # /mod notif
-staff/commands/com/send.py           # /com send
-staff/commands/com/beta.py           # /com beta (temporary campaign)
-utils/beta_announcement.py           # its card + translate button (temporary)
+staff/commands/mod/notification.py   # /staff find
+staff/commands/com/send.py           # /staff send
 utils/install_welcome.py             # the DM whoever installs Moddy receives
 tests/test_notifications.py
 ```

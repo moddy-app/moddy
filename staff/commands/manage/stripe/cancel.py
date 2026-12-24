@@ -1,4 +1,4 @@
-"""`/manage stripe cancel` — cancel a user's Stripe subscription."""
+"""`m.stripe.cancel` — cancel a user's Stripe subscription."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.manage.stripe._shared import GROUP, GROUP_DESCRIPTION, resolve_target, send_result_panel
@@ -27,8 +27,7 @@ class StripeCancelCommand(StaffCommand):
     async def execute(self, ctx):
         uid = resolve_target(ctx)
         if not uid:
-            await ctx.send(view=design.invalid_usage(
-                ctx.locale, "m.stripe cancel <@user|user_id> [immediate]"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         await ctx.defer()

@@ -1,19 +1,21 @@
 """
-Staff Role Permissions Configuration
-Defines available permissions for each role
+What each staff role may do.
+
+A role is a fixed list of permission nodes: nobody ticks boxes person by
+person any more, giving the role is enough. A staff action declares the node
+it needs (``StaffCommand.permission``) and so does every persistent staff
+button (``has_staff_node``).
+
+- **Admin** (the bot's Discord developer team): everything.
+- **Manager**: everything except the developer commands.
+- **Developer**: the ``dev_*`` nodes picked for that person, and nothing else.
+- **Moderator**, **Support**, **Communication**: the lists below.
+
+See docs/guides/STAFF_SYSTEM.md.
 """
 
-from enum import Enum
-from typing import List, Dict
+from typing import Dict, FrozenSet, List
 
-# Common permissions available to all staff members
-COMMON_PERMISSIONS = [
-    "flex",          # Use t.flex command
-    "invite",        # Create server invites
-    "serverinfo",    # View server information
-]
-
-# Permissions specific to Moderator role
 MODERATOR_PERMISSIONS = [
     "case_create",            # Create moderation cases
     "case_view",              # View moderation cases
@@ -29,146 +31,90 @@ MODERATOR_PERMISSIONS = [
     "interserver_delete",     # Delete inter-server messages
     "notif_review",           # Review abuse reports filed against a notification
     "notif_lookup",           # Look a notification up by its uuid
-    "automod_label",          # Label automod decisions in the team queue (+ /mod automod)
+    "automod_label",          # Label automod decisions in the team queue
 ]
 
-# Permissions specific to Support role
 SUPPORT_PERMISSIONS = [
-    "ticket_view",         # View support tickets
-    "ticket_close",        # Close support tickets
-    "ticket_create",       # Create support tickets
-    "subscription_view",   # View user subscription information
-    "subscription_manage", # Manage user subscriptions (refunds, modifications)
+    "user_lookup",         # Personal data of an account (email, billing)
+    "subscription_view",   # See a subscription
+    "subscription_manage", # Refresh a subscription
+    "stripe_manage",       # Payments: customer, trial, cancel, resume, refund
     "support_request",     # Handle bug reports / configuration-help requests
-    "user_lookup",         # Look up a user's Moddy account (email, billing, cases)
 ]
 
-# Permissions specific to Communication role
 COMMUNICATION_PERMISSIONS = [
-    "announce",      # Send announcements
-    "broadcast",     # Broadcast messages
-    "notif_lookup",  # Look a notification up by its uuid (what did we send?)
-    "bump_prospect", # Handle bump prospect cards (invite, claim, close)
+    "broadcast",        # Send notifications
+    "notif_lookup",     # Look a notification up by its uuid (what did we send?)
+    "banner_manage",    # Site / dashboard banners
+    "redirect_manage",  # Redirect links (moddy.app/...)
+    "bump_prospect",    # Handle bump prospect cards (invite, claim, close)
 ]
 
-# Permissions specific to Supervisor_Mod role
-SUPERVISOR_MOD_PERMISSIONS = MODERATOR_PERMISSIONS + [
-    "manage_mod",    # Manage moderators
+#: Nodes no other role than Manager (and Admin) holds.
+MANAGER_ONLY_PERMISSIONS = [
+    "badge_manage",              # Verification badges
+    "bot_customization_manage",  # Staff access to Bot Customization
 ]
 
-# Permissions specific to Supervisor_Sup role
-SUPERVISOR_SUP_PERMISSIONS = SUPPORT_PERMISSIONS + [
-    "manage_sup",    # Manage support agents
+#: One node per ``/dev`` command, picked person by person. The sensitive ones
+#: give full control of the bot or its data; the panel says so.
+#: ``tests/test_staff_hub.py`` keeps this list equal to the real commands.
+DEVELOPER_PERMISSIONS = [
+    "dev_announcements",
+    "dev_bumpscan",
+    "dev_cogs",
+    "dev_emoji",
+    "dev_error",
+    "dev_eval",
+    "dev_minibots",
+    "dev_official",
+    "dev_presence",
+    "dev_reload",
+    "dev_servers",
+    "dev_shutdown",
+    "dev_sql",
+    "dev_stats",
+    "dev_sync",
+    "dev_vault",
 ]
 
-# Permissions specific to Supervisor_Com role
-SUPERVISOR_COM_PERMISSIONS = COMMUNICATION_PERMISSIONS + [
-    "manage_com",    # Manage communication team
-]
+SENSITIVE_DEVELOPER_PERMISSIONS: FrozenSet[str] = frozenset({
+    "dev_eval", "dev_sql", "dev_shutdown", "dev_vault", "dev_reload", "dev_cogs",
+})
 
-# Permissions specific to Manager role
-MANAGER_PERMISSIONS = [
-    "rank",          # Add staff members
-    "unrank",        # Remove staff members
-    "setstaff",      # Manage staff permissions
-    "stafflist",     # View staff list
-    "staffinfo",     # View staff information
-    "badge_manage",  # Manage user verification badges
-    # Operations / platform permissions. These let non-dev staff run commands
-    # that historically lived under the dev prefix only "out of laziness".
-    # A staff command declares the node it needs via StaffCommand.permission.
-    "redirect_manage",      # Manage redirect links (moddy.app/...)
-    "banner_manage",        # Manage site/dashboard banners
-    "stripe_manage",        # Manage Stripe / billing operations
-    "official_manage",      # Mark/unmark OFFICIAL Moddy servers
-    "user_lookup",          # Look up a user's Moddy account (email, billing, cases)
-    "bot_customization_manage",  # Grant/revoke staff Bot Customization access + list grants
-]
-
-# Map role names to their available permissions
-ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
-    "Moderator": MODERATOR_PERMISSIONS,
-    "Support": SUPPORT_PERMISSIONS,
-    "Communication": COMMUNICATION_PERMISSIONS,
-    "Supervisor_Mod": SUPERVISOR_MOD_PERMISSIONS,
-    "Supervisor_Sup": SUPERVISOR_SUP_PERMISSIONS,
-    "Supervisor_Com": SUPERVISOR_COM_PERMISSIONS,
-    "Manager": MANAGER_PERMISSIONS,
+#: Role -> what it opens. Manager and Admin are not listed: ``has_staff_node``
+#: answers for them, so a node added tomorrow is theirs without touching this.
+ROLE_NODES: Dict[str, FrozenSet[str]] = {
+    "Moderator": frozenset(MODERATOR_PERMISSIONS),
+    "Support": frozenset(SUPPORT_PERMISSIONS),
+    "Communication": frozenset(COMMUNICATION_PERMISSIONS),
 }
 
-def get_permission_label(permission: str) -> str:
-    """Get human-readable label for a permission"""
-    labels = {
-        # Common
-        "flex": "Flex (Team Verification)",
-        "invite": "Server Invites",
-        "serverinfo": "Server Information",
 
-        # Moderator (Case Management)
-        "case_create": "Create Moderation Cases",
-        "case_view": "View Moderation Cases",
-        "case_list": "List Moderation Cases",
-        "case_edit": "Edit Case Reason",
-        "case_close": "Close / Reopen Cases",
-        "case_note": "Comment / Note on Cases",
-        "case_sanction": "Add / Revoke Sanctions",
-        "global_sanction": "Apply / Lift Global Sanctions",
-        "global_enforcement": "Halt Global Enforcement Countdown",
-        "altguard_manage": "Manage AltGuard Verifications",
-        "interserver_info": "Inter-Server Message Info",
-        "interserver_delete": "Delete Inter-Server Messages",
-        "automod_label": "Label Automod Decisions (Team Queue)",
+def nodes_of(roles: List[str]) -> List[str]:
+    """The nodes a set of department roles opens, in declaration order."""
+    seen: List[str] = []
+    for source, role in ((MODERATOR_PERMISSIONS, "Moderator"),
+                         (SUPPORT_PERMISSIONS, "Support"),
+                         (COMMUNICATION_PERMISSIONS, "Communication")):
+        if role in roles:
+            seen.extend(node for node in source if node not in seen)
+    return seen
 
-        # Support
-        "ticket_view": "View Tickets",
-        "ticket_close": "Close Tickets",
-        "ticket_create": "Create Tickets",
-        "subscription_view": "View User Subscriptions",
-        "subscription_manage": "Manage Subscriptions (Refunds)",
-        "support_request": "Handle Bug Reports & Config Help",
-        "user_lookup": "Look Up a User Account (Email, Billing)",
 
-        # Communication
-        "announce": "Send Announcements",
-        "broadcast": "Broadcast Messages",
-        "bump_prospect": "Handle Bump Prospects",
+def get_permission_label(permission: str, locale: str = "en-US") -> str:
+    """Readable label of a node, in the reader's language."""
+    from utils.i18n import t
+    return t(f"staff.permissions.{permission}", locale=locale)
 
-        # Notifications
-        "notif_review": "Review Notification Abuse Reports",
-        "notif_lookup": "Look Up a Notification by UUID",
 
-        # Supervisor specific
-        "manage_mod": "Manage Moderators",
-        "manage_sup": "Manage Support Agents",
-        "manage_com": "Manage Communication Team",
+def get_role_display_name(role: str, locale: str = "en-US") -> str:
+    """Readable name of a role, in the reader's language."""
+    from utils.i18n import t
+    return t(f"staff.roles.{role.lower()}.name", locale=locale)
 
-        # Manager
-        "rank": "Add Staff Members",
-        "unrank": "Remove Staff Members",
-        "setstaff": "Manage Staff Permissions",
-        "stafflist": "View Staff List",
-        "staffinfo": "View Staff Information",
-        "badge_manage": "Manage User Verification Badges",
 
-        # Operations / platform
-        "redirect_manage": "Manage Redirect Links",
-        "banner_manage": "Manage Site Banners",
-        "stripe_manage": "Manage Stripe / Billing",
-        "official_manage": "Manage Official Servers",
-        "bot_customization_manage": "Manage Bot Customization Access",
-    }
-    return labels.get(permission, permission.replace("_", " ").title())
-
-def get_role_display_name(role: str) -> str:
-    """Get human-readable display name for a role"""
-    names = {
-        "Moderator": "Moderator",
-        "Support": "Support Agent",
-        "Communication": "Communication",
-        "Supervisor_Mod": "Moderation Supervisor",
-        "Supervisor_Sup": "Support Supervisor",
-        "Supervisor_Com": "Communication Supervisor",
-        "Manager": "Manager",
-        "Dev": "Developer",
-    }
-    return names.get(role, role)
+def get_role_summary(role: str, locale: str = "en-US") -> str:
+    """One line saying what the role opens."""
+    from utils.i18n import t
+    return t(f"staff.roles.{role.lower()}.summary", locale=locale)

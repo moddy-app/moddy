@@ -988,6 +988,132 @@
           "description": "Écrite dans le journal d'audit"
         }
       }
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Outils de l'équipe Moddy"
+    },
+    "staff user": {
+      "name": "user",
+      "description": "Tout sur une personne : compte, abonnement, modération, badges"
+    },
+    "staff server": {
+      "name": "server",
+      "description": "Tout sur un serveur : accès, modération, invitation"
+    },
+    "staff find": {
+      "name": "find",
+      "description": "Colle un identifiant pour ouvrir la bonne fiche"
+    },
+    "staff send": {
+      "name": "send",
+      "description": "Écrire à une personne, un serveur ou un groupe",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Écrire à cette personne"
+        },
+        "server": {
+          "name": "server",
+          "description": "Ou à ce serveur (nom ou identifiant)"
+        },
+        "group": {
+          "name": "group",
+          "description": "Ou à un groupe (users:PREMIUM, guilds:all…)"
+        },
+        "dm_owner": {
+          "name": "dm_owner",
+          "description": "Serveurs : écrire aussi au propriétaire en privé"
+        }
+      }
+    },
+    "staff site": {
+      "name": "site",
+      "description": "Bannières et redirections du site"
+    },
+    "staff automod": {
+      "name": "automod",
+      "description": "File, quotas et apprentissage de l'automod"
+    },
+    "staff team": {
+      "name": "team",
+      "description": "Qui fait quoi dans l'équipe"
+    },
+    "staff flex": {
+      "name": "flex",
+      "description": "Montrer que tu es de l'équipe Moddy"
+    },
+    "staff help": {
+      "name": "help",
+      "description": "Ce que tu peux faire ici"
+    },
+    "dev": {
+      "name": "dev",
+      "description": "Commandes de développement"
+    },
+    "dev announcements": {
+      "name": "announcements",
+      "description": "Suivre les annonces depuis un serveur"
+    },
+    "dev bumpscan": {
+      "name": "bumpscan",
+      "description": "Chercher les serveurs qui font des bumps"
+    },
+    "dev cogs": {
+      "name": "cogs",
+      "description": "Voir, couper ou relancer une partie du bot"
+    },
+    "dev emoji": {
+      "name": "emoji",
+      "description": "Voir ou remplacer un emoji du bot"
+    },
+    "dev error": {
+      "name": "error",
+      "description": "Lire le détail d'une erreur"
+    },
+    "dev eval": {
+      "name": "eval",
+      "description": "Exécuter du code Python dans le bot"
+    },
+    "dev minibots": {
+      "name": "minibots",
+      "description": "État des mini-bots, les relancer"
+    },
+    "dev official": {
+      "name": "official",
+      "description": "Marquer un serveur comme officiel"
+    },
+    "dev presence": {
+      "name": "presence",
+      "description": "Changer le statut du bot"
+    },
+    "dev reload": {
+      "name": "reload",
+      "description": "Recharger le code d'une partie du bot"
+    },
+    "dev servers": {
+      "name": "servers",
+      "description": "Lister tous les serveurs"
+    },
+    "dev shutdown": {
+      "name": "shutdown",
+      "description": "Éteindre le bot"
+    },
+    "dev sql": {
+      "name": "sql",
+      "description": "Lire et modifier la base de données"
+    },
+    "dev stats": {
+      "name": "stats",
+      "description": "Voir les statistiques techniques"
+    },
+    "dev sync": {
+      "name": "sync",
+      "description": "Resynchroniser les commandes slash"
+    },
+    "dev vault": {
+      "name": "vault",
+      "description": "Effacer ou bloquer l'historique des messages"
     }
   },
   "choices": {

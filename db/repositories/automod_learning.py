@@ -175,7 +175,7 @@ class AutomodLearningRepository:
                 "UPDATE automod_label_items SET revoked = TRUE WHERE id = $1", _uuid(item_id))
 
     async def label_queue_stats(self) -> Dict[str, int]:
-        """Pending / labeled-today counts, for ``/mod automod``."""
+        """Pending / labeled-today counts, for ``/staff automod``."""
         since = datetime.now(timezone.utc) - timedelta(days=1)
         async with self.pool.acquire() as conn:
             row = await conn.fetchrow(

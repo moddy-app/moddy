@@ -21,7 +21,6 @@ reply flow and a set of persistent buttons; `kind` is the only branch.
 | Entry point | the `/bug-report` slash command (Modal V2) | the **Configure it for me** button under Moddy's own announcements and its install welcome |
 | `kind` | `bug` | `config_help` |
 | Channel | `MODDY_BUG_REPORT_CHANNEL_ID` | `MODDY_CONFIG_HELP_CHANNEL_ID` |
-| Lifetime | permanent | tied to the beta launch (see [Temporary pieces](#temporary-pieces)) |
 
 ---
 
@@ -61,7 +60,6 @@ like everything else Moddy sends, not a raw `user.send`.
 | `utils/support_request_views.py` | the staff card, the reply DM, the modals, every persistent button, the **Configure it for me** entry point |
 | `db/repositories/support_requests.py` | `support_requests` + `support_request_messages` |
 | `utils/install_welcome.py` | the DM the installer gets when Moddy joins a server (carries the same button) |
-| `utils/beta_announcement.py` | the beta-launch campaign card (carries the same button) |
 
 ---
 
@@ -97,8 +95,8 @@ send them" is one join away.
 ## Permissions
 
 Handling a request needs the staff node **`support_request`**
-(`utils/staff_role_permissions.py`, granted to Support and Supervisor_Sup;
-developers and Managers are never gated by nodes). It is re-checked on **every
+(`utils/staff_role_permissions.py`, granted to Support; Managers and Admins
+hold every such node). It is re-checked on **every
 click**, never trusted from view state, exactly like the notification review
 buttons.
 
@@ -161,33 +159,12 @@ locales; the staff card is rendered in one language
 
 ---
 
-## Temporary pieces
+## If configuration help stops
 
-Two things here exist for the beta launch and are meant to be deleted
-afterwards, without touching anything else:
-
-* `utils/beta_announcement.py` + `staff/commands/com/beta.py` + the
-  `notifications.beta` / `staff.com.beta` i18n blocks — the one-off campaign to
-  the owners who installed Moddy during development (`/com beta`). Its
-  **Translate** button re-renders the DM in the reader's own language from the
-  notification's stored template and variables.
-* The **configuration help** half of this system, if the team stops offering to
-  configure servers by hand. Dropping it means removing the button from the two
-  cards that carry it and the `config_help` branch; the bug-report half stands
-  on its own.
-
-`/com beta` has three targets: `preview` (renders nothing but the card),
-`test <user_id>` (one real send, every platform included, for checking the mail
-and dashboard renderings), and `owners` (the whole campaign, one DM per owner,
-naming all of their servers). The mass send is confirmed through a **Modal**
-where the sender types `SEND`: a campaign cannot be recalled, so it must not be
-one mis-click away.
-
-`owners` accepts `exclude_guilds`: one or more server ids, comma-separated
-(`123, 456`), whose **owners** should not receive the campaign at all — not
-just those servers left out of their list, the whole person skipped, even if
-they own other servers Moddy is in. A single bad id in the list refuses the
-whole exclusion rather than guessing which ones were meant.
+Dropping the **configuration help** half of this system means removing the button
+from the cards that carry it and the `config_help` branch; the bug-report half
+stands on its own. The one-off beta-launch campaign that used to live here is over
+and was removed.
 
 ---
 

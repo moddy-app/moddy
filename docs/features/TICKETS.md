@@ -597,7 +597,7 @@ manual deploy step.
 ### Moddy staff tickets
 
 One kind of row in this table comes from nowhere in the server's config: the
-ticket the **Moddy team** opens with `/team ticket` (see
+ticket the **Moddy team** opens with `t.ticket` (see
 [LINKED_ROLES.md](LINKED_ROLES.md)). It carries the sentinel pair
 `panel_id = category_id = "__moddy_staff__"`, and `TicketService.resolve()`
 short-circuits on it: its panel and category are built on the spot from the

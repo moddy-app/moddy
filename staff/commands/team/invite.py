@@ -1,4 +1,4 @@
-"""`/team invite` — create an invite to a server Moddy is in."""
+"""`t.invite` — create an invite to a server Moddy is in."""
 
 import logging
 
@@ -26,7 +26,7 @@ class InviteCommand(StaffCommand):
         locale = ctx.locale
         gid = parse_guild_id(ctx.opt("guild_id") or "")
         if not gid:
-            await ctx.send(view=design.invalid_usage(locale, "t.invite <guild_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         guild = ctx.bot.get_guild(gid)

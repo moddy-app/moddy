@@ -1,11 +1,11 @@
-"""`/team user` — the staff user lookup.
+"""`/staff user` — the staff user lookup.
 
 What these guard:
 
 * **Every section renders.** The panel aggregates nine independent DB reads;
   a staffer must still get the other eight when one of them fails.
 * **The personal-data gate.** Email, Stripe customer and stored preferences
-  are shown only to a staffer holding the ``user_lookup`` node — `/team user`
+  are shown only to a staffer holding the ``user_lookup`` node — `/staff user`
   itself stays open to all staff, as it always was.
 * **i18n completeness.** Every key the panel uses exists in the five locales
   (a missing key renders as a raw path in front of a staffer).
@@ -32,7 +32,7 @@ LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 USER_KEYS = (
     "title", "basic", "username", "bot", "created", "shared", "first_seen",
     "moddy_account", "email", "no_email", "restricted", "updated", "timezone",
-    "staff", "nodes", "denied", "staff_since", "moderation", "global_level",
+    "staff", "denied", "staff_since", "moderation", "global_level",
     "global_expires", "cases", "cases_open", "cases_scopes", "notifications",
     "notifications_recent", "notifications_last", "privacy", "no_db",
 )
@@ -80,8 +80,8 @@ class FakeDB:
 
     async def get_staff_permissions(self, user_id):
         self._guard("get_staff_permissions")
-        return {"roles": ["Support"], "denied_commands": ["t.flex"],
-                "role_permissions": {"Support": ["user_lookup", "ticket_view"]},
+        return {"roles": ["Support", "Developer"], "denied_commands": ["t.flex"],
+                "role_permissions": {"Developer": ["dev_sql"]},
                 "created_at": NOW - timedelta(days=30)}
 
     async def get_subscription(self, user_id):
@@ -185,16 +185,17 @@ async def _run(bot, options=None, locale="fr", *, node=True, monkeypatch=None) -
 # --------------------------------------------------------------------------- #
 
 def test_the_command_itself_stays_open_to_all_staff():
-    # Only the personal-data section is gated; /team user must not become
+    # Only the personal-data section is gated; /staff user must not become
     # unusable for staffers who merely need to identify an account.
     assert user_cmd.UserCommand.permission is None
     assert user_cmd.SENSITIVE_NODE == "user_lookup"
 
     from utils.staff_role_permissions import (
-        MANAGER_PERMISSIONS, SUPPORT_PERMISSIONS, get_permission_label,
+        SUPPORT_PERMISSIONS, get_permission_label,
     )
+    from utils.staff_permissions import StaffAccess
     assert "user_lookup" in SUPPORT_PERMISSIONS
-    assert "user_lookup" in MANAGER_PERMISSIONS
+    assert StaffAccess(team=True, roles=frozenset({"Manager"})).has_node("user_lookup")
     assert get_permission_label("user_lookup") != "user_lookup"
 
 
@@ -204,8 +205,8 @@ async def test_panel_shows_the_account_data(monkeypatch):
     assert "cus_ABC123" in text                 # Stripe customer
     assert "Europe/Paris" in text               # stored preference
     assert "`Support`" in text                  # staff role
-    assert "user_lookup" in text                # granted nodes
-    assert "`limited`" in text                  # global sanction level
+    assert "`/dev sql`" in text                 # the commands picked for a developer
+    assert "`Limité`" in text                  # global sanction level
     assert "`7`" in text and "`2`" in text      # cases: total / open
     assert "sanction" in text                   # last notification kind
     assert "**Jules**" in text                  # display name + badge (rule #7)
@@ -216,9 +217,9 @@ async def test_personal_data_is_hidden_without_the_node(monkeypatch):
     assert "jules@example.com" not in text      # email
     assert "cus_ABC123" not in text             # Stripe customer
     assert "Europe/Paris" not in text           # stored preference
-    assert "user_lookup" in text                # the panel says what is missing
+    assert "rôles Support et Manager" in text   # the panel says what is missing
     assert "`Support`" in text                  # everything else still renders
-    assert "`limited`" in text
+    assert "`Limité`" in text
 
 
 async def test_the_node_is_re_derived_from_the_caller():
@@ -255,7 +256,7 @@ async def test_unknown_target_is_rejected_before_any_lookup():
     ctx = FakeContext(bot, {"user_id": "not-an-id"})
     await command.execute(ctx)
     assert ctx.sent is not None
-    assert "t.user" in _texts(ctx.sent)
+    assert "@Moddy user" in _texts(ctx.sent)
 
 
 async def test_without_a_database_the_command_says_so():

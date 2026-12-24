@@ -105,12 +105,12 @@ def language_code(locale: str) -> str:
 
 
 async def can_verify(bot, user_id: int) -> bool:
-    """Managers and Developers of the Moddy team, and nobody else."""
+    """Managers and Admins of the Moddy team, and nobody else."""
     from utils.staff_permissions import StaffRole, staff_permissions
     if staff_permissions is None:
         return False
     roles = await staff_permissions.get_user_roles(user_id)
-    return StaffRole.MANAGER in roles or StaffRole.DEV in roles
+    return StaffRole.MANAGER in roles or StaffRole.ADMIN in roles
 
 
 def _guarded(callback):

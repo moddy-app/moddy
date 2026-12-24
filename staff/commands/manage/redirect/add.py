@@ -1,4 +1,4 @@
-"""`/manage redirect add` — create a redirect link (opens a modal)."""
+"""`m.redirect.add` — create a redirect link (opens a modal)."""
 
 from staff.framework import StaffCommand, staff_command, CommandType
 from staff.commands.manage.redirect._modal import RedirectModal

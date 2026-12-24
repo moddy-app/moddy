@@ -1,4 +1,4 @@
-"""`/manage redirect edit` — edit a redirect link (opens a modal)."""
+"""`m.redirect.edit` — edit a redirect link (opens a modal)."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.manage.redirect._modal import RedirectModal
@@ -27,7 +27,7 @@ class RedirectEditCommand(StaffCommand):
     async def execute(self, ctx):
         rid = ctx.opt("id")
         if rid is None:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.redirect edit <id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
         row = await ctx.bot.db.get_redirect(int(rid))
         if not row:

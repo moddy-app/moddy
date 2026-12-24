@@ -1,4 +1,4 @@
-"""`/mod altguard verify` — let a member through the AltGuard gate manually."""
+"""`mod.altguard.verify` — let a member through the AltGuard gate manually."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.commands.mod.altguard._shared import (

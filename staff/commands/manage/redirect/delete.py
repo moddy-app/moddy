@@ -1,4 +1,4 @@
-"""`/manage redirect delete` — delete a redirect link (confirmed)."""
+"""`m.redirect.delete` — delete a redirect link (confirmed)."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, ConfirmView
 from utils import emojis
@@ -26,7 +26,7 @@ class RedirectDeleteCommand(StaffCommand):
     async def execute(self, ctx):
         rid = ctx.opt("id")
         if rid is None:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.redirect delete <id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
         row = await ctx.bot.db.get_redirect(int(rid))
         if not row:

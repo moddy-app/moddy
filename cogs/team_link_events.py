@@ -1,4 +1,4 @@
-"""Gateway wiring for the `/team role` linking window.
+"""Gateway wiring for the `t.role` linking window.
 
 The window itself lives in :mod:`services.team_link_session`; this cog only
 hands it the two events it watches, and finishes any window a restart cut in

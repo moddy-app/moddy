@@ -63,7 +63,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.automod_ai_advanced_config import (
         AutomodMonitoringView, AutomodExemptionsView, AutomodAdvancedView,
     )
-    from staff.commands.team.help import HelpView
+    from staff.framework.cards import StaffCardPersistence
     from staff.commands.dev.serverlist import ServerListView
     from staff.commands.manage.staff import StaffManagerPanel
     from utils.team_access_views import TeamAccessPickerView, TeamAccessRequestView
@@ -101,7 +101,6 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.notification_views import NotificationsPersistence
     from utils.support_request_views import SupportPersistence
     from utils.bump_prospect_views import BumpProspectPersistence
-    from utils.beta_announcement import BetaPersistence
     from cogs.announcement_translation import AnnouncementTranslationView
     from cogs.announcement_verification import AnnouncementVerificationView
     from utils.minibot_transfer import MinibotTransferPersistence
@@ -249,11 +248,6 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Claim/Unclaim, Close, Reopen (dynamic items keyed by the prospect
         # server's id; every click re-checks the bump_prospect staff node).
         BumpProspectPersistence,
-        # Group 12k — the beta-launch announcement's Translate button
-        # (dynamic item keyed by the notification uuid; public — it only ever
-        # re-renders the DM its reader already has). Temporary: goes away with
-        # utils/beta_announcement.py when the campaign is over.
-        BetaPersistence,
         # Group 12l — support-server announcement translations: one flag button
         # per language under an announcement (dynamic items keyed by the
         # announcement's message id; public — clicking only shows the stored
@@ -285,13 +279,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 14 — staff read-only views (owner-scoped dynamic items;
         # EmojiPreviewView is deliberately excluded — "Non-persistent...
         # Temporary by design" per its own docstring)
-        HelpView,
+        StaffCardPersistence,
         ServerListView,
-        # Group 15 — /manage staff panel (owner-scoped dynamic items).
+        # Group 15 — /staff team panel (owner-scoped dynamic items).
         # HIGH PRIVILEGE — grants/revokes staff roles. See
         # docs/guides/PERSISTENT_VIEWS.md Step 15: requires human review before merge.
         StaffManagerPanel,
-        # Group 16 — /team access: the staffer's permission picker
+        # Group 16 — t.access: the staffer's permission picker
         # (requester-scoped dynamic items) and the request card an
         # administrator answers (dynamic items carrying the requested
         # bitfield; auth is re-derived from interaction.user's Administrator

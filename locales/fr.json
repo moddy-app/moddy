@@ -4984,10 +4984,17 @@
     "common": {
       "permission_denied": {
         "title": "Permission refusée",
-        "description": "Tu n'as pas la permission d'utiliser cette commande."
+        "description": "Tu n'as pas la permission d'utiliser cette commande.",
+        "reasons": {
+          "not_staff": "Réservé à l'équipe Moddy.",
+          "role": "Ton rôle ne donne pas accès à ça. Demande à un Manager.",
+          "denied": "Cette commande t'a été retirée.",
+          "database": "Base de données indisponible : impossible de vérifier tes droits."
+        }
       },
       "invalid_usage": {
-        "title": "Utilisation invalide"
+        "title": "Utilisation invalide",
+        "from_card": "Il manque une information. Rouvre la fiche et réessaie."
       },
       "error": {
         "title": "Une erreur est survenue",
@@ -5007,10 +5014,9 @@
       "cancelled": "Annulé",
       "affiliation": "Affilié à {orgs}",
       "cancelled_desc": "Aucune modification n'a été effectuée.",
-      "unknown_subcommand": {
-        "title": "Sous-commande inconnue",
-        "description": "`{group}` n'a pas cette sous-commande. Disponibles : {subs}."
-      }
+      "yes": "Oui",
+      "no": "Non",
+      "unknown_server": "Serveur inconnu"
     },
     "dev": {
       "db_unavailable": "La base de données n'est pas connectée.",
@@ -5033,20 +5039,23 @@
         "errors": "Erreurs",
         "system": "Système",
         "extensions": "Extensions",
-        "minibots": "Mini-bots"
+        "minibots": "Mini-bots",
+        "loaded": "Chargées"
       },
       "cogs": {
-        "title": "Cogs chargés",
+        "title": "Cogs",
         "total": "{count} cog(s) chargé(s)",
-        "enabled": "Activé",
-        "disabled": "Désactivé",
-        "none": "Aucun cog chargé."
-      },
-      "disabled": {
-        "title": "Cogs désactivés",
-        "count": "{count} cog(s) désactivé(s)",
-        "none_title": "Aucun cog désactivé",
-        "none_description": "Tous les cogs sont actuellement activés."
+        "enabled": "Activés",
+        "disabled": "Désactivés",
+        "none": "Aucun cog chargé.",
+        "result": {
+          "not_found": "Aucun cog ne s'appelle {cog}.",
+          "already_disabled": "{cog} est déjà désactivé.",
+          "critical": "{cog} ne peut pas être désactivé : le bot en dépend.",
+          "disabled": "{cog} est désactivé jusqu'au prochain redémarrage.",
+          "not_disabled": "{cog} est déjà activé.",
+          "enabled": "{cog} est de nouveau activé."
+        }
       },
       "reload": {
         "loading_title": "Rechargement",
@@ -5084,7 +5093,14 @@
         "message": "Message",
         "context": "Contexte",
         "no_context": "Aucune information de contexte disponible.",
-        "occurred": "Survenue"
+        "occurred": "Survenue",
+        "code": "Code",
+        "file": "Fichier",
+        "command": "Commande",
+        "user": "Utilisateur",
+        "guild": "Serveur",
+        "from_database": "base de données",
+        "from_cache": "mémoire"
       },
       "serverlist": {
         "title": "Liste des serveurs",
@@ -5113,7 +5129,8 @@
         "modal_title": "Eval Python",
         "modal_label": "Code",
         "modal_hint": "Python — async/await supporté. Vars : bot, db, guild, channel…",
-        "open_button": "Ouvrir l'éditeur"
+        "open_button": "Ouvrir l'éditeur",
+        "output": "Sortie"
       },
       "sync": {
         "loading_title": "Synchronisation",
@@ -5223,6 +5240,34 @@
           "blocks": "Blocages",
           "erasures": "Effacements (au total)"
         }
+      },
+      "error_label": "Erreur",
+      "emoji": {
+        "not_found_title": "Emoji introuvable",
+        "not_found": "Aucun emoji de l'application ne correspond à {emoji}.",
+        "replaced_title": "Emoji remplacé",
+        "lost_title": "L'emoji n'a pas pu être recréé",
+        "lost": "L'ancien {emoji} est supprimé, et Discord a refusé la nouvelle image. Renvoie-la depuis le portail développeur avec le même nom.",
+        "preview": {
+          "title": "Aperçu de l'emoji",
+          "text": "Dans du texte",
+          "inline": "Dans une phrase.",
+          "heading": "Dans un titre",
+          "bold": "Après du gras",
+          "small": "En petit.",
+          "select": "Menu déroulant",
+          "placeholder": "Choisir…",
+          "option": "Option {number}",
+          "buttons": "Boutons",
+          "link": "Lien",
+          "noop": "Ce n'est qu'un aperçu.",
+          "styles": {
+            "primary": "Principal",
+            "secondary": "Secondaire",
+            "success": "Succès",
+            "danger": "Danger"
+          }
+        }
       }
     },
     "team": {
@@ -5259,7 +5304,9 @@
         "minibots": "Mini-bots",
         "minibots_present": "Présents",
         "minibots_modules": "Modules gérés",
-        "via_minibot": "Moddy n'est pas sur ce serveur. Infos vues par : {apps}."
+        "via_minibot": "Moddy n'est pas sur ce serveur. Infos vues par : {apps}.",
+        "text": "Textuels",
+        "voice": "Vocaux"
       },
       "user": {
         "title": "Informations utilisateur",
@@ -5275,7 +5322,6 @@
         "updated": "Dernière mise à jour",
         "timezone": "Fuseau horaire",
         "staff": "Staff Moddy",
-        "nodes": "Permissions",
         "denied": "Commandes refusées",
         "staff_since": "Staff depuis",
         "moderation": "Modération",
@@ -5289,7 +5335,7 @@
         "notifications_last": "Dernière :",
         "privacy": "Données personnelles — cette consultation est journalisée. Ne les partage pas hors du support.",
         "no_db": "La base de données est indisponible.",
-        "restricted": "Email, facturation et préférences nécessitent la permission `user_lookup`."
+        "restricted": "Email, facturation et préférences : réservés aux rôles Support et Manager."
       },
       "mutual": {
         "title": "Serveurs en commun ({count})",
@@ -5299,7 +5345,16 @@
         "perms": "Permissions clés",
         "no_perms": "Aucune",
         "minibots_unreachable": "Mini-bots injoignables : seuls les serveurs de Moddy sont listés.",
-        "minibot_truncated": "Recherche limitée aux {scanned} plus gros serveurs sur {total}."
+        "minibot_truncated": "Recherche limitée aux {scanned} plus gros serveurs sur {total}.",
+        "perm": {
+          "administrator": "Administrateur",
+          "manage_guild": "Gérer le serveur",
+          "manage_channels": "Gérer les salons",
+          "manage_roles": "Gérer les rôles",
+          "ban_members": "Bannir",
+          "kick_members": "Expulser",
+          "moderate_members": "Exclure temporairement"
+        }
       },
       "subscription": {
         "title": "Abonnement",
@@ -5320,28 +5375,13 @@
         "roles": {
           "developer": "développeur",
           "manager": "manager",
-          "mod_supervisor": "superviseur de modération",
           "member": "membre",
           "support": "agent de support",
-          "moderator": "modérateur"
+          "moderator": "modérateur",
+          "admin": "administrateur"
         },
         "authorized": "L'équipe Moddy est autorisée à agir sur ton serveur.",
         "prevent": "Ce message a été envoyé pour prévenir l'usurpation d'identité."
-      },
-      "help": {
-        "title": "Commandes staff",
-        "subtitle": "Les commandes que tu peux utiliser, par département.",
-        "empty": "Tu n'as accès à aucune commande staff.",
-        "groups": {
-          "d": "Développeur",
-          "t": "Équipe",
-          "m": "Gestion",
-          "mod": "Modération",
-          "sup": "Support",
-          "com": "Communication"
-        },
-        "count": "{count} commande(s)",
-        "placeholder": "Choisis un département…"
       },
       "role": {
         "title": "Rôles Moddy Team",
@@ -5391,11 +5431,11 @@
         "revoked": "{role} n'a plus accès à {channel}.",
         "already": "{role} a déjà accès à {channel}.",
         "not_set": "{role} n'a aucune permission propre sur {channel} — rien à retirer.",
-        "scope": "Voir le salon, son historique, et y écrire. Rien de modératif : pour ça, `t.access`.",
+        "scope": "Voir le salon, son historique, et y écrire. Rien de modératif : pour ça, `Demander des permissions`.",
         "failed_title": "Impossible de modifier l'accès",
         "guild_only": "Cette commande s'utilise dans un salon de serveur.",
         "not_yours": "Tu dois toi-même avoir accès à ce salon pour l'ouvrir à l'équipe.",
-        "no_role": "Aucun rôle {name} ici — lance `t.role` d'abord.",
+        "no_role": "Aucun rôle {name} ici. Crée-le d'abord : `/staff server`, puis Accès.",
         "no_permission": "Moddy n'a pas `Gérer les permissions` sur {channel}.",
         "role_too_high": "{role} est au-dessus du rôle de Moddy : il ne peut pas le modifier.",
         "moddy_cannot_see": "Moddy ne voit pas {channel} lui-même : Discord lui interdit d'accorder un accès qu'il n'a pas."
@@ -5410,7 +5450,7 @@
         "nothing_picked": "Aucune permission sélectionnée.",
         "failed_title": "Demande impossible",
         "no_role_title": "Rôle Moddy Team introuvable",
-        "no_role": "Ce serveur n'a pas de rôle {name}. Crée-le avec `/team role` avant de demander des permissions.",
+        "no_role": "Ce serveur n'a pas de rôle {name}. Crée-le avant de demander des permissions : `/staff server`, puis Accès.",
         "cannot_edit": "Moddy ne peut pas modifier {role} : le rôle est au-dessus du sien, ou il lui manque la permission de gérer les rôles.",
         "bot_missing": "Moddy ne possède pas lui-même ces permissions et ne peut donc pas les accorder : {permissions}",
         "guild_only": "Cette commande s'utilise dans le serveur concerné, devant un administrateur.",
@@ -5442,7 +5482,7 @@
         "opened_hint": "Visible par les administrateurs du serveur et par {role}.",
         "open_channel": "Ouvrir le salon",
         "role_created": "Le rôle {role} n'existait pas : il vient d'être créé.",
-        "not_linked": "Le rôle n'est pas encore lié au rôle lié *Moddy Team* : personne ne le porte tant qu'un administrateur n'a pas ajouté la condition. Lance `/team role` pour la marche à suivre."
+        "not_linked": "Le rôle n'est pas encore lié au rôle lié *Moddy Team* : personne ne le porte tant qu'un administrateur n'a pas ajouté la condition. Lance `/staff server` (Accès) pour la marche à suivre."
       },
       "config": {
         "title": "Configuration du serveur",
@@ -5452,6 +5492,24 @@
         "not_staff": "<:error:1519790252594827264> Seule l'équipe Moddy peut ouvrir ce panneau.",
         "failed_title": "Impossible d'ouvrir le panneau",
         "guild_only": "Cette commande s'utilise dans un salon d'un serveur où Moddy est présent."
+      },
+      "help": {
+        "title": "Tes outils",
+        "roles": "Tes rôles",
+        "commands": "Commandes",
+        "dev": "Développement",
+        "mention": "Marche aussi par message : {bot} user @quelqu'un",
+        "lines": {
+          "user": "tout sur une personne : abonnement, modération, badges",
+          "server": "tout sur un serveur : accès, modération, invitation",
+          "find": "colle un identifiant, la bonne fiche s'ouvre",
+          "send": "écrire à une personne, un serveur ou un groupe",
+          "site": "bannières et redirections de moddy.app",
+          "automod": "file d'étiquetage, quotas et apprentissage de l'automod",
+          "team": "qui fait quoi dans l'équipe",
+          "flex": "montrer que tu es de l'équipe",
+          "help": "cette fiche"
+        }
       }
     },
     "mod": {
@@ -5473,7 +5531,9 @@
         "deleted_title": "Message supprimé",
         "deleted": "Le message inter-serveur {id} a été retiré de tous les serveurs ({count} copies).",
         "confirm_title": "Supprimer le message inter-serveur ?",
-        "confirm": "Cette action supprime définitivement le message {id} de tous les serveurs où il a été relayé."
+        "confirm": "Cette action supprime définitivement le message {id} de tous les serveurs où il a été relayé.",
+        "server": "Serveur",
+        "channel": "Salon"
       },
       "case": {
         "usage_target": "Fournis une cible : un utilisateur (mention/id) ou `guild <guild_id>`.",
@@ -5560,8 +5620,18 @@
         "list_empty": "Aucun dossier de modération trouvé pour {name}.",
         "list_title": "Dossiers — {name}",
         "list_count": "Affichage de {shown} dossier(s) sur {total}",
-        "list_more": "Utilise /mod case view <référence> pour le détail complet.",
-        "no_source": "Aucun type de sanction ne s'applique à ce type de sujet."
+        "list_more": "Choisis un dossier ci-dessous pour le voir en entier.",
+        "no_source": "Aucun type de sanction ne s'applique à ce type de sujet.",
+        "sanction_status": {
+          "active": "active",
+          "expired": "expirée",
+          "revoked": "levée"
+        },
+        "scope_type": {
+          "network": "Réseau Moddy",
+          "platform": "Tout Moddy",
+          "external_service": "Service externe"
+        }
       },
       "altguard": {
         "invalid_title": "Arguments invalides",
@@ -5597,9 +5667,8 @@
       "not_staff": "{user} n'est pas membre du staff.",
       "hierarchy": "Tu ne peux modifier que les membres du staff sous ton niveau hiérarchique.",
       "list": {
-        "title": "Équipe staff Moddy",
-        "empty": "Aucun membre du staff trouvé.",
-        "total": "{count} membre(s) du staff"
+        "title": "Équipe Moddy",
+        "total": "{count} personne(s)"
       },
       "info": {
         "title": "Membre du staff",
@@ -5616,34 +5685,24 @@
         "done": "{user} a été retiré de l'équipe staff."
       },
       "rank": {
-        "unknown_role_title": "Rôle inconnu",
-        "unknown_role": "Rôle invalide. Rôles disponibles : {roles}.",
         "already_title": "Rôle déjà attribué",
         "already": "{user} possède déjà le rôle {role}.",
-        "done_title": "Rôle attribué",
-        "done": "Le rôle {role} a été attribué à {user}.",
-        "hint": "Utilise `m.staff` pour configurer les permissions, `m.unrank` pour retirer du staff."
+        "done_title": "Ajouté à l'équipe",
+        "done": "{user} a maintenant le rôle {role}."
       },
       "staff": {
-        "title": "Gestion du staff",
-        "subtitle": "Attribue des rôles et configure les permissions, puis enregistre.",
-        "roles": "Rôles",
-        "roles_hint": "Sélectionne les rôles de ce membre.",
-        "roles_placeholder": "Sélectionner des rôles…",
-        "common": "Permissions communes",
-        "perms": "Permissions",
-        "perms_hint": "Choisis une portée, puis les permissions à accorder.",
-        "scope_placeholder": "Configurer les permissions pour…",
-        "perms_placeholder": "Sélectionner des permissions…",
-        "save": "Enregistrer",
-        "remove": "Retirer du staff",
+        "title": "Membre de l'équipe",
+        "roles_placeholder": "Choisir les rôles…",
         "cannot_assign": "Tu ne peux pas attribuer : {roles}.",
-        "removed_title": "Retiré du staff",
-        "removed": "{user} a été retiré de l'équipe staff.",
-        "saved_title": "Staff mis à jour",
-        "saved": "Les rôles et permissions de {user} ont été enregistrés.",
         "bot_title": "Cible invalide",
-        "bot": "Les bots ne peuvent pas être ajoutés à l'équipe staff."
+        "bot": "Les bots ne peuvent pas être ajoutés à l'équipe staff.",
+        "no_role": "Aucun rôle dans l'équipe.",
+        "applies": "Enregistré dès que tu choisis. Sans aucun rôle, la personne quitte l'équipe.",
+        "admin_hint": "Membre de l'équipe de développement de l'application Discord : tous les droits, toujours. Ça se change sur le portail développeur de Discord.",
+        "dev": "Commandes de développement",
+        "dev_hint": "Choisis ce que cette personne peut lancer. Rien n'est donné par défaut.",
+        "dev_warning": "Les commandes marquées de ce symbole donnent un contrôle total sur le bot ou ses données.",
+        "dev_placeholder": "Choisir les commandes…"
       },
       "badge": {
         "removed_title": "Badge retiré",
@@ -5654,7 +5713,13 @@
         "import_fail_title": "Erreur d'import",
         "import_bad_json": "JSON invalide — un tableau d'entrées est attendu.",
         "import_summary": "{ok} ok, {err} erreur(s)",
-        "import_title": "Import de badges"
+        "import_title": "Import de badges",
+        "import_too_big": "Fichier trop lourd : 1 Mo maximum.",
+        "import_errors": {
+          "entry": "ce n'est pas une entrée valide",
+          "user_id": "identifiant utilisateur invalide",
+          "badge": "badge inconnu (verified, org ou member)"
+        }
       },
       "subrefresh": {
         "title": "Cache d'abonnement rafraîchi",
@@ -5713,7 +5778,8 @@
         "deleted_title": "Redirection supprimée",
         "deleted": "La redirection {id} ({src}) a été supprimée.",
         "confirm_title": "Supprimer la redirection ?",
-        "confirm": "Supprimer définitivement la redirection {src} ?"
+        "confirm": "Supprimer définitivement la redirection {src} ?",
+        "info_title": "Redirection #{id}"
       },
       "banner": {
         "typed": "Bannière typée",
@@ -5745,7 +5811,16 @@
         "deleted_title": "Bannière supprimée",
         "deleted": "La bannière {id} a été supprimée.",
         "confirm_title": "Supprimer la bannière ?",
-        "confirm": "Supprimer définitivement la bannière {id} ?"
+        "confirm": "Supprimer définitivement la bannière {id} ?",
+        "kinds": {
+          "announcement": "Annonce",
+          "incident": "Incident",
+          "maintenance": "Maintenance",
+          "information": "Information",
+          "warning": "Avertissement",
+          "resolved": "Résolu",
+          "custom": "Personnalisée"
+        }
       }
     },
     "notif": {
@@ -5857,57 +5932,23 @@
             "title": "Envoi impossible",
             "description": "Le message n'a pas pu être envoyé à **{user}**."
           }
-        }
-      },
-      "beta": {
-        "confirm": {
-          "title": "Envoyer l'annonce bêta ?",
-          "description": "Elle part vers `{owners}` propriétaires de serveur (`{guilds}` serveurs). Une campagne ne se rappelle pas.",
-          "button": "Envoyer",
-          "field": {
-            "label": "Confirmation",
-            "description": "Tape {word} pour lancer la campagne."
-          },
-          "excluded": "Excluding the owner(s) of server(s) {ids} from this run."
         },
-        "progress": {
-          "title": "Envoi de l'annonce bêta",
-          "description": "`{done}`/`{total}` · envoyés `{sent}` · échecs `{failed}`"
+        "how": {
+          "title": "À qui écrire ?",
+          "description": "Relance `/staff send` en remplissant une seule case :\n\n- `user` : une personne, en privé\n- `server` : un serveur, par son nom ou son identifiant\n- `group` : tout un groupe, avec confirmation avant l'envoi",
+          "several": "Un seul destinataire à la fois : remplis `user`, `server` ou `group`, pas plusieurs."
         },
-        "done": {
-          "title": "Annonce bêta envoyée",
-          "description": "`{total}` destinataires · envoyés `{sent}` · échecs `{failed}`"
-        },
-        "errors": {
-          "empty": {
-            "title": "Aucun destinataire",
-            "description": "Moddy ne connaît encore aucun propriétaire de serveur."
-          },
-          "bad_id": {
-            "title": "Identifiant invalide",
-            "description": "La cible `test` demande un identifiant utilisateur Discord."
-          },
-          "unknown_user": {
-            "title": "Utilisateur inconnu",
-            "description": "Aucun utilisateur ne correspond à `{id}`."
-          },
-          "not_confirmed": {
-            "title": "Pas envoyée",
-            "description": "La campagne n'a pas été lancée : tape `{word}` pour confirmer."
-          },
-          "bad_guild_id": {
-            "title": "Invalid id",
-            "description": "`{id}` is not a valid Discord server id."
-          },
-          "unknown_guild": {
-            "title": "Unknown server",
-            "description": "No server matches `{id}`, or Moddy could not resolve its owner."
-          }
+        "groups": {
+          "users_all": "Tous les utilisateurs",
+          "users_premium": "Utilisateurs premium",
+          "users_team": "L'équipe Moddy",
+          "guilds_all": "Tous les serveurs",
+          "guilds_official": "Serveurs officiels"
         }
       }
     },
     "automod": {
-      "title": "Automod — étiquetage & apprentissage",
+      "title": "Automod",
       "unavailable": "Base de données indisponible.",
       "queue": "File d'étiquetage",
       "pending": "En attente d'étiquette",
@@ -5919,8 +5960,402 @@
       "hashes": "Hash d'images",
       "references": "Références d'embedding",
       "terms": "Termes de blocklist",
-      "deleted": "`{action}` effectué pour l'entrée `{id}`.",
-      "not_found": "Aucune entrée `{id}`."
+      "deleted": "{action} : l'entrée `{id}` a été oubliée.",
+      "not_found": "Aucune entrée `{id}`.",
+      "allowed": "autorisées",
+      "scam": "arnaques",
+      "safe_search_profiles": "SafeSearch (profils)"
+    },
+    "hub": {
+      "back": "Retour",
+      "here_only": "Certaines actions marchent seulement depuis ce serveur. Lance `/staff server` là-bas pour les voir.",
+      "several": {
+        "title": "Plusieurs serveurs trouvés",
+        "description": "{count} serveurs correspondent à {name}. Choisis le bon.",
+        "placeholder": "Ouvrir un serveur…",
+        "members": "{count} membres · {id}"
+      },
+      "pick": {
+        "case": "Ouvrir un dossier…",
+        "member": "Modifier un membre…",
+        "sanction": "Ouvrir une sanction…",
+        "site": "Ouvrir une bannière ou une redirection…"
+      },
+      "find": {
+        "title": "Retrouver un élément",
+        "description": "Lance `/staff find` avec un identifiant : la bonne fiche s'ouvre toute seule.\n\n- Utilisateur ou serveur\n- Dossier de modération ou sanction Moddy\n- Notification ou signalement\n- Refus AltGuard\n- Message inter-serveur\n- Code d'erreur",
+        "nothing_title": "Rien trouvé",
+        "nothing": "Rien ne correspond à {id}. Vérifie qu'il a été copié en entier."
+      },
+      "site": {
+        "title": "Site moddy.app",
+        "live": "En ligne maintenant",
+        "no_live": "Aucune bannière affichée.",
+        "more": "et {count} de plus"
+      },
+      "team": {
+        "nobody": "Personne"
+      },
+      "sections": {
+        "subscription": {
+          "label": "Abonnement"
+        },
+        "moderation": {
+          "label": "Modération"
+        },
+        "badges": {
+          "label": "Badges"
+        },
+        "access": {
+          "label": "Accès"
+        },
+        "customization": {
+          "label": "Personnalisation"
+        },
+        "notify": {
+          "label": "Écrire"
+        },
+        "mutual": {
+          "label": "Serveurs en commun"
+        },
+        "invite": {
+          "label": "Invitation"
+        },
+        "staff": {
+          "label": "Équipe"
+        }
+      },
+      "actions": {
+        "sub_view": {
+          "label": "Voir l'abonnement",
+          "hint": "Offre, statut, dates et factures."
+        },
+        "sub_refresh": {
+          "label": "Actualiser",
+          "hint": "Relit l'abonnement chez Stripe."
+        },
+        "sub_trial": {
+          "label": "Offrir un essai",
+          "hint": "Essai gratuit, sans carte bancaire."
+        },
+        "sub_customer": {
+          "label": "Créer le client",
+          "hint": "Crée la fiche Stripe de cette personne."
+        },
+        "sub_resume": {
+          "label": "Reprendre",
+          "hint": "Annule une résiliation prévue."
+        },
+        "sub_cancel": {
+          "label": "Résilier",
+          "hint": "L'abonnement s'arrête à la fin de la période payée."
+        },
+        "sub_cancel_now": {
+          "label": "Résilier maintenant",
+          "hint": "L'accès est coupé tout de suite. Rien n'est remboursé."
+        },
+        "sub_refund": {
+          "label": "Rembourser",
+          "hint": "Rend tout ou une partie d'un paiement."
+        },
+        "user_cases": {
+          "label": "Dossiers",
+          "hint": "Les derniers dossiers de cette personne."
+        },
+        "server_cases": {
+          "label": "Dossiers",
+          "hint": "Les derniers dossiers de ce serveur."
+        },
+        "user_case_new": {
+          "label": "Nouveau dossier",
+          "hint": "Ouvre un dossier, sans sanction pour l'instant."
+        },
+        "server_case_new": {
+          "label": "Nouveau dossier",
+          "hint": "Ouvre un dossier, sans sanction pour l'instant."
+        },
+        "user_sanction": {
+          "label": "Sanctionner",
+          "hint": "Avertir, limiter ou suspendre partout sur Moddy."
+        },
+        "server_sanction": {
+          "label": "Sanctionner",
+          "hint": "Avertir, limiter ou suspendre partout sur Moddy."
+        },
+        "user_sanction_view": {
+          "label": "Sanction en cours",
+          "hint": "Voir la dernière sanction Moddy, la lever ou l'arrêter."
+        },
+        "server_sanction_view": {
+          "label": "Sanction en cours",
+          "hint": "Voir la dernière sanction Moddy, la lever ou l'arrêter."
+        },
+        "user_altguard_on": {
+          "label": "Valider AltGuard",
+          "hint": "Laisse entrer cette personne sur un serveur."
+        },
+        "user_altguard_off": {
+          "label": "Annuler AltGuard",
+          "hint": "Lui redemande la vérification sur un serveur."
+        },
+        "server_altguard_on": {
+          "label": "Valider AltGuard",
+          "hint": "Laisse entrer une personne sur ce serveur."
+        },
+        "server_altguard_off": {
+          "label": "Annuler AltGuard",
+          "hint": "Redemande la vérification à une personne."
+        },
+        "badge_add": {
+          "label": "Donner un badge",
+          "hint": "Vérifié, organisation, ou membre d'une organisation."
+        },
+        "badge_remove": {
+          "label": "Retirer un badge",
+          "hint": "Le badge disparaît aussitôt."
+        },
+        "badge_import": {
+          "label": "Importer une liste",
+          "hint": "Beaucoup de badges d'un coup, depuis un fichier JSON."
+        },
+        "user_servers": {
+          "label": "Serveurs",
+          "hint": "Les serveurs où Moddy et cette personne sont tous les deux."
+        },
+        "user_notify": {
+          "label": "Écrire",
+          "hint": "Lui envoie un message privé de la part de Moddy."
+        },
+        "user_staff": {
+          "label": "Équipe",
+          "hint": "Ses rôles dans l'équipe Moddy."
+        },
+        "server_invite": {
+          "label": "Invitation",
+          "hint": "Crée une invitation vers ce serveur."
+        },
+        "server_config": {
+          "label": "Ouvrir /config",
+          "hint": "Le panneau de configuration du serveur, rien que pour toi."
+        },
+        "server_access": {
+          "label": "Demander des permissions",
+          "hint": "Un administrateur du serveur accepte ou refuse. Pour le rôle Moddy Team."
+        },
+        "server_access_manager": {
+          "label": "Permissions Manager",
+          "hint": "La même demande, pour le rôle réservé aux managers."
+        },
+        "server_see": {
+          "label": "Ouvrir ce salon",
+          "hint": "L'équipe Moddy peut lire et écrire ici."
+        },
+        "server_unsee": {
+          "label": "Fermer ce salon",
+          "hint": "L'équipe Moddy perd l'accès à ce salon."
+        },
+        "server_ticket": {
+          "label": "Ouvrir un ticket",
+          "hint": "Un salon privé avec les administrateurs du serveur."
+        },
+        "server_role": {
+          "label": "Créer les rôles Moddy",
+          "hint": "Les rôles liés que l'équipe Moddy porte sur ce serveur."
+        },
+        "server_role_delete": {
+          "label": "Supprimer les rôles",
+          "hint": "L'équipe perd aussi les accès donnés par ces rôles."
+        },
+        "server_custom_on": {
+          "label": "Offrir",
+          "hint": "Ouvre la personnalisation de Moddy sans abonnement."
+        },
+        "server_custom_off": {
+          "label": "Retirer",
+          "hint": "La personnalisation redemande un abonnement."
+        },
+        "server_custom_list": {
+          "label": "Tous les serveurs",
+          "hint": "Les serveurs à qui l'équipe l'a offerte."
+        },
+        "server_notify": {
+          "label": "Écrire au serveur",
+          "hint": "Un message dans son salon d'annonces Moddy."
+        },
+        "server_notify_owner": {
+          "label": "Et au propriétaire",
+          "hint": "Le même message, plus un message privé au propriétaire."
+        },
+        "sanctions_pending": {
+          "label": "Sanctions Moddy en attente"
+        },
+        "banner_new": {
+          "label": "Nouvelle bannière"
+        },
+        "redirect_new": {
+          "label": "Nouvelle redirection"
+        },
+        "banner_off": {
+          "label": "Masquer la bannière",
+          "hint": "La bannière en ligne ne sera plus affichée. Elle reste dans la liste."
+        },
+        "banner_on": {
+          "label": "Afficher"
+        },
+        "banner_edit": {
+          "label": "Modifier"
+        },
+        "redirect_edit": {
+          "label": "Modifier"
+        },
+        "banner_delete": {
+          "label": "Supprimer"
+        },
+        "redirect_delete": {
+          "label": "Supprimer"
+        },
+        "interserver_delete": {
+          "label": "Supprimer"
+        },
+        "case_edit": {
+          "label": "Modifier la raison"
+        },
+        "case_comment": {
+          "label": "Commenter"
+        },
+        "case_note": {
+          "label": "Note interne"
+        },
+        "case_sanction": {
+          "label": "Ajouter une sanction"
+        },
+        "case_revoke": {
+          "label": "Lever une sanction"
+        },
+        "case_close": {
+          "label": "Fermer le dossier"
+        },
+        "case_reopen": {
+          "label": "Rouvrir le dossier"
+        },
+        "global_lift": {
+          "label": "Lever la sanction"
+        },
+        "member_remove": {
+          "label": "Retirer de l'équipe"
+        },
+        "team_add": {
+          "label": "Ajouter quelqu'un"
+        },
+        "automod_hash": {
+          "label": "Oublier une image"
+        },
+        "automod_reference": {
+          "label": "Oublier une phrase"
+        },
+        "automod_term": {
+          "label": "Oublier un mot"
+        }
+      },
+      "options": {
+        "user": "Utilisateur",
+        "guild": "Serveur",
+        "reason": "Raison",
+        "email": "Adresse mail",
+        "plan": "Offre",
+        "trial_days": "Durée en jours",
+        "payment_intent_id": "Paiement Stripe",
+        "amount_cents": "Montant en centimes",
+        "type": "Badge",
+        "orgs": "Organisations",
+        "file": "Fichier JSON",
+        "json": "Ou colle la liste",
+        "status": "Statut",
+        "id": "Numéro de l'entrée",
+        "role": "Rôle",
+        "roles": "Rôles"
+      },
+      "option_hints": {
+        "user": "La personne concernée.",
+        "guild": "L'identifiant du serveur.",
+        "reason": "Écris-la clairement : elle peut être lue par la personne ou le serveur.",
+        "email": "Vide : celle du compte Moddy.",
+        "plan": "L'abonnement qui suit l'essai.",
+        "trial_days": "Un nombre de jours, par exemple 14.",
+        "payment_intent_id": "Commence par pi_. Vide : le dernier paiement.",
+        "amount_cents": "500 = 5,00. Vide : tout le paiement.",
+        "type": "Quel badge.",
+        "orgs": "Pour un membre d'organisation. Plusieurs : sépare par des virgules.",
+        "file": "La liste des badges à donner ou retirer.",
+        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
+        "status": "Lesquelles afficher.",
+        "id": "Le numéro noté sur la fiche d'étiquetage.",
+        "role": "Un seul pour commencer, tu pourras en ajouter ensuite.",
+        "roles": "Celui de l'équipe, celui des managers, ou les deux."
+      },
+      "choices": {
+        "both": "Les deux",
+        "team": "Équipe Moddy",
+        "manager": "Managers",
+        "pending": "En attente",
+        "halted": "Arrêtées",
+        "executed": "Appliquées",
+        "cancelled": "Annulées",
+        "verified": "Vérifié",
+        "org": "Organisation",
+        "member": "Membre d'une organisation",
+        "monthly": "Mensuel",
+        "yearly": "Annuel",
+        "Manager": "Manager",
+        "Developer": "Développeur",
+        "Moderator": "Modérateur",
+        "Support": "Support",
+        "Communication": "Communication"
+      }
+    },
+    "roles": {
+      "admin": {
+        "name": "Admin",
+        "summary": "Équipe de développement de l'application Discord : tout."
+      },
+      "manager": {
+        "name": "Manager",
+        "summary": "Tout, sauf les commandes de développement."
+      },
+      "developer": {
+        "name": "Développeur",
+        "summary": "Les commandes de développement choisies pour cette personne."
+      },
+      "moderator": {
+        "name": "Modérateur",
+        "summary": "Dossiers, sanctions Moddy, AltGuard, automod, signalements."
+      },
+      "support": {
+        "name": "Support",
+        "summary": "Comptes, abonnements, paiements, demandes d'aide."
+      },
+      "communication": {
+        "name": "Communication",
+        "summary": "Envois, site, serveurs à contacter."
+      }
+    },
+    "permissions": {
+      "dev_announcements": "Suivre les annonces depuis un serveur",
+      "dev_bumpscan": "Chercher les serveurs qui font des bumps",
+      "dev_cogs": "Voir, couper ou relancer une partie du bot",
+      "dev_emoji": "Voir ou remplacer un emoji du bot",
+      "dev_error": "Lire le détail d'une erreur",
+      "dev_eval": "Exécuter du code Python dans le bot",
+      "dev_minibots": "État des mini-bots, les relancer",
+      "dev_official": "Marquer un serveur comme officiel",
+      "dev_presence": "Changer le statut du bot",
+      "dev_reload": "Recharger le code d'une partie du bot",
+      "dev_servers": "Lister tous les serveurs",
+      "dev_shutdown": "Éteindre le bot",
+      "dev_sql": "Lire et modifier la base de données",
+      "dev_stats": "Voir les statistiques techniques",
+      "dev_sync": "Resynchroniser les commandes slash",
+      "dev_vault": "Effacer ou bloquer l'historique des messages"
     }
   },
   "transcription": {
@@ -6000,7 +6435,8 @@
       "field_case": "Case ID",
       "footnote_deadline_final": "Ces mesures prendront effet le **{date}** (**{rel}**).",
       "level": "Niveau",
-      "cases": "Dossiers"
+      "cases": "Dossiers",
+      "reason": "Raison"
     },
     "halt": {
       "title": "Appel reçu",
@@ -6209,12 +6645,6 @@
       },
       "actor": "Staff",
       "jump": "Voir le signalement"
-    },
-    "beta": {
-      "title": "Moddy passe en bêta",
-      "body": "Salut **{user}** !\n\nTu avais ajouté **Moddy** sur {servers} pendant sa phase de développement, à une époque où il ne faisait pas encore grand-chose. Ça a changé : le bot passe aujourd'hui en **bêta** et une grande partie des fonctionnalités sont désormais actives.\n\nComme tu étais là avant tout le monde, **Moddy Max t'est offert pendant 2 mois** : gratuitement et sans carte bancaire. Il te suffit d'ouvrir un ticket sur notre [**serveur support**]({support}) pour l'activer.\n\nSi tu souhaites configurer les modules, tu peux utiliser la commande {config} ou notre dashboard sur [**dashboard.moddy.app**]({dashboard}). Et si tu préfères ne pas t'en occuper, un membre de l'équipe peut venir le configurer pour toi : il suffit d'appuyer sur le bouton ci-dessous. Tu peux aussi t'aider de notre [**documentation**]({docs}).\n\nOn est en bêta, donc il y a des bugs, c'est normal. Signale-les avec {bug_report} ou sur notre serveur support : ça nous aide vraiment à avancer.\n\nMerci d'avoir gardé Moddy dans un coin de ton serveur tout ce temps.",
-      "translate": "Traduire",
-      "your_server": "**ton serveur**"
     },
     "install": {
       "title": "Bienvenue chez Moddy",

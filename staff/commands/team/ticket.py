@@ -1,4 +1,4 @@
-"""`/team ticket` — open a Moddy staff ticket in a server.
+"""`t.ticket` — open a Moddy staff ticket in a server.
 
 A channel to talk to a server's administrators, opened by us, without going
 through — or even needing — that server's own ticket configuration. It is a
@@ -64,7 +64,7 @@ class TeamTicketCommand(StaffCommand):
         reason = (ctx.opt("reason") or "").strip() or None
 
         if not gid:
-            await ctx.send(view=design.invalid_usage(locale, "t.ticket [guild_id] [reason]"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         guild = ctx.bot.get_guild(gid)

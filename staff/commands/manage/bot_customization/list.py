@@ -1,4 +1,4 @@
-"""`/manage customization list` — list every server with staff-granted Bot
+"""`m.customization.list` — list every server with staff-granted Bot
 Customization access (the ``BOT_CUSTOMIZATION`` guild attribute).
 
 Premium-covered servers are not listed here — this shows only the staff

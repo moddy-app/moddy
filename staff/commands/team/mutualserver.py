@@ -1,4 +1,4 @@
-"""`/team mutualserver` — servers shared between Moddy and a user."""
+"""`t.mutual_servers` — servers shared between Moddy and a user."""
 
 import discord
 
@@ -8,24 +8,22 @@ from utils import emojis
 from utils.i18n import t
 
 
+#: Permissions worth showing, most powerful first.
+_KEY_PERMS = ("administrator", "manage_guild", "manage_channels", "manage_roles",
+              "ban_members", "kick_members", "moderate_members")
+
+
+def _perm_names(names, locale: str) -> str:
+    """The key permissions among ``names``; Administrator alone says it all."""
+    held = [name for name in _KEY_PERMS if name in names]
+    if "administrator" in held:
+        held = ["administrator"]
+    return ", ".join(t(f"staff.team.mutual.perm.{name}", locale=locale) for name in held) \
+        or t("staff.team.mutual.no_perms", locale=locale)
+
+
 def _key_perms(member: discord.Member, locale: str) -> str:
-    perms = member.guild_permissions
-    if perms.administrator:
-        return "Administrator"
-    labels = []
-    if perms.manage_guild:
-        labels.append("Manage Server")
-    if perms.manage_channels:
-        labels.append("Manage Channels")
-    if perms.manage_roles:
-        labels.append("Manage Roles")
-    if perms.ban_members:
-        labels.append("Ban")
-    if perms.kick_members:
-        labels.append("Kick")
-    if perms.moderate_members:
-        labels.append("Timeout")
-    return ", ".join(labels) if labels else t("staff.team.mutual.no_perms", locale=locale)
+    return _perm_names({name for name, on in member.guild_permissions if on}, locale)
 
 
 @staff_command
@@ -48,7 +46,7 @@ class MutualServerCommand(StaffCommand):
         target = ctx.opt("user")
         user_id = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not user_id:
-            await ctx.send(view=design.invalid_usage(locale, "t.mutualserver <user_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         try:
@@ -121,8 +119,7 @@ def minibot_fields(results, locale: str) -> list:
             continue
         lines = []
         for row in result["guilds"][:8]:
-            perms = ", ".join(_PERM_LABELS.get(p, p) for p in row.get("perms") or []) \
-                or t("staff.team.mutual.no_perms", locale=locale)
+            perms = _perm_names(set(row.get("perms") or ()), locale)
             lines.append(f"**{row['name']}** `{row['id']}` • `{row.get('top_role') or '—'}` • {perms}")
         if len(result["guilds"]) > 8:
             lines.append(f"-# +{len(result['guilds']) - 8}")
@@ -132,10 +129,3 @@ def minibot_fields(results, locale: str) -> list:
         fields.append({"name": f"{emojis.MODDY} {app_display_name(app)} ({len(result['guilds'])})",
                        "value": "\n".join(lines)[:1000]})
     return fields
-
-
-_PERM_LABELS = {
-    "administrator": "Administrator", "manage_guild": "Manage Server",
-    "manage_channels": "Manage Channels", "manage_roles": "Manage Roles",
-    "ban_members": "Ban", "kick_members": "Kick", "moderate_members": "Timeout",
-}

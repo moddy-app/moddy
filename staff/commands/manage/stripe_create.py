@@ -1,4 +1,4 @@
-"""`/manage stripecreate` — ask the backend to create a Stripe customer for a user.
+"""`m.stripe_create` — ask the backend to create a Stripe customer for a user.
 
 Fire-and-forget: publishes a `create_stripe_customer` event on `moddy:dashboard`
 (see docs/integration/REDIS_COMMUNICATION.md). The backend listener
@@ -44,7 +44,7 @@ class StripeCreateCommand(StaffCommand):
         email = (ctx.opt("email") or "").strip()
 
         if not uid or not email or not EMAIL_RE.match(email):
-            await ctx.send(view=design.invalid_usage(locale, "m.stripecreate <@user|user_id> <email>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         if not getattr(ctx.bot, "redis", None):

@@ -1,4 +1,4 @@
-"""`/manage customization grant` — grant/revoke staff access to the Bot
+"""`m.customization.grant` — grant/revoke staff access to the Bot
 Customization identity fields (nickname/avatar/banner/bio) for a server,
 independent of its premium subscription.
 
@@ -40,7 +40,7 @@ class CustomizationGrantCommand(StaffCommand):
         action = (ctx.opt("action") or "add").lower()
 
         if not gid:
-            await ctx.send(view=design.invalid_usage(locale, "m.customization grant <guild_id> [add|remove]"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
         if not bot.db:
             await ctx.send(view=design.error(

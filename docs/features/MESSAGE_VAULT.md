@@ -17,7 +17,7 @@
 | Discord wiring (capture, guild remove) | [cogs/message_vault.py](../../cogs/message_vault.py) |
 | Key tables (`bot.db.vault`) | [db/repositories/message_vault.py](../../db/repositories/message_vault.py) |
 | Log builders that read it | [core/serverlogs/listeners/messages.py](../../core/serverlogs/listeners/messages.py) |
-| Staff command | [staff/commands/dev/vault.py](../../staff/commands/dev/vault.py) (`/dev vault`, `d.vault`) |
+| Staff command | [staff/commands/dev/vault.py](../../staff/commands/dev/vault.py) (`/dev vault`, `@Moddy d.vault`) |
 | Tests | [tests/test_message_vault.py](../../tests/test_message_vault.py) |
 
 ---

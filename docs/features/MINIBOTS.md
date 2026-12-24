@@ -78,7 +78,7 @@ app_guilds (app TEXT, guild_id BIGINT, present BOOL, joined_at, left_at,
 - Read by:
   - `can_claim` (who is here);
   - `/dev minibots` (`count_guilds_by_app`);
-  - `/team server` (`apps_in_guild`).
+  - `/staff server` (`apps_in_guild`).
 - Kept separate from `guild_events` / `guild_installs`, which remain Moddy's own
   retention history.
 - Ownership changes go through `set_module_app(guild, module, expected, new)`.
@@ -96,7 +96,7 @@ minibots/
                 TechLogger, process patches (icon theme, interaction guard, emoji swap)
   client.py     MiniBotClient(commands.Bot): lean cache + ModuleManager(app=spec.id)
   builtin.py    automatic /config, /about, welcome DM, error handling, views, command sync
-  staff.py      staff commands on a mini-bot (@Bot d.jsk …), allowlist
+  staff.py      staff commands on a mini-bot (@Bot d.eval …), allowlist
   queries.py    info questions Moddy's staff commands ask the mini-bots (Redis)
   emojis.py     Moddy's application emojis copied to each app + send-time id swap
   runtime.py    MiniBotRuntime: supervision, heartbeat, control channel, periodic jobs
@@ -111,7 +111,7 @@ minibots/
   connection and its guild cache.
 - **Minimal cache** per client:
   - `Intents.none()` + `guilds` + `guild_messages` + the spec's intents only.
-    `guild_messages` is needed for `@Bot d.jsk`: a message that mentions the
+    `guild_messages` is needed for `@Bot d.eval`: a message that mentions the
     bot carries its content without the privileged intent. Nothing is cached
     (`max_messages=None`), but every message of every server still reaches
     the process, so it costs some CPU;
@@ -215,7 +215,7 @@ application cannot display them. Nothing has to be re-imported by hand:
 - **At each start** (in the background), every emoji used in the code and the
   locales (about 380) is copied into the mini-bot's own application, **under
   the same name**, if it is missing. The images come from Discord's CDN.
-  - An emoji replaced in Moddy (new id, same name, e.g. `/dev emoji_replace`)
+  - An emoji replaced in Moddy (new id, same name, e.g. `/dev emoji`)
     is re-copied: the source id of every copy is kept in `minibots:emojis:<app>`.
   - When nothing changed, this is a single API call.
   - The id map fills **as the copy progresses**: what already exists is
@@ -352,39 +352,41 @@ mini-bots process (`queries.py`, through `minibots:control` → `query`, with an
 
 | Command | What it adds |
 |---|---|
-| `t.mutualserver <user>` | one section per mini-bot sharing servers with the user (top role, key permissions) |
-| `t.server <guild>` | when Moddy is not there: the server as a mini-bot sees it |
-| `t.invite <guild>` | when Moddy is not there: an invite created by a mini-bot present |
-| `d.servers [app]` | Moddy's list plus a count per mini-bot; `d.servers <app>` lists that mini-bot's servers (paginated, persistent) |
-| `d.stats` | a "Mini-bots" field: state, servers, latency, process RAM |
-| `t.server <guild>` (Moddy present) | the "Mini-bots" section: apps present, modules run by each |
+| `/staff user` → *Servers* | one section per mini-bot sharing servers with the user (top role, key permissions) |
+| `/staff server <guild>` | when Moddy is not there: the server as a mini-bot sees it |
+| `/staff server` → *Invite* | when Moddy is not there: an invite created by a mini-bot present |
+| `/dev servers [app]` | Moddy's list plus a count per mini-bot; `/dev servers <app>` lists that mini-bot's servers (paginated, persistent) |
+| `/dev stats` | a "Mini-bots" field: state, servers, latency, process RAM |
+| `/staff server <guild>` (Moddy present) | the "Mini-bots" section: apps present, modules run by each |
 
 Limits:
 - Mini-bots keep no member cache, so `mutual_guilds` asks the gateway server by
   server (`query_members(user_ids=…)`, no privileged intent). It checks at most
   **100 servers per mini-bot**, biggest first, and says when the list is cut.
 - If the process does not answer, the card says so and shows Moddy only.
-- `t.user` still counts Moddy's shared servers only. Use `t.mutualserver` for
-  the mini-bots.
+- `/staff user` still counts Moddy's shared servers only. Its *Servers* button also
+  covers the mini-bots.
 
-### Action commands on a mini-bot: `@BumpReminder d.jsk …`
+### Action commands on a mini-bot: `@BumpReminder d.eval …`
 - The same router as Moddy, answering the bot's own mention. Same database,
   same staff roles, same denied commands.
 - The audit log names the bot.
 - Allowed commands (`minibots/staff.py::MINIBOT_STAFF_COMMANDS`):
-  `d.jsk`, `d.sql`, `d.presence`, `d.stats`, `d.servers`, `t.server`, `t.invite`.
+  `/dev eval`, `/dev sql`, `/dev presence`, `/dev stats`, `/dev servers`,
+  `/staff server` and its invite. Written `@BumpReminder d.eval …`,
+  `@BumpReminder server …`.
 - Any other command answers "Moddy-only command — run it with @Moddy". It is
   not imported in the mini-bots process.
-- Developers are `DEVELOPER_IDS` plus each mini-bot application's owner or team.
-- `d.shutdown` and `d.reload` are deliberately left out: they would stop or
+- Admins are `DEVELOPER_IDS` plus each mini-bot application's owner or team.
+- `/dev shutdown` and `/dev reload` are deliberately left out: they would stop or
   reload the whole process, so every mini-bot at once.
 
 ### Control from Moddy
 - `/dev minibots`: each app's state, servers, latency, restarts and last error,
   plus the process RAM and version.
-- `/dev minibot <restart|reload> <app|*> [guild_id]`.
+- `/dev minibots <restart|reload> <app|*> [guild_id]`.
 - There is no staff transfer command: the transfer is the admin's decision,
-  and `t.config` opens the same panel for the team.
+  and `/staff server` → *Open /config* opens the same panel for the team.
 - Bump prospects: a server where our Bump Reminder mini-bot runs the module
   (`external`) is no longer a prospect.
 
@@ -543,9 +545,9 @@ role's denial).
   member and calls `apply_roles`.
 
 ### Limits
-- Moddy's staff commands (`/mod altguard verify|unverify|refusal`) only act on
+- Moddy's staff commands (`mod.altguard.verify|unverify|refusal`) only act on
   gates Moddy runs. On a gate the AltGuard bot runs, they answer "not
-  configured". `t.config` opens the panel for the team.
+  configured". `/staff server` → *Open /config* opens the panel for the team.
 - A member who passes while Moddy's process is down never gets the auto roles
   (Pub/Sub has no replay). `/altguard verify` again re-sends the hand-off.
 

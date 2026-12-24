@@ -71,5 +71,5 @@ class ReloadCommand(StaffCommand):
             await ctx.send(view=design.error(
                 t("staff.dev.reload.single_fail_title", locale=locale),
                 t("staff.dev.reload.single_fail", locale=locale, ext=f"`{ext}`"),
-                fields=[{"name": "Error", "value": f"```{str(exc)[:500]}```"}],
+                fields=[{"name": t("staff.dev.error_label", locale=locale), "value": f"```{str(exc)[:500]}```"}],
             ))

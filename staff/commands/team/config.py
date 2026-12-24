@@ -1,4 +1,4 @@
-"""`/team config` — this server's /config panel, for a staffer stepping in.
+"""`t.config` — this server's /config panel, for a staffer stepping in.
 
 The panel is the real ``/config`` one and is only ever shown privately, so
 nobody but Moddy staff can interact with it — see

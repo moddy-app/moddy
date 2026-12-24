@@ -1,4 +1,4 @@
-"""`/manage subrefresh` — invalidate a user's subscription Redis cache.
+"""`m.refresh_subscription` — invalidate a user's subscription Redis cache.
 
 Recategorized out of the dev prefix: this is a billing/Stripe operation gated by
 the ``stripe_manage`` permission node.
@@ -27,7 +27,7 @@ class SubRefreshCommand(StaffCommand):
         target = ctx.opt("user")
         uid = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not uid:
-            await ctx.send(view=design.invalid_usage(locale, "m.subrefresh <@user|user_id>"))
+            await ctx.send(view=design.invalid_usage(locale))
             return
 
         from utils.subscription import invalidate_cache

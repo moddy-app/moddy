@@ -1,4 +1,4 @@
-"""Support requests: cards, replies, the config-help entry point, the beta card.
+"""Support requests: cards, replies, the config-help entry point.
 
 Everything here runs offline — no gateway, no database. What is being checked
 is the part that breaks silently in production: a custom_id that stops matching
@@ -20,12 +20,7 @@ from db.repositories.support_requests import (
 from notifications.models import ContentAuthor, NotificationSource
 from notifications.render import build_attribution_line, resolve_source_context
 from utils import support_request_views as views
-from utils.beta_announcement import (
-    BetaTranslateButton, beta_content, build_beta_view, format_servers,
-    owner_server_map,
-)
 from utils.install_welcome import build_welcome_view, welcome_content
-from staff.commands.com.beta import _resolve_excluded_owners
 
 
 # --------------------------------------------------------------------------- #
@@ -138,7 +133,6 @@ def _custom_ids(view):
     (views.SupportUserReplyButton(str(uuid.uuid4())), views.SupportUserReplyButton),
     (views.ConfigHelpButton(), views.ConfigHelpButton),
     (views.ConfigHelpButton(guild_id=42), views.ConfigHelpButton),
-    (BetaTranslateButton(str(uuid.uuid4())), BetaTranslateButton),
 ])
 def test_custom_ids_match_their_template(item, cls):
     """A dynamic item whose id no longer matches its own template is a button
@@ -152,64 +146,6 @@ def test_config_help_button_keeps_its_guild():
     match = views.ConfigHelpButton.__discord_ui_compiled_template__.fullmatch(
         button.item.custom_id)
     assert match["guild"] == "42"
-
-
-# --------------------------------------------------------------------------- #
-# Beta announcement (temporary campaign)
-# --------------------------------------------------------------------------- #
-
-def test_beta_body_keeps_its_placeholders_in_the_template():
-    content = beta_content("en-US")
-    assert "{user}" in content.body and "{servers}" in content.body
-
-
-def test_beta_body_resolves_every_placeholder():
-    rendered = beta_content("fr").render({"user": "Jules", "servers": "**A**"})
-    assert "{user}" not in rendered.body and "{servers}" not in rendered.body
-    assert "Jules" in rendered.body
-
-
-@pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])
-def test_beta_message_exists_in_every_locale(locale):
-    content = beta_content(locale)
-    assert content.title and "notifications.beta" not in content.title
-    assert len(content.body) > 200
-
-
-def test_beta_email_strips_custom_emojis():
-    mail = beta_content("en-US").to_email({"user": "J", "servers": "**S**"})
-    assert mail["subject"] and "<:" not in mail["subject"]
-    assert "<:" not in mail["text"]
-    assert mail["links"]
-
-
-def test_beta_view_translate_button_is_optional():
-    variables = {"user": "Jules", "servers": "**A**"}
-    with_id = build_beta_view(variables=variables,
-                              notification_id=str(uuid.uuid4()))
-    without = build_beta_view(variables=variables)
-    assert any("beta:translate" in cid for cid in _custom_ids(with_id))
-    assert not any("beta:translate" in cid for cid in _custom_ids(without))
-
-
-def test_owner_map_groups_servers_per_owner():
-    bot = FakeBot([FakeGuild(1, "A", 10), FakeGuild(2, "B", 10), FakeGuild(3, "C", 20)])
-    owners = owner_server_map(bot)
-    assert sorted(owners) == [10, 20]
-    assert len(owners[10]) == 2
-
-
-@pytest.mark.parametrize("count, expected_joiner", [(1, None), (2, " and "), (3, " and ")])
-def test_format_servers_reads_as_a_sentence(count, expected_joiner):
-    guilds = [FakeGuild(i, f"Server {i}", 1) for i in range(count)]
-    text = format_servers(guilds, locale="en-US")
-    assert text.count("**") == count * 2
-    if expected_joiner:
-        assert expected_joiner in text
-
-
-def test_format_servers_falls_back_when_there_is_none():
-    assert format_servers([], locale="en-US")
 
 
 # --------------------------------------------------------------------------- #
@@ -298,7 +234,6 @@ def _link_buttons(view):
 
 
 @pytest.mark.parametrize("view", [
-    build_beta_view(variables={"user": "J", "servers": "**S**"}),
     build_welcome_view(guild=FakeGuild(1, "Test", 1), locale="en-US"),
     views.build_reply_dm(request=make_request(), body="ok", locale="en-US"),
     views.build_receipt(kind=KIND_BUG, request=make_request(), locale="en-US"),
@@ -314,10 +249,10 @@ def test_link_buttons_carry_no_icon(view):
 def test_commands_are_written_in_the_house_format(locale):
     """**`/config`**, never a </config:id> mention: the id dies on a
     re-registration and renders as raw text."""
-    for content in (welcome_content(locale), beta_content(locale)):
-        assert "**`/config`**" in content.body
-        assert "**`/bug-report`**" in content.body
-        assert "</config:" not in content.body
+    content = welcome_content(locale)
+    assert "**`/config`**" in content.body
+    assert "**`/bug-report`**" in content.body
+    assert "</config:" not in content.body
 
 
 @pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])
@@ -325,59 +260,3 @@ def test_references_are_always_code(locale):
     from utils.i18n import t
     assert "`{reference}`" in t("support.reply.reference", locale=locale,
                                 reference="{reference}")
-
-
-# --------------------------------------------------------------------------- #
-# /com beta exclude_guild
-# --------------------------------------------------------------------------- #
-
-class _ExcludeBot:
-    def __init__(self, guilds):
-        self._guilds = {g.id: g for g in guilds}
-
-    def get_guild(self, guild_id):
-        return self._guilds.get(guild_id)
-
-
-@pytest.mark.asyncio
-async def test_exclude_guilds_resolves_a_single_owner():
-    bot = _ExcludeBot([FakeGuild(42, "Excluded", 999)])
-    owner_ids, error = await _resolve_excluded_owners(bot, "42", "en-US")
-    assert owner_ids == [999] and error is None
-
-
-@pytest.mark.asyncio
-async def test_exclude_guilds_accepts_a_comma_separated_list():
-    bot = _ExcludeBot([FakeGuild(1, "A", 100), FakeGuild(2, "B", 200)])
-    owner_ids, error = await _resolve_excluded_owners(bot, "1, 2", "en-US")
-    assert owner_ids == [100, 200] and error is None
-
-
-@pytest.mark.asyncio
-async def test_exclude_guilds_rejects_a_non_numeric_id():
-    owner_ids, error = await _resolve_excluded_owners(_ExcludeBot([]), "not-an-id", "en-US")
-    assert owner_ids is None and error is not None
-
-
-@pytest.mark.asyncio
-async def test_exclude_guilds_rejects_an_unknown_guild():
-    owner_ids, error = await _resolve_excluded_owners(_ExcludeBot([]), "1", "en-US")
-    assert owner_ids is None and error is not None
-
-
-@pytest.mark.asyncio
-async def test_exclude_guilds_stops_at_the_first_bad_entry():
-    """One bad id in the list refuses the whole exclusion rather than silently
-    dropping it — a campaign is not the place to guess what staff meant."""
-    bot = _ExcludeBot([FakeGuild(1, "A", 100)])
-    owner_ids, error = await _resolve_excluded_owners(bot, "1, 999", "en-US")
-    assert owner_ids is None and error is not None
-
-
-def test_owner_map_excludes_the_whole_owner_not_just_that_guild():
-    """Asking to leave a server's owner alone means leave them alone, even on
-    their other servers — not just skip the one server named."""
-    bot = FakeBot([FakeGuild(1, "A", 10), FakeGuild(2, "B", 10)])
-    owners = owner_server_map(bot)
-    owners.pop(10, None)
-    assert 10 not in owners

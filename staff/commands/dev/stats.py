@@ -74,7 +74,7 @@ class StatsCommand(StaffCommand):
 
         fields.append({
             "name": f"{emojis.COMMANDS} {t('staff.dev.stats.extensions', locale=locale)}",
-            "value": f"**Loaded:** `{len(bot.extensions)}`\n**Cogs:** `{len(bot.cogs)}`",
+            "value": f"**{t('staff.dev.stats.loaded', locale=locale)}:** `{len(bot.extensions)}`\n**Cogs:** `{len(bot.cogs)}`",
         })
 
         await ctx.send(view=design.panel(

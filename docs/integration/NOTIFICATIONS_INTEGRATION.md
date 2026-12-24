@@ -359,7 +359,7 @@ Two consequences worth knowing:
   ([`bot.py::_process_task`](../../bot.py)) predates this system. It posts raw text
   to `guild.system_channel` and is **not** recorded, **not** attributed and
   **not** reportable. Treat it as legacy; do not build on it.
-- Anything the team wants to send today goes out through `/com send` (Discord,
+- Anything the team wants to send today goes out through `/staff send` (Discord,
   staff-side).
 
 When this is wired up it will be a `moddy:tasks` entry like every other critical
@@ -429,7 +429,7 @@ button in someone's DMs.
    abuse report. Add a retention job only with a deliberate policy, and never
    delete a notification that has a report.
 5. **The uuid is safe to display.** It is the reference staff look a
-   notification up by (`/mod notif`), and the natural id for a dashboard
+   notification up by (`/staff find`), and the natural id for a dashboard
    report control. It is not a secret and must not be treated as one — but the
    Discord DM does not show it, so a user who has only seen the DM cannot
    quote it: identify their notification by recipient and date.

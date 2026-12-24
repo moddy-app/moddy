@@ -1,4 +1,4 @@
-"""`/mod altguard refusal` — explain one AltGuard decision from its id.
+"""`mod.altguard.refusal` — explain one AltGuard decision from its id.
 
 This is the only place the signals behind a refusal are readable. They are
 never surfaced to the member being verified, and never to a guild's own

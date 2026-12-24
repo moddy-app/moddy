@@ -251,23 +251,24 @@ Stocke les permissions des membres du staff.
 - `idx_staff_permissions_roles` (GIN) sur `roles`
 
 **Rôles disponibles:**
-- `"Dev"` - Développeur (niveau max, hors hiérarchie)
-- `"Manager"` - Manager (niveau 100)
-- `"Supervisor_Mod"` - Superviseur Modération (niveau 50)
-- `"Supervisor_Com"` - Superviseur Communication (niveau 50)
-- `"Supervisor_Sup"` - Superviseur Support (niveau 50)
+- `"Manager"` - Manager : tout, sauf les commandes `/dev`
+- `"Developer"` - Développeur : les nœuds `dev_*` de `role_permissions.Developer`
 - `"Moderator"` - Modérateur (niveau 10)
 - `"Communication"` - Communication (niveau 10)
 - `"Support"` - Support (niveau 10)
 
+Les Admins (équipe de développement Discord) ne sont pas stockés ici. Les anciennes
+valeurs `Dev` et `Supervisor_*` sont converties à la lecture
+(`utils/staff_permissions.py::normalize_roles`).
+
 **Structure de `roles`:**
 ```json
-["Manager", "Dev"]
+["Moderator", "Developer"]
 ```
 
 **Structure de `denied_commands`:**
 ```json
-["d.sql", "mod.ban"]
+["mod.global.apply"]
 ```
 
 **Exemple de requête:**
@@ -589,7 +590,7 @@ See → [NOTIFICATIONS.md](../guides/NOTIFICATIONS.md).
 ### 14. Table `notifications`
 
 One row per **(message, recipient)**. The `id` is the notification's public
-reference: what a staff member looks up with `/mod notif`, and what an abuse
+reference: what a staff member looks up with `/staff find`, and what an abuse
 report points at. It is not surfaced to the recipient in Discord (the DM only
 carries a `sent by` line), but it is safe to display — see NOTIFICATIONS.md.
 
@@ -669,7 +670,7 @@ recipient reports a given message **once**. A second click on the flag shows
 them the status of their existing report instead of opening a new one.
 
 **Columns:**
-- `id` (UUID, PRIMARY KEY) — the report reference, accepted by `/mod notif`
+- `id` (UUID, PRIMARY KEY) — the report reference, accepted by `/staff find`
 - `notification_id` (UUID) — FK → `notifications(id)`, `ON DELETE CASCADE`
 - `reporter_id` (BIGINT) — the recipient who filed it
 - `reason` (TEXT) — the text typed in the report modal

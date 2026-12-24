@@ -50,7 +50,7 @@ class CaseSource:
     subject_type: SubjectType = SubjectType.DISCORD_USER
     #: Sanction actions this source is allowed to issue.
     actions: List[SanctionAction] = field(default_factory=list)
-    #: Whether ``/mod case create`` lets a moderator open this kind by hand.
+    #: Whether ``mod.case.create`` lets a moderator open this kind by hand.
     manual: bool = False
     #: Whether a ``scope_id`` is required (e.g. the guild id for ``guild``).
     requires_scope_id: bool = False

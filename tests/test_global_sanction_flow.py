@@ -30,7 +30,7 @@ def test_a_suspended_user_loses_everything_else():
 
 
 def test_a_subcommand_is_gated_on_its_root():
-    # "/mod global apply" is staff work, not an information command.
+    # "mod.global.apply" is staff work, not an information command.
     assert not gs.is_command_allowed_when_suspended("mod global apply")
 
 

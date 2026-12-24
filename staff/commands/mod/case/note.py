@@ -1,4 +1,4 @@
-"""`/mod case note` — add a comment or internal note to a case's timeline."""
+"""`mod.case.note` — add a comment or internal note to a case's timeline."""
 
 import discord
 

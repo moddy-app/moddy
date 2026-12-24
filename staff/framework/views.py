@@ -61,7 +61,8 @@ class ConfirmView(BaseView):
             return
         await interaction.response.defer()
         view = await self.on_confirm(interaction)
-        await interaction.edit_original_response(view=view)
+        if view is not None:  # None: ``on_confirm`` already answered
+            await interaction.edit_original_response(view=view)
 
     async def _cancel(self, interaction: discord.Interaction):
         if not await self._guard(interaction):

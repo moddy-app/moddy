@@ -1,4 +1,4 @@
-"""`/team user` — everything Moddy knows about a user.
+"""`/staff user` — everything Moddy knows about a user.
 
 One card for the whole staff surface: the Discord account, the Moddy row
 behind it (email, Stripe customer, first seen), the subscription, the staff
@@ -10,6 +10,9 @@ so that one section is only rendered for staffers holding the ``user_lookup``
 node (see ``utils/staff_role_permissions.py``). Everything else stays
 available to every staff member, as it has always been, and the invocation
 goes through the usual staff audit log either way.
+
+The buttons under the card (subscription, moderation, badges…) are declared in
+``staff/framework/layout.py``.
 """
 
 from __future__ import annotations
@@ -24,10 +27,11 @@ import discord
 from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id,
 )
-from staff.framework import badges
+from staff.framework import badges, cards
 from utils import emojis, global_sanctions
 from utils.i18n import t
-from utils.staff_permissions import has_staff_node
+from utils.staff_permissions import StaffRole, has_staff_node
+from utils.staff_role_permissions import get_role_display_name
 
 logger = logging.getLogger("moddy.staff.team.user")
 
@@ -67,12 +71,12 @@ async def _safe(coro, default):
 
 @staff_command
 class UserCommand(StaffCommand):
-    command_type = CommandType.TEAM
+    command_type = CommandType.STAFF
     name = "user"
     aliases = ("whois",)
-    description = "Everything Moddy knows about a user (account, billing, cases…)."
+    description = "A person: account, subscription, cases, sanctions, badges, staff role."
     options = [
-        SlashOption("user", "user", "Target user.", required=True),
+        SlashOption("user", "user", "Who.", required=True),
     ]
 
     def parse_message(self, raw: str) -> dict:
@@ -85,7 +89,7 @@ class UserCommand(StaffCommand):
         target = ctx.opt("user")
         user_id = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not user_id:
-            await ctx.send(view=design.invalid_usage(locale, "t.user <@user|user_id>"))
+            await ctx.send(view=design.invalid_usage(locale, "@Moddy user <@user|id>"))
             return
 
         await ctx.defer()
@@ -142,7 +146,7 @@ class UserCommand(StaffCommand):
         if staff_field:
             fields.insert(3, staff_field)
 
-        await ctx.send(view=design.panel(
+        view = design.panel(
             "info",
             t("staff.team.user.title", locale=locale),
             description,
@@ -150,7 +154,8 @@ class UserCommand(StaffCommand):
             emoji=emojis.MANAGE_USER,
             accent="primary",
             footer=t("staff.team.user.privacy", locale=locale) if may_see_personal else None,
-        ))
+        )
+        await ctx.send(view=cards.attach(ctx, view, "user", user_id))
 
 
 # --------------------------------------------------------------------------- #
@@ -164,7 +169,7 @@ def _identity_field(bot, user: discord.abc.User, locale: str) -> Dict[str, str]:
         "value": (
             f"**ID:** `{user.id}`\n"
             f"**{t('staff.team.user.username', locale=locale)}:** `@{user.name}`\n"
-            f"**{t('staff.team.user.bot', locale=locale)}:** `{'yes' if user.bot else 'no'}`\n"
+            f"**{t('staff.team.user.bot', locale=locale)}:** `{t('staff.common.yes' if user.bot else 'staff.common.no', locale=locale)}`\n"
             f"**{t('staff.team.user.created', locale=locale)}:** {_stamp(user.created_at)}\n"
             f"**{t('staff.team.user.shared', locale=locale)}:** `{shared}`"
         ),
@@ -219,13 +224,13 @@ def _staff_field(staff_perms: Dict[str, Any], locale: str) -> Optional[Dict[str,
     roles = (staff_perms or {}).get("roles") or []
     if not roles:
         return None
-    lines = [" ".join(f"{badges.role_badge(role)} `{role}`" for role in roles)]
-    nodes = sorted({node
-                    for granted in ((staff_perms or {}).get("role_permissions") or {}).values()
-                    for node in granted})
-    lines.append(f"**{t('staff.team.user.nodes', locale=locale)}:** "
-                 + (" • ".join(f"`{node}`" for node in nodes)
-                    if nodes else f"`{t('staff.team.none', locale=locale)}`"))
+    lines = [" ".join(f"{badges.role_badge(role)} `{get_role_display_name(role, locale)}`"
+                      for role in roles)]
+    if StaffRole.DEVELOPER.value in roles:
+        picked = ((staff_perms or {}).get("role_permissions") or {}).get(StaffRole.DEVELOPER.value) or []
+        lines.append(f"**{t('staff.manage.staff.dev', locale=locale)}:** "
+                     + (" ".join(f"`/dev {node.removeprefix('dev_')}`" for node in picked)
+                        if picked else f"`{t('staff.team.none', locale=locale)}`"))
     denied = (staff_perms or {}).get("denied_commands") or []
     if denied:
         lines.append(f"**{t('staff.team.user.denied', locale=locale)}:** "
@@ -252,9 +257,13 @@ def _moderation_field(global_actions: List[Dict[str, Any]], total: int, open_cou
                       scopes: List[Dict[str, Any]], locale: str) -> Dict[str, str]:
     level = global_sanctions.level_from_actions(
         action["action"] for action in (global_actions or []))
+    key = f"global_sanctions.level.{level.value}"
+    level_name = t(key, locale=locale)
+    if level_name == key:  # nothing in force
+        level_name = t("staff.team.none", locale=locale)
     lines = [
         f"{global_sanctions.level_emoji(level)} "
-        f"**{t('staff.team.user.global_level', locale=locale)}:** `{level.value}`"
+        f"**{t('staff.team.user.global_level', locale=locale)}:** `{level_name}`"
     ]
     expiries = [action.get("expires_at") for action in (global_actions or [])
                 if action.get("expires_at")]

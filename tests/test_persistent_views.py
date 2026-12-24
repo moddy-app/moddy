@@ -129,10 +129,12 @@ def _dynamic_item_cases():
     from modules.configs.logs_config import (
         LogsCategoryButton, LogsCategoryChannels, LogsCategoryEvents,
     )
-    from staff.commands.team.help import HelpDeptSelect
+    from staff.framework.cards import (
+        CardActionButton, CardNavButton, CardPickSelect, CardRefreshButton,
+    )
     from staff.commands.dev.serverlist import ServerListNavButton
     from staff.commands.manage.staff import (
-        StaffPanelRolesSelect, StaffPanelScopeSelect, StaffPanelPermsSelect, StaffPanelActionButton,
+        StaffPanelRolesSelect, StaffPanelDeveloperSelect,
     )
     from utils.ticket_views import TicketOpenButton, TicketOpenSelect
     from utils.notification_views import (
@@ -195,12 +197,13 @@ def _dynamic_item_cases():
         (LogsCategoryChannels, ("server",)),
         (LogsCategoryEvents, ("server", 1)),
         (LogsCategoryButton, ("next", "server", 1)),
-        (HelpDeptSelect, (_SNOWFLAKE,)),
+        (CardNavButton, ("user", "moderation", str(_SNOWFLAKE), _SNOWFLAKE2)),
+        (CardActionButton, ("sub_view", str(_SNOWFLAKE), _SNOWFLAKE2)),
+        (CardRefreshButton, ("server", str(_SNOWFLAKE), _SNOWFLAKE2)),
+        (CardPickSelect, (_SNOWFLAKE,)),
         (ServerListNavButton, ("prev", _SNOWFLAKE, 2)),
         (StaffPanelRolesSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
-        (StaffPanelScopeSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
-        (StaffPanelPermsSelect, (_SNOWFLAKE, _SNOWFLAKE2, "Supervisor_Mod")),
-        (StaffPanelActionButton, ("save", _SNOWFLAKE, _SNOWFLAKE2)),
+        (StaffPanelDeveloperSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
         (FlexSendButton, (_SNOWFLAKE,)),
         (FinishWindowButton, (_SNOWFLAKE, _SNOWFLAKE2)),
         # Tickets — the public panel (whoever clicks opens a ticket)…
@@ -281,7 +284,7 @@ async def test_dynamic_item_templates_do_not_overlap():
     so two classes declared with the same pattern string end up as a single
     registry entry: the last one registered silently shadows the others and
     every click on a shadowed control dies with "This interaction failed".
-    That is what the four /manage staff panel controls used to do.
+    That is what the four /staff team panel controls used to do.
     """
     cases = _dynamic_item_cases()
     for cls, args in cases:

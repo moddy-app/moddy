@@ -1,4 +1,4 @@
-"""`/manage stripe refund` — refund a user's Stripe payment.
+"""`m.stripe.refund` — refund a user's Stripe payment.
 
 Without ``payment_intent_id`` the backend refunds the user's last paid
 payment; without ``amount_cents`` it refunds the full amount. The backend
@@ -45,8 +45,7 @@ class StripeRefundCommand(StaffCommand):
     async def execute(self, ctx):
         uid = resolve_target(ctx)
         if not uid:
-            await ctx.send(view=design.invalid_usage(
-                ctx.locale, "m.stripe refund <@user|user_id> [payment_intent_id] [amount_cents]"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
 
         await ctx.defer()

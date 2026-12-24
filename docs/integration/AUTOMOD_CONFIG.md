@@ -559,7 +559,7 @@ CREATE TABLE automod_learned_terms (
     UNIQUE (terme, mode));
 ```
 
-Written only by the bot (team labels, `/mod automod`). The bot loads them at
+Written only by the bot (team labels, `/staff automod`). The bot loads them at
 startup; a row written by another service is picked up on the next restart
 (hashes: within 15 min).
 

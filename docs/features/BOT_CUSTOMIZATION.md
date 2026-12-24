@@ -29,11 +29,12 @@ either:
 
 The name style stays free for everyone and is never gated by either check.
 
-Staff commands (Manager role, `bot_customization_manage` permission):
+Staff actions, on the `/staff server` card → **Customization** (Manager role,
+`bot_customization_manage` permission):
 
-- `/manage customization grant <guild_id> [add|remove]` —
+- `m.customization.grant <guild_id> [add|remove]` —
   `staff/commands/manage/bot_customization/grant.py`
-- `/manage customization list` — lists every guild currently holding the
+- `m.customization.list` — lists every guild currently holding the
   attribute, via `db.get_guilds_with_attribute("BOT_CUSTOMIZATION")` —
   `staff/commands/manage/bot_customization/list.py`
 

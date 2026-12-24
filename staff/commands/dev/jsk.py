@@ -51,14 +51,14 @@ async def _run_code(bot, code: str, *, author, channel, guild, message, locale: 
         return design.success(
             t("staff.dev.jsk.done_title", locale=locale),
             f"```python\n{code[:400]}\n```",
-            fields=[{"name": "Output", "value": f"```python\n{output}\n```"}],
+            fields=[{"name": t("staff.dev.jsk.output", locale=locale), "value": f"```python\n{output}\n```"}],
         )
     except Exception:
         tb = traceback.format_exc()
         return design.error(
             t("staff.dev.jsk.fail_title", locale=locale),
             f"```python\n{code[:400]}\n```",
-            fields=[{"name": "Error", "value": f"```python\n{tb[-1500:]}\n```"}],
+            fields=[{"name": t("staff.dev.error_label", locale=locale), "value": f"```python\n{tb[-1500:]}\n```"}],
         )
 
 

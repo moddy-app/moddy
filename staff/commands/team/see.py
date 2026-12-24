@@ -1,6 +1,6 @@
-"""`/team see` — open **this** channel to the Moddy Team role.
+"""`t.see` — open **this** channel to the Moddy Team role.
 
-`/team access` grants *guild-wide* permissions; this is the narrow counterpart:
+`t.access` grants *guild-wide* permissions; this is the narrow counterpart:
 one channel, on the role. A staffer looking at a bug in one channel needs their
 colleagues in that channel, not in the whole server.
 
@@ -11,7 +11,7 @@ reaching a channel one does not already have.
 
 What it writes is a channel overwrite on the **Moddy Team role**, never on a
 person: see the channel, read its history, and write in it — and nothing
-moderative. Managing messages or the channel itself stays a `/team access`
+moderative. Managing messages or the channel itself stays a `t.access`
 decision an administrator accepts. `revoke` removes the overwrite entirely
 rather than setting it to a denial, so the channel goes back to exactly the
 state it had.
@@ -38,7 +38,7 @@ logger = logging.getLogger("moddy.staff.team.see")
 
 #: Exactly what the overwrite grants: see the channel, read what was said
 #: before, and take part. Nothing moderative — no managing messages, no
-#: managing the channel; that stays a `/team access` decision an administrator
+#: managing the channel; that stays a `t.access` decision an administrator
 #: accepts.
 GRANTED = ("view_channel", "read_message_history",
            "send_messages", "send_messages_in_threads")

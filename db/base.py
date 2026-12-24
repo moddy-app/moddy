@@ -1522,7 +1522,7 @@ class ModdyDatabase(
             # `id` is the service's ``verification_id``: it doubles as the
             # idempotency key (a replayed Pub/Sub message must not re-apply an
             # action) and as the public "refusal id" a Moddy staffer looks up
-            # with ``/mod altguard refusal``. `score` and `reasons` are audit
+            # with ``mod.altguard.refusal``. `score` and `reasons` are audit
             # data — they are NEVER shown to the verified user, so the service
             # keeps no bypass oracle. No personal data beyond the Discord ids,
             # which are already public on the server.

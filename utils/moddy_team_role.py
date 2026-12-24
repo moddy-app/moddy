@@ -4,8 +4,8 @@ A server that needs the Moddy team on site (a support session, a migration, a
 bug reproduced live) creates them, binds each one to its linked-role
 requirement, and Discord hands them out on its own to whoever is actually staff
 at that moment. Nothing else in the bot ever gives a staff member permissions in
-a server: `/team access` grants to **one of these roles only**, and
-`/team ticket` opens its channel to **the Moddy Team role only**.
+a server: `t.access` grants to **one of these roles only**, and
+`t.ticket` opens its channel to **the Moddy Team role only**.
 
 There are **two** of them, and they are two because the team is not flat:
 
@@ -30,7 +30,7 @@ field for it, and the undocumented route the Discord client uses
 with ``20001 — Bots cannot use this endpoint``. That was established against the
 live API, not assumed; see docs/features/LINKED_ROLES.md.
 
-So the step belongs to a human holding *Manage Roles*, and `/team role` lends
+So the step belongs to a human holding *Manage Roles*, and `t.role` lends
 that permission to the staffer for the length of one window rather than sending
 them to find an administrator — see :mod:`services.team_link_session`. This
 module keeps only what is genuinely the roles' business: finding them, creating
@@ -88,7 +88,7 @@ MANAGER = TeamRoleKind(
 )
 
 #: Both roles, in hierarchy order (the base role first). Iterating this is how
-#: `/team role` and the linking window stay correct if a third one ever lands.
+#: `t.role` and the linking window stay correct if a third one ever lands.
 KINDS: Tuple[TeamRoleKind, ...] = (TEAM, MANAGER)
 
 #: Kept for the callers that only ever mean the base role.
@@ -172,7 +172,7 @@ async def find_team_role(bot, guild: discord.Guild,
     """The guild's role of that kind: the stored id first, then the name.
 
     A stored id that no longer resolves is forgotten on the spot, so a role
-    deleted in Discord does not leave `/team access` pointing at a ghost.
+    deleted in Discord does not leave `t.access` pointing at a ghost.
 
     The name match is **exact**, and a role already stored as the other kind is
     skipped: "Moddy Team Manager" contains "Moddy Team", and a looser match
@@ -201,7 +201,7 @@ async def create_team_role(bot, guild: discord.Guild, *,
     """Create one of the Moddy Team roles, with **no permissions at all**.
 
     Permissions are added later, one request at a time, by an administrator
-    accepting a `/team access` card. Creating the role pre-loaded would be the
+    accepting a `t.access` card. Creating the role pre-loaded would be the
     opposite of that promise.
 
     Raises :class:`discord.Forbidden` when the bot cannot manage roles, and
@@ -228,7 +228,7 @@ def is_linked(role: discord.Role) -> bool:
     ``guild_connections`` is the flag Discord sets on a role as soon as it has
     at least one *Links* requirement — including requirements that have nothing
     to do with Moddy. It answers "this role has a requirement on it", which is
-    what `/team role` reports before deciding whether to open a window for it.
+    what `t.role` reports before deciding whether to open a window for it.
 
     It cannot say *which* requirement is on the role: reading that needs the
     endpoint Discord closed to bots. What protects us is that the person who

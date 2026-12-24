@@ -1,4 +1,4 @@
-"""`/manage banner activate` / `deactivate` — toggle the live banner."""
+"""`m.banner.activate` / `deactivate` — toggle the live banner."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from utils import emojis
@@ -24,7 +24,7 @@ class BannerActivateCommand(StaffCommand):
     async def execute(self, ctx):
         bid = ctx.opt("id")
         if bid is None:
-            await ctx.send(view=design.invalid_usage(ctx.locale, "m.banner activate <id>"))
+            await ctx.send(view=design.invalid_usage(ctx.locale))
             return
         ok = await ctx.bot.db.activate_banner(int(bid))
         if ok:

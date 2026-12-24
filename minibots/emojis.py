@@ -132,7 +132,7 @@ def source_key(app: str) -> str:
 def plan_sync(moddy: Dict[int, Tuple[str, bool]], existing: Dict[str, int],
               sources: Dict[str, int]) -> Tuple[list, list]:
     """``(to_upload, to_replace)``: missing names, and names whose Moddy emoji
-    changed since the copy (``/dev emoji_replace`` gives a new id, same name).
+    changed since the copy (``/dev emoji`` gives a new id, same name).
 
     One entry per **name**: an application cannot hold two emojis with the
     same name, so when Moddy uses two ids under one name (an old and a new

@@ -1,4 +1,4 @@
-"""Shared helpers for the ``/manage stripe`` sub-group."""
+"""Shared helpers for the ``m.stripe`` sub-group."""
 
 from __future__ import annotations
 

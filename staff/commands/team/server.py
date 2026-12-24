@@ -1,10 +1,12 @@
-"""`/team server` — detailed information about a server Moddy is in.
+"""`/staff server` — a server Moddy is in: Discord information, Moddy data, and
+the buttons acting on it (``staff/framework/layout.py``).
 
-Merges the former ``t.serverinfo`` and ``t.server`` into one command: Discord
-information plus Moddy database attributes.
+The server is given by id or by name, or is the one the command runs in.
 """
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, parse_guild_id
+from staff.framework import cards
+from staff.framework.parsing import complete_guild, find_guilds
 from utils import emojis
 from utils.i18n import t
 from utils.members import fetch_all_members
@@ -12,30 +14,41 @@ from utils.members import fetch_all_members
 
 @staff_command
 class ServerCommand(StaffCommand):
-    command_type = CommandType.TEAM
+    command_type = CommandType.STAFF
     name = "server"
     aliases = ("serverinfo",)
-    description = "Detailed info about a server (Discord + Moddy data)."
+    description = "A server: info, invite, config, access, cases, sanctions."
     options = [
-        SlashOption("guild_id", "string", "Target guild id.", required=True),
+        SlashOption("server", "string", "Its name or id. Default: this server.",
+                    autocomplete=complete_guild),
     ]
 
     async def execute(self, ctx):
         bot = ctx.bot
         locale = ctx.locale
-        gid = parse_guild_id(ctx.opt("guild_id") or "")
-        if not gid:
-            await ctx.send(view=design.invalid_usage(locale, "t.server <guild_id>"))
+        wanted = (ctx.opt("server") or "").strip()
+        if not wanted and ctx.guild:
+            wanted = str(ctx.guild.id)
+        if not wanted:
+            await ctx.send(view=design.invalid_usage(locale, "@Moddy server <id>"))
             return
 
-        guild = bot.get_guild(gid)
+        found = find_guilds(bot, wanted)
+        if len(found) > 1:
+            await ctx.send(view=several_servers(ctx, wanted, found))
+            return
+        guild = found[0] if found else None
+        gid = guild.id if guild else parse_guild_id(wanted)
         if not guild:
             # Not on Moddy: maybe one of the mini-bots is there.
             view = await minibot_server_view(bot, gid, locale) \
-                if not getattr(bot, "app_id", None) else None
-            await ctx.send(view=view or design.error(
+                if gid and not getattr(bot, "app_id", None) else None
+            if view is not None:
+                await ctx.send(view=cards.attach(ctx, view, "server", gid))
+                return
+            await ctx.send(view=design.error(
                 t("staff.team.server_notfound_title", locale=locale),
-                t("staff.team.server_notfound", locale=locale, id=f"`{gid}`"),
+                t("staff.team.server_notfound", locale=locale, id=f"`{wanted[:100]}`"),
             ))
             return
 
@@ -69,7 +82,8 @@ class ServerCommand(StaffCommand):
         }, {
             "name": f"{emojis.COMMANDS} {t('staff.team.server.channels', locale=locale)}",
             "value": (
-                f"**Text:** `{len(guild.text_channels)}` • **Voice:** `{len(guild.voice_channels)}`\n"
+                f"**{t('staff.team.server.text', locale=locale)}:** `{len(guild.text_channels)}` • "
+                f"**{t('staff.team.server.voice', locale=locale)}:** `{len(guild.voice_channels)}`\n"
                 f"**{t('staff.team.server.categories', locale=locale)}:** `{len(guild.categories)}` • "
                 f"**{t('staff.team.server.roles', locale=locale)}:** `{len(guild.roles)}`"
             ),
@@ -119,14 +133,29 @@ class ServerCommand(StaffCommand):
             features = ", ".join(f.replace("_", " ").title() for f in guild.features[:10])
             fields.append({"name": f"{emojis.WEB} {t('staff.team.server.features', locale=locale)}", "value": features})
 
-        await ctx.send(view=design.panel(
+        view = design.panel(
             "info",
             t("staff.team.server.title", locale=locale, name=guild.name),
             "",
             fields=fields,
             emoji=emojis.WEB,
             accent="primary",
-        ))
+        )
+        await ctx.send(view=cards.attach(ctx, view, "server", gid))
+
+
+def several_servers(ctx, wanted: str, found: list):
+    """More than one server has this name: pick one."""
+    locale = ctx.locale
+    view = design.panel(
+        "info", t("staff.hub.several.title", locale=locale),
+        t("staff.hub.several.description", locale=locale, count=len(found), name=f"`{wanted[:100]}`"),
+        emoji=emojis.SEARCH, accent="primary")
+    view.add_item(cards.pick_row(ctx, t("staff.hub.several.placeholder", locale=locale), (
+        ("server", g.id, g.name or str(g.id),
+         t("staff.hub.several.members", locale=locale, count=g.member_count or 0, id=g.id), None)
+        for g in found)))
+    return view
 
 
 async def minibot_server_view(bot, guild_id: int, locale: str):
@@ -154,7 +183,8 @@ async def minibot_server_view(bot, guild_id: int, locale: str):
     }, {
         "name": f"{emojis.COMMANDS} {t('staff.team.server.channels', locale=locale)}",
         "value": (
-            f"**Text:** `{info['text']}` • **Voice:** `{info['voice']}`\n"
+            f"**{t('staff.team.server.text', locale=locale)}:** `{info['text']}` • "
+            f"**{t('staff.team.server.voice', locale=locale)}:** `{info['voice']}`\n"
             f"**{t('staff.team.server.categories', locale=locale)}:** `{info['categories']}` • "
             f"**{t('staff.team.server.roles', locale=locale)}:** `{info['roles']}`"
         ),

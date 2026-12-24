@@ -988,6 +988,132 @@
           "description": "写入审核日志"
         }
       }
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Moddy 团队工具"
+    },
+    "staff user": {
+      "name": "user",
+      "description": "某人的全部信息：账号、订阅、管理、徽章"
+    },
+    "staff server": {
+      "name": "server",
+      "description": "某服务器的全部信息：访问、管理、邀请"
+    },
+    "staff find": {
+      "name": "find",
+      "description": "粘贴 ID 打开对应卡片"
+    },
+    "staff send": {
+      "name": "send",
+      "description": "给个人、服务器或群组写消息",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Write to this person"
+        },
+        "server": {
+          "name": "server",
+          "description": "Or to this server (name or id)"
+        },
+        "group": {
+          "name": "group",
+          "description": "Or to a group (users:PREMIUM, guilds:all…)"
+        },
+        "dm_owner": {
+          "name": "dm_owner",
+          "description": "Servers: also write to the owner in private"
+        }
+      }
+    },
+    "staff site": {
+      "name": "site",
+      "description": "网站的横幅和重定向"
+    },
+    "staff automod": {
+      "name": "automod",
+      "description": "自动管理的队列、配额和学习"
+    },
+    "staff team": {
+      "name": "team",
+      "description": "团队中谁负责什么"
+    },
+    "staff flex": {
+      "name": "flex",
+      "description": "展示你是 Moddy 团队成员"
+    },
+    "staff help": {
+      "name": "help",
+      "description": "你在这里可以做什么"
+    },
+    "dev": {
+      "name": "dev",
+      "description": "Developer commands"
+    },
+    "dev announcements": {
+      "name": "announcements",
+      "description": "Follow the announcements in a server"
+    },
+    "dev bumpscan": {
+      "name": "bumpscan",
+      "description": "Look for servers that bump"
+    },
+    "dev cogs": {
+      "name": "cogs",
+      "description": "See, turn off or on a part of the bot"
+    },
+    "dev emoji": {
+      "name": "emoji",
+      "description": "Preview or replace an emoji of the bot"
+    },
+    "dev error": {
+      "name": "error",
+      "description": "Read the details of an error"
+    },
+    "dev eval": {
+      "name": "eval",
+      "description": "Run Python code inside the bot"
+    },
+    "dev minibots": {
+      "name": "minibots",
+      "description": "Health of the mini-bots, restart them"
+    },
+    "dev official": {
+      "name": "official",
+      "description": "Mark a server as official"
+    },
+    "dev presence": {
+      "name": "presence",
+      "description": "Change the bot's status"
+    },
+    "dev reload": {
+      "name": "reload",
+      "description": "Reload the code of a part of the bot"
+    },
+    "dev servers": {
+      "name": "servers",
+      "description": "List every server"
+    },
+    "dev shutdown": {
+      "name": "shutdown",
+      "description": "Shut the bot down"
+    },
+    "dev sql": {
+      "name": "sql",
+      "description": "Read and change the database"
+    },
+    "dev stats": {
+      "name": "stats",
+      "description": "See the technical statistics"
+    },
+    "dev sync": {
+      "name": "sync",
+      "description": "Sync the slash commands again"
+    },
+    "dev vault": {
+      "name": "vault",
+      "description": "Erase or block the message history"
     }
   },
   "choices": {

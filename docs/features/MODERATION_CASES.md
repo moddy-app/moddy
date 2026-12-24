@@ -71,7 +71,7 @@ dependency.
 | **Appeal service + repo (automod sanction appeals)** | `services/appeal_service.py`, `db/repositories/appeals.py` |
 | Appeal UI (DM buttons + reviewer panels) | `utils/appeal_views.py` |
 | Auto-sync from Discord events | `cogs/case_sync.py` |
-| Staff commands `/mod case …` | `staff/commands/mod/case/` |
+| Staff commands `mod.case …` | `staff/commands/mod/case/` |
 | Interactive views/modals (staff) | `utils/case_management_views.py` |
 | User/server cases browser (Components V2 + Modals V2) | `utils/cases_views.py` |
 | Personal command `/mycases` | `cogs/cases_user.py` |
@@ -96,7 +96,7 @@ class CaseSource:
     scope_type: ScopeType
     subject_type: SubjectType
     actions: list[SanctionAction]
-    manual: bool             # selectable in /mod case create
+    manual: bool             # selectable in mod.case.create
     requires_scope_id: bool  # e.g. the guild id for "guild"
 ```
 
@@ -219,9 +219,13 @@ action (and DMs the member) but no longer opens/appends a case.
 
 ---
 
-## 6. Staff commands (`/mod case`)
+## 6. Staff actions (`mod.case`)
 
-| Command | Permission | Purpose |
+*Cases* and *New case* are on the `/staff user` and `/staff server` cards →
+**Moderation**; everything else is a button of the case card, which
+`/staff find <reference>` opens.
+
+| Action | Permission | Purpose |
 |---|---|---|
 | `create` | `case_create` | Open a case + first sanction (source-driven picker) |
 | `view <reference>` | `case_view` | Sidebar fields + timeline (Linear-style) |

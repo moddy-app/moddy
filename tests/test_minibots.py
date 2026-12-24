@@ -844,19 +844,18 @@ class TestMinibotStaff:
         router = Router.__new__(Router)
         router.bot = client
         router.command_responses, router.cancelled_commands = {}, {}
-        router.message_index, router.subgroup_index = {}, {}
         await Router.setup(router)
-        modules = {type(c).__module__ for c in router.message_index.values()}
+        modules = {type(c).__module__ for c in router.actions.values()}
         assert modules and modules <= set(MINIBOT_STAFF_COMMANDS)
         assert ("d", "jsk") in router.message_index and ("d", "minibots") not in router.message_index
-        assert router.groups == [] and "mod" in router.owned_types
+        assert client.staff_router is router      # the card buttons find it there
 
         sent = []
 
         async def reply(message, view):
             sent.append(view)
         router.reply_with_tracking = reply
-        await router._unknown_command(SimpleNamespace(), SimpleNamespace(value="t"), "mutualserver")
+        await router._unknown_command(SimpleNamespace(), SimpleNamespace(value="t"), "mutualserver", "en-US")
         text = sent[0].children[0].children[0].content
         assert "Moddy" in text
 

@@ -185,7 +185,7 @@ class EnforcementRepository:
     ) -> List[Dict[str, Any]]:
         """Countdowns in a given state, soonest deadline first.
 
-        Feeds ``/mod global pending`` — the queue of subjects whose grace
+        Feeds ``mod.global.pending`` — the queue of subjects whose grace
         period is still running and who may still appeal.
         """
         async with self.pool.acquire() as conn:

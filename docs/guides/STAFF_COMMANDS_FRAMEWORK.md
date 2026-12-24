@@ -3,9 +3,10 @@
 The staff command system is built around a single, scalable engine that
 exposes every staff command through **two transports** from **one definition**:
 
-- **Message command** — `@Moddy d.jsk …` — available everywhere Moddy is. Each bot
-  answers its own mention only: on a test bot, write `@TestBot d.jsk …`.
-- **Slash command** — `/dev jsk …` — synced **only** to **OFFICIAL** Moddy
+- **Message command** — `@Moddy user …`, `@Moddy d.eval …` — available everywhere
+  Moddy is. Each bot answers its own mention only: on a test bot, write
+  `@TestBot d.eval …`.
+- **Slash command** — `/staff user …`, `/dev eval …` — synced **only** to **OFFICIAL** Moddy
   servers (guilds carrying the `OFFICIAL` attribute).
 
 Each command lives in its own file under `staff/commands/<type>/`. Adding a
@@ -15,23 +16,41 @@ option, and error handling.
 
 ---
 
-## Slash groups vs message prefixes
+## Commands and actions
 
-| Type | Slash group | Message prefix | File directory |
-|------|-------------|----------------|----------------|
-| Developer | `/dev` | `d.` | `staff/commands/dev/` |
-| Team | `/team` | `t.` | `staff/commands/team/` |
-| Management | `/manage` | `m.` | `staff/commands/manage/` |
-| Moderator | `/mod` | `mod.` | `staff/commands/mod/` |
-| Support | `/support` | `sup.` | `staff/commands/support/` *(no commands yet)* |
-| Communication | `/com` | `com.` | `staff/commands/com/` |
+| Type | Slash | By message | Files |
+|------|-------|-----------|-------|
+| `STAFF` | `/staff <name>` | `@Moddy <name>` | `staff/commands/{hub,team,com,mod}/` |
+| `DEV` | `/dev <name>` | `@Moddy d.<name>` | `staff/commands/dev/` |
+| `TEAM`, `MODERATOR`, `MANAGEMENT` | none | none | actions, run by a button of a card |
+
+An **action** is a `StaffCommand` like any other (same permission check, same audit
+log, same `execute`), reached through a button. A `/staff` command opens a **card**
+with `cards.attach(ctx, view, "<card>", target)`.
+
+### Adding a button
+
+1. Declare the command (`command_type`, `name`, `permission`, `options`).
+2. Add an `Action` to the right card in `staff/framework/layout.py`: `option` receives
+   what the card is about, `fixed` holds values known in advance, `ask` the options
+   asked in a form first, `confirm` / `danger` / `here_only` as needed.
+3. Add `staff.hub.actions.<key>.label` / `.hint` in the 5 locales.
+4. `pytest tests/test_staff_hub.py`, then draw the card (CLAUDE.md rule 15).
+
+Lines are filled automatically (`_rows`: 5 buttons at most, fewer when labels are long). A card with many actions folds them in sections; a
+section with a single action runs it directly.
+
+Slash names and descriptions are localized in `locales/commands/` (names stay in
+English, so they match the docs). `/dev` descriptions are translated in French,
+Spanish, Portuguese and German; the other languages show English.
 
 Slash commands are **ephemeral by default**. Every staff slash command carries
 an auto-injected `incognito` boolean option (default `true` = ephemeral). Pass
 `incognito: false` to make the response public.
 
-Message commands are always rendered in **English** (no per-user language
-signal on a message); slash commands use `interaction.locale`.
+Language: a slash command or a button answers in the reader's Discord language. A
+message carries none, so it uses the language forced in `/preferences`, else the
+server's, else English (`resolve_message_locale`).
 
 ---
 
@@ -47,7 +66,7 @@ class ReloadCommand(StaffCommand):
     name = "reload"                         # /dev reload  •  d.reload
     description = "Reload a bot extension." # shown in Discord's command list
     aliases = ("re",)                       # optional extra message aliases
-    permission = None                       # optional fine-grained permission node
+    permission = "dev_reload"               # node checked before running
     sensitive = False                       # redact args in the audit log
     options = [
         SlashOption("extension", "string", "Extension to reload, or 'all'.",
@@ -70,7 +89,7 @@ class ReloadCommand(StaffCommand):
 | `ctx.send(view=…, content=…)` | Reply/respond — returns the `Message` for later edits, or `None` if the staffer deleted their command meanwhile (always guard `if msg:` before editing) |
 | `ctx.open_modal(factory, label=…)` | Slash opens the modal; message sends a button that opens it |
 | `ctx.defer(thinking=True)` | Defer response for long operations |
-| `ctx.locale` | User locale (slash) or `"en-US"` (message) |
+| `ctx.locale` | Language of the answer (see above) |
 | `ctx.author` | The invoking user |
 | `ctx.guild`, `ctx.channel` | Guild and channel |
 | `ctx.bot` | Bot instance |
@@ -82,7 +101,7 @@ class ReloadCommand(StaffCommand):
 A message command is tracked from dispatch (`begin_command`) to the last thing
 it sends. Deleting the command message deletes **every** message the bot sent
 for it — not just the last one — and a reply that lands *after* the deletion
-(the report at the end of a `t.role` window, a long `d.sync`) is sent and
+(the report at the end of a `t.role` window, a long `/dev sync`) is sent and
 removed again, because Discord offers no way to un-send something already in
 flight.
 
@@ -92,7 +111,7 @@ Two consequences for command authors:
 - Anything sent outside `ctx.send` — a card posted with `channel.send` — is
   **not** tracked. Call `cog.track_response(ctx.message.id, msg)` when it should
   disappear with the command, and leave it alone when it should not
-  (`t.flex`'s public proof, the `/team access` card an administrator answers).
+  (the public proof of `/staff flex`, the `t.access` card an administrator answers).
 
 See [`staff/base.py`](../../staff/base.py) and
 [`tests/test_staff_response_tracking.py`](../../tests/test_staff_response_tracking.py).
@@ -118,11 +137,10 @@ See [`staff/base.py`](../../staff/base.py) and
 For commands with multiple arguments, override `parse_message(self, raw)` to
 map the raw string to the options dict.
 
-### Sub-groups
+### Groups of actions
 
-Set `group = "case"` and `group_description = "…"` on a command to nest it
-as `/mod case create` / `mod.case create`. All commands with the same
-`group` string share one `app_commands.Group`.
+`group = "case"` only gives the action its identity (`mod.case.create`): it is what the
+layout, the audit log and `denied_commands` refer to.
 
 ### Slash-only commands
 
@@ -169,20 +187,16 @@ Mark a server as official: `/dev official <guild_id> add`.
 
 ## Permissions
 
-Permission checks are centralized in the dispatcher (`staff/framework/cog.py`):
+Centralized in the dispatcher: `StaffAccess.refusal(type, name, permission)`
+(`utils/staff_permissions.py`), one database snapshot per command or click.
 
-1. `command_type` maps to a role requirement (`utils/staff_permissions.py`).
-2. If `permission` is set, the user must also hold that fine-grained node
-   (`utils/staff_role_permissions.py`) — devs and super-admin bypass all nodes.
+- `STAFF` commands: any staff member, plus the node when `permission` is set.
+- `DEV` commands: Admins, or a Developer holding `dev_<name>`.
+- Actions: the holder of `permission` (Managers hold every non-dev node).
 
-Available permission nodes: `stripe_manage`, `redirect_manage`, `banner_manage`,
-`official_manage`, `global_sanction`, `global_enforcement`, `notif_review`,
-`notif_lookup`, `broadcast`, `user_lookup`. Nodes let a command live in a non-dev department
-(e.g. `/manage`) while still being gated beyond the base role check.
-
-The node check lives in `utils/staff_permissions.has_staff_node(bot, user_id,
-node)`, shared with persistent components that must re-derive authorization on
-every click (a button outlives the panel that carried it).
+Persistent components re-derive the authorization on every click with
+`has_staff_node(bot, user_id, node)`. Roles and nodes:
+[STAFF_SYSTEM.md](STAFF_SYSTEM.md#roles).
 
 ---
 
@@ -190,122 +204,13 @@ every click (a button outlives the panel that carried it).
 
 Every invocation is logged automatically by the dispatcher via
 `utils/staff_logger.py`. Set `sensitive = True` on a command to redact its
-arguments (used by `sql` and `jsk`). **Commands must not log themselves.**
+arguments (used by `sql` and `eval`). **Commands must not log themselves.**
 
 ---
 
-## Current command inventory
+## Inventory
 
-### `/dev` (Developer)
-
-| Command | Message alias | Description |
-|---------|--------------|-------------|
-| `reload` | `re` | Reload extensions |
-| `shutdown` | — | Shutdown the bot |
-| `stats` | — | Runtime, Discord, DB and system stats |
-| `sql` | — | Execute SQL (sensitive) |
-| `jsk` | — | Execute Python in bot context (sensitive) |
-| `error` | — | Look up a logged error by code |
-| `sync` | — | Sync slash commands |
-| `serverlist` | — | List all guilds |
-| `disable` | — | Disable a cog |
-| `enable` | — | Enable a cog |
-| `disabled` | — | List disabled cogs |
-| `cogs` | — | List all loaded cogs |
-| `presence` | — | Change bot presence |
-| `announcements` | — | Manage in-bot announcements |
-| `official` | — | Mark/unmark a guild as OFFICIAL |
-| `emoji_replace` | — | Replace an application emoji with a new image *(slash-only)* |
-| `emoji_preview` | — | Preview an emoji in every Discord context *(slash-only)* |
-
-### `/team` (All staff)
-
-| Command | Message alias | Description |
-|---------|--------------|-------------|
-| `invite` | — | Get an invite to a guild |
-| `server` | `serverinfo` | Server info + DB attributes |
-| `user` | `whois` | Everything about a user: Discord, Moddy account, subscription, staff, attributes, cases, notifications. Email / billing / preferences need the `user_lookup` node |
-| `mutualserver` | — | Mutual guilds with a user |
-| `flex` | — | Public staff verification message. Also reachable from `/user` on yourself in a DM / group DM: a staffer gets a **Flex** button that answers publicly (`utils/staff_flex.py`) |
-| `subscription` | — | Check a user's subscription status |
-| `role` | — | Create (or inspect) a server's **Moddy Team** role — the one bound to the *Moddy Team* linked role |
-| `access` | — | Ask that server's administrators for permissions on the Moddy Team role, with an Accept/Refuse card |
-| `ticket` | — | Open a Moddy staff ticket in a server, without going through its own ticket configuration |
-| `config` | — | Open this server's `/config` panel (the real one) to configure it for them. Always private: the slash form answers ephemerally, `t.config` posts a launcher card whose button (staff-only, re-checked on every click) opens the panel ephemerally — so nobody but staff can interact with it. See `utils/staff_config_views.py` |
-| `help` | — | List available commands *(legacy, message-only)* |
-
-`ticket`, `access`, `role` and `config` are the field commands: they are what a staffer runs *inside*
-somebody else's server. The first three revolve around one role and grant nothing to
-anybody's account — see [LINKED_ROLES.md](../features/LINKED_ROLES.md).
-
-### `/manage` (Management)
-
-| Command | Message aliases | Description |
-|---------|----------------|-------------|
-| `staff` | `rank`, `setstaff` | Unified rank + setstaff panel |
-| `unrank` | — | Remove a staff member |
-| `staffinfo` | — | Show a staff member's info |
-| `list` | `stafflist` | List all staff by role |
-| `badge` | — | Assign a profile badge |
-| `subrefresh` | — | Refresh Stripe subscription cache (`stripe_manage`) |
-| `stripecreate` | — | Request Stripe customer creation for a user (`stripe_manage`), fire-and-forget via `moddy:dashboard` |
-| `stripe cancel/resume/refund/trial` | — | Signed Stripe subscription admin actions (`stripe_manage`), request on `moddy:dashboard` / signed reply on `moddy:bot` (`services/stripe_admin_client.py`) |
-| `redirect add/edit/list/delete` | — | Manage redirect links (`redirect_manage`) |
-| `banner add/edit/list/info/activate/deactivate/delete` | — | Manage banners (`banner_manage`) |
-
-### `/mod` (Moderator)
-
-| Command | Description |
-|---------|-------------|
-| `interserver_info` | Info on an interserver channel |
-| `interserver_delete` | Delete an interserver channel |
-| `case create/view/list/edit/close/note` | Moderation case management |
-| `global apply/view/halt/resume/lift/pending` | Moddy-team global sanctions (grouped cases, appeal countdown) |
-| `altguard verify/unverify/refusal` | AltGuard gate overrides + refusal details (`altguard_manage`) — see [ALTGUARD.md](../features/ALTGUARD.md) |
-| `notif` | Look a notification (or a report filed on it) up by its uuid (`notif_lookup`) — see [NOTIFICATIONS.md](NOTIFICATIONS.md) |
-
-### `/com` (Communication)
-
-| Command | Message alias | Description |
-|---------|--------------|-------------|
-| `send` | `com.send` | Send a Moddy notification to a user, a server, or a group of them (`broadcast`) |
-
-`/com send <target> <recipient> [dm_owner]` — `target` is `user`, `guild`,
-`users` or `guilds`; `recipient` is a Discord id for the single targets, or a
-segment (`all`, or an attribute such as `PREMIUM` / `OFFICIAL`) for the group
-ones. The wording is written in a **Modal V2** (title, body, optional button
-label + URL) and stored as a uniform notification payload. Group sends are
-confirmed first, then run in the background with a live progress panel, every
-row sharing one `batch_id` — see [NOTIFICATIONS.md](NOTIFICATIONS.md).
-
-### `/support`
-
-No framework commands yet. A legacy placeholder `help` command exists.
-
----
-
-## Files
-
-```
-staff/
-├── framework/
-│   ├── __init__.py        # Public API re-exports
-│   ├── cog.py             # Dispatcher: routing, permissions, logging, error handling
-│   ├── command.py         # StaffCommand base + SlashOption + @staff_command registry
-│   ├── context.py         # StaffContext (unifies message + slash)
-│   ├── registry.py        # Module discovery + slash group builder
-│   ├── design.py          # Components V2 panel helpers
-│   ├── parsing.py         # parse_user_id / parse_guild_id helpers
-│   ├── views.py           # ConfirmView and other shared views
-│   └── badges.py          # Staff role badge helpers
-├── commands/
-│   ├── dev/               # /dev commands (one file each)
-│   ├── team/              # /team commands
-│   ├── manage/            # /manage commands (+ redirect/ and banner/ sub-dirs)
-│   ├── mod/               # /mod commands (+ case/ and global_sanction/ sub-dirs)
-│   └── com/               # /com commands (send + its compose modal)
-├── base.py                # StaffCommandsCog base (auto-delete tracking)
-├── staff_commands.py      # Entry point extension loaded by the bot
-├── support_commands.py    # /sup legacy placeholder
-└── communication_commands.py  # /com legacy placeholder
-```
+`/staff` commands and every button: [STAFF_SYSTEM.md](STAFF_SYSTEM.md#the-cards).
+`/dev` commands: one file each in `staff/commands/dev/`, listed with their node in
+[STAFF_SYSTEM.md](STAFF_SYSTEM.md#what-each-role-opens). `cogs`, `minibots` and `emoji`
+each do everything about their subject, through an `action` option (or an image).

@@ -2,7 +2,7 @@
 
 Built in one place for its two entry points:
 
-- ``t.flex`` / ``/team flex`` (``staff/commands/team/flex.py``);
+- ``/staff flex`` / ``@Moddy flex`` (``staff/commands/team/flex.py``);
 - the **Flex** button ``/user`` adds when a staffer looks themselves up in a
   DM or a group DM (``cogs/user.py``). Clicking it answers the interaction
   with the card, **not** ephemerally: the person on the other side of the DM
@@ -35,11 +35,9 @@ MODDY_ICON = "<:ModdyIconCarre:1517239121322578090>"
 FLEX_ACCENT = 27391
 
 ROLE_KEY = {
-    "Dev": "developer",
+    "Admin": "admin",
     "Manager": "manager",
-    "Supervisor_Mod": "mod_supervisor",
-    "Supervisor_Com": "member",
-    "Supervisor_Sup": "support",
+    "Developer": "developer",
     "Moderator": "moderator",
     "Communication": "member",
     "Support": "support",
