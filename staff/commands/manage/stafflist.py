@@ -6,7 +6,7 @@ from utils.staff_badges import team_badge
 from utils.i18n import t
 from utils.staff_role_permissions import get_role_display_name
 
-ROLE_ORDER = ["Admin", "Manager", "Supervisor_Mod", "Supervisor_Com", "Supervisor_Sup",
+ROLE_ORDER = ["Admin", "Manager", "Dev", "Supervisor_Mod", "Supervisor_Com", "Supervisor_Sup",
               "Moderator", "Communication", "Support",
               "Tester", "Docs", "Compliance", "Recruit", "Team"]
 

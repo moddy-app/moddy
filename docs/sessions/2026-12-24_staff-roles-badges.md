@@ -28,6 +28,13 @@
 - The badge pictures were cut out of a screenshot; replace them with the source
   files (same names) if available, after deleting the old application emojis.
 
+## Developer can be assigned by hand
+
+Asked by the owner: the automatic role for the Discord developer team stays, and
+`/manage` can also give `Dev`. It is the real role (`/dev jsk`, `sql`, developer
+rights on the dashboard), so only the developer team (or the super admin) gives
+or removes it. It cannot be removed from a developer team member.
+
 ## Old badges replaced
 
 - The former `*_badge` staff emojis (and the `STAFF` alias) are gone from

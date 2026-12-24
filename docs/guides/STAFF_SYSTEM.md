@@ -47,7 +47,7 @@ Available everywhere Moddy is present (bot mention prefix):
 | Role | Notes |
 |------|-------|
 | **Super Admin** | Hard-coded ID `1164597199594852395`. Bypasses all permission checks. |
-| **Dev** | Auto-assigned to Discord Developer Portal team members. Access to everything. |
+| **Dev** | Auto-assigned to Discord Developer Portal team members, who can also give it by hand with `/manage`. Opens `/dev` (code execution, database) and `/team`; add `Manager` for `/manage`. |
 | **Admin** | A Manager who also manages Managers. Only the developer team gives or takes it. |
 | **Manager** | Full access except dev-only commands. Can assign any role but Dev and Admin. |
 | **Supervisor** *(Mod / Com / Sup)* | Manages their department. Cannot modify peers or superiors. |

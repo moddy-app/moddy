@@ -6,8 +6,9 @@ from types import SimpleNamespace
 import pytest
 
 from db.repositories.staff import StaffRepository
+from staff.commands.manage import staff as staff_panel
 from staff.commands.manage.staff import ASSIGNABLE_ROLES
-from utils import staff_badges
+from utils import staff_badges, staff_permissions
 from utils.app_emojis import ASSETS
 from utils.staff_permissions import CommandType, StaffPermissionManager, StaffRole
 from utils.staff_role_permissions import BADGE_ONLY_ROLES, get_role_display_name
@@ -45,7 +46,7 @@ def test_every_role_has_a_name_and_a_badge_picture():
         assert get_role_display_name(role.value)
         name = staff_badges.ROLE_BADGE_NAMES[role.value]
         assert (ASSETS / "staff" / f"{name}.png").is_file(), name
-    assert set(StaffRole) - {StaffRole.DEV} == set(ASSIGNABLE_ROLES)
+    assert set(StaffRole) == set(ASSIGNABLE_ROLES)
     assert len(ASSIGNABLE_ROLES) <= 25  # one select
 
 
@@ -53,6 +54,42 @@ def test_badge_only_roles_grant_nothing(perms):
     assert run(perms.get_user_roles(BADGE_ONLY)) == []
     for command_type in CommandType:
         assert run(perms.can_use_command_type(BADGE_ONLY, command_type)) is False
+
+
+def test_only_the_developer_team_gives_the_developer_role(perms):
+    assert StaffRole.DEV in ASSIGNABLE_ROLES
+    for modifier in (ADMIN, MANAGER, NOBODY):
+        assert not run(perms.can_assign_role(modifier, StaffRole.DEV))
+    assert run(perms.can_assign_role(DEVELOPER, StaffRole.DEV))
+
+
+def test_a_developer_role_given_by_hand_works(monkeypatch):
+    perms = _manager({NOBODY: ["Dev"]})
+    assert run(perms.can_use_command_type(NOBODY, CommandType.DEV))
+    assert not run(perms.can_use_command_type(NOBODY, CommandType.MANAGEMENT))
+    assert not run(perms.can_assign_role(NOBODY, StaffRole.DEV))
+    monkeypatch.setattr(staff_permissions, "staff_permissions", perms)
+    assert run(staff_permissions.has_staff_node(perms.bot, NOBODY, "flex"))
+
+
+@pytest.mark.parametrize("modifier, kept, refused", [
+    (MANAGER, [], True),
+    (MANAGER, [StaffRole.DEV], False),
+    (DEVELOPER, [], False),
+])
+def test_removing_the_developer_role_is_restricted(monkeypatch, perms, modifier, kept, refused):
+    sent = []
+
+    async def send_message(text, **_):
+        sent.append(text)
+
+    monkeypatch.setattr(staff_panel, "staff_permissions", perms)
+    interaction = SimpleNamespace(
+        response=SimpleNamespace(send_message=send_message),
+        user=SimpleNamespace(id=modifier), locale="en-US",
+    )
+    assert run(staff_panel._reject_if_cannot_remove(interaction, modifier, ["Dev"], kept)) is refused
+    assert bool(sent) is refused
 
 
 def test_an_admin_is_a_manager_and_more(perms):

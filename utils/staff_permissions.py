@@ -230,7 +230,8 @@ class StaffPermissionManager:
         # Get modifier roles
         modifier_roles = await self.get_user_roles(modifier_id)
 
-        # Dev follows the Discord developer team; only that team names Admins
+        # Dev opens code execution and the database, Admin manages Managers:
+        # only the developer team (above) gives them by hand
         if role in (StaffRole.DEV, StaffRole.ADMIN):
             return False
 
@@ -364,14 +365,14 @@ async def has_staff_node(bot, user_id: int, node: str) -> bool:
     a button outlives the panel that carried it, so it can never trust
     anything but the interaction it just received.
 
-    Super-admin, developers and Managers are not gated by granular nodes.
+    Super-admin, developers (team or role) and Managers are not gated by granular nodes.
     """
     if staff_permissions is None:
         return False
     if user_id == staff_permissions.SUPER_ADMIN_ID or bot.is_developer(user_id):
         return True
     roles = await staff_permissions.get_user_roles(user_id)
-    if StaffRole.MANAGER in roles:
+    if StaffRole.MANAGER in roles or StaffRole.DEV in roles:
         return True
     if not bot.db:
         return False
