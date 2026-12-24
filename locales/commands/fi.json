@@ -988,6 +988,10 @@
           "description": "Kirjataan valvontalokiin"
         }
       }
+    },
+    "backup": {
+      "name": "varmuuskopio",
+      "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
     }
   },
   "choices": {

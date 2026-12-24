@@ -988,6 +988,10 @@
           "description": "Écrite dans le journal d'audit"
         }
       }
+    },
+    "backup": {
+      "name": "sauvegarde",
+      "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
     }
   },
   "choices": {

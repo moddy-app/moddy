@@ -988,6 +988,10 @@
           "description": "Upisuje se u zapisnik nadzora"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Spremi ovaj server ili primijeni kopiju na njega"
     }
   },
   "choices": {

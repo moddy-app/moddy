@@ -988,6 +988,10 @@
           "description": "Written in the audit log"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Save this server, or apply a backup to it"
     }
   },
   "choices": {

@@ -988,6 +988,10 @@
           "description": "Bekerül a felügyeleti naplóba"
         }
       }
+    },
+    "backup": {
+      "name": "mentés",
+      "description": "A szerver mentése vagy egy mentés alkalmazása"
     }
   },
   "choices": {

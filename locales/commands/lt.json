@@ -988,6 +988,10 @@
           "description": "Įrašoma į audito žurnalą"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
     }
   },
   "choices": {

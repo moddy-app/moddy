@@ -988,6 +988,10 @@
           "description": "Zapíše se do záznamu auditu"
         }
       }
+    },
+    "backup": {
+      "name": "záloha",
+      "description": "Uložit tento server nebo na něj použít zálohu"
     }
   },
   "choices": {

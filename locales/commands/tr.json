@@ -988,6 +988,10 @@
           "description": "Denetim kaydına yazılır"
         }
       }
+    },
+    "backup": {
+      "name": "yedek",
+      "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
     }
   },
   "choices": {
