@@ -1,8 +1,9 @@
 # Discord AutoMod (`discord_automod`)
 
-Sets up **Discord's built-in AutoMod** from `/config`, sanctions members who
-keep being blocked, and watches arrivals for raids (**anti-raid** and
-**lockdown**). Discord blocks the message before anyone sees it.
+Sets up **Discord's built-in AutoMod** from `/config`, applies the fixed rules
+Discord cannot express (**message filters**), sanctions members, and watches
+arrivals for raids (**anti-raid** and **lockdown**). Discord's rules block the
+message before anyone sees it; Moddy's filters remove it just after.
 
 This is not [Automod](AUTOMOD.md) (`automod_ai`, Moddy's own AI moderation).
 The two modules share nothing and can run together.
@@ -12,10 +13,13 @@ The two modules share nothing and can run together.
 | File | Role |
 |---|---|
 | `nativeautomod/rules.py` | Pure: protections, stored config, rule contents |
-| `services/discord_automod_service.py` | Writing the rules, escalation |
+| `services/discord_automod_service.py` | Writing the rules, sanctions, escalation |
+| `nativeautomod/filters.py` | Pure: the message filters, action and exemptions of every rule |
+| `services/discord_automod_filters.py` | Applying the filters: removal, sanction, alert, logs |
+| `utils/discord_automod_views.py` | Filter alert card and in-channel notice |
 | `modules/discord_automod.py` | Module, `CONFIG_SCHEMA`, hooks |
 | `modules/configs/discord_automod_config.py` | `/config` screens |
-| `cogs/module_events.py` | `on_automod_action` and join listeners |
+| `cogs/module_events.py` | Message, edit, `on_automod_action` and join listeners |
 | `nativeautomod/antiraid.py` | Pure: anti-raid config and detections |
 | `services/antiraid_service.py` | Joins, kicks, lockdown, lift, alert card |
 | `services/discord_automod_actions.py` | `lockdown_start` / `lockdown_lift` actions |
@@ -26,20 +30,70 @@ The two modules share nothing and can run together.
 
 One Discord rule each, named `Moddy · <name>` in the server language.
 
-| Id | Discord trigger | What it blocks | Timeout |
-|---|---|---|---|
-| `words` | keyword | The server's words and phrases | yes |
-| `invites` | keyword | Invites, except the allowed ones | yes |
-| `links` | keyword | Links, except the allowed domains | yes |
-| `scams` | keyword | Fake Nitro / Steam sites, IP grabbers | yes |
-| `mentions` | mention_spam | Too many mentions, raid protection | yes |
-| `spam` | spam | Discord's spam detection | no |
-| `presets` | keyword_preset | Discord's word lists | no |
-| `profiles` | member_profile | Names and bios with banned words | no |
+| Id | Discord trigger | What it blocks |
+|---|---|---|
+| `words` | keyword | The server's words and phrases |
+| `invites` | keyword | Invites, except the allowed ones |
+| `links` | keyword | Links, except the allowed domains |
+| `scams` | keyword | Fake Nitro / Steam sites, IP grabbers |
+| `mentions` | mention_spam | Too many mentions, raid protection |
+| `spam` | spam | Discord's spam detection |
+| `presets` | keyword_preset | Discord's word lists |
+| `profiles` | member_profile | Names and bios with banned words |
 
 `words` can also match inside other words, and with anti-bypass it adds regex
 patterns matching look-alike characters and separators (`m3rde`, `m-e-r-d-e`),
 keeping word boundaries so `concours` passes when `con` is banned.
+
+## Message filters
+
+Rules Moddy applies itself, because Discord cannot count messages over time,
+read attachments or measure capitals. All are off by default.
+
+| Id | Trips when | Thresholds (default, range) |
+|---|---|---|
+| `flood` | `messages` sent within `seconds` | 6 (3-30), 5 s (2-60) |
+| `duplicate` | the same text `messages` times within `seconds` | 3 (2-20), 30 s (5-600) |
+| `caps` | `percent` of capitals in at least `min_length` letters | 70 (50-100), 10 (5-500) |
+| `emojis` | more than `max` emojis | 10 (1-100) |
+| `repeated` | one character more than `max` times in a row | 10 (3-100) |
+| `tokens` | a Discord token in clear | none |
+| `files` | an executable attachment (`.exe`, `.scr`, `.bat`, `.cmd`, `.vbs`, `.jar`, `.msi`, `.com`, `.pif`, `.ps1`) | none |
+
+- Never filtered: bots, webhooks, the owner, members with Manage Server or
+  Manage Messages. A server Moddy has sanctioned gets no filtering.
+- `caps` and `repeated` ignore code, links and mentions; `emojis` ignores code.
+- After a flood, what the member sends for `seconds` is removed quietly (no
+  second sanction or alert).
+- An edited message is checked again by `caps`, `emojis`, `repeated`, `tokens`.
+- A message that trips several filters is removed once and costs the strongest
+  sanction.
+- A removed message with no sanction gets a short notice in the channel (8 s,
+  at most once per 15 s per member).
+- Each trigger posts a card in the alert channel and a `auto_moderation` entry
+  in the [server logs](LOGS.md) naming the rule. A token is never repeated.
+- The recent messages are kept **in memory**: a restart resets the counts.
+
+**No double moderation.** The filters run before every other message listener
+of `cogs/module_events.py`: a message they take is not relayed by inter-server
+and never reaches [Automod](AUTOMOD.md).
+
+## Actions and exemptions
+
+Every rule, Discord's or Moddy's, has:
+
+| Key | Values |
+|---|---|
+| `action` | `delete` (block or remove only, default), `warn`, `mute`, `kick`, `ban` |
+| `duration_seconds` | `mute`: 3600 by default, 28 days at most. `ban`: 0 = permanent, 365 days at most |
+| `exempt_role_ids`, `exempt_channel_ids` | added to the module's exemptions; a category or a parent channel counts |
+
+Sanctions go through `services/sanction_service.apply_sanction`: case, audit log
+reason, private message, Discord action, with Moddy as the moderator. Bots, the
+owner and members at or above Moddy's role are never sanctioned.
+
+A rule stored before actions existed, with `timeout_seconds`, is read as
+`action: mute` for that duration. Discord's own timeout action is no longer set.
 
 ## Discord's limits
 
@@ -67,12 +121,11 @@ others are still written.
 ## Escalating sanctions
 
 Up to 5 steps, e.g. 2 blocks → warning, 4 → 1 h mute, 8 → ban, counted over a
-chosen window (10 min to 7 days). Each step goes through
-`services/sanction_service.apply_sanction`: case, audit log reason, private
-message, Discord action, with Moddy as the moderator.
+chosen window (10 min to 7 days).
 
-- Only blocks by Moddy's own rules count.
-- Bots, the owner and members at or above Moddy's role are never sanctioned.
+- Blocks by Moddy's own Discord rules and messages taken by a filter count.
+- A step and the rule's own sanction never stack: the stronger one applies.
+- Within 10 s, a member is only sanctioned again for something heavier.
 - The count restarts after the highest step.
 - The count is **in memory**: a restart starts it again.
 
@@ -149,8 +202,8 @@ answers on `moddy:dashboard`:
 ## Permissions
 
 `Manage Server` (create the rules, receive their executions, pause invites) and
-`Moderate Members` (timeouts). A kick or ban step also needs that permission,
-checked when saving. The anti-raid adds `Kick Members` (a kick reaction or
+`Moderate Members` (timeouts). A kick or ban action (rule or step) also needs
+that permission, checked when saving. A filter needs `Manage Messages`. The anti-raid adds `Kick Members` (a kick reaction or
 kicking new joins) and `Manage Roles` (closing channels), also checked when
 saving, and needs to write in the alert channel.
 
@@ -165,8 +218,14 @@ saving, and needs to write in the alert channel.
   "exempt_channel_ids": [],
   "protections": {
     "words": {"enabled": true, "words": ["..."], "allowed": [], "partial": false,
-              "anti_bypass": true, "message": null, "timeout_seconds": 600},
-    "mentions": {"enabled": true, "limit": 6, "raid_protection": true}
+              "anti_bypass": true, "message": null, "action": "mute",
+              "duration_seconds": 600, "exempt_role_ids": [], "exempt_channel_ids": []},
+    "mentions": {"enabled": true, "limit": 6, "raid_protection": true, "action": "delete"}
+  },
+  "filters": {
+    "flood": {"enabled": true, "messages": 6, "seconds": 5, "action": "mute",
+              "duration_seconds": 600, "exempt_role_ids": [], "exempt_channel_ids": []},
+    "caps": {"enabled": false, "percent": 70, "min_length": 10, "action": "warn"}
   },
   "escalation": {
     "window_minutes": 60,

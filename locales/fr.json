@@ -4951,13 +4951,14 @@
     },
     "discord_automod": {
       "name": "AutoMod Discord",
-      "description": "Règle l'AutoMod de Discord, sanctionne les récidives et bloque les raids",
+      "description": "Règle l'AutoMod de Discord, filtre les messages, sanctionne et bloque les raids",
       "reason": "{rule} : {count} blocages en {minutes} min (AutoMod Discord)",
       "errors": {
         "too_many_steps": "Pas plus de `{max}` paliers.",
         "channel_not_found": "Ce salon d'alertes n'existe plus.",
         "escalation_permissions": "Pour ces sanctions, il me manque : {permissions}.",
-        "antiraid_permissions": "Pour l'anti-raid, il me manque : {permissions}."
+        "antiraid_permissions": "Pour l'anti-raid, il me manque : {permissions}.",
+        "filter_permissions": "Pour les filtres de messages, il me manque : {permissions}."
       },
       "rules": {
         "words": {
@@ -5013,17 +5014,19 @@
           "limit": "Plus de place",
           "missing": "Pas créée",
           "forbidden": "Permission manquante",
-          "rejected": "Refusée par Discord"
+          "rejected": "Refusée par Discord",
+          "no_delete": "Permission manquante"
         },
         "status_help": {
           "limit": "Discord limite le nombre de règles de ce type, et d'autres règles occupent toutes les places. Supprimez-en une dans Paramètres du serveur → AutoMod.",
           "forbidden": "Il me faut la permission « Gérer le serveur » pour créer les règles.",
           "rejected": "Discord a refusé cette règle. Raccourcissez la liste ou retirez une option.",
-          "empty": "Ajoutez au moins un mot pour créer la règle."
+          "empty": "Ajoutez au moins un mot pour créer la règle.",
+          "no_delete": "Il me faut la permission « Gérer les messages » pour retirer les messages."
         },
         "alerts": {
           "title": "Salon des alertes",
-          "description": "Discord y signale chaque message bloqué.",
+          "description": "Chaque message bloqué ou retiré y est signalé.",
           "placeholder": "Aucune alerte"
         },
         "buttons": {
@@ -5034,7 +5037,8 @@
           "edit": "Modifier",
           "message": "Message de blocage",
           "add_step": "Ajouter un palier",
-          "antiraid": "Anti-raid"
+          "antiraid": "Anti-raid",
+          "filters": "Filtres de messages"
         },
         "values": {
           "words": "Mots interdits :",
@@ -5068,11 +5072,6 @@
           "profanity": "Grossièretés",
           "sexual_content": "Contenu sexuel",
           "slurs": "Insultes discriminatoires"
-        },
-        "timeout": {
-          "title": "Exclusion temporaire",
-          "description": "Appliquée par Discord dès le premier message bloqué.",
-          "none": "Aucune exclusion"
         },
         "modal": {
           "keep": "Liste trop longue pour s'afficher : laissez vide pour la garder",
@@ -5125,12 +5124,13 @@
           "roles": "Rôles exemptés",
           "roles_placeholder": "Aucun rôle",
           "channels": "Salons exemptés",
-          "channels_placeholder": "Aucun salon"
+          "channels_placeholder": "Aucun salon",
+          "rule_description": "Cette règle ignore aussi ces rôles et ces salons, en plus des exceptions du module."
         },
         "escalation": {
           "title": "Sanctions progressives",
           "description": "Quand un même membre est bloqué plusieurs fois, Moddy le sanctionne : dossier, sanction et message privé, comme avec vos commandes.",
-          "empty": "Aucun palier : Discord bloque les messages, sans autre sanction.",
+          "empty": "Aucun palier : chaque règle applique seulement sa propre sanction.",
           "window": "Période prise en compte",
           "remove": "Retirer un palier",
           "option": "{count} blocages : {action}",
@@ -5203,6 +5203,18 @@
             "range": "De {low} à {high}",
             "invalid": "Indiquez des nombres dans les limites affichées."
           }
+        },
+        "sanction": {
+          "title": "Sanction",
+          "description": "Ce que fait Moddy en plus de bloquer ou de retirer le message.",
+          "duration": "Durée"
+        },
+        "filters": {
+          "title": "Filtres de messages",
+          "description": "Ce que Discord ne sait pas faire : Moddy lit le message et le retire. Les modérateurs ne sont pas filtrés.",
+          "count": "`{count}` sur `{total}` actifs",
+          "choose": "Régler un filtre",
+          "extensions": "Extensions bloquées :"
         }
       },
       "antiraid": {
@@ -5250,6 +5262,81 @@
         "buttons": {
           "lift": "Lever le verrouillage"
         }
+      },
+      "reason_rule": "{rule} (AutoMod Discord)",
+      "filters": {
+        "flood": {
+          "name": "Messages en rafale",
+          "description": "Trop de messages envoyés trop vite",
+          "notice": "doucement : tu envoies des messages trop vite.",
+          "fields": {
+            "messages": "Messages :",
+            "seconds": "En secondes :"
+          }
+        },
+        "duplicate": {
+          "name": "Messages répétés",
+          "description": "Le même message envoyé encore et encore",
+          "notice": "tu as déjà envoyé ce message.",
+          "fields": {
+            "messages": "Fois le même message :",
+            "seconds": "En secondes :"
+          }
+        },
+        "caps": {
+          "name": "Majuscules",
+          "description": "Les messages écrits en majuscules",
+          "notice": "évite d'écrire tout en majuscules.",
+          "fields": {
+            "percent": "Majuscules (%) :",
+            "min_length": "Lettres minimum :"
+          }
+        },
+        "emojis": {
+          "name": "Emojis",
+          "description": "Trop d'emojis dans un message",
+          "notice": "trop d'emojis dans ce message.",
+          "fields": {
+            "max": "Emojis autorisés :"
+          }
+        },
+        "repeated": {
+          "name": "Caractères répétés",
+          "description": "La même lettre répétée en boucle",
+          "notice": "évite de répéter autant le même caractère.",
+          "fields": {
+            "max": "Répétitions autorisées :"
+          }
+        },
+        "tokens": {
+          "name": "Tokens Discord",
+          "description": "Les tokens de compte ou de bot écrits en clair",
+          "notice": "ne publie jamais un token : change-le tout de suite."
+        },
+        "files": {
+          "name": "Fichiers dangereux",
+          "description": "Les pièces jointes exécutables",
+          "notice": "ce type de fichier n'est pas autorisé."
+        }
+      },
+      "sanction": {
+        "block": "Bloquer seulement",
+        "delete": "Supprimer seulement",
+        "warn": "Avertissement",
+        "mute": "Mute",
+        "kick": "Expulsion",
+        "ban": "Ban",
+        "permanent": "définitif",
+        "none": "Aucune sanction"
+      },
+      "alert": {
+        "title": "Règle déclenchée",
+        "rule": "Règle :",
+        "member": "Membre :",
+        "channel": "Salon :",
+        "sanction": "Sanction :",
+        "not_removed": "Je n'ai pas pu supprimer le message.",
+        "refused": "La sanction n'a pas pu être appliquée."
       }
     }
   },

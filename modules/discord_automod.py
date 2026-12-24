@@ -3,11 +3,14 @@ Discord AutoMod module — the server's native AutoMod, set up from Moddy.
 
 It sits next to ``automod_ai`` (Moddy's own AI moderation) and never touches it:
 this module writes rules into *Discord's* AutoMod, which blocks a message
-before anyone sees it, and adds what Discord cannot do — sanctions that
-escalate when the same member keeps being blocked.
+before anyone sees it, and adds what Discord cannot do — a sanction per rule,
+sanctions that escalate, rules that read the message (flood, duplicates,
+capitals, emojis, repeats, tokens, files) and the anti-raid.
 
 - ``nativeautomod/rules.py``                — protections and rule contents (pure)
-- ``services/discord_automod_service.py``   — creating the rules, escalation
+- ``services/discord_automod_service.py``   — creating the rules, sanctions
+- ``nativeautomod/filters.py``              — the rules Moddy applies (pure)
+- ``services/discord_automod_filters.py``   — reading and removing messages
 - ``modules/configs/discord_automod_config.py`` — the /config screens
 
 Rules are written only when the configuration changes (save, pause, dashboard
@@ -24,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from modules.module_manager import (
     EXTERNAL_DELETED, STATE_PAUSED, ModuleBase,
 )
-from nativeautomod import antiraid
+from nativeautomod import antiraid, filters
 from nativeautomod import rules as core
 from utils.bot_permissions import missing_guild_permissions, permission_name
 from utils.emojis import SHIELD
@@ -34,22 +37,35 @@ logger = logging.getLogger("moddy.modules.discord_automod")
 
 MODULE_ID = "discord_automod"
 
-_ESCALATION_PERMISSIONS = {"mute": "moderate_members", "kick": "kick_members",
-                           "ban": "ban_members"}
+_ACTION_PERMISSIONS = {"mute": "moderate_members", "kick": "kick_members",
+                       "ban": "ban_members"}
 
 
-class ProtectionSchema(BaseModel):
+class SanctionSchema(BaseModel):
+    """What every rule carries: its action and its own exemptions."""
+
     model_config = ConfigDict(extra="allow")
+
+    action: Optional[Literal["delete", "warn", "mute", "kick", "ban"]] = Field(
+        None, description="delete only blocks or removes the message; the others also "
+                          "sanction the member.")
+    duration_seconds: Optional[int] = Field(
+        None, ge=0, le=filters.MAX_BAN_SECONDS,
+        description="mute (28 days at most) or ban length (ban: 0 = permanent).")
+    exempt_role_ids: Optional[List[int]] = Field(
+        None, max_length=core.MAX_EXEMPT_ROLES, description="Roles this rule ignores.")
+    exempt_channel_ids: Optional[List[int]] = Field(
+        None, max_length=core.MAX_EXEMPT_CHANNELS,
+        description="Channels and categories this rule ignores.")
+
+
+class ProtectionSchema(SanctionSchema):
 
     enabled: bool = Field(False, description="Whether this protection's Discord rule exists.")
     message: Optional[str] = Field(
         None, max_length=core.MAX_MESSAGE_LENGTH,
         description="Shown to the member whose message is blocked (empty = default text).",
         json_schema_extra={"free_text": True})
-    timeout_seconds: Optional[int] = Field(
-        None, ge=0, le=core.TIMEOUT_MAX_SECONDS,
-        description="Timeout Discord applies on a block (0 = none). "
-                    "Only words, invites, links, scams and mentions.")
     words: Optional[List[str]] = Field(
         None, max_length=core.MAX_WORDS, description="Banned words (words and profiles).")
     allowed: Optional[List[str]] = Field(
@@ -114,6 +130,57 @@ class LockdownSchema(BaseModel):
     kick_new_joins: bool = Field(False, description="Kick members arriving during it.")
 
 
+def _threshold(rule: str, name: str, description: str):
+    _, low, high = filters.THRESHOLDS[rule][name]
+    return Field(None, ge=low, le=high, description=description)
+
+
+class FilterSchema(SanctionSchema):
+    enabled: bool = Field(False, description="Whether Moddy applies this rule.")
+
+
+class FloodSchema(FilterSchema):
+    messages: Optional[int] = _threshold("flood", "messages", "Messages that trip it.")
+    seconds: Optional[int] = _threshold("flood", "seconds", "Within this many seconds.")
+
+
+class DuplicateSchema(FilterSchema):
+    messages: Optional[int] = _threshold(
+        "duplicate", "messages", "Times the same message is sent.")
+    seconds: Optional[int] = _threshold("duplicate", "seconds", "Within this many seconds.")
+
+
+class CapsSchema(FilterSchema):
+    percent: Optional[int] = _threshold("caps", "percent", "Share of capitals that trips it.")
+    min_length: Optional[int] = _threshold(
+        "caps", "min_length", "Shorter messages (in letters) are ignored.")
+
+
+class EmojisSchema(FilterSchema):
+    max: Optional[int] = _threshold("emojis", "max", "Emojis allowed per message.")
+
+
+class RepeatedSchema(FilterSchema):
+    max: Optional[int] = _threshold(
+        "repeated", "max", "Times one character may follow itself.")
+
+
+class FiltersSchema(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    flood: FloodSchema = Field(default_factory=FloodSchema, description="Messages too fast.")
+    duplicate: DuplicateSchema = Field(
+        default_factory=DuplicateSchema, description="The same message again and again.")
+    caps: CapsSchema = Field(default_factory=CapsSchema, description="Too many capitals.")
+    emojis: EmojisSchema = Field(default_factory=EmojisSchema, description="Too many emojis.")
+    repeated: RepeatedSchema = Field(
+        default_factory=RepeatedSchema, description="One character repeated.")
+    tokens: FilterSchema = Field(
+        default_factory=FilterSchema, description="Discord tokens posted in clear.")
+    files: FilterSchema = Field(
+        default_factory=FilterSchema, description="Executable attachments.")
+
+
 class AntiraidSchema(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -147,6 +214,16 @@ class DiscordAutomodSchema(BaseModel):
         default_factory=EscalationSchema, description="Sanctions for repeated blocks.")
     antiraid: AntiraidSchema = Field(
         default_factory=AntiraidSchema, description="Join waves and server lockdown.")
+    filters: FiltersSchema = Field(
+        default_factory=FiltersSchema, description="Rules Moddy applies to messages.")
+
+
+def sanction_permissions(config: Dict[str, Any]) -> List[str]:
+    """Guild permissions the sanctions of a ``normalize``d config need."""
+    rules = [*config["protections"].values(), *config["filters"].values()]
+    actions = {r["action"] for r in rules if r["enabled"]}
+    actions |= {s["action"] for s in config["escalation"]["steps"]}
+    return sorted({_ACTION_PERMISSIONS[a] for a in actions if a in _ACTION_PERMISSIONS})
 
 
 def antiraid_permissions(config: Dict[str, Any]) -> List[str]:
@@ -187,11 +264,12 @@ class DiscordAutomodModule(ModuleBase):
 
     @classmethod
     def channel_requirements(cls, config: Dict[str, Any]) -> Dict[int, List[str]]:
-        # Only Moddy's own raid card needs writing there: Discord posts its
+        # Only Moddy's own cards need writing there: Discord posts its
         # AutoMod alerts without any permission of ours.
         normalized = core.normalize_config(config)
         channel_id = normalized["alert_channel_id"]
-        if channel_id and antiraid.any_enabled(normalized["antiraid"]):
+        if channel_id and (antiraid.any_enabled(normalized["antiraid"])
+                           or filters.any_enabled(normalized["filters"])):
             return {channel_id: ["view_channel", "send_messages"]}
         return {}
 
@@ -212,6 +290,7 @@ class DiscordAutomodModule(ModuleBase):
             self.config = core.normalize_config(config_data)
             # The escalation only runs on rules that exist.
             self.enabled = (any(p["enabled"] for p in self.config["protections"].values())
+                            or filters.any_enabled(self.config["filters"])
                             or antiraid.any_enabled(self.config["antiraid"]))
             return True
         except Exception as e:
@@ -232,16 +311,21 @@ class DiscordAutomodModule(ModuleBase):
         channel_id = config_data.get("alert_channel_id")
         if channel_id and guild.get_channel(int(channel_id)) is None:
             return False, t("modules.discord_automod.errors.channel_not_found", locale=locale)
-        needed = sorted({_ESCALATION_PERMISSIONS[s["action"]]
-                         for s in core.normalize_steps(steps)
-                         if s["action"] in _ESCALATION_PERMISSIONS})
+        normalized = core.normalize_config(config_data)
+        needed = sanction_permissions(normalized)
         missing = missing_guild_permissions(guild, needed) if needed else []
         if missing:
             return False, t("modules.discord_automod.errors.escalation_permissions",
                             locale=locale,
                             permissions=", ".join(permission_name(p, locale) for p in missing))
-        missing = missing_guild_permissions(
-            guild, antiraid_permissions(antiraid.normalize(config_data.get("antiraid"))))
+        if filters.any_enabled(normalized["filters"]):
+            missing = missing_guild_permissions(guild, ["manage_messages"])
+            if missing:
+                return False, t("modules.discord_automod.errors.filter_permissions",
+                                locale=locale,
+                                permissions=", ".join(permission_name(p, locale)
+                                                      for p in missing))
+        missing = missing_guild_permissions(guild, antiraid_permissions(normalized["antiraid"]))
         if missing:
             return False, t("modules.discord_automod.errors.antiraid_permissions",
                             locale=locale,
@@ -309,6 +393,19 @@ class DiscordAutomodModule(ModuleBase):
         if outcome.hits:
             self.count("antiraid")
         return outcome.removed_newest
+
+    async def on_message(self, message, *, edited: bool = False) -> bool:
+        """Moddy's own rules. True when the message was taken: nothing else,
+        ``automod_ai`` included, should handle it."""
+        if self.state == STATE_PAUSED or self.is_force_paused \
+                or not filters.any_enabled(self.config["filters"]):
+            return False
+        from services.discord_automod_filters import get_service
+
+        taken = await get_service(self.bot).handle_message(message, self.config, edited=edited)
+        if taken:
+            self.count("filter")
+        return taken
 
     async def on_automod_action(self, execution) -> None:
         from services.discord_automod_service import get_service

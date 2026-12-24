@@ -244,6 +244,11 @@ class ModuleEvents(commands.Cog):
         if not self.bot.module_manager:
             return
 
+        # Discord AutoMod's own rules first: a message they remove is neither
+        # relayed, answered nor sanctioned a second time by automod_ai.
+        if await self._filtered(message):
+            return
+
         try:
             # Récupère l'instance du module Inter-Server pour ce serveur
             interserver_module = await self.bot.module_manager.get_module_instance(
@@ -344,6 +349,25 @@ class ModuleEvents(commands.Cog):
 
         except Exception as e:
             logger.error(f"Error in on_message (translate_button) for guild {message.guild.id}: {e}", exc_info=True)
+
+    async def _filtered(self, message: discord.Message, *, edited: bool = False) -> bool:
+        try:
+            module = await self.bot.module_manager.get_module_instance(
+                message.guild.id, 'discord_automod')
+            if module and module.enabled:
+                return await module.on_message(message, edited=edited)
+        except Exception as e:
+            logger.error(f"Error in on_message (discord_automod) for guild "
+                         f"{message.guild.id}: {e}", exc_info=True)
+        return False
+
+    @commands.Cog.listener()
+    async def on_message_edit(self, before: discord.Message, after: discord.Message):
+        """An edit cannot smuggle back what a rule would have removed."""
+        if after.author.bot or not after.guild or not self.bot.module_manager:
+            return
+        if before.content != after.content:
+            await self._filtered(after, edited=True)
 
     @commands.Cog.listener()
     async def on_reaction_add(self, reaction: discord.Reaction, user):

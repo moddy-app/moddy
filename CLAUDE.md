@@ -116,7 +116,7 @@ moddy/
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
 │   ├── sanction_appeals.py    #   Sanction Appeals (appeal link in the sanction DM, form on the website, forum decision)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
-│   ├── discord_automod.py     #   Discord AutoMod: sets up Discord's native rules + escalating sanctions + anti-raid
+│   ├── discord_automod.py     #   Discord AutoMod: sets up Discord's native rules + message filters + sanctions + anti-raid
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
@@ -134,7 +134,7 @@ moddy/
 │       ├── sanction_appeals_config.py     # Sanction appeals (forum, form steps, sanctions, roles)
 │       ├── social_notifications_config.py
 │       ├── bump_reminder_config.py        # Bump reminders list + Modal V2
-│       ├── discord_automod_config.py      # Discord AutoMod (protections, exemptions, escalation, anti-raid)
+│       ├── discord_automod_config.py      # Discord AutoMod (protections, message filters, exemptions, escalation, anti-raid)
 │       ├── automod_ai_config.py           # Automod: first-run wizard (+ Skip), home (instant save, generic state, delete)
 │       ├── automod_ai_sanctions_config.py # Automod: sanctions list, one infraction (multi-actions, timeout Modal V2, approval), custom infractions
 │       ├── automod_ai_advanced_config.py  # Automod: monitoring, exemptions, advanced (draft + Save/Cancel)
@@ -236,7 +236,8 @@ moddy/
 
 ├── nativeautomod/             # Discord AutoMod core (pure; no Discord, no DB) — docs/features/DISCORD_AUTOMOD.md
 │   ├── rules.py               #   Protections, rule contents, anti-bypass patterns, scam domains, escalation steps
-│   └── antiraid.py            #   Anti-raid config + detections (join wave, young accounts, look-alike profiles)
+│   ├── antiraid.py            #   Anti-raid config + detections (join wave, young accounts, look-alike profiles)
+│   └── filters.py             #   Message filters Discord cannot express + action/exemptions of every rule
 
 ├── bumpreminder/              # Bump detection core (pure; no Discord, no DB)
 │   ├── registry.py            #   The 7 supported directories + their markers
@@ -386,6 +387,7 @@ moddy/
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
 │   ├── antiraid_views.py      #   Raid alert + lockdown lifted cards, persistent lift button
+│   ├── discord_automod_views.py # Message filter alert card + in-channel notice
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
@@ -477,7 +479,8 @@ moddy/
 │   ├── global_sanction_service.py # Global sanctions: grouped cases, notice DM, 48h countdown, Redis
 │   ├── appeal_service.py      #   Automod sanction appeals (server / Moddy team, binding)
 │   ├── precedent_service.py   #   Automod server precedents (record + serve, RAG)
-│   ├── discord_automod_service.py # Discord AutoMod rules kept in step (only Moddy's own) + escalation
+│   ├── discord_automod_service.py # Discord AutoMod rules kept in step (only Moddy's own) + sanctions, escalation
+│   ├── discord_automod_filters.py # Message filters: removal, sanction, alert card, server log
 │   ├── antiraid_service.py    #   Anti-raid: joins, kicks, lockdown (invites + channels), lift, alert card
 │   ├── discord_automod_actions.py # Actions discord_automod.lockdown_start / lockdown_lift
 │   ├── automod_image_service.py # Automod images: downloads, hash index, caches, OCR/SafeSearch
@@ -572,6 +575,7 @@ moddy/
     ├── test_stats.py          #   Statistics: registry guards, aggregation, flush, rollup
     ├── test_heartbeat.py      #   Health Monitor heartbeat: payload, lifecycle, status decisions
     ├── test_discord_automod.py # Discord AutoMod: rule contents, sync (never others' rules), escalation, screens, i18n
+    ├── test_discord_automod_filters.py # Message filters: detections, sanctions, exemptions, edits, no double moderation
     ├── test_antiraid.py       #   Anti-raid: detections, kicks, lockdown + exact restore, actions, screens, i18n
     ├── test_automod_images.py #   Automod image features, image service, labeling queue + card
     ├── test_automod_profiles.py # Automod member profiles: holds, rename+warn, caches, budget, events, i18n
@@ -926,7 +930,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BROCOLI_CHANNEL.md](docs/features/BROCOLI_CHANNEL.md) | **Brocoli in a channel** — the AI assistant as a Discord channel, signed identity assertions, confirmation cards, dev-guild gating |
 | [docs/features/BUMP_PROSPECTS.md](docs/features/BUMP_PROSPECTS.md) | **Bump prospects** (internal) — servers bumping on a directory with no reminder → team card (Invite / Claim / Close), `/dev bumpscan` |
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
-| [docs/features/DISCORD_AUTOMOD.md](docs/features/DISCORD_AUTOMOD.md) | **Discord AutoMod** — Discord's native rules set up from `/config`, ownership of rules, Discord limits, escalating sanctions, anti-raid and lockdown (incl. the `raid_lockdown_lift` task), stored config & dashboard contract (not Moddy's AI Automod) |
+| [docs/features/DISCORD_AUTOMOD.md](docs/features/DISCORD_AUTOMOD.md) | **Discord AutoMod** — Discord's native rules set up from `/config`, ownership of rules, Discord limits, message filters, per-rule actions and exemptions, escalating sanctions, anti-raid and lockdown (incl. the `raid_lockdown_lift` task), stored config & dashboard contract (not Moddy's AI Automod) |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |

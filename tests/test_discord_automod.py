@@ -16,6 +16,7 @@ import pytest
 
 from modules.configs import discord_automod_config as screens
 from modules.discord_automod import DiscordAutomodModule
+from nativeautomod import filters
 from nativeautomod import rules as core
 from services import discord_automod_service as service
 from services.discord_automod_service import DiscordAutomodService
@@ -192,9 +193,10 @@ async def test_a_changed_setting_edits_the_same_rule():
     await svc.reconcile(guild, config(mentions={"enabled": True, "limit": 5}))
     (rule,) = side.rules
     await svc.reconcile(guild, config(mentions={"enabled": True, "limit": 9,
-                                                "timeout_seconds": 60}))
+                                                "message": "Too many"}))
     assert side.rules == [rule] and rule.trigger.mention_limit == 9
-    assert [a.type.name for a in rule.actions] == ["block_message", "timeout"]
+    assert [(a.type.name, a.custom_message) for a in rule.actions] == [
+        ("block_message", "Too many")]
 
 
 async def test_rules_of_others_are_never_edited_or_deleted():
@@ -404,7 +406,8 @@ async def test_a_server_language_change_rewrites_the_rules():
 FULL = {"alert_channel_id": GENERAL, "exempt_role_ids": [ROLE_LOW],
         "protections": {pid: {"enabled": True, "words": ["badword"], "allowed": ["ok.com"]}
                         for pid in core.PROTECTIONS},
-        "escalation": {"steps": [{"count": 3, "action": "mute"}, {"count": 5, "action": "ban"}]}}
+        "escalation": {"steps": [{"count": 3, "action": "mute"}, {"count": 5, "action": "ban"}]},
+        "filters": {rule: {"enabled": True, "action": "mute"} for rule in filters.FILTERS}}
 
 
 def all_screens(locale):
@@ -415,6 +418,11 @@ def all_screens(locale):
     for pid in core.PROTECTIONS:
         yield screens.ProtectionView(bot, GUILD, locale, pid, FULL, statuses[pid])
     yield screens.ExemptionsView(bot, None, locale, FULL)
+    for rule in (*core.PROTECTIONS, *filters.FILTERS):
+        yield screens.ExemptionsView(bot, None, locale, FULL, rule)
+    yield screens.FiltersView(bot, None, locale, FULL, "active")
+    for rule in filters.FILTERS:
+        yield screens.FilterView(bot, None, locale, rule, FULL, "active")
     yield screens.EscalationView(bot, locale, FULL)
     yield screens.EscalationView(bot, locale, {})
 
@@ -433,6 +441,10 @@ def modals(locale):
         if pid in core.MESSAGE_PROTECTIONS:
             yield screens.BlockMessageModal(pid, locale, protection)
     yield screens.StepModal(locale)
+    for rule in filters.FILTERS:
+        if filters.THRESHOLDS[rule]:
+            settings = core.normalize_config(FULL)["filters"][rule]
+            yield screens.FilterModal(rule, locale, settings)
 
 
 @pytest.mark.parametrize("locale", LOCALES)
@@ -451,8 +463,11 @@ async def test_every_screen_and_modal_is_translated(locale):
 async def test_custom_ids_are_unique_across_the_module():
     seen = []
     for view in [screens.DiscordAutomodConfigView(), screens.ExemptionsView(),
-                 screens.EscalationView(),
-                 *[screens.ProtectionView(pid=pid) for pid in core.PROTECTIONS]]:
+                 screens.EscalationView(), screens.FiltersView(),
+                 *[screens.ProtectionView(pid=pid) for pid in core.PROTECTIONS],
+                 *[screens.FilterView(rule=rule) for rule in filters.FILTERS],
+                 *[screens.ExemptionsView(rule=rule)
+                   for rule in (*core.PROTECTIONS, *filters.FILTERS)]]:
         seen += [i.custom_id for i in view.walk_children()
                  if str(getattr(i, "custom_id", "") or "").startswith("moddy:discord_automod")]
     assert len(seen) == len(set(seen)) and len(seen) > 30

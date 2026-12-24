@@ -4952,13 +4952,14 @@
     },
     "discord_automod": {
       "name": "Discord AutoMod",
-      "description": "Set up Discord's AutoMod, escalate repeat blocks and stop raids",
+      "description": "Set up Discord's AutoMod, filter messages, sanction and stop raids",
       "reason": "{rule}: {count} blocked messages in {minutes} min (Discord AutoMod)",
       "errors": {
         "too_many_steps": "No more than `{max}` steps.",
         "channel_not_found": "This alert channel no longer exists.",
         "escalation_permissions": "For these sanctions, I am missing: {permissions}.",
-        "antiraid_permissions": "For the anti-raid, I am missing: {permissions}."
+        "antiraid_permissions": "For the anti-raid, I am missing: {permissions}.",
+        "filter_permissions": "For the message filters, I am missing: {permissions}."
       },
       "rules": {
         "words": {
@@ -5014,17 +5015,19 @@
           "limit": "No slot left",
           "missing": "Not created",
           "forbidden": "Missing permission",
-          "rejected": "Refused by Discord"
+          "rejected": "Refused by Discord",
+          "no_delete": "Missing permission"
         },
         "status_help": {
           "limit": "Discord limits the number of rules of this kind, and other rules take every slot. Delete one in Server Settings → AutoMod.",
           "forbidden": "I need the Manage Server permission to create the rules.",
           "rejected": "Discord refused this rule. Shorten the list or remove an option.",
-          "empty": "Add at least one word to create the rule."
+          "empty": "Add at least one word to create the rule.",
+          "no_delete": "I need the “Manage Messages” permission to remove messages."
         },
         "alerts": {
           "title": "Alert channel",
-          "description": "Discord reports every blocked message there.",
+          "description": "Every blocked or removed message is reported there.",
           "placeholder": "No alerts"
         },
         "buttons": {
@@ -5035,7 +5038,8 @@
           "edit": "Edit",
           "message": "Block message",
           "add_step": "Add a step",
-          "antiraid": "Anti-raid"
+          "antiraid": "Anti-raid",
+          "filters": "Message filters"
         },
         "values": {
           "words": "Banned words:",
@@ -5069,11 +5073,6 @@
           "profanity": "Profanity",
           "sexual_content": "Sexual content",
           "slurs": "Slurs"
-        },
-        "timeout": {
-          "title": "Timeout",
-          "description": "Applied by Discord on the first blocked message.",
-          "none": "No timeout"
         },
         "modal": {
           "keep": "List too long to show: leave empty to keep it",
@@ -5126,12 +5125,13 @@
           "roles": "Exempt roles",
           "roles_placeholder": "No role",
           "channels": "Exempt channels",
-          "channels_placeholder": "No channel"
+          "channels_placeholder": "No channel",
+          "rule_description": "This rule also ignores these roles and channels, on top of the module's exemptions."
         },
         "escalation": {
           "title": "Escalating sanctions",
           "description": "When the same member keeps being blocked, Moddy sanctions them: case, sanction and private message, like your commands.",
-          "empty": "No step: Discord blocks the messages, with no other sanction.",
+          "empty": "No step: each rule only applies its own sanction.",
           "window": "Period counted",
           "remove": "Remove a step",
           "option": "{count} blocks: {action}",
@@ -5204,6 +5204,18 @@
             "range": "From {low} to {high}",
             "invalid": "Enter numbers within the limits shown."
           }
+        },
+        "sanction": {
+          "title": "Sanction",
+          "description": "What Moddy does besides blocking or removing the message.",
+          "duration": "Length"
+        },
+        "filters": {
+          "title": "Message filters",
+          "description": "What Discord cannot do: Moddy reads the message and removes it. Moderators are not filtered.",
+          "count": "`{count}` of `{total}` on",
+          "choose": "Set up a filter",
+          "extensions": "Blocked extensions:"
         }
       },
       "antiraid": {
@@ -5251,6 +5263,81 @@
         "buttons": {
           "lift": "Lift lockdown"
         }
+      },
+      "reason_rule": "{rule} (Discord AutoMod)",
+      "filters": {
+        "flood": {
+          "name": "Message flood",
+          "description": "Too many messages sent too fast",
+          "notice": "slow down, you are sending messages too fast.",
+          "fields": {
+            "messages": "Messages:",
+            "seconds": "Within seconds:"
+          }
+        },
+        "duplicate": {
+          "name": "Repeated messages",
+          "description": "The same message sent again and again",
+          "notice": "you already sent that message.",
+          "fields": {
+            "messages": "Times the same message:",
+            "seconds": "Within seconds:"
+          }
+        },
+        "caps": {
+          "name": "Capital letters",
+          "description": "Messages written in capitals",
+          "notice": "please do not write in all capitals.",
+          "fields": {
+            "percent": "Capitals (%):",
+            "min_length": "Minimum letters:"
+          }
+        },
+        "emojis": {
+          "name": "Emojis",
+          "description": "Too many emojis in one message",
+          "notice": "too many emojis in that message.",
+          "fields": {
+            "max": "Emojis allowed:"
+          }
+        },
+        "repeated": {
+          "name": "Repeated characters",
+          "description": "One letter repeated over and over",
+          "notice": "please do not repeat a character that many times.",
+          "fields": {
+            "max": "Repeats allowed:"
+          }
+        },
+        "tokens": {
+          "name": "Discord tokens",
+          "description": "Account or bot tokens posted in clear",
+          "notice": "never post a token: change it right now."
+        },
+        "files": {
+          "name": "Dangerous files",
+          "description": "Executable attachments",
+          "notice": "that type of file is not allowed."
+        }
+      },
+      "sanction": {
+        "block": "Block only",
+        "delete": "Delete only",
+        "warn": "Warning",
+        "mute": "Mute",
+        "kick": "Kick",
+        "ban": "Ban",
+        "permanent": "permanent",
+        "none": "No sanction"
+      },
+      "alert": {
+        "title": "Rule triggered",
+        "rule": "Rule:",
+        "member": "Member:",
+        "channel": "Channel:",
+        "sanction": "Sanction:",
+        "not_removed": "I could not delete the message.",
+        "refused": "The sanction could not be applied."
       }
     }
   },

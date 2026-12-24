@@ -20,6 +20,7 @@ from typing import Any, Deque, Dict, List, Mapping, Optional, Tuple
 
 import discord
 
+from nativeautomod import filters
 from nativeautomod import rules as core
 from utils.i18n import t
 
@@ -37,6 +38,10 @@ REJECTED = "rejected"    # Discord refused the rule
 
 _DATA_PATH = "discord_automod.rules"
 _TRACKED_MAX = 5000
+#: A burst of blocked messages is one offence: within this many seconds a rule
+#: only sanctions a member again if it asks for more than what they just got
+#: (escalation steps are not held back).
+_SANCTION_COOLDOWN = 10.0
 _P = "modules.discord_automod"
 
 
@@ -79,9 +84,6 @@ def _actions(pid: str, spec: Mapping[str, Any], locale: str) -> List[discord.Aut
         actions = [discord.AutoModRuleAction(custom_message=block_message(pid, spec, locale))]
     if spec.get("alert_channel_id"):
         actions.append(discord.AutoModRuleAction(channel_id=spec["alert_channel_id"]))
-    if spec.get("timeout_seconds") and pid in core.TIMEOUT_PROTECTIONS:
-        actions.append(discord.AutoModRuleAction(
-            duration=timedelta(seconds=spec["timeout_seconds"])))
     return actions
 
 
@@ -133,6 +135,8 @@ class DiscordAutomodService:
         self.failures: Dict[int, Dict[str, str]] = {}
         #: (guild, user) -> times of recent blocks, for the escalation.
         self._blocks: Dict[Tuple[int, int], Deque[float]] = {}
+        #: (guild, user) -> when and how hard a rule last sanctioned them.
+        self._sanctioned: Dict[Tuple[int, int], Tuple[float, Tuple[int, float]]] = {}
 
     # -- Recorded rule ids ------------------------------------------------- #
 
@@ -306,36 +310,47 @@ class DiscordAutomodService:
     def forget_blocks(self, guild_id: int, user_id: int) -> None:
         self._blocks.pop((guild_id, user_id), None)
 
-    async def handle_execution(self, execution: discord.AutoModAction, config: Mapping[str, Any]):
-        """A rule fired. Apply the escalation step it reaches, if any."""
-        # Discord sends one event per action of the rule: count the block only.
-        if execution.action.type not in (
-                discord.AutoModRuleActionType.block_message,
-                discord.AutoModRuleActionType.block_member_interactions):
-            return None
-        steps = config["escalation"]["steps"]
-        if not steps:
-            return None
-        guild = execution.guild
-        owned = await self.owned(guild.id)
-        pid = next((p for p, rid in owned.items() if rid == execution.rule_id), None)
-        if pid is None:
-            return None
+    def decide(self, guild_id: int, user_id: int, rule: Mapping[str, Any],
+               escalation: Mapping[str, Any], now: Optional[float] = None
+               ) -> Tuple[Optional[str], int, int, bool]:
+        """What one blocked message costs: ``(action, seconds, blocks, from_step)``.
 
-        window = config["escalation"]["window_minutes"]
-        count = self.record_block(guild.id, execution.user_id, window)
-        step = core.step_for(steps, count)
-        if count >= steps[-1]["count"]:
-            self.forget_blocks(guild.id, execution.user_id)
-        if step is None:
-            return None
+        The rule's own sanction and the escalation step reached are never
+        stacked: the stronger one applies. ``action`` is None for nothing more
+        than the block.
+        """
+        now = time.monotonic() if now is None else now
+        steps = escalation["steps"]
+        step, count = None, 0
+        if steps:
+            count = self.record_block(guild_id, user_id, escalation["window_minutes"], now)
+            step = core.step_for(steps, count)
+            if count >= steps[-1]["count"]:
+                self.forget_blocks(guild_id, user_id)
 
-        member = execution.member
-        if member is None:
-            try:
-                member = await guild.fetch_member(execution.user_id)
-            except discord.HTTPException:
-                return None
+        action, seconds = None, 0
+        key = (guild_id, user_id)
+        last = self._sanctioned.get(key)
+        if rule["action"] != filters.DELETE and (
+                last is None or now - last[0] >= _SANCTION_COOLDOWN
+                or filters.severity(rule["action"], rule["duration_seconds"]) > last[1]):
+            action, seconds = rule["action"], rule["duration_seconds"]
+        from_step = False
+        if step is not None:
+            length = step.get("duration_seconds") or 0
+            if action is None or (filters.severity(step["action"], length)
+                                  >= filters.severity(action, seconds)):
+                action, seconds, from_step = step["action"], length, True
+        if action is not None:
+            if len(self._sanctioned) >= _TRACKED_MAX:
+                self._sanctioned.pop(next(iter(self._sanctioned)))
+            self._sanctioned[key] = (now, filters.severity(action, seconds))
+        return action, seconds, count, from_step
+
+    async def sanction(self, guild: discord.Guild, member: discord.Member, *, rule_name: str,
+                       action: str, seconds: int, count: int, window: int, from_step: bool):
+        """Case, Discord action and private message, with Moddy as moderator.
+        None when this member cannot be sanctioned."""
         if (member.bot or member.id == guild.owner_id or guild.me is None
                 or member.top_role >= guild.me.top_role):
             return None
@@ -344,16 +359,51 @@ class DiscordAutomodService:
         from utils.guild_language import guild_locale
 
         locale = await guild_locale(self.bot, guild)
-        reason = t(f"{_P}.reason", locale=locale, count=count, minutes=window,
-                   rule=t(f"{_P}.rules.{pid}.name", locale=locale))
-        seconds = step.get("duration_seconds") or 0
+        reason = (t(f"{_P}.reason", locale=locale, count=count, minutes=window, rule=rule_name)
+                  if from_step else t(f"{_P}.reason_rule", locale=locale, rule=rule_name))
         outcome = await sanction_service.apply_sanction(
-            self.bot, guild, guild.me, member, step["action"], reason=reason,
+            self.bot, guild, guild.me, member, action, reason=reason,
             duration=timedelta(seconds=seconds) if seconds else None)
         if not outcome.discord_ok:
-            logger.info("Escalation %s on %s refused in guild %s",
-                        step["action"], member.id, guild.id)
+            logger.info("AutoMod %s on %s refused in guild %s", action, member.id, guild.id)
         return outcome
+
+    async def handle_execution(self, execution: discord.AutoModAction, config: Mapping[str, Any]):
+        """A rule fired. Apply its sanction, or the escalation step it reaches."""
+        # Discord sends one event per action of the rule: count the block only.
+        if execution.action.type not in (
+                discord.AutoModRuleActionType.block_message,
+                discord.AutoModRuleActionType.block_member_interactions):
+            return None
+        escalation = config["escalation"]
+        sanctions = any(p["action"] != filters.DELETE for p in config["protections"].values())
+        if not escalation["steps"] and not sanctions:
+            return None
+        guild = execution.guild
+        owned = await self.owned(guild.id)
+        pid = next((p for p, rid in owned.items() if rid == execution.rule_id), None)
+        if pid is None:
+            return None
+
+        action, seconds, count, from_step = self.decide(
+            guild.id, execution.user_id, config["protections"][pid], escalation)
+        if action is None:
+            return None
+
+        member = execution.member
+        if member is None:
+            try:
+                member = await guild.fetch_member(execution.user_id)
+            except discord.HTTPException:
+                return None
+
+        from utils.guild_language import guild_locale
+
+        locale = await guild_locale(self.bot, guild)
+        return await self.sanction(
+            guild, member, rule_name=t(f"{_P}.rules.{pid}.name", locale=locale),
+            action=action, seconds=seconds, count=count,
+            window=escalation["window_minutes"], from_step=from_step)
 
 
 def get_service(bot) -> DiscordAutomodService:

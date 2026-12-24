@@ -93,6 +93,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         EscalationView as DiscordAutomodEscalationView,
         AntiraidView as DiscordAutomodAntiraidView,
         DetectionView as DiscordAutomodDetectionView,
+        FiltersView as DiscordAutomodFiltersView,
+        FilterView as DiscordAutomodFilterView,
     )
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
@@ -218,6 +220,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         DiscordAutomodEscalationView,
         DiscordAutomodAntiraidView,
         DiscordAutomodDetectionView,
+        DiscordAutomodFiltersView,
+        DiscordAutomodFilterView,
         AntiraidAlertView,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)

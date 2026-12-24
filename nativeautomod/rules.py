@@ -14,7 +14,7 @@ import re
 import unicodedata
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from nativeautomod import antiraid
+from nativeautomod import antiraid, filters
 
 # --------------------------------------------------------------------------- #
 # Protections
@@ -45,14 +45,11 @@ TRIGGER_LIMITS: Dict[str, int] = {
     "member_profile": 1,
 }
 
-#: Discord only lets these triggers time a member out by themselves.
-TIMEOUT_PROTECTIONS = (WORDS, INVITES, LINKS, SCAMS, MENTIONS)
 #: A blocked message can carry an explanation; a blocked profile cannot.
 MESSAGE_PROTECTIONS = (WORDS, INVITES, LINKS, SCAMS, MENTIONS, SPAM, PRESETS)
 
 PRESET_CATEGORIES = ("profanity", "sexual_content", "slurs")
 
-TIMEOUT_CHOICES = (0, 60, 300, 600, 3600, 86400, 604800)
 TIMEOUT_MAX_SECONDS = 28 * 86400
 
 MAX_WORDS = 1000
@@ -64,8 +61,8 @@ MAX_DOMAINS = 25              # each takes four allow-list entries
 MAX_MENTION_LIMIT = 50
 DEFAULT_MENTION_LIMIT = 5
 MAX_MESSAGE_LENGTH = 150
-MAX_EXEMPT_ROLES = 20
-MAX_EXEMPT_CHANNELS = 50
+MAX_EXEMPT_ROLES = filters.MAX_EXEMPT_ROLES
+MAX_EXEMPT_CHANNELS = filters.MAX_EXEMPT_CHANNELS
 MAX_REGEX_PATTERNS = 10
 MAX_REGEX_LENGTH = 260
 
@@ -114,8 +111,6 @@ def default_protection(pid: str) -> Dict[str, Any]:
     base: Dict[str, Any] = {"enabled": False}
     if pid in MESSAGE_PROTECTIONS:
         base["message"] = ""
-    if pid in TIMEOUT_PROTECTIONS:
-        base["timeout_seconds"] = 0
     if pid == WORDS:
         base.update(words=[], allowed=[], partial=False, anti_bypass=False)
     elif pid in (INVITES, LINKS):
@@ -126,6 +121,7 @@ def default_protection(pid: str) -> Dict[str, Any]:
         base.update(categories=list(PRESET_CATEGORIES), allowed=[])
     elif pid == PROFILES:
         base.update(words=[], allowed=[])
+    base.update(filters.normalize_sanction({}))
     return base
 
 
@@ -136,6 +132,8 @@ def default_config() -> Dict[str, Any]:
         "exempt_channel_ids": [],
         "protections": {pid: default_protection(pid) for pid in PROTECTIONS},
         "escalation": {"window_minutes": DEFAULT_WINDOW, "steps": []},
+        "antiraid": antiraid.default_config(),
+        "filters": filters.normalize(None),
     }
 
 
@@ -199,10 +197,13 @@ def normalize_protection(pid: str, raw: Any) -> Dict[str, Any]:
     raw = raw if isinstance(raw, Mapping) else {}
     out = default_protection(pid)
     out["enabled"] = raw.get("enabled") is True
+    # Configs saved before rules had an action: a Discord timeout is a mute.
+    legacy = _int(raw.get("timeout_seconds"), 0, 0, TIMEOUT_MAX_SECONDS)
+    sanction = raw if "action" in raw or not legacy else {
+        **raw, "action": filters.MUTE, "duration_seconds": legacy}
+    out.update(filters.normalize_sanction(sanction))
     if "message" in out:
         out["message"] = str(raw.get("message") or "").strip()[:MAX_MESSAGE_LENGTH]
-    if "timeout_seconds" in out:
-        out["timeout_seconds"] = _int(raw.get("timeout_seconds"), 0, 0, TIMEOUT_MAX_SECONDS)
     if pid == WORDS:
         out["words"] = clean_entries(raw.get("words"), cap=MAX_WORDS, length=MAX_WORD_LENGTH)
         out["allowed"] = clean_entries(raw.get("allowed"), cap=MAX_ALLOWED, length=MAX_ALLOWED_LENGTH)
@@ -265,7 +266,14 @@ def normalize_config(raw: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
             "steps": normalize_steps(escalation.get("steps")),
         },
         "antiraid": antiraid.normalize(raw.get("antiraid")),
+        "filters": filters.normalize(raw.get("filters")),
     }
+
+
+def merged_ids(config: Mapping[str, Any], rule: Mapping[str, Any], key: str) -> List[int]:
+    """The module's exemptions plus the rule's own, without repeats."""
+    ids = list(config.get(key) or [])
+    return ids + [i for i in rule.get(key) or [] if i not in ids]
 
 
 def is_empty(pid: str, protection: Mapping[str, Any]) -> bool:
@@ -337,10 +345,10 @@ def build_spec(pid: str, config: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
         "keyword_filter": [], "regex_patterns": [], "allow_list": [], "presets": [],
         "mention_limit": None, "raid_protection": None,
         "message": protection.get("message") or "",
-        "timeout_seconds": protection.get("timeout_seconds") or 0,
         "alert_channel_id": config.get("alert_channel_id"),
-        "exempt_role_ids": list(config.get("exempt_role_ids") or []),
-        "exempt_channel_ids": list(config.get("exempt_channel_ids") or []),
+        "exempt_role_ids": merged_ids(config, protection, "exempt_role_ids")[:MAX_EXEMPT_ROLES],
+        "exempt_channel_ids": merged_ids(
+            config, protection, "exempt_channel_ids")[:MAX_EXEMPT_CHANNELS],
     }
     if pid == WORDS:
         words = protection["words"]
