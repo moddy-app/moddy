@@ -36,6 +36,7 @@ FLEX_ACCENT = 27391
 
 ROLE_KEY = {
     "Dev": "developer",
+    "Admin": "admin",
     "Manager": "manager",
     "Supervisor_Mod": "mod_supervisor",
     "Supervisor_Com": "member",

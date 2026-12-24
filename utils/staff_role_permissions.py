@@ -85,6 +85,11 @@ MANAGER_PERMISSIONS = [
     "bot_customization_manage",  # Grant/revoke staff Bot Customization access + list grants
 ]
 
+# Roles that say who someone is (badge, team page) and open nothing: no staff
+# command, no dashboard access, no TEAM attribute. The backend keeps the same
+# list (app/database/models.py).
+BADGE_ONLY_ROLES = frozenset({"Tester", "Docs", "Compliance", "Recruit", "Team"})
+
 # Map role names to their available permissions
 ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
     "Moderator": MODERATOR_PERMISSIONS,
@@ -94,6 +99,7 @@ ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
     "Supervisor_Sup": SUPERVISOR_SUP_PERMISSIONS,
     "Supervisor_Com": SUPERVISOR_COM_PERMISSIONS,
     "Manager": MANAGER_PERMISSIONS,
+    "Admin": MANAGER_PERMISSIONS,
 }
 
 def get_permission_label(permission: str) -> str:
@@ -168,7 +174,13 @@ def get_role_display_name(role: str) -> str:
         "Supervisor_Mod": "Moderation Supervisor",
         "Supervisor_Sup": "Support Supervisor",
         "Supervisor_Com": "Communication Supervisor",
+        "Admin": "Admin",
         "Manager": "Manager",
         "Dev": "Developer",
+        "Tester": "Tester",
+        "Docs": "Documentation",
+        "Compliance": "Compliance",
+        "Recruit": "Recruit",
+        "Team": "Team",
     }
     return names.get(role, role)

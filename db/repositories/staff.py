@@ -2,6 +2,8 @@ import json
 import logging
 from typing import Dict, Any, List
 
+from utils.staff_role_permissions import BADGE_ONLY_ROLES
+
 logger = logging.getLogger('moddy.database')
 
 
@@ -47,8 +49,12 @@ class StaffRepository:
                 DO UPDATE SET roles = $2, updated_by = $3, updated_at = NOW()
             """, user_id, json.dumps(roles), updated_by)
 
-            # Set TEAM attribute automatically
-            await self.set_attribute('user', user_id, 'TEAM', True, updated_by, "Added to staff team")
+            # TEAM marks who has staff powers: someone holding only badge
+            # roles is not one of them.
+            if not roles or any(role not in BADGE_ONLY_ROLES for role in roles):
+                await self.set_attribute('user', user_id, 'TEAM', True, updated_by, "Added to staff team")
+            else:
+                await self.set_attribute('user', user_id, 'TEAM', None, updated_by, "Badge roles only")
 
     async def add_staff_role(self, user_id: int, role: str, updated_by: int):
         """Ajoute un rôle staff à un utilisateur"""

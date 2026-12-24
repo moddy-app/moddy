@@ -48,14 +48,20 @@ Available everywhere Moddy is present (bot mention prefix):
 |------|-------|
 | **Super Admin** | Hard-coded ID `1164597199594852395`. Bypasses all permission checks. |
 | **Dev** | Auto-assigned to Discord Developer Portal team members. Access to everything. |
-| **Manager** | Full access except dev-only commands. Can assign any non-dev role. |
+| **Admin** | A Manager who also manages Managers. Only the developer team gives or takes it. |
+| **Manager** | Full access except dev-only commands. Can assign any role but Dev and Admin. |
 | **Supervisor** *(Mod / Com / Sup)* | Manages their department. Cannot modify peers or superiors. |
 | **Moderator / Communication / Support** | Standard staff in their department. |
+| **Tester / Docs / Compliance / Recruit / Team** | **Badge only** (`BADGE_ONLY_ROLES`): shown on moddy.app/team and in staff panels, grants nothing: no command, no dashboard access, no `TEAM` attribute. |
+
+`get_user_roles()` returns only roles that grant something (and `Manager` along
+with `Admin`); read `staff_permissions` to show everything someone holds. The
+backend keeps the same badge-only list (`website-backend/app/database/models.py`).
 
 ### TEAM attribute
 
-Every staff member receives the `TEAM` database attribute automatically when any
-role is assigned. It is removed when all roles are removed. The attribute is used
+Every staff member receives the `TEAM` database attribute automatically when a
+role that grants something is assigned. It is removed when none is left. The attribute is used
 system-wide to identify staff (e.g. for the verified badge system).
 
 Every write to `staff_permissions` must also publish on `moddy:staff`, **after**
@@ -64,10 +70,26 @@ booleans Discord's linked roles are built on, and it is the only obligation the
 bot has in that pipeline. Both come out of this same table, so one message
 covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 
-### Role emoji badges
+### Role badges
+
+`assets/emojis/staff/`, uploaded by Moddy to its own application at startup
+(`utils/staff_badges.py`): no emoji id to configure.
 
 | Role | Badge |
 |------|-------|
+| Admin | `badge_nova` |
+| Manager | `badge_orion` |
+| Moderator, Moderation Supervisor | `badge_pixel` |
+| Support, Support Supervisor | `badge_lune` |
+| Dev | `badge_kernel` |
+| Communication, Communication Supervisor | `badge_echo` |
+| Tester | `badge_glitch` |
+| Docs | `badge_plume` |
+| Compliance | `badge_atlas` |
+| Recruit | `badge_recru` |
+| Team | `badge_zephyr` |
+
+------|-------|
 | Dev | `<:dev_badge:1437514335009247274>` |
 | Manager | `<:manager_badge:1437514336355483749>` |
 | Supervisor_Mod | `<:mod_supervisor_badge:1437514356135821322>` |

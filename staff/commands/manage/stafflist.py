@@ -6,8 +6,9 @@ from utils import emojis
 from utils.i18n import t
 from utils.staff_role_permissions import get_role_display_name
 
-ROLE_ORDER = ["Manager", "Supervisor_Mod", "Supervisor_Com", "Supervisor_Sup",
-              "Moderator", "Communication", "Support"]
+ROLE_ORDER = ["Admin", "Manager", "Supervisor_Mod", "Supervisor_Com", "Supervisor_Sup",
+              "Moderator", "Communication", "Support",
+              "Tester", "Docs", "Compliance", "Recruit", "Team"]
 
 
 @staff_command

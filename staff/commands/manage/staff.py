@@ -27,7 +27,8 @@ from services.staff_events import (
     notify_staff_change, EVENT_RANKED, EVENT_UNRANKED, EVENT_UPDATED,
 )
 from utils.staff_role_permissions import (
-    COMMON_PERMISSIONS, ROLE_PERMISSIONS_MAP, get_permission_label, get_role_display_name,
+    BADGE_ONLY_ROLES, COMMON_PERMISSIONS, ROLE_PERMISSIONS_MAP,
+    get_permission_label, get_role_display_name,
 )
 from cogs.error_handler import BaseView
 
@@ -35,8 +36,9 @@ logger = logging.getLogger("moddy.staff.manage.staff")
 
 # Roles that can be assigned through the panel (Dev is never assignable here).
 ASSIGNABLE_ROLES = [
-    StaffRole.MANAGER, StaffRole.SUPERVISOR_MOD, StaffRole.SUPERVISOR_COM,
+    StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.SUPERVISOR_MOD, StaffRole.SUPERVISOR_COM,
     StaffRole.SUPERVISOR_SUP, StaffRole.MODERATOR, StaffRole.COMMUNICATION, StaffRole.SUPPORT,
+    StaffRole.TESTER, StaffRole.DOCS, StaffRole.COMPLIANCE, StaffRole.RECRUIT, StaffRole.TEAM,
 ]
 
 # --------------------------------------------------------------------------- #
@@ -102,6 +104,22 @@ async def _reject_if_not_modifier(interaction: discord.Interaction, modifier_id:
             t("errors.not_your_message.title", locale=locale),
             t("errors.not_your_message.description", locale=locale),
         ),
+        ephemeral=True,
+    )
+    return True
+
+
+async def _reject_if_cannot_remove_admin(interaction: discord.Interaction, modifier_id: int,
+                                         current_roles: List[str]) -> bool:
+    """Taking Admin away is as restricted as giving it, including from a panel
+    opened before the member became one."""
+    if (StaffRole.ADMIN.value not in current_roles
+            or await staff_permissions.can_assign_role(modifier_id, StaffRole.ADMIN)):
+        return False
+    locale = i18n.get_user_locale(interaction)
+    await interaction.response.send_message(
+        t("staff.manage.staff.cannot_assign", locale=locale,
+          roles=get_role_display_name(StaffRole.ADMIN.value)),
         ephemeral=True,
     )
     return True
@@ -203,8 +221,8 @@ class StaffManagerPanel(BaseView):
         role_row.add_item(role_select)
         container.add_item(role_row)
 
-        # Permission configuration (only when roles are assigned).
-        if self.roles:
+        # Permission configuration (only for roles that grant something).
+        if any(role.value not in BADGE_ONLY_ROLES for role in self.roles):
             scope_options = [discord.SelectOption(
                 label=t("staff.manage.staff.common", locale=loc), value="common",
                 emoji=discord.PartialEmoji.from_str(emojis.SETTINGS), default=self.scope == "common",
@@ -245,7 +263,7 @@ class StaffManagerPanel(BaseView):
         # Action buttons.
         button_row = ui.ActionRow()
         button_row.add_item(StaffPanelActionButton("save", self.target.id, self.modifier.id, locale=loc))
-        if self.is_staff:
+        if self.is_staff or self.roles:
             button_row.add_item(StaffPanelActionButton("remove", self.target.id, self.modifier.id, locale=loc))
         self.add_item(button_row)
 
@@ -338,6 +356,11 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
             return
 
         db = bot.db
+        current = (await db.get_staff_permissions(self.target_id))["roles"]
+        if (StaffRole.ADMIN not in new_roles
+                and await _reject_if_cannot_remove_admin(interaction, self.modifier_id, current)):
+            return
+
         if not new_roles:
             await db.remove_staff_permissions(self.target_id)
             await db.set_attribute("user", self.target_id, "TEAM", False, self.modifier_id,
@@ -351,6 +374,9 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
             for role in new_roles:
                 role_permissions.setdefault(role.value, [])
             role_values = [r.value for r in new_roles]
+            # Dev is not in this select: saving it must not take it away.
+            if StaffRole.DEV.value in current:
+                role_values.append(StaffRole.DEV.value)
             await db.set_staff_roles(self.target_id, role_values, self.modifier_id)
             all_perms = dict(role_permissions)
             all_perms["common"] = saved_common
@@ -518,6 +544,9 @@ class StaffPanelActionButton(ui.DynamicItem[ui.Button], template=_CID_ACTION_TEM
         target = await bot.fetch_user(self.target_id)
 
         if self.action == "remove":
+            current = (await db.get_staff_permissions(self.target_id))["roles"]
+            if await _reject_if_cannot_remove_admin(interaction, self.modifier_id, current):
+                return
             await db.remove_staff_permissions(self.target_id)
             await db.set_attribute("user", self.target_id, "TEAM", False, self.modifier_id,
                                     "Removed via /manage staff")

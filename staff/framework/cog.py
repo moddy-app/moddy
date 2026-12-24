@@ -23,6 +23,7 @@ from staff.framework import design, registry
 from staff.framework.context import StaffContext
 from utils import staff_permissions as _perms_module
 from utils import staff_logger as _staff_logger_module
+from utils import staff_badges
 from utils.staff_permissions import CommandType
 from utils.i18n import t
 
@@ -218,6 +219,7 @@ class StaffCommandsRouter(StaffCommandsCog):
 
 
 async def setup(bot):
+    await staff_badges.load(bot)
     cog = StaffCommandsRouter(bot)
     await cog.setup()
     await bot.add_cog(cog)

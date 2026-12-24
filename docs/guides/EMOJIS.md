@@ -451,6 +451,14 @@ checklist of a long task, only through `utils/step_icons.py`. Bright colours tha
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
+## Staff role badges
+
+`badge_nova`, `badge_orion`, `badge_pixel`, `badge_lune`, `badge_kernel`, `badge_echo`,
+`badge_glitch`, `badge_plume`, `badge_atlas`, `badge_zephyr`, `badge_recru`
+(`assets/emojis/staff/`): the internal roles, only through
+`utils/staff_badges.py::role_badge`. Coloured, no `_dark` twin, uploaded by Moddy.
+See [STAFF_SYSTEM.md](STAFF_SYSTEM.md).
+
 ## Oddie coin
 
 `oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of

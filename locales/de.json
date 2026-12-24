@@ -5544,6 +5544,7 @@
         "roles": {
           "developer": "Entwickler",
           "manager": "Manager",
+          "admin": "Admin",
           "mod_supervisor": "Moderationsleiter",
           "member": "Mitglied",
           "support": "Support-Mitarbeiter",
