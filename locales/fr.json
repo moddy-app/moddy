@@ -5826,7 +5826,8 @@
         "refuse": "Refuser",
         "dashboard": "Voir sur le dashboard",
         "undelivered": "Le candidat n'a pas reçu le message privé.",
-        "thread_name": "{name} · {position}"
+        "thread_name": "{name} · {position}",
+        "step": "Étape {index} sur {total}"
       },
       "dm": {
         "accepted_title": "Candidature acceptée",
@@ -5908,7 +5909,8 @@
         },
         "status": {
           "open": "Ouvert",
-          "closed": "Fermé"
+          "closed": "Fermé",
+          "hidden": "Masqué"
         },
         "fields": {
           "status": "Statut",

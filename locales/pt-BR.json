@@ -5826,7 +5826,8 @@
         "refuse": "Recusar",
         "dashboard": "Ver no painel",
         "undelivered": "O candidato não recebeu a mensagem direta.",
-        "thread_name": "{name} · {position}"
+        "thread_name": "{name} · {position}",
+        "step": "Etapa {index} de {total}"
       },
       "dm": {
         "accepted_title": "Candidatura aceita",
@@ -5908,7 +5909,8 @@
         },
         "status": {
           "open": "Aberto",
-          "closed": "Encerrado"
+          "closed": "Encerrado",
+          "hidden": "Oculto"
         },
         "fields": {
           "status": "Status",

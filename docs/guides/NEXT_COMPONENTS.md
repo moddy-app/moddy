@@ -157,6 +157,7 @@ keeps working for messages already sent.
 | Module homes (19 `modules/configs/*_config.py`) | Active / Simulation / Paused (current one disabled), Delete configuration | `moddy:config:managemenu:<module>:<action>` |
 | Tickets panel editor | Repost, Pause / Resume, Delete | `moddy:tickets:pnlmenu:<action>:<panel>` |
 | Tickets category editor | Options, Pause / Resume, Delete | `moddy:tickets:catmenu:<action>:<panel>:<category>` |
+| Recruitment position, step and question screens | Move up / down, Hide / Show (position), Delete | `moddy:recruitment:cfg:menu:<action>:<position>:<step>:<question>` |
 | `/cases` detail (server mode) | Edit reason, Evidence, Add evidence | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
 | `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
 | Welcome home, one menu per message | Edit, Send a test, Pause / Resume, Delete (asks first) | `moddy:welcome:list:<action>:<kind>:<id>` |

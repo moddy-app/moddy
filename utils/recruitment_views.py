@@ -26,7 +26,9 @@ from discord import ui
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from core.recruitment import rules
-from utils.emojis import DONE, UNDONE, format_verification_badge
+from utils.emojis import (
+    ASSIGNMENT, DONE, PENDING, RED_STATUS, UNDONE, WARNING, format_verification_badge,
+)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.recruitment_views")
@@ -45,6 +47,7 @@ ACCENTS = {
     "accepted": COLORS["success"],
     "refused": COLORS["error"],
 }
+STATUS_ICONS = {"pending": PENDING, "accepted": DONE, "refused": UNDONE}
 
 
 def _guarded(callback):
@@ -74,7 +77,8 @@ def _truncate(text: str, limit: int) -> str:
 def _quote(text: str) -> str:
     """Someone's own words as a block quote that cannot ping anyone."""
     text = discord.utils.escape_mentions(text.strip())
-    return "\n".join(f"> {line}" if line else ">" for line in text.splitlines())
+    # ">" without its space is not a quote: an empty line keeps both.
+    return "\n".join(f"> {line}" for line in text.splitlines())
 
 
 def _field(label_key: str, value: str, locale: str) -> str:
@@ -101,6 +105,10 @@ def _name(text: str) -> str:
 
 def _container(*items, accent: int) -> ui.Container:
     return ui.Container(*items, accent_colour=discord.Colour(accent))
+
+
+def _separator() -> ui.Separator:
+    return ui.Separator(spacing=discord.SeparatorSpacing.small)
 
 
 def _link(url: str, label: str) -> ui.Button:
@@ -135,16 +143,19 @@ def _places_line(position: Dict[str, Any], locale: str) -> Optional[str]:
 
 
 def _panel_entry(position: Dict[str, Any], locale: str, *, open_: bool) -> str:
+    """One position as a quote block: its name, what it is, how many places."""
     lines = [f"**{_name(position['name'])}**"]
     if position.get("description"):
-        lines.append(discord.utils.escape_mentions(
-            _truncate(position["description"], PANEL_ENTRY_BUDGET - 60)))
+        rows = [row for row in _truncate(position["description"],
+                                         PANEL_ENTRY_BUDGET - 60).splitlines() if row.strip()]
+        # Three lines at most: every quoted line costs characters of the message.
+        lines += rows[:2] + ([" ".join(rows[2:])] if rows[2:] else [])
     places = _places_line(position, locale)
     if places:
         lines.append(places)
     if not open_:
-        lines.append(f"-# {t(f'{_P}.panel.closed', locale=locale)}")
-    return "\n".join(lines)
+        lines.append(f"-# {RED_STATUS} {t(f'{_P}.panel.closed', locale=locale)}")
+    return _quote("\n".join(lines))
 
 
 def build_announcement(config: Dict[str, Any], *, locale: str,
@@ -162,7 +173,7 @@ def build_announcement(config: Dict[str, Any], *, locale: str,
     items.append(ui.TextDisplay(discord.utils.escape_mentions(description)))
     if panel["image_url"]:
         items.append(ui.MediaGallery(discord.MediaGalleryItem(panel["image_url"])))
-    items.append(ui.Separator(spacing=discord.SeparatorSpacing.small))
+    items.append(_separator())
 
     if panel["style"] == "select":
         for position in positions:
@@ -191,23 +202,27 @@ def build_announcement(config: Dict[str, Any], *, locale: str,
 
 def apply_card(position: Dict[str, Any], url: str, *, locale: str) -> ui.LayoutView:
     """Private answer to a click: what the position asks, and the member's link."""
-    lines = [f"### {_name(position['name'])}"]
+    items: List[ui.Item] = [ui.TextDisplay(f"### {_name(position['name'])}")]
     if position.get("description"):
-        lines.append(discord.utils.escape_mentions(position["description"]))
+        items.append(ui.TextDisplay(discord.utils.escape_mentions(position["description"])))
+
+    details = []
     if position.get("conditions"):
-        lines.append(f"**{t(f'{_P}.panel.conditions', locale=locale)}**\n"
-                     + discord.utils.escape_mentions(position["conditions"]))
+        details.append(f"**{t(f'{_P}.panel.conditions', locale=locale)}**\n"
+                       + _quote(position["conditions"]))
     places = _places_line(position, locale)
     if places:
-        lines.append(places)
-    lines.append(f"-# {t(f'{_P}.panel.link_hint', locale=locale)}")
+        details.append(places)
+    if details:
+        items += [_separator(), ui.TextDisplay("\n".join(details))]
 
-    heading, *body = lines
+    items += [
+        _separator(),
+        ui.TextDisplay(f"-# {t(f'{_P}.panel.link_hint', locale=locale)}"),
+        ui.ActionRow(_link(url, t(f"{_P}.panel.open_form", locale=locale))),
+    ]
     view = BaseView()
-    container = _container(ui.TextDisplay(heading + "\n" + "\n\n".join(body)),
-                           accent=COLORS["primary"])
-    container.add_item(ui.ActionRow(_link(url, t(f"{_P}.panel.open_form", locale=locale))))
-    view.add_item(container)
+    view.add_item(_container(*items, accent=COLORS["primary"]))
     return view
 
 
@@ -298,9 +313,15 @@ def member_name(member: Dict[str, Any], user_id: int) -> str:
     return f"**{discord.utils.escape_markdown(name)}**{format_verification_badge(badge)}"
 
 
+def _reason_lines(reason: str, locale: str) -> List[str]:
+    """The recruiter's own words, quoted under their label."""
+    return [_field("decision_reason", "", locale).rstrip(), _quote(_truncate(reason, 1000))]
+
+
 def status_lines(application: Dict[str, Any], locale: str) -> List[str]:
     status = application.get("status") or "pending"
-    lines = [_field("status", t(f"{_P}.card.status.{status}", locale=locale), locale)]
+    label = t(f"{_P}.card.status.{status}", locale=locale)
+    lines = [_field("status", f"{STATUS_ICONS.get(status, PENDING)} {label}", locale)]
     if status not in ("accepted", "refused"):
         return lines
     if application.get("decided_by"):
@@ -310,9 +331,7 @@ def status_lines(application: Dict[str, Any], locale: str) -> List[str]:
         lines.append(_field("decided_at", decided_at, locale))
     reason = application.get("decision_reason")
     if reason:
-        lines.append(_field(
-            "decision_reason",
-            f"`{discord.utils.escape_markdown(_truncate(reason, 600))}`", locale))
+        lines += _reason_lines(reason, locale)
     return lines
 
 
@@ -342,11 +361,11 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
     if mention_role_ids:
         view.add_item(ui.TextDisplay(" ".join(f"<@&{rid}>" for rid in mention_role_ids)))
     view.add_item(_container(
-        ui.TextDisplay(f"### {t(f'{_P}.card.title', locale=locale)}"),
+        ui.TextDisplay(f"### {ASSIGNMENT} {t(f'{_P}.card.title', locale=locale)}"),
         identity,
-        ui.Separator(spacing=discord.SeparatorSpacing.small),
+        _separator(),
         ui.TextDisplay("\n".join(what)),
-        ui.Separator(spacing=discord.SeparatorSpacing.small),
+        _separator(),
         ui.TextDisplay("\n".join(status_lines(application, locale))),
         ui.TextDisplay(f"-# {t(f'{_P}.card.footer', locale=locale)}"),
         accent=ACCENTS.get(status, COLORS["primary"]),
@@ -364,22 +383,33 @@ def answer_views(application: Dict[str, Any], *, locale: str) -> List[ui.LayoutV
     """The answers, posted under the first message: one card per step, split
     when a step does not fit in a single message."""
     views: List[ui.LayoutView] = []
-    for section in sections_of(application):
-        heading = f"**{_name(section.get('title') or '')}**"
-        chunk: List[str] = [heading]
+    sections = sections_of(application)
+    for number, section in enumerate(sections, start=1):
+        head = [f"-# {t(f'{_P}.card.step', locale=locale, index=number, total=len(sections))}",
+                f"### {_name(section.get('title') or '')}"]
+        if section.get("description"):
+            head.append("-# " + discord.utils.escape_mentions(
+                " ".join(section["description"].split())))
+        heading = "\n".join(head)
+
+        chunk: List[str] = []
         size = len(heading)
         chunks: List[List[str]] = []
         for block in _answer_blocks(section, locale):
-            if size + len(block) > MESSAGE_BUDGET and chunk != [heading] and chunk:
+            if chunk and size + len(block) > MESSAGE_BUDGET:
                 chunks.append(chunk)
                 chunk, size = [], 0
             chunk.append(block)
             size += len(block) + 1
         chunks.append(chunk)
-        for parts in chunks:
+
+        for index, parts in enumerate(chunks):
+            items: List[ui.Item] = []
+            if index == 0:
+                items += [ui.TextDisplay(heading), _separator()]
+            items.append(ui.TextDisplay("\n".join(parts) or "> —"))
             view = ui.LayoutView(timeout=None)
-            view.add_item(_container(ui.TextDisplay("\n".join(parts)),
-                                     accent=COLORS["primary"]))
+            view.add_item(_container(*items, accent=COLORS["primary"]))
             views.append(view)
     return views
 
@@ -388,22 +418,32 @@ def answer_views(application: Dict[str, Any], *, locale: str) -> List[ui.LayoutV
 # The candidate's DM (server language)
 # --------------------------------------------------------------------------- #
 
-def decision_dm(application: Dict[str, Any], *, locale: str, guild_name: str) -> ui.LayoutView:
+def decision_dm(application: Dict[str, Any], *, locale: str, guild_name: str,
+                url: Optional[str] = None) -> ui.LayoutView:
+    """``url``: the candidate's application page."""
     accepted = application.get("status") == "accepted"
     key = "accepted" if accepted else "refused"
     guild_id = int(application["guild_id"])
-    lines = [f"### {DONE if accepted else UNDONE} {t(f'{_P}.dm.{key}_title', locale=locale)}",
-             t(f"{_P}.dm.{key}_body", locale=locale),
-             _field("server", _name(guild_name), locale),
-             _field("position", _name(position_of(application).get("name") or "—"), locale)]
+    fields = [_field("server", _name(guild_name), locale),
+              _field("position", _name(position_of(application).get("name") or "—"), locale)]
     reason = application.get("decision_reason")
     if reason:
-        lines.append(_field("decision_reason", discord.utils.escape_mentions(reason), locale))
-    lines.append("-# " + t("commands.moderation.dm.sent_by", locale=locale, guild=guild_name,
-                           guild_id=guild_id,
-                           guild_url=f"https://discord.com/channels/{guild_id}"))
+        fields += _reason_lines(reason, locale)
+    items: List[ui.Item] = [
+        ui.TextDisplay(f"### {DONE if accepted else UNDONE} "
+                       f"{t(f'{_P}.dm.{key}_title', locale=locale)}\n"
+                       f"{t(f'{_P}.dm.{key}_body', locale=locale)}"),
+        _separator(),
+        ui.TextDisplay("\n".join(fields)),
+        _separator(),
+        ui.TextDisplay("-# " + t("commands.moderation.dm.sent_by", locale=locale,
+                                 guild=guild_name, guild_id=guild_id,
+                                 guild_url=f"https://discord.com/channels/{guild_id}")),
+    ]
+    if url:
+        items.append(ui.ActionRow(_link(url, t(f"{_P}.dm.open_page", locale=locale))))
     view = BaseView()
-    view.add_item(_container(ui.TextDisplay("\n".join(lines)), accent=ACCENTS[key]))
+    view.add_item(_container(*items, accent=ACCENTS[key]))
     return view
 
 
@@ -411,7 +451,7 @@ def undelivered_card(*, locale: str) -> ui.LayoutView:
     """Posted under an application when the candidate could not be DMed."""
     view = BaseView()
     view.add_item(_container(
-        ui.TextDisplay(f"-# {t(f'{_P}.card.undelivered', locale=locale)}"),
+        ui.TextDisplay(f"-# {WARNING} {t(f'{_P}.card.undelivered', locale=locale)}"),
         accent=COLORS["neutral"]))
     return view
 

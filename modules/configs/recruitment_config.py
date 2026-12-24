@@ -25,7 +25,13 @@ from discord import ui
 
 from cogs.error_handler import BaseModal, BaseView
 from core.recruitment import rules
-from moddy.ui import ColorPicker
+from moddy.ui import (
+    ColorPicker,
+    OverflowMenu,
+    OverflowMenuActionItem,
+    OverflowMenuActionItemStyle,
+    OverflowMenuGroup,
+)
 from modules.configs._common import (
     ack,
     check_guild_perms,
@@ -38,7 +44,9 @@ from modules.configs._common import (
     state_accent,
 )
 from modules.recruitment import FORUM_CHANNEL_TYPES, MODULE_ID, PANEL_CHANNEL_TYPES
-from utils.emojis import ADD, BACK, DELETE, EDIT
+from utils.emojis import (
+    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, RED_STATUS, VISIBILITY_OFF, WARNING,
+)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.configs.recruitment")
@@ -205,6 +213,29 @@ class CfgButton(ui.DynamicItem[ui.Button],
             label=label[:80] or None, emoji=_emoji(emoji) if emoji else None,
             style=style, disabled=disabled,
             custom_id=f"{_CID}:btn:{action}:{target}"))
+        self.action, self.target = action, target
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match["action"], Target.parse(match), label=item.label or "")
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await BUTTONS[self.action](interaction, self.target)
+
+
+class CfgMenuAction(ui.DynamicItem[OverflowMenuActionItem],
+                    template=rf"{_CID}:menu:(?P<action>[a-z_]+):{_TARGET}"):
+    """One action of a screen's "…" menu: the occasional and destructive ones."""
+
+    def __init__(self, action: str, target: Target, *, label: str = "",
+                 emoji: Optional[str] = None, danger: bool = False,
+                 disabled: bool = False):
+        super().__init__(OverflowMenuActionItem(
+            label=label[:80] or "—", emoji=_emoji(emoji) if emoji else None,
+            style=(OverflowMenuActionItemStyle.danger if danger
+                   else OverflowMenuActionItemStyle.default),
+            disabled=disabled, custom_id=f"{_CID}:menu:{action}:{target}"))
         self.action, self.target = action, target
 
     @classmethod
@@ -789,7 +820,41 @@ def _separator() -> ui.Separator:
 
 
 def _status(position: Dict[str, Any], locale: str) -> str:
-    return t(f"{_P}.status.{'open' if position['open'] else 'closed'}", locale=locale)
+    """``Open`` / ``Closed``, plus ``Hidden`` when the announcement leaves it out."""
+    text = t(f"{_P}.status.{'open' if position['open'] else 'closed'}", locale=locale)
+    if not position["listed"]:
+        text += f" · {t(f'{_P}.status.hidden', locale=locale)}"
+    return text
+
+
+def _dot(position: Dict[str, Any]) -> str:
+    return GREEN_STATUS if position["open"] else RED_STATUS
+
+
+def _add_entries(container: ui.Container, rows) -> None:
+    """``(title, details)`` rows of a list, each its own block quote."""
+    for title, details in rows:
+        container.add_item(ui.TextDisplay(quote(f"**{title}**\n-# {details}")))
+
+
+def _action(action: str, target: Target, key: str, locale: str, **kwargs) -> CfgMenuAction:
+    return CfgMenuAction(action, target, label=t(f"{_P}.buttons.{key}", locale=locale),
+                         **kwargs)
+
+
+def _menu(moves, delete: CfgMenuAction) -> OverflowMenu:
+    """The "…" menu of an entry: what rearranges it, then what removes it."""
+    return OverflowMenu(OverflowMenuGroup(*moves), OverflowMenuGroup(delete))
+
+
+def _position_entry(position: Dict[str, Any], locale: str):
+    details = [f"{_dot(position)} {_status(position, locale)}"]
+    if position["places"]:
+        details.append(t("modules.recruitment.panel.places", locale=locale,
+                         count=position["places"]))
+    details.append(t(f"{_P}.form.count", locale=locale,
+                     count=sum(len(s["questions"]) for s in position["sections"])))
+    return _md(position["name"]), " · ".join(details)
 
 
 def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
@@ -813,13 +878,13 @@ def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
     _heading(container, locale, "positions", max=rules.MAX_POSITIONS)
     positions = config["positions"]
     if positions:
-        container.add_item(ui.TextDisplay(quote("\n".join(
-            f"{i + 1}. **{_md(p['name'])}** — {_status(p, locale)}"
-            for i, p in enumerate(positions)))))
+        _add_entries(container, (_position_entry(p, locale) for p in positions))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_position", home,
             placeholder=t(f"{_P}.positions.placeholder", locale=locale),
-            options=[discord.SelectOption(label=p["name"][:100], value=p["id"])
+            options=[discord.SelectOption(label=p["name"][:100], value=p["id"],
+                                          description=_status(p, locale)[:100],
+                                          emoji=_emoji(_dot(p)))
                      for p in positions])))
     container.add_item(ui.ActionRow(_button(
         "add_position", home, "add_position", locale, emoji=ADD,
@@ -860,7 +925,8 @@ def _position_screen(config, *, stored, locale, manage_guild, target) -> ui.Layo
 
     none = t(f"{_P}.none", locale=locale)
     details = [
-        (t(f"{_P}.fields.status", locale=locale), _status(position, locale)),
+        (t(f"{_P}.fields.status", locale=locale),
+         f"{_dot(position)} {_status(position, locale)}"),
         (t(f"{_P}.fields.description", locale=locale),
          _md(position["description"]) or none),
         (t(f"{_P}.fields.conditions", locale=locale),
@@ -872,15 +938,17 @@ def _position_screen(config, *, stored, locale, manage_guild, target) -> ui.Layo
     container.add_item(ui.TextDisplay(_fields(details, locale)))
     problem = rules.position_problem(position)
     if problem:
-        container.add_item(ui.TextDisplay(f"-# {t(f'{_P}.problems.{problem}', locale=locale)}"))
+        container.add_item(ui.TextDisplay(
+            f"-# {WARNING} {t(f'{_P}.problems.{problem}', locale=locale)}"))
 
     container.add_item(ui.ActionRow(
         _button("edit_position", here, "edit", locale, emoji=EDIT),
-        _button("form", here, "form", locale, emoji=EDIT),
+        _button("form", here, "form", locale, emoji=ASSIGNMENT),
         _button("toggle_open", here, "close" if position["open"] else "open", locale,
                 style=(discord.ButtonStyle.secondary if position["open"]
                        else discord.ButtonStyle.success))))
 
+    container.add_item(_separator())
     _heading(container, locale, "forum")
     container.add_item(ui.ActionRow(CfgChannelSelect(
         "forum", here, channel_types=FORUM_CHANNEL_TYPES,
@@ -899,14 +967,13 @@ def _position_screen(config, *, stored, locale, manage_guild, target) -> ui.Layo
 
     view = ui.LayoutView(timeout=None)
     view.add_item(container)
-    view.add_item(ui.ActionRow(
-        _back("home", here, locale),
-        _button("position_up", here, "up", locale, disabled=index == 0),
-        _button("position_down", here, "down", locale,
-                disabled=index == len(config["positions"]) - 1),
-        _button("toggle_listed", here, "hide" if position["listed"] else "show", locale),
-        _button("ask_delete_position", here, "delete", locale, emoji=DELETE,
-                style=discord.ButtonStyle.danger)))
+    view.add_item(ui.ActionRow(_back("home", here, locale), _menu(
+        (_action("position_up", here, "up", locale, disabled=index == 0),
+         _action("position_down", here, "down", locale,
+                 disabled=index == len(config["positions"]) - 1),
+         _action("toggle_listed", here, "hide" if position["listed"] else "show", locale,
+                 emoji=VISIBILITY_OFF if position["listed"] else None)),
+        _action("ask_delete_position", here, "delete", locale, emoji=DELETE, danger=True))))
     return view
 
 
@@ -916,7 +983,7 @@ def _delete_screen(config, *, stored, locale, manage_guild, target) -> ui.Layout
     container = ui.Container(accent_colour=state_accent(config_state(stored)))
     container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 40)))
     container.add_item(ui.TextDisplay(
-        f"### {t(f'{_P}.delete.title', locale=locale)}"))
+        f"### {DELETE} {t(f'{_P}.delete.title', locale=locale)}"))
     container.add_item(ui.TextDisplay(
         t(f"{_P}.delete.description", locale=locale, position=_md(position["name"]))))
     view = ui.LayoutView(timeout=None)
@@ -935,15 +1002,17 @@ def _form_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutVi
     container = ui.Container(accent_colour=state_accent(config_state(stored)))
     container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 40),
                              t(f"{_P}.form.title", locale=locale)))
-    container.add_item(ui.TextDisplay(f"### {t(f'{_P}.form.title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(
+        f"### {ASSIGNMENT} {t(f'{_P}.form.title', locale=locale)}"))
     container.add_item(ui.TextDisplay(t(
         f"{_P}.form.description", locale=locale, sections=rules.MAX_SECTIONS,
         questions=rules.MAX_QUESTIONS)))
+    container.add_item(_separator())
     if sections:
-        container.add_item(ui.TextDisplay(quote("\n".join(
-            f"{i + 1}. **{_md(s['title'])}** — "
-            + t(f"{_P}.form.count", locale=locale, count=len(s["questions"]))
-            for i, s in enumerate(sections)))))
+        _add_entries(container, (
+            (f"{i + 1}. {_md(s['title'])}",
+             t(f"{_P}.form.count", locale=locale, count=len(s["questions"])))
+            for i, s in enumerate(sections)))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_section", here, placeholder=t(f"{_P}.form.placeholder", locale=locale),
             options=[discord.SelectOption(label=f"{i + 1}. {s['title']}"[:100], value=str(i))
@@ -967,12 +1036,13 @@ def _section_screen(config, *, stored, locale, manage_guild, target) -> ui.Layou
     container.add_item(ui.TextDisplay(f"### {target.s + 1}. {_md(section['title'])}"))
     if section["description"]:
         container.add_item(ui.TextDisplay(_md(section["description"])))
+    container.add_item(_separator())
     if questions:
-        container.add_item(ui.TextDisplay(quote("\n".join(
-            f"{i + 1}. {_md(_short(q['label'], LISTED_QUESTION))} — "
-            + t(f"{_P}.types.{q['type']}", locale=locale)
-            + ("" if q["required"] else f" ({t(f'{_P}.optional', locale=locale)})")
-            for i, q in enumerate(questions)))))
+        _add_entries(container, (
+            (f"{i + 1}. {_md(_short(q['label'], LISTED_QUESTION))}",
+             t(f"{_P}.types.{q['type']}", locale=locale)
+             + ("" if q["required"] else f" · {t(f'{_P}.optional', locale=locale)}"))
+            for i, q in enumerate(questions)))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_question", here,
             placeholder=t(f"{_P}.section.placeholder", locale=locale),
@@ -987,13 +1057,11 @@ def _section_screen(config, *, stored, locale, manage_guild, target) -> ui.Layou
         _button("edit_section", here, "edit_section", locale, emoji=EDIT)))
     view = ui.LayoutView(timeout=None)
     view.add_item(container)
-    view.add_item(ui.ActionRow(
-        _back("form", here, locale),
-        _button("section_up", here, "up", locale, disabled=target.s == 0),
-        _button("section_down", here, "down", locale,
-                disabled=target.s == len(position["sections"]) - 1),
-        _button("delete_section", here, "delete", locale, emoji=DELETE,
-                style=discord.ButtonStyle.danger)))
+    view.add_item(ui.ActionRow(_back("form", here, locale), _menu(
+        (_action("section_up", here, "up", locale, disabled=target.s == 0),
+         _action("section_down", here, "down", locale,
+                 disabled=target.s == len(position["sections"]) - 1)),
+        _action("delete_section", here, "delete", locale, emoji=DELETE, danger=True))))
     return view
 
 
@@ -1019,13 +1087,11 @@ def _question_screen(config, *, stored, locale, manage_guild, target) -> ui.Layo
         _button("edit_question", here, "edit", locale, emoji=EDIT)))
     view = ui.LayoutView(timeout=None)
     view.add_item(container)
-    view.add_item(ui.ActionRow(
-        _back("section", here, locale),
-        _button("question_up", here, "up", locale, disabled=target.q == 0),
-        _button("question_down", here, "down", locale,
-                disabled=target.q == len(section["questions"]) - 1),
-        _button("delete_question", here, "delete", locale, emoji=DELETE,
-                style=discord.ButtonStyle.danger)))
+    view.add_item(ui.ActionRow(_back("section", here, locale), _menu(
+        (_action("question_up", here, "up", locale, disabled=target.q == 0),
+         _action("question_down", here, "down", locale,
+                 disabled=target.q == len(section["questions"]) - 1)),
+        _action("delete_question", here, "delete", locale, emoji=DELETE, danger=True))))
     return view
 
 
@@ -1060,7 +1126,7 @@ def RecruitmentConfigView(bot, guild_id: int, user_id: int, locale: str = "en-US
                         locale=locale, manage_guild=manage_guild)
 
 
-DYNAMIC_ITEMS = (CfgButton, CfgSelect, CfgChannelSelect, CfgRoleSelect)
+DYNAMIC_ITEMS = (CfgButton, CfgMenuAction, CfgSelect, CfgChannelSelect, CfgRoleSelect)
 
 
 class RecruitmentConfigPersistence(BaseView):

@@ -536,6 +536,8 @@ class RecruitmentService:
                 body.append(f"**{label}:** {{reason}}")
                 variables["reason"] = reason
             # A written reason is the recruiter's own words: attributed to the server.
+            page = application_url(guild.id, position_of(application).get("slug", ""),
+                                   application["user_id"])
             source = (NotificationSource.guild(guild.id, actor_id=moderator_id) if reason
                       else NotificationSource.service_guild("recruitment", guild.id))
             result = await self.bot.notifications.send_dm(
@@ -544,15 +546,13 @@ class RecruitmentService:
                     title=t(f"{_P}.dm.{status}_title", locale=locale),
                     body="\n\n".join(body),
                     footer="{server}",
-                    links=[{"label": t(f"{_P}.dm.open_page", locale=locale),
-                            "url": application_url(guild.id, position_of(application).get("slug", ""),
-                                             application["user_id"])}],
+                    links=[{"label": t(f"{_P}.dm.open_page", locale=locale), "url": page}],
                     template_id=f"recruitment.{status}",
                 ),
                 source=source,
                 variables=variables,
                 platforms=(Platform.DISCORD, Platform.EMAIL),
-                view=decision_dm(application, locale=locale, guild_name=guild.name),
+                view=decision_dm(application, locale=locale, guild_name=guild.name, url=page),
                 locale=locale,
                 attribution=False,  # the card ends with its own `sent_by` line
             )
