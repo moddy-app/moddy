@@ -26,6 +26,7 @@
 
 ```
 moddy/
+├── .github/workflows/tests.yml # CI: test suite + automod eval, on every pull request and on main
 ├── main.py                    # Entry point — launches bot + FastAPI server
 ├── bot.py                     # ModdyBot class — core bot logic and events
 ├── config.py                  # Configuration from Railway env vars
@@ -79,7 +80,6 @@ moddy/
 │   ├── tickets.py             #   /ticket group (module-gated) + channel cleanup + staff-thread guard
 │   ├── interserver_commands.py #  Inter-server commands
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
-│   ├── subscription.py        #   Premium features
 │   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language)
 │   ├── blacklist_check.py     #   Global suspension gate for prefix commands (cases system)
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
@@ -89,7 +89,7 @@ moddy/
 │   ├── channel_moderation.py  #   /clear, /lock (verrouiller), /unlock (déverrouiller), /slowmode + the auto-unlock sweeper (docs/features/CHANNEL_MODERATION.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
-│   ├── console_logger.py      #   Console logging
+│   ├── console_logger.py      #   Copies the logs to a Discord channel
 │   ├── command_logger.py      #   Non-staff command usage → technical webhook logs
 │   ├── dev_logger.py          #   Dev logging
 │   ├── dev_tools.py           #   Developer tools
@@ -351,7 +351,6 @@ moddy/
 │   ├── staff_logger.py        #   Staff action logging (also feeds technical webhook logs)
 │   ├── tech_logger.py         #   Technical staff logs via webhooks (Components V2, per-event channels)
 │   ├── staff_role_permissions.py
-│   ├── staff_help_view.py
 │   ├── case_management_views.py #  Cases Views/Modals (create, sanction, comment…) — staff
 │   ├── cases_views.py         #   /cases & /mycases browser (CasesBrowserView, persistent)
 │   ├── altguard_views.py      #   AltGuard panel (persistent), consent Modal V2, link + log cards
@@ -396,7 +395,7 @@ moddy/
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended
 │   ├── global_sanction_views.py #  Global sanction UI (notice DMs, staff panels, Modals V2)
-│   ├── embeds.py
+│   ├── console_logging.py     #   Console output of both services: JSON lines on Railway, text elsewhere
 │   ├── announcement_setup.py
 │   ├── task_signature.py      #   moddy:tasks HMAC verification (signature, freshness, anti-replay)
 │   ├── brocoli_signature.py   #   HMAC identity assertions sent to the backend's /ai surface
@@ -456,6 +455,7 @@ moddy/
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
 │   ├── case_service.py        #   Scalable sanction→case entry point (source registry)
 │   ├── expiration_notifier.py #   Expired sanctions: lift the ban + DM the subject (invite)
+│   ├── subscription_notifier.py # Subscription lifecycle DMs (started, renewed, payment issue…)
 │   ├── invoice_notifier.py    #   Stripe invoices (notify_invoice): one DM per invoice, trials incl.
 │   ├── global_sanction_service.py # Global sanctions: grouped cases, notice DM, 48h countdown, Redis
 │   ├── appeal_service.py      #   Automod sanction appeals (server / Moddy team, binding)
@@ -524,6 +524,8 @@ moddy/
     ├── test_global_sanction_flow.py # Groups, notices, countdown, Redis events, allowlists
     ├── test_bot_customization.py  # Bot customization validation (bio budget, styles)
     ├── test_expiration_notifications.py # Expired sanctions: unban, invite, DM card
+    ├── test_console_logging.py #  Railway JSON lines, text format, uvicorn, Discord copy
+    ├── test_subscription_notifications.py # Subscription DMs + join refusal through notifications
     ├── test_invoice_notifications.py # Stripe invoices: variant wording, amounts, dedup
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
@@ -598,11 +600,14 @@ moddy/
   actions go in a "…" menu (each action persistent, like a button); long read-only
   summaries fold in a `Collapsible`. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
 
-### 2. BaseView / BaseModal Required
+### 2. BaseView / BaseModal Required, Error Handling
 - **ALL** Views must inherit from `BaseView`
 - **ALL** Modals must inherit from `BaseModal`
 - These ensure errors are caught and routed to the centralized error handler
 - See → [docs/guides/ERROR_HANDLING.md](docs/guides/ERROR_HANDLING.md)
+- For "unexpected" errors in cogs/modules: let the global error handler manage them
+- For expected errors: `raise` a `utils.errors.ModdyError` subclass (`NotFound`, `InvalidInput`, `MissingPermissions`, `Cooldown`...) and let it propagate, or build the card with `build_error_card()` / `create_error_message()`. See docs/guides/ERROR_HANDLING.md → Expected errors
+- Logs: `logger` with `exc_info=True` and searchable `extra={...}`, never `print()` ([docs/infra/RAILWAY.md](docs/infra/RAILWAY.md), Journalisation)
 
 ### 3. Custom Emojis Only
 - **NEVER** use default Unicode emojis (except country flags)
@@ -681,10 +686,6 @@ moddy/
 - Do **not** show any badge if the user has none — empty string.
 - `get_user_verification_badge()` now returns a 3-tuple `(badge_emoji, org_names, tier)`. Unpack all three.
 - See `utils/emojis.py::get_user_verification_badge()` and `format_verification_badge()` for the implementation.
-
-### 8. Error Handling
-- For "unexpected" errors in cogs/modules: let the global error handler manage them
-- For expected errors: `raise` a `utils.errors.ModdyError` subclass (`NotFound`, `InvalidInput`, `MissingPermissions`, `Cooldown`...) and let it propagate, or build the card with `build_error_card()` / `create_error_message()`. See docs/guides/ERROR_HANDLING.md → Expected errors
 
 ### 8. Persistent Views — **MANDATORY, NO EXCEPTIONS**
 - **You MUST use persistent views for EVERY interactive Discord component,
@@ -1023,6 +1024,7 @@ Server features are implemented as modules in `modules/`:
 
 ### Staff Command System
 Prefix-based commands triggered by mentioning the bot:
+- Each bot answers its own mention: `@TestBot t.help` on a test bot
 - `@Moddy t.help` → team commands
 - `@Moddy d.reload cog_name` → dev commands
 - `@Moddy m.rank @user Manager` → management commands

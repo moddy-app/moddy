@@ -36,6 +36,46 @@
           "monthly": "monatlich",
           "yearly": "jährlich"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Abonnement verwalten",
+        "button_select": "Server auswählen",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Willkommen bei Moddy Max!",
+          "body": "Dein Moddy-Max-Abonnement ist jetzt aktiv! Deine Server sind in guten Händen.\nDeine Unterstützung bedeutet uns sehr viel <3\n\n**Ein letzter Schritt: Wähle deine Server.**\nPremium ist auf keinem Server aktiv, bis du sie auswählst: Öffne [Premium-Server auswählen](https://dashboard.moddy.app/select-premium-servers) und wähle bis zu **5** Server.",
+          "footer": "Die Premium-Funktionen gehören dir ab sofort überall auf Discord als persönliche App und auf den 5 Servern, die du auswählst. Nutze </subscription:1459599678139011357> für Details. Brauchst du Hilfe? Kontaktiere unseren [Support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Abonnement verlängert",
+          "body": "Dein **Moddy Max**-Abonnement wurde erfolgreich verlängert. Danke für deine Unterstützung!",
+          "footer": "Dein Premium-Zugang läuft ohne Unterbrechung weiter. Nutze </subscription:1459599678139011357> für Details."
+        },
+        "subscription_cancelled": {
+          "title": "Abonnement gekündigt",
+          "body": "Dein **Moddy Max**-Abonnement wurde gekündigt.\nDu behältst den Zugang bis zum Ende des aktuellen Abrechnungszeitraums.",
+          "footer": "Du kannst dein Abonnement jederzeit im Dashboard reaktivieren. Brauchst du Hilfe? Kontaktiere unseren [Support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Abonnement aktualisiert",
+          "body": "Dein **Moddy Max**-Abonnement wurde aktualisiert.",
+          "footer": "Nutze </subscription:1459599678139011357>, um die Details deines Abonnements zu sehen."
+        },
+        "subscription_upgraded": {
+          "title": "Abonnement hochgestuft",
+          "body": "Dein Abonnement wurde auf **Moddy Max** hochgestuft! Viel Spaß mit deinen neuen Premium-Funktionen.",
+          "footer": "Nutze </subscription:1459599678139011357>, um die Details deines Abonnements zu sehen."
+        },
+        "subscription_downgraded": {
+          "title": "Abonnement geändert",
+          "body": "Der Tarif deines **Moddy Max**-Abonnements wurde geändert.",
+          "footer": "Nutze </subscription:1459599678139011357>, um die Details deines Abonnements zu sehen. Brauchst du Hilfe? Kontaktiere unseren [Support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Zahlungsproblem",
+          "body": "Bei der Verlängerung deines **Moddy Max**-Abonnements gab es ein Problem.\nAktualisiere deine Zahlungsdaten, um den Zugang zu behalten.",
+          "footer": "Aktualisiere deine Rechnungsdaten im Dashboard. Brauchst du Hilfe? Kontaktiere unseren [Support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -8052,6 +8092,92 @@
       "stay_days": "Nötige Verweildauer (Tage)",
       "account_days": "Mindestalter des Kontos (Tage)",
       "renew_days": "Wartezeit bis zum nächsten Gewinn (Tage)"
+    }
+  },
+  "brocoli": {
+    "loading": "**Moddy** denkt nach...",
+    "max_iterations": "-# Ich höre hier auf: Das brauchte mehr Schritte, als ich auf einmal machen darf. Bitte mich, weiterzumachen.",
+    "channel_topic": "Richte diesen Server im Gespräch mit Moddys Assistent ein.",
+    "channel_reason": "Brocoli-Kanal erstellt",
+    "welcome": {
+      "title": "Brocoli hört zu",
+      "body": "Beschreibe, was du einrichten möchtest, und ich erledige es. Zum Beispiel: *aktiviere das Starboard ab 5 Sternen* oder *warum wird meine Willkommensnachricht nicht gesendet?*\n\nBevor ich etwas ändere, zeige ich dir genau, was sich ändert, und bitte dich um Bestätigung.",
+      "footer": "Beginne eine Zeile mit //, um hier zu schreiben, ohne mich etwas zu fragen."
+    },
+    "decision": {
+      "approve": "Anwenden",
+      "deny": "Nicht anwenden"
+    },
+    "confirm": {
+      "title": "Diese Änderung bestätigen",
+      "critical": "Diese hier ist heikel: Ich frage sogar im automatischen Modus nach.",
+      "invalid": "Diese Konfiguration ist ungültig:",
+      "approved": "Angewendet",
+      "denied": "Nicht angewendet"
+    },
+    "diff": {
+      "added": "hinzugefügt",
+      "removed": "entfernt",
+      "more": "und {count} weitere Änderung(en)"
+    },
+    "tools": {
+      "generic": "Ich arbeite…",
+      "search_documentation": "Ich durchsuche die Dokumentation…",
+      "read_documentation_page": "Ich lese die Dokumentation…",
+      "read_internal_guide": "Ich sehe in meinen Notizen nach…",
+      "get_guild_overview": "Ich sehe mir diesen Server an…",
+      "list_channels": "Ich liste die Kanäle auf…",
+      "list_roles": "Ich liste die Rollen auf…",
+      "lookup_member": "Ich suche ein Mitglied…",
+      "get_bot_capabilities": "Ich prüfe meine Berechtigungen…",
+      "list_modules": "Ich liste die Module auf…",
+      "list_module_catalogue": "Ich durchsuche den Modulkatalog…",
+      "get_module_config": "Ich lese die aktuelle Konfiguration…",
+      "describe_module_config": "Ich lese die aktuelle Konfiguration…",
+      "get_module_schema": "Ich prüfe, was dieses Modul akzeptiert…",
+      "validate_module_config": "Ich prüfe die Konfiguration…",
+      "get_guild_language": "Ich prüfe die Serversprache…",
+      "set_module_config": "Ich speichere die Konfiguration…",
+      "disable_module": "Ich deaktiviere das Modul…",
+      "set_guild_language": "Ich ändere die Serversprache…"
+    },
+    "notice": {
+      "quota": {
+        "title": "Tageslimit erreicht",
+        "description": "Ich habe heute so viel beantwortet, wie ich kann. Der Zähler wird um Mitternacht UTC zurückgesetzt."
+      },
+      "unavailable": {
+        "title": "Ich bin nicht verfügbar",
+        "description": "Ich erreiche mein Gehirn gerade nicht. Versuche es in ein paar Minuten erneut: Es wurde nichts geändert."
+      },
+      "busy": {
+        "title": "Eins nach dem anderen",
+        "description": "Ich arbeite noch an der vorherigen Nachricht. Warte, bis ich fertig bin."
+      },
+      "forbidden": {
+        "title": "Nicht erlaubt",
+        "description": "Du musst Administrator dieses Servers sein, damit ich ihn einrichten kann."
+      },
+      "expired": {
+        "title": "Die Anfrage ist abgelaufen",
+        "description": "Es ist zu viel Zeit vergangen. Frag mich noch einmal, dann bereite ich eine neue Änderung vor."
+      },
+      "not_configured": {
+        "title": "Nicht eingerichtet",
+        "description": "Dieser Kanal ist noch nicht mit mir verbunden. Ein Entwickler muss `BOT_ASSERT_SECRET` setzen."
+      },
+      "created": {
+        "title": "Kanal erstellt",
+        "description": "Sprich mit mir in {channel}."
+      },
+      "exists": {
+        "title": "Schon vorhanden",
+        "description": "Ich höre bereits in {channel} zu."
+      }
+    },
+    "error": {
+      "no_permission_title": "Ich kann den Kanal nicht erstellen",
+      "no_permission": "Ich brauche die Berechtigung **Kanäle verwalten**, um den Kanal zu erstellen."
     }
   }
 }

@@ -36,6 +36,46 @@
           "monthly": "mensal",
           "yearly": "anual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gerenciar assinatura",
+        "button_select": "Escolher servidores",
+        "button_support": "Suporte",
+        "subscription_started": {
+          "title": "Boas-vindas ao Moddy Max!",
+          "body": "Sua assinatura do Moddy Max está ativa! Seus servidores estão em boas mãos.\nSeu apoio aquece nossos corações <3\n\n**Um último passo: escolha seus servidores.**\nO premium não fica ativo em nenhum servidor até você escolher: abra [Escolher servidores premium](https://dashboard.moddy.app/select-premium-servers) e selecione até **5** servidores.",
+          "footer": "Os recursos premium já são seus em todo o Discord como aplicativo pessoal, e nos 5 servidores que você escolher. Use </subscription:1459599678139011357> para ver os detalhes. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Assinatura renovada",
+          "body": "Sua assinatura do **Moddy Max** foi renovada. Agradecemos seu apoio!",
+          "footer": "Seu acesso premium continua sem interrupção. Use </subscription:1459599678139011357> para ver os detalhes."
+        },
+        "subscription_cancelled": {
+          "title": "Assinatura cancelada",
+          "body": "Sua assinatura do **Moddy Max** foi cancelada.\nVocê mantém o acesso até o fim do período de cobrança atual.",
+          "footer": "Você pode reativar sua assinatura a qualquer momento pelo painel. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Assinatura atualizada",
+          "body": "Sua assinatura do **Moddy Max** foi atualizada.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura."
+        },
+        "subscription_upgraded": {
+          "title": "Assinatura melhorada",
+          "body": "Sua assinatura passou para o **Moddy Max**! Aproveite seus novos recursos premium.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura."
+        },
+        "subscription_downgraded": {
+          "title": "Assinatura alterada",
+          "body": "O plano da sua assinatura do **Moddy Max** foi alterado.",
+          "footer": "Use </subscription:1459599678139011357> para ver os detalhes da sua assinatura. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problema no pagamento",
+          "body": "Houve um problema ao renovar sua assinatura do **Moddy Max**.\nAtualize seus dados de pagamento para manter o acesso.",
+          "footer": "Atualize seus dados de cobrança pelo painel. Precisa de ajuda? Fale com nosso [suporte](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -8052,6 +8092,92 @@
       "stay_days": "Permanência exigida (dias)",
       "account_days": "Idade mínima da conta (dias)",
       "renew_days": "Espera antes de um novo ganho (dias)"
+    }
+  },
+  "brocoli": {
+    "loading": "**Moddy** está pensando...",
+    "max_iterations": "-# Parei por aqui: isso exigia mais etapas do que posso fazer de uma vez. Peça para eu continuar.",
+    "channel_topic": "Configure este servidor conversando com o assistente do Moddy.",
+    "channel_reason": "Canal do Brocoli criado",
+    "welcome": {
+      "title": "O Brocoli está ouvindo",
+      "body": "Descreva o que você quer configurar e eu cuido disso. Por exemplo: *ative o starboard a partir de 5 estrelas*, ou *por que minha mensagem de boas-vindas não é enviada?*\n\nAntes de mudar qualquer coisa, mostro exatamente o que muda e peço sua confirmação.",
+      "footer": "Comece uma linha com // para falar aqui sem me perguntar nada."
+    },
+    "decision": {
+      "approve": "Aplicar",
+      "deny": "Não aplicar"
+    },
+    "confirm": {
+      "title": "Confirmar esta mudança",
+      "critical": "Esta é delicada: eu pergunto mesmo no modo automático.",
+      "invalid": "Esta configuração não é válida:",
+      "approved": "Aplicado",
+      "denied": "Não aplicado"
+    },
+    "diff": {
+      "added": "adicionado",
+      "removed": "removido",
+      "more": "e mais {count} mudança(s)"
+    },
+    "tools": {
+      "generic": "Trabalhando…",
+      "search_documentation": "Pesquisando na documentação…",
+      "read_documentation_page": "Lendo a documentação…",
+      "read_internal_guide": "Consultando minhas anotações…",
+      "get_guild_overview": "Olhando este servidor…",
+      "list_channels": "Listando os canais…",
+      "list_roles": "Listando os cargos…",
+      "lookup_member": "Procurando um membro…",
+      "get_bot_capabilities": "Verificando minhas permissões…",
+      "list_modules": "Listando os módulos…",
+      "list_module_catalogue": "Percorrendo o catálogo de módulos…",
+      "get_module_config": "Lendo a configuração atual…",
+      "describe_module_config": "Lendo a configuração atual…",
+      "get_module_schema": "Verificando o que este módulo aceita…",
+      "validate_module_config": "Verificando a configuração…",
+      "get_guild_language": "Verificando o idioma do servidor…",
+      "set_module_config": "Salvando a configuração…",
+      "disable_module": "Desativando o módulo…",
+      "set_guild_language": "Mudando o idioma do servidor…"
+    },
+    "notice": {
+      "quota": {
+        "title": "Limite diário atingido",
+        "description": "Respondi tudo o que podia por hoje. O contador reinicia à meia-noite UTC."
+      },
+      "unavailable": {
+        "title": "Estou indisponível",
+        "description": "Não consigo acessar meu cérebro agora. Tente novamente em alguns minutos: nada foi alterado."
+      },
+      "busy": {
+        "title": "Uma coisa de cada vez",
+        "description": "Ainda estou trabalhando na mensagem anterior. Espere eu terminar."
+      },
+      "forbidden": {
+        "title": "Não permitido",
+        "description": "Você precisa ser administrador deste servidor para que eu o configure."
+      },
+      "expired": {
+        "title": "A solicitação expirou",
+        "description": "Passou tempo demais. Peça de novo e preparo uma nova mudança."
+      },
+      "not_configured": {
+        "title": "Não configurado",
+        "description": "Este canal ainda não está conectado a mim. Um desenvolvedor precisa definir `BOT_ASSERT_SECRET`."
+      },
+      "created": {
+        "title": "Canal criado",
+        "description": "Fale comigo em {channel}."
+      },
+      "exists": {
+        "title": "Já existe",
+        "description": "Já estou ouvindo em {channel}."
+      }
+    },
+    "error": {
+      "no_permission_title": "Não consigo criar o canal",
+      "no_permission": "Preciso da permissão **Gerenciar canais** para criar o canal."
     }
   }
 }

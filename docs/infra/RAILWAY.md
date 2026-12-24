@@ -170,6 +170,31 @@ Sur Railway (détecté via `RAILWAY_ENVIRONMENT`), **aucun fichier de log n'est
 écrit** : stdout est déjà collecté et le disque du conteneur est éphémère.
 Ailleurs, un `RotatingFileHandler` plafonne `logs/moddy.log` à 5 Mo × 3.
 
+Tout passe par `utils/console_logging.py` (Moddy et les mini-bots). Sur Railway,
+chaque enregistrement est **une ligne de JSON sur stdout**, le
+[format structuré](https://docs.railway.com/observability/logs#structured-logs) que
+l'explorateur sait lire :
+
+- `level` (`debug`, `info`, `warn`, `error`) donne la couleur et le filtre. Rien n'est
+  écrit sur stderr : Railway l'afficherait en erreur, même pour un avertissement ;
+- `message` garde ses retours à la ligne : un traceback = une seule entrée ;
+- les autres clés se cherchent avec `@` : `logger`, `error_type`, et tout ce qui est
+  passé dans `extra={...}` (`error_code`, `command`, `guild_id`, `user_id`…). Les
+  identifiants Discord sont envoyés en texte, sinon l'explorateur les arrondirait.
+
+Recherches utiles, dans l'onglet *Observability* :
+
+| But | Filtre |
+|---|---|
+| Toutes les erreurs | `logs{level=error}` |
+| Le code d'erreur donné par un membre | `logs{@error_code=1A2B3C4D}` |
+| Les erreurs d'un serveur | `logs{level=error @guild_id=123456789012345678}` |
+| Un module | `logs{@logger=moddy.modules.levels}` |
+| Les refus de permission de Discord | `logs{@error_type=Forbidden}` |
+| Erreurs par service dans le temps | `logs{level=error} rollup count by service` |
+
+Les vérifications de santé réussies (`/health`, `/ping`) ne sont pas journalisées.
+
 ### Stockage des transcriptions de tickets
 
 Les transcriptions de tickets (voir [TICKETS.md](../features/TICKETS.md)) sont la seule

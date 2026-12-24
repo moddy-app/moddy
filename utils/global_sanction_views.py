@@ -370,6 +370,17 @@ def build_resume_notice(
     return view
 
 
+def _join_refusal_keys(level: GlobalLevel, guild_suspended: bool) -> tuple[str, str]:
+    """The i18n keys (title, body) of a refusal."""
+    base = "global_sanctions.join_refused"
+    if guild_suspended:
+        return f"{base}.guild.title", f"{base}.guild.description"
+    # A limited account and a suspended one are refused for different
+    # reasons — say which one applies.
+    suffix = "limited" if level is GlobalLevel.LIMITED else "suspended"
+    return f"{base}.user.title", f"{base}.user.description_{suffix}"
+
+
 def build_guild_join_refusal(
     *, level: GlobalLevel, guild_name: str, guild_id: int,
     guild_suspended: bool, locale: str = NOTICE_LOCALE,
@@ -385,16 +396,7 @@ def build_guild_join_refusal(
     view = BaseView()
     container = _container(level)
 
-    if guild_suspended:
-        title_key = "global_sanctions.join_refused.guild.title"
-        body_key = "global_sanctions.join_refused.guild.description"
-    else:
-        title_key = "global_sanctions.join_refused.user.title"
-        # A limited account and a suspended one are refused for different
-        # reasons — say which one applies.
-        suffix = "limited" if level is GlobalLevel.LIMITED else "suspended"
-        body_key = f"global_sanctions.join_refused.user.description_{suffix}"
-
+    title_key, body_key = _join_refusal_keys(level, guild_suspended)
     container.add_item(ui.TextDisplay(
         f"### {emojis.LOGOUT} {t(title_key, locale=locale)}"
     ))
@@ -407,6 +409,38 @@ def build_guild_join_refusal(
     view.add_item(container)
     view.add_item(_link_row(locale))
     return view
+
+
+async def send_guild_join_refusal(bot, user, *, level: GlobalLevel, guild,
+                                  guild_suspended: bool, locale: str = NOTICE_LOCALE):
+    """Send :func:`build_guild_join_refusal` as an official, recorded notice."""
+    from notifications.models import NotificationContent, NotificationSource
+
+    title_key, body_key = _join_refusal_keys(level, guild_suspended)
+    return await bot.notifications.send_dm(
+        user,
+        content=NotificationContent(
+            title=t(title_key, locale=locale),
+            body=t(body_key, locale=locale),
+            icon=emojis.LOGOUT,
+            accent_color=gs.level_accent(level),
+            sections=[{"title": t("global_sanctions.join_refused.server", locale=locale),
+                       "body": "{guild_name} (`{guild_id}`)"}],
+            links=[
+                {"label": t("global_sanctions.notice.button_details", locale=locale),
+                 "url": URL_VIOLATIONS},
+                {"label": t("global_sanctions.notice.button_appeal", locale=locale),
+                 "url": URL_SUPPORT},
+            ],
+            template_id=f"global_sanctions.{'guild' if guild_suspended else 'user'}_join_refused",
+        ),
+        source=NotificationSource.official("global_sanctions"),
+        variables={"guild_name": guild.name, "guild_id": guild.id},
+        view=build_guild_join_refusal(
+            level=level, guild_name=guild.name, guild_id=guild.id,
+            guild_suspended=guild_suspended, locale=locale),
+        locale=locale,
+    )
 
 
 # --------------------------------------------------------------------------- #

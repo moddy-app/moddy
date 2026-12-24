@@ -35,7 +35,7 @@ python -m devtools.preview "utils.components_v2:create_error_message('Oops', 'So
 ```
 
 ```bash
-python -m devtools.preview "utils.embeds:ModdyEmbed.create(title='Hello', description='An embed')"
+python -m devtools.preview "discord:Embed(title='Hello', description='An embed')"
 ```
 
 Two files come out, `previews/<name>.dark.png` and `previews/<name>.light.png`

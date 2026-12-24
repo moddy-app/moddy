@@ -822,11 +822,19 @@ class TestEmojis:
 class TestMinibotStaff:
     def test_prefix_is_the_bot_mention(self):
         from utils.staff_permissions import StaffPermissionManager, CommandType
-        perms = StaffPermissionManager(SimpleNamespace(db=None))
+        perms = StaffPermissionManager(SimpleNamespace(db=None, user=SimpleNamespace(id=7)))
         assert perms.parse_staff_command("<@42> d.jsk 1+1", bot_id=42) == (CommandType.DEV, "jsk", "1+1")
         assert perms.parse_staff_command("<@!42> d.jsk", bot_id=42)[1] == "jsk"
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk", bot_id=42) is None
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@7> d.jsk", bot_id=42) is None
+
+    def test_a_test_bot_answers_its_own_mention_not_moddys(self):
+        from utils.staff_permissions import StaffPermissionManager
+        bot = SimpleNamespace(db=None, user=SimpleNamespace(id=7))
+        perms = StaffPermissionManager(bot)
+        assert perms.parse_staff_command("<@7> d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@1373916203814490194> d.jsk") is None
+        bot.user = None     # not logged in yet
+        assert perms.parse_staff_command("<@7> d.jsk") is None
 
     async def test_router_keeps_only_allowed_commands(self):
         from minibots.staff import MINIBOT_STAFF_COMMANDS, make_router_class

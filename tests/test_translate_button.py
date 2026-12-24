@@ -840,7 +840,7 @@ class FakeDB:
         self.modules[path.split(".", 1)[1]] = value
 
 
-class TestDefaultEnabled:
+class TestActivation:
     def _manager(self, modules):
         from modules.module_manager import ModuleManager
         from modules.translate_button import TranslateButtonModule
@@ -849,11 +849,13 @@ class TestDefaultEnabled:
         mgr.register_module(TranslateButtonModule)
         return mgr, bot
 
-    async def test_runs_where_nothing_is_stored_and_can_be_paused(self):
+    async def test_is_opt_in_and_can_be_paused(self):
+        # Opt-in: nothing runs until a server activates it.
         mgr, bot = self._manager({})
         module = await mgr.get_module_instance(1, "translate_button")
-        assert module is not None and module.enabled
-        await mgr.load_guild_modules(1)
+        assert module is None or not module.enabled
+        mgr, bot = self._manager({"translate_button": {"state": "active"}})
+        assert (await mgr.get_module_instance(1, "translate_button")).enabled
         ok, err = await mgr.set_module_state(1, "translate_button", "paused")
         assert ok and err is None
         assert bot.db.modules["translate_button"]["state"] == "paused"

@@ -36,6 +36,46 @@
           "monthly": "monthly",
           "yearly": "annual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Manage subscription",
+        "button_select": "Select servers",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Welcome to Moddy Max!",
+          "body": "Your Moddy Max subscription is now active! Your servers are in good hands.\nYour support truly warms our hearts <3\n\n**One last step: pick your servers.**\nPremium is not active on any server until you choose them: open [Select premium servers](https://dashboard.moddy.app/select-premium-servers) and pick up to **5** of the servers you want it on.",
+          "footer": "Premium features are yours everywhere on Discord as a personal app right away, and on the 5 servers you select. Use </subscription:1459599678139011357> for details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Subscription renewed",
+          "body": "Your **Moddy Max** subscription has been successfully renewed. Thanks for your continued support!",
+          "footer": "Your premium access continues uninterrupted. Use </subscription:1459599678139011357> for details."
+        },
+        "subscription_cancelled": {
+          "title": "Subscription cancelled",
+          "body": "Your **Moddy Max** subscription has been cancelled.\nYou'll keep access until the end of your current billing period.",
+          "footer": "You can reactivate your subscription at any time from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Subscription updated",
+          "body": "Your **Moddy Max** subscription has been updated.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_upgraded": {
+          "title": "Subscription upgraded",
+          "body": "Your subscription has been upgraded to **Moddy Max**! Enjoy your new premium features.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details."
+        },
+        "subscription_downgraded": {
+          "title": "Subscription changed",
+          "body": "Your **Moddy Max** subscription plan has been changed.",
+          "footer": "Use </subscription:1459599678139011357> to see your current subscription details. Need help? Contact our [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Payment issue",
+          "body": "There was a problem renewing your **Moddy Max** subscription.\nPlease update your payment information to maintain access.",
+          "footer": "Update your billing details from the dashboard. Need help? Contact our [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {

@@ -149,7 +149,7 @@ Bot action:
 
 Bot action:
 1. Invalidate Redis cache.
-2. Send the welcome DM (`bot.py::_send_subscription_dm`). It is the one
+2. Send the welcome DM (`services/subscription_notifier.py`). It is the one
    celebratory message of the set, and it carries the **only call to action**
    of the whole subscription flow: premium is not active on any server until
    the customer picks them, so the card says so in the body and offers a

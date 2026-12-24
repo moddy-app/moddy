@@ -36,6 +36,46 @@
           "monthly": "mensuel",
           "yearly": "annuel"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gérer l'abonnement",
+        "button_select": "Choisir les serveurs",
+        "button_support": "Support",
+        "subscription_started": {
+          "title": "Bienvenue dans Moddy Max !",
+          "body": "Ton abonnement Moddy Max est maintenant actif ! Tes serveurs sont entre de bonnes mains.\nTon soutien nous fait vraiment chaud au cœur <3\n\n**Une dernière étape : choisis tes serveurs.**\nLe premium n'est actif sur aucun serveur tant que tu ne les as pas choisis : ouvre [Choisir les serveurs premium](https://dashboard.moddy.app/select-premium-servers) et sélectionne jusqu'à **5** serveurs.",
+          "footer": "Les fonctions premium sont à toi dès maintenant partout sur Discord en application personnelle, et sur les 5 serveurs que tu choisis. Utilise </subscription:1459599678139011357> pour les détails. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Abonnement renouvelé",
+          "body": "Ton abonnement **Moddy Max** a bien été renouvelé. Merci pour ton soutien !",
+          "footer": "Ton accès premium continue sans interruption. Utilise </subscription:1459599678139011357> pour les détails."
+        },
+        "subscription_cancelled": {
+          "title": "Abonnement résilié",
+          "body": "Ton abonnement **Moddy Max** a été résilié.\nTu gardes l'accès jusqu'à la fin de la période déjà payée.",
+          "footer": "Tu peux réactiver ton abonnement à tout moment depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Abonnement mis à jour",
+          "body": "Ton abonnement **Moddy Max** a été mis à jour.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_upgraded": {
+          "title": "Abonnement amélioré",
+          "body": "Ton abonnement est passé à **Moddy Max** ! Profite de tes nouvelles fonctions premium.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement."
+        },
+        "subscription_downgraded": {
+          "title": "Abonnement modifié",
+          "body": "La formule de ton abonnement **Moddy Max** a été modifiée.",
+          "footer": "Utilise </subscription:1459599678139011357> pour voir les détails de ton abonnement. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problème de paiement",
+          "body": "Le renouvellement de ton abonnement **Moddy Max** a échoué.\nMets à jour tes informations de paiement pour garder l'accès.",
+          "footer": "Mets à jour tes informations de facturation depuis le dashboard. Besoin d'aide ? Contacte notre [support](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -413,7 +453,8 @@
         "time_field": "**Quand :** {time}",
         "relative_field": "**Dans :** {relative}",
         "location_dm": "**Où :** Message privé",
-        "location_channel": "**Où :** <#{channel_id}>"
+        "location_channel": "**Où :** <#{channel_id}>",
+        "footer": "Rappel #{id}"
       },
       "manage": {
         "title": "### <:notifications:1519793619861508147> Vos rappels",
