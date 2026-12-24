@@ -317,6 +317,131 @@ async def test_the_queue_delivers_to_the_right_post():
 
 
 # --------------------------------------------------------------------------- #
+# The posts are opened as soon as the forum is chosen
+# --------------------------------------------------------------------------- #
+
+def opening_world(**forum):
+    w = world(**forum)
+    cog = SimpleNamespace(service=SimpleNamespace(dispatcher=w.dispatcher))
+    w.bot.get_cog = lambda name: cog if name == "ServerLogs" else None
+    return w
+
+
+async def settle():
+    for _ in range(200):
+        await asyncio.sleep(0)
+
+
+async def test_choosing_a_forum_for_everything_creates_every_post_once():
+    w = opening_world()
+    config = module(w, **{category: [FORUM] for category in registry.CATEGORIES})
+    config.open_forum_posts()
+    config.open_forum_posts()
+    await settle()
+    assert len(w.forum.created) == len(registry.CATEGORIES)
+    assert set(w.db.rows) == {(FORUM, category) for category in registry.CATEGORIES}
+    await send(w)
+    assert len(w.forum.created) == len(registry.CATEGORIES)
+
+
+async def test_only_the_categories_bound_to_the_forum_get_a_post():
+    w = opening_world()
+    module(w, messages=[FORUM], roles=[TEXT]).open_forum_posts()
+    await settle()
+    assert set(w.db.rows) == {(FORUM, "messages")}
+
+
+async def test_a_paused_module_opens_its_posts_when_resumed():
+    w = opening_world()
+    config = module(w, messages=[FORUM])
+    config.enabled = False
+    config.open_forum_posts()
+    await settle()
+    assert w.forum.created == []
+    config.enabled = True
+    await config.on_state_change("paused", "active")
+    await settle()
+    assert len(w.forum.created) == 1
+
+
+async def test_a_dashboard_change_opens_the_posts_too():
+    w = opening_world()
+    await module(w, messages=[FORUM], roles=[FORUM]).on_external_config_change("updated")
+    await settle()
+    assert len(w.forum.created) == 2
+
+
+async def test_a_forum_replaced_meanwhile_gets_no_more_posts():
+    w = opening_world()
+    config = module(w, messages=[FORUM], roles=[FORUM], voice=[FORUM])
+    create = w.forum.create_thread
+
+    async def then_change(**kwargs):
+        for category in config.categories.values():
+            category.channel_ids = [TEXT]
+        return await create(**kwargs)
+
+    w.forum.create_thread = then_change
+    config.open_forum_posts()
+    await settle()
+    assert len(w.forum.created) == 1
+
+
+async def test_a_refusal_stops_there_and_choosing_again_retries():
+    w = opening_world()
+    calls, create = [], w.forum.create_thread
+
+    async def refuse(**kwargs):
+        calls.append(1)
+        raise http_error(discord.Forbidden, 403, 50013)
+
+    w.forum.create_thread = refuse
+    config = module(w, messages=[FORUM], roles=[FORUM])
+    config.open_forum_posts()
+    await settle()
+    assert calls == [1]
+    w.forum.create_thread = create
+    config.open_forum_posts()
+    await settle()
+    assert len(w.forum.created) == 2
+
+
+@pytest.mark.parametrize("everything", [True, False])
+async def test_the_panel_opens_the_posts_after_the_save(monkeypatch, everything):
+    from modules.configs import logs_config
+
+    w = opening_world()
+    active = module(w)
+
+    class Manager:
+        async def get_module_config(self, *_a):
+            return active.to_config()
+
+        async def save_module_config(self, _guild, _module, config, **_k):
+            assert w.forum.created == []
+            await active.load_config(config)
+            return True, None
+
+        async def get_module_instance(self, *_a):
+            return active
+
+    async def nothing(*_a, **_k):
+        return True
+
+    w.bot.module_manager = Manager()
+    for name in ("check_guild_perms", "ack", "_rerender_root", "_rerender_category"):
+        monkeypatch.setattr(logs_config, name, nothing)
+    interaction = SimpleNamespace(client=w.bot, guild_id=1, user=SimpleNamespace(id=2),
+                                  data={"values": [str(FORUM)]}, locale="fr")
+    if everything:
+        await logs_config.LogsConfigView(w.bot, 1, 2, "fr", active).on_mass_channel(interaction)
+    else:
+        await logs_config.LogsCategoryChannels("messages").callback(interaction)
+    await settle()
+    assert len(w.forum.created) == (len(registry.CATEGORIES) if everything else 1)
+
+
+# --------------------------------------------------------------------------- #
 # Routing
 # --------------------------------------------------------------------------- #
 

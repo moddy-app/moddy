@@ -3417,7 +3417,7 @@
           "section_title": "Canais de destino",
           "section_description": "Até {max} canais ou fóruns para esta categoria.",
           "placeholder": "Escolher canais ou fóruns…",
-          "forum_note": "No fórum, esses registros vão para a própria postagem, “{post}”, criada no primeiro registro."
+          "forum_note": "No fórum, esses registros vão para a própria postagem, “{post}”."
         },
         "events": {
           "section_title": "Eventos registrados",

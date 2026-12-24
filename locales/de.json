@@ -3417,7 +3417,7 @@
           "section_title": "Zielkanäle",
           "section_description": "Bis zu {max} Kanäle oder Foren für diese Kategorie.",
           "placeholder": "Kanäle oder Foren wählen…",
-          "forum_note": "Im Forum landen diese Logs in einem eigenen Beitrag, „{post}“, der beim ersten Log erstellt wird."
+          "forum_note": "Im Forum landen diese Logs in einem eigenen Beitrag, „{post}“."
         },
         "events": {
           "section_title": "Protokollierte Events",

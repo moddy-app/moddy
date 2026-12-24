@@ -107,6 +107,14 @@ async def _save(interaction: discord.Interaction, module: LogsModule) -> Optiona
     return None if success else error
 
 
+async def _open_forum_posts(interaction: discord.Interaction) -> None:
+    """A destination was just chosen: create the posts of its categories now."""
+    module = await interaction.client.module_manager.get_module_instance(
+        interaction.guild_id, _MODULE_ID)
+    if module is not None:
+        module.open_forum_posts()
+
+
 async def _refuse(interaction: discord.Interaction, error: str) -> None:
     from utils.components_v2 import create_error_message
     locale = i18n.get_user_locale(interaction)
@@ -295,6 +303,7 @@ class LogsConfigView(BaseView):
         if error:
             await _refuse(interaction, error)
             return
+        await _open_forum_posts(interaction)
         await _rerender_root(interaction)
 
     async def on_options(self, interaction: discord.Interaction):
@@ -503,6 +512,7 @@ class LogsCategoryChannels(ui.DynamicItem[ui.ChannelSelect],
         if error:
             await _refuse(interaction, error)
             return
+        await _open_forum_posts(interaction)
         await _rerender_category(interaction, self.category_id, page=0)
 
 

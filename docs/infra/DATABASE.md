@@ -977,7 +977,7 @@ See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 ### 19 quinquies. Table `log_forum_posts`
 
 Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
-salon forum. Créé au premier log, réutilisé ensuite. Stocké hors de la config du
+salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du
 module : `/config` et le dashboard réécrivent cet objet en entier.
 
 **Columns:** `forum_id` (BIGINT), `category` (TEXT), `guild_id` (BIGINT),

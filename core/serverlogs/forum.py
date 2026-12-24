@@ -7,7 +7,8 @@ holds every log of the server and still reads category by category.
 :class:`ForumPosts` turns a :class:`ForumPost` (forum + category) into the
 thread to write in:
 
-* created by the first log of the category, in the server language;
+* created as soon as the forum is chosen (``LogsModule.open_forum_posts``), in
+  the server language, or by the next log when that failed;
 * reused afterwards, across restarts (``log_forum_posts`` table);
 * archived by Discord after a week of silence: the next log reopens it;
 * deleted by someone: the next log creates a new one.
@@ -120,6 +121,15 @@ class ForumPosts:
                     return thread
                 self._ids[post] = GONE
             return await self._create(forum, post)
+
+    async def open(self, forum: discord.ForumChannel, post: ForumPost) -> bool:
+        """Make sure a post exists before any log (an admin just chose the forum).
+
+        A creation refused earlier is tried again at once: the admin may have
+        come back precisely after fixing the permission.
+        """
+        self._refused_until.pop(post, None)
+        return await self.get(forum, post) is not None
 
     def forget(self, post: ForumPost, thread_id: int) -> None:
         """A post turned out to be deleted (``thread_id`` guards against

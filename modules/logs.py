@@ -25,7 +25,8 @@ The language of the log messages is the *server* language, configured once in
 longer carry a locale of their own.
 
 A ``channel_ids`` entry may be a **forum**: each category bound to it then
-writes in a post of its own (:mod:`serverlogs.forum`). Nothing about it is
+writes in a post of its own (:mod:`serverlogs.forum`), created as soon as the
+forum is chosen (:meth:`LogsModule.open_forum_posts`). Nothing about it is
 stored here, the channel type decides.
 
 Only categories the admin actually bound to a channel are stored, so the
@@ -39,7 +40,8 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 import discord
 
-from modules.module_manager import ModuleBase
+from modules.module_manager import STATE_ACTIVE, ModuleBase
+from utils.background import spawn
 from utils.bot_permissions import WRITE_IN_POSTS, channel_map, channel_validation_error
 from core.serverlogs import registry
 from core.serverlogs.forum import Destination, ForumPost, is_forum
@@ -229,6 +231,55 @@ class LogsModule(ModuleBase):
                 if error:
                     return False, error
         return True, None
+
+    # ------------------------------------------------------------------ #
+    # Forum posts — opened up front, not one by one as logs come in
+    # ------------------------------------------------------------------ #
+
+    async def on_external_config_change(self, action: str) -> Dict[str, Any]:
+        """The dashboard changed the config."""
+        self.open_forum_posts()
+        return {}
+
+    async def on_state_change(self, old: str, new: str) -> None:
+        if new == STATE_ACTIVE:
+            self.open_forum_posts()
+
+    def open_forum_posts(self) -> None:
+        """Create, in the background, the missing post of every category bound to
+        a forum. Discord rate-limits post creation: nobody waits for it."""
+        if self.enabled and any(True for _ in self._forum_posts()):
+            spawn(self._open_forum_posts(), name=f"moddy-logs-posts-{self.guild_id}")
+
+    def _forum_posts(self) -> Iterator[Tuple[discord.ForumChannel, ForumPost]]:
+        for category_id in registry.CATEGORIES:
+            category = self.categories.get(category_id)
+            for channel_id in (category.channel_ids if category else ()):
+                channel = self.bot.get_channel(channel_id) if self.bot else None
+                if is_forum(channel):
+                    yield channel, ForumPost(channel_id, category_id)
+
+    async def _open_forum_posts(self) -> None:
+        cog = self.bot.get_cog("ServerLogs")
+        if cog is None:
+            return
+        posts = cog.service.dispatcher.posts
+        refused: Set[int] = set()
+        for forum, post in list(self._forum_posts()):
+            category = self.categories.get(post.category)
+            # Another forum may have been chosen while these were being created.
+            if not self.enabled or category is None or post.forum_id not in category.channel_ids:
+                continue
+            if post.forum_id in refused:
+                continue
+            try:
+                opened = await posts.open(forum, post)
+            except Exception as e:  # noqa: BLE001 - the first log creates it instead
+                logger.warning(f"[Logs] Could not open the post of {post}: {e}")
+                opened = False
+            if not opened:
+                # Same cause for the next ones: leave them to their first log.
+                refused.add(post.forum_id)
 
     # ------------------------------------------------------------------ #
     # Routing — read by the dispatcher on every event

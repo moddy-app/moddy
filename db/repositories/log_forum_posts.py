@@ -1,7 +1,7 @@
 """Forum posts of the server logs (``log_forum_posts``).
 
 A log category bound to a forum channel writes in a post of its own. The post
-is created by the first log, then reused: its id is stored so a restart (or a
+is created when the forum is chosen, then reused: its id is stored so a restart (or a
 post Discord archived, which leaves the gateway cache) never creates a second
 one.
 

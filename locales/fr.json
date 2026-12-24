@@ -3417,7 +3417,7 @@
           "section_title": "Salons de destination",
           "section_description": "Jusqu'à {max} salons ou forums pour cette catégorie.",
           "placeholder": "Choisir des salons ou des forums…",
-          "forum_note": "Dans le forum, ces logs vont dans leur propre post, « {post} », créé au premier log."
+          "forum_note": "Dans le forum, ces logs vont dans leur propre post, « {post} »."
         },
         "events": {
           "section_title": "Événements enregistrés",

@@ -3417,7 +3417,7 @@
           "section_title": "Destination channels",
           "section_description": "Up to {max} channels or forums for this category.",
           "placeholder": "Pick channels or forums…",
-          "forum_note": "In the forum, these logs go to their own post, “{post}”, created by the first log."
+          "forum_note": "In the forum, these logs go to their own post, “{post}”."
         },
         "events": {
           "section_title": "Logged events",

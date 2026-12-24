@@ -405,8 +405,12 @@ Nothing extra is stored in the config: a forum id in `channel_ids` is enough
 * `LogsModule.destinations_for(event)` returns a `ForumPost(forum_id, category)`
   for a forum and the plain channel id otherwise. A ban sent to the same forum
   by `server` and `moderation` lands in both posts, and duplicates merge per post.
-* **Created by the first log** of the category, named after it in the server
-  language. A later language change does not rename it. No emoji in the name:
+* **Created as soon as the forum is chosen**: `LogsModule.open_forum_posts()` opens,
+  in the background, the post of every category bound to a forum. "Send everything
+  to one channel" therefore creates them all. Called by the `/config` destination
+  selects, a dashboard change and a resumed module; existing posts are kept. If
+  Discord refuses one, the rest of that forum is left to its first logs.
+* **Named** after the category in the server language. A later language change does not rename it. No emoji in the name:
   Discord does not draw custom emojis there and Unicode ones are not used.
   When the forum makes a tag mandatory, the tag named like the category is used,
   else the first non-moderated one.
