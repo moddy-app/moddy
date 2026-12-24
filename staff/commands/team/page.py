@@ -1,12 +1,11 @@
 """`/team page` — a staff member's page on moddy.app/team.
 
 Every member of the team has a page. This card shows what it says and edits it
-through a modal: address, displayed name, text, links and banner. Managers can
-edit someone else's page, which is how members whose role opens no command get
-one. See docs/features/TEAM_PAGE.md.
+through a modal: address, displayed name, text and links (the banner is the one
+of the Discord profile). Managers can edit someone else's page, which is how
+members whose role opens no command get one. See docs/features/TEAM_PAGE.md.
 """
 
-import asyncio
 import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
@@ -18,7 +17,6 @@ from discord import ui
 from cogs.error_handler import BaseModal, BaseView, report_component_error
 from config import WEBSITE_URL
 from core.teampage import profile as rules
-from core.tools.media_errors import MediaError
 from staff.framework import (
     CommandType, SlashOption, StaffCommand, design, parse_user_id, staff_command,
 )
@@ -30,8 +28,7 @@ from utils.staff_permissions import StaffRole
 logger = logging.getLogger("moddy.staff.team.page")
 
 _KEY = "staff.team.page"
-_CID_TEMPLATE = (r"moddy:staffpage:card:(?P<action>edit|unbanner):"
-                 r"(?P<target>\d{1,20}):(?P<modifier>\d{1,20})")
+_CID_TEMPLATE = r"moddy:staffpage:card:edit:(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
 
 
 def _text(key: str, locale: str, **kwargs) -> str:
@@ -76,9 +73,9 @@ async def _slug_taken(bot, slug: str, target_id: int) -> bool:
 
 
 class StaffPageCard(BaseView):
-    """What the page says, with the buttons to change it.
+    """What the page says, with the button to change it.
 
-    Persistent: yes (the buttons are DynamicItems). Auth: whoever opened the
+    Persistent: yes (the button is a DynamicItem). Auth: whoever opened the
     card, and their right to edit this page is checked again on every click.
     """
 
@@ -108,18 +105,14 @@ class StaffPageCard(BaseView):
         links = "\n".join(
             f"- {esc(link['label'])} : <{link['url']}>" for link in profile.get("links") or []
         )
-        banner = _text("banner_set", locale) if profile.get("banner_sha256") else nothing
         container.add_item(ui.TextDisplay(f"**{_text('name', locale)}** `{name}`"))
         container.add_item(ui.TextDisplay(
             f"**{_text('bio', locale)}**\n"
             f"{discord.utils.escape_mentions(esc(bio)) if bio else nothing}"))
         container.add_item(ui.TextDisplay(f"**{_text('links', locale)}**\n{links or nothing}"))
-        container.add_item(ui.TextDisplay(f"**{_text('banner', locale)}** `{banner}`"))
 
         row = ui.ActionRow()
-        row.add_item(StaffPageButton("edit", user.id, modifier_id, locale=locale))
-        if profile.get("banner_sha256"):
-            row.add_item(StaffPageButton("unbanner", user.id, modifier_id, locale=locale))
+        row.add_item(StaffPageButton(user.id, modifier_id, locale=locale))
         # Discord only takes a real address on a button (not a local one).
         if url.startswith("https://"):
             row.add_item(ui.Button(label=_text("view", locale)[:80], url=url))
@@ -138,27 +131,22 @@ class StaffPageCard(BaseView):
 
 
 class StaffPageButton(ui.DynamicItem[ui.Button], template=_CID_TEMPLATE):
-    """Edit / Remove the banner."""
+    """Open the form."""
 
-    _STYLE = {"edit": discord.ButtonStyle.primary, "unbanner": discord.ButtonStyle.secondary}
-    _EMOJI = {"edit": emojis.EDIT, "unbanner": emojis.DELETE}
-    _LABEL = {"edit": "edit", "unbanner": "remove_banner"}
-
-    def __init__(self, action: str, target_id: int, modifier_id: int, *, locale: str = "en-US"):
+    def __init__(self, target_id: int, modifier_id: int, *, locale: str = "en-US"):
         super().__init__(ui.Button(
-            label=_text(self._LABEL[action], locale)[:80],
-            style=self._STYLE[action],
-            emoji=discord.PartialEmoji.from_str(self._EMOJI[action]),
-            custom_id=f"moddy:staffpage:card:{action}:{target_id}:{modifier_id}",
+            label=_text("edit", locale)[:80],
+            style=discord.ButtonStyle.primary,
+            emoji=discord.PartialEmoji.from_str(emojis.EDIT),
+            custom_id=f"moddy:staffpage:card:edit:{target_id}:{modifier_id}",
         ))
-        self.action = action
         self.target_id = target_id
         self.modifier_id = modifier_id
 
     @classmethod
     async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Button,
                              match: re.Match):
-        return cls(match["action"], int(match["target"]), int(match["modifier"]),
+        return cls(int(match["target"]), int(match["modifier"]),
                    locale=i18n.get_user_locale(interaction))
 
     async def callback(self, interaction: discord.Interaction):
@@ -182,22 +170,14 @@ class StaffPageButton(ui.DynamicItem[ui.Button], template=_CID_TEMPLATE):
                 view=design.permission_denied(locale, _text("denied", locale)), ephemeral=True)
             return
 
-        if self.action == "edit":
-            user = bot.get_user(self.target_id) or await bot.fetch_user(self.target_id)
-            profile = await bot.db.get_staff_profile(self.target_id)
-            await interaction.response.send_modal(
-                StaffPageModal(user, profile, modifier_id=self.modifier_id, locale=locale))
-            return
-
-        await interaction.response.defer()
-        await bot.db.set_staff_banner(self.target_id, data=None, sha256=None,
-                                      updated_by=self.modifier_id)
-        await interaction.edit_original_response(
-            view=await StaffPageCard.build(bot, self.target_id, self.modifier_id, locale))
+        user = bot.get_user(self.target_id) or await bot.fetch_user(self.target_id)
+        profile = await bot.db.get_staff_profile(self.target_id)
+        await interaction.response.send_modal(
+            StaffPageModal(user, profile, modifier_id=self.modifier_id, locale=locale))
 
 
 class StaffPageModal(BaseModal):
-    """The whole page: a modal holds five fields, and there are five."""
+    """Everything a member writes on their page."""
 
     def __init__(self, user: discord.abc.User, profile: Optional[Dict[str, Any]] = None, *,
                  modifier_id: int, locale: str):
@@ -219,11 +199,9 @@ class StaffPageModal(BaseModal):
             style=discord.TextStyle.paragraph,
             default=rules.format_links(profile.get("links") or []) or None,
             placeholder="GitHub | https://github.com/...", max_length=1200, required=False)
-        self.banner = ui.FileUpload(min_values=0, max_values=1, required=False)
 
         for field, component in (("address", self.address), ("name_field", self.name),
-                                 ("bio_field", self.bio), ("links_field", self.links),
-                                 ("banner_field", self.banner)):
+                                 ("bio_field", self.bio), ("links_field", self.links)):
             self.add_item(ui.Label(
                 text=_text(f"{field}.label", locale)[:45],
                 description=_text(f"{field}.description", locale)[:100],
@@ -242,7 +220,7 @@ class StaffPageModal(BaseModal):
         errors = await save_page(
             bot, self.target_id, self.modifier_id, username=self.username,
             address=self.address.value, name=self.name.value, bio=self.bio.value,
-            links=self.links.value, files=list(self.banner.values or []))
+            links=self.links.value)
 
         await interaction.edit_original_response(
             view=await StaffPageCard.build(bot, self.target_id, self.modifier_id, locale))
@@ -255,8 +233,7 @@ class StaffPageModal(BaseModal):
 
 
 async def save_page(bot, target_id: int, modifier_id: int, *, username: str, address: str,
-                    name: str, bio: str, links: str,
-                    files: List[discord.Attachment]) -> List[Tuple[str, Dict[str, Any]]]:
+                    name: str, bio: str, links: str) -> List[Tuple[str, Dict[str, Any]]]:
     """Save every valid field; return what was refused, as i18n keys."""
     current = await bot.db.get_staff_profile(target_id) or {}
     errors: List[Tuple[str, Dict[str, Any]]] = []
@@ -290,19 +267,6 @@ async def save_page(bot, target_id: int, modifier_id: int, *, username: str, add
         # Taken between the check and the write.
         errors.append(("slug_taken", {"address": f"`{slug}`"}))
         await bot.db.save_staff_profile(target_id, slug=current.get("slug"), **fields)
-
-    if files:
-        try:
-            if files[0].size > rules.MAX_UPLOAD_BYTES:
-                raise MediaError("too_large")
-            banner = await asyncio.to_thread(rules.prepare_banner, await files[0].read())
-        except (MediaError, discord.HTTPException):
-            logger.info("Refused team page banner", exc_info=True,
-                        extra={"target_id": target_id})
-            errors.append(("banner", {"max": rules.MAX_UPLOAD_BYTES // (1024 * 1024)}))
-        else:
-            await bot.db.set_staff_banner(target_id, data=banner.data, sha256=banner.sha256,
-                                          updated_by=modifier_id)
     return errors
 
 

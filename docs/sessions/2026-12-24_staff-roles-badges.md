@@ -46,6 +46,7 @@ or removes it. It cannot be removed from a developer team member.
 ## Personal pages
 
 Asked by the owner: a page per member, `moddy.app/team/<name>`, after a mock-up
-(banner, avatar over its corner, big name, text), without a view counter.
+(banner, avatar over its corner, big name, text), without a view counter. The
+banner is the Discord profile one (asked after the first try with an upload).
 `/team page` edits it; see `docs/features/TEAM_PAGE.md`. Badge tooltips name the
 role in the language of the site.

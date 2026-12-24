@@ -5453,15 +5453,12 @@
       "page": {
         "title_self": "Deine öffentliche Seite",
         "title_other": "Öffentliche Seite von {name}",
-        "visible": "Für alle sichtbar.",
+        "visible": "Für alle sichtbar. Das Banner ist das des Discord-Profils.",
         "name": "Angezeigter Name",
         "bio": "Text",
         "links": "Links",
-        "banner": "Banner",
         "none": "Keine",
-        "banner_set": "Hinzugefügt",
         "edit": "Bearbeiten",
-        "remove_banner": "Banner entfernen",
         "view": "Seite ansehen",
         "denied": "Nur Teammitglieder haben eine Seite. Ein Manager kann die der anderen bearbeiten.",
         "modal_title": "Meine moddy.app-Seite",
@@ -5481,17 +5478,12 @@
           "label": "Links",
           "description": "Einer pro Zeile: Name | https://... (höchstens 5)."
         },
-        "banner_field": {
-          "label": "Banner",
-          "description": "Bild oben auf der Seite, auf 1500 × 600 zugeschnitten. Leer: unverändert."
-        },
         "rejected_title": "Ein Teil wurde nicht gespeichert",
         "errors": {
           "slug_invalid": "Adresse abgelehnt: 2 bis 32 Zeichen aus a-z, 0-9, - und _.",
           "slug_taken": "Die Adresse {address} ist schon vergeben.",
           "link_invalid": "Abgelehnte Links (eine https://-Adresse wird erwartet): {lines}.",
-          "too_many_links": "Nur die ersten {max} Links werden behalten.",
-          "banner": "Banner abgelehnt: Sende ein Bild unter {max} MB."
+          "too_many_links": "Nur die ersten {max} Links werden behalten."
         }
       },
       "server_notfound_title": "Server nicht gefunden",

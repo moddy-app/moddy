@@ -1,28 +1,22 @@
 """What a staff member may put on their moddy.app/team page.
 
-Pure validation and image preparation. The backend reads the stored values and
+Pure validation. The backend reads the stored values and
 serves them publicly, so nothing unvalidated may get past this module.
 See docs/features/TEAM_PAGE.md.
 """
 
 from __future__ import annotations
 
-import hashlib
-import io
 import re
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 from urllib.parse import urlsplit
-
-from core.tools.media_errors import MediaError
 
 MAX_NAME_LENGTH = 40
 MAX_BIO_LENGTH = 600
 MAX_LINKS = 5
 MAX_LINK_LABEL = 30
 MAX_URL_LENGTH = 200
-MAX_UPLOAD_BYTES = 8 * 1024 * 1024
-BANNER_WIDTH, BANNER_HEIGHT = 1500, 600
 
 _SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{0,30}[a-z0-9_]")
 # Paths of the website itself under /team/.
@@ -77,37 +71,3 @@ def format_links(links: List[Dict[str, str]]) -> str:
     """The stored links, back as the lines that are typed."""
     return "\n".join(f"{link['label']} | {link['url']}" for link in links)
 
-
-@dataclass(frozen=True)
-class Banner:
-    data: bytes
-    sha256: str
-
-
-def prepare_banner(raw: bytes) -> Banner:
-    """Crop an uploaded picture to the banner and re-encode it (no metadata).
-
-    Raises :class:`MediaError`. CPU-bound: run it with ``asyncio.to_thread``.
-    """
-    from PIL import Image, ImageOps
-    from core.tools.image_ops import load_frames
-
-    if not raw:
-        raise MediaError("unreadable")
-    if len(raw) > MAX_UPLOAD_BYTES:
-        raise MediaError("too_large")
-    try:
-        frame = load_frames(raw, animated_ok=False)[0][0]
-        if frame.mode == "RGBA":
-            base = Image.new("RGB", frame.size, (255, 255, 255))
-            base.paste(frame, mask=frame.getchannel("A"))
-            frame = base
-        fitted = ImageOps.fit(frame.convert("RGB"), (BANNER_WIDTH, BANNER_HEIGHT), Image.LANCZOS)
-        out = io.BytesIO()
-        fitted.save(out, format="JPEG", quality=85, optimize=True, progressive=True)
-    except MediaError:
-        raise
-    except Exception as exc:  # noqa: BLE001 - Pillow raises a zoo of types
-        raise MediaError("unreadable") from exc
-    data = out.getvalue()
-    return Banner(data=data, sha256=hashlib.sha256(data).hexdigest())

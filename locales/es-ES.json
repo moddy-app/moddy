@@ -5453,15 +5453,12 @@
       "page": {
         "title_self": "Tu página pública",
         "title_other": "Página pública de {name}",
-        "visible": "Visible para todo el mundo.",
+        "visible": "Visible para todo el mundo. El banner es el del perfil de Discord.",
         "name": "Nombre mostrado",
         "bio": "Texto",
         "links": "Enlaces",
-        "banner": "Banner",
         "none": "Ninguno",
-        "banner_set": "Añadido",
         "edit": "Editar",
-        "remove_banner": "Quitar el banner",
         "view": "Ver la página",
         "denied": "Solo los miembros del equipo tienen página. Un Manager puede editar la de los demás.",
         "modal_title": "Mi página de moddy.app",
@@ -5481,17 +5478,12 @@
           "label": "Enlaces",
           "description": "Uno por línea: Nombre | https://... (5 como máximo)."
         },
-        "banner_field": {
-          "label": "Banner",
-          "description": "Imagen de cabecera, recortada a 1500 × 600. Vacío: sin cambios."
-        },
         "rejected_title": "Una parte no se ha guardado",
         "errors": {
           "slug_invalid": "Dirección rechazada: de 2 a 32 caracteres entre a-z, 0-9, - y _.",
           "slug_taken": "La dirección {address} ya está en uso.",
           "link_invalid": "Enlaces rechazados (se espera una dirección https://): {lines}.",
-          "too_many_links": "Solo se conservan los primeros {max} enlaces.",
-          "banner": "Banner rechazado: envía una imagen de menos de {max} MB."
+          "too_many_links": "Solo se conservan los primeros {max} enlaces."
         }
       },
       "server_notfound_title": "Servidor no encontrado",

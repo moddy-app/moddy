@@ -12,10 +12,9 @@ class StaffProfileRepository:
     """One row per staff member who filled their page."""
 
     async def get_staff_profile(self, user_id: int) -> Optional[Dict[str, Any]]:
-        """The page without the banner bytes."""
         async with self.pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT user_id, slug, display_name, bio, links, banner_sha256 "
+                "SELECT user_id, slug, display_name, bio, links "
                 "FROM staff_profiles WHERE user_id = $1", user_id)
         if row is None:
             return None
@@ -42,17 +41,3 @@ class StaffProfileRepository:
                     updated_by = EXCLUDED.updated_by, updated_at = now()
                 """,
                 user_id, slug, display_name, bio, json.dumps(links), updated_by)
-
-    async def set_staff_banner(self, user_id: int, *, data: Optional[bytes],
-                               sha256: Optional[str], updated_by: int) -> None:
-        """Store, replace or (with ``None``) remove the banner."""
-        async with self.pool.acquire() as conn:
-            await conn.execute(
-                """
-                INSERT INTO staff_profiles (user_id, banner, banner_sha256, updated_by)
-                VALUES ($1, $2, $3, $4)
-                ON CONFLICT (user_id) DO UPDATE SET
-                    banner = EXCLUDED.banner, banner_sha256 = EXCLUDED.banner_sha256,
-                    updated_by = EXCLUDED.updated_by, updated_at = now()
-                """,
-                user_id, data, sha256, updated_by)

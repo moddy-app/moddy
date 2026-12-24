@@ -1243,8 +1243,6 @@ class ModdyDatabase(
                     display_name  TEXT,
                     bio           TEXT,
                     links         JSONB       NOT NULL DEFAULT '[]'::jsonb,
-                    banner        BYTEA,
-                    banner_sha256 TEXT,
                     updated_by    BIGINT,
                     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
                 )

@@ -213,7 +213,7 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
-│   ├── teampage/                  # moddy.app/team personal pages: field rules, links, banner (pure) — docs/features/TEAM_PAGE.md
+│   ├── teampage/                  # moddy.app/team personal pages: field rules, links (pure) — docs/features/TEAM_PAGE.md
 │   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
