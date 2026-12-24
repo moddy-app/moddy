@@ -457,14 +457,11 @@ class BackupService:
 
     async def report(self, guild_id: int, actor_id: int, status: str, report: Dict[str, Any],
                      safety_id: Optional[str], locale: str, *, source_name: str) -> Any:
-        """Tell the owner how it ended: DM, server log, dashboard."""
+        """Tell the owner how it ended: DM and server log."""
         from utils.backup_views import result_content
 
         guild = self.bot.get_guild(guild_id)
         safety = await self.db.get(safety_id) if safety_id else None
-        await self.publish({"type": "backup_restore_finished", "guild_id": guild_id,
-                            "status": status, "report": report,
-                            "safety_code": codes.pretty(safety["code"]) if safety else None})
         user = self.bot.get_user(actor_id)
         if guild is not None:
             await self.log(guild, "backup_restore", user, {
@@ -490,17 +487,6 @@ class BackupService:
                 await write(cog.service, guild, event, actor, info)
         except Exception:  # noqa: BLE001 - a log never costs the backup
             logger.warning("Backup event %s not logged", event, exc_info=True)
-
-    async def publish(self, message: Dict[str, Any]) -> None:
-        """Tell the dashboard, when Redis is there."""
-        import json
-        redis = getattr(self.bot, "redis", None)
-        if not redis:
-            return
-        try:
-            await redis.publish("moddy:dashboard", json.dumps(message, default=str))
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Backup event not published: %s", exc)
 
 
 @dataclass
@@ -654,10 +640,6 @@ class Restorer:
         if not force and now - self._shown < PROGRESS_EVERY:
             return
         self._shown = now
-        if self.status == "running":
-            await self.service.publish({
-                "type": "backup_progress", "guild_id": self.guild.id, "job_id": self.job["id"],
-                "step": self.step, "done": self.count, "total": self.total})
         if self._progress is not None:
             try:
                 await self._progress(self)

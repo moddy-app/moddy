@@ -809,7 +809,7 @@ async def test_restore_is_for_the_owner_whatever_the_surface():
     bot = FakeBot()
     guild = source_server(bot)
     row, _ = await bot.backups.create(guild, OWNER, "", list(ELEMENTS))
-    for surface in ("slash", "button", "dashboard"):
+    for surface in ("slash", "button"):
         result = await runner.run("backups.restore", ctx(bot, guild, ADMIN, surface=surface), {
             "code": row["code"], "elements": list(ELEMENTS), "confirm_name": "Source", "digest": "x"})
         assert result.reason_code == "backup_owner_only", surface
@@ -824,26 +824,6 @@ async def test_a_backup_is_deleted_from_its_server_only():
     result = await runner.run("backups.delete", ctx(bot, target, OWNER), {"code": row["code"]})
     assert result.reason_code == "backup_unknown" and row["id"] in bot.db.backups.rows
     assert (await runner.run("backups.delete", ctx(bot, guild, ADMIN), {"code": row["code"]})).ok
-
-
-async def test_dashboard_task(monkeypatch):
-    from cogs import server_backups as cog_module
-    bot = FakeBot()
-    source_server(bot)
-    cog = object.__new__(cog_module.ServerBackups)
-    cog.bot, cog.service = bot, bot.backups
-    member = types.SimpleNamespace(id=ADMIN, roles=[], guild_permissions=discord.Permissions.all())
-
-    async def fetch(guild, user_id):
-        return member if user_id == ADMIN else None
-    monkeypatch.setattr(cog_module, "get_or_fetch_member", fetch)
-    done = await cog.handle_backend_task("backup_create", SOURCE, {
-        "actor_id": str(ADMIN), "elements": ["roles"], "name": "Web", "request_id": "r"})
-    assert done["ok"] and done["data"]["code"]
-    assert (await cog.handle_backend_task("backup_create", SOURCE, {"actor_id": "5"}))[
-        "error"] == "actor_not_found"
-    assert (await cog.handle_backend_task("backup_create", 9, {}))["error"] == "guild_not_found"
-    assert set(cog_module.TASKS.values()) <= {f"backups.{a}" for a in ACTIONS}
 
 
 # ── what people see ──────────────────────────────────────────────────────────

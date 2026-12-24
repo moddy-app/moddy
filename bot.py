@@ -968,12 +968,6 @@ class ModdyBot(ModdyFrameworkBot):
             # stay in one place, exactly like a manual /ban /mute /warn.
             await self._process_case_task(task_type, guild_id, payload)
 
-        elif task_type.startswith("backup_"):
-            # Server backups: reading a whole server takes seconds, so the
-            # stream does not wait for it.
-            self.spawn(self._process_backup_task(task_type, guild_id, payload),
-                       name=f"task-{task_type}-{guild_id}")
-
         else:
             logger.warning(f"[Stream] Unknown task type: {task_type}")
 
@@ -1069,22 +1063,6 @@ class ModdyBot(ModdyFrameworkBot):
                 }, default=str))
             except Exception as e:
                 logger.error(f"[Stream] Could not publish case task result: {e}")
-
-    async def _process_backup_task(self, task_type: str, guild_id: int, payload: dict):
-        """Run a server backup action requested by the dashboard and publish
-        ``<type>_result`` on `moddy:dashboard` (docs/features/SERVER_BACKUPS.md)."""
-        cog = self.get_cog("ServerBackups")
-        if cog is None or not cog.handles(task_type):
-            result = {"ok": False, "error": "unknown_task" if cog else "unavailable"}
-        else:
-            try:
-                result = await cog.handle_backend_task(task_type, guild_id, payload)
-            except Exception as e:
-                logger.error(f"[Stream] Backup task '{task_type}' failed: {e}", exc_info=True)
-                result = {"ok": False, "error": "bot_error"}
-        if cog is not None:
-            await cog.service.publish({"type": f"{task_type}_result", "guild_id": guild_id,
-                                       "request_id": payload.get("request_id"), **result})
 
     async def setup_hook(self):
         """Called once on bot startup.

@@ -450,9 +450,6 @@ async def handle_send_announcement(bot: MoodyBot, payload: dict):
 
 ---
 
-> **Sauvegardes de serveur** : les tâches `backup_*` et leurs réponses sont décrites
-> dans [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md#dashboard-contract).
-
 ## 6. Endpoint HTTP interne `/status`
 
 Le backend appelle `GET {BOT_INTERNAL_URL}/status` quand un staff demande le statut du bot. Le bot doit exposer un serveur HTTP interne sur le port `3000` (configurable).

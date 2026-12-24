@@ -1,4 +1,4 @@
-"""Server backups as actions: ``/backup``, its buttons and the dashboard.
+"""Server backups as actions: ``/backup`` and its buttons.
 
 People only: a shade never exports nor restores a server. Exporting is for
 administrators, applying for the owner alone (checked in
@@ -19,7 +19,7 @@ from core.serverbackup import code as codes
 from core.serverbackup.elements import ELEMENTS, clean_order
 from services.server_backup_service import BackupError, Source, source_of
 
-PEOPLE = frozenset({"human", "dashboard"})
+HUMAN = ("human",)
 ADMIN = ("administrator",)
 KEYWORDS = ("backup", "sauvegarde", "sauvegarder", "copia", "respaldo", "cópia", "sicherung",
             "restaurer", "restore", "template", "modèle")
@@ -55,7 +55,7 @@ class CreateParams(BaseModel):
 
 
 @action("backups.create", module=None, params=CreateParams, risk=Risk.MEDIUM, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, timeout_s=SLOW, delegable=False)
+        surfaces=HUMAN, keywords=KEYWORDS, timeout_s=SLOW, delegable=False)
 @_refusals
 async def create(ctx: ActionContext, p: CreateParams) -> ActionResult:
     service = ctx.bot.backups
@@ -80,7 +80,7 @@ class CodeParams(BaseModel):
 
 
 @action("backups.show", module=None, params=CodeParams, risk=Risk.READ, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, timeout_s=30, private_content=True)
+        surfaces=HUMAN, keywords=KEYWORDS, timeout_s=30, private_content=True)
 @_refusals
 async def show(ctx: ActionContext, p: CodeParams) -> ActionResult:
     source = await ctx.bot.backups.find(p.code)
@@ -90,7 +90,7 @@ async def show(ctx: ActionContext, p: CodeParams) -> ActionResult:
 
 
 @action("backups.list", module=None, params=NoParams, risk=Risk.READ, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS)
+        surfaces=HUMAN, keywords=KEYWORDS)
 @_refusals
 async def list_backups(ctx: ActionContext, p: NoParams) -> ActionResult:
     service = ctx.bot.backups
@@ -103,7 +103,7 @@ async def list_backups(ctx: ActionContext, p: NoParams) -> ActionResult:
 
 
 @action("backups.delete", module=None, params=CodeParams, risk=Risk.HIGH, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, private_content=True, delegable=False)
+        surfaces=HUMAN, keywords=KEYWORDS, private_content=True, delegable=False)
 @_refusals
 async def delete(ctx: ActionContext, p: CodeParams) -> ActionResult:
     row = await ctx.bot.backups.delete(ctx.guild.id, p.code)
@@ -122,7 +122,7 @@ class PreviewParams(CodeParams):
 
 
 @action("backups.preview", module=None, params=PreviewParams, risk=Risk.READ, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, timeout_s=60, private_content=True)
+        surfaces=HUMAN, keywords=KEYWORDS, timeout_s=60, private_content=True)
 @_refusals
 async def preview(ctx: ActionContext, p: PreviewParams) -> ActionResult:
     service = ctx.bot.backups
@@ -144,7 +144,7 @@ class RestoreParams(PreviewParams):
 
 
 @action("backups.restore", module=None, params=RestoreParams, risk=Risk.CRITICAL, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, timeout_s=60, private_content=True, delegable=False)
+        surfaces=HUMAN, keywords=KEYWORDS, timeout_s=60, private_content=True, delegable=False)
 @_refusals
 async def restore(ctx: ActionContext, p: RestoreParams) -> ActionResult:
     """Starts it; the work itself runs in the background and reports on its own."""
@@ -164,7 +164,7 @@ class StopParams(BaseModel):
 
 
 @action("backups.stop", module=None, params=StopParams, risk=Risk.MEDIUM, member_perms=ADMIN,
-        surfaces=PEOPLE, keywords=KEYWORDS, delegable=False)
+        surfaces=HUMAN, keywords=KEYWORDS, delegable=False)
 @_refusals
 async def stop(ctx: ActionContext, p: StopParams) -> ActionResult:
     """What is already done stays; the run reports how it ended on its own."""
@@ -186,7 +186,7 @@ BOT = ("manage_guild",)
 
 
 @action("backups.template", module=None, params=NoParams, risk=Risk.READ, member_perms=ADMIN,
-        bot_perms=BOT, surfaces=PEOPLE, keywords=KEYWORDS)
+        bot_perms=BOT, surfaces=HUMAN, keywords=KEYWORDS)
 @_refusals
 async def template(ctx: ActionContext, p: NoParams) -> ActionResult:
     current = await ctx.bot.backups.template(ctx.guild)
@@ -196,7 +196,7 @@ async def template(ctx: ActionContext, p: NoParams) -> ActionResult:
 
 
 @action("backups.template_publish", module=None, params=NoParams, risk=Risk.MEDIUM,
-        member_perms=ADMIN, bot_perms=BOT, surfaces=PEOPLE, keywords=KEYWORDS, delegable=False)
+        member_perms=ADMIN, bot_perms=BOT, surfaces=HUMAN, keywords=KEYWORDS, delegable=False)
 @_refusals
 async def template_publish(ctx: ActionContext, p: NoParams) -> ActionResult:
     current, created = await ctx.bot.backups.publish_template(ctx.guild)
@@ -214,7 +214,7 @@ class TemplateParams(BaseModel):
 
 
 @action("backups.template_edit", module=None, params=TemplateParams, risk=Risk.LOW,
-        member_perms=ADMIN, bot_perms=BOT, surfaces=PEOPLE, keywords=KEYWORDS, delegable=False)
+        member_perms=ADMIN, bot_perms=BOT, surfaces=HUMAN, keywords=KEYWORDS, delegable=False)
 @_refusals
 async def template_edit(ctx: ActionContext, p: TemplateParams) -> ActionResult:
     current = await ctx.bot.backups.edit_template(ctx.guild, p.name, p.description)
@@ -225,7 +225,7 @@ async def template_edit(ctx: ActionContext, p: TemplateParams) -> ActionResult:
 
 
 @action("backups.template_delete", module=None, params=NoParams, risk=Risk.HIGH,
-        member_perms=ADMIN, bot_perms=BOT, surfaces=PEOPLE, keywords=KEYWORDS, delegable=False)
+        member_perms=ADMIN, bot_perms=BOT, surfaces=HUMAN, keywords=KEYWORDS, delegable=False)
 @_refusals
 async def template_delete(ctx: ActionContext, p: NoParams) -> ActionResult:
     if not await ctx.bot.backups.delete_template(ctx.guild):

@@ -2,7 +2,7 @@
 
 `/backup` (`/sauvegarde` in French) saves the structure of a server, and applies it
 there or on another server. People read "apply", never "restore": the backup often comes
-from another server. (`restore` stays in the code, the action ids and the dashboard contract.)
+from another server. (`restore` stays in the code, and the action ids.)
 
 ## The path
 
@@ -28,7 +28,7 @@ A button has an icon only when one clearly fits: *Apply here*, *Use a code* and 
 | Pure core | `core/serverbackup/` (`elements`, `code`, `snapshot`, `template`, `plan`, `remap`) |
 | Service (`bot.backups`) | `services/server_backup_service.py` |
 | Actions | `services/backup_actions.py` |
-| Command, loop, dashboard tasks | `cogs/server_backups.py` |
+| Command, loop | `cogs/server_backups.py` |
 | Cards and modals | `utils/backup_views.py` |
 | Tables | `guild_backups`, `guild_backup_assets`, `guild_backup_jobs` (`db/repositories/backups.py`) |
 
@@ -46,6 +46,8 @@ channels Moddy cannot see (the card says how many).
 **Code**: 16 characters, valid on any server. Whoever holds it reads the structure, so it
 is never written in the logs. Limits: 3 manual backups per server, 15 with Premium. No expiry.
 Backups made by Moddy Manage are not importable.
+
+Backups are managed in Discord only: the dashboard has no page for them, on purpose.
 
 ## Applying
 
@@ -93,34 +95,6 @@ What Discord allows ([Guild Template](https://docs.discord.com/developers/resour
 A **full** manual backup also creates or synchronises the template and shows the link. A
 refusal never costs the backup. The link is public and always shows the last synchronised
 state: it is not tied to one backup. The *discord.new link* screen manages it.
-
-## Dashboard contract
-
-Tasks on the signed `moddy:tasks` stream (`type`, `guild_id`, `payload`). The payload always
-has `actor_id`, and may have `request_id` and `locale`. The bot applies the same checks as in Discord.
-
-| Type | Payload | `data` |
-|---|---|---|
-| `backup_create` | `name`, `elements` | `ref`, `code`, `kind`, `name`, `server`, `elements`, `counts`, `left_out`, `template` |
-| `backup_preview` | `code`, `elements`, `replace` | `digest`, `elements`, `replace`, `blockers`, `warnings`, `actions`, `reorder`, `skipped` |
-| `backup_restore` | as preview + `confirm_name`, `digest` | `job_id`, `status`, `total` |
-| `backup_stop` | `job_id` | empty; the end comes with `backup_restore_finished` |
-| `backup_delete` | `code` | empty |
-| `backup_template`, `backup_template_publish` | none | `template` (`code`, `name`, `description`, `uses`, `updated_at`, `outdated`) or null |
-| `backup_template_edit` | `name`, `description` (both replace the current ones) | `template` |
-| `backup_template_delete` | none | empty |
-
-`code` accepts a backup code, a `b.<uuid>` reference, or a `discord.new` link. The list is
-read from `guild_backups`; never send `snapshot` to the browser.
-
-Answers on `moddy:dashboard`:
-
-- `<type>_result`: `guild_id`, `request_id`, `ok`, then `data` or `error` + `error_info`
-  (`error` is a key of `actions.reasons`, or `guild_not_found`, `actor_not_found`,
-  `unavailable`, `unknown_task`, `bot_error`).
-- `backup_progress`: `guild_id`, `job_id`, `step`, `done`, `total`.
-- `backup_restore_finished`: `guild_id`, `status` (`done`, `partial`, `failed`,
-  `stopped`, `interrupted`), `report`, `safety_code`.
 
 ## Logs
 
