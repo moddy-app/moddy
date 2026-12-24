@@ -1621,7 +1621,13 @@ class ModdyDatabase(
                     ADD COLUMN IF NOT EXISTS escalation_mute BOOLEAN NOT NULL
                         DEFAULT FALSE,
                     ADD COLUMN IF NOT EXISTS close_request_to_staff BOOLEAN,
-                    ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'panel'
+                    ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'panel',
+                    -- modmail: people who follow the conversation from their DMs
+                    ADD COLUMN IF NOT EXISTS dm_participants BIGINT[] NOT NULL
+                        DEFAULT '{}',
+                    -- {"<id>": {"by": <id>, "at": <unix>}} for everyone added by hand
+                    ADD COLUMN IF NOT EXISTS participant_info JSONB NOT NULL
+                        DEFAULT '{}'::jsonb
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "
@@ -1650,6 +1656,9 @@ class ModdyDatabase(
                     PRIMARY KEY (channel_message_id, dm_message_id)
                 )
             """)
+            # Whose DM holds `dm_message_id`; NULL on old rows: the ticket's opener.
+            await conn.execute(
+                "ALTER TABLE modmail_messages ADD COLUMN IF NOT EXISTS user_id BIGINT")
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_modmail_messages_channel "
                 "ON modmail_messages (channel_id)")

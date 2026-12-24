@@ -4221,26 +4221,61 @@
       },
       "participants": {
         "title": "Ticket participants",
-        "description": "Pick who to add, remove, or set as the full list — on top of the ticket's opener and the staff roles.",
         "members_title": "Members",
-        "members_description": "Added one by one",
         "members_placeholder": "Select the members",
         "roles_title": "Roles",
         "roles_description": "Everyone holding the role gets access",
         "roles_placeholder": "Select the roles",
-        "added_title": "Added",
-        "added_description": "{target} now has access to this ticket.",
-        "removed_title": "Removed",
-        "removed_description": "{target} no longer has access to this ticket.",
-        "saved_title": "Participants updated",
-        "saved_description": "Now in this ticket, on top of its opener and the staff: {participants}",
-        "current": "Currently in this ticket:",
-        "nobody": "nobody yet",
-        "mode_label": "What to do with your selection",
-        "mode_hint": "Add is the default and never removes anyone",
-        "mode_add": "Add them to the ticket",
-        "mode_remove": "Remove them from the ticket",
-        "mode_replace": "Replace the whole list with them"
+        "card_title": "Participants",
+        "added": "**Added**: {who}",
+        "added_dm": "**Added by DM**: {who}",
+        "removed": "**Removed**: {who}",
+        "added_by": "by {user} {date}",
+        "why": {
+          "opener": "**Opened the ticket**",
+          "manual": "**Added by hand** · stay even if the ticket changes category",
+          "by_dm": "**Added by DM** · follow the conversation without seeing the channel",
+          "category": "**Category staff** · changes if the ticket is moved"
+        },
+        "mode_label": "Action",
+        "mode_add": "Add",
+        "mode_add_channel": "Add to the channel",
+        "mode_add_hint": "Reads everything, the staff's internal notes included",
+        "mode_add_dm": "Add by DM",
+        "mode_add_dm_hint": "Talks with the member and the staff, does not see the channel",
+        "mode_remove": "Remove",
+        "nothing_selected": "Select at least one member or role.",
+        "choice_title": "Add them where?",
+        "choice_description": "{who} can join this ticket in two ways.",
+        "via_channel": "In the channel",
+        "via_channel_hint": "Sees the whole channel, internal notes included. Their messages are sent to the member.",
+        "via_dm": "By DM",
+        "via_dm_hint": "Gets the conversation in their DMs and answers there. Sees neither the channel nor the notes.",
+        "already": {
+          "owner": "{who} opened this ticket.",
+          "manual": "{who} was already added by hand.",
+          "manual_role": "{who} already has access through the role {role}, added by hand.",
+          "category": "{who} already has access: their role {role} is staff of the category.",
+          "category_role": "The role {who} already has access: it is staff of the category.",
+          "admin": "{who} already has access: they are a server administrator.",
+          "dm": "{who} already follows this conversation by DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} opened this ticket and cannot be removed from it.",
+          "manual_role": "{who} has access through the role {role}. Remove that role from the ticket.",
+          "category": "{who} has access through the role {role}, staff of the category. That access is set in the category's configuration.",
+          "category_role": "The role {who} is staff of the category. That access is set in the category's configuration.",
+          "admin": "{who} is a server administrator and sees every channel.",
+          "absent": "{who} is not in this ticket."
+        },
+        "dm": {
+          "only_modmail": "People can only be added by DM in a ticket by DM.",
+          "role": "A role cannot be added by DM: {who}.",
+          "bot": "A bot cannot be added by DM: {who}.",
+          "left": "{who} is not on this server.",
+          "closed": "{who} could not be added: their DMs are closed.",
+          "full": "At most {max} people can follow a conversation by DM."
+        }
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4276,9 +4311,6 @@
         "cannot_edit_channel": "Moddy could not edit the ticket channel. Check its permissions.",
         "cannot_move_channel": "Moddy can't move the ticket to the category **{category}**. Discord requires Manage Channels on the ticket channel and on the destination category: allow Moddy's role in that category's permissions (View Channel, Manage Channels).",
         "invalid_name": "That name cannot be used for a channel.",
-        "already_participant": "They already have access to this ticket.",
-        "not_a_participant": "They were not added to this ticket.",
-        "cannot_remove_owner": "The member who opened the ticket cannot be removed from it. Close the ticket instead.",
         "cannot_create_thread": "Moddy could not create the staff thread. Private threads require permission to create them in this channel.",
         "use_close_request": "You cannot close this ticket. Use **Request closure** to ask the team to.",
         "panel_limit": "This server has reached its limit of `{max}` ticket panels.",
@@ -4479,7 +4511,8 @@
           "already_open_member": "This member already has another open conversation. This one cannot be reopened until the other is closed.",
           "inactive": "This server cannot be contacted by direct message for now.",
           "dm_closed": "Moddy cannot message you. Allow direct messages from this server (server menu → Privacy Settings), then try again.",
-          "closed": "This conversation is closed. Write a message here to start another one."
+          "closed": "This conversation is closed. Write a message here to start another one.",
+          "not_in": "You are no longer part of this conversation."
         },
         "problems": {
           "not_sent": "This message could not be fully passed on to the team. Try again in a moment.",
@@ -4487,7 +4520,9 @@
           "dm_closed": "The member did not get this message: their DMs are closed or they blocked Moddy.",
           "not_sent_staff": "The member did not get this message in full. Try again in a moment.",
           "unsupported_staff": "This kind of message cannot be sent to the member.",
-          "opening_dm_closed": "The member did not get the opening confirmation: their DMs are closed or they blocked Moddy."
+          "opening_dm_closed": "The member did not get the opening confirmation: their DMs are closed or they blocked Moddy.",
+          "participant_missed": "{who} did not receive this message by DM.",
+          "read_only": "You can read this conversation, but no longer write in it."
         },
         "config": {
           "name": "Tickets by DM",
@@ -4500,6 +4535,36 @@
           "channel_hint": "Optional: posts a button there to write to the team. Empty: no message.",
           "no_webhook": "Give Moddy the **Manage Webhooks** permission in this category to show members' messages with their name and avatar.",
           "open_hint": "What the member reads by DM when it opens"
+        },
+        "invited": {
+          "dm_title": "You were added to a conversation",
+          "dm_description": "{staff} added you to the conversation between {who} and the team of {server}. The next messages arrive here, and what you write here is passed on to everyone."
+        },
+        "joined": {
+          "dm_title": "Someone joined the conversation",
+          "dm_description": "{staff} added {who} to your conversation with {server}. They receive the next messages."
+        },
+        "left": {
+          "dm_title": "Someone left the conversation",
+          "dm_description": "{who} is no longer part of your conversation with {server}."
+        },
+        "removed": {
+          "dm_title": "You were removed from the conversation",
+          "dm_description": "The team of {server} removed you from the conversation. Your messages are no longer passed on."
+        },
+        "participant_closed": {
+          "dm_title": "Conversation closed",
+          "dm_description": "The conversation with the team of {server} is over. Your messages are no longer passed on."
+        },
+        "participant_reopened": {
+          "dm_title": "Conversation reopened",
+          "dm_description": "The conversation with the team of {server} goes on. What you write here is passed on again."
+        },
+        "leave": {
+          "button": "Leave the conversation",
+          "title": "You left the conversation",
+          "description": "Your messages are no longer passed on to {server}.",
+          "staff": "{user} left the conversation, which they followed by DM."
         }
       }
     },

@@ -87,7 +87,7 @@ class Msg:
         self.jump_url = f"https://discord.com/channels/{GUILD}/{room.id}/{self.id}"
         room.messages[self.id] = self
 
-    async def reply(self, *, view=None, mention_author=None):
+    async def reply(self, *, view=None, mention_author=None, allowed_mentions=None):
         return Msg(self.room, BOT_USER, view=view, reply_to=self.id)
 
     async def add_reaction(self, emoji):
@@ -208,15 +208,15 @@ class DB:
 
     async def list_user_modmails(self, uid):
         return [t for t in self.tickets.values()
-                if t['owner_id'] == uid and t['status'] == 'open'
+                if uid in (t['owner_id'], *t.get('dm_participants', ())) and t['status'] == 'open'
                 and t['source'] == SOURCE_MODMAIL]
 
     async def get_user(self, uid):
         return None
 
-    async def add_modmail_links(self, channel_id, pairs, *, from_member):
+    async def add_modmail_links(self, channel_id, pairs, *, from_member, user_id):
         self.links += [dict(channel_id=channel_id, channel_message_id=c, dm_message_id=d,
-                            from_member=from_member) for c, d in pairs]
+                            from_member=from_member, user_id=user_id) for c, d in pairs]
 
     async def modmail_links_by_channel_message(self, mid):
         return sorted((x for x in self.links if x['channel_message_id'] == mid),
@@ -227,7 +227,8 @@ class DB:
                       key=lambda x: x['channel_message_id'])
 
     async def list_modmail_links(self, channel_id):
-        return {x['channel_message_id']: x['from_member'] for x in self.links}
+        return {x['channel_message_id']: x['user_id'] if x['from_member'] else False
+                for x in sorted(self.links, key=lambda x: x['from_member'])}
 
     async def remove_modmail_links(self, pairs):
         pairs = set(pairs)
@@ -867,3 +868,192 @@ def test_the_server_button_explains_closed_dms(monkeypatch):
         return click
     blocked = run(go(full_world(monkeypatch, dm_open=False)))
     assert "Moddy cannot message you" in blocked.told[0]
+
+
+# =========================================================================== #
+# Several people in one conversation, from their DMs
+# =========================================================================== #
+BOB = 4
+
+
+def shared_world(**over):
+    """Alice's conversation, which Bob follows from his own DMs."""
+    w = World([ticket(dm_participants=[BOB], **over)])
+    w.bob = User(BOB, "bob")
+    w.bob_dm = w.bob.dm_channel = Room(BOB)
+    w.bot.get_user = {ALICE: w.alice, BOB: w.bob}.get
+    return w
+
+
+async def bob_says(w, content, **kw):
+    message = Msg(w.bob_dm, w.bob, content, **kw)
+    await w.service.on_member_message(message)
+    return message
+
+
+def test_everyone_in_the_conversation_reads_everyone():
+    async def go():
+        w = shared_world()
+        await w.member_says("hello", attachments=[Upload("a.png", b"png")])
+        await bob_says(w, "me too")
+        await w.staff_says("hi both")
+        await w.staff_says("// between us")
+        assert w.channel.texts() == ["hello", "me too", "hi both", "// between us"]
+        assert [m.author.display_name for m in w.channel.messages.values()][:2] == ["Alice", "Bob"]
+        assert w.bob_dm.texts() == [f"{MESSAGE} @alice: hello", "me too",
+                                    f"{MESSAGE} @juthing\\_: hi both"]
+        assert w.dm.texts() == ["hello", f"{MESSAGE} @bob: me too",
+                                f"{MESSAGE} @juthing\\_: hi both"]
+        assert [a.data for a in next(iter(w.bob_dm.messages.values())).attachments] == [b"png"]
+    run(go())
+
+
+def test_replies_edits_and_deletions_reach_every_dm():
+    async def go():
+        w = shared_world()
+        hello = await w.member_says("hello")
+        in_bob = next(iter(w.bob_dm.messages.values()))
+        # Bob answers the copy he has: Alice sees a reply to her own message.
+        await bob_says(w, "agreed", reply_to=in_bob.id)
+        assert list(w.dm.messages.values())[-1].reference.message_id == hello.id
+
+        hello.content = "hello!"
+        await w.service.on_member_edit(hello)
+        assert in_bob.content == f"{MESSAGE} @alice: hello!"
+        assert w.copy_in_channel(hello).content == "hello!"
+
+        staff = await w.staff_says("hi")
+        staff.content = "hi there"
+        await w.service.on_staff_edit(staff)
+        assert w.dm.texts()[-1] == w.bob_dm.texts()[-1] == f"{MESSAGE} @juthing\\_: hi there"
+        await w.service.on_staff_delete(CHANNEL, [staff.id])
+        assert not any("hi there" in x for x in w.dm.texts() + w.bob_dm.texts())
+
+        await w.service.on_member_delete(hello.id, ALICE)
+        assert in_bob.id not in w.bob_dm.messages
+        assert "hello!" not in w.channel.texts()
+    run(go())
+
+
+def test_one_closed_dm_does_not_cost_the_others():
+    async def go():
+        w = shared_world()
+        w.bob_dm.closed = refused(403)
+        await w.staff_says("hi")
+        assert len(w.dm.texts()) == 1
+        assert f"<@{BOB}>" in text_of(w.channel.views()[0])
+    run(go())
+
+
+def test_somebody_removed_gets_and_sends_nothing_more():
+    async def go():
+        w = shared_world()
+        staff = await w.staff_says("hi")
+        mine = await bob_says(w, "one")
+        w.db.tickets[CHANNEL]['dm_participants'] = []
+        staff.content = "secret"
+        await w.service.on_staff_edit(staff)
+        mine.content = "two"
+        await w.service.on_member_edit(mine)
+        await w.staff_says("more")
+        assert not any(x in y for x in ("secret", "more") for y in w.bob_dm.texts())
+        assert "two" not in w.channel.texts()
+    run(go())
+
+
+def test_an_escalation_can_leave_them_reading_only():
+    async def go():
+        w = shared_world(escalated=True, escalation_mute=True)
+        await bob_says(w, "hey")
+        await w.member_says("still me")
+        assert w.channel.texts() == ["still me"]
+        assert "no longer write" in text_of(w.bob_dm.views()[0])
+        assert w.bob_dm.texts()[-1] == f"{MESSAGE} @alice: still me"
+    run(go())
+
+
+def test_the_transcript_names_the_right_author():
+    from services.ticket_transcript_service import ModmailView
+
+    async def go():
+        w = shared_world()
+        await w.member_says("hello")
+        await bob_says(w, "me too")
+        await w.staff_says("hi")
+        body = {'messages': [{'i': str(m.id), 'c': m.content, 'a': m.author.id}
+                             for m in w.channel.messages.values()]}
+        authors = {HOOK: {}, STAFF: {}}
+        (await ModmailView.load(w.bot, ticket())).apply(body, authors)
+        assert [e['a'] for e in body['messages']] == [ALICE, BOB, STAFF]
+        assert set(authors) == {ALICE, BOB, STAFF}
+    run(go())
+
+
+def test_joining_and_leaving_by_dm(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from services.ticket_service import VIA_DM
+    from utils.modmail_views import _leave
+
+    w = full_world(monkeypatch)
+    row = w.db.tickets[CHANNEL] = ticket(
+        claimed_by=None, escalated=False, participants=[], participant_roles=[],
+        dm_participants=[], participant_info={})
+
+    async def set_participants(_cid, *, users=None, roles=None, dm=None, info=None):
+        for key, value in (('participants', users), ('participant_roles', roles),
+                           ('dm_participants', dm), ('participant_info', info)):
+            if value is not None:
+                row[key] = value
+    w.db.set_participants = set_participants
+    monkeypatch.setattr("utils.modmail_views._staff_name",
+                        lambda _b, user: asyncio.sleep(0, user.name))
+
+    def person(uid, name, admin=False):
+        member = MagicMock(spec=discord.Member)
+        member.id, member.name, member.display_name, member.bot = uid, name, name, False
+        member.mention, member.roles = f"<@{uid}>", []
+        member.guild_permissions = discord.Permissions(administrator=admin)
+        return member
+    bob, boss = person(BOB, "bob"), person(STAFF, "boss", admin=True)
+    w.guild.get_member = {ALICE: w.alice, BOB: bob}.get
+
+    async def go():
+        change = await w.bot.tickets.add_participant(w.channel, boss, bob, via=VIA_DM)
+        assert row['dm_participants'] == [BOB] and change.added == [bob]
+        assert row['participant_info'][str(BOB)]['by'] == STAFF
+        assert row['participants'] == []  # never in the channel
+        assert w.notified == ["tickets.dm.modmail.invited", "tickets.dm.modmail.joined"]
+        with pytest.raises(TicketError) as again:
+            await w.bot.tickets.add_participant(w.channel, boss, bob, via=VIA_DM)
+        assert again.value.key.endswith("already.dm")
+
+        click = Click(w, w.dm.messages[max(w.dm.messages)])
+        click.user = bob
+        monkeypatch.setattr("utils.modmail_views._drop_buttons", lambda _i: asyncio.sleep(0))
+
+        async def send(*, view, **_k):
+            click.told.append(text_of(view))
+        click.followup.send = send
+        await _leave(click, CHANNEL)
+        assert row['dm_participants'] == [] and row['participant_info'] == {}
+        assert w.notified[-1] == "tickets.dm.modmail.left" and len(click.told) == 1
+        await _leave(click, CHANNEL)
+        assert "no longer part" in click.told[-1]
+    run(go())
+
+
+def test_nobody_is_added_by_dm_when_their_dms_are_closed(monkeypatch):
+    from unittest.mock import MagicMock
+
+    w = full_world(monkeypatch, dm_open=False)
+    w.db.tickets[CHANNEL] = ticket(participants=[], participant_roles=[], escalated=False)
+    monkeypatch.setattr("utils.modmail_views._staff_name",
+                        lambda _b, user: asyncio.sleep(0, user.name))
+    bob = MagicMock(spec=discord.Member, id=BOB, mention="<@4>", bot=False, roles=[],
+                    guild_permissions=discord.Permissions.none())
+    boss = MagicMock(spec=discord.Member, id=STAFF, roles=[],
+                     guild_permissions=discord.Permissions.all())
+    with pytest.raises(TicketError) as closed:  # and set_participants is never called
+        run(w.bot.tickets.add_participant(w.channel, boss, bob, via="dm"))
+    assert closed.value.key.endswith("dm.closed")

@@ -26,7 +26,7 @@ category, the per-category limits, the module's own role permissions
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 import discord
 from pydantic import BaseModel, Field
@@ -229,6 +229,10 @@ class AddParticipantParams(BaseModel):
 
     target: int = Field(..., ge=1, description="Id of the member or role to add to this "
                                                "ticket (from a mention in the request).")
+    via: Literal["channel", "dm"] = Field(
+        "channel", description="Tickets by DM only: \"channel\" gives access to the staff "
+                               "channel, internal notes included; \"dm\" adds a member to the "
+                               "conversation from their own DMs.")
 
 
 async def _resolve_target(ctx: ActionContext, target_id: int):
@@ -269,14 +273,18 @@ async def add_participant(ctx: ActionContext, p: AddParticipantParams) -> Action
     if target is None:
         return ActionResult.refused("target_unknown", param="target")
     try:
-        await service.add_participant(channel, member, target)
+        change = await service.add_participant(channel, member, target, via=p.via)
     except TicketError as exc:
         return ticket_refusal(exc)
     kind = "role" if isinstance(target, discord.Role) else "member"
-    return ActionResult("ok", done={"channel_id": channel.id, "added": target.id, "kind": kind},
-                        data={"added": target.mention, "kind": kind},
-                        human_key="modules.tickets.participants.added_description",
-                        human_vars={"target": target.mention})
+    result = ActionResult(
+        "ok", done={"channel_id": channel.id, "added": target.id, "kind": kind, "via": p.via},
+        data={"added": target.mention, "kind": kind, "via": p.via},
+        human_key="modules.tickets.participants.added_dm" if p.via == "dm"
+        else "modules.tickets.participants.added",
+        human_vars={"who": target.mention})
+    result.native = change
+    return result
 
 
 @action("tickets.claim", module=None, params=NoParams, risk=Risk.MEDIUM,

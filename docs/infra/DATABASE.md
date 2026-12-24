@@ -543,6 +543,8 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 - `escalated` (BOOLEAN) — le ticket est réservé aux responsables
 - `staff_thread_id` (BIGINT) — le thread privé du staff, s'il existe
 - `participants` / `participant_roles` (BIGINT[]) — ajoutés à la main
+- `dm_participants` (BIGINT[]) — ajoutés à un modmail depuis leurs MP
+- `participant_info` (JSONB) — `{"<id>": {"by", "at"}}` : qui les a ajoutés et quand
 - `close_requested_by` / `close_request_reason` — demande de fermeture en attente
 - `close_request_to_staff` (BOOLEAN) — le sens de la demande : `TRUE` un membre
   demande au staff de fermer, `FALSE` le staff propose la fermeture au membre
@@ -556,7 +558,8 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 
 **Table liée `modmail_messages`** (`db/repositories/modmail.py`) : les deux copies
 d'un message de modmail — `channel_id` (FK `tickets`, `ON DELETE CASCADE`),
-`channel_message_id`, `dm_message_id`, `from_member`. Des ids seulement, jamais
+`channel_message_id`, `dm_message_id`, `from_member`, `user_id` (à qui est le MP,
+`NULL` sur les anciennes lignes : l'auteur du ticket). Des ids seulement, jamais
 le texte.
 
 **Repository:** `db/repositories/tickets.py` — `TicketsRepository`

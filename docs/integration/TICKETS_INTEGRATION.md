@@ -75,7 +75,7 @@ CREATE TABLE ticket_transcripts (
 | `ticket_number` | the human reference — "ticket #42" — unique per guild. This is the id shown when the ticket opens and in the ticket log. |
 | `category_name` | a **snapshot**. The category can be renamed or deleted from the config afterwards; the archive keeps the name it was closed under. |
 | `owner_id` | who opened the ticket. Also the authorisation subject — see §4. |
-| `participants` | everyone who had access, the opener included. |
+| `participants` | everyone who had access, the opener included. People who followed a modmail by DM are **not** in it: they only saw the conversation from when they joined, so they may not open the archive. They do appear as message authors. |
 | `claimed_by` / `closed_by` | who took the ticket in charge, and who closed it. `closed_by` is never NULL. |
 | `truncated` | the conversation was longer than 20 000 messages and only the **most recent** ones were kept. Show this to the reader; the beginning is genuinely gone. |
 | `payload_size` | the **uncompressed** size in bytes. `octet_length(payload)` gives the stored size; the ratio is normally 10–20×. |

@@ -29,9 +29,9 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_success_message
 from utils.emojis import (
-    BACK, DELETE, INFO, LOADING, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
+    BACK, DELETE, INFO, LOADING, LOGOUT, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
     TICKET_CONTINUE,
-    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, WARNING,
+    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, TICKET_PARTICIPANTS, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import (
@@ -64,11 +64,11 @@ def _view(container: ui.Container, *rows: Sequence[ui.Item]) -> ui.LayoutView:
 # =========================================================================== #
 class ModmailButton(
     ui.DynamicItem[ui.Button],
-    template=r"moddy:modmail:btn:(?P<action>start|servers|open|close|accept|refuse)"
+    template=r"moddy:modmail:btn:(?P<action>start|servers|open|close|accept|refuse|leave)"
              r":(?P<target>\d+):(?P<category>[a-z0-9_]+)",
 ):
     """``target`` is a server (``open``), a ticket channel (``close``,
-    ``accept``, ``refuse``) or 0. Auth: the clicker's own membership / ticket."""
+    ``accept``, ``refuse``, ``leave``) or 0. Auth: the clicker's own membership / ticket."""
 
     def __init__(self, action: str, target: int = 0, category: str = "0", *,
                  label: Optional[str] = None, emoji: Optional[str] = None,
@@ -93,6 +93,8 @@ class ModmailButton(
             await _show_servers(interaction)
         elif self.action == 'open':
             await _open(interaction, self.target, self.category)
+        elif self.action == 'leave':
+            await _leave(interaction, self.target)
         else:
             await _on_ticket(interaction, self.action, self.target)
 
@@ -254,6 +256,25 @@ async def _on_ticket(interaction: discord.Interaction, action: str, channel_id: 
     await _drop_buttons(interaction)
 
 
+async def _leave(interaction: discord.Interaction, channel_id: int) -> None:
+    """Somebody the staff added by DM leaves the conversation."""
+    bot, user = interaction.client, interaction.user
+    await _ack(interaction, update=True)
+    locale = i18n.get_user_locale(interaction)
+    ticket = await bot.tickets.get_ticket(channel_id)
+    guild = bot.get_guild(ticket['guild_id']) if ticket else None
+    channel = guild.get_channel(channel_id) if guild else None
+    await _drop_buttons(interaction)
+    if channel is None or user.id not in (ticket.get('dm_participants') or []):
+        await send_error(interaction, t(f'{_K}.errors.not_in', locale=locale), locale)
+        return
+    await bot.tickets.leave_conversation(channel, user)
+    await interaction.followup.send(view=create_success_message(
+        t(f'{_K}.leave.title', locale=locale),
+        t(f'{_K}.leave.description', locale=locale,
+          server=f"**{discord.utils.escape_markdown(guild.name)}**")))
+
+
 async def _drop_buttons(interaction: discord.Interaction) -> None:
     """Take this card's modmail buttons away: they have nothing left to do.
     Everything else on it (the notification's own buttons) stays."""
@@ -386,6 +407,37 @@ async def build_member_notice(bot, event: str, guild: discord.Guild, ticket: Dic
     return _view(container)
 
 
+_NOTICE_ICONS = {'participant_closed': TICKET_CLOSE, 'participant_reopened': TICKET,
+                 'invited': TICKET}
+
+
+async def build_conversation_notice(bot, event: str, guild: discord.Guild,
+                                    ticket: Dict[str, Any], locale: str,
+                                    **who: discord.abc.User) -> ui.LayoutView:
+    """Who comes and goes in a conversation held by DM, and its end: the cards
+    of the people the staff added, and of those who were already there."""
+    container = _card()
+    container.add_item(ui.TextDisplay(
+        f"### {_NOTICE_ICONS.get(event, TICKET_PARTICIPANTS)} "
+        f"{t(f'{_K}.{event}.dm_title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(t(
+        f'{_K}.{event}.dm_description', locale=locale, server=f"**{guild.name}**",
+        **{key: await _staff_name(bot, user) for key, user in who.items()})))
+    if event not in ('invited', 'participant_reopened'):
+        return _view(container)
+    return _view(container, [ModmailButton(
+        'leave', ticket['channel_id'], label=t(f'{_K}.leave.button', locale=locale),
+        emoji=LOGOUT, style=discord.ButtonStyle.secondary)])
+
+
+def build_left_line(user: discord.abc.User, locale: str) -> ui.LayoutView:
+    """In the staff channel: somebody added by DM left on their own."""
+    container = _card(0x99AAB5)
+    container.add_item(ui.TextDisplay(
+        f"{INFO} {t(f'{_K}.leave.staff', locale=locale, user=user.mention)}"))
+    return _view(container)
+
+
 async def build_close_offer(bot, guild: discord.Guild, ticket: Dict[str, Any],
                             category: Dict[str, Any], actor: discord.abc.User,
                             reason: Optional[str], locale: str) -> ui.LayoutView:
@@ -442,10 +494,10 @@ def build_deleted_trace(locale: str) -> ui.LayoutView:
     return view
 
 
-def build_problem(key: str, locale: str) -> ui.LayoutView:
+def build_problem(key: str, locale: str, **values: str) -> ui.LayoutView:
     """One line under a message that did not get through."""
     view = ui.LayoutView(timeout=None)
-    view.add_item(ui.TextDisplay(f"{WARNING} {t(f'{_K}.problems.{key}', locale=locale)}"))
+    view.add_item(ui.TextDisplay(f"{WARNING} {t(f'{_K}.problems.{key}', locale=locale, **values)}"))
     return view
 
 

@@ -8,7 +8,9 @@ uses.
     pytest tests/test_tickets.py -q
 """
 
+import asyncio
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 import discord
 import pytest
@@ -68,6 +70,9 @@ class FakeRole:
         self.id = role_id
         self.name = name
         self.mention = f"<@&{role_id}>"
+
+
+LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
 
 class FakeMember:
@@ -590,34 +595,108 @@ class TestStatusDot:
         assert strip_status_prefix("ticket-0003") == "ticket-0003"
 
 
-class TestParticipantMerge:
-    """The three modes of the participants form."""
+def _member(uid, roles=(), admin=False):
+    member = MagicMock(spec=discord.Member)
+    member.id, member.mention, member.bot = uid, f"<@{uid}>", False
+    member.roles = [SimpleNamespace(id=rid) for rid in roles]
+    member.guild_permissions = discord.Permissions(administrator=admin)
+    return member
 
-    def _merge(self, current, selected, mode):
-        from utils.ticket_views import _merge_participants
 
-        return _merge_participants(current, selected, mode)
+def _role(rid):
+    role = MagicMock(spec=discord.Role)
+    role.id, role.mention = rid, f"<@&{rid}>"
+    return role
 
-    def test_add_never_removes_anyone(self):
-        assert self._merge([1, 2], [3], "add") == [1, 2, 3]
 
-    def test_add_is_idempotent(self):
-        assert self._merge([1, 2], [2, 3], "add") == [1, 2, 3]
+class TestPresence:
+    """Why each person is there decides who stays, and who can be added."""
 
-    def test_remove_takes_only_the_selection_out(self):
-        assert self._merge([1, 2, 3], [2], "remove") == [1, 3]
+    def setup_method(self):
+        self.category = make_category(permissions={
+            "10": [PERM_VIEW, PERM_CLOSE], "11": [PERM_ADMIN]})
+        self.ticket = {
+            'number': 1, 'owner_id': 7, 'status': 'open', 'escalated': False,
+            'source': "panel", 'participants': [8], 'participant_roles': [20],
+            'dm_participants': [9], 'participant_info': {"8": {'by': 3, 'at': 1700000000}}}
 
-    def test_removing_someone_who_is_not_in_changes_nothing(self):
-        assert self._merge([1, 2], [9], "remove") == [1, 2]
+    @pytest.mark.parametrize("target, why", [
+        (_member(7, roles=[10]), "owner"), (_member(8, roles=[10]), "manual"),
+        (_member(9), "dm"), (_member(1, roles=[20, 10]), "manual_role"),
+        (_member(1, roles=[10]), "category"), (_member(1, admin=True), "admin"),
+        (_role(20), "manual"), (_role(10), "category"),
+    ])
+    def test_the_reason_and_the_refusal_to_add_again(self, target, why):
+        from modules.tickets import presence_of
+        from services.ticket_service import TicketService
+        from utils.i18n import t
 
-    def test_replace_is_the_only_destructive_mode(self):
-        assert self._merge([1, 2, 3], [9], "replace") == [9]
-        assert self._merge([1, 2, 3], [], "replace") == []
+        assert presence_of(target, self.category, self.ticket)[0] == why
+        problem = TicketService.check_add(target, self.category, self.ticket)
+        assert ".already." in problem.key
+        for locale in LOCALES:
+            text = problem.message(locale)
+            assert target.mention in text and "{" not in text and not text.startswith("[")
+        removable = TicketService.check_remove(target, self.category, self.ticket) is None
+        assert removable is (why in ("manual", "dm"))
+        assert t(problem.key, locale="fr") != problem.key
 
-    def test_an_empty_selection_is_a_no_op_in_the_safe_modes(self):
-        """The failure this guards: the pickers come up empty in a modal."""
-        assert self._merge([1, 2], [], "add") == [1, 2]
-        assert self._merge([1, 2], [], "remove") == [1, 2]
+    def test_who_follows_the_category_and_who_does_not(self):
+        from modules.tickets import presence_of
+
+        elsewhere = make_category(permissions={"30": [PERM_VIEW]})
+        assert presence_of(_member(1, roles=[10]), elsewhere, self.ticket) is None
+        assert presence_of(_member(8), elsewhere, self.ticket) == ("manual", None)
+        escalated = {**self.ticket, 'escalated': True}
+        assert presence_of(_role(10), self.category, escalated) is None
+        assert presence_of(_role(11), self.category, escalated) == ("category", 11)
+
+    def test_a_role_added_by_hand_stays_through_an_escalation(self):
+        from services.ticket_service import TicketService
+
+        role = FakeRole(20, "Partner")
+        guild = FakeGuild(roles=[role], members=[])
+        for mute in (False, True):
+            overwrites = TicketService(bot=None).build_overwrites(guild, self.category, {
+                **self.ticket, 'escalated': True, 'escalation_mute': mute})
+            assert overwrites[role].view_channel is True
+            assert overwrites[role].send_messages is (not mute)
+
+    async def _update(self, refuse_discord=False, **kw):
+        from services.ticket_service import TicketService
+
+        service = TicketService(SimpleNamespace(db=SimpleNamespace(
+            set_participants=AsyncMock())))
+        service.resolve = AsyncMock(return_value=(self.ticket, {}, self.category))
+        service.sync_permissions = AsyncMock(return_value=not refuse_discord)
+        self.service = service
+        return await service.update_participants(
+            SimpleNamespace(id=5), _member(3, admin=True), **kw)
+
+    def test_each_target_is_judged_on_its_own(self):
+        change = asyncio.run(self._update(add=[_member(8), _member(50), _role(60), _member(50)]))
+        assert [x.id for x in change.added] == [50, 60] and len(change.refused) == 2
+        stored = self.service.bot.db.set_participants.await_args.kwargs
+        assert stored['users'] == [8, 50] and stored['roles'] == [20, 60]
+        assert stored['info']["50"]['by'] == 3 and stored['info']["8"]['by'] == 3
+
+    def test_an_access_discord_refused_is_not_kept(self):
+        from services.ticket_service import TicketError
+
+        with pytest.raises(TicketError):
+            asyncio.run(self._update(refuse_discord=True, add=[_member(50)]))
+        assert self.service.bot.db.set_participants.await_args.kwargs['users'] == [8]
+
+    @pytest.mark.parametrize("locale", LOCALES)
+    def test_the_card_says_who_is_there_and_why(self, locale):
+        from utils.ticket_views import build_participants_card
+
+        change = asyncio.run(self._update(add=[_member(50), _member(7)]))
+        text = "\n".join(i.content for i in build_participants_card(change, locale).walk_children()
+                         if isinstance(i, discord.ui.TextDisplay))
+        for expected in ("<@50>", "<@7>", "<@&10>", "<@&20>", "<@9>", "<t:1700000000:R>"):
+            assert expected in text
+        assert "[modules" not in text and "{" not in text
 
 
 class TestMessageBlocks:
@@ -863,7 +942,6 @@ class TestConfigScreens:
 # =========================================================================== #
 # i18n completeness
 # =========================================================================== #
-LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
 
 def _tickets_block(locale: str) -> dict:
@@ -947,7 +1025,7 @@ class TestModals:
             TicketReasonModal("fr", "close", _noop),
             TicketRenameModal("fr", "ticket-0001", _noop),
             TicketParticipantsModal("fr", {'owner_id': 7, 'participants': [8],
-                                           'participant_roles': [10]}, _noop),
+                                           'participant_roles': [10]}, self.category, _noop),
         ]
 
     def test_the_messages_modal_offers_every_button(self):
@@ -1258,28 +1336,24 @@ class TestTicketChannelViews:
         view = build_escalation_notice(self.ticket, self.actor, "abuse", "fr")
         assert self._ids(view) == ["moddy:tickets:escalated:cancel"]
 
-    def test_the_participants_form_shows_who_is_already_in(self):
-        """Discord does not render pre-selected values inside a modal, so the
-        current list is printed as text — the one thing that always shows."""
+    def test_the_participants_form_says_who_is_in(self):
+        """Discord does not render pre-selected values inside a modal."""
         from utils.ticket_views import TicketParticipantsModal
 
-        modal = TicketParticipantsModal("fr", self.ticket, _noop)
-        rendered = "\n".join(
-            getattr(child, 'content', '') or '' for child in modal.children)
+        modal = TicketParticipantsModal("fr", self.ticket, self.category, _noop)
+        rendered = "\n".join(getattr(child, 'content', '') or '' for child in modal.children)
         assert "<@8>" in rendered and "<@&10>" in rendered
+        assert [o.value for o in modal.mode_select.options if o.default] == ["add"]
 
-        # Still sent, so the form pre-fills the day Discord honours it.
-        assert [d.id for d in modal.user_select.default_values] == [8]
-        assert [d.id for d in modal.role_select.default_values] == [10]
+    def test_in_a_modmail_where_to_add_is_always_a_choice(self):
+        from utils.ticket_views import TicketParticipantsModal, build_add_choice
 
-    def test_the_participants_form_defaults_to_the_harmless_mode(self):
-        """The pickers come up empty, so "replace" as a silent default would
-        wipe the list of a staffer who only wanted to add one person."""
-        from utils.ticket_views import TicketParticipantsModal
-
-        modal = TicketParticipantsModal("fr", self.ticket, _noop)
-        selected = [o.value for o in modal.mode_select.options if o.default]
-        assert selected == [TicketParticipantsModal.MODE_ADD]
+        ticket = {**self.ticket, 'source': "modmail"}
+        modal = TicketParticipantsModal("fr", ticket, self.category, _noop)
+        assert [o.value for o in modal.mode_select.options] == ["add", "add_dm", "remove"]
+        assert not [o for o in modal.mode_select.options if o.default]
+        assert self._ids(build_add_choice(_member(4), "fr")) == [
+            "moddy:tickets:addvia:channel:4", "moddy:tickets:addvia:dm:4"]
 
     def test_the_closing_dm_has_nothing_to_click(self):
         from types import SimpleNamespace
@@ -1334,10 +1408,17 @@ _INTERPOLATED_KEYS = (
     + [f"modules.tickets.category.color_{c}" for c in
        ("primary", "secondary", "success", "danger")]
     + [f"modules.tickets.messages.ph_{p.strip('{}')}" for p in PLACEHOLDERS]
-    + [f"modules.tickets.participants.{k}_{s}" for k in ("added", "removed")
-       for s in ("title", "description")]
+    + [f"modules.tickets.participants.{k}" for k in ("added", "added_dm", "removed")]
     + [f"modules.tickets.participants.mode_{m}" for m in
-       ("add", "remove", "replace")]
+       ("add", "add_hint", "add_channel", "add_dm", "add_dm_hint", "remove")]
+    + [f"modules.tickets.participants.via_{v}{h}" for v in ("channel", "dm")
+       for h in ("", "_hint")]
+    + [f"modules.tickets.participants.why.{w}" for w in
+       ("opener", "manual", "by_dm", "category")]
+    + [f"modules.tickets.participants.already.{w}" for w in
+       ("owner", "manual", "manual_role", "category", "category_role", "admin", "dm")]
+    + [f"modules.tickets.participants.cannot_remove.{w}" for w in
+       ("owner", "manual_role", "category", "category_role", "admin", "absent")]
     # Picked from a variable in _close_done_description, not a literal t(...)
     # call the regex scan below can see.
     + ["modules.tickets.close.done_description",

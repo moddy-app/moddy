@@ -503,11 +503,32 @@ five buttons per row, so with five visible buttons the last one goes on a second
 It is left out when the opening message has so many `---` blocks that the 40
 components limit would be exceeded. A ticket already open keeps its old message.
 
-**Participants is a Modal** (`TicketParticipantsModal`), not a panel of
-selects: both pickers open **pre-filled with the current participants**, and
-one submit applies the whole picture. That is what makes unselecting the
-obvious way to remove somebody — the form shows who is in, not a queue of
-additions. Modals are the one surface deliberately excluded from persistence.
+### Who is in a ticket, and why
+
+`presence_of(target, category, ticket)` (`modules/tickets.py`) is the only place
+that answers it. Only what was added **by hand** is stored; the rest is read from
+the category each time, which is what makes a move or an escalation right without
+anything to update.
+
+| Why | Stored | When the ticket is moved / escalated | Remove by hand |
+|---|---|---|---|
+| `owner` — opened it | `owner_id` | stays | no |
+| `manual` — member or role added by hand | `participants`, `participant_roles` | stays (an escalation asks: keep, read-only, remove) | yes |
+| `manual_role` — through a role added by hand | — | follows that role | remove the role |
+| `dm` — added to a modmail by DM | `dm_participants` | stays, same question | yes |
+| `category` — staff role of the category (`view`, or `admin` once escalated) | — | **follows the new category** | no, category setting |
+| `admin` — server administrator | — | sees everything | no |
+
+- `participant_info` keeps who added each of them, and when.
+- **Adding somebody who is already there is an error that says why they are**;
+  removing somebody whose access is not manual is one too.
+- A move releases the claim when its holder is not staff of the new category.
+- Every path (form, `/ticket add` / `remove`, action) goes through
+  `TicketService.update_participants`, which judges each target on its own and
+  puts the lists back when Discord refuses the permissions.
+- The answer (`build_participants_card`) and the form
+  (`TicketParticipantsModal`: add / remove, no "replace") both list people by
+  reason (`participants_summary`).
 
 ---
 
@@ -575,6 +596,8 @@ CREATE TABLE tickets (
     staff_thread_id      BIGINT,
     participants         BIGINT[] NOT NULL DEFAULT '{}',
     participant_roles    BIGINT[] NOT NULL DEFAULT '{}',
+    dm_participants      BIGINT[] NOT NULL DEFAULT '{}',   -- modmail, by DM
+    participant_info     JSONB NOT NULL DEFAULT '{}',      -- {"<id>": {"by", "at"}}
     close_requested_by   BIGINT,
     close_request_reason TEXT,
     close_request_to_staff BOOLEAN,     -- TRUE: member → staff, FALSE: staff → opener
@@ -650,9 +673,9 @@ the commands are the contract. Both call the same method, so they cannot drift.
 | `toggle_claim` | *see above* | What the button runs. |
 | `escalate` | `admin` | Asks about manual participants when there are any; releases and parks the claim. |
 | `deescalate` | `admin` | Restores the parked claim. |
-| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. |
+| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. People added by hand stay; the claim is released if its holder is not staff there. |
 | `rename_ticket` | `rename` | Keeps the status dot. |
-| `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. The opener cannot be removed. |
+| `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. See *Who is in a ticket, and why*. |
 | `open_staff_thread` | `staff_thread` | Private thread; each staffer joins by running the action once (Discord has no role-based thread membership). |
 | `evict_from_staff_thread` | — | Housekeeping, run by the thread guard. |
 
@@ -667,7 +690,7 @@ per-role permissions); a `TicketError` becomes a refusal carrying its own key.
 |---|---|---|---|
 | `tickets.open` | `MEDIUM` | panel buttons / menu (`_open_from_panel`), a shade | Needs the module. `category` = `panel_id:category_id` or an exact name; without one, a single openable category is used, several → refusal `ticket_category_needed` with the list in `data`. |
 | `tickets.close` | `HIGH`, `always_confirm` | `close_and_offer_rating` (`/ticket close`, the close button, the closure suggestion), a shade | `extras["before_delete"]` keeps the answer-before-deletion hook. A shade's request would be judged and always confirmed (refused until Shades brings the judge). |
-| `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. |
+| `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. `via`: `channel` (default) or `dm` (modmail). |
 | `tickets.claim` | `MEDIUM` | `/ticket claim`, a shade | The button's toggle (`toggle_claim`) and `/ticket unclaim` are not migrated yet. |
 
 **Configuration as actions**: `TicketsModule.CONFIG_SCHEMA =
@@ -782,6 +805,28 @@ then it is a row of the Settings screen. The contact message (channel, wording, 
 - `modmail_messages` links the copies (ids only, deleted with the ticket).
 - Mentions never ring; role mentions become `@name` in the DM.
 
+### Several people in one conversation
+
+The staff choose where somebody joins, in the form or with two buttons after
+`/ticket add` (`AddParticipantVia`, persistent):
+
+- **In the channel**: they read everything, internal notes included, and what they
+  write is sent to the member. Roles can only be added this way.
+- **By DM** (`dm_participants`, 10 at most): they get the conversation in their own
+  DMs and answer there; they see neither the channel nor the notes. Refused for a
+  bot, a role, somebody who is not on the server or whose DMs are closed (the
+  invitation has to arrive for the add to count).
+
+What one of them writes goes to the channel under their name and to the other DMs;
+staff messages go to all. `modmail_messages.user_id` says whose DM holds a copy
+(`NULL` on old rows: the opener), so replies, edits and deletions follow in each
+one. They join from the next message on: nothing older is sent. The others are
+told who comes and goes, the invitation has a *Leave* button, and closing or
+answering a closure offer stays the opener's. Somebody removed gets no later edit
+and can no longer change what they sent. An escalation in read-only stops their
+messages, not their copies. Following somebody else's conversation does not count
+against the one-modmail limit; with both, Moddy asks which one a message is for.
+
 ### What differs from a channel ticket
 
 - The opener is never in the channel, whatever its state. The pinned card says
@@ -792,7 +837,7 @@ then it is a row of the Settings screen. The contact message (channel, wording, 
 - The member may close from their DM at any time, without permission.
 - Reopening is refused while the member has another open modmail; the staff are
   not told with which server.
-- `/ticket add` warns that the person will read the internal notes.
+- Adding somebody asks **where** (below).
 - `/ticket move` only offers modmail categories, and a panel ticket cannot be
   moved into one.
 - Transcript: `messages` holds what the member saw, `internal` the rest

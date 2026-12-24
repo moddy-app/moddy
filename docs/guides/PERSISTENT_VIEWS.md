@@ -549,6 +549,9 @@ was easier not to" is not one.
   `TicketsPersistence`; every click re-reads the transcript row and checks that
   the clicker is the ticket's opener.
 
+  `utils/ticket_views.py::AddParticipantVia` (`moddy:tickets:addvia:<channel|dm>:<member>`)
+  carries who `/ticket add` is about; the action checks the permission on every click.
+
   `TicketRatingModal` and `TicketsRetentionModal` are Modals, which fall under
   the deliberate modal exclusion, as does `TicketParticipantsModal`.
   `utils/ticket_rating_views.py::TicketRatePromptView` is deliberately **not**

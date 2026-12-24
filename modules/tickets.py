@@ -651,6 +651,54 @@ def member_permissions(member: discord.Member, category: Dict[str, Any],
     return granted
 
 
+# Why somebody is in a ticket. Only the ``MANUAL`` ones are stored: they stay
+# until somebody removes them, wherever the ticket goes. The others are read
+# from the category and the server each time, so they follow a move.
+PRESENCE_OWNER = "owner"                # opened it
+PRESENCE_MANUAL = "manual"              # added by hand, in the channel
+PRESENCE_DM = "dm"                      # added by hand, from their DMs (modmail)
+PRESENCE_MANUAL_ROLE = "manual_role"    # through a role added by hand
+PRESENCE_CATEGORY = "category"          # staff of the category
+PRESENCE_ADMIN = "admin"                # server administrator
+
+
+def dm_members(ticket: Dict[str, Any]) -> List[int]:
+    """Who follows a modmail from their DMs: its opener, then the people added."""
+    return [ticket['owner_id'], *(ticket.get('dm_participants') or [])]
+
+
+def presence_of(target: Any, category: Dict[str, Any], ticket: Dict[str, Any]
+                ) -> Optional[Tuple[str, Optional[int]]]:
+    """``(why, role id)`` for a member or a role that is in the ticket, else ``None``.
+
+    What somebody did by hand comes before what the category gives: it is the
+    one that lasts. The role is the one the access comes through, if any.
+    """
+    staff = staff_role_ids(
+        category, permission=PERM_ADMIN if ticket.get('escalated') else PERM_VIEW)
+    added_roles = ticket.get('participant_roles') or []
+    if isinstance(target, discord.Role):
+        if target.id in added_roles:
+            return PRESENCE_MANUAL, None
+        return (PRESENCE_CATEGORY, target.id) if target.id in staff else None
+
+    if target.id == ticket.get('owner_id'):
+        return PRESENCE_OWNER, None
+    if target.id in (ticket.get('participants') or []):
+        return PRESENCE_MANUAL, None
+    if target.id in (ticket.get('dm_participants') or []):
+        return PRESENCE_DM, None
+    held = [role.id for role in getattr(target, 'roles', [])]
+    for role_ids, why in ((added_roles, PRESENCE_MANUAL_ROLE), (staff, PRESENCE_CATEGORY)):
+        role_id = next((rid for rid in held if rid in role_ids), None)
+        if role_id is not None:
+            return why, role_id
+    permissions = getattr(target, 'guild_permissions', None)
+    if permissions is not None and permissions.administrator is True:
+        return PRESENCE_ADMIN, None
+    return None
+
+
 def can_open(member: discord.Member, category: Dict[str, Any]) -> bool:
     """Is this member allowed to open a ticket in this category?
 

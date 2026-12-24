@@ -4221,26 +4221,61 @@
       },
       "participants": {
         "title": "Participants du ticket",
-        "description": "Choisissez qui ajouter, retirer, ou définir comme liste complète — en plus de l'auteur du ticket et des rôles du staff.",
         "members_title": "Membres",
-        "members_description": "Ajoutés un par un",
         "members_placeholder": "Sélectionnez les membres",
         "roles_title": "Rôles",
         "roles_description": "Tous les porteurs du rôle obtiennent l'accès",
         "roles_placeholder": "Sélectionnez les rôles",
-        "added_title": "Ajouté",
-        "added_description": "{target} a maintenant accès à ce ticket.",
-        "removed_title": "Retiré",
-        "removed_description": "{target} n'a plus accès à ce ticket.",
-        "saved_title": "Participants mis à jour",
-        "saved_description": "Dans ce ticket, en plus de son auteur et du staff : {participants}",
-        "current": "Actuellement dans ce ticket :",
-        "nobody": "personne pour l'instant",
-        "mode_label": "Que faire de votre sélection",
-        "mode_hint": "Ajouter est le choix par défaut et ne retire jamais personne",
-        "mode_add": "Les ajouter au ticket",
-        "mode_remove": "Les retirer du ticket",
-        "mode_replace": "Remplacer toute la liste par eux"
+        "card_title": "Participants",
+        "added": "**Ajouté** : {who}",
+        "added_dm": "**Ajouté en MP** : {who}",
+        "removed": "**Retiré** : {who}",
+        "added_by": "par {user} {date}",
+        "why": {
+          "opener": "**A ouvert le ticket**",
+          "manual": "**Ajoutés à la main** · restent même si le ticket change de catégorie",
+          "by_dm": "**Ajoutés en MP** · suivent la conversation sans voir le salon",
+          "category": "**Staff de la catégorie** · change si le ticket est déplacé"
+        },
+        "mode_label": "Action",
+        "mode_add": "Ajouter",
+        "mode_add_channel": "Ajouter dans le salon",
+        "mode_add_hint": "Lit tout, notes internes du staff comprises",
+        "mode_add_dm": "Ajouter en MP",
+        "mode_add_dm_hint": "Parle avec le membre et le staff, ne voit pas le salon",
+        "mode_remove": "Retirer",
+        "nothing_selected": "Sélectionnez au moins un membre ou un rôle.",
+        "choice_title": "Où l'ajouter ?",
+        "choice_description": "{who} peut rejoindre ce ticket de deux façons.",
+        "via_channel": "Dans le salon",
+        "via_channel_hint": "Voit tout le salon, notes internes comprises. Ses messages sont envoyés au membre.",
+        "via_dm": "En MP",
+        "via_dm_hint": "Reçoit la conversation dans ses MP et y répond. Ne voit ni le salon ni les notes.",
+        "already": {
+          "owner": "{who} a ouvert ce ticket.",
+          "manual": "{who} a déjà été ajouté à la main.",
+          "manual_role": "{who} a déjà accès par le rôle {role}, ajouté à la main.",
+          "category": "{who} a déjà accès : son rôle {role} fait partie du staff de la catégorie.",
+          "category_role": "Le rôle {who} a déjà accès : il fait partie du staff de la catégorie.",
+          "admin": "{who} a déjà accès : cette personne est administrateur du serveur.",
+          "dm": "{who} suit déjà cette conversation en MP."
+        },
+        "cannot_remove": {
+          "owner": "{who} a ouvert ce ticket et ne peut pas en être retiré.",
+          "manual_role": "{who} a accès par le rôle {role}. Retirez ce rôle du ticket.",
+          "category": "{who} a accès par le rôle {role}, staff de la catégorie. Cet accès se règle dans la configuration de la catégorie.",
+          "category_role": "Le rôle {who} fait partie du staff de la catégorie. Cet accès se règle dans la configuration de la catégorie.",
+          "admin": "{who} est administrateur du serveur et voit tous les salons.",
+          "absent": "{who} n'est pas dans ce ticket."
+        },
+        "dm": {
+          "only_modmail": "Ajouter quelqu'un en MP n'est possible que dans un ticket par MP.",
+          "role": "Un rôle ne peut pas être ajouté en MP : {who}.",
+          "bot": "Un bot ne peut pas être ajouté en MP : {who}.",
+          "left": "{who} n'est pas sur ce serveur.",
+          "closed": "{who} n'a pas pu être ajouté : ses MP sont fermés.",
+          "full": "Au maximum {max} personnes peuvent suivre une conversation en MP."
+        }
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4276,9 +4311,6 @@
         "cannot_edit_channel": "Moddy n'a pas pu modifier le salon du ticket. Vérifiez ses permissions.",
         "cannot_move_channel": "Moddy ne peut pas déplacer le ticket vers la catégorie **{category}**. Discord exige la permission Gérer les salons sur ce salon et sur la catégorie de destination : autorise le rôle de Moddy dans les permissions de cette catégorie (Voir le salon, Gérer les salons).",
         "invalid_name": "Ce nom ne peut pas être utilisé pour un salon.",
-        "already_participant": "Cette personne a déjà accès à ce ticket.",
-        "not_a_participant": "Cette personne n'a pas été ajoutée à ce ticket.",
-        "cannot_remove_owner": "Le membre qui a ouvert le ticket ne peut pas en être retiré. Fermez plutôt le ticket.",
         "cannot_create_thread": "Moddy n'a pas pu créer le thread staff. Les threads privés nécessitent la permission de les créer dans ce salon.",
         "use_close_request": "Vous ne pouvez pas fermer ce ticket. Utilisez **Demander la fermeture** pour le demander à l'équipe.",
         "panel_limit": "Ce serveur a atteint sa limite de `{max}` panneaux de tickets.",
@@ -4479,7 +4511,8 @@
           "already_open_member": "Ce membre a déjà une autre conversation ouverte. Celle-ci ne peut pas être rouverte tant que l'autre n'est pas fermée.",
           "inactive": "Ce serveur ne peut pas être contacté par message privé pour le moment.",
           "dm_closed": "Moddy ne peut pas vous écrire. Autorisez les messages privés de ce serveur (menu du serveur → Paramètres de confidentialité), puis réessayez.",
-          "closed": "Cette conversation est fermée. Écrivez un message ici pour en commencer une autre."
+          "closed": "Cette conversation est fermée. Écrivez un message ici pour en commencer une autre.",
+          "not_in": "Vous ne faites plus partie de cette conversation."
         },
         "problems": {
           "not_sent": "Ce message n'a pas pu être transmis en entier à l'équipe. Réessayez dans un instant.",
@@ -4487,7 +4520,9 @@
           "dm_closed": "Le membre n'a pas reçu ce message : ses MP sont fermés ou il a bloqué Moddy.",
           "not_sent_staff": "Le membre n'a pas reçu ce message en entier. Réessayez dans un instant.",
           "unsupported_staff": "Ce type de message ne peut pas être envoyé au membre.",
-          "opening_dm_closed": "Le membre n'a pas reçu la confirmation d'ouverture : ses MP sont fermés ou il a bloqué Moddy."
+          "opening_dm_closed": "Le membre n'a pas reçu la confirmation d'ouverture : ses MP sont fermés ou il a bloqué Moddy.",
+          "participant_missed": "{who} n'a pas reçu ce message en MP.",
+          "read_only": "Vous pouvez lire cette conversation, mais plus y écrire."
         },
         "config": {
           "name": "Tickets par MP",
@@ -4500,6 +4535,36 @@
           "channel_hint": "Facultatif : y publie un bouton pour écrire à l'équipe. Vide : aucun message.",
           "no_webhook": "Donnez à Moddy la permission **Gérer les webhooks** dans cette catégorie pour que les messages des membres s'affichent avec leur nom et leur avatar.",
           "open_hint": "Ce que le membre lit en MP à l'ouverture"
+        },
+        "invited": {
+          "dm_title": "Vous avez été ajouté à une conversation",
+          "dm_description": "{staff} vous a ajouté à la conversation de {who} avec l'équipe de {server}. Les prochains messages arrivent ici, et ce que vous écrivez ici est transmis à tout le monde."
+        },
+        "joined": {
+          "dm_title": "Une personne rejoint la conversation",
+          "dm_description": "{staff} a ajouté {who} à votre conversation avec {server}. Cette personne reçoit les prochains messages."
+        },
+        "left": {
+          "dm_title": "Une personne a quitté la conversation",
+          "dm_description": "{who} ne fait plus partie de votre conversation avec {server}."
+        },
+        "removed": {
+          "dm_title": "Vous avez été retiré de la conversation",
+          "dm_description": "L'équipe de {server} vous a retiré de la conversation. Vos messages ne lui sont plus transmis."
+        },
+        "participant_closed": {
+          "dm_title": "Conversation fermée",
+          "dm_description": "La conversation avec l'équipe de {server} est terminée. Vos messages ne sont plus transmis."
+        },
+        "participant_reopened": {
+          "dm_title": "Conversation rouverte",
+          "dm_description": "La conversation avec l'équipe de {server} reprend. Ce que vous écrivez ici est de nouveau transmis."
+        },
+        "leave": {
+          "button": "Quitter la conversation",
+          "title": "Conversation quittée",
+          "description": "Vos messages ne sont plus transmis à {server}.",
+          "staff": "{user} a quitté la conversation, suivie en MP."
         }
       }
     },

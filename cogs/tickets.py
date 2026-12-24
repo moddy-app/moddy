@@ -29,10 +29,12 @@ from discord.ext import commands, tasks
 from modules.tickets import (
     MODULE_ID,
     PERM_ADMIN,
+    PERM_PARTICIPANTS,
     PERM_RENAME,
     PERM_STATS,
     SETTING_CLOSURE_DETECTION,
     SETTING_RETENTION,
+    is_modmail,
     member_permissions,
 )
 from services.ticket_service import TicketError
@@ -48,9 +50,10 @@ from utils.ticket_stats_views import (
 )
 from utils.ticket_views import (
     TicketRenameModal,
+    build_add_choice,
+    build_participants_card,
     close_and_offer_rating,
     handle_ticket_error,
-    notes_warning,
     open_participants_modal,
     run_claim,
     run_staff_thread,
@@ -326,11 +329,20 @@ async def _participant_action(interaction: discord.Interaction,
     resolved = await _service_and_ticket(interaction)
     if not resolved:
         return
-    service = resolved[0]
+    service, ticket, _panel, category = resolved
     locale = i18n.get_user_locale(interaction)
 
     try:
         if add:
+            if is_modmail(ticket) and isinstance(target, discord.Member):
+                # In the channel or by DM: not the same thing, so it is asked.
+                service.require(interaction.user, category, ticket, PERM_PARTICIPANTS)
+                problem = service.check_add(target, category, ticket)
+                if problem is not None:
+                    raise problem
+                await interaction.followup.send(
+                    view=build_add_choice(target, locale), ephemeral=True)
+                return
             # The tickets.add_participant action (P2-02), same path as a shade.
             from actions.adapters.slash import run_interaction
             from utils.ticket_views import as_ticket_error
@@ -340,33 +352,26 @@ async def _participant_action(interaction: discord.Interaction,
                                            extras={"service": service, "target": target})
             if not result.ok:
                 raise as_ticket_error(result)
+            change = result.native
         else:
-            await service.remove_participant(interaction.channel, interaction.user, target)
+            change = await service.remove_participant(
+                interaction.channel, interaction.user, target)
     except TicketError as e:
         await handle_ticket_error(interaction, e)
         return
-
-    key = 'added' if add else 'removed'
-    await send_success(
-        interaction,
-        t(f'modules.tickets.participants.{key}_title', locale=locale),
-        t(f'modules.tickets.participants.{key}_description', locale=locale,
-          target=target.mention)
-        + (notes_warning(resolved[1], locale) if add else ""))
+    await interaction.followup.send(
+        view=build_participants_card(change, locale), ephemeral=True)
 
 
 @ticket_group.command(name="participants",
                       description="See and edit who has access to this ticket")
 async def ticket_participants(interaction: discord.Interaction):
     # No ack: the answer is a modal, which must be the first response. The
-    # lookup is unavoidable (the form is pre-filled with the current
-    # participants): one indexed query plus the cached module config.
+    # lookup is unavoidable (the form says who is in the ticket and why): one indexed query plus the cached module config.
     resolved = await _service_and_ticket(interaction, ack=False)
     if not resolved:
         return
     service, ticket, panel, category = resolved
-    # The form opens pre-filled with whoever is in the ticket right now — see
-    # utils/ticket_views.TicketParticipantsModal.
     await open_participants_modal(interaction, ticket, category)
 
 

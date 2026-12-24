@@ -4221,26 +4221,61 @@
       },
       "participants": {
         "title": "Teilnehmer des Tickets",
-        "description": "Wähle, wen du hinzufügen, entfernen oder als vollständige Liste setzen willst — zusätzlich zum Ersteller des Tickets und den Team-Rollen.",
         "members_title": "Mitglieder",
-        "members_description": "Einzeln hinzugefügt",
         "members_placeholder": "Wähle die Mitglieder",
         "roles_title": "Rollen",
         "roles_description": "Alle mit der Rolle erhalten Zugriff",
         "roles_placeholder": "Wähle die Rollen",
-        "added_title": "Hinzugefügt",
-        "added_description": "{target} hat jetzt Zugriff auf dieses Ticket.",
-        "removed_title": "Entfernt",
-        "removed_description": "{target} hat keinen Zugriff mehr auf dieses Ticket.",
-        "saved_title": "Teilnehmer aktualisiert",
-        "saved_description": "In diesem Ticket, zusätzlich zum Ersteller und zum Team: {participants}",
-        "current": "Aktuell in diesem Ticket:",
-        "nobody": "noch niemand",
-        "mode_label": "Was mit deiner Auswahl geschehen soll",
-        "mode_hint": "Hinzufügen ist die Vorgabe und entfernt nie jemanden",
-        "mode_add": "Sie zum Ticket hinzufügen",
-        "mode_remove": "Sie aus dem Ticket entfernen",
-        "mode_replace": "Die ganze Liste durch sie ersetzen"
+        "card_title": "Teilnehmer",
+        "added": "**Hinzugefügt**: {who}",
+        "added_dm": "**Per DM hinzugefügt**: {who}",
+        "removed": "**Entfernt**: {who}",
+        "added_by": "von {user} {date}",
+        "why": {
+          "opener": "**Hat das Ticket geöffnet**",
+          "manual": "**Von Hand hinzugefügt** · bleiben auch bei einem Kategoriewechsel",
+          "by_dm": "**Per DM hinzugefügt** · folgen dem Gespräch, ohne den Kanal zu sehen",
+          "category": "**Staff der Kategorie** · ändert sich, wenn das Ticket verschoben wird"
+        },
+        "mode_label": "Aktion",
+        "mode_add": "Hinzufügen",
+        "mode_add_channel": "Zum Kanal hinzufügen",
+        "mode_add_hint": "Liest alles, auch die internen Notizen des Staffs",
+        "mode_add_dm": "Per DM hinzufügen",
+        "mode_add_dm_hint": "Spricht mit Mitglied und Staff, sieht den Kanal nicht",
+        "mode_remove": "Entfernen",
+        "nothing_selected": "Wähle mindestens ein Mitglied oder eine Rolle aus.",
+        "choice_title": "Wo hinzufügen?",
+        "choice_description": "{who} kann diesem Ticket auf zwei Arten beitreten.",
+        "via_channel": "Im Kanal",
+        "via_channel_hint": "Sieht den ganzen Kanal, auch interne Notizen. Eigene Nachrichten gehen an das Mitglied.",
+        "via_dm": "Per DM",
+        "via_dm_hint": "Erhält das Gespräch per DM und antwortet dort. Sieht weder Kanal noch Notizen.",
+        "already": {
+          "owner": "{who} hat dieses Ticket geöffnet.",
+          "manual": "{who} wurde bereits von Hand hinzugefügt.",
+          "manual_role": "{who} hat bereits Zugriff über die Rolle {role}, die von Hand hinzugefügt wurde.",
+          "category": "{who} hat bereits Zugriff: Die Rolle {role} gehört zum Staff der Kategorie.",
+          "category_role": "Die Rolle {who} hat bereits Zugriff: Sie gehört zum Staff der Kategorie.",
+          "admin": "{who} hat bereits Zugriff: Diese Person ist Administrator des Servers.",
+          "dm": "{who} folgt diesem Gespräch bereits per DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} hat dieses Ticket geöffnet und kann nicht entfernt werden.",
+          "manual_role": "{who} hat Zugriff über die Rolle {role}. Entferne diese Rolle aus dem Ticket.",
+          "category": "{who} hat Zugriff über die Rolle {role}, Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "category_role": "Die Rolle {who} gehört zum Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "admin": "{who} ist Administrator des Servers und sieht alle Kanäle.",
+          "absent": "{who} ist nicht in diesem Ticket."
+        },
+        "dm": {
+          "only_modmail": "Per DM kann man nur in einem DM-Ticket hinzugefügt werden.",
+          "role": "Eine Rolle kann nicht per DM hinzugefügt werden: {who}.",
+          "bot": "Ein Bot kann nicht per DM hinzugefügt werden: {who}.",
+          "left": "{who} ist nicht auf diesem Server.",
+          "closed": "{who} konnte nicht hinzugefügt werden: Die DMs sind geschlossen.",
+          "full": "Höchstens {max} Personen können einem Gespräch per DM folgen."
+        }
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4276,9 +4311,6 @@
         "cannot_edit_channel": "Moddy konnte den Ticket-Kanal nicht bearbeiten. Prüfe die Rechte.",
         "cannot_move_channel": "Moddy kann das Ticket nicht in die Kategorie **{category}** verschieben. Discord verlangt Kanäle verwalten für den Kanal und die Zielkategorie: erlaube Moddys Rolle in den Berechtigungen dieser Kategorie (Kanal ansehen, Kanäle verwalten).",
         "invalid_name": "Dieser Name kann nicht für einen Kanal verwendet werden.",
-        "already_participant": "Diese Person hat bereits Zugriff auf dieses Ticket.",
-        "not_a_participant": "Diese Person wurde diesem Ticket nicht hinzugefügt.",
-        "cannot_remove_owner": "Das Mitglied, das das Ticket geöffnet hat, kann nicht daraus entfernt werden. Schließe stattdessen das Ticket.",
         "cannot_create_thread": "Moddy konnte den Team-Thread nicht erstellen. Private Threads brauchen das Recht, sie in diesem Kanal zu erstellen.",
         "use_close_request": "Du kannst dieses Ticket nicht schließen. Nutze **Schließung anfragen**, um das Team darum zu bitten.",
         "panel_limit": "Dieser Server hat sein Limit von `{max}` Ticket-Panels erreicht.",
@@ -4479,7 +4511,8 @@
           "already_open_member": "Dieses Mitglied hat bereits ein anderes offenes Gespräch. Dieses kann erst wieder geöffnet werden, wenn das andere geschlossen ist.",
           "inactive": "Dieser Server kann derzeit nicht per Direktnachricht kontaktiert werden.",
           "dm_closed": "Moddy kann dir nicht schreiben. Erlaube Direktnachrichten von diesem Server (Servermenü → Privatsphäre-Einstellungen) und versuche es erneut.",
-          "closed": "Dieses Gespräch ist geschlossen. Schreibe hier eine Nachricht, um ein neues zu beginnen."
+          "closed": "Dieses Gespräch ist geschlossen. Schreibe hier eine Nachricht, um ein neues zu beginnen.",
+          "not_in": "Du gehörst nicht mehr zu diesem Gespräch."
         },
         "problems": {
           "not_sent": "Diese Nachricht konnte nicht vollständig an das Team weitergegeben werden. Versuche es gleich noch einmal.",
@@ -4487,7 +4520,9 @@
           "dm_closed": "Das Mitglied hat diese Nachricht nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
           "not_sent_staff": "Das Mitglied hat diese Nachricht nicht vollständig erhalten. Versuche es gleich noch einmal.",
           "unsupported_staff": "Diese Art von Nachricht kann nicht an das Mitglied gesendet werden.",
-          "opening_dm_closed": "Das Mitglied hat die Bestätigung nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert."
+          "opening_dm_closed": "Das Mitglied hat die Bestätigung nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
+          "participant_missed": "{who} hat diese Nachricht nicht per DM erhalten.",
+          "read_only": "Du kannst dieses Gespräch lesen, aber nicht mehr darin schreiben."
         },
         "config": {
           "name": "Tickets per DM",
@@ -4500,6 +4535,36 @@
           "channel_hint": "Optional: postet dort einen Button, um dem Team zu schreiben. Leer: keine Nachricht.",
           "no_webhook": "Gib Moddy in dieser Kategorie die Berechtigung **Webhooks verwalten**, damit Nachrichten von Mitgliedern mit Namen und Avatar erscheinen.",
           "open_hint": "Was das Mitglied beim Öffnen per DM liest"
+        },
+        "invited": {
+          "dm_title": "Du wurdest zu einem Gespräch hinzugefügt",
+          "dm_description": "{staff} hat dich zum Gespräch von {who} mit dem Team von {server} hinzugefügt. Die nächsten Nachrichten kommen hier an, und was du hier schreibst, geht an alle."
+        },
+        "joined": {
+          "dm_title": "Jemand tritt dem Gespräch bei",
+          "dm_description": "{staff} hat {who} zu deinem Gespräch mit {server} hinzugefügt. Diese Person erhält die nächsten Nachrichten."
+        },
+        "left": {
+          "dm_title": "Jemand hat das Gespräch verlassen",
+          "dm_description": "{who} gehört nicht mehr zu deinem Gespräch mit {server}."
+        },
+        "removed": {
+          "dm_title": "Du wurdest aus dem Gespräch entfernt",
+          "dm_description": "Das Team von {server} hat dich aus dem Gespräch entfernt. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_closed": {
+          "dm_title": "Gespräch geschlossen",
+          "dm_description": "Das Gespräch mit dem Team von {server} ist beendet. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_reopened": {
+          "dm_title": "Gespräch wieder geöffnet",
+          "dm_description": "Das Gespräch mit dem Team von {server} geht weiter. Was du hier schreibst, wird wieder weitergeleitet."
+        },
+        "leave": {
+          "button": "Gespräch verlassen",
+          "title": "Gespräch verlassen",
+          "description": "Deine Nachrichten werden nicht mehr an {server} weitergeleitet.",
+          "staff": "{user} hat das Gespräch verlassen, dem die Person per DM folgte."
         }
       }
     },

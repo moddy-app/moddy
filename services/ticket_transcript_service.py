@@ -34,7 +34,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import discord
 
@@ -226,20 +226,26 @@ class ModmailView:
     The member's messages, posted by a webhook, are given back to them.
     """
 
-    def __init__(self, links: Dict[int, bool], owner: Optional[Dict[str, Any]], owner_id: int):
-        self.links = links            # channel message id -> written by the member
-        self.owner = owner
+    def __init__(self, links: Dict[int, Union[bool, int]],
+                 people: Dict[int, Dict[str, Any]], owner_id: int):
+        # channel message id -> False (staff), or who wrote it from their DMs
+        self.links = links
+        self.people = people
         self.owner_id = owner_id
 
     @classmethod
     async def load(cls, bot, ticket: Dict[str, Any]) -> "ModmailView":
         owner_id = ticket['owner_id']
-        try:
-            user = bot.get_user(owner_id) or await bot.fetch_user(owner_id)
-            owner = _author(user)
-        except discord.HTTPException:
-            owner = None
-        return cls(await bot.db.list_modmail_links(ticket['channel_id']), owner, owner_id)
+        links = await bot.db.list_modmail_links(ticket['channel_id'])
+        people = {}
+        for user_id in {owner_id, *(who for who in links.values()
+                                    if not isinstance(who, bool))}:
+            try:
+                user = bot.get_user(user_id) or await bot.fetch_user(user_id)
+                people[user_id] = _author(user)
+            except discord.HTTPException:
+                pass
+        return cls(links, people, owner_id)
 
     def apply(self, body: Dict[str, Any], authors: Dict[int, Dict[str, Any]]) -> None:
         from services.modmail_service import QUOTE_LINE, SIGNATURE
@@ -254,7 +260,7 @@ class ModmailView:
             text = entry.get('c', "")
             # The trace of a deletion is Moddy's own; the copies are the member's.
             if from_member and not text.startswith(f"-# {DELETE} "):
-                entry['a'] = self.owner_id
+                entry['a'] = self.owner_id if from_member is True else from_member
                 if text:
                     entry['c'] = SIGNATURE.sub("", text, count=1)
                 # A webhook cannot reply: the quoted line stood for it.
@@ -281,10 +287,11 @@ class ModmailView:
         body['internal'] = {'messages': internal}
 
         used = {entry['a'] for entry in (*exchanged, *internal)}
-        if self.owner_id in used:
-            authors[self.owner_id] = self.owner or {
-                'author_id': self.owner_id, 'username': str(self.owner_id),
-                'display_name': str(self.owner_id), 'avatar_url': None, 'is_bot': False}
+        for user_id in used & {self.owner_id, *(who for who in self.links.values()
+                                                if not isinstance(who, bool))}:
+            authors[user_id] = self.people.get(user_id) or {
+                'author_id': user_id, 'username': str(user_id),
+                'display_name': str(user_id), 'avatar_url': None, 'is_bot': False}
         for author_id in [a for a in authors if a not in used]:
             del authors[author_id]
 

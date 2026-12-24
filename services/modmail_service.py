@@ -13,6 +13,10 @@ sent to the DM as ``<icon> @name: message``. Native replies, edits and deletions
 follow. ``modmail_messages`` remembers which message is the copy of which, ids
 only.
 
+**Several people by DM.** The staff may add others to the conversation from
+their own DMs (``tickets.dm_participants``). What one of them writes goes to the
+channel and to the others; what the staff writes goes to all of them.
+
 **What never reaches the member**: a message starting with ``//``, anything in
 the staff thread, staff commands, and Moddy's own cards. A note edited into a
 normal message is not sent after the fact; a sent message edited into a note is
@@ -49,6 +53,7 @@ from modules.tickets import (
     SETTING_CLOSURE_DETECTION,
     can_open,
     default_modmail_open_message,
+    dm_members,
     is_modmail,
     render_text,
 )
@@ -346,6 +351,8 @@ class ModmailService:
                 {"category": category_id})
             if result.ok:
                 self._pickers.pop(user.id, None)
+                # They may also follow somebody else's conversation.
+                self._selected.put(user.id, result.native.id)
                 await self._relay_pending(pending, result.native.id)
             return result
 
@@ -530,6 +537,9 @@ class ModmailService:
         self._seen.put(message.id, True)
         user = message.author
         guild = self.bot.get_guild(ticket['guild_id'])
+        if not self._may_write(ticket, user.id):
+            await self._tell_member(message, 'read_only', guild)
+            return
         channel = self._channel(ticket)
         if channel is None:  # the server is unavailable for now
             await self._tell_member(message, 'not_sent', guild)
@@ -541,19 +551,58 @@ class ModmailService:
             return
         side = _StaffSide(self, channel, user)
         await side.prepare()
-        text = await side.quote(message, locale) + text
+        quote = await side.quote(message, locale)
         blobs, links = await self._files(
             attachments, min(guild.filesize_limit, MAX_FILE_BYTES), locale)
-        sent, error = await self._post(side, text, blobs, links, attachments, locale)
+        sent, error = await self._post(side, quote + text, blobs, links, attachments, locale)
         await self.bot.db.add_modmail_links(
-            channel.id, [(copy, message.id) for copy in sent], from_member=True)
+            channel.id, [(copy, message.id) for copy in sent], from_member=True,
+            user_id=user.id)
         if error is not None:
             logger.warning(f"[Modmail] Could not relay a DM of {user.id} to channel "
                            f"{channel.id}: {error}")
             await self._tell_member(message, 'not_sent', guild)
             return
+        others = [uid for uid in dm_members(ticket) if uid != user.id]
+        if others:
+            answered = await side.answered(message)
+            for uid in others:
+                error = await self._send_to(
+                    ticket, uid, user, sent[-1], answered, text, blobs, links,
+                    attachments, locale)
+                if error is not None:
+                    logger.info(f"[Modmail] {uid} did not get a message of {user.id} "
+                                f"in {channel.id}: {error}")
         self._confirm(message)
         await self._feed_closure_detector(channel, ticket, message.content)
+
+    @staticmethod
+    def _may_write(ticket: Dict[str, Any], user_id: int) -> bool:
+        """Whether what this person writes by DM still goes to the conversation:
+        an escalation can leave the people who were added in read-only."""
+        if user_id == ticket['owner_id']:
+            return True
+        return user_id in dm_members(ticket) and not (
+            ticket.get('escalated') and ticket.get('escalation_mute'))
+
+    async def _send_to(self, ticket: Dict[str, Any], user_id: int, author: discord.abc.User,
+                       channel_message: int, answered: Optional[int], text: str,
+                       blobs: List[Blob], links: List[str],
+                       attachments: Sequence[discord.Attachment], locale: str
+                       ) -> Optional[discord.HTTPException]:
+        """Copy one message of the conversation to somebody's DM. Returns what
+        stopped it. ``answered`` is the channel message it replies to."""
+        try:
+            side = await self._member_side(ticket, author, user_id)
+            await side.answer_to(answered)
+        except discord.HTTPException as e:
+            return e
+        with use_icon_theme_for(user_id):
+            sent, error = await self._post(side, text, blobs, links, attachments, locale)
+        await self.bot.db.add_modmail_links(
+            ticket['channel_id'], [(channel_message, copy) for copy in sent],
+            from_member=False, user_id=user_id)
+        return error
 
     async def _feed_closure_detector(self, channel, ticket, content: str) -> None:
         """The detector listens to the channel, where the member is a webhook."""
@@ -589,33 +638,76 @@ class ModmailService:
         if not text and not attachments:
             await self._tell_staff(message.channel, 'unsupported_staff', locale, message)
             return
-        try:
-            side = await self._member_side(ticket, message.author)
-        except discord.HTTPException as e:
-            logger.info(f"[Modmail] No DM with {ticket['owner_id']}: {e}")
-            await self._tell_staff(message.channel, 'dm_closed', locale, message)
-            return
-        await side.answer_to(message)
         blobs, links = await self._files(
             attachments, discord.utils.DEFAULT_FILE_SIZE_LIMIT_BYTES, locale)
-        with use_icon_theme_for(ticket['owner_id']):
-            sent, error = await self._post(side, text, blobs, links, attachments, locale)
-        await self.bot.db.add_modmail_links(
-            message.channel.id, [(message.id, copy) for copy in sent], from_member=False)
-        if error is not None:
-            logger.info(f"[Modmail] Could not DM {ticket['owner_id']}: {error}")
-            await self._tell_staff(
-                message.channel,
-                'dm_closed' if isinstance(error, discord.Forbidden) else 'not_sent_staff',
-                locale, message)
-            return
-        self._confirm(message)
+        # A reply to a note finds no copy, and says nothing of it.
+        answered = (getattr(message.reference, 'message_id', None)
+                    if message.type is discord.MessageType.reply else None)
+        missed = False
+        for uid in dm_members(ticket):
+            error = await self._send_to(ticket, uid, message.author, message.id, answered,
+                                        text, blobs, links, attachments, locale)
+            if error is None:
+                continue
+            missed = True
+            logger.info(f"[Modmail] Could not DM {uid}: {error}")
+            if uid != ticket['owner_id']:
+                key = 'participant_missed'
+            elif isinstance(error, discord.Forbidden):
+                key = 'dm_closed'
+            else:
+                key = 'not_sent_staff'
+            await self._tell_staff(message.channel, key, locale, message, who=f"<@{uid}>")
+        if not missed:
+            self._confirm(message)
 
-    async def _member_side(self, ticket: Dict[str, Any], author) -> "_MemberSide":
-        user = (self.bot.get_user(ticket['owner_id'])
-                or await self.bot.fetch_user(ticket['owner_id']))
+    async def _member_side(self, ticket: Dict[str, Any], author,
+                           user_id: Optional[int] = None) -> "_MemberSide":
+        user_id = user_id or ticket['owner_id']
+        user = self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
         dm = user.dm_channel or await user.create_dm()
-        return _MemberSide(self.bot.db, dm, author)
+        return _MemberSide(self.bot.db, dm, author, user_id, ticket['owner_id'])
+
+    async def _copies_by_reader(self, ticket: Dict[str, Any], message_ids: Sequence[int]
+                                ) -> Dict[int, List[Dict[str, Any]]]:
+        """The DM copies of channel messages, by whose DM holds them. The DM a
+        message was written in is not a copy."""
+        readers: Dict[int, List[Dict[str, Any]]] = {}
+        for message_id in message_ids:
+            for link in await self.bot.db.modmail_links_by_channel_message(message_id):
+                if not link['from_member']:
+                    readers.setdefault(link.get('user_id') or ticket['owner_id'],
+                                       []).append(link)
+        return readers
+
+    async def _withdraw_from(self, ticket: Dict[str, Any],
+                             readers: Dict[int, List[Dict[str, Any]]]) -> None:
+        for uid, links in readers.items():
+            try:
+                side = await self._member_side(ticket, None, uid)
+            except discord.HTTPException as e:
+                logger.info(f"[Modmail] No DM with {uid}: {e}")
+                continue
+            await self._withdraw(side, links, 'dm_message_id')
+
+    async def _update_readers(self, ticket: Dict[str, Any], message: discord.Message,
+                              readers: Dict[int, List[Dict[str, Any]]], locale: str) -> None:
+        """Bring the DM copies of an edited message in line, except for people
+        who are no longer in the conversation."""
+        for uid, links in readers.items():
+            if uid not in dm_members(ticket):
+                continue
+            anchor = links[-1]['channel_message_id']
+            try:
+                side = await self._member_side(ticket, message.author, uid)
+            except discord.HTTPException as e:
+                logger.info(f"[Modmail] No DM with {uid}: {e}")
+                continue
+            with use_icon_theme_for(uid):
+                await self._sync_copies(
+                    side, [link['dm_message_id'] for link in links], message, locale,
+                    ticket['channel_id'], lambda copy: (anchor, copy),
+                    from_member=False, user_id=uid)
 
     # ------------------------------------------------------------------ #
     # Edits and deletions
@@ -627,37 +719,33 @@ class ModmailService:
                      if link['from_member']]
             ticket = await self.bot.tickets.get_ticket(links[0]['channel_id']) if links else None
             channel = self._channel(ticket) if ticket and ticket['status'] == 'open' else None
-            if channel is None:
+            if channel is None or not self._may_write(ticket, message.author.id):
                 return
             locale = await self.bot.tickets.ticket_locale(channel.guild)
+            readers = await self._copies_by_reader(
+                ticket, [link['channel_message_id'] for link in links])
             side = _StaffSide(self, channel, message.author)
             await side.prepare()
             await self._sync_copies(
                 side, [link['channel_message_id'] for link in links], message,
-                locale, channel.id, lambda copy: (copy, message.id), from_member=True)
+                locale, channel.id, lambda copy: (copy, message.id), from_member=True,
+                user_id=message.author.id)
+            await self._update_readers(ticket, message, readers, locale)
 
     async def on_staff_edit(self, message: discord.Message) -> None:
         if not await self.is_modmail_channel(message.channel.id):
             return
         async with self._lock(message.channel.id):
-            links = [link for link in
-                     await self.bot.db.modmail_links_by_channel_message(message.id)
-                     if not link['from_member']]
-            if not links:
-                return  # a note, or a message that was never sent
             ticket = await self.bot.tickets.get_ticket(message.channel.id)
-            if not ticket:
-                return
-            side = await self._member_side(ticket, message.author)
+            readers = await self._copies_by_reader(ticket, [message.id]) if ticket else {}
+            if not readers:
+                return  # a note, or a message that was never sent
             if is_note(message.content):
-                await self._withdraw(side, links, 'dm_message_id')
+                await self._withdraw_from(ticket, readers)
                 return
-            locale = await self.bot.tickets.ticket_locale(message.guild)
-            with use_icon_theme_for(ticket['owner_id']):
-                await self._sync_copies(
-                    side, [link['dm_message_id'] for link in links], message,
-                    locale, message.channel.id, lambda copy: (message.id, copy),
-                    from_member=False)
+            await self._update_readers(
+                ticket, message, readers,
+                await self.bot.tickets.ticket_locale(message.guild))
 
     async def on_member_delete(self, message_id: int, user_id: Optional[int] = None) -> None:
         """The member deleted a message: it goes from the channel too, leaving a
@@ -677,6 +765,9 @@ class ModmailService:
             return
         from utils.modmail_views import build_deleted_trace
 
+        # The other DMs first: deleting the channel's copy comes back as an event.
+        await self._withdraw_from(ticket, await self._copies_by_reader(
+            ticket, [link['channel_message_id'] for link in links]))
         side = _StaffSide(self, channel, None)
         await side.prepare()
         await self._withdraw(side, links, 'channel_message_id')
@@ -689,26 +780,18 @@ class ModmailService:
         # Linked like the message it stands for: it belongs to the conversation
         # the transcript shows, not to the staff's notes.
         await self.bot.db.add_modmail_links(
-            channel.id, [(trace.id, message_id)], from_member=True)
+            channel.id, [(trace.id, message_id)], from_member=True,
+            user_id=links[0].get('user_id'))
 
     async def on_staff_delete(self, channel_id: int, message_ids: Sequence[int]) -> None:
         """A staff message was deleted: withdraw it from the member's DM."""
         if not await self.is_modmail_channel(channel_id):
             return
-        side = None
         async with self._lock(channel_id):  # after the relay, if it is still going
-            for message_id in message_ids:
-                links = [link for link in
-                         await self.bot.db.modmail_links_by_channel_message(message_id)
-                         if not link['from_member']]
-                if not links:
-                    continue
-                if side is None:
-                    ticket = await self.bot.tickets.get_ticket(channel_id)
-                    if not ticket:
-                        return
-                    side = await self._member_side(ticket, None)
-                await self._withdraw(side, links, 'dm_message_id')
+            ticket = await self.bot.tickets.get_ticket(channel_id)
+            if ticket:
+                await self._withdraw_from(
+                    ticket, await self._copies_by_reader(ticket, message_ids))
 
     async def _withdraw(self, side, links: List[Dict[str, Any]], key: str) -> None:
         """Delete copies. The links go first: our own deletion comes back as an event."""
@@ -724,7 +807,7 @@ class ModmailService:
 
     async def _sync_copies(self, side, copies: List[int],
                            message: discord.Message, locale: str,
-                           channel_id: int, pair, *, from_member: bool) -> None:
+                           channel_id: int, pair, *, from_member: bool, user_id: int) -> None:
         """Bring the copies of an edited message in line with it.
 
         The files are on the last copy. An edit can only remove some, so they
@@ -768,7 +851,7 @@ class ModmailService:
             for part in parts[len(copies):]:
                 extra = await side.send(part, [], False)
                 await self.bot.db.add_modmail_links(
-                    channel_id, [pair(extra.id)], from_member=from_member)
+                    channel_id, [pair(extra.id)], from_member=from_member, user_id=user_id)
         except discord.HTTPException as e:
             logger.warning(f"[Modmail] Could not update the copies of an edited "
                            f"message in {channel_id}: {e}")
@@ -882,13 +965,14 @@ class ModmailService:
             logger.info(f"[Modmail] Could not warn {message.author.id}: {e}")
 
     async def _tell_staff(self, channel: discord.TextChannel, key: str, locale: str,
-                          message: Optional[discord.Message] = None) -> None:
-        """Say, under the message it concerns, that the member did not get it."""
+                          message: Optional[discord.Message] = None, **values: str) -> None:
+        """Say, under the message it concerns, that somebody did not get it."""
         from utils.modmail_views import build_problem
-        view = build_problem(key, locale)
+        view = build_problem(key, locale, **values)
         try:
             if message is not None:
-                await message.reply(view=view, mention_author=False)
+                await message.reply(view=view, mention_author=False,
+                                    allowed_mentions=_NO_MENTIONS)
             else:
                 await channel.send(view=view)
         except discord.HTTPException as e:
@@ -949,17 +1033,23 @@ class _StaffSide:
         if not copy.webhook_id:
             self.hook = None
 
+    async def answered(self, message: discord.Message) -> Optional[int]:
+        """The channel message a DM replies to. ``None`` for one of Moddy's cards:
+        there is nothing to point at in the channel."""
+        reference = getattr(message.reference, 'message_id', None)
+        if not reference or message.type is not discord.MessageType.reply:
+            return None
+        links = await self.service.bot.db.modmail_links_by_dm_message(reference)
+        return next((link['channel_message_id'] for link in links
+                     if link['channel_id'] == self.channel.id), None)
+
     async def quote(self, message: discord.Message, locale: str) -> str:
         """Carry a native reply over. A webhook cannot reply, so the message it
         answers is quoted on a small line that leads to it."""
-        reference = getattr(message.reference, 'message_id', None)
-        if not reference or message.type is not discord.MessageType.reply:
+        answered = await self.answered(message)
+        if answered is None:
             return ""
-        links = await self.service.bot.db.modmail_links_by_dm_message(reference)
-        links = [link for link in links if link['channel_id'] == self.channel.id]
-        if not links:
-            return ""  # one of Moddy's cards: nothing to point at in the channel
-        target = self.channel.get_partial_message(links[0]['channel_message_id'])
+        target = self.channel.get_partial_message(answered)
         if self.hook is None:
             self.reference = target.to_reference(fail_if_not_exists=False)
             return ""
@@ -1028,9 +1118,13 @@ class _StaffSide:
 
 
 class _MemberSide:
-    """The member's DM, where each staff message is signed ``@name:``."""
+    """The DM of somebody in the conversation, where each message of the others
+    is signed ``@name:``."""
 
-    def __init__(self, db, dm: discord.DMChannel, author: Optional[discord.abc.User]):
+    def __init__(self, db, dm: discord.DMChannel, author: Optional[discord.abc.User],
+                 user_id: int, owner_id: int):
+        self.user_id = user_id
+        self.owner_id = owner_id
         self.db = db
         self.dm = dm
         self.author = author
@@ -1043,16 +1137,15 @@ class _MemberSide:
         """Nothing to quote: Moddy really replies in a DM."""
         return ""
 
-    async def answer_to(self, message: discord.Message) -> None:
-        """Carry a native reply over, when its target exists in the DM. A reply
-        to a note says nothing of it."""
-        reference = getattr(message.reference, 'message_id', None)
-        if not reference or message.type is not discord.MessageType.reply:
+    async def answer_to(self, channel_message: Optional[int]) -> None:
+        """Really reply, when what is answered exists in this DM too."""
+        if channel_message is None:
             return
-        links = await self.db.modmail_links_by_channel_message(reference)
-        if links:
-            self.reference = self.dm.get_partial_message(
-                links[0]['dm_message_id']).to_reference(fail_if_not_exists=False)
+        for link in await self.db.modmail_links_by_channel_message(channel_message):
+            if (link.get('user_id') or self.owner_id) == self.user_id:
+                self.reference = self.dm.get_partial_message(
+                    link['dm_message_id']).to_reference(fail_if_not_exists=False)
+                return
 
     def parts(self, text: str) -> List[str]:
         return split_text(signed(staff_prefix(self.author), text))
