@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Ukloni dokaze iz slučaja"
+    },
+    "recruitment": {
+      "name": "regrutacija",
+      "description": "Upravljaj regrutacijom osoblja"
     }
   },
   "choices": {

@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Αφαιρεί τις αποδείξεις μιας υπόθεσης"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Διαχείριση στρατολόγησης προσωπικού"
     }
   },
   "choices": {

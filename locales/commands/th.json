@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "ลบหลักฐานของคดี"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "จัดการการรับสมัครทีมงาน"
     }
   },
   "choices": {

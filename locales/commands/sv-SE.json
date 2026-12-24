@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Ta bort bevisen från ett ärende"
+    },
+    "recruitment": {
+      "name": "rekrytering",
+      "description": "Hantera rekryteringen till teamet"
     }
   },
   "choices": {

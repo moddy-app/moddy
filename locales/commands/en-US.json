@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Remove the proofs of a case"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Manage the server's staff recruitment"
     }
   },
   "choices": {

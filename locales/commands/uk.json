@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Видалити докази зі справи"
+    },
+    "recruitment": {
+      "name": "набір",
+      "description": "Керування набором персоналу"
     }
   },
   "choices": {

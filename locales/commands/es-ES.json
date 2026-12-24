@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Retira las pruebas de un caso"
+    },
+    "recruitment": {
+      "name": "reclutamiento",
+      "description": "Gestionar el reclutamiento del equipo"
     }
   },
   "choices": {

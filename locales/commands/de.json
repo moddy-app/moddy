@@ -1068,6 +1068,10 @@
     "delproof": {
       "name": "delproof",
       "description": "Entfernt die Beweise eines Falls"
+    },
+    "recruitment": {
+      "name": "bewerbungen",
+      "description": "Team-Bewerbungen verwalten"
     }
   },
   "choices": {
