@@ -562,7 +562,20 @@ def test_every_screen_builds_and_fits(screen, target, locale):
     for custom_id in ids:
         if custom_id.startswith("moddy:recruitment:cfg:"):
             kind, action = custom_id.split(":")[3:5]
-            assert action in (panel.BUTTONS if kind == "btn" else panel.SELECTS), custom_id
+            assert action in (panel.BUTTONS if kind in ("btn", "menu")
+                              else panel.SELECTS), custom_id
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+def test_the_home_screen_fits_with_every_position(locale):
+    """Each position is its own quote block: ten of them stay under Discord's limits."""
+    full = rules.normalize_config({**CONFIG, "positions": [
+        {**CONFIG["positions"][0], "id": f"p_{i:08x}", "name": "x" * rules.MAX_NAME,
+         "places": rules.MAX_PLACES, "listed": False}
+        for i in range(rules.MAX_POSITIONS)]})
+    assert len(full["positions"]) == rules.MAX_POSITIONS
+    view = panel.build_screen("home", panel.Target(), full, stored=full, locale=locale)
+    assert view.content_length() <= 4000 and view.total_children_count <= 40
 
 
 def test_a_screen_about_something_deleted_goes_back_home():

@@ -5947,7 +5947,8 @@
         "refuse": "Rechazar",
         "dashboard": "Ver en el panel",
         "undelivered": "El candidato no recibió el mensaje privado.",
-        "thread_name": "{name} · {position}"
+        "thread_name": "{name} · {position}",
+        "step": "Paso {index} de {total}"
       },
       "dm": {
         "accepted_title": "Candidatura aceptada",
@@ -6029,7 +6030,8 @@
         },
         "status": {
           "open": "Abierto",
-          "closed": "Cerrado"
+          "closed": "Cerrado",
+          "hidden": "Oculto"
         },
         "fields": {
           "status": "Estado",

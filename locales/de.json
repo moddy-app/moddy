@@ -5947,7 +5947,8 @@
         "refuse": "Ablehnen",
         "dashboard": "Im Dashboard öffnen",
         "undelivered": "Die Direktnachricht kam beim Bewerber nicht an.",
-        "thread_name": "{name} · {position}"
+        "thread_name": "{name} · {position}",
+        "step": "Schritt {index} von {total}"
       },
       "dm": {
         "accepted_title": "Bewerbung angenommen",
@@ -6029,7 +6030,8 @@
         },
         "status": {
           "open": "Offen",
-          "closed": "Geschlossen"
+          "closed": "Geschlossen",
+          "hidden": "Ausgeblendet"
         },
         "fields": {
           "status": "Status",

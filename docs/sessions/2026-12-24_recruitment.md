@@ -39,3 +39,12 @@ See [docs/features/RECRUITMENT.md](../features/RECRUITMENT.md).
 - Module icon: `person_add` (white) and `person_add_dark` (black) to upload.
 - Announcement images are `https` links, not uploads.
 - The retention purge does not delete forum posts.
+
+## Design pass on the Discord messages
+
+- Positions (announcement and `/config`) are block quotes, with status dots.
+- Application post: `assignment` icon, status icon, the reason quoted instead of in backticks.
+- Answer cards: step counter, `###` step title, separator.
+- Decision DM: separated sections and a button to the application page.
+- `/config`: move / hide / delete are in a "…" menu (`moddy:recruitment:cfg:menu:…`).
+- Still without an icon: the module itself (`person_add` proposed, uploads awaited).

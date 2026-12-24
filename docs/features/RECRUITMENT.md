@@ -54,7 +54,7 @@ need to see the forum: that is the server's own channel permissions.
 6. When the position gives a role on acceptance, the role is added **first**. If
    Discord refuses, the application stays pending.
 7. The post is redrawn and the candidate is told by DM and e-mail (server,
-   position, decision, reason). When the DM does not arrive, the post says so.
+   position, decision, reason). The DM has a button to the application page. When the DM does not arrive, the post says so.
 
 Closing or deleting a position keeps its applications. A closed position takes
 no new application and the announcement updates itself.
