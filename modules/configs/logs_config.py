@@ -36,7 +36,7 @@ from modules.logs import (
     MAX_CHANNELS_PER_CATEGORY, MAX_IGNORED_CHANNELS, MAX_IGNORED_ROLES,
     LogsModule, config_from_raw,
 )
-from serverlogs import registry
+from core.serverlogs import registry
 from utils.emojis import (
     BACK, NEWSPAPER, SETTINGS, TOGGLE_OFF, TOGGLE_ON, log_emoji,
 )

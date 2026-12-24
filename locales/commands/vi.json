@@ -666,6 +666,328 @@
     "about": {
       "name": "gioi-thieu",
       "description": "Giới thiệu về bot này"
+    },
+    "level": {
+      "name": "cấp-độ",
+      "description": "Hiển thị cấp độ của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên tích cực hoặc giàu nhất máy chủ",
+      "parameters": {
+        "ranking": {
+          "name": "loại",
+          "description": "Cấp độ hoặc tiền"
+        }
+      }
+    },
+    "levels": {
+      "name": "quản-lý-cấp-độ",
+      "description": "Thay đổi cấp độ hoặc XP của một thành viên"
+    },
+    "levels add": {
+      "name": "thêm",
+      "description": "Tặng XP hoặc cấp độ cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "trừ",
+      "description": "Lấy bớt XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "levels set": {
+      "name": "đặt",
+      "description": "Đặt chính xác XP hoặc cấp độ của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        },
+        "unit": {
+          "name": "đơn-vị",
+          "description": "Điểm XP (mặc định) hoặc cấp độ"
+        }
+      }
+    },
+    "balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy": {
+      "name": "kinh-tế",
+      "description": "Tiền của bạn, quà hằng ngày và cửa hàng"
+    },
+    "economy balance": {
+      "name": "số-dư",
+      "description": "Hiển thị tiền của bạn hoặc thành viên khác",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần xem (mặc định là bạn)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "hằng-ngày",
+      "description": "Nhận quà hằng ngày của bạn"
+    },
+    "economy shop": {
+      "name": "cửa-hàng",
+      "description": "Xem những gì bạn có thể mua trong máy chủ này"
+    },
+    "economy leaderboard": {
+      "name": "bảng-xếp-hạng",
+      "description": "Hiển thị những thành viên giàu nhất máy chủ"
+    },
+    "economy-staff": {
+      "name": "kinh-tế-staff",
+      "description": "Thay đổi tiền của một thành viên"
+    },
+    "economy-staff add": {
+      "name": "thêm",
+      "description": "Tặng tiền cho một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng tặng"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "trừ",
+      "description": "Lấy tiền của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số lượng trừ"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "đặt",
+      "description": "Đặt số dư chính xác của một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần thay đổi"
+        },
+        "amount": {
+          "name": "số-lượng",
+          "description": "Giá trị mới"
+        }
+      }
+    },
+    "clear": {
+      "name": "dọn-dẹp",
+      "description": "Xóa các tin nhắn mới nhất trong kênh này (1 đến 1000)",
+      "parameters": {
+        "amount": {
+          "name": "số-lượng",
+          "description": "Số tin nhắn cần xóa (1 đến 1000)"
+        },
+        "member": {
+          "name": "thành-viên",
+          "description": "Chỉ xóa tin nhắn của thành viên này"
+        },
+        "filter": {
+          "name": "bộ-lọc",
+          "description": "Chỉ tin nhắn của bot, có liên kết hoặc tệp đính kèm"
+        }
+      }
+    },
+    "lock": {
+      "name": "khóa",
+      "description": "Ngăn thành viên nhắn trong kênh, có thể trong một khoảng thời gian",
+      "parameters": {
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh cần khóa (mặc định: kênh này)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Lý do khóa kênh (hiển thị trong kênh)"
+        },
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Tự động mở khóa sau: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "mở-khóa",
+      "description": "Cho phép nhắn lại trong kênh đã khóa bằng /khóa",
+      "parameters": {
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh cần mở khóa (mặc định: kênh này)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "che-do-cham",
+      "description": "Đặt chế độ chậm cho kênh (0 để gỡ, tối đa 6 giờ)",
+      "parameters": {
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Khoảng cách giữa hai tin nhắn: 10s, 5m, 1h30m, hoặc 0 để gỡ (tối đa 6h)"
+        },
+        "channel": {
+          "name": "kênh",
+          "description": "Kênh (mặc định: kênh này)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Áp dụng một hành động cho nhiều người"
+    },
+    "mass add-role": {
+      "name": "thêm-vai-trò",
+      "description": "Thêm vai trò cho một danh sách thành viên hoặc cả máy chủ",
+      "parameters": {
+        "role": {
+          "name": "vai-trò",
+          "description": "Vai trò cần thêm hoặc gỡ"
+        },
+        "target": {
+          "name": "đối-tượng",
+          "description": "Ai bị ảnh hưởng"
+        },
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "filter_role": {
+          "name": "vai-trò-lọc",
+          "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "gỡ-vai-trò",
+      "description": "Gỡ vai trò của một danh sách thành viên hoặc cả máy chủ",
+      "parameters": {
+        "role": {
+          "name": "vai-trò",
+          "description": "Vai trò cần thêm hoặc gỡ"
+        },
+        "target": {
+          "name": "đối-tượng",
+          "description": "Ai bị ảnh hưởng"
+        },
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "filter_role": {
+          "name": "vai-trò-lọc",
+          "description": "Cho “có vai trò” hoặc “không có vai trò”: vai trò cần xét"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "bỏ-cấm-tất-cả",
+      "description": "Gỡ mọi lệnh cấm của máy chủ",
+      "parameters": {
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "cấm",
+      "description": "Cấm một danh sách người, ở trong máy chủ hay không",
+      "parameters": {
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "đuổi",
+      "description": "Đuổi một danh sách thành viên",
+      "parameters": {
+        "members": {
+          "name": "thành-viên",
+          "description": "Lượt nhắc hoặc ID (để trống để mở biểu mẫu)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Được ghi vào nhật ký kiểm tra"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (theo thời gian)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Cấp độ"
+    },
+    "money": {
+      "name": "Tiền"
+    },
+    "clean_bots": {
+      "name": "Bot"
+    },
+    "clean_links": {
+      "name": "Liên kết"
+    },
+    "clean_attachments": {
+      "name": "Tệp đính kèm"
+    },
+    "mass_list": {
+      "name": "Một danh sách thành viên"
+    },
+    "mass_everyone": {
+      "name": "Toàn bộ máy chủ"
+    },
+    "mass_humans": {
+      "name": "Chỉ con người"
+    },
+    "mass_bots": {
+      "name": "Chỉ bot"
+    },
+    "mass_with_role": {
+      "name": "Thành viên có một vai trò"
+    },
+    "mass_without_role": {
+      "name": "Thành viên không có một vai trò"
     }
   }
 }

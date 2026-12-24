@@ -9,6 +9,15 @@ Ce document liste toutes les variables d'environnement à configurer dans Railwa
 **Description :** Token d'authentification du bot Discord
 **Obtention :** Discord Developer Portal → Applications → Bot → Token
 
+### EMOJI_MIRROR
+**Valeur :** absent par défaut (actif si `ENV_MODE=development`, inactif sinon) ; `1` / `0` pour forcer
+**Description :** Utile quand ce code tourne avec le token d'un **autre bot** que
+Moddy (bot de dev, bot de test). Les icônes de Moddy sont des émojis
+d'application de l'app Moddy : elles sont copiées dans l'application du bot au
+premier démarrage (quelques minutes, puis un seul appel API aux démarrages
+suivants) et leurs ids sont remplacés à l'envoi. Ne pas mettre à `1` sur le vrai
+Moddy. Détails : `docs/features/MINIBOTS.md`.
+
 ### DATABASE_URL
 **Valeur :** `<fournie-par-railway>`
 **Description :** URL de connexion PostgreSQL — **partagée avec le backend**, même base de données
@@ -100,13 +109,13 @@ existent uniquement pour piloter cette empreinte.
 
 ### Boîte à outils : onnxruntime et py3langid (chargés à la demande)
 Rien n'est chargé au démarrage ; le coût n'apparaît qu'au premier usage.
-- **Suppression de fond** (`/image`, `tools/bg_removal.py`) : onnxruntime + numpy
+- **Suppression de fond** (`/image`, `core/tools/bg_removal.py`) : onnxruntime + numpy
   ≈ +87 Mo à l'import, pic ≈ 176 Mo de RSS pendant une image de 12 Mpx, ≈ 124 Mo
   après le déchargement du modèle (10 min sans usage). La bibliothèque onnxruntime
   reste mappée (≈ +95 Mo au-dessus du repos) jusqu'au redémarrage. Le modèle
   u2netp (4,7 Mo) est téléchargé une fois par déploiement (`U2NETP_DIR`,
   `U2NETP_URL`, `U2NETP_SHA256` pour surcharger).
-- **Bouton Traduire** (`tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
+- **Bouton Traduire** (`core/tools/langdetect.py`) : py3langid ≈ +55 à +65 Mo résidents
   après le premier message éligible, pic transitoire ≈ 134 Mo pendant le chargement.
 - **ffmpeg** (`imageio-ffmpeg`, `/convert` audio/vidéo) : ≈ 80 Mo de disque, 0 Mo
   de RAM au repos (processus externe, une conversion à la fois).
@@ -161,6 +170,31 @@ Sur Railway (détecté via `RAILWAY_ENVIRONMENT`), **aucun fichier de log n'est
 écrit** : stdout est déjà collecté et le disque du conteneur est éphémère.
 Ailleurs, un `RotatingFileHandler` plafonne `logs/moddy.log` à 5 Mo × 3.
 
+Tout passe par `utils/console_logging.py` (Moddy et les mini-bots). Sur Railway,
+chaque enregistrement est **une ligne de JSON sur stdout**, le
+[format structuré](https://docs.railway.com/observability/logs#structured-logs) que
+l'explorateur sait lire :
+
+- `level` (`debug`, `info`, `warn`, `error`) donne la couleur et le filtre. Rien n'est
+  écrit sur stderr : Railway l'afficherait en erreur, même pour un avertissement ;
+- `message` garde ses retours à la ligne : un traceback = une seule entrée ;
+- les autres clés se cherchent avec `@` : `logger`, `error_type`, et tout ce qui est
+  passé dans `extra={...}` (`error_code`, `command`, `guild_id`, `user_id`…). Les
+  identifiants Discord sont envoyés en texte, sinon l'explorateur les arrondirait.
+
+Recherches utiles, dans l'onglet *Observability* :
+
+| But | Filtre |
+|---|---|
+| Toutes les erreurs | `logs{level=error}` |
+| Le code d'erreur donné par un membre | `logs{@error_code=1A2B3C4D}` |
+| Les erreurs d'un serveur | `logs{level=error @guild_id=123456789012345678}` |
+| Un module | `logs{@logger=moddy.modules.levels}` |
+| Les refus de permission de Discord | `logs{@error_type=Forbidden}` |
+| Erreurs par service dans le temps | `logs{level=error} rollup count by service` |
+
+Les vérifications de santé réussies (`/health`, `/ping`) ne sont pas journalisées.
+
 ### Stockage des transcriptions de tickets
 
 Les transcriptions de tickets (voir [TICKETS.md](../features/TICKETS.md)) sont la seule
@@ -184,6 +218,26 @@ installée comme roue précompilée, sans compilation, et n'ajoute rien à la
 mémoire résidente. Si elle venait à manquer, `utils/compression.py` retombe sur
 `zlib` de la bibliothèque standard et enregistre le codec utilisé ligne par
 ligne — les deux coexistent sans migration, donc son absence ne casse rien.
+
+### Coffre de messages (contenu des logs hors de la RAM)
+
+Le coffre ([MESSAGE_VAULT.md](../features/MESSAGE_VAULT.md)) garde le contenu
+des messages des serveurs qui journalisent les suppressions/modifications,
+**chiffré, dans un serveur Discord privé**, au lieu d'agrandir le cache mémoire
+de discord.py (`max_messages=1000`). Désactivé tant que les deux premières
+variables manquent.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `MESSAGE_VAULT_MASTER_KEY` | — | 32 octets en base64 ou hex (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). Chiffre toutes les clés stockées. **La perdre = perdre tout l'historique.** |
+| `MESSAGE_VAULT_GUILD_ID` | — | Serveur privé de stockage. Moddy y a besoin de *Gérer les salons* et *Gérer les webhooks*. |
+| `MESSAGE_VAULT_RETENTION_DAYS` | `30` | Durée pendant laquelle un message reste récupérable. |
+| `MESSAGE_VAULT_SHARDS` | `1` | Salons de stockage par jour. |
+| `MESSAGE_VAULT_FLUSH_SECONDS` | `5` | Intervalle d'envoi des paquets. |
+| `MESSAGE_VAULT_SCRYPT_LOG_N` | `10` | Coût scrypt (≈ 1,5 ms et 1 Mo par message). |
+
+Coût : RAM quasi nulle (quelques secondes de messages en tampon, ≤ 24 Mo de
+paquets en cache), ~1,5 ms de CPU par message capturé réparti sur 4 threads.
 
 ## Service des mini-bots
 

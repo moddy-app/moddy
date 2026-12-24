@@ -747,6 +747,22 @@ demandeur), dans l'ordre.
 
 See → [SUPPORT_REQUESTS.md](../features/SUPPORT_REQUESTS.md).
 
+### 18 bis. Tables `member_levels`, `level_card_images`, `activity_claims`, `activity_invites`
+
+L'XP des membres (seule l'XP est stockée, le niveau se calcule), le fond de carte
+choisi par un serveur, les gains accordés une seule fois et les invitations en
+attente. **Repositories:** `db/repositories/levels.py`, `db/repositories/activity.py`.
+
+See → [LEVELS.md](../features/LEVELS.md), [ACTIVITY.md](../features/ACTIVITY.md).
+
+### 18 ter. Tables `economy_*`
+
+`economy_wallets` (soldes, `scope_id` 0 = Oddies partagés, sinon l'id du serveur),
+`economy_members`, `economy_purchases`, `economy_secrets` (contenus cachés des
+articles), `economy_item_images`. **Repository:** `db/repositories/economy.py`.
+
+See → [ECONOMY.md](../features/ECONOMY.md).
+
 ### 19. Table `bump_reminders`
 
 L'état vivant du module Bump Reminder : ce qui est en attente **maintenant**. La
@@ -767,7 +783,7 @@ codé.
 
 **Columns:**
 - `guild_id` (BIGINT) + `bot_key` (TEXT) — PRIMARY KEY ; `bot_key` est une clé
-  de `bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
+  de `core.bumpreminder.registry.BUMP_BOTS` (`disboard`, `dl`, `dtop`…)
 - `channel_id` (BIGINT) — le salon surveillé au moment du bump
 - `due_at` (TIMESTAMPTZ) — quand la commande redevient disponible
 - `sent` (BOOLEAN) — le rappel est parti (ou a été réclamé par le balayeur)
@@ -887,6 +903,83 @@ carte par serveur, quel que soit le nombre d'analyses.
 See → [BUMP_PROSPECTS.md](../features/BUMP_PROSPECTS.md).
 
 ---
+
+### 19 ter. Table `channel_locks`
+
+Les salons que Moddy a verrouillés avec `/lock`. Une ligne par salon verrouillé,
+supprimée au déverrouillage : rien ne s'accumule.
+
+Le verrouillage modifie les permissions du salon ; la ligne est ce qui le rend
+**réversible**. Elle garde un `snapshot` de ce que disait chaque permission
+touchée *avant* le verrou (vrai / faux / non défini, par rôle ou membre), pour
+que `/unlock` remette exactement cela. Elle est aussi la réponse à « ce salon
+a-t-il été verrouillé par Moddy ? » : `/unlock` refuse de toucher à des
+permissions que Moddy n'a pas posées.
+
+Aucun minuteur en mémoire : le déverrouillage automatique est la colonne
+`unlock_at`. Le balayeur (30 s) réclame les lignes échues ; un verrou qui a
+expiré pendant que le bot était arrêté est levé au premier passage.
+
+**Columns:**
+- `channel_id` (BIGINT) — PRIMARY KEY
+- `guild_id` (BIGINT)
+- `locked_by` (BIGINT) — le modérateur
+- `reason` (TEXT, nullable)
+- `locked_at` (TIMESTAMPTZ)
+- `unlock_at` (TIMESTAMPTZ, nullable) — NULL = verrou manuel
+- `snapshot` (JSONB) — `{"version": 1, "targets": [{"type": "role|member", "id", "values": {permission: true|false|null}}]}`
+- `notice_message_id` (BIGINT, nullable) — le message « salon verrouillé », retiré au déverrouillage
+- `attempts` (INTEGER) / `retry_after` (TIMESTAMPTZ) — échecs du déverrouillage automatique : réessai 5 min plus tard, abandon après 5 essais
+
+**Index:**
+- `idx_channel_locks_due` on `(unlock_at) WHERE unlock_at IS NOT NULL` — la requête du balayeur
+- `idx_channel_locks_guild` on `(guild_id)`
+
+**Repository:** `db/repositories/channel_locks.py` — `ChannelLockRepository`
+
+`create_channel_lock` est écrit **avant** de modifier les permissions
+(`ON CONFLICT DO NOTHING`) : un plantage au milieu laisse de quoi restaurer.
+`claim_due_channel_locks` incrémente `attempts` et repousse `retry_after` dans
+l'instruction qui renvoie les lignes (`FOR UPDATE SKIP LOCKED`) ; la ligne n'est
+supprimée que quand les permissions sont réellement revenues.
+
+See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
+### 19 ter bis. Table `mass_actions`
+
+L'action de masse en cours d'un serveur (une seule à la fois : `guild_id` unique).
+Supprimée à la fin. Voir [MASS_ACTIONS.md](../features/MASS_ACTIONS.md).
+
+| Colonne | Rôle |
+|---|---|
+| `kind`, `role_id`, `target`, `filter_role_id`, `reason`, `actor_id` | ce qui a été confirmé |
+| `targets` (`BIGINT[]`), `total` | les cibles exactes confirmées |
+| `position`, `done`, `skipped`, `failed`, `failed_ids` | l'avancement (10 échecs nommés au plus) |
+| `channel_id`, `message_id` | le message de suivi |
+| `status` | `starting` (réservée) ou `running` |
+| `cancelled_by` | qui a demandé l'arrêt |
+| `runner`, `heartbeat_at` | le bail : sans nouvelles depuis 60 s, un autre processus reprend |
+
+**Repository:** `db/repositories/mass_actions.py` — `MassActionRepository`
+
+### 19 quater. Table `channel_slowmode_holds`
+
+Les slowmodes réglés à la main avec `/slowmode` sur un salon que le module
+Adaptive Slowmode surveille. Tant que la ligne existe, le module laisse le salon
+tranquille (sinon il écraserait la valeur au prochain changement d'activité).
+Une ligne par salon ; supprimée par `/slowmode 0` ou quand quelqu'un change la
+valeur à la main ensuite. Stockée (pas seulement en mémoire) pour que la pause
+survive à un redémarrage.
+
+**Columns:** `channel_id` (BIGINT, PK), `guild_id` (BIGINT), `delay` (INTEGER,
+secondes), `set_by` (BIGINT), `set_at` (TIMESTAMPTZ)
+
+**Index:** `idx_channel_slowmode_holds_guild` on `(guild_id)` — lu au chargement
+du module d'un serveur.
+
+**Repository:** `db/repositories/slowmode_holds.py` — `SlowmodeHoldRepository`
+
+See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
 ### 20. Tables de statistiques
 
@@ -1008,6 +1101,54 @@ n'est supprimé ni réécrit sur une base existante).
 **Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`)
 
 ---
+
+---
+
+### 22. Tables du coffre de messages (`message_vault_*`)
+
+Le coffre de messages ([MESSAGE_VAULT.md](../features/MESSAGE_VAULT.md)) garde
+le contenu des messages **chiffré sur Discord** ; ces tables ne contiennent que
+les **clés**, chacune chiffrée par la clé maîtresse (`MESSAGE_VAULT_MASTER_KEY`,
+hors base). Créées par `ModdyDatabase._init_message_vault_tables`, accédées par
+`bot.db.vault` (`db/repositories/message_vault.py`). Les utilisateurs n'y
+apparaissent jamais en clair : seulement un pseudonyme `HMAC(pepper, user_id)`.
+
+| Table | Contenu | Supprimée par |
+|---|---|---|
+| `message_vault_day_keys` | `day` PK, `wrapped` | la rétention (une clé par jour) |
+| `message_vault_guild_keys` | `guild_id` PK, `wrapped` | l'effacement d'un serveur |
+| `message_vault_user_keys` | `user_pseudo` PK, `wrapped` | l'effacement d'un utilisateur |
+| `message_vault_pair_keys` | `key_id` PK, `guild_id`, `user_pseudo`, `wrapped`, UNIQUE (`guild_id`, `user_pseudo`) | les trois effacements |
+| `message_vault_blocks` | (`guild_id`, `user_pseudo`) PK — `0` = tous les serveurs, pseudonyme vide = tous les utilisateurs | `unblock` |
+| `message_vault_channels` | (`day`, `shard`) PK, `channel_id`, `webhook_id`, `webhook_token` (chiffré) | la rétention |
+| `message_vault_erasures` | audit : `scope`, `guild_id`, `user_pseudo`, `source`, `requested_by`, `created_at` | jamais |
+
+Effacer = `DELETE` d'une clé : tout ce qui en dépend devient illisible
+immédiatement (crypto-shredding). **Attention aux sauvegardes** : une
+sauvegarde antérieure à l'effacement contient encore les clés (voir
+MESSAGE_VAULT.md §8).
+
+### 23. Table `welcome_images`
+
+Image de fond d'un message de bienvenue (`welcome_channel`). Une ligne par
+message ; l'image est déjà normalisée par `core/tools/welcome_image.py` (recadrage
+`1200 × 420`, JPEG léger, sans métadonnées). Elle est stockée ici plutôt que
+comme URL Discord, qui expire. La config du serveur
+(`guilds.data.modules.welcome_channel.messages[].image.background_image`) ne
+garde que le **sha256** : un rendu relit la ligne et la refuse si le hash a
+changé. Voir → [WELCOME_MESSAGES.md](../features/WELCOME_MESSAGES.md) §7.
+
+**Colonnes :**
+- `guild_id` (BIGINT) + `entry_id` (TEXT) — clé primaire ; `entry_id` est
+  `messages[].id` (`wm_` + 8 hex)
+- `sha256` (TEXT) — empreinte hexadécimale de `data`
+- `mime` (TEXT, défaut `image/jpeg`), `width` / `height` / `size_bytes` (INTEGER)
+- `data` (BYTEA) — l'image
+- `created_by` (BIGINT) — l'administrateur qui l'a envoyée
+- `created_at` (TIMESTAMPTZ)
+
+Les lignes des messages supprimés sont purgées à chaque sauvegarde depuis
+`/config` (`prune_welcome_images`).
 
 ---
 

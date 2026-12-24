@@ -306,6 +306,21 @@ async def open_main_config(interaction: discord.Interaction) -> None:
     await show(interaction, view)
 
 
+async def open_parent_config(interaction: discord.Interaction, module_id: str) -> None:
+    """Back from a module home to the screen that lists it: its group's screen
+    (``ModuleBase.CONFIG_GROUP``), or the main screen when it has none."""
+    group = config_group(module_id)
+    if not group or standalone_module():
+        await open_main_config(interaction)
+        return
+    from cogs.config import ConfigGroupView
+    await ack(interaction)
+    view = await ConfigGroupView.create(
+        interaction.client, interaction.guild_id,
+        i18n.get_user_locale(interaction), group)
+    await show(interaction, view)
+
+
 # ---------------------------------------------------------------------------
 # Module state (play / pause / simulation) -- see docs/guides/MODULE_SYSTEM.md
 # ---------------------------------------------------------------------------
@@ -359,8 +374,14 @@ def breadcrumb(locale: str, module_name: Optional[str] = None, *segments: str) -
 
 
 def crumb(locale: str, module_id: str, *segments: str) -> ui.TextDisplay:
-    """:func:`breadcrumb` for a module id: resolves the localised module name."""
+    """:func:`breadcrumb` for a module id: resolves the localised module name,
+    preceded by its group's ("Config › Utilities › AI Detector")."""
+    module_id = config_home(module_id)
     name = t(f"modules.{module_id}.name", locale=locale)
+    group = config_group(module_id)
+    if group and not standalone_module():
+        return breadcrumb(locale, t(f"modules.config.groups.{group}.title", locale=locale),
+                          name, *segments)
     return breadcrumb(locale, name, *segments)
 
 
@@ -421,6 +442,55 @@ def _static_module_class(module_id: str):
     return None
 
 
+def config_group(module_id: str) -> Optional[str]:
+    """The /config group ``module_id`` is listed under, or None."""
+    return getattr(_static_module_class(module_id), "CONFIG_GROUP", None)
+
+
+def config_home(module_id: str) -> str:
+    """The module whose /config entry covers ``module_id`` (itself, usually)."""
+    return getattr(_static_module_class(module_id), "CONFIG_PARENT", None) or module_id
+
+
+def config_family(bot, module_id: str) -> List[str]:
+    """Every module behind one /config entry: the home module, then the ones
+    that name it as ``ModuleBase.CONFIG_PARENT``."""
+    home = config_home(module_id)
+    registered = getattr(getattr(bot, "module_manager", None), "registered_modules", None) or {}
+    return [home] + [mid for mid, cls in registered.items()
+                     if getattr(cls, "CONFIG_PARENT", None) == home]
+
+
+def merged_state(states: Sequence[Optional[str]]) -> Optional[str]:
+    """One state for a /config entry covering several modules: active as soon
+    as one of them is, else the first that says something."""
+    known = [s for s in states if s and s != STATUS_NOT_CONFIGURED]
+    if STATE_ACTIVE in known:
+        return STATE_ACTIVE
+    return known[0] if known else next((s for s in states if s), None)
+
+
+async def _configured(bot, guild_id: int, module_id: str) -> List[str]:
+    """The modules of ``module_id``'s /config entry that have a saved config."""
+    family = config_family(bot, module_id)
+    if len(family) == 1:
+        return family
+    return [mid for mid in family
+            if await bot.module_manager.get_module_config(guild_id, mid)] or family[:1]
+
+
+async def _set_state(interaction: discord.Interaction, module_id: str,
+                     state: str) -> Tuple[bool, Optional[str]]:
+    """Apply ``state`` to every configured module of the entry; the first error."""
+    result: Tuple[bool, Optional[str]] = (True, None)
+    for mid in await _configured(interaction.client, interaction.guild_id, module_id):
+        ok, error = await interaction.client.module_manager.set_module_state(
+            interaction.guild_id, mid, state, actor_id=interaction.user.id)
+        if not ok and result[0]:
+            result = (False, error)
+    return result
+
+
 def _module_class(bot, module_id: str):
     manager = getattr(bot, "module_manager", None)
     return getattr(manager, "registered_modules", {}).get(module_id)
@@ -433,7 +503,15 @@ async def build_manage_view(bot, guild_id: int, locale: str, module_id: str, *,
     module_class = _module_class(bot, module_id)
     if module_class is None:
         return None
-    config = await bot.module_manager.get_module_config(guild_id, module_id)
+    configured = await _configured(bot, guild_id, module_id)
+    if len(configured) > 1:
+        states = [_module_class(bot, mid).stored_state(
+            await bot.module_manager.get_module_config(guild_id, mid) or {})
+            for mid in configured]
+        return ModuleManageView(module_id, merged_state(states), locale,
+                                deletable=module_class.CONFIG_DELETABLE,
+                                confirm_delete=confirm_delete)
+    config = await bot.module_manager.get_module_config(guild_id, configured[0])
     if not config and getattr(module_class, "DEFAULT_ENABLED", False):
         # Never saved, but running with its defaults: still manageable.
         config = module_class(bot, guild_id).get_default_config()
@@ -588,10 +666,11 @@ class ModuleManageButton(
         if module_class is None or not module_class.CONFIG_DELETABLE:
             await _show_manage(interaction, self.module_id)
             return
-        await module_class.before_config_delete(bot, interaction.guild_id)
-        if not await bot.module_manager.delete_module_config(interaction.guild_id, self.module_id):
-            await say(interaction, t("modules.config.delete.error", locale=locale))
-            return
+        for mid in await _configured(bot, interaction.guild_id, self.module_id):
+            await _module_class(bot, mid).before_config_delete(bot, interaction.guild_id)
+            if not await bot.module_manager.delete_module_config(interaction.guild_id, mid):
+                await say(interaction, t("modules.config.delete.error", locale=locale))
+                return
         await _show_module_home(interaction, self.module_id)
         await say(interaction, t("modules.config.delete.success", locale=locale))
 
@@ -633,8 +712,7 @@ class ModuleStateSelect(
         values = interaction.data.get("values") or []
         target = values[0] if values else None
         if target in _STATE_ORDER:
-            ok, error = await interaction.client.module_manager.set_module_state(
-                interaction.guild_id, self.module_id, target, actor_id=interaction.user.id)
+            ok, error = await _set_state(interaction, self.module_id, target)
             if not ok:
                 key = "not_configured" if error == "not_configured" else "failed"
                 await say(interaction, t(f"modules.config.state.errors.{key}",
@@ -688,8 +766,7 @@ class ModuleManageMenuAction(
         if self.action == "delete":
             await _show_manage(interaction, self.module_id, confirm_delete=True)
             return
-        ok, error = await interaction.client.module_manager.set_module_state(
-            interaction.guild_id, self.module_id, self.action, actor_id=interaction.user.id)
+        ok, error = await _set_state(interaction, self.module_id, self.action)
         await _show_module_home(interaction, self.module_id)
         if not ok:
             key = "not_configured" if error == "not_configured" else "failed"

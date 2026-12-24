@@ -666,6 +666,328 @@
     "about": {
       "name": "o-botovi",
       "description": "Informace o tomto botovi"
+    },
+    "level": {
+      "name": "úroveň",
+      "description": "Zobrazí tvou úroveň nebo úroveň jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazí nejaktivnější nebo nejbohatší členy serveru",
+      "parameters": {
+        "ranking": {
+          "name": "typ",
+          "description": "Úrovně nebo peníze"
+        }
+      }
+    },
+    "levels": {
+      "name": "úrovně",
+      "description": "Změna úrovně nebo XP člena"
+    },
+    "levels add": {
+      "name": "přidat",
+      "description": "Dá členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi XP nebo úrovně",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "levels set": {
+      "name": "nastavit",
+      "description": "Nastaví přesné XP nebo úroveň člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        },
+        "unit": {
+          "name": "jednotka",
+          "description": "Body XP (výchozí) nebo celé úrovně"
+        }
+      }
+    },
+    "balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy": {
+      "name": "ekonomika",
+      "description": "Tvoje peníze, denní dárek a obchod"
+    },
+    "economy balance": {
+      "name": "zůstatek",
+      "description": "Zobrazí tvoje peníze nebo peníze jiného člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš zobrazit (výchozí jsi ty)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "denní",
+      "description": "Vyzvedni si svůj denní dárek"
+    },
+    "economy shop": {
+      "name": "obchod",
+      "description": "Podívej se, co si můžeš na tomto serveru koupit"
+    },
+    "economy leaderboard": {
+      "name": "žebříček",
+      "description": "Zobrazit nejbohatší členy serveru"
+    },
+    "economy-staff": {
+      "name": "ekonomika-staff",
+      "description": "Změna peněz člena"
+    },
+    "economy-staff add": {
+      "name": "přidat",
+      "description": "Dá členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik přidat"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "odebrat",
+      "description": "Vezme členovi peníze",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Kolik odebrat"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "nastavit",
+      "description": "Nastaví přesný zůstatek člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého chceš změnit"
+        },
+        "amount": {
+          "name": "množství",
+          "description": "Nová hodnota"
+        }
+      }
+    },
+    "clear": {
+      "name": "vyčistit",
+      "description": "Smaže poslední zprávy v tomto kanálu (1 až 1000)",
+      "parameters": {
+        "amount": {
+          "name": "počet",
+          "description": "Kolik zpráv smazat (1 až 1000)"
+        },
+        "member": {
+          "name": "člen",
+          "description": "Smazat jen zprávy tohoto člena"
+        },
+        "filter": {
+          "name": "filtr",
+          "description": "Jen zprávy botů, s odkazy nebo přílohami"
+        }
+      }
+    },
+    "lock": {
+      "name": "zamknout",
+      "description": "Zabrání členům psát v kanálu, volitelně na určitou dobu",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k zamknutí (výchozí: tento)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč je kanál zamčený (zobrazí se v kanálu)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Automaticky odemknout po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "odemknout",
+      "description": "Znovu umožní psát v kanálu zamčeném příkazem /zamknout",
+      "parameters": {
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál k odemknutí (výchozí: tento)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "pomaly-rezim",
+      "description": "Nastaví pomalý režim kanálu (0 ho odstraní, maximálně 6 hodin)",
+      "parameters": {
+        "duration": {
+          "name": "doba",
+          "description": "Doba mezi dvěma zprávami: 10s, 5m, 1h30m, nebo 0 pro odstranění (max. 6h)"
+        },
+        "channel": {
+          "name": "kanál",
+          "description": "Kanál (výchozí: tento)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Použije jednu akci na mnoho lidí"
+    },
+    "mass add-role": {
+      "name": "přidat-roli",
+      "description": "Přidá roli seznamu členů nebo celému serveru",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role k přidání nebo odebrání"
+        },
+        "target": {
+          "name": "cíl",
+          "description": "Koho se to týká"
+        },
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "filter_role": {
+          "name": "filtr-role",
+          "description": "Pro „s rolí“ nebo „bez role“: role, na kterou se dívat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "odebrat-roli",
+      "description": "Odebere roli seznamu členů nebo celému serveru",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "Role k přidání nebo odebrání"
+        },
+        "target": {
+          "name": "cíl",
+          "description": "Koho se to týká"
+        },
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "filter_role": {
+          "name": "filtr-role",
+          "description": "Pro „s rolí“ nebo „bez role“: role, na kterou se dívat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "odbanovat-všechny",
+      "description": "Zruší všechny bany na serveru",
+      "parameters": {
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "zabanovat",
+      "description": "Zabanuje seznam lidí, ať jsou na serveru, nebo ne",
+      "parameters": {
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "vyhodit",
+      "description": "Vyhodí seznam členů",
+      "parameters": {
+        "members": {
+          "name": "členové",
+          "description": "Zmínky nebo ID (nech prázdné pro otevření formuláře)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Zapíše se do záznamu auditu"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (řazené v čase)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Úrovně"
+    },
+    "money": {
+      "name": "Peníze"
+    },
+    "clean_bots": {
+      "name": "Boti"
+    },
+    "clean_links": {
+      "name": "Odkazy"
+    },
+    "clean_attachments": {
+      "name": "Přílohy"
+    },
+    "mass_list": {
+      "name": "Seznam členů"
+    },
+    "mass_everyone": {
+      "name": "Celý server"
+    },
+    "mass_humans": {
+      "name": "Jen lidé"
+    },
+    "mass_bots": {
+      "name": "Jen boti"
+    },
+    "mass_with_role": {
+      "name": "Členové s rolí"
+    },
+    "mass_without_role": {
+      "name": "Členové bez role"
     }
   }
 }

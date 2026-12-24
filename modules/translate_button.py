@@ -6,7 +6,7 @@ When a member writes a message in a language that is neither the server's
 language nor one usually spoken there, Moddy answers it with a tiny card — the
 detected language and a **Translate** button. Whoever clicks gets the
 translation privately, in their own language. Nothing is sent anywhere until a
-click: detection is local and free (``tools/langdetect.py``).
+click: detection is local and free (``core/tools/langdetect.py``).
 
 A server's *usual* languages are learnt from the last two weeks of messages
 (``services/translate_button_service.py``), so a bilingual community is never
@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
 from services.translate_button_service import DEFAULT_DELETE_AFTER, DELETE_AFTER_OPTIONS
-from tools import langdetect as ld
+from core.tools import langdetect as ld
 from utils.bot_permissions import can_act_in
 from utils.emojis import TRANSLATE
 
@@ -87,6 +87,7 @@ class TranslateButtonModule(ModuleBase):
     MODULE_DESCRIPTION = "Propose une traduction sous les messages dans une autre langue"
     MODULE_EMOJI = TRANSLATE
     MODULE_ORDER = 106
+    CONFIG_GROUP = "utilities"
     CONFIG_SCHEMA = TranslateButtonConfig
     DEFAULT_ENABLED = False
     # Replies in the channel the message was posted in; the prompt is deleted

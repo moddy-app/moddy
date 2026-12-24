@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional
 
 import discord
 
-from aidetector import manifest as mf
+from core.aidetector import manifest as mf
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -116,6 +116,7 @@ class AiDetectorModule(ModuleBase):
     MODULE_DESCRIPTION = "Signale les images générées par IA (signatures C2PA)"
     MODULE_EMOJI = AI_SHIELD
     MODULE_ORDER = 105
+    CONFIG_GROUP = "utilities"
     CONFIG_SCHEMA = AiDetectorConfig
     DEFAULT_ENABLED = True
     # Replies in the channel the image was posted in: the baseline (view, send,

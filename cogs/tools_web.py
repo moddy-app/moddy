@@ -4,8 +4,8 @@ Domain and link utility tools: ``/whois``, ``/dns``, ``/ssl``, ``/subdomains``,
 
 See docs/features/TOOLS_WEB.md and the shared contract in docs/features/TOOLS.md.
 The network work lives in ``services/web_tools_service.py``, the cards in
-``utils/tools_web_views.py`` and the pure logic in ``tools/domain/`` and
-``tools/linkcheck.py``.
+``utils/tools_web_views.py`` and the pure logic in ``core/tools/domain/`` and
+``core/tools/linkcheck.py``.
 
 * ``/whois``, ``/dns``, ``/ssl`` and ``/subdomains`` answer with a loading card
   that is edited into the result.
@@ -28,9 +28,9 @@ from discord import app_commands
 from discord.ext import commands
 
 from services import web_tools_service as svc
-from tools import linkcheck as lc
-from tools.domain import tls
-from tools.domain.names import DomainError, DomainName, parse_target
+from core.tools import linkcheck as lc
+from core.tools.domain import tls
+from core.tools.domain.names import DomainError, DomainName, parse_target
 from utils import tool_card as tc
 from utils import tools_web_views as views
 from utils.i18n import i18n, t

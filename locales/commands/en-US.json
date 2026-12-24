@@ -666,6 +666,328 @@
     "about": {
       "name": "about",
       "description": "About this bot"
+    },
+    "level": {
+      "name": "level",
+      "description": "Show your level, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the most active or the richest members of the server",
+      "parameters": {
+        "ranking": {
+          "name": "ranking",
+          "description": "Levels or money"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Change a member's level or XP"
+    },
+    "levels add": {
+      "name": "add",
+      "description": "Give XP or levels to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "remove",
+      "description": "Take XP or levels from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "set",
+      "description": "Set the exact XP or level of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        },
+        "unit": {
+          "name": "unit",
+          "description": "XP points (default) or whole levels"
+        }
+      }
+    },
+    "balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy": {
+      "name": "economy",
+      "description": "Your money, your daily gift and the shop"
+    },
+    "economy balance": {
+      "name": "balance",
+      "description": "Show your money, or another member's",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to look at (you by default)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daily",
+      "description": "Take your daily gift"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "See what you can buy in this server"
+    },
+    "economy leaderboard": {
+      "name": "leaderboard",
+      "description": "Show the richest members of the server"
+    },
+    "economy-staff": {
+      "name": "economy-staff",
+      "description": "Change a member's money"
+    },
+    "economy-staff add": {
+      "name": "add",
+      "description": "Give money to a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to give"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "remove",
+      "description": "Take money from a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "How much to take"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "set",
+      "description": "Set the exact balance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to change"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "The new value"
+        }
+      }
+    },
+    "clear": {
+      "name": "clear",
+      "description": "Delete the latest messages of this channel (1 to 1000)",
+      "parameters": {
+        "amount": {
+          "name": "amount",
+          "description": "How many messages to delete (1 to 1000)"
+        },
+        "member": {
+          "name": "member",
+          "description": "Only delete this member's messages"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Only bots' messages, messages with links or with attachments"
+        }
+      }
+    },
+    "lock": {
+      "name": "lock",
+      "description": "Stop members from writing in a channel, optionally for a set time",
+      "parameters": {
+        "channel": {
+          "name": "channel",
+          "description": "The channel to lock (default: this one)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why the channel is locked (shown in the channel)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "Unlock automatically after this long: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "unlock",
+      "description": "Let members write again in a channel locked with /lock",
+      "parameters": {
+        "channel": {
+          "name": "channel",
+          "description": "The channel to unlock (default: this one)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "slowmode",
+      "description": "Set the slowmode of a channel (0 removes it, 6 hours at most)",
+      "parameters": {
+        "duration": {
+          "name": "duration",
+          "description": "Time between two messages: 10s, 5m, 1h30m, or 0 to remove (6h max)"
+        },
+        "channel": {
+          "name": "channel",
+          "description": "The channel (default: this one)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Apply one action to many people"
+    },
+    "mass add-role": {
+      "name": "add-role",
+      "description": "Give a role to a list of members or to the whole server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "The role to give or take"
+        },
+        "target": {
+          "name": "target",
+          "description": "Who is concerned"
+        },
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "filter_role": {
+          "name": "filter_role",
+          "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "remove-role",
+      "description": "Take a role from a list of members or from the whole server",
+      "parameters": {
+        "role": {
+          "name": "role",
+          "description": "The role to give or take"
+        },
+        "target": {
+          "name": "target",
+          "description": "Who is concerned"
+        },
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "filter_role": {
+          "name": "filter_role",
+          "description": "For “with a role” or “without a role”: the role to look at"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "unban-all",
+      "description": "Lift every ban of the server",
+      "parameters": {
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "ban",
+      "description": "Ban a list of people, on the server or not",
+      "parameters": {
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kick",
+      "description": "Kick a list of members",
+      "parameters": {
+        "members": {
+          "name": "members",
+          "description": "Mentions or IDs (leave empty to open a form)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Written in the audit log"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (time-ordered)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
+    },
+    "money": {
+      "name": "Money"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Attachments"
+    },
+    "mass_list": {
+      "name": "A list of members"
+    },
+    "mass_everyone": {
+      "name": "The whole server"
+    },
+    "mass_humans": {
+      "name": "Humans only"
+    },
+    "mass_bots": {
+      "name": "Bots only"
+    },
+    "mass_with_role": {
+      "name": "Members with a role"
+    },
+    "mass_without_role": {
+      "name": "Members without a role"
     }
   }
 }

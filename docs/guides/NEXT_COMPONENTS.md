@@ -63,7 +63,7 @@ container.add_item(Collapsible(
 information and primary actions always visible: do not hide what the user
 came for.
 
-**Where Moddy uses it**: welcome channel / welcome DM lists (one item per message), `/moddy` (bot information + links). Labels are plain i18n text, never markdown or emoji. **Not** in the server logs and social notifications `/config` homes: what is configured there stays visible (tried folded, removed on purpose).
+**Where Moddy uses it**: `/moddy` (bot information + links). Labels are plain i18n text, never markdown or emoji. **Not** in the server logs and social notifications `/config` homes: what is configured there stays visible (tried folded, removed on purpose).
 
 ## 2. Overflow Menu and Menu Action Item
 
@@ -159,6 +159,7 @@ keeps working for messages already sent.
 | Tickets category editor | Options, Pause / Resume, Delete | `moddy:tickets:catmenu:<action>:<panel>:<category>` |
 | `/cases` detail (server mode) | Edit reason, Evidence, Add evidence | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
 | `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
+| Welcome home, one menu per message | Edit, Send a test, Pause / Resume, Delete (asks first) | `moddy:welcome:list:<action>:<kind>:<id>` |
 | `/reminders` card | History, Delete | `moddy:rem:menu:<action>:<owner>` |
 
 Tests: `tests/test_overflow_menus.py`.

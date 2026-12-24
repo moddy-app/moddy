@@ -41,7 +41,7 @@ P1-02 (module et données).
     (cogs historiques `sup.` et `com.`, leur propre `on_message`) ;
   - `cogs/module_events.py` (`on_message` des modules), `cogs/brocoli_chat.py`
     (salon Brocoli : Shades ne doit pas y répondre en même temps) ;
-  - `automod/normalize.py` (normalisation réutilisable) ;
+  - `core/automod/normalize.py` (normalisation réutilisable) ;
   - modules qui réagissent aux messages et filtrent déjà les bots
     (`modules/translate_button.py`, `modules/music_links.py`…).
 
@@ -124,7 +124,7 @@ journalisée par message, jamais propagée.
 - Nettoyage des pseudos / noms de salons / rôles (non fiables, §8.4 b) :
   caractères invisibles retirés, longueur bornée. La normalisation de
   sécurité complète (homoglyphes, base64…) est en P1-06 ; réutiliser
-  `automod/normalize.py` pour ce qui existe déjà.
+  `core/automod/normalize.py` pour ce qui existe déjà.
 - **Tampon en anneau** Redis : `shades:buf:<channel_id>` (liste, `LPUSH` +
   `LTRIM 0 49` + `EXPIRE` ex. 6 h), JSON compact. Taille fixe quel que soit
   le débit du salon (§4.6). Un message édité met à jour son entrée si elle

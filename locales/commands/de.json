@@ -666,6 +666,328 @@
     "about": {
       "name": "info",
       "description": "Mehr über diesen Bot erfahren"
+    },
+    "level": {
+      "name": "level",
+      "description": "Zeigt dein Level oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die aktivsten oder reichsten Mitglieder des Servers",
+      "parameters": {
+        "ranking": {
+          "name": "art",
+          "description": "Level oder Geld"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Level oder XP eines Mitglieds ändern"
+    },
+    "levels add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied XP oder Level",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied XP oder Level ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "levels set": {
+      "name": "festlegen",
+      "description": "Legt die genauen XP oder das Level eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        },
+        "unit": {
+          "name": "einheit",
+          "description": "XP-Punkte (Standard) oder ganze Level"
+        }
+      }
+    },
+    "balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy": {
+      "name": "wirtschaft",
+      "description": "Dein Geld, dein tägliches Geschenk und der Shop"
+    },
+    "economy balance": {
+      "name": "guthaben",
+      "description": "Zeigt dein Geld oder das eines anderen Mitglieds",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das gesuchte Mitglied (standardmäßig du)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "täglich",
+      "description": "Hol dir dein tägliches Geschenk"
+    },
+    "economy shop": {
+      "name": "shop",
+      "description": "Zeigt, was du auf diesem Server kaufen kannst"
+    },
+    "economy leaderboard": {
+      "name": "rangliste",
+      "description": "Zeigt die reichsten Mitglieder des Servers"
+    },
+    "economy-staff": {
+      "name": "wirtschaft-staff",
+      "description": "Geld eines Mitglieds ändern"
+    },
+    "economy-staff add": {
+      "name": "hinzufügen",
+      "description": "Gibt einem Mitglied Geld",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel vergeben wird"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "abziehen",
+      "description": "Zieht einem Mitglied Geld ab",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Wie viel abgezogen wird"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "festlegen",
+      "description": "Legt das genaue Guthaben eines Mitglieds fest",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das zu ändernde Mitglied"
+        },
+        "amount": {
+          "name": "menge",
+          "description": "Der neue Wert"
+        }
+      }
+    },
+    "clear": {
+      "name": "bereinigen",
+      "description": "Löscht die letzten Nachrichten dieses Kanals (1 bis 1000)",
+      "parameters": {
+        "amount": {
+          "name": "anzahl",
+          "description": "Anzahl der zu löschenden Nachrichten (1 bis 1000)"
+        },
+        "member": {
+          "name": "mitglied",
+          "description": "Nur die Nachrichten dieses Mitglieds löschen"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Nur Nachrichten von Bots, mit Links oder mit Anhängen"
+        }
+      }
+    },
+    "lock": {
+      "name": "sperren",
+      "description": "Verhindert, dass Mitglieder in einem Kanal schreiben, optional für eine bestimmte Zeit",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Der zu sperrende Kanal (Standard: dieser)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Warum der Kanal gesperrt ist (wird im Kanal angezeigt)"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Automatisch entsperren nach: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "entsperren",
+      "description": "Erlaubt das Schreiben in einem mit /sperren gesperrten Kanal wieder",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Der zu entsperrende Kanal (Standard: dieser)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langsammodus",
+      "description": "Stellt den Langsammodus eines Kanals ein (0 entfernt ihn, max. 6 Stunden)",
+      "parameters": {
+        "duration": {
+          "name": "dauer",
+          "description": "Zeit zwischen zwei Nachrichten: 10s, 5m, 1h30m oder 0 zum Entfernen (max. 6h)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Der Kanal (Standard: dieser)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Wendet eine Aktion auf viele Personen an"
+    },
+    "mass add-role": {
+      "name": "rolle-hinzufügen",
+      "description": "Gibt einer Mitgliederliste oder dem ganzen Server eine Rolle",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Die Rolle, die vergeben oder entzogen wird"
+        },
+        "target": {
+          "name": "ziel",
+          "description": "Wer betroffen ist"
+        },
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "rolle-entfernen",
+      "description": "Entzieht einer Mitgliederliste oder dem ganzen Server eine Rolle",
+      "parameters": {
+        "role": {
+          "name": "rolle",
+          "description": "Die Rolle, die vergeben oder entzogen wird"
+        },
+        "target": {
+          "name": "ziel",
+          "description": "Wer betroffen ist"
+        },
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "filter_role": {
+          "name": "filterrolle",
+          "description": "Für „mit einer Rolle“ oder „ohne eine Rolle“: die Vergleichsrolle"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "alle-entbannen",
+      "description": "Hebt alle Banns des Servers auf",
+      "parameters": {
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannen",
+      "description": "Bannt eine Liste von Personen, auf dem Server oder nicht",
+      "parameters": {
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kicken",
+      "description": "Kickt eine Liste von Mitgliedern",
+      "parameters": {
+        "members": {
+          "name": "mitglieder",
+          "description": "Erwähnungen oder IDs (leer lassen, um ein Formular zu öffnen)"
+        },
+        "reason": {
+          "name": "grund",
+          "description": "Steht im Audit-Log"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (zeitlich geordnet)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Level"
+    },
+    "money": {
+      "name": "Geld"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Anhänge"
+    },
+    "mass_list": {
+      "name": "Eine Liste von Mitgliedern"
+    },
+    "mass_everyone": {
+      "name": "Der ganze Server"
+    },
+    "mass_humans": {
+      "name": "Nur Menschen"
+    },
+    "mass_bots": {
+      "name": "Nur Bots"
+    },
+    "mass_with_role": {
+      "name": "Mitglieder mit einer Rolle"
+    },
+    "mass_without_role": {
+      "name": "Mitglieder ohne eine Rolle"
     }
   }
 }

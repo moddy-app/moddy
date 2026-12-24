@@ -36,7 +36,7 @@ from pydantic import BaseModel, Field
 
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
-from tools import music as mu
+from core.tools import music as mu
 from utils.bot_permissions import can_act_in
 from utils.emojis import MUSIC_NOTE
 
@@ -91,6 +91,7 @@ class MusicLinksModule(ModuleBase):
     # Empty until the music_note artwork is uploaded: /config renders it as "no icon".
     MODULE_EMOJI = MUSIC_NOTE
     MODULE_ORDER = 106
+    CONFIG_GROUP = "utilities"
     CONFIG_SCHEMA = MusicLinksConfig
     DEFAULT_ENABLED = True
     # Replies in the channel the link was posted in: the baseline (view, send,

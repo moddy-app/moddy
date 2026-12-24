@@ -50,13 +50,10 @@ DISABLED_MODULES: set = {
 # whatever each guild stored: the module stays registered and shows in
 # /config, but every instance runs ``enabled = False`` and the stored state is
 # left untouched, so lifting the pause restores each guild exactly as it was.
-# The other apps keep running the module.
-FORCED_PAUSE_BY_APP: dict = {
-    # AltGuard — paused on Moddy 2026-12-15 as a precaution while the AltGuard
-    # app's Discord flag is appealed; the AltGuard mini-bot keeps running it.
-    # See docs/sessions/2026-12-15_disable-altguard-module.md.
-    MODDY_APP: {"altguard"},
-}
+# The other apps keep running the module. Example: ``{MODDY_APP: {"altguard"}}``
+# (AltGuard, 2026-12-15 to 2026-12-22, see
+# docs/sessions/2026-12-22_reenable-altguard-module.md).
+FORCED_PAUSE_BY_APP: dict = {}
 
 
 def is_module_disabled(module_id: str) -> bool:
@@ -125,6 +122,19 @@ class ModuleBase(ABC):
     # des fichiers (non déterministe) ni du nom affiché (qui varie par
     # module mais ne reflète pas son importance).
     MODULE_ORDER: int = 100
+
+    #: /config entry this module is listed under (None = its own line in the
+    #: main menu). Display only: the module keeps its id, config and state.
+    #: A group needs ``modules.config.groups.<group>.*`` in every locale and
+    #: an icon in ``cogs/config.py::GROUP_EMOJIS``.
+    CONFIG_GROUP: Optional[str] = None
+
+    #: Module id whose /config entry and screen also cover this module (None =
+    #: its own). Display only, like CONFIG_GROUP: id, stored config and state
+    #: stay separate, but /config lists one line, and its state / delete
+    #: actions apply to every module of the entry that has a config
+    #: (``modules/configs/_common.py::config_family``).
+    CONFIG_PARENT: Optional[str] = None
     # True when the module keeps *messages* written in the server language
     # (a verification panel, a ticket panel). Changing the server language in
     # /config → Server settings has to re-post them, exactly like a dashboard
@@ -661,7 +671,9 @@ class ModuleManager:
                 'id': module_class.MODULE_ID,
                 'name': module_class.MODULE_NAME,
                 'description': module_class.MODULE_DESCRIPTION,
-                'emoji': module_class.MODULE_EMOJI
+                'emoji': module_class.MODULE_EMOJI,
+                'group': module_class.CONFIG_GROUP,
+                'parent': module_class.CONFIG_PARENT,
             }
             for module_class in sorted(
                 self.registered_modules.values(),

@@ -3,10 +3,13 @@ Configuration de Moddy pour Railway
 Les variables sont récupérées directement depuis l'environnement Railway
 """
 
+import logging
 import os
 import sys
 from pathlib import Path
 from typing import List, Optional
+
+logger = logging.getLogger("moddy.config")
 
 # =============================================================================
 # CONFIGURATION DISCORD
@@ -335,6 +338,38 @@ STAFF_DIR: Path = ROOT_DIR / "staff"
 LOG_FILE: Path = ROOT_DIR / "moddy.log"
 
 # =============================================================================
+# MESSAGE VAULT (encrypted message history for the server logs)
+# =============================================================================
+# docs/features/MESSAGE_VAULT.md. The vault stays OFF unless both the master
+# key and the storage server are set: the logs then behave as before (a
+# deleted message Discord no longer had in cache is logged without content).
+
+
+def _env_int(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        value = default
+    return max(low, min(high, value))
+
+
+# 32 random bytes, base64 or hex (`python -c "import secrets;print(secrets.token_urlsafe(32))"`).
+# Wraps every stored key. Losing it makes the whole history unreadable;
+# rotating it needs a re-wrap of the key tables (see the doc).
+MESSAGE_VAULT_MASTER_KEY: str = os.environ.get("MESSAGE_VAULT_MASTER_KEY", "")
+# The private server Moddy alone can read, where the encrypted packets are posted.
+MESSAGE_VAULT_GUILD_ID: int = _env_int("MESSAGE_VAULT_GUILD_ID", 0, 0, 2 ** 63 - 1)
+# How long a message stays recoverable (one day key + one channel per day).
+MESSAGE_VAULT_RETENTION_DAYS: int = _env_int("MESSAGE_VAULT_RETENTION_DAYS", 30, 1, 400)
+# Storage channels per day (one webhook each): raise only if one webhook
+# cannot keep up. retention x shards must stay well under Discord's 500 channels.
+MESSAGE_VAULT_SHARDS: int = _env_int("MESSAGE_VAULT_SHARDS", 1, 1, 8)
+# How often the buffered messages are encrypted and posted.
+MESSAGE_VAULT_FLUSH_SECONDS: int = _env_int("MESSAGE_VAULT_FLUSH_SECONDS", 5, 2, 60)
+# scrypt cost on the message id (2**N x 128 x 8 bytes of memory per call).
+MESSAGE_VAULT_SCRYPT_LOG_N: int = _env_int("MESSAGE_VAULT_SCRYPT_LOG_N", 10, 8, 16)
+
+# =============================================================================
 # COULEURS DU BOT
 # =============================================================================
 
@@ -376,35 +411,35 @@ def validate_config():
     # Validate environment mode
     valid_modes = ("production", "development", "maintenance")
     if ENV_MODE not in valid_modes:
-        errors.append(f"[FAIL] ENV_MODE '{ENV_MODE}' is invalid. Must be one of: {', '.join(valid_modes)}")
+        errors.append(f"ENV_MODE '{ENV_MODE}' is invalid. Must be one of: {', '.join(valid_modes)}")
 
-    print(f"Environment mode: {ENV_MODE.upper()}")
+    logger.info(f"Environment mode: {ENV_MODE.upper()}")
 
     # Token obligatoire — sauf pour le service des mini-bots, qui ne se
     # connecte jamais en tant que Moddy (chaque mini-bot a son propre token,
     # voir minibots/spec.py et docs/features/MINIBOTS.md).
     if not TOKEN and os.environ.get("MODDY_SERVICE", "bot") != "minibots":
-        errors.append("[FAIL] DISCORD_TOKEN manquant dans les variables d'environnement Railway")
+        errors.append("DISCORD_TOKEN manquant dans les variables d'environnement Railway")
 
     # Vérifier que les dossiers existent
     if not COGS_DIR.exists():
         COGS_DIR.mkdir(exist_ok=True)
-        print(f"Directory created: {COGS_DIR}")
+        logger.info(f"Directory created: {COGS_DIR}")
 
     if not STAFF_DIR.exists():
         STAFF_DIR.mkdir(exist_ok=True)
-        print(f"Directory created: {STAFF_DIR}")
+        logger.info(f"Directory created: {STAFF_DIR}")
 
     # Avertissements non bloquants
     if not DATABASE_URL:
-        print("[WARN] DATABASE_URL not configured - running without database")
+        logger.warning("DATABASE_URL not configured - running without database")
 
     if not REDIS_URL:
-        print("[WARN] REDIS_URL not configured - Redis features disabled")
+        logger.warning("REDIS_URL not configured - Redis features disabled")
 
     if BROCOLI_GUILD_IDS and len(BOT_ASSERT_SECRET) < 32:
-        print(
-            "[ERROR] BROCOLI_GUILD_IDS is set but BOT_ASSERT_SECRET is missing or "
+        logger.error(
+            "BROCOLI_GUILD_IDS is set but BOT_ASSERT_SECRET is missing or "
             "too short (32 minimum) - every Brocoli channel message will be "
             "rejected with a 401. Generate one with `python -c \"import secrets; "
             "print(secrets.token_urlsafe(48))\"` and set the SAME value on the bot "
@@ -412,43 +447,42 @@ def validate_config():
         )
 
     if not TASK_STREAM_SECRET:
-        print(
-            "[ERROR] TASK_STREAM_SECRET not configured - every moddy:tasks entry "
+        logger.error(
+            "TASK_STREAM_SECRET not configured - every moddy:tasks entry "
             "will be rejected (bot customization, staff announcements, panel "
             "updates and dashboard sanctions are disabled). Generate one with "
             "`python -c \"import secrets; print(secrets.token_urlsafe(48))\"` and "
             "set the SAME value on the bot and the backend."
         )
     elif len(TASK_STREAM_SECRET) < 32:
-        print(
-            f"[ERROR] TASK_STREAM_SECRET is too short ({len(TASK_STREAM_SECRET)} "
+        logger.error(
+            f"TASK_STREAM_SECRET is too short ({len(TASK_STREAM_SECRET)} "
             "chars, 32 minimum) - the backend refuses to sign below that length, "
             "so no task will ever verify."
         )
 
     if TASK_STREAM_ALLOW_UNSIGNED:
-        print(
-            "[WARN] TASK_STREAM_ALLOW_UNSIGNED is enabled - unsigned moddy:tasks "
+        logger.warning(
+            "TASK_STREAM_ALLOW_UNSIGNED is enabled - unsigned moddy:tasks "
             "entries are executed. Deployment window only, turn it off."
         )
 
     if not DEEPL_API_KEY:
-        print("[WARN] DEEPL_API_KEY not configured - translate command disabled")
+        logger.warning("DEEPL_API_KEY not configured - translate command disabled")
 
     if not OPENAI_API_KEY:
-        print("[WARN] OPENAI_API_KEY not configured - OpenAI features disabled")
+        logger.warning("OPENAI_API_KEY not configured - OpenAI features disabled")
 
     if DEBUG:
-        print("Debug mode enabled")
-        print("Railway environment detected")
+        logger.info("Debug mode enabled")
 
     # Si erreurs critiques, arrêter
     if errors:
         for error in errors:
-            print(error)
+            logger.error(error)
         sys.exit(1)
 
-    print("Configuration validated")
+    logger.info("Configuration validated")
 
 
 # Valider au chargement du module
@@ -482,6 +516,6 @@ if __name__ == "__main__":
                         'RAILWAY' in k or 'DISCORD' in k or 'DATABASE' in k or 'DEEPL' in k]
         for var in sorted(railway_vars):
             value = os.environ.get(var)
-            if 'TOKEN' in var or 'KEY' in var or 'PASSWORD' in var:
+            if any(word in var for word in ('TOKEN', 'KEY', 'PASSWORD', 'SECRET', 'URL')):
                 value = '***' if value else 'Not set'
             print(f"  {var}: {value}")

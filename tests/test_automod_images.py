@@ -14,9 +14,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from PIL import Image, ImageDraw
 
-from automod import constants as ac
-from automod.image_hash import HashEntry, prepare_image
-from automod.schemas import (
+from core.automod import constants as ac
+from core.automod.image_hash import HashEntry, prepare_image
+from core.automod.schemas import (
     AuthorHistory, Decision, ImageMeta, ORIGINE_IMAGE_HASH, ORIGINE_IMAGE_NSFW,
     ORIGINE_IMAGE_OCR,
 )

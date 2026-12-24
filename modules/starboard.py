@@ -14,6 +14,7 @@ from cogs.error_handler import BaseView
 from pydantic import BaseModel, Field
 
 from modules.config_schema import Snowflake
+from core.activity.service import emit_later
 from modules.module_manager import ModuleBase
 from utils.bot_permissions import can_act_in, channel_map, channel_validation_error
 from utils.emojis import STAR, is_standard_discord_emoji
@@ -708,6 +709,10 @@ class StarboardModule(ModuleBase):
             # Track it for future updates/removal
             self.starboard_messages[original_message.id] = starboard_msg.id
             self.count("starred")
+            # Once per message whatever happens next (the claim is stored):
+            # this map does not survive a restart.
+            emit_later(self.bot, "starboard", original_message.guild, original_message.author.id,
+                       channel=original_message.channel, ref=str(original_message.id))
 
             logger.info(f"Created starboard entry for {original_message.id}")
         except discord.Forbidden:

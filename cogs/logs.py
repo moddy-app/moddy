@@ -1,9 +1,9 @@
 """Advanced server logs — Discord wiring.
 
 This cog is deliberately dumb: it owns the ``@commands.Cog.listener()``
-methods and forwards each one to a builder in :mod:`serverlogs.listeners`.
+methods and forwards each one to a builder in :mod:`core.serverlogs.listeners`.
 Nothing here decides what a log says, where it goes or what it looks like —
-that lives in ``serverlogs/`` (see ``docs/features/LOGS.md``).
+that lives in ``core/serverlogs/`` (see ``docs/features/LOGS.md``).
 
 Keeping the wiring separate is what makes the system editable: adding a
 field to a log means touching one small builder, and adding an event means
@@ -19,7 +19,7 @@ from typing import List
 import discord
 from discord.ext import commands
 
-from serverlogs.listeners import (
+from core.serverlogs.listeners import (
     automod as automod_listener,
     assets as assets_listener,
     channels as channels_listener,
@@ -35,7 +35,7 @@ from serverlogs.listeners import (
     threads as threads_listener,
     voice as voice_listener,
 )
-from serverlogs.service import LogService
+from core.serverlogs.service import LogService
 
 logger = logging.getLogger('moddy.cogs.logs')
 
@@ -216,6 +216,18 @@ class ServerLogs(commands.Cog):
         if _poll_just_finalised(before, after):
             await _safe(polls_listener.on_poll_finalize(self.service, after),
                         "poll_finalize")
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent):
+        # A cached message is logged by on_message_edit above; an uncached one
+        # only when the message vault knows what it said before.
+        if payload.cached_message is not None or payload.guild_id is None:
+            return
+        guild = self.bot.get_guild(payload.guild_id)
+        if guild is None:
+            return
+        await _safe(messages_listener.on_raw_message_edit(self.service, guild, payload),
+                    "raw_message_edit")
 
     @commands.Cog.listener()
     async def on_app_command_completion(self, interaction: discord.Interaction, command):

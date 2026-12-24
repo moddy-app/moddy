@@ -32,9 +32,9 @@ from cogs.error_handler import BaseModal, BaseView
 from services.media_tools_service import (
     ConvertResult, MediaToolsService, get_service, is_image_attachment, upload_limit_of,
 )
-from tools import image_ops
-from tools.convert import formats
-from tools.media_errors import MediaError
+from core.tools import image_ops
+from core.tools.convert import formats
+from core.tools.media_errors import MediaError
 from utils import tool_card as tc
 from utils.emojis import (
     ASPECT_RATIO, AUTO_FIX_HIGH, CLOUDCONVERT, COMPRESS, DOWNLOAD, IMAGE, TRANSFORM,

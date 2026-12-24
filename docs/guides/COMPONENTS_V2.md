@@ -348,6 +348,11 @@ container.add_item(select)
 * On place **l’ActionRow dans un `ui.Container`**.
 * On affiche la UI via **`ui.LayoutView` + `container.add_item()`**.
 
+* **Exception : une carte image (PNG) s'envoie sans `ui.Container`.** Pour `/level`,
+  `/balance` ou un passage de niveau avec carte, l'image est déjà une carte : la
+  `ui.MediaGallery` va directement dans la vue, avec ses boutons. Le nom du membre est
+  déjà sur l'image : ne pas le répéter au-dessus, même pour son badge de vérification.
+
 ---
 
 # ⚠️ Exception documentée : `modules/starboard.py`

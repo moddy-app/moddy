@@ -1,6 +1,6 @@
 """AI detector × OpenAI Content Provenance check (SynthID + OpenAI C2PA).
 
-Covers the pure parser (``aidetector/provenance.py``), the OpenAI adapter's
+Covers the pure parser (``core/aidetector/provenance.py``), the OpenAI adapter's
 multipart call, the gateway client's accounting keys, the service decision
 (when OpenAI is asked, caching, failures), the module's opt-in, the cards in
 the five locales and the /config select.
@@ -19,9 +19,9 @@ from unittest.mock import AsyncMock
 import pytest
 from PIL import Image
 
-from aidetector import analysis as an
-from aidetector import manifest as mf
-from aidetector import provenance as pv
+from core.aidetector import analysis as an
+from core.aidetector import manifest as mf
+from core.aidetector import provenance as pv
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 

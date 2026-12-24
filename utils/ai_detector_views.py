@@ -9,10 +9,10 @@ with the title and the sentence, a visible ``Separator`` where the templates
 have their ``---`` line, then a ``TextDisplay`` with the ``-#`` line. The
 "More information" button sits *outside* the container, in its own row.
 
-Every value comes from the privacy whitelist of ``aidetector/manifest.py``
+Every value comes from the privacy whitelist of ``core/aidetector/manifest.py``
 (issuer organisation, tool, camera model, dates, retouch names): no GPS, no
 author, no identity assertion ever reaches a card. The ``ai_confirmed`` verdict
-(OpenAI's provenance check, ``aidetector/provenance.py``) shows only the model,
+(OpenAI's provenance check, ``core/aidetector/provenance.py``) shows only the model,
 the date and the signal OpenAI returned.
 
 Persistence
@@ -34,9 +34,9 @@ from typing import List, Optional, Tuple
 import discord
 from discord import ui
 
-from aidetector import analysis as an
-from aidetector import manifest as mf
-from aidetector import provenance as pv
+from core.aidetector import analysis as an
+from core.aidetector import manifest as mf
+from core.aidetector import provenance as pv
 from cogs.error_handler import BaseView
 from utils.emojis import AI_SHIELD, INFO, ROBOT_WORKING
 from utils.i18n import i18n, t

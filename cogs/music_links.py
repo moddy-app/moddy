@@ -20,7 +20,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from services.music_links_service import MusicLinksError
-from tools import music as mu
+from core.tools import music as mu
 from utils.i18n import i18n
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.music_links_views import build_link_card

@@ -42,12 +42,12 @@ from typing import Any, Awaitable, Dict, Optional
 
 import discord
 
-from automod import constants as ac
-from automod.image_hash import (
+from core.automod import constants as ac
+from core.automod.image_hash import (
     KIND_GORE, KIND_NSFW, PreparedImage, from_hex,
 )
-from automod.normalize import collapse_repeats
-from automod.schemas import (
+from core.automod.normalize import collapse_repeats
+from core.automod.schemas import (
     Decision, ORIGINE_PROFIL_PSEUDO, AuthorHistory, TargetMessage,
 )
 
@@ -486,7 +486,7 @@ class AutomodProfileService:
         The Decision is re-labelled ``profil_pseudo``; the funnel's own category
         is kept in ``categorie_origine``.
         """
-        from automod import get_engine
+        from core.automod import get_engine
         text = (name or "").strip()[:_NAME_MAX_CHARS]
         if len(normalize_name(text)) < 2:
             return NameJudgement(None, fresh=False)

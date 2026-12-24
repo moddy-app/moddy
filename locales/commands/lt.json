@@ -666,6 +666,328 @@
     "about": {
       "name": "apie",
       "description": "Apie šį botą"
+    },
+    "level": {
+      "name": "lygis",
+      "description": "Rodo tavo arba kito nario lygį",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kurį nori matyti (numatyta – tu)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "lyderiai",
+      "description": "Rodo aktyviausius arba turtingiausius serverio narius",
+      "parameters": {
+        "ranking": {
+          "name": "tipas",
+          "description": "Lygiai arba pinigai"
+        }
+      }
+    },
+    "levels": {
+      "name": "lygiai",
+      "description": "Keisti nario lygį arba XP"
+    },
+    "levels add": {
+      "name": "pridėti",
+      "description": "Suteikia nariui XP arba lygių",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek suteikti"
+        },
+        "unit": {
+          "name": "vienetas",
+          "description": "XP taškai (numatyta) arba visi lygiai"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "atimti",
+      "description": "Atima iš nario XP arba lygius",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek atimti"
+        },
+        "unit": {
+          "name": "vienetas",
+          "description": "XP taškai (numatyta) arba visi lygiai"
+        }
+      }
+    },
+    "levels set": {
+      "name": "nustatyti",
+      "description": "Nustato tikslų nario XP arba lygį",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Nauja reikšmė"
+        },
+        "unit": {
+          "name": "vienetas",
+          "description": "XP taškai (numatyta) arba visi lygiai"
+        }
+      }
+    },
+    "balance": {
+      "name": "balansas",
+      "description": "Rodo tavo arba kito nario pinigus",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kurį nori matyti (numatyta – tu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dienos",
+      "description": "Pasiimk savo dienos dovaną"
+    },
+    "shop": {
+      "name": "parduotuvė",
+      "description": "Pažiūrėk, ką gali nusipirkti šiame serveryje"
+    },
+    "economy": {
+      "name": "ekonomika",
+      "description": "Tavo pinigai, dienos dovana ir parduotuvė"
+    },
+    "economy balance": {
+      "name": "balansas",
+      "description": "Rodo tavo arba kito nario pinigus",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys, kurį nori matyti (numatyta – tu)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dienos",
+      "description": "Pasiimk savo dienos dovaną"
+    },
+    "economy shop": {
+      "name": "parduotuvė",
+      "description": "Pažiūrėk, ką gali nusipirkti šiame serveryje"
+    },
+    "economy leaderboard": {
+      "name": "lyderiai",
+      "description": "Rodyti turtingiausius serverio narius"
+    },
+    "economy-staff": {
+      "name": "ekonomika-staff",
+      "description": "Keisti nario pinigus"
+    },
+    "economy-staff add": {
+      "name": "pridėti",
+      "description": "Suteikia nariui pinigų",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek suteikti"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "atimti",
+      "description": "Atima iš nario pinigų",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek atimti"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "nustatyti",
+      "description": "Nustato tikslų nario balansą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Keičiamas narys"
+        },
+        "amount": {
+          "name": "kiekis",
+          "description": "Nauja reikšmė"
+        }
+      }
+    },
+    "clear": {
+      "name": "valyti",
+      "description": "Ištrina naujausias šio kanalo žinutes (nuo 1 iki 1000)",
+      "parameters": {
+        "amount": {
+          "name": "kiekis",
+          "description": "Kiek žinučių ištrinti (nuo 1 iki 1000)"
+        },
+        "member": {
+          "name": "narys",
+          "description": "Ištrinti tik šio nario žinutes"
+        },
+        "filter": {
+          "name": "filtras",
+          "description": "Tik botų žinutės, su nuorodomis arba priedais"
+        }
+      }
+    },
+    "lock": {
+      "name": "užrakinti",
+      "description": "Neleidžia nariams rašyti kanale, pasirinktinai nustatytą laiką",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas užrakinimui (numatyta: šis)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl kanalas užrakintas (rodoma kanale)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Automatiškai atrakinti po: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "atrakinti",
+      "description": "Vėl leidžia rašyti kanale, užrakintame komanda /užrakinti",
+      "parameters": {
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas atrakinimui (numatyta: šis)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "letas-rezimas",
+      "description": "Nustato kanalo lėtąjį režimą (0 jį pašalina, daugiausia 6 val.)",
+      "parameters": {
+        "duration": {
+          "name": "trukmė",
+          "description": "Laikas tarp dviejų žinučių: 10s, 5m, 1h30m arba 0 pašalinti (maks. 6h)"
+        },
+        "channel": {
+          "name": "kanalas",
+          "description": "Kanalas (numatyta: šis)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Pritaiko vieną veiksmą daugeliui žmonių"
+    },
+    "mass add-role": {
+      "name": "pridėti-rolę",
+      "description": "Suteikia rolę narių sąrašui arba visam serveriui",
+      "parameters": {
+        "role": {
+          "name": "rolė",
+          "description": "Suteikiama arba atimama rolė"
+        },
+        "target": {
+          "name": "tikslas",
+          "description": "Kam tai taikoma"
+        },
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "filter_role": {
+          "name": "filtro-rolė",
+          "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "pašalinti-rolę",
+      "description": "Atima rolę iš narių sąrašo arba viso serverio",
+      "parameters": {
+        "role": {
+          "name": "rolė",
+          "description": "Suteikiama arba atimama rolė"
+        },
+        "target": {
+          "name": "tikslas",
+          "description": "Kam tai taikoma"
+        },
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "filter_role": {
+          "name": "filtro-rolė",
+          "description": "Pasirinkimams „su role“ ir „be rolės“: tikrinama rolė"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "atblokuoti-visus",
+      "description": "Panaikina visus serverio užblokavimus",
+      "parameters": {
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "blokuoti",
+      "description": "Užblokuoja žmonių sąrašą, esančių serveryje ar ne",
+      "parameters": {
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "išmesti",
+      "description": "Išmeta narių sąrašą",
+      "parameters": {
+        "members": {
+          "name": "nariai",
+          "description": "Paminėjimai arba ID (palikite tuščią, kad atidarytumėte formą)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Įrašoma į audito žurnalą"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (pagal laiką)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Lygiai"
+    },
+    "money": {
+      "name": "Pinigai"
+    },
+    "clean_bots": {
+      "name": "Botai"
+    },
+    "clean_links": {
+      "name": "Nuorodos"
+    },
+    "clean_attachments": {
+      "name": "Priedai"
+    },
+    "mass_list": {
+      "name": "Narių sąrašas"
+    },
+    "mass_everyone": {
+      "name": "Visas serveris"
+    },
+    "mass_humans": {
+      "name": "Tik žmonės"
+    },
+    "mass_bots": {
+      "name": "Tik botai"
+    },
+    "mass_with_role": {
+      "name": "Nariai su role"
+    },
+    "mass_without_role": {
+      "name": "Nariai be rolės"
     }
   }
 }

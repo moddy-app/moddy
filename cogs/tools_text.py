@@ -23,10 +23,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from automod.injection import fence, new_nonce
+from core.automod.injection import fence, new_nonce
 from cogs.text_tools import sanitize_text
 from services.public_api import PublicAPIError
-from tools import wiktionary as wk
+from core.tools import wiktionary as wk
 from utils import tool_card as tc
 from utils import tools_text_views as views
 from utils.i18n import i18n, t

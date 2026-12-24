@@ -666,6 +666,328 @@
     "about": {
       "name": "a-propos",
       "description": "En savoir plus sur ce bot"
+    },
+    "level": {
+      "name": "niveau",
+      "description": "Affiche ton niveau, ou celui d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à regarder (toi par défaut)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "classement",
+      "description": "Affiche les membres les plus actifs ou les plus riches du serveur",
+      "parameters": {
+        "ranking": {
+          "name": "type",
+          "description": "Niveaux ou argent"
+        }
+      }
+    },
+    "levels": {
+      "name": "niveaux",
+      "description": "Modifier le niveau ou l'XP d'un membre"
+    },
+    "levels add": {
+      "name": "ajouter",
+      "description": "Donne de l'XP ou des niveaux à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien donner"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "retirer",
+      "description": "Retire de l'XP ou des niveaux à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien retirer"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
+    },
+    "levels set": {
+      "name": "définir",
+      "description": "Fixe l'XP ou le niveau exact d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "La nouvelle valeur"
+        },
+        "unit": {
+          "name": "unité",
+          "description": "Points d'XP (par défaut) ou niveaux entiers"
+        }
+      }
+    },
+    "balance": {
+      "name": "solde",
+      "description": "Affiche ton argent ou celui d'un autre membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à regarder (toi par défaut)"
+        }
+      }
+    },
+    "daily": {
+      "name": "journalier",
+      "description": "Prends ton cadeau quotidien"
+    },
+    "shop": {
+      "name": "boutique",
+      "description": "Voir ce que tu peux acheter sur ce serveur"
+    },
+    "economy": {
+      "name": "économie",
+      "description": "Ton argent, ton cadeau quotidien et la boutique"
+    },
+    "economy balance": {
+      "name": "solde",
+      "description": "Affiche ton argent ou celui d'un autre membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à regarder (toi par défaut)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "journalier",
+      "description": "Prends ton cadeau quotidien"
+    },
+    "economy shop": {
+      "name": "boutique",
+      "description": "Voir ce que tu peux acheter sur ce serveur"
+    },
+    "economy leaderboard": {
+      "name": "classement",
+      "description": "Affiche les membres les plus riches du serveur"
+    },
+    "economy-staff": {
+      "name": "économie-staff",
+      "description": "Modifier l'argent d'un membre"
+    },
+    "economy-staff add": {
+      "name": "ajouter",
+      "description": "Donne de l'argent à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien donner"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "retirer",
+      "description": "Retire de l'argent à un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "Combien retirer"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "définir",
+      "description": "Fixe le solde exact d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à modifier"
+        },
+        "amount": {
+          "name": "valeur",
+          "description": "La nouvelle valeur"
+        }
+      }
+    },
+    "clear": {
+      "name": "clear",
+      "description": "Supprime les derniers messages de ce salon (1 à 1000)",
+      "parameters": {
+        "amount": {
+          "name": "nombre",
+          "description": "Nombre de messages à supprimer (1 à 1000)"
+        },
+        "member": {
+          "name": "membre",
+          "description": "Ne supprimer que les messages de ce membre"
+        },
+        "filter": {
+          "name": "filtre",
+          "description": "Uniquement les messages des bots, avec des liens ou des pièces jointes"
+        }
+      }
+    },
+    "lock": {
+      "name": "verrouiller",
+      "description": "Empêche les membres d'écrire dans un salon, éventuellement pour une durée donnée",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à verrouiller (par défaut : celui-ci)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi le salon est verrouillé (affiché dans le salon)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Déverrouillage automatique après : 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "déverrouiller",
+      "description": "Permet de nouveau d'écrire dans un salon verrouillé avec /verrouiller",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Le salon à déverrouiller (par défaut : celui-ci)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "mode-lent",
+      "description": "Règle le mode lent d'un salon (0 pour le retirer, 6 h max)",
+      "parameters": {
+        "duration": {
+          "name": "durée",
+          "description": "Délai entre deux messages : 10s, 5m, 1h30m, ou 0 pour retirer (6 h max)"
+        },
+        "channel": {
+          "name": "salon",
+          "description": "Le salon (par défaut : celui-ci)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Applique une action à plusieurs personnes"
+    },
+    "mass add-role": {
+      "name": "ajouter-rôle",
+      "description": "Donne un rôle à une liste de membres ou à tout le serveur",
+      "parameters": {
+        "role": {
+          "name": "rôle",
+          "description": "Le rôle à donner ou à retirer"
+        },
+        "target": {
+          "name": "cible",
+          "description": "Qui est concerné"
+        },
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "filter_role": {
+          "name": "rôle-filtre",
+          "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "retirer-rôle",
+      "description": "Retire un rôle à une liste de membres ou à tout le serveur",
+      "parameters": {
+        "role": {
+          "name": "rôle",
+          "description": "Le rôle à donner ou à retirer"
+        },
+        "target": {
+          "name": "cible",
+          "description": "Qui est concerné"
+        },
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "filter_role": {
+          "name": "rôle-filtre",
+          "description": "Pour « avec un rôle » ou « sans un rôle » : le rôle à regarder"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "débannir-tous",
+      "description": "Lève tous les bannissements du serveur",
+      "parameters": {
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannir",
+      "description": "Bannit une liste de personnes, présentes sur le serveur ou non",
+      "parameters": {
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "expulser",
+      "description": "Expulse une liste de membres",
+      "parameters": {
+        "members": {
+          "name": "membres",
+          "description": "Mentions ou ID (laisser vide pour ouvrir un formulaire)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Écrite dans le journal d'audit"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (ordonné dans le temps)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveaux"
+    },
+    "money": {
+      "name": "Argent"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Liens"
+    },
+    "clean_attachments": {
+      "name": "Pièces jointes"
+    },
+    "mass_list": {
+      "name": "Une liste de membres"
+    },
+    "mass_everyone": {
+      "name": "Tout le serveur"
+    },
+    "mass_humans": {
+      "name": "Les humains uniquement"
+    },
+    "mass_bots": {
+      "name": "Les bots uniquement"
+    },
+    "mass_with_role": {
+      "name": "Les membres avec un rôle"
+    },
+    "mass_without_role": {
+      "name": "Les membres sans un rôle"
     }
   }
 }

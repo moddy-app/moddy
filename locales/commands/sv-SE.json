@@ -666,6 +666,328 @@
     "about": {
       "name": "om",
       "description": "Om den här boten"
+    },
+    "level": {
+      "name": "nivå",
+      "description": "Visar din nivå eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "topplista",
+      "description": "Visar serverns mest aktiva eller rikaste medlemmar",
+      "parameters": {
+        "ranking": {
+          "name": "typ",
+          "description": "Nivåer eller pengar"
+        }
+      }
+    },
+    "levels": {
+      "name": "nivåer",
+      "description": "Ändra en medlems nivå eller XP"
+    },
+    "levels add": {
+      "name": "lägg-till",
+      "description": "Ger en medlem XP eller nivåer",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som ges"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "ta-bort",
+      "description": "Tar XP eller nivåer från en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som tas"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
+    },
+    "levels set": {
+      "name": "ange",
+      "description": "Anger en medlems exakta XP eller nivå",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Det nya värdet"
+        },
+        "unit": {
+          "name": "enhet",
+          "description": "XP-poäng (standard) eller hela nivåer"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Visar dina pengar eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "daily": {
+      "name": "daglig",
+      "description": "Hämta din dagliga present"
+    },
+    "shop": {
+      "name": "butik",
+      "description": "Se vad du kan köpa på den här servern"
+    },
+    "economy": {
+      "name": "ekonomi",
+      "description": "Dina pengar, din dagliga gåva och butiken"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Visar dina pengar eller en annan medlems",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen du vill se (du som standard)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "daglig",
+      "description": "Hämta din dagliga present"
+    },
+    "economy shop": {
+      "name": "butik",
+      "description": "Se vad du kan köpa på den här servern"
+    },
+    "economy leaderboard": {
+      "name": "topplista",
+      "description": "Visa serverns rikaste medlemmar"
+    },
+    "economy-staff": {
+      "name": "ekonomi-staff",
+      "description": "Ändra en medlems pengar"
+    },
+    "economy-staff add": {
+      "name": "lägg-till",
+      "description": "Ger en medlem pengar",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som ges"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "ta-bort",
+      "description": "Tar pengar från en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Hur mycket som tas"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "ange",
+      "description": "Anger en medlems exakta saldo",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen som ska ändras"
+        },
+        "amount": {
+          "name": "antal",
+          "description": "Det nya värdet"
+        }
+      }
+    },
+    "clear": {
+      "name": "rensa",
+      "description": "Raderar de senaste meddelandena i den här kanalen (1 till 1000)",
+      "parameters": {
+        "amount": {
+          "name": "antal",
+          "description": "Hur många meddelanden som ska raderas (1 till 1000)"
+        },
+        "member": {
+          "name": "medlem",
+          "description": "Radera bara den här medlemmens meddelanden"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Bara meddelanden från botar, med länkar eller bilagor"
+        }
+      }
+    },
+    "lock": {
+      "name": "lås",
+      "description": "Hindrar medlemmar från att skriva i en kanal, valfritt under en viss tid",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som ska låsas (standard: denna)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför kanalen är låst (visas i kanalen)"
+        },
+        "duration": {
+          "name": "varaktighet",
+          "description": "Lås upp automatiskt efter: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "lås-upp",
+      "description": "Låter medlemmar skriva igen i en kanal som låsts med /lås",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen som ska låsas upp (standard: denna)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langsamt-lage",
+      "description": "Ställer in långsamt läge för en kanal (0 tar bort, högst 6 timmar)",
+      "parameters": {
+        "duration": {
+          "name": "varaktighet",
+          "description": "Tid mellan två meddelanden: 10s, 5m, 1h30m eller 0 för att ta bort (högst 6t)"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Kanalen (standard: denna)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Tillämpar en åtgärd på många personer"
+    },
+    "mass add-role": {
+      "name": "lägg-till-roll",
+      "description": "Ger en roll till en lista med medlemmar eller hela servern",
+      "parameters": {
+        "role": {
+          "name": "roll",
+          "description": "Rollen att ge eller ta bort"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Vilka som berörs"
+        },
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "filter_role": {
+          "name": "filterroll",
+          "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "ta-bort-roll",
+      "description": "Tar bort en roll från en lista med medlemmar eller hela servern",
+      "parameters": {
+        "role": {
+          "name": "roll",
+          "description": "Rollen att ge eller ta bort"
+        },
+        "target": {
+          "name": "mål",
+          "description": "Vilka som berörs"
+        },
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "filter_role": {
+          "name": "filterroll",
+          "description": "För ”med en roll” eller ”utan en roll”: rollen att titta på"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "avbanna-alla",
+      "description": "Häver alla banningar på servern",
+      "parameters": {
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banna",
+      "description": "Bannar en lista med personer, på servern eller inte",
+      "parameters": {
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "sparka",
+      "description": "Sparkar ut en lista med medlemmar",
+      "parameters": {
+        "members": {
+          "name": "medlemmar",
+          "description": "Omnämnanden eller ID:n (lämna tomt för att öppna ett formulär)"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Skrivs i granskningsloggen"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (tidsordnad)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Nivåer"
+    },
+    "money": {
+      "name": "Pengar"
+    },
+    "clean_bots": {
+      "name": "Botar"
+    },
+    "clean_links": {
+      "name": "Länkar"
+    },
+    "clean_attachments": {
+      "name": "Bilagor"
+    },
+    "mass_list": {
+      "name": "En lista med medlemmar"
+    },
+    "mass_everyone": {
+      "name": "Hela servern"
+    },
+    "mass_humans": {
+      "name": "Endast människor"
+    },
+    "mass_bots": {
+      "name": "Endast botar"
+    },
+    "mass_with_role": {
+      "name": "Medlemmar med en roll"
+    },
+    "mass_without_role": {
+      "name": "Medlemmar utan en roll"
     }
   }
 }

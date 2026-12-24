@@ -666,6 +666,328 @@
     "about": {
       "name": "tietoja",
       "description": "Tietoja tästä botista"
+    },
+    "level": {
+      "name": "taso",
+      "description": "Näyttää tasosi tai toisen jäsenen tason",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "tulostaulu",
+      "description": "Näyttää palvelimen aktiivisimmat tai rikkaimmat jäsenet",
+      "parameters": {
+        "ranking": {
+          "name": "tyyppi",
+          "description": "Tasot tai raha"
+        }
+      }
+    },
+    "levels": {
+      "name": "tasot",
+      "description": "Muuta jäsenen tasoa tai XP:tä"
+    },
+    "levels add": {
+      "name": "lisää",
+      "description": "Antaa jäsenelle XP:tä tai tasoja",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon annetaan"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "poista",
+      "description": "Vie jäseneltä XP:tä tai tasoja",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon viedään"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
+    },
+    "levels set": {
+      "name": "aseta",
+      "description": "Asettaa jäsenen tarkan XP:n tai tason",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Uusi arvo"
+        },
+        "unit": {
+          "name": "yksikkö",
+          "description": "XP-pisteet (oletus) tai kokonaiset tasot"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Näyttää rahasi tai toisen jäsenen rahat",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "daily": {
+      "name": "päivittäinen",
+      "description": "Nouda päivittäinen lahjasi"
+    },
+    "shop": {
+      "name": "kauppa",
+      "description": "Katso, mitä voit ostaa tällä palvelimella"
+    },
+    "economy": {
+      "name": "talous",
+      "description": "Rahasi, päivittäinen lahjasi ja kauppa"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Näyttää rahasi tai toisen jäsenen rahat",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Katsottava jäsen (oletuksena sinä)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "päivittäinen",
+      "description": "Nouda päivittäinen lahjasi"
+    },
+    "economy shop": {
+      "name": "kauppa",
+      "description": "Katso, mitä voit ostaa tällä palvelimella"
+    },
+    "economy leaderboard": {
+      "name": "tulostaulu",
+      "description": "Näytä palvelimen rikkaimmat jäsenet"
+    },
+    "economy-staff": {
+      "name": "talous-staff",
+      "description": "Muuta jäsenen rahoja"
+    },
+    "economy-staff add": {
+      "name": "lisää",
+      "description": "Antaa jäsenelle rahaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon annetaan"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "poista",
+      "description": "Vie jäseneltä rahaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka paljon viedään"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "aseta",
+      "description": "Asettaa jäsenen tarkan saldon",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Muutettava jäsen"
+        },
+        "amount": {
+          "name": "määrä",
+          "description": "Uusi arvo"
+        }
+      }
+    },
+    "clear": {
+      "name": "siivoa",
+      "description": "Poistaa tämän kanavan viimeisimmät viestit (1–1000)",
+      "parameters": {
+        "amount": {
+          "name": "määrä",
+          "description": "Kuinka monta viestiä poistetaan (1–1000)"
+        },
+        "member": {
+          "name": "jäsen",
+          "description": "Poista vain tämän jäsenen viestit"
+        },
+        "filter": {
+          "name": "suodatin",
+          "description": "Vain bottien viestit, linkkejä tai liitteitä sisältävät"
+        }
+      }
+    },
+    "lock": {
+      "name": "lukitse",
+      "description": "Estää jäseniä kirjoittamasta kanavalla, halutessa tietyksi ajaksi",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Lukittava kanava (oletus: tämä)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi kanava lukitaan (näkyy kanavalla)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Avaa automaattisesti: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "avaa",
+      "description": "Sallii kirjoittamisen uudelleen kanavalla, joka lukittiin komennolla /lukitse",
+      "parameters": {
+        "channel": {
+          "name": "kanava",
+          "description": "Avattava kanava (oletus: tämä)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "hidastustila",
+      "description": "Asettaa kanavan hidastustilan (0 poistaa sen, enintään 6 tuntia)",
+      "parameters": {
+        "duration": {
+          "name": "kesto",
+          "description": "Aika kahden viestin välillä: 10s, 5m, 1h30m tai 0 poistaaksesi (enintään 6h)"
+        },
+        "channel": {
+          "name": "kanava",
+          "description": "Kanava (oletus: tämä)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Tekee yhden toiminnon monelle henkilölle"
+    },
+    "mass add-role": {
+      "name": "lisää-rooli",
+      "description": "Antaa roolin jäsenlistalle tai koko palvelimelle",
+      "parameters": {
+        "role": {
+          "name": "rooli",
+          "description": "Annettava tai poistettava rooli"
+        },
+        "target": {
+          "name": "kohde",
+          "description": "Ketä tämä koskee"
+        },
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "filter_role": {
+          "name": "suodatinrooli",
+          "description": "Valinnoille ”roolin kanssa” ja ”ilman roolia”: tarkasteltava rooli"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "poista-rooli",
+      "description": "Poistaa roolin jäsenlistalta tai koko palvelimelta",
+      "parameters": {
+        "role": {
+          "name": "rooli",
+          "description": "Annettava tai poistettava rooli"
+        },
+        "target": {
+          "name": "kohde",
+          "description": "Ketä tämä koskee"
+        },
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "filter_role": {
+          "name": "suodatinrooli",
+          "description": "Valinnoille ”roolin kanssa” ja ”ilman roolia”: tarkasteltava rooli"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "poista-kaikki-porttikiellot",
+      "description": "Poistaa palvelimen kaikki porttikiellot",
+      "parameters": {
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannaa",
+      "description": "Antaa porttikiellon listalle henkilöitä, palvelimella tai ei",
+      "parameters": {
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "potki",
+      "description": "Potkii listan jäseniä",
+      "parameters": {
+        "members": {
+          "name": "jäsenet",
+          "description": "Maininnat tai ID:t (jätä tyhjäksi avataksesi lomakkeen)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Kirjataan valvontalokiin"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (aikajärjestetty)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Tasot"
+    },
+    "money": {
+      "name": "Raha"
+    },
+    "clean_bots": {
+      "name": "Botit"
+    },
+    "clean_links": {
+      "name": "Linkit"
+    },
+    "clean_attachments": {
+      "name": "Liitteet"
+    },
+    "mass_list": {
+      "name": "Lista jäsenistä"
+    },
+    "mass_everyone": {
+      "name": "Koko palvelin"
+    },
+    "mass_humans": {
+      "name": "Vain ihmiset"
+    },
+    "mass_bots": {
+      "name": "Vain botit"
+    },
+    "mass_with_role": {
+      "name": "Jäsenet, joilla on rooli"
+    },
+    "mass_without_role": {
+      "name": "Jäsenet, joilla ei ole roolia"
     }
   }
 }

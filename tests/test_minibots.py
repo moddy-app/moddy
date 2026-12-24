@@ -745,6 +745,76 @@ class TestEmojis:
             emojis._app_map.reset(token)
 
 
+    def test_process_map_applies_outside_any_client_context(self):
+        """EMOJI_MIRROR: the main bot's map covers every send; a client
+        context still wins, and suspend() still sends Moddy's own ids."""
+        from minibots import emojis
+        import discord.http as dhttp
+        emojis.install()
+        process = {111111111111111111: ("done", 222222222222222222)}
+        emojis.set_process_map(process)
+        try:
+            params = dhttp.handle_message_parameters(content="<:done:111111111111111111>")
+            assert params.payload["content"] == "<:done:222222222222222222>"
+            with emojis.suspend():
+                params = dhttp.handle_message_parameters(content="<:done:111111111111111111>")
+                assert params.payload["content"] == "<:done:111111111111111111>"
+            token = emojis._app_map.set({111111111111111111: ("done", 555555555555555555)})
+            try:
+                params = dhttp.handle_message_parameters(content="<:done:111111111111111111>")
+                assert params.payload["content"] == "<:done:555555555555555555>"
+            finally:
+                emojis._app_map.reset(token)
+            # Filled in place by the sync: later entries apply at once.
+            process[333333333333333333] = ("info", 444444444444444444)
+            params = dhttp.handle_message_parameters(content="<:info:333333333333333333>")
+            assert params.payload["content"] == "<:info:444444444444444444>"
+        finally:
+            emojis.set_process_map(None)
+        params = dhttp.handle_message_parameters(content="<:done:111111111111111111>")
+        assert params.payload["content"] == "<:done:111111111111111111>"
+
+    @pytest.mark.parametrize("value,expected", [
+        ("1", True), ("true", True), ("ON", True), ("", False), ("0", False), ("no", False)])
+    def test_mirror_switch(self, monkeypatch, value, expected):
+        from minibots import emojis
+        monkeypatch.setenv("ENV_MODE", "production")
+        monkeypatch.setenv("EMOJI_MIRROR", value)
+        assert emojis.mirror_enabled() is expected
+
+    def test_mirror_follows_the_environment_when_unset(self, monkeypatch):
+        from minibots import emojis
+        monkeypatch.delenv("EMOJI_MIRROR", raising=False)
+        monkeypatch.setenv("ENV_MODE", "development")
+        assert emojis.mirror_enabled() is True
+        monkeypatch.setenv("EMOJI_MIRROR", "0")
+        assert emojis.mirror_enabled() is False
+        monkeypatch.delenv("EMOJI_MIRROR")
+        monkeypatch.setenv("ENV_MODE", "production")
+        assert emojis.mirror_enabled() is False
+        monkeypatch.delenv("ENV_MODE")
+        assert emojis.mirror_enabled() is False
+
+    async def test_sync_uses_the_given_app_key(self, monkeypatch):
+        from minibots import emojis
+        monkeypatch.setattr(emojis, "moddy_emojis", lambda: {111111111111111111: ("done", False)})
+        keys = []
+
+        class R:
+            async def hgetall(self, key):
+                keys.append(key)
+                return {}
+            async def hset(self, key, mapping): keys.append(key)
+        client = SimpleNamespace(
+            redis=R(),
+            fetch_application_emojis=AsyncMock(return_value=[SimpleNamespace(name="done", id=222222222222222222)]),
+            create_application_emoji=AsyncMock())
+        mapping = {}
+        await emojis.sync_application_emojis(client, mapping, app_key="mirror:42")
+        assert keys == ["minibots:emojis:mirror:42"] * 2
+        assert mapping == {111111111111111111: ("done", 222222222222222222)}
+
+
 # --------------------------------------------------------------------------- #
 # Staff commands on a mini-bot
 # --------------------------------------------------------------------------- #
@@ -752,11 +822,19 @@ class TestEmojis:
 class TestMinibotStaff:
     def test_prefix_is_the_bot_mention(self):
         from utils.staff_permissions import StaffPermissionManager, CommandType
-        perms = StaffPermissionManager(SimpleNamespace(db=None))
+        perms = StaffPermissionManager(SimpleNamespace(db=None, user=SimpleNamespace(id=7)))
         assert perms.parse_staff_command("<@42> d.jsk 1+1", bot_id=42) == (CommandType.DEV, "jsk", "1+1")
         assert perms.parse_staff_command("<@!42> d.jsk", bot_id=42)[1] == "jsk"
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk", bot_id=42) is None
-        assert perms.parse_staff_command(perms.STAFF_PREFIX + " d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@7> d.jsk", bot_id=42) is None
+
+    def test_a_test_bot_answers_its_own_mention_not_moddys(self):
+        from utils.staff_permissions import StaffPermissionManager
+        bot = SimpleNamespace(db=None, user=SimpleNamespace(id=7))
+        perms = StaffPermissionManager(bot)
+        assert perms.parse_staff_command("<@7> d.jsk")[1] == "jsk"
+        assert perms.parse_staff_command("<@1373916203814490194> d.jsk") is None
+        bot.user = None     # not logged in yet
+        assert perms.parse_staff_command("<@7> d.jsk") is None
 
     async def test_router_keeps_only_allowed_commands(self):
         from minibots.staff import MINIBOT_STAFF_COMMANDS, make_router_class
@@ -1183,7 +1261,7 @@ def test_bump_reminder_minibot_accent():
     from minibots.builtin import ACCENT, client_accent
     from minibots.spec import SPECS
     from utils.bump_views import ACCENT as MODDY_ACCENT, build_reminder_card, card_accent
-    from bumpreminder import BUMP_BOTS
+    from core.bumpreminder import BUMP_BOTS
 
     spec = next(s for s in SPECS if s.id == "bump_reminder_bot")
     assert spec.accent == 0xE8604C
@@ -1363,7 +1441,7 @@ class TestOfferUnderAMinibot:
         return SimpleNamespace(id=GUILD, name="S")
 
     def test_card_without_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card, suggestion_content
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel],
@@ -1376,7 +1454,7 @@ class TestOfferUnderAMinibot:
             suggestion_content(BUMP_BOTS[0], "fr").title
 
     def test_moddy_keeps_its_picker(self):
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         from utils.bump_views import build_suggestion_card
         channel = SimpleNamespace(id=1, name="bump")
         view = build_suggestion_card(BUMP_BOTS[0], self._guild(), [channel], locale="fr")
@@ -1387,7 +1465,7 @@ class TestOfferUnderAMinibot:
     async def test_service_picks_the_version(self, monkeypatch, app_id, picker):
         import services.bump_suggestion_service as sugg
         import utils.bump_views as bv
-        from bumpreminder import BUMP_BOTS
+        from core.bumpreminder import BUMP_BOTS
         seen = {}
 
         def card(spec, guild, channels, *, locale, picker=True):

@@ -96,7 +96,9 @@ class MyView(BaseView):
 
 ### **Titles in Components V2**
 
-Titles **MUST** always use `###` (heading 3) format with an emoji prefix:
+Titles **MUST** always use `###` (heading 3) format with an emoji prefix. **Only exception:** no
+existing icon clearly fits. Then write the title without one, never with an approximate one, and
+propose a Material icon by name to the user (`CLAUDE.md`, rule 3).
 
 **Format:**
 ```
@@ -116,7 +118,8 @@ Titles **MUST** always use `###` (heading 3) format with an emoji prefix:
 # Title (wrong heading level)
 **Title** (bold, not heading)
 Title <:emoji:id> (emoji after title)
-### Title (missing emoji)
+### Title (missing emoji although one clearly fits)
+### <:groups:1519789805456724049> Mass action preview (approximate emoji: "a group", not "one action on many")
 ```
 
 ---
@@ -238,6 +241,19 @@ from modules.configs._common import quote
 for entry in self.reminders:
     container.add_item(ui.TextDisplay(quote(self._render_entry(entry))))
 ```
+
+## 📄 Pages
+
+A paginated message has one row under it: `←` `1/4` `→`.
+
+- The arrows (`BACK`, `NEXT`) have **no text**, and are disabled at the ends.
+- Between them, a **disabled** secondary button shows `page/total`. Do not repeat
+  the page number in the text.
+- One page only: no row at all.
+
+Reference: `utils/leaderboard_views.py::LeaderboardView`, `utils/cases_views.py`.
+
+---
 
 ## 🧪 "Send a test" on message modules
 

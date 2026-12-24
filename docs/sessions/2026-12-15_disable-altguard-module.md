@@ -1,5 +1,7 @@
 # 2026-12-15 — Force-pause AltGuard on Moddy (temporary)
 
+> Lifted on 2026-12-22: see [2026-12-22_reenable-altguard-module.md](2026-12-22_reenable-altguard-module.md).
+
 ## Context
 
 Discord flagged the AltGuard mini-bot app "for abusive behavior" and removed it

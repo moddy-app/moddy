@@ -666,6 +666,328 @@
     "about": {
       "name": "about",
       "description": "इस बॉट के बारे में"
+    },
+    "level": {
+      "name": "स्तर",
+      "description": "आपका या किसी अन्य सदस्य का स्तर दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "लीडरबोर्ड",
+      "description": "सर्वर के सबसे सक्रिय या सबसे अमीर सदस्य दिखाता है",
+      "parameters": {
+        "ranking": {
+          "name": "प्रकार",
+          "description": "स्तर या पैसा"
+        }
+      }
+    },
+    "levels": {
+      "name": "स्तर-प्रबंधन",
+      "description": "किसी सदस्य का स्तर या XP बदलें"
+    },
+    "levels add": {
+      "name": "जोड़ें",
+      "description": "किसी सदस्य को XP या स्तर देता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना देना है"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "घटाएं",
+      "description": "किसी सदस्य से XP या स्तर लेता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना लेना है"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
+    },
+    "levels set": {
+      "name": "सेट",
+      "description": "किसी सदस्य का सटीक XP या स्तर तय करता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "नया मान"
+        },
+        "unit": {
+          "name": "इकाई",
+          "description": "XP अंक (डिफ़ॉल्ट) या पूरे स्तर"
+        }
+      }
+    },
+    "balance": {
+      "name": "शेष",
+      "description": "आपका या किसी अन्य सदस्य का पैसा दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "daily": {
+      "name": "दैनिक",
+      "description": "अपना दैनिक उपहार लें"
+    },
+    "shop": {
+      "name": "दुकान",
+      "description": "देखें कि आप इस सर्वर में क्या खरीद सकते हैं"
+    },
+    "economy": {
+      "name": "अर्थव्यवस्था",
+      "description": "आपका पैसा, दैनिक उपहार और दुकान"
+    },
+    "economy balance": {
+      "name": "शेष",
+      "description": "आपका या किसी अन्य सदस्य का पैसा दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को देखना है (डिफ़ॉल्ट रूप से आप)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "दैनिक",
+      "description": "अपना दैनिक उपहार लें"
+    },
+    "economy shop": {
+      "name": "दुकान",
+      "description": "देखें कि आप इस सर्वर में क्या खरीद सकते हैं"
+    },
+    "economy leaderboard": {
+      "name": "लीडरबोर्ड",
+      "description": "सर्वर के सबसे अमीर सदस्य दिखाएँ"
+    },
+    "economy-staff": {
+      "name": "अर्थव्यवस्था-staff",
+      "description": "किसी सदस्य का पैसा बदलें"
+    },
+    "economy-staff add": {
+      "name": "जोड़ें",
+      "description": "किसी सदस्य को पैसा देता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना देना है"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "घटाएं",
+      "description": "किसी सदस्य से पैसा लेता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "कितना लेना है"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "सेट",
+      "description": "किसी सदस्य का सटीक शेष तय करता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य को बदलना है"
+        },
+        "amount": {
+          "name": "मात्रा",
+          "description": "नया मान"
+        }
+      }
+    },
+    "clear": {
+      "name": "साफ-करें",
+      "description": "इस चैनल के नवीनतम संदेश हटाता है (1 से 1000)",
+      "parameters": {
+        "amount": {
+          "name": "संख्या",
+          "description": "कितने संदेश हटाने हैं (1 से 1000)"
+        },
+        "member": {
+          "name": "सदस्य",
+          "description": "केवल इस सदस्य के संदेश हटाएँ"
+        },
+        "filter": {
+          "name": "फिल्टर",
+          "description": "केवल बॉट के संदेश, लिंक वाले या अटैचमेंट वाले"
+        }
+      }
+    },
+    "lock": {
+      "name": "लॉक",
+      "description": "सदस्यों को चैनल में लिखने से रोकता है, चाहें तो कुछ समय के लिए",
+      "parameters": {
+        "channel": {
+          "name": "चैनल",
+          "description": "लॉक करने का चैनल (डिफ़ॉल्ट: यही)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "चैनल क्यों लॉक है (चैनल में दिखेगा)"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "इतने समय बाद अपने-आप अनलॉक: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "अनलॉक",
+      "description": "/लॉक से बंद किए गए चैनल में फिर से लिखने देता है",
+      "parameters": {
+        "channel": {
+          "name": "चैनल",
+          "description": "अनलॉक करने का चैनल (डिफ़ॉल्ट: यही)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "स्लोमोड",
+      "description": "चैनल का स्लोमोड सेट करता है (0 से हटता है, अधिकतम 6 घंटे)",
+      "parameters": {
+        "duration": {
+          "name": "अवधि",
+          "description": "दो संदेशों के बीच का समय: 10s, 5m, 1h30m, या हटाने के लिए 0 (अधिकतम 6h)"
+        },
+        "channel": {
+          "name": "चैनल",
+          "description": "चैनल (डिफ़ॉल्ट: यही)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "एक कार्रवाई कई लोगों पर लागू करता है"
+    },
+    "mass add-role": {
+      "name": "भूमिका-जोड़ें",
+      "description": "सदस्यों की सूची या पूरे सर्वर को भूमिका देता है",
+      "parameters": {
+        "role": {
+          "name": "भूमिका",
+          "description": "देने या हटाने वाली भूमिका"
+        },
+        "target": {
+          "name": "लक्ष्य",
+          "description": "किन पर लागू होगा"
+        },
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "filter_role": {
+          "name": "फ़िल्टर-भूमिका",
+          "description": "“भूमिका के साथ” या “भूमिका के बिना” के लिए: देखी जाने वाली भूमिका"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "भूमिका-हटाएँ",
+      "description": "सदस्यों की सूची या पूरे सर्वर से भूमिका हटाता है",
+      "parameters": {
+        "role": {
+          "name": "भूमिका",
+          "description": "देने या हटाने वाली भूमिका"
+        },
+        "target": {
+          "name": "लक्ष्य",
+          "description": "किन पर लागू होगा"
+        },
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "filter_role": {
+          "name": "फ़िल्टर-भूमिका",
+          "description": "“भूमिका के साथ” या “भूमिका के बिना” के लिए: देखी जाने वाली भूमिका"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "सभी-अनबैन",
+      "description": "सर्वर के सभी बैन हटाता है",
+      "parameters": {
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "बैन",
+      "description": "लोगों की सूची को बैन करता है, सर्वर पर हों या नहीं",
+      "parameters": {
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "किक",
+      "description": "सदस्यों की सूची को किक करता है",
+      "parameters": {
+        "members": {
+          "name": "सदस्य",
+          "description": "मेंशन या ID (फ़ॉर्म खोलने के लिए खाली छोड़ें)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "ऑडिट लॉग में लिखा जाता है"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (समय क्रम में)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "स्तर"
+    },
+    "money": {
+      "name": "पैसा"
+    },
+    "clean_bots": {
+      "name": "बॉट"
+    },
+    "clean_links": {
+      "name": "लिंक"
+    },
+    "clean_attachments": {
+      "name": "अटैचमेंट"
+    },
+    "mass_list": {
+      "name": "सदस्यों की सूची"
+    },
+    "mass_everyone": {
+      "name": "पूरा सर्वर"
+    },
+    "mass_humans": {
+      "name": "केवल इंसान"
+    },
+    "mass_bots": {
+      "name": "केवल बॉट"
+    },
+    "mass_with_role": {
+      "name": "भूमिका वाले सदस्य"
+    },
+    "mass_without_role": {
+      "name": "भूमिका के बिना सदस्य"
     }
   }
 }

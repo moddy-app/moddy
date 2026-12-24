@@ -666,6 +666,328 @@
     "about": {
       "name": "over",
       "description": "Over deze bot"
+    },
+    "level": {
+      "name": "level",
+      "description": "Toont jouw level of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "ranglijst",
+      "description": "Toont de actiefste of rijkste leden van de server",
+      "parameters": {
+        "ranking": {
+          "name": "soort",
+          "description": "Levels of geld"
+        }
+      }
+    },
+    "levels": {
+      "name": "levels",
+      "description": "Het level of de XP van een lid wijzigen"
+    },
+    "levels add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid XP of levels",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "verwijderen",
+      "description": "Neemt XP of levels van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "levels set": {
+      "name": "instellen",
+      "description": "Stelt de exacte XP of het level van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        },
+        "unit": {
+          "name": "eenheid",
+          "description": "XP-punten (standaard) of hele levels"
+        }
+      }
+    },
+    "balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy": {
+      "name": "economie",
+      "description": "Je geld, je dagelijkse cadeau en de winkel"
+    },
+    "economy balance": {
+      "name": "saldo",
+      "description": "Toont jouw geld of dat van een ander lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt bekijken (standaard jij)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "dagelijks",
+      "description": "Haal je dagelijkse cadeau op"
+    },
+    "economy shop": {
+      "name": "winkel",
+      "description": "Bekijk wat je op deze server kunt kopen"
+    },
+    "economy leaderboard": {
+      "name": "ranglijst",
+      "description": "Toon de rijkste leden van de server"
+    },
+    "economy-staff": {
+      "name": "economie-staff",
+      "description": "Het geld van een lid wijzigen"
+    },
+    "economy-staff add": {
+      "name": "toevoegen",
+      "description": "Geeft een lid geld",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je geeft"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "verwijderen",
+      "description": "Neemt geld van een lid af",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "Hoeveel je afneemt"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "instellen",
+      "description": "Stelt het exacte saldo van een lid in",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid dat je wilt wijzigen"
+        },
+        "amount": {
+          "name": "aantal",
+          "description": "De nieuwe waarde"
+        }
+      }
+    },
+    "clear": {
+      "name": "opruimen",
+      "description": "Verwijdert de laatste berichten van dit kanaal (1 tot 1000)",
+      "parameters": {
+        "amount": {
+          "name": "aantal",
+          "description": "Aantal te verwijderen berichten (1 tot 1000)"
+        },
+        "member": {
+          "name": "lid",
+          "description": "Verwijder alleen de berichten van dit lid"
+        },
+        "filter": {
+          "name": "filter",
+          "description": "Alleen berichten van bots, met links of bijlagen"
+        }
+      }
+    },
+    "lock": {
+      "name": "vergrendel",
+      "description": "Voorkomt dat leden in een kanaal schrijven, eventueel voor een bepaalde tijd",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te vergrendelen kanaal (standaard: dit)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom het kanaal is vergrendeld (getoond in het kanaal)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Automatisch ontgrendelen na: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "ontgrendel",
+      "description": "Laat leden weer schrijven in een kanaal dat met /vergrendel is vergrendeld",
+      "parameters": {
+        "channel": {
+          "name": "kanaal",
+          "description": "Het te ontgrendelen kanaal (standaard: dit)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "langzame-modus",
+      "description": "Stelt de langzame modus van een kanaal in (0 verwijdert, maximaal 6 uur)",
+      "parameters": {
+        "duration": {
+          "name": "duur",
+          "description": "Tijd tussen twee berichten: 10s, 5m, 1h30m, of 0 om te verwijderen (max. 6u)"
+        },
+        "channel": {
+          "name": "kanaal",
+          "description": "Het kanaal (standaard: dit)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Past één actie toe op veel personen"
+    },
+    "mass add-role": {
+      "name": "rol-toevoegen",
+      "description": "Geeft een rol aan een lijst leden of aan de hele server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "De rol om te geven of te ontnemen"
+        },
+        "target": {
+          "name": "doel",
+          "description": "Om wie het gaat"
+        },
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "filter_role": {
+          "name": "filterrol",
+          "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "rol-verwijderen",
+      "description": "Ontneemt een rol aan een lijst leden of aan de hele server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "De rol om te geven of te ontnemen"
+        },
+        "target": {
+          "name": "doel",
+          "description": "Om wie het gaat"
+        },
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "filter_role": {
+          "name": "filterrol",
+          "description": "Voor “met een rol” of “zonder een rol”: de rol om naar te kijken"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "iedereen-ontbannen",
+      "description": "Heft alle bans van de server op",
+      "parameters": {
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "bannen",
+      "description": "Bant een lijst personen, op de server of niet",
+      "parameters": {
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "kicken",
+      "description": "Kickt een lijst leden",
+      "parameters": {
+        "members": {
+          "name": "leden",
+          "description": "Vermeldingen of ID's (laat leeg om een formulier te openen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Komt in het auditlogboek"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (op tijd gesorteerd)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Levels"
+    },
+    "money": {
+      "name": "Geld"
+    },
+    "clean_bots": {
+      "name": "Bots"
+    },
+    "clean_links": {
+      "name": "Links"
+    },
+    "clean_attachments": {
+      "name": "Bijlagen"
+    },
+    "mass_list": {
+      "name": "Een lijst leden"
+    },
+    "mass_everyone": {
+      "name": "De hele server"
+    },
+    "mass_humans": {
+      "name": "Alleen mensen"
+    },
+    "mass_bots": {
+      "name": "Alleen bots"
+    },
+    "mass_with_role": {
+      "name": "Leden met een rol"
+    },
+    "mass_without_role": {
+      "name": "Leden zonder een rol"
     }
   }
 }

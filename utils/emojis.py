@@ -76,12 +76,14 @@ NOTE = "<:note:1519790932663468184>"
 MESSAGE = "<:message:1519790643784843416>"
 SEND = "<:send:1519793414185553940>"  # "send a test message" buttons (/config)
 GROUPS = "<:groups:1519789805456724049>"
+STACKS = "<:stacks:1585108951593123911>"  # mass actions (/mass)
 WAVING_HAND = "<:waving_hand:1519789691711393982>"
 FLAG = "<:flag:1519789496181461183>"
 AT = "<:at:1519789374898700289>"
 STAR = "<:star:1519789099286925406>"
 EMOJI = "<:emoji:1519800926636867675>"
 PREMIUM = "<:premium:1519795224493424893>"
+UTILITIES = "<:utilities:1584935948011966506>"  # "Utilities" group in /config — Material `home_repair_service`
 # Module icons (the /config list and each module's config screen title)
 FINGERPRINT = "<:fingerprint:1558791867988971620>"  # AltGuard
 NEWSPAPER = "<:newspaper:1558791863228567603>"      # Server logs
@@ -130,6 +132,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
 LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate), closing a ticket
+CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
 REGEX = "<:regex:1561781501308313641>"           # /regex — Material `regular_expression`
@@ -160,6 +163,18 @@ LOCATION_ON = "<:location_on:1561781406848262205>"     # /exif GPS — Material 
 IMAGE_SEARCH = "<:image_search:1561781402201231410>"    # /sauce — Material `image_search`
 MOVIE = "<:movie:1561781400561000560>"           # /sauce anime result — Material `movie`
 MUSIC_NOTE = "<:music_note:1561781396366950511>"      # /music + music links module — Material `music_note`
+# Economy and Levels modules (their shop is BUSINESS). Never use the grey icons
+# of LOG_EMOJIS here: they clash with the white ones.
+ROLE = "<:shield_person:1584930598479208488>"              # a role to buy or to earn — Material `shield_person`
+GIFT = "<:gift:1584939777457918024>"                       # daily gift — Material `featured_seasonal_and_gifts`, filled by hand
+SAVINGS = "<:savings:1584934511534153868>"                 # Economy module — Material `savings`
+LEADERBOARD = "<:leaderboard:1584934506694189116>"         # Levels module — Material `leaderboard`
+PACKAGE = "<:package_2:1584929356847906847>"               # article delivered by the team, order — Material `package_2`
+VISIBILITY_OFF = "<:visibility_off:1584929379082047648>"   # article with a hidden content — Material `visibility_off`
+RECEIPT = "<:receipt:1584939786412752986>"                 # my purchases — Material `receipt`
+SHOPPING_CART = "<:shopping_cart:1584929364829667338>"     # buy — Material `shopping_cart`
+UNDO = "<:undo:1584929375495913543>"                       # refund an order — Material `undo`
+TROPHY = "<:trophy:1584929372350058586>"                   # leaderboard — Material `trophy`
 # Service logos — shown next to the service name in each tool's footer phrase
 # ("Provided by <logo> **X**", utils/tool_card.source_line) and on
 # link buttons. Coloured brand artwork is visible on both themes: no `_dark`
@@ -247,7 +262,7 @@ INSTAGRAM = "<:web:1519798069191901254>"         # TODO replace with <:instagram
 # =============================================================================
 # BUMP REMINDER — directory icons
 # =============================================================================
-# One per supported server directory. bumpreminder/registry.py reads these
+# One per supported server directory. core/bumpreminder/registry.py reads these
 # (BumpBot.emoji), so the cards, the /config panel and this file can never
 # disagree on a directory's icon.
 DISBOARD = "<:disboard:1545025221612802101>"
@@ -384,6 +399,7 @@ EMOJIS = {
     "save": SAVE,
     "reply": REPLY,
     "groups": GROUPS,
+    "stacks": STACKS,
     "waving_hand": WAVING_HAND,
     "flag": FLAG,
     "toggle_off": TOGGLE_OFF,
@@ -406,6 +422,7 @@ EMOJIS = {
     "webhook": WEBHOOK,
     "voice_chat": VOICE_CHAT,
     "ai_shield": AI_SHIELD,
+    "utilities": UTILITIES,
     # Status dots
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
@@ -885,6 +902,21 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Mass actions
+    "stacks_dark": 1585108948778754058,
+    # Economy and Levels
+    "gift_dark": 1584939779244691605,
+    "shield_person_dark": 1584930603135008850,
+    "savings_dark": 1584934513664983152,
+    "package_2_dark": 1584929358659985498,
+    "receipt_dark": 1584939788039889066,
+    "shopping_cart_dark": 1584929366515916830,
+    "leaderboard_dark": 1584934509344980992,
+    "trophy_dark": 1584929373683843074,
+    "undo_dark": 1584929377244815430,
+    "visibility_off_dark": 1584929381707681793,
+    # /config groups
+    "utilities_dark": 1584935946183245955,
     # Utility tools
     "dictionary_dark": 1561781504231739493,
     "regex_dark": 1561781502839361566,
@@ -965,6 +997,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "legal_dark": 1558776242575122475,
     "link_dark": 1558776292135149589,
     "lock_dark": 1558776223570726923,
+    "lock_open_dark": 1584974467233489048,
     "logout_dark": 1558776172744146984,
     "manageuser_dark": 1558776215156822036,
     "message_dark": 1558776130306179142,

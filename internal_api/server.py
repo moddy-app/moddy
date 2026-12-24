@@ -7,6 +7,8 @@ Expose :
                               demande le statut du bot via le dashboard.
 - POST /automod/rules_check : contrôle anti-injection d'une infraction personnalisée automod
                               (routes/automod.py).
+- PUT/GET/DELETE /welcome/{guild_id}/{entry_id}/background : image de fond d'un message de
+                              bienvenue, normalisée et stockée par le bot (routes/welcome.py).
 
 Authentification : header `Authorization: Bearer {INTERNAL_API_SECRET}`
 requis partout sauf /health et /ping (protège les données des accès non autorisés).
@@ -166,5 +168,7 @@ async def status(request: Request):
 # --------------------------------------------------------------------------- #
 # Imported last: routes/ modules import check_auth/get_bot from this module.
 from .routes.automod import router as automod_router  # noqa: E402
+from .routes.welcome import router as welcome_router  # noqa: E402
 
 app.include_router(automod_router)
+app.include_router(welcome_router)

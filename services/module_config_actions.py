@@ -88,6 +88,15 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("starboard", "modules.starboard", "StarboardModule",
                  ("starboard", "étoile", "etoile", "hall of fame", "estrella",
                   "estrela", "stern")),
+    # Hands out reward roles as members level up: a permission change.
+    Configurable("levels", "modules.levels", "LevelsModule",
+                 ("level", "niveau", "nivel", "nível", "xp", "rang", "leveling"),
+                 risk=Risk.HIGH),
+    # Sells roles: a permission change.
+    Configurable("economy", "modules.economy", "EconomyModule",
+                 ("econom", "économ", "wirtschaft", "oddies", "boutique", "shop", "tienda",
+                  "loja", "monnaie", "currency", "moneda", "moeda", "währung"),
+                 risk=Risk.HIGH),
     Configurable("adaptive_slowmode", "modules.adaptive_slowmode", "AdaptiveSlowmodeModule",
                  # Never "slowmode" alone: a channel's own slowmode is channels.edit,
                  # this module is the one that adjusts it automatically.

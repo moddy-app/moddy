@@ -70,7 +70,7 @@ in `BUMP_BOTS` — nothing derives meaning from the position.
 
 ## Detection
 
-`bumpreminder/` is pure Python: no Discord calls, no database, no network. That
+`core/bumpreminder/` is pure Python: no Discord calls, no database, no network. That
 is what lets `tests/test_bump_reminder.py` replay the **real captured reply** of
 all seven directories (`tests/data/bump_payloads.json`) through the real code.
 
@@ -228,8 +228,8 @@ The mini-bot inherits both listeners and only overrides
 
 | File | Role |
 |---|---|
-| `bumpreminder/registry.py` | The seven directories and their markers |
-| `bumpreminder/detect.py` | The funnel, the due-time reader, the interval parser |
+| `core/bumpreminder/registry.py` | The seven directories and their markers |
+| `core/bumpreminder/detect.py` | The funnel, the due-time reader, the interval parser |
 | `modules/bump_reminder.py` | `ModuleBase`: config schema, validation, routing |
 | `cogs/bump_reminder.py` | The listener and the 30-second sweeper |
 | `utils/bump_views.py` | Both cards, the opt-in button, the activation offer card + picker, the persistence marker |

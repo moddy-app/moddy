@@ -2,7 +2,7 @@
 Views of the security & dev utility tools — see docs/features/TOOLS_SECURITY.md.
 
 Cards are built with ``utils/tool_card.py``; the logic they show lives in
-``tools/`` (hashing, generators, jwt_decode, color). Every interactive
+``core/tools/`` (hashing, generators, jwt_decode, color). Every interactive
 component is persistent (docs/guides/PERSISTENT_VIEWS.md): the three
 "again" buttons are ``DynamicItem`` s whose ``custom_id`` carries only their
 parameters (``type`` + ``length``, ``version`` + ``count``, nothing for the
@@ -23,10 +23,10 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from tools import color as colors
-from tools import generators as gen
-from tools import hashing as hs
-from tools import jwt_decode as jwtd
+from core.tools import color as colors
+from core.tools import generators as gen
+from core.tools import hashing as hs
+from core.tools import jwt_decode as jwtd
 from utils import tool_card as tc
 from utils.emojis import (
     COLOR, DATA_OBJECT, DONE, ERROR, GPP_MAYBE, HIBP, NUMBERS, PASSWORD, REFRESH,

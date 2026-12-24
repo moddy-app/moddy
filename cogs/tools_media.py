@@ -12,7 +12,7 @@ and the shared contract in docs/features/TOOLS.md.
 
 The orchestration and every persistent component live in
 ``utils/tools_media_views.py``; the engines in ``services/media_tools_service.py``
-and ``tools/``.
+and ``core/tools/``.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from services.media_tools_service import get_service
-from tools.convert import formats
+from core.tools.convert import formats
 from utils import tools_media_views as views
 from utils.incognito import add_incognito_option, get_incognito_setting
 

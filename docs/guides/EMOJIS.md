@@ -1,3 +1,6 @@
+> **No icon below clearly fits?** Do not take the closest one. Leave the place without an icon and
+> propose a Material Symbols icon to the user, by name and with its link (`CLAUDE.md`, rule 3).
+
 <MFRLogo:1386134999543054477>
 <ModdyLogo:1386152242461016064>
 <1_:1386154327499997275>
@@ -122,6 +125,7 @@
 <:warning:1519789903100121139>
 <:exclamation:1536767802139082762>
 <:groups:1519789805456724049>
+<:stacks:1585108951593123911>
 <:waving_hand:1519789691711393982>
 <:flag:1519789496181461183>
 <:toogle_off:1541216665688342588>
@@ -157,10 +161,31 @@
 | Server logs | `NEWSPAPER` | `<:newspaper:1558791863228567603>` | `newspaper_dark` |
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
+| Utilities (group) | `UTILITIES` | `<:utilities:1584935948011966506>` | `utilities_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
+| Economy | `SAVINGS` | `<:savings:1584934511534153868>` | `savings_dark` |
+| Levels | `LEADERBOARD` | `<:leaderboard:1584934506694189116>` | `leaderboard_dark` |
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
+
+## Economy and Levels icons
+
+Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `PACKAGE` | `<:package_2:1584929356847906847>` | Article delivered by the team, order card |
+| `VISIBILITY_OFF` | `<:visibility_off:1584929379082047648>` | Article with a hidden content |
+| `RECEIPT` | `<:receipt:1584939786412752986>` | My purchases |
+| `SHOPPING_CART` | `<:shopping_cart:1584929364829667338>` | Buy |
+| `UNDO` | `<:undo:1584929375495913543>` | Refund an order |
+| `TROPHY` | `<:trophy:1584929372350058586>` | Leaderboard title |
+| `ROLE` | `<:shield_person:1584930598479208488>` | A role to buy or to earn |
+| `GIFT` | `<:gift:1584939777457918024>` | Daily gift |
+
+**Reused:** `BUSINESS` (shop), `IMAGE` (article picture). The grey icons of the
+server logs (`LOG_EMOJIS`) are never used here: they clash with the white ones.
 
 ## Utility tools icons — `utils/emojis.py` block "UTILITY TOOLS"
 
@@ -170,7 +195,7 @@ an **empty string** has no artwork yet: `utils/tool_card.py` (`heading`,
 artwork is a one-line change here (plus the `_dark` twin in `DARK_VARIANTS`).
 Never point one of these at an unrelated icon.
 
-**Uploaded and reused** (same meaning): `COLOR` (/color), `LOCK` (/ssl),
+**Uploaded and reused** (same meaning): `COLOR` (/color), `LOCK` (/ssl, `/lock`),
 `DATA_OBJECT` (/jwt JSON), `TEXT` (/tldr, like /summarize), `WEB` (/whois,
 status page buttons), `LINK` (/link-check), `IMAGE` (/image), `TRANSLATE`
 (translate button module), `HISTORY` (domain age), `REFRESH`, `EDIT`, `BACK`,
@@ -184,7 +209,8 @@ status page buttons), `LINK` (/link-check), `IMAGE` (/image), `TRANSLATE`
 (/company), `DNS`, `ACCOUNT_TREE` (/subdomains), `ALT_ROUTE` (redirect chain),
 `PERSON_SEARCH` (/username), `ASPECT_RATIO`, `COMPRESS`, `TRANSFORM`,
 `AUTO_FIX_HIGH` (/image, /convert), `FRAME_INSPECT`, `LOCATION_ON`, `OPENSTREETMAP` (unused since `/exif` was removed),
-`IMAGE_SEARCH`, `MOVIE` (/sauce), `MUSIC_NOTE` (/music + module).
+`IMAGE_SEARCH`, `MOVIE` (/sauce), `MUSIC_NOTE` (/music + module),
+`CHANNEL_UNLOCK` (`lock_open`, /unlock).
 
 **/status dots** (coloured, no twin): `STATUS_OK` (`check_circle`),
 `STATUS_DEGRADED` (`degraded`), `STATUS_DOWN` (`down`), `STATUS_MAINTENANCE`
@@ -204,7 +230,7 @@ logos `DISCORD_LOGO`, `GITHUB`, `REDDIT`, `DROPBOX`, `ATLASSIAN`, `VERCEL`,
 ## Bump Reminder directory icons — `utils/emojis.py::BUMP_DIRECTORY_EMOJIS`
 
 One icon per server directory supported by the Bump Reminder module
-([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `bumpreminder/registry.py` reads its
+([BUMP_REMINDER.md](../features/BUMP_REMINDER.md)). `core/bumpreminder/registry.py` reads its
 `BumpBot.emoji` from this dict: change an icon here, nowhere else.
 
 | Key (`BumpBot.key`) | Directory | Constant | Emoji |
@@ -410,3 +436,24 @@ category, a log says what happened.
 <:messages_icon:1540896709863936160>  `messages_icon`
 <:Servers_icon:1540896711378075668>  `Servers_icon`
 <:labs:1560741865915949107>  `labs` — Simulation state (`LABS`; light-theme twin `labs_dark` 1560741864154333225)
+
+## Level-up reactions
+
+`level_up`, `level_up_star`, `level_up_rocket`, `level_up_crown`: colourful on
+purpose, used only as reactions, no `_dark` twin (their white outline reads on both
+themes). They are not in `utils/emojis.py`: Moddy looks them up by name and uploads
+them itself. See [LEVELS.md](../features/LEVELS.md).
+
+## Checklist steps
+
+`step_done`, `step_loading`, `step_failed`, `step_todo` (`assets/emojis/steps/`): the
+checklist of a long task, only through `utils/step_icons.py`. Bright colours that read on
+both themes: no `_dark` twin. Uploaded by Moddy.
+See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
+
+## Oddie coin
+
+`oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of
+Moddy's currency, written after amounts. Same rules as the level-up reactions: no
+`_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
+See [ECONOMY.md](../features/ECONOMY.md).

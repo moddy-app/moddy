@@ -36,6 +36,46 @@
           "monthly": "mensual",
           "yearly": "anual"
         }
+      },
+      "lifecycle": {
+        "button_manage": "Gestionar suscripción",
+        "button_select": "Elegir servidores",
+        "button_support": "Soporte",
+        "subscription_started": {
+          "title": "¡Te damos la bienvenida a Moddy Max!",
+          "body": "¡Tu suscripción a Moddy Max ya está activa! Tus servidores están en buenas manos.\nTu apoyo nos llega al corazón <3\n\n**Un último paso: elige tus servidores.**\nEl premium no está activo en ningún servidor hasta que los elijas: abre [Elegir servidores premium](https://dashboard.moddy.app/select-premium-servers) y selecciona hasta **5** servidores.",
+          "footer": "Las funciones premium ya son tuyas en todo Discord como aplicación personal, y en los 5 servidores que elijas. Usa </subscription:1459599678139011357> para ver los detalles. ¿Necesitas ayuda? Contacta con nuestro [soporte](https://moddy.app/support)."
+        },
+        "subscription_renewed": {
+          "title": "Suscripción renovada",
+          "body": "Tu suscripción a **Moddy Max** se ha renovado correctamente. ¡Gracias por tu apoyo!",
+          "footer": "Tu acceso premium continúa sin interrupción. Usa </subscription:1459599678139011357> para ver los detalles."
+        },
+        "subscription_cancelled": {
+          "title": "Suscripción cancelada",
+          "body": "Tu suscripción a **Moddy Max** se ha cancelado.\nConservas el acceso hasta el final del periodo de facturación actual.",
+          "footer": "Puedes reactivar tu suscripción en cualquier momento desde el panel. ¿Necesitas ayuda? Contacta con nuestro [soporte](https://moddy.app/support)."
+        },
+        "subscription_updated": {
+          "title": "Suscripción actualizada",
+          "body": "Tu suscripción a **Moddy Max** se ha actualizado.",
+          "footer": "Usa </subscription:1459599678139011357> para ver los detalles de tu suscripción."
+        },
+        "subscription_upgraded": {
+          "title": "Suscripción mejorada",
+          "body": "¡Tu suscripción ha pasado a **Moddy Max**! Disfruta de tus nuevas funciones premium.",
+          "footer": "Usa </subscription:1459599678139011357> para ver los detalles de tu suscripción."
+        },
+        "subscription_downgraded": {
+          "title": "Suscripción modificada",
+          "body": "El plan de tu suscripción a **Moddy Max** ha cambiado.",
+          "footer": "Usa </subscription:1459599678139011357> para ver los detalles de tu suscripción. ¿Necesitas ayuda? Contacta con nuestro [soporte](https://moddy.app/support)."
+        },
+        "payment_late": {
+          "title": "Problema de pago",
+          "body": "Hubo un problema al renovar tu suscripción a **Moddy Max**.\nActualiza tus datos de pago para conservar el acceso.",
+          "footer": "Actualiza tus datos de facturación desde el panel. ¿Necesitas ayuda? Contacta con nuestro [soporte](https://moddy.app/support)."
+        }
       }
     },
     "ping": {
@@ -860,6 +900,337 @@
         "cannot_timeout_admin_title": "No se puede aislar a un administrador",
         "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor."
       }
+    },
+    "levels": {
+      "card": {
+        "level": "Nivel",
+        "rank": "Puesto",
+        "xp": "{current} / {needed} XP para el nivel {next}",
+        "max": "Nivel máximo alcanzado",
+        "total": "XP total",
+        "percent": "{value} %",
+        "none": "Este servidor no tiene niveles"
+      },
+      "edit": {
+        "title": "XP modificada",
+        "body": "{member}: nivel {level_before} → {level_after}\n-# {xp_before} → {xp_after} XP"
+      }
+    },
+    "leaderboard": {
+      "levels": {
+        "title": "Clasificación",
+        "empty": "Nadie ha ganado XP aquí todavía. ¡El primer mensaje cuenta!",
+        "line": "**{rank}.** {member} · nivel {level} · {xp} XP",
+        "button": "Ver los niveles"
+      },
+      "own_rank": "Tu puesto: {rank}",
+      "none": "No hay clasificación en este servidor.",
+      "economy": {
+        "title": "Los más ricos",
+        "button": "Ver los más ricos",
+        "empty": "Todavía nadie tiene dinero aquí.",
+        "line": "**{rank}.** {member} · {amount}"
+      }
+    },
+    "economy": {
+      "card": {
+        "rank": "Puesto",
+        "gift": "Tu regalo diario te espera",
+        "streak": "Regalo diario: {days} d seguidos"
+      },
+      "buttons": {
+        "daily": "Recoger mi regalo",
+        "shop": "Tienda",
+        "purchases": "Mis compras"
+      },
+      "daily": {
+        "title": "{amount} más",
+        "balance": "Ahora tienes {amount}.",
+        "streak": "Días seguidos: {days}. Vuelve mañana para tener más.",
+        "next": "Próximo regalo {when}"
+      },
+      "shop": {
+        "title": "Tienda",
+        "pick": "Ver un artículo…",
+        "empty": "Todavía no hay nada que comprar aquí.",
+        "left": "quedan {count}",
+        "sold_out": "agotado"
+      },
+      "item": {
+        "role": "Recibes el rol {role} al instante.",
+        "custom": "Te lo entrega el equipo del servidor.",
+        "secret": "Un contenido oculto, enviado solo a ti.",
+        "days": "Durante {days} día(s).",
+        "required": "Solo para miembros con {role}.",
+        "per_member": "Máximo por miembro: {count}.",
+        "price": "**Precio:** {price}\n**Tu saldo:** {balance}",
+        "buy": "Comprar",
+        "question_hint": "El equipo leerá tu respuesta. Al enviarla se hace la compra.",
+        "left": "Quedan {count}."
+      },
+      "bought": {
+        "role": "El rol {role} es tuyo.",
+        "until": "Lo conservas hasta el {when}.",
+        "custom": "Tu pedido está en manos del equipo del servidor. Moddy te avisará en privado cuando se entregue.",
+        "secret": "Solo tú ves este mensaje.",
+        "dm": "También lo tienes por mensaje privado.",
+        "no_dm": "Tus mensajes privados están cerrados: lo encontrarás en «Mis compras», desde el comando de saldo.",
+        "balance": "Te quedan {amount}."
+      },
+      "purchases": {
+        "title": "Mis compras",
+        "empty": "Aún no has comprado nada aquí.",
+        "pending": "pendiente de entrega",
+        "done": "recibido",
+        "refunded": "reembolsado",
+        "expired": "terminado",
+        "until": "termina {when}"
+      },
+      "order": {
+        "title": "Pedido n.º {id}",
+        "body": "**{item}** para {member}\nPagado {price}",
+        "deliver": "Entregado",
+        "refund": "Reembolsar",
+        "done": "Entregado por {staff}",
+        "refunded": "Reembolsado por {staff}"
+      },
+      "dm": {
+        "secret": "Aquí tienes tu compra **{item}** de **{server}**:\n||{content}||",
+        "delivered": "El equipo de **{server}** ha entregado tu pedido **{item}**.",
+        "refunded": "El equipo de **{server}** ha cancelado tu pedido **{item}**. Te han devuelto el dinero."
+      },
+      "edit": {
+        "title": "Saldo modificado",
+        "body": "{member}: {before} → {after}"
+      },
+      "refused": "No es posible por ahora"
+    },
+    "clean": {
+      "title_done": "Canal limpiado",
+      "title_partial": "Limpieza incompleta",
+      "title_empty": "Nada que eliminar",
+      "deleted_one": "`{count}` mensaje eliminado en {channel}.",
+      "deleted_other": "`{count}` mensajes eliminados en {channel}.",
+      "requested": "Solicitados",
+      "member": "Miembro",
+      "filter": "Filtro",
+      "filter_clean_bots": "Bots",
+      "filter_clean_links": "Enlaces",
+      "filter_clean_attachments": "Archivos adjuntos",
+      "skipped_old_one": "`{count}` mensaje de más de 14 días no se eliminó: Discord no permite la eliminación masiva pasados 14 días.",
+      "skipped_old_other": "`{count}` mensajes de más de 14 días no se eliminaron: Discord no permite la eliminación masiva pasados 14 días.",
+      "kept_pinned_one": "Se conservó `{count}` mensaje fijado.",
+      "kept_pinned_other": "Se conservaron `{count}` mensajes fijados.",
+      "scan_limit": "La búsqueda se detuvo tras revisar `{count}` mensajes.",
+      "failed": "Discord rechazó el resto de la eliminación. Comprueba que Moddy puede gestionar mensajes en {channel} (en un servidor que exige autenticación en dos pasos, el propietario debe tenerla activada).",
+      "empty_all": "No hay ningún mensaje que eliminar en {channel}.",
+      "empty_filtered": "Ningún mensaje coincide con este filtro en {channel}.",
+      "audit_reason": "/clear por {moderator} ({id})",
+      "errors": {
+        "busy_title": "Limpieza en curso",
+        "busy": "Ya hay una limpieza en curso en este canal. Espera a que termine.",
+        "unsupported_title": "Canal no compatible",
+        "unsupported": "Este tipo de canal no permite eliminar mensajes en masa."
+      }
+    },
+    "lock": {
+      "notice_title": "Canal bloqueado",
+      "notice_reason": "Motivo",
+      "notice_until": "Se desbloquea",
+      "unlock_notice_title": "Canal desbloqueado",
+      "unlock_notice_auto": "Desbloqueado automáticamente: terminó la duración del bloqueo.",
+      "answer_locked_title": "Canal bloqueado",
+      "answer_locked": "{channel} está bloqueado: los miembros ya no pueden escribir.",
+      "answer_manual": "Usa /desbloquear para abrirlo.",
+      "answer_no_notice": "No se pudo publicar el mensaje informativo en el canal (permiso faltante).",
+      "answer_staff_one": "`{count}` rol de moderación aún puede escribir.",
+      "answer_staff_other": "`{count}` roles de moderación aún pueden escribir.",
+      "answer_staff_capped": "Límite de Discord: solo los `{count}` roles más altos de `{total}` conservan el acceso.",
+      "answer_unlocked_title": "Canal desbloqueado",
+      "answer_unlocked": "{channel} está abierto de nuevo: se restauraron los permisos de antes del bloqueo.",
+      "answer_schedule_cancelled": "El desbloqueo programado queda cancelado.",
+      "answer_skipped_one": "`{count}` rol o miembro ya no existe: omitido.",
+      "answer_skipped_other": "`{count}` roles o miembros ya no existen: omitidos.",
+      "audit_lock": "/bloquear por {moderator} ({id})",
+      "audit_lock_reason": "/bloquear por {moderator} ({id}): {reason}",
+      "audit_unlock": "/desbloquear por {moderator} ({id})",
+      "audit_auto": "Desbloqueo automático (duración terminada)",
+      "errors": {
+        "already_locked_title": "Ya bloqueado",
+        "already_locked": "Este canal ya está bloqueado por {moderator}. Usa /desbloquear para abrirlo.",
+        "already_closed_title": "Nada que bloquear",
+        "already_closed": "Los miembros ya no pueden escribir en este canal: sus permisos se configuraron a mano. No hay nada que bloquear.",
+        "bot_cannot_deny_title": "Permiso faltante",
+        "bot_cannot_deny": "Moddy no puede quitar el envío de mensajes aquí: Discord exige que tenga ese permiso en este canal.",
+        "busy_title": "En curso",
+        "busy": "Ya hay un bloqueo o desbloqueo en curso en este canal.",
+        "not_locked_title": "No bloqueado por Moddy",
+        "not_locked": "Este canal no fue bloqueado por Moddy. Por seguridad, /desbloquear no cambia permisos que Moddy no puso.",
+        "bad_duration_title": "Duración no válida",
+        "bad_duration": "`{value}` no es una duración válida. Ejemplos: `30m`, `2h`, `1d`, `1w` (de 1 minuto a 30 días).",
+        "unsupported_title": "Canal no compatible",
+        "unsupported": "Solo se pueden bloquear los canales de texto."
+      }
+    },
+    "slowmode": {
+      "title_set": "Modo lento configurado",
+      "title_removed": "Modo lento quitado",
+      "set": "{channel} ahora tiene un modo lento de `{delay}`.",
+      "already_set": "{channel} ya tenía un modo lento de `{delay}`: no cambió nada.",
+      "removed": "Se quitó el modo lento de {channel}.",
+      "already_off": "{channel} no tenía modo lento: no cambió nada.",
+      "previous": "Antes",
+      "adaptive_paused": "El slowmode adaptativo está en pausa en este canal mientras este valor siga activo. `/slowmode 0` se lo devuelve.",
+      "adaptive_resumed": "El slowmode adaptativo retoma este canal y podrá fijar de nuevo su propio valor.",
+      "audit": "/slowmode por {moderator} ({id}): {delay}",
+      "errors": {
+        "invalid_title": "Duración no válida",
+        "invalid": "`{value}` no es un modo lento válido. Ejemplos: `10s`, `5m`, `1h30m`, o `0` para quitarlo.",
+        "too_long_title": "Demasiado largo",
+        "too_long": "Discord permite un modo lento de 6 horas como máximo: `{value}` lo supera.",
+        "unsupported_title": "Canal no compatible",
+        "unsupported": "Solo los canales de texto y de voz tienen modo lento."
+      }
+    },
+    "mass": {
+      "loading": "Buscando a los miembros afectados",
+      "more": "y {count} más",
+      "cancel": "Cancelar",
+      "stop": "Detener",
+      "stopping_button": "Deteniendo…",
+      "stopping": "Deteniendo, lo hecho se mantiene",
+      "stopped_by": "Detenido por {moderator}. Lo que se hizo se mantiene.",
+      "by": "Iniciado por {moderator}",
+      "eta": "fin estimado {when}",
+      "failed": "Rechazados por Discord:",
+      "no_reason": "Sin motivo indicado",
+      "title": {
+        "add_role": "Añadir un rol",
+        "remove_role": "Quitar un rol",
+        "unban_all": "Desbanear a todos",
+        "ban": "Banear a varias personas",
+        "kick": "Expulsar a varios miembros"
+      },
+      "audit": {
+        "add_role": "Asignación masiva de rol por {moderator}",
+        "remove_role": "Retirada masiva de rol por {moderator}",
+        "unban_all": "Desbaneo de todos por {moderator}",
+        "ban": "Baneo masivo por {moderator}",
+        "kick": "Expulsión masiva por {moderator}"
+      },
+      "targets": {
+        "mass_list": "Una lista de miembros",
+        "mass_everyone": "Todo el servidor",
+        "mass_humans": "Solo los humanos",
+        "mass_bots": "Solo los bots",
+        "mass_with_role": "Los miembros con {role}",
+        "mass_without_role": "Los miembros sin {role}",
+        "mass_banned": "Todas las personas baneadas"
+      },
+      "preview": {
+        "title": "Vista previa de la acción masiva",
+        "action": "Acción:",
+        "target": "Objetivo:",
+        "concerned": "Personas afectadas:",
+        "unchanged": "Sin cambios:",
+        "protected": "Excluidas:",
+        "not_found": "No encontradas:",
+        "reason": "Motivo:",
+        "warning": "Moddy no podrá deshacer lo que se haya hecho.",
+        "sensitive": "Este rol otorga permisos de moderación o de gestión.",
+        "hint": "Moddy y los miembros protegidos por su rol quedan excluidos. No se envía ningún mensaje privado. Podrás seguirlo y detenerlo en cualquier momento.",
+        "start": "Iniciar",
+        "actions": {
+          "add_role": "Añadir {role}",
+          "remove_role": "Quitar {role}",
+          "unban_all": "Desbanear",
+          "ban": "Banear",
+          "kick": "Expulsar"
+        }
+      },
+      "running": {
+        "add_role": "Añadiendo {role}",
+        "remove_role": "Quitando {role}",
+        "unban_all": "Desbaneando a todos",
+        "ban": "Baneo masivo",
+        "kick": "Expulsión masiva"
+      },
+      "result": {
+        "add_role": {
+          "one": "**{count} miembro** recibió {role}.",
+          "other": "**{count} miembros** recibieron {role}."
+        },
+        "remove_role": {
+          "one": "**{count} miembro** perdió {role}.",
+          "other": "**{count} miembros** perdieron {role}."
+        },
+        "unban_all": {
+          "one": "**{count} persona** fue desbaneada.",
+          "other": "**{count} personas** fueron desbaneadas."
+        },
+        "ban": {
+          "one": "**{count} persona** fue baneada.",
+          "other": "**{count} personas** fueron baneadas."
+        },
+        "kick": {
+          "one": "**{count} miembro** fue expulsado.",
+          "other": "**{count} miembros** fueron expulsados."
+        }
+      },
+      "skipped": {
+        "add_role": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "remove_role": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "kick": {
+          "one": "{count} miembro se fue mientras tanto.",
+          "other": "{count} miembros se fueron mientras tanto."
+        },
+        "unban_all": {
+          "one": "{count} persona ya no estaba baneada.",
+          "other": "{count} personas ya no estaban baneadas."
+        },
+        "ban": {
+          "one": "{count} persona ya estaba baneada o no se encontró.",
+          "other": "{count} personas ya estaban baneadas o no se encontraron."
+        }
+      },
+      "outcome": {
+        "done": "Terminado",
+        "partial": "Terminado, con fallos",
+        "stopped": "Detenido",
+        "interrupted": "Interrumpido"
+      },
+      "stopped": {
+        "role_gone": "El rol ya no existe. Lo que se hizo se mantiene.",
+        "forbidden": "Moddy ya no tiene los permisos necesarios: revisa sus permisos y la posición de su rol, y vuelve a usar el comando.",
+        "ban_limit": "Discord bloqueó el resto: se ha baneado hace poco a demasiadas personas ajenas al servidor. Vuelve a usar el comando en uno o dos días.",
+        "bug": "Un error de Moddy interrumpió la acción. Vuelve a usar el comando para terminar."
+      },
+      "step": {
+        "list_members": "Miembros seleccionados",
+        "list_bans": "Baneos encontrados",
+        "add_role": "Asignación del rol",
+        "remove_role": "Retirada del rol",
+        "unban_all": "Desbaneos",
+        "ban": "Baneos",
+        "kick": "Expulsiones",
+        "part_members": "Miembros {first} a {last}",
+        "part_bans": "Baneados {first} a {last}"
+      },
+      "modal": {
+        "picked": "Elegir miembros",
+        "picked_hint": "Hasta 25.",
+        "pasted": "O pegar una lista",
+        "pasted_hint": "Menciones o ID, separados por espacios o saltos de línea.",
+        "pasted_placeholder": "123456789012345678\n234567890123456789",
+        "reason": "Motivo",
+        "reason_hint": "Se escribe en el registro de auditoría del servidor."
+      }
     }
   },
   "errors": {
@@ -1145,48 +1516,66 @@
           "dm_closed": "No se pudo enviarte un MD: tus mensajes directos están cerrados para este servidor.",
           "failed": "No se pudo enviar la prueba. Inténtalo de nuevo en un momento."
         }
+      },
+      "groups": {
+        "utilities": {
+          "title": "Utilidades",
+          "short_description": "Transcripción de voz, detección de IA, traducción, enlaces de música",
+          "description": "Pequeñas ayudas independientes, cada una con sus propios ajustes. Elige la que quieras ajustar, activar o pausar."
+        }
       }
     },
-    "welcome_channel": {
-      "name": "Canal de bienvenida",
-      "description": "Mensajes de bienvenida en canales públicos",
-      "default_message": "¡Bienvenido/a {user} a **{server}**!\n-# Es el/la miembro n.º **{member_count}**",
-      "config": {
-        "title": "Mensajes de bienvenida",
-        "description": "Envía un mensaje de bienvenida en un canal cuando un miembro entra al servidor.",
-        "manage_placeholder": "Gestionar un mensaje de bienvenida",
-        "list": {
-          "count": "{count}/{max} mensaje(s) de bienvenida",
-          "empty": "Todavía no hay mensajes de bienvenida. Añade uno para empezar.",
-          "paused": "En pausa"
-        }
+    "welcome": {
+      "home": {
+        "title": "Bienvenida",
+        "description": "Recibe a los nuevos miembros en un canal, en privado o ambos.",
+        "channel": {
+          "title": "En un canal",
+          "description": "Visible para todo el servidor, con una imagen si quieres."
+        },
+        "dm": {
+          "title": "En privado",
+          "description": "Se envía directamente al nuevo miembro."
+        },
+        "with_image": "con imagen",
+        "on_page": "En la página {page}."
       },
       "buttons": {
         "add": "Añadir",
-        "confirm": "Añadir mensaje"
+        "edit": "Editar",
+        "image": "Personalizar"
       },
-      "add": {
-        "title": "Nuevo mensaje de bienvenida",
-        "description": "Elige el canal y personaliza el mensaje enviado a los nuevos miembros.",
-        "channel": {
-          "title": "Canal",
-          "description": "El canal donde se enviará el mensaje",
-          "placeholder": "Selecciona un canal"
-        },
-        "success": "Mensaje de bienvenida añadido."
+      "entry": {
+        "channel": "Mensaje en un canal",
+        "dm": "Mensaje privado",
+        "paused": "Este mensaje está en pausa: los nuevos miembros no lo reciben.",
+        "channel_title": "Canal",
+        "channel_placeholder": "Selecciona un canal",
+        "text_title": "Mensaje",
+        "color": "Color de acento: `{color}`",
+        "image_title": "Imagen de bienvenida",
+        "image_failed": "No se pudo crear la vista previa. El mensaje se envía igualmente, sin imagen.",
+        "added": "Mensaje de bienvenida añadido.",
+        "removed": "Mensaje de bienvenida eliminado."
       },
-      "customize": {
-        "title": "Mensaje",
-        "section_description": "El texto enviado y su color de acento",
-        "button": "Personalizar el mensaje",
-        "default_state": "Mensaje predeterminado",
-        "custom_state": "Mensaje personalizado",
-        "modal_title": "Personalizar el mensaje",
+      "menu": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Reanudar",
+        "remove": "Eliminar"
+      },
+      "modal": {
+        "add_channel": "Nuevo mensaje de bienvenida",
+        "add_dm": "Nuevo mensaje privado",
+        "edit": "Editar el mensaje",
+        "image_label": "Imagen de bienvenida",
+        "image_description": "Avatar, nombre y una línea de texto, bajo el mensaje.",
+        "text_back": "Aquí tienes tu texto, para que no lo pierdas:",
         "message_label": "Mensaje",
         "message_description": "Texto completo — incluye el título con ##, # o ###.",
         "color_label": "Color de acento",
         "color_description": "Déjalo vacío para el color predeterminado.",
-        "placeholders_header": "Variables disponibles:",
+        "placeholders": "Variables disponibles:",
         "ph_server": "Nombre del servidor",
         "ph_user": "Mención del usuario",
         "ph_display_name": "Nombre visible",
@@ -1194,21 +1583,55 @@
         "ph_member_count": "Número de miembros",
         "ph_timestamp": "Fecha de entrada — p. ej. <t:{timestamp}:R>"
       },
-      "manage": {
-        "title": "Mensaje de bienvenida",
-        "paused_notice": "Este mensaje está en pausa: no se envía a los nuevos miembros.",
-        "preview_title": "Mensaje actual",
-        "preview_description": "El texto tal como está guardado, sin sustituir las variables",
-        "channel": {
-          "title": "Canal",
-          "description": "El canal donde se envía el mensaje",
-          "placeholder": "Selecciona un canal"
+      "image": {
+        "mode_label": "Fondo de la imagen",
+        "mode_color": "Color",
+        "color_label": "Color",
+        "color_description": "Se usa con el fondo «Color», o si el avatar no tiene color.",
+        "upload_description": "PNG, JPG, WebP o GIF. Reemplaza el color.",
+        "modal_title": "Imagen de bienvenida",
+        "mode_image": "Imagen de fondo",
+        "text_label": "Texto bajo el nombre",
+        "text_description": "{display_name}, {username}, {server}, {member_count} · 60 car. máx.",
+        "upload_label": "Imagen de fondo",
+        "state_color": "Fondo: color `{color}`",
+        "state_image": "Fondo: imagen personalizada",
+        "state_text": "Texto: `{text}`",
+        "state_text_default": "Texto: por defecto",
+        "errors": {
+          "not_an_image": "Este archivo no es una imagen.",
+          "file_too_large": "La imagen pesa demasiado (máximo {max} MB).",
+          "unreadable": "No se puede leer esta imagen.",
+          "too_many_pixels": "Esta imagen es demasiado grande (máximo {max} millones de píxeles).",
+          "upload_required": "Añade una imagen de fondo para usar este modo."
         },
-        "pause": "Pausar",
-        "resume": "Reanudar",
-        "remove": "Eliminar",
-        "removed": "Mensaje de bienvenida eliminado."
+        "mode_color_hint": "El mismo para todos, elígelo abajo",
+        "mode_avatar": "Color del avatar",
+        "mode_avatar_hint": "Cada miembro tiene su propio color",
+        "mode_image_hint": "Tu imagen, súbela abajo",
+        "state_avatar": "Fondo: color del avatar"
       },
+      "style": {
+        "glow": "Luminoso",
+        "glow_hint": "Fondo oscuro, halo y anillo de color alrededor del avatar",
+        "simple": "Simple",
+        "simple_hint": "Un color liso, el avatar y el texto",
+        "centered": "Centrado",
+        "centered_hint": "El avatar en el centro, el texto debajo",
+        "portrait": "Retrato",
+        "portrait_hint": "El avatar en grande a la izquierda",
+        "off": "Sin imagen",
+        "off_hint": "Solo el mensaje"
+      },
+      "remove": {
+        "title": "¿Eliminar este mensaje?",
+        "body": "Su contenido se perderá. Esta acción es irreversible."
+      }
+    },
+    "welcome_channel": {
+      "name": "Bienvenida",
+      "description": "Mensajes de bienvenida en un canal o en privado, con imagen",
+      "default_message": "¡Bienvenido/a {user} a **{server}**!\n-# Es el/la miembro n.º **{member_count}**",
       "errors": {
         "guild_not_found": "Servidor no encontrado",
         "too_many": "No puedes tener más de {max} mensajes de bienvenida en este servidor",
@@ -1219,59 +1642,22 @@
         "no_send_permission": "No tengo permiso para enviar mensajes en {channel}",
         "empty_message": "El mensaje de bienvenida no puede estar vacío",
         "message_too_long": "El mensaje de bienvenida no puede superar los {max} caracteres",
-        "invalid_color": "El color de acento no es válido"
+        "invalid_color": "El color de acento no es válido",
+        "image_text_too_long": "El texto de la imagen no puede superar los {max} caracteres.",
+        "image_color_invalid": "El color de fondo de la imagen no es válido.",
+        "image_background_missing": "No se encuentra la imagen de fondo. Vuelve a enviarla."
+      },
+      "image": {
+        "default_text": "Bienvenido a {server}",
+        "badge": "Bienvenido"
       }
     },
     "welcome_dm": {
       "name": "MD de bienvenida",
       "description": "Mensajes de bienvenida enviados por privado",
       "default_message": "¡Bienvenido/a a **{server}**, {display_name}!\n-# Eres el/la miembro n.º **{member_count}**.",
-      "config": {
-        "title": "Mensajes privados de bienvenida",
-        "description": "Envía un mensaje privado a los nuevos miembros cuando entran al servidor.",
-        "manage_placeholder": "Gestionar un mensaje privado",
-        "list": {
-          "count": "{count}/{max} mensaje(s) privado(s)",
-          "empty": "Todavía no hay mensajes privados. Añade uno para empezar.",
-          "entry_label": "Mensaje {index}",
-          "paused": "En pausa"
-        }
-      },
-      "buttons": {
-        "add": "Añadir"
-      },
-      "add": {
-        "success": "Mensaje privado de bienvenida añadido."
-      },
-      "customize": {
-        "title": "Mensaje",
-        "section_description": "El texto enviado y su color de acento",
-        "button": "Personalizar el mensaje",
-        "modal_title": "Personalizar el mensaje",
-        "message_label": "Mensaje",
-        "message_description": "Texto completo — incluye el título con ##, # o ###.",
-        "color_label": "Color de acento",
-        "color_description": "Déjalo vacío para el color predeterminado.",
-        "placeholders_header": "Variables disponibles:",
-        "ph_server": "Nombre del servidor",
-        "ph_user": "Mención del usuario",
-        "ph_display_name": "Nombre visible",
-        "ph_username": "Nombre de usuario",
-        "ph_member_count": "Número de miembros",
-        "ph_timestamp": "Fecha de entrada — p. ej. <t:{timestamp}:R>"
-      },
-      "manage": {
-        "title": "Mensaje privado de bienvenida",
-        "paused_notice": "Este mensaje está en pausa: no se envía a los nuevos miembros.",
-        "preview_title": "Mensaje actual",
-        "preview_description": "El texto tal como está guardado, sin sustituir las variables",
-        "pause": "Pausar",
-        "resume": "Reanudar",
-        "remove": "Eliminar",
-        "removed": "Mensaje privado de bienvenida eliminado."
-      },
       "errors": {
-        "too_many": "No puedes tener más de {max} mensajes privados de bienvenida en este servidor",
+        "too_many": "Un servidor solo puede tener un mensaje privado de bienvenida",
         "duplicate_id": "Dos mensajes privados comparten el mismo identificador",
         "empty_message": "El mensaje de bienvenida no puede estar vacío",
         "message_too_long": "El mensaje de bienvenida no puede superar los {max} caracteres",
@@ -2936,13 +3322,16 @@
         "size_limit": "Registro acortado: superaba el tamaño máximo de un mensaje de Discord.",
         "merged_with": "Agrupado con: {events}",
         "transcript_attached": "*El contenido completo está adjunto (transcripción `.txt`).*",
+        "transcript_cleared_by": "Eliminados con /clear por {name} ({id})",
         "transcript_header": "Transcripción de los mensajes eliminados — Moddy",
         "duration": {
           "day": "{count} d",
           "hour": "{count} h",
           "minute": "{count} min",
           "second": "{count} s"
-        }
+        },
+        "recovered_from_vault": "Contenido recuperado del historial cifrado de mensajes de Moddy.",
+        "recovered_partial": "{recovered} de {total} mensajes recuperados del historial cifrado de Moddy, transcripción adjunta."
       },
       "permissions": {
         "add_reactions": "Añadir reacciones",
@@ -4277,6 +4666,372 @@
         "artist_tag": "artista",
         "album_tag": "álbum"
       }
+    },
+    "levels": {
+      "name": "Niveles",
+      "description": "Recompensa a los miembros activos con XP, niveles y roles",
+      "level_up": {
+        "default": "¡Bien hecho, {user}! Has llegado al nivel **{level}**.",
+        "roles": "Rol obtenido: {roles}",
+        "default_dm": "¡Bien hecho, {user}! Has llegado al nivel **{level}** en **{server}**.",
+        "default_named": "¡Bien hecho, {user}! Has llegado al nivel **{level}**: **{level_name}**.",
+        "default_dm_named": "¡Bien hecho, {user}! Has llegado al nivel **{level}** (**{level_name}**) en **{server}**."
+      },
+      "fields": {
+        "levels": "Niveles",
+        "multipliers": "Multiplicadores de XP",
+        "excluded_channel_ids": "Canales excluidos",
+        "excluded_role_ids": "Roles excluidos",
+        "level_roles": "Roles de un nivel",
+        "decay_after_days": "Días de inactividad antes de perder",
+        "decay_amount": "Pérdida por día",
+        "decay_floor_level": "Nivel mínimo (0 = ninguno)"
+      },
+      "errors": {
+        "invalid": "La configuración no es válida.",
+        "guild_not_found": "Moddy no encuentra este servidor.",
+        "range": "**{field}** debe ser un número entre {min} y {max}.",
+        "source_range": "{source}: **{field}** debe ser un número entre {min} y {max}.",
+        "too_many": "**{field}**: {max} como máximo.",
+        "duplicate": "**{field}** contiene un duplicado o un valor no válido.",
+        "announce_channel": "Elige el canal donde anunciar los niveles: falta o se ha eliminado.",
+        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para dar roles de recompensa.",
+        "manage_guild": "Moddy necesita el permiso **Gestionar servidor** para saber quién invitó a quién.",
+        "same_xp": "Ya hay un nivel que empieza en {xp} XP.",
+        "level_name": "El nombre de un nivel tiene {max} caracteres como máximo."
+      },
+      "config": {
+        "title": "Niveles",
+        "description": "Los miembros activos ganan XP y suben de nivel. La XP no se gasta: muestra quién da vida al servidor.",
+        "enable": "Activar",
+        "edit": "Editar",
+        "on": "Activado",
+        "off": "Desactivado",
+        "none": "Ninguno",
+        "modal": {
+          "range": "Entre {min} y {max}",
+          "zero_off": "Hasta {max}; 0 para desactivar"
+        },
+        "sources": {
+          "title": "Lo que da XP",
+          "placeholder": "Cambiar una ganancia…",
+          "off": "desactivado",
+          "between": "de {min} a {max}",
+          "detail": {
+            "message": "por mensaje, luego {cooldown} s de espera",
+            "voice": "por minuto",
+            "reaction": "por reacción, luego {cooldown} s de espera",
+            "invite": "por nuevo miembro que se queda {stay_days} d",
+            "boost": "por mejora, luego {renew_days} d de espera",
+            "bump": "por bump logrado",
+            "starboard": "por mensaje destacado"
+          }
+        },
+        "levels": {
+          "title": "Niveles y roles",
+          "description": "Crea tus niveles: la XP para alcanzarlos, su nombre y el rol o roles que dan. Se numeran del más bajo al más alto.",
+          "summary": "{count} nivel(es)",
+          "none": "Ningún nivel: crea el primero para que los miembros suban",
+          "empty": "Ningún nivel por ahora. Crea el tuyo o parte de un ejemplo de 10 niveles que podrás editar.",
+          "at": "Nivel {level}",
+          "add": "Crear un nivel",
+          "example": "Partir de un ejemplo",
+          "edit": "Editar un nivel…",
+          "remove": "Eliminar niveles…",
+          "xp": "XP que alcanzar",
+          "xp_hint": "XP total a partir de la cual un miembro tiene este nivel.",
+          "roles": "Roles que dar",
+          "roles_hint": "Opcional, {max} como máximo.",
+          "scale": "Como referencia:",
+          "stack": {
+            "title": "Conservar los roles de niveles anteriores",
+            "hint": "Si se desactiva, solo se conservan los roles del nivel más alto."
+          },
+          "drop": {
+            "title": "Quitar los roles si baja el nivel",
+            "hint": "Tras perder XP por inactividad o una corrección del staff."
+          },
+          "name": "Nombre",
+          "name_hint": "Opcional. Se muestra junto al número, en la tarjeta y en la clasificación."
+        },
+        "multipliers": {
+          "title": "Multiplicadores de XP",
+          "description": "Algunos roles ganan más XP. Si un miembro tiene varios, solo cuenta el mejor multiplicador.",
+          "summary": "{count} rol(es)",
+          "empty": "Ningún multiplicador por ahora.",
+          "add": "Añadir un multiplicador",
+          "remove": "Quitar multiplicadores…",
+          "role": "Rol",
+          "value": "Multiplicador"
+        },
+        "announce": {
+          "title": "Anuncio de niveles",
+          "description": "Lo que hace Moddy cuando alguien sube de nivel. Elige una o varias formas, o ninguna.",
+          "summary": "En {channel}",
+          "channel_placeholder": "Elige el canal de los mensajes",
+          "message": "Texto del mensaje",
+          "message_hint": "Déjalo vacío para usar el mensaje de Moddy, en el idioma del servidor.",
+          "card": {
+            "title": "Añadir la tarjeta de nivel",
+            "hint": "La misma imagen que el comando de nivel, debajo del mensaje."
+          },
+          "nothing": "Ningún anuncio",
+          "mode": {
+            "same": {
+              "label": "Mensaje en el mismo canal",
+              "short": "Mismo canal",
+              "hint": "En el canal donde el miembro ganó la XP"
+            },
+            "channel": {
+              "label": "Mensaje en un canal concreto",
+              "hint": "Siempre en el mismo sitio, que se elige abajo"
+            },
+            "dm": {
+              "label": "Mensaje privado",
+              "short": "Mensaje privado",
+              "hint": "Al miembro, si tiene abiertos los mensajes privados"
+            },
+            "reaction": {
+              "label": "Reacción a su mensaje",
+              "short": "Reacción",
+              "hint": "Discreta, y solo si la XP viene de un mensaje"
+            }
+          }
+        },
+        "placeholders": {
+          "user": "menciona al miembro",
+          "username": "su nombre",
+          "level": "el nivel alcanzado",
+          "xp": "su XP total",
+          "server": "el nombre del servidor",
+          "level_name": "el nombre del nivel"
+        },
+        "limits": {
+          "title": "Exclusiones y límites",
+          "description": "Dónde y para quién no cuenta la XP, y qué pasa con la XP de quien se va.",
+          "summary_excluded": "{count} exclusión(es)",
+          "summary_reset": "XP borrada al salir",
+          "channels": "Canales sin XP",
+          "channels_hint": "Una categoría excluye todos sus canales, y un canal todos sus hilos.",
+          "channels_placeholder": "Ningún canal excluido",
+          "roles": "Roles sin XP",
+          "roles_hint": "Un miembro con uno de estos roles no gana nada.",
+          "roles_placeholder": "Ningún rol excluido",
+          "reset": {
+            "title": "Borrar la XP de quien se va",
+            "hint": "Si se desactiva, recupera su nivel si vuelve."
+          }
+        },
+        "decay": {
+          "title": "Pérdida de XP por inactividad",
+          "description": "Los miembros que dejan de escribir y de hablar en voz pierden un poco de XP cada día. Un solo mensaje basta para detenerlo.",
+          "toggle": {
+            "title": "Perder XP por inactividad",
+            "hint": "Si se desactiva, la XP nunca baja sola."
+          },
+          "rule": "Regla",
+          "summary": "{amount} al día tras {days} día(s) sin actividad",
+          "summary_floor": "(nunca por debajo del nivel {level})",
+          "unit": {
+            "label": "La pérdida se expresa en",
+            "xp": "Puntos de XP",
+            "percent": "Porcentaje de la XP del miembro (100 como máximo)"
+          }
+        },
+        "card": {
+          "title": "Tarjeta de nivel",
+          "description": "La imagen que muestra el comando de nivel, con los colores de tu servidor. Esta es la tuya, con un nivel de ejemplo.",
+          "background": {
+            "title": "Fondo",
+            "avatar": "Avatar del miembro, difuminado",
+            "color": "Color de la tarjeta",
+            "image": "Imagen del servidor"
+          },
+          "shade": {
+            "title": "Oscurecer la imagen",
+            "light": "Un poco",
+            "medium": "Moderadamente",
+            "strong": "Mucho, para una imagen recargada"
+          },
+          "parts": {
+            "title": "Información mostrada",
+            "hint": "El nombre, el nivel y el progreso siempre aparecen.",
+            "none": "Nada más",
+            "username": "Nombre de usuario",
+            "rank": "Puesto en la clasificación",
+            "total_xp": "XP total"
+          },
+          "color": "Color",
+          "color_hint": "Para el anillo y el nivel. Se aclara si es demasiado oscura.",
+          "color_auto": "Automático: el color del rol del miembro o, si no, uno de la imagen",
+          "color_reset": "Volver al color automático",
+          "image": "Imagen de fondo",
+          "image_change": "Cambiar la imagen",
+          "image_hint": "Recortada a {width} x {height}. PNG, JPEG o WebP, 8 MB como máximo.",
+          "image_too_big": "Esta imagen pesa demasiado o es demasiado grande ({max} MB como máximo).",
+          "image_unreadable": "Moddy no puede leer esta imagen. Prueba con un PNG o un JPEG."
+        }
+      }
+    },
+    "economy": {
+      "name": "Economía",
+      "description": "Una moneda, un regalo diario y una tienda para los miembros",
+      "default_currency": "créditos",
+      "fields": {
+        "price": "Precio",
+        "days": "Duración del rol en días",
+        "stock": "Número de unidades",
+        "per_member": "Compras por miembro",
+        "daily_amount": "Importe del regalo diario",
+        "level_up_amount": "Importe por nivel ganado"
+      },
+      "errors": {
+        "invalid": "La configuración no es válida.",
+        "guild_not_found": "Moddy no encuentra este servidor.",
+        "range": "**{field}** debe ser un número entre {min} y {max}.",
+        "source_range": "{source}: **{field}** debe ser un número entre {min} y {max}.",
+        "too_many_items": "La tienda está llena: {max} artículos como máximo.",
+        "item": "Cada artículo necesita un nombre y un precio, y un artículo de rol necesita su rol.",
+        "orders_channel": "Elige el canal de pedidos: falta o se ha eliminado.",
+        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para vender roles.",
+        "manage_guild": "Moddy necesita el permiso **Gestionar servidor** para saber quién invitó a quién."
+      },
+      "config": {
+        "title": "Economía",
+        "description": "Los miembros ganan dinero participando y lo gastan en la tienda del servidor.",
+        "enable": "Activar",
+        "edit": "Editar",
+        "on": "Activado",
+        "off": "Desactivado",
+        "currency": {
+          "title": "Moneda",
+          "description": "Elige el dinero que tus miembros ganan y gastan aquí.",
+          "kind": {
+            "oddies": {
+              "label": "Oddies, la moneda de Moddy",
+              "short": "el mismo saldo en todos los servidores",
+              "hint": "Un solo saldo por miembro, en todas partes. Moddy fija las ganancias."
+            },
+            "server": {
+              "label": "La moneda de tu servidor",
+              "short": "la moneda de este servidor",
+              "hint": "Tú eliges nombre, símbolo y ganancias. Se queda en este servidor."
+            }
+          },
+          "custom": "Nombre y símbolo",
+          "example": "Se muestra así: {amount}",
+          "name": "Nombre de la moneda",
+          "name_hint": "En plural: monedas, estrellas, cruasanes…",
+          "emoji": "Emoji (opcional)",
+          "emoji_hint": "Un emoji del servidor (:nombre:) o uno estándar. Sustituye al nombre tras los importes.",
+          "emoji_unknown": "Moddy no reconoce este emoji. Escribe el nombre de un emoji de este servidor, como `:moneda:`, o pega uno estándar.",
+          "switch": "Al cambiar de moneda, los precios conservan su número y cada miembro pasa a su saldo en la otra. No se pierde nada si vuelves."
+        },
+        "shop": {
+          "title": "Tienda",
+          "description": "Lo que los miembros pueden comprar con su dinero.",
+          "summary": "{count} artículo(s)",
+          "none": "Nada a la venta por ahora",
+          "empty": "La tienda está vacía. Añade un primer artículo justo debajo.",
+          "add": "Añadir un artículo…",
+          "change": "Editar un artículo…",
+          "orders": "Canal de pedidos",
+          "orders_hint": "Tu equipo recibe ahí las compras por entregar. Elige un canal solo para el staff.",
+          "kind": {
+            "role": {
+              "label": "Un rol",
+              "short": "rol",
+              "hint": "Moddy lo da al instante, para siempre o unos días"
+            },
+            "custom": {
+              "label": "Un artículo que entrega tu equipo",
+              "short": "entregado por el equipo",
+              "hint": "Un dibujo, un emoji, un privilegio… lo que quieras"
+            },
+            "secret": {
+              "label": "Un contenido oculto",
+              "short": "contenido oculto",
+              "hint": "Un código, un enlace o un texto, enviado en privado al comprador"
+            }
+          }
+        },
+        "item": {
+          "role": "Rol en venta",
+          "name": "Nombre del artículo",
+          "name_role_hint": "Déjalo vacío para usar el nombre del rol.",
+          "price_hint": "Un número entero, en la moneda del servidor",
+          "description": "Descripción (opcional)",
+          "description_hint": "Una frase bajo el nombre",
+          "days_hint": "0 para conservarlo siempre. Si no, Moddy lo retira al final.",
+          "question": "Pregunta al comprador (opcional)",
+          "question_hint": "Por ejemplo: ¿qué color quieres?",
+          "content": "Contenido oculto",
+          "content_hint": "Se envía a cada comprador. Luego podrás poner un código distinto para cada uno.",
+          "content_replace": "Sustituye lo que queda por vender. Lo ya comprado no cambia.",
+          "content_length": "Cada contenido debe tener entre 1 y {max} caracteres.",
+          "mode": {
+            "title": "Quién recibe qué",
+            "shared": {
+              "label": "El mismo texto para todos",
+              "hint": "Un enlace, una receta, una historia"
+            },
+            "codes": {
+              "label": "Un código distinto por comprador",
+              "hint": "Una línea = un código. Se agota tras el último."
+            }
+          },
+          "codes": "{count} código(s) por vender",
+          "no_codes": "No queda nada por enviar: el artículo aparece agotado",
+          "days_value": "{days} día(s)",
+          "forever": "para siempre",
+          "question_value": "Pregunta: {question}",
+          "sold": "{count} vendido(s)",
+          "limits": "Límites",
+          "no_limits": "Ninguno: cualquiera puede comprarlo, tantas veces como quiera",
+          "stock_value": "{count} a la venta en total",
+          "per_member_value": "{count} por miembro",
+          "required_value": "solo para {role}",
+          "stock_hint": "En total, incluidos los ya vendidos. 0: sin límite.",
+          "per_member_hint": "Cuántas veces puede comprarlo un mismo miembro. 0: sin límite.",
+          "required_role": "Rol necesario (opcional)",
+          "required_role_hint": "Solo quienes lo tengan pueden comprar este artículo.",
+          "image": "Imagen del artículo",
+          "image_add": "Añadir una imagen",
+          "image_change": "Cambiar la imagen",
+          "image_remove": "Quitar la imagen",
+          "delete": "Eliminar el artículo",
+          "delete_ask": "¿Eliminar este artículo, su imagen y su contenido oculto? Los miembros conservan lo que ya compraron.",
+          "keep": "Conservar el artículo"
+        },
+        "gains": {
+          "title": "Ganancias",
+          "description": "Lo que da dinero a los miembros.",
+          "fixed": "Fijadas por Moddy, iguales en todas partes",
+          "summary": "Actividad y un regalo diario de {daily}",
+          "activity": "Actividad",
+          "oddies": "Un miembro gana como máximo {limit} al día así, sumando todos los servidores.\nEl regalo diario vale {daily}, y hasta {top} si vuelve cada día.\n-# Moddy fija estos importes para que un Oddie valga lo mismo en todas partes. Para elegir los tuyos, usa la moneda de tu servidor.",
+          "daily": "Regalo diario",
+          "daily_value": "{amount} al día, para quien venga a buscarlo",
+          "streak": "Premiar los días seguidos",
+          "streak_hint": "El regalo crece un 10 % por día seguido, hasta {top}.",
+          "level_up": "Subida de nivel",
+          "level_up_value": "{amount} por nivel ganado, con el módulo Niveles"
+        },
+        "card": {
+          "title": "Tarjeta de saldo",
+          "description": "La imagen que muestra el comando de saldo, con los colores de tu servidor. Aquí está la tuya, con un saldo de ejemplo.",
+          "shared": "La misma imagen que la tarjeta de nivel.",
+          "color_auto": "Automático: dorado"
+        },
+        "limits": {
+          "title": "Exclusiones",
+          "description": "Dónde y para quién la actividad no da nada. El regalo diario y la tienda siguen abiertos a todos.",
+          "summary": "{count} exclusión(es)",
+          "none": "Ninguna",
+          "channels": "Canales sin ganancias",
+          "roles": "Roles sin ganancias"
+        }
+      }
     }
   },
   "languages": {
@@ -4523,6 +5278,51 @@
           "title": "Solicitud enviada",
           "restart": "{app} se va a reconectar.",
           "reload": "{app} volverá a leer sus módulos para el servidor {guild}."
+        }
+      },
+      "vault": {
+        "disabled": {
+          "title": "Bóveda de mensajes desactivada",
+          "description": "La bóveda de mensajes no está configurada en este despliegue (`MESSAGE_VAULT_MASTER_KEY` y `MESSAGE_VAULT_GUILD_ID`)."
+        },
+        "usage": "**Uso:**\n`d.vault status`\n`d.vault erase guild <id del servidor>`\n`d.vault erase user <id del usuario>`\n`d.vault erase member <id del servidor> <id del usuario>`\n`d.vault block|unblock guild|user|member …`\n`d.vault purge`",
+        "scope": {
+          "guild": "el servidor {guild}",
+          "user": "el usuario {user} (todos los servidores)",
+          "member": "el usuario {user} en el servidor {guild}"
+        },
+        "erased": {
+          "title": "Historial borrado",
+          "description": "El historial almacenado de {target} ya es ilegible.\nPares de claves eliminados: {pairs} · Mensajes en espera descartados: {buffered}"
+        },
+        "blocked": {
+          "title": "Recopilación bloqueada",
+          "description": "El historial de {target} se borró y no se recopilará nada más."
+        },
+        "unblocked": {
+          "title": "Recopilación permitida de nuevo",
+          "description": "Los mensajes de {target} se recopilarán de nuevo (si el servidor los registra)."
+        },
+        "not_blocked": {
+          "title": "Nada que desbloquear",
+          "description": "{target} no estaba bloqueado."
+        },
+        "purged": {
+          "title": "Retención aplicada",
+          "description": "Claves de día eliminadas: {days} · Canales de almacenamiento eliminados: {channels}"
+        },
+        "status": {
+          "title": "Bóveda de mensajes",
+          "description": "Shards: {shards} · Envío cada {flush} s · scrypt 2^{log_n}",
+          "retention": "Retención",
+          "pending": "En espera de almacenamiento",
+          "captured": "Capturados (desde el inicio)",
+          "flushed": "Registros / paquetes almacenados",
+          "recovered": "Búsquedas encontradas / no encontradas",
+          "dropped": "Registros descartados / envíos fallidos",
+          "keys": "Claves: días / servidores / usuarios / pares",
+          "blocks": "Bloqueos",
+          "erasures": "Borrados (en total)"
         }
       }
     },
@@ -5403,7 +6203,9 @@
       "moddy_team": "Moddy Team",
       "subscription": "Suscripción Moddy",
       "stripe": "Stripe",
-      "minibots": "Moddy"
+      "minibots": "Moddy",
+      "levels": "Niveles",
+      "economy": "Economía"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -7063,7 +7865,40 @@
       "undo_no_snapshot": "No hay una instantánea utilizable: no se puede deshacer.",
       "undo_already": "Esta acción ya se deshizo.",
       "undo_in_progress": "Alguien ya está deshaciendo esta acción.",
-      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio."
+      "undo_changed_since": "Alguien lo cambió después: deshacer no sobrescribe ese cambio.",
+      "levels_bot": "Los bots no tienen nivel.",
+      "levels_ceiling": "El último nivel de este servidor es el {max}.",
+      "economy_no_daily": "No hay regalo diario en este servidor.",
+      "economy_daily_taken": "Ya has recogido tu regalo hoy.",
+      "economy_unknown_item": "Este artículo ya no está a la venta.",
+      "economy_price_changed": "El precio de este artículo acaba de cambiar. Vuelve a abrir la tienda para ver el nuevo.",
+      "economy_required_role": "Este artículo es solo para un rol que no tienes.",
+      "economy_owned": "Ya tienes este rol.",
+      "economy_undeliverable": "Moddy no puede entregar este artículo por ahora: avisa al equipo del servidor. No se ha pagado nada.",
+      "economy_sold_out": "Este artículo está agotado.",
+      "economy_limit": "Ya has comprado este artículo el máximo de veces ({max}).",
+      "economy_funds": "Te faltan {missing} para comprarlo.",
+      "economy_unknown_order": "Este pedido no existe en este servidor.",
+      "economy_order_closed": "Este pedido ya se ha gestionado.",
+      "economy_oddies_fixed": "Nadie puede dar ni quitar Oddies: valen lo mismo en todos los servidores. Para gestionar los saldos, usa la moneda de tu servidor en `/config`.",
+      "economy_bot": "Los bots no tienen saldo.",
+      "levels_none": "Este servidor aún no ha creado ningún nivel.",
+      "mass_role_unknown": "Este rol ya no existe.",
+      "mass_role_managed": "Este rol lo gestiona Discord o una integración: no se puede dar ni quitar.",
+      "mass_role_above_bot": "Este rol está por encima del de Moddy. Sube el rol de Moddy e inténtalo de nuevo.",
+      "mass_role_above_member": "Este rol no está por debajo de tu rol más alto.",
+      "mass_list_empty": "No hay ningún miembro en esta lista. Indica menciones o ID.",
+      "mass_list_unused": "Has indicado una lista de miembros, pero el objetivo no es «Una lista de miembros». Elige una de las dos opciones.",
+      "mass_list_only": "Esta acción solo funciona con una lista de miembros.",
+      "mass_filter_needed": "Este objetivo necesita el rol de referencia: rellena también `rol-filtro`.",
+      "mass_filter_unused": "El rol de referencia solo sirve para «con un rol» y «sin un rol». Cambia el objetivo o quítalo.",
+      "mass_busy": "Ya hay una acción masiva en curso en este servidor. Espera a que termine o detenla.",
+      "mass_members_unavailable": "Discord no ha dado la lista completa, así que no se ha hecho nada. Inténtalo de nuevo en un momento.",
+      "mass_expired": "Esta vista previa ya no es válida. Vuelve a usar el comando.",
+      "mass_gone": "Esta acción ya ha terminado.",
+      "mass_no_message": "Moddy no ha podido escribir en este canal, así que no se ha iniciado nada.",
+      "mass_owner_only": "Solo el propietario del servidor puede hacer esta acción masiva.",
+      "mass_role_sensitive": "Este rol otorga permisos de moderación o de gestión: solo el propietario del servidor puede darlo de forma masiva."
     },
     "slash": {
       "done": "Hecho",
@@ -7237,6 +8072,216 @@
       "undo": {
         "description": "Deshacer una acción ya hecha."
       }
+    },
+    "levels": {
+      "show": {
+        "description": "Leer el nivel, la XP y el puesto de un miembro (el solicitante por defecto) en el módulo Niveles."
+      },
+      "leaderboard": {
+        "description": "Leer la clasificación de los miembros más activos, página a página."
+      },
+      "edit_xp": {
+        "description": "Añadir, quitar o fijar la XP o el nivel de un miembro. Los roles de recompensa se actualizan. Para miembros que gestionan el servidor.",
+        "human": "Nivel {level_before} → {level_after} ({before} → {after} XP)."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Niveles (ganancias de XP, roles de recompensa, anuncios, inactividad): su estado, sus ajustes y lo que se puede cambiar. Para miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Niveles (ganancias de XP, roles de recompensa, anuncios, inactividad), con las mismas comprobaciones que /config. Para miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Niveles. Para miembros que gestionan el servidor."
+      }
+    },
+    "economy": {
+      "show": {
+        "description": "Leer el saldo y el puesto de un miembro (el solicitante por defecto) en el módulo Economía."
+      },
+      "leaderboard": {
+        "description": "Leer la clasificación de los miembros más ricos, página a página."
+      },
+      "daily": {
+        "description": "Recoger el regalo diario propio."
+      },
+      "shop": {
+        "description": "Leer los artículos en venta en la tienda del servidor, su precio y cuántos quedan."
+      },
+      "buy": {
+        "description": "Comprar un artículo de la tienda para uno mismo."
+      },
+      "purchases": {
+        "description": "Leer las compras propias en este servidor."
+      },
+      "handle_order": {
+        "description": "Cerrar un pedido de la tienda: entregado, o cancelado y reembolsado. Para miembros que gestionan los mensajes.",
+        "done": "El pedido está entregado, el comprador está avisado.",
+        "refunded": "El pedido está cancelado, el comprador ha recuperado su dinero.",
+        "human": "El pedido está entregado, el comprador está avisado."
+      },
+      "edit_balance": {
+        "description": "Añadir, quitar o fijar el dinero de un miembro, solo en la moneda propia del servidor. Para miembros que gestionan el servidor.",
+        "human": "{before} → {after}"
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Economía (moneda, ganancias, tienda): su estado, sus ajustes y lo que se puede cambiar. Para miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Economía (moneda, ganancias, tienda), con las mismas comprobaciones que /config. Para miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Economía. Para miembros que gestionan el servidor."
+      }
+    },
+    "mass": {
+      "preview": {
+        "description": "Preparar una acción masiva: decir cuántos miembros se ven afectados y quién queda fuera. No cambia nada."
+      },
+      "add_role": {
+        "description": "Dar un rol a los miembros de una vista previa confirmada."
+      },
+      "remove_role": {
+        "description": "Quitar un rol a los miembros de una vista previa confirmada."
+      },
+      "unban_all": {
+        "description": "Desbanear a todos, tras una vista previa confirmada."
+      },
+      "ban": {
+        "description": "Banear a las personas de una vista previa confirmada."
+      },
+      "kick": {
+        "description": "Expulsar a los miembros de una vista previa confirmada."
+      },
+      "stop": {
+        "description": "Detener una acción masiva en curso. Lo ya hecho se mantiene."
+      }
+    }
+  },
+  "activity": {
+    "sources": {
+      "message": {
+        "name": "Mensajes",
+        "description": "Una ganancia al azar entre el mínimo y el máximo por cada mensaje, y luego nada durante la espera."
+      },
+      "voice": {
+        "name": "Voz",
+        "description": "Una ganancia por minuto en un canal de voz con al menos otra persona y el micrófono abierto."
+      },
+      "reaction": {
+        "name": "Reacciones",
+        "description": "Una ganancia por reaccionar al mensaje de otra persona, una sola vez por mensaje."
+      },
+      "invite": {
+        "name": "Invitaciones",
+        "description": "Una ganancia para quien invitó a un nuevo miembro, cuando este se haya quedado el tiempo suficiente. Quien vuelve no cuenta."
+      },
+      "boost": {
+        "name": "Mejora del servidor",
+        "description": "Una ganancia cuando un miembro mejora el servidor, y luego nada durante la espera."
+      },
+      "bump": {
+        "name": "Bump",
+        "description": "Una ganancia por cada bump logrado, detectado por el módulo de recordatorio de bump."
+      },
+      "starboard": {
+        "name": "Starboard",
+        "description": "Una ganancia para el autor de un mensaje destacado por el módulo Starboard, una sola vez por mensaje."
+      }
+    },
+    "fields": {
+      "min": "Ganancia mínima",
+      "max": "Ganancia máxima",
+      "amount": "Ganancia",
+      "cooldown": "Espera entre dos ganancias (segundos)",
+      "stay_days": "Permanencia exigida (días)",
+      "account_days": "Antigüedad mínima de la cuenta (días)",
+      "renew_days": "Espera antes de otra ganancia (días)"
+    }
+  },
+  "brocoli": {
+    "loading": "**Moddy** está pensando...",
+    "max_iterations": "-# Me detengo aquí: esto requería más pasos de los que puedo dar de una vez. Pídeme que continúe.",
+    "channel_topic": "Configura este servidor hablando con el asistente de Moddy.",
+    "channel_reason": "Canal de Brocoli creado",
+    "welcome": {
+      "title": "Brocoli te escucha",
+      "body": "Describe lo que quieres configurar y yo me encargo. Por ejemplo: *activa el starboard a partir de 5 estrellas*, o *¿por qué no se envía mi mensaje de bienvenida?*\n\nAntes de cambiar nada, te mostraré exactamente qué cambia y te pediré que lo confirmes.",
+      "footer": "Empieza una línea con // para hablar aquí sin preguntarme nada."
+    },
+    "decision": {
+      "approve": "Aplicar",
+      "deny": "No aplicar"
+    },
+    "confirm": {
+      "title": "Confirmar este cambio",
+      "critical": "Este es delicado: pregunto incluso en modo automático.",
+      "invalid": "Esta configuración no es válida:",
+      "approved": "Aplicado",
+      "denied": "No aplicado"
+    },
+    "diff": {
+      "added": "añadido",
+      "removed": "eliminado",
+      "more": "y {count} cambio(s) más"
+    },
+    "tools": {
+      "generic": "Trabajando…",
+      "search_documentation": "Buscando en la documentación…",
+      "read_documentation_page": "Leyendo la documentación…",
+      "read_internal_guide": "Consultando mis notas…",
+      "get_guild_overview": "Mirando este servidor…",
+      "list_channels": "Listando los canales…",
+      "list_roles": "Listando los roles…",
+      "lookup_member": "Buscando a un miembro…",
+      "get_bot_capabilities": "Comprobando mis permisos…",
+      "list_modules": "Listando los módulos…",
+      "list_module_catalogue": "Recorriendo el catálogo de módulos…",
+      "get_module_config": "Leyendo la configuración actual…",
+      "describe_module_config": "Leyendo la configuración actual…",
+      "get_module_schema": "Comprobando qué acepta este módulo…",
+      "validate_module_config": "Comprobando la configuración…",
+      "get_guild_language": "Comprobando el idioma del servidor…",
+      "set_module_config": "Guardando la configuración…",
+      "disable_module": "Desactivando el módulo…",
+      "set_guild_language": "Cambiando el idioma del servidor…"
+    },
+    "notice": {
+      "quota": {
+        "title": "Límite diario alcanzado",
+        "description": "He respondido todo lo que podía por hoy. El contador se reinicia a medianoche UTC."
+      },
+      "unavailable": {
+        "title": "No estoy disponible",
+        "description": "Ahora mismo no consigo conectar con mi cerebro. Inténtalo de nuevo en unos minutos: no se ha cambiado nada."
+      },
+      "busy": {
+        "title": "Una cosa a la vez",
+        "description": "Todavía estoy trabajando en el mensaje anterior. Espera a que termine."
+      },
+      "forbidden": {
+        "title": "No permitido",
+        "description": "Debes ser administrador de este servidor para que yo lo configure."
+      },
+      "expired": {
+        "title": "La solicitud ha caducado",
+        "description": "Ha pasado demasiado tiempo. Pídemelo otra vez y prepararé un nuevo cambio."
+      },
+      "not_configured": {
+        "title": "Sin configurar",
+        "description": "Este canal todavía no está conectado conmigo. Un desarrollador debe definir `BOT_ASSERT_SECRET`."
+      },
+      "created": {
+        "title": "Canal creado",
+        "description": "Habla conmigo en {channel}."
+      },
+      "exists": {
+        "title": "Ya existe",
+        "description": "Ya te escucho en {channel}."
+      }
+    },
+    "error": {
+      "no_permission_title": "No puedo crear el canal",
+      "no_permission": "Necesito el permiso **Gestionar canales** para crear el canal."
     }
   }
 }

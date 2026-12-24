@@ -666,6 +666,328 @@
     "about": {
       "name": "despre",
       "description": "Despre acest bot"
+    },
+    "level": {
+      "name": "nivel",
+      "description": "Arată nivelul tău sau al altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "leaderboard": {
+      "name": "clasament",
+      "description": "Arată cei mai activi sau cei mai bogați membri ai serverului",
+      "parameters": {
+        "ranking": {
+          "name": "tip",
+          "description": "Niveluri sau bani"
+        }
+      }
+    },
+    "levels": {
+      "name": "niveluri",
+      "description": "Modifică nivelul sau XP-ul unui membru"
+    },
+    "levels add": {
+      "name": "adaugă",
+      "description": "Dă XP sau niveluri unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se dă"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
+    },
+    "levels remove": {
+      "name": "scade",
+      "description": "Ia XP sau niveluri de la un membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se ia"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
+    },
+    "levels set": {
+      "name": "setează",
+      "description": "Setează XP-ul sau nivelul exact al unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Noua valoare"
+        },
+        "unit": {
+          "name": "unitate",
+          "description": "Puncte XP (implicit) sau niveluri întregi"
+        }
+      }
+    },
+    "balance": {
+      "name": "sold",
+      "description": "Arată banii tăi sau ai altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "daily": {
+      "name": "zilnic",
+      "description": "Ia-ți cadoul zilnic"
+    },
+    "shop": {
+      "name": "magazin",
+      "description": "Vezi ce poți cumpăra pe acest server"
+    },
+    "economy": {
+      "name": "economie",
+      "description": "Banii tăi, cadoul zilnic și magazinul"
+    },
+    "economy balance": {
+      "name": "sold",
+      "description": "Arată banii tăi sau ai altui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de afișat (implicit tu)"
+        }
+      }
+    },
+    "economy daily": {
+      "name": "zilnic",
+      "description": "Ia-ți cadoul zilnic"
+    },
+    "economy shop": {
+      "name": "magazin",
+      "description": "Vezi ce poți cumpăra pe acest server"
+    },
+    "economy leaderboard": {
+      "name": "clasament",
+      "description": "Arată cei mai bogați membri ai serverului"
+    },
+    "economy-staff": {
+      "name": "economie-staff",
+      "description": "Modifică banii unui membru"
+    },
+    "economy-staff add": {
+      "name": "adaugă",
+      "description": "Dă bani unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se dă"
+        }
+      }
+    },
+    "economy-staff remove": {
+      "name": "scade",
+      "description": "Ia bani de la un membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Cât se ia"
+        }
+      }
+    },
+    "economy-staff set": {
+      "name": "setează",
+      "description": "Setează soldul exact al unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de modificat"
+        },
+        "amount": {
+          "name": "cantitate",
+          "description": "Noua valoare"
+        }
+      }
+    },
+    "clear": {
+      "name": "curăță",
+      "description": "Șterge ultimele mesaje din acest canal (1 până la 1000)",
+      "parameters": {
+        "amount": {
+          "name": "număr",
+          "description": "Câte mesaje să fie șterse (1 până la 1000)"
+        },
+        "member": {
+          "name": "membru",
+          "description": "Șterge doar mesajele acestui membru"
+        },
+        "filter": {
+          "name": "filtru",
+          "description": "Doar mesajele botilor, cu linkuri sau atașamente"
+        }
+      }
+    },
+    "lock": {
+      "name": "blochează",
+      "description": "Împiedică membrii să scrie într-un canal, opțional pentru un timp",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "Canalul de blocat (implicit: acesta)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce este blocat canalul (afișat în canal)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Deblocare automată după: 30m, 2h, 1d, 1w…"
+        }
+      }
+    },
+    "unlock": {
+      "name": "deblochează",
+      "description": "Permite din nou scrisul într-un canal blocat cu /blochează",
+      "parameters": {
+        "channel": {
+          "name": "canal",
+          "description": "Canalul de deblocat (implicit: acesta)"
+        }
+      }
+    },
+    "slowmode": {
+      "name": "mod-lent",
+      "description": "Setează modul lent al unui canal (0 îl elimină, maximum 6 ore)",
+      "parameters": {
+        "duration": {
+          "name": "durată",
+          "description": "Timp între două mesaje: 10s, 5m, 1h30m sau 0 pentru eliminare (max. 6h)"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "Canalul (implicit: acesta)"
+        }
+      }
+    },
+    "mass": {
+      "name": "mass",
+      "description": "Aplică o acțiune mai multor persoane"
+    },
+    "mass add-role": {
+      "name": "adaugă-rol",
+      "description": "Dă un rol unei liste de membri sau întregului server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Rolul de dat sau de retras"
+        },
+        "target": {
+          "name": "țintă",
+          "description": "Pe cine vizează"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "filter_role": {
+          "name": "rol-filtru",
+          "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass remove-role": {
+      "name": "elimină-rol",
+      "description": "Retrage un rol unei liste de membri sau întregului server",
+      "parameters": {
+        "role": {
+          "name": "rol",
+          "description": "Rolul de dat sau de retras"
+        },
+        "target": {
+          "name": "țintă",
+          "description": "Pe cine vizează"
+        },
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "filter_role": {
+          "name": "rol-filtru",
+          "description": "Pentru „cu un rol” sau „fără un rol”: rolul urmărit"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass unban-all": {
+      "name": "debanează-toți",
+      "description": "Ridică toate banurile de pe server",
+      "parameters": {
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass ban": {
+      "name": "banează",
+      "description": "Banează o listă de persoane, aflate sau nu pe server",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
+    },
+    "mass kick": {
+      "name": "dă-afară",
+      "description": "Dă afară o listă de membri",
+      "parameters": {
+        "members": {
+          "name": "membri",
+          "description": "Mențiuni sau ID-uri (lasă gol pentru a deschide un formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "Scris în jurnalul de audit"
+        }
+      }
     }
   },
   "choices": {
@@ -683,6 +1005,42 @@
     },
     "v7": {
       "name": "v7 (ordonat în timp)"
+    },
+    "xp": {
+      "name": "XP"
+    },
+    "levels": {
+      "name": "Niveluri"
+    },
+    "money": {
+      "name": "Bani"
+    },
+    "clean_bots": {
+      "name": "Boți"
+    },
+    "clean_links": {
+      "name": "Linkuri"
+    },
+    "clean_attachments": {
+      "name": "Atașamente"
+    },
+    "mass_list": {
+      "name": "O listă de membri"
+    },
+    "mass_everyone": {
+      "name": "Întregul server"
+    },
+    "mass_humans": {
+      "name": "Doar oamenii"
+    },
+    "mass_bots": {
+      "name": "Doar boții"
+    },
+    "mass_with_role": {
+      "name": "Membri cu un rol"
+    },
+    "mass_without_role": {
+      "name": "Membri fără un rol"
     }
   }
 }
