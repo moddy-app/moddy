@@ -106,6 +106,7 @@ no nodes has no command access even if it matches the type check.
 | `redirect_manage` | `/manage redirect *` |
 | `banner_manage` | `/manage banner *` |
 | `official_manage` | `/dev official` |
+| `privacy_manage` | `/manage privacy` — download or delete a user's personal data at their request, see [PRIVACY.md](../features/PRIVACY.md) |
 | `bot_customization_manage` | `/manage customization grant\|list` — staff-granted Bot Customization access, see [BOT_CUSTOMIZATION.md](../features/BOT_CUSTOMIZATION.md#staff-override--the-bot_customization-guild-attribute) |
 | `user_lookup` | The personal-data section of `/team user` (email, Stripe customer, stored preferences). The command itself stays open to all staff — only that section is gated |
 | `support_request` | Claim / reply to / close a `/bug-report` or configuration-help request ([SUPPORT_REQUESTS.md](../features/SUPPORT_REQUESTS.md)) |
@@ -128,6 +129,7 @@ All available via `/manage` (slash) or `m.` (message).
 | `/manage unrank @user` | Remove all roles and the TEAM attribute |
 | `/manage staffinfo @user` | Show roles, permissions, join date |
 | `/manage list` | List all staff by role |
+| `/manage privacy @user` | Download or delete a user's personal data at their request |
 | `/manage badge @user` | Assign a profile badge |
 
 ## Working inside somebody else's server

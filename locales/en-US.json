@@ -5972,6 +5972,22 @@
         "deleted": "Banner {id} has been deleted.",
         "confirm_title": "Delete Banner?",
         "confirm": "Permanently delete banner {id}?"
+      },
+      "privacy": {
+        "title": "Personal data",
+        "intro": "The person gets the files by direct message. If their direct messages are closed, you get them here to pass on.",
+        "choice_title": "What should be deleted?",
+        "altguard": "The person will have to pass the AltGuard verification again on every server where they had passed it.",
+        "identity": "This is permanent. Check that the request really comes from the owner of this account.",
+        "exporting": "Preparing the data…",
+        "exported": "Data ready",
+        "erased": "Data deleted",
+        "sent": "The person got the files by direct message.",
+        "not_sent": "The direct message could not be sent: pass on the files below.",
+        "pending": "Not deleted yet: {categories}. Moddy keeps trying by itself and will tell the person.",
+        "handover_title": "File to pass on",
+        "handover": "Pass it on to this person only, without opening it, then delete your copy.",
+        "is_bot": "A bot has no personal data."
       }
     },
     "notif": {
@@ -8487,7 +8503,8 @@
       "title": "Your data",
       "warning": "This file contains private information: do not share it.",
       "missing": "No answer from {services}: try again later to get that data too.",
-      "readme": "YOUR MODDY DATA\nDiscord account: {user_id}\nCopy made on: {date}\n\ndata.json contains what the Moddy services keep about you:\n- moddy: the bot\n- dashboard: sessions, chats with Brocoli, linked roles, Lineup\n- altguard: your alternate account check\n\n\"missing_services\" names a service that did not answer, \"incomplete_lists\" the lists too long to be complete.\n\nWhat is not in it:\n- the encrypted history of your messages: it can only be read with the id of each message\n- the AltGuard score and its reasons, the identity of moderators, other people's messages\n- your invoices: they are in your subscription area\n\nFor anything else: {support}\n"
+      "readme": "YOUR MODDY DATA\nDiscord account: {user_id}\nCopy made on: {date}\n\ndata.json contains what the Moddy services keep about you:\n- moddy: the bot\n- dashboard: sessions, chats with Brocoli, linked roles, Lineup\n- altguard: your alternate account check\n\n\"missing_services\" names a service that did not answer, \"incomplete_lists\" the lists too long to be complete.\n\nWhat is not in it:\n- the encrypted history of your messages: it can only be read with the id of each message\n- the AltGuard score and its reasons, the identity of moderators, other people's messages\n- your invoices: they are in your subscription area\n\nFor anything else: {support}\n",
+      "on_request": "You asked the Moddy team for a copy of your data. Here it is."
     },
     "erased": {
       "loading": "Deleting…",
@@ -8578,7 +8595,9 @@
       "copy": "{file}, attached to this certificate.\nSHA-256 fingerprint: {digest}\nModdy keeps no copy of it.",
       "no_copy": "No copy attached: there was no readable data to hand over, or it was too large for Discord (in that case, contact support).",
       "copy_readme": "COPY OF THE DELETED DATA\nReference: {reference}\nDiscord account: {user_id}\nDeleted on: {date}\n\ndata.json contains the data as it was just before the deletion.\nA record that was only changed (made anonymous, emptied of your preferences) appears in full.\nIf a service could not confirm, its data may appear before being deleted.\n\"incomplete_lists\" names the lists too long to be copied in full.\nThe AltGuard score and its reasons are not included: giving them would help evade the verification.\n\nSupport: {support}\n",
-      "text": "CERTIFICATE OF DELETION OF PERSONAL DATA\nRegulation (EU) 2016/679 (GDPR), Articles 12 and 17\n\nReference: {reference}\nDiscord account: {user_id}\nRequest received on: {requested}, with the /privacy command\nCertificate issued on: {date}\nData controller: Moddy, hello@moddy.app\n\nDELETED OR MADE ANONYMOUS\n{erased}\n\nA second reading made after the deletion was used to establish this list.\n\n{pending}WHAT IS KEPT, AND WHY\n- Sanctions, evidence and appeals; data used for moderation and security: legitimate interest in protecting servers and preventing sanction evasion (Article 6(1)(f)), and defence of legal claims (Article 17(3)(e)).\n- Tickets, saved roles, orders in progress and a server's decisions: needed by that server (Article 6(1)(f)).\n- Subscription, payments and invoices: legal obligation to keep accounting records (Articles 6(1)(c) and 17(3)(b)).\n- Requests and reports still open: until they are handled.\n- Proof of your consent to AltGuard, 3 years, and the record of this request: obligation to be able to demonstrate compliance (Articles 5(2) and 7(1)).\n- Anything you did not choose to delete.\nYou can object to data kept on the basis of legitimate interest (Article 21) by contacting support.\n\nWHAT THIS CERTIFICATE DOES NOT COVER\n- Messages already posted on Discord, which depend on Discord and on each server.\n- Technical backups, where this data may remain until they expire.\n- Content already sent to a provider named in the privacy policy.\n- Data created after the deletion, if you still use Moddy.\n\nCOPY OF THE DELETED DATA\n{copy}\n\nYOUR REMEDIES\nQuestion or disagreement: hello@moddy.app or {support}\nComplaint (Article 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, or the authority of your country.\nYou can also go to court (Article 79).\n\nIssued automatically. Quote its reference when you write to Moddy.\n"
+      "text": "CERTIFICATE OF DELETION OF PERSONAL DATA\nRegulation (EU) 2016/679 (GDPR), Articles 12 and 17\n\nReference: {reference}\nDiscord account: {user_id}\nRequest received on: {requested}, {channel}\nCertificate issued on: {date}\nData controller: Moddy, hello@moddy.app\n\nDELETED OR MADE ANONYMOUS\n{erased}\n\nA second reading made after the deletion was used to establish this list.\n\n{pending}WHAT IS KEPT, AND WHY\n- Sanctions, evidence and appeals; data used for moderation and security: legitimate interest in protecting servers and preventing sanction evasion (Article 6(1)(f)), and defence of legal claims (Article 17(3)(e)).\n- Tickets, saved roles, orders in progress and a server's decisions: needed by that server (Article 6(1)(f)).\n- Subscription, payments and invoices: legal obligation to keep accounting records (Articles 6(1)(c) and 17(3)(b)).\n- Requests and reports still open: until they are handled.\n- Proof of your consent to AltGuard, 3 years, and the record of this request: obligation to be able to demonstrate compliance (Articles 5(2) and 7(1)).\n- Anything you did not choose to delete.\nYou can object to data kept on the basis of legitimate interest (Article 21) by contacting support.\n\nWHAT THIS CERTIFICATE DOES NOT COVER\n- Messages already posted on Discord, which depend on Discord and on each server.\n- Technical backups, where this data may remain until they expire.\n- Content already sent to a provider named in the privacy policy.\n- Data created after the deletion, if you still use Moddy.\n\nCOPY OF THE DELETED DATA\n{copy}\n\nYOUR REMEDIES\nQuestion or disagreement: hello@moddy.app or {support}\nComplaint (Article 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, or the authority of your country.\nYou can also go to court (Article 79).\n\nIssued automatically. Quote its reference when you write to Moddy.\n",
+      "by_command": "with the /privacy command",
+      "by_staff": "handled by the Moddy team"
     }
   }
 }

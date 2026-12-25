@@ -22,6 +22,7 @@ parameter names a user. Humans only: a shade can never call them.
 | `services/privacy_actions.py` | `privacy.export`, `privacy.erase`, the receipt, the retries |
 | `services/altguard_client.py`, `services/backend_privacy_client.py` | the two other services |
 | `services/altguard_reset.py` | back behind the AltGuard gates |
+| `utils/privacy_staff_views.py`, `staff/commands/manage/privacy.py` | `/manage privacy`, the same thing for someone who asked the team |
 | `utils/privacy_views.py`, `cogs/privacy.py` | screens (persistent); the command and the 10 min retry loop |
 
 ## Services
@@ -95,6 +96,23 @@ stays in. Servers run by the AltGuard mini-bot are asked through
 `minibots:control` (`altguard_reset`); it re-reads the pending request in the
 database, so the message alone cannot take a verification away.
 
+## For someone else: `/manage privacy <user>` (`m.privacy`)
+
+For a request received by email or by the support. Node `privacy_manage`
+(Managers have it), checked again on every click.
+
+- Same categories, receipt and retries. No 24 h limit on levels and money.
+- **The files go to the person by DM**, in the language of their `/preferences`,
+  else in English. The staff gets them, privately, only when that DM fails: to pass
+  on without opening them.
+- The certificate says "handled by the Moddy team" and never names the staff member.
+  Who did what is in the staff log (reference, categories, never the data), and in
+  `privacy_erasures.staff_id` while it is unfinished.
+- It reminds the staff to check that the request comes from the account's owner:
+  nothing in the code can check it (article 12.6).
+- `export_for` / `erase_for` are deliberately **not actions**: the actions still
+  cannot name another user.
+
 ## Moderation cases
 
 Never erased by the command, and the certificate says why (legitimate interest,
@@ -109,4 +127,4 @@ Cases have **no maximum retention** today.
 - The history of messages is erased, not refused: new messages are captured again
   on servers that log them. `/dev vault block user` refuses it.
 - A database backup taken before an erasure still holds the data (and the vault
-  keys) until it expires, see [MESSAGE_VAULT.md](MESSAGE_VAULT.md) § 8.
+  keys) until it expires (Railway had none scheduled on 2026-12-25), see [MESSAGE_VAULT.md](MESSAGE_VAULT.md) § 8.

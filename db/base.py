@@ -1950,6 +1950,9 @@ class ModdyDatabase(
                     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
+            # Staff member who handled the request (/manage privacy); NULL = the person.
+            await conn.execute(
+                "ALTER TABLE privacy_erasures ADD COLUMN IF NOT EXISTS staff_id BIGINT")
 
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_support_requests_status "

@@ -5972,6 +5972,22 @@
         "deleted": "Banner {id} wurde gelöscht.",
         "confirm_title": "Banner löschen?",
         "confirm": "Banner {id} dauerhaft löschen?"
+      },
+      "privacy": {
+        "title": "Persönliche Daten",
+        "intro": "Die Person bekommt die Dateien per Direktnachricht. Sind ihre Direktnachrichten geschlossen, bekommst du sie hier zum Weiterleiten.",
+        "choice_title": "Was soll gelöscht werden?",
+        "altguard": "Die Person muss die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem sie sie bestanden hatte.",
+        "identity": "Das ist endgültig. Prüfe, dass die Anfrage wirklich vom Inhaber dieses Kontos kommt.",
+        "exporting": "Daten werden vorbereitet…",
+        "exported": "Daten bereit",
+        "erased": "Daten gelöscht",
+        "sent": "Die Person hat die Dateien per Direktnachricht bekommen.",
+        "not_sent": "Die Direktnachricht konnte nicht gesendet werden: Leite die Dateien unten weiter.",
+        "pending": "Noch nicht gelöscht: {categories}. Moddy versucht es von selbst weiter und sagt der Person Bescheid.",
+        "handover_title": "Datei zum Weiterleiten",
+        "handover": "Leite sie nur an diese Person weiter, ohne sie zu öffnen, und lösche dann deine Kopie.",
+        "is_bot": "Ein Bot hat keine persönlichen Daten."
       }
     },
     "notif": {
@@ -8487,7 +8503,8 @@
       "title": "Deine Daten",
       "warning": "Diese Datei enthält private Informationen: Teile sie nicht.",
       "missing": "Keine Antwort von {services}: Versuch es später noch einmal, um auch diese Daten zu bekommen.",
-      "readme": "DEINE MODDY-DATEN\nDiscord-Konto: {user_id}\nKopie erstellt am: {date}\n\ndata.json enthält, was die Moddy-Dienste über dich speichern:\n- moddy: der Bot\n- dashboard: Sitzungen, Gespräche mit Brocoli, verknüpfte Rollen, Lineup\n- altguard: deine Prüfung auf Zweitkonten\n\n\"missing_services\" nennt einen Dienst, der nicht geantwortet hat, \"incomplete_lists\" die Listen, die zu lang sind, um vollständig zu sein.\n\nNicht enthalten:\n- der verschlüsselte Verlauf deiner Nachrichten: Er ist nur mit der ID jeder Nachricht lesbar\n- die AltGuard-Bewertung und ihre Gründe, die Identität der Moderatoren, Nachrichten anderer\n- deine Rechnungen: Sie stehen in deinem Abo-Bereich\n\nFür alles andere: {support}\n"
+      "readme": "DEINE MODDY-DATEN\nDiscord-Konto: {user_id}\nKopie erstellt am: {date}\n\ndata.json enthält, was die Moddy-Dienste über dich speichern:\n- moddy: der Bot\n- dashboard: Sitzungen, Gespräche mit Brocoli, verknüpfte Rollen, Lineup\n- altguard: deine Prüfung auf Zweitkonten\n\n\"missing_services\" nennt einen Dienst, der nicht geantwortet hat, \"incomplete_lists\" die Listen, die zu lang sind, um vollständig zu sein.\n\nNicht enthalten:\n- der verschlüsselte Verlauf deiner Nachrichten: Er ist nur mit der ID jeder Nachricht lesbar\n- die AltGuard-Bewertung und ihre Gründe, die Identität der Moderatoren, Nachrichten anderer\n- deine Rechnungen: Sie stehen in deinem Abo-Bereich\n\nFür alles andere: {support}\n",
+      "on_request": "Du hast das Moddy-Team um eine Kopie deiner Daten gebeten. Hier ist sie."
     },
     "erased": {
       "loading": "Wird gelöscht…",
@@ -8578,7 +8595,9 @@
       "copy": "{file}, dieser Bescheinigung beigefügt.\nSHA-256-Prüfsumme: {digest}\nModdy behält keine Kopie.",
       "no_copy": "Keine Kopie beigefügt: Es gab keine lesbaren Daten, oder sie war zu groß für Discord (wende dich dann an den Support).",
       "copy_readme": "KOPIE DER GELÖSCHTEN DATEN\nReferenz: {reference}\nDiscord-Konto: {user_id}\nGelöscht am: {date}\n\ndata.json enthält die Daten, wie sie unmittelbar vor der Löschung waren.\nEin nur geänderter Eintrag (anonymisiert, ohne deine Einstellungen) erscheint vollständig.\nKonnte ein Dienst nicht bestätigen, können seine Daten erscheinen, bevor sie gelöscht sind.\n\"incomplete_lists\" nennt Listen, die zu lang sind, um vollständig kopiert zu werden.\nDie AltGuard-Bewertung und ihre Gründe fehlen: Sie würden helfen, die Prüfung zu umgehen.\n\nSupport: {support}\n",
-      "text": "BESCHEINIGUNG ÜBER DIE LÖSCHUNG PERSONENBEZOGENER DATEN\nVerordnung (EU) 2016/679 (DSGVO), Artikel 12 und 17\n\nReferenz: {reference}\nDiscord-Konto: {user_id}\nAnfrage eingegangen am: {requested}, mit dem Befehl /privacy\nBescheinigung ausgestellt am: {date}\nVerantwortlicher: Moddy, hello@moddy.app\n\nGELÖSCHT ODER ANONYMISIERT\n{erased}\n\nDiese Liste beruht auf einem zweiten Auslesen nach der Löschung.\n\n{pending}WAS AUFBEWAHRT WIRD, UND WARUM\n- Sanktionen, Beweise und Einsprüche; Daten für Moderation und Sicherheit: berechtigtes Interesse am Schutz der Server und daran, die Umgehung von Sanktionen zu verhindern (Artikel 6 Absatz 1 Buchstabe f), sowie Verteidigung von Rechtsansprüchen (Artikel 17 Absatz 3 Buchstabe e).\n- Tickets, gespeicherte Rollen, laufende Bestellungen und Entscheidungen eines Servers: für diesen Server erforderlich (Artikel 6 Absatz 1 Buchstabe f).\n- Abonnement, Zahlungen und Rechnungen: gesetzliche Aufbewahrungspflicht (Artikel 6 Absatz 1 Buchstabe c und Artikel 17 Absatz 3 Buchstabe b).\n- Noch offene Anfragen und Meldungen: bis zu ihrer Bearbeitung.\n- Nachweis deiner Einwilligung in AltGuard, 3 Jahre, und die Aufzeichnung dieser Anfrage: Nachweispflicht (Artikel 5 Absatz 2 und Artikel 7 Absatz 1).\n- Was du nicht zum Löschen ausgewählt hast.\nEiner Aufbewahrung aufgrund berechtigten Interesses kannst du über den Support widersprechen (Artikel 21).\n\nWAS DIESE BESCHEINIGUNG NICHT ABDECKT\n- Bereits auf Discord veröffentlichte Nachrichten, die von Discord und dem jeweiligen Server abhängen.\n- Technische Sicherungskopien, in denen diese Daten bis zu deren Ablauf verbleiben können.\n- Inhalte, die bereits an einen in der Datenschutzerklärung genannten Dienstleister übermittelt wurden.\n- Daten, die nach der Löschung entstehen, wenn du Moddy weiter nutzt.\n\nKOPIE DER GELÖSCHTEN DATEN\n{copy}\n\nDEINE RECHTSMITTEL\nFrage oder Widerspruch: hello@moddy.app oder {support}\nBeschwerde (Artikel 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, oder die Behörde deines Landes.\nDu kannst auch ein Gericht anrufen (Artikel 79).\n\nAutomatisch ausgestellt. Gib die Referenz an, wenn du Moddy schreibst.\n"
+      "text": "BESCHEINIGUNG ÜBER DIE LÖSCHUNG PERSONENBEZOGENER DATEN\nVerordnung (EU) 2016/679 (DSGVO), Artikel 12 und 17\n\nReferenz: {reference}\nDiscord-Konto: {user_id}\nAnfrage eingegangen am: {requested}, {channel}\nBescheinigung ausgestellt am: {date}\nVerantwortlicher: Moddy, hello@moddy.app\n\nGELÖSCHT ODER ANONYMISIERT\n{erased}\n\nDiese Liste beruht auf einem zweiten Auslesen nach der Löschung.\n\n{pending}WAS AUFBEWAHRT WIRD, UND WARUM\n- Sanktionen, Beweise und Einsprüche; Daten für Moderation und Sicherheit: berechtigtes Interesse am Schutz der Server und daran, die Umgehung von Sanktionen zu verhindern (Artikel 6 Absatz 1 Buchstabe f), sowie Verteidigung von Rechtsansprüchen (Artikel 17 Absatz 3 Buchstabe e).\n- Tickets, gespeicherte Rollen, laufende Bestellungen und Entscheidungen eines Servers: für diesen Server erforderlich (Artikel 6 Absatz 1 Buchstabe f).\n- Abonnement, Zahlungen und Rechnungen: gesetzliche Aufbewahrungspflicht (Artikel 6 Absatz 1 Buchstabe c und Artikel 17 Absatz 3 Buchstabe b).\n- Noch offene Anfragen und Meldungen: bis zu ihrer Bearbeitung.\n- Nachweis deiner Einwilligung in AltGuard, 3 Jahre, und die Aufzeichnung dieser Anfrage: Nachweispflicht (Artikel 5 Absatz 2 und Artikel 7 Absatz 1).\n- Was du nicht zum Löschen ausgewählt hast.\nEiner Aufbewahrung aufgrund berechtigten Interesses kannst du über den Support widersprechen (Artikel 21).\n\nWAS DIESE BESCHEINIGUNG NICHT ABDECKT\n- Bereits auf Discord veröffentlichte Nachrichten, die von Discord und dem jeweiligen Server abhängen.\n- Technische Sicherungskopien, in denen diese Daten bis zu deren Ablauf verbleiben können.\n- Inhalte, die bereits an einen in der Datenschutzerklärung genannten Dienstleister übermittelt wurden.\n- Daten, die nach der Löschung entstehen, wenn du Moddy weiter nutzt.\n\nKOPIE DER GELÖSCHTEN DATEN\n{copy}\n\nDEINE RECHTSMITTEL\nFrage oder Widerspruch: hello@moddy.app oder {support}\nBeschwerde (Artikel 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, oder die Behörde deines Landes.\nDu kannst auch ein Gericht anrufen (Artikel 79).\n\nAutomatisch ausgestellt. Gib die Referenz an, wenn du Moddy schreibst.\n",
+      "by_command": "mit dem Befehl /privacy",
+      "by_staff": "bearbeitet vom Moddy-Team"
     }
   }
 }

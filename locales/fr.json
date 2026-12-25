@@ -5972,6 +5972,22 @@
         "deleted": "La bannière {id} a été supprimée.",
         "confirm_title": "Supprimer la bannière ?",
         "confirm": "Supprimer définitivement la bannière {id} ?"
+      },
+      "privacy": {
+        "title": "Données personnelles",
+        "intro": "La personne reçoit les fichiers en message privé. Si ses messages privés sont fermés, tu les reçois ici pour les lui transmettre.",
+        "choice_title": "Que faut-il supprimer ?",
+        "altguard": "La personne devra refaire la vérification AltGuard sur chaque serveur où elle l'avait passée.",
+        "identity": "C'est définitif. Vérifie que la demande vient bien du propriétaire de ce compte.",
+        "exporting": "Préparation des données…",
+        "exported": "Données prêtes",
+        "erased": "Données supprimées",
+        "sent": "La personne a reçu les fichiers en message privé.",
+        "not_sent": "Le message privé n'a pas pu être envoyé : transmets-lui les fichiers ci-dessous.",
+        "pending": "Pas encore supprimé : {categories}. Moddy réessaie tout seul et préviendra la personne.",
+        "handover_title": "Fichier à transmettre",
+        "handover": "Transmets-le à cette personne uniquement, sans l'ouvrir, puis supprime ta copie.",
+        "is_bot": "Un bot n'a pas de données personnelles."
       }
     },
     "notif": {
@@ -8487,7 +8503,8 @@
       "title": "Tes données",
       "warning": "Ce fichier contient des informations privées : ne le partage pas.",
       "missing": "Pas de réponse de {services} : réessaie plus tard pour avoir aussi ces données.",
-      "readme": "TES DONNÉES MODDY\nCompte Discord : {user_id}\nCopie faite le : {date}\n\ndata.json contient ce que les services Moddy gardent sur toi :\n- moddy : le bot\n- dashboard : sessions, conversations avec Brocoli, rôles liés, Lineup\n- altguard : ta vérification anti-doubles comptes\n\n\"missing_services\" nomme un service qui n'a pas répondu, \"incomplete_lists\" les listes trop longues pour être complètes.\n\nCe qui n'y est pas :\n- l'historique chiffré de tes messages : il ne se lit qu'avec l'identifiant de chaque message\n- le score AltGuard et ses raisons, l'identité des modérateurs, les messages des autres\n- tes factures : elles sont dans ton espace d'abonnement\n\nPour toute autre demande : {support}\n"
+      "readme": "TES DONNÉES MODDY\nCompte Discord : {user_id}\nCopie faite le : {date}\n\ndata.json contient ce que les services Moddy gardent sur toi :\n- moddy : le bot\n- dashboard : sessions, conversations avec Brocoli, rôles liés, Lineup\n- altguard : ta vérification anti-doubles comptes\n\n\"missing_services\" nomme un service qui n'a pas répondu, \"incomplete_lists\" les listes trop longues pour être complètes.\n\nCe qui n'y est pas :\n- l'historique chiffré de tes messages : il ne se lit qu'avec l'identifiant de chaque message\n- le score AltGuard et ses raisons, l'identité des modérateurs, les messages des autres\n- tes factures : elles sont dans ton espace d'abonnement\n\nPour toute autre demande : {support}\n",
+      "on_request": "Tu as demandé une copie de tes données à l'équipe Moddy. La voici."
     },
     "erased": {
       "loading": "Suppression en cours…",
@@ -8578,7 +8595,9 @@
       "copy": "{file}, joint à cette attestation.\nEmpreinte SHA-256 : {digest}\nModdy n'en garde aucune copie.",
       "no_copy": "Aucune copie jointe : il n'y avait aucune donnée lisible à remettre, ou elle était trop lourde pour Discord (dans ce cas, contacte le support).",
       "copy_readme": "COPIE DES DONNÉES SUPPRIMÉES\nRéférence : {reference}\nCompte Discord : {user_id}\nSupprimées le : {date}\n\ndata.json contient les données telles qu'elles étaient juste avant la suppression.\nUne fiche seulement modifiée (rendue anonyme, vidée de tes préférences) y figure en entier.\nSi un service n'a pas pu confirmer, ses données peuvent y figurer avant d'être supprimées.\n\"incomplete_lists\" nomme les listes trop longues pour être copiées en entier.\nLe score AltGuard et ses raisons n'y figurent pas : les donner aiderait à contourner la vérification.\n\nSupport : {support}\n",
-      "text": "ATTESTATION DE SUPPRESSION DE DONNÉES PERSONNELLES\nRèglement (UE) 2016/679 (RGPD), articles 12 et 17\n\nRéférence : {reference}\nCompte Discord : {user_id}\nDemande reçue le : {requested}, avec la commande /privacy\nAttestation établie le : {date}\nResponsable du traitement : Moddy, hello@moddy.app\n\nSUPPRIMÉ OU RENDU ANONYME\n{erased}\n\nUne seconde lecture faite après la suppression a servi à établir cette liste.\n\n{pending}CE QUI EST CONSERVÉ, ET POURQUOI\n- Sanctions, preuves et contestations ; données servant à la modération et à la sécurité : intérêt légitime à protéger les serveurs et à empêcher le contournement des sanctions (article 6.1.f), et défense de droits en justice (article 17.3.e).\n- Tickets, rôles sauvegardés, commandes en cours et décisions d'un serveur : nécessaires à ce serveur (article 6.1.f).\n- Abonnement, paiements et factures : obligation légale de conservation comptable (articles 6.1.c et 17.3.b).\n- Demandes et signalements encore ouverts : jusqu'à leur traitement.\n- Preuve de ton consentement à AltGuard, 3 ans, et trace de la présente demande : obligation de pouvoir prouver la conformité (articles 5.2 et 7.1).\n- Ce que tu n'as pas choisi de supprimer.\nTu peux t'opposer à une conservation fondée sur l'intérêt légitime (article 21) en contactant le support.\n\nCE QUE CETTE ATTESTATION NE COUVRE PAS\n- Les messages déjà publiés sur Discord, qui dépendent de Discord et de chaque serveur.\n- Les sauvegardes techniques, où ces données peuvent rester jusqu'à leur expiration.\n- Les contenus déjà transmis à un prestataire cité dans la politique de confidentialité.\n- Les données créées après la suppression, si tu utilises encore Moddy.\n\nCOPIE DES DONNÉES SUPPRIMÉES\n{copy}\n\nTES RECOURS\nQuestion ou désaccord : hello@moddy.app ou {support}\nRéclamation (article 77) : CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, ou l'autorité de ton pays.\nTu peux aussi saisir un tribunal (article 79).\n\nDocument établi automatiquement. Donne sa référence dans tes échanges avec Moddy.\n"
+      "text": "ATTESTATION DE SUPPRESSION DE DONNÉES PERSONNELLES\nRèglement (UE) 2016/679 (RGPD), articles 12 et 17\n\nRéférence : {reference}\nCompte Discord : {user_id}\nDemande reçue le : {requested}, {channel}\nAttestation établie le : {date}\nResponsable du traitement : Moddy, hello@moddy.app\n\nSUPPRIMÉ OU RENDU ANONYME\n{erased}\n\nUne seconde lecture faite après la suppression a servi à établir cette liste.\n\n{pending}CE QUI EST CONSERVÉ, ET POURQUOI\n- Sanctions, preuves et contestations ; données servant à la modération et à la sécurité : intérêt légitime à protéger les serveurs et à empêcher le contournement des sanctions (article 6.1.f), et défense de droits en justice (article 17.3.e).\n- Tickets, rôles sauvegardés, commandes en cours et décisions d'un serveur : nécessaires à ce serveur (article 6.1.f).\n- Abonnement, paiements et factures : obligation légale de conservation comptable (articles 6.1.c et 17.3.b).\n- Demandes et signalements encore ouverts : jusqu'à leur traitement.\n- Preuve de ton consentement à AltGuard, 3 ans, et trace de la présente demande : obligation de pouvoir prouver la conformité (articles 5.2 et 7.1).\n- Ce que tu n'as pas choisi de supprimer.\nTu peux t'opposer à une conservation fondée sur l'intérêt légitime (article 21) en contactant le support.\n\nCE QUE CETTE ATTESTATION NE COUVRE PAS\n- Les messages déjà publiés sur Discord, qui dépendent de Discord et de chaque serveur.\n- Les sauvegardes techniques, où ces données peuvent rester jusqu'à leur expiration.\n- Les contenus déjà transmis à un prestataire cité dans la politique de confidentialité.\n- Les données créées après la suppression, si tu utilises encore Moddy.\n\nCOPIE DES DONNÉES SUPPRIMÉES\n{copy}\n\nTES RECOURS\nQuestion ou désaccord : hello@moddy.app ou {support}\nRéclamation (article 77) : CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, ou l'autorité de ton pays.\nTu peux aussi saisir un tribunal (article 79).\n\nDocument établi automatiquement. Donne sa référence dans tes échanges avec Moddy.\n",
+      "by_command": "avec la commande /privacy",
+      "by_staff": "traitée par l'équipe Moddy"
     }
   }
 }

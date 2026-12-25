@@ -5,6 +5,10 @@ holding data about a person: this database, the message vault, AltGuard and the
 backend. Any other right goes through the support. Each action only ever concerns
 **the requester's** data: no parameter names a user. Humans only: a shade never
 erases someone's data.
+
+``export_for`` and ``erase_for`` do the same for someone else. They are not
+actions, so nothing but the staff panel (``/manage privacy``,
+``utils/privacy_staff_views.py``) can reach them.
 """
 
 from __future__ import annotations
@@ -96,8 +100,6 @@ async def _read(bot, user_id: int, services: Sequence[str]
 @action("privacy.export", module=None, params=NoParams, risk=Risk.READ, guild_only=False,
         surfaces=HUMAN, timeout_s=120.0)
 async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
-    from utils.i18n import t
-
     user_id = ctx.actor.id
     now = time.monotonic()
     for uid in [u for u, at in _last_export.items() if now - at >= EXPORT_COOLDOWN_S]:
@@ -106,21 +108,28 @@ async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
         return refused("export_cooldown", minutes=EXPORT_COOLDOWN_S // 60)
     _last_export[user_id] = now  # taken now: a double click must not run it twice
     try:
-        async with _export_slots:
-            data, truncated, missing = await _read(ctx.bot, user_id, list(READERS))
-            if "moddy" in missing:
-                raise RuntimeError("the database could not be read")
-            generated_at = datetime.now(timezone.utc)
-            archive = await asyncio.to_thread(
-                build_archive, data, user_id=user_id,
-                generated_at=generated_at, truncated=truncated, missing=missing,
-                readme=t("privacy.export.readme", locale=_locale(ctx), user_id=user_id,
-                         support=config.SUPPORT_URL,
-                         date=_date(generated_at)))
+        return await _export(ctx.bot, user_id, _locale(ctx),
+                             ctx.extras.get("file_limit", DM_FILE_LIMIT))
     except BaseException:
         _last_export.pop(user_id, None)  # nothing was delivered: they may try again
         raise
-    if len(archive) > ctx.extras.get("file_limit", 10 * 1024 * 1024):
+
+
+async def _export(bot, user_id: int, locale: str, file_limit: int) -> ActionResult:
+    """The archive in ``native``, the services that did not answer in ``data``."""
+    from utils.i18n import t
+
+    async with _export_slots:
+        data, truncated, missing = await _read(bot, user_id, list(READERS))
+        if "moddy" in missing:
+            raise RuntimeError("the database could not be read")
+        generated_at = datetime.now(timezone.utc)
+        archive = await asyncio.to_thread(
+            build_archive, data, user_id=user_id, generated_at=generated_at,
+            truncated=truncated, missing=missing,
+            readme=t("privacy.export.readme", locale=locale, user_id=user_id,
+                     support=config.SUPPORT_URL, date=_date(generated_at)))
+    if len(archive) > file_limit:
         logger.warning("Personal data export too large to deliver: %s bytes", len(archive))
         return refused("export_too_large")
     result = ActionResult("ok", done={"bytes": len(archive)}, data={"missing": missing})
@@ -272,8 +281,9 @@ async def _build_receipt(bot, request: Dict[str, Any], done: List[str], left: Li
         lines.append("  " + _t("vault"))
     pending = _t("pending", categories=", ".join(category_names(left, locale))) + "\n\n" \
         if left else ""
+    channel = _t("by_staff" if request.get("staff_id") else "by_command")
     certificate = _t(
-        "text", **base, erased="\n".join(lines) or "-", pending=pending,
+        "text", **base, channel=channel, erased="\n".join(lines) or "-", pending=pending,
         copy=_t("copy", file=COPY_NAME, digest=hashlib.sha256(copy).hexdigest())
         if copy else _t("no_copy"))
     # The BOM lets every text editor read the accents.
@@ -321,16 +331,21 @@ class EraseParams(BaseModel):
 @action("privacy.erase", module=None, params=EraseParams, risk=Risk.LOW, guild_only=False,
         surfaces=HUMAN, timeout_s=240.0)
 async def erase_data(ctx: ActionContext, p: EraseParams) -> ActionResult:
-    bot, user_id = ctx.bot, ctx.actor.id
+    if "activity" in p.categories and await ctx.bot.db.privacy.erased_since(
+            ctx.actor.id, "activity", ACTIVITY_COOLDOWN_H):
+        return refused("activity_cooldown", hours=ACTIVITY_COOLDOWN_H)
+    return await _erase(ctx.bot, ctx.actor.id, p.categories, _locale(ctx))
+
+
+async def _erase(bot, user_id: int, categories: List[str], locale: str,
+                 staff_id: Optional[int] = None) -> ActionResult:
+    """Copy, erase, prove, tell the person. The :class:`Receipt` is in ``native``."""
     if user_id in _erasing:  # double click
         return refused("already_erasing")
     _erasing.add(user_id)
     try:
-        if "activity" in p.categories and await bot.db.privacy.erased_since(
-                user_id, "activity", ACTIVITY_COOLDOWN_H):
-            return refused("activity_cooldown", hours=ACTIVITY_COOLDOWN_H)
         async with _export_slots:
-            services = {s for c in p.categories for s in registry.CATEGORIES[c]}
+            services = {s for c in categories for s in registry.CATEGORIES[c]}
             before, truncated, missing = await _read(bot, user_id, sorted(services))
             if "moddy" in missing:
                 raise RuntimeError("the database could not be read")
@@ -340,7 +355,7 @@ async def erase_data(ctx: ActionContext, p: EraseParams) -> ActionResult:
         if size > DM_FILE_LIMIT - 200_000:  # room for the certificate and the note
             return refused("export_too_large")
         # Written down first: from here on, it will be finished whatever happens.
-        request = await bot.db.privacy.open_erasure(user_id, p.categories, _locale(ctx))
+        request = await bot.db.privacy.open_erasure(user_id, categories, locale, staff_id)
         receipt = await _erase_categories(bot, request, before, truncated)
         await _send_receipt(bot, user_id, receipt)
     finally:
@@ -349,6 +364,53 @@ async def erase_data(ctx: ActionContext, p: EraseParams) -> ActionResult:
                           data={"pending": receipt.left})
     result.native = receipt
     return result
+
+
+# --------------------------------------------------------------------------- #
+# For someone else: the staff panel only (``/manage privacy``)
+# --------------------------------------------------------------------------- #
+
+def language_of(user_id: int) -> str:
+    """The language to write to someone who is not there, as every other message the
+    team triggers: the one they chose in ``/preferences``, else English."""
+    from utils.user_preferences import get_language_override
+    return get_language_override(user_id) or "en-US"
+
+
+async def export_for(bot, user_id: int, locale: str) -> ActionResult:
+    """Send someone their data by private message. ``done["delivered"]`` says whether
+    they got it: if not, the archive in ``native`` is for the staff to hand over."""
+    result = await _export(bot, user_id, locale, DM_FILE_LIMIT)
+    if result.ok:
+        result.done["delivered"] = await _send_export(bot, user_id, locale, result)
+    return result
+
+
+async def _send_export(bot, user_id: int, locale: str, result: ActionResult) -> bool:
+    from notifications import NotificationContent, NotificationSource
+    from utils.i18n import t
+    from utils.privacy_views import FILE_NAME, export_card
+
+    try:
+        user = bot.get_user(user_id) or await bot.fetch_user(user_id)
+        sent = await bot.notifications.send_dm(
+            user, source=NotificationSource.official("privacy"), locale=locale,
+            content=NotificationContent(title=t("privacy.export.title", locale=locale),
+                                        body=t("privacy.export.on_request", locale=locale)),
+            view=export_card(locale, missing=result.data["missing"], private=True),
+            files=[discord.File(io.BytesIO(result.native), filename=FILE_NAME)])
+        return bool(sent.delivered)
+    except Exception as exc:  # noqa: BLE001 - the staff gets the file instead
+        logger.warning("Personal data not sent: %s", exc, exc_info=True)
+        return False
+
+
+async def erase_for(bot, user_id: int, categories: List[str], locale: str,
+                    staff_id: int) -> ActionResult:
+    """Same erasure, receipt and retries as ``/privacy``. No daily limit on the
+    levels and money: it only stops a person from farming the daily gift."""
+    return await _erase(bot, user_id, EraseParams(categories=categories).categories,
+                        locale, staff_id)
 
 
 async def retry_erasures(bot) -> None:

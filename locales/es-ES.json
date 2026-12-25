@@ -5972,6 +5972,22 @@
         "deleted": "El banner {id} ha sido eliminado.",
         "confirm_title": "¿Eliminar banner?",
         "confirm": "¿Eliminar permanentemente el banner {id}?"
+      },
+      "privacy": {
+        "title": "Datos personales",
+        "intro": "La persona recibe los archivos por mensaje privado. Si tiene los mensajes privados cerrados, los recibes aquí para entregárselos.",
+        "choice_title": "¿Qué hay que eliminar?",
+        "altguard": "La persona tendrá que volver a pasar la verificación AltGuard en cada servidor donde la había superado.",
+        "identity": "Es definitivo. Comprueba que la solicitud viene realmente del titular de esta cuenta.",
+        "exporting": "Preparando los datos…",
+        "exported": "Datos listos",
+        "erased": "Datos eliminados",
+        "sent": "La persona ha recibido los archivos por mensaje privado.",
+        "not_sent": "No se pudo enviar el mensaje privado: entrégale los archivos de abajo.",
+        "pending": "Aún sin eliminar: {categories}. Moddy lo reintenta solo y avisará a la persona.",
+        "handover_title": "Archivo para entregar",
+        "handover": "Entrégalo solo a esta persona, sin abrirlo, y luego elimina tu copia.",
+        "is_bot": "Un bot no tiene datos personales."
       }
     },
     "notif": {
@@ -8487,7 +8503,8 @@
       "title": "Tus datos",
       "warning": "Este archivo contiene información privada: no lo compartas.",
       "missing": "Sin respuesta de {services}: inténtalo más tarde para tener también esos datos.",
-      "readme": "TUS DATOS DE MODDY\nCuenta de Discord: {user_id}\nCopia hecha el: {date}\n\ndata.json contiene lo que los servicios de Moddy guardan sobre ti:\n- moddy: el bot\n- dashboard: sesiones, conversaciones con Brocoli, roles vinculados, Lineup\n- altguard: tu verificación contra cuentas dobles\n\n\"missing_services\" nombra un servicio que no respondió, \"incomplete_lists\" las listas demasiado largas para estar completas.\n\nLo que no está:\n- el historial cifrado de tus mensajes: solo se puede leer con el identificador de cada mensaje\n- la puntuación de AltGuard y sus motivos, la identidad de los moderadores, los mensajes de los demás\n- tus facturas: están en tu área de suscripción\n\nPara cualquier otra solicitud: {support}\n"
+      "readme": "TUS DATOS DE MODDY\nCuenta de Discord: {user_id}\nCopia hecha el: {date}\n\ndata.json contiene lo que los servicios de Moddy guardan sobre ti:\n- moddy: el bot\n- dashboard: sesiones, conversaciones con Brocoli, roles vinculados, Lineup\n- altguard: tu verificación contra cuentas dobles\n\n\"missing_services\" nombra un servicio que no respondió, \"incomplete_lists\" las listas demasiado largas para estar completas.\n\nLo que no está:\n- el historial cifrado de tus mensajes: solo se puede leer con el identificador de cada mensaje\n- la puntuación de AltGuard y sus motivos, la identidad de los moderadores, los mensajes de los demás\n- tus facturas: están en tu área de suscripción\n\nPara cualquier otra solicitud: {support}\n",
+      "on_request": "Pediste al equipo de Moddy una copia de tus datos. Aquí la tienes."
     },
     "erased": {
       "loading": "Eliminando…",
@@ -8578,7 +8595,9 @@
       "copy": "{file}, adjunto a este certificado.\nHuella SHA-256: {digest}\nModdy no guarda ninguna copia.",
       "no_copy": "Sin copia adjunta: no había datos legibles que entregar, o era demasiado grande para Discord (en ese caso, contacta con el soporte).",
       "copy_readme": "COPIA DE LOS DATOS ELIMINADOS\nReferencia: {reference}\nCuenta de Discord: {user_id}\nEliminados el: {date}\n\ndata.json contiene los datos tal como estaban justo antes de la eliminación.\nUna ficha solo modificada (anonimizada, vaciada de tus preferencias) figura entera.\nSi un servicio no pudo confirmar, sus datos pueden figurar antes de ser eliminados.\n\"incomplete_lists\" nombra las listas demasiado largas para copiarse enteras.\nLa puntuación de AltGuard y sus motivos no figuran: darlos ayudaría a eludir la verificación.\n\nSoporte: {support}\n",
-      "text": "CERTIFICADO DE ELIMINACIÓN DE DATOS PERSONALES\nReglamento (UE) 2016/679 (RGPD), artículos 12 y 17\n\nReferencia: {reference}\nCuenta de Discord: {user_id}\nSolicitud recibida el: {requested}, con el comando /privacy\nCertificado emitido el: {date}\nResponsable del tratamiento: Moddy, hello@moddy.app\n\nELIMINADO O ANONIMIZADO\n{erased}\n\nEsta lista se ha establecido con una segunda lectura hecha después de la eliminación.\n\n{pending}LO QUE SE CONSERVA, Y POR QUÉ\n- Sanciones, pruebas y recursos; datos usados para la moderación y la seguridad: interés legítimo en proteger los servidores e impedir que se eludan las sanciones (artículo 6.1.f), y defensa de reclamaciones (artículo 17.3.e).\n- Tickets, roles guardados, pedidos en curso y decisiones de un servidor: necesarios para ese servidor (artículo 6.1.f).\n- Suscripción, pagos y facturas: obligación legal de conservación contable (artículos 6.1.c y 17.3.b).\n- Solicitudes y denuncias aún abiertas: hasta que se tramiten.\n- Prueba de tu consentimiento a AltGuard, 3 años, y registro de esta solicitud: obligación de poder demostrar el cumplimiento (artículos 5.2 y 7.1).\n- Lo que no has elegido eliminar.\nPuedes oponerte a una conservación basada en el interés legítimo (artículo 21) contactando con el soporte.\n\nLO QUE ESTE CERTIFICADO NO CUBRE\n- Los mensajes ya publicados en Discord, que dependen de Discord y de cada servidor.\n- Las copias de seguridad técnicas, donde estos datos pueden permanecer hasta su caducidad.\n- Los contenidos ya transmitidos a un proveedor citado en la política de privacidad.\n- Los datos creados después de la eliminación, si sigues usando Moddy.\n\nCOPIA DE LOS DATOS ELIMINADOS\n{copy}\n\nTUS RECURSOS\nPregunta o desacuerdo: hello@moddy.app o {support}\nReclamación (artículo 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, o la autoridad de tu país.\nTambién puedes acudir a los tribunales (artículo 79).\n\nDocumento emitido automáticamente. Indica su referencia cuando escribas a Moddy.\n"
+      "text": "CERTIFICADO DE ELIMINACIÓN DE DATOS PERSONALES\nReglamento (UE) 2016/679 (RGPD), artículos 12 y 17\n\nReferencia: {reference}\nCuenta de Discord: {user_id}\nSolicitud recibida el: {requested}, {channel}\nCertificado emitido el: {date}\nResponsable del tratamiento: Moddy, hello@moddy.app\n\nELIMINADO O ANONIMIZADO\n{erased}\n\nEsta lista se ha establecido con una segunda lectura hecha después de la eliminación.\n\n{pending}LO QUE SE CONSERVA, Y POR QUÉ\n- Sanciones, pruebas y recursos; datos usados para la moderación y la seguridad: interés legítimo en proteger los servidores e impedir que se eludan las sanciones (artículo 6.1.f), y defensa de reclamaciones (artículo 17.3.e).\n- Tickets, roles guardados, pedidos en curso y decisiones de un servidor: necesarios para ese servidor (artículo 6.1.f).\n- Suscripción, pagos y facturas: obligación legal de conservación contable (artículos 6.1.c y 17.3.b).\n- Solicitudes y denuncias aún abiertas: hasta que se tramiten.\n- Prueba de tu consentimiento a AltGuard, 3 años, y registro de esta solicitud: obligación de poder demostrar el cumplimiento (artículos 5.2 y 7.1).\n- Lo que no has elegido eliminar.\nPuedes oponerte a una conservación basada en el interés legítimo (artículo 21) contactando con el soporte.\n\nLO QUE ESTE CERTIFICADO NO CUBRE\n- Los mensajes ya publicados en Discord, que dependen de Discord y de cada servidor.\n- Las copias de seguridad técnicas, donde estos datos pueden permanecer hasta su caducidad.\n- Los contenidos ya transmitidos a un proveedor citado en la política de privacidad.\n- Los datos creados después de la eliminación, si sigues usando Moddy.\n\nCOPIA DE LOS DATOS ELIMINADOS\n{copy}\n\nTUS RECURSOS\nPregunta o desacuerdo: hello@moddy.app o {support}\nReclamación (artículo 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, o la autoridad de tu país.\nTambién puedes acudir a los tribunales (artículo 79).\n\nDocumento emitido automáticamente. Indica su referencia cuando escribas a Moddy.\n",
+      "by_command": "con el comando /privacy",
+      "by_staff": "tramitada por el equipo de Moddy"
     }
   }
 }

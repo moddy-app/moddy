@@ -20,7 +20,7 @@ from actions.adapters.slash import reason_text, run_interaction
 from cogs.error_handler import BaseView
 from config import COLORS
 from core.privacy import registry
-from utils.emojis import DELETE, DONE, DOWNLOAD
+from utils.emojis import DELETE, DONE, DOWNLOAD, PENDING
 from utils.errors import build_error_card
 from utils.i18n import i18n, t
 from utils.tool_card import loading_card
@@ -225,14 +225,34 @@ class EraseConfirmView(BaseView):
         bot.add_view(cls())
 
 
-def export_card(locale: str, *, missing: List[str] = ()) -> BaseView:
+async def _delete_message(interaction: discord.Interaction) -> None:
+    await interaction.response.defer()
+    await interaction.delete_original_response()
+
+
+def _add_delete_button(container: ui.Container, locale: str) -> None:
+    """Nobody can delete a bot's private message themselves: without this button, the
+    files would stay there forever. After a restart, :class:`ReceiptView` answers it."""
+    container.add_item(ui.TextDisplay("-# " + t("privacy.receipt.save", locale=locale)))
+    container.add_item(ui.ActionRow(_button(
+        t("privacy.receipt.delete", locale=locale), "receipt:delete", _delete_message,
+        emoji=DELETE)))
+
+
+def export_card(locale: str, *, missing: List[str] = (), private: bool = False) -> BaseView:
+    """``private``: sent as a private message, when the team did it for the person."""
     container = _card("warning" if missing else "success",
                       f"{DONE} {t('privacy.export.title', locale=locale)}")
+    if private:
+        container.add_item(ui.TextDisplay(t("privacy.export.on_request", locale=locale)))
     container.add_item(ui.File(f"attachment://{FILE_NAME}"))
     if missing:
         container.add_item(ui.TextDisplay(
             t("privacy.export.missing", locale=locale, services=_quoted([SERVICE_NAMES[s] for s in missing]))))
-    container.add_item(ui.TextDisplay(f"-# {t('privacy.export.warning', locale=locale)}"))
+    if private:
+        _add_delete_button(container, locale)
+    else:
+        container.add_item(ui.TextDisplay(f"-# {t('privacy.export.warning', locale=locale)}"))
     view = BaseView()
     view.add_item(container)
     return view
@@ -243,7 +263,7 @@ def erased_card(locale: str, *, pending: List[str] = (), delivered: bool = True)
     where = t(f"privacy.erased.{'sent' if delivered else 'not_sent'}", locale=locale)
     view = BaseView()
     if pending:
-        view.add_item(_card("warning", t("privacy.erased.pending_title", locale=locale),
+        view.add_item(_card("warning", f"{PENDING} {t('privacy.erased.pending_title', locale=locale)}",
                             t("privacy.erased.pending", locale=locale,
                               categories=_quoted(category_names(pending, locale))), where))
     else:
@@ -255,8 +275,6 @@ def erased_card(locale: str, *, pending: List[str] = (), delivered: bool = True)
 class ReceiptView(BaseView):
     """The private message: certificate, copy, and a button to delete it all.
 
-    Discord does not let anyone delete a bot's private message: without the
-    button, the copy of the erased data would stay there forever.
     Persistent: yes, static id. Auth: only the recipient sees the message.
     """
 
@@ -268,7 +286,7 @@ class ReceiptView(BaseView):
         state = "pending" if pending else "done"
         title = t(f"privacy.receipt.{state}_title", locale=locale)
         container = _card("warning" if pending else "success",
-                          title if pending else f"{DONE} {title}")
+                          f"{PENDING if pending else DONE} {title}")
         if receipt:
             container.add_item(ui.TextDisplay(t(
                 f"privacy.receipt.{state}", locale=locale, date=f"`{receipt.requested}`",
@@ -279,16 +297,8 @@ class ReceiptView(BaseView):
             container.add_item(ui.TextDisplay("-# " + t(
                 "privacy.receipt.reference", locale=locale, reference=f"`{receipt.reference}`")))
         if private:
-            container.add_item(ui.TextDisplay("-# " + t("privacy.receipt.save", locale=locale)))
-            row = ui.ActionRow()
-            row.add_item(_button(t("privacy.receipt.delete", locale=locale), "receipt:delete",
-                                 self.on_delete, emoji=DELETE))
-            container.add_item(row)
+            _add_delete_button(container, locale)
         self.add_item(container)
-
-    async def on_delete(self, interaction: discord.Interaction) -> None:
-        await interaction.response.defer()
-        await interaction.delete_original_response()
 
     @classmethod
     def register_persistent(cls, bot) -> None:

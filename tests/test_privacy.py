@@ -25,7 +25,7 @@ from core.privacy import registry
 from core.privacy.export import build_archive, jsonable, own_messages, removed
 from services import altguard_reset, backend_privacy_client, privacy_actions
 from services.altguard_client import AltGuardClient, AltGuardError
-from utils import global_sanctions, privacy_views
+from utils import global_sanctions, privacy_staff_views, privacy_views
 from utils.i18n import t
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,11 +152,11 @@ class FakePrivacyRepo:
         assert category == "activity"
         return self.recent
 
-    async def open_erasure(self, user_id, parts, locale):
+    async def open_erasure(self, user_id, parts, locale, staff_id=None):
         self._check("open")
         self.pending[user_id] = {
             "user_id": user_id, "reference": "ref-1", "parts": list(parts), "locale": locale,
-            "attempts": 0, "requested_at": datetime(2026, 1, 2, tzinfo=timezone.utc)}
+            "attempts": 0, "staff_id": staff_id, "requested_at": datetime(2026, 1, 2, tzinfo=timezone.utc)}
         return dict(self.pending[user_id])
 
     async def save_erasure(self, user_id, left):
@@ -647,3 +647,133 @@ async def test_a_silent_mini_bot_is_not_taken_for_done(quick):
     with pytest.raises(RuntimeError):
         await altguard_reset.reset_everywhere(bot, ME)
     assert bot.gates == {2: "altguard"}
+
+
+# --------------------------------------------------------------------------- #
+# /manage privacy: the team, at the person's request
+# --------------------------------------------------------------------------- #
+
+STAFF = 777777777
+
+
+@pytest.fixture
+def staff(monkeypatch, backend):
+    """A bot, an interaction by a staff member, and what was logged."""
+    from utils import staff_logger, staff_permissions, user_preferences
+
+    state = SimpleNamespace(allowed=True, logged=[], bot=make_bot(), languages={ME: "de"})
+
+    async def _node(bot, user_id, node):
+        assert (user_id, node) == (STAFF, "privacy_manage")
+        return state.allowed
+
+    async def _log(action, executor, description, **kwargs):
+        state.logged.append((action, executor.id, kwargs))
+
+    monkeypatch.setattr(staff_permissions, "has_staff_node", _node)
+    monkeypatch.setattr(staff_logger, "staff_logger", SimpleNamespace(log_action=_log))
+    monkeypatch.setattr(user_preferences, "get_language_override", state.languages.get)
+    state.interaction = _interaction(state.bot)
+    state.interaction.user = SimpleNamespace(id=STAFF, mention="", name="staff")
+    return state
+
+
+def _press(action, *categories):
+    return privacy_staff_views.StaffPrivacyButton(
+        action, ME, privacy_staff_views._mask(categories))
+
+
+async def test_staff_erasure_is_the_same_for_the_person(staff, backend):
+    await _press("erase", "reminders", "brocoli", "altguard").callback(staff.interaction)
+    # Their data, their language, their private message: never the staff's.
+    assert staff.bot.altguard.erased == backend.gates == [ME] and backend.erased == [["ai"]]
+    (user_id, sent), = staff.bot.notifications.sent
+    assert user_id == ME and sent["locale"] == "de"
+    certificate = sent["files"][0].fp.read().decode("utf-8-sig")
+    assert "Moddy-Team" in certificate and "/privacy" not in certificate
+    assert str(STAFF) not in certificate
+    assert staff.interaction.sent == []  # the staff saw no file
+    (action, executor, info), = staff.logged
+    assert executor == STAFF and str(ME) in info["target"]
+    assert info["additional_info"]["reference"] == "ref-1" and "hello" not in str(info)
+
+
+async def test_staff_gets_the_files_only_when_the_person_cannot(staff):
+    staff.bot.notifications.open = False
+    await _press("erase", "reminders").callback(staff.interaction)
+    await _press("export").callback(staff.interaction)
+    erased, exported = staff.interaction.sent
+    assert len(erased["files"]) == 2 and erased["ephemeral"] is exported["ephemeral"] is True
+    assert exported["file"].filename == privacy_views.FILE_NAME
+
+
+async def test_staff_export_goes_to_the_person(staff):
+    await _press("export").callback(staff.interaction)
+    (user_id, sent), = staff.bot.notifications.sent
+    assert user_id == ME and sent["files"][0].filename == privacy_views.FILE_NAME
+    assert staff.interaction.sent == [] and staff.logged[0][0] == "Personal data export"
+
+
+async def test_someone_whose_language_is_unknown_is_written_to_in_english(staff):
+    staff.languages.clear()  # the staff's own language (French here) says nothing about them
+    await _press("export").callback(staff.interaction)
+    await _press("erase", "reminders").callback(staff.interaction)
+    assert [sent["locale"] for _, sent in staff.bot.notifications.sent] == ["en-US", "en-US"]
+
+
+async def test_losing_the_permission_stops_every_button(staff, backend):
+    staff.allowed = False
+    responses = []
+
+    async def _send(**kwargs):
+        responses.append(kwargs)
+    staff.interaction.response.send_message = _send
+    staff.interaction.data = {"values": ["reminders"]}
+    for action in privacy_staff_views.StaffPrivacyButton.LOOKS:
+        await _press(action, *ALL).callback(staff.interaction)
+    await privacy_staff_views.StaffPrivacySelect(ME).callback(staff.interaction)
+    assert len(responses) == 6 and all(r["ephemeral"] for r in responses)
+    assert staff.bot.db.privacy.erased == staff.bot.notifications.sent == []
+    assert staff.interaction.edits == []
+
+
+async def test_a_failure_never_stays_on_the_loading_card(staff):
+    staff.bot.db.privacy.broken = {"collect"}
+    await _press("erase", "reminders").callback(staff.interaction)
+    assert t("privacy.errors.failed_title", locale="fr") in str(
+        staff.interaction.edits[-1].to_components())
+    assert staff.logged == []
+
+
+async def test_a_retry_remembers_the_team_handled_it(staff, backend):
+    backend.up = False
+    await _press("erase", "brocoli").callback(staff.interaction)
+    backend.up = True
+    await privacy_actions.retry_erasures(staff.bot)
+    last = staff.bot.notifications.sent[-1][1]["files"][0].fp.read().decode("utf-8-sig")
+    assert "Moddy-Team" in last and staff.bot.db.privacy.pending == {}
+
+
+def test_nothing_but_the_staff_panel_can_name_someone_else():
+    from actions import registry as actions_registry
+    from utils.staff_role_permissions import MANAGER_PERMISSIONS, get_permission_label
+    actions_registry.load()
+    for action_id in ("privacy.export", "privacy.erase"):
+        fields = actions_registry.get(action_id).params.model_fields
+        assert not any("user" in name for name in fields)
+    assert "privacy_manage" in MANAGER_PERMISSIONS
+    assert get_permission_label("privacy_manage") != "privacy_manage"
+
+
+@pytest.mark.parametrize("target, expected", [(True, "StaffPrivacyView"), (False, "BaseView")])
+async def test_the_command_opens_the_panel_except_for_a_bot(target, expected):
+    from staff.commands.manage.privacy import PrivacyCommand
+    sent = []
+
+    async def _send(view=None, content=None):
+        sent.append(view)
+    bot = make_bot()
+    user = SimpleNamespace(id=ME, bot=not target)
+    await PrivacyCommand(bot).execute(SimpleNamespace(
+        bot=bot, locale="fr", send=_send, opt=lambda name, default=None: {"user": user}.get(name)))
+    assert type(sent[0]).__name__ == expected

@@ -294,7 +294,7 @@ moddy/
 │   ├── commands/com/          #   /com commands (/com send — notification to a user,
 │   │                          #   a server, or thousands of them; /com beta — the
 │   │                          #   one-off beta-launch campaign to server owners)
-│   ├── commands/manage/       #   /manage commands (staff panel, badge, redirect/, banner/…)
+│   ├── commands/manage/       #   /manage commands (staff panel, badge, privacy, redirect/, banner/…)
 │   ├── support_commands.py    #   sup. commands — legacy (not yet migrated)
 │   └── communication_commands.py  # com. commands — legacy (not yet migrated)
 │
@@ -380,6 +380,7 @@ moddy/
 │   ├── install_welcome.py     #   DM sent to whoever adds Moddy to a server
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
+│   ├── privacy_staff_views.py #   /manage privacy: the same screens for someone who asked the team (persistent)
 │   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
@@ -1015,7 +1016,7 @@ level.
 |---|---|
 | [docs/archive/SECURITY_AUDIT.md](docs/archive/SECURITY_AUDIT.md) | Security audit report (2026-08-20) — findings fixed and residual risks at that date |
 | [docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md](docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md) | Backend/dashboard change spec (2026-06-14), now folded into [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) |
-| [docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md](docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md) | Proposed additions to the public privacy policy (message vault, `/privacy`…), to review and publish |
+| [docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md](docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md) | What the public privacy policy still lacks (the vault and `/privacy` parts are written in `moddy-app/mintlify-docs`) |
 | [docs/archive/REDIRECTS_BANNERS_SCHEMA.md](docs/archive/REDIRECTS_BANNERS_SCHEMA.md) | `redirect_links`/banners DB schema note written for the backend team |
 | [docs/archive/UTILITY_TOOLS_PLAN.md](docs/archive/UTILITY_TOOLS_PLAN.md) | Utility tools plan (validated) + the agent brief [UTILITY_TOOLS_AGENT_BRIEF.md](docs/archive/UTILITY_TOOLS_AGENT_BRIEF.md) |
 | [docs/archive/AUTOMOD_V2_PLAN.md](docs/archive/AUTOMOD_V2_PLAN.md) | Automod v2 implementation plan/progress log — all sessions closed; design rationale still cited from `core/automod/` code comments |

@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from core.privacy import registry
 from core.privacy.export import own_messages
@@ -141,21 +141,24 @@ class PrivacyRepository:
 
     # -- Erasures not finished yet (``privacy_erasures``) -------------------- #
 
-    async def open_erasure(self, user_id: int, parts: Sequence[str],
-                           locale: str) -> Dict[str, Any]:
-        """Write the request down, with what an earlier one still has to do."""
+    async def open_erasure(self, user_id: int, parts: Sequence[str], locale: str,
+                           staff_id: Optional[int] = None) -> Dict[str, Any]:
+        """Write the request down, with what an earlier one still has to do.
+
+        ``staff_id``: who handled it for the person, ``None`` with ``/privacy``."""
         async with self._pool.acquire() as conn:
             return dict(await conn.fetchrow("""
-                INSERT INTO privacy_erasures (user_id, reference, parts, locale)
-                VALUES ($1, gen_random_uuid(), $2::text[], $3)
+                INSERT INTO privacy_erasures (user_id, reference, parts, locale, staff_id)
+                VALUES ($1, gen_random_uuid(), $2::text[], $3, $4)
                 ON CONFLICT (user_id) DO UPDATE
                     SET reference = EXCLUDED.reference,
                         parts = ARRAY(SELECT DISTINCT unnest(
                             privacy_erasures.parts || EXCLUDED.parts)),
-                        locale = EXCLUDED.locale, attempts = 0, requested_at = now(),
+                        locale = EXCLUDED.locale, staff_id = EXCLUDED.staff_id,
+                        attempts = 0, requested_at = now(),
                         updated_at = now()
-                RETURNING user_id, reference, parts, locale, attempts, requested_at
-            """, user_id, list(parts), locale))
+                RETURNING user_id, reference, parts, locale, staff_id, attempts, requested_at
+            """, user_id, list(parts), locale, staff_id))
 
     async def save_erasure(self, user_id: int, left: Sequence[str]) -> None:
         """Keep only what is left to do; nothing left forgets the request."""
@@ -171,7 +174,7 @@ class PrivacyRepository:
         """Oldest attempt first; ``idle_minutes`` leaves alone the ones running now."""
         async with self._pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT user_id, reference, parts, locale, attempts, requested_at
+                SELECT user_id, reference, parts, locale, staff_id, attempts, requested_at
                 FROM privacy_erasures
                 WHERE updated_at < now() - make_interval(mins => $1::int)
                 ORDER BY updated_at LIMIT $2

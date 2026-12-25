@@ -694,7 +694,8 @@ See → [NOTIFICATIONS.md](../guides/NOTIFICATIONS.md).
 
 Suppressions demandées avec `/privacy` et pas encore terminées. `user_id` (clé
 primaire), `reference` (UUID de l'attestation), `parts` (catégories restantes),
-`locale`, `attempts`, `requested_at`, `updated_at`. La ligne est écrite avant
+`locale`, `staff_id` (membre de l'équipe avec `/manage privacy`, sinon NULL),
+`attempts`, `requested_at`, `updated_at`. La ligne est écrite avant
 d'effacer et supprimée une fois tout effacé.
 
 Toute nouvelle table doit être classée dans `core/privacy/registry.py`

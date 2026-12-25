@@ -7,6 +7,9 @@
 - Deletion by category or all at once, retried automatically when a service is
   down, with a certificate and a copy of the deleted data sent by DM.
 - Erasing AltGuard data sends the person back behind every gate, mini-bot included.
+- `/manage privacy`: the same for someone who wrote to the team.
+- Public policy (EN, FR, ES) updated in `moddy-app/mintlify-docs`: vault, `/privacy`,
+  email, retention. Checked in production: vault on, 30 days, no database backup.
 - AltGuard and website-backend got `privacy/export` and `privacy/erase` routes
   (separate repositories, same branch name).
 
@@ -26,7 +29,8 @@ AltGuard and the backend **before** the bot (until then those parts stay pending
 and are retried). The mini-bots service with the bot. No new variable.
 
 ## Follow-ups
-- Publish the policy changes: `docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md`.
+- Publish the policy with the bot, then what is left:
+  `docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md`.
 - Icon `privacy_tip` (+ `_dark`) for the title.
-- Retention for cases; check how long Railway backups are kept.
+- Retention for cases.
 - Not tried on live Discord nor between the deployed services.
