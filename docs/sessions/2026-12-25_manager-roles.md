@@ -10,7 +10,9 @@
   moderation and support leads' rights, `Product_Manager` is a badge only.
 
 ## Follow-ups
-- The new badge pictures (square versions) were not provided yet. The three new
-  roles show no badge until their files are in `assets/emojis/staff/` (bot) and
-  `site/images/badges/` (website), and the other badges keep the old drawing.
+- The new square badges were cut from the owner's screenshot (about 60 px,
+  brought back to 128 px). Replace them with the original files when available.
+- An emoji already uploaded under the same name is not redrawn by the bot: delete
+  it, or upload the new pictures with `d.jsk`, then restart.
+- `Team_Logo.png` is the other Team drawing, kept but not used.
 - Deploy the bot before or with the backend: the backend only knows the new names.

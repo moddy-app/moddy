@@ -94,7 +94,9 @@ covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 | Compliance | `Compliance` |
 | Recruit | `Recruit` |
 | Team | `Team` |
-| Product / Team / Community Manager | none until its picture is added |
+| Product Manager | `Product_Manager` |
+| Team Manager | `Team_Manager` |
+| Community Manager | `Community_Manager` |
 
 ---
 

@@ -41,15 +41,9 @@ def perms():
     })
 
 
-# Their pictures are still to be provided: no badge rather than a borrowed one.
-AWAITING_PICTURE = {"Product_Manager", "Team_Manager", "Community_Manager"}
-
-
 def test_every_role_has_a_name_and_a_badge_picture():
     for role in StaffRole:
         assert get_role_display_name(role.value)
-        if role.value in AWAITING_PICTURE:
-            continue
         name = staff_badges.ROLE_BADGE_NAMES[role.value]
         assert (ASSETS / "staff" / f"{name}.png").is_file(), name
     assert set(StaffRole) == set(ASSIGNABLE_ROLES)
@@ -161,8 +155,7 @@ def test_badges_come_from_the_application_emojis(monkeypatch):
     )))
 
     assert staff_badges.role_badge("Admin") == "<:Admin:1>"
-    # No picture yet: no badge rather than another role's.
-    assert staff_badges.role_badge("Team_Manager") == ""
+    assert staff_badges.role_badge("Team_Manager") == "<:Team_Manager:1>"
     assert staff_badges.role_badge("Unknown") == ""
 
 
@@ -174,7 +167,7 @@ def test_the_old_staff_badges_are_gone():
     source = open(emojis.__file__, encoding="utf-8").read()
     assert not [name for name in old if name in source]
     for role in staff_badges.ATTRIBUTE_ROLES.values():
-        assert role in staff_badges.ROLE_BADGE_NAMES or role in AWAITING_PICTURE
+        assert role in staff_badges.ROLE_BADGE_NAMES
 
 
 def test_the_supervisor_roles_are_renamed_with_their_permissions():

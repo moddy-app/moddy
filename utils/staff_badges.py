@@ -13,11 +13,13 @@ from utils.app_emojis import AppEmojis
 
 logger = logging.getLogger("moddy.utils.staff_badges")
 
-# Staff role value -> badge file name. A role without a picture of its own yet
-# is left out: it shows no badge rather than another role's.
+# Staff role value -> badge file name.
 ROLE_BADGE_NAMES: Dict[str, str] = {
     "Admin": "Admin",
     "Manager": "Manager",
+    "Product_Manager": "Product_Manager",
+    "Team_Manager": "Team_Manager",
+    "Community_Manager": "Community_Manager",
     "Moderator": "Moderator",
     "Support": "Support",
     "Dev": "Developer",
