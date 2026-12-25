@@ -3253,7 +3253,9 @@
         "manual_unverify": "Manueller Entzug",
         "actor_server": "Moderator",
         "actor_moddy": "Moddy-Team",
-        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung."
+        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung.",
+        "data_erased": "Verifizierung entzogen",
+        "data_erased_detail": "Dieses Mitglied hat seine AltGuard-Daten gelöscht und muss sich neu verifizieren."
       },
       "already_verified": {
         "title": "Du bist bereits verifiziert",
@@ -6329,7 +6331,8 @@
       "minibots": "Moddy",
       "levels": "Level",
       "economy": "Wirtschaft",
-      "backups": "Sicherungen"
+      "backups": "Sicherungen",
+      "privacy": "Persönliche Daten"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -6475,13 +6478,7 @@
       "details": {
         "steps": "So lässt es sich nachstellen",
         "context": "Wo es passiert ist",
-        "availability": "Verfügbarkeit",
-        "right": "Ausgeübtes Recht",
-        "deadline": "Antworten bis"
-      },
-      "privacy": {
-        "title": "Anfrage zu persönlichen Daten",
-        "description": "Die Anfrage"
+        "availability": "Verfügbarkeit"
       }
     },
     "buttons": {
@@ -6546,10 +6543,6 @@
       "config_help": {
         "title": "Anfrage gesendet",
         "description": "Das Team hat deine Anfrage. Jemand meldet sich hier, um einen Termin auszumachen."
-      },
-      "privacy": {
-        "title": "Anfrage gesendet",
-        "description": "Das Team antwortet per Direktnachricht, innerhalb eines Monats. Lass deine Direktnachrichten offen oder schreib mit dieser Referenz an `hello@moddy.app`."
       }
     },
     "reply": {
@@ -6571,9 +6564,6 @@
       "sent": {
         "title": "Antwort gesendet",
         "description": "Der Melder hat sie, und sie hängt an der Anfrage."
-      },
-      "privacy": {
-        "title": "Zu deiner Anfrage über persönliche Daten"
       }
     },
     "user_reply": {
@@ -6595,8 +6585,7 @@
     "resolved": {
       "title": "Anfrage geschlossen",
       "bug": "Deine Fehlermeldung ist geschlossen. Danke, dass du dir die Zeit genommen hast: genau das macht Moddy besser.",
-      "config_help": "Deine Einrichtungsanfrage ist geschlossen. Melde dich jederzeit wieder auf dem Support-Server.",
-      "privacy": "Deine Anfrage zu deinen Daten wurde bearbeitet und geschlossen. Bist du nicht zufrieden, stelle mit `/privacy` eine neue oder beschwere dich bei deiner Datenschutzbehörde."
+      "config_help": "Deine Einrichtungsanfrage ist geschlossen. Melde dich jederzeit wieder auf dem Support-Server."
     },
     "errors": {
       "unknown": {
@@ -8347,13 +8336,7 @@
         "description": "Eine Kopie der eigenen Daten herunterladen."
       },
       "erase": {
-        "description": "Einen Teil der eigenen Daten endgültig löschen."
-      },
-      "history": {
-        "description": "Den verschlüsselten Verlauf der eigenen Nachrichten ablehnen oder erlauben."
-      },
-      "request": {
-        "description": "Dem Moddy-Team eine Anfrage zu den eigenen Daten senden."
+        "description": "Die eigenen Daten endgültig löschen."
       }
     }
   },
@@ -8486,134 +8469,116 @@
   },
   "privacy": {
     "panel": {
-      "title": "Deine persönlichen Daten",
-      "intro": "Lade herunter, lösche oder beschränke, was Moddy über dich weiß. Alles hier betrifft nur dein eigenes Konto.",
-      "export": {
-        "title": "Eine Kopie deiner Daten",
-        "description": "Eine ZIP-Datei mit dem, was Moddys Datenbank über dich enthält.",
-        "button": "Herunterladen"
-      },
-      "erase": {
-        "title": "Deine Daten löschen",
-        "description": "Du wählst aus, was gelöscht wird, überall wo Moddy ist.",
-        "button": "Löschen"
-      },
-      "history_stop": {
-        "title": "Dein Nachrichtenverlauf",
-        "description": "Moddy bewahrt für die Server-Logs einige Wochen lang eine verschlüsselte Kopie deiner Nachrichten auf. Lehnst du ab, wird sie gelöscht und nichts mehr gespeichert.",
-        "button": "Ablehnen"
-      },
-      "history_resume": {
-        "title": "Dein Nachrichtenverlauf: abgelehnt",
-        "description": "Die verschlüsselte Kopie deiner Nachrichten ist gelöscht, und Moddy speichert keine mehr.",
-        "button": "Erlauben"
-      },
-      "request": {
-        "title": "Eine andere Anfrage",
-        "description": "Berichtigen, einschränken, widersprechen, eine automatische Entscheidung anfechten: Das Team antwortet innerhalb eines Monats.",
-        "button": "Dem Team schreiben"
-      },
-      "kept": {
-        "title": "Was nicht automatisch gelöscht wird",
-        "body": "- **Sanktionen, Fälle und AltGuard-Prüfungen**: Sie schützen die Server\n- **Tickets**: Das Gespräch gehört auch dem Server\n- **Beim Verlassen gespeicherte Rollen**: Sonst würde Verlassen eine Sanktion aufheben\n- **Abo und Rechnungen**: Sie müssen gesetzlich aufbewahrt werden\n- **Sicherheitswarnungen und Aktionsprotokoll**: Nachweis des Geschehenen\n- **Einmalige Belohnungen, offene Bestellungen**: Sie würden doppelt zählen oder verloren gehen\n\nDu kannst ihre Löschung trotzdem verlangen: Schreib dem Team."
-      },
-      "rights": {
-        "title": "Alle deine Rechte",
-        "body": "- **Auskunft und Datenübertragbarkeit**: `Herunterladen`\n- **Löschung**: `Löschen`, für den Rest das Team\n- **Widerspruch gegen den Nachrichtenverlauf**: `Ablehnen`, falls angezeigt\n- **Berichtigung, Einschränkung, Widerspruch, automatische Entscheidung, Widerruf der Einwilligung**: `Dem Team schreiben`\n\nDu kannst auch an `hello@moddy.app` schreiben. Bist du mit der Antwort nicht zufrieden, kannst du dich bei der CNIL (Frankreich) oder der Behörde deines Landes beschweren."
-      },
-      "links": {
-        "policy": "Datenschutzerklärung",
-        "complaint": "Beschwerde bei der CNIL"
-      }
+      "title": "Deine Daten",
+      "intro": "Lade herunter oder lösche, was Moddy über dich weiß. Für alles andere wende dich an den Support.",
+      "export": "Herunterladen",
+      "erase": "Löschen",
+      "support": "Support"
     },
-    "categories": {
-      "preferences": {
-        "label": "Einstellungen",
-        "description": "Sprache, Design, Zeitzone, Inkognito-Modus"
-      },
-      "reminders": {
-        "label": "Erinnerungen",
-        "description": "Vergangene und kommende: kommende werden nicht gesendet"
-      },
-      "saved_messages": {
-        "label": "Gespeicherte Nachrichten",
-        "description": "Deine Bibliothek und deine Notizen"
-      },
-      "activity": {
-        "label": "Level und Wirtschaft",
-        "description": "XP, Geld, Käufe, Einladungen, auf allen Servern"
-      },
-      "messages": {
-        "label": "Kopien deiner Nachrichten",
-        "description": "Verschlüsselter Verlauf, Inter-Server; auf Discord wird nichts gelöscht"
-      },
-      "notifications": {
-        "label": "Direktnachrichten von Moddy",
-        "description": "Gespeicherte Kopien, außer Sanktionen, Zahlungen und Meldungen"
-      },
-      "support": {
-        "label": "Support-Anfragen",
-        "description": "Geschlossene Anfragen und deine Ticket-Bewertungen"
-      },
-      "technical": {
-        "label": "Technische Daten",
-        "description": "Aufgetretene Fehler und Befehlsnutzung"
-      }
+    "confirm": {
+      "title": "Diese Daten löschen?",
+      "body": "Das ist endgültig. Du bekommst eine Bescheinigung und eine Kopie per Direktnachricht.",
+      "altguard": "Du musst die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem du sie bestanden hattest.",
+      "kept": "Sanktionen, Tickets und Rechnungen bleiben erhalten.",
+      "erase": "Endgültig löschen",
+      "cancel": "Abbrechen"
     },
     "export": {
-      "title": "Deine Daten sind bereit",
-      "description": "Öffne `README.txt`, um den Inhalt zu verstehen; `data.json` enthält die Daten.",
-      "incomplete": "Einige Listen sind zu lang und wurden gekürzt. Die Datei nennt sie: Schreib dem Team, um den Rest zu bekommen.",
-      "warning": "Diese Datei ist privat: Speichere sie jetzt, diese Nachricht verschwindet.",
-      "readme": "MODDY - DEINE PERSÖNLICHEN DATEN\nDiscord-Konto: {user_id}\nErstellt am: {date}\n\ndata.json enthält, was Moddys Datenbank über dich speichert, eine Liste pro\nDatenart. Eine leere Liste bedeutet, dass Moddy nichts hat. Die IDs stammen\nvon Discord. \"incomplete_lists\" nennt die Listen, die zu lang waren und\ngekürzt wurden.\n\nWAS NICHT IN DIESER DATEI STEHT\n- Punktzahl und Gründe einer AltGuard-Prüfung sowie die Identität der\n  Moderatoren oder ihre internen Notizen: Das würde helfen, den Schutz der\n  Server zu umgehen, oder andere Personen preisgeben.\n- Der verschlüsselte Verlauf deiner Nachrichten: Er lässt sich nur Nachricht\n  für Nachricht mit deren ID lesen. Er wird nach einigen Wochen gelöscht, und\n  du kannst ihn mit /privacy ablehnen.\n- Nachrichten anderer Personen in deinen Tickets.\n- Nachrichten von dir, die jemand anderes in seiner Bibliothek gespeichert hat.\n- Server-Konfigurationen, die deine ID enthalten können.\n- Daten außerhalb dieser Datenbank: AltGuard-Dienst, Zahlungen (Stripe),\n  Dashboard und KI-Assistent.\n\nUm etwas davon anzufordern: /privacy, dann \"Dem Team schreiben\", oder\nhello@moddy.app. Antwort innerhalb eines Monats.\n"
+      "title": "Deine Daten",
+      "warning": "Diese Datei enthält private Informationen: Teile sie nicht.",
+      "missing": "Keine Antwort von {services}: Versuch es später noch einmal, um auch diese Daten zu bekommen.",
+      "readme": "DEINE MODDY-DATEN\nDiscord-Konto: {user_id}\nKopie erstellt am: {date}\n\ndata.json enthält, was die Moddy-Dienste über dich speichern:\n- moddy: der Bot\n- dashboard: Sitzungen, Gespräche mit Brocoli, verknüpfte Rollen, Lineup\n- altguard: deine Prüfung auf Zweitkonten\n\n\"missing_services\" nennt einen Dienst, der nicht geantwortet hat, \"incomplete_lists\" die Listen, die zu lang sind, um vollständig zu sein.\n\nNicht enthalten:\n- der verschlüsselte Verlauf deiner Nachrichten: Er ist nur mit der ID jeder Nachricht lesbar\n- die AltGuard-Bewertung und ihre Gründe, die Identität der Moderatoren, Nachrichten anderer\n- deine Rechnungen: Sie stehen in deinem Abo-Bereich\n\nFür alles andere: {support}\n"
     },
-    "erase": {
-      "title": "Deine Daten löschen",
-      "intro": "Die Löschung ist **endgültig** und gilt für alle Server. Wenn du eine Kopie möchtest, lade deine Daten vorher herunter.",
-      "categories_label": "Zu löschen",
-      "confirm_label": "Bestätigung",
-      "confirm_option": "Ich verstehe, dass dies endgültig ist",
-      "done_title": "Daten gelöscht",
-      "failed_title": "Nicht gelöscht, versuche es in ein paar Minuten erneut",
-      "done_note": "Wenn du Moddy weiter nutzt, entstehen neue Daten."
-    },
-    "request": {
-      "title": "Dem Team schreiben",
-      "intro": "Das Team antwortet dir per Direktnachricht, innerhalb eines Monats.",
-      "right_label": "Deine Anfrage",
-      "right_placeholder": "Wähle ein Recht",
-      "message_label": "Details",
-      "message_description": "Welche Daten, auf welchem Server und was du möchtest.",
-      "rights": {
-        "rectification": "Daten berichtigen",
-        "erasure": "Etwas anderes löschen",
-        "restriction": "Nutzung einschränken",
-        "objection": "Einer Nutzung widersprechen",
-        "automated": "Automatische Entscheidung anfechten",
-        "consent": "Einwilligung widerrufen",
-        "other": "Andere Frage"
-      },
-      "hints": {
-        "rectification": "Eine Angabe über dich ist falsch",
-        "erasure": "Was /privacy nicht selbst löscht",
-        "restriction": "Deine Daten behalten, aber nicht nutzen",
-        "objection": "Eine bestimmte Nutzung deiner Daten ablehnen",
-        "automated": "Automod, AltGuard: Prüfung durch einen Menschen",
-        "consent": "Zum Beispiel die für AltGuard",
-        "other": "Alles rund um deine Daten"
-      }
+    "erased": {
+      "loading": "Wird gelöscht…",
+      "title": "Daten gelöscht",
+      "pending_title": "Löschung fast abgeschlossen",
+      "sent": "Deine Bescheinigung und deine Kopie sind in deinen Direktnachrichten.",
+      "not_sent": "Deine Direktnachrichten sind geschlossen: Lade die Dateien unten jetzt herunter, Moddy behält keine Kopie.",
+      "pending": "Noch nicht gelöscht: {categories}. Moddy versucht es von selbst weiter und sagt dir per Direktnachricht Bescheid."
     },
     "errors": {
       "refused_title": "Gerade nicht möglich",
       "failed_title": "Das hat nicht geklappt",
-      "export_cooldown": "Du hast deine Daten gerade angefordert. Warte `{minutes}` Minuten bis zur nächsten Kopie.",
-      "export_too_large": "Die Datei ist zu groß für Discord. Wähle `Dem Team schreiben`: Wir senden sie dir anders.",
-      "activity_cooldown": "Du hast deine Level und dein Geld vor weniger als `{hours}` Stunden gelöscht. Es wurde nichts gelöscht: Entferne das Häkchen oder versuche es später.",
-      "erase_failed": "Es wurde nichts gelöscht. Versuche es in ein paar Minuten erneut oder schreib dem Team.",
-      "not_confirmed": "Es wurde nichts gelöscht: Das Bestätigungsfeld ist nicht angekreuzt.",
-      "history_unavailable": "Der Nachrichtenverlauf ist aus: Zurzeit wird nichts gespeichert.",
-      "request_cooldown": "Du hast in wenigen Minuten mehrere Anfragen gesendet. Warte kurz vor der nächsten.",
-      "request_failed": "Deine Anfrage konnte nicht gespeichert werden. Schreib an `hello@moddy.app`."
+      "export_cooldown": "Du hast deine Daten gerade erst angefordert. Warte `{minutes}` Minuten bis zur nächsten Kopie.",
+      "export_too_large": "Die Datei ist zu groß für Discord. Wende dich an den Support, um sie anders zu bekommen.",
+      "already_erasing": "Es läuft bereits eine Löschung.",
+      "activity_cooldown": "Du hast deine Level und dein Geld schon vor weniger als `{hours}` Stunden gelöscht. Es wurde nichts gelöscht: Versuch es ohne diese Zeile."
+    },
+    "choice": {
+      "title": "Deine Daten löschen",
+      "body": "Wähle, was du löschen möchtest.",
+      "placeholder": "Auswählen…",
+      "all": "Alles löschen",
+      "back": "Zurück"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Erinnerungen",
+        "description": "Offene und vergangene"
+      },
+      "saved_messages": {
+        "label": "Gespeicherte Nachrichten",
+        "description": "Deine Nachrichtensammlung"
+      },
+      "activity": {
+        "label": "Level und Geld",
+        "description": "Du fängst auf allen Servern bei null an"
+      },
+      "messages": {
+        "label": "Nachrichtenverlauf",
+        "description": "Die verschlüsselte Kopie für Server-Logs"
+      },
+      "brocoli": {
+        "label": "Gespräche mit Brocoli",
+        "description": "Deine Unterhaltungen mit dem Assistenten"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Dein Profil, deine Erfahrungen und Anzeigen"
+      },
+      "altguard": {
+        "label": "AltGuard-Verifizierung",
+        "description": "Du musst dich auf jedem Server neu verifizieren"
+      },
+      "notifications": {
+        "label": "Erhaltene Benachrichtigungen",
+        "description": "Die Kopie bei Moddy, nicht deine Direktnachrichten"
+      },
+      "support": {
+        "label": "Support-Anfragen",
+        "description": "Geschlossene Anfragen, Formulare und Ticket-Bewertungen"
+      },
+      "preferences": {
+        "label": "Einstellungen",
+        "description": "Sprache, Design und Zeitzone"
+      },
+      "dashboard": {
+        "label": "Dashboard-Anmeldung",
+        "description": "Sitzungen und verknüpfte Rollen: Du wirst abgemeldet"
+      },
+      "technical": {
+        "label": "Technische Daten",
+        "description": "Fehler und Nutzungsstatistiken"
+      }
+    },
+    "receipt": {
+      "done_title": "Daten gelöscht",
+      "pending_title": "Löschung fast abgeschlossen",
+      "done": "Deine Anfrage vom {date} wurde bearbeitet. Die Bescheinigung nennt, was gelöscht wurde, was aufbewahrt wird und warum, und deine Rechtsmittel.",
+      "pending": "Deine Anfrage vom {date} ist teilweise bearbeitet. Noch nicht gelöscht: {categories}. Du bekommst eine weitere Bescheinigung, sobald das erledigt ist.",
+      "reference": "Referenz: {reference}",
+      "save": "Speichere diese Dateien und lösche dann diese Nachricht: Sonst behält Discord sie hier.",
+      "delete": "Diese Nachricht löschen"
+    },
+    "certificate": {
+      "lists": "Geprüft in {service}: {lists}",
+      "vault": "Verschlüsselter Verlauf: Die Schlüssel wurden vernichtet. Die Nachrichten sind nicht mehr lesbar, auch nicht für Moddy: Eine Kopie ist nicht möglich.",
+      "pending": "NOCH NICHT GELÖSCHT\n{categories}\nEin Dienst hat nicht geantwortet. Moddy versucht es automatisch erneut; eine weitere Bescheinigung folgt.",
+      "copy": "{file}, dieser Bescheinigung beigefügt.\nSHA-256-Prüfsumme: {digest}\nModdy behält keine Kopie.",
+      "no_copy": "Keine Kopie beigefügt: Es gab keine lesbaren Daten, oder sie war zu groß für Discord (wende dich dann an den Support).",
+      "copy_readme": "KOPIE DER GELÖSCHTEN DATEN\nReferenz: {reference}\nDiscord-Konto: {user_id}\nGelöscht am: {date}\n\ndata.json enthält die Daten, wie sie unmittelbar vor der Löschung waren.\nEin nur geänderter Eintrag (anonymisiert, ohne deine Einstellungen) erscheint vollständig.\nKonnte ein Dienst nicht bestätigen, können seine Daten erscheinen, bevor sie gelöscht sind.\n\"incomplete_lists\" nennt Listen, die zu lang sind, um vollständig kopiert zu werden.\nDie AltGuard-Bewertung und ihre Gründe fehlen: Sie würden helfen, die Prüfung zu umgehen.\n\nSupport: {support}\n",
+      "text": "BESCHEINIGUNG ÜBER DIE LÖSCHUNG PERSONENBEZOGENER DATEN\nVerordnung (EU) 2016/679 (DSGVO), Artikel 12 und 17\n\nReferenz: {reference}\nDiscord-Konto: {user_id}\nAnfrage eingegangen am: {requested}, mit dem Befehl /privacy\nBescheinigung ausgestellt am: {date}\nVerantwortlicher: Moddy, hello@moddy.app\n\nGELÖSCHT ODER ANONYMISIERT\n{erased}\n\nDiese Liste beruht auf einem zweiten Auslesen nach der Löschung.\n\n{pending}WAS AUFBEWAHRT WIRD, UND WARUM\n- Sanktionen, Beweise und Einsprüche; Daten für Moderation und Sicherheit: berechtigtes Interesse am Schutz der Server und daran, die Umgehung von Sanktionen zu verhindern (Artikel 6 Absatz 1 Buchstabe f), sowie Verteidigung von Rechtsansprüchen (Artikel 17 Absatz 3 Buchstabe e).\n- Tickets, gespeicherte Rollen, laufende Bestellungen und Entscheidungen eines Servers: für diesen Server erforderlich (Artikel 6 Absatz 1 Buchstabe f).\n- Abonnement, Zahlungen und Rechnungen: gesetzliche Aufbewahrungspflicht (Artikel 6 Absatz 1 Buchstabe c und Artikel 17 Absatz 3 Buchstabe b).\n- Noch offene Anfragen und Meldungen: bis zu ihrer Bearbeitung.\n- Nachweis deiner Einwilligung in AltGuard, 3 Jahre, und die Aufzeichnung dieser Anfrage: Nachweispflicht (Artikel 5 Absatz 2 und Artikel 7 Absatz 1).\n- Was du nicht zum Löschen ausgewählt hast.\nEiner Aufbewahrung aufgrund berechtigten Interesses kannst du über den Support widersprechen (Artikel 21).\n\nWAS DIESE BESCHEINIGUNG NICHT ABDECKT\n- Bereits auf Discord veröffentlichte Nachrichten, die von Discord und dem jeweiligen Server abhängen.\n- Technische Sicherungskopien, in denen diese Daten bis zu deren Ablauf verbleiben können.\n- Inhalte, die bereits an einen in der Datenschutzerklärung genannten Dienstleister übermittelt wurden.\n- Daten, die nach der Löschung entstehen, wenn du Moddy weiter nutzt.\n\nKOPIE DER GELÖSCHTEN DATEN\n{copy}\n\nDEINE RECHTSMITTEL\nFrage oder Widerspruch: hello@moddy.app oder {support}\nBeschwerde (Artikel 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, oder die Behörde deines Landes.\nDu kannst auch ein Gericht anrufen (Artikel 79).\n\nAutomatisch ausgestellt. Gib die Referenz an, wenn du Moddy schreibst.\n"
     }
   }
 }

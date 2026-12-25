@@ -912,6 +912,28 @@ class AltGuardModule(ModuleBase):
             user_id=member.id, actor_id=actor_id, moddy_staff=moddy_staff,
         ))
 
+    async def reset_member(self, user_id: int) -> None:
+        """Take back a pass because the member erased their AltGuard data.
+
+        Raises when Discord could not say whether they are still here: the
+        caller tries again later (services/altguard_reset.py). No private
+        message: they were told before confirming, on every server at once.
+        """
+        from services.altguard_reset import find_member
+        from utils.altguard_views import build_log_card
+
+        guild = self.guild
+        member = await find_member(guild, user_id) if guild else None
+        if member is not None:
+            await self._apply_gate_roles(member, verified=False,
+                                         reason="AltGuard: the member erased their data")
+        # Last: the stored state is what says there is still something to do.
+        await self.bot.db.set_altguard_member_status(self.guild_id, user_id, STATUS_PENDING,
+                                                     source=SOURCE_SERVICE)
+        if member is not None:
+            await self.log_event(build_log_card(
+                locale=self.panel_locale, kind="data_erased", user_id=user_id))
+
     # ------------------------------------------------------------------ #
     # Member notifications
     # ------------------------------------------------------------------ #

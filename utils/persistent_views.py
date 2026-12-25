@@ -35,7 +35,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         persistent_view_classes as tool_persistent_view_classes,
     )
     from cogs.preferences import PreferencesView
-    from utils.privacy_views import PrivacyView
+    from utils.privacy_views import (
+        EraseChoiceView, EraseConfirmView, PrivacyView, ReceiptView,
+    )
     from cogs.reminder import RemindersManageView
     from cogs.saved_messages import SavedMessagesLibraryView
     from modules.configs.social_notifications_config import (
@@ -136,7 +138,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 6 — /preferences (owner-only dynamic items)
         PreferencesView,
         # /privacy — self-service: every click acts on interaction.user.
-        PrivacyView,
+        PrivacyView, EraseChoiceView, EraseConfirmView, ReceiptView,
         # Group 7 — /reminders manage (owner-only dynamic items)
         RemindersManageView,
         # Group 8 — /library (owner-only dynamic items)

@@ -157,7 +157,7 @@
     },
     "privacy": {
       "name": "privacy",
-      "description": "Get, delete or limit your personal data"
+      "description": "Download or delete your personal data"
     },
     "moddy": {
       "name": "moddy",

@@ -1,4 +1,4 @@
-"""Personal data of one user (``bot.db.privacy``): read it all, erase a category.
+"""Personal data of one user (``bot.db.privacy``): read it all, erase it.
 
 The tables, columns and statements come from ``core/privacy/registry.py``
 (constants); the user's id is the only parameter. See docs/features/PRIVACY.md.
@@ -110,33 +110,70 @@ class PrivacyRepository:
                         "messages": messages})
         return out, len(ids) > TRANSCRIPT_LIMIT
 
-    async def erase(self, user_id: int, category: str) -> int:
-        """Erase one category, all or nothing. Returns the number of rows touched."""
-        total = 0
+    async def erase(self, user_id: int, categories: Sequence[str]) -> None:
+        """Erase these categories (``registry.ERASURES``), all or nothing."""
         async with self._pool.acquire() as conn:
             async with conn.transaction():
-                for statement in registry.ERASURES[category]:
-                    status = await conn.execute(statement, user_id)
-                    total += int(status.rsplit(" ", 1)[-1])
-        return total
+                for category in categories:
+                    for statement in registry.ERASURES[category]:
+                        await conn.execute(statement, user_id)
 
     async def support_cards(self, user_id: int) -> List[Tuple[int, int]]:
-        """``(channel, message)`` of the team's cards the ``support`` erasure makes stale."""
+        """``(channel, message)`` of the team's cards an erasure makes stale."""
         async with self._pool.acquire() as conn:
             rows = await conn.fetch("""
                 SELECT channel_id, message_id FROM support_requests
-                WHERE user_id = $1 AND status = 'resolved' AND kind <> 'privacy'
+                WHERE user_id = $1 AND status = 'resolved'
                   AND channel_id IS NOT NULL AND message_id IS NOT NULL
             """, user_id)
         return [(r["channel_id"], r["message_id"]) for r in rows]
 
-    async def erased_since(self, user_id: int, categories: Sequence[str], hours: int) -> bool:
-        """Whether one of ``categories`` was already erased in the last ``hours``."""
+    async def erased_since(self, user_id: int, category: str, hours: int) -> bool:
+        """Whether ``category`` was already erased in the last ``hours``."""
         async with self._pool.acquire() as conn:
             return bool(await conn.fetchval("""
                 SELECT EXISTS (
                     SELECT 1 FROM action_runs
                     WHERE actor_id = $1 AND action_id = 'privacy.erase' AND status = 'ok'
                       AND created_at > now() - make_interval(hours => $3::int)
-                      AND result->'done'->'erased' ?| $2::text[])
-            """, user_id, list(categories), hours))
+                      AND result->'done'->'erased' ? $2::text)
+            """, user_id, category, hours))
+
+    # -- Erasures not finished yet (``privacy_erasures``) -------------------- #
+
+    async def open_erasure(self, user_id: int, parts: Sequence[str],
+                           locale: str) -> Dict[str, Any]:
+        """Write the request down, with what an earlier one still has to do."""
+        async with self._pool.acquire() as conn:
+            return dict(await conn.fetchrow("""
+                INSERT INTO privacy_erasures (user_id, reference, parts, locale)
+                VALUES ($1, gen_random_uuid(), $2::text[], $3)
+                ON CONFLICT (user_id) DO UPDATE
+                    SET reference = EXCLUDED.reference,
+                        parts = ARRAY(SELECT DISTINCT unnest(
+                            privacy_erasures.parts || EXCLUDED.parts)),
+                        locale = EXCLUDED.locale, attempts = 0, requested_at = now(),
+                        updated_at = now()
+                RETURNING user_id, reference, parts, locale, attempts, requested_at
+            """, user_id, list(parts), locale))
+
+    async def save_erasure(self, user_id: int, left: Sequence[str]) -> None:
+        """Keep only what is left to do; nothing left forgets the request."""
+        async with self._pool.acquire() as conn:
+            if left:
+                await conn.execute(
+                    "UPDATE privacy_erasures SET parts = $2::text[], attempts = attempts + 1, "
+                    "updated_at = now() WHERE user_id = $1", user_id, list(left))
+            else:
+                await conn.execute("DELETE FROM privacy_erasures WHERE user_id = $1", user_id)
+
+    async def unfinished_erasures(self, idle_minutes: int, limit: int) -> List[Dict[str, Any]]:
+        """Oldest attempt first; ``idle_minutes`` leaves alone the ones running now."""
+        async with self._pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT user_id, reference, parts, locale, attempts, requested_at
+                FROM privacy_erasures
+                WHERE updated_at < now() - make_interval(mins => $1::int)
+                ORDER BY updated_at LIMIT $2
+            """, idle_minutes, limit)
+        return [dict(r) for r in rows]

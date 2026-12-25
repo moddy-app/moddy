@@ -157,7 +157,7 @@
     },
     "privacy": {
       "name": "プライバシー",
-      "description": "個人データのダウンロード、削除、制限をします"
+      "description": "個人データをダウンロードまたは削除します"
     },
     "moddy": {
       "name": "moddy",

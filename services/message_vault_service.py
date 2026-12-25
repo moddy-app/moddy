@@ -508,10 +508,6 @@ class MessageVaultService:
         return ((guild_id, b"") in self._blocks or (0, pseudo) in self._blocks
                 or (guild_id, pseudo) in self._blocks)
 
-    def refuses(self, user_id: int) -> bool:
-        """Whether this user objected to any collection, on every server."""
-        return self.enabled and (0, self.master.pseudonym(user_id)) in self._blocks
-
     def capture(self, record: MessageRecord) -> bool:
         """Buffer one revision. Cheap and synchronous: safe on every message."""
         if not self.enabled:

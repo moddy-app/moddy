@@ -47,7 +47,7 @@ moddy/
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
-│   ├── privacy.py             #   /privacy (personal data rights: download, delete, refuse the message history, write to the team)
+│   ├── privacy.py             #   /privacy (personal data: download, delete) + loop that finishes interrupted erasures
 │   ├── reminder.py            #   /reminder-add, /reminders (through the reminders.* actions)
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
@@ -380,7 +380,7 @@ moddy/
 │   ├── install_welcome.py     #   DM sent to whoever adds Moddy to a server
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
-│   ├── privacy_views.py       #   /privacy panel (persistent), erase + request forms, result cards
+│   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
@@ -451,7 +451,9 @@ moddy/
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
-│   ├── privacy_actions.py     #   Actions privacy.export / erase / history / request (/privacy)
+│   ├── privacy_actions.py     #   Actions privacy.export / erase (/privacy): every service, receipt DM, retries
+│   ├── backend_privacy_client.py # Personal data held by the backend: export / erase (signed HTTP)
+│   ├── altguard_reset.py      #   Back behind every AltGuard gate after an erasure (Moddy + mini-bot)
 │   ├── economy_service.py     #   Delivering purchases, orders, refunds, temporary roles
 │   ├── economy_actions.py     #   Actions economy.show/leaderboard/shop/buy/daily/purchases/handle_order/edit_balance
 │   ├── levels_actions.py      #   Actions levels.show/leaderboard/edit_xp
@@ -554,7 +556,7 @@ moddy/
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
-    ├── test_privacy.py        #   /privacy: every table classified, export, erasure, actions, screens, i18n
+    ├── test_privacy.py        #   /privacy: every table classified, export, erasure, receipt, retries, AltGuard gates, screens, i18n
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
     ├── test_mass_actions.py   #   Mass actions: lists, plans, rights, retries, stop, restart, lease, logs, messages, i18n
     ├── test_channel_clean.py  #   /clear: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
@@ -964,7 +966,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
-| [docs/features/PRIVACY.md](docs/features/PRIVACY.md) | **Personal data rights** — `/privacy`: export, erasure by category, message history refusal, requests to the team; **classify every new table** in `core/privacy/registry.py` |
+| [docs/features/PRIVACY.md](docs/features/PRIVACY.md) | **Personal data rights** — `/privacy`: download and delete across the bot, AltGuard and the backend, choice of categories, legal receipt + copy by DM, automatic retries, AltGuard re-verification; **classify every new table** in `core/privacy/registry.py` |
 | [docs/features/SERVER_BACKUPS.md](docs/features/SERVER_BACKUPS.md) | **Server backups** — `/backup` (sauvegarde): the path through the screens, what is saved, codes, applying a backup (add / replace), owner-only gates, automatic backup, `discord.new` template (what Discord allows), tables, dashboard contract |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |
@@ -1013,6 +1015,7 @@ level.
 |---|---|
 | [docs/archive/SECURITY_AUDIT.md](docs/archive/SECURITY_AUDIT.md) | Security audit report (2026-08-20) — findings fixed and residual risks at that date |
 | [docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md](docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md) | Backend/dashboard change spec (2026-06-14), now folded into [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) |
+| [docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md](docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md) | Proposed additions to the public privacy policy (message vault, `/privacy`…), to review and publish |
 | [docs/archive/REDIRECTS_BANNERS_SCHEMA.md](docs/archive/REDIRECTS_BANNERS_SCHEMA.md) | `redirect_links`/banners DB schema note written for the backend team |
 | [docs/archive/UTILITY_TOOLS_PLAN.md](docs/archive/UTILITY_TOOLS_PLAN.md) | Utility tools plan (validated) + the agent brief [UTILITY_TOOLS_AGENT_BRIEF.md](docs/archive/UTILITY_TOOLS_AGENT_BRIEF.md) |
 | [docs/archive/AUTOMOD_V2_PLAN.md](docs/archive/AUTOMOD_V2_PLAN.md) | Automod v2 implementation plan/progress log — all sessions closed; design rationale still cited from `core/automod/` code comments |

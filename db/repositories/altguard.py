@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 logger = logging.getLogger('moddy.database')
 
@@ -200,6 +200,22 @@ class AltGuardRepository:
                 int(decided_by) if decided_by is not None else None,
             )
             return dict(row)
+
+    async def altguard_gates_to_reset(self, user_id: int) -> List[Tuple[int, str]]:
+        """``(server, app running its gate)`` for each pass the service gave before
+        the person asked to erase their AltGuard data, while that is pending
+        (``privacy_erasures``). Empty once done: services/altguard_reset.py."""
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT m.guild_id,
+                       COALESCE(g.data->'modules'->'altguard'->>'app', 'moddy') AS app
+                FROM altguard_members m
+                JOIN privacy_erasures e ON e.user_id = m.user_id AND 'altguard' = ANY(e.parts)
+                LEFT JOIN guilds g ON g.guild_id = m.guild_id
+                WHERE m.user_id = $1 AND m.status = 'verified' AND m.source = 'service'
+                  AND m.updated_at <= e.requested_at
+            """, user_id)
+        return [(row["guild_id"], row["app"]) for row in rows]
 
     async def count_altguard_members(
         self, guild_id: Union[str, int],

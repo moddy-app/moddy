@@ -1,4 +1,4 @@
-"""/privacy: the registry, the export, the four actions and the screens.
+"""/privacy: the registry, the export, the two actions, the retries and the screens.
 
     pip install -r requirements-dev.txt && pytest tests/test_privacy.py
 """
@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
 import json
 import re
@@ -21,9 +22,9 @@ from actions import registry as actions_registry
 from actions import runner
 from actions.spec import ActionContext, Actor
 from core.privacy import registry
-from core.privacy.deadline import one_month_after
-from core.privacy.export import build_archive, jsonable, own_messages
-from services import privacy_actions
+from core.privacy.export import build_archive, jsonable, own_messages, removed
+from services import altguard_reset, backend_privacy_client, privacy_actions
+from services.altguard_client import AltGuardClient, AltGuardError
 from utils import global_sanctions, privacy_views
 from utils.i18n import t
 
@@ -36,6 +37,7 @@ ME, OTHER = 2 ** 60 + 7, 2 ** 60 + 8
 def _loaded():
     actions_registry.load()
     privacy_actions._last_export.clear()
+    privacy_actions._erasing.clear()
 
 
 # --------------------------------------------------------------------------- #
@@ -59,20 +61,21 @@ def test_no_table_is_both_about_a_user_and_not():
         registry.NOT_ABOUT_A_USER)
 
 
-def test_sources_and_erasures_agree():
-    assert set(registry.ERASURES) == set(registry.CATEGORIES)
-    assert len({s.key for s in registry.SOURCES}) == len(registry.SOURCES)
+def test_every_erasable_table_is_erased():
+    sql = " ".join(s for group in registry.ERASURES.values() for s in group)
     for source in registry.SOURCES:
-        assert (source.fate == registry.ERASE) == (source.category is not None), source.key
-        if source.category:
-            assert source.category in registry.CATEGORIES
-    # Discord: ten options at most in a checkbox group.
-    assert len(registry.CATEGORIES) <= 10
+        if source.fate == registry.ERASE and source.table not in (
+                "support_request_messages", "answers", "notification_deliveries"):  # deleted in cascade
+            assert re.search(rf"(DELETE FROM|UPDATE) {source.table}\b", sql), source.table
 
 
 def test_every_statement_is_limited_to_the_requester():
     for statement in [s for group in registry.ERASURES.values() for s in group]:
         assert "WHERE" in statement and registry.ME in statement.split("WHERE", 1)[1]
+    assert set(registry.ERASURES) == {c for c, s in registry.CATEGORIES.items() if "moddy" in s}
+    assert set(registry.BACKEND_PARTS) == {
+        c for c, s in registry.CATEGORIES.items() if "dashboard" in s}
+    assert {s for c in registry.CATEGORIES.values() for s in c} == set(privacy_actions.ERASERS)
     for source in registry.SOURCES:
         assert registry.ME in source.where, source.key
 
@@ -101,81 +104,105 @@ def test_only_own_messages_leave_a_transcript():
 
 
 def test_archive_holds_the_data_and_its_explanation():
-    raw = build_archive({"reminders": [{"id": 1, "message": "é"}]}, user_id=ME, readme="read me",
+    raw = build_archive({"moddy": {"reminders": [{"id": 1, "message": "é"}]},
+                         "altguard": {"email": "me"}}, user_id=ME, readme="read me",
                         generated_at=datetime.now(timezone.utc), truncated=["errors"],
-                        extra={"message_history_refused": True})
+                        missing=["dashboard"])
     archive = zipfile.ZipFile(io.BytesIO(raw))
     assert archive.read("README.txt") == b"read me"
     document = json.loads(archive.read("data.json"))
     assert document["user_id"] == str(ME)
     assert document["incomplete_lists"] == ["errors"]
-    assert document["message_history_refused"] is True
-    assert document["data"]["reminders"][0]["message"] == "é"
-
-
-@pytest.mark.parametrize("start, end", [
-    ((2026, 1, 31), (2026, 2, 28)), ((2026, 12, 25), (2027, 1, 25)), ((2026, 3, 1), (2026, 4, 1))])
-def test_the_deadline_is_one_calendar_month(start, end):
-    assert one_month_after(datetime(*start)).date() == datetime(*end).date()
+    assert document["missing_services"] == ["dashboard"]
+    assert document["moddy"]["reminders"][0]["message"] == "é"
+    assert document["altguard"] == {"email": "me"}
 
 
 # --------------------------------------------------------------------------- #
-# Actions
+# Fakes
 # --------------------------------------------------------------------------- #
+
+ALL = list(registry.CATEGORIES)
+
 
 class FakePrivacyRepo:
     def __init__(self):
-        self.erased, self.broken, self.recent = [], set(), False
-        self.cards = [(1, 2)]
-        self.collected = []
+        self.erased, self.broken, self.recent, self.pending = [], set(), False, {}
+        self.rows = {"reminders": [{"id": 1, "message": "hello"}],
+                     "sanctions": [{"id": 9, "reason": "kept"}]}
+
+    def _check(self, name):
+        if name in self.broken:
+            raise RuntimeError("database down")
 
     async def collect(self, user_id):
-        if "collect" in self.broken:
-            raise RuntimeError("database down")
-        self.collected.append(user_id)
-        return {"reminders": [{"id": 1, "message": "hello"}]}, []
+        self._check("collect")
+        return {k: list(v) for k, v in self.rows.items()}, []
 
-    async def erase(self, user_id, category):
-        if category in self.broken:
-            raise RuntimeError("database down")
-        self.erased.append((user_id, category))
-        return 1
+    async def erase(self, user_id, categories):
+        self._check("erase")
+        self.erased.append(categories)
+        if "reminders" in categories:
+            self.rows["reminders"] = []
 
     async def support_cards(self, user_id):
-        return self.cards
+        return [(1, 2)]
 
-    async def erased_since(self, user_id, categories, hours):
+    async def erased_since(self, user_id, category, hours):
+        assert category == "activity"
         return self.recent
+
+    async def open_erasure(self, user_id, parts, locale):
+        self._check("open")
+        self.pending[user_id] = {
+            "user_id": user_id, "reference": "ref-1", "parts": list(parts), "locale": locale,
+            "attempts": 0, "requested_at": datetime(2026, 1, 2, tzinfo=timezone.utc)}
+        return dict(self.pending[user_id])
+
+    async def save_erasure(self, user_id, left):
+        if left:
+            row = self.pending[user_id]
+            row.update(parts=list(left), attempts=row["attempts"] + 1)
+        else:
+            self.pending.pop(user_id, None)
+
+    async def unfinished_erasures(self, idle_minutes, limit):
+        return [dict(row) for row in self.pending.values()]
 
 
 class FakeVault:
     enabled = True
 
     def __init__(self):
-        self.calls, self.refused = [], set()
+        self.calls = []
 
-    def refuses(self, user_id):
-        return user_id in self.refused
-
-    async def erase(self, *, user_id, source, requested_by, block=False):
-        self.calls.append((user_id, block))
-        if block:
-            self.refused.add(user_id)
-
-    async def unblock(self, *, user_id):
-        self.refused.discard(user_id)
+    async def erase(self, *, user_id, source, requested_by):
+        self.calls.append(user_id)
 
 
-class FakeSupport:
-    def __init__(self, *, limited=False, works=True):
-        self.limited, self.works, self.opened = limited, works, []
+class FakeService:
+    def __init__(self):
+        self.up, self.erased, self.data = True, [], {"email": "me@x"}
 
-    async def is_rate_limited(self, user_id, kind):
-        return self.limited
+    async def export_person(self, user_id):
+        if not self.up:
+            raise AltGuardError("unreachable", "down")
+        return dict(self.data)
 
-    async def open_request(self, **kwargs):
-        self.opened.append(kwargs)
-        return {"id": "ref-1"} if self.works else None
+    async def erase_person(self, user_id, parts=None):
+        if not self.up:
+            raise AltGuardError("unreachable", "down")
+        self.erased.append(parts or user_id)
+        self.data = {}
+
+
+class FakeNotifications:
+    def __init__(self):
+        self.open, self.sent = True, []
+
+    async def send_dm(self, user, **kwargs):
+        self.sent.append((user.id, kwargs))
+        return SimpleNamespace(delivered=self.open)
 
 
 class FakeChannel:
@@ -199,13 +226,24 @@ class Runs:
         return len(self.rows)
 
 
-def make_bot(**overrides):
+@pytest.fixture
+def backend(monkeypatch):
+    service = FakeService()
+    monkeypatch.setattr(privacy_actions, "backend_privacy_client", service)
+
+    async def _gates(bot, user_id):
+        service.gates = getattr(service, "gates", []) + [user_id]
+    monkeypatch.setattr(altguard_reset, "reset_everywhere", _gates)
+    return service
+
+
+def make_bot():
     channel = FakeChannel()
-    values = dict(db=SimpleNamespace(privacy=FakePrivacyRepo(), actions=Runs()),
-                  message_vault=FakeVault(), support_requests=FakeSupport(), module_manager=None,
-                  channel=channel, get_channel=lambda _id: channel)
-    values.update(overrides)
-    return SimpleNamespace(**values)
+    return SimpleNamespace(
+        db=SimpleNamespace(privacy=FakePrivacyRepo(), actions=Runs()), altguard=FakeService(),
+        message_vault=FakeVault(), module_manager=None, channel=channel,
+        notifications=FakeNotifications(), get_user=lambda uid: SimpleNamespace(id=uid),
+        get_channel=lambda _id: channel)
 
 
 def ctx(bot, surface="button", **extras):
@@ -215,190 +253,254 @@ def ctx(bot, surface="button", **extras):
                          extras={"locale": "fr", **extras})
 
 
-@pytest.mark.parametrize("action_id", ["privacy.export", "privacy.erase", "privacy.history",
-                                       "privacy.request"])
-def test_only_a_human_exercises_a_right(action_id):
-    spec = actions_registry.get(action_id)
-    assert spec.surfaces == {"human"} and not spec.guild_only
-    assert "user_id" not in (spec.params.model_fields if hasattr(spec.params, "model_fields")
-                             else {})
-
-
-async def test_a_shade_cannot_erase_anything():
-    bot = make_bot()
-    result = await runner.run("privacy.erase", ctx(bot, surface="shade"),
-                              {"categories": ["reminders"]})
-    assert result.status == "refused" and bot.db.privacy.erased == []
-
-
-async def test_export_gives_the_file_then_waits():
-    bot = make_bot()
-    result = await runner.run("privacy.export", ctx(bot), {})
-    assert result.ok and bot.db.privacy.collected == [ME]
-    readme = zipfile.ZipFile(io.BytesIO(result.native)).read("README.txt").decode()
-    assert str(ME) in readme and "{" not in readme
-    again = await runner.run("privacy.export", ctx(bot), {})
-    assert again.reason == "privacy.errors.export_cooldown"
-
-
-async def test_a_failed_export_can_be_asked_again_at_once():
-    bot = make_bot()
-    bot.db.privacy.broken.add("collect")
-    assert (await runner.run("privacy.export", ctx(bot), {})).status == "failed"
-    bot.db.privacy.broken.clear()
-    assert (await runner.run("privacy.export", ctx(bot), {})).ok
-
-
-async def test_an_export_too_large_is_said():
-    result = await runner.run("privacy.export", ctx(make_bot(), file_limit=10), {})
-    assert result.reason == "privacy.errors.export_too_large" and result.native is None
-
-
-async def test_erase_only_what_was_picked():
-    bot = make_bot()
-    result = await runner.run("privacy.erase", ctx(bot),
-                              {"categories": ["technical", "reminders"]})
-    assert result.ok
-    assert bot.db.privacy.erased == [(ME, "reminders"), (ME, "technical")]
-    assert bot.message_vault.calls == [] and bot.channel.deleted == []
-
-
-async def test_erasing_messages_also_erases_the_vault_and_support_its_cards():
-    bot = make_bot()
-    assert (await runner.run("privacy.erase", ctx(bot),
-                             {"categories": ["messages", "support"]})).ok
-    assert bot.message_vault.calls == [(ME, False)]
-    assert bot.channel.deleted == [2]
-
-
-async def test_a_partial_failure_is_reported_not_hidden():
-    bot = make_bot()
-    bot.db.privacy.broken.add("reminders")
-    result = await runner.run("privacy.erase", ctx(bot),
-                              {"categories": ["reminders", "technical"]})
-    assert result.data == {"erased": ["technical"], "failed": ["reminders"]}
-    assert result.done == {"erased": ["technical"]}
-
-
-async def test_nothing_erased_is_a_failure():
-    bot = make_bot()
-    bot.db.privacy.broken.add("reminders")
-    result = await runner.run("privacy.erase", ctx(bot), {"categories": ["reminders"]})
-    assert result.status == "failed" and result.reason == "privacy.errors.erase_failed"
-
-
-async def test_the_daily_gift_cannot_be_farmed():
-    bot = make_bot()
-    bot.db.privacy.recent = True
-    result = await runner.run("privacy.erase", ctx(bot),
-                              {"categories": ["activity", "reminders"]})
-    assert result.reason == "privacy.errors.activity_cooldown" and bot.db.privacy.erased == []
-
-
-@pytest.mark.parametrize("params", [{"categories": []}, {"categories": ["cases"]}, {},
-                                    {"categories": ["reminders"], "user_id": OTHER}])
-async def test_bad_parameters_erase_nothing(params):
-    bot = make_bot()
-    assert not (await runner.run("privacy.erase", ctx(bot), params)).ok
-    assert bot.db.privacy.erased == []
-
-
-async def test_erased_preferences_leave_the_cache():
-    from utils import user_preferences
-
-    user_preferences._cache[ME] = {"theme": "light"}
-    assert (await runner.run("privacy.erase", ctx(make_bot()),
-                             {"categories": ["preferences"]})).ok
-    assert ME not in user_preferences._cache
-
-
-async def test_history_refused_then_allowed():
-    bot = make_bot()
-    assert (await runner.run("privacy.history", ctx(bot), {"keep": False})).ok
-    assert bot.message_vault.calls == [(ME, True)]
-    assert privacy_views.history_state(bot, ME) is False
-    assert (await runner.run("privacy.history", ctx(bot), {"keep": True})).ok
-    assert privacy_views.history_state(bot, ME) is True
-
-
-async def test_history_without_a_vault():
-    bot = make_bot(message_vault=None)
-    assert privacy_views.history_state(bot, ME) is None
-    result = await runner.run("privacy.history", ctx(bot), {"keep": False})
-    assert result.reason == "privacy.errors.history_unavailable"
-
-
-async def test_a_request_reaches_the_team_with_its_deadline():
-    bot = make_bot()
-    result = await runner.run("privacy.request", ctx(bot),
-                              {"right": "automated", "message": "very private words"})
-    assert result.ok and result.native == {"id": "ref-1"}
-    sent = bot.support_requests.opened[0]
-    assert sent["kind"] == "privacy" and sent["user"].id == ME
-    assert sent["body"] == "very private words"
-    assert sent["details"]["deadline"] == one_month_after(
-        datetime.now(timezone.utc)).date().isoformat()
-    # The audit keeps the proof, never the words (it is written just after).
-    await asyncio.sleep(0)
-    assert bot.db.actions.rows and "very private words" not in repr(bot.db.actions.rows)
-
-
-@pytest.mark.parametrize("support, reason", [
-    (FakeSupport(limited=True), "request_cooldown"), (FakeSupport(works=False), "request_failed"),
-    (None, "request_failed")])
-async def test_a_request_that_did_not_go_says_so(support, reason):
-    result = await runner.run("privacy.request", ctx(make_bot(support_requests=support)),
-                              {"right": "other", "message": "hello"})
-    assert result.reason == f"privacy.errors.{reason}"
+async def run(bot, action_id, categories=None, **extras):
+    params = {} if action_id == "privacy.export" else {"categories": categories or ALL}
+    return await runner.run(action_id, ctx(bot, **extras), params)
 
 
 # --------------------------------------------------------------------------- #
-# Screens
+# Actions
+# --------------------------------------------------------------------------- #
+
+def _document(result):
+    return json.loads(zipfile.ZipFile(io.BytesIO(result.native)).read("data.json"))
+
+
+async def test_export_covers_every_service(backend):
+    result = await run(make_bot(), "privacy.export")
+    assert result.ok and result.data == {"missing": []}
+    document = _document(result)
+    assert document["moddy"]["reminders"] == [{"id": 1, "message": "hello"}]
+    assert document["altguard"] == document["dashboard"] == {"email": "me@x"}
+
+
+async def test_a_silent_service_is_named_not_hidden(backend):
+    bot = make_bot()
+    bot.altguard.up = False
+    result = await run(bot, "privacy.export")
+    assert result.ok and result.data == {"missing": ["altguard"]}
+    assert _document(result)["missing_services"] == ["altguard"]
+    assert "altguard" not in _document(result)
+
+
+async def test_export_limits(backend):
+    bot = make_bot()
+    assert (await run(bot, "privacy.export", file_limit=10)).reason == \
+        "privacy.errors.export_too_large"
+    assert (await run(bot, "privacy.export")).reason == "privacy.errors.export_cooldown"
+
+
+async def test_a_failed_export_can_be_retried_at_once(backend):
+    bot = make_bot()
+    bot.db.privacy.broken = {"collect"}
+    assert (await run(bot, "privacy.export")).status == "failed"
+    bot.db.privacy.broken = set()
+    assert (await run(bot, "privacy.export")).ok
+
+
+def _copy(receipt):
+    return json.loads(zipfile.ZipFile(io.BytesIO(receipt.copy)).read("data.json"))
+
+
+async def test_erasing_everything_reaches_every_service(backend):
+    bot = make_bot()
+    result = await run(bot, "privacy.erase")
+    assert result.ok and result.data == {"pending": []}
+    assert set(result.done["erased"]) == set(ALL)
+    assert set(bot.db.privacy.erased[0]) == set(registry.ERASURES)
+    assert bot.message_vault.calls == bot.altguard.erased == backend.gates == [ME]
+    assert sorted(backend.erased[0]) == ["ai", "lineup", "linked_roles", "sessions"]
+    assert bot.channel.deleted == [2] and bot.db.privacy.pending == {}
+
+
+async def test_only_what_was_chosen_is_erased(backend):
+    bot = make_bot()
+    assert (await run(bot, "privacy.erase", ["reminders", "brocoli"])).ok
+    assert bot.db.privacy.erased == [["reminders"]] and backend.erased == [["ai"]]
+    assert bot.altguard.erased == bot.message_vault.calls == bot.channel.deleted == []
+    assert not hasattr(backend, "gates")
+    assert (await run(bot, "privacy.erase", ["nonsense"])).status != "ok"
+
+
+async def test_the_receipt_proves_what_was_erased(backend):
+    bot = make_bot()
+    receipt = (await run(bot, "privacy.erase")).native
+    (user_id, sent), = bot.notifications.sent
+    assert user_id == ME and receipt.delivered
+    assert [f.filename for f in sent["files"]] == [
+        privacy_views.CERTIFICATE_NAME, privacy_views.COPY_NAME]
+    copy = _copy(receipt)
+    assert copy["moddy"] == {"reminders": [{"id": 1, "message": "hello"}]}  # no sanction
+    assert copy["altguard"] == {"email": "me@x"}
+    text = receipt.certificate.decode("utf-8-sig")
+    for expected in ("ref-1", str(ME), "2026-01-02", "reminders (1)", "CNIL", "17.3.e",
+                     hashlib.sha256(receipt.copy).hexdigest(), "clés de déchiffrement"):
+        assert expected in text, expected
+    assert "{" not in text and "privacy." not in text
+    # The stored notification holds the reference, never the data.
+    stored = str(sent["variables"]) + str(sent["content"])
+    assert "ref-1" in stored and "hello" not in stored
+
+
+async def test_what_failed_is_told_kept_and_finished_later(backend):
+    bot = make_bot()
+    bot.altguard.up = backend.up = False
+    result = await run(bot, "privacy.erase")
+    assert set(result.data["pending"]) == {"altguard", "brocoli", "lineup", "dashboard"}
+    text = result.native.certificate.decode("utf-8-sig")
+    assert "PAS ENCORE SUPPRIMÉ" in text and "Lineup" in text
+
+    bot.altguard.up = True
+    await privacy_actions.retry_erasures(bot)
+    assert "altguard" not in bot.db.privacy.pending[ME]["parts"]
+    backend.up = True
+    await privacy_actions.retry_erasures(bot)
+    assert bot.db.privacy.pending == {} and len(bot.notifications.sent) == 3
+    # What was already erased is not erased again: they may have new data since.
+    assert bot.message_vault.calls == [ME] and len(backend.erased) == 1
+
+
+async def test_a_retry_that_changes_nothing_stays_silent(backend):
+    bot = make_bot()
+    backend.up = False
+    await run(bot, "privacy.erase", ["brocoli"])
+    await privacy_actions.retry_erasures(bot)
+    assert len(bot.notifications.sent) == 1
+
+
+async def test_a_broken_database_does_not_stop_the_other_services(backend):
+    bot = make_bot()
+    bot.db.privacy.broken = {"erase"}
+    result = await run(bot, "privacy.erase")
+    assert "reminders" in result.data["pending"] and "brocoli" in result.done["erased"]
+    assert bot.altguard.erased == [ME]
+
+
+async def test_nothing_is_erased_unless_it_is_written_down_first(backend):
+    for broken in ("open", "collect"):
+        bot = make_bot()
+        bot.db.privacy.broken = {broken}
+        assert (await run(bot, "privacy.erase")).status == "failed"
+        assert bot.altguard.erased == backend.erased == bot.message_vault.calls == []
+
+
+async def test_a_copy_too_large_erases_nothing(backend, monkeypatch):
+    monkeypatch.setattr(privacy_actions, "DM_FILE_LIMIT", 200_010)
+    bot = make_bot()
+    assert (await run(bot, "privacy.erase")).reason == "privacy.errors.export_too_large"
+    assert bot.db.privacy.erased == []
+
+
+async def test_activity_once_a_day_and_one_erasure_at_a_time(backend):
+    # Otherwise erasing the balance would give the daily gift again and again.
+    bot = make_bot()
+    first, second = await asyncio.gather(run(bot, "privacy.erase"), run(bot, "privacy.erase"))
+    assert {first.status, second.status} == {"ok", "refused"}
+    bot.db.privacy.recent = True
+    assert (await run(bot, "privacy.erase")).reason == "privacy.errors.activity_cooldown"
+    assert (await run(bot, "privacy.erase", ["reminders"])).ok
+
+
+def test_removed_compares_two_readings():
+    before = {"a": [{"id": 1}, {"id": 2}], "b": [{"id": 3}], "email": "x", "id": 5}
+    assert removed(before, {"a": [{"id": 2}], "b": [{"id": 3}], "email": None, "id": 5}) == {
+        "a": [{"id": 1}], "email": "x"}
+
+
+async def test_a_shade_can_never_touch_someones_data(backend):
+    bot = make_bot()
+    for action_id in ("privacy.export", "privacy.erase"):
+        params = {"categories": ALL} if action_id == "privacy.erase" else {}
+        result = await runner.run(action_id, ctx(bot, surface="shade"), params)
+        assert result.status == "refused"
+    assert bot.db.privacy.erased == []
+
+
+async def test_the_audit_never_holds_the_data(backend):
+    bot = make_bot()
+    await run(bot, "privacy.export")
+    await asyncio.sleep(0)
+    assert bot.db.actions.rows and "hello" not in str(bot.db.actions.rows)
+
+
+# --------------------------------------------------------------------------- #
+# Clients
+# --------------------------------------------------------------------------- #
+
+async def test_altguard_routes(monkeypatch):
+    client, calls, answer = AltGuardClient(SimpleNamespace()), [], {"erased": True}
+
+    async def post(path, payload):
+        calls.append((path, payload))
+        return {"data": {"a": 1}} if path.endswith("export") else answer
+    monkeypatch.setattr(client, "_post", post)
+    assert await client.export_person(ME) == {"a": 1}
+    await client.erase_person(ME)
+    assert calls == [(f"/altguard/privacy/{op}", {"discord_user_id": str(ME)})
+                     for op in ("export", "erase")]
+    answer["erased"] = False
+    with pytest.raises(AltGuardError):
+        await client.erase_person(ME)
+
+
+async def test_backend_requests_are_signed_and_checked(monkeypatch):
+    from aiohttp import web
+    from services.stripe_admin_client import sign_event
+
+    seen, answer = [], {"status": 200, "body": {"erased": True, "failed": []}}
+
+    async def handle(request):
+        seen.append((request.path, await request.json()))
+        return web.json_response(answer["body"], status=answer["status"])
+    app = web.Application()
+    app.router.add_post("/internal/privacy/{op}", handle)
+    server = web.AppRunner(app)
+    await server.setup()
+    site = web.TCPSite(server, "127.0.0.1", 0)
+    await site.start()
+    port = site._server.sockets[0].getsockname()[1]
+    monkeypatch.setattr(backend_privacy_client.config, "BROCOLI_API_URL",
+                        f"http://127.0.0.1:{port}/")
+    monkeypatch.setattr(backend_privacy_client.config, "TASK_STREAM_SECRET", "s3cret")
+    try:
+        await backend_privacy_client.erase_person(ME, ["ai"])
+        path, body = seen[0]
+        assert path == "/internal/privacy/erase"
+        assert body["type"] == "privacy_request" and body["action"] == "erase"
+        assert body["discord_id"] == str(ME) and body["signature"] and body["request_id"]
+        assert body["parts"] == ["ai"]
+        for status, reply in ((200, {"erased": False, "failed": ["sessions"]}), (503, {})):
+            answer.update(status=status, body=reply)
+            with pytest.raises(backend_privacy_client.BackendPrivacyError):
+                await backend_privacy_client.erase_person(ME, ["ai"])
+        assert len({b["request_id"] for _, b in seen}) == 3
+        monkeypatch.setattr(backend_privacy_client.config, "TASK_STREAM_SECRET", "")
+        with pytest.raises(backend_privacy_client.BackendPrivacyError):
+            await backend_privacy_client.erase_person(ME, ["ai"])
+        assert len(seen) == 3
+    finally:
+        await server.cleanup()
+
+
+# --------------------------------------------------------------------------- #
+# Screens and texts
 # --------------------------------------------------------------------------- #
 
 def _ids(view):
     return {c.custom_id for c in view.walk_children() if getattr(c, "custom_id", None)}
 
 
-def _text(payload) -> int:
-    """Characters of every text display: Discord refuses more than 4000 in a message."""
-    if isinstance(payload, dict):
-        own = len(payload.get("content") or "") if payload.get("type") == 10 else 0
-        return own + sum(_text(v) for v in payload.values())
-    if isinstance(payload, list):
-        return sum(_text(v) for v in payload)
-    return 0
-
-
-def _count(payload) -> int:
-    if isinstance(payload, dict):
-        return ("type" in payload) + sum(_count(v) for v in payload.values())
-    return sum(_count(v) for v in payload) if isinstance(payload, list) else 0
-
-
 @pytest.mark.parametrize("locale", LOCALES)
-@pytest.mark.parametrize("history", [True, False, None])
-def test_the_panel_fits_and_stays_usable(locale, history):
-    view = privacy_views.PrivacyView(locale, history=history)
-    payload = view.to_components()
-    assert _text(payload) <= 4000 and _count(payload) <= 40
-    assert view.timeout is None
-    ids = _ids(view)
-    assert ("moddy:privacy:panel:history_stop" in ids) == (history is True)
-    assert ("moddy:privacy:panel:history_resume" in ids) == (history is False)
-    for custom_id in ids:
-        # Suspended or not, a person keeps their rights.
+@pytest.mark.parametrize("screen", [
+    privacy_views.PrivacyView, privacy_views.EraseChoiceView, privacy_views.EraseConfirmView,
+    privacy_views.ReceiptView])
+def test_screens_survive_a_restart_and_a_suspension(screen, locale):
+    view = screen(locale)
+    assert view.timeout is None and _ids(view)
+    for custom_id in _ids(view):
         assert custom_id.startswith(global_sanctions.SUSPENDED_ALLOWED_CUSTOM_IDS)
     assert "privacy" in global_sanctions.SUSPENDED_ALLOWED_COMMANDS
-
-
-@pytest.mark.parametrize("modal", [privacy_views.EraseModal, privacy_views.RequestModal])
-@pytest.mark.parametrize("locale", LOCALES)
-def test_forms_are_valid_and_never_shared(modal, locale):
-    first, second = modal(locale), modal(locale)
-    assert first.custom_id != second.custom_id
-    assert first.custom_id.startswith("moddy:privacy:") and len(first.custom_id) <= 100
-    assert first.to_dict()["components"]
+    assert "privacy." not in str(view.to_components())  # no missing translation
 
 
 def _leaves(node, prefix):
@@ -410,7 +512,7 @@ def _leaves(node, prefix):
 
 
 @pytest.mark.parametrize("locale", LOCALES)
-def test_texts_exist_and_are_never_cut(locale):
+def test_texts_exist_with_the_same_variables(locale):
     data = json.loads((ROOT / "locales" / f"{locale}.json").read_text(encoding="utf-8"))
     reference = json.loads((ROOT / "locales" / "en-US.json").read_text(encoding="utf-8"))
     texts, expected = (dict(_leaves(d["privacy"], "privacy")) for d in (data, reference))
@@ -418,18 +520,8 @@ def test_texts_exist_and_are_never_cut(locale):
     for key, value in texts.items():
         assert value.strip(), key
         assert set(re.findall(r"{\w+}", value)) == set(re.findall(r"{\w+}", expected[key])), key
-    for category in registry.CATEGORIES:
-        assert len(texts[f"privacy.categories.{category}.label"]) <= 100
-        assert len(texts[f"privacy.categories.{category}.description"]) <= 100
-    for right in registry.REQUEST_RIGHTS:
-        assert len(texts[f"privacy.request.rights.{right}"]) <= 100
-        assert len(texts[f"privacy.request.hints.{right}"]) <= 100
-    for key in ("erase.title", "request.title", "erase.categories_label", "erase.confirm_label",
-                "request.right_label", "request.message_label"):
-        assert len(texts[f"privacy.{key}"]) <= 45, key
-    assert len(texts["privacy.request.message_description"]) <= 100
-    for verb in ("export", "erase", "history", "request"):
-        assert t(f"actions.privacy.{verb}.description", locale=locale) in str(data)
+    for verb in ("export", "erase"):
+        assert data["actions"]["privacy"][verb]["description"]
 
 
 def _interaction(bot):
@@ -439,7 +531,7 @@ def _interaction(bot):
         sent.append(kwargs)
 
     async def edit(**kwargs):
-        edits.append(kwargs)
+        edits.append(kwargs["view"])
 
     async def defer(**kwargs):
         pass
@@ -447,29 +539,111 @@ def _interaction(bot):
         client=bot, user=SimpleNamespace(id=ME, mention=f"<@{ME}>"), guild=None, channel=None,
         locale=discord.Locale.french, filesize_limit=10 ** 7,
         type=discord.InteractionType.component, followup=SimpleNamespace(send=send),
-        response=SimpleNamespace(defer=defer), edit_original_response=edit, sent=sent, edits=edits)
+        response=SimpleNamespace(defer=defer, edit_message=edit), edit_original_response=edit,
+        sent=sent, edits=edits)
 
 
-async def test_the_file_is_only_sent_privately():
+async def test_the_file_is_only_sent_privately(backend):
     interaction = _interaction(make_bot())
     await privacy_views.PrivacyView().on_export(interaction)
     answer = interaction.sent[0]
     assert answer["ephemeral"] is True and answer["file"].filename == privacy_views.FILE_NAME
 
 
-async def test_history_button_refreshes_the_panel():
-    interaction = _interaction(make_bot())
-    await privacy_views.PrivacyView().on_history_stop(interaction)
-    assert "moddy:privacy:panel:history_resume" in _ids(interaction.edits[0]["view"])
-
-
-async def test_without_the_confirmation_nothing_is_erased():
+async def test_choice_then_confirmation(backend):
     bot = make_bot()
     interaction = _interaction(bot)
-    modal = privacy_views.EraseModal("fr")
-    modal.categories.component._values = ["reminders"]
-    await modal.on_submit(interaction)
+    await privacy_views.PrivacyView().on_erase(interaction)
+    assert isinstance(interaction.edits[-1], privacy_views.EraseChoiceView)
+    interaction.data = {"values": ["lineup", "reminders"]}
+    await privacy_views.EraseChoiceView().on_select(interaction)
+    text = str(interaction.edits[-1].to_components())
+    assert "Rappels" in text and "Lineup" in text and "Brocoli" not in text
+    await privacy_views.EraseConfirmView().on_cancel(interaction)
+    assert isinstance(interaction.edits[-1], privacy_views.PrivacyView)
     assert bot.db.privacy.erased == []
-    modal.confirm.component._values = ["yes"]
-    await modal.on_submit(interaction)
-    assert bot.db.privacy.erased == [(ME, "reminders")]
+
+
+@pytest.mark.parametrize("chosen", [ALL, ALL[:-1], ["reminders"], ["technical", "altguard"]])
+async def test_the_button_remembers_the_choice_after_a_restart(chosen):
+    item = privacy_views.EraseButton(chosen)
+    assert len(item.custom_id) <= 100
+    match = privacy_views.EraseButton.__discord_ui_compiled_template__.fullmatch(item.custom_id)
+    again = await privacy_views.EraseButton.from_custom_id(None, None, match)
+    assert set(again.categories) == set(chosen)
+
+
+async def test_confirming_shows_the_loading_then_the_truth(backend):
+    bot = make_bot()
+    backend.up = False
+    interaction = _interaction(bot)
+    await privacy_views.EraseButton(["reminders", "lineup"]).callback(interaction)
+    loading, result = interaction.edits
+    assert not _ids(loading) and interaction.sent == []
+    text = str(result.to_components())
+    assert "Lineup" in text and t("privacy.erased.title", locale="fr") not in text
+
+
+async def test_with_closed_dms_the_files_come_in_the_answer(backend):
+    bot = make_bot()
+    bot.notifications.open = False
+    interaction = _interaction(bot)
+    await privacy_views.EraseButton(["reminders"]).callback(interaction)
+    (sent,) = interaction.sent
+    assert sent["ephemeral"] is True and len(sent["files"]) == 2
+
+
+# --------------------------------------------------------------------------- #
+# AltGuard: erasing one's data means verifying again everywhere
+# --------------------------------------------------------------------------- #
+
+class Gates:
+    """Database, module manager and Redis around ``services/altguard_reset.py``."""
+
+    def __init__(self, gates, *, minibot=None):
+        self.gates, self.reset, self.published = dict(gates), [], []
+        self.db = self.module_manager = self.redis = self
+        self.app = "moddy"
+        self.minibot = minibot
+
+    async def altguard_gates_to_reset(self, user_id):
+        return list(self.gates.items())
+
+    async def set_altguard_member_status(self, guild_id, user_id, status):
+        assert status == "pending"
+        del self.gates[guild_id]
+
+    def get_guild(self, guild_id):
+        return SimpleNamespace(id=guild_id, unavailable=False) if guild_id < 10 else None
+
+    async def get_module_instance(self, guild_id, module_id):
+        async def reset_member(user_id):
+            self.reset.append(guild_id)
+            del self.gates[guild_id]
+        return SimpleNamespace(enabled=True, reset_member=reset_member)
+
+    async def publish(self, channel, message):
+        self.published.append(json.loads(message))
+        if self.minibot:
+            self.gates.clear()
+
+
+@pytest.fixture
+def quick(monkeypatch):
+    async def _sleep(_):
+        pass
+    monkeypatch.setattr(altguard_reset.asyncio, "sleep", _sleep)
+
+
+async def test_every_gate_is_closed_even_the_mini_bots(quick):
+    bot = Gates({1: "moddy", 2: "altguard", 50: "moddy"}, minibot=True)
+    await altguard_reset.reset_everywhere(bot, ME)
+    assert bot.reset == [1] and bot.gates == {}
+    assert bot.published == [{"type": "altguard_reset", "user_id": str(ME)}]
+
+
+async def test_a_silent_mini_bot_is_not_taken_for_done(quick):
+    bot = Gates({1: "moddy", 2: "altguard"})
+    with pytest.raises(RuntimeError):
+        await altguard_reset.reset_everywhere(bot, ME)
+    assert bot.gates == {2: "altguard"}

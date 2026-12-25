@@ -54,7 +54,12 @@ CTRL_RESTART = "restart"
 #: Read-only question for every mini-bot (staff info commands on Moddy), the
 #: answer ``{app: result}`` is pushed on ``minibots:ack:<request_id>``.
 CTRL_QUERY = "query"
-CONTROL_TYPES = (CTRL_RELEASE, CTRL_RELOAD_GUILD, CTRL_RESTART, CTRL_QUERY)
+#: Someone erased their AltGuard data: close again the gates they had passed.
+#: The mini-bot re-reads in the database what there is to close
+#: (services/altguard_reset.py), the message alone changes nothing.
+CTRL_ALTGUARD_RESET = "altguard_reset"
+CONTROL_TYPES = (CTRL_RELEASE, CTRL_RELOAD_GUILD, CTRL_RESTART, CTRL_QUERY,
+                 CTRL_ALTGUARD_RESET)
 #: Methods a query may call (minibots/queries.py).
 QUERY_METHODS = ("guilds", "mutual_guilds", "guild_info", "create_invite")
 QUERY_TIMEOUT = 8

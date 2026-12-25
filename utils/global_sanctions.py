@@ -144,8 +144,7 @@ SUSPENDED_ALLOWED_CUSTOM_IDS = (
     "moddy:apl:",                 # automod sanction appeals (DM buttons)
     "moddy:cases:browser:",       # /mycases (user mode) — see is_command_allowed
     "moddy:moddy:",               # /moddy informational panel
-    "moddy:privacy:",             # /privacy: panel and its forms
-    "moddy:support:ureply:",      # answering the team about their own request
+    "moddy:privacy:",             # /privacy: panel and its confirmation
 )
 
 

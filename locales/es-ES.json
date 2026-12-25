@@ -3253,7 +3253,9 @@
         "manual_unverify": "Desverificación manual",
         "actor_server": "Moderador",
         "actor_moddy": "Equipo Moddy",
-        "enforced_missing": "El servicio no ha enviado el campo `enforced`: no se ha aplicado nada. Es un fallo del servicio AltGuard, no una configuración del servidor."
+        "enforced_missing": "El servicio no ha enviado el campo `enforced`: no se ha aplicado nada. Es un fallo del servicio AltGuard, no una configuración del servidor.",
+        "data_erased": "Verificación retirada",
+        "data_erased_detail": "Este miembro ha eliminado sus datos de AltGuard: tiene que volver a verificarse."
       },
       "already_verified": {
         "title": "Ya estás verificado",
@@ -6329,7 +6331,8 @@
       "minibots": "Moddy",
       "levels": "Niveles",
       "economy": "Economía",
-      "backups": "Copias de seguridad"
+      "backups": "Copias de seguridad",
+      "privacy": "Datos personales"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -6475,13 +6478,7 @@
       "details": {
         "steps": "Cómo reproducirlo",
         "context": "Dónde ocurrió",
-        "availability": "Disponibilidad",
-        "right": "Derecho ejercido",
-        "deadline": "Responder antes del"
-      },
-      "privacy": {
-        "title": "Solicitud sobre datos personales",
-        "description": "La solicitud"
+        "availability": "Disponibilidad"
       }
     },
     "buttons": {
@@ -6546,10 +6543,6 @@
       "config_help": {
         "title": "Solicitud enviada",
         "description": "El equipo tiene tu solicitud. Alguien te responderá aquí para organizarlo."
-      },
-      "privacy": {
-        "title": "Solicitud enviada",
-        "description": "El equipo te responderá por mensaje privado, en un mes como máximo. Mantén abiertos tus mensajes privados o escribe a `hello@moddy.app` con esta referencia."
       }
     },
     "reply": {
@@ -6571,9 +6564,6 @@
       "sent": {
         "title": "Respuesta enviada",
         "description": "El autor la tiene y queda guardada en la solicitud."
-      },
-      "privacy": {
-        "title": "Sobre tu solicitud de datos personales"
       }
     },
     "user_reply": {
@@ -6595,8 +6585,7 @@
     "resolved": {
       "title": "Solicitud cerrada",
       "bug": "Tu reporte se ha cerrado. Gracias por dedicarle tiempo: así mejora Moddy.",
-      "config_help": "Tu solicitud de configuración se ha cerrado. Vuelve al servidor de soporte cuando nos necesites.",
-      "privacy": "Tu solicitud sobre tus datos se ha tratado y cerrado. Si la respuesta no te convence, abre otra con `/privacy` o reclama ante tu autoridad de protección de datos."
+      "config_help": "Tu solicitud de configuración se ha cerrado. Vuelve al servidor de soporte cuando nos necesites."
     },
     "errors": {
       "unknown": {
@@ -8347,13 +8336,7 @@
         "description": "Descargar una copia de los propios datos."
       },
       "erase": {
-        "description": "Eliminar definitivamente parte de los propios datos."
-      },
-      "history": {
-        "description": "Rechazar o permitir el historial cifrado de los propios mensajes."
-      },
-      "request": {
-        "description": "Enviar al equipo de Moddy una solicitud sobre los propios datos."
+        "description": "Eliminar definitivamente los propios datos."
       }
     }
   },
@@ -8486,134 +8469,116 @@
   },
   "privacy": {
     "panel": {
-      "title": "Tus datos personales",
-      "intro": "Descarga, elimina o limita lo que Moddy sabe de ti. Todo lo que hagas aquí solo afecta a tu cuenta.",
-      "export": {
-        "title": "Una copia de tus datos",
-        "description": "Un archivo ZIP con lo que la base de datos de Moddy guarda sobre ti.",
-        "button": "Descargar"
-      },
-      "erase": {
-        "title": "Eliminar tus datos",
-        "description": "Tú eliges qué eliminar, en todos los sitios donde está Moddy.",
-        "button": "Eliminar"
-      },
-      "history_stop": {
-        "title": "Historial de tus mensajes",
-        "description": "Moddy guarda una copia cifrada de tus mensajes durante unas semanas, para los registros de los servidores. Si te niegas, la copia se borra y ya no se guarda nada.",
-        "button": "Rechazar"
-      },
-      "history_resume": {
-        "title": "Historial de tus mensajes: rechazado",
-        "description": "La copia cifrada de tus mensajes está borrada y Moddy ya no guarda ninguna.",
-        "button": "Permitir"
-      },
-      "request": {
-        "title": "Otra solicitud",
-        "description": "Rectificar, limitar, oponerte, impugnar una decisión automática: el equipo responde en un mes como máximo.",
-        "button": "Escribir al equipo"
-      },
-      "kept": {
-        "title": "Lo que no se elimina automáticamente",
-        "body": "- **Sanciones, casos y verificaciones de AltGuard**: protegen a los servidores\n- **Tickets**: la conversación también pertenece al servidor\n- **Roles guardados al irte**: si no, irte anularía una sanción\n- **Suscripción y facturas**: la ley obliga a conservarlas\n- **Alertas de seguridad y registro de acciones**: prueba de lo que se hizo\n- **Recompensas únicas y pedidos en curso**: contarían dos veces o se perderían\n\nAun así puedes pedir su eliminación: escribe al equipo."
-      },
-      "rights": {
-        "title": "Todos tus derechos y dónde ejercerlos",
-        "body": "- **Acceso y portabilidad**: `Descargar`\n- **Supresión**: `Eliminar`, o el equipo para lo demás\n- **Oposición al historial de mensajes**: `Rechazar`, si aparece la opción\n- **Rectificación, limitación, oposición, decisión automática, retirada del consentimiento**: `Escribir al equipo`\n\nTambién puedes escribir a `hello@moddy.app`. Si la respuesta no te convence, puedes reclamar ante la CNIL (Francia) o la autoridad de tu país."
-      },
-      "links": {
-        "policy": "Política de privacidad",
-        "complaint": "Reclamar ante la CNIL"
-      }
+      "title": "Tus datos",
+      "intro": "Descarga o elimina lo que Moddy sabe de ti. Para cualquier otra solicitud, contacta con el soporte.",
+      "export": "Descargar",
+      "erase": "Eliminar",
+      "support": "Soporte"
     },
-    "categories": {
-      "preferences": {
-        "label": "Preferencias",
-        "description": "Idioma, tema, zona horaria, modo incógnito"
-      },
-      "reminders": {
-        "label": "Recordatorios",
-        "description": "Pasados y futuros: los futuros no se enviarán"
-      },
-      "saved_messages": {
-        "label": "Mensajes guardados",
-        "description": "Tu biblioteca y tus notas"
-      },
-      "activity": {
-        "label": "Niveles y economía",
-        "description": "XP, dinero, compras, invitaciones, en todos los servidores"
-      },
-      "messages": {
-        "label": "Copias de tus mensajes",
-        "description": "Historial cifrado e interservidor; nada se borra en Discord"
-      },
-      "notifications": {
-        "label": "Mensajes privados de Moddy",
-        "description": "Copias guardadas, salvo sanciones, pagos y denuncias"
-      },
-      "support": {
-        "label": "Conversaciones con el soporte",
-        "description": "Solicitudes cerradas y valoraciones que dejaste en tickets"
-      },
-      "technical": {
-        "label": "Registros técnicos",
-        "description": "Errores encontrados y uso de los comandos"
-      }
+    "confirm": {
+      "title": "¿Eliminar estos datos?",
+      "body": "Es definitivo. Recibirás un certificado y una copia por mensaje privado.",
+      "altguard": "Tendrás que volver a pasar la verificación AltGuard en cada servidor donde la habías superado.",
+      "kept": "Las sanciones, los tickets y las facturas se conservan.",
+      "erase": "Eliminar definitivamente",
+      "cancel": "Cancelar"
     },
     "export": {
-      "title": "Tus datos están listos",
-      "description": "Abre `README.txt` para entender el contenido; `data.json` contiene los datos.",
-      "incomplete": "Algunas listas son demasiado largas y se han cortado. El archivo las nombra: escribe al equipo para obtener el resto.",
-      "warning": "Este archivo es privado: guárdalo ahora, este mensaje desaparecerá.",
-      "readme": "MODDY - TUS DATOS PERSONALES\nCuenta de Discord: {user_id}\nGenerado el: {date}\n\ndata.json contiene lo que la base de datos de Moddy guarda sobre ti, una lista\npor tipo de dato. Una lista vacía significa que Moddy no tiene nada. Los\nidentificadores son los de Discord. \"incomplete_lists\" nombra las listas\ndemasiado largas que se han cortado.\n\nLO QUE NO ESTÁ EN ESTE ARCHIVO\n- La puntuación y los motivos de una verificación de AltGuard, y la identidad\n  de los moderadores o sus notas internas: darlos ayudaría a eludir la\n  protección de los servidores o expondría a otras personas.\n- El historial cifrado de tus mensajes: solo se puede leer mensaje a mensaje,\n  con el identificador de ese mensaje. Se borra tras unas semanas, y puedes\n  rechazarlo con /privacy.\n- Los mensajes de otras personas en tus tickets.\n- Mensajes tuyos que otra persona guardó en su biblioteca.\n- La configuración de los servidores, que puede contener tu identificador.\n- Los datos guardados fuera de esta base: servicio AltGuard, pagos (Stripe),\n  panel web y asistente de IA.\n\nPara pedir cualquiera de ellos: /privacy y luego \"Escribir al equipo\", o\nhello@moddy.app. Respuesta en un mes como máximo.\n"
+      "title": "Tus datos",
+      "warning": "Este archivo contiene información privada: no lo compartas.",
+      "missing": "Sin respuesta de {services}: inténtalo más tarde para tener también esos datos.",
+      "readme": "TUS DATOS DE MODDY\nCuenta de Discord: {user_id}\nCopia hecha el: {date}\n\ndata.json contiene lo que los servicios de Moddy guardan sobre ti:\n- moddy: el bot\n- dashboard: sesiones, conversaciones con Brocoli, roles vinculados, Lineup\n- altguard: tu verificación contra cuentas dobles\n\n\"missing_services\" nombra un servicio que no respondió, \"incomplete_lists\" las listas demasiado largas para estar completas.\n\nLo que no está:\n- el historial cifrado de tus mensajes: solo se puede leer con el identificador de cada mensaje\n- la puntuación de AltGuard y sus motivos, la identidad de los moderadores, los mensajes de los demás\n- tus facturas: están en tu área de suscripción\n\nPara cualquier otra solicitud: {support}\n"
     },
-    "erase": {
-      "title": "Eliminar tus datos",
-      "intro": "La eliminación es **definitiva** y afecta a todos los servidores. Si quieres una copia, descarga antes tus datos.",
-      "categories_label": "Qué eliminar",
-      "confirm_label": "Confirmación",
-      "confirm_option": "Entiendo que es definitivo",
-      "done_title": "Datos eliminados",
-      "failed_title": "No eliminado, inténtalo de nuevo en unos minutos",
-      "done_note": "Si sigues usando Moddy, se registrarán datos nuevos."
-    },
-    "request": {
-      "title": "Escribir al equipo",
-      "intro": "El equipo te responde por mensaje privado, en un mes como máximo.",
-      "right_label": "Tu solicitud",
-      "right_placeholder": "Elige un derecho",
-      "message_label": "Detalles",
-      "message_description": "Qué datos, en qué servidor y qué quieres.",
-      "rights": {
-        "rectification": "Rectificar un dato",
-        "erasure": "Eliminar otra cosa",
-        "restriction": "Limitar el uso",
-        "objection": "Oponerme a un uso",
-        "automated": "Impugnar una decisión automática",
-        "consent": "Retirar mi consentimiento",
-        "other": "Otra pregunta"
-      },
-      "hints": {
-        "rectification": "Una información sobre ti es incorrecta",
-        "erasure": "Lo que /privacy no elimina por sí solo",
-        "restriction": "Conservar tus datos sin usarlos",
-        "objection": "Rechazar un uso concreto de tus datos",
-        "automated": "Automod, AltGuard: pedir una revisión humana",
-        "consent": "Por ejemplo, el dado a AltGuard",
-        "other": "Todo lo relacionado con tus datos"
-      }
+    "erased": {
+      "loading": "Eliminando…",
+      "title": "Datos eliminados",
+      "pending_title": "Eliminación casi terminada",
+      "sent": "Tu certificado y tu copia están en tus mensajes privados.",
+      "not_sent": "Tus mensajes privados están cerrados: descarga ahora los archivos de abajo, Moddy no guarda ninguna copia.",
+      "pending": "Aún sin eliminar: {categories}. Moddy lo reintenta solo y te avisará por mensaje privado."
     },
     "errors": {
       "refused_title": "Ahora no",
       "failed_title": "No ha funcionado",
       "export_cooldown": "Acabas de pedir tus datos. Espera `{minutes}` minutos antes de la próxima copia.",
-      "export_too_large": "El archivo es demasiado grande para Discord. Elige `Escribir al equipo`: te lo enviaremos de otra forma.",
-      "activity_cooldown": "Ya eliminaste tus niveles y tu dinero hace menos de `{hours}` horas. No se ha eliminado nada: desmarca esa casilla o inténtalo más tarde.",
-      "erase_failed": "No se ha eliminado nada. Inténtalo de nuevo en unos minutos o escribe al equipo.",
-      "not_confirmed": "No se ha eliminado nada: la casilla de confirmación no está marcada.",
-      "history_unavailable": "El historial de mensajes está desactivado: ahora mismo no se guarda nada.",
-      "request_cooldown": "Has enviado varias solicitudes en pocos minutos. Espera un poco antes de la siguiente.",
-      "request_failed": "No se ha podido registrar tu solicitud. Escribe a `hello@moddy.app`."
+      "export_too_large": "El archivo es demasiado grande para Discord. Contacta con el soporte para recibirlo de otra forma.",
+      "already_erasing": "Ya hay una eliminación en curso.",
+      "activity_cooldown": "Ya eliminaste tus niveles y tu dinero hace menos de `{hours}` horas. No se ha eliminado nada: repítelo sin esa línea."
+    },
+    "choice": {
+      "title": "Eliminar tus datos",
+      "body": "Elige lo que quieres eliminar.",
+      "placeholder": "Elegir…",
+      "all": "Eliminar todo",
+      "back": "Volver"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Recordatorios",
+        "description": "Pendientes y pasados"
+      },
+      "saved_messages": {
+        "label": "Mensajes guardados",
+        "description": "Tu biblioteca de mensajes"
+      },
+      "activity": {
+        "label": "Niveles y dinero",
+        "description": "Empiezas de cero en todos tus servidores"
+      },
+      "messages": {
+        "label": "Historial de mensajes",
+        "description": "La copia cifrada guardada para los registros de los servidores"
+      },
+      "brocoli": {
+        "label": "Conversaciones con Brocoli",
+        "description": "Tus intercambios con el asistente"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Tu perfil, tus experiencias y tus anuncios"
+      },
+      "altguard": {
+        "label": "Verificación AltGuard",
+        "description": "Tendrás que verificarte de nuevo en cada servidor"
+      },
+      "notifications": {
+        "label": "Notificaciones recibidas",
+        "description": "La copia que guarda Moddy, no tus mensajes privados"
+      },
+      "support": {
+        "label": "Intercambios con el soporte",
+        "description": "Solicitudes cerradas, formularios y valoraciones de tickets"
+      },
+      "preferences": {
+        "label": "Preferencias",
+        "description": "Idioma, tema y zona horaria"
+      },
+      "dashboard": {
+        "label": "Conexión al dashboard",
+        "description": "Sesiones y roles vinculados: se cerrará tu sesión"
+      },
+      "technical": {
+        "label": "Datos técnicos",
+        "description": "Errores y estadísticas de uso"
+      }
+    },
+    "receipt": {
+      "done_title": "Datos eliminados",
+      "pending_title": "Eliminación casi terminada",
+      "done": "Tu solicitud del {date} se ha tramitado. El certificado indica lo que se ha eliminado, lo que se conserva y por qué, y tus recursos.",
+      "pending": "Tu solicitud del {date} se ha tramitado en parte. Aún sin eliminar: {categories}. Recibirás otro certificado cuando esté hecho.",
+      "reference": "Referencia: {reference}",
+      "save": "Guarda estos archivos y elimina este mensaje: si no, Discord los conserva aquí.",
+      "delete": "Eliminar este mensaje"
+    },
+    "certificate": {
+      "lists": "Comprobado en {service}: {lists}",
+      "vault": "Historial cifrado: se han destruido las claves de descifrado. Los mensajes ya no se pueden leer, ni siquiera por Moddy: no es posible ninguna copia.",
+      "pending": "AÚN SIN ELIMINAR\n{categories}\nUn servicio no respondió. Moddy lo reintenta automáticamente; seguirá otro certificado.",
+      "copy": "{file}, adjunto a este certificado.\nHuella SHA-256: {digest}\nModdy no guarda ninguna copia.",
+      "no_copy": "Sin copia adjunta: no había datos legibles que entregar, o era demasiado grande para Discord (en ese caso, contacta con el soporte).",
+      "copy_readme": "COPIA DE LOS DATOS ELIMINADOS\nReferencia: {reference}\nCuenta de Discord: {user_id}\nEliminados el: {date}\n\ndata.json contiene los datos tal como estaban justo antes de la eliminación.\nUna ficha solo modificada (anonimizada, vaciada de tus preferencias) figura entera.\nSi un servicio no pudo confirmar, sus datos pueden figurar antes de ser eliminados.\n\"incomplete_lists\" nombra las listas demasiado largas para copiarse enteras.\nLa puntuación de AltGuard y sus motivos no figuran: darlos ayudaría a eludir la verificación.\n\nSoporte: {support}\n",
+      "text": "CERTIFICADO DE ELIMINACIÓN DE DATOS PERSONALES\nReglamento (UE) 2016/679 (RGPD), artículos 12 y 17\n\nReferencia: {reference}\nCuenta de Discord: {user_id}\nSolicitud recibida el: {requested}, con el comando /privacy\nCertificado emitido el: {date}\nResponsable del tratamiento: Moddy, hello@moddy.app\n\nELIMINADO O ANONIMIZADO\n{erased}\n\nEsta lista se ha establecido con una segunda lectura hecha después de la eliminación.\n\n{pending}LO QUE SE CONSERVA, Y POR QUÉ\n- Sanciones, pruebas y recursos; datos usados para la moderación y la seguridad: interés legítimo en proteger los servidores e impedir que se eludan las sanciones (artículo 6.1.f), y defensa de reclamaciones (artículo 17.3.e).\n- Tickets, roles guardados, pedidos en curso y decisiones de un servidor: necesarios para ese servidor (artículo 6.1.f).\n- Suscripción, pagos y facturas: obligación legal de conservación contable (artículos 6.1.c y 17.3.b).\n- Solicitudes y denuncias aún abiertas: hasta que se tramiten.\n- Prueba de tu consentimiento a AltGuard, 3 años, y registro de esta solicitud: obligación de poder demostrar el cumplimiento (artículos 5.2 y 7.1).\n- Lo que no has elegido eliminar.\nPuedes oponerte a una conservación basada en el interés legítimo (artículo 21) contactando con el soporte.\n\nLO QUE ESTE CERTIFICADO NO CUBRE\n- Los mensajes ya publicados en Discord, que dependen de Discord y de cada servidor.\n- Las copias de seguridad técnicas, donde estos datos pueden permanecer hasta su caducidad.\n- Los contenidos ya transmitidos a un proveedor citado en la política de privacidad.\n- Los datos creados después de la eliminación, si sigues usando Moddy.\n\nCOPIA DE LOS DATOS ELIMINADOS\n{copy}\n\nTUS RECURSOS\nPregunta o desacuerdo: hello@moddy.app o {support}\nReclamación (artículo 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, o la autoridad de tu país.\nTambién puedes acudir a los tribunales (artículo 79).\n\nDocumento emitido automáticamente. Indica su referencia cuando escribas a Moddy.\n"
     }
   }
 }

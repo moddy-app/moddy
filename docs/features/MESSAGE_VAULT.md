@@ -143,8 +143,8 @@ things: "forget what you have" vs "never collect again".
 Who triggers it:
 
 - `/dev vault erase guild|user|member …` and `block|unblock` (developers).
-- **The user**, with `/privacy` ([PRIVACY.md](PRIVACY.md)): erase, or erase and
-  block on every server, and allow again.
+- **The user**, when they delete their data with `/privacy`
+  ([PRIVACY.md](PRIVACY.md)): erased on every server, not blocked.
 - The backend / dashboard, through Redis (§ 9).
 - **Moddy leaving a server** erases that server (`on_guild_remove`).
 

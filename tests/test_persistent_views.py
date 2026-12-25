@@ -120,6 +120,7 @@ def _dynamic_item_cases():
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
+    from utils.privacy_views import EraseButton
     from cogs.reminder import ReminderManageButton, ReminderMenuAction
     from cogs.saved_messages import (
         SavedMessagesListButton, SavedMessagesDetailButton, SavedMessagesDetailMenuAction,
@@ -190,6 +191,7 @@ def _dynamic_item_cases():
         (AppealDecisionButton, ("accept", _U)),
         (AppealAcceptChoiceButton, ("full", _U)),
         (PreferencesManageButton, ("timezone", _SNOWFLAKE)),
+        (EraseButton, (["reminders", "technical"],)),
         (TimezoneSelect, (_SNOWFLAKE,)),
         (ReminderManageButton, ("add", _SNOWFLAKE)),
         (ReminderMenuAction, ("delete", _SNOWFLAKE)),

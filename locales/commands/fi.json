@@ -157,7 +157,7 @@
     },
     "privacy": {
       "name": "tietosuoja",
-      "description": "Lataa, poista tai rajoita henkilötietojasi"
+      "description": "Lataa tai poista henkilötietosi"
     },
     "moddy": {
       "name": "moddy",

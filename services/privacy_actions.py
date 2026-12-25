@@ -1,51 +1,54 @@
 """Personal data rights as actions (``/privacy``, docs/features/PRIVACY.md).
 
-``privacy.export`` (access, portability), ``privacy.erase``, ``privacy.history``
-(object to the encrypted message history) and ``privacy.request`` (every right
-that needs a human). Each one only ever concerns **the requester's** data: no
-parameter names a user. Humans only: a shade never erases someone's data.
-
-``action_runs`` keeps the proof that a request was honoured (what, when), never
-the words of a request (``private_content``).
+``privacy.export`` (access, portability) and ``privacy.erase``, on every service
+holding data about a person: this database, the message vault, AltGuard and the
+backend. Any other right goes through the support. Each action only ever concerns
+**the requester's** data: no parameter names a user. Humans only: a shade never
+erases someone's data.
 """
 
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import io
 import logging
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Literal
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence, Tuple
 
 import discord
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+import config
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
 from core.privacy import registry
-from core.privacy.deadline import one_month_after
-from core.privacy.export import build_archive
+from core.privacy.export import build_archive, removed
+from services import backend_privacy_client
 
 logger = logging.getLogger("moddy.privacy")
 
 HUMAN = frozenset({"human"})
-#: What the team's card shows without cutting it (support_request_views.py).
-REQUEST_MAX = 1200
 #: An export reads about fifty tables: one every few minutes per person, two at once.
 EXPORT_COOLDOWN_S = 300
-#: Erasing a balance also forgets that the daily gift was collected today.
+#: Erasing a balance also forgets that the daily gift was collected today: without
+#: this, it could be collected again and again.
 ACTIVITY_COOLDOWN_H = 24
+#: Longest one call to a service may take: past it, the erasure is retried later.
+SERVICE_TIMEOUT_S = 40
+#: What Discord accepts from a bot in a private message, all files together.
+DM_FILE_LIMIT = 10 * 1024 * 1024
+RETRY_BATCH = 20
 
 _last_export: Dict[int, float] = {}
 _export_slots = asyncio.Semaphore(2)
+_erasing: set = set()
 
 
 def refused(code: str, **reason_vars) -> ActionResult:
     return ActionResult("refused", reason=f"privacy.errors.{code}", reason_vars=reason_vars)
-
-
-def failed(code: str) -> ActionResult:
-    return ActionResult("failed", reason=f"privacy.errors.{code}")
 
 
 def _locale(ctx: ActionContext) -> str:
@@ -53,9 +56,42 @@ def _locale(ctx: ActionContext) -> str:
     return ctx.extras.get("locale") or ctx.locale or "en-US"
 
 
+def _date(value: datetime) -> str:
+    return value.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
 # --------------------------------------------------------------------------- #
 # Access and portability (articles 15 and 20)
 # --------------------------------------------------------------------------- #
+
+READERS: Dict[str, Callable[..., Awaitable[Any]]] = {
+    "moddy": lambda bot, user_id: bot.db.privacy.collect(user_id),
+    "altguard": lambda bot, user_id: bot.altguard.export_person(user_id),
+    "dashboard": lambda bot, user_id: backend_privacy_client.export_person(user_id),
+}
+
+
+async def _read(bot, user_id: int, services: Sequence[str]
+                ) -> Tuple[Dict[str, Any], List[str], List[str]]:
+    """``({service: its data}, [lists that were cut], [services that did not answer])``."""
+    services = [service for service in services if service in READERS]
+    results = await asyncio.gather(
+        *(asyncio.wait_for(READERS[service](bot, user_id), SERVICE_TIMEOUT_S)
+          for service in services), return_exceptions=True)
+    data, truncated, missing = {}, [], []
+    for service, result in zip(services, results):
+        if isinstance(result, Exception):
+            logger.warning("Personal data not read: %s: %r", service, result,
+                           extra={"service": service})
+            missing.append(service)
+        elif isinstance(result, BaseException):
+            raise result
+        elif service == "moddy":
+            data[service], truncated = result
+        else:
+            data[service] = result
+    return data, truncated, missing
+
 
 @action("privacy.export", module=None, params=NoParams, risk=Risk.READ, guild_only=False,
         surfaces=HUMAN, timeout_s=120.0)
@@ -71,23 +107,23 @@ async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
     _last_export[user_id] = now  # taken now: a double click must not run it twice
     try:
         async with _export_slots:
-            data, truncated = await ctx.bot.db.privacy.collect(user_id)
+            data, truncated, missing = await _read(ctx.bot, user_id, list(READERS))
+            if "moddy" in missing:
+                raise RuntimeError("the database could not be read")
             generated_at = datetime.now(timezone.utc)
             archive = await asyncio.to_thread(
-                build_archive, data, user_id=user_id, generated_at=generated_at,
-                truncated=truncated,
+                build_archive, data, user_id=user_id,
+                generated_at=generated_at, truncated=truncated, missing=missing,
                 readme=t("privacy.export.readme", locale=_locale(ctx), user_id=user_id,
-                         date=generated_at.strftime("%Y-%m-%d %H:%M UTC")),
-                extra={"message_history_refused": _history_refused(ctx.bot, user_id)})
+                         support=config.SUPPORT_URL,
+                         date=_date(generated_at)))
     except BaseException:
         _last_export.pop(user_id, None)  # nothing was delivered: they may try again
         raise
     if len(archive) > ctx.extras.get("file_limit", 10 * 1024 * 1024):
         logger.warning("Personal data export too large to deliver: %s bytes", len(archive))
         return refused("export_too_large")
-    result = ActionResult("ok", done={"bytes": len(archive)},
-                          data={"rows": sum(len(rows) for rows in data.values()),
-                                "incomplete": truncated})
+    result = ActionResult("ok", done={"bytes": len(archive)}, data={"missing": missing})
     result.native = archive
     return result
 
@@ -96,54 +132,241 @@ async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
 # Erasure (article 17)
 # --------------------------------------------------------------------------- #
 
-class EraseParams(BaseModel):
-    model_config = {"extra": "forbid"}
+async def _erase_database(bot, user_id: int, categories: List[str]) -> None:
+    from utils import user_preferences
+    from utils.incognito import invalidate_incognito_cache
 
-    categories: List[Literal[registry.CATEGORIES]] = Field(
-        ..., min_length=1, max_length=len(registry.CATEGORIES),
-        description="What to erase, for good.")
+    cards = await bot.db.privacy.support_cards(user_id) if "support" in categories else []
+    await bot.db.privacy.erase(user_id, categories)
+    user_preferences.forget(user_id)
+    invalidate_incognito_cache(user_id)
+    for channel_id, message_id in cards:
+        await _delete_card(bot, channel_id, message_id)
+
+
+def _vault_on(bot) -> bool:
+    vault = getattr(bot, "message_vault", None)
+    return vault is not None and vault.enabled
+
+
+async def _erase_vault(bot, user_id: int, _categories: List[str]) -> None:
+    if _vault_on(bot):
+        await bot.message_vault.erase(user_id=user_id, source="privacy", requested_by=user_id)
+
+
+async def _erase_altguard(bot, user_id: int, _categories: List[str]) -> None:
+    await bot.altguard.erase_person(user_id)
+
+
+async def _close_gates(bot, user_id: int, _categories: List[str]) -> None:
+    from services.altguard_reset import reset_everywhere
+    await reset_everywhere(bot, user_id)
+
+
+async def _erase_backend(_bot, user_id: int, categories: List[str]) -> None:
+    await backend_privacy_client.erase_person(
+        user_id, [part for c in categories for part in registry.BACKEND_PARTS[c]])
+
+
+#: Who holds the data (``registry.CATEGORIES``) -> how to erase categories there.
+#: Safe to repeat; raises unless it is really done.
+ERASERS: Dict[str, Callable[..., Awaitable[None]]] = {
+    "moddy": _erase_database,
+    "vault": _erase_vault,
+    "gates": _close_gates,
+    "altguard": _erase_altguard,
+    "dashboard": _erase_backend,
+}
+
+
+@dataclass
+class Receipt:
+    """What the person gets once their data is erased."""
+
+    reference: str
+    requested: str
+    locale: str
+    done: List[str]                 # categories erased
+    left: List[str]                 # categories to retry later
+    certificate: bytes
+    copy: Optional[bytes]           # the erased data, None when there was none
+    delivered: bool = False         # by private message
+
+    def files(self) -> List[discord.File]:
+        from utils.privacy_views import CERTIFICATE_NAME, COPY_NAME
+
+        files = [discord.File(io.BytesIO(self.certificate), filename=CERTIFICATE_NAME)]
+        if self.copy:
+            files.append(discord.File(io.BytesIO(self.copy), filename=COPY_NAME))
+        return files
+
+
+async def _erase_categories(bot, request: Dict[str, Any], before: Dict[str, Any],
+                            truncated: List[str]) -> Receipt:
+    """Erase the categories of ``request["parts"]`` and remember what is left.
+
+    ``before`` is what each service held. A service that could not be read is
+    not erased yet: the person would never get the copy of its data.
+    """
+    user_id = request["user_id"]
+    wanted = [c for c in registry.CATEGORIES if c in request["parts"]]
+    services = {s: [c for c in wanted if s in registry.CATEGORIES[c]] for s in ERASERS}
+    services = {s: categories for s, categories in services.items() if categories}
+
+    async def _one(service: str, categories: List[str]) -> Tuple[bool, Dict[str, Any]]:
+        if service in READERS and service not in before:
+            return False, {}
+        done = True
+        try:
+            await asyncio.wait_for(ERASERS[service](bot, user_id, categories),
+                                   SERVICE_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001 - the others must still be erased
+            logger.warning("Erasure of %s failed, it will be retried: %r", service, exc,
+                           exc_info=True, extra={"service": service})
+            done = False
+        if service not in READERS:
+            return done, {}
+        # Even after a failure: part of it may be gone, and this is its only copy.
+        after, _, _ = await _read(bot, user_id, [service])
+        return done, removed(before[service], after.get(service, {}))
+
+    results = dict(zip(services, await asyncio.gather(
+        *(_one(service, categories) for service, categories in services.items()))))
+    left = [c for c in wanted if not all(results[s][0] for s in registry.CATEGORIES[c])]
+    try:
+        await bot.db.privacy.save_erasure(user_id, left)
+    except Exception as exc:  # noqa: BLE001 - at worst everything is erased twice
+        logger.error("Progress of an erasure not saved: %s", exc, exc_info=True)
+    deleted = {service: copy for service, (_, copy) in results.items() if copy}
+    return await _build_receipt(bot, request, [c for c in wanted if c not in left], left,
+                                deleted, truncated)
+
+
+async def _build_receipt(bot, request: Dict[str, Any], done: List[str], left: List[str],
+                         deleted: Dict[str, Any], truncated: List[str]) -> Receipt:
+    from utils.i18n import t
+    from utils.privacy_views import COPY_NAME, SERVICE_NAMES, category_names
+
+    locale = request["locale"] or "en-US"
+    now, requested = datetime.now(timezone.utc), _date(request["requested_at"])
+    base = {"reference": str(request["reference"]), "user_id": request["user_id"],
+            "requested": requested, "date": _date(now), "support": config.SUPPORT_URL}
+
+    def _t(key: str, **variables) -> str:
+        return t(f"privacy.certificate.{key}", locale=locale, **variables)
+
+    copy = None
+    if deleted:
+        copy = await asyncio.to_thread(
+            build_archive, deleted, user_id=request["user_id"], generated_at=now,
+            truncated=truncated, missing=[], readme=_t("copy_readme", **base))
+        if len(copy) > DM_FILE_LIMIT - 100_000:  # checked before erasing: only a retry gets here
+            logger.error("Copy of erased data too large to deliver: %s bytes", len(copy))
+            copy = None
+    lines = [f"- {name}" for name in category_names(done, locale)]
+    for service, lists in deleted.items():
+        counts = ", ".join(f"{name} ({len(rows)})" if isinstance(rows, list) else name
+                           for name, rows in lists.items())
+        lines.append("  " + _t("lists", service=SERVICE_NAMES[service], lists=counts))
+    if "messages" in done and _vault_on(bot):
+        lines.append("  " + _t("vault"))
+    pending = _t("pending", categories=", ".join(category_names(left, locale))) + "\n\n" \
+        if left else ""
+    certificate = _t(
+        "text", **base, erased="\n".join(lines) or "-", pending=pending,
+        copy=_t("copy", file=COPY_NAME, digest=hashlib.sha256(copy).hexdigest())
+        if copy else _t("no_copy"))
+    # The BOM lets every text editor read the accents.
+    return Receipt(base["reference"], requested, locale, done, left,
+                   certificate.encode("utf-8-sig"), copy)
+
+
+async def _send_receipt(bot, user_id: int, receipt: Receipt) -> None:
+    """Private message with the certificate and the copy. The notification row,
+    which an erasure never deletes, is Moddy's own proof (article 5.2)."""
+    from notifications import NotificationContent, NotificationSource
+    from utils.i18n import t
+    from utils.privacy_views import ReceiptView, category_names
+
+    try:
+        user = bot.get_user(user_id) or await bot.fetch_user(user_id)
+        state = "pending" if receipt.left else "done"
+        result = await bot.notifications.send_dm(
+            user, source=NotificationSource.official("privacy"), locale=receipt.locale,
+            content=NotificationContent(
+                title=t(f"privacy.receipt.{state}_title", locale=receipt.locale),
+                body=t(f"privacy.receipt.{state}", locale=receipt.locale)
+                + "\n" + t("privacy.receipt.reference", locale=receipt.locale)),
+            variables={"date": receipt.requested, "reference": receipt.reference,
+                       "categories": ", ".join(category_names(receipt.left, receipt.locale))},
+            view=ReceiptView(receipt.locale, receipt), files=receipt.files())
+        receipt.delivered = result.delivered
+    except Exception as exc:  # noqa: BLE001 - the erasure itself is done
+        logger.warning("Erasure receipt not sent: %s", exc, exc_info=True)
+
+
+class EraseParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    categories: List[str] = Field(min_length=1, description="What to erase (registry.CATEGORIES)")
+
+    @field_validator("categories")
+    @classmethod
+    def _known(cls, value: List[str]) -> List[str]:
+        if unknown := set(value) - set(registry.CATEGORIES):
+            raise ValueError(f"unknown categories: {sorted(unknown)}")
+        return [c for c in registry.CATEGORIES if c in value]
 
 
 @action("privacy.erase", module=None, params=EraseParams, risk=Risk.LOW, guild_only=False,
-        surfaces=HUMAN, timeout_s=60.0)
+        surfaces=HUMAN, timeout_s=240.0)
 async def erase_data(ctx: ActionContext, p: EraseParams) -> ActionResult:
     bot, user_id = ctx.bot, ctx.actor.id
-    wanted = [c for c in registry.CATEGORIES if c in p.categories]
-    if registry.ACTIVITY in wanted and await bot.db.privacy.erased_since(
-            user_id, [registry.ACTIVITY], ACTIVITY_COOLDOWN_H):
-        return refused("activity_cooldown", hours=ACTIVITY_COOLDOWN_H)
+    if user_id in _erasing:  # double click
+        return refused("already_erasing")
+    _erasing.add(user_id)
+    try:
+        if "activity" in p.categories and await bot.db.privacy.erased_since(
+                user_id, "activity", ACTIVITY_COOLDOWN_H):
+            return refused("activity_cooldown", hours=ACTIVITY_COOLDOWN_H)
+        async with _export_slots:
+            services = {s for c in p.categories for s in registry.CATEGORIES[c]}
+            before, truncated, missing = await _read(bot, user_id, sorted(services))
+            if "moddy" in missing:
+                raise RuntimeError("the database could not be read")
+            size = len(await asyncio.to_thread(
+                build_archive, before, user_id=user_id, readme="", truncated=[], missing=[],
+                generated_at=datetime.now(timezone.utc)))
+        if size > DM_FILE_LIMIT - 200_000:  # room for the certificate and the note
+            return refused("export_too_large")
+        # Written down first: from here on, it will be finished whatever happens.
+        request = await bot.db.privacy.open_erasure(user_id, p.categories, _locale(ctx))
+        receipt = await _erase_categories(bot, request, before, truncated)
+        await _send_receipt(bot, user_id, receipt)
+    finally:
+        _erasing.discard(user_id)
+    result = ActionResult("ok", done={"erased": receipt.done, "reference": receipt.reference},
+                          data={"pending": receipt.left})
+    result.native = receipt
+    return result
 
-    erased, not_erased = [], []
-    for category in wanted:
-        # One category failing must not hide that the others are gone.
+
+async def retry_erasures(bot) -> None:
+    """Finish the erasures a service or a restart interrupted (``cogs/privacy.py``)."""
+    for row in await bot.db.privacy.unfinished_erasures(idle_minutes=5, limit=RETRY_BATCH):
+        if row["user_id"] in _erasing:
+            continue
         try:
-            await _erase_category(bot, user_id, category)
-            erased.append(category)
-        except Exception as exc:  # noqa: BLE001
-            logger.error("Erasure of %s failed: %s", category, exc, exc_info=True,
-                         extra={"category": category})
-            not_erased.append(category)
-    if not erased:
-        return failed("erase_failed")
-    return ActionResult("ok", done={"erased": erased},
-                        data={"erased": erased, "failed": not_erased})
-
-
-async def _erase_category(bot, user_id: int, category: str) -> None:
-    cards = await bot.db.privacy.support_cards(user_id) if category == registry.SUPPORT else ()
-    await bot.db.privacy.erase(user_id, category)
-    if category == registry.PREFERENCES:
-        from utils import user_preferences
-        from utils.incognito import invalidate_incognito_cache
-
-        user_preferences.forget(user_id)
-        invalidate_incognito_cache(user_id)
-    elif category == registry.MESSAGES:
-        vault = getattr(bot, "message_vault", None)
-        if vault is not None and vault.enabled:
-            await vault.erase(user_id=user_id, source="privacy", requested_by=user_id)
-    for channel_id, message_id in cards:
-        await _delete_card(bot, channel_id, message_id)
+            services = {s for c in row["parts"] for s in registry.CATEGORIES.get(c, ())}
+            before, truncated, _ = await _read(bot, row["user_id"], sorted(services))
+            receipt = await _erase_categories(bot, row, before, truncated)
+            if receipt.done:
+                await _send_receipt(bot, row["user_id"], receipt)
+            if receipt.left and row["attempts"] and row["attempts"] % 144 == 0:  # once a day
+                logger.error("An erasure asked on %s is still not finished: %s",
+                             row["requested_at"], receipt.left, extra={"categories": receipt.left})
+        except Exception as exc:  # noqa: BLE001 - one person must not stop the others
+            logger.error("Retry of an erasure failed: %s", exc, exc_info=True)
 
 
 async def _delete_card(bot, channel_id: int, message_id: int) -> None:
@@ -159,71 +382,3 @@ async def _delete_card(bot, channel_id: int, message_id: int) -> None:
         pass
     except discord.HTTPException as exc:
         logger.warning("Support card %s not deleted: %s", message_id, exc)
-
-
-# --------------------------------------------------------------------------- #
-# Objection to the encrypted message history (article 21)
-# --------------------------------------------------------------------------- #
-
-def _history_refused(bot, user_id: int) -> bool:
-    vault = getattr(bot, "message_vault", None)
-    return bool(vault is not None and vault.enabled and vault.refuses(user_id))
-
-
-class HistoryParams(BaseModel):
-    model_config = {"extra": "forbid"}
-
-    keep: bool = Field(..., description="False: erase the requester's message history on every "
-                                        "server and never collect it again. True: allow it again.")
-
-
-@action("privacy.history", module=None, params=HistoryParams, risk=Risk.LOW, guild_only=False,
-        surfaces=HUMAN)
-async def set_history(ctx: ActionContext, p: HistoryParams) -> ActionResult:
-    vault = getattr(ctx.bot, "message_vault", None)
-    if vault is None or not vault.enabled:
-        return refused("history_unavailable")
-    if p.keep:
-        await vault.unblock(user_id=ctx.actor.id)
-    else:
-        await vault.erase(user_id=ctx.actor.id, source="privacy", requested_by=ctx.actor.id,
-                          block=True)
-    return ActionResult("ok", done={"keep": p.keep})
-
-
-# --------------------------------------------------------------------------- #
-# Every other right: a request to the team (articles 16, 18, 21, 22, 7(3))
-# --------------------------------------------------------------------------- #
-
-class RequestParams(BaseModel):
-    model_config = {"extra": "forbid"}
-
-    right: Literal[registry.REQUEST_RIGHTS] = Field(..., description="The right exercised.")
-    message: str = Field(..., min_length=1, max_length=REQUEST_MAX,
-                         description="The request, in the requester's words.")
-
-
-@action("privacy.request", module=None, params=RequestParams, risk=Risk.LOW, guild_only=False,
-        surfaces=HUMAN, private_content=True)
-async def send_request(ctx: ActionContext, p: RequestParams) -> ActionResult:
-    from db.repositories.support_requests import KIND_PRIVACY
-    from services.support_request_service import STAFF_PANEL_LOCALE
-    from utils.i18n import t
-
-    service = getattr(ctx.bot, "support_requests", None)
-    if service is None:
-        return failed("request_failed")
-    if await service.is_rate_limited(ctx.actor.id, KIND_PRIVACY):
-        return refused("request_cooldown")
-    label = f"privacy.request.rights.{p.right}"
-    deadline = one_month_after(datetime.now(timezone.utc))
-    request = await service.open_request(
-        kind=KIND_PRIVACY, user=ctx.actor.member, locale=_locale(ctx),
-        subject=t(label, locale=_locale(ctx)), body=p.message,
-        details={"right": t(label, locale=STAFF_PANEL_LOCALE),
-                 "deadline": deadline.date().isoformat()})
-    if request is None:
-        return failed("request_failed")
-    result = ActionResult("ok", done={"request_id": str(request["id"])})
-    result.native = request
-    return result

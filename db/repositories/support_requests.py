@@ -1,9 +1,9 @@
 """
 Support requests repository — what users send *to the Moddy team*.
 
-Three features share one table because they are the same object: a **bug
-report** (``/bug-report``), a **configuration-help request** (the button under
-Moddy's own announcements) and a **personal data request** (``/privacy``). All are "a user wrote to the
+Two features share one table because they are the same object seen from two
+angles: a **bug report** (``/bug-report``) and a **configuration-help request**
+(the button under Moddy's own announcements). Both are "a user wrote to the
 team about one server, the team answers, the exchange is kept".
 
 ``support_requests``
@@ -32,8 +32,7 @@ logger = logging.getLogger('moddy.database')
 #: Kinds of request the table holds.
 KIND_BUG = "bug"
 KIND_CONFIG_HELP = "config_help"
-KIND_PRIVACY = "privacy"   # a personal data right (/privacy)
-KINDS = (KIND_BUG, KIND_CONFIG_HELP, KIND_PRIVACY)
+KINDS = (KIND_BUG, KIND_CONFIG_HELP)
 
 #: Lifecycle. ``claimed`` means a staffer took it; ``resolved`` closes it.
 STATUS_OPEN = "open"

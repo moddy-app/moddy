@@ -50,11 +50,34 @@ def own_messages(body: Dict[str, Any], user_id: int) -> List[Dict[str, Any]]:
             for m in messages if m.get("a") == user_id]
 
 
-def build_archive(data: Dict[str, List[Dict[str, Any]]], *, user_id: int, readme: str,
-                  generated_at: datetime, truncated: List[str], extra: Dict[str, Any]) -> bytes:
-    """The ZIP. Blocking: call it in a thread."""
+def removed(before: Dict[str, Any], after: Dict[str, Any]) -> Dict[str, Any]:
+    """What was in ``before`` and is no longer in ``after``, list by list.
+
+    Comparing with a second reading, rather than trusting the statements, is
+    what makes it a proof. A row that was only changed (made anonymous, emptied
+    of its preferences) appears as it was before.
+    """
+    def _key(row: Any) -> str:
+        return json.dumps(jsonable(row), sort_keys=True)
+
+    out: Dict[str, Any] = {}
+    for name, value in before.items():
+        if isinstance(value, list):
+            left = {_key(row) for row in after.get(name) or ()}
+            value = [row for row in value if _key(row) not in left]
+        elif value == after.get(name):
+            continue
+        if value:
+            out[name] = value
+    return out
+
+
+def build_archive(services: Dict[str, Any], *, user_id: int, readme: str,
+                  generated_at: datetime, truncated: List[str], missing: List[str]) -> bytes:
+    """The ZIP. ``services``: service name -> its data. Blocking: call it in a thread."""
     document = {"format_version": FORMAT_VERSION, "generated_at": generated_at.isoformat(),
-                "user_id": str(user_id), "incomplete_lists": truncated, **extra, "data": data}
+                "user_id": str(user_id), "missing_services": missing,
+                "incomplete_lists": truncated, **services}
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("README.txt", readme)

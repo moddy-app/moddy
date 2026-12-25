@@ -72,11 +72,6 @@ MODDY_BUG_REPORT_CHANNEL_ID: int = int(
     os.environ.get("MODDY_BUG_REPORT_CHANNEL_ID", "1542307806055759943"))
 MODDY_CONFIG_HELP_CHANNEL_ID: int = int(
     os.environ.get("MODDY_CONFIG_HELP_CHANNEL_ID", "1542307892970131516"))
-# Personal data requests (/privacy, docs/features/PRIVACY.md). They have a legal
-# deadline, so without a channel of their own they land with the bug reports
-# rather than nowhere.
-MODDY_PRIVACY_REQUEST_CHANNEL_ID: int = int(
-    os.environ.get("MODDY_PRIVACY_REQUEST_CHANNEL_ID") or MODDY_BUG_REPORT_CHANNEL_ID)
 
 # Bump prospects (docs/features/BUMP_PROSPECTS.md): servers that use a bump
 # directory (DISBOARD, DiscordL…) with no bump reminder at all — neither another
@@ -105,7 +100,6 @@ MODDY_AUTOMOD_LABEL_HOURLY_CAP: int = _int_or_zero(
 SUPPORT_URL: str = os.environ.get("MODDY_SUPPORT_URL", "https://moddy.app/support")
 DASHBOARD_URL: str = os.environ.get("MODDY_DASHBOARD_URL", "https://dashboard.moddy.app")
 DOCS_URL: str = os.environ.get("MODDY_DOCS_URL", "https://docs.moddy.app")
-PRIVACY_POLICY_URL: str = "https://moddy.app/privacy"
 # Where a mini-bot sends people who want more than its single feature (its
 # /about, its /config, its welcome DM) — docs/features/MINIBOTS.md.
 MODDY_INVITE_URL: str = os.environ.get(

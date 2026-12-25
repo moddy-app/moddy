@@ -1,21 +1,25 @@
-"""/privacy — exercise one's personal data rights (GDPR) from Discord.
+"""/privacy — download or delete one's personal data (GDPR) from Discord.
 
-A copy of everything, erasure, refusal of the message history, and a form to
-the team for the rest. Global (servers, DMs, user install) and never blocked by
-a suspension: a right does not depend on a sanction. Always ephemeral, whatever
-the user's incognito preference.
+Global (servers, DMs, user install) and never blocked by a suspension: a right
+does not depend on a sanction. Always ephemeral, whatever the user's incognito
+preference. The loop finishes the erasures a service being down interrupted.
 
 See docs/features/PRIVACY.md.
 """
 
 from __future__ import annotations
 
+import logging
+
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
+from services.privacy_actions import retry_erasures
 from utils.i18n import i18n
-from utils.privacy_views import PrivacyView, history_state
+from utils.privacy_views import PrivacyView
+
+logger = logging.getLogger("moddy.cogs.privacy")
 
 
 class Privacy(commands.Cog):
@@ -24,14 +28,31 @@ class Privacy(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(name="privacy", description="Get, delete or limit your personal data")
+    async def cog_load(self):
+        self.finish_erasures.start()
+
+    async def cog_unload(self):
+        self.finish_erasures.cancel()
+
+    @app_commands.command(name="privacy", description="Download or delete your personal data")
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def privacy(self, interaction: discord.Interaction):
         await interaction.response.send_message(
-            view=PrivacyView(i18n.get_user_locale(interaction),
-                             history=history_state(self.bot, interaction.user.id)),
-            ephemeral=True)
+            view=PrivacyView(i18n.get_user_locale(interaction)), ephemeral=True)
+
+    @tasks.loop(minutes=10)
+    async def finish_erasures(self):
+        if not self.bot.db or not self.bot.db.pool:
+            return
+        try:
+            await retry_erasures(self.bot)
+        except Exception as exc:  # noqa: BLE001 - the loop must survive a DB hiccup
+            logger.error("Error finishing the pending erasures: %s", exc, exc_info=True)
+
+    @finish_erasures.before_loop
+    async def before_finish_erasures(self):
+        await self.bot.wait_until_ready()
 
 
 async def setup(bot):

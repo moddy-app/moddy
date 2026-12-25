@@ -157,7 +157,7 @@
     },
     "privacy": {
       "name": "gizlilik",
-      "description": "Kişisel verilerini indir, sil veya sınırla"
+      "description": "Kişisel verilerini indir veya sil"
     },
     "moddy": {
       "name": "moddy",

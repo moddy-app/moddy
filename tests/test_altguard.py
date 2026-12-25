@@ -869,3 +869,28 @@ def test_required_field_labels_resolve_to_section_titles(locale):
 def test_field_label_falls_back_to_readable_name():
     module = AltGuardModule(None, 1)
     assert module.get_field_label("no_such_field_id", "en-US") == "No Such Field Id"
+
+
+# ------------------------------------------------ data erased with /privacy
+
+def test_erasing_ones_data_closes_the_gate_again():
+    unverified, verified = FakeRole(10, "unverified"), FakeRole(11, "verified")
+    module = build_module(unverified=unverified, verified=verified)
+    member = FakeMember(42, roles=[verified])
+    module.guild.members[42] = member
+    asyncio.run(module.reset_member(42))
+    assert member.roles == [unverified]
+    assert asyncio.run(module.get_status(42)) == STATUS_PENDING
+    assert member.dms == []
+
+
+def test_a_discord_error_is_not_taken_for_a_departure():
+    module = build_module()
+    module.bot.db.members[(1, 42)] = {"status": STATUS_VERIFIED}
+
+    async def fetch_member(_user_id):
+        raise RuntimeError("Discord is down")
+    module.guild.fetch_member = fetch_member
+    with pytest.raises(RuntimeError):
+        asyncio.run(module.reset_member(42))
+    assert asyncio.run(module.is_verified(42))  # still to do: tried again later

@@ -16,28 +16,11 @@ See docs/features/PRIVACY.md.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+from typing import Dict, Tuple
 
 ERASE = "erase"   # deleted (or made anonymous) by a self-service erasure
-KEEP = "keep"     # needs a human look: a request to the team
+KEEP = "keep"     # stays: a sanction, a server's data, billing (support for the rest)
 AUTO = "auto"     # deleted by itself after a short time
-
-# What a user can erase by themselves, in display order. A Discord checkbox
-# group takes at most 10 options.
-PREFERENCES = "preferences"
-REMINDERS = "reminders"
-SAVED_MESSAGES = "saved_messages"
-ACTIVITY = "activity"
-MESSAGES = "messages"
-NOTIFICATIONS = "notifications"
-SUPPORT = "support"
-TECHNICAL = "technical"
-CATEGORIES: Tuple[str, ...] = (PREFERENCES, REMINDERS, SAVED_MESSAGES, ACTIVITY, MESSAGES,
-                               NOTIFICATIONS, SUPPORT, TECHNICAL)
-
-# Rights exercised by writing to the team (the others have their own button).
-REQUEST_RIGHTS: Tuple[str, ...] = ("rectification", "erasure", "restriction", "objection",
-                                   "automated", "consent", "other")
 
 #: Rows read per table for one export.
 EXPORT_ROW_LIMIT = 20_000
@@ -45,9 +28,10 @@ EXPORT_ROW_LIMIT = 20_000
 ME = "$1::bigint"
 ME_TEXT = "$1::bigint::text"
 
-#: Services whose private messages stay: proof of a sanction or of a payment.
+#: Services whose private messages stay: proof of a sanction, of a payment or of
+#: an erasure (its reference and date).
 KEPT_NOTIFICATION_SERVICES = ("global_sanctions", "moderation", "automod_ai", "appeals",
-                              "subscription", "stripe")
+                              "subscription", "stripe", "privacy")
 
 
 @dataclass(frozen=True)
@@ -61,7 +45,6 @@ class Source:
     #: leaked) without a decision. Other people's ids are left out on purpose.
     columns: Tuple[str, ...]
     fate: str = KEEP
-    category: Optional[str] = None   # set when ``fate`` is ERASE
 
 
 _CASES_OF_ME = ("SELECT id FROM cases WHERE subject_type::text IN ('discord_user', 'moddy_user') "
@@ -72,7 +55,7 @@ SOURCES: Tuple[Source, ...] = (
     Source("account", "users", f"user_id = {ME}",
            ("user_id", "attributes", "data", "email", "stripe_customer_id", "subscription_tier",
             "subscription_interval", "subscription_expires_at", "created_at", "updated_at"),
-           ERASE, PREFERENCES),
+           ERASE),
     Source("account_changes", "attribute_changes", f"entity_type = 'user' AND entity_id = {ME}",
            ("attribute_name", "old_value", "new_value", "reason", "changed_at")),
     Source("subscription_servers", "subscription_servers", f"user_id = {ME_TEXT}",
@@ -82,26 +65,26 @@ SOURCES: Tuple[Source, ...] = (
     # What the user saved
     Source("reminders", "reminders", f"user_id = {ME}",
            ("id", "message", "remind_at", "guild_id", "channel_id", "send_in_channel", "sent",
-            "sent_at", "created_at"), ERASE, REMINDERS),
+            "sent_at", "created_at"), ERASE),
     Source("saved_messages", "saved_messages", f"user_id = {ME}",
            ("message_id", "channel_id", "guild_id", "author_id", "author_username", "content",
             "attachments", "embeds", "note", "message_url", "created_at", "saved_at"),
-           ERASE, SAVED_MESSAGES),
+           ERASE),
     # Activity on the servers
     Source("levels", "member_levels", f"member_id = {ME}",
-           ("guild_id", "xp", "present", "last_activity_at", "updated_at"), ERASE, ACTIVITY),
+           ("guild_id", "xp", "present", "last_activity_at", "updated_at"), ERASE),
     Source("balances", "economy_wallets", f"member_id = {ME}",
            ("scope_id", "balance", "earned_day", "earned_today", "daily_day", "daily_streak",
-            "updated_at"), ERASE, ACTIVITY),
+            "updated_at"), ERASE),
     Source("economy_servers", "economy_members", f"member_id = {ME}",
-           ("guild_id", "present"), ERASE, ACTIVITY),
+           ("guild_id", "present"), ERASE),
     Source("purchases", "economy_purchases", f"member_id = {ME}",
            ("id", "guild_id", "item_name", "kind", "price", "note", "role_id", "status",
-            "expires_at", "created_at"), ERASE, ACTIVITY),
+            "expires_at", "created_at"), ERASE),
     Source("arrivals_by_invitation", "activity_invites", f"member_id = {ME}",
-           ("guild_id", "joined_at", "left_at"), ERASE, ACTIVITY),
+           ("guild_id", "joined_at", "left_at"), ERASE),
     Source("invitations_sent", "activity_invites", f"inviter_id = {ME}",
-           ("guild_id", "joined_at", "left_at"), ERASE, ACTIVITY),
+           ("guild_id", "joined_at", "left_at"), ERASE),
     # Kept: deleting it would let a member collect the same one-time gain twice.
     Source("one_time_rewards", "activity_claims",
            f"source IN ('invite', 'boost') AND ref = {ME_TEXT}",
@@ -111,37 +94,37 @@ SOURCES: Tuple[Source, ...] = (
     # Messages
     Source("interserver_messages", "interserver_messages", f"author_id = {ME}",
            ("moddy_id", "original_guild_id", "original_channel_id", "original_message_id",
-            "author_username", "content", "status", "created_at"), ERASE, MESSAGES),
+            "author_username", "content", "status", "created_at"), ERASE),
     Source("notifications", "notifications",
            f"recipient_type = 'discord_user' AND recipient_id = {ME}",
            ("id", "kind", "source_service", "source_guild_id", "content_hash", "variables",
-            "platforms", "locale", "created_at"), ERASE, NOTIFICATIONS),
+            "platforms", "locale", "created_at"), ERASE),
     # Deleted with the notification it belongs to (ON DELETE CASCADE).
     Source("notification_deliveries", "notification_deliveries",
            "notification_id IN (SELECT id FROM notifications "
            f"WHERE recipient_type = 'discord_user' AND recipient_id = {ME})",
            ("notification_id", "platform", "status", "updated_at"),
-           ERASE, NOTIFICATIONS),
+           ERASE),
     Source("notification_reports", "notification_reports", f"reporter_id = {ME}",
            ("id", "notification_id", "reason", "status", "decision_note", "decided_at",
             "created_at")),
     # Exchanges with the team
     Source("support_requests", "support_requests", f"user_id = {ME}",
            ("id", "kind", "guild_id", "guild_name", "subject", "body", "details", "status",
-            "created_at", "resolved_at"), ERASE, SUPPORT),
+            "created_at", "resolved_at"), ERASE),
     Source("support_messages", "support_request_messages",
            f"request_id IN (SELECT id FROM support_requests WHERE user_id = {ME})",
-           ("request_id", "author", "body", "created_at"), ERASE, SUPPORT),
+           ("request_id", "author", "body", "created_at"), ERASE),
     Source("form_submissions", "submissions", f"discord_id = {ME}",
-           ("submission_id", "form_id", "status", "created_at")),
+           ("submission_id", "form_id", "status", "created_at"), ERASE),
     Source("form_answers", "answers",
            f"submission_id IN (SELECT submission_id FROM submissions WHERE discord_id = {ME})",
-           ("submission_id", "label", "type", "value")),
+           ("submission_id", "label", "type", "value"), ERASE),
     # Tickets
     Source("tickets", "tickets", f"owner_id = {ME}",
            ("guild_id", "number", "status", "opened_at", "closed_at", "close_reason")),
     Source("ticket_ratings_given", "ticket_ratings", f"rated_by = {ME}",
-           ("guild_id", "ticket_number", "score", "comment", "created_at"), ERASE, SUPPORT),
+           ("guild_id", "ticket_number", "score", "comment", "created_at"), ERASE),
     Source("ticket_ratings_received", "ticket_ratings", f"rated_staff_id = {ME}",
            ("guild_id", "ticket_number", "score", "created_at")),
     # Moderation and safety. Moderators' ids and internal notes are left out.
@@ -191,12 +174,12 @@ SOURCES: Tuple[Source, ...] = (
     # Technical
     Source("errors", "errors", f"user_id = {ME}",
            ("error_code", "error_type", "message", "guild_id", "command", "timestamp"),
-           ERASE, TECHNICAL),
+           ERASE),
     Source("external_api_calls", "api_calls", f"user_id = {ME}",
            ("call_type", "provider", "operation", "model", "guild_id", "tokens_total", "success",
-            "created_at"), ERASE, TECHNICAL),
+            "created_at"), ERASE),
     Source("usage_events", "stats_events", f"user_id = {ME}",
-           ("event", "guild_id", "payload", "created_at"), ERASE, TECHNICAL),
+           ("event", "guild_id", "payload", "created_at"), ERASE),
     Source("actions", "action_runs", f"actor_id = {ME}",
            ("action_id", "guild_id", "channel_id", "surface", "params", "status", "created_at")),
 )
@@ -211,7 +194,7 @@ SPECIAL: Dict[str, str] = {
 _SERVER = "belongs to a server: at most the id of the admin who set it up"
 _TEAM = "Moddy team content: at most the id of the staffer who wrote it"
 _VAULT = ("encryption keys under a pseudonym: nothing readable, erased by the message vault "
-          "itself (`messages` category)")
+          "itself")
 
 NOT_ABOUT_A_USER: Dict[str, str] = {
     "guilds": _SERVER, "social_subscriptions": _SERVER, "welcome_images": _SERVER,
@@ -220,6 +203,7 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
     "channel_locks": _SERVER, "channel_slowmode_holds": _SERVER, "app_guilds": _SERVER,
     "guild_events": _SERVER,
     "mass_actions": "deleted as soon as the action ends",
+    "privacy_erasures": "deleted as soon as the erasure is complete",
     "automod_precedents": "message text without its author",
     "bump_prospects": _TEAM, "announcement_translations": _TEAM,
     "announcement_verifications": _TEAM, "announcement_crossposts": _TEAM,
@@ -238,46 +222,82 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
 
 _KEPT_SERVICES_SQL = ", ".join(f"'{s}'" for s in KEPT_NOTIFICATION_SERVICES)
 
-#: Category -> statements, run in one transaction, ``$1`` = the user's id.
-#: The history of the message vault (``messages``) is erased by its service.
+#: What a person can choose to erase, in the order of the screen, and who holds it:
+#: "moddy" (this database, :data:`ERASURES`), "vault", "altguard", "dashboard"
+#: (the backend), "gates" (verifications passed, services/altguard_reset.py). Labels: ``privacy.categories.*``.
+#: Append only: the position is stored in the buttons already sent.
+CATEGORIES: Dict[str, Tuple[str, ...]] = {
+    "reminders": ("moddy",),
+    "saved_messages": ("moddy",),
+    "activity": ("moddy",),
+    "messages": ("moddy", "vault"),
+    "brocoli": ("dashboard",),
+    "lineup": ("dashboard",),
+    "altguard": ("moddy", "gates", "altguard"),
+    "notifications": ("moddy",),
+    "support": ("moddy",),
+    "preferences": ("moddy",),
+    "dashboard": ("dashboard",),
+    "technical": ("moddy",),
+}
+
+#: Category -> the names the backend gives to its parts (its docs/PRIVACY.md).
+BACKEND_PARTS: Dict[str, Tuple[str, ...]] = {
+    "brocoli": ("ai",),
+    "lineup": ("lineup",),
+    "dashboard": ("sessions", "linked_roles"),
+}
+
+#: Category -> statements, ``$1`` = the user's id. One transaction for all.
 ERASURES: Dict[str, Tuple[str, ...]] = {
-    # Badges, subscription and billing stay on the account row.
-    PREFERENCES: (
+    "preferences": (
+        # Badges, subscription and billing stay on the account row, and the
+        # email with them when there are invoices.
         "UPDATE users SET data = COALESCE(data, '{}'::jsonb) "
         "- ARRAY['preferences', 'reminder_timezone'], "
         "attributes = COALESCE(attributes, '{}'::jsonb) - 'DEFAULT_INCOGNITO', "
+        "email = CASE WHEN stripe_customer_id IS NULL THEN NULL ELSE email END, "
         f"updated_at = now() WHERE user_id = {ME}",
     ),
-    REMINDERS: (f"DELETE FROM reminders WHERE user_id = {ME}",),
-    SAVED_MESSAGES: (f"DELETE FROM saved_messages WHERE user_id = {ME}",),
-    ACTIVITY: (
+    "reminders": (
+        f"DELETE FROM reminders WHERE user_id = {ME}",
+    ),
+    "saved_messages": (
+        f"DELETE FROM saved_messages WHERE user_id = {ME}",
+    ),
+    "activity": (
         f"DELETE FROM member_levels WHERE member_id = {ME}",
         f"DELETE FROM economy_wallets WHERE member_id = {ME}",
         f"DELETE FROM economy_members WHERE member_id = {ME}",
-        # Anonymous rather than deleted: the shop counts its sales to manage
-        # its stock. An order not delivered yet and a temporary role still
-        # running keep their owner, or they would never be settled.
+        # Anonymous rather than deleted: the shop counts its sales to manage its
+        # stock. An order not delivered yet and a temporary role still running keep
+        # their owner, or they would never be settled.
         f"UPDATE economy_purchases SET member_id = 0, note = NULL WHERE member_id = {ME} "
         "AND (status IN ('refunded', 'expired') OR (status = 'done' AND expires_at IS NULL))",
         f"DELETE FROM activity_invites WHERE member_id = {ME} OR inviter_id = {ME}",
     ),
-    MESSAGES: (
+    "messages": (
         "UPDATE interserver_messages SET content = NULL, author_username = NULL "
         f"WHERE author_id = {ME}",
     ),
-    NOTIFICATIONS: (
+    "notifications": (
         f"DELETE FROM notifications n WHERE recipient_type = 'discord_user' "
         f"AND recipient_id = {ME} "
         f"AND COALESCE(source_service, '') NOT IN ({_KEPT_SERVICES_SQL}) "
         "AND NOT EXISTS (SELECT 1 FROM notification_reports r WHERE r.notification_id = n.id)",
     ),
-    SUPPORT: (
-        # Requests about personal data stay: proof that they were answered.
-        f"DELETE FROM support_requests WHERE user_id = {ME} AND status = 'resolved' "
-        "AND kind <> 'privacy'",
+    "support": (
+        # Exchanges with the team. An open request stays until it is answered.
+        f"DELETE FROM support_requests WHERE user_id = {ME} AND status = 'resolved'",
+        f"DELETE FROM submissions WHERE discord_id = {ME}",
         f"UPDATE ticket_ratings SET rated_by = 0, comment = NULL WHERE rated_by = {ME}",
     ),
-    TECHNICAL: (
+    "altguard": (
+        # Not altguard_members: "gates" sends the person back to verification,
+        # and a refusal stays.
+        f"UPDATE altguard_verifications SET score = NULL, reasons = '[]'::jsonb WHERE user_id = {ME}",
+    ),
+    "technical": (
         f"DELETE FROM errors WHERE user_id = {ME}",
         f"UPDATE api_calls SET user_id = NULL, quota_targets = NULL WHERE user_id = {ME}",
         f"DELETE FROM stats_events WHERE user_id = {ME}",

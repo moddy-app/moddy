@@ -1915,7 +1915,7 @@ class ModdyDatabase(
                 CREATE TABLE IF NOT EXISTS support_requests (
                     id          UUID PRIMARY KEY,
                     kind        TEXT NOT NULL
-                        CHECK (kind IN ('bug','config_help','privacy')),
+                        CHECK (kind IN ('bug','config_help')),
                     user_id     BIGINT NOT NULL,
                     guild_id    BIGINT,
                     guild_name  TEXT,
@@ -1935,24 +1935,22 @@ class ModdyDatabase(
                     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
-            # 2026-12-25: requests about personal data (/privacy). Tables created
-            # before carry the two-value CHECK: widen it once, idempotently.
+            # privacy_erasures — what is left to erase for someone who asked for it
+            # with /privacy (docs/features/PRIVACY.md). Written before anything
+            # is erased, deleted once every service is done: a service that is
+            # down or a restart can never lose a request.
             await conn.execute("""
-                DO $$
-                BEGIN
-                    IF EXISTS (
-                        SELECT 1 FROM pg_constraint
-                        WHERE conname = 'support_requests_kind_check'
-                          AND pg_get_constraintdef(oid) NOT LIKE '%privacy%'
-                    ) THEN
-                        ALTER TABLE support_requests
-                            DROP CONSTRAINT support_requests_kind_check;
-                        ALTER TABLE support_requests
-                            ADD CONSTRAINT support_requests_kind_check
-                            CHECK (kind IN ('bug','config_help','privacy'));
-                    END IF;
-                END $$;
+                CREATE TABLE IF NOT EXISTS privacy_erasures (
+                    user_id      BIGINT PRIMARY KEY,
+                    reference    UUID NOT NULL,
+                    parts        TEXT[] NOT NULL,
+                    locale       TEXT,
+                    attempts     INTEGER NOT NULL DEFAULT 0,
+                    requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
             """)
+
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_support_requests_status "
                 "ON support_requests (kind, status, created_at DESC)")

@@ -3253,7 +3253,9 @@
         "manual_unverify": "Desverificação manual",
         "actor_server": "Moderador",
         "actor_moddy": "Equipe Moddy",
-        "enforced_missing": "O serviço não enviou o campo `enforced`: nada foi aplicado. Isso é uma falha do serviço AltGuard, não uma configuração do servidor."
+        "enforced_missing": "O serviço não enviou o campo `enforced`: nada foi aplicado. Isso é uma falha do serviço AltGuard, não uma configuração do servidor.",
+        "data_erased": "Verificação retirada",
+        "data_erased_detail": "Este membro apagou seus dados do AltGuard: precisa se verificar de novo."
       },
       "already_verified": {
         "title": "Você já está verificado",
@@ -6329,7 +6331,8 @@
       "minibots": "Moddy",
       "levels": "Níveis",
       "economy": "Economia",
-      "backups": "Backups"
+      "backups": "Backups",
+      "privacy": "Dados pessoais"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -6475,13 +6478,7 @@
       "details": {
         "steps": "Como reproduzir",
         "context": "Onde aconteceu",
-        "availability": "Disponibilidade",
-        "right": "Direito exercido",
-        "deadline": "Responder até"
-      },
-      "privacy": {
-        "title": "Pedido sobre dados pessoais",
-        "description": "O pedido"
+        "availability": "Disponibilidade"
       }
     },
     "buttons": {
@@ -6546,10 +6543,6 @@
       "config_help": {
         "title": "Pedido enviado",
         "description": "A equipe recebeu seu pedido. Alguém responde por aqui para combinar."
-      },
-      "privacy": {
-        "title": "Pedido enviado",
-        "description": "A equipe responderá por mensagem direta, em até um mês. Mantenha suas mensagens diretas abertas ou escreva para `hello@moddy.app` com esta referência."
       }
     },
     "reply": {
@@ -6571,9 +6564,6 @@
       "sent": {
         "title": "Resposta enviada",
         "description": "O autor recebeu, e fica registrada no pedido."
-      },
-      "privacy": {
-        "title": "Sobre o seu pedido de dados pessoais"
       }
     },
     "user_reply": {
@@ -6595,8 +6585,7 @@
     "resolved": {
       "title": "Pedido fechado",
       "bug": "Seu relato foi fechado. Obrigado pelo tempo que dedicou: é assim que o Moddy melhora.",
-      "config_help": "Seu pedido de configuração foi fechado. Volte ao servidor de suporte sempre que precisar.",
-      "privacy": "Seu pedido sobre seus dados foi tratado e fechado. Se a resposta não te satisfizer, abra outro com `/privacy` ou recorra à sua autoridade de proteção de dados."
+      "config_help": "Seu pedido de configuração foi fechado. Volte ao servidor de suporte sempre que precisar."
     },
     "errors": {
       "unknown": {
@@ -8347,13 +8336,7 @@
         "description": "Baixar uma cópia dos próprios dados."
       },
       "erase": {
-        "description": "Apagar definitivamente parte dos próprios dados."
-      },
-      "history": {
-        "description": "Recusar ou permitir o histórico criptografado das próprias mensagens."
-      },
-      "request": {
-        "description": "Enviar à equipe do Moddy um pedido sobre os próprios dados."
+        "description": "Apagar definitivamente os próprios dados."
       }
     }
   },
@@ -8486,134 +8469,116 @@
   },
   "privacy": {
     "panel": {
-      "title": "Seus dados pessoais",
-      "intro": "Baixe, apague ou limite o que o Moddy sabe sobre você. Tudo o que você fizer aqui só afeta a sua conta.",
-      "export": {
-        "title": "Uma cópia dos seus dados",
-        "description": "Um arquivo ZIP com o que o banco de dados do Moddy guarda sobre você.",
-        "button": "Baixar"
-      },
-      "erase": {
-        "title": "Apagar seus dados",
-        "description": "Você escolhe o que apagar, em todos os lugares onde o Moddy está.",
-        "button": "Apagar"
-      },
-      "history_stop": {
-        "title": "Histórico das suas mensagens",
-        "description": "O Moddy guarda uma cópia criptografada das suas mensagens por algumas semanas, para os logs dos servidores. Se você recusar, a cópia é apagada e nada mais é guardado.",
-        "button": "Recusar"
-      },
-      "history_resume": {
-        "title": "Histórico das suas mensagens: recusado",
-        "description": "A cópia criptografada das suas mensagens foi apagada e o Moddy não guarda mais nenhuma.",
-        "button": "Permitir"
-      },
-      "request": {
-        "title": "Outro pedido",
-        "description": "Corrigir, limitar, se opor, contestar uma decisão automática: a equipe responde em até um mês.",
-        "button": "Escrever à equipe"
-      },
-      "kept": {
-        "title": "O que não é apagado automaticamente",
-        "body": "- **Sanções, casos e verificações do AltGuard**: eles protegem os servidores\n- **Tickets**: a conversa também pertence ao servidor\n- **Cargos salvos quando você sai**: senão, sair anularia uma sanção\n- **Assinatura e faturas**: a lei obriga a guardá-las\n- **Alertas de segurança e registro de ações**: prova do que foi feito\n- **Recompensas únicas e pedidos em andamento**: contariam duas vezes ou se perderiam\n\nVocê ainda pode pedir que sejam apagados: escreva à equipe."
-      },
-      "rights": {
-        "title": "Todos os seus direitos e onde exercê-los",
-        "body": "- **Acesso e portabilidade**: `Baixar`\n- **Eliminação**: `Apagar`, ou a equipe para o resto\n- **Oposição ao histórico de mensagens**: `Recusar`, se a opção aparecer\n- **Correção, limitação, oposição, decisão automática, retirada do consentimento**: `Escrever à equipe`\n\nVocê também pode escrever para `hello@moddy.app`. Se a resposta não te satisfizer, você pode recorrer à CNIL (França) ou à autoridade do seu país."
-      },
-      "links": {
-        "policy": "Política de privacidade",
-        "complaint": "Reclamar à CNIL"
-      }
+      "title": "Seus dados",
+      "intro": "Baixe ou apague o que o Moddy sabe sobre você. Para qualquer outro pedido, fale com o suporte.",
+      "export": "Baixar",
+      "erase": "Apagar",
+      "support": "Suporte"
     },
-    "categories": {
-      "preferences": {
-        "label": "Preferências",
-        "description": "Idioma, tema, fuso horário, modo anônimo"
-      },
-      "reminders": {
-        "label": "Lembretes",
-        "description": "Passados e futuros: os futuros não serão enviados"
-      },
-      "saved_messages": {
-        "label": "Mensagens salvas",
-        "description": "Sua biblioteca e suas notas"
-      },
-      "activity": {
-        "label": "Níveis e economia",
-        "description": "XP, dinheiro, compras, convites, em todos os servidores"
-      },
-      "messages": {
-        "label": "Cópias das suas mensagens",
-        "description": "Histórico criptografado e entre servidores; nada é apagado no Discord"
-      },
-      "notifications": {
-        "label": "Mensagens diretas do Moddy",
-        "description": "Cópias guardadas, exceto sanções, pagamentos e denúncias"
-      },
-      "support": {
-        "label": "Conversas com o suporte",
-        "description": "Pedidos fechados e avaliações que você deixou em tickets"
-      },
-      "technical": {
-        "label": "Registros técnicos",
-        "description": "Erros encontrados e uso dos comandos"
-      }
+    "confirm": {
+      "title": "Apagar estes dados?",
+      "body": "É definitivo. Você receberá um comprovante e uma cópia por mensagem direta.",
+      "altguard": "Você terá que refazer a verificação do AltGuard em cada servidor onde já tinha passado.",
+      "kept": "As sanções, os tickets e as faturas são mantidos.",
+      "erase": "Apagar definitivamente",
+      "cancel": "Cancelar"
     },
     "export": {
-      "title": "Seus dados estão prontos",
-      "description": "Abra `README.txt` para entender o conteúdo; `data.json` contém os dados.",
-      "incomplete": "Algumas listas são longas demais e foram cortadas. O arquivo indica quais: escreva à equipe para receber o resto.",
-      "warning": "Este arquivo é privado: salve agora, esta mensagem vai desaparecer.",
-      "readme": "MODDY - SEUS DADOS PESSOAIS\nConta do Discord: {user_id}\nGerado em: {date}\n\ndata.json contém o que o banco de dados do Moddy guarda sobre você, uma lista\npor tipo de dado. Uma lista vazia significa que o Moddy não tem nada. Os\nidentificadores são os do Discord. \"incomplete_lists\" indica as listas longas\ndemais que foram cortadas.\n\nO QUE NÃO ESTÁ NESTE ARQUIVO\n- A pontuação e os motivos de uma verificação do AltGuard, e a identidade dos\n  moderadores ou suas notas internas: fornecê-los ajudaria a burlar a proteção\n  dos servidores ou exporia outras pessoas.\n- O histórico criptografado das suas mensagens: só pode ser lido uma mensagem\n  por vez, com o identificador dela. Ele é apagado após algumas semanas, e\n  você pode recusá-lo com /privacy.\n- As mensagens de outras pessoas nos seus tickets.\n- Mensagens suas que outra pessoa salvou na biblioteca dela.\n- A configuração dos servidores, que pode conter o seu identificador.\n- Os dados guardados fora deste banco: serviço AltGuard, pagamentos (Stripe),\n  painel web e assistente de IA.\n\nPara pedir qualquer um deles: /privacy e depois \"Escrever à equipe\", ou\nhello@moddy.app. Resposta em até um mês.\n"
+      "title": "Seus dados",
+      "warning": "Este arquivo contém informações privadas: não o compartilhe.",
+      "missing": "Sem resposta de {services}: tente mais tarde para ter esses dados também.",
+      "readme": "SEUS DADOS DO MODDY\nConta do Discord: {user_id}\nCópia feita em: {date}\n\ndata.json contém o que os serviços do Moddy guardam sobre você:\n- moddy: o bot\n- dashboard: sessões, conversas com o Brocoli, cargos vinculados, Lineup\n- altguard: a sua verificação contra contas duplicadas\n\n\"missing_services\" indica um serviço que não respondeu, \"incomplete_lists\" as listas longas demais para estarem completas.\n\nO que não está incluído:\n- o histórico criptografado das suas mensagens: só pode ser lido com o identificador de cada mensagem\n- a pontuação do AltGuard e seus motivos, a identidade dos moderadores, as mensagens dos outros\n- as suas faturas: estão na sua área de assinatura\n\nPara qualquer outro pedido: {support}\n"
     },
-    "erase": {
-      "title": "Apagar seus dados",
-      "intro": "A exclusão é **definitiva** e vale para todos os servidores. Se quiser uma cópia, baixe seus dados antes.",
-      "categories_label": "O que apagar",
-      "confirm_label": "Confirmação",
-      "confirm_option": "Entendo que é definitivo",
-      "done_title": "Dados apagados",
-      "failed_title": "Não apagado, tente de novo em alguns minutos",
-      "done_note": "Se você continuar usando o Moddy, ele registrará novos dados."
-    },
-    "request": {
-      "title": "Escrever à equipe",
-      "intro": "A equipe responde por mensagem direta, em até um mês.",
-      "right_label": "Seu pedido",
-      "right_placeholder": "Escolha um direito",
-      "message_label": "Detalhes",
-      "message_description": "Quais dados, em qual servidor e o que você quer.",
-      "rights": {
-        "rectification": "Corrigir um dado",
-        "erasure": "Apagar outra coisa",
-        "restriction": "Limitar o uso",
-        "objection": "Me opor a um uso",
-        "automated": "Contestar uma decisão automática",
-        "consent": "Retirar meu consentimento",
-        "other": "Outra pergunta"
-      },
-      "hints": {
-        "rectification": "Uma informação sobre você está errada",
-        "erasure": "O que o /privacy não apaga sozinho",
-        "restriction": "Guardar seus dados sem usá-los",
-        "objection": "Recusar um uso específico dos seus dados",
-        "automated": "Automod, AltGuard: pedir uma revisão humana",
-        "consent": "Por exemplo, o dado ao AltGuard",
-        "other": "Tudo sobre os seus dados"
-      }
+    "erased": {
+      "loading": "Apagando…",
+      "title": "Dados apagados",
+      "pending_title": "Exclusão quase concluída",
+      "sent": "Seu comprovante e sua cópia estão nas suas mensagens diretas.",
+      "not_sent": "Suas mensagens diretas estão fechadas: baixe agora os arquivos abaixo, o Moddy não guarda nenhuma cópia.",
+      "pending": "Ainda não apagado: {categories}. O Moddy tenta sozinho e avisará você por mensagem direta."
     },
     "errors": {
       "refused_title": "Agora não",
       "failed_title": "Não funcionou",
       "export_cooldown": "Você acabou de pedir seus dados. Espere `{minutes}` minutos antes da próxima cópia.",
-      "export_too_large": "O arquivo é grande demais para o Discord. Escolha `Escrever à equipe`: enviaremos de outra forma.",
-      "activity_cooldown": "Você já apagou seus níveis e seu dinheiro há menos de `{hours}` horas. Nada foi apagado: desmarque essa opção ou tente mais tarde.",
-      "erase_failed": "Nada foi apagado. Tente de novo em alguns minutos ou escreva à equipe.",
-      "not_confirmed": "Nada foi apagado: a caixa de confirmação não está marcada.",
-      "history_unavailable": "O histórico de mensagens está desativado: nada está sendo guardado agora.",
-      "request_cooldown": "Você enviou vários pedidos em poucos minutos. Espere um pouco antes do próximo.",
-      "request_failed": "Seu pedido não pôde ser registrado. Escreva para `hello@moddy.app`."
+      "export_too_large": "O arquivo é grande demais para o Discord. Fale com o suporte para recebê-lo de outra forma.",
+      "already_erasing": "Uma exclusão já está em andamento.",
+      "activity_cooldown": "Você já apagou seus níveis e seu dinheiro há menos de `{hours}` horas. Nada foi apagado: recomece sem essa linha."
+    },
+    "choice": {
+      "title": "Apagar seus dados",
+      "body": "Escolha o que você quer apagar.",
+      "placeholder": "Escolher…",
+      "all": "Apagar tudo",
+      "back": "Voltar"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Lembretes",
+        "description": "Pendentes e passados"
+      },
+      "saved_messages": {
+        "label": "Mensagens salvas",
+        "description": "Sua biblioteca de mensagens"
+      },
+      "activity": {
+        "label": "Níveis e dinheiro",
+        "description": "Você recomeça do zero em todos os seus servidores"
+      },
+      "messages": {
+        "label": "Histórico de mensagens",
+        "description": "A cópia criptografada guardada para os logs dos servidores"
+      },
+      "brocoli": {
+        "label": "Conversas com o Brocoli",
+        "description": "Suas trocas com o assistente"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Seu perfil, suas experiências e seus anúncios"
+      },
+      "altguard": {
+        "label": "Verificação AltGuard",
+        "description": "Você terá que se verificar de novo em cada servidor"
+      },
+      "notifications": {
+        "label": "Notificações recebidas",
+        "description": "A cópia que o Moddy guarda, não suas mensagens diretas"
+      },
+      "support": {
+        "label": "Conversas com o suporte",
+        "description": "Pedidos fechados, formulários e avaliações de tickets"
+      },
+      "preferences": {
+        "label": "Preferências",
+        "description": "Idioma, tema e fuso horário"
+      },
+      "dashboard": {
+        "label": "Conexão ao dashboard",
+        "description": "Sessões e cargos vinculados: sua sessão será encerrada"
+      },
+      "technical": {
+        "label": "Dados técnicos",
+        "description": "Erros e estatísticas de uso"
+      }
+    },
+    "receipt": {
+      "done_title": "Dados apagados",
+      "pending_title": "Exclusão quase concluída",
+      "done": "Seu pedido de {date} foi atendido. O comprovante indica o que foi apagado, o que é mantido e por quê, e os seus recursos.",
+      "pending": "Seu pedido de {date} foi atendido em parte. Ainda não apagado: {categories}. Você receberá outro comprovante quando terminar.",
+      "reference": "Referência: {reference}",
+      "save": "Salve estes arquivos e apague esta mensagem: senão, o Discord os mantém aqui.",
+      "delete": "Apagar esta mensagem"
+    },
+    "certificate": {
+      "lists": "Verificado em {service}: {lists}",
+      "vault": "Histórico criptografado: as chaves de descriptografia foram destruídas. As mensagens não podem mais ser lidas, nem pelo Moddy: nenhuma cópia é possível.",
+      "pending": "AINDA NÃO APAGADO\n{categories}\nUm serviço não respondeu. O Moddy tenta de novo automaticamente; outro comprovante será enviado.",
+      "copy": "{file}, anexado a este comprovante.\nImpressão digital SHA-256: {digest}\nO Moddy não guarda nenhuma cópia.",
+      "no_copy": "Nenhuma cópia anexada: não havia dados legíveis para entregar, ou ela era grande demais para o Discord (nesse caso, fale com o suporte).",
+      "copy_readme": "CÓPIA DOS DADOS APAGADOS\nReferência: {reference}\nConta do Discord: {user_id}\nApagados em: {date}\n\ndata.json contém os dados como estavam logo antes da exclusão.\nUma ficha apenas modificada (anonimizada, esvaziada das suas preferências) aparece inteira.\nSe um serviço não pôde confirmar, os dados dele podem aparecer antes de serem apagados.\n\"incomplete_lists\" indica as listas longas demais para serem copiadas por inteiro.\nA pontuação do AltGuard e seus motivos não estão incluídos: fornecê-los ajudaria a burlar a verificação.\n\nSuporte: {support}\n",
+      "text": "COMPROVANTE DE EXCLUSÃO DE DADOS PESSOAIS\nRegulamento (UE) 2016/679 (RGPD), artigos 12 e 17\n\nReferência: {reference}\nConta do Discord: {user_id}\nPedido recebido em: {requested}, com o comando /privacy\nComprovante emitido em: {date}\nResponsável pelo tratamento: Moddy, hello@moddy.app\n\nAPAGADO OU ANONIMIZADO\n{erased}\n\nEsta lista foi estabelecida com uma segunda leitura feita após a exclusão.\n\n{pending}O QUE É MANTIDO, E POR QUÊ\n- Sanções, provas e recursos; dados usados para moderação e segurança: interesse legítimo em proteger os servidores e impedir que sanções sejam contornadas (artigo 6.1.f), e defesa de direitos em juízo (artigo 17.3.e).\n- Tickets, cargos salvos, pedidos em andamento e decisões de um servidor: necessários a esse servidor (artigo 6.1.f).\n- Assinatura, pagamentos e faturas: obrigação legal de conservação contábil (artigos 6.1.c e 17.3.b).\n- Pedidos e denúncias ainda abertos: até serem tratados.\n- Prova do seu consentimento ao AltGuard, 3 anos, e registro deste pedido: obrigação de poder demonstrar a conformidade (artigos 5.2 e 7.1).\n- O que você não escolheu apagar.\nVocê pode se opor a uma conservação baseada no interesse legítimo (artigo 21) falando com o suporte.\n\nO QUE ESTE COMPROVANTE NÃO COBRE\n- As mensagens já publicadas no Discord, que dependem do Discord e de cada servidor.\n- Os backups técnicos, onde estes dados podem permanecer até expirarem.\n- Os conteúdos já transmitidos a um prestador citado na política de privacidade.\n- Os dados criados após a exclusão, se você ainda usar o Moddy.\n\nCÓPIA DOS DADOS APAGADOS\n{copy}\n\nSEUS RECURSOS\nPergunta ou desacordo: hello@moddy.app ou {support}\nReclamação (artigo 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, ou a autoridade do seu país.\nVocê também pode recorrer à justiça (artigo 79).\n\nDocumento emitido automaticamente. Informe a referência ao escrever para o Moddy.\n"
     }
   }
 }
