@@ -154,7 +154,7 @@ def test_badges_come_from_the_application_emojis(monkeypatch):
         create_application_emoji=create_application_emoji,
     )))
 
-    assert staff_badges.role_badge("Admin") == "<:badge_nova:1>"
+    assert staff_badges.role_badge("Admin") == "<:Admin:1>"
     assert staff_badges.role_badge("Supervisor_Mod") == staff_badges.role_badge("Moderator")
     assert staff_badges.role_badge("Unknown") == ""
 

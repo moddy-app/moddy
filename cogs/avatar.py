@@ -82,7 +82,7 @@ class AvatarView(BaseView):
 
         # Add download links with different sizes
         container.add_item(
-            ui.TextDisplay(f"**Download:** [256]({avatar_url_base}?size=256) • [512]({avatar_url_base}?size=512) • [1024]({avatar_url_base}?size=1024) • [2048]({avatar_url_base}?size=2048)")
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [256]({avatar_url_base}?size=256) • [512]({avatar_url_base}?size=512) • [1024]({avatar_url_base}?size=1024) • [2048]({avatar_url_base}?size=2048)")
         )
 
         # Add container to view

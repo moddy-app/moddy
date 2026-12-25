@@ -550,6 +550,7 @@ moddy/
     ├── test_linked_roles.py   #   moddy:staff publication, /team access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card
     ├── test_staff_flex.py     #   Flex card, /user Flex button (owner-only, public, DM-only)
+    ├── test_user_card.py      #   /user: staff badges, team page button, flags, translated bot panel
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM

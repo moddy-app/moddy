@@ -39,7 +39,7 @@ or removes it. It cannot be removed from a developer team member.
 
 - The former `*_badge` staff emojis (and the `STAFF` alias) are gone from
   `utils/emojis.py`: staff card titles and `/user` now wear the new badges
-  (`Team` = `badge_zephyr` for the team as a whole).
+  (`Team` = `Team` for the team as a whole).
 - Mini-bots do not load the badges: a technical log card they send has no icon
   in its title.
 

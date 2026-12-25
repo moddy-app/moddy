@@ -15,20 +15,20 @@ logger = logging.getLogger("moddy.utils.staff_badges")
 
 # Staff role value -> badge file name. Supervisors wear their department's badge.
 ROLE_BADGE_NAMES: Dict[str, str] = {
-    "Admin": "badge_nova",
-    "Manager": "badge_orion",
-    "Supervisor_Mod": "badge_pixel",
-    "Moderator": "badge_pixel",
-    "Supervisor_Sup": "badge_lune",
-    "Support": "badge_lune",
-    "Dev": "badge_kernel",
-    "Supervisor_Com": "badge_echo",
-    "Communication": "badge_echo",
-    "Tester": "badge_glitch",
-    "Docs": "badge_plume",
-    "Compliance": "badge_atlas",
-    "Recruit": "badge_recru",
-    "Team": "badge_zephyr",
+    "Admin": "Admin",
+    "Manager": "Manager",
+    "Supervisor_Mod": "Moderator",
+    "Moderator": "Moderator",
+    "Supervisor_Sup": "Support",
+    "Support": "Support",
+    "Dev": "Developer",
+    "Supervisor_Com": "Communication",
+    "Communication": "Communication",
+    "Tester": "Tester",
+    "Docs": "Docs",
+    "Compliance": "Compliance",
+    "Recruit": "Recruit",
+    "Team": "Team",
 }
 
 # Staff user attributes -> the role whose badge they show (/user).

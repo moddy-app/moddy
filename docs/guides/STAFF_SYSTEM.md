@@ -77,17 +77,17 @@ covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 
 | Role | Badge |
 |------|-------|
-| Admin | `badge_nova` |
-| Manager | `badge_orion` |
-| Moderator, Moderation Supervisor | `badge_pixel` |
-| Support, Support Supervisor | `badge_lune` |
-| Dev | `badge_kernel` |
-| Communication, Communication Supervisor | `badge_echo` |
-| Tester | `badge_glitch` |
-| Docs | `badge_plume` |
-| Compliance | `badge_atlas` |
-| Recruit | `badge_recru` |
-| Team | `badge_zephyr` |
+| Admin | `Admin` |
+| Manager | `Manager` |
+| Moderator, Moderation Supervisor | `Moderator` |
+| Support, Support Supervisor | `Support` |
+| Dev | `Developer` |
+| Communication, Communication Supervisor | `Communication` |
+| Tester | `Tester` |
+| Docs | `Docs` |
+| Compliance | `Compliance` |
+| Recruit | `Recruit` |
+| Team | `Team` |
 
 ---
 
@@ -140,6 +140,11 @@ All available via `/manage` (slash) or `m.` (message).
 | `/manage staffinfo @user` | Show roles, permissions, join date |
 | `/manage list` | List all staff by role |
 | `/manage badge @user` | Assign a profile badge |
+
+The dashboard's staff panel does the same from a browser (**Team** tab, Admins
+only): see `docs/features/TEAM_PAGE.md`. The backend copies
+`utils/staff_role_permissions.py` and the hierarchy rules
+(`app/staff_team.py`): a change here must be mirrored there.
 
 ## Working inside somebody else's server
 

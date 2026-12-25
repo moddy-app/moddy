@@ -393,10 +393,18 @@
         "description": "Beschreibung",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Flex senden"
+        "flex": "Flex senden",
+        "team_page": "Teamseite"
+      },
+      "sections": {
+        "account": "Konto",
+        "badges": "Abzeichen",
+        "profile": "Profil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot-Informationen - {name}",
+        "title": "### <:extension:1519792289625538713> Bot-Informationen - **{name}**",
         "fields": {
           "description": "Beschreibung",
           "server_count": "Serveranzahl",
@@ -406,7 +414,11 @@
           "support_server_id": "Support-Server-ID",
           "http_interactions": "HTTP-Interaktionen",
           "global_commands": "Globale Befehle",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot-ID",
+          "terms": "Nutzungsbedingungen",
+          "privacy": "Datenschutzerklärung",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Präsenz",

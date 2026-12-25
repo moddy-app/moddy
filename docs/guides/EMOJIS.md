@@ -443,8 +443,10 @@ See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
 ## Staff role badges
 
-`badge_nova`, `badge_orion`, `badge_pixel`, `badge_lune`, `badge_kernel`, `badge_echo`,
-`badge_glitch`, `badge_plume`, `badge_atlas`, `badge_zephyr`, `badge_recru`
+Each one is named after its role, as Discord shows that name on hover.
+
+`Admin`, `Manager`, `Moderator`, `Support`, `Developer`, `Communication`,
+`Tester`, `Docs`, `Compliance`, `Team`, `Recruit`
 (`assets/emojis/staff/`): the internal roles, only through
 `utils/staff_badges.py` (`role_badge`, `team_badge`). They replace the former
 `*_badge` staff emojis. Coloured, no `_dark` twin, uploaded by Moddy.

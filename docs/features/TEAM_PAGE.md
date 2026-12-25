@@ -57,3 +57,32 @@ browser may keep the answer 60 s). A new Discord banner or avatar takes up to 15
 
 The website serves one static page for every name (`rewrites` in `vercel.json`)
 and fills it in the browser.
+
+## The list
+
+`/team` groups people by department, highest first: Leadership (`Admin`,
+`Manager`), Development, Moderation, Support, Communication (with `Docs`), Team
+(the other badge-only roles). A person is listed once, in the highest one their
+roles reach (`site/src/pages/team-page.ts`).
+
+## Link previews
+
+A link to `/team` or `/team/<name>` shows a Discord component embed
+(`site/eleventy-helpers/discord-embed.cjs`): banner, avatar, roles, the start of
+the text and the member's links. The list's preview is written into the page at
+build time. A member's page is filled in the browser, which Discord does not
+run, so `site/proxy.js` builds their preview from `GET /public/team/{slug}` and
+serves it to Discord only; anyone else, or any failure, gets the normal page.
+Discord limits the payload to 3000 bytes: the text is shortened until it fits.
+
+## Managing the team from the panel
+
+The dashboard's staff panel has a **Team** tab for Admins (`/staff?tab=team`,
+backend routes `/staff/team`): add someone by Discord ID, give or remove roles,
+set the permissions of each role, remove them from the team. It follows the
+rules of `/manage rank`, `/manage staff` and `/manage unrank`: nobody edits
+themself, a peer, someone higher or the developer team, and only the developer
+team gives or removes `Admin` and `Dev`. The backend keeps a copy of those rules
+(`app/staff_team.py`): **change both sides together**. Page contents are still
+edited with `/team page`, and changes made from the panel do not reach the bot's
+technical logs.
