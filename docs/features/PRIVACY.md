@@ -78,6 +78,11 @@ erase each service in parallel → read again. The difference is the copy given 
 the person **and** the proof. What failed stays in `privacy_erasures`, and the
 loop finishes it, even after a restart; it is never announced as deleted.
 
+**One message, at the end.** While something is left, nothing is sent: what is already
+erased and its only copy wait in `privacy_erasures` (`done`, `copy`), and go with the
+row once the person has them. If the copy cannot be stored, it is sent at once and a
+second message follows: never lose it.
+
 **The receipt** (DM, service `privacy`):
 
 - `moddy-deletion-certificate.txt`: reference, dates, what was erased, what is kept
@@ -122,8 +127,8 @@ Cases have **no maximum retention** today.
 
 ## Known limits
 
-- An erasure finished later by the loop needs open DMs: otherwise that part is
-  erased but its copy cannot be delivered.
+- An erasure finished later by the loop needs open DMs. It is sent again every 12 h
+  for a week after the request, then the copy is dropped.
 - The history of messages is erased, not refused: new messages are captured again
   on servers that log them. `/dev vault block user` refuses it.
 - A database backup taken before an erasure still holds the data (and the vault

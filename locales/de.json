@@ -5984,7 +5984,7 @@
         "erased": "Daten gelöscht",
         "sent": "Die Person hat die Dateien per Direktnachricht bekommen.",
         "not_sent": "Die Direktnachricht konnte nicht gesendet werden: Leite die Dateien unten weiter.",
-        "pending": "Noch nicht gelöscht: {categories}. Moddy versucht es von selbst weiter und sagt der Person Bescheid.",
+        "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter und schickt der Person die Dateien, sobald alles gelöscht ist.",
         "handover_title": "Datei zum Weiterleiten",
         "handover": "Leite sie nur an diese Person weiter, ohne sie zu öffnen, und lösche dann deine Kopie.",
         "is_bot": "Ein Bot hat keine persönlichen Daten."
@@ -8509,10 +8509,10 @@
     "erased": {
       "loading": "Wird gelöscht…",
       "title": "Daten gelöscht",
-      "pending_title": "Löschung fast abgeschlossen",
+      "pending_title": "Löschung läuft",
       "sent": "Deine Bescheinigung und deine Kopie sind in deinen Direktnachrichten.",
       "not_sent": "Deine Direktnachrichten sind geschlossen: Lade die Dateien unten jetzt herunter, Moddy behält keine Kopie.",
-      "pending": "Noch nicht gelöscht: {categories}. Moddy versucht es von selbst weiter und sagt dir per Direktnachricht Bescheid."
+      "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter. Sobald alles gelöscht ist, bekommst du eine Direktnachricht mit der Bescheinigung und der Kopie: Lass deine Direktnachrichten offen."
     },
     "errors": {
       "refused_title": "Gerade nicht möglich",
@@ -8581,7 +8581,7 @@
     },
     "receipt": {
       "done_title": "Daten gelöscht",
-      "pending_title": "Löschung fast abgeschlossen",
+      "pending_title": "Löschung läuft",
       "done": "Deine Anfrage vom {date} wurde bearbeitet. Die Bescheinigung nennt, was gelöscht wurde, was aufbewahrt wird und warum, und deine Rechtsmittel.",
       "pending": "Deine Anfrage vom {date} ist teilweise bearbeitet. Noch nicht gelöscht: {categories}. Du bekommst eine weitere Bescheinigung, sobald das erledigt ist.",
       "reference": "Referenz: {reference}",

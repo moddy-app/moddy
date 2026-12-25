@@ -21,6 +21,8 @@
 ## Decisions
 - Proof = difference between two readings, not the list of queries run.
 - Back to verification, not kicked: a kick would punish the use of a right.
+- One message once everything is erased, not one per attempt: the copy waits in the
+  pending request, and leaves with it.
 - Cases stay: otherwise anyone could erase their sanctions.
 - Levels and money once per 24 h: the daily gift could be farmed otherwise.
 

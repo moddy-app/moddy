@@ -157,26 +157,34 @@ class PrivacyRepository:
                         locale = EXCLUDED.locale, staff_id = EXCLUDED.staff_id,
                         attempts = 0, requested_at = now(),
                         updated_at = now()
-                RETURNING user_id, reference, parts, locale, staff_id, attempts, requested_at
+                RETURNING user_id, reference, parts, locale, staff_id, attempts, requested_at,
+                          done, copy
             """, user_id, list(parts), locale, staff_id))
 
-    async def save_erasure(self, user_id: int, left: Sequence[str]) -> None:
-        """Keep only what is left to do; nothing left forgets the request."""
+    async def save_erasure(self, user_id: int, left: Sequence[str], done: Sequence[str],
+                           copy: Optional[bytes]) -> None:
+        """What is left to do, what is done, and the copy the person has not got yet."""
         async with self._pool.acquire() as conn:
-            if left:
-                await conn.execute(
-                    "UPDATE privacy_erasures SET parts = $2::text[], attempts = attempts + 1, "
-                    "updated_at = now() WHERE user_id = $1", user_id, list(left))
-            else:
-                await conn.execute("DELETE FROM privacy_erasures WHERE user_id = $1", user_id)
+            await conn.execute(
+                "UPDATE privacy_erasures SET parts = $2::text[], done = $3::text[], copy = $4, "
+                "attempts = attempts + 1, updated_at = now() WHERE user_id = $1",
+                user_id, list(left), list(done), copy)
+
+    async def close_erasure(self, user_id: int) -> None:
+        """Forget a finished request, the copy with it."""
+        async with self._pool.acquire() as conn:
+            await conn.execute("DELETE FROM privacy_erasures WHERE user_id = $1", user_id)
 
     async def unfinished_erasures(self, idle_minutes: int, limit: int) -> List[Dict[str, Any]]:
-        """Oldest attempt first; ``idle_minutes`` leaves alone the ones running now."""
+        """Oldest attempt first; ``idle_minutes`` leaves alone the ones running now.
+        With nothing left to erase, only the message is missing: every 12 hours."""
         async with self._pool.acquire() as conn:
             rows = await conn.fetch("""
-                SELECT user_id, reference, parts, locale, staff_id, attempts, requested_at
+                SELECT user_id, reference, parts, locale, staff_id, attempts, requested_at,
+                       done, copy
                 FROM privacy_erasures
-                WHERE updated_at < now() - make_interval(mins => $1::int)
+                WHERE updated_at < now() - CASE WHEN cardinality(parts) = 0
+                    THEN interval '12 hours' ELSE make_interval(mins => $1::int) END
                 ORDER BY updated_at LIMIT $2
             """, idle_minutes, limit)
         return [dict(r) for r in rows]

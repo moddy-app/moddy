@@ -5984,7 +5984,7 @@
         "erased": "Data deleted",
         "sent": "The person got the files by direct message.",
         "not_sent": "The direct message could not be sent: pass on the files below.",
-        "pending": "Not deleted yet: {categories}. Moddy keeps trying by itself and will tell the person.",
+        "pending": "Not deleted yet: {categories}. Moddy carries on by itself and will send the person the files once everything is deleted.",
         "handover_title": "File to pass on",
         "handover": "Pass it on to this person only, without opening it, then delete your copy.",
         "is_bot": "A bot has no personal data."
@@ -8509,10 +8509,10 @@
     "erased": {
       "loading": "Deleting…",
       "title": "Data deleted",
-      "pending_title": "Deletion almost done",
+      "pending_title": "Deletion in progress",
       "sent": "Your certificate and your copy are in your direct messages.",
       "not_sent": "Your direct messages are closed: download the files below now, Moddy keeps no copy of them.",
-      "pending": "Not deleted yet: {categories}. Moddy keeps trying by itself and will tell you by direct message."
+      "pending": "Not deleted yet: {categories}. Moddy carries on by itself. Once everything is deleted, you will get a direct message with the certificate and the copy: keep your direct messages open."
     },
     "errors": {
       "refused_title": "Not now",
@@ -8581,7 +8581,7 @@
     },
     "receipt": {
       "done_title": "Data deleted",
-      "pending_title": "Deletion almost done",
+      "pending_title": "Deletion in progress",
       "done": "Your request of {date} has been processed. The certificate states what was deleted, what is kept and why, and your remedies.",
       "pending": "Your request of {date} is partly processed. Not deleted yet: {categories}. You will get another certificate once it is done.",
       "reference": "Reference: {reference}",

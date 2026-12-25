@@ -187,7 +187,7 @@ class EraseButton(ui.DynamicItem[ui.Button],
             await interaction.edit_original_response(view=_refusal(result, locale))
             return
         receipt = result.native
-        if not receipt.delivered:  # closed DMs: this is the only copy, give it here
+        if not receipt.delivered and not receipt.waiting:  # closed DMs: this is the only copy, give it here
             await interaction.followup.send(view=ReceiptView(locale, receipt, private=False),
                                             files=receipt.files(), ephemeral=True)
         await interaction.edit_original_response(
@@ -259,16 +259,17 @@ def export_card(locale: str, *, missing: List[str] = (), private: bool = False) 
 
 
 def erased_card(locale: str, *, pending: List[str] = (), delivered: bool = True) -> BaseView:
-    """The short answer in place of the panel; the details are in the receipt."""
-    where = t(f"privacy.erased.{'sent' if delivered else 'not_sent'}", locale=locale)
+    """The short answer in place of the panel. ``pending``: the receipt comes later,
+    in one message, once everything is gone."""
     view = BaseView()
     if pending:
         view.add_item(_card("warning", f"{PENDING} {t('privacy.erased.pending_title', locale=locale)}",
                             t("privacy.erased.pending", locale=locale,
-                              categories=_quoted(category_names(pending, locale))), where))
+                              categories=_quoted(category_names(pending, locale)))))
     else:
         view.add_item(_card("success", f"{DONE} {t('privacy.erased.title', locale=locale)}",
-                            where))
+                            t(f"privacy.erased.{'sent' if delivered else 'not_sent'}",
+                              locale=locale)))
     return view
 
 

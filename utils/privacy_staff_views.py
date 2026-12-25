@@ -155,7 +155,7 @@ class StaffPrivacyButton(
         await _log(interaction, "Personal data erasure", user_id, reference=receipt.reference,
                    erased=receipt.done or "-", pending=receipt.left or "-",
                    delivered=receipt.delivered)
-        if not receipt.delivered:
+        if not receipt.delivered and not receipt.waiting:
             await interaction.followup.send(
                 view=ReceiptView(language, receipt, private=False),
                 files=receipt.files(), ephemeral=True)
@@ -261,8 +261,9 @@ def result_card(locale: str, user_id: int, kind: str, *, delivered: bool,
         title = f"{PENDING} {t('privacy.erased.pending_title', locale=locale)}"
     else:
         title = f"{DONE} {_t(kind, locale)}"
-    texts = [_who(user_id), *([note] if note else []),
-             _t("sent" if delivered else "not_sent", locale)]
+    texts = [_who(user_id), *([note] if note else [])]
+    if not (kind == "erased" and note):  # not finished: nothing is sent yet
+        texts.append(_t("sent" if delivered else "not_sent", locale))
     if reference:
         texts.append("-# " + t("privacy.receipt.reference", locale=locale,
                                reference=f"`{reference}`"))

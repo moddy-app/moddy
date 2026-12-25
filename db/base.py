@@ -1953,6 +1953,12 @@ class ModdyDatabase(
             # Staff member who handled the request (/manage privacy); NULL = the person.
             await conn.execute(
                 "ALTER TABLE privacy_erasures ADD COLUMN IF NOT EXISTS staff_id BIGINT")
+            # What is already erased, and its only copy, until the person gets both in
+            # one message at the end. Gone with the row.
+            await conn.execute(
+                "ALTER TABLE privacy_erasures "
+                "ADD COLUMN IF NOT EXISTS done TEXT[] NOT NULL DEFAULT '{}', "
+                "ADD COLUMN IF NOT EXISTS copy BYTEA")
 
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_support_requests_status "

@@ -16,10 +16,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import io
+import json
 import logging
 import time
+import zlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence, Tuple
 
 import discord
@@ -29,7 +31,7 @@ import config
 from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
 from core.privacy import registry
-from core.privacy.export import build_archive, removed
+from core.privacy.export import build_archive, jsonable, removed
 from services import backend_privacy_client
 
 logger = logging.getLogger("moddy.privacy")
@@ -45,6 +47,8 @@ SERVICE_TIMEOUT_S = 40
 #: What Discord accepts from a bot in a private message, all files together.
 DM_FILE_LIMIT = 10 * 1024 * 1024
 RETRY_BATCH = 20
+#: How long a finished erasure waits for the person to reopen their private messages.
+UNDELIVERED_DAYS = 7
 
 _last_export: Dict[int, float] = {}
 _export_slots = asyncio.Semaphore(2)
@@ -197,9 +201,11 @@ class Receipt:
     locale: str
     done: List[str]                 # categories erased
     left: List[str]                 # categories to retry later
-    certificate: bytes
-    copy: Optional[bytes]           # the erased data, None when there was none
+    certificate: bytes = b""
+    copy: Optional[bytes] = None    # the erased data, None when there was none
     delivered: bool = False         # by private message
+    #: Not finished: nothing is sent yet, one message will follow with everything.
+    waiting: bool = False
 
     def files(self) -> List[discord.File]:
         from utils.privacy_views import CERTIFICATE_NAME, COPY_NAME
@@ -214,7 +220,8 @@ async def _erase_categories(bot, request: Dict[str, Any], before: Dict[str, Any]
                             truncated: List[str]) -> Receipt:
     """Erase the categories of ``request["parts"]`` and remember what is left.
 
-    ``before`` is what each service held. A service that could not be read is
+    What an earlier attempt erased is added, so that the person gets a single
+    message, once everything is gone. ``before`` is what each service held. A service that could not be read is
     not erased yet: the person would never get the copy of its data.
     """
     user_id = request["user_id"]
@@ -242,13 +249,55 @@ async def _erase_categories(bot, request: Dict[str, Any], before: Dict[str, Any]
     results = dict(zip(services, await asyncio.gather(
         *(_one(service, categories) for service, categories in services.items()))))
     left = [c for c in wanted if not all(results[s][0] for s in registry.CATEGORIES[c])]
+    earlier = _unpack(request["copy"])
+    done = [c for c in registry.CATEGORIES
+            if c not in left and (c in wanted or c in request["done"])]
+    deleted = _merge(earlier["deleted"], {s: copy for s, (_, copy) in results.items() if copy})
+    truncated = sorted({*earlier["truncated"], *truncated})
     try:
-        await bot.db.privacy.save_erasure(user_id, left)
-    except Exception as exc:  # noqa: BLE001 - at worst everything is erased twice
+        await bot.db.privacy.save_erasure(user_id, left, done, await asyncio.to_thread(
+            _pack, deleted, truncated))
+    except Exception as exc:  # noqa: BLE001 - this is the only copy: it goes out now
         logger.error("Progress of an erasure not saved: %s", exc, exc_info=True)
-    deleted = {service: copy for service, (_, copy) in results.items() if copy}
-    return await _build_receipt(bot, request, [c for c in wanted if c not in left], left,
-                                deleted, truncated)
+    else:
+        if left:
+            return Receipt(str(request["reference"]), _date(request["requested_at"]),
+                           request["locale"] or "en-US", done, left, waiting=True)
+    return await _build_receipt(bot, request, done, left, deleted, truncated)
+
+
+def _pack(deleted: Dict[str, Any], truncated: List[str]) -> bytes:
+    return zlib.compress(json.dumps(
+        jsonable({"deleted": deleted, "truncated": truncated})).encode("utf-8"))
+
+
+def _unpack(stored: Optional[bytes]) -> Dict[str, Any]:
+    return json.loads(zlib.decompress(stored)) if stored else {"deleted": {}, "truncated": []}
+
+
+def _merge(earlier: Dict[str, Any], new: Dict[str, Any]) -> Dict[str, Any]:
+    out = {service: dict(lists) for service, lists in earlier.items()}
+    for service, lists in new.items():
+        mine = out.setdefault(service, {})
+        for name, value in lists.items():
+            old = mine.get(name)
+            mine[name] = old + value if isinstance(old, list) and isinstance(value, list) \
+                else value
+    return out
+
+
+async def _finish(bot, user_id: int, receipt: Receipt, *, keep: bool = False) -> None:
+    """Send the only message, then forget the request and its copy. ``keep``: not
+    delivered and nobody is there to take the files, so it is tried again later."""
+    if receipt.waiting:
+        return
+    await _send_receipt(bot, user_id, receipt)
+    if receipt.left or (keep and not receipt.delivered):
+        return
+    try:
+        await bot.db.privacy.close_erasure(user_id)
+    except Exception as exc:  # noqa: BLE001 - at worst the message is sent twice
+        logger.error("Finished erasure not closed: %s", exc, exc_info=True)
 
 
 async def _build_receipt(bot, request: Dict[str, Any], done: List[str], left: List[str],
@@ -357,7 +406,7 @@ async def _erase(bot, user_id: int, categories: List[str], locale: str,
         # Written down first: from here on, it will be finished whatever happens.
         request = await bot.db.privacy.open_erasure(user_id, categories, locale, staff_id)
         receipt = await _erase_categories(bot, request, before, truncated)
-        await _send_receipt(bot, user_id, receipt)
+        await _finish(bot, user_id, receipt)
     finally:
         _erasing.discard(user_id)
     result = ActionResult("ok", done={"erased": receipt.done, "reference": receipt.reference},
@@ -422,8 +471,9 @@ async def retry_erasures(bot) -> None:
             services = {s for c in row["parts"] for s in registry.CATEGORIES.get(c, ())}
             before, truncated, _ = await _read(bot, row["user_id"], sorted(services))
             receipt = await _erase_categories(bot, row, before, truncated)
-            if receipt.done:
-                await _send_receipt(bot, row["user_id"], receipt)
+            age = datetime.now(timezone.utc) - row["requested_at"]
+            await _finish(bot, row["user_id"], receipt,
+                          keep=age < timedelta(days=UNDELIVERED_DAYS))
             if receipt.left and row["attempts"] and row["attempts"] % 144 == 0:  # once a day
                 logger.error("An erasure asked on %s is still not finished: %s",
                              row["requested_at"], receipt.left, extra={"categories": receipt.left})

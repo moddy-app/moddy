@@ -125,6 +125,9 @@ def test_archive_holds_the_data_and_its_explanation():
 ALL = list(registry.CATEGORIES)
 
 
+NOW = datetime.now(timezone.utc)
+
+
 class FakePrivacyRepo:
     def __init__(self):
         self.erased, self.broken, self.recent, self.pending = [], set(), False, {}
@@ -156,15 +159,16 @@ class FakePrivacyRepo:
         self._check("open")
         self.pending[user_id] = {
             "user_id": user_id, "reference": "ref-1", "parts": list(parts), "locale": locale,
-            "attempts": 0, "staff_id": staff_id, "requested_at": datetime(2026, 1, 2, tzinfo=timezone.utc)}
+            "attempts": 0, "done": [], "copy": None, "staff_id": staff_id, "requested_at": NOW}
         return dict(self.pending[user_id])
 
-    async def save_erasure(self, user_id, left):
-        if left:
-            row = self.pending[user_id]
-            row.update(parts=list(left), attempts=row["attempts"] + 1)
-        else:
-            self.pending.pop(user_id, None)
+    async def save_erasure(self, user_id, left, done, copy):
+        self._check("save")
+        row = self.pending[user_id]
+        row.update(parts=list(left), done=list(done), copy=copy, attempts=row["attempts"] + 1)
+
+    async def close_erasure(self, user_id):
+        del self.pending[user_id]
 
     async def unfinished_erasures(self, idle_minutes, limit):
         return [dict(row) for row in self.pending.values()]
@@ -333,7 +337,7 @@ async def test_the_receipt_proves_what_was_erased(backend):
     assert copy["moddy"] == {"reminders": [{"id": 1, "message": "hello"}]}  # no sanction
     assert copy["altguard"] == {"email": "me@x"}
     text = receipt.certificate.decode("utf-8-sig")
-    for expected in ("ref-1", str(ME), "2026-01-02", "reminders (1)", "CNIL", "17.3.e",
+    for expected in ("ref-1", str(ME), NOW.strftime("%Y-%m-%d"), "reminders (1)", "CNIL", "17.3.e",
                      hashlib.sha256(receipt.copy).hexdigest(), "clés de déchiffrement"):
         assert expected in text, expected
     assert "{" not in text and "privacy." not in text
@@ -342,30 +346,62 @@ async def test_the_receipt_proves_what_was_erased(backend):
     assert "ref-1" in stored and "hello" not in stored
 
 
-async def test_what_failed_is_told_kept_and_finished_later(backend):
+async def test_one_message_once_everything_is_erased(backend):
     bot = make_bot()
     bot.altguard.up = backend.up = False
     result = await run(bot, "privacy.erase")
     assert set(result.data["pending"]) == {"altguard", "brocoli", "lineup", "dashboard"}
-    text = result.native.certificate.decode("utf-8-sig")
-    assert "PAS ENCORE SUPPRIMÉ" in text and "Lineup" in text
+    assert result.native.waiting and bot.notifications.sent == []
 
     bot.altguard.up = True
     await privacy_actions.retry_erasures(bot)
     assert "altguard" not in bot.db.privacy.pending[ME]["parts"]
+    assert bot.notifications.sent == []
     backend.up = True
     await privacy_actions.retry_erasures(bot)
-    assert bot.db.privacy.pending == {} and len(bot.notifications.sent) == 3
+
+    # What was erased at each attempt is in the one certificate and the one copy.
+    (user_id, sent), = bot.notifications.sent
+    certificate, copy = (f.fp.read() for f in sent["files"])
+    text = certificate.decode("utf-8-sig")
+    for category in ALL:
+        assert "- " + t(f"privacy.categories.{category}.label", locale="fr") in text
+    assert "PAS ENCORE" not in text
+    document = json.loads(zipfile.ZipFile(io.BytesIO(copy)).read("data.json"))
+    assert document["moddy"]["reminders"] and document["altguard"] and document["dashboard"]
+    assert bot.db.privacy.pending == {}  # Moddy's copy is gone
     # What was already erased is not erased again: they may have new data since.
     assert bot.message_vault.calls == [ME] and len(backend.erased) == 1
 
 
-async def test_a_retry_that_changes_nothing_stays_silent(backend):
+async def test_closed_dms_at_the_end_do_not_lose_the_copy(backend):
     bot = make_bot()
     backend.up = False
-    await run(bot, "privacy.erase", ["brocoli"])
+    await run(bot, "privacy.erase", ["reminders", "brocoli"])
+    backend.up, bot.notifications.open = True, False
     await privacy_actions.retry_erasures(bot)
-    assert len(bot.notifications.sent) == 1
+    row = bot.db.privacy.pending[ME]
+    assert row["parts"] == [] and row["copy"]
+    bot.notifications.open = True
+    await privacy_actions.retry_erasures(bot)
+    assert len(bot.notifications.sent[-1][1]["files"]) == 2 and bot.db.privacy.pending == {}
+
+    # Kept for a week, not for ever.
+    backend.up, backend.data = False, {"email": "me@x"}
+    await run(bot, "privacy.erase", ["brocoli"])
+    bot.db.privacy.pending[ME]["requested_at"] = datetime(2020, 1, 1, tzinfo=timezone.utc)
+    backend.up, bot.notifications.open = True, False
+    await privacy_actions.retry_erasures(bot)
+    assert bot.db.privacy.pending == {}
+
+
+async def test_a_copy_that_cannot_be_kept_goes_out_at_once(backend):
+    bot = make_bot()
+    backend.up, bot.db.privacy.broken = False, {"save"}
+    receipt = (await run(bot, "privacy.erase", ["reminders", "brocoli"])).native
+    assert not receipt.waiting and _copy(receipt)["moddy"]["reminders"]
+    assert "PAS ENCORE SUPPRIMÉ" in receipt.certificate.decode("utf-8-sig")
+    assert ME in bot.db.privacy.pending  # still finished later
 
 
 async def test_a_broken_database_does_not_stop_the_other_services(backend):

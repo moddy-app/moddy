@@ -5984,7 +5984,7 @@
         "erased": "Données supprimées",
         "sent": "La personne a reçu les fichiers en message privé.",
         "not_sent": "Le message privé n'a pas pu être envoyé : transmets-lui les fichiers ci-dessous.",
-        "pending": "Pas encore supprimé : {categories}. Moddy réessaie tout seul et préviendra la personne.",
+        "pending": "Pas encore supprimé : {categories}. Moddy continue tout seul et enverra les fichiers à la personne quand tout sera supprimé.",
         "handover_title": "Fichier à transmettre",
         "handover": "Transmets-le à cette personne uniquement, sans l'ouvrir, puis supprime ta copie.",
         "is_bot": "Un bot n'a pas de données personnelles."
@@ -8509,10 +8509,10 @@
     "erased": {
       "loading": "Suppression en cours…",
       "title": "Données supprimées",
-      "pending_title": "Suppression presque terminée",
+      "pending_title": "Suppression en cours",
       "sent": "Ton attestation et ta copie sont dans tes messages privés.",
       "not_sent": "Tes messages privés sont fermés : télécharge les fichiers ci-dessous maintenant, Moddy n'en garde aucune copie.",
-      "pending": "Pas encore supprimé : {categories}. Moddy réessaie tout seul et te préviendra en message privé."
+      "pending": "Pas encore supprimé : {categories}. Moddy continue tout seul. Quand tout sera supprimé, tu recevras un message privé avec l'attestation et la copie : garde tes messages privés ouverts."
     },
     "errors": {
       "refused_title": "Pas maintenant",
@@ -8581,7 +8581,7 @@
     },
     "receipt": {
       "done_title": "Données supprimées",
-      "pending_title": "Suppression presque terminée",
+      "pending_title": "Suppression en cours",
       "done": "Ta demande du {date} a été traitée. L'attestation précise ce qui a été supprimé, ce qui est conservé et pourquoi, et tes recours.",
       "pending": "Ta demande du {date} est traitée en partie. Pas encore supprimé : {categories}. Tu recevras une autre attestation quand ce sera fait.",
       "reference": "Référence : {reference}",

@@ -5984,7 +5984,7 @@
         "erased": "Dados apagados",
         "sent": "A pessoa recebeu os arquivos por mensagem direta.",
         "not_sent": "Não foi possível enviar a mensagem direta: repasse os arquivos abaixo.",
-        "pending": "Ainda não apagado: {categories}. O Moddy tenta sozinho e avisará a pessoa.",
+        "pending": "Ainda não apagado: {categories}. O Moddy continua sozinho e enviará os arquivos à pessoa quando tudo estiver apagado.",
         "handover_title": "Arquivo para repassar",
         "handover": "Repasse somente a esta pessoa, sem abrir, e depois apague sua cópia.",
         "is_bot": "Um bot não tem dados pessoais."
@@ -8509,10 +8509,10 @@
     "erased": {
       "loading": "Apagando…",
       "title": "Dados apagados",
-      "pending_title": "Exclusão quase concluída",
+      "pending_title": "Exclusão em andamento",
       "sent": "Seu comprovante e sua cópia estão nas suas mensagens diretas.",
       "not_sent": "Suas mensagens diretas estão fechadas: baixe agora os arquivos abaixo, o Moddy não guarda nenhuma cópia.",
-      "pending": "Ainda não apagado: {categories}. O Moddy tenta sozinho e avisará você por mensagem direta."
+      "pending": "Ainda não apagado: {categories}. O Moddy continua sozinho. Quando tudo estiver apagado, você receberá uma mensagem direta com o comprovante e a cópia: mantenha suas mensagens diretas abertas."
     },
     "errors": {
       "refused_title": "Agora não",
@@ -8581,7 +8581,7 @@
     },
     "receipt": {
       "done_title": "Dados apagados",
-      "pending_title": "Exclusão quase concluída",
+      "pending_title": "Exclusão em andamento",
       "done": "Seu pedido de {date} foi atendido. O comprovante indica o que foi apagado, o que é mantido e por quê, e os seus recursos.",
       "pending": "Seu pedido de {date} foi atendido em parte. Ainda não apagado: {categories}. Você receberá outro comprovante quando terminar.",
       "reference": "Referência: {reference}",

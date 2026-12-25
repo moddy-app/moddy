@@ -5984,7 +5984,7 @@
         "erased": "Datos eliminados",
         "sent": "La persona ha recibido los archivos por mensaje privado.",
         "not_sent": "No se pudo enviar el mensaje privado: entrégale los archivos de abajo.",
-        "pending": "Aún sin eliminar: {categories}. Moddy lo reintenta solo y avisará a la persona.",
+        "pending": "Aún sin eliminar: {categories}. Moddy continúa solo y enviará los archivos a la persona cuando todo esté eliminado.",
         "handover_title": "Archivo para entregar",
         "handover": "Entrégalo solo a esta persona, sin abrirlo, y luego elimina tu copia.",
         "is_bot": "Un bot no tiene datos personales."
@@ -8509,10 +8509,10 @@
     "erased": {
       "loading": "Eliminando…",
       "title": "Datos eliminados",
-      "pending_title": "Eliminación casi terminada",
+      "pending_title": "Eliminación en curso",
       "sent": "Tu certificado y tu copia están en tus mensajes privados.",
       "not_sent": "Tus mensajes privados están cerrados: descarga ahora los archivos de abajo, Moddy no guarda ninguna copia.",
-      "pending": "Aún sin eliminar: {categories}. Moddy lo reintenta solo y te avisará por mensaje privado."
+      "pending": "Aún sin eliminar: {categories}. Moddy continúa solo. Cuando todo esté eliminado, recibirás un mensaje privado con el certificado y la copia: mantén abiertos tus mensajes privados."
     },
     "errors": {
       "refused_title": "Ahora no",
@@ -8581,7 +8581,7 @@
     },
     "receipt": {
       "done_title": "Datos eliminados",
-      "pending_title": "Eliminación casi terminada",
+      "pending_title": "Eliminación en curso",
       "done": "Tu solicitud del {date} se ha tramitado. El certificado indica lo que se ha eliminado, lo que se conserva y por qué, y tus recursos.",
       "pending": "Tu solicitud del {date} se ha tramitado en parte. Aún sin eliminar: {categories}. Recibirás otro certificado cuando esté hecho.",
       "reference": "Referencia: {reference}",
