@@ -155,6 +155,10 @@
       "name": "postavke",
       "description": "Upravljaj svojim osobnim postavkama"
     },
+    "privacy": {
+      "name": "privatnost",
+      "description": "Preuzmi, izbriši ili ograniči svoje osobne podatke"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Saznaj više o Moddyju"

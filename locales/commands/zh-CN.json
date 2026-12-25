@@ -155,6 +155,10 @@
       "name": "偏好设置",
       "description": "管理你的个人偏好设置"
     },
+    "privacy": {
+      "name": "隐私",
+      "description": "下载、删除或限制你的个人数据"
+    },
     "moddy": {
       "name": "moddy",
       "description": "了解更多关于 Moddy 的信息"

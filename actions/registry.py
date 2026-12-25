@@ -33,6 +33,7 @@ ACTION_MODULES: tuple = (
     "services.economy_actions",
     "services.backup_actions",
     "services.mass_actions",
+    "services.privacy_actions",
     # <module>.get_config / configure / set_state for the modules with a
     # CONFIG_SCHEMA, and their undo (module_config.restore).
     "services.module_config_actions",

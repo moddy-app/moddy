@@ -388,6 +388,11 @@ carte staff (Prendre / Répondre / Fermer)
 **Description :** Salon où atterrissent les demandes « configurez-le pour moi »
 envoyées depuis le bouton sous les annonces de Moddy
 
+### MODDY_PRIVACY_REQUEST_CHANNEL_ID
+**Valeur :** id de salon (défaut : celui de `MODDY_BUG_REPORT_CHANNEL_ID`)
+**Description :** Salon où atterrissent les demandes RGPD envoyées avec
+`/privacy`. Délai légal de réponse : un mois
+
 ## Prospects bump
 
 ### MODDY_BUMP_PROSPECT_CHANNEL_ID
@@ -429,6 +434,7 @@ et les notifications
 - [ ] `MODDY_NOTIF_REPORT_LOG_CHANNEL_ID` (optionnel, défaut en dur dans `config.py`)
 - [ ] `MODDY_BUG_REPORT_CHANNEL_ID` (optionnel, défaut en dur dans `config.py`)
 - [ ] `MODDY_CONFIG_HELP_CHANNEL_ID` (optionnel, défaut en dur dans `config.py`)
+- [ ] `MODDY_PRIVACY_REQUEST_CHANNEL_ID` (optionnel, défaut : salon des bugs)
 - [ ] `HM_URL` (optionnel, désactive le heartbeat si absent)
 - [ ] `HM_INGEST_TOKEN` (optionnel, désactive le heartbeat si absent, identique sur tous les services)
 - [ ] `BETTERSTACK_HEARTBEAT_URL` (optionnel, désactive le ping Better Stack si absent)

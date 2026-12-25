@@ -155,6 +155,10 @@
       "name": "preferensi",
       "description": "Kelola preferensi pribadi kamu"
     },
+    "privacy": {
+      "name": "privasi",
+      "description": "Unduh, hapus, atau batasi data pribadimu"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Pelajari lebih lanjut tentang Moddy"

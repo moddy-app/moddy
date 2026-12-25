@@ -155,6 +155,10 @@
       "name": "indstillinger",
       "description": "Administrer dine personlige indstillinger"
     },
+    "privacy": {
+      "name": "privatliv",
+      "description": "Hent, slet eller begræns dine personlige data"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Læs mere om Moddy"

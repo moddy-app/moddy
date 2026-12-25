@@ -155,6 +155,10 @@
       "name": "asetukset",
       "description": "Hallitse henkilökohtaisia asetuksiasi"
     },
+    "privacy": {
+      "name": "tietosuoja",
+      "description": "Lataa, poista tai rajoita henkilötietojasi"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Lue lisää Moddysta"

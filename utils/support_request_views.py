@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import secrets
 from typing import Any, Dict, List, Optional
 
 import discord
@@ -35,12 +36,12 @@ from discord import ui
 import config
 from cogs.error_handler import BaseView, BaseModal
 from db.repositories.support_requests import (
-    AUTHOR_STAFF, KIND_BUG, KIND_CONFIG_HELP,
+    AUTHOR_STAFF, KIND_BUG, KIND_CONFIG_HELP, KIND_PRIVACY,
     STATUS_CLAIMED, STATUS_OPEN, STATUS_RESOLVED,
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    BUG, BUILD, DONE, GROUPS, HAND, NOTE, REPLY, SUPPORT, TIME, USER,
+    BUG, BUILD, DONE, GROUPS, HAND, REPLY, SUPPORT, TIME, USER,
 )
 from utils.i18n import i18n, t
 
@@ -102,8 +103,9 @@ def build_request_card(
     container = ui.Container(accent_colour=discord.Colour(
         _STATUS_ACCENT.get(status, 0x3661FF)))
 
-    container.add_item(ui.TextDisplay(
-        f"### {_KIND_EMOJI.get(kind, NOTE)} {t(f'support.card.{kind}.title', locale=locale)}"))
+    icon = _KIND_EMOJI.get(kind)  # a kind without an icon of its own has none
+    title = t(f"support.card.{kind}.title", locale=locale)
+    container.add_item(ui.TextDisplay(f"### {icon} {title}" if icon else f"### {title}"))
     container.add_item(ui.TextDisplay(
         f"{t('support.card.status_label', locale=locale)} "
         f"**{t(f'support.status.{status}', locale=locale)}**"))
@@ -125,12 +127,15 @@ def build_request_card(
                      f"<t:{int(request['created_at'].timestamp())}:f>")
     container.add_item(ui.TextDisplay("\n".join(lines)))
 
-    if request.get("subject"):
+    privacy = kind == KIND_PRIVACY
+    # /privacy: the subject repeats, in the user's language, the right in `details`.
+    if request.get("subject") and not privacy:
         container.add_item(ui.TextDisplay(
             f"**{t('support.card.subject', locale=locale)}**\n{_short(request['subject'], 200)}"))
     if request.get("body"):
+        body_label = "support.card.privacy.description" if privacy else "support.card.description"
         container.add_item(ui.TextDisplay(
-            f"**{t('support.card.description', locale=locale)}**\n{_short(request['body'], 1200)}"))
+            f"**{t(body_label, locale=locale)}**\n{_short(request['body'], 1200)}"))
 
     for key, value in (request.get("details") or {}).items():
         if not value:
@@ -444,7 +449,10 @@ class SupportUserReplyModal(BaseModal):
     """A follow-up from the reporter — it lands under the staff card."""
 
     def __init__(self, *, request_id: str, locale: str = "en-US"):
-        super().__init__(title=_short(t("support.user_reply.modal.title", locale=locale), 45))
+        # The prefix keeps the answer open to a suspended user
+        # (utils/global_sanctions.py); the suffix keeps two open forms apart.
+        super().__init__(title=_short(t("support.user_reply.modal.title", locale=locale), 45),
+                         custom_id=f"moddy:support:ureply:{request_id}:{secrets.token_hex(4)}")
         self.request_id = request_id
         self.locale = locale
 

@@ -155,6 +155,10 @@
       "name": "beállítások",
       "description": "Kezeld a személyes beállításaidat"
     },
+    "privacy": {
+      "name": "adatvédelem",
+      "description": "Töltsd le, töröld vagy korlátozd a személyes adataidat"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Tudj meg többet a Moddyról"

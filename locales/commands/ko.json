@@ -155,6 +155,10 @@
       "name": "환경설정",
       "description": "개인 환경설정을 관리합니다"
     },
+    "privacy": {
+      "name": "개인정보",
+      "description": "개인 데이터를 다운로드, 삭제 또는 제한합니다"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Moddy에 대해 더 알아보기"

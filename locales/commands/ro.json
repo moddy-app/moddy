@@ -155,6 +155,10 @@
       "name": "preferințe",
       "description": "Gestionează preferințele tale personale"
     },
+    "privacy": {
+      "name": "confidențialitate",
+      "description": "Descarcă, șterge sau limitează datele tale personale"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Află mai multe despre Moddy"

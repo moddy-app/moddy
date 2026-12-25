@@ -23,6 +23,10 @@ reply flow and a set of persistent buttons; `kind` is the only branch.
 | Channel | `MODDY_BUG_REPORT_CHANNEL_ID` | `MODDY_CONFIG_HELP_CHANNEL_ID` |
 | Lifetime | permanent | tied to the beta launch (see [Temporary pieces](#temporary-pieces)) |
 
+A third kind, `privacy`, comes from the form of `/privacy`
+([PRIVACY.md](PRIVACY.md)): channel `MODDY_PRIVACY_REQUEST_CHANNEL_ID`, and the
+card also shows the right exercised and the date to answer by.
+
 ---
 
 ## The flow
@@ -141,6 +145,7 @@ docs/guides/PERSISTENT_VIEWS.md.
 |---|---|---|
 | `MODDY_BUG_REPORT_CHANNEL_ID` | `1542307806055759943` | where bug reports land |
 | `MODDY_CONFIG_HELP_CHANNEL_ID` | `1542307892970131516` | where configuration-help requests land |
+| `MODDY_PRIVACY_REQUEST_CHANNEL_ID` | the bug report channel | where personal data requests land |
 | `MODDY_SUPPORT_URL` | `https://moddy.app/support` | shown on every card |
 | `MODDY_DASHBOARD_URL` | `https://dashboard.moddy.app` | idem |
 | `MODDY_DOCS_URL` | `https://docs.moddy.app` | idem |

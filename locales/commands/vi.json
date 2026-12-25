@@ -155,6 +155,10 @@
       "name": "tùy-chọn",
       "description": "Quản lý tùy chọn cá nhân của bạn"
     },
+    "privacy": {
+      "name": "quyền-riêng-tư",
+      "description": "Tải xuống, xóa hoặc giới hạn dữ liệu cá nhân của bạn"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Tìm hiểu thêm về Moddy"

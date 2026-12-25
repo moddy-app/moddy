@@ -143,6 +143,8 @@ things: "forget what you have" vs "never collect again".
 Who triggers it:
 
 - `/dev vault erase guild|user|member …` and `block|unblock` (developers).
+- **The user**, with `/privacy` ([PRIVACY.md](PRIVACY.md)): erase, or erase and
+  block on every server, and allow again.
 - The backend / dashboard, through Redis (§ 9).
 - **Moddy leaving a server** erases that server (`on_guild_remove`).
 
@@ -322,9 +324,6 @@ Measured in a 4-core cloud container (Railway will differ):
 
 - Attachments: only names and sizes (the files themselves are not kept).
 - Retention is global; a per-server setting would need per-server day keys.
-- No user-facing "delete my history" command yet: erasures go through
-  `/dev vault` or the backend event. A `/preferences` entry is a natural next
-  step.
 - Master-key rotation is manual (§ 7).
 - Single bot process assumed for the buffer; the Redis broadcast is there for
   more.

@@ -155,6 +155,10 @@
       "name": "předvolby",
       "description": "Spravuj své osobní předvolby"
     },
+    "privacy": {
+      "name": "soukromí",
+      "description": "Stáhni, smaž nebo omez své osobní údaje"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Zjisti více o Moddy"

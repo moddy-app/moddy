@@ -155,6 +155,10 @@
       "name": "nustatymai",
       "description": "Tvarkyk savo asmeninius nustatymus"
     },
+    "privacy": {
+      "name": "privatumas",
+      "description": "Atsisiųsk, ištrink arba apribok savo asmens duomenis"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Sužinok daugiau apie Moddy"

@@ -135,6 +135,7 @@ SUSPENDED_ALLOWED_COMMANDS = frozenset({
     "mycases",   # read their own moderation cases (and their references)
     "moddy",     # about panel: support, terms, legal links
     "ping",      # is the bot even up
+    "privacy",   # their personal data rights do not depend on a sanction
 })
 
 #: Component ``custom_id`` prefixes a suspended user may still click. Same
@@ -143,6 +144,8 @@ SUSPENDED_ALLOWED_CUSTOM_IDS = (
     "moddy:apl:",                 # automod sanction appeals (DM buttons)
     "moddy:cases:browser:",       # /mycases (user mode) — see is_command_allowed
     "moddy:moddy:",               # /moddy informational panel
+    "moddy:privacy:",             # /privacy: panel and its forms
+    "moddy:support:ureply:",      # answering the team about their own request
 )
 
 

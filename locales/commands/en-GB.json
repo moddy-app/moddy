@@ -155,6 +155,10 @@
       "name": "preferences",
       "description": "Manage your personal preferences"
     },
+    "privacy": {
+      "name": "privacy",
+      "description": "Get, delete or limit your personal data"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Learn more about Moddy"

@@ -6475,7 +6475,13 @@
       "details": {
         "steps": "Steps to reproduce",
         "context": "Where it happened",
-        "availability": "When they are available"
+        "availability": "When they are available",
+        "right": "Right exercised",
+        "deadline": "Answer before"
+      },
+      "privacy": {
+        "title": "Personal data request",
+        "description": "The request"
       }
     },
     "buttons": {
@@ -6540,6 +6546,10 @@
       "config_help": {
         "title": "Request sent",
         "description": "The team has your request. Someone will get back to you here to arrange it."
+      },
+      "privacy": {
+        "title": "Request sent",
+        "description": "The team will answer by direct message, within one month. Keep your DMs open, or write to `hello@moddy.app` with this reference."
       }
     },
     "reply": {
@@ -6561,6 +6571,9 @@
       "sent": {
         "title": "Reply sent",
         "description": "The reporter has it, and it is on the request."
+      },
+      "privacy": {
+        "title": "About your personal data request"
       }
     },
     "user_reply": {
@@ -6582,7 +6595,8 @@
     "resolved": {
       "title": "Request closed",
       "bug": "Your bug report has been closed. Thanks for taking the time to send it: that is what makes Moddy better.",
-      "config_help": "Your configuration request has been closed. Reach out on the support server whenever you need us again."
+      "config_help": "Your configuration request has been closed. Reach out on the support server whenever you need us again.",
+      "privacy": "Your personal data request has been handled and closed. If the answer does not satisfy you, open another one with `/privacy` or complain to your data protection authority."
     },
     "errors": {
       "unknown": {
@@ -8413,6 +8427,20 @@
       "stop": {
         "description": "Stop applying a backup (owner only)."
       }
+    },
+    "privacy": {
+      "export": {
+        "description": "Download a copy of one's own personal data."
+      },
+      "erase": {
+        "description": "Permanently delete part of one's own personal data."
+      },
+      "history": {
+        "description": "Refuse or allow the encrypted history of one's messages."
+      },
+      "request": {
+        "description": "Send the Moddy team a request about one's own data."
+      }
     }
   },
   "activity": {
@@ -8454,6 +8482,138 @@
       "stay_days": "Time the member must stay (days)",
       "account_days": "Minimum age of the account (days)",
       "renew_days": "Wait before a new gain (days)"
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Your personal data",
+      "intro": "Get, delete or limit what Moddy knows about you. Everything here only affects your own account.",
+      "export": {
+        "title": "A copy of your data",
+        "description": "A ZIP file with what Moddy's database holds about you.",
+        "button": "Download"
+      },
+      "erase": {
+        "title": "Delete your data",
+        "description": "You choose what to delete, everywhere Moddy is.",
+        "button": "Delete"
+      },
+      "history_stop": {
+        "title": "Your message history",
+        "description": "Moddy keeps an encrypted copy of your messages for a few weeks, for server logs. If you refuse, it is erased and nothing is kept any more.",
+        "button": "Refuse"
+      },
+      "history_resume": {
+        "title": "Your message history: refused",
+        "description": "The encrypted copy of your messages is erased, and Moddy no longer keeps any.",
+        "button": "Allow"
+      },
+      "request": {
+        "title": "Another request",
+        "description": "Correct, restrict, object, contest an automated decision: the team answers within one month.",
+        "button": "Write to the team"
+      },
+      "kept": {
+        "title": "What is not deleted automatically",
+        "body": "- **Sanctions, cases and AltGuard checks**: they protect servers\n- **Tickets**: the conversation also belongs to the server\n- **Roles saved when you leave**: otherwise leaving would lift a sanction\n- **Subscription and invoices**: the law requires keeping them\n- **Security alerts and action log**: proof of what was done\n- **One-time rewards, pending orders**: they would count twice or be lost\n\nYou can still ask for their deletion: write to the team."
+      },
+      "rights": {
+        "title": "All your rights, and where to use them",
+        "body": "- **Access and portability**: `Download`\n- **Erasure**: `Delete`, or the team for the rest\n- **Objection to the message history**: `Refuse`, when the option is shown\n- **Rectification, restriction, objection, automated decision, consent withdrawal**: `Write to the team`\n\nYou can also write to `hello@moddy.app`. If the answer does not satisfy you, you can complain to the CNIL (France) or to your country's authority."
+      },
+      "links": {
+        "policy": "Privacy policy",
+        "complaint": "Complain to the CNIL"
+      }
+    },
+    "categories": {
+      "preferences": {
+        "label": "Preferences",
+        "description": "Language, theme, timezone, incognito mode"
+      },
+      "reminders": {
+        "label": "Reminders",
+        "description": "Past and upcoming: upcoming ones will not be sent"
+      },
+      "saved_messages": {
+        "label": "Saved messages",
+        "description": "Your library and your notes"
+      },
+      "activity": {
+        "label": "Levels and economy",
+        "description": "XP, money, purchases, invitations, on every server"
+      },
+      "messages": {
+        "label": "Copies of your messages",
+        "description": "Encrypted history and inter-server; nothing is deleted on Discord"
+      },
+      "notifications": {
+        "label": "Direct messages from Moddy",
+        "description": "Stored copies, except sanctions, payments and reports"
+      },
+      "support": {
+        "label": "Support exchanges",
+        "description": "Closed requests and the reviews you left on tickets"
+      },
+      "technical": {
+        "label": "Technical records",
+        "description": "Errors you met and command usage"
+      }
+    },
+    "export": {
+      "title": "Your data is ready",
+      "description": "Open `README.txt` to understand the content; `data.json` holds the data.",
+      "incomplete": "Some lists are too long and were cut. The file names them: write to the team to get the rest.",
+      "warning": "This file is private: save it now, this message will disappear.",
+      "readme": "MODDY - YOUR PERSONAL DATA\nDiscord account: {user_id}\nGenerated on: {date}\n\ndata.json holds what Moddy's database keeps about you, one list per kind of\ndata. An empty list means Moddy has nothing. Ids are Discord's own.\n\"incomplete_lists\" names the lists that were too long and were cut.\n\nWHAT IS NOT IN THIS FILE\n- The score and reasons of an AltGuard check, and who the moderators are or\n  their internal notes: giving them would help bypass the protection of\n  servers or expose other people.\n- The encrypted history of your messages: it can only be read one message at a\n  time, with the id of that message. It is erased after a few weeks, and you\n  can refuse it with /privacy.\n- Other people's messages in your tickets.\n- Messages of yours that someone else saved in their library.\n- Server configurations, which may contain your id.\n- Data held outside this database: AltGuard service, payments (Stripe),\n  dashboard and AI assistant.\n\nTo ask for any of these: /privacy, then \"Write to the team\", or\nhello@moddy.app. Answer within one month.\n"
+    },
+    "erase": {
+      "title": "Delete your data",
+      "intro": "Deletion is **permanent** and applies to every server. If you want a copy, download your data first.",
+      "categories_label": "To delete",
+      "confirm_label": "Confirmation",
+      "confirm_option": "I understand this is permanent",
+      "done_title": "Data deleted",
+      "failed_title": "Not deleted, try again in a few minutes",
+      "done_note": "If you keep using Moddy, it will record new data."
+    },
+    "request": {
+      "title": "Write to the team",
+      "intro": "The team answers you by direct message, within one month.",
+      "right_label": "Your request",
+      "right_placeholder": "Choose a right",
+      "message_label": "Details",
+      "message_description": "Which data, on which server, and what you want.",
+      "rights": {
+        "rectification": "Correct data",
+        "erasure": "Delete something else",
+        "restriction": "Restrict the use",
+        "objection": "Object to a use",
+        "automated": "Contest an automated decision",
+        "consent": "Withdraw my consent",
+        "other": "Another question"
+      },
+      "hints": {
+        "rectification": "Something about you is wrong",
+        "erasure": "What /privacy does not delete by itself",
+        "restriction": "Keep your data without using it",
+        "objection": "Refuse one specific use of your data",
+        "automated": "Automod, AltGuard: ask for a human review",
+        "consent": "For example the one given to AltGuard",
+        "other": "Anything about your data"
+      }
+    },
+    "errors": {
+      "refused_title": "Not now",
+      "failed_title": "That did not work",
+      "export_cooldown": "You just asked for your data. Wait `{minutes}` minutes before the next copy.",
+      "export_too_large": "The file is too large for Discord. Choose `Write to the team`: we will send it another way.",
+      "activity_cooldown": "You already deleted your levels and money less than `{hours}` hours ago. Nothing was deleted: untick that box or try again later.",
+      "erase_failed": "Nothing was deleted. Try again in a few minutes or write to the team.",
+      "not_confirmed": "Nothing was deleted: the confirmation box is not ticked.",
+      "history_unavailable": "The message history is off: nothing is being kept right now.",
+      "request_cooldown": "You sent several requests in a few minutes. Wait a little before the next one.",
+      "request_failed": "Your request could not be recorded. Write to `hello@moddy.app`."
     }
   }
 }

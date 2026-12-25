@@ -155,6 +155,10 @@
       "name": "inställningar",
       "description": "Hantera dina personliga inställningar"
     },
+    "privacy": {
+      "name": "integritet",
+      "description": "Ladda ner, radera eller begränsa dina personuppgifter"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Läs mer om Moddy"

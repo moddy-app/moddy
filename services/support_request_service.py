@@ -31,7 +31,7 @@ import discord
 
 import config
 from db.repositories.support_requests import (
-    AUTHOR_STAFF, AUTHOR_USER, KIND_BUG, KIND_CONFIG_HELP,
+    AUTHOR_STAFF, AUTHOR_USER, KIND_BUG, KIND_CONFIG_HELP, KIND_PRIVACY,
 )
 from notifications.models import (
     ContentAuthor, NotificationContent, NotificationSource,
@@ -126,8 +126,10 @@ class SupportRequestService:
         return request
 
     def channel_id(self, kind: str) -> int:
-        return (config.MODDY_BUG_REPORT_CHANNEL_ID if kind == KIND_BUG
-                else config.MODDY_CONFIG_HELP_CHANNEL_ID)
+        return {
+            KIND_BUG: config.MODDY_BUG_REPORT_CHANNEL_ID,
+            KIND_PRIVACY: config.MODDY_PRIVACY_REQUEST_CHANNEL_ID,
+        }.get(kind, config.MODDY_CONFIG_HELP_CHANNEL_ID)
 
     async def _post_card(self, request: Dict[str, Any],
                          user: Optional[discord.abc.User] = None) -> None:
@@ -261,8 +263,7 @@ class SupportRequestService:
     def _reply_content(self, request: Dict[str, Any], locale: str) -> NotificationContent:
         """The uniform payload behind a reply — what the dashboard and the mail
         pipeline render when they show the same answer."""
-        key = ("support.reply.bug" if request["kind"] == KIND_BUG
-               else "support.reply.config_help")
+        key = f"support.reply.{request['kind']}"
         return NotificationContent(
             title=t(f"{key}.title", locale=locale),
             body="{body}",
@@ -361,6 +362,6 @@ class SupportRequestService:
 
 
 __all__ = [
-    "SupportRequestService", "KIND_BUG", "KIND_CONFIG_HELP",
+    "SupportRequestService", "KIND_BUG", "KIND_CONFIG_HELP", "KIND_PRIVACY",
     "SPAM_LIMIT", "SPAM_WINDOW_MINUTES", "STAFF_PANEL_LOCALE",
 ]

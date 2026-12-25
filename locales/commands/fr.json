@@ -155,6 +155,10 @@
       "name": "préférences",
       "description": "Gère vos préférences personnelles"
     },
+    "privacy": {
+      "name": "confidentialité",
+      "description": "Récupère, supprime ou limite tes données personnelles"
+    },
     "moddy": {
       "name": "moddy",
       "description": "En savoir plus sur Moddy"

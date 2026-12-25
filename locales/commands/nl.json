@@ -155,6 +155,10 @@
       "name": "voorkeuren",
       "description": "Beheer je persoonlijke voorkeuren"
     },
+    "privacy": {
+      "name": "privacy",
+      "description": "Download, verwijder of beperk je persoonlijke gegevens"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Kom meer te weten over Moddy"

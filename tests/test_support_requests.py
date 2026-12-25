@@ -15,7 +15,7 @@ import discord
 import pytest
 
 from db.repositories.support_requests import (
-    KIND_BUG, KIND_CONFIG_HELP, STATUS_OPEN, STATUS_RESOLVED,
+    KIND_BUG, KIND_CONFIG_HELP, KIND_PRIVACY, STATUS_OPEN, STATUS_RESOLVED,
 )
 from notifications.models import ContentAuthor, NotificationSource
 from notifications.render import build_attribution_line, resolve_source_context
@@ -73,8 +73,8 @@ class FakeBot:
 # Cards
 # --------------------------------------------------------------------------- #
 
-@pytest.mark.parametrize("kind", [KIND_BUG, KIND_CONFIG_HELP])
-def test_request_card_renders_for_both_kinds(kind):
+@pytest.mark.parametrize("kind", [KIND_BUG, KIND_CONFIG_HELP, KIND_PRIVACY])
+def test_request_card_renders_for_every_kind(kind):
     view = views.build_request_card(request=make_request(kind=kind), locale="en-US")
     assert view.children
 

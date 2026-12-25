@@ -59,6 +59,7 @@ from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
 from db.repositories.backups import BackupsRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.privacy import PrivacyRepository
 from db.repositories.welcome_images import WelcomeImageRepository
 
 logger = logging.getLogger('moddy.database')
@@ -229,6 +230,8 @@ class ModdyDatabase(
         self.vault = MessageVaultRepository(self)
         # Server backups and their restorations.
         self.backups = BackupsRepository(self)
+        # Everything held about one user: export and erasure (/privacy).
+        self.privacy = PrivacyRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -1912,7 +1915,7 @@ class ModdyDatabase(
                 CREATE TABLE IF NOT EXISTS support_requests (
                     id          UUID PRIMARY KEY,
                     kind        TEXT NOT NULL
-                        CHECK (kind IN ('bug','config_help')),
+                        CHECK (kind IN ('bug','config_help','privacy')),
                     user_id     BIGINT NOT NULL,
                     guild_id    BIGINT,
                     guild_name  TEXT,
@@ -1931,6 +1934,24 @@ class ModdyDatabase(
                     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
                     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
+            """)
+            # 2026-12-25: requests about personal data (/privacy). Tables created
+            # before carry the two-value CHECK: widen it once, idempotently.
+            await conn.execute("""
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conname = 'support_requests_kind_check'
+                          AND pg_get_constraintdef(oid) NOT LIKE '%privacy%'
+                    ) THEN
+                        ALTER TABLE support_requests
+                            DROP CONSTRAINT support_requests_kind_check;
+                        ALTER TABLE support_requests
+                            ADD CONSTRAINT support_requests_kind_check
+                            CHECK (kind IN ('bug','config_help','privacy'));
+                    END IF;
+                END $$;
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_support_requests_status "

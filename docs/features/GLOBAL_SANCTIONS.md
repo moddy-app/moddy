@@ -267,6 +267,8 @@ in `bot.py` consult them **before** any DB lookup:
 | `/mycases` | read their own cases and their references |
 | `/moddy` | reach support, terms and legal links |
 | `/ping` | check whether the bot is even up |
+| `/privacy`, `moddy:privacy:*` | personal data rights do not depend on a sanction |
+| `moddy:support:ureply:*` | answer the team about one's own request |
 | `moddy:apl:*` components | file and follow an automod appeal |
 | `moddy:cases:browser:*:user` | the personal cases browser (never the guild one) |
 | `moddy:moddy:*` components | the informational panel |

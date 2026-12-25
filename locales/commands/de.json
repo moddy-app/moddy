@@ -155,6 +155,10 @@
       "name": "einstellungen",
       "description": "Verwalte deine persönlichen Einstellungen"
     },
+    "privacy": {
+      "name": "datenschutz",
+      "description": "Lade deine persönlichen Daten herunter, lösche oder beschränke sie"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Mehr über Moddy erfahren"

@@ -693,9 +693,12 @@ See → [NOTIFICATIONS.md](../guides/NOTIFICATIONS.md).
 ### 17. Table `support_requests`
 
 Ce que les utilisateurs envoient **à l'équipe Moddy** : un signalement de bug
-(`/bug-report`) ou une demande d'aide à la configuration (le bouton sous les
-annonces de Moddy). Une seule table pour les deux : c'est le même objet vu sous
-deux angles, seul `kind` change.
+(`/bug-report`), une demande d'aide à la configuration (le bouton sous les
+annonces de Moddy) ou une demande sur ses données (`/privacy`). Une seule table :
+c'est le même objet, seul `kind` change (`bug`, `config_help`, `privacy`).
+
+Toute nouvelle table doit être classée dans `core/privacy/registry.py`
+([PRIVACY.md](../features/PRIVACY.md)).
 
 **Columns:**
 - `id` (UUID, PRIMARY KEY) — la référence affichée sur la carte staff, dans le

@@ -6475,7 +6475,13 @@
       "details": {
         "steps": "Comment le reproduire",
         "context": "Où ça s'est passé",
-        "availability": "Disponibilités"
+        "availability": "Disponibilités",
+        "right": "Droit exercé",
+        "deadline": "Répondre avant le"
+      },
+      "privacy": {
+        "title": "Demande sur des données personnelles",
+        "description": "La demande"
       }
     },
     "buttons": {
@@ -6540,6 +6546,10 @@
       "config_help": {
         "title": "Demande envoyée",
         "description": "L'équipe a ta demande. Quelqu'un te répondra ici pour convenir d'un moment."
+      },
+      "privacy": {
+        "title": "Demande envoyée",
+        "description": "L'équipe te répondra en message privé, en un mois au plus. Garde tes messages privés ouverts, ou écris à `hello@moddy.app` avec cette référence."
       }
     },
     "reply": {
@@ -6561,6 +6571,9 @@
       "sent": {
         "title": "Réponse envoyée",
         "description": "L'auteur l'a reçue, et elle est gardée sur la demande."
+      },
+      "privacy": {
+        "title": "À propos de ta demande sur tes données"
       }
     },
     "user_reply": {
@@ -6582,7 +6595,8 @@
     "resolved": {
       "title": "Demande fermée",
       "bug": "Ton signalement a été fermé. Merci d'avoir pris le temps de l'écrire : c'est ce qui fait avancer Moddy.",
-      "config_help": "Ta demande de configuration a été fermée. Reviens sur le serveur support dès que tu as besoin de nous."
+      "config_help": "Ta demande de configuration a été fermée. Reviens sur le serveur support dès que tu as besoin de nous.",
+      "privacy": "Ta demande sur tes données a été traitée et fermée. Si la réponse ne te convient pas, tu peux en ouvrir une autre avec `/privacy` ou saisir la CNIL."
     },
     "errors": {
       "unknown": {
@@ -8413,6 +8427,20 @@
       "stop": {
         "description": "Arrêter l'application d'une sauvegarde (propriétaire seulement)."
       }
+    },
+    "privacy": {
+      "export": {
+        "description": "Télécharger une copie de ses propres données."
+      },
+      "erase": {
+        "description": "Supprimer définitivement une partie de ses propres données."
+      },
+      "history": {
+        "description": "Refuser ou autoriser l'historique chiffré de ses messages."
+      },
+      "request": {
+        "description": "Envoyer à l'équipe Moddy une demande sur ses propres données."
+      }
     }
   },
   "activity": {
@@ -8454,6 +8482,138 @@
       "stay_days": "Durée de présence demandée (jours)",
       "account_days": "Âge minimum du compte invité (jours)",
       "renew_days": "Délai avant un nouveau gain (jours)"
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Tes données personnelles",
+      "intro": "Récupère, supprime ou limite ce que Moddy sait de toi. Ce qui est fait ici ne concerne que ton compte.",
+      "export": {
+        "title": "Une copie de tes données",
+        "description": "Un fichier ZIP avec ce que la base de Moddy contient sur toi.",
+        "button": "Télécharger"
+      },
+      "erase": {
+        "title": "Supprimer tes données",
+        "description": "Tu choisis quoi supprimer, partout où Moddy est présent.",
+        "button": "Supprimer"
+      },
+      "history_stop": {
+        "title": "Historique de tes messages",
+        "description": "Moddy garde une copie chiffrée de tes messages pendant quelques semaines, pour les logs des serveurs. Si tu refuses, elle est effacée et rien n'est plus gardé.",
+        "button": "Refuser"
+      },
+      "history_resume": {
+        "title": "Historique de tes messages : refusé",
+        "description": "La copie chiffrée de tes messages est effacée, et Moddy n'en garde plus aucune.",
+        "button": "Autoriser"
+      },
+      "request": {
+        "title": "Une autre demande",
+        "description": "Rectifier, limiter, t'opposer, contester une décision automatique : l'équipe te répond en un mois au plus.",
+        "button": "Écrire à l'équipe"
+      },
+      "kept": {
+        "title": "Ce qui n'est pas supprimé automatiquement",
+        "body": "- **Sanctions, dossiers et vérifications AltGuard** : ils protègent les serveurs\n- **Tickets** : la conversation appartient aussi au serveur\n- **Rôles enregistrés à ton départ** : sinon, partir ferait sauter une sanction\n- **Abonnement et factures** : la loi impose de les garder\n- **Alertes de sécurité et journal des actions** : preuve de ce qui a été fait\n- **Récompenses uniques, commandes en cours** : elles compteraient deux fois ou seraient perdues\n\nTu peux quand même demander leur suppression : écris à l'équipe."
+      },
+      "rights": {
+        "title": "Tous tes droits, et où les exercer",
+        "body": "- **Accès et portabilité** : `Télécharger`\n- **Effacement** : `Supprimer`, ou l'équipe pour le reste\n- **Opposition à l'historique des messages** : `Refuser`, si l'option est affichée\n- **Rectification, limitation, opposition, décision automatique, retrait du consentement** : `Écrire à l'équipe`\n\nTu peux aussi écrire à `hello@moddy.app`. Si la réponse ne te convient pas, tu peux saisir la CNIL ou l'autorité de ton pays."
+      },
+      "links": {
+        "policy": "Politique de confidentialité",
+        "complaint": "Plainte à la CNIL"
+      }
+    },
+    "categories": {
+      "preferences": {
+        "label": "Préférences",
+        "description": "Langue, thème, fuseau horaire, mode incognito"
+      },
+      "reminders": {
+        "label": "Rappels",
+        "description": "Passés et à venir : ceux à venir ne seront pas envoyés"
+      },
+      "saved_messages": {
+        "label": "Messages enregistrés",
+        "description": "Ta bibliothèque et tes notes"
+      },
+      "activity": {
+        "label": "Niveaux et économie",
+        "description": "XP, argent, achats, invitations, sur tous les serveurs"
+      },
+      "messages": {
+        "label": "Copies de tes messages",
+        "description": "Historique chiffré et inter-serveurs ; rien n'est supprimé sur Discord"
+      },
+      "notifications": {
+        "label": "Messages privés de Moddy",
+        "description": "Les copies gardées, sauf sanctions, paiements et signalements"
+      },
+      "support": {
+        "label": "Échanges avec le support",
+        "description": "Demandes fermées et avis que tu as laissés sur des tickets"
+      },
+      "technical": {
+        "label": "Traces techniques",
+        "description": "Erreurs rencontrées et utilisation des commandes"
+      }
+    },
+    "export": {
+      "title": "Tes données sont prêtes",
+      "description": "Ouvre `README.txt` pour comprendre le contenu ; `data.json` contient les données.",
+      "incomplete": "Certaines listes sont trop longues et ont été coupées. Elles sont nommées dans le fichier : écris à l'équipe pour avoir la suite.",
+      "warning": "Ce fichier est privé : enregistre-le maintenant, ce message disparaîtra.",
+      "readme": "MODDY - TES DONNÉES PERSONNELLES\nCompte Discord : {user_id}\nGénéré le : {date}\n\ndata.json contient ce que la base de données de Moddy garde sur toi, une liste\npar type de donnée. Une liste vide veut dire que Moddy n'a rien. Les\nidentifiants sont ceux de Discord. \"incomplete_lists\" nomme les listes trop\nlongues qui ont été coupées.\n\nCE QUI N'EST PAS DANS CE FICHIER\n- Le score et les raisons d'une vérification AltGuard, et l'identité des\n  modérateurs ou leurs notes internes : les donner aiderait à contourner la\n  protection des serveurs ou exposerait d'autres personnes.\n- L'historique chiffré de tes messages : il ne peut être lu qu'un message à la\n  fois, avec l'identifiant de ce message. Il s'efface après quelques semaines,\n  et tu peux le refuser avec /privacy.\n- Les messages des autres personnes dans tes tickets.\n- Tes messages que quelqu'un d'autre a enregistrés dans sa bibliothèque.\n- La configuration des serveurs, qui peut contenir ton identifiant.\n- Les données détenues hors de cette base : service AltGuard, paiements\n  (Stripe), dashboard et assistant IA.\n\nPour demander l'un de ces éléments : /privacy, puis \"Écrire à l'équipe\", ou\nhello@moddy.app. Réponse en un mois au plus.\n"
+    },
+    "erase": {
+      "title": "Supprimer tes données",
+      "intro": "La suppression est **définitive** et vaut pour tous les serveurs. Si tu veux garder une copie, télécharge d'abord tes données.",
+      "categories_label": "À supprimer",
+      "confirm_label": "Confirmation",
+      "confirm_option": "Je comprends que c'est définitif",
+      "done_title": "Données supprimées",
+      "failed_title": "Pas supprimé, réessaie dans quelques minutes",
+      "done_note": "Si tu continues à utiliser Moddy, il en enregistrera de nouvelles."
+    },
+    "request": {
+      "title": "Écrire à l'équipe",
+      "intro": "L'équipe te répond en message privé, en un mois au plus.",
+      "right_label": "Ta demande",
+      "right_placeholder": "Choisis un droit",
+      "message_label": "Précise",
+      "message_description": "Quelles données, sur quel serveur, et ce que tu veux.",
+      "rights": {
+        "rectification": "Rectifier une donnée",
+        "erasure": "Supprimer autre chose",
+        "restriction": "Limiter l'utilisation",
+        "objection": "M'opposer à une utilisation",
+        "automated": "Contester une décision automatique",
+        "consent": "Retirer mon consentement",
+        "other": "Autre question"
+      },
+      "hints": {
+        "rectification": "Une information sur toi est fausse",
+        "erasure": "Ce que /privacy ne supprime pas tout seul",
+        "restriction": "Garder tes données sans les utiliser",
+        "objection": "Refuser un usage précis de tes données",
+        "automated": "Automod, AltGuard : demander un avis humain",
+        "consent": "Par exemple celui donné à AltGuard",
+        "other": "Tout ce qui touche à tes données"
+      }
+    },
+    "errors": {
+      "refused_title": "Pas maintenant",
+      "failed_title": "Ça n'a pas marché",
+      "export_cooldown": "Tu viens de demander tes données. Attends `{minutes}` minutes avant la prochaine copie.",
+      "export_too_large": "Le fichier est trop lourd pour Discord. Choisis `Écrire à l'équipe` : on te l'enverra autrement.",
+      "activity_cooldown": "Tu as déjà supprimé tes niveaux et ton argent il y a moins de `{hours}` heures. Rien n'a été supprimé : décoche cette case ou réessaie plus tard.",
+      "erase_failed": "Rien n'a été supprimé. Réessaie dans quelques minutes ou écris à l'équipe.",
+      "not_confirmed": "Rien n'a été supprimé : la case de confirmation n'est pas cochée.",
+      "history_unavailable": "L'historique des messages est désactivé : rien n'est gardé en ce moment.",
+      "request_cooldown": "Tu as envoyé plusieurs demandes en quelques minutes. Attends un peu avant la suivante.",
+      "request_failed": "Ta demande n'a pas pu être enregistrée. Écris à `hello@moddy.app`."
     }
   }
 }
