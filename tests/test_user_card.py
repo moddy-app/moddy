@@ -9,6 +9,7 @@ import pytest
 
 from cogs.user import UserInfoView
 from utils import staff_badges
+from utils.emojis import DISCORD_BADGES
 
 LOCALES = ["fr", "en-US", "es-ES", "pt-BR", "de"]
 
@@ -95,3 +96,30 @@ def test_the_card_is_aired_in_titled_groups():
     assert "**Account**\n> " in _text(view) and "**Profile**\n> " in _text(view)
     assert any(isinstance(item, discord.ui.Separator) and not item.visible
                for item in view.walk_children())
+
+
+def _discord_badges(**kwargs) -> list:
+    return _view(**kwargs)._get_discord_badges()
+
+
+def test_discord_flag_badges():
+    assert _discord_badges(user={"public_flags": (1 << 18) | (1 << 0)}) == [
+        DISCORD_BADGES["staff"], DISCORD_BADGES["discord_mod"]]
+    assert _discord_badges() == []
+
+
+@pytest.mark.parametrize("user", [{"banner": "abc"}, {"avatar": "a_abc"}])
+def test_nitro_is_read_from_the_profile(user):
+    assert _discord_badges(user=user) == [DISCORD_BADGES["nitro"]]
+    # An app has a banner or an animated avatar without any subscription.
+    assert _discord_badges(user=user, bot_data={"name": "x"}) == []
+
+
+def test_static_avatar_and_bought_decoration_are_not_nitro():
+    assert _discord_badges(user={"avatar": "abc", "avatar_decoration_data": {"sku_id": "1"}}) == []
+
+
+def test_app_with_commands_has_its_badge():
+    view = _view(bot_data={"name": "x", "flags": 1 << 23})
+    assert view._get_discord_badges() == [DISCORD_BADGES["supports_commands"]]
+    assert "> **Discord:** [" in _text(view)

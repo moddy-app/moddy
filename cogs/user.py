@@ -47,6 +47,23 @@ DISCORD_BADGE_URLS = {
 }
 
 
+# (bit of `public_flags`, key of DISCORD_BADGES), in display order
+DISCORD_FLAG_BADGES = (
+    (0, "staff"),
+    (1, "partner"),
+    (18, "discord_mod"),          # Moderator Programs Alumni
+    (2, "hypesquad"),
+    (6, "hypesquad_bravery"),
+    (7, "hypesquad_brilliance"),
+    (8, "hypesquad_balance"),
+    (3, "bug_hunter_level_1"),
+    (14, "bug_hunter_level_2"),
+    (22, "active_developer"),
+    (17, "verified_bot_developer"),
+    (9, "early_supporter"),
+)
+
+
 def _gap() -> ui.Separator:
     """Air between two groups, without a line."""
     return ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small)
@@ -264,34 +281,21 @@ class UserInfoView(BaseView):
 
     def _get_discord_badges(self) -> list:
         """Get Discord badges for the user"""
-        badges = []
         flags = self.user_data.get("public_flags", 0)
+        badges = [DISCORD_BADGES[key] for bit, key in DISCORD_FLAG_BADGES if flags & (1 << bit)]
 
-        # Check each flag
-        if flags & (1 << 0):  # Staff
-            badges.append(DISCORD_BADGES.get("staff", ""))
-        if flags & (1 << 1):  # Partner
-            badges.append(DISCORD_BADGES.get("partner", ""))
-        if flags & (1 << 2):  # HypeSquad Events
-            badges.append(DISCORD_BADGES.get("hypesquad", ""))
-        if flags & (1 << 3):  # Bug Hunter Level 1
-            badges.append(DISCORD_BADGES.get("bug_hunter_level_1", ""))
-        if flags & (1 << 6):  # House Bravery
-            badges.append(DISCORD_BADGES.get("hypesquad_bravery", ""))
-        if flags & (1 << 7):  # House Brilliance
-            badges.append(DISCORD_BADGES.get("hypesquad_brilliance", ""))
-        if flags & (1 << 8):  # House Balance
-            badges.append(DISCORD_BADGES.get("hypesquad_balance", ""))
-        if flags & (1 << 9):  # Early Supporter
-            badges.append(DISCORD_BADGES.get("early_supporter", ""))
-        if flags & (1 << 14):  # Bug Hunter Level 2
-            badges.append(DISCORD_BADGES.get("bug_hunter_level_2", ""))
-        if flags & (1 << 17):  # Verified Bot Developer
-            badges.append(DISCORD_BADGES.get("verified_bot_developer", ""))
-        if flags & (1 << 22):  # Active Developer
-            badges.append(DISCORD_BADGES.get("active_developer", ""))
+        # The API has no badge list, and `premium_type` is partner-only. A banner
+        # or an animated avatar on a person's account needs Nitro.
+        if not self.user_data.get("bot") and (
+                self.user_data.get("banner")
+                or str(self.user_data.get("avatar") or "").startswith("a_")):
+            badges.append(DISCORD_BADGES["nitro"])
 
-        return [b for b in badges if b]
+        # An app's "Supports Commands" badge: APPLICATION_COMMAND_BADGE.
+        if (self.bot_data or {}).get("flags", 0) & (1 << 23):
+            badges.append(DISCORD_BADGES["supports_commands"])
+
+        return badges
 
     def _get_moddy_badges(self) -> list:
         """Get Moddy badges from the staff roles and the user attributes"""
