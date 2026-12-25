@@ -253,9 +253,9 @@ Stocke les permissions des membres du staff.
 **Rôles disponibles:**
 - `"Dev"` - Développeur (niveau max, hors hiérarchie)
 - `"Manager"` - Manager (niveau 100)
-- `"Supervisor_Mod"` - Superviseur Modération (niveau 50)
-- `"Supervisor_Com"` - Superviseur Communication (niveau 50)
-- `"Supervisor_Sup"` - Superviseur Support (niveau 50)
+- `"Team_Manager"` - Team Manager : modération et support (niveau 50)
+- `"Community_Manager"` - Community Manager : communication (niveau 50)
+- `"Product_Manager"` - Product Manager (badge seul)
 - `"Moderator"` - Modérateur (niveau 10)
 - `"Communication"` - Communication (niveau 10)
 - `"Support"` - Support (niveau 10)

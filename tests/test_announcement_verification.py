@@ -194,7 +194,7 @@ class TestVerifyButton:
                 return self.roles
 
         for roles, allowed in [([sp.StaffRole.MANAGER], True), ([sp.StaffRole.DEV], True),
-                               ([sp.StaffRole.SUPERVISOR_COM, sp.StaffRole.COMMUNICATION], False),
+                               ([sp.StaffRole.COMMUNITY_MANAGER, sp.StaffRole.COMMUNICATION], False),
                                ([], False)]:
             monkeypatch.setattr(sp, "staff_permissions", Roles(roles))
             assert await av.can_verify(None, 7) is allowed

@@ -5593,7 +5593,8 @@
           "developer": "desarrollador",
           "manager": "manager",
           "admin": "admin",
-          "mod_supervisor": "supervisor de moderación",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "miembro",
           "support": "agente de soporte",
           "moderator": "moderador"

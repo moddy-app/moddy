@@ -21,10 +21,10 @@ class StaffRole(Enum):
     ADMIN = "Admin"
     MANAGER = "Manager"
 
-    # Supervisor roles
-    SUPERVISOR_MOD = "Supervisor_Mod"
-    SUPERVISOR_COM = "Supervisor_Com"
-    SUPERVISOR_SUP = "Supervisor_Sup"
+    # Department leads. Team Manager runs moderation and support, Community
+    # Manager runs communication.
+    TEAM_MANAGER = "Team_Manager"
+    COMMUNITY_MANAGER = "Community_Manager"
 
     # Staff roles
     MODERATOR = "Moderator"
@@ -32,6 +32,7 @@ class StaffRole(Enum):
     SUPPORT = "Support"
 
     # Badge only (BADGE_ONLY_ROLES): shown, never grants anything
+    PRODUCT_MANAGER = "Product_Manager"
     TESTER = "Tester"
     DOCS = "Docs"
     COMPLIANCE = "Compliance"
@@ -53,9 +54,8 @@ class CommandType(Enum):
 ROLE_HIERARCHY = {
     StaffRole.ADMIN: 200,
     StaffRole.MANAGER: 100,
-    StaffRole.SUPERVISOR_MOD: 50,
-    StaffRole.SUPERVISOR_COM: 50,
-    StaffRole.SUPERVISOR_SUP: 50,
+    StaffRole.TEAM_MANAGER: 50,
+    StaffRole.COMMUNITY_MANAGER: 50,
     StaffRole.MODERATOR: 10,
     StaffRole.COMMUNICATION: 10,
     StaffRole.SUPPORT: 10,
@@ -67,9 +67,8 @@ ROLE_HIERARCHY = {
 COMMAND_TYPE_ROLES = {
     CommandType.TEAM: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_MOD,
-        StaffRole.SUPERVISOR_COM,
-        StaffRole.SUPERVISOR_SUP,
+        StaffRole.TEAM_MANAGER,
+        StaffRole.COMMUNITY_MANAGER,
         StaffRole.MODERATOR,
         StaffRole.COMMUNICATION,
         StaffRole.SUPPORT,
@@ -79,17 +78,17 @@ COMMAND_TYPE_ROLES = {
     CommandType.MANAGEMENT: [StaffRole.MANAGER],
     CommandType.MODERATOR: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_MOD,
+        StaffRole.TEAM_MANAGER,
         StaffRole.MODERATOR
     ],
     CommandType.SUPPORT: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_SUP,
+        StaffRole.TEAM_MANAGER,
         StaffRole.SUPPORT
     ],
     CommandType.COMMUNICATION: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_COM,
+        StaffRole.COMMUNITY_MANAGER,
         StaffRole.COMMUNICATION
     ]
 }
@@ -239,14 +238,11 @@ class StaffPermissionManager:
         if StaffRole.MANAGER in modifier_roles:
             return True
 
-        # Supervisors can only assign their department's staff role
-        if role == StaffRole.MODERATOR and StaffRole.SUPERVISOR_MOD in modifier_roles:
+        # Department leads can only assign their departments' staff roles
+        if role in (StaffRole.MODERATOR, StaffRole.SUPPORT) and StaffRole.TEAM_MANAGER in modifier_roles:
             return True
 
-        if role == StaffRole.COMMUNICATION and StaffRole.SUPERVISOR_COM in modifier_roles:
-            return True
-
-        if role == StaffRole.SUPPORT and StaffRole.SUPERVISOR_SUP in modifier_roles:
+        if role == StaffRole.COMMUNICATION and StaffRole.COMMUNITY_MANAGER in modifier_roles:
             return True
 
         return False

@@ -61,8 +61,9 @@ and fills it in the browser.
 ## The list
 
 `/team` groups people by department, highest first: Leadership (`Admin`,
-`Manager`), Development, Moderation, Support, Communication (with `Docs`), Team
-(the other badge-only roles). A person is listed once, in the highest one their
+`Manager`, `Team_Manager`), Development (with `Product_Manager`), Moderation,
+Support, Communication (`Community_Manager`, with `Docs`), Team (the other
+badge-only roles). A person is listed once, in the highest one their
 roles reach (`site/src/pages/team-page.ts`).
 
 ## Link previews

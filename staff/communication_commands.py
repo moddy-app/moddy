@@ -1,6 +1,6 @@
 """
 Communication Commands (com. prefix)
-Commands for communication staff (Manager, Supervisor_Com, Communication)
+Commands for communication staff (Manager, Community_Manager, Communication)
 """
 
 import discord

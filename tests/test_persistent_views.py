@@ -206,7 +206,7 @@ def _dynamic_item_cases():
         (ServerListNavButton, ("prev", _SNOWFLAKE, 2)),
         (StaffPanelRolesSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
         (StaffPanelScopeSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
-        (StaffPanelPermsSelect, (_SNOWFLAKE, _SNOWFLAKE2, "Supervisor_Mod")),
+        (StaffPanelPermsSelect, (_SNOWFLAKE, _SNOWFLAKE2, "Team_Manager")),
         (StaffPanelActionButton, ("save", _SNOWFLAKE, _SNOWFLAKE2)),
         (FlexSendButton, (_SNOWFLAKE,)),
         (FinishWindowButton, (_SNOWFLAKE, _SNOWFLAKE2)),

@@ -37,8 +37,8 @@ logger = logging.getLogger("moddy.staff.manage.staff")
 
 # Roles that can be assigned through the panel (Dev is never assignable here).
 ASSIGNABLE_ROLES = [
-    StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.DEV, StaffRole.SUPERVISOR_MOD, StaffRole.SUPERVISOR_COM,
-    StaffRole.SUPERVISOR_SUP, StaffRole.MODERATOR, StaffRole.COMMUNICATION, StaffRole.SUPPORT,
+    StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.DEV, StaffRole.PRODUCT_MANAGER, StaffRole.TEAM_MANAGER,
+    StaffRole.COMMUNITY_MANAGER, StaffRole.MODERATOR, StaffRole.COMMUNICATION, StaffRole.SUPPORT,
     StaffRole.TESTER, StaffRole.DOCS, StaffRole.COMPLIANCE, StaffRole.RECRUIT, StaffRole.TEAM,
 ]
 
@@ -71,7 +71,7 @@ _CID_ACTION_TEMPLATE = r"moddy:staffpanel:(?P<action>save|remove):(?P<target>\d{
 # the wrong role.
 _CID_PERMS_TEMPLATE = r"moddy:staffpanel:permscope:(?P<scope>[a-z_]+):(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
 
-# StaffRole values are mixed-case ("Manager", "Supervisor_Mod"); custom_ids
+# StaffRole values are mixed-case ("Manager", "Team_Manager"); custom_ids
 # must stay lowercase (moddy:<cog>:<view>:<action> convention), so the perms
 # select's scope is lowercased on the way in and restored on the way out.
 _SCOPE_BY_LOWER = {"common": "common", **{r.value.lower(): r.value for r in ASSIGNABLE_ROLES}}

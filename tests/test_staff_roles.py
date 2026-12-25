@@ -41,9 +41,15 @@ def perms():
     })
 
 
+# Their pictures are still to be provided: no badge rather than a borrowed one.
+AWAITING_PICTURE = {"Product_Manager", "Team_Manager", "Community_Manager"}
+
+
 def test_every_role_has_a_name_and_a_badge_picture():
     for role in StaffRole:
         assert get_role_display_name(role.value)
+        if role.value in AWAITING_PICTURE:
+            continue
         name = staff_badges.ROLE_BADGE_NAMES[role.value]
         assert (ASSETS / "staff" / f"{name}.png").is_file(), name
     assert set(StaffRole) == set(ASSIGNABLE_ROLES)
@@ -155,7 +161,8 @@ def test_badges_come_from_the_application_emojis(monkeypatch):
     )))
 
     assert staff_badges.role_badge("Admin") == "<:Admin:1>"
-    assert staff_badges.role_badge("Supervisor_Mod") == staff_badges.role_badge("Moderator")
+    # No picture yet: no badge rather than another role's.
+    assert staff_badges.role_badge("Team_Manager") == ""
     assert staff_badges.role_badge("Unknown") == ""
 
 
@@ -167,4 +174,56 @@ def test_the_old_staff_badges_are_gone():
     source = open(emojis.__file__, encoding="utf-8").read()
     assert not [name for name in old if name in source]
     for role in staff_badges.ATTRIBUTE_ROLES.values():
-        assert role in staff_badges.ROLE_BADGE_NAMES
+        assert role in staff_badges.ROLE_BADGE_NAMES or role in AWAITING_PICTURE
+
+
+def test_the_supervisor_roles_are_renamed_with_their_permissions():
+    from db.repositories.staff import rename_roles
+
+    roles, permissions = rename_roles(
+        ["Supervisor_Mod", "Supervisor_Sup", "Docs"],
+        {"common": ["flex"], "Supervisor_Mod": ["case_view"], "Supervisor_Sup": ["ticket_view"]},
+    )
+
+    assert roles == ["Team_Manager", "Docs"]
+    assert permissions == {"common": ["flex"], "Team_Manager": ["case_view", "ticket_view"]}
+    assert rename_roles(roles, permissions) == (roles, permissions)
+
+
+def test_only_the_rows_holding_an_old_role_are_rewritten():
+    from db.repositories.staff import StaffRepository
+
+    written = []
+
+    class Connection:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def execute(self, _query, *values):
+            written.append(values)
+
+    repository = StaffRepository()
+    repository.pool = SimpleNamespace(acquire=Connection)
+
+    async def members():
+        return [
+            {"user_id": 1, "roles": ["Supervisor_Com"], "role_permissions": {}},
+            {"user_id": 2, "roles": ["Manager"], "role_permissions": {}},
+        ]
+
+    repository.get_all_staff_members = members
+    run(repository.migrate_staff_roles())
+
+    assert written == [(1, '["Community_Manager"]', "{}")]
+
+
+def test_the_new_roles_fit_the_staff_panel():
+    from utils.staff_role_permissions import ROLE_PERMISSIONS_MAP
+
+    # A Discord select holds 25 options at most.
+    assert all(len(nodes) <= 25 for nodes in ROLE_PERMISSIONS_MAP.values())
+    assert "Product_Manager" in BADGE_ONLY_ROLES
+    assert "Product_Manager" not in ROLE_PERMISSIONS_MAP

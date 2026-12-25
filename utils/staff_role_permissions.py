@@ -51,18 +51,14 @@ COMMUNICATION_PERMISSIONS = [
     "bump_prospect", # Handle bump prospect cards (invite, claim, close)
 ]
 
-# Permissions specific to Supervisor_Mod role
-SUPERVISOR_MOD_PERMISSIONS = MODERATOR_PERMISSIONS + [
+# Team_Manager runs both moderation and support
+TEAM_MANAGER_PERMISSIONS = MODERATOR_PERMISSIONS + SUPPORT_PERMISSIONS + [
     "manage_mod",    # Manage moderators
-]
-
-# Permissions specific to Supervisor_Sup role
-SUPERVISOR_SUP_PERMISSIONS = SUPPORT_PERMISSIONS + [
     "manage_sup",    # Manage support agents
 ]
 
-# Permissions specific to Supervisor_Com role
-SUPERVISOR_COM_PERMISSIONS = COMMUNICATION_PERMISSIONS + [
+# Community_Manager runs communication
+COMMUNITY_MANAGER_PERMISSIONS = COMMUNICATION_PERMISSIONS + [
     "manage_com",    # Manage communication team
 ]
 
@@ -88,16 +84,15 @@ MANAGER_PERMISSIONS = [
 # Roles that say who someone is (badge, team page) and open nothing: no staff
 # command, no dashboard access, no TEAM attribute. The backend keeps the same
 # list (app/database/models.py).
-BADGE_ONLY_ROLES = frozenset({"Tester", "Docs", "Compliance", "Recruit", "Team"})
+BADGE_ONLY_ROLES = frozenset({"Product_Manager", "Tester", "Docs", "Compliance", "Recruit", "Team"})
 
 # Map role names to their available permissions
 ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
     "Moderator": MODERATOR_PERMISSIONS,
     "Support": SUPPORT_PERMISSIONS,
     "Communication": COMMUNICATION_PERMISSIONS,
-    "Supervisor_Mod": SUPERVISOR_MOD_PERMISSIONS,
-    "Supervisor_Sup": SUPERVISOR_SUP_PERMISSIONS,
-    "Supervisor_Com": SUPERVISOR_COM_PERMISSIONS,
+    "Team_Manager": TEAM_MANAGER_PERMISSIONS,
+    "Community_Manager": COMMUNITY_MANAGER_PERMISSIONS,
     "Manager": MANAGER_PERMISSIONS,
     "Admin": MANAGER_PERMISSIONS,
 }
@@ -143,7 +138,7 @@ def get_permission_label(permission: str) -> str:
         "notif_review": "Review Notification Abuse Reports",
         "notif_lookup": "Look Up a Notification by UUID",
 
-        # Supervisor specific
+        # Department leads
         "manage_mod": "Manage Moderators",
         "manage_sup": "Manage Support Agents",
         "manage_com": "Manage Communication Team",
@@ -171,9 +166,9 @@ def get_role_display_name(role: str) -> str:
         "Moderator": "Moderator",
         "Support": "Support Agent",
         "Communication": "Communication",
-        "Supervisor_Mod": "Moderation Supervisor",
-        "Supervisor_Sup": "Support Supervisor",
-        "Supervisor_Com": "Communication Supervisor",
+        "Team_Manager": "Team Manager",
+        "Community_Manager": "Community Manager",
+        "Product_Manager": "Product Manager",
         "Admin": "Admin",
         "Manager": "Manager",
         "Dev": "Developer",

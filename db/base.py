@@ -277,6 +277,7 @@ class ModdyDatabase(
 
             # Initialize tables
             await self._init_tables()
+            await self.migrate_staff_roles()
 
         except BaseException as e:
             # Never leave a half-initialised pool behind: the caller retries with

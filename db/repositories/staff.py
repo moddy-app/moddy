@@ -6,6 +6,24 @@ from utils.staff_role_permissions import BADGE_ONLY_ROLES
 
 logger = logging.getLogger('moddy.database')
 
+# The supervisor roles were replaced; whoever held one keeps its rights.
+RENAMED_ROLES = {
+    "Supervisor_Mod": "Team_Manager",
+    "Supervisor_Sup": "Team_Manager",
+    "Supervisor_Com": "Community_Manager",
+}
+
+
+def rename_roles(roles: list, role_permissions: dict) -> tuple:
+    """``(roles, role_permissions)`` with the old role names replaced. Two old
+    roles may become one: listed once, with both permission lists."""
+    new_roles = list(dict.fromkeys(RENAMED_ROLES.get(role, role) for role in roles))
+    new_permissions: dict = {}
+    for role, nodes in role_permissions.items():
+        kept = new_permissions.setdefault(RENAMED_ROLES.get(role, role), [])
+        kept.extend(node for node in nodes if node not in kept)
+    return new_roles, new_permissions
+
 
 class StaffRepository:
     """Staff permissions database operations"""
@@ -113,6 +131,25 @@ class StaffRepository:
                 "DELETE FROM staff_permissions WHERE user_id = $1",
                 user_id
             )
+
+    async def migrate_staff_roles(self):
+        """Renames the stored roles that no longer exist. Safe to run at every start."""
+        for member in await self.get_all_staff_members():
+            try:
+                old = (member['roles'], member['role_permissions'])
+                roles, role_permissions = rename_roles(*old)
+                if (roles, role_permissions) == old:
+                    continue
+                async with self.pool.acquire() as conn:
+                    await conn.execute(
+                        "UPDATE staff_permissions SET roles = $2, role_permissions = $3, "
+                        "updated_at = NOW() WHERE user_id = $1",
+                        member['user_id'], json.dumps(roles), json.dumps(role_permissions)
+                    )
+                logger.info("Staff roles renamed", extra={"user_id": member['user_id'], "roles": roles})
+            except Exception:
+                logger.error("Staff role rename failed", exc_info=True,
+                             extra={"user_id": member['user_id']})
 
     async def get_all_staff_members(self) -> List[Dict[str, Any]]:
         """Récupère tous les membres du staff"""

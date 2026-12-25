@@ -33,10 +33,10 @@ Available everywhere Moddy is present (bot mention prefix):
 |-------------|----------------|-------------|
 | `/dev` | `d.` | Dev |
 | `/team` | `t.` | All staff |
-| `/manage` | `m.` | Manager, Supervisor |
-| `/mod` | `mod.` | Manager, Supervisor_Mod, Moderator |
-| `/support` | `sup.` | Manager, Supervisor_Sup, Support |
-| `/com` | `com.` | Manager, Supervisor_Com, Communication |
+| `/manage` | `m.` | Manager |
+| `/mod` | `mod.` | Manager, Team_Manager, Moderator |
+| `/support` | `sup.` | Manager, Team_Manager, Support |
+| `/com` | `com.` | Manager, Community_Manager, Communication |
 
 ---
 
@@ -50,13 +50,19 @@ Available everywhere Moddy is present (bot mention prefix):
 | **Dev** | Auto-assigned to Discord Developer Portal team members, who can also give it by hand with `/manage`. Opens `/dev` (code execution, database) and `/team`; add `Manager` for `/manage`. |
 | **Admin** | A Manager who also manages Managers. Only the developer team gives or takes it. |
 | **Manager** | Full access except dev-only commands. Can assign any role but Dev and Admin. |
-| **Supervisor** *(Mod / Com / Sup)* | Manages their department. Cannot modify peers or superiors. |
+| **Team Manager** | Runs moderation and support: both sets of permissions, may give `Moderator` and `Support`. |
+| **Community Manager** | Runs communication, may give `Communication`. |
 | **Moderator / Communication / Support** | Standard staff in their department. |
-| **Tester / Docs / Compliance / Recruit / Team** | **Badge only** (`BADGE_ONLY_ROLES`): shown on moddy.app/team and in staff panels, grants nothing: no command, no dashboard access, no `TEAM` attribute. |
+| **Product Manager / Tester / Docs / Compliance / Recruit / Team** | **Badge only** (`BADGE_ONLY_ROLES`): shown on moddy.app/team and in staff panels, grants nothing: no command, no dashboard access, no `TEAM` attribute. |
 
 `get_user_roles()` returns only roles that grant something (and `Manager` along
 with `Admin`); read `staff_permissions` to show everything someone holds. The
 backend keeps the same badge-only list (`website-backend/app/database/models.py`).
+
+The former `Supervisor_Mod` and `Supervisor_Sup` roles are now `Team_Manager`,
+`Supervisor_Com` is `Community_Manager`. The bot renames the stored rows, with
+their permissions, when it connects (`migrate_staff_roles`): deploy it before
+or with the backend, which only knows the new names.
 
 ### TEAM attribute
 
@@ -79,15 +85,16 @@ covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 |------|-------|
 | Admin | `Admin` |
 | Manager | `Manager` |
-| Moderator, Moderation Supervisor | `Moderator` |
-| Support, Support Supervisor | `Support` |
+| Moderator | `Moderator` |
+| Support | `Support` |
 | Dev | `Developer` |
-| Communication, Communication Supervisor | `Communication` |
+| Communication | `Communication` |
 | Tester | `Tester` |
 | Docs | `Docs` |
 | Compliance | `Compliance` |
 | Recruit | `Recruit` |
 | Team | `Team` |
+| Product / Team / Community Manager | none until its picture is added |
 
 ---
 
@@ -192,7 +199,7 @@ CREATE TABLE staff_permissions (
 **`roles`** — array of role names:
 ```json
 ["Manager", "Dev"]
-["Supervisor_Mod"]
+["Team_Manager"]
 ["Moderator"]
 ```
 
