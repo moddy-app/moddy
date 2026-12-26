@@ -428,6 +428,7 @@ moddy/
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
 │   ├── members.py             #   Member lookup without the startup chunk
 │   │                          #   (get_or_fetch_member / fetch_all_members)
+│   ├── connection_icons.py    #   Signal bars of /ping (good, fair, poor), uploaded from assets/emojis/connection
 │   ├── sanction_icons.py      #   The one icon of each sanction + the status icons (case, sanction), uploaded from assets/emojis/sanctions
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended
@@ -602,6 +603,7 @@ moddy/
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
     ├── test_cases_browser.py  #   /cases, /mycases, staff case panels: list, Open buttons, limits, sanction + status icons
+    ├── test_ping.py           #   /ping: level, unknown latency, timing, i18n
     ├── test_saved_messages.py #   /library: search, private answers, confirmed deletion, i18n
     ├── test_case_appeals.py   #   Appeals on the case screens: /cases, /mycases, staff view, filter, i18n
     ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n

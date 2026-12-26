@@ -30,5 +30,15 @@ everywhere in the bot, and a warning icon drawn in the same style.
 - Server-log messages keep their own grey icons.
 
 **Left**: the gradient dots `GREEN_STATUS` / `YELLOW_STATUS` / `RED_STATUS` are still in
-`/ping`, `/company` and a few staff commands. The icons were only seen in the preview
+`/company` and a few staff commands. The icons were only seen in the preview
 tool: check them on the test bot after the first start uploads them.
+
+## /ping
+
+- The connection quality is the title, with signal bars instead of the gradient dot
+  (`utils/connection_icons.py`); then the two delays, the rest in small text.
+- The worse of the two delays decides the level (only Discord's did before), so a slow
+  answer is never "excellent".
+- `len(bot.users)` (the cache) is replaced by the servers' member counts: someone in two
+  servers counts twice.
+- Before the first heartbeat the latency is nan / inf: rounding it crashed the command.

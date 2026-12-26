@@ -526,3 +526,10 @@ set at the owner's request; `sanction_warn` was drawn for Moddy (`.svg` next to 
 `.png`). The status icons are coloured and read on both themes: no `_dark` twin.
 Always call these functions when the message is built: a constant read at import time
 keeps the stand-in icon.
+
+## Connection quality
+
+`connection_good` (3 green bars), `connection_fair` (2 amber), `connection_poor` (1 red)
+(`assets/emojis/connection/`, `.svg` sources next to them): the title of `/ping`, only
+through `utils/connection_icons.py`. They read on both themes: no `_dark` twin.
+Uploaded by Moddy.

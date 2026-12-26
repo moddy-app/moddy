@@ -80,16 +80,15 @@
     },
     "ping": {
       "description": "Verifica a latência e o status do bot",
-      "response": {
-        "title": "<:network_ping:1519792879613247540> Status do Bot",
-        "main_info": "{status_emoji} **{status}**\n\n<:network_ping:1519792879613247540> **API do Discord:** `{api_latency}ms`\n<:network_ping:1519792879613247540> **Tempo de resposta:** {message_latency}",
-        "system_details": "**Shard:** `{shard_id}/{total_shards}`\n**Tempo ativo:** `{uptime}` {uptime_timestamp}\n**Versão:** `{version}`\n**Servidores:** `{guild_count}`\n**Usuários:** `{user_count}`"
+      "level": {
+        "good": "Conexão excelente",
+        "fair": "Conexão média",
+        "poor": "Conexão lenta"
       },
-      "status": {
-        "excellent": "Conexão Excelente",
-        "good": "Boa Conexão",
-        "poor": "Conexão Fraca"
-      },
+      "delays": "**Resposta do Moddy:** {response}\n**Conexão com o Discord:** {gateway}",
+      "measuring": "medindo…",
+      "unknown": "desconhecido",
+      "details": "-# Iniciado {started} • `{servers}` servidores • `{members}` membros\n-# Shard `{shard}` • Versão `{version}`",
       "buttons": {
         "support": "Servidor de Suporte",
         "status": "Página de Status"

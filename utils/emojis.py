@@ -26,6 +26,7 @@ ROBOT_WORKING = "<a:Robot:1535676980605878312>"
 GREEN_STATUS = "<:green_status:1450929035428495505>"
 YELLOW_STATUS = "<:yellow_status:1450929037542166669>"
 RED_STATUS = "<:red_status:1450929038758772940>"
+NETWORK_PING = "<:network_ping:1519792879613247540>"
 
 # Actions
 ADD = "<:add:1519791773235413022>"
@@ -455,6 +456,7 @@ EMOJIS = {
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
     "red_status": RED_STATUS,
+    "network_ping": NETWORK_PING,
     # Staff badges
     "supportagent_badge": SUPPORTAGENT_BADGE,
     "moderator_badge": MODERATOR_BADGE,

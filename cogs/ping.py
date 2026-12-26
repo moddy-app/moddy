@@ -1,27 +1,80 @@
-"""
-Commande ping publique avec Components V2
-"""
-import asyncio
+"""/ping: is Moddy up, and how fast does it answer."""
+
+import math
 import time
-from datetime import datetime
 from typing import Optional
 
 import discord
-from utils.incognito import resolve_default_incognito
-from discord import SeparatorSpacing
 
+from cogs.error_handler import BaseView
 from config import COLORS
-from utils.emojis import GREEN_STATUS, YELLOW_STATUS, RED_STATUS
-from utils.i18n import i18n, t
 from moddy import Cog, app_commands
-from moddy.ui import ActionRow, Button, Container, LayoutView, Separator, TextDisplay
+from moddy.ui import ActionRow, Button, Container, Separator, TextDisplay
+from utils import connection_icons
+from utils.background import spawn
+from utils.i18n import i18n, t
+from utils.incognito import resolve_default_incognito
+
+_P = "commands.ping"
+SUPPORT_URL = "https://moddy.app/support"
+STATUS_URL = "https://moddy.app/status"
+
+#: Up to these delays (ms), the connection is "good", then "fair"; slower is "poor".
+GATEWAY_LIMITS = (150, 300)
+RESPONSE_LIMITS = (500, 1500)   # a whole request to Discord and back: always longer
+
+
+def _rank(delay: Optional[int], limits: tuple) -> int:
+    return 0 if delay is None else sum(delay > limit for limit in limits)
+
+
+def connection_level(gateway: Optional[int], response: Optional[int]) -> str:
+    """``good``, ``fair`` or ``poor``: the worse of the two delays decides."""
+    return ("good", "fair", "poor")[max(_rank(gateway, GATEWAY_LIMITS), _rank(response, RESPONSE_LIMITS))]
+
+
+def gateway_delay(bot) -> Optional[int]:
+    """Milliseconds, or ``None`` before the first heartbeat (discord.py then says nan or inf)."""
+    return round(bot.latency * 1000) if math.isfinite(bot.latency) else None
+
+
+def build_ping_view(bot, locale: str, *, gateway: Optional[int], response: Optional[int] = None,
+                    shard_id: int = 0) -> BaseView:
+    """The answer; ``response`` is ``None`` while it is being measured."""
+    def delay(value: Optional[int], unknown: str) -> str:
+        return t(f"{_P}.{unknown}", locale=locale) if value is None else f"`{value} ms`"
+
+    level = connection_level(gateway, response)
+    container = Container(accent_colour=COLORS["primary"])
+    container.add_item(TextDisplay(
+        f"### {connection_icons.icon(level)} {t(f'{_P}.level.{level}', locale=locale)}\n"
+        + t(f"{_P}.delays", locale=locale,
+            response=delay(response, "measuring"), gateway=delay(gateway, "unknown"))))
+    container.add_item(Separator())
+    container.add_item(TextDisplay(t(
+        f"{_P}.details", locale=locale,
+        started=f"<t:{int(bot.launch_time.timestamp())}:R>",
+        servers=len(bot.guilds), members=sum(guild.member_count or 0 for guild in bot.guilds),
+        shard=f"{shard_id + 1}/{bot.shard_count or 1}", version=bot.version or "?")))
+
+    links = ActionRow()
+    for key, url in (("status", STATUS_URL), ("support", SUPPORT_URL)):
+        links.add_item(Button(label=t(f"{_P}.buttons.{key}", locale=locale),
+                              style=discord.ButtonStyle.link, url=url))
+    view = BaseView()
+    view.add_item(container)
+    view.add_item(links)
+    return view
 
 
 class PublicPing(Cog):
-    """Commande ping pour tous les utilisateurs"""
+    """/ping, for everyone."""
 
     def __init__(self, bot):
         self.bot = bot
+
+    async def cog_load(self):
+        spawn(connection_icons.load(self.bot), name="connection-icons")
 
     @app_commands.global_command(
         name="ping",
@@ -31,171 +84,16 @@ class PublicPing(Cog):
         incognito="Make response visible only to you"
     )
     async def ping_slash(self, interaction: discord.Interaction, incognito: Optional[bool] = None):
-        """Commande slash /ping avec i18n automatique et Components V2"""
-
-        # === BLOC INCOGNITO ===
         if incognito is None:
-            ephemeral = await resolve_default_incognito(self.bot, interaction.user.id)
-        else:
-            ephemeral = incognito
+            incognito = await resolve_default_incognito(self.bot, interaction.user.id)
+        shown = dict(locale=i18n.get_user_locale(interaction), gateway=gateway_delay(self.bot),
+                     shard_id=interaction.guild.shard_id if interaction.guild else 0)
 
-        # Mesure du temps de début
+        # The answer itself is what gets timed, then it is completed with the result.
         start = time.perf_counter()
-
-        # Latence API Discord
-        api_latency = round(self.bot.latency * 1000)
-
-        # Déterminer la qualité de la connexion et l'emoji de statut
-        if api_latency <= 150:
-            status_emoji = GREEN_STATUS
-            status_key = "excellent"
-        elif api_latency < 300:
-            status_emoji = YELLOW_STATUS
-            status_key = "good"
-        else:
-            status_emoji = RED_STATUS
-            status_key = "poor"
-
-        # Récupérer le texte du statut traduit
-        status_text = t(f"commands.ping.status.{status_key}", interaction)
-
-        # Calculer l'uptime
-        uptime_delta = datetime.now(datetime.now().astimezone().tzinfo) - self.bot.launch_time.astimezone()
-        days = uptime_delta.days
-        hours, remainder = divmod(uptime_delta.seconds, 3600)
-        minutes, seconds = divmod(remainder, 60)
-
-        # Format de l'uptime
-        uptime_parts = []
-        if days > 0:
-            uptime_parts.append(f"{days}d")
-        if hours > 0:
-            uptime_parts.append(f"{hours}h")
-        if minutes > 0:
-            uptime_parts.append(f"{minutes}m")
-        if seconds > 0 or not uptime_parts:
-            uptime_parts.append(f"{seconds}s")
-        uptime_str = " ".join(uptime_parts)
-
-        # Uptime timestamp
-        uptime_timestamp = f"<t:{int(self.bot.launch_time.timestamp())}:R>"
-
-        # Shard info
-        shard_id = interaction.guild.shard_id if interaction.guild else 0
-        total_shards = self.bot.shard_count if self.bot.shard_count else 1
-
-        # Version
-        version = self.bot.version or "Unknown"
-
-        # Créer le message initial avec Components V2
-        view = LayoutView()
-        container = Container(accent_colour=COLORS["primary"])
-
-        # Header avec titre
-        title = t("commands.ping.response.title", interaction)
-        container.add_item(TextDisplay(f"### {title}"))
-
-        # Separator
-        container.add_item(Separator(spacing=SeparatorSpacing.small))
-
-        # Info principale
-        main_info = t(
-            "commands.ping.response.main_info",
-            interaction,
-            status_emoji=status_emoji,
-            status=status_text,
-            api_latency=api_latency,
-            message_latency=t("common.loading", interaction)
-        )
-        container.add_item(TextDisplay(main_info))
-
-        # Détails système
-        system_details = t(
-            "commands.ping.response.system_details",
-            interaction,
-            shard_id=shard_id,
-            total_shards=total_shards,
-            uptime=uptime_str,
-            uptime_timestamp=uptime_timestamp,
-            version=version,
-            guild_count=len(self.bot.guilds),
-            user_count=len(self.bot.users)
-        )
-        container.add_item(TextDisplay(system_details))
-
-        view.add_item(container)
-
-        # Liens utiles (en dehors du container)
-        links_row = ActionRow()
-
-        support_btn = Button(
-            label=t("commands.ping.buttons.support", interaction),
-            style=discord.ButtonStyle.link,
-            url="https://moddy.app/support"
-        )
-        links_row.add_item(support_btn)
-
-        status_btn = Button(
-            label=t("commands.ping.buttons.status", interaction),
-            style=discord.ButtonStyle.link,
-            url="https://moddy.app/status"
-        )
-        links_row.add_item(status_btn)
-
-        view.add_item(links_row)
-
-        # Envoyer le message initial
-        await interaction.response.send_message(view=view, ephemeral=ephemeral)
-
-        # Calculer la latence du message
-        end = time.perf_counter()
-        message_latency = round((end - start) * 1000)
-
-        # Créer le message mis à jour avec la latence réelle
-        view_updated = LayoutView()
-        container_updated = Container(accent_colour=COLORS["primary"])
-
-        # Header
-        container_updated.add_item(TextDisplay(f"### {title}"))
-        container_updated.add_item(Separator(spacing=SeparatorSpacing.small))
-
-        # Info principale avec latence mise à jour
-        main_info_updated = t(
-            "commands.ping.response.main_info",
-            interaction,
-            status_emoji=status_emoji,
-            status=status_text,
-            api_latency=api_latency,
-            message_latency=f"`{message_latency}ms`"
-        )
-        container_updated.add_item(TextDisplay(main_info_updated))
-
-        # Détails système
-        container_updated.add_item(TextDisplay(system_details))
-
-        view_updated.add_item(container_updated)
-
-        # Liens (recréer les boutons en dehors du container)
-        links_row_updated = ActionRow()
-
-        support_btn_updated = Button(
-            label=t("commands.ping.buttons.support", interaction),
-            style=discord.ButtonStyle.link,
-            url="https://moddy.app/support"
-        )
-        links_row_updated.add_item(support_btn_updated)
-
-        status_btn_updated = Button(
-            label=t("commands.ping.buttons.status", interaction),
-            style=discord.ButtonStyle.link,
-            url="https://moddy.app/status"
-        )
-        links_row_updated.add_item(status_btn_updated)
-
-        view_updated.add_item(links_row_updated)
-
-        # Modifier le message avec la latence réelle
-        await interaction.edit_original_response(view=view_updated)
+        await interaction.response.send_message(view=build_ping_view(self.bot, **shown), ephemeral=incognito)
+        response = round((time.perf_counter() - start) * 1000)
+        await interaction.edit_original_response(view=build_ping_view(self.bot, response=response, **shown))
 
 
 async def setup(bot):
