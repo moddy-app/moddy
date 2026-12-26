@@ -21,6 +21,7 @@
 ## Decisions
 - Proof = difference between two readings, not the list of queries run.
 - Back to verification, not kicked: a kick would punish the use of a right.
+- The ZIP opens on a readable page (`core/privacy/report.py`), `data.json` stays next to it.
 - One message once everything is erased, not one per attempt: the copy waits in the
   pending request, and leaves with it.
 - Cases stay: otherwise anyone could erase their sanctions.

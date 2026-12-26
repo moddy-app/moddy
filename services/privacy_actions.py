@@ -32,6 +32,7 @@ from actions.registry import action
 from actions.spec import ActionContext, ActionResult, NoParams, Risk
 from core.privacy import registry
 from core.privacy.export import build_archive, jsonable, removed
+from core.privacy.report import build_page, list_names, readable_date
 from services import backend_privacy_client
 
 logger = logging.getLogger("moddy.privacy")
@@ -101,6 +102,35 @@ async def _read(bot, user_id: int, services: Sequence[str]
     return data, truncated, missing
 
 
+def _server_names(bot) -> Dict[str, str]:
+    """The servers Moddy is in; the others keep their id on the page."""
+    return {str(guild.id): guild.name for guild in getattr(bot, "guilds", ())}
+
+
+def _archive(data: Dict[str, Any], user_id: int, locale: str, now: datetime,
+             servers: Dict[str, str], *, truncated: Sequence[str] = (),
+             missing: Sequence[str] = (), reference: Optional[str] = None) -> bytes:
+    """The ZIP of an export, or of what was erased (``reference``). Blocking."""
+    from utils.i18n import t
+    from utils.privacy_views import SERVICE_NAMES
+
+    words = t("privacy.report", locale=locale)
+    kind = "copy" if reference else "export"
+    intro = [words["account"].format(user_id=user_id),
+             words[f"{kind}_date"].format(date=readable_date(now, words))]
+    if reference:
+        intro.append(t("privacy.receipt.reference", locale=locale, reference=reference))
+    if missing:
+        intro.append(t("privacy.export.missing", locale=locale,
+                       services=", ".join(SERVICE_NAMES[s] for s in missing)))
+    notes = [*words["notes"], *words[f"{kind}_notes"],
+             words["support"].format(support=config.SUPPORT_URL)]
+    page = build_page(data, words=words, servers=servers, title=words[f"{kind}_title"],
+                      intro=intro, notes=notes, truncated=truncated)
+    return build_archive(data, user_id=user_id, page=page, generated_at=now,
+                         truncated=list(truncated), missing=list(missing))
+
+
 @action("privacy.export", module=None, params=NoParams, risk=Risk.READ, guild_only=False,
         surfaces=HUMAN, timeout_s=120.0)
 async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
@@ -121,18 +151,14 @@ async def export_data(ctx: ActionContext, p: NoParams) -> ActionResult:
 
 async def _export(bot, user_id: int, locale: str, file_limit: int) -> ActionResult:
     """The archive in ``native``, the services that did not answer in ``data``."""
-    from utils.i18n import t
-
     async with _export_slots:
         data, truncated, missing = await _read(bot, user_id, list(READERS))
         if "moddy" in missing:
             raise RuntimeError("the database could not be read")
         generated_at = datetime.now(timezone.utc)
         archive = await asyncio.to_thread(
-            build_archive, data, user_id=user_id, generated_at=generated_at,
-            truncated=truncated, missing=missing,
-            readme=t("privacy.export.readme", locale=locale, user_id=user_id,
-                     support=config.SUPPORT_URL, date=_date(generated_at)))
+            _archive, data, user_id, locale, generated_at, _server_names(bot),
+            truncated=truncated, missing=missing)
     if len(archive) > file_limit:
         logger.warning("Personal data export too large to deliver: %s bytes", len(archive))
         return refused("export_too_large")
@@ -316,15 +342,16 @@ async def _build_receipt(bot, request: Dict[str, Any], done: List[str], left: Li
     copy = None
     if deleted:
         copy = await asyncio.to_thread(
-            build_archive, deleted, user_id=request["user_id"], generated_at=now,
-            truncated=truncated, missing=[], readme=_t("copy_readme", **base))
+            _archive, deleted, request["user_id"], locale, now, _server_names(bot),
+            truncated=truncated, reference=base["reference"])
         if len(copy) > DM_FILE_LIMIT - 100_000:  # checked before erasing: only a retry gets here
             logger.error("Copy of erased data too large to deliver: %s bytes", len(copy))
             copy = None
     lines = [f"- {name}" for name in category_names(done, locale)]
     for service, lists in deleted.items():
+        names = list_names(lists, t("privacy.report", locale=locale))
         counts = ", ".join(f"{name} ({len(rows)})" if isinstance(rows, list) else name
-                           for name, rows in lists.items())
+                           for name, rows in zip(names, lists.values()))
         lines.append("  " + _t("lists", service=SERVICE_NAMES[service], lists=counts))
     if "messages" in done and _vault_on(bot):
         lines.append("  " + _t("vault"))
@@ -399,8 +426,8 @@ async def _erase(bot, user_id: int, categories: List[str], locale: str,
             if "moddy" in missing:
                 raise RuntimeError("the database could not be read")
             size = len(await asyncio.to_thread(
-                build_archive, before, user_id=user_id, readme="", truncated=[], missing=[],
-                generated_at=datetime.now(timezone.utc)))
+                _archive, before, user_id, locale, datetime.now(timezone.utc),
+                _server_names(bot)))
         if size > DM_FILE_LIMIT - 200_000:  # room for the certificate and the note
             return refused("export_too_large")
         # Written down first: from here on, it will be finished whatever happens.

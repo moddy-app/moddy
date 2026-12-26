@@ -201,7 +201,7 @@ moddy/
 │   ├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
 │   ├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
 │   │                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
-│   ├── privacy/                   # Personal data core (pure): every table classified (export, fate, erasure SQL), ZIP — docs/features/PRIVACY.md
+│   ├── privacy/                   # Personal data core (pure): every table classified (export, fate, erasure SQL), ZIP with a readable page (report.py) — docs/features/PRIVACY.md
 │   ├── serverbackup/              # Server backups core (pure; no Discord, no DB) — docs/features/SERVER_BACKUPS.md
 │   │                              #   elements, codes, snapshot, Discord template → snapshot, plan (what a restoration changes), id remap
 │   ├── serverlogs/                # Advanced server logs (the log messages themselves)

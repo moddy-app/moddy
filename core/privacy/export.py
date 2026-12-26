@@ -18,6 +18,9 @@ FORMAT_VERSION = 1
 _SAFE_INTEGER = 2 ** 53 - 1
 
 
+PAGE_NAME = "moddy-data.html"
+
+
 def jsonable(value: Any) -> Any:
     if value is None or isinstance(value, (bool, float, str)):
         return value
@@ -72,15 +75,16 @@ def removed(before: Dict[str, Any], after: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def build_archive(services: Dict[str, Any], *, user_id: int, readme: str,
+def build_archive(services: Dict[str, Any], *, user_id: int, page: str,
                   generated_at: datetime, truncated: List[str], missing: List[str]) -> bytes:
-    """The ZIP. ``services``: service name -> its data. Blocking: call it in a thread."""
+    """The ZIP: ``page`` (core/privacy/report.py) to read, ``data.json`` to reuse
+    elsewhere (article 20). ``services``: service name -> its data. Blocking."""
     document = {"format_version": FORMAT_VERSION, "generated_at": generated_at.isoformat(),
                 "user_id": str(user_id), "missing_services": missing,
                 "incomplete_lists": truncated, **services}
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("README.txt", readme)
+        archive.writestr(PAGE_NAME, page)
         archive.writestr("data.json",
                          json.dumps(jsonable(document), ensure_ascii=False, indent=2))
     return out.getvalue()

@@ -17,6 +17,7 @@ parameter names a user. Humans only: a shade can never call them.
 | File | Role |
 |---|---|
 | `core/privacy/registry.py` | **every table classified** (exported columns, fate); the categories a person can erase and who holds them |
+| `core/privacy/report.py` | `moddy-data.html`, the page to read: themes, names of the lists and columns, what is hidden |
 | `core/privacy/export.py` | the ZIP; `removed()`, what a second reading no longer finds |
 | `db/repositories/privacy.py` (`bot.db.privacy`) | `collect`, `erase`, the unfinished erasures |
 | `services/privacy_actions.py` | `privacy.export`, `privacy.erase`, the receipt, the retries |
@@ -44,13 +45,21 @@ people's ids. Fates: `ERASE` (with a statement in `ERASURES`), `KEEP` (covered b
 
 ## Download
 
-`moddy-data.zip` = `README.txt` (user's language) + `data.json`. Ids are text. At
+`moddy-data.zip` = `moddy-data.html` (to read) + `data.json` (to reuse, article 20).
+
+The page is in the person's language, sorted by theme, with server names, one file,
+no script and nothing loaded from outside. All stored text is escaped: part of it was
+written by others. Words: `privacy.report` in the locales (a list or a column without a
+name fails the tests). Technical ids stay in `data.json`, and so do rows past
+`ROW_LIMIT`; the page says so.
+
+In `data.json`: Ids are text. At
 most 20,000 rows per table and 500 ticket transcripts; what was cut is named in
 `incomplete_lists`. A service that does not answer is named in the message and in
 `missing_services`; the database itself failing fails the export. One per 5
 minutes per person, two at once overall.
 
-Withheld, and said in the README: AltGuard score and reasons, moderators'
+Withheld, and said on the page: AltGuard score and reasons, moderators'
 identity and internal notes, other people's ticket messages. The message vault
 can only be read with a message id, so it cannot be listed.
 

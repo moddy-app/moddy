@@ -22,6 +22,7 @@ from actions import registry as actions_registry
 from actions import runner
 from actions.spec import ActionContext, Actor
 from core.privacy import registry
+from core.privacy import report
 from core.privacy.export import build_archive, jsonable, own_messages, removed
 from services import altguard_reset, backend_privacy_client, privacy_actions
 from services.altguard_client import AltGuardClient, AltGuardError
@@ -29,7 +30,7 @@ from utils import global_sanctions, privacy_staff_views, privacy_views
 from utils.i18n import t
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
+NOW = datetime.now(timezone.utc)
 ME, OTHER = 2 ** 60 + 7, 2 ** 60 + 8
 
 
@@ -105,11 +106,11 @@ def test_only_own_messages_leave_a_transcript():
 
 def test_archive_holds_the_data_and_its_explanation():
     raw = build_archive({"moddy": {"reminders": [{"id": 1, "message": "é"}]},
-                         "altguard": {"email": "me"}}, user_id=ME, readme="read me",
+                         "altguard": {"email": "me"}}, user_id=ME, page="<p>read me</p>",
                         generated_at=datetime.now(timezone.utc), truncated=["errors"],
                         missing=["dashboard"])
     archive = zipfile.ZipFile(io.BytesIO(raw))
-    assert archive.read("README.txt") == b"read me"
+    assert archive.read("moddy-data.html") == b"<p>read me</p>"
     document = json.loads(archive.read("data.json"))
     assert document["user_id"] == str(ME)
     assert document["incomplete_lists"] == ["errors"]
@@ -119,13 +120,93 @@ def test_archive_holds_the_data_and_its_explanation():
 
 
 # --------------------------------------------------------------------------- #
+# The page to read (core/privacy/report.py)
+# --------------------------------------------------------------------------- #
+
+LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
+
+
+def _page(services, locale="fr", servers=None, **kwargs):
+    return report.build_page(services, words=t("privacy.report", locale=locale),
+                             servers=servers or {}, title="T", intro=[], notes=[], **kwargs)
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+def test_every_list_and_column_has_a_name(locale):
+    words = t("privacy.report", locale=locale)
+    shown = {name for names in report.SECTIONS.values() for name in names}
+    stored = {source.key for source in registry.SOURCES} | {"ticket_messages"}
+    assert stored <= shown
+    assert shown <= set(words["lists"]) and set(words["sections"]) == {*report.SECTIONS, "other"}
+    columns = {c for source in registry.SOURCES for c in source.columns} - report.HIDDEN
+    assert columns - {"content_hash"} <= set(words["fields"])
+    assert len(words["months"].split()) == 12
+    english = t("privacy.report", locale="en-US")
+    for part in ("lists", "fields", "values", "sections"):
+        assert set(words[part]) == set(english[part])
+
+
+def test_the_page_reads_like_a_page():
+    page = _page({"moddy": {
+        "levels": [{"guild_id": 42, "xp": 10, "present": True, "last_activity_at": NOW},
+                   {"guild_id": 43, "xp": 20, "present": False, "last_activity_at": NOW}],
+        "reminders": [{"id": 77123, "message": "Acheter **du pain**", "remind_at":
+                       datetime(2026, 3, 4, 8, 5, tzinfo=timezone.utc)}],
+        "cases": [{"id": "c1", "reference": "AB12", "status": "open"}],
+        "case_sanctions": [{"case_id": "c1", "action": "ban", "status": "active"}],
+        "notifications": [{"title": "Rappel", "body": "Salut {name}",
+                           "variables": {"name": "Jo"}}],
+        "tickets": []}}, servers={"42": "Les Copains"})
+    assert "Les Copains" in page and "Serveur 43" in page
+    assert "Acheter <b>du pain</b>" in page and "4 mars 2026, 08:05" in page
+    assert "Bannissement" in page and "Salut Jo" in page
+    assert "77123" not in page  # ids stay in data.json
+    assert "Tickets" not in page  # nothing in it: not shown
+    assert page.count("Sanctions</div>") == 1  # under its case, not a second time
+
+
+def test_a_conversation_is_a_conversation():
+    page = _page({"dashboard": {
+        "ai_conversations": [{"id": 1, "title": "Aide"}],
+        "ai_messages": [{"conversation_id": 1, "role": "user", "content": "Bonjour"},
+                        {"conversation_id": 1, "role": "assistant",
+                         "content": [{"type": "text", "text": "Salut"}]}]}})
+    assert page.index("Bonjour") < page.index("Salut")
+    assert 'class="say me"' in page and "Brocoli" in page
+
+
+def test_what_is_stored_cannot_inject_anything():
+    evil = '"><script>alert(1)</script><img src=x onerror=1>'
+    page = _page({"moddy": {
+        "reminders": [{"message": evil}, {"message": "`" + evil + "` **" + evil + "**"}],
+        "saved_messages": [{"author_username": evil, "message_url": 'https://x/"onclick=1',
+                            "attachments": [{evil: evil}]}],
+        "ticket_messages": [{"messages": [{"content": evil, "attachments": [evil]}]}],
+        "cases": [{"id": 1, "status": evil, "scope_id": 42}],
+        evil: [{evil: evil}]}, "altguard": {"email": evil}}, servers={"42": evil})
+    assert "<script" not in page and "<img" not in page and '"onclick' not in page
+    assert "default-src 'none'" in page
+
+
+def test_a_long_list_is_cut_and_says_so():
+    rows = [{"error_code": f"E{i}"} for i in range(report.ROW_LIMIT + 7)]
+    page = _page({"moddy": {"errors": rows}}, truncated=["errors"])
+    words = t("privacy.report", locale="fr")
+    assert words["more"].format(n=7) in page and words["cut"] in page
+
+
+def test_an_empty_account_and_an_orphan_detail():
+    assert t("privacy.report.empty", locale="fr") in _page({"moddy": {}, "altguard": {
+        "discord_user_id": ME, "exists": False, "memberships": []}})
+    assert "seul" in _page({"dashboard": {
+        "ai_messages": [{"conversation_id": 9, "role": "user", "content": "seul"}]}})
+
+
+# --------------------------------------------------------------------------- #
 # Fakes
 # --------------------------------------------------------------------------- #
 
 ALL = list(registry.CATEGORIES)
-
-
-NOW = datetime.now(timezone.utc)
 
 
 class FakePrivacyRepo:
@@ -337,7 +418,7 @@ async def test_the_receipt_proves_what_was_erased(backend):
     assert copy["moddy"] == {"reminders": [{"id": 1, "message": "hello"}]}  # no sanction
     assert copy["altguard"] == {"email": "me@x"}
     text = receipt.certificate.decode("utf-8-sig")
-    for expected in ("ref-1", str(ME), NOW.strftime("%Y-%m-%d"), "reminders (1)", "CNIL", "17.3.e",
+    for expected in ("ref-1", str(ME), NOW.strftime("%Y-%m-%d"), "Rappels (1)", "CNIL", "17.3.e",
                      hashlib.sha256(receipt.copy).hexdigest(), "clés de déchiffrement"):
         assert expected in text, expected
     assert "{" not in text and "privacy." not in text
@@ -543,6 +624,8 @@ def _leaves(node, prefix):
     for key, value in node.items():
         if isinstance(value, dict):
             yield from _leaves(value, f"{prefix}.{key}")
+        elif isinstance(value, list):
+            yield from ((f"{prefix}.{key}.{i}", text) for i, text in enumerate(value))
         else:
             yield f"{prefix}.{key}", value
 

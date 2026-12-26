@@ -151,7 +151,7 @@ SOURCES: Tuple[Source, ...] = (
     Source("automod_quality_corpus", "automod_eval_candidates", f"author_id = {ME}",
            ("guild_id", "channel_id", "message_id", "contenu", "verdict_humain", "created_at")),
     # The score and the reasons are withheld (docs/features/ALTGUARD.md): the
-    # README of the export says so.
+    # page of the export says so.
     Source("altguard_verifications", "altguard_verifications", f"user_id = {ME}",
            ("id", "guild_id", "verdict", "created_at")),
     Source("altguard_status", "altguard_members", f"user_id = {ME}",
