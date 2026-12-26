@@ -7,6 +7,8 @@ from enum import Enum
 from typing import List, Optional, Set
 import logging
 
+from utils.staff_role_permissions import BADGE_ONLY_ROLES
+
 logger = logging.getLogger('moddy.staff_permissions')
 
 
@@ -15,18 +17,27 @@ class StaffRole(Enum):
     # Developer role (apart from hierarchy)
     DEV = "Dev"
 
-    # Management hierarchy
+    # Management hierarchy. Admin is a Manager who also manages Managers.
+    ADMIN = "Admin"
     MANAGER = "Manager"
 
-    # Supervisor roles
-    SUPERVISOR_MOD = "Supervisor_Mod"
-    SUPERVISOR_COM = "Supervisor_Com"
-    SUPERVISOR_SUP = "Supervisor_Sup"
+    # Department leads. Team Manager runs moderation and support, Community
+    # Manager runs communication.
+    TEAM_MANAGER = "Team_Manager"
+    COMMUNITY_MANAGER = "Community_Manager"
 
     # Staff roles
     MODERATOR = "Moderator"
     COMMUNICATION = "Communication"
     SUPPORT = "Support"
+
+    # Badge only (BADGE_ONLY_ROLES): shown, never grants anything
+    PRODUCT_MANAGER = "Product_Manager"
+    TESTER = "Tester"
+    DOCS = "Docs"
+    COMPLIANCE = "Compliance"
+    RECRUIT = "Recruit"
+    TEAM = "Team"
 
 
 class CommandType(Enum):
@@ -41,10 +52,10 @@ class CommandType(Enum):
 
 # Role hierarchy levels (higher = more permissions)
 ROLE_HIERARCHY = {
+    StaffRole.ADMIN: 200,
     StaffRole.MANAGER: 100,
-    StaffRole.SUPERVISOR_MOD: 50,
-    StaffRole.SUPERVISOR_COM: 50,
-    StaffRole.SUPERVISOR_SUP: 50,
+    StaffRole.TEAM_MANAGER: 50,
+    StaffRole.COMMUNITY_MANAGER: 50,
     StaffRole.MODERATOR: 10,
     StaffRole.COMMUNICATION: 10,
     StaffRole.SUPPORT: 10,
@@ -56,9 +67,8 @@ ROLE_HIERARCHY = {
 COMMAND_TYPE_ROLES = {
     CommandType.TEAM: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_MOD,
-        StaffRole.SUPERVISOR_COM,
-        StaffRole.SUPERVISOR_SUP,
+        StaffRole.TEAM_MANAGER,
+        StaffRole.COMMUNITY_MANAGER,
         StaffRole.MODERATOR,
         StaffRole.COMMUNICATION,
         StaffRole.SUPPORT,
@@ -68,17 +78,17 @@ COMMAND_TYPE_ROLES = {
     CommandType.MANAGEMENT: [StaffRole.MANAGER],
     CommandType.MODERATOR: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_MOD,
+        StaffRole.TEAM_MANAGER,
         StaffRole.MODERATOR
     ],
     CommandType.SUPPORT: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_SUP,
+        StaffRole.TEAM_MANAGER,
         StaffRole.SUPPORT
     ],
     CommandType.COMMUNICATION: [
         StaffRole.MANAGER,
-        StaffRole.SUPERVISOR_COM,
+        StaffRole.COMMUNITY_MANAGER,
         StaffRole.COMMUNICATION
     ]
 }
@@ -94,7 +104,9 @@ class StaffPermissionManager:
         self.bot = bot
 
     async def get_user_roles(self, user_id: int) -> List[StaffRole]:
-        """Get all roles for a user"""
+        """The roles that grant something. Badge-only roles are left out, so no
+        permission check ever sees them; read ``staff_permissions`` to show
+        everything someone holds."""
         # Super admin has all roles
         if user_id == self.SUPER_ADMIN_ID:
             return [StaffRole.MANAGER, StaffRole.DEV]
@@ -117,6 +129,12 @@ class StaffPermissionManager:
                 roles.append(role)
             except ValueError:
                 logger.warning(f"Invalid role in database: {role_str}")
+
+        roles = [role for role in roles if role.value not in BADGE_ONLY_ROLES]
+        if StaffRole.ADMIN in roles:
+            # Everything a Manager may do, an Admin may do.
+            rest = [r for r in roles if r not in (StaffRole.ADMIN, StaffRole.MANAGER)]
+            roles = [StaffRole.ADMIN, StaffRole.MANAGER, *rest]
 
         return roles
 
@@ -211,22 +229,20 @@ class StaffPermissionManager:
         # Get modifier roles
         modifier_roles = await self.get_user_roles(modifier_id)
 
-        # Can't assign dev role
-        if role == StaffRole.DEV:
+        # Dev opens code execution and the database, Admin manages Managers:
+        # only the developer team (above) gives them by hand
+        if role in (StaffRole.DEV, StaffRole.ADMIN):
             return False
 
-        # Managers can assign any non-dev role
+        # Managers can assign any other role
         if StaffRole.MANAGER in modifier_roles:
             return True
 
-        # Supervisors can only assign their department's staff role
-        if role == StaffRole.MODERATOR and StaffRole.SUPERVISOR_MOD in modifier_roles:
+        # Department leads can only assign their departments' staff roles
+        if role in (StaffRole.MODERATOR, StaffRole.SUPPORT) and StaffRole.TEAM_MANAGER in modifier_roles:
             return True
 
-        if role == StaffRole.COMMUNICATION and StaffRole.SUPERVISOR_COM in modifier_roles:
-            return True
-
-        if role == StaffRole.SUPPORT and StaffRole.SUPERVISOR_SUP in modifier_roles:
+        if role == StaffRole.COMMUNICATION and StaffRole.COMMUNITY_MANAGER in modifier_roles:
             return True
 
         return False
@@ -345,14 +361,14 @@ async def has_staff_node(bot, user_id: int, node: str) -> bool:
     a button outlives the panel that carried it, so it can never trust
     anything but the interaction it just received.
 
-    Super-admin, developers and Managers are not gated by granular nodes.
+    Super-admin, developers (team or role) and Managers are not gated by granular nodes.
     """
     if staff_permissions is None:
         return False
     if user_id == staff_permissions.SUPER_ADMIN_ID or bot.is_developer(user_id):
         return True
     roles = await staff_permissions.get_user_roles(user_id)
-    if StaffRole.MANAGER in roles:
+    if StaffRole.MANAGER in roles or StaffRole.DEV in roles:
         return True
     if not bot.db:
         return False

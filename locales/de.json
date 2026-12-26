@@ -395,10 +395,18 @@
         "description": "Beschreibung",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Flex senden"
+        "flex": "Flex senden",
+        "team_page": "Teamseite"
+      },
+      "sections": {
+        "account": "Konto",
+        "badges": "Abzeichen",
+        "profile": "Profil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot-Informationen - {name}",
+        "title": "### <:extension:1519792289625538713> Bot-Informationen - **{name}**",
         "fields": {
           "description": "Beschreibung",
           "server_count": "Serveranzahl",
@@ -408,7 +416,11 @@
           "support_server_id": "Support-Server-ID",
           "http_interactions": "HTTP-Interaktionen",
           "global_commands": "Globale Befehle",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot-ID",
+          "terms": "Nutzungsbedingungen",
+          "privacy": "Datenschutzerklärung",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Präsenz",
@@ -6181,6 +6193,42 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Deine öffentliche Seite",
+        "title_other": "Öffentliche Seite von {name}",
+        "visible": "Für alle sichtbar. Das Banner ist das des Discord-Profils.",
+        "name": "Angezeigter Name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "Keine",
+        "edit": "Bearbeiten",
+        "view": "Seite ansehen",
+        "denied": "Nur Teammitglieder haben eine Seite. Ein Manager kann die der anderen bearbeiten.",
+        "modal_title": "Meine moddy.app-Seite",
+        "address": {
+          "label": "Adresse der Seite",
+          "description": "Was nach moddy.app/team/ folgt: Buchstaben, Ziffern, - und _."
+        },
+        "name_field": {
+          "label": "Angezeigter Name",
+          "description": "Leer: dein Discord-Name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "Ein paar Zeilen über dich. Discord-Markdown funktioniert."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Einer pro Zeile: Name | https://... (höchstens 5)."
+        },
+        "rejected_title": "Ein Teil wurde nicht gespeichert",
+        "errors": {
+          "slug_invalid": "Adresse abgelehnt: 2 bis 32 Zeichen aus a-z, 0-9, - und _.",
+          "slug_taken": "Die Adresse {address} ist schon vergeben.",
+          "link_invalid": "Abgelehnte Links (eine https://-Adresse wird erwartet): {lines}.",
+          "too_many_links": "Nur die ersten {max} Links werden behalten."
+        }
+      },
       "server_notfound_title": "Server nicht gefunden",
       "server_notfound": "Moddy ist nicht auf einem Server mit der ID {id}.",
       "user_notfound_title": "Nutzer nicht gefunden",
@@ -6275,7 +6323,9 @@
         "roles": {
           "developer": "Entwickler",
           "manager": "Manager",
-          "mod_supervisor": "Moderationsleiter",
+          "admin": "Admin",
+          "team_manager": "Team Manager",
+          "community_manager": "Community Manager",
           "member": "Mitglied",
           "support": "Support-Mitarbeiter",
           "moderator": "Moderator"
@@ -6612,7 +6662,25 @@
         "import_fail_title": "Importfehler",
         "import_bad_json": "Ungültiges JSON — ein Array von Einträgen wird erwartet.",
         "import_summary": "{ok} ok, {err} Fehler",
-        "import_title": "Abzeichenimport"
+        "import_title": "Abzeichenimport",
+        "panel_title": "Abzeichen des Nutzers",
+        "panel_hint": "Die Auswahl ist das, was der Nutzer hat. Team-Abzeichen werden automatisch vergeben.",
+        "placeholder": "Kein Abzeichen",
+        "orgs_label": "Organisationen",
+        "orgs_button": "Bearbeiten",
+        "orgs_description": "Namen durch Kommas getrennt.",
+        "no_org": "Keine Organisation",
+        "names": {
+          "verified": "Verifiziert",
+          "verified_org": "Verifizierte Organisation",
+          "org_member": "Mitglied einer verifizierten Organisation",
+          "user": "Nutzer",
+          "partner": "Partner",
+          "contributor": "Mitwirkender",
+          "max": "Max",
+          "bughunter": "Bugjäger",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Abonnement-Cache aktualisiert",

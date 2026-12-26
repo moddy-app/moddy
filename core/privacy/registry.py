@@ -62,6 +62,9 @@ SOURCES: Tuple[Source, ...] = (
            ("server_id", "added_at")),
     Source("staff_permissions", "staff_permissions", f"user_id = {ME}",
            ("roles", "denied_commands", "role_permissions", "created_at", "updated_at")),
+    # A team member's public page, written by them (/team page).
+    Source("team_page", "staff_profiles", f"user_id = {ME}",
+           ("slug", "display_name", "bio", "links", "updated_at"), ERASE),
     # What the user saved
     Source("reminders", "reminders", f"user_id = {ME}",
            ("id", "message", "remind_at", "guild_id", "channel_id", "send_in_channel", "sent",
@@ -276,6 +279,7 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         "attributes = COALESCE(attributes, '{}'::jsonb) - 'DEFAULT_INCOGNITO', "
         "email = CASE WHEN stripe_customer_id IS NULL THEN NULL ELSE email END, "
         f"updated_at = now() WHERE user_id = {ME}",
+        f"DELETE FROM staff_profiles WHERE user_id = {ME}",
     ),
     "reminders": (
         f"DELETE FROM reminders WHERE user_id = {ME}",

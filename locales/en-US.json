@@ -395,10 +395,18 @@
         "description": "Description",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Send my flex"
+        "flex": "Send my flex",
+        "team_page": "Team page"
+      },
+      "sections": {
+        "account": "Account",
+        "badges": "Badges",
+        "profile": "Profile",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot Information - {name}",
+        "title": "### <:extension:1519792289625538713> Bot information - **{name}**",
         "fields": {
           "description": "Description",
           "server_count": "Server Count",
@@ -408,7 +416,11 @@
           "support_server_id": "Support Server ID",
           "http_interactions": "HTTP Interactions",
           "global_commands": "Global Commands",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot ID",
+          "terms": "Terms of Service",
+          "privacy": "Privacy Policy",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presence",
@@ -6181,6 +6193,42 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Your public page",
+        "title_other": "{name}'s public page",
+        "visible": "Visible to everyone. The banner is the Discord profile one.",
+        "name": "Displayed name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "None",
+        "edit": "Edit",
+        "view": "View the page",
+        "denied": "Only team members have a page. A Manager can edit other people's.",
+        "modal_title": "My moddy.app page",
+        "address": {
+          "label": "Page address",
+          "description": "What follows moddy.app/team/: letters, digits, - and _."
+        },
+        "name_field": {
+          "label": "Displayed name",
+          "description": "Empty: your Discord name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "A few lines about you. Discord markdown works."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "One per line: Name | https://... (5 at most)."
+        },
+        "rejected_title": "Some of it was not saved",
+        "errors": {
+          "slug_invalid": "Address refused: 2 to 32 characters among a-z, 0-9, - and _.",
+          "slug_taken": "The address {address} is already taken.",
+          "link_invalid": "Links refused (an https:// address is expected): {lines}.",
+          "too_many_links": "Only the first {max} links are kept."
+        }
+      },
       "server_notfound_title": "Server Not Found",
       "server_notfound": "Moddy is not in a server with id {id}.",
       "user_notfound_title": "User Not Found",
@@ -6275,7 +6323,9 @@
         "roles": {
           "developer": "developer",
           "manager": "manager",
-          "mod_supervisor": "moderation supervisor",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "member",
           "support": "support agent",
           "moderator": "moderator"
@@ -6612,7 +6662,25 @@
         "import_fail_title": "Import Error",
         "import_bad_json": "Invalid JSON — expected an array of entries.",
         "import_summary": "{ok} ok, {err} error(s)",
-        "import_title": "Badge Import"
+        "import_title": "Badge Import",
+        "panel_title": "User badges",
+        "panel_hint": "What is selected is what the user has. Staff badges are automatic.",
+        "placeholder": "No badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Edit",
+        "orgs_description": "Names separated by commas.",
+        "no_org": "No organisation",
+        "names": {
+          "verified": "Verified",
+          "verified_org": "Verified organisation",
+          "org_member": "Organisation member",
+          "user": "User",
+          "partner": "Partner",
+          "contributor": "Contributor",
+          "max": "Max",
+          "bughunter": "Bug hunter",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Subscription Cache Refreshed",

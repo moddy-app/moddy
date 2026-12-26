@@ -395,10 +395,18 @@
         "description": "Descrição",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Enviar meu flex"
+        "flex": "Enviar meu flex",
+        "team_page": "Página da equipe"
+      },
+      "sections": {
+        "account": "Conta",
+        "badges": "Insígnias",
+        "profile": "Perfil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Informações do Bot - {name}",
+        "title": "### <:extension:1519792289625538713> Informações do bot - **{name}**",
         "fields": {
           "description": "Descrição",
           "server_count": "Número de Servidores",
@@ -408,7 +416,11 @@
           "support_server_id": "ID do Servidor de Suporte",
           "http_interactions": "Interações HTTP",
           "global_commands": "Comandos Globais",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "ID do bot",
+          "terms": "Termos de Serviço",
+          "privacy": "Política de Privacidade",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presença",
@@ -6181,6 +6193,42 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Sua página pública",
+        "title_other": "Página pública de {name}",
+        "visible": "Visível para todo mundo. O banner é o do perfil do Discord.",
+        "name": "Nome exibido",
+        "bio": "Texto",
+        "links": "Links",
+        "none": "Nenhum",
+        "edit": "Editar",
+        "view": "Ver a página",
+        "denied": "Só os membros da equipe têm página. Um Manager pode editar a dos outros.",
+        "modal_title": "Minha página no moddy.app",
+        "address": {
+          "label": "Endereço da página",
+          "description": "O que vem depois de moddy.app/team/: letras, números, - e _."
+        },
+        "name_field": {
+          "label": "Nome exibido",
+          "description": "Vazio: seu nome no Discord."
+        },
+        "bio_field": {
+          "label": "Texto",
+          "description": "Algumas linhas sobre você. O markdown do Discord funciona."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Um por linha: Nome | https://... (no máximo 5)."
+        },
+        "rejected_title": "Uma parte não foi salva",
+        "errors": {
+          "slug_invalid": "Endereço recusado: de 2 a 32 caracteres entre a-z, 0-9, - e _.",
+          "slug_taken": "O endereço {address} já está em uso.",
+          "link_invalid": "Links recusados (é esperado um endereço https://): {lines}.",
+          "too_many_links": "Só os primeiros {max} links são mantidos."
+        }
+      },
       "server_notfound_title": "Servidor Não Encontrado",
       "server_notfound": "O Moddy não está em um servidor com o id {id}.",
       "user_notfound_title": "Usuário Não Encontrado",
@@ -6275,7 +6323,9 @@
         "roles": {
           "developer": "desenvolvedor",
           "manager": "gerente",
-          "mod_supervisor": "supervisor de moderação",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "membro",
           "support": "agente de suporte",
           "moderator": "moderador"
@@ -6612,7 +6662,25 @@
         "import_fail_title": "Erro de Importação",
         "import_bad_json": "JSON inválido — esperava-se um array de entradas.",
         "import_summary": "{ok} ok, {err} erro(s)",
-        "import_title": "Importação de Emblema"
+        "import_title": "Importação de Emblema",
+        "panel_title": "Emblemas do usuário",
+        "panel_hint": "O que está selecionado é o que o usuário tem. Os emblemas da equipe são automáticos.",
+        "placeholder": "Nenhum emblema",
+        "orgs_label": "Organizações",
+        "orgs_button": "Editar",
+        "orgs_description": "Nomes separados por vírgulas.",
+        "no_org": "Nenhuma organização",
+        "names": {
+          "verified": "Verificado",
+          "verified_org": "Organização verificada",
+          "org_member": "Membro de uma organização verificada",
+          "user": "Usuário",
+          "partner": "Parceiro",
+          "contributor": "Contribuidor",
+          "max": "Max",
+          "bughunter": "Caçador de bugs",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Cache de Assinatura Atualizado",

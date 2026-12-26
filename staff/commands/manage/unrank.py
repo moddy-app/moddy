@@ -45,7 +45,9 @@ class UnrankCommand(StaffCommand):
             return
 
         user_data = await bot.db.get_user(uid)
-        if not user_data["attributes"].get("TEAM"):
+        # Someone with badge roles only has no TEAM attribute but can be removed.
+        if (not user_data["attributes"].get("TEAM")
+                and not (await bot.db.get_staff_permissions(uid))["roles"]):
             await ctx.send(view=design.error(
                 t("staff.manage.not_staff_title", locale=locale),
                 t("staff.manage.not_staff", locale=locale, user=user.mention),

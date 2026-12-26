@@ -14,6 +14,7 @@ from discord import ui
 from staff.framework import StaffCommand, staff_command, design, CommandType
 from staff.framework.registry import SLASH_GROUPS
 from utils import emojis
+from utils.staff_badges import role_badge
 from utils.i18n import i18n, t
 from utils.components_v2 import create_error_message
 from cogs.error_handler import BaseView
@@ -79,14 +80,19 @@ TYPE_ORDER = [
     CommandType.DEV, CommandType.TEAM, CommandType.MANAGEMENT,
     CommandType.MODERATOR, CommandType.SUPPORT, CommandType.COMMUNICATION,
 ]
-DEPT_BADGE = {
-    "d": emojis.DEV_BADGE,
-    "t": emojis.MODDYTEAM_BADGE,
-    "m": emojis.MANAGER_BADGE,
-    "mod": emojis.MODERATOR_BADGE,
-    "sup": emojis.SUPPORTAGENT_BADGE,
-    "com": emojis.COMMUNICATION_BADGE,
+# Department -> the staff role whose badge it wears.
+DEPT_ROLE = {
+    "d": "Dev",
+    "t": "Team",
+    "m": "Manager",
+    "mod": "Moderator",
+    "sup": "Support",
+    "com": "Communication",
 }
+
+
+def _dept_badge(department: str) -> str:
+    return role_badge(DEPT_ROLE.get(department, ""))
 
 
 class HelpDeptSelect(ui.DynamicItem[ui.Select], template=_CID_DEPT_TEMPLATE):
@@ -100,7 +106,7 @@ class HelpDeptSelect(ui.DynamicItem[ui.Select], template=_CID_DEPT_TEMPLATE):
             discord.SelectOption(
                 label=t(f"staff.team.help.groups.{ct.value}", locale=locale),
                 value=ct.value,
-                emoji=discord.PartialEmoji.from_str(DEPT_BADGE.get(ct.value)) if DEPT_BADGE.get(ct.value) else None,
+                emoji=discord.PartialEmoji.from_str(_dept_badge(ct.value)) if _dept_badge(ct.value) else None,
                 description=t("staff.team.help.count", locale=locale, count=len(data.get(ct.value, []))),
                 default=ct.value == selected,
             )
@@ -185,7 +191,7 @@ class HelpView(BaseView):
         if self.selected:
             ct = CommandType(self.selected)
             slash = SLASH_GROUPS[ct][0]
-            badge = DEPT_BADGE.get(self.selected, "")
+            badge = _dept_badge(self.selected)
             dept_name = t(f"staff.team.help.groups.{self.selected}", locale=loc)
             entries = sorted(self.data.get(self.selected, []), key=lambda e: e[0])
             lines = "\n".join(f"`/{slash} {label}` · `{self.selected}.{label}`\n-# {desc}"

@@ -83,7 +83,7 @@ def make_container(accent: Optional[object] = "neutral") -> ui.Container:
 
 def title_line(emoji: str, title: str) -> str:
     """Build a ``### <emoji> Title`` header line (docs/guides/DESIGN.md standard)."""
-    return f"### {emoji} {title}"
+    return f"### {emoji} {title}" if emoji else f"### {title}"
 
 
 def _add_fields(container: ui.Container, fields: Optional[List[Dict[str, str]]]):

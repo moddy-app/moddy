@@ -33,10 +33,10 @@ Available everywhere Moddy is present (bot mention prefix):
 |-------------|----------------|-------------|
 | `/dev` | `d.` | Dev |
 | `/team` | `t.` | All staff |
-| `/manage` | `m.` | Manager, Supervisor |
-| `/mod` | `mod.` | Manager, Supervisor_Mod, Moderator |
-| `/support` | `sup.` | Manager, Supervisor_Sup, Support |
-| `/com` | `com.` | Manager, Supervisor_Com, Communication |
+| `/manage` | `m.` | Manager |
+| `/mod` | `mod.` | Manager, Team_Manager, Moderator |
+| `/support` | `sup.` | Manager, Team_Manager, Support |
+| `/com` | `com.` | Manager, Community_Manager, Communication |
 
 ---
 
@@ -47,15 +47,27 @@ Available everywhere Moddy is present (bot mention prefix):
 | Role | Notes |
 |------|-------|
 | **Super Admin** | Hard-coded ID `1164597199594852395`. Bypasses all permission checks. |
-| **Dev** | Auto-assigned to Discord Developer Portal team members. Access to everything. |
-| **Manager** | Full access except dev-only commands. Can assign any non-dev role. |
-| **Supervisor** *(Mod / Com / Sup)* | Manages their department. Cannot modify peers or superiors. |
+| **Dev** | Auto-assigned to Discord Developer Portal team members, who can also give it by hand with `/manage`. Opens `/dev` (code execution, database) and `/team`; add `Manager` for `/manage`. |
+| **Admin** | A Manager who also manages Managers. Only the developer team gives or takes it. |
+| **Manager** | Full access except dev-only commands. Can assign any role but Dev and Admin. |
+| **Team Manager** | Runs moderation and support: both sets of permissions, may give `Moderator` and `Support`. |
+| **Community Manager** | Runs communication, may give `Communication`. |
 | **Moderator / Communication / Support** | Standard staff in their department. |
+| **Product Manager / Tester / Docs / Compliance / Recruit / Team** | **Badge only** (`BADGE_ONLY_ROLES`): shown on moddy.app/team and in staff panels, grants nothing: no command, no dashboard access, no `TEAM` attribute. |
+
+`get_user_roles()` returns only roles that grant something (and `Manager` along
+with `Admin`); read `staff_permissions` to show everything someone holds. The
+backend keeps the same badge-only list (`website-backend/app/database/models.py`).
+
+The former `Supervisor_Mod` and `Supervisor_Sup` roles are now `Team_Manager`,
+`Supervisor_Com` is `Community_Manager`. The bot renames the stored rows, with
+their permissions, when it connects (`migrate_staff_roles`): deploy it before
+or with the backend, which only knows the new names.
 
 ### TEAM attribute
 
-Every staff member receives the `TEAM` database attribute automatically when any
-role is assigned. It is removed when all roles are removed. The attribute is used
+Every staff member receives the `TEAM` database attribute automatically when a
+role that grants something is assigned. It is removed when none is left. The attribute is used
 system-wide to identify staff (e.g. for the verified badge system).
 
 Every write to `staff_permissions` must also publish on `moddy:staff`, **after**
@@ -64,19 +76,27 @@ booleans Discord's linked roles are built on, and it is the only obligation the
 bot has in that pipeline. Both come out of this same table, so one message
 covers them. See [LINKED_ROLES.md](../features/LINKED_ROLES.md).
 
-### Role emoji badges
+### Role badges
+
+`assets/emojis/staff/`, uploaded by Moddy to its own application at startup
+(`utils/staff_badges.py`): no emoji id to configure.
 
 | Role | Badge |
 |------|-------|
-| Dev | `<:dev_badge:1437514335009247274>` |
-| Manager | `<:manager_badge:1437514336355483749>` |
-| Supervisor_Mod | `<:mod_supervisor_badge:1437514356135821322>` |
-| Supervisor_Com | `<:communication_supervisor_badge:1437514333763535068>` |
-| Supervisor_Sup | `<:support_supervisor_badge:1437514347923636435>` |
-| Moderator | `<:moderator_badge:1437514357230796891>` |
-| Communication | `<:comunication_badge:1437514353304670268>` |
-| Support | `<:supportagent_badge:1437514361861177350>` |
-| *(any staff)* | `<:moddyteam_badge:1437514344467398837>` |
+| Admin | `Admin` |
+| Manager | `Manager` |
+| Moderator | `Moderator` |
+| Support | `Support` |
+| Dev | `Developer` |
+| Communication | `Communication` |
+| Tester | `Tester` |
+| Docs | `Docs` |
+| Compliance | `Compliance` |
+| Recruit | `Recruit` |
+| Team | `Team` |
+| Product Manager | `Product_Manager` |
+| Team Manager | `Team_Manager` |
+| Community Manager | `Community_Manager` |
 
 ---
 
@@ -130,7 +150,12 @@ All available via `/manage` (slash) or `m.` (message).
 | `/manage staffinfo @user` | Show roles, permissions, join date |
 | `/manage list` | List all staff by role |
 | `/manage privacy @user` | Download or delete a user's personal data at their request |
-| `/manage badge @user` | Assign a profile badge |
+| `/manage badge @user` | Open the user's badge panel: a menu with the verifications and the Moddy badges (`USER`, `PARTNER`, `CONTRIBUTOR`, `PREMIUM` = Max, `BUGHUNTER`, `MANAGE_LEGACY`). Staff badges are automatic |
+
+The dashboard's staff panel does the same from a browser (**Team** tab, Admins
+only): see `docs/features/TEAM_PAGE.md`. The backend copies
+`utils/staff_role_permissions.py` and the hierarchy rules
+(`app/staff_team.py`): a change here must be mirrored there.
 
 ## Working inside somebody else's server
 
@@ -178,7 +203,7 @@ CREATE TABLE staff_permissions (
 **`roles`** — array of role names:
 ```json
 ["Manager", "Dev"]
-["Supervisor_Mod"]
+["Team_Manager"]
 ["Moderator"]
 ```
 
