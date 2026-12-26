@@ -26,7 +26,16 @@ class ApplyParams(BaseModel):
     version: str = Field(..., max_length=32,
                          description="The version of the form that was filled in.")
     answers: List[List[Union[str, List[str]]]] = Field(
-        ..., max_length=5, description="One list of answers per step of the form.")
+        ..., max_length=10, description="One list of answers per step of the form.")
+    confirmed: List[str] = Field(
+        default_factory=list, max_length=10,
+        description="Ids of the custom conditions the candidate ticked.")
+
+
+class WithdrawParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    slug: str = Field(..., max_length=40, description="The position applied to.")
 
 
 class DecideParams(BaseModel):
@@ -54,7 +63,8 @@ def _refused(code: str, values) -> ActionResult:
         private_content=True)
 async def apply(ctx: ActionContext, p: ApplyParams) -> ActionResult:
     code, application, values = await _service(ctx).submit(
-        ctx.guild, ctx.actor.member, slug=p.slug, version=p.version, answers=p.answers)
+        ctx.guild, ctx.actor.member, slug=p.slug, version=p.version, answers=p.answers,
+        confirmed=p.confirmed)
     if code:
         return _refused(code, values)
     return ActionResult("ok", done={"application_id": str(application["id"])},
@@ -74,3 +84,15 @@ async def decide(ctx: ActionContext, p: DecideParams) -> ActionResult:
         "ok", done={"application_id": str(application["id"]), "status": application["status"]},
         data={"status": application["status"], "dm": values.get("delivered")},
         human_key=f"modules.recruitment.card.status.{application['status']}")
+
+
+@action("recruitment.withdraw", module="recruitment", params=WithdrawParams,
+        risk=Risk.LOW, surfaces=("human", "dashboard"), keywords=KEYWORDS, timeout_s=60.0)
+async def withdraw(ctx: ActionContext, p: WithdrawParams) -> ActionResult:
+    code, application, values = await _service(ctx).withdraw(
+        ctx.guild, ctx.actor.member, slug=p.slug)
+    if code:
+        return _refused(code, values)
+    return ActionResult("ok", done={"application_id": str(application["id"])},
+                        data={"status": "withdrawn"},
+                        human_key="modules.recruitment.card.status.withdrawn")

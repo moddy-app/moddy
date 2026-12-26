@@ -5908,7 +5908,21 @@
         "open_forum_missing": "Wähle das Forum, bevor du die Stelle öffnest.",
         "open_form_missing": "Füge mindestens eine Frage hinzu, bevor du die Stelle öffnest.",
         "choices_required": "Eine Auswahlfrage braucht mindestens zwei Optionen, eine pro Zeile.",
-        "question_required": "Die Frage ist leer."
+        "question_required": "Die Frage ist leer.",
+        "requirements_unmet": "Du erfüllst nicht alle Bedingungen dieser Stelle.",
+        "confirmation_missing": "Kreuze vor dem Absenden alle Pflichtbedingungen an.",
+        "self": "Über die eigene Bewerbung kannst du nicht entscheiden.",
+        "not_pending": "Du hast keine offene Bewerbung für diese Stelle.",
+        "grade_unavailable": "Der vorgesehene Rang ist nicht mehr verfügbar. Die Bewerbung bleibt offen.",
+        "staff_role_above_you": "Du kannst nur eine Rolle unter deiner wählen, mit „Rollen verwalten“.",
+        "closing_date": "Datum unlesbar oder vergangen. Beispiel: `31/01/2027 18:00`.",
+        "condition_value": "Dieser Wert ist ungültig.",
+        "role_too_high": "Die vorgesehene Rolle steht über meiner. Die Bewerbung bleibt offen.",
+        "role_missing": "Die vorgesehene Rolle existiert nicht mehr. Die Bewerbung bleibt offen.",
+        "missing_manage_roles": "Mir fehlt die Berechtigung „Rollen verwalten“.",
+        "target_owner": "Der Serverinhaber kann keinen Posten erhalten.",
+        "target_bot": "Ein Bot kann keinen Posten erhalten.",
+        "reason_required": "Dieser Server verlangt eine Begründung."
       },
       "panel": {
         "default_title": "Wir suchen Verstärkung",
@@ -5920,7 +5934,15 @@
         "places": "Plätze: {count}",
         "conditions": "Voraussetzungen",
         "link_hint": "Dieser Link gehört dir: Melde dich mit diesem Discord-Konto an. Die Antwort kommt per Direktnachricht.",
-        "open_form": "Bewerbung ausfüllen"
+        "open_form": "Bewerbung ausfüllen",
+        "closes": "Endet am {date}",
+        "blocked": "Du erfüllst noch nicht alle Bedingungen für eine Bewerbung.",
+        "steps": "{count} Schritte",
+        "steps_one": "{count} Schritt",
+        "questions": "{count} Fragen",
+        "questions_one": "{count} Frage",
+        "requirements": "{count} Bedingungen",
+        "requirements_one": "{count} Bedingung"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -5942,7 +5964,9 @@
         "status": {
           "pending": "Offen",
           "accepted": "Angenommen",
-          "refused": "Abgelehnt"
+          "refused": "Abgelehnt",
+          "expired": "Abgelaufen",
+          "withdrawn": "Zurückgezogen"
         },
         "title": "Bewerbung",
         "footer": "Die Antworten stehen darunter.",
@@ -5951,14 +5975,17 @@
         "dashboard": "Im Dashboard öffnen",
         "undelivered": "Die Direktnachricht kam beim Bewerber nicht an.",
         "thread_name": "{name} · {position}",
-        "step": "Schritt {index} von {total}"
+        "step": "Schritt {index} von {total}",
+        "by": "von {user} {date}"
       },
       "dm": {
         "accepted_title": "Bewerbung angenommen",
-        "accepted_body": "Gute Nachrichten: Deine Bewerbung wurde angenommen.",
+        "accepted_body": "Deine Bewerbung als **{position}** auf **{server}** wurde angenommen.",
         "refused_title": "Bewerbung abgelehnt",
-        "refused_body": "Deine Bewerbung wurde nicht angenommen.",
-        "open_page": "Meine Bewerbung ansehen"
+        "refused_body": "Deine Bewerbung als **{position}** auf **{server}** wurde nicht angenommen.",
+        "open_page": "Meine Bewerbung ansehen",
+        "expired_title": "Bewerbung geschlossen",
+        "expired_body": "Deine Bewerbung als **{position}** auf **{server}** blieb unbeantwortet und wurde geschlossen."
       },
       "answers": {
         "yes": "Ja",
@@ -5972,7 +5999,7 @@
       },
       "config": {
         "title": "Bewerbungen",
-        "description": "Deine Stellen, ihre Formulare und die Foren für Bewerbungen. Jede Änderung wird sofort gespeichert.",
+        "description": "Deine Stellen und die Ankündigung dazu.",
         "channel": {
           "title": "Ankündigung",
           "description": "Der Kanal, in dem offene Stellen stehen.",
@@ -5981,7 +6008,8 @@
         "positions": {
           "title": "Stellen",
           "description": "Bis zu {max} Stellen, jede mit eigenem Formular, Forum und Rollen.",
-          "placeholder": "Stelle öffnen"
+          "placeholder": "Stelle öffnen",
+          "empty": "Noch keine Stelle."
         },
         "admin_roles": {
           "title": "Administrator-Rollen",
@@ -6029,7 +6057,10 @@
           "delete": "Löschen",
           "add_section": "Neuer Schritt",
           "add_question": "Neue Frage",
-          "edit_section": "Titel und Beschreibung"
+          "edit_section": "Titel und Beschreibung",
+          "settings": "Einstellungen",
+          "make_indicative": "Nur als Hinweis",
+          "make_blocking": "Verpflichtend machen"
         },
         "status": {
           "open": "Offen",
@@ -6044,7 +6075,9 @@
           "questions": "Fragen",
           "type": "Antworttyp",
           "required": "Pflichtfeld",
-          "choices": "Optionen"
+          "choices": "Optionen",
+          "closes_at": "Automatisches Ende",
+          "auto_close": "Schließen, wenn alle Plätze besetzt sind"
         },
         "none": "Keine",
         "yes": "Ja",
@@ -6074,7 +6107,8 @@
           "number": "Zahl",
           "yes_no": "Ja oder Nein",
           "single": "Einfachauswahl",
-          "multiple": "Mehrfachauswahl"
+          "multiple": "Mehrfachauswahl",
+          "scale": "Bewertung von 1 bis 5"
         },
         "styles": {
           "buttons": "Ein Button pro Stelle",
@@ -6108,8 +6142,111 @@
           "type": "Antworttyp",
           "required": "Antwort erforderlich",
           "choices": "Optionen",
-          "choices_description": "Eine pro Zeile, für Auswahlfragen."
+          "choices_description": "Eine pro Zeile, für Auswahlfragen.",
+          "closes_at": "Automatisches Ende",
+          "closes_at_description": "TT/MM/JJJJ HH:MM, UTC. Leer: kein Datum.",
+          "auto_close": "Schließen, wenn alle Plätze besetzt",
+          "auto_close_description": "Nach Zahl der angenommenen Bewerbungen.",
+          "help": "Hilfetext unter der Frage",
+          "condition_text": "Bedingung",
+          "condition_text_description": "Der Bewerber bestätigt sie per Häkchen.",
+          "amount": "Mindestdauer",
+          "unit": "Einheit",
+          "value_level": "Mindestlevel",
+          "value_balance": "Mindestbetrag",
+          "value_invites": "Mindestens eingeladen",
+          "value_no_sanction": "Tage ohne Strafe (0 = jemals)",
+          "value_cooldown": "Tage nach einer Ablehnung",
+          "roles": "Rollen (eine genügt)",
+          "strict": "Verpflichtend",
+          "strict_description": "Ohne sie kein Absenden."
+        },
+        "settings": {
+          "title": "Einstellungen"
+        },
+        "pending": {
+          "title": "Unbeantwortete Bewerbungen",
+          "description": "Nach dieser Frist geschlossen; der Bewerber wird informiert.",
+          "never": "Nie"
+        },
+        "parts": {
+          "presentation": "Vorstellung",
+          "conditions": "Bedingungen",
+          "form": "Formular",
+          "applications": "Bewerbungen"
+        },
+        "no_limit": "Keine Platzzahl",
+        "no_forum": "Kein Forum gewählt",
+        "no_description": "Keine Beschreibung",
+        "no_closing": "Kein Datum",
+        "no_condition": "Keine Bedingung: Jedes Mitglied kann sich bewerben.",
+        "conditions_intro": "Was man zum Bewerben braucht. Moddy prüft alles außer deinen eigenen Bedingungen.",
+        "pick_condition": "Bedingung öffnen",
+        "add_condition": "Bedingung hinzufügen",
+        "blocking": "Verpflichtend",
+        "indicative": "Nur Hinweis",
+        "blocking_help": "Ohne sie lässt sich die Bewerbung nicht absenden.",
+        "indicative_help": "Die Bewerbung geht trotzdem raus; Recruiter sehen, ob sie erfüllt ist.",
+        "unavailable": {
+          "module_off": "Modul aus: nicht geprüft",
+          "no_tag": "Der Server hat kein Tag: nicht geprüft",
+          "not_tracked": "Einladungen nicht erfasst: nicht geprüft"
+        },
+        "condition_types": {
+          "custom": "Eigene Bedingung",
+          "level": "Level",
+          "balance": "Guthaben",
+          "server_days": "Zeit auf dem Server",
+          "account_days": "Kontoalter",
+          "role": "Benötigte Rolle",
+          "not_role": "Ausgeschlossene Rolle",
+          "no_sanction": "Keine Strafen",
+          "invites": "Einladungen",
+          "boosting": "Server-Boost",
+          "server_tag": "Server-Tag",
+          "altguard": "Von AltGuard verifiziert",
+          "cooldown": "Wartezeit nach Ablehnung"
+        },
+        "units": {
+          "days": "Tage",
+          "months": "Monate",
+          "years": "Jahre"
+        },
+        "grade": {
+          "title": "Rang bei Annahme",
+          "description": "Optional. Ersetzt die Rolle oben.",
+          "none": "Kein Rang"
         }
+      },
+      "duration": {
+        "days_one": "{count} Tag",
+        "days_other": "{count} Tage",
+        "months_one": "{count} Monat",
+        "months_other": "{count} Monate",
+        "years_one": "{count} Jahr",
+        "years_other": "{count} Jahre"
+      },
+      "conditions": {
+        "level": "Mindestens Level {count}",
+        "balance": "Mindestens {amount}",
+        "coins": "Münzen",
+        "server_days": "Seit {time} auf dem Server",
+        "account_days": "Discord-Konto mindestens {time} alt",
+        "role": "Rolle {roles} haben",
+        "not_role": "Rolle {roles} nicht haben",
+        "no_sanction": "Keine Strafe seit {time}",
+        "no_sanction_ever": "Keine Strafe auf diesem Server",
+        "invites": "Mindestens {count} eingeladene, noch anwesende Mitglieder",
+        "boosting": "Den Server boosten",
+        "server_tag": "Das Server-Tag tragen",
+        "altguard": "Von AltGuard verifiziertes Konto",
+        "cooldown": "Keine Ablehnung für diese Stelle seit {time}",
+        "current": "aktuell {value}",
+        "to_confirm": "Im Formular anzukreuzen",
+        "confirmed": "Vom Bewerber bestätigt",
+        "not_confirmed": "Nicht angekreuzt",
+        "unknown": "Nicht geprüft",
+        "optional": "nicht zwingend"
       }
     }
   },
@@ -9421,6 +9558,10 @@
       },
       "set_state": {
         "description": "Bewerbungsmodul pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Bewerbung zurückziehen"
       }
     }
   },

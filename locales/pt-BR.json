@@ -5908,7 +5908,21 @@
         "open_forum_missing": "Escolha o fórum antes de abrir este cargo.",
         "open_form_missing": "Adicione pelo menos uma pergunta antes de abrir este cargo.",
         "choices_required": "Uma pergunta de escolha precisa de pelo menos duas opções, uma por linha.",
-        "question_required": "A pergunta está vazia."
+        "question_required": "A pergunta está vazia.",
+        "requirements_unmet": "Você não cumpre todas as condições desta vaga.",
+        "confirmation_missing": "Marque todas as condições obrigatórias antes de enviar.",
+        "self": "Você não pode decidir a própria candidatura.",
+        "not_pending": "Você não tem candidatura pendente para esta vaga.",
+        "grade_unavailable": "O cargo previsto não está mais disponível. A candidatura continua pendente.",
+        "staff_role_above_you": "Você só pode escolher um cargo abaixo do seu, com \"Gerenciar cargos\".",
+        "closing_date": "Data ilegível ou já passada. Exemplo: `31/01/2027 18:00`.",
+        "condition_value": "Este valor não é válido.",
+        "role_too_high": "O cargo previsto está acima do meu. A candidatura continua pendente.",
+        "role_missing": "O cargo previsto não existe mais. A candidatura continua pendente.",
+        "missing_manage_roles": "Preciso da permissão \"Gerenciar cargos\".",
+        "target_owner": "O dono do servidor não pode receber uma vaga.",
+        "target_bot": "Um bot não pode receber uma vaga.",
+        "reason_required": "Este servidor exige um motivo."
       },
       "panel": {
         "default_title": "Estamos recrutando",
@@ -5920,7 +5934,15 @@
         "places": "Vagas: {count}",
         "conditions": "Requisitos",
         "link_hint": "Este link está em seu nome: entre com esta conta do Discord. A resposta chega por mensagem privada.",
-        "open_form": "Preencher minha candidatura"
+        "open_form": "Preencher minha candidatura",
+        "closes": "Fecha em {date}",
+        "blocked": "Você ainda não cumpre todas as condições para se candidatar.",
+        "steps": "{count} etapas",
+        "steps_one": "{count} etapa",
+        "questions": "{count} perguntas",
+        "questions_one": "{count} pergunta",
+        "requirements": "{count} condições",
+        "requirements_one": "{count} condição"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -5942,7 +5964,9 @@
         "status": {
           "pending": "Pendente",
           "accepted": "Aceita",
-          "refused": "Recusada"
+          "refused": "Recusada",
+          "expired": "Expirada",
+          "withdrawn": "Retirada pelo candidato"
         },
         "title": "Candidatura",
         "footer": "As respostas estão abaixo.",
@@ -5951,14 +5975,17 @@
         "dashboard": "Ver no painel",
         "undelivered": "O candidato não recebeu a mensagem direta.",
         "thread_name": "{name} · {position}",
-        "step": "Etapa {index} de {total}"
+        "step": "Etapa {index} de {total}",
+        "by": "por {user} {date}"
       },
       "dm": {
         "accepted_title": "Candidatura aceita",
-        "accepted_body": "Boas notícias: sua candidatura foi aceita.",
+        "accepted_body": "Sua candidatura para **{position}** em **{server}** foi aceita.",
         "refused_title": "Candidatura recusada",
-        "refused_body": "Sua candidatura não foi aceita.",
-        "open_page": "Ver minha candidatura"
+        "refused_body": "Sua candidatura para **{position}** em **{server}** não foi selecionada.",
+        "open_page": "Ver minha candidatura",
+        "expired_title": "Candidatura encerrada",
+        "expired_body": "Sua candidatura para **{position}** em **{server}** ficou sem resposta e foi encerrada."
       },
       "answers": {
         "yes": "Sim",
@@ -5972,7 +5999,7 @@
       },
       "config": {
         "title": "Recrutamento",
-        "description": "Seus cargos, formulários e os fóruns que recebem as candidaturas. Cada mudança é salva na hora.",
+        "description": "Suas vagas e o anúncio que as apresenta.",
         "channel": {
           "title": "Anúncio",
           "description": "O canal onde os cargos abertos aparecem.",
@@ -5981,7 +6008,8 @@
         "positions": {
           "title": "Cargos",
           "description": "Até {max} cargos, cada um com formulário, fórum e cargos.",
-          "placeholder": "Abrir um cargo"
+          "placeholder": "Abrir um cargo",
+          "empty": "Nenhuma vaga por enquanto."
         },
         "admin_roles": {
           "title": "Cargos administradores",
@@ -6029,7 +6057,10 @@
           "delete": "Excluir",
           "add_section": "Nova etapa",
           "add_question": "Nova pergunta",
-          "edit_section": "Título e descrição"
+          "edit_section": "Título e descrição",
+          "settings": "Configurações",
+          "make_indicative": "Tornar indicativa",
+          "make_blocking": "Tornar bloqueante"
         },
         "status": {
           "open": "Aberto",
@@ -6044,7 +6075,9 @@
           "questions": "Perguntas",
           "type": "Tipo de resposta",
           "required": "Obrigatória",
-          "choices": "Opções"
+          "choices": "Opções",
+          "closes_at": "Fechamento automático",
+          "auto_close": "Fechar quando as vagas forem preenchidas"
         },
         "none": "Nenhum",
         "yes": "Sim",
@@ -6074,7 +6107,8 @@
           "number": "Número",
           "yes_no": "Sim ou não",
           "single": "Escolha única",
-          "multiple": "Várias escolhas"
+          "multiple": "Várias escolhas",
+          "scale": "Nota de 1 a 5"
         },
         "styles": {
           "buttons": "Um botão por cargo",
@@ -6108,8 +6142,111 @@
           "type": "Tipo de resposta",
           "required": "Resposta obrigatória",
           "choices": "Opções",
-          "choices_description": "Uma por linha, para perguntas de escolha."
+          "choices_description": "Uma por linha, para perguntas de escolha.",
+          "closes_at": "Fechamento automático",
+          "closes_at_description": "DD/MM/AAAA HH:MM, UTC. Vazio: sem data.",
+          "auto_close": "Fechar ao preencher as vagas",
+          "auto_close_description": "De acordo com as candidaturas aceitas.",
+          "help": "Ajuda abaixo da pergunta",
+          "condition_text": "Condição",
+          "condition_text_description": "O candidato marca uma caixa para confirmar.",
+          "amount": "Duração mínima",
+          "unit": "Unidade",
+          "value_level": "Nível mínimo",
+          "value_balance": "Quantia mínima",
+          "value_invites": "Mínimo de convidados",
+          "value_no_sanction": "Dias sem sanção (0 = nunca)",
+          "value_cooldown": "Dias após uma recusa",
+          "roles": "Cargos (basta um)",
+          "strict": "Bloqueante",
+          "strict_description": "Não dá para enviar sem cumpri-la."
+        },
+        "settings": {
+          "title": "Configurações"
+        },
+        "pending": {
+          "title": "Candidaturas sem resposta",
+          "description": "Encerradas após esse prazo, e o candidato é avisado.",
+          "never": "Nunca"
+        },
+        "parts": {
+          "presentation": "Apresentação",
+          "conditions": "Condições",
+          "form": "Formulário",
+          "applications": "Candidaturas"
+        },
+        "no_limit": "Sem número de vagas",
+        "no_forum": "Nenhum fórum escolhido",
+        "no_description": "Sem descrição",
+        "no_closing": "Sem data",
+        "no_condition": "Sem condições: qualquer membro pode se candidatar.",
+        "conditions_intro": "O necessário para se candidatar. O Moddy verifica tudo, menos as condições personalizadas.",
+        "pick_condition": "Abrir uma condição",
+        "add_condition": "Adicionar uma condição",
+        "blocking": "Bloqueante",
+        "indicative": "Indicativa",
+        "blocking_help": "Não é possível enviar a candidatura sem cumpri-la.",
+        "indicative_help": "A candidatura é enviada mesmo assim; os recrutadores veem se foi cumprida.",
+        "unavailable": {
+          "module_off": "Módulo desligado: não verificado",
+          "no_tag": "O servidor não tem tag: não verificado",
+          "not_tracked": "Convites não acompanhados: não verificado"
+        },
+        "condition_types": {
+          "custom": "Condição personalizada",
+          "level": "Nível",
+          "balance": "Dinheiro",
+          "server_days": "Tempo no servidor",
+          "account_days": "Idade da conta",
+          "role": "Cargo exigido",
+          "not_role": "Cargo proibido",
+          "no_sanction": "Sem sanções",
+          "invites": "Convites",
+          "boosting": "Impulso do servidor",
+          "server_tag": "Tag do servidor",
+          "altguard": "Verificado pelo AltGuard",
+          "cooldown": "Espera após uma recusa"
+        },
+        "units": {
+          "days": "Dias",
+          "months": "Meses",
+          "years": "Anos"
+        },
+        "grade": {
+          "title": "Cargo dado ao aceitar",
+          "description": "Opcional. Substitui o cargo acima.",
+          "none": "Nenhum cargo"
         }
+      },
+      "duration": {
+        "days_one": "{count} dia",
+        "days_other": "{count} dias",
+        "months_one": "{count} mês",
+        "months_other": "{count} meses",
+        "years_one": "{count} ano",
+        "years_other": "{count} anos"
+      },
+      "conditions": {
+        "level": "Nível {count} no mínimo",
+        "balance": "Pelo menos {amount}",
+        "coins": "moedas",
+        "server_days": "No servidor há {time}",
+        "account_days": "Conta do Discord com pelo menos {time}",
+        "role": "Ter o cargo {roles}",
+        "not_role": "Não ter o cargo {roles}",
+        "no_sanction": "Sem sanções há {time}",
+        "no_sanction_ever": "Sem sanções neste servidor",
+        "invites": "Pelo menos {count} membros convidados ainda presentes",
+        "boosting": "Estar impulsionando o servidor",
+        "server_tag": "Usar a tag do servidor",
+        "altguard": "Conta verificada pelo AltGuard",
+        "cooldown": "Sem recusas para esta vaga há {time}",
+        "current": "atualmente {value}",
+        "to_confirm": "Marcar no formulário",
+        "confirmed": "Confirmado pelo candidato",
+        "not_confirmed": "Não marcado",
+        "unknown": "Não verificado",
+        "optional": "não bloqueante"
       }
     }
   },
@@ -9421,6 +9558,10 @@
       },
       "set_state": {
         "description": "Pausar ou reativar o módulo de recrutamento. Para quem gerencia o servidor."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Retirar uma candidatura"
       }
     }
   },

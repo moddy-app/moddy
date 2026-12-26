@@ -27,7 +27,9 @@ from typing import Any, Dict, List, Literal, Optional
 import discord
 from pydantic import BaseModel, Field
 
+from core.recruitment import requirements as conditions
 from core.recruitment import rules
+from utils.members import get_or_fetch_member
 from modules import config_schema as cs
 from modules.module_manager import EXTERNAL_DELETED, ModuleBase
 from utils.bot_permissions import channel_map, channel_validation_error, role_assignment_error
@@ -49,9 +51,10 @@ class RecruitmentQuestion(BaseModel):
 
     label: str = Field(..., min_length=1, max_length=rules.MAX_QUESTION,
                        description="The question, shown to the candidate.")
-    type: Literal["short", "long", "number", "yes_no", "single", "multiple"] = Field(
+    type: Literal["short", "long", "number", "yes_no", "single", "multiple", "scale"] = Field(
         rules.DEFAULT_QUESTION_TYPE, description="Kind of answer expected.")
     required: bool = Field(True, description="Whether an answer is mandatory.")
+    help: str = Field("", max_length=rules.MAX_HELP, description="Help shown under the question.")
     choices: List[str] = Field(
         default_factory=list, max_length=rules.MAX_CHOICES,
         description="Choices of a single or multiple choice question.")
@@ -69,6 +72,19 @@ class RecruitmentSection(BaseModel):
         description="Questions of this step, in order.")
 
 
+class RecruitmentRequirement(BaseModel):
+    model_config = {"extra": "allow"}
+
+    id: str = Field("", max_length=10, description="Stable id of the condition (r_xxxxxxxx).")
+    type: Literal[conditions.TYPES] = Field(..., description="What is checked.")
+    strict: bool = Field(True, description="Whether it blocks the application when unmet.")
+    text: str = Field("", max_length=conditions.MAX_TEXT, description="Text of a custom condition.")
+    min: Optional[int] = Field(None, description="Level, balance, days or invites required.")
+    days: Optional[int] = Field(None, description="Period of no_sanction (0 = ever) or cooldown.")
+    role_ids: List[cs.Snowflake] = Field(default_factory=list, max_length=conditions.MAX_ROLES,
+                                         description="Roles of role / not_role.")
+
+
 class RecruitmentPosition(BaseModel):
     model_config = {"extra": "allow"}
 
@@ -79,8 +95,15 @@ class RecruitmentPosition(BaseModel):
                       description="Name of the position.")
     description: str = Field("", max_length=rules.MAX_DESCRIPTION,
                              description="Short description shown on the announcement.")
-    conditions: str = Field("", max_length=rules.MAX_CONDITIONS,
-                            description="Requirements shown before applying.")
+    requirements: List[RecruitmentRequirement] = Field(
+        default_factory=list, max_length=conditions.MAX_REQUIREMENTS,
+        json_schema_extra=cs.FREE_TEXT, description="Conditions to apply.")
+    grade_id: Optional[str] = Field(
+        None, description="Grade of the staff hierarchy given when accepted (wins over the role).")
+    closes_at: Optional[str] = Field(None, description="Automatic closing, ISO 8601 UTC.")
+    auto_close: bool = Field(False, description="Close once every place is taken.")
+    opened_at: Optional[str] = Field(None, json_schema_extra=cs.READ_ONLY,
+                                     description="When the position last opened.")
     places: Optional[int] = Field(None, ge=1, le=rules.MAX_PLACES,
                                   description="Number of places, shown when set.")
     open: bool = Field(False, description="Whether members can apply.")
@@ -138,6 +161,19 @@ class RecruitmentConfig(BaseModel):
     retention_days: Literal[0, 30, 90, 180, 365] = Field(
         rules.DEFAULT_RETENTION_DAYS,
         description="Days a decided application is kept (0 = for ever).")
+    pending_days: Literal[0, 30, 60, 90, 180] = Field(
+        rules.DEFAULT_PENDING_DAYS,
+        description="Days before an application nobody decided is closed (0 = never).")
+
+
+def may_hand_out(guild, member, role_id: int) -> bool:
+    """``staff_role_above_you``: only a role strictly below your own can be set
+    to be handed out."""
+    if guild.owner_id == member.id:
+        return True
+    role = guild.get_role(role_id)
+    perms = getattr(member, "guild_permissions", None)
+    return bool(role is not None and perms and perms.manage_roles and member.top_role > role)
 
 
 class RecruitmentModule(ModuleBase):
@@ -164,6 +200,35 @@ class RecruitmentModule(ModuleBase):
     def __init__(self, bot, guild_id: int):
         super().__init__(bot, guild_id)
         self.settings: Dict[str, Any] = rules.default_config()
+
+    async def authorize_change(self, previous, new, actor_id, locale) -> Optional[str]:
+        """A newly chosen role or grade must be below whoever chooses it."""
+        if actor_id is None:
+            return None
+        before = {p["id"]: p for p in rules.normalize_config(previous or {})["positions"]}
+        chosen: List[tuple] = []
+        for position in rules.normalize_config(new)["positions"]:
+            old = before.get(position["id"]) or {}
+            for key in ("accepted_role_id", "grade_id"):
+                if position[key] and position[key] != old.get(key):
+                    chosen.append((key, position[key]))
+        if not chosen:
+            return None
+        guild = self.bot.get_guild(self.guild_id)
+        member = guild and await get_or_fetch_member(guild, actor_id)
+        if member is None:
+            return t("modules.recruitment.errors.staff_role_above_you", locale=locale)
+        staff = None
+        for key, value in chosen:
+            if key == "grade_id":
+                staff = staff or await self.bot.module_manager.get_module_config(
+                    self.guild_id, "staff") or {}
+                value = next((int(g.get("role_id") or 0)
+                              for ladder in staff.get("ladders") or []
+                              for g in ladder.get("grades") or [] if g.get("id") == value), 0)
+            if not may_hand_out(guild, member, value):
+                return t("modules.recruitment.errors.staff_role_above_you", locale=locale)
+        return None
 
     def get_default_config(self) -> Dict[str, Any]:
         return rules.default_config()

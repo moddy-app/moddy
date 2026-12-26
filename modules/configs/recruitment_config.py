@@ -1,9 +1,11 @@
 """
 Configuration UI for the Recruitment module.
 
-Screens: **home** (announcement channel and look, administrator roles,
-retention, the positions) → **position** (details, forum, roles, open/closed,
-order) → **form** (its steps) → **step** (its questions) → **question**.
+Screens: **home** (announcement, positions) → **settings** (administrator roles,
+retention, unanswered applications), or a **position** (open/closed, order),
+split in four: **presentation** (name, places, closing), **conditions** →
+**condition**, **form** → **step** → **question**, **applications** (forum,
+roles, grade given).
 
 Every change is saved at once and the announcement is redrawn. Every control is
 a ``DynamicItem`` whose custom_id says what it edits, and each click re-reads
@@ -18,12 +20,14 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
 import discord
 from discord import ui
 
 from cogs.error_handler import BaseModal, BaseView
+from core.recruitment import requirements as conditions
 from core.recruitment import rules
 from moddy.ui import (
     ColorPicker,
@@ -43,11 +47,16 @@ from modules.configs._common import (
     show,
     state_accent,
 )
-from modules.recruitment import FORUM_CHANNEL_TYPES, MODULE_ID, PANEL_CHANNEL_TYPES
+from modules.recruitment import (
+    FORUM_CHANNEL_TYPES, MODULE_ID, PANEL_CHANNEL_TYPES, may_hand_out,
+)
+from services import recruitment_requirements as facts_service
 from utils.emojis import (
-    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, PERSON_ADD, RED_STATUS, VISIBILITY_OFF, WARNING,
+    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, PERSON_ADD, RED_STATUS, SETTINGS,
+    VISIBILITY_OFF, WARNING,
 )
 from utils.i18n import i18n, t
+from utils.recruitment_views import condition_text, duration
 
 logger = logging.getLogger("moddy.modules.configs.recruitment")
 
@@ -123,11 +132,42 @@ async def _authorize(interaction: discord.Interaction, stored: Dict[str, Any]) -
     return await check_guild_perms(interaction)  # says why, and lets staff panels in
 
 
+def _grades(guild, staff: Optional[Dict[str, Any]]) -> List[tuple]:
+    """``(grade id, role name, pole name)`` of the staff hierarchy, if any."""
+    staff = staff or {}
+    poles = {p.get("id"): p.get("name") for p in staff.get("poles") or []}
+    out = []
+    for ladder in staff.get("ladders") or []:
+        for grade in ladder.get("grades") or []:
+            role = guild.get_role(int(grade.get("role_id") or 0))
+            if role is not None and grade.get("id"):
+                out.append((grade["id"], role.name, poles.get(ladder.get("pole_id")) or ""))
+    return out[:50]
+
+
+async def _context(interaction: discord.Interaction, screen: str) -> Dict[str, Any]:
+    """What a screen needs to know about the server beyond the config."""
+    guild = interaction.guild
+    ctx: Dict[str, Any] = {}
+    if guild is None:
+        return ctx
+    client = interaction.client
+    if screen in ("conditions", "condition"):
+        ctx["unavailable"] = await facts_service.unavailable_types(client, guild)
+        ctx["currency"] = await facts_service.currency_info(
+            client, guild.id, i18n.get_user_locale(interaction))
+    if screen == "applications":
+        ctx["grades"] = _grades(guild, await client.module_manager.get_module_config(
+            guild.id, "staff"))
+    return ctx
+
+
 async def _render(interaction: discord.Interaction, config: Dict[str, Any],
                   stored: Dict[str, Any], screen: str, target: Target) -> None:
     locale = i18n.get_user_locale(interaction)
     view = build_screen(screen, target, config, stored=stored, locale=locale,
-                        manage_guild=_manage_guild(interaction))
+                        manage_guild=_manage_guild(interaction),
+                        ctx=await _context(interaction, screen))
     await show(interaction, view)
 
 
@@ -197,6 +237,180 @@ def _move(items: List[Any], index: int, step: int) -> int:
         return index
     items[index], items[other] = items[other], items[index]
     return other
+
+
+async def _refuse_above(interaction: discord.Interaction) -> None:
+    await interaction.response.send_message(
+        t("modules.recruitment.errors.staff_role_above_you",
+          locale=i18n.get_user_locale(interaction)), ephemeral=True)
+
+
+async def _set_accepted_role(interaction, target, values):
+    role_id = int(values[0]) if values else None
+    stored = await _load(interaction.client, interaction.guild_id)
+    position = _position(rules.normalize_config(stored), target) or {}
+    if role_id and role_id != position.get("accepted_role_id") \
+            and not may_hand_out(interaction.guild, interaction.user, role_id):
+        await _refuse_above(interaction)
+        return
+    await _position_field("accepted_role_id", many=False)(interaction, target, values)
+
+
+async def _set_grade(interaction, target, values):
+    grade_id = values[0] if values and values[0] != "none" else None
+    if grade_id:
+        staff = await interaction.client.module_manager.get_module_config(
+            interaction.guild_id, "staff") or {}
+        role_id = next((int(g.get("role_id") or 0)
+                        for ladder in staff.get("ladders") or []
+                        for g in ladder.get("grades") or [] if g.get("id") == grade_id), 0)
+        if not may_hand_out(interaction.guild, interaction.user, role_id):
+            await _refuse_above(interaction)
+            return
+
+    def change(config):
+        position = _position(config, target)
+        if position is not None:
+            position["grade_id"] = grade_id
+    await save(interaction, change, "applications", target)
+
+
+# --------------------------------------------------------------------------- #
+# Conditions
+# --------------------------------------------------------------------------- #
+
+_UNITS = (("days", 1), ("months", 30), ("years", 365))
+
+
+def _condition(config: Dict[str, Any], target: Target) -> Optional[Dict[str, Any]]:
+    position = _position(config, target)
+    if position is None or target.q is None or target.q >= len(position["requirements"]):
+        return None
+    return position["requirements"][target.q]
+
+
+def _condition_modal(locale: str, kind: str, current: Dict[str, Any], done) -> _FieldsModal:
+    """The fields of one type of condition, then whether it blocks."""
+    modal = _FieldsModal(t(f"{_P}.condition_types.{kind}", locale=locale), done)
+    if kind == "custom":
+        modal.add_text("condition_text", locale, current.get("text", ""), conditions.MAX_TEXT,
+                       paragraph=True, required=True, described=True)
+    elif kind in ("server_days", "account_days"):
+        days = current.get("min") or 0
+        unit, size = next(((u, n) for u, n in reversed(_UNITS)
+                           if days and days % n == 0), ("months", 30))
+        modal.add_text("amount", locale, str(days // size) if days else "", 4, required=True)
+        modal.add_radio("unit", locale, [
+            (u, t(f"{_P}.units.{u}", locale=locale)) for u, _ in _UNITS], unit)
+    elif kind in conditions.NUMERIC:
+        key = conditions.NUMERIC[kind][0]
+        value = current.get(key)
+        modal.add_text(f"value_{kind}", locale, "" if value is None else str(value), 13,
+                       required=True)
+    elif kind in conditions.ROLE_TYPES:
+        select = ui.RoleSelect(min_values=1, max_values=conditions.MAX_ROLES,
+                               custom_id=f"{_CID}:field:roles")
+        if current.get("role_ids"):
+            select.default_values = [discord.Object(id=r) for r in current["role_ids"]]
+        modal.add_field("roles", locale, select)
+    modal.add_check("strict", locale, current.get("strict", True))
+    return modal
+
+
+def _read_condition(kind: str, values: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    raw: Dict[str, Any] = {"type": kind, "strict": bool(values["strict"])}
+    if kind == "custom":
+        raw["text"] = values["condition_text"]
+    elif kind in ("server_days", "account_days"):
+        amount = values["amount"]
+        size = dict(_UNITS).get(values["unit"], 1)
+        raw["min"] = int(amount) * size if amount.isdigit() else None
+    elif kind in conditions.NUMERIC:
+        raw[conditions.NUMERIC[kind][0]] = values[f"value_{kind}"].replace(" ", "")
+    elif kind in conditions.ROLE_TYPES:
+        raw["role_ids"] = [role.id for role in values["roles"]]
+    return conditions.normalize_requirement(raw)
+
+
+async def _put_condition(interaction, target, requirement, index: Optional[int]) -> None:
+    def change(config):
+        position = _position(config, target)
+        if position is None:
+            return None
+        if requirement is None:
+            return "condition_value"
+        entries = position["requirements"]
+        if index is None:
+            entries.append(requirement)
+        elif index < len(entries):
+            entries[index] = {**requirement, "id": entries[index]["id"]}
+    await save(interaction, change, "conditions" if index is None else "condition",
+               Target(target.pid) if index is None else target)
+
+
+async def _add_condition(interaction, target, values):
+    kind = values[0] if values else ""
+    if kind not in conditions.TYPES:
+        return
+    if kind in conditions.FLAG_TYPES:
+        await _put_condition(interaction, target,
+                             conditions.normalize_requirement({"type": kind}), None)
+        return
+
+    def build(config, locale):
+        position = _position(config, target)
+        if position is None or len(position["requirements"]) >= conditions.MAX_REQUIREMENTS:
+            return None
+
+        async def done(modal_interaction, fields):
+            await _put_condition(modal_interaction, target,
+                                 _read_condition(kind, fields), None)
+
+        return _condition_modal(locale, kind, {}, done)
+
+    await _open_modal(interaction, build)
+
+
+async def _edit_condition(interaction, target):
+    def build(config, locale):
+        requirement = _condition(config, target)
+        if requirement is None:
+            return None
+
+        async def done(modal_interaction, fields):
+            await _put_condition(modal_interaction, target,
+                                 _read_condition(requirement["type"], fields), target.q)
+
+        return _condition_modal(locale, requirement["type"], requirement, done)
+
+    await _open_modal(interaction, build)
+
+
+async def _toggle_strict(interaction, target):
+    def change(config):
+        requirement = _condition(config, target)
+        if requirement is not None:
+            requirement["strict"] = not requirement["strict"]
+    await save(interaction, change, "condition", target)
+
+
+async def _delete_condition(interaction, target):
+    def change(config):
+        position = _position(config, target)
+        if position is not None and target.q < len(position["requirements"]):
+            position["requirements"].pop(target.q)
+    await save(interaction, change, "conditions", Target(target.pid))
+
+
+async def _pick_condition(interaction, target, values):
+    await open_screen(interaction, "condition",
+                      Target(target.pid, None, int(values[0]) if values else 0))
+
+
+def _go(screen: str):
+    async def go(interaction, target):
+        await open_screen(interaction, screen, target)
+    return go
 
 
 # --------------------------------------------------------------------------- #
@@ -342,6 +556,9 @@ class _FieldsModal(BaseModal):
             default=value or None, max_length=limit, required=required,
             custom_id=f"{_CID}:field:{key}"), described=described)
 
+    def add_check(self, key: str, locale: str, checked: bool):
+        self.add_field(key, locale, ui.Checkbox(default=checked), described=True)
+
     def add_radio(self, key: str, locale: str, choices, current: str):
         self.add_field(key, locale, ui.RadioGroup(required=True, options=[
             discord.RadioGroupOption(label=label[:100], value=value, default=value == current)
@@ -350,7 +567,8 @@ class _FieldsModal(BaseModal):
     async def on_submit(self, interaction: discord.Interaction):
         values = {}
         for key, component in self.fields.items():
-            value = component.value
+            value = (list(component.values) if isinstance(component, ui.RoleSelect)
+                     else component.value)
             values[key] = value.strip() if isinstance(value, str) else value
         await self.on_values(interaction, values)
 
@@ -381,13 +599,23 @@ async def _set_admin_roles(interaction, target, values):
     if not await check_guild_perms(interaction):
         return
     await save(interaction, lambda c: c.update(
-        admin_role_ids=[int(v) for v in values]), "home", target)
+        admin_role_ids=[int(v) for v in values]), "settings", target)
 
 
 async def _set_retention(interaction, target, values):
     await save(interaction, lambda c: c.update(
         retention_days=int(values[0]) if values else rules.DEFAULT_RETENTION_DAYS),
-        "home", target)
+        "settings", target)
+
+
+async def _set_pending(interaction, target, values):
+    await save(interaction, lambda c: c.update(
+        pending_days=int(values[0]) if values else rules.DEFAULT_PENDING_DAYS),
+        "settings", target)
+
+
+async def _go_settings(interaction, target):
+    await open_screen(interaction, "settings", Target())
 
 
 async def _announcement_modal(interaction, target):
@@ -485,6 +713,26 @@ async def _go_home(interaction, target):
 # Position
 # --------------------------------------------------------------------------- #
 
+_DATE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2})[:h](\d{2}))?$")
+
+
+def _read_closing(text: str) -> Optional[str]:
+    """``31/01/2027`` or ``31/01/2027 18:00`` (UTC) -> ISO; a day alone closes
+    at its end. Raises ``ValueError`` when unreadable or already past."""
+    if not text:
+        return None
+    match = _DATE.match(text)
+    if not match:
+        raise ValueError(text)
+    day, month, year, hour, minute = match.groups()
+    date = datetime(int(year), int(month), int(day),
+                    int(hour) if hour else 23, int(minute) if minute else 59,
+                    tzinfo=timezone.utc)
+    if date <= datetime.now(timezone.utc):
+        raise ValueError(text)
+    return date.isoformat()
+
+
 async def _edit_position(interaction, target):
     def build(config, locale):
         position = _position(config, target)
@@ -501,18 +749,25 @@ async def _edit_position(interaction, target):
                 places = values["places"]
                 if places and not places.isdigit():
                     return "places_number"
+                try:
+                    closes = _read_closing(values["closes_at"])
+                except ValueError:
+                    return "closing_date"
                 current.update(name=values["name"], description=values["description"],
-                               conditions=values["conditions"],
-                               places=int(places) if places else None)
-            await save(modal_interaction, change, "position", target)
+                               places=int(places) if places else None, closes_at=closes,
+                               auto_close=bool(values["auto_close"]))
+            await save(modal_interaction, change, "presentation", target)
 
+        closes = rules.parse_date(position["closes_at"])
         modal = _FieldsModal(t(f"{_P}.modals.edit_position", locale=locale), done)
         modal.add_text("name", locale, position["name"], rules.MAX_NAME, required=True)
         modal.add_text("description", locale, position["description"],
                        rules.MAX_DESCRIPTION, paragraph=True)
-        modal.add_text("conditions", locale, position["conditions"],
-                       rules.MAX_CONDITIONS, paragraph=True)
         modal.add_text("places", locale, str(position["places"] or ""), 3, described=True)
+        modal.add_text("closes_at", locale,
+                       closes.strftime("%d/%m/%Y %H:%M") if closes else "", 16,
+                       described=True)
+        modal.add_check("auto_close", locale, position["auto_close"])
         return modal
 
     await _open_modal(interaction, build)
@@ -525,6 +780,10 @@ def _position_flag(key: str):
             if position is None:
                 return None
             position[key] = not position[key]
+            if key == "open" and position[key]:
+                position["opened_at"] = datetime.now(timezone.utc).isoformat()
+                if rules.expired(position):
+                    position["closes_at"] = None
             if key == "open" and position["open"]:
                 return rules.position_problem(position) and f"open_{rules.position_problem(position)}"
         await save(interaction, change, "position", target)
@@ -538,7 +797,7 @@ def _position_field(key: str, *, many: bool):
             if position is not None:
                 ids = [int(v) for v in values]
                 position[key] = ids if many else (ids[0] if ids else None)
-        await save(interaction, change, "position", target)
+        await save(interaction, change, "applications", target)
     return set_value
 
 
@@ -665,6 +924,7 @@ def _question_modal(locale: str, title: str, question: Dict[str, Any], done) -> 
     modal = _FieldsModal(title, done)
     modal.add_text("question", locale, question.get("label", ""), rules.MAX_QUESTION,
                    required=True)
+    modal.add_text("help", locale, question.get("help", ""), rules.MAX_HELP)
     modal.add_radio("type", locale, [
         (kind, t(f"{_P}.types.{kind}", locale=locale)) for kind in rules.QUESTION_TYPES],
         question.get("type", rules.DEFAULT_QUESTION_TYPE))
@@ -682,7 +942,7 @@ def _read_question(values: Dict[str, Any]):
         return None, "choices_required"
     question = rules.normalize_question(
         {"label": values["question"], "type": kind, "required": bool(values["required"]),
-         "choices": values["choices"]})
+         "choices": values["choices"], "help": values["help"]})
     return question, None if question else "question_required"
 
 
@@ -765,7 +1025,10 @@ async def _delete_question(interaction, target):
 
 BUTTONS = {
     "announcement": _announcement_modal, "texts": _texts_modal, "add_position": _add_position,
-    "back_main": _back_main, "home": _go_home,
+    "back_main": _back_main, "home": _go_home, "settings": _go_settings,
+    "presentation": _go("presentation"), "conditions": _go("conditions"),
+    "applications": _go("applications"), "edit_condition": _edit_condition,
+    "toggle_strict": _toggle_strict, "delete_condition": _delete_condition,
     "edit_position": _edit_position, "toggle_open": _position_flag("open"),
     "toggle_listed": _position_flag("listed"), "form": _go_form,
     "position_up": _move_position(-1), "position_down": _move_position(1),
@@ -785,7 +1048,9 @@ SELECTS = {
     "forum": _position_field("forum_channel_id", many=False),
     "ping_roles": _position_field("ping_role_ids", many=True),
     "reviewer_roles": _position_field("reviewer_role_ids", many=True),
-    "accepted_role": _position_field("accepted_role_id", many=False),
+    "accepted_role": _set_accepted_role, "grade": _set_grade, "grade_more": _set_grade,
+    "pending": _set_pending, "add_condition": _add_condition,
+    "pick_condition": _pick_condition,
     "pick_section": _pick_section, "pick_question": _pick_question,
 }
 
@@ -793,12 +1058,6 @@ SELECTS = {
 # --------------------------------------------------------------------------- #
 # Screens
 # --------------------------------------------------------------------------- #
-
-def _fields(rows, locale: str) -> str:
-    """``(label, value)`` rows quoted, with the language's own punctuation."""
-    return "\n".join(t("modules.recruitment.card.field", locale=locale, label=label,
-                       value=value.replace("\n", "\n> ")) for label, value in rows)
-
 
 def _heading(container: ui.Container, locale: str, key: str, **values) -> None:
     container.add_item(ui.TextDisplay(
@@ -821,20 +1080,15 @@ def _separator() -> ui.Separator:
 
 def _status(position: Dict[str, Any], locale: str) -> str:
     """``Open`` / ``Closed``, plus ``Hidden`` when the announcement leaves it out."""
-    text = t(f"{_P}.status.{'open' if position['open'] else 'closed'}", locale=locale)
+    open_ = position["open"] and not rules.expired(position)
+    text = t(f"{_P}.status.{'open' if open_ else 'closed'}", locale=locale)
     if not position["listed"]:
         text += f" · {t(f'{_P}.status.hidden', locale=locale)}"
     return text
 
 
 def _dot(position: Dict[str, Any]) -> str:
-    return GREEN_STATUS if position["open"] else RED_STATUS
-
-
-def _add_entries(container: ui.Container, rows) -> None:
-    """``(title, details)`` rows of a list, each its own block quote."""
-    for title, details in rows:
-        container.add_item(ui.TextDisplay(quote(f"**{title}**\n-# {details}")))
+    return GREEN_STATUS if position["open"] and not rules.expired(position) else RED_STATUS
 
 
 def _action(action: str, target: Target, key: str, locale: str, **kwargs) -> CfgMenuAction:
@@ -844,26 +1098,49 @@ def _action(action: str, target: Target, key: str, locale: str, **kwargs) -> Cfg
 
 def _menu(moves, delete: CfgMenuAction) -> OverflowMenu:
     """The "…" menu of an entry: what rearranges it, then what removes it."""
-    return OverflowMenu(OverflowMenuGroup(*moves), OverflowMenuGroup(delete))
+    groups = [OverflowMenuGroup(*moves)] if moves else []
+    return OverflowMenu(*groups, OverflowMenuGroup(delete))
 
 
-def _position_entry(position: Dict[str, Any], locale: str):
-    details = [f"{_dot(position)} {_status(position, locale)}"]
+def _count(key: str, count: int, locale: str) -> str:
+    return t(f"modules.recruitment.panel.{key}{'_one' if count == 1 else ''}",
+             locale=locale, count=count)
+
+
+def _questions(position: Dict[str, Any]) -> int:
+    return sum(len(s["questions"]) for s in position["sections"])
+
+
+def _position_line(position: Dict[str, Any], locale: str) -> str:
+    details = [_status(position, locale)]
     if position["places"]:
         details.append(t("modules.recruitment.panel.places", locale=locale,
                          count=position["places"]))
-    details.append(t(f"{_P}.form.count", locale=locale,
-                     count=sum(len(s["questions"]) for s in position["sections"])))
-    return _md(position["name"]), " · ".join(details)
+    details.append(_count("questions", _questions(position), locale))
+    return f"{_dot(position)} **{_md(position['name'])}**\n-# {' · '.join(details)}"
 
 
-def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _page(stored, locale, *crumbs: str) -> ui.Container:
+    container = ui.Container(accent_colour=state_accent(config_state(stored) if stored else None))
+    container.add_item(crumb(locale, MODULE_ID, *crumbs))
+    return container
+
+
+def _view(container: ui.Container, *row) -> ui.LayoutView:
+    view = ui.LayoutView(timeout=None)
+    view.add_item(container)
+    if row:
+        view.add_item(ui.ActionRow(*row))
+    return view
+
+
+def _home(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     home = Target()
     state = config_state(stored) if stored else None
-    container = ui.Container(accent_colour=state_accent(state))
-    container.add_item(crumb(locale, MODULE_ID))
-    container.add_item(ui.TextDisplay(f"### {PERSON_ADD} {t(f'{_P}.title', locale=locale)}"))
-    container.add_item(ui.TextDisplay(t(f"{_P}.description", locale=locale)))
+    container = _page(stored, locale)
+    container.add_item(ui.TextDisplay(
+        f"### {PERSON_ADD} {t(f'{_P}.title', locale=locale)}\n"
+        f"{t(f'{_P}.description', locale=locale)}"))
     container.add_item(_separator())
 
     _heading(container, locale, "channel")
@@ -875,10 +1152,11 @@ def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
         _button("texts", home, "texts", locale, emoji=EDIT)))
 
     container.add_item(_separator())
-    _heading(container, locale, "positions", max=rules.MAX_POSITIONS)
     positions = config["positions"]
+    title = f"**{t(f'{_P}.positions.title', locale=locale)}**"
     if positions:
-        _add_entries(container, (_position_entry(p, locale) for p in positions))
+        container.add_item(ui.TextDisplay("\n".join(
+            [title] + [_position_line(p, locale) for p in positions])))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_position", home,
             placeholder=t(f"{_P}.positions.placeholder", locale=locale),
@@ -886,27 +1164,15 @@ def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
                                           description=_status(p, locale)[:100],
                                           emoji=_emoji(_dot(p)))
                      for p in positions])))
-    container.add_item(ui.ActionRow(_button(
-        "add_position", home, "add_position", locale, emoji=ADD,
-        disabled=len(positions) >= rules.MAX_POSITIONS)))
+    else:
+        container.add_item(ui.TextDisplay(
+            f"{title}\n-# {t(f'{_P}.positions.empty', locale=locale)}"))
+    container.add_item(ui.ActionRow(
+        _button("add_position", home, "add_position", locale, emoji=ADD,
+                disabled=len(positions) >= rules.MAX_POSITIONS),
+        _button("settings", home, "settings", locale, emoji=SETTINGS)))
 
-    container.add_item(_separator())
-    if manage_guild:
-        _heading(container, locale, "admin_roles", max=rules.MAX_ADMIN_ROLES)
-        container.add_item(ui.ActionRow(CfgRoleSelect(
-            "admin_roles", home, max_values=rules.MAX_ADMIN_ROLES,
-            defaults=config["admin_role_ids"],
-            placeholder=t(f"{_P}.admin_roles.placeholder", locale=locale))))
-    _heading(container, locale, "retention")
-    container.add_item(ui.ActionRow(CfgSelect("retention", home, options=[
-        discord.SelectOption(
-            label=(t(f"{_P}.retention.days", locale=locale, count=days) if days
-                   else t(f"{_P}.retention.forever", locale=locale)),
-            value=str(days), default=days == config["retention_days"])
-        for days in rules.RETENTION_CHOICES])))
-
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
+    view = _view(container)
     if manage_guild:
         row = ui.ActionRow(_back("back_main", home, locale))
         if stored:
@@ -915,104 +1181,250 @@ def _home(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
     return view
 
 
-def _position_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _days_options(choices, current: int, locale: str, never: str):
+    return [discord.SelectOption(
+        label=(duration(days, locale) if days else t(f"{_P}.{never}", locale=locale)),
+        value=str(days), default=days == current) for days in choices]
+
+
+def _settings_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    home = Target()
+    title = t(f"{_P}.settings.title", locale=locale)
+    container = _page(stored, locale, title)
+    container.add_item(ui.TextDisplay(f"### {SETTINGS} {title}"))
+    if manage_guild:
+        _heading(container, locale, "admin_roles", max=rules.MAX_ADMIN_ROLES)
+        container.add_item(ui.ActionRow(CfgRoleSelect(
+            "admin_roles", home, max_values=rules.MAX_ADMIN_ROLES,
+            defaults=config["admin_role_ids"],
+            placeholder=t(f"{_P}.admin_roles.placeholder", locale=locale))))
+    _heading(container, locale, "pending")
+    container.add_item(ui.ActionRow(CfgSelect("pending", home, options=_days_options(
+        rules.PENDING_CHOICES, config["pending_days"], locale, "pending.never"))))
+    _heading(container, locale, "retention")
+    container.add_item(ui.ActionRow(CfgSelect("retention", home, options=_days_options(
+        rules.RETENTION_CHOICES, config["retention_days"], locale, "retention.forever"))))
+    return _view(container, _back("home", home, locale))
+
+
+def _closing(position, locale: str) -> Optional[str]:
+    date = rules.parse_date(position["closes_at"])
+    return f"<t:{int(date.timestamp())}:f>" if date else None
+
+
+def _position_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     position = _position(config, target)
     here = Target(position["id"])
     index = config["positions"].index(position)
-    container = ui.Container(accent_colour=state_accent(config_state(stored)))
-    container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 40)))
-    container.add_item(ui.TextDisplay(f"### {_md(position['name'])}"))
-
-    none = t(f"{_P}.none", locale=locale)
-    details = [
-        (t(f"{_P}.fields.status", locale=locale),
-         f"{_dot(position)} {_status(position, locale)}"),
-        (t(f"{_P}.fields.description", locale=locale),
-         _md(position["description"]) or none),
-        (t(f"{_P}.fields.conditions", locale=locale),
-         _md(_short(position["conditions"], 300)) or none),
-        (t(f"{_P}.fields.places", locale=locale), str(position["places"] or none)),
-        (t(f"{_P}.fields.questions", locale=locale),
-         str(sum(len(s["questions"]) for s in position["sections"]))),
-    ]
-    container.add_item(ui.TextDisplay(_fields(details, locale)))
+    container = _page(stored, locale, _short(position["name"], 40))
+    head = [f"### {_md(position['name'])}", f"{_dot(position)} {_status(position, locale)}"]
     problem = rules.position_problem(position)
     if problem:
-        container.add_item(ui.TextDisplay(
-            f"-# {WARNING} {t(f'{_P}.problems.{problem}', locale=locale)}"))
-
-    container.add_item(ui.ActionRow(
-        _button("edit_position", here, "edit", locale, emoji=EDIT),
-        _button("form", here, "form", locale, emoji=ASSIGNMENT),
-        _button("toggle_open", here, "close" if position["open"] else "open", locale,
-                style=(discord.ButtonStyle.secondary if position["open"]
-                       else discord.ButtonStyle.success))))
-
+        head.append(f"-# {WARNING} {t(f'{_P}.problems.{problem}', locale=locale)}")
+    container.add_item(ui.TextDisplay("\n".join(head)))
     container.add_item(_separator())
-    _heading(container, locale, "forum")
-    container.add_item(ui.ActionRow(CfgChannelSelect(
-        "forum", here, channel_types=FORUM_CHANNEL_TYPES,
-        default=position["forum_channel_id"],
-        placeholder=t(f"{_P}.forum.placeholder", locale=locale))))
-    for action, key, field, many in (
-            ("reviewer_roles", "reviewer_roles", "reviewer_role_ids", True),
-            ("ping_roles", "ping_roles", "ping_role_ids", True),
-            ("accepted_role", "accepted_role", "accepted_role_id", False)):
-        _heading(container, locale, key, max=rules.MAX_ROLES)
-        value = position[field]
-        container.add_item(ui.ActionRow(CfgRoleSelect(
-            action, here, max_values=rules.MAX_ROLES if many else 1,
-            defaults=value if many else ([value] if value else []),
-            placeholder=t(f"{_P}.{key}.placeholder", locale=locale))))
 
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
-    view.add_item(ui.ActionRow(_back("home", here, locale), _menu(
+    none = t(f"{_P}.none", locale=locale)
+    places = (t("modules.recruitment.panel.places", locale=locale, count=position["places"])
+              if position["places"] else t(f"{_P}.no_limit", locale=locale))
+    if position["closes_at"]:
+        places += " · " + t("modules.recruitment.panel.closes", locale=locale,
+                            date=_closing(position, locale))
+    required = len(position["requirements"])
+    forum = (f"<#{position['forum_channel_id']}>" if position["forum_channel_id"]
+             else t(f"{_P}.no_forum", locale=locale))
+    summaries = (
+        ("presentation", places),
+        ("conditions", _count("requirements", required, locale) if required else none),
+        ("form", f"{_count('steps', len(position['sections']), locale)} · "
+                 f"{_count('questions', _questions(position), locale)}"),
+        ("applications", forum),
+    )
+    for key, summary in summaries:
+        container.add_item(ui.Section(
+            ui.TextDisplay(f"**{t(f'{_P}.parts.{key}', locale=locale)}**\n-# {summary}"),
+            accessory=_button(key, here, "edit", locale)))
+    container.add_item(_separator())
+    container.add_item(ui.ActionRow(_button(
+        "toggle_open", here, "close" if position["open"] else "open", locale,
+        style=(discord.ButtonStyle.secondary if position["open"]
+               else discord.ButtonStyle.success))))
+
+    return _view(container, _back("home", here, locale), _menu(
         (_action("position_up", here, "up", locale, disabled=index == 0),
          _action("position_down", here, "down", locale,
                  disabled=index == len(config["positions"]) - 1),
          _action("toggle_listed", here, "hide" if position["listed"] else "show", locale,
                  emoji=VISIBILITY_OFF if position["listed"] else None)),
-        _action("ask_delete_position", here, "delete", locale, emoji=DELETE, danger=True))))
-    return view
+        _action("ask_delete_position", here, "delete", locale, emoji=DELETE, danger=True)))
 
 
-def _delete_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _part(stored, locale, position, key: str) -> ui.Container:
+    title = t(f"{_P}.parts.{key}", locale=locale)
+    return _page(stored, locale, _short(position["name"], 30), title)
+
+
+def _presentation_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     position = _position(config, target)
     here = Target(position["id"])
-    container = ui.Container(accent_colour=state_accent(config_state(stored)))
-    container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 40)))
+    container = _part(stored, locale, position, "presentation")
     container.add_item(ui.TextDisplay(
-        f"### {DELETE} {t(f'{_P}.delete.title', locale=locale)}"))
-    container.add_item(ui.TextDisplay(
-        t(f"{_P}.delete.description", locale=locale, position=_md(position["name"]))))
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
-    view.add_item(ui.ActionRow(
-        _back("position", here, locale),
-        _button("delete_position", here, "delete", locale, emoji=DELETE,
-                style=discord.ButtonStyle.danger)))
-    return view
+        f"### {_md(position['name'])}\n"
+        f"{_md(position['description']) or '-# ' + t(f'{_P}.no_description', locale=locale)}"))
+    container.add_item(_separator())
+    rows = (
+        ("places", str(position["places"]) if position["places"]
+         else t(f"{_P}.no_limit", locale=locale)),
+        ("closes_at", _closing(position, locale) or t(f"{_P}.no_closing", locale=locale)),
+        ("auto_close", t(f"{_P}.{'yes' if position['auto_close'] else 'no'}", locale=locale)),
+    )
+    container.add_item(ui.TextDisplay("\n".join(
+        f"-# {t(f'{_P}.fields.{key}', locale=locale)}\n{value}" for key, value in rows)))
+    container.add_item(ui.ActionRow(_button("edit_position", here, "edit", locale, emoji=EDIT)))
+    return _view(container, _back("position", here, locale))
 
 
-def _form_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _condition_label(requirement, locale: str, ctx) -> str:
+    return condition_text({**requirement, "currency": ctx.get("currency")}, locale)
+
+
+def _strictness(requirement, locale: str) -> str:
+    return t(f"{_P}.{'blocking' if requirement['strict'] else 'indicative'}", locale=locale)
+
+
+def _conditions_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    position = _position(config, target)
+    here = Target(position["id"])
+    entries = position["requirements"]
+    off = ctx.get("unavailable") or {}
+    container = _part(stored, locale, position, "conditions")
+    container.add_item(ui.TextDisplay(
+        f"### {t(f'{_P}.parts.conditions', locale=locale)}\n"
+        f"{t(f'{_P}.conditions_intro', locale=locale)}"))
+    container.add_item(_separator())
+    if entries:
+        lines = []
+        for i, requirement in enumerate(entries):
+            line = f"**{i + 1}.** {_condition_label(requirement, locale, ctx)}"
+            if not requirement["strict"]:
+                line += f" · {_strictness(requirement, locale)}"
+            if requirement["type"] in off:
+                reason = off[requirement["type"]]
+                line += f"\n-# {WARNING} " + t(f"{_P}.unavailable.{reason}", locale=locale)
+            lines.append(line)
+        container.add_item(ui.TextDisplay("\n".join(lines)))
+        container.add_item(ui.ActionRow(CfgSelect(
+            "pick_condition", here,
+            placeholder=t(f"{_P}.pick_condition", locale=locale),
+            options=[discord.SelectOption(
+                label=_short(f"{i + 1}. "
+                             + t(f"{_P}.condition_types.{r['type']}", locale=locale), 100),
+                value=str(i),
+                description=_short(r.get("text") or _strictness(r, locale), 100))
+                for i, r in enumerate(entries)])))
+    else:
+        container.add_item(ui.TextDisplay(f"-# {t(f'{_P}.no_condition', locale=locale)}"))
+    used = {r["type"] for r in entries}
+    types = [k for k in conditions.TYPES
+             if k not in off and (k in conditions.REPEATABLE or k not in used)]
+    if len(entries) < conditions.MAX_REQUIREMENTS:
+        container.add_item(ui.ActionRow(CfgSelect(
+            "add_condition", here, placeholder=t(f"{_P}.add_condition", locale=locale),
+            options=[discord.SelectOption(
+                label=t(f"{_P}.condition_types.{kind}", locale=locale)[:100], value=kind)
+                for kind in types])))
+    return _view(container, _back("position", here, locale))
+
+
+def _condition_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    position, requirement = _position(config, target), _condition(config, target)
+    here = Target(position["id"], None, target.q)
+    kind = requirement["type"]
+    container = _part(stored, locale, position, "conditions")
+    container.add_item(ui.TextDisplay(
+        f"### {t(f'{_P}.condition_types.{kind}', locale=locale)}\n"
+        f"{_condition_label(requirement, locale, ctx)}"))
+    off = (ctx.get("unavailable") or {}).get(kind)
+    if off:
+        container.add_item(ui.TextDisplay(
+            f"-# {WARNING} {t(f'{_P}.unavailable.{off}', locale=locale)}"))
+    container.add_item(_separator())
+    container.add_item(ui.TextDisplay(
+        f"**{_strictness(requirement, locale)}**\n-# "
+        + t(f"{_P}.{'blocking' if requirement['strict'] else 'indicative'}_help",
+            locale=locale)))
+    row = ui.ActionRow(_button(
+        "toggle_strict", here,
+        "make_indicative" if requirement["strict"] else "make_blocking", locale))
+    if kind not in conditions.FLAG_TYPES:
+        row.add_item(_button("edit_condition", here, "edit", locale, emoji=EDIT))
+    container.add_item(row)
+    return _view(container, _back("conditions", Target(position["id"]), locale), _menu(
+        (), _action("delete_condition", here, "delete", locale, emoji=DELETE, danger=True)))
+
+
+def _applications_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    position = _position(config, target)
+    here = Target(position["id"])
+    container = _part(stored, locale, position, "applications")
+    _heading(container, locale, "forum")
+    container.add_item(ui.ActionRow(CfgChannelSelect(
+        "forum", here, channel_types=FORUM_CHANNEL_TYPES,
+        default=position["forum_channel_id"],
+        placeholder=t(f"{_P}.forum.placeholder", locale=locale))))
+    for key, field, many in (("reviewer_roles", "reviewer_role_ids", True),
+                             ("ping_roles", "ping_role_ids", True),
+                             ("accepted_role", "accepted_role_id", False)):
+        _heading(container, locale, key, max=rules.MAX_ROLES)
+        value = position[field]
+        container.add_item(ui.ActionRow(CfgRoleSelect(
+            key, here, max_values=rules.MAX_ROLES if many else 1,
+            defaults=value if many else ([value] if value else []),
+            placeholder=t(f"{_P}.{key}.placeholder", locale=locale))))
+    grades = ctx.get("grades") or []
+    if grades or position["grade_id"]:
+        _heading(container, locale, "grade")
+        none = discord.SelectOption(label=t(f"{_P}.grade.none", locale=locale), value="none",
+                                    default=not position["grade_id"])
+        # 25 options a menu: a second one when the hierarchy is large.
+        for action, chunk in (("grade", [none]), ("grade_more", [])):
+            start = 0 if action == "grade" else 24
+            end = 24 if action == "grade" else 49
+            options = chunk + [discord.SelectOption(
+                label=name[:100], value=gid, description=pole[:100] or None,
+                default=gid == position["grade_id"]) for gid, name, pole in grades[start:end]]
+            if options:
+                container.add_item(ui.ActionRow(CfgSelect(action, here, options=options)))
+    return _view(container, _back("position", here, locale))
+
+
+def _delete_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    position = _position(config, target)
+    here = Target(position["id"])
+    container = _page(stored, locale, _short(position["name"], 40))
+    container.add_item(ui.TextDisplay(
+        f"### {DELETE} {t(f'{_P}.delete.title', locale=locale)}\n"
+        + t(f"{_P}.delete.description", locale=locale, position=_md(position["name"]))))
+    return _view(container, _back("position", here, locale),
+                 _button("delete_position", here, "delete", locale, emoji=DELETE,
+                         style=discord.ButtonStyle.danger))
+
+
+def _form_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     position = _position(config, target)
     here = Target(position["id"])
     sections = position["sections"]
-    container = ui.Container(accent_colour=state_accent(config_state(stored)))
-    container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 40),
-                             t(f"{_P}.form.title", locale=locale)))
+    container = _part(stored, locale, position, "form")
     container.add_item(ui.TextDisplay(
-        f"### {ASSIGNMENT} {t(f'{_P}.form.title', locale=locale)}"))
-    container.add_item(ui.TextDisplay(t(
-        f"{_P}.form.description", locale=locale, sections=rules.MAX_SECTIONS,
-        questions=rules.MAX_QUESTIONS)))
+        f"### {ASSIGNMENT} {t(f'{_P}.parts.form', locale=locale)}\n"
+        + t(f"{_P}.form.description", locale=locale, sections=rules.MAX_SECTIONS,
+            questions=rules.MAX_QUESTIONS)))
     container.add_item(_separator())
     if sections:
-        _add_entries(container, (
-            (f"{i + 1}. {_md(s['title'])}",
-             t(f"{_P}.form.count", locale=locale, count=len(s["questions"])))
-            for i, s in enumerate(sections)))
+        container.add_item(ui.TextDisplay("\n".join(
+            f"**{i + 1}. {_md(s['title'])}** · "
+            f"{_count('questions', len(s['questions']), locale)}"
+            for i, s in enumerate(sections))))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_section", here, placeholder=t(f"{_P}.form.placeholder", locale=locale),
             options=[discord.SelectOption(label=f"{i + 1}. {s['title']}"[:100], value=str(i))
@@ -1020,29 +1432,25 @@ def _form_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutVi
     container.add_item(ui.ActionRow(_button(
         "add_section", here, "add_section", locale, emoji=ADD,
         disabled=len(sections) >= rules.MAX_SECTIONS)))
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
-    view.add_item(ui.ActionRow(_back("position", here, locale)))
-    return view
+    return _view(container, _back("position", here, locale))
 
 
-def _section_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _section_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     position, section = _position(config, target), _section(config, target)
     here = Target(position["id"], target.s)
     questions = section["questions"]
-    container = ui.Container(accent_colour=state_accent(config_state(stored)))
-    container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 30),
-                             _short(section["title"], 30)))
-    container.add_item(ui.TextDisplay(f"### {target.s + 1}. {_md(section['title'])}"))
+    container = _page(stored, locale, _short(position["name"], 30), _short(section["title"], 30))
+    head = f"### {target.s + 1}. {_md(section['title'])}"
     if section["description"]:
-        container.add_item(ui.TextDisplay(_md(section["description"])))
+        head += f"\n{_md(section['description'])}"
+    container.add_item(ui.TextDisplay(head))
     container.add_item(_separator())
     if questions:
-        _add_entries(container, (
-            (f"{i + 1}. {_md(_short(q['label'], LISTED_QUESTION))}",
-             t(f"{_P}.types.{q['type']}", locale=locale)
-             + ("" if q["required"] else f" · {t(f'{_P}.optional', locale=locale)}"))
-            for i, q in enumerate(questions)))
+        container.add_item(ui.TextDisplay("\n".join(
+            f"**{i + 1}.** {_md(_short(q['label'], LISTED_QUESTION))} · "
+            + t(f"{_P}.types.{q['type']}", locale=locale)
+            + ("" if q["required"] else f" · {t(f'{_P}.optional', locale=locale)}")
+            for i, q in enumerate(questions))))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_question", here,
             placeholder=t(f"{_P}.section.placeholder", locale=locale),
@@ -1055,49 +1463,47 @@ def _section_screen(config, *, stored, locale, manage_guild, target) -> ui.Layou
         _button("add_question", here, "add_question", locale, emoji=ADD,
                 disabled=len(questions) >= rules.MAX_QUESTIONS),
         _button("edit_section", here, "edit_section", locale, emoji=EDIT)))
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
-    view.add_item(ui.ActionRow(_back("form", here, locale), _menu(
+    return _view(container, _back("form", here, locale), _menu(
         (_action("section_up", here, "up", locale, disabled=target.s == 0),
          _action("section_down", here, "down", locale,
                  disabled=target.s == len(position["sections"]) - 1)),
-        _action("delete_section", here, "delete", locale, emoji=DELETE, danger=True))))
-    return view
+        _action("delete_section", here, "delete", locale, emoji=DELETE, danger=True)))
 
 
-def _question_screen(config, *, stored, locale, manage_guild, target) -> ui.LayoutView:
+def _question_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
     position, section = _position(config, target), _section(config, target)
     question = _question(config, target)
     here = Target(position["id"], target.s, target.q)
-    container = ui.Container(accent_colour=state_accent(config_state(stored)))
-    container.add_item(crumb(locale, MODULE_ID, _short(position["name"], 30),
-                             _short(section["title"], 30), str(target.q + 1)))
-    container.add_item(ui.TextDisplay(f"### {_md(question['label'])}"))
-    lines = [
-        (t(f"{_P}.fields.type", locale=locale),
-         t(f"{_P}.types.{question['type']}", locale=locale)),
-        (t(f"{_P}.fields.required", locale=locale),
-         t(f"{_P}.{'yes' if question['required'] else 'no'}", locale=locale)),
-    ]
+    container = _page(stored, locale, _short(position["name"], 30),
+                      _short(section["title"], 30), str(target.q + 1))
+    head = f"### {_md(question['label'])}"
+    if question["help"]:
+        head += f"\n{_md(question['help'])}"
+    container.add_item(ui.TextDisplay(head))
+    container.add_item(_separator())
+    rows = [("type", t(f"{_P}.types.{question['type']}", locale=locale)),
+            ("required", t(f"{_P}.{'yes' if question['required'] else 'no'}", locale=locale))]
     if question["choices"]:
-        lines.append((t(f"{_P}.fields.choices", locale=locale),
-                      ", ".join(_md(c) for c in question["choices"])))
-    container.add_item(ui.TextDisplay(_fields(lines, locale)))
+        rows.append(("choices", ", ".join(_md(c) for c in question["choices"])))
+    container.add_item(ui.TextDisplay("\n".join(
+        f"-# {t(f'{_P}.fields.{key}', locale=locale)}\n{value}" for key, value in rows)))
     container.add_item(ui.ActionRow(
         _button("edit_question", here, "edit", locale, emoji=EDIT)))
-    view = ui.LayoutView(timeout=None)
-    view.add_item(container)
-    view.add_item(ui.ActionRow(_back("section", here, locale), _menu(
+    return _view(container, _back("section", here, locale), _menu(
         (_action("question_up", here, "up", locale, disabled=target.q == 0),
          _action("question_down", here, "down", locale,
                  disabled=target.q == len(section["questions"]) - 1)),
-        _action("delete_question", here, "delete", locale, emoji=DELETE, danger=True))))
-    return view
+        _action("delete_question", here, "delete", locale, emoji=DELETE, danger=True)))
 
 
 #: screen -> (builder, what has to exist for it)
 _SCREENS = {
     "home": (_home, None),
+    "settings": (_settings_screen, None),
+    "presentation": (_presentation_screen, _position),
+    "conditions": (_conditions_screen, _position),
+    "condition": (_condition_screen, _condition),
+    "applications": (_applications_screen, _position),
     "position": (_position_screen, _position),
     "delete_position": (_delete_screen, _position),
     "form": (_form_screen, _position),
@@ -1108,13 +1514,14 @@ _SCREENS = {
 
 def build_screen(screen: str, target: Target, config: Dict[str, Any], *,
                  stored: Dict[str, Any], locale: str,
-                 manage_guild: bool = True) -> ui.LayoutView:
+                 manage_guild: bool = True,
+                 ctx: Optional[Dict[str, Any]] = None) -> ui.LayoutView:
     """One screen. What it edited may be gone (deleted elsewhere): back home."""
     builder, needs = _SCREENS[screen]
     if needs is not None and needs(config, target) is None:
         builder, target = _home, Target()
     return builder(config, stored=stored, locale=locale, manage_guild=manage_guild,
-                   target=target)
+                   target=target, ctx=ctx or {})
 
 
 def RecruitmentConfigView(bot, guild_id: int, user_id: int, locale: str = "en-US",

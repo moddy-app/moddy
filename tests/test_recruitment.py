@@ -7,8 +7,9 @@ rules, the module, the service, the actions, the Guard and the cards are real.
 from __future__ import annotations
 
 import copy
+import hashlib
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -17,9 +18,10 @@ import pytest
 
 from actions import registry
 from actions.spec import Risk
+from core.recruitment import requirements as conditions
 from core.recruitment import rules
 from modules.configs import recruitment_config as panel
-from modules.recruitment import RecruitmentModule
+from modules.recruitment import RecruitmentModule, may_hand_out
 from services.recruitment_service import (
     RecruitmentService, application_url, dashboard_url,
 )
@@ -50,6 +52,22 @@ CONFIG = {
     }],
 }
 ANSWERS = [["Parce que", "21", "yes", ["FR"]]]
+
+
+EVERY_REQUIREMENT = [
+    {"type": "custom", "text": "x" * 200}, {"type": "level", "min": 10},
+    {"type": "balance", "min": 5000}, {"type": "server_days", "min": 90},
+    {"type": "account_days", "min": 365}, {"type": "role", "role_ids": [ACCEPTED_ROLE]},
+    {"type": "no_sanction", "days": 0}, {"type": "invites", "min": 5},
+    {"type": "boosting", "strict": False}, {"type": "cooldown", "days": 30},
+]
+
+
+def with_requirements(entries):
+    config = copy.deepcopy(CONFIG)
+    config["positions"][0]["requirements"] = [
+        {"id": f"r_{i:08x}", **entry} for i, entry in enumerate(entries)]
+    return config
 
 
 def now():
@@ -132,6 +150,27 @@ class Repo:
     async def delete_recruitment_panel(self, guild_id):
         self.panel = None
 
+    async def list_recruitment_guilds_with_pending(self):
+        return [GUILD]
+
+    async def list_stale_recruitment_applications(self, guild_id, days):
+        return [copy.deepcopy(r) for r in self.rows.values()
+                if r["status"] == "pending" and r["submitted_at"] < now() - timedelta(days=days)]
+
+    async def get_pending_recruitment_application(self, guild_id, user_id, slug):
+        return next((copy.deepcopy(r) for r in self.rows.values()
+                     if r["status"] == "pending" and r["user_id"] == user_id
+                     and r["form"]["position"]["slug"] == slug), None)
+
+    async def count_recruitment_accepted(self, guild_id, position_id, since):
+        return sum(1 for r in self.rows.values() if r["status"] == "accepted")
+
+    async def last_recruitment_refusal(self, guild_id, user_id, position_id):
+        return None
+
+    async def last_recruitment_blocking_sanction(self, guild_id, user_id):
+        return None
+
     async def list_recruitment_guilds_with_decided(self):
         return [GUILD]
 
@@ -159,7 +198,10 @@ def member(member_id, *, keys=(), roles=()):
                            guild_permissions=permissions,
                            roles=[SimpleNamespace(id=r) for r in roles],
                            public_flags=SimpleNamespace(value=0), display_avatar=None,
-                           add_roles=AsyncMock())
+                           add_roles=AsyncMock(), premium_since=None,
+                           joined_at=now() - timedelta(days=40),
+                           created_at=now() - timedelta(days=900),
+                           top_role=role(9, 5))
 
 
 class World:
@@ -210,8 +252,9 @@ class World:
             active_modules={GUILD: {"recruitment": self.module}},
             get_module_config=AsyncMock(side_effect=lambda gid, mid, **k: (
                 copy.deepcopy(self.config) if gid == GUILD else None)),
-            get_module_instance=AsyncMock(
-                side_effect=lambda gid, mid: self.module if gid == GUILD else None))
+            get_module_instance=AsyncMock(side_effect=lambda gid, mid: (
+                self.module if gid == GUILD and mid == "recruitment" else None)),
+            save_module_config=AsyncMock(side_effect=self._save))
         self.delivered = True
         self.send_dm = AsyncMock(side_effect=lambda *a, **k: SimpleNamespace(
             delivered=self.delivered, message=None))
@@ -223,11 +266,17 @@ class World:
         self.service = RecruitmentService(self.bot)
         self.bot.recruitment = self.service
 
-    async def submit(self, user_id=MEMBER, answers=ANSWERS, version=None):
-        sections = rules.form_sections(rules.normalize_config(self.config)["positions"][0])
+    async def _save(self, guild_id, module_id, config):
+        self.config = copy.deepcopy(config)
+        return True, None
+
+    async def submit(self, user_id=MEMBER, answers=ANSWERS, version=None, confirmed=()):
+        position = rules.normalize_config(self.config)["positions"][0]
+        sections = rules.form_sections(position)
         return await self.service.handle_web_task("recruitment_submit", GUILD, {
             "user_id": str(user_id), "slug": "moderateur",
-            "version": version or rules.form_version(sections), "answers": answers})
+            "version": version or rules.form_version(sections, position["requirements"]),
+            "answers": answers, "confirmed": list(confirmed)})
 
     async def pending(self):
         assert await self.submit() == {"ok": True}
@@ -389,9 +438,10 @@ async def test_refusing_gives_no_role():
     world.people[MEMBER].add_roles.assert_not_awaited()
 
 
-@pytest.mark.parametrize("user_id, allowed", [(MOD, True), (ADMIN, True), (MEMBER, False)])
+@pytest.mark.parametrize("user_id, allowed", [(MOD, True), (ADMIN, True), (30, False)])
 async def test_only_recruiters_and_administrators_decide(user_id, allowed):
     world = World()
+    world.people[30] = member(30)
     application_id = await world.pending()
     result = await world.decide(application_id, user_id=user_id, accept=False)
     assert result == ({"ok": True} if allowed else {"ok": False, "error": "not_reviewer"})
@@ -544,7 +594,10 @@ async def test_an_open_position_needs_a_forum_and_a_question():
 # /config
 # --------------------------------------------------------------------------- #
 
-SCREENS = [("home", panel.Target()), ("position", panel.Target(POSITION)),
+SCREENS = [("home", panel.Target()), ("settings", panel.Target()),
+           ("position", panel.Target(POSITION)), ("presentation", panel.Target(POSITION)),
+           ("conditions", panel.Target(POSITION)), ("condition", panel.Target(POSITION, None, 0)),
+           ("applications", panel.Target(POSITION)),
            ("delete_position", panel.Target(POSITION)), ("form", panel.Target(POSITION)),
            ("section", panel.Target(POSITION, 0)), ("question", panel.Target(POSITION, 0, 3))]
 
@@ -552,7 +605,7 @@ SCREENS = [("home", panel.Target()), ("position", panel.Target(POSITION)),
 @pytest.mark.parametrize("locale", LOCALES)
 @pytest.mark.parametrize("screen, target", SCREENS)
 def test_every_screen_builds_and_fits(screen, target, locale):
-    config = rules.normalize_config(CONFIG)
+    config = rules.normalize_config(with_requirements(EVERY_REQUIREMENT))
     view = panel.build_screen(screen, target, config, stored=CONFIG, locale=locale)
     ids = custom_ids(view)
     assert len(ids) == len(set(ids)), ids
@@ -568,7 +621,7 @@ def test_every_screen_builds_and_fits(screen, target, locale):
 
 @pytest.mark.parametrize("locale", LOCALES)
 def test_the_home_screen_fits_with_every_position(locale):
-    """Each position is its own quote block: ten of them stay under Discord's limits."""
+    """Ten positions stay under Discord's limits."""
     full = rules.normalize_config({**CONFIG, "positions": [
         {**CONFIG["positions"][0], "id": f"p_{i:08x}", "name": "x" * rules.MAX_NAME,
          "places": rules.MAX_PLACES, "listed": False}
@@ -587,7 +640,7 @@ def test_a_screen_about_something_deleted_goes_back_home():
 
 def test_only_manage_server_sees_the_administrator_roles():
     config = rules.normalize_config(CONFIG)
-    view = panel.build_screen("home", panel.Target(), config, stored=CONFIG,
+    view = panel.build_screen("settings", panel.Target(), config, stored=CONFIG,
                               locale="en-US", manage_guild=False)
     assert not any("admin_roles" in i for i in custom_ids(view))
 
@@ -597,6 +650,8 @@ def test_texts_exist_in_every_locale():
         "unavailable", "inactive", "closed", "already_pending", "form_changed",
         "invalid_answers", "forum_unavailable", "not_member", "application_not_found",
         "not_reviewer", "already_decided", "role_unavailable", "member_left",
+        "self", "grade_unavailable", "requirements_unmet", "confirmation_missing",
+        "not_pending", "staff_role_above_you", "role_too_high",
         "role_refused", "not_admin", "open_forum_missing", "open_form_missing")]
     keys += [f"modules.recruitment.config.types.{k}" for k in rules.QUESTION_TYPES]
     keys += ["modules.recruitment.name", "notifications.services.recruitment",
@@ -609,3 +664,165 @@ def test_texts_exist_in_every_locale():
 
 def test_the_dashboard_link_names_the_application():
     assert dashboard_url(GUILD, "abc").endswith(f"/recruitment/{GUILD}/abc")
+
+
+# --------------------------------------------------------------------------- #
+# Conditions
+# --------------------------------------------------------------------------- #
+
+def test_the_old_conditions_text_becomes_custom_conditions_with_the_backend_ids():
+    position = rules.normalize_config({**CONFIG, "positions": [
+        {**CONFIG["positions"][0], "conditions": "- Calme\n\n* Disponible"}]})["positions"][0]
+    assert [r["text"] for r in position["requirements"]] == ["Calme", "Disponible"]
+    expected = hashlib.sha256(f"{POSITION}:1:Disponible".encode()).hexdigest()[:8]
+    assert position["requirements"][1]["id"] == f"r_{expected}"
+
+
+def test_an_unknown_fact_never_blocks():
+    entries = conditions.report(
+        conditions.normalize_requirements([{"id": "r_00000001", "type": "level", "min": 3}]), {})
+    assert entries[0]["status"] == "unknown" and conditions.blocking(entries) is None
+
+
+async def test_a_strict_condition_refuses_the_application():
+    world = World(with_requirements([{"type": "server_days", "min": 90}]))
+    assert await world.submit() == {"ok": False, "error": "requirements_unmet"}
+    state = await world.service.handle_web_task("recruitment_state", GUILD, {
+        "user_id": str(MEMBER), "slug": "moderateur"})
+    assert state["can_apply"] is False
+    assert state["requirements"][0]["current"] == 40
+
+
+async def test_a_custom_condition_must_be_ticked_and_is_kept():
+    world = World(with_requirements([{"type": "custom", "text": "Calme"},
+                                     {"type": "level", "min": 3, "strict": False}]))
+    assert await world.submit() == {"ok": False, "error": "confirmation_missing"}
+    assert await world.submit(confirmed=["r_00000000"]) == {"ok": True}
+    kept = next(iter(world.db.rows.values()))["form"]["requirements"]
+    assert [(e["status"], e.get("label")) for e in kept] == [("confirm", "Calme"),
+                                                             ("unknown", None)]
+
+
+# --------------------------------------------------------------------------- #
+# Decisions, withdrawal, closing
+# --------------------------------------------------------------------------- #
+
+GRADE = "g_0a1b2c3d"
+
+
+def staff(code=None, *, manages=True):
+    return SimpleNamespace(grade=AsyncMock(return_value={"role_id": ACCEPTED_ROLE}),
+                           can_manage_grade=AsyncMock(return_value=manages),
+                           hire=AsyncMock(return_value=code))
+
+
+def with_grade():
+    config = copy.deepcopy(CONFIG)
+    config["positions"][0]["grade_id"] = GRADE
+    return config
+
+
+@pytest.mark.parametrize("fake, result", [
+    (staff(), {"ok": True}),
+    (staff("already_has_post"), {"ok": True}),
+    (staff("grade_not_found"), {"ok": False, "error": "grade_unavailable"}),
+    (staff("role_too_high"), {"ok": False, "error": "role_too_high"}),
+    (None, {"ok": False, "error": "grade_unavailable"}),
+])
+async def test_accepting_into_a_grade(fake, result):
+    world = World(with_grade())
+    world.service.staff_service = lambda: fake
+    application_id = await world.pending()
+    assert await world.decide(application_id) == result
+    assert world.db.rows[application_id]["status"] == (
+        "accepted" if result["ok"] else "pending")
+    world.people[MEMBER].add_roles.assert_not_awaited()
+
+
+async def test_who_manages_the_grade_handles_the_position_but_never_their_own():
+    world = World(with_grade())
+    world.people[30] = member(30)
+    world.service.staff_service = lambda: staff()
+    application_id = await world.pending()
+    assert await world.decide(application_id, user_id=MEMBER) == {"ok": False, "error": "self"}
+    assert await world.decide(application_id, user_id=30) == {"ok": True}
+
+
+async def test_a_candidate_withdraws_their_pending_application():
+    world = World()
+    application_id = await world.pending()
+    payload = {"user_id": str(MEMBER), "slug": "moderateur"}
+    assert await world.service.handle_web_task("recruitment_withdraw", GUILD, payload) == {
+        "ok": True}
+    assert world.db.rows[application_id]["status"] == "withdrawn"
+    assert await world.service.handle_web_task("recruitment_withdraw", GUILD, payload) == {
+        "ok": False, "error": "not_pending"}
+
+
+async def test_an_unanswered_application_expires_and_the_candidate_is_told():
+    world = World()
+    application_id = await world.pending()
+    world.db.rows[application_id]["submitted_at"] = now() - timedelta(days=91)
+    assert await world.service.expire_pending() == 1
+    assert world.db.rows[application_id]["status"] == "expired"
+    world.send_dm.assert_awaited_once()
+
+
+async def test_a_position_closes_when_full_or_past_its_date():
+    config = copy.deepcopy(CONFIG)
+    config["positions"][0].update(places=1, auto_close=True)
+    world = World(config)
+    assert await world.decide(await world.pending()) == {"ok": True}
+    assert world.config["positions"][0]["open"] is False
+
+    past = copy.deepcopy(CONFIG)
+    past["positions"][0]["closes_at"] = (now() - timedelta(minutes=1)).isoformat()
+    world = World(past)
+    await world.service.close_due()
+    assert world.config["positions"][0]["open"] is False
+
+
+@pytest.mark.parametrize("owner, keys, top, allowed", [
+    (True, (), 1, True), (False, ("manage_roles",), 5, True),
+    (False, ("manage_roles",), 1, False), (False, (), 5, False),
+])
+def test_only_a_role_below_yours_can_be_handed_out(owner, keys, top, allowed):
+    actor = member(MOD, keys=keys)
+    actor.top_role = role(9, top)
+    actor.top_role.__gt__ = lambda self, other: self.position > other.position
+    guild = SimpleNamespace(owner_id=MOD if owner else ADMIN,
+                            get_role=lambda rid: role(rid, 3))
+    assert may_hand_out(guild, actor, ACCEPTED_ROLE) is allowed
+
+
+# --------------------------------------------------------------------------- #
+# Messages
+# --------------------------------------------------------------------------- #
+
+def test_a_long_form_is_grouped_and_stays_within_discord_limits():
+    question = {"label": "Q" * 100, "type": "long", "help": "", "choices": []}
+    application = {"id": str(uuid.uuid4()), "user_id": MEMBER, "guild_id": GUILD,
+                   "form": {"sections": [
+                       {"title": f"Étape {i}", "questions": [question] * 10,
+                        "answers": ["réponse " * 60] * 10} for i in range(10)]}}
+    out = views.answer_views(application, locale="fr")
+    assert all(v.content_length() <= 4000 and v.total_children_count <= 40 for v in out)
+    short = copy.deepcopy(application)
+    for section in short["form"]["sections"]:
+        section["answers"] = ["oui"] * 10
+        section["questions"] = [{**question, "label": "Q"}] * 10
+    assert len(views.answer_views(short, locale="fr")) < 10
+
+
+async def test_saving_a_role_above_you_is_refused_on_every_surface():
+    world = World()
+    actor = member(30)
+    actor.top_role.__gt__ = lambda self, other: self.position > other.position
+    world.people[30] = actor
+    world.guild.owner_id = ADMIN
+    module = RecruitmentModule(world.bot, GUILD)
+    bare = copy.deepcopy(CONFIG)
+    bare["positions"][0]["accepted_role_id"] = None
+    assert await module.authorize_change(bare, CONFIG, 30, "en-US")
+    assert await module.authorize_change(CONFIG, CONFIG, 30, "en-US") is None
+    assert await module.authorize_change(bare, CONFIG, ADMIN, "en-US") is None

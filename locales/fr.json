@@ -5908,7 +5908,21 @@
         "open_forum_missing": "Choisissez le forum de réception avant d'ouvrir ce poste.",
         "open_form_missing": "Ajoutez au moins une question avant d'ouvrir ce poste.",
         "choices_required": "Une question à choix a besoin d'au moins deux choix, un par ligne.",
-        "question_required": "La question est vide."
+        "question_required": "La question est vide.",
+        "requirements_unmet": "Vous ne remplissez pas toutes les conditions de ce poste.",
+        "confirmation_missing": "Cochez toutes les conditions demandées avant d'envoyer.",
+        "self": "Vous ne pouvez pas traiter votre propre candidature.",
+        "not_pending": "Vous n'avez pas de candidature en attente pour ce poste.",
+        "grade_unavailable": "Le grade prévu n'est plus disponible. La candidature reste en attente.",
+        "staff_role_above_you": "Vous ne pouvez choisir qu'un rôle situé sous le vôtre, avec « Gérer les rôles ».",
+        "closing_date": "Date illisible ou déjà passée. Exemple : `31/01/2027 18:00`.",
+        "condition_value": "Cette valeur n'est pas valable.",
+        "role_too_high": "Le rôle prévu est au-dessus du mien. La candidature reste en attente.",
+        "role_missing": "Le rôle prévu n'existe plus. La candidature reste en attente.",
+        "missing_manage_roles": "Il me faut la permission « Gérer les rôles ».",
+        "target_owner": "Le propriétaire du serveur ne peut pas recevoir de poste.",
+        "target_bot": "Un bot ne peut pas recevoir de poste.",
+        "reason_required": "Ce serveur demande un motif."
       },
       "panel": {
         "default_title": "Recrutement",
@@ -5920,7 +5934,15 @@
         "places": "Places : {count}",
         "conditions": "Conditions",
         "link_hint": "Ce lien est à votre nom : connectez-vous avec ce compte Discord. La réponse vous arrivera en message privé.",
-        "open_form": "Remplir ma candidature"
+        "open_form": "Remplir ma candidature",
+        "closes": "Ferme le {date}",
+        "blocked": "Vous ne remplissez pas encore toutes les conditions pour candidater.",
+        "steps": "{count} étapes",
+        "steps_one": "{count} étape",
+        "questions": "{count} questions",
+        "questions_one": "{count} question",
+        "requirements": "{count} conditions",
+        "requirements_one": "{count} condition"
       },
       "card": {
         "field": "> **{label} :** {value}",
@@ -5942,7 +5964,9 @@
         "status": {
           "pending": "En attente",
           "accepted": "Acceptée",
-          "refused": "Refusée"
+          "refused": "Refusée",
+          "expired": "Expirée",
+          "withdrawn": "Retirée par le candidat"
         },
         "title": "Candidature",
         "footer": "Les réponses sont ci-dessous.",
@@ -5951,14 +5975,17 @@
         "dashboard": "Voir sur le dashboard",
         "undelivered": "Le candidat n'a pas reçu le message privé.",
         "thread_name": "{name} · {position}",
-        "step": "Étape {index} sur {total}"
+        "step": "Étape {index} sur {total}",
+        "by": "par {user} {date}"
       },
       "dm": {
         "accepted_title": "Candidature acceptée",
-        "accepted_body": "Bonne nouvelle : votre candidature a été acceptée.",
+        "accepted_body": "Votre candidature pour **{position}** sur **{server}** a été acceptée.",
         "refused_title": "Candidature refusée",
-        "refused_body": "Votre candidature n'a pas été retenue.",
-        "open_page": "Voir ma candidature"
+        "refused_body": "Votre candidature pour **{position}** sur **{server}** n'a pas été retenue.",
+        "open_page": "Voir ma candidature",
+        "expired_title": "Candidature close",
+        "expired_body": "Votre candidature pour **{position}** sur **{server}** est restée sans réponse et a été close."
       },
       "answers": {
         "yes": "Oui",
@@ -5972,7 +5999,7 @@
       },
       "config": {
         "title": "Recrutement",
-        "description": "Vos postes, leurs formulaires et les forums où arrivent les candidatures. Chaque changement est enregistré aussitôt.",
+        "description": "Vos postes et l'annonce qui les présente.",
         "channel": {
           "title": "Annonce",
           "description": "Le salon où les postes ouverts sont affichés.",
@@ -5981,7 +6008,8 @@
         "positions": {
           "title": "Postes",
           "description": "Jusqu'à {max} postes, chacun avec son formulaire, son forum et ses rôles.",
-          "placeholder": "Ouvrir un poste"
+          "placeholder": "Ouvrir un poste",
+          "empty": "Aucun poste pour l'instant."
         },
         "admin_roles": {
           "title": "Rôles administrateurs",
@@ -6029,7 +6057,10 @@
           "delete": "Supprimer",
           "add_section": "Nouvelle étape",
           "add_question": "Nouvelle question",
-          "edit_section": "Titre et description"
+          "edit_section": "Titre et description",
+          "settings": "Réglages",
+          "make_indicative": "Rendre indicative",
+          "make_blocking": "Rendre bloquante"
         },
         "status": {
           "open": "Ouvert",
@@ -6044,7 +6075,9 @@
           "questions": "Questions",
           "type": "Type de réponse",
           "required": "Obligatoire",
-          "choices": "Choix"
+          "choices": "Choix",
+          "closes_at": "Fermeture automatique",
+          "auto_close": "Fermer quand les places sont pourvues"
         },
         "none": "Aucun",
         "yes": "Oui",
@@ -6074,7 +6107,8 @@
           "number": "Nombre",
           "yes_no": "Oui ou non",
           "single": "Un seul choix",
-          "multiple": "Plusieurs choix"
+          "multiple": "Plusieurs choix",
+          "scale": "Note de 1 à 5"
         },
         "styles": {
           "buttons": "Un bouton par poste",
@@ -6108,8 +6142,111 @@
           "type": "Type de réponse",
           "required": "Réponse obligatoire",
           "choices": "Choix proposés",
-          "choices_description": "Un par ligne, pour les questions à choix."
+          "choices_description": "Un par ligne, pour les questions à choix.",
+          "closes_at": "Fermeture automatique",
+          "closes_at_description": "JJ/MM/AAAA HH:MM, heure UTC. Vide : pas de date.",
+          "auto_close": "Fermer une fois les places pourvues",
+          "auto_close_description": "Selon le nombre de candidatures acceptées.",
+          "help": "Aide sous la question",
+          "condition_text": "Condition",
+          "condition_text_description": "Le candidat coche une case pour la confirmer.",
+          "amount": "Durée minimale",
+          "unit": "Unité",
+          "value_level": "Niveau minimal",
+          "value_balance": "Montant minimal",
+          "value_invites": "Membres invités au minimum",
+          "value_no_sanction": "Jours sans sanction (0 = jamais)",
+          "value_cooldown": "Jours après un refus",
+          "roles": "Rôles (un suffit)",
+          "strict": "Bloquante",
+          "strict_description": "Impossible d'envoyer sans la remplir."
+        },
+        "settings": {
+          "title": "Réglages"
+        },
+        "pending": {
+          "title": "Candidatures sans réponse",
+          "description": "Closes après ce délai, et le candidat est prévenu.",
+          "never": "Jamais"
+        },
+        "parts": {
+          "presentation": "Présentation",
+          "conditions": "Conditions",
+          "form": "Formulaire",
+          "applications": "Candidatures"
+        },
+        "no_limit": "Places non précisées",
+        "no_forum": "Aucun forum choisi",
+        "no_description": "Aucune description",
+        "no_closing": "Pas de date",
+        "no_condition": "Aucune condition : tous les membres peuvent candidater.",
+        "conditions_intro": "Ce qu'il faut pour candidater. Moddy vérifie tout sauf vos conditions personnalisées.",
+        "pick_condition": "Ouvrir une condition",
+        "add_condition": "Ajouter une condition",
+        "blocking": "Bloquante",
+        "indicative": "Indicative",
+        "blocking_help": "Impossible d'envoyer la candidature sans la remplir.",
+        "indicative_help": "La candidature part quand même ; les recruteurs voient si elle est remplie.",
+        "unavailable": {
+          "module_off": "Module arrêté : non vérifié",
+          "no_tag": "Le serveur n'a pas de tag : non vérifié",
+          "not_tracked": "Invitations non suivies : non vérifié"
+        },
+        "condition_types": {
+          "custom": "Condition personnalisée",
+          "level": "Niveau",
+          "balance": "Argent",
+          "server_days": "Ancienneté sur le serveur",
+          "account_days": "Âge du compte",
+          "role": "Rôle requis",
+          "not_role": "Rôle interdit",
+          "no_sanction": "Aucune sanction",
+          "invites": "Invitations",
+          "boosting": "Booster le serveur",
+          "server_tag": "Tag du serveur",
+          "altguard": "Vérifié par AltGuard",
+          "cooldown": "Délai après un refus"
+        },
+        "units": {
+          "days": "Jours",
+          "months": "Mois",
+          "years": "Années"
+        },
+        "grade": {
+          "title": "Grade donné si accepté",
+          "description": "Facultatif. Il remplace le rôle ci-dessus.",
+          "none": "Aucun grade"
         }
+      },
+      "duration": {
+        "days_one": "{count} jour",
+        "days_other": "{count} jours",
+        "months_one": "{count} mois",
+        "months_other": "{count} mois",
+        "years_one": "{count} an",
+        "years_other": "{count} ans"
+      },
+      "conditions": {
+        "level": "Niveau {count} au minimum",
+        "balance": "Au moins {amount}",
+        "coins": "pièces",
+        "server_days": "Membre du serveur depuis {time}",
+        "account_days": "Compte Discord de {time} au moins",
+        "role": "Avoir le rôle {roles}",
+        "not_role": "Ne pas avoir le rôle {roles}",
+        "no_sanction": "Aucune sanction depuis {time}",
+        "no_sanction_ever": "Aucune sanction sur ce serveur",
+        "invites": "Membres invités toujours présents : {count} au minimum",
+        "boosting": "Booster le serveur",
+        "server_tag": "Porter le tag du serveur",
+        "altguard": "Compte vérifié par AltGuard",
+        "cooldown": "Aucun refus sur ce poste depuis {time}",
+        "current": "actuellement {value}",
+        "to_confirm": "À cocher sur le formulaire",
+        "confirmed": "Confirmé par le candidat",
+        "not_confirmed": "Non coché",
+        "unknown": "Non vérifié",
+        "optional": "non bloquante"
       }
     }
   },
@@ -9507,6 +9644,10 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Recrutement (toujours confirmé). Pour les membres qui gèrent le serveur."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Retirer une candidature"
       }
     }
   },

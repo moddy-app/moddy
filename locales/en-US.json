@@ -5908,7 +5908,21 @@
         "open_forum_missing": "Choose the forum before opening this position.",
         "open_form_missing": "Add at least one question before opening this position.",
         "choices_required": "A choice question needs at least two choices, one per line.",
-        "question_required": "The question is empty."
+        "question_required": "The question is empty.",
+        "requirements_unmet": "You do not meet all the conditions of this position.",
+        "confirmation_missing": "Tick all the required conditions before sending.",
+        "self": "You cannot decide your own application.",
+        "not_pending": "You have no pending application for this position.",
+        "grade_unavailable": "The planned rank is no longer available. The application stays pending.",
+        "staff_role_above_you": "You can only pick a role below yours, with Manage Roles.",
+        "closing_date": "Unreadable or past date. Example: `31/01/2027 18:00`.",
+        "condition_value": "This value is not valid.",
+        "role_too_high": "The planned role is above mine. The application stays pending.",
+        "role_missing": "The planned role no longer exists. The application stays pending.",
+        "missing_manage_roles": "I need the Manage Roles permission.",
+        "target_owner": "The server owner cannot be given a position.",
+        "target_bot": "A bot cannot be given a position.",
+        "reason_required": "This server requires a reason."
       },
       "panel": {
         "default_title": "We are recruiting",
@@ -5920,7 +5934,15 @@
         "places": "Places: {count}",
         "conditions": "Requirements",
         "link_hint": "This link is in your name: sign in with this Discord account. The answer reaches you by direct message.",
-        "open_form": "Fill in my application"
+        "open_form": "Fill in my application",
+        "closes": "Closes {date}",
+        "blocked": "You do not meet all the conditions to apply yet.",
+        "steps": "{count} steps",
+        "steps_one": "{count} step",
+        "questions": "{count} questions",
+        "questions_one": "{count} question",
+        "requirements": "{count} conditions",
+        "requirements_one": "{count} condition"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -5942,7 +5964,9 @@
         "status": {
           "pending": "Pending",
           "accepted": "Accepted",
-          "refused": "Refused"
+          "refused": "Refused",
+          "expired": "Expired",
+          "withdrawn": "Withdrawn by the applicant"
         },
         "title": "Application",
         "footer": "The answers are below.",
@@ -5951,14 +5975,17 @@
         "dashboard": "Open on the dashboard",
         "undelivered": "The candidate did not receive the direct message.",
         "thread_name": "{name} · {position}",
-        "step": "Step {index} of {total}"
+        "step": "Step {index} of {total}",
+        "by": "by {user} {date}"
       },
       "dm": {
         "accepted_title": "Application accepted",
-        "accepted_body": "Good news: your application was accepted.",
+        "accepted_body": "Your application for **{position}** on **{server}** was accepted.",
         "refused_title": "Application refused",
-        "refused_body": "Your application was not accepted.",
-        "open_page": "View my application"
+        "refused_body": "Your application for **{position}** on **{server}** was not selected.",
+        "open_page": "View my application",
+        "expired_title": "Application closed",
+        "expired_body": "Your application for **{position}** on **{server}** got no answer and was closed."
       },
       "answers": {
         "yes": "Yes",
@@ -5972,7 +5999,7 @@
       },
       "config": {
         "title": "Recruitment",
-        "description": "Your positions, their forms and the forums applications go to. Every change is saved at once.",
+        "description": "Your positions and the announcement listing them.",
         "channel": {
           "title": "Announcement",
           "description": "The channel where open positions are listed.",
@@ -5981,7 +6008,8 @@
         "positions": {
           "title": "Positions",
           "description": "Up to {max} positions, each with its form, forum and roles.",
-          "placeholder": "Open a position"
+          "placeholder": "Open a position",
+          "empty": "No position yet."
         },
         "admin_roles": {
           "title": "Administrator roles",
@@ -6029,7 +6057,10 @@
           "delete": "Delete",
           "add_section": "New step",
           "add_question": "New question",
-          "edit_section": "Title and description"
+          "edit_section": "Title and description",
+          "settings": "Settings",
+          "make_indicative": "Make indicative",
+          "make_blocking": "Make blocking"
         },
         "status": {
           "open": "Open",
@@ -6044,7 +6075,9 @@
           "questions": "Questions",
           "type": "Answer type",
           "required": "Required",
-          "choices": "Choices"
+          "choices": "Choices",
+          "closes_at": "Automatic closing",
+          "auto_close": "Close when every place is taken"
         },
         "none": "None",
         "yes": "Yes",
@@ -6074,7 +6107,8 @@
           "number": "Number",
           "yes_no": "Yes or no",
           "single": "Single choice",
-          "multiple": "Multiple choice"
+          "multiple": "Multiple choice",
+          "scale": "Rating from 1 to 5"
         },
         "styles": {
           "buttons": "One button per position",
@@ -6108,8 +6142,111 @@
           "type": "Answer type",
           "required": "Answer required",
           "choices": "Choices",
-          "choices_description": "One per line, for choice questions."
+          "choices_description": "One per line, for choice questions.",
+          "closes_at": "Automatic closing",
+          "closes_at_description": "DD/MM/YYYY HH:MM, UTC. Empty: no date.",
+          "auto_close": "Close once places are filled",
+          "auto_close_description": "Based on the number of accepted applications.",
+          "help": "Help under the question",
+          "condition_text": "Condition",
+          "condition_text_description": "The applicant ticks a box to confirm it.",
+          "amount": "Minimum duration",
+          "unit": "Unit",
+          "value_level": "Minimum level",
+          "value_balance": "Minimum amount",
+          "value_invites": "Minimum invited members",
+          "value_no_sanction": "Days without sanction (0 = ever)",
+          "value_cooldown": "Days after a refusal",
+          "roles": "Roles (any of them)",
+          "strict": "Blocking",
+          "strict_description": "Cannot be sent without meeting it."
+        },
+        "settings": {
+          "title": "Settings"
+        },
+        "pending": {
+          "title": "Unanswered applications",
+          "description": "Closed after this delay, and the applicant is told.",
+          "never": "Never"
+        },
+        "parts": {
+          "presentation": "Overview",
+          "conditions": "Conditions",
+          "form": "Form",
+          "applications": "Applications"
+        },
+        "no_limit": "No number of places",
+        "no_forum": "No forum chosen",
+        "no_description": "No description",
+        "no_closing": "No date",
+        "no_condition": "No condition: every member can apply.",
+        "conditions_intro": "What it takes to apply. Moddy checks everything but your custom conditions.",
+        "pick_condition": "Open a condition",
+        "add_condition": "Add a condition",
+        "blocking": "Blocking",
+        "indicative": "Indicative",
+        "blocking_help": "The application cannot be sent without meeting it.",
+        "indicative_help": "The application is sent anyway; recruiters see whether it is met.",
+        "unavailable": {
+          "module_off": "Module off: not verified",
+          "no_tag": "The server has no tag: not verified",
+          "not_tracked": "Invites not tracked: not verified"
+        },
+        "condition_types": {
+          "custom": "Custom condition",
+          "level": "Level",
+          "balance": "Money",
+          "server_days": "Time on the server",
+          "account_days": "Account age",
+          "role": "Required role",
+          "not_role": "Excluded role",
+          "no_sanction": "No sanction",
+          "invites": "Invites",
+          "boosting": "Server boost",
+          "server_tag": "Server tag",
+          "altguard": "Verified by AltGuard",
+          "cooldown": "Delay after a refusal"
+        },
+        "units": {
+          "days": "Days",
+          "months": "Months",
+          "years": "Years"
+        },
+        "grade": {
+          "title": "Rank given on acceptance",
+          "description": "Optional. It replaces the role above.",
+          "none": "No rank"
         }
+      },
+      "duration": {
+        "days_one": "{count} day",
+        "days_other": "{count} days",
+        "months_one": "{count} month",
+        "months_other": "{count} months",
+        "years_one": "{count} year",
+        "years_other": "{count} years"
+      },
+      "conditions": {
+        "level": "Level {count} or higher",
+        "balance": "At least {amount}",
+        "coins": "coins",
+        "server_days": "On the server for {time}",
+        "account_days": "Discord account at least {time} old",
+        "role": "Have the role {roles}",
+        "not_role": "Not have the role {roles}",
+        "no_sanction": "No sanction in the last {time}",
+        "no_sanction_ever": "No sanction on this server",
+        "invites": "At least {count} invited members still here",
+        "boosting": "Be boosting the server",
+        "server_tag": "Wear the server tag",
+        "altguard": "Account verified by AltGuard",
+        "cooldown": "No refusal for this position in the last {time}",
+        "current": "currently {value}",
+        "to_confirm": "To tick on the form",
+        "confirmed": "Confirmed by the applicant",
+        "not_confirmed": "Not ticked",
+        "unknown": "Not verified",
+        "optional": "not blocking"
       }
     }
   },
@@ -9507,6 +9644,10 @@
       },
       "set_state": {
         "description": "Pause or resume the Recruitment module (always confirmed). For members who manage the server."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Withdraw an application"
       }
     }
   },
