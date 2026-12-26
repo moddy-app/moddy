@@ -71,13 +71,16 @@ Silent with the flag off.
   on), `partial` (nothing could move), `failed`; a `failed` one may be followed
   once by the success. Queued in the database, at most once, re-sent from the
   queue every 5 minutes if it was not taken.
+  Its title is a `#` (exception asked by the owner) and its setup button is the
+  usual "Configure it for me". A server named in a text links to it.
 - **Founder badge**: the boolean user attribute `MANAGE_FOUNDER`, for a transfer
   successful by 2027-01-15 23:59:59 Europe/Paris, once per user.
 - **Premium month**: eligibility is only recorded (a Manage module was on); the
   bot grants nothing (docs/guides/PREMIUM.md).
-- **Quick setup**: a pack per server type (community, gaming, creator, shop,
-  protection), one module at a time, activated through `save_module_config`;
-  social notifications, tickets and AltGuard send to their `/config` screen.
+- **Quick setup** (reached from *See my modules* and the proposals): a pack per
+  server type (community, gaming, creator, shop, protection), one module at a
+  time, activated through `save_module_config`; social notifications, tickets and
+  AltGuard send to their `/config` screen.
 - **Recaps**: 7 and 30 days after the transfer, only when something was moved;
   dropped when more than 5 days late. Numbers come from the stats counters.
 - **Proposals**: after an event (recent accounts joining, voice messages, two

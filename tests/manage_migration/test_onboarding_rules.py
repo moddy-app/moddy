@@ -26,7 +26,7 @@ def lookup(**modules):
 
 def render(plan, locale="fr"):
     content, variables = views.arrival_content(
-        plan, locale, server="Le Repaire", name="Camille", badge="")
+        plan, locale, guild_id=900, server="Le Repaire", name="Camille", badge="")
     return content.render(variables)
 
 
@@ -61,6 +61,23 @@ def test_texts_of_the_ticket_and_conditional_lines():
     assert "**Modules non repris :**" in body
     assert body.index("**Modules non repris") < body.index("L’équipe de Moddy et de Manage")
     assert body.endswith("L’équipe de Moddy et de Manage")
+
+
+@pytest.mark.parametrize("modules,state,rows", [
+    ({"welcome": "done"}, "done", 1), ({"welcome": "done", "logs": "failed"}, "done", 2),
+    ({}, "done", 1), ({}, "failed", 1)])
+def test_arrival_message_title_link_and_single_setup_button(modules, state, rows):
+    plan = rules.plan_arrival(transfer(modules, state), lookup())
+    content, variables = views.arrival_content(
+        plan, "fr", guild_id=900, server="Le [Repaire]", name="Camille", badge="")
+    parts = views.arrival_view(plan, content, variables, 900, "fr").to_components()
+    title, body = (c["content"] for c in parts[0]["components"])
+    assert title.startswith("# ")
+    assert r"[**Le \[Repaire\]**](https://discord.com/channels/900)" in body
+    buttons = [b["label"] for row in parts[1:] for b in row["components"]]
+    assert len(parts) == 1 + rows
+    assert "Configuration rapide" not in buttons and "Configuration rapide" not in body
+    assert buttons.count("Configurer pour moi") == (0 if state == "failed" else 1)
 
 
 def test_no_conditional_line_when_nothing_to_say():

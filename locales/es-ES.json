@@ -8879,19 +8879,19 @@
       "title": "Te damos la bienvenida a Moddy",
       "title_failed": "La transferencia no se ha podido completar",
       "hello": "Hola, **{name}**{badge}:",
-      "with_intro": "Gracias por añadir Moddy a **{server}**. La transferencia desde Manage ha terminado, y estos módulos ya funcionan en Moddy:",
+      "with_intro": "Gracias por añadir Moddy a {server}. La transferencia desde Manage ha terminado, y estos módulos ya funcionan en Moddy:",
       "with_config": "No tienes que hacer nada más. Si quieres revisar o cambiar tus ajustes, usa el comando {config} en tu servidor. Allí también puedes cancelar la transferencia hasta el 15 de enero.",
-      "with_more": "Si quieres probar módulos nuevos, puedes activarlos con {config}, o más rápido con el botón **Configuración rápida** debajo de este mensaje.",
+      "with_more": "Si quieres probar módulos nuevos, puedes activarlos con {config}. También puedes pedir a nuestro equipo que lo haga con el botón **Configúralo por mí** debajo de este mensaje.",
       "closing": "Si tienes alguna pregunta o duda, respondemos en el servidor de soporte. Nos alegra seguir esta aventura contigo.",
       "signature": "El equipo de Moddy y de Manage",
       "later": "**Módulos aún no listos:** {modules} todavía no están disponibles en Moddy. Mientras tanto siguen funcionando en Manage, y los transferiremos automáticamente en cuanto estén listos.",
       "not_taken": "**Módulos no incluidos:** {modules} no existen en Moddy y por eso no se han transferido.",
       "to_choose": "**Módulos por elegir:** {modules} ya estaban configurados en Moddy. No hemos sustituido nada: elige qué ajuste conservar con {config}.",
       "to_retry": "**Módulos pendientes de reintentar:** {modules} no se han podido transferir. Tus ajustes se conservan, puedes reintentarlo con el botón debajo de este mensaje.",
-      "thanks_only": "Gracias por añadir Moddy a **{server}**.",
-      "without_intro": "Gracias por añadir Moddy a **{server}**. No tenías ningún módulo activado en Manage, así que no había nada que transferir.",
-      "without_choose": "Para elegir tus primeros módulos, usa el comando {config} en tu servidor, o el botón **Configuración rápida** debajo de este mensaje para ir más rápido.",
-      "failed_body": "Gracias por añadir Moddy a **{server}**. Un problema nos ha impedido transferir tus módulos desde Manage. Tus ajustes se conservan, no has perdido nada.",
+      "thanks_only": "Gracias por añadir Moddy a {server}.",
+      "without_intro": "Gracias por añadir Moddy a {server}. No tenías ningún módulo activado en Manage, así que no había nada que transferir.",
+      "without_choose": "Para elegir tus primeros módulos, usa el comando {config} en tu servidor. También puedes pedir a nuestro equipo que lo haga con el botón **Configúralo por mí** debajo de este mensaje.",
+      "failed_body": "Gracias por añadir Moddy a {server}. Un problema nos ha impedido transferir tus módulos desde Manage. Tus ajustes se conservan, no has perdido nada.",
       "failed_help": "Ven a vernos al servidor de soporte con el botón de abajo y lo resolveremos contigo."
     },
     "buttons": {
@@ -8911,7 +8911,7 @@
     },
     "backup": {
       "title": "¿Primero una copia?",
-      "body": "Antes de configurar módulos, puedes guardar una copia de **{server}**: roles, canales y permisos. La encontrarás con `/backup`.",
+      "body": "Antes de configurar módulos, puedes guardar una copia de {server}: roles, canales y permisos. La encontrarás con `/backup`.",
       "done": "Copia creada: `{code}`"
     },
     "types": {
@@ -9013,7 +9013,7 @@
     },
     "recap": {
       "title": "Tus primeros {days} días con Moddy",
-      "intro": "Esto es lo que Moddy ha hecho en **{server}** desde la transferencia ({days} días):",
+      "intro": "Esto es lo que Moddy ha hecho en {server} desde la transferencia ({days} días):",
       "welcomed": "* Miembros recibidos: `{count}`",
       "sanctions": "* Sanciones: `{count}`",
       "tickets": "* Tickets abiertos: `{count}`"
@@ -9021,19 +9021,19 @@
     "proposal": {
       "altguard": {
         "title": "Han llegado varias cuentas recientes",
-        "body": "Varias cuentas creadas hace poco acaban de unirse a **{server}**. AltGuard verifica a los nuevos miembros y detecta cuentas duplicadas."
+        "body": "Varias cuentas creadas hace poco acaban de unirse a {server}. AltGuard verifica a los nuevos miembros y detecta cuentas duplicadas."
       },
       "voice_transcription": {
         "title": "Muchos mensajes de voz",
-        "body": "Tus miembros envían mensajes de voz en **{server}**. La transcripción los muestra como texto cuando se pide."
+        "body": "Tus miembros envían mensajes de voz en {server}. La transcripción los muestra como texto cuando se pide."
       },
       "translate_button": {
         "title": "Varios idiomas en tu servidor",
-        "body": "Tus miembros escriben en varios idiomas en **{server}**. El botón de traducción les ayuda a entenderse."
+        "body": "Tus miembros escriben en varios idiomas en {server}. El botón de traducción les ayuda a entenderse."
       },
       "welcome_channel": {
         "title": "Recibir a los nuevos miembros",
-        "body": "Un miembro acaba de unirse a **{server}** sin mensaje de bienvenida. Moddy puede enviar uno en cada llegada."
+        "body": "Un miembro acaba de unirse a {server} sin mensaje de bienvenida. Moddy puede enviar uno en cada llegada."
       },
       "refused": "Anotado."
     }

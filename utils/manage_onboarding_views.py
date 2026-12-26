@@ -53,8 +53,14 @@ def module_emoji(module_id: str) -> str:
     return getattr(_static_module_class(module_id), "MODULE_EMOJI", "") or ""
 
 
-def _title(text: str, icon: str = "") -> ui.TextDisplay:
-    return ui.TextDisplay(f"### {icon} {text}" if icon else f"### {text}")
+def server_link(guild_id: int, name: str) -> str:
+    """A server named in a text: bold, and a link that opens it."""
+    label = discord.utils.escape_markdown(name).replace("[", "\\[").replace("]", "\\]")
+    return f"[**{label}**](https://discord.com/channels/{guild_id})"
+
+
+def _title(text: str, icon: str = "", level: str = "###") -> ui.TextDisplay:
+    return ui.TextDisplay(f"{level} {icon} {text}" if icon else f"{level} {text}")
 
 
 def _short(text: str, limit: int = 80) -> str:
@@ -62,10 +68,13 @@ def _short(text: str, limit: int = 80) -> str:
 
 
 def card(title: str, *texts: str, icon: str = "", color: int = ACCENT,
-         rows: Tuple[List[ui.Item], ...] = ()) -> BaseView:
-    """One container, then the button / select rows under it."""
+         rows: Tuple[List[ui.Item], ...] = (), big_title: bool = False) -> BaseView:
+    """One container, then the button / select rows under it.
+
+    ``big_title``: a ``#`` title, asked by the owner for the arrival message only."""
     view = BaseView()
-    box = ui.Container(_title(title, icon), accent_colour=discord.Colour(color))
+    box = ui.Container(_title(title, icon, "#" if big_title else "###"),
+                       accent_colour=discord.Colour(color))
     for text in texts:
         if text:
             box.add_item(ui.TextDisplay(text))
@@ -84,10 +93,10 @@ def _link(label: str, url: str) -> ui.Button:
 # The arrival message
 # --------------------------------------------------------------------------- #
 
-def arrival_content(plan: rules.Arrival, locale: str, *, server: str, name: str,
-                    badge: str) -> Tuple[NotificationContent, Dict[str, str]]:
+def arrival_content(plan: rules.Arrival, locale: str, *, guild_id: int, server: str,
+                    name: str, badge: str) -> Tuple[NotificationContent, Dict[str, str]]:
     """``(uniform content, variables)``; names and values stay out of the template."""
-    variables = {"server": discord.utils.escape_markdown(server), "name": name,
+    variables = {"server": server_link(guild_id, server), "name": name,
                  "badge": badge, "config": config.command_label("config")}
     keep = {key: "{%s}" % key for key in variables}
     failed = plan.variant == rules.FAILURE
@@ -139,23 +148,23 @@ def arrival_view(plan: rules.Arrival, content: NotificationContent,
 
     rendered = content.render(variables)
     support = _link(t("support.links.support", locale=locale), config.SUPPORT_URL)
-    first: List[ui.Item] = []
-    second: List[ui.Item] = []
     if plan.variant == rules.FAILURE:
-        first = [RetryButton(guild_id, locale=locale), support]
+        rows: Tuple[List[ui.Item], ...] = ([RetryButton(guild_id, locale=locale), support],)
     else:
-        first = [QuickSetupButton(guild_id, locale=locale)]
+        # The buttons of the usual welcome (utils/install_welcome.py), "Configure it
+        # for me" included: no second setup button next to it.
+        actions: List[ui.Item] = [ConfigHelpButton(guild_id=guild_id, locale=locale)]
         if plan.variant == rules.WITH:
-            first.append(ModulesButton(guild_id, locale=locale))
+            actions.append(ModulesButton(guild_id, locale=locale))
         if plan.failed:
-            first.append(RetryButton(guild_id, locale=locale))
-        first.append(support)
-        # The buttons of the usual welcome (utils/install_welcome.py).
-        second = [ConfigHelpButton(guild_id=guild_id, locale=locale),
-                  _link(t("support.links.dashboard", locale=locale), config.DASHBOARD_URL),
-                  _link(t("support.links.docs", locale=locale), config.DOCS_URL)]
+            actions.append(RetryButton(guild_id, locale=locale))
+        links: List[ui.Item] = [
+            _link(t("support.links.dashboard", locale=locale), config.DASHBOARD_URL), support,
+            _link(t("support.links.docs", locale=locale), config.DOCS_URL)]
+        # Five buttons at most per row.
+        rows = (actions + links,) if len(actions) + len(links) <= 5 else (actions, links)
     return card(rendered.title, rendered.body, icon=content.icon,
-                color=content.accent_color, rows=(first, second))
+                color=content.accent_color, rows=rows, big_title=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -163,8 +172,8 @@ def arrival_view(plan: rules.Arrival, content: NotificationContent,
 # --------------------------------------------------------------------------- #
 
 def recap_content(days: int, numbers: Dict[str, int], locale: str, *,
-                  server: str) -> Tuple[NotificationContent, Dict[str, str]]:
-    variables = {"server": discord.utils.escape_markdown(server), "days": str(days)}
+                  guild_id: int, server: str) -> Tuple[NotificationContent, Dict[str, str]]:
+    variables = {"server": server_link(guild_id, server), "days": str(days)}
     variables.update({key: str(value) for key, value in numbers.items()})
     lines = [tr(f"recap.{key}", locale, count="{%s}" % key)
              for key, value in numbers.items() if value]
@@ -182,13 +191,13 @@ def recap_view(content: NotificationContent, variables: Dict[str, str], guild_id
 
 
 def proposal_content(module_id: str, locale: str, *,
-                     server: str) -> Tuple[NotificationContent, Dict[str, str]]:
+                     guild_id: int, server: str) -> Tuple[NotificationContent, Dict[str, str]]:
     return NotificationContent(
         title=tr(f"proposal.{module_id}.title", locale),
         body=tr(f"proposal.{module_id}.body", locale, server="{server}"),
         icon=module_emoji(module_id), accent_color=ACCENT,
         template_id=f"manage_onboarding.proposal.{module_id}",
-    ), {"server": discord.utils.escape_markdown(server)}
+    ), {"server": server_link(guild_id, server)}
 
 
 def proposal_view(module_id: str, content: NotificationContent,
@@ -206,7 +215,7 @@ def proposal_view(module_id: str, content: NotificationContent,
 
 def backup_screen(guild_id: int, server: str, locale: str) -> BaseView:
     return card(tr("backup.title", locale),
-                tr("backup.body", locale, server=discord.utils.escape_markdown(server)),
+                tr("backup.body", locale, server=server_link(guild_id, server)),
                 icon=SAVE,
                 rows=([BackupButton(guild_id, locale=locale),
                        TypesButton(guild_id, locale=locale)],))
@@ -316,7 +325,7 @@ def modules_screen(guild_id: int, server: str, statuses: Dict[str, str],
     lines = [f"* **{module_name(mid, locale)}** : {state_label(status, locale)}"
              for mid, status in statuses.items() if status != STATUS_NOT_CONFIGURED]
     body = "\n".join(lines) if lines else tr("modules.none", locale)
-    return card(tr("modules.title", locale, server=discord.utils.escape_markdown(server)),
+    return card(tr("modules.title", locale, server=server_link(guild_id, server)),
                 body, tr("modules.hint", locale, config=config.command_label("config")),
                 icon=SETTINGS,
                 rows=([QuickSetupButton(guild_id, locale=locale),

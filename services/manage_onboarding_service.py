@@ -179,7 +179,7 @@ class ManageOnboardingService:
             locale = await guild_locale(self.bot, guild)
             name, badge = await self._named(user)
             content, variables = views.arrival_content(
-                plan, locale, server=guild.name, name=name, badge=badge)
+                plan, locale, guild_id=guild.id, server=guild.name, name=name, badge=badge)
             view = views.arrival_view(plan, content, variables, guild.id, locale)
             result = await self.bot.notifications.send_dm(
                 user, content=content,
@@ -477,7 +477,8 @@ class ManageOnboardingService:
         if user is None or not any(numbers.values()):
             return
         locale = await guild_locale(self.bot, guild)
-        content, variables = views.recap_content(days, numbers, locale, server=guild.name)
+        content, variables = views.recap_content(days, numbers, locale, guild_id=guild.id,
+                                                    server=guild.name)
         await self.bot.notifications.send_dm(
             user, content=content,
             source=NotificationSource.service_guild("moddy", guild.id),
@@ -517,7 +518,8 @@ class ManageOnboardingService:
         if user is None or not await self.db.claim_proposal(guild.id, module_id, rules.utcnow()):
             return False
         locale = await guild_locale(self.bot, guild)
-        content, variables = views.proposal_content(module_id, locale, server=guild.name)
+        content, variables = views.proposal_content(module_id, locale, guild_id=guild.id,
+                                                    server=guild.name)
         result = await self.bot.notifications.send_dm(
             user, content=content,
             source=NotificationSource.service_guild("moddy", guild.id),

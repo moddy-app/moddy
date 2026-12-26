@@ -8879,19 +8879,19 @@
       "title": "Welcome to Moddy",
       "title_failed": "The transfer could not be completed",
       "hello": "Hello **{name}**{badge},",
-      "with_intro": "Thank you for adding Moddy to **{server}**. The transfer from Manage is complete, and these modules now run on Moddy:",
+      "with_intro": "Thank you for adding Moddy to {server}. The transfer from Manage is complete, and these modules now run on Moddy:",
       "with_config": "There is nothing else you need to do. If you want to check or change your settings, use the {config} command on your server. You can also cancel the transfer there until January 15.",
-      "with_more": "If you want to try new modules, you can turn them on with {config}, or faster with the **Quick setup** button below this message.",
+      "with_more": "If you want to try new modules, you can turn them on with {config}. You can also ask our team to do it with the **Configure it for me** button below this message.",
       "closing": "If you have a question or a doubt, we answer on the support server. We are glad to continue the journey with you.",
       "signature": "The Moddy and Manage team",
       "later": "**Modules not ready yet:** {modules} are not available on Moddy yet. Until then they keep running on Manage, and we will transfer them automatically as soon as they are ready.",
       "not_taken": "**Modules not taken over:** {modules} do not exist on Moddy, so they were not transferred.",
       "to_choose": "**Modules to choose:** {modules} were already set up on Moddy. We did not replace anything: choose which setting to keep with {config}.",
       "to_retry": "**Modules to retry:** {modules} could not be transferred. Your settings are kept, you can try again with the button below this message.",
-      "thanks_only": "Thank you for adding Moddy to **{server}**.",
-      "without_intro": "Thank you for adding Moddy to **{server}**. You had no module turned on in Manage, so there was nothing to transfer.",
-      "without_choose": "To choose your first modules, use the {config} command on your server, or the **Quick setup** button below this message to go faster.",
-      "failed_body": "Thank you for adding Moddy to **{server}**. A problem stopped us from transferring your modules from Manage. Your settings are kept, you have lost nothing.",
+      "thanks_only": "Thank you for adding Moddy to {server}.",
+      "without_intro": "Thank you for adding Moddy to {server}. You had no module turned on in Manage, so there was nothing to transfer.",
+      "without_choose": "To choose your first modules, use the {config} command on your server. You can also ask our team to do it with the **Configure it for me** button below this message.",
+      "failed_body": "Thank you for adding Moddy to {server}. A problem stopped us from transferring your modules from Manage. Your settings are kept, you have lost nothing.",
       "failed_help": "Come and see us on the support server with the button below, and we will sort it out with you."
     },
     "buttons": {
@@ -8911,7 +8911,7 @@
     },
     "backup": {
       "title": "A backup first?",
-      "body": "Before setting up modules, you can back up **{server}**: roles, channels and permissions. You can find it again with `/backup`.",
+      "body": "Before setting up modules, you can back up {server}: roles, channels and permissions. You can find it again with `/backup`.",
       "done": "Backup created: `{code}`"
     },
     "types": {
@@ -9013,7 +9013,7 @@
     },
     "recap": {
       "title": "Your first {days} days with Moddy",
-      "intro": "Here is what Moddy did on **{server}** since the transfer ({days} days):",
+      "intro": "Here is what Moddy did on {server} since the transfer ({days} days):",
       "welcomed": "* Members welcomed: `{count}`",
       "sanctions": "* Sanctions: `{count}`",
       "tickets": "* Tickets opened: `{count}`"
@@ -9021,19 +9021,19 @@
     "proposal": {
       "altguard": {
         "title": "Several new accounts just joined",
-        "body": "Several recently created accounts just joined **{server}**. AltGuard checks new members and spots duplicate accounts."
+        "body": "Several recently created accounts just joined {server}. AltGuard checks new members and spots duplicate accounts."
       },
       "voice_transcription": {
         "title": "A lot of voice messages",
-        "body": "Your members send voice messages on **{server}**. Transcription shows them as text, on demand."
+        "body": "Your members send voice messages on {server}. Transcription shows them as text, on demand."
       },
       "translate_button": {
         "title": "Several languages on your server",
-        "body": "Your members write in several languages on **{server}**. The translate button helps them understand each other."
+        "body": "Your members write in several languages on {server}. The translate button helps them understand each other."
       },
       "welcome_channel": {
         "title": "Welcome new members",
-        "body": "A member just joined **{server}** without a welcome message. Moddy can send one for every arrival."
+        "body": "A member just joined {server} without a welcome message. Moddy can send one for every arrival."
       },
       "refused": "Noted."
     }

@@ -22,3 +22,10 @@ PostgreSQL with a fake Discord (transfer, second run, cancel, Moddy leaving).
   their branches are merged.
 - Premium month: only the eligibility is recorded, the backend has to grant it.
 - Founder badge icon: `workspace_premium` + `workspace_premium_dark` to upload.
+
+## Follow-up: wording and buttons asked by the owner
+
+- Arrival message: `#` title (exception), "Configure it for me" is the only setup
+  button (the "Quick setup" one duplicated it; that flow stays reachable from
+  *See my modules* and the proposals).
+- A server named in a text is a bold link to it (`server_link`).
