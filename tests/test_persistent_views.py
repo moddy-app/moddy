@@ -119,6 +119,7 @@ def _dynamic_item_cases():
         AppealNewButton, AppealClaimButton, AppealInviteButton,
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
+    from utils.cases_views import CaseOpenButton
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
     from utils.privacy_views import EraseButton
     from utils.privacy_staff_views import StaffPrivacyButton, StaffPrivacySelect
@@ -201,6 +202,7 @@ def _dynamic_item_cases():
         (ReminderManageButton, ("add", _SNOWFLAKE)),
         (ReminderMenuAction, ("delete", _SNOWFLAKE)),
         (ModuleManageMenuAction, ("starboard", "delete")),
+        (CaseOpenButton, ("server", "0a1b2c3d", _U)),
         (SavedMessagesListButton, ("view", _SNOWFLAKE, 0)),
         (SavedMessagesDetailButton, ("back", _SNOWFLAKE, 42, 0)),
         (SavedMessagesDetailMenuAction, ("export", _SNOWFLAKE, 42, 0)),

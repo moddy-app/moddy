@@ -22,6 +22,9 @@ class SavedMessageRepository:
                 user_id, message_id
             )
             if existing:
+                if note:  # saved again with a note: the note is what is new
+                    await conn.execute(
+                        "UPDATE saved_messages SET note = $1 WHERE id = $2", note, existing['id'])
                 return existing['id']
 
             # Sauvegarde le message
@@ -45,15 +48,26 @@ class SavedMessageRepository:
         msg_dict['raw_message_data'] = self._parse_jsonb(msg_dict.get('raw_message_data'))
         return msg_dict
 
-    async def get_saved_messages(self, user_id: int, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
-        """Récupère les messages sauvegardés d'un utilisateur"""
+    @staticmethod
+    def _search_filter(user_id: int, query: Optional[str]) -> tuple:
+        """``(WHERE clause, parameters)`` of a user's messages, optionally matching ``query``."""
+        if not query:
+            return "user_id = $1", [user_id]
+        escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return ("user_id = $1 AND (content ILIKE $2 OR note ILIKE $2 OR author_username ILIKE $2)",
+                [user_id, f"%{escaped}%"])
+
+    async def get_saved_messages(self, user_id: int, limit: int = 50, offset: int = 0,
+                                 query: Optional[str] = None) -> List[Dict[str, Any]]:
+        """A user's saved messages, newest first. ``query`` searches the text, the note and the author."""
+        where, params = self._search_filter(user_id, query)
         async with self.pool.acquire() as conn:
-            rows = await conn.fetch("""
+            rows = await conn.fetch(f"""
                 SELECT * FROM saved_messages
-                WHERE user_id = $1
-                ORDER BY saved_at DESC
-                LIMIT $2 OFFSET $3
-            """, user_id, limit, offset)
+                WHERE {where}
+                ORDER BY saved_at DESC, id DESC
+                LIMIT ${len(params) + 1} OFFSET ${len(params) + 2}
+            """, *params, limit, offset)
 
             return [self._parse_saved_message(row) for row in rows]
 
@@ -87,32 +101,8 @@ class SavedMessageRepository:
             )
             return result == "UPDATE 1"
 
-    async def count_saved_messages(self, user_id: int) -> int:
-        """Compte le nombre de messages sauvegardés par un utilisateur"""
+    async def count_saved_messages(self, user_id: int, query: Optional[str] = None) -> int:
+        """How many messages :meth:`get_saved_messages` can return for the same filters."""
+        where, params = self._search_filter(user_id, query)
         async with self.pool.acquire() as conn:
-            row = await conn.fetchrow(
-                "SELECT COUNT(*) as count FROM saved_messages WHERE user_id = $1",
-                user_id
-            )
-            return row['count']
-
-    async def search_saved_messages(self, user_id: int, query: str, limit: int = 50) -> List[Dict[str, Any]]:
-        """Recherche dans les messages sauvegardés"""
-        async with self.pool.acquire() as conn:
-            rows = await conn.fetch("""
-                SELECT * FROM saved_messages
-                WHERE user_id = $1 AND (
-                    content ILIKE $2 OR
-                    note ILIKE $2
-                )
-                ORDER BY saved_at DESC
-                LIMIT $3
-            """, user_id, f"%{query}%", limit)
-
-            result = []
-            for row in rows:
-                msg_dict = dict(row)
-                msg_dict['attachments'] = self._parse_jsonb_list(msg_dict['attachments'])
-                msg_dict['embeds'] = self._parse_jsonb_list(msg_dict['embeds'])
-                result.append(msg_dict)
-            return result
+            return await conn.fetchval(f"SELECT COUNT(*) FROM saved_messages WHERE {where}", *params)

@@ -267,6 +267,12 @@ class TechLogger:
             logger.warning("log_guild_join failed: %s", exc)
 
     async def log_guild_remove(self, guild: discord.Guild):
+        # A guild Discord keeps listing in READY although it is gone: each new
+        # session announces it (id only, unavailable) then deletes it. Nothing
+        # was left, and the card would come back at every restart.
+        if guild.unavailable and not guild.name:
+            logger.info("Guild %s removed without ever being available, not logged", guild.id)
+            return
         try:
             owner = f"`{guild.owner}`" if guild.owner else "unknown"
             lines = [

@@ -97,11 +97,16 @@ async def _resolve(expression: str, scope: Dict[str, Any]) -> Any:
     return value
 
 
-def _use_step_icons() -> None:
-    """The checklist and button colour icons as they are once uploaded."""
-    from utils import button_color_icons, step_icons
+def _use_app_icons() -> None:
+    """The icons Moddy uploads itself, as they are once uploaded."""
+    import discord
+    from utils import button_color_icons, connection_icons, sanction_icons, step_icons
+    # Ids of their own: the light theme finds a dark twin by the id of the white icon.
+    sanction_icons.use(lambda name: discord.PartialEmoji(name=name, id=10**17 + sum(name.encode())))
     for style, name in button_color_icons.NAMES.items():
         button_color_icons._markup[style] = f"<:{name}:{'1' * 18}>"
+    for level, name in connection_icons.NAMES.items():
+        connection_icons._markup[level] = f"<:{name}:{'1' * 18}>"
     for state, name in step_icons.NAMES.items():
         step_icons._markup[state] = f"<:{name}:{'1' * 18}>"
 
@@ -122,7 +127,7 @@ def load(target: str, names: Names, locale: str) -> Any:
         raise SystemExit(f"bad target {target!r}: expected module.path:EXPRESSION, file.py:EXPRESSION "
                          "or payload.json")
     module = _import(where)
-    _use_step_icons()
+    _use_app_icons()
     # The module's own names win over the stand-ins ("ui", "bot"…).
     scope = {**namespace(names, locale), **vars(module)}
     return asyncio.run(_resolve(expression.strip(), scope))

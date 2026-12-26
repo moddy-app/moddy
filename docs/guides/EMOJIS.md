@@ -507,3 +507,29 @@ read on both themes: no `_dark` twin. Uploaded by Moddy.
 Moddy's currency, written after amounts. Same rules as the level-up reactions: no
 `_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
 See [ECONOMY.md](../features/ECONOMY.md).
+
+## Sanctions and their status
+
+`assets/emojis/sanctions/`, only through `utils/sanction_icons.py`, **everywhere** a
+message shows a sanction (cases, `/ban` answers, DMs, Automod, appeals, global
+sanctions). Uploaded by Moddy; the usual icons of `SANCTION_ACTION_EMOJIS` stand in
+until then.
+
+| Call | Icons |
+|---|---|
+| `icon("warn" \| "mute" \| "timeout" \| "kick" \| "ban" \| "restrict")` | `sanction_warn`, `sanction_mute`, `sanction_kick`, `sanction_ban`, `sanction_restrict`: white, each with its `_dark` twin |
+| `case_status_icon("open" \| "closed")` | `case_open` (amber, half-filled), `case_closed` (violet, ticked) |
+| `sanction_status_icon(sanction)` | `sanction_active` (green), `sanction_active_25` / `_50` / `_75` (share of its time gone by), `sanction_expired`, `sanction_revoked` (grey) |
+
+The shapes are those of the server-log icons, redrawn in white at the size of the main
+set at the owner's request; `sanction_warn` was drawn for Moddy (`.svg` next to the
+`.png`). The status icons are coloured and read on both themes: no `_dark` twin.
+Always call these functions when the message is built: a constant read at import time
+keeps the stand-in icon.
+
+## Connection quality
+
+`connection_good` (3 green bars), `connection_fair` (2 amber), `connection_poor` (1 red)
+(`assets/emojis/connection/`, `.svg` sources next to them): the title of `/ping`, only
+through `utils/connection_icons.py`. They read on both themes: no `_dark` twin.
+Uploaded by Moddy.

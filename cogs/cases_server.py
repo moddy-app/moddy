@@ -21,6 +21,8 @@ from discord.ext import commands
 
 from staff.framework import design
 from utils.i18n import t, get_locale
+from utils import sanction_icons
+from utils.background import spawn
 from utils.cases_views import CasesBrowserView, can_view_server_cases
 from moddy.app_commands import surfaces
 
@@ -34,6 +36,10 @@ class CasesServerCog(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    async def cog_load(self):
+        # In the background: starting must not wait for an upload.
+        spawn(sanction_icons.load(self.bot), name="sanction-icons")
 
     @app_commands.command(
         name="cases",

@@ -262,6 +262,13 @@ that keeps unsaved edits on `self`.
    *class*, not a shared instance, so there is no single shared object to
    leak state through.
 
+   **But never put a `DynamicItem` in a view you edit in place.** When the same view
+   instance is sent again without the item, discord.py removes the item's *template*
+   from its global registry, and every such button of the bot stops answering. Either
+   build a new view for each screen, or put a plain `ui.Button` with the same
+   `custom_id` in the view and let the registered class handle the click
+   (`utils/cases_views.py::CaseOpenButton`).
+
 2. **A conditionally-rendered button/select's `custom_id` is only known to
    discord.py if the registered shell instance happens to include it.** If
    `back`/`save`/`cancel`/`delete` only appear depending on

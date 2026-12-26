@@ -47,7 +47,7 @@ from core.automod import custom_infractions, infractions
 from core.automod.presets import blank_config
 from cogs.error_handler import BaseView
 from modules.configs._common import ack, check_guild_perms, crumb, show
-from utils import emojis
+from utils import emojis, sanction_icons
 from utils.errors import build_error_card
 from utils.i18n import i18n, t
 
@@ -84,21 +84,9 @@ def trail(locale: str, *segments: str) -> ui.TextDisplay:
 # --------------------------------------------------------------------------- #
 # Sanction action icons
 # --------------------------------------------------------------------------- #
-# Product-approved exception (see the comment above utils/emojis.LOG_EMOJIS):
-# the sanction ACTION icons of this panel come from the server-logs icon set.
-# They are only used on the actions picker; the sanctions list has no icons.
-_ACTION_ICON_NAMES = {
-    "delete": "messageremove",
-    "warn": "Warn",
-    "timeout": "timeout",
-    "kick": "kick",
-    "ban": "ban",
-}
-
-
 def action_icon(action: str) -> str:
     """Icon of a sanction action (delete / warn / timeout / kick / ban)."""
-    return emojis.log_emoji(_ACTION_ICON_NAMES.get(action, ""))
+    return emojis.DELETE if action == "delete" else sanction_icons.icon(action)
 
 
 # --------------------------------------------------------------------------- #
