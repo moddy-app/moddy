@@ -59,8 +59,8 @@ def server_link(guild_id: int, name: str) -> str:
     return f"[**{label}**](https://discord.com/channels/{guild_id})"
 
 
-def _title(text: str, icon: str = "", level: str = "###") -> ui.TextDisplay:
-    return ui.TextDisplay(f"{level} {icon} {text}" if icon else f"{level} {text}")
+def _title(text: str, icon: str = "") -> ui.TextDisplay:
+    return ui.TextDisplay(f"### {icon} {text}" if icon else f"### {text}")
 
 
 def _short(text: str, limit: int = 80) -> str:
@@ -68,13 +68,10 @@ def _short(text: str, limit: int = 80) -> str:
 
 
 def card(title: str, *texts: str, icon: str = "", color: int = ACCENT,
-         rows: Tuple[List[ui.Item], ...] = (), big_title: bool = False) -> BaseView:
-    """One container, then the button / select rows under it.
-
-    ``big_title``: a ``#`` title, asked by the owner for the arrival message only."""
+         rows: Tuple[List[ui.Item], ...] = ()) -> BaseView:
+    """One container, then the button / select rows under it."""
     view = BaseView()
-    box = ui.Container(_title(title, icon, "#" if big_title else "###"),
-                       accent_colour=discord.Colour(color))
+    box = ui.Container(_title(title, icon), accent_colour=discord.Colour(color))
     for text in texts:
         if text:
             box.add_item(ui.TextDisplay(text))
@@ -164,7 +161,7 @@ def arrival_view(plan: rules.Arrival, content: NotificationContent,
         # Five buttons at most per row.
         rows = (actions + links,) if len(actions) + len(links) <= 5 else (actions, links)
     return card(rendered.title, rendered.body, icon=content.icon,
-                color=content.accent_color, rows=rows, big_title=True)
+                color=content.accent_color, rows=rows)
 
 
 # --------------------------------------------------------------------------- #

@@ -25,7 +25,7 @@ PostgreSQL with a fake Discord (transfer, second run, cancel, Moddy leaving).
 
 ## Follow-up: wording and buttons asked by the owner
 
-- Arrival message: `#` title (exception), "Configure it for me" is the only setup
+- Arrival message: usual `###` title, "Configure it for me" is the only setup
   button (the "Quick setup" one duplicated it; that flow stays reachable from
   *See my modules* and the proposals).
 - A server named in a text is a bold link to it (`server_link`).

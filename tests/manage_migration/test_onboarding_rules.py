@@ -72,7 +72,7 @@ def test_arrival_message_title_link_and_single_setup_button(modules, state, rows
         plan, "fr", guild_id=900, server="Le [Repaire]", name="Camille", badge="")
     parts = views.arrival_view(plan, content, variables, 900, "fr").to_components()
     title, body = (c["content"] for c in parts[0]["components"])
-    assert title.startswith("# ")
+    assert title.startswith("### ")
     assert r"[**Le \[Repaire\]**](https://discord.com/channels/900)" in body
     buttons = [b["label"] for row in parts[1:] for b in row["components"]]
     assert len(parts) == 1 + rows

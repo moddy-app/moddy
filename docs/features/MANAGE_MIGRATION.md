@@ -71,8 +71,8 @@ Silent with the flag off.
   on), `partial` (nothing could move), `failed`; a `failed` one may be followed
   once by the success. Queued in the database, at most once, re-sent from the
   queue every 5 minutes if it was not taken.
-  Its title is a `#` (exception asked by the owner) and its setup button is the
-  usual "Configure it for me". A server named in a text links to it.
+  Its setup button is the usual "Configure it for me". A server named in a text
+  links to it.
 - **Founder badge**: the boolean user attribute `MANAGE_FOUNDER`, for a transfer
   successful by 2027-01-15 23:59:59 Europe/Paris, once per user.
 - **Premium month**: eligibility is only recorded (a Manage module was on); the
