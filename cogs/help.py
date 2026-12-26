@@ -30,7 +30,7 @@ class Help(commands.Cog):
         command="Show the details of this command",
         incognito="Make response visible only to you",
     )
-    @surfaces(aliases=("commands", "commandes"))
+    @surfaces(aliases=("commands", "commandes", "aide", "modhelp"))
     @add_incognito_option()
     async def help_command(self, interaction: discord.Interaction,
                            command: Optional[app_commands.Range[str, 1, 100]] = None,

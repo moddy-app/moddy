@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "dossiers",
-      "description": "Parcourez les dossiers de modération émis sur ce serveur"
+      "description": "Parcourez les dossiers de modération émis sur ce serveur",
+      "parameters": {
+        "user": {
+          "name": "utilisateur",
+          "description": "Seulement les dossiers de cette personne"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "effacer-rôles-sauvegardés",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "sauvegarde",
       "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Lève le bannissement de quelqu'un"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Met fin à l'exclusion temporaire d'un membre"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Retire le dernier avertissement de quelqu'un"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Les dossiers ouverts par un modérateur"
+    },
+    "note": {
+      "name": "note",
+      "description": "Commente un dossier"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Ajoute un lien ou des fichiers en preuve à un dossier"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Retire les preuves d'un dossier"
     }
   },
   "choices": {

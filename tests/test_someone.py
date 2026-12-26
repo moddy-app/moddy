@@ -16,7 +16,7 @@ def message(user_id, type=0, bot=False, webhook_id=None):
     return [{"type": type, "webhook_id": webhook_id, "author": {"id": str(user_id), "bot": bot}}]
 
 
-def make(pages, members, hidden=(), history=()):
+def make(pages, members, hidden=(), history=(), old_history=()):
     """A bot whose search answers ``pages`` in turn (the last one repeats)."""
     pages = list(pages)
 
@@ -32,12 +32,14 @@ def make(pages, members, hidden=(), history=()):
     guild.fetch_member = AsyncMock(
         side_effect=discord.NotFound(MagicMock(status=404, reason=""), ""))
 
-    async def past(limit):
-        for i in history:
+    async def past(limit, before=None):
+        assert before is None or discord.utils.utcnow() - before < timedelta(days=7, minutes=1)
+        for i in (history if before is None else old_history):
             yield SimpleNamespace(type=discord.MessageType.default, webhook_id=None,
                                   author=SimpleNamespace(id=i, bot=False))
 
     channel = SimpleNamespace(
+        id=5,
         history=past,
         permissions_for=lambda m: SimpleNamespace(view_channel=m.id not in hidden))
     return SimpleNamespace(http=SimpleNamespace(request=AsyncMock(side_effect=request))), \
@@ -74,6 +76,12 @@ def test_index_not_ready_is_retried_then_falls_back_to_the_channel():
     not_ready = {"code": 110000, "retry_after": 2}
     assert pick([not_ready, {"messages": [message(4)]}], [4])[0].id == 4
     assert pick([not_ready], [7], history=[7])[0].id == 7
+
+
+def test_the_channel_fallback_covers_the_last_week():
+    refused = discord.Forbidden(MagicMock(status=403, reason=""), "")
+    drawn = {pick([refused], [7, 8], history=[7], old_history=[8])[0].id for _ in range(40)}
+    assert drawn == {7, 8}
 
 
 def test_search_refused_falls_back_to_the_channel():

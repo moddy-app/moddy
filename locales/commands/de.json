@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "fälle",
-      "description": "Durchsuche die auf diesem Server erstellten Moderationsfälle"
+      "description": "Durchsuche die auf diesem Server erstellten Moderationsfälle",
+      "parameters": {
+        "user": {
+          "name": "benutzer",
+          "description": "Nur die Fälle dieser Person"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "gespeicherte-rollen-löschen",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "sicherung",
       "description": "Diesen Server sichern oder eine Sicherung anwenden"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Hebt den Bann von jemandem auf"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Beendet den Timeout eines Mitglieds"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Entfernt die letzte Verwarnung von jemandem"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Die von einem Moderator angelegten Fälle"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentiert einen Fall"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Fügt einem Fall einen Link oder Dateien als Beweis hinzu"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Entfernt die Beweise eines Falls"
     }
   },
   "choices": {

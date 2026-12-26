@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "cases",
-      "description": "Browse the moderation cases issued in this server"
+      "description": "Browse the moderation cases issued in this server",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Only the cases of this person"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "clear-saved-roles",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "backup",
       "description": "Save this server, or apply a backup to it"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Lift the ban of someone"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "End the timeout of a member"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Remove the latest warning of someone"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "The cases one moderator issued"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comment on a case"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Add a link or files to a case as proof"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Remove the proofs of a case"
     }
   },
   "choices": {

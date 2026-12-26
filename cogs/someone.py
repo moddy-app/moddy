@@ -35,6 +35,11 @@ MIN_MOMENTS = 3
 MAX_MOMENTS = 6
 #: Authors looked up per draw (each may cost one REST call).
 CANDIDATES_PER_DRAW = 8
+#: Without the search: the last week of the channel. A busy channel has far too
+#: many messages in a week to read them all, so blocks of 100 (one REST call
+#: each) are read now and at random moments of that week.
+FALLBACK_PERIOD = timedelta(days=7)
+FALLBACK_MOMENTS = 10
 #: How many of the last people drawn in a server are avoided.
 RECENT_PICKS = 10
 #: Longest wait, in seconds, for Discord to build the search index (202).
@@ -79,6 +84,22 @@ async def _pick(guild: discord.Guild, channel, user_ids: Set[int],
     return None
 
 
+async def _channel_authors(channel) -> Set[int]:
+    """Who talked in this channel, sampled over the last week."""
+    now = discord.utils.utcnow()
+    moments = [None] + [now - FALLBACK_PERIOD * random.random()
+                        for _ in range(FALLBACK_MOMENTS - 1)]
+    authors: Set[int] = set()
+    try:
+        for before in moments:
+            async for m in channel.history(limit=100, before=before):
+                if m.type.value in _TALK_TYPES and not m.author.bot and not m.webhook_id:
+                    authors.add(m.author.id)
+    except discord.HTTPException as e:
+        logger.info("Channel history unavailable: %s", e, extra={"channel_id": channel.id})
+    return authors
+
+
 async def pick_someone(bot, guild: discord.Guild, channel,
                        recent: Deque[int]) -> Optional[discord.Member]:
     """A random member who has already talked, or ``None``.
@@ -104,12 +125,8 @@ async def pick_someone(bot, guild: discord.Guild, channel,
     except discord.HTTPException as e:
         logger.info("Message search unavailable: %s", e, extra={"guild_id": guild.id})
 
-    # Search unavailable or not enough: add whoever talked last in this channel.
-    try:
-        authors |= {m.author.id async for m in channel.history(limit=100)
-                    if m.type.value in _TALK_TYPES and not m.author.bot and not m.webhook_id}
-    except discord.HTTPException:
-        pass
+    # Search unavailable or not enough: add the people who talked in this channel.
+    authors |= await _channel_authors(channel)
     return (await _pick(guild, channel, authors - set(recent), rejected)
             or await _pick(guild, channel, authors, rejected))
 

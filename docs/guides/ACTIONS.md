@@ -44,8 +44,10 @@ fail closed:
 | The output moderation of a shade's text (`shades.safety`) | a `FREE_TEXT` field written by a shade is refused `config_text_refused`; a shade's transcription is refused |
 | The AI tools adapter (`actions/adapters/ai_tools.py`), the shade server logs and the undo button | nothing offers actions to a model; no `shades.*` log is written |
 
-Server actions (channels, roles, pins…), moderation actions and
-`automod.review_message` are shade-only for now: they stay with Shades.
+Server actions (channels, roles, pins…) and `automod.review_message` are not
+here: they stay with Shades. The `moderation.*` actions exist for **people
+only** (`surfaces=("human",)`, see *Migrated modules*); Shades adds its surface
+when it lands.
 
 ## Declaring an action
 
@@ -282,6 +284,10 @@ human who asked for it themselves is never asked to confirm.
 | `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
 | `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |
+| `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | — (`/ban` and friends call `sanction_service` directly, MDY-210) | `target_*`, `hierarchy_*`, `target_administrator` |
+| `moderation.unban` / `.untimeout` / `.unwarn` | HIGH (unwarn: MEDIUM) | `!unban` `!unmute` `!unwarn` | `not_banned`, `not_timed_out`, `no_warning` |
+| `moderation.cases_view` / `.case_comment` / `.case_proof_add` / `.case_proof_remove` | READ / LOW / LOW / MEDIUM | `!caselist` `!note` `!proof` `!delproof` | `case_unknown`, `no_proof` |
+| `moderation.clean` / `.lock` / `.unlock` / `.slowmode` | HIGH (slowmode: MEDIUM), channel permissions | — (not wired: `!clear` and friends run the slash commands) | `commands.clean.errors.*`, `commands.lock.errors.*` |
 
 A refusal reason may be the module's own i18n key (any key, not only
 `actions.reasons.*`): the human sees the message they always saw, the model

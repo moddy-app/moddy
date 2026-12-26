@@ -68,7 +68,7 @@ class Collected:
 
 async def collect(channel, request: CleanRequest, *,
                   now: Optional[datetime] = None,
-                  scan_limit: int = SCAN_LIMIT, before=None) -> Collected:
+                  scan_limit: int = SCAN_LIMIT, before: Any = None) -> Collected:
     """Read the history (older than ``before``) and pick the messages to delete
     (nothing is deleted)."""
     now = now or datetime.now(timezone.utc)
@@ -151,7 +151,7 @@ async def _delete_one_by_one(channel, chunk: List[Any], reason: str, gone: list)
 
 
 async def run(channel, request: CleanRequest, *, reason: str,
-              now: Optional[datetime] = None, open_log=None, before=None) -> CleanResult:
+              now: Optional[datetime] = None, before: Any = None, open_log=None) -> CleanResult:
     """The whole command: collect, delete, summarise. Never raises on Discord errors.
 
     ``open_log(messages)`` is awaited before anything is deleted and may return

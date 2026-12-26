@@ -691,7 +691,8 @@ def test_the_catalogue_is_every_command(full):
     assert {"ban", "ticket close", "leaderboard", "interserver report", "altguard verify",
             "help"} <= set(names)
     assert {e.name for e in entries if not e.surfaces.text} == {"webhook", "testerror"}
-    assert all(e.surfaces.slash for e in entries)
+    assert {e.name for e in entries if not e.surfaces.slash} == {
+        "unban", "unmute", "unwarn", "caselist", "note", "proof", "delproof"}
 
 
 def test_every_command_is_reachable_by_its_names(full):

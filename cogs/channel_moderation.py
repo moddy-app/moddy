@@ -104,7 +104,7 @@ class ChannelModeration(commands.Cog):
         name="clear",
         description="Delete the latest messages of this channel (1 to 1000).",
     )
-    @surfaces(aliases=("purge", "clean", "effacer"))
+    @surfaces(aliases=("purge", "clean", "effacer", "nettoyer"))
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_messages=True)
     @app_commands.describe(
@@ -349,7 +349,7 @@ class ChannelModeration(commands.Cog):
         name="slowmode",
         description="Set the slowmode of a channel (0 removes it, 6 hours at most).",
     )
-    @surfaces(aliases=("slow",))
+    @surfaces(aliases=("slow", "lent"))
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_channels=True)
     @app_commands.describe(

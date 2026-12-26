@@ -142,6 +142,11 @@ SOURCES: Tuple[Source, ...] = (
     Source("case_appeals", "case_appeals", f"subject_id = {ME_TEXT}",
            ("case_id", "guild_id", "action", "route", "status", "reason", "decision_note",
             "new_action", "created_at", "decided_at")),
+    # Appeals sent from the website, kept with the case like the sanction itself.
+    # Only the answers of ``form``: the rest of it names the moderator.
+    Source("sanction_appeals", "sanction_appeals", f"user_id = {ME}",
+           ("case_id", "guild_id", "status", "form->'sections' AS sections", "decision_reason",
+            "submitted_at", "decided_at", "next_appeal_at", "created_at")),
     Source("global_sanction_deadlines", "case_enforcements",
            f"subject_type::text IN ('discord_user', 'moddy_user') AND subject_id = {ME_TEXT}",
            ("level", "deadline", "status", "created_at", "executed_at")),

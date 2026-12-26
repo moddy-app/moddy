@@ -25,7 +25,7 @@ def _decode(row) -> Dict[str, Any]:
     out = dict(row)
     for key in ("attributes", "data", "variables", "details", "payload", "request", "utm",
                 "params", "roles", "denied_commands", "role_permissions", "attachments",
-                "embeds"):
+                "embeds", "sections"):
         if isinstance(out.get(key), str):
             try:
                 out[key] = json.loads(out[key])
