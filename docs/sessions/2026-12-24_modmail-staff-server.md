@@ -13,7 +13,8 @@
 - Manage Server is asked on both servers, and only for what gives something over there.
 - Changing server is refused while conversations are open: their channels would keep
   the roles of the wrong server.
-- No icon on the "Staff server" button: none fits. Proposed: `support_agent`.
+- Icons added on 2026-12-26 (`docs/guides/EMOJIS.md`, "Tickets icons"): panels, permissions,
+  who can open, appearance, options, escalate, staff server.
 
 ## Follow-ups
 - Not tried on real Discord servers yet.

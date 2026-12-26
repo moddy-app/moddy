@@ -78,7 +78,8 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TOGGLE_OFF, TOGGLE_ON, WARNING,
+    ADD, BACK, INFO, MESSAGE, PREMIUM, SETTINGS, TICKET, TICKET_PANEL, TOGGLE_OFF, TOGGLE_ON,
+    WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -256,6 +257,11 @@ def panel_label(panel: Dict[str, Any], locale: str) -> str:
     if panel['id'] == MODMAIL_PANEL_ID:
         return t('modules.tickets.modmail.config.name', locale=locale)
     return panel['name']
+
+
+def panel_icon(panel: Dict[str, Any]) -> str:
+    """What tells the tickets by DM from the panels wherever both are listed."""
+    return MESSAGE if panel['id'] == MODMAIL_PANEL_ID else TICKET_PANEL
 
 
 def modmail_configured(modmail: Dict[str, Any]) -> bool:
@@ -624,12 +630,13 @@ class TicketsConfigView(BaseView):
     def _build_entries(self, container: ui.Container, entries: List[Dict[str, Any]]):
         if entries:
             add_entries(container, [
-                f"**{panel_label(panel, self.locale)}**\n"
+                f"{panel_icon(panel)} **{panel_label(panel, self.locale)}**\n"
                 f"-# {panel_status(panel, self.locale, self.bot)}" for panel in entries])
         select = ui.Select(
             placeholder=t('modules.tickets.config.manage_placeholder', locale=self.locale),
             options=[discord.SelectOption(
                 label=panel_label(panel, self.locale)[:100], value=panel['id'],
+                emoji=panel_icon(panel),
             ) for panel in entries[:25]]
             or [discord.SelectOption(label="—", value="none")],
             custom_id=_CID_ROOT_MANAGE,

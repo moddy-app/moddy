@@ -45,6 +45,7 @@ from modules.configs.tickets_config import (
     limit_notice,
     load_config,
     modmail_configured,
+    panel_icon,
     panel_label,
     panel_status,
     render_panel,
@@ -66,7 +67,8 @@ from modules.tickets import (
 )
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC, WARNING,
+    ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC,
+    TICKET_STAFF_SERVER, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -499,7 +501,7 @@ class TicketPanelConfigView(BaseView):
         name = panel_label(self.panel, self.locale)
         container.add_item(crumb(self.locale, 'tickets', name))
         container.add_item(ui.TextDisplay(
-            f"### {f'{MESSAGE} ' if self.modmail else ''}{name}"))
+            f"### {panel_icon(self.panel)} {name}"))
         if self.modmail:
             container.add_item(ui.TextDisplay(
                 t('modules.tickets.modmail.config.subtitle', locale=self.locale)))
@@ -653,7 +655,8 @@ class TicketPanelConfigView(BaseView):
 
         if self.modmail:
             row.add_item(TicketPanelButton(
-                'server', panel_id, label=t(f'{_SERVER}.title', locale=self.locale)))
+                'server', panel_id, emoji=TICKET_STAFF_SERVER,
+                label=t(f'{_SERVER}.title', locale=self.locale)))
 
         # Off is where every modmail starts: switching it on is not an occasional
         # action, so it gets a button.

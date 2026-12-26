@@ -169,6 +169,23 @@
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
 
+## Tickets icons
+
+Material Symbols, Outlined, Fill 1, weight 700, grade 0, optical size 48 (the most common
+settings of the uploaded set), each with its `_dark` twin in `#28282D`.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `TICKET_PANEL` | `<:smart_button:1586441882689478666>` | A ticket panel |
+| `TICKET_PERMISSIONS` | `<:admin_panel_settings:1586441865085976676>` | Permissions of a category |
+| `TICKET_ACCESS` | `<:door_open:1586441873315336212>` | Who can open a ticket |
+| `TICKET_APPEARANCE` | `<:palette:1586441878234996806>` | Appearance of a category |
+| `TICKET_OPTIONS` | `<:tune:1586441893225566349>` | Options of a category |
+| `TICKET_ESCALATE` | `<:arrow_upward:1586441869582409820>` | Escalate a ticket |
+| `TICKET_STAFF_SERVER` | `<:support_agent:1586441887596945660>` | Server the modmail staff answer from |
+
+**Reused:** `MESSAGE` (tickets by DM, messages of a category or a panel).
+
 ## Economy and Levels icons
 
 Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.

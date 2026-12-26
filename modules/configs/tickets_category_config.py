@@ -90,7 +90,8 @@ from utils.bot_permissions import can_act_in
 from utils.button_color_icons import color_icon
 from utils.components_v2 import create_error_message
 from utils.emojis import (
-    BACK, DELETE, INFO, PAUSE, PLAY, REQUIRED_FIELDS, WARNING,
+    BACK, DELETE, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, TICKET_ACCESS, TICKET_APPEARANCE,
+    TICKET_OPTIONS, TICKET_PERMISSIONS as PERMISSIONS_ICON, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import TICKET_BUTTON_ICONS
@@ -1107,15 +1108,17 @@ class TicketCategoryConfigView(BaseView):
             'back', panel_id, category_id,
             label=t('modules.config.buttons.back', locale=self.locale),
             style=discord.ButtonStyle.secondary, emoji=BACK))
-        for action, label in (('perms', 'permissions'), ('access', 'access_button'),
-                              ('identity', 'identity'), ('messages', 'messages')):
+        for action, label, icon in (('perms', 'permissions', PERMISSIONS_ICON),
+                                    ('access', 'access_button', TICKET_ACCESS),
+                                    ('identity', 'identity', TICKET_APPEARANCE),
+                                    ('messages', 'messages', MESSAGE)):
             row.add_item(TicketCategoryButton(
-                action, panel_id, category_id, label=self._t(label)))
+                action, panel_id, category_id, label=self._t(label), emoji=icon))
         self.add_item(row)
 
         row = ui.ActionRow()
         row.add_item(TicketCategoryButton(
-            'options', panel_id, category_id, label=self._t('options')))
+            'options', panel_id, category_id, label=self._t('options'), emoji=TICKET_OPTIONS))
         row.add_item(OverflowMenu(OverflowMenuGroup(
             TicketCategoryMenuAction(
                 'toggle', panel_id, category_id,
@@ -1282,7 +1285,7 @@ class TicketPermissionsConfigView(BaseView):
         container.add_item(crumb(
             self.locale, 'tickets', panel_label(self.panel, self.locale),
             self.category['name'], title))
-        container.add_item(ui.TextDisplay(f"### {title}"))
+        container.add_item(ui.TextDisplay(f"### {PERMISSIONS_ICON} {title}"))
         description = t('modules.tickets.permissions.description', locale=self.locale)
         if self.side.remote:
             description = t('modules.tickets.staff_server.permissions_description',

@@ -4535,7 +4535,7 @@
         "config": {
           "name": "Tickets par MP",
           "option": "Les membres écrivent à Moddy en message privé",
-          "subtitle": "Un membre écrit à Moddy en message privé, votre staff lui répond depuis un salon du serveur.",
+          "subtitle": "Un membre écrit à Moddy en message privé, votre staff lui répond depuis un salon.",
           "enable": "Activer",
           "modal_title": "Message de contact",
           "channel_title": "Salon",

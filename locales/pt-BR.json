@@ -4535,7 +4535,7 @@
         "config": {
           "name": "Tickets por DM",
           "option": "Os membros escrevem ao Moddy por mensagem direta",
-          "subtitle": "Um membro escreve ao Moddy por mensagem direta e sua equipe responde a partir de um canal do servidor.",
+          "subtitle": "Um membro escreve ao Moddy por mensagem direta e sua equipe responde a partir de um canal.",
           "enable": "Ativar",
           "modal_title": "Mensagem de contato",
           "channel_title": "Canal",
