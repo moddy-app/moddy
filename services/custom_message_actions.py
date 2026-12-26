@@ -27,7 +27,9 @@ MESSAGE_FIELD = (
     "The message: {accent_color, spoiler, blocks: [{type: 'text', content}, "
     "{type: 'separator', line, large}, {type: 'gallery', images: [{url}]}, "
     "{type: 'section', texts: [...], thumbnail: {url} or button: {label, url}}, "
-    "{type: 'buttons', buttons: [{label, url}]}]}.")
+    "{type: 'buttons', buttons: [{label, url} or {label, style, reply}]}, "
+    "{type: 'select', placeholder, options: [{label, description, reply}]}]}. "
+    "A reply is {accent_color, blocks} without reply buttons or menus.")
 
 
 class SendParams(BaseModel):

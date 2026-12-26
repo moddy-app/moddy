@@ -1546,7 +1546,11 @@
         "too_many_components": "Die Nachricht hat zu viele Elemente.",
         "block_count": "Eine Nachricht hat 1 bis 25 Blöcke.",
         "item_count": "Ein Block hat zu viele oder zu wenige Elemente.",
-        "shape": "Die Nachricht hat nicht das erwartete Format."
+        "shape": "Die Nachricht hat nicht das erwartete Format.",
+        "button_action": "Jeder Button braucht entweder einen Link oder eine Antwort.",
+        "reply_interactive": "Eine Antwort darf weder ein Menü noch einen Button mit Antwort enthalten.",
+        "too_many_replies": "Zu viele Antworten: höchstens 25 Buttons und Optionen.",
+        "option_empty": "Jede Menüoption braucht eine Beschriftung."
       },
       "card": {
         "preview_send": "Vorschau: Die Nachricht wird in {channel} gesendet.",
@@ -1573,7 +1577,9 @@
         "expired_title": "Entwurf abgelaufen",
         "expired": "Diesen Entwurf gibt es nicht mehr. Nutze `/message` erneut.",
         "invalid_title": "Ungültige Nachricht",
-        "text_back": "Hier ist dein Text, damit er nicht verloren geht:"
+        "text_back": "Hier ist dein Text, damit er nicht verloren geht:",
+        "gone_title": "Nachricht nicht verfügbar",
+        "gone": "Diese Nachricht hat hier keine Antwort mehr."
       },
       "modal": {
         "title": "Nachricht",

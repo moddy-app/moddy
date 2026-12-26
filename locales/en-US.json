@@ -1546,7 +1546,11 @@
         "too_many_components": "The message has too many elements.",
         "block_count": "A message holds between 1 and 25 blocks.",
         "item_count": "A block has too many or too few elements.",
-        "shape": "The message is not in the expected format."
+        "shape": "The message is not in the expected format.",
+        "button_action": "Every button needs either a link or a reply.",
+        "reply_interactive": "A reply cannot hold a menu or a button with a reply.",
+        "too_many_replies": "Too many replies: 25 buttons and options at most.",
+        "option_empty": "Every menu option needs a label."
       },
       "card": {
         "preview_send": "Preview: the message will be posted in {channel}.",
@@ -1573,7 +1577,9 @@
         "expired_title": "Draft expired",
         "expired": "This draft no longer exists. Run `/message` again.",
         "invalid_title": "Invalid message",
-        "text_back": "Here is your text, so you do not lose it:"
+        "text_back": "Here is your text, so you do not lose it:",
+        "gone_title": "Message unavailable",
+        "gone": "This message no longer has a reply here."
       },
       "modal": {
         "title": "Message",

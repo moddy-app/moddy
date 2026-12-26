@@ -34,3 +34,18 @@ Branch `feature/custom-messages` in the bot, backend and dashboard repositories.
 - **Not tested end to end** with a running bot, backend and Discord server.
 - Deploy the bot first (it creates the tables), then the backend, then the dashboard.
 - The backend log catalogue already had three events fewer than the bot.
+
+## Second pass: buttons and menus that answer
+
+Asked after the first test: reply buttons and select menus, each with its own
+container, and Messages listed with the modules on the dashboard. Manage has
+nothing like it, so the design is new.
+
+- A button is a link or has a `reply`; each menu option has a `reply`. Replies
+  are ephemeral and one level deep.
+- Clicks read the stored message, so they survive restarts and follow edits.
+- `/message` keeps its simple editor: replies and menus are written on the
+  dashboard, and can be tried in the `/message` preview.
+- Dashboard: the preview is clickable; Messages moved into Modules (sidebar and
+  overview), at the same address.
+- Not tested on a real Discord click yet.

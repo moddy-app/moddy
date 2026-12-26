@@ -1,8 +1,9 @@
 """Custom messages (MDY-231): the message itself, and the cards of ``/message``.
 
-``layout`` is what gets posted. Everything else is the private composer: a
-preview of the message with Send / Edit / Cancel under it. The draft lives in
-the database, so those buttons still work after a restart.
+``layout`` is what gets posted: its reply buttons and menus read the stored
+message again on every click, so they outlive a restart and follow an edit.
+Everything else is the private composer: a preview of the message with Send /
+Edit / Cancel under it, whose draft lives in the database too.
 
 See docs/features/CUSTOM_MESSAGES.md.
 """
@@ -23,7 +24,7 @@ from core.custommessages import model
 from moddy.ui import ColorPicker
 from utils.components_v2 import create_error_message
 from utils.emojis import DONE, EDIT, SAVE, SEND, UNDONE
-from utils.errors import MissingPermissions, NotYours
+from utils.errors import MissingPermissions, ModdyError, NotYours, build_error_card
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.custom_messages")
@@ -40,12 +41,20 @@ def _tm(key: str, locale: str, **values) -> str:
 
 # -- the message ----------------------------------------------------------- #
 
-def _button(button: model.LinkButton) -> ui.Button:
-    return ui.Button(style=discord.ButtonStyle.link, label=button.label or None, url=button.url,
-                     emoji=discord.PartialEmoji.from_str(button.emoji) if button.emoji else None)
+def _emoji(value: Optional[str]) -> Optional[discord.PartialEmoji]:
+    return discord.PartialEmoji.from_str(value) if value else None
 
 
-def _block(block) -> ui.Item:
+def _button(button: model.Button, block: int, item: int, draft_id: Optional[str]) -> ui.Item:
+    if button.url is not None:
+        return ui.Button(style=discord.ButtonStyle.link, label=button.label or None,
+                         url=button.url, emoji=_emoji(button.emoji))
+    return ReplyButton(block, item, draft_id, label=button.label or None,
+                       emoji=_emoji(button.emoji),
+                       style=discord.ButtonStyle[button.style or "secondary"])
+
+
+def _block(block, index: int, draft_id: Optional[str]) -> ui.Item:
     if block.type == "text":
         return ui.TextDisplay(block.content)
     if block.type == "separator":
@@ -57,23 +66,115 @@ def _block(block) -> ui.Item:
             for i in block.images))
     if block.type == "section":
         image = block.thumbnail
-        accessory = _button(block.button) if image is None else ui.Thumbnail(
+        accessory = _button(block.button, index, 0, draft_id) if image is None else ui.Thumbnail(
             image.url, description=image.description or None, spoiler=image.spoiler)
         return ui.Section(*(ui.TextDisplay(text) for text in block.texts), accessory=accessory)
-    return ui.ActionRow(*(_button(b) for b in block.buttons))
+    if block.type == "select":
+        options = [discord.SelectOption(label=o.label, value=str(n),
+                                        description=o.description or None, emoji=_emoji(o.emoji))
+                   for n, o in enumerate(block.options)]
+        return ui.ActionRow(ReplySelect(index, draft_id, options=options,
+                                        placeholder=block.placeholder or None))
+    return ui.ActionRow(*(_button(b, index, n, draft_id) for n, b in enumerate(block.buttons)))
 
 
-def container(message: model.CustomMessage) -> ui.Container:
+def container(message, draft_id: Optional[str] = None) -> ui.Container:
+    """A message or one of its replies. ``draft_id``: a preview of ``/message``."""
     colour = None if message.accent_color is None else discord.Colour(message.accent_color)
-    return ui.Container(*(_block(b) for b in message.blocks),
+    return ui.Container(*(_block(b, n, draft_id) for n, b in enumerate(message.blocks)),
                         accent_colour=colour, spoiler=message.spoiler)
 
 
-def layout(message: model.CustomMessage) -> ui.LayoutView:
-    """What is posted in the channel: link buttons only, nothing to keep alive."""
-    view = ui.LayoutView(timeout=None)
+def layout(message) -> ui.LayoutView:
+    """What is posted: links, and buttons / menus that survive a restart."""
+    view = BaseView()
     view.add_item(container(message))
     return view
+
+
+# -- the replies ----------------------------------------------------------- #
+
+_AT = r"(?:(?P<draft>[0-9a-f]{32}):)?(?P<block>\d{1,2})"
+
+
+async def _guard(interaction: discord.Interaction, source: str, work) -> None:
+    """A dynamic item has no view behind it after a restart: route errors by hand."""
+    try:
+        await work
+    except ModdyError as error:
+        view = build_error_card(error, i18n.get_user_locale(interaction))
+        send = (interaction.followup.send if interaction.response.is_done()
+                else interaction.response.send_message)
+        await send(view=view, ephemeral=True)
+    except Exception as error:  # noqa: BLE001 - the central handler takes it
+        from cogs.error_handler import report_component_error
+
+        await report_component_error(interaction, error, source)
+
+
+async def _answer(interaction: discord.Interaction, draft_id: Optional[str], key: str) -> None:
+    """Send the reply behind a click, to the person who clicked only."""
+    if draft_id is None:
+        row = await interaction.client.db.get_custom_message(
+            interaction.guild_id, interaction.message.id)
+    else:
+        row = await open_draft(interaction, draft_id)
+        if row is None:
+            return
+    reply = None
+    if row is not None:
+        try:
+            reply = model.replies(model.parse(row["payload"])).get(key)
+        except model.InvalidMessage:
+            logger.warning("Stored custom message is not readable", exc_info=True,
+                           extra={"guild_id": interaction.guild_id})
+    if reply is None:
+        locale = i18n.get_user_locale(interaction)
+        await interaction.response.send_message(view=create_error_message(
+            _tm("errors.gone_title", locale), _tm("errors.gone", locale)), ephemeral=True)
+        return
+    await interaction.response.send_message(
+        view=layout(reply), ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+
+
+class ReplyButton(ui.DynamicItem[ui.Button],
+                  template=rf"{_CID}:btn:{_AT}:(?P<item>\d{{1,2}})"):
+    def __init__(self, block: int, item: int, draft_id: Optional[str] = None, *,
+                 label: Optional[str] = None, emoji=None,
+                 style: discord.ButtonStyle = discord.ButtonStyle.secondary):
+        where = f"{draft_id}:{block}" if draft_id else f"{block}"
+        super().__init__(ui.Button(label=label, emoji=emoji, style=style,
+                                   custom_id=f"{_CID}:btn:{where}:{item}"))
+        self.draft_id, self.key = draft_id, f"{block}:{item}"
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: "re.Match"):
+        return cls(int(match["block"]), int(match["item"]), match["draft"],
+                   label=item.label, emoji=item.emoji, style=item.style)
+
+    async def callback(self, interaction: discord.Interaction):
+        await _guard(interaction, "custom_message_button",
+                     _answer(interaction, self.draft_id, self.key))
+
+
+class ReplySelect(ui.DynamicItem[ui.Select], template=rf"{_CID}:sel:{_AT}"):
+    def __init__(self, block: int, draft_id: Optional[str] = None, *,
+                 options: Optional[list] = None, placeholder: Optional[str] = None):
+        where = f"{draft_id}:{block}" if draft_id else f"{block}"
+        super().__init__(ui.Select(
+            custom_id=f"{_CID}:sel:{where}", placeholder=placeholder,
+            options=options or [discord.SelectOption(label="…", value="0")]))
+        self.draft_id, self.block = draft_id, block
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: "re.Match"):
+        select = cls(int(match["block"]), match["draft"])
+        select.item = item          # keeps the values Discord sent
+        return select
+
+    async def callback(self, interaction: discord.Interaction):
+        await _guard(interaction, "custom_message_select",
+                     _answer(interaction, self.draft_id, f"{self.block}:{self.item.values[0]}"))
 
 
 # -- the composer ---------------------------------------------------------- #
@@ -83,7 +184,7 @@ def draft_card(draft_id: str, draft: Dict[str, Any], locale: str) -> ui.LayoutVi
     message = model.parse(draft["payload"])
     editing = draft.get("message_id") is not None
     view = BaseView()
-    view.add_item(container(message))
+    view.add_item(container(message, draft_id))
     key = "card.preview_edit" if editing else "card.preview_send"
     channel = f"<#{draft['channel_id']}>"
     note = f"-# {_tm(key, locale, channel=channel)}"
@@ -380,4 +481,4 @@ class CustomMessagePersistence(BaseView):
     @classmethod
     def register_persistent(cls, bot) -> None:
         bot.add_dynamic_items(SendDraftButton, EditDraftButton, CancelDraftButton,
-                              DraftTextSelect)
+                              DraftTextSelect, ReplyButton, ReplySelect)

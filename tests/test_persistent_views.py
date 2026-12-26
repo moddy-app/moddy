@@ -110,7 +110,7 @@ async def test_no_duplicate_custom_ids_across_registered_views():
 
 def _dynamic_item_cases():
     from utils.custom_message_views import (
-        CancelDraftButton, DraftTextSelect, EditDraftButton, SendDraftButton,
+        CancelDraftButton, DraftTextSelect, EditDraftButton, SendDraftButton, ReplyButton, ReplySelect,
     )
     from utils.automod_shadow_views import ShadowAnnotateButton
     from utils.automod_label_views import (
@@ -289,6 +289,8 @@ def _dynamic_item_cases():
         (EditDraftButton, ("0123456789abcdef" * 2,)),
         (CancelDraftButton, ("0123456789abcdef" * 2,)),
         (DraftTextSelect, ("0123456789abcdef" * 2,)),
+        (ReplyButton, (1, 2)),
+        (ReplySelect, (1, "0123456789abcdef" * 2)),
     ]
 
 

@@ -1546,7 +1546,11 @@
         "too_many_components": "Le message contient trop d'éléments.",
         "block_count": "Un message doit contenir entre 1 et 25 blocs.",
         "item_count": "Un bloc contient trop ou trop peu d'éléments.",
-        "shape": "Le message n'est pas au bon format."
+        "shape": "Le message n'est pas au bon format.",
+        "button_action": "Chaque bouton doit mener à un lien ou avoir une réponse.",
+        "reply_interactive": "Une réponse ne peut pas contenir de menu ni de bouton avec réponse.",
+        "too_many_replies": "Trop de réponses : 25 boutons et options au maximum.",
+        "option_empty": "Chaque option du menu doit avoir un libellé."
       },
       "card": {
         "preview_send": "Aperçu : le message sera envoyé dans {channel}.",
@@ -1573,7 +1577,9 @@
         "expired_title": "Brouillon expiré",
         "expired": "Ce brouillon n'existe plus. Relance `/message`.",
         "invalid_title": "Message non valide",
-        "text_back": "Voici ton texte, pour ne pas le perdre :"
+        "text_back": "Voici ton texte, pour ne pas le perdre :",
+        "gone_title": "Message indisponible",
+        "gone": "Ce message n'a plus de réponse à cet endroit."
       },
       "modal": {
         "title": "Message",

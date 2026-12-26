@@ -47,13 +47,33 @@ One JSON document, the same in the database, in a template and in a task
     {"type": "gallery", "images": [{"url": "https://…", "description": null, "spoiler": false}]},
     {"type": "section", "texts": ["One to three texts"], "thumbnail": {"url": "https://…"}},
     {"type": "section", "texts": ["…"], "button": {"label": "Open", "url": "https://…", "emoji": null}},
-    {"type": "buttons", "buttons": [{"label": "Rules", "url": "https://…", "emoji": "<:name:id>"}]}
+    {"type": "buttons", "buttons": [
+      {"label": "Site", "url": "https://…", "emoji": "<:name:id>"},
+      {"label": "Rules", "style": "primary", "reply": {"accent_color": null, "blocks": [{"type": "text", "content": "…"}]}}
+    ]},
+    {"type": "select", "placeholder": "A topic", "options": [
+      {"label": "Roles", "description": "", "emoji": null, "reply": {"blocks": [{"type": "text", "content": "…"}]}}
+    ]}
   ]
 }
 ```
 
-It is posted as **one Components V2 container**. Buttons are **link buttons
-only**.
+It is posted as **one Components V2 container**.
+
+## Buttons and menus that answer
+
+A button has **either** a `url` (a link) **or** a `reply`; every option of a
+`select` block has a `reply`. A reply is a container of its own
+(`accent_color`, `spoiler`, `blocks`), sent **ephemeral** to whoever clicked,
+with no ping. It holds any block except a `select`, and only link buttons: one
+level, no chain. `style` (`primary`, `secondary` by default, `success`,
+`danger`) colours a reply button.
+
+The components are `DynamicItem`s (`moddy:msg:btn:<block>:<item>`,
+`moddy:msg:sel:<block>`; the preview of `/message` adds the draft id). Nothing
+is kept in memory: each click reads `custom_messages` by the clicked message's
+id, so it survives a restart and always answers with the **edited** content. A
+message that has lost its row, or that place, answers "no longer a reply here".
 
 | Limit | Value |
 |---|---|
@@ -64,13 +84,17 @@ only**.
 | Section accessory | a thumbnail **or** a button, exactly one |
 | Pictures in a gallery | 1 to 10 |
 | Buttons in a row | 1 to 5 |
+| Options of a menu | 1 to 25, label 100, description 100, placeholder 150 |
+| Replies in a message (buttons + options) | 25 |
+| One reply | the same block, component and character limits as a message |
 | Button label | 80 |
 | Button address / picture address | 512 / 2048, `http://` or `https://` |
 | Picture description | 1024 |
 
 `InvalidMessage` carries `code` (`url`, `emoji`, `button_empty`, `text_empty`,
 `text_too_long`, `value_too_long`, `section_accessory`, `too_many_components`,
-`block_count`, `item_count`, `shape`) and `field`, a path such as
+`block_count`, `item_count`, `shape`, `button_action`, `reply_interactive`,
+`option_empty`, `too_many_replies`) and `field`, a path such as
 `blocks.2.buttons.0.url`.
 
 ## `/message`

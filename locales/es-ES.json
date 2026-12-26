@@ -1546,7 +1546,11 @@
         "too_many_components": "El mensaje tiene demasiados elementos.",
         "block_count": "Un mensaje contiene entre 1 y 25 bloques.",
         "item_count": "Un bloque tiene demasiados o muy pocos elementos.",
-        "shape": "El mensaje no tiene el formato esperado."
+        "shape": "El mensaje no tiene el formato esperado.",
+        "button_action": "Cada botón necesita un enlace o una respuesta.",
+        "reply_interactive": "Una respuesta no puede contener un menú ni un botón con respuesta.",
+        "too_many_replies": "Demasiadas respuestas: 25 botones y opciones como máximo.",
+        "option_empty": "Cada opción del menú necesita una etiqueta."
       },
       "card": {
         "preview_send": "Vista previa: el mensaje se publicará en {channel}.",
@@ -1573,7 +1577,9 @@
         "expired_title": "Borrador caducado",
         "expired": "Este borrador ya no existe. Vuelve a usar `/message`.",
         "invalid_title": "Mensaje no válido",
-        "text_back": "Aquí tienes tu texto, para que no lo pierdas:"
+        "text_back": "Aquí tienes tu texto, para que no lo pierdas:",
+        "gone_title": "Mensaje no disponible",
+        "gone": "Este mensaje ya no tiene respuesta aquí."
       },
       "modal": {
         "title": "Mensaje",

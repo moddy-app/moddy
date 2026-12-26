@@ -1546,7 +1546,11 @@
         "too_many_components": "A mensagem tem elementos demais.",
         "block_count": "Uma mensagem tem entre 1 e 25 blocos.",
         "item_count": "Um bloco tem elementos demais ou de menos.",
-        "shape": "A mensagem não está no formato esperado."
+        "shape": "A mensagem não está no formato esperado.",
+        "button_action": "Cada botão precisa de um link ou de uma resposta.",
+        "reply_interactive": "Uma resposta não pode conter um menu nem um botão com resposta.",
+        "too_many_replies": "Respostas demais: no máximo 25 botões e opções.",
+        "option_empty": "Cada opção do menu precisa de um rótulo."
       },
       "card": {
         "preview_send": "Prévia: a mensagem será enviada em {channel}.",
@@ -1573,7 +1577,9 @@
         "expired_title": "Rascunho expirado",
         "expired": "Este rascunho não existe mais. Use `/message` novamente.",
         "invalid_title": "Mensagem inválida",
-        "text_back": "Aqui está o seu texto, para você não perdê-lo:"
+        "text_back": "Aqui está o seu texto, para você não perdê-lo:",
+        "gone_title": "Mensagem indisponível",
+        "gone": "Esta mensagem não tem mais resposta aqui."
       },
       "modal": {
         "title": "Mensagem",

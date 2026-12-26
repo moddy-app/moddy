@@ -129,7 +129,7 @@ class CustomMessageService:
             cog = self.bot.get_cog("ServerLogs")
             if cog is not None:
                 await write(cog.service, guild, event, member, channel, message_id,
-                            "\n".join(model.texts(message)))
+                            "\n".join(model.all_texts(message)))
         except Exception:  # noqa: BLE001 - a log never costs the message
             logger.warning("Custom message event %s not logged", event, exc_info=True)
 

@@ -8,11 +8,19 @@ templates::
         {"type": "separator", "line": true, "large": false},
         {"type": "gallery", "images": [{"url": "...", "description": "", "spoiler": false}]},
         {"type": "section", "texts": ["..."], "thumbnail": {...} | "button": {...}},
-        {"type": "buttons", "buttons": [{"label": "...", "url": "...", "emoji": null}]}
+        {"type": "buttons", "buttons": [
+            {"label": "...", "url": "...", "emoji": null},                 a link
+            {"label": "...", "style": "primary", "reply": {...}}           shows a reply
+        ]},
+        {"type": "select", "placeholder": "...", "options": [
+            {"label": "...", "description": "", "emoji": null, "reply": {...}}
+        ]}
     ]}
 
-It renders as one Components V2 container. Buttons are link buttons only: a
-button that does something needs code behind it. The limits are stricter than
+It renders as one Components V2 container. A button either leads somewhere
+(``url``) or answers with its own container (``reply``), shown only to whoever
+clicked; every option of a select menu has its own reply too. A reply holds the
+same blocks, without anything that answers in turn. The limits are stricter than
 Discord's where the preview needs room around the message.
 See docs/features/CUSTOM_MESSAGES.md (the contract with the backend).
 """
@@ -38,6 +46,13 @@ MAX_URL = 2048
 MAX_BUTTON_URL = 512
 MAX_LABEL = 80
 MAX_DESCRIPTION = 1024
+MAX_OPTIONS = 25
+MAX_OPTION_LABEL = 100
+MAX_OPTION_DESCRIPTION = 100
+MAX_PLACEHOLDER = 150
+#: Buttons with a reply plus select options, over the whole message.
+MAX_REPLIES = 25
+BLOCK_TYPES = ("text", "separator", "gallery", "section", "buttons", "select")
 
 _CUSTOM_EMOJI = re.compile(r"^<a?:\w{2,32}:\d{17,20}>$")
 _ROLE_MENTION = re.compile(r"<@&(\d{17,20})>")
@@ -83,11 +98,29 @@ class Image(_Part):
         return _web_url(value, MAX_URL)
 
 
-class LinkButton(_Part):
+def _emoji_value(value: Optional[str]) -> Optional[str]:
+    value = (value or "").strip()
+    if not value:
+        return None
+    if _CUSTOM_EMOJI.match(value):
+        return value
+    # A unicode emoji: short, and no plain text passing for one.
+    if len(value) > 16 or any(c.isspace() or (c.isascii() and c.isalpha()) for c in value) \
+            or value.isascii():
+        raise ValueError("emoji")
+    return value
+
+
+class Button(_Part):
+    """A link (``url``), or a button that answers with ``reply``."""
+
     label: str = Field("", max_length=MAX_LABEL)
-    url: str = Field(description="Where the button leads (http or https).")
+    url: Optional[str] = Field(None, description="Where a link button leads (http or https).")
     emoji: Optional[str] = Field(None, max_length=80,
                                  description="A unicode emoji or <:name:id>.")
+    style: Optional[Literal["primary", "secondary", "success", "danger"]] = Field(
+        None, description="Colour of a button with a reply; links have none.")
+    reply: Optional["Reply"] = Field(None, description="Shown to whoever clicks, to them only.")
 
     @field_validator("label")
     @classmethod
@@ -96,28 +129,54 @@ class LinkButton(_Part):
 
     @field_validator("url")
     @classmethod
-    def _url(cls, value: str) -> str:
-        return _web_url(value, MAX_BUTTON_URL)
+    def _url(cls, value: Optional[str]) -> Optional[str]:
+        return None if value is None else _web_url(value, MAX_BUTTON_URL)
 
     @field_validator("emoji")
     @classmethod
     def _emoji(cls, value: Optional[str]) -> Optional[str]:
-        value = (value or "").strip()
-        if not value:
-            return None
-        if _CUSTOM_EMOJI.match(value):
-            return value
-        # A unicode emoji: short, and no plain text passing for one.
-        if len(value) > 16 or any(c.isspace() or (c.isascii() and c.isalpha()) for c in value) \
-                or value.isascii():
-            raise ValueError("emoji")
-        return value
+        return _emoji_value(value)
 
     @model_validator(mode="after")
-    def _something_to_show(self) -> "LinkButton":
+    def _shows_and_does_something(self) -> "Button":
         if not self.label and not self.emoji:
             raise ValueError("button_empty")
+        if (self.url is None) == (self.reply is None):
+            raise ValueError("button_action")
+        if self.url is not None:
+            self.style = None
+        elif self.style is None:
+            self.style = "secondary"
         return self
+
+
+class Option(_Part):
+    """One choice of a select menu and what it answers."""
+
+    label: str = Field(description="What the menu shows.")
+    description: str = Field("", max_length=MAX_OPTION_DESCRIPTION)
+    emoji: Optional[str] = Field(None, max_length=80)
+    reply: "Reply"
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("option_empty")
+        if len(value) > MAX_OPTION_LABEL:
+            raise ValueError("value_too_long")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def _description(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("emoji")
+    @classmethod
+    def _emoji(cls, value: Optional[str]) -> Optional[str]:
+        return _emoji_value(value)
 
 
 def _text(value: str) -> str:
@@ -156,7 +215,7 @@ class SectionBlock(_Part):
     type: Literal["section"] = "section"
     texts: List[str] = Field(min_length=1, max_length=MAX_SECTION_TEXTS)
     thumbnail: Optional[Image] = None
-    button: Optional[LinkButton] = None
+    button: Optional[Button] = None
 
     @field_validator("texts")
     @classmethod
@@ -172,12 +231,59 @@ class SectionBlock(_Part):
 
 class ButtonsBlock(_Part):
     type: Literal["buttons"] = "buttons"
-    buttons: List[LinkButton] = Field(min_length=1, max_length=MAX_BUTTONS)
+    buttons: List[Button] = Field(min_length=1, max_length=MAX_BUTTONS)
+
+
+class SelectBlock(_Part):
+    type: Literal["select"] = "select"
+    placeholder: str = Field("", max_length=MAX_PLACEHOLDER)
+    options: List[Option] = Field(min_length=1, max_length=MAX_OPTIONS)
+
+    @field_validator("placeholder")
+    @classmethod
+    def _placeholder(cls, value: str) -> str:
+        return value.strip()
 
 
 Block = Annotated[
-    Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock],
+    Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock, SelectBlock],
     Field(discriminator="type")]
+
+
+def _block_buttons(block) -> List[Button]:
+    if isinstance(block, ButtonsBlock):
+        return block.buttons
+    if isinstance(block, SectionBlock) and block.button is not None:
+        return [block.button]
+    return []
+
+
+class Reply(_Part):
+    """The container a button or an option answers with."""
+
+    accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF)
+    spoiler: bool = False
+    blocks: List[Block] = Field(min_length=1, max_length=MAX_BLOCKS)
+
+    @model_validator(mode="after")
+    def _fits_and_stops_there(self) -> "Reply":
+        if any(isinstance(b, SelectBlock) or any(x.reply for x in _block_buttons(b))
+               for b in self.blocks):
+            raise ValueError("reply_interactive")
+        _check_size(self)
+        return self
+
+
+def _check_size(message) -> None:
+    """What one Discord message holds."""
+    if component_count(message) > MAX_COMPONENTS:
+        raise ValueError("too_many_components")
+    if sum(len(text) for text in texts(message)) > MAX_TEXT:
+        raise ValueError("text_too_long")
+
+
+for _model in (Button, Option, SectionBlock, ButtonsBlock, SelectBlock, Reply):
+    _model.model_rebuild()
 
 
 class CustomMessage(_Part):
@@ -188,10 +294,9 @@ class CustomMessage(_Part):
 
     @model_validator(mode="after")
     def _fits_in_one_message(self) -> "CustomMessage":
-        if component_count(self) > MAX_COMPONENTS:
-            raise ValueError("too_many_components")
-        if sum(len(text) for text in texts(self)) > MAX_TEXT:
-            raise ValueError("text_too_long")
+        _check_size(self)
+        if len(replies(self)) > MAX_REPLIES:
+            raise ValueError("too_many_replies")
         return self
 
     def stored(self) -> Dict[str, Any]:
@@ -207,6 +312,8 @@ def component_count(message: CustomMessage) -> int:
             total += len(block.texts) + 1
         elif isinstance(block, ButtonsBlock):
             total += len(block.buttons)
+        elif isinstance(block, SelectBlock):
+            total += 1  # the row and its menu
     return total
 
 
@@ -217,6 +324,25 @@ def texts(message: CustomMessage) -> List[str]:
             out.append(block.content)
         elif isinstance(block, SectionBlock):
             out.extend(block.texts)
+    return out
+
+
+def replies(message: CustomMessage) -> Dict[str, Reply]:
+    """Every reply of the message, by ``"<block>:<item>"``."""
+    out: Dict[str, Reply] = {}
+    for index, block in enumerate(message.blocks):
+        items = block.options if isinstance(block, SelectBlock) else _block_buttons(block)
+        for item, part in enumerate(items):
+            if part.reply is not None:
+                out[f"{index}:{item}"] = part.reply
+    return out
+
+
+def all_texts(message: CustomMessage) -> List[str]:
+    """The texts of the message and of its replies."""
+    out = texts(message)
+    for reply in replies(message).values():
+        out.extend(texts(reply))
     return out
 
 
@@ -247,9 +373,10 @@ def parse(payload: Any) -> CustomMessage:
     except ValidationError as error:
         first = error.errors()[0]
         # A discriminated union adds its tag to the path: blocks.0.text.content.
-        path = [str(p) for p in first["loc"]]
-        if len(path) > 2 and path[0] == "blocks":
-            del path[2]
+        parts = [str(p) for p in first["loc"]]
+        path = [p for i, p in enumerate(parts)
+                if not (i >= 2 and parts[i - 2] == "blocks" and parts[i - 1].isdigit()
+                        and p in BLOCK_TYPES)]
         raise InvalidMessage(_code(first), ".".join(path)) from None
 
 
@@ -262,7 +389,7 @@ def _code(error: Dict[str, Any]) -> str:
     if kind == "string_too_long":
         return "value_too_long"
     if kind in ("too_long", "too_short"):
-        return "block_count" if error["loc"] == ("blocks",) else "item_count"
+        return "block_count" if error["loc"][-1] == "blocks" else "item_count"
     return "shape"
 
 
@@ -300,7 +427,7 @@ def simple_fields(message: CustomMessage) -> Optional[Dict[str, Any]]:
     buttons = by_kind.get("buttons")
     if buttons is not None:
         button = buttons.buttons[0]
-        if len(buttons.buttons) > 1 or button.emoji or not button.label:
+        if len(buttons.buttons) > 1 or button.emoji or not button.label or button.url is None:
             return None
         fields["label"], fields["url"] = button.label, button.url
     return fields

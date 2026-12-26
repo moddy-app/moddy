@@ -148,6 +148,116 @@ def test_every_composer_control_has_a_registered_template(locale, payload):
     assert "commands." not in json.dumps(view.to_components())
 
 
+# -- buttons and menus that answer ------------------------------------------- #
+
+def _reply(text="Private"):
+    return {"blocks": [{"type": "text", "content": text}]}
+
+
+INTERACTIVE = {"blocks": [
+    {"type": "text", "content": "Choose"},
+    {"type": "section", "texts": ["Help"],
+     "button": {"label": "More", "reply": _reply("From the section")}},
+    {"type": "buttons", "buttons": [
+        {"label": "Rules", "style": "primary", "reply": _reply("The rules <:ok:123456789012345678>")},
+        {"label": "Site", "url": "https://moddy.app"}]},
+    {"type": "select", "placeholder": "A topic", "options": [
+        {"label": "One", "description": "first", "emoji": "🔗", "reply": _reply("Answer one")},
+        {"label": "Two", "reply": {"accent_color": 7, "blocks": [
+            {"type": "buttons", "buttons": [{"label": "Read", "url": "https://a.fr"}]}]}}]},
+]}
+
+
+def test_buttons_and_menus_carry_their_own_reply():
+    message = model.parse(INTERACTIVE)
+    assert list(model.replies(message)) == ["1:0", "2:0", "3:0", "3:1"]
+    assert message.blocks[2].buttons[0].style == "primary"
+    assert message.blocks[1].button.style == "secondary"       # the default
+    assert message.blocks[2].buttons[1].style is None          # a link has none
+    assert model.parse(message.stored()).stored() == message.stored()
+    assert "From the section" in model.all_texts(message)
+    assert model.simple_fields(message) is None
+
+
+def _button_block(**button):
+    return {"blocks": [{"type": "buttons", "buttons": [dict(label="a", **button)]}]}
+
+
+def _menu(*options):
+    return {"blocks": [{"type": "select", "options": list(options)}]}
+
+
+@pytest.mark.parametrize("payload, code, field", [
+    (_button_block(), "button_action", "blocks.0.buttons.0"),
+    (_button_block(url="https://a.fr", reply=_reply()), "button_action", "blocks.0.buttons.0"),
+    (_button_block(reply=_reply("  ")), "text_empty", "blocks.0.buttons.0.reply.blocks.0.content"),
+    (_button_block(reply=_button_block(reply=_reply())), "reply_interactive",
+     "blocks.0.buttons.0.reply"),
+    (_button_block(reply=_menu({"label": "x", "reply": _reply()})), "reply_interactive",
+     "blocks.0.buttons.0.reply"),
+    (_button_block(reply={"blocks": []}), "block_count", "blocks.0.buttons.0.reply.blocks"),
+    (_menu(), "item_count", "blocks.0.options"),
+    (_menu({"label": " ", "reply": _reply()}), "option_empty", "blocks.0.options.0.label"),
+    (_menu({"label": "x"}), "shape", "blocks.0.options.0.reply"),
+    (_menu(*[{"label": "x", "reply": _reply()}] * 26), "item_count", "blocks.0.options"),
+    ({"blocks": _menu(*[{"label": "x", "reply": _reply()}] * 13)["blocks"] * 2},
+     "too_many_replies", ""),
+])
+def test_what_a_reply_cannot_be(payload, code, field):
+    with pytest.raises(model.InvalidMessage) as error:
+        model.parse(payload)
+    assert (error.value.code, error.value.field) == (code, field)
+
+
+@pytest.mark.parametrize("draft", [None, "a" * 32])
+def test_every_reply_control_outlives_a_restart(draft):
+    view = discord.ui.LayoutView()
+    view.add_item(views.container(model.parse(INTERACTIVE), draft))
+    ids = [i.custom_id for i in view.walk_children() if isinstance(i, discord.ui.DynamicItem)]
+    templates = [c.__discord_ui_compiled_template__ for c in (views.ReplyButton, views.ReplySelect)]
+    assert len(ids) == 3 and len(set(ids)) == 3
+    assert all(any(t.fullmatch(i) for t in templates) and len(i) <= 100 for i in ids)
+    rows = view.to_components()[0]["components"]
+    assert rows[1]["accessory"]["style"] == 2                  # a section button
+    assert [b["style"] for b in rows[2]["components"]] == [1, 5]
+    assert [o["value"] for o in rows[3]["components"][0]["options"]] == ["0", "1"]
+
+
+def _click(row, message_id=4242):
+    db = SimpleNamespace(get_custom_message=AsyncMock(return_value=row))
+    response = SimpleNamespace(send_message=AsyncMock(), is_done=lambda: False)
+    return SimpleNamespace(client=SimpleNamespace(db=db), response=response, guild_id=900,
+                           message=SimpleNamespace(id=message_id), locale=discord.Locale.french,
+                           user=SimpleNamespace(id=5))
+
+
+def test_a_click_reads_the_stored_message_and_answers_only_its_author():
+    async def run():
+        interaction = _click({"payload": model.parse(INTERACTIVE).stored()})
+        await views.ReplySelect(3, options=None).__class__.callback(
+            SimpleNamespace(draft_id=None, block=3, item=SimpleNamespace(values=["0"])),
+            interaction)
+        return interaction
+
+    interaction = asyncio.run(run())
+    interaction.client.db.get_custom_message.assert_awaited_once_with(900, 4242)
+    sent = interaction.response.send_message.await_args.kwargs
+    assert sent["ephemeral"] is True and sent["allowed_mentions"].everyone is False
+    assert "Answer one" in json.dumps(sent["view"].to_components())
+
+
+@pytest.mark.parametrize("row", [None, {"payload": {"blocks": [{"type": "text", "content": "x"}]}}])
+def test_a_reply_that_is_gone_is_said_so(row):
+    interaction = _click(row)
+
+    async def run():
+        await views.ReplyButton(0, 0).callback(interaction)
+
+    asyncio.run(run())
+    sent = interaction.response.send_message.await_args.kwargs
+    assert sent["ephemeral"] is True and "commands." not in json.dumps(sent["view"].to_components())
+
+
 # -- sending and editing ---------------------------------------------------- #
 
 def _perms(*names):
