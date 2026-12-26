@@ -29,3 +29,13 @@ PostgreSQL with a fake Discord (transfer, second run, cancel, Moddy leaving).
   button (the "Quick setup" one duplicated it; that flow stays reachable from
   *See my modules* and the proposals).
 - A server named in a text is a bold link to it (`server_link`).
+
+## Follow-up: test mode and staff console on Manage
+
+- Manage can open the transfer for a list of servers only. It answers `404 not_open`
+  for the others: `ManageNotOpen`, never remembered, so an ordinary welcome is sent.
+- `staff: true` on start / finish / cancel: Manage's team acts from its console,
+  without Manage Server on the guild. Only Manage's secret opens these routes.
+- `GET /manage-migration/<id>` returns `details` (what did not move, in French)
+  and the transfer's `error`.
+- Not tried on a real Discord server.

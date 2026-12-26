@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from core.managemigration import registry
 from core.managemigration.base import Conversion, Converter
 from db.repositories.manage_migration import RUNNING
-from services.manage_client import ManageUnknownGuild, ManageUnreachable
+from services.manage_client import ManageNotOpen, ManageUnknownGuild, ManageUnreachable
 from services.manage_migration_appliers import apply_config, with_state
 from services.manage_migration_service import ManageMigrationService
 from utils.guild_language import invalidate_guild_language
@@ -168,6 +168,7 @@ class FakeClient:
     def __init__(self, parts):
         self.parts = parts
         self.unknown = False
+        self.closed = False
         self.down = False
         self.backup = None
         self.version = 1
@@ -175,6 +176,8 @@ class FakeClient:
         self.exports = 0
 
     async def lookup(self, guild_id, **kwargs):
+        if self.closed:
+            raise ManageNotOpen("not_open", 404)
         if self.unknown:
             raise ManageUnknownGuild("unknown_guild")
         if self.down:

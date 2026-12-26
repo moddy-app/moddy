@@ -44,7 +44,8 @@ def test_flag_off_or_no_secret_is_404(api, monkeypatch):
 def test_start_read_cancel(api):
     http, _, _ = api
     url = f"/manage-migration/{GUILD}"
-    assert http.get(url, headers=AUTH).json() == {"ok": True, "present": True, "transfer": None}
+    assert http.get(url, headers=AUTH).json() == {"ok": True, "present": True, "transfer": None,
+                                                    "details": {}}
     started = http.post(url, headers=AUTH, json={"actorId": str(ADMIN)})
     assert started.status_code == 202 and started.json()["transfer"]["origin"] == "manage"
     assert http.get(url, headers=AUTH).json()["transfer"]["state"] == "done"
@@ -55,6 +56,27 @@ def test_start_read_cancel(api):
     assert bulk["guilds"]["5"] == {"present": False, "transfer": None}
     cancelled = http.post(url + "/cancel", headers=AUTH, json={"actorId": str(ADMIN)})
     assert cancelled.json()["transfer"]["state"] == "cancelled"
+
+
+def test_manage_staff_acts_without_being_on_the_server(api):
+    http, _, _ = api
+    url = f"/manage-migration/{GUILD}"
+    who = {"actorId": str(MEMBER)}
+    assert http.post(url, headers=AUTH, json={**who, "staff": "yes"}).status_code == 403
+    started = http.post(url, headers=AUTH, json={**who, "staff": True})
+    assert started.json()["transfer"]["actorId"] == str(MEMBER)
+    assert http.post(url + "/finish", headers=AUTH, json={**who, "staff": True}).status_code == 202
+    assert http.post(url + "/cancel", headers=AUTH, json=who).status_code == 403
+    assert http.post(url + "/cancel", headers=AUTH, json={**who, "staff": True}).status_code == 200
+
+
+def test_details_say_what_did_not_move(api):
+    http, service, bot = api
+    http.post(f"/manage-migration/{GUILD}", headers=AUTH, json={"actorId": str(ADMIN)})
+    bot.db.manage_migrations.rows[0]["report"]["modules"]["logs"] = {
+        "moved": {}, "missing": [{"code": "module_failed", "params": {}}]}
+    details = http.get(f"/manage-migration/{GUILD}", headers=AUTH).json()["details"]
+    assert details["logs"] == ["Une erreur a interrompu ce module."]
 
 
 def test_refusals(api):

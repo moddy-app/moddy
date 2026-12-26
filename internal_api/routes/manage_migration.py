@@ -111,9 +111,21 @@ async def get_transfer(guild_id: str, request: Request):
     async def run():
         from services.manage_migration_service import public
         row = await service.get(gid)
-        return {"ok": True, "present": bot.get_guild(gid) is not None, "transfer": public(row)}
+        return {"ok": True, "present": bot.get_guild(gid) is not None, "transfer": public(row),
+                "details": _details(row)}
 
     return await _call(run())
+
+
+def _details(row: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """What did not move, module by module, in the words of /config.
+
+    In French: only read by Manage's team."""
+    from modules.configs.manage_migration_config import detail_line
+
+    modules = ((row or {}).get("report") or {}).get("modules") or {}
+    return {key: [detail_line(entry, "fr") for entry in detail["missing"]]
+            for key, detail in modules.items() if (detail or {}).get("missing")}
 
 
 @router.get("/{guild_id}/lookup")
@@ -156,6 +168,8 @@ async def _action(guild_id: str, request: Request, action: str):
     if modules is not None and not (isinstance(modules, list)
                                     and all(isinstance(m, str) for m in modules)):
         return _error(400, "invalid_modules")
+    # Manage's team acting from its console: Manage checked its own staff level.
+    staff = body.get("staff") is True
     guild = bot.get_guild(gid)
     if guild is None:
         return _error(404, "moddy_absent")
@@ -163,11 +177,12 @@ async def _action(guild_id: str, request: Request, action: str):
     async def run():
         from services.manage_migration_service import public
         if action == "start":
-            row = await service.start(guild, "manage", actor_id, modules=modules, wait=False)
+            row = await service.start(guild, "manage", actor_id, modules=modules, wait=False,
+                                      staff=staff)
         elif action == "finish":
-            row = await service.finish(guild, actor_id, origin="manage", wait=False)
+            row = await service.finish(guild, actor_id, origin="manage", wait=False, staff=staff)
         else:
-            row = await service.cancel(guild, actor_id)
+            row = await service.cancel(guild, actor_id, staff=staff)
         return JSONResponse(status_code=200 if action == "cancel" else 202,
                             content={"ok": True, "transfer": public(row)})
 

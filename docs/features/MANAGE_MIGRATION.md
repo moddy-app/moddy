@@ -27,6 +27,15 @@ Manage does not know the server or does not answer (the transfer is retried
 hourly, without a second message), and when the server was already welcomed
 (Moddy removed then added again); `later` and `failed` modules are still moved.
 
+Manage answers `404 not_open` while its own switch is off, or while its test mode
+does not list the server (`migration/CONTRAT.md`): the join is an ordinary one,
+and nothing is stored, so the server is seen as soon as Manage opens it. The flag
+can therefore be on in production before the launch.
+
+Manage's team can start, finish or cancel from its console (`"staff": true`):
+Manage checks its own staff level, so Moddy does not ask for Manage Server.
+`GET /manage-migration/<id>` also gives `details`, what did not move, in French.
+
 ## A transfer
 
 Lock (one running transfer per server) → lookup → export → one Manage module at

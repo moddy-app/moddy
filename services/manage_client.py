@@ -42,6 +42,12 @@ class ManageUnknownGuild(ManageError):
     """404 ``unknown_guild``: Manage is not there and keeps nothing."""
 
 
+class ManageNotOpen(ManageUnknownGuild):
+    """404 ``not_open``: Manage does not offer this server for now.
+
+    Same outcome as an unknown server, but the answer can change at any time."""
+
+
 class ManageRefused(ManageError):
     """Any other refusal (bad secret, bad request)."""
 
@@ -81,6 +87,8 @@ class ManageClient:
                     raise ManageUnreachable(code or "server_error", response.status)
                 if response.status == 404 and code == "unknown_guild":
                     raise ManageUnknownGuild(code, 404)
+                if response.status == 404 and code == "not_open":
+                    raise ManageNotOpen(code, 404)
                 raise ManageRefused(code or f"http_{response.status}", response.status)
         except ManageError:
             raise

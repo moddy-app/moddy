@@ -169,6 +169,21 @@ async def test_join_of_an_unknown_server_does_nothing(monkeypatch):
     assert bot.db.manage_migrations.rows == []
 
 
+async def test_a_server_not_open_on_manage_is_not_remembered(monkeypatch):
+    """Manage's switch is off, or its test mode leaves this server out: nothing
+    happens, and the answer is not kept since it can change at any time."""
+    service, bot, client = build(monkeypatch)
+    client.closed = True
+    assert await service.on_guild_join(bot.guild) is False
+    assert await service.lookup(GUILD) is None
+    await service.refresh_presence(pause=0)
+    assert bot.db.manage_migrations.rows == []
+    assert await service.presence(GUILD) is None
+    client.closed = False
+    await service.lookup(GUILD)
+    assert (await service.presence(GUILD))["configured"]
+
+
 async def test_restart_resumes_then_gives_up(monkeypatch):
     service, bot, _ = build(monkeypatch)
     repo = bot.db.manage_migrations

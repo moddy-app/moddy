@@ -30,7 +30,7 @@ from core.managemigration.base import (
 from core.managemigration.registry import NOT_TAKEN, ORDER, check_export, converters
 from db.repositories.manage_migration import RUNNING
 from services.manage_client import (
-    ManageClient, ManageError, ManageRefused, ManageUnknownGuild, ManageUnreachable,
+    ManageClient, ManageError, ManageNotOpen, ManageRefused, ManageUnknownGuild, ManageUnreachable,
 )
 from utils.background import spawn
 
@@ -94,6 +94,7 @@ def public(row: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         "id": row["id"], "state": row["state"], "step": row.get("step"),
         "origin": row["origin"],
         "actorId": str(row["actor_id"]) if row.get("actor_id") else None,
+        "error": row.get("error"),
         "modules": effective_modules(row), "createdAt": _ms(row.get("created_at")),
         "updatedAt": _ms(row.get("updated_at")), "finishedAt": _ms(row.get("finished_at")),
     }
@@ -191,6 +192,8 @@ class ManageMigrationService:
         """What Manage has for a server (stored for /config). None: nothing known."""
         try:
             answer = await self._fetch_lookup(guild_id, **kwargs)
+        except ManageNotOpen:
+            return None  # not stored: it may open before the entry expires
         except ManageUnknownGuild:
             await self._remember(guild_id, [])
             return None
@@ -248,12 +251,13 @@ class ManageMigrationService:
 
     async def start(self, guild, origin: str, actor_id: Optional[int],
                     modules: Optional[Iterable[str]] = None, dry_run: bool = False,
-                    wait: bool = True) -> Dict[str, Any]:
+                    wait: bool = True, staff: bool = False) -> Dict[str, Any]:
         """Move a server. ``auto`` is Moddy itself; any other origin needs an
-        actor with Manage Server. ``wait=False`` returns the pending row and
+        actor with Manage Server, except ``staff``: Manage's team, whose rights
+        Manage checked (only its secret opens that door). ``wait=False`` returns the pending row and
         runs in the background."""
         self._require_enabled()
-        if origin != "auto":
+        if origin != "auto" and not staff:
             await self._require_manager(guild, actor_id)
         wanted = [key for key in ORDER if key in set(modules)] if modules else None
         if dry_run:
@@ -291,13 +295,13 @@ class ManageMigrationService:
         return row
 
     async def finish(self, guild, actor_id: Optional[int], origin: str = "moddy",
-                     wait: bool = True) -> Dict[str, Any]:
+                     wait: bool = True, staff: bool = False) -> Dict[str, Any]:
         """Move what was left (``later`` and ``failed``)."""
         self._require_enabled()
         row = await self.repo.latest(guild.id)
         if row is None or row["state"] == "cancelled":
             raise MigrationError("no_transfer")
-        return await self.start(guild, origin, actor_id, wait=wait)
+        return await self.start(guild, origin, actor_id, wait=wait, staff=staff)
 
     async def retry(self, guild_id: int, actor_id: int) -> Dict[str, Any]:
         """The "Try again" button of a failed transfer."""
@@ -687,14 +691,15 @@ class ManageMigrationService:
     # Cancelling
     # ------------------------------------------------------------------ #
 
-    async def cancel(self, guild, actor_id: int) -> Dict[str, Any]:
+    async def cancel(self, guild, actor_id: int, *, staff: bool = False) -> Dict[str, Any]:
         """Put Moddy back as it was and tell Manage, until 15 January included.
 
         Tickets already taken over stay, with the configuration they need."""
         self._require_enabled()
         if not guard.cancel_open():
             raise MigrationError("cancel_closed")
-        await self._require_manager(guild, actor_id)
+        if not staff:
+            await self._require_manager(guild, actor_id)
         async with self._claim_lock(guild.id):
             row = await self.repo.latest(guild.id)
             if row is None or row["state"] == "cancelled":
@@ -964,6 +969,9 @@ class ManageMigrationService:
                     continue
                 try:
                     answer = await self._fetch_lookup(guild.id)
+                except ManageNotOpen:
+                    done += 1
+                    continue
                 except ManageUnknownGuild:
                     answer = {}
                 except ManageUnreachable:
