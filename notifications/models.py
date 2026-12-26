@@ -137,7 +137,8 @@ class ServiceInfo:
     @property
     def emoji(self) -> str:
         from utils import emojis as _emojis
-        return getattr(_emojis, self.emoji_name, _emojis.MODDY_SQUARE_MIN)
+        # An icon still waiting for its upload is an empty string.
+        return getattr(_emojis, self.emoji_name, "") or _emojis.MODDY_SQUARE_MIN
 
 
 def _svc(sid: str, emoji_name: str) -> ServiceInfo:
@@ -158,6 +159,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("appeals", "BALANCE"),                  # services/appeal_service.py
         _svc("altguard", "ALTGUARD"),                # modules/altguard.py
         _svc("tickets", "TICKET"),                   # services/ticket_service.py
+        _svc("temp_voice", "TEMP_VOICE"),            # services/temp_voice_service.py (invitations)
         _svc("reminder", "TIME"),                    # cogs/reminder.py
         _svc("interserver", "GROUPS"),               # modules/interserver.py
         _svc("token_detector", "SHIELD"),            # cogs/token_detector.py

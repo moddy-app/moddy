@@ -102,6 +102,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         TicketClosureSuggestionView, TicketOwnerLeftView,
         TicketEscalationView, TicketEscalateConfirmView, TicketsPersistence,
     )
+    from modules.configs.temp_voice_config import (
+        TempVoiceConfigView, TempVoiceAdvancedConfigView,
+    )
+    from utils.temp_voice_views import (
+        TempVoicePanelView, TempVoicePickView, TempVoiceAccessView,
+        TempVoiceSettingsView, TempVoiceDeleteView, TempVoicePersistence,
+    )
     from utils.modmail_views import ModmailPersistence
     from utils.notification_views import NotificationsPersistence
     from utils.support_request_views import SupportPersistence
@@ -244,7 +251,20 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 12h — the public ticket panel's open buttons / dropdown
         # (dynamic items; public: whoever clicks is the member opening).
         TicketsPersistence,
-        # Group 12h bis — modmail: the DM pickers, the DM card's Close button and
+        # Group 12h bis — temporary voice channels. Everything is resolved from
+        # the channel a click comes from (the channel's own chat), so the panel,
+        # the pickers, the access list, the settings and the delete
+        # confirmation need no id; the waiting room's decision buttons carry
+        # the waiting member's id (dynamic item, TempVoicePersistence).
+        TempVoiceConfigView,
+        TempVoiceAdvancedConfigView,
+        TempVoicePanelView,
+        TempVoicePickView,
+        TempVoiceAccessView,
+        TempVoiceSettingsView,
+        TempVoiceDeleteView,
+        TempVoicePersistence,
+        # Group 12h ter — modmail: the DM pickers, the DM card's Close button and
         # the server message's button (dynamic items; a DM has one user, and the
         # ticket's owner is checked on every click).
         ModmailPersistence,

@@ -899,6 +899,7 @@ def _action_row_update_view(self, view) -> None:
 
 
 def _section_update_view(self, view) -> None:
+    """Same for a menu used as a Section accessory."""
     _original_section_update_view(self, view)
     if isinstance(self.accessory, OverflowMenu):
         self.accessory._update_view(view)

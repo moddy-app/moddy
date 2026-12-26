@@ -167,6 +167,8 @@ class ModdyBot(ModdyFrameworkBot):
         self.altguard = AltGuardClient(self, bot_name=BOT_MODDY)
         from services.ticket_service import TicketService
         self.tickets = TicketService(self)  # ticket lifecycle (open/close/escalate…)
+        from services.temp_voice_service import TempVoiceService
+        self.temp_voice = TempVoiceService(self)  # temporary voice channels (docs/features/TEMP_VOICE.md)
         from services.ticket_transcript_service import TicketTranscriptService
         # Archives a ticket's conversation when it closes (docs/features/TICKETS.md)
         self.ticket_transcripts = TicketTranscriptService(self)

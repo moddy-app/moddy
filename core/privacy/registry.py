@@ -165,6 +165,16 @@ SOURCES: Tuple[Source, ...] = (
            ("ck", "guild_id", "guild_name", "channel_id", "channel_name", "author_name",
             "created_at")),
     # Servers
+    # Live state of a temporary voice channel, gone with the channel; the activity
+    # log is pruned after 30 days. ``details`` can name other people: left out.
+    Source("temp_voice_channels", "temp_voice_channels", f"owner_id = {ME}",
+           ("guild_id", "channel_id", "name", "created_at"), AUTO),
+    Source("temp_voice_access", "temp_voice_access", f"user_id = {ME}",
+           ("channel_id", "kind", "created_at"), AUTO),
+    Source("temp_voice_actions", "temp_voice_logs", f"actor_id = {ME}",
+           ("guild_id", "channel_id", "action", "created_at"), AUTO),
+    Source("temp_voice_actions_about_you", "temp_voice_logs", f"target_id = {ME}",
+           ("guild_id", "channel_id", "action", "created_at"), AUTO),
     Source("saved_roles", "saved_roles", f"user_id = {ME}",
            ("guild_id", "roles", "username", "saved_at")),
     Source("member_applications", "member_applications", f"user_id = {ME}",
