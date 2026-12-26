@@ -5928,7 +5928,25 @@
         "import_fail_title": "Importfehler",
         "import_bad_json": "Ungültiges JSON — ein Array von Einträgen wird erwartet.",
         "import_summary": "{ok} ok, {err} Fehler",
-        "import_title": "Abzeichenimport"
+        "import_title": "Abzeichenimport",
+        "panel_title": "Abzeichen des Nutzers",
+        "panel_hint": "Die Auswahl ist das, was der Nutzer hat. Team-Abzeichen werden automatisch vergeben.",
+        "placeholder": "Kein Abzeichen",
+        "orgs_label": "Organisationen",
+        "orgs_button": "Bearbeiten",
+        "orgs_description": "Namen durch Kommas getrennt.",
+        "no_org": "Keine Organisation",
+        "names": {
+          "verified": "Verifiziert",
+          "verified_org": "Verifizierte Organisation",
+          "org_member": "Mitglied einer verifizierten Organisation",
+          "user": "Nutzer",
+          "partner": "Partner",
+          "contributor": "Mitwirkender",
+          "max": "Max",
+          "bughunter": "Bugjäger",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Abonnement-Cache aktualisiert",

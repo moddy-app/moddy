@@ -16,8 +16,8 @@ from datetime import datetime
 from config import COLORS, WEBSITE_URL
 from utils.staff_badges import ATTRIBUTE_ROLES, ROLE_BADGE_NAMES, role_badge
 from utils.emojis import (
-    EMOJIS, DISCORD_BADGES, MODDY_BADGES, AUTO_MODDY_BADGES,
-    MINI_VERIFIED, CERTIF_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
+    EMOJIS, DISCORD_BADGES, MODDY_BADGES,
+    MINI_VERIFIED, VERIFIED_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
     VERIFIED_ORG, DOCS_VERIFIED_URL, WEB,
     get_user_verification_badge, format_verification_badge,
 )
@@ -305,24 +305,16 @@ class UserInfoView(BaseView):
             role for attr_name, role in ATTRIBUTE_ROLES.items()
             if self.moddy_attributes.get(attr_name)}
         badges = [role_badge(role) for role in ROLE_BADGE_NAMES if role in roles]
-        for table in (AUTO_MODDY_BADGES, MODDY_BADGES):
-            badges += [badge_emoji for attr_name, badge_emoji in table.items()
-                       if self.moddy_attributes.get(attr_name)]
 
-        # Check if user should have verified emoji (add Certif badge at the end)
-        public_flags = self.user_data.get("public_flags", 0)
-        is_discord_staff = bool(public_flags & (1 << 0))
-        is_verified_attr = self.moddy_attributes.get("VERIFIED", False)
-        is_team_attr = self.moddy_attributes.get("TEAM", False)
-        should_show_verified = is_discord_staff or is_verified_attr or is_team_attr
+        # Discord staff, verified accounts (CERTIF: the older attribute) and the team
+        is_discord_staff = bool(self.user_data.get("public_flags", 0) & (1 << 0))
+        if is_discord_staff or any(
+                self.moddy_attributes.get(name) for name in ("VERIFIED", "CERTIF", "TEAM")):
+            badges.append(VERIFIED_BADGE)
 
-        # Add Certif badge at the end if user has verified emoji and badge not already present
-        certif_badge = CERTIF_BADGE
-        if should_show_verified and certif_badge not in badges:
-            badges.append(certif_badge)
-
-        # Several attributes can share one badge
-        return list(dict.fromkeys(badge for badge in badges if badge))
+        badges += [badge_emoji for attr_name, badge_emoji in MODDY_BADGES.items()
+                   if self.moddy_attributes.get(attr_name)]
+        return [badge for badge in badges if badge]
 
     async def _get_server_info(self, guild_id: str) -> dict:
         """Try to get server information from Discord API using widget, preview, or invite"""

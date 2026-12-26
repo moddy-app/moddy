@@ -148,7 +148,7 @@ All available via `/manage` (slash) or `m.` (message).
 | `/manage unrank @user` | Remove all roles and the TEAM attribute |
 | `/manage staffinfo @user` | Show roles, permissions, join date |
 | `/manage list` | List all staff by role |
-| `/manage badge @user` | Assign a profile badge |
+| `/manage badge @user` | Open the user's badge panel: a menu with the verifications and the Moddy badges (`USER`, `PARTNER`, `CONTRIBUTOR`, `PREMIUM` = Max, `BUGHUNTER`, `MANAGE_LEGACY`). Staff badges are automatic |
 
 The dashboard's staff panel does the same from a browser (**Team** tab, Admins
 only): see `docs/features/TEAM_PAGE.md`. The backend copies

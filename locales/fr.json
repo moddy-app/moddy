@@ -5928,7 +5928,25 @@
         "import_fail_title": "Erreur d'import",
         "import_bad_json": "JSON invalide — un tableau d'entrées est attendu.",
         "import_summary": "{ok} ok, {err} erreur(s)",
-        "import_title": "Import de badges"
+        "import_title": "Import de badges",
+        "panel_title": "Badges de l’utilisateur",
+        "panel_hint": "La sélection est ce que l’utilisateur a. Les badges d’équipe sont automatiques.",
+        "placeholder": "Aucun badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Modifier",
+        "orgs_description": "Noms séparés par des virgules.",
+        "no_org": "Aucune organisation",
+        "names": {
+          "verified": "Vérifié",
+          "verified_org": "Organisation vérifiée",
+          "org_member": "Membre d’organisation",
+          "user": "Utilisateur",
+          "partner": "Partenaire",
+          "contributor": "Contributeur",
+          "max": "Max",
+          "bughunter": "Chasseur de bugs",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Cache d'abonnement rafraîchi",

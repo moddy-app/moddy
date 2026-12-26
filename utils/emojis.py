@@ -297,12 +297,15 @@ def get_platform_emoji(platform: str) -> str:
 # MODDY USER BADGES (staff role badges: utils/staff_badges.py)
 # =============================================================================
 
-PREMIUM_BADGE = "<:premium_badge:1437514360758075514>"
-PARTNER_BADGE = "<:partener_badge:1437514359294263388>"
-CONTRIBUTOR_BADGE = "<:contributor_badge:1437514354802036940>"
-CERTIF_BADGE = "<:Certif_badge:1437514351774011392>"
-BUGHUNTER_BADGE = "<:BugHunter_badge:1437514350406668318>"
-BLACKLISTED_BADGE = "<:Blacklisted_badge:1437514349152571452>"
+# Pictures of the "Moddy" line of /user. VERIFIED_BADGE is only that one: the
+# check mark written next to a name stays VERIFIED / VERIFIED_ORG.
+VERIFIED_BADGE = "<:VerifiedBadge:1586528449235779906>"
+USER_BADGE = "<:User:1586526914825297971>"
+PARTNER_BADGE = "<:Partner:1586526913080336545>"
+CONTRIBUTOR_BADGE = "<:Contributor:1586526911243223182>"
+MAX_BADGE = "<:Max:1586526909020508362>"
+BUGHUNTER_BADGE = "<:Bughunter:1586526896961626122>"
+MANAGE_LEGACY_BADGE = "<:ManageLegacy:1586526535358095531>"
 
 # =============================================================================
 # DISCORD BADGES (user public flags)
@@ -410,12 +413,13 @@ EMOJIS = {
     "yellow_status": YELLOW_STATUS,
     "red_status": RED_STATUS,
     # User badges
-    "premium_badge": PREMIUM_BADGE,
+    "verified_badge": VERIFIED_BADGE,
+    "user_badge": USER_BADGE,
     "partner_badge": PARTNER_BADGE,
     "contributor_badge": CONTRIBUTOR_BADGE,
-    "certif_badge": CERTIF_BADGE,
+    "max_badge": MAX_BADGE,
     "bughunter_badge": BUGHUNTER_BADGE,
-    "blacklisted_badge": BLACKLISTED_BADGE,
+    "manage_legacy_badge": MANAGE_LEGACY_BADGE,
 }
 
 # Discord user flags -> emoji mapping (for /user command)
@@ -436,19 +440,16 @@ DISCORD_BADGES = {
     "supports_commands": SUPPORTS_COMMANDS,
 }
 
-# Moddy attribute -> badge emoji mapping (for /user command)
+# Moddy attribute -> badge emoji mapping (for /user command), in display order.
+# The verification badge comes first and has its own rule (cogs/user.py); the
+# staff badges are automatic (utils/staff_badges.py).
 MODDY_BADGES = {
-    "PREMIUM": PREMIUM_BADGE,
+    "USER": USER_BADGE,
     "PARTNER": PARTNER_BADGE,
     "CONTRIBUTOR": CONTRIBUTOR_BADGE,
-    "CERTIF": CERTIF_BADGE,
+    "PREMIUM": MAX_BADGE,
     "BUGHUNTER": BUGHUNTER_BADGE,
-    "BLACKLISTED": BLACKLISTED_BADGE,
-}
-
-# Auto-assigned badges based on attributes
-AUTO_MODDY_BADGES = {
-    "VERIFIED": CERTIF_BADGE,
+    "MANAGE_LEGACY": MANAGE_LEGACY_BADGE,
 }
 
 # Sanction action emojis (moderation cases). Keyed by SanctionAction value.

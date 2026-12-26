@@ -5928,7 +5928,25 @@
         "import_fail_title": "Import Error",
         "import_bad_json": "Invalid JSON — expected an array of entries.",
         "import_summary": "{ok} ok, {err} error(s)",
-        "import_title": "Badge Import"
+        "import_title": "Badge Import",
+        "panel_title": "User badges",
+        "panel_hint": "What is selected is what the user has. Staff badges are automatic.",
+        "placeholder": "No badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Edit",
+        "orgs_description": "Names separated by commas.",
+        "no_org": "No organisation",
+        "names": {
+          "verified": "Verified",
+          "verified_org": "Verified organisation",
+          "org_member": "Organisation member",
+          "user": "User",
+          "partner": "Partner",
+          "contributor": "Contributor",
+          "max": "Max",
+          "bughunter": "Bug hunter",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Subscription Cache Refreshed",

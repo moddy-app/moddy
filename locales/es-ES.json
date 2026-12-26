@@ -5928,7 +5928,25 @@
         "import_fail_title": "Error de importación",
         "import_bad_json": "JSON no válido — se esperaba un array de entradas.",
         "import_summary": "{ok} correctas, {err} error(es)",
-        "import_title": "Importación de insignias"
+        "import_title": "Importación de insignias",
+        "panel_title": "Insignias del usuario",
+        "panel_hint": "Lo seleccionado es lo que tiene el usuario. Las insignias del equipo son automáticas.",
+        "placeholder": "Ninguna insignia",
+        "orgs_label": "Organizaciones",
+        "orgs_button": "Editar",
+        "orgs_description": "Nombres separados por comas.",
+        "no_org": "Ninguna organización",
+        "names": {
+          "verified": "Verificado",
+          "verified_org": "Organización verificada",
+          "org_member": "Miembro de una organización verificada",
+          "user": "Usuario",
+          "partner": "Socio",
+          "contributor": "Colaborador",
+          "max": "Max",
+          "bughunter": "Cazador de errores",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Caché de suscripción actualizada",
