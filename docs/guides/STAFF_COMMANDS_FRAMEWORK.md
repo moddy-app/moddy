@@ -309,3 +309,10 @@ staff/
 ├── support_commands.py    # /sup legacy placeholder
 └── communication_commands.py  # /com legacy placeholder
 ```
+
+## `d.jsk`: how the code of a message is read
+
+`staff/commands/dev/jsk.py::message_code` accepts the code bare, in backticks, in a code
+block (any language tag, text after the block ignored), with the whole command pasted
+again in front of it, or in an attached `.txt` / `.py` file (Discord turns a message that
+is too long into `message.txt`). A failure is logged by its kind only, never with the code.

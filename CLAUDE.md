@@ -588,6 +588,7 @@ moddy/
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
     ├── test_linked_roles.py   #   moddy:staff publication, /team access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card
+    ├── test_staff_jsk.py      #   d.jsk: every way of pasting code in a message, attached file, failure log, modal
     ├── test_staff_flex.py     #   Flex card, /user Flex button (owner-only, public, DM-only)
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n

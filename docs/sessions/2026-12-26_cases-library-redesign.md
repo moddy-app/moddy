@@ -42,3 +42,12 @@ tool: check them on the test bot after the first start uploads them.
 - `len(bot.users)` (the cache) is replaced by the servers' member counts: someone in two
   servers counts twice.
 - Before the first heartbeat the latency is nan / inf: rounding it crashed the command.
+
+## d.jsk
+
+- A long code pasted in the message failed while the modal worked. The production logs
+  show the message reached the command and created nothing; its exact text is not logged,
+  so every way of pasting that failed in a test was fixed (`extract_code`), and a failure
+  now leaves a trace.
+- The modal acknowledges before running: a code of more than 2 seconds relied on the
+  interaction guard.
