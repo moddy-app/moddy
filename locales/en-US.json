@@ -4166,22 +4166,29 @@
       "description": "Support tickets with panels, categories and per-role permissions",
       "config": {
         "title": "Tickets",
-        "description": "Let your members open a support ticket from a panel. Each panel offers one or more categories, and each category decides where the ticket opens, who can open it and what your staff can do inside.",
-        "quota": "Panels: `{count}/{max}` · Categories per panel: `{categories}`",
+        "description": "Your members open a ticket from a panel, a message posted in a channel.",
         "premium_hint": "Premium raises these limits to 10 panels and 15 categories per panel.",
         "manage_placeholder": "Select a panel to configure",
-        "empty": "No panel yet. Create one to let your members open tickets.",
+        "empty": "No panel yet. Create the first one with the button below.",
         "add_panel": "Add a panel",
-        "entry_summary": "{categories} category(ies) · {style}",
-        "no_channel": "no channel yet",
-        "paused": "paused",
-        "not_posted": "This panel has not been posted yet — use **Post again**."
+        "limit_panels": "Limit reached: {max} panels.",
+        "limit_categories": "Limit reached: {max} categories.",
+        "status": {
+          "online": "Online in {channel}",
+          "paused": "Paused: members do not see it",
+          "off": "Off: nobody can write to the team",
+          "modmail_on": "On: members write to Moddy by direct message",
+          "no_channel": "Not online yet: choose a channel",
+          "no_category": "Not online yet: at least one category must be ready",
+          "not_posted": "Not online: Moddy could not post the message. Check its permissions in the channel.",
+          "staff_server_gone": "Moddy is no longer on the staff server"
+        }
       },
       "panel": {
         "modal_title_new": "New ticket panel",
-        "modal_title_edit": "Edit the panel",
+        "modal_title_edit": "Panel message",
         "name_label": "Internal name",
-        "name_hint": "Only you see it, in this configuration screen",
+        "name_hint": "To help you find it: members do not see it",
         "title_label": "Title shown to members",
         "title_hint": "Leave empty to use the internal name",
         "description_label": "Description",
@@ -4190,39 +4197,39 @@
         "color_hint": "Accent of the panel message",
         "placeholder_label": "Dropdown placeholder",
         "placeholder_hint": "Only used when the panel renders as a dropdown",
-        "subtitle": "Ticket panel",
-        "paused_notice": "This panel is paused: its message is taken down and nobody can open a ticket from it.",
         "channel_title": "Channel of the panel",
         "channel_hint": "Where the message members click is posted",
         "channel_placeholder": "Select a channel",
         "style_title": "How members choose",
-        "style_hint": "Buttons are quicker; a dropdown scales to many categories",
         "style_buttons": "Buttons",
         "style_buttons_hint": "One button per category, up to 15",
         "style_select": "Dropdown",
         "style_select_hint": "One list, up to 25 categories",
         "categories_title": "Categories",
-        "categories_hint": "{count}/{max} · one per button or dropdown entry",
-        "no_category": "No category yet. A panel with no category is never posted.",
+        "categories_hint": "What a member picks when opening a ticket",
+        "no_category": "No category yet. Add one with the button below.",
         "category_placeholder": "Select a category to configure",
-        "category_summary": "{roles} role(s) with permissions",
-        "no_destination": "no destination",
-        "edit": "Edit",
+        "no_destination": "To finish: choose where tickets are created",
         "add_category": "Add a category",
         "repost": "Post again",
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this panel?",
-        "delete_description": "Its message will be taken down and its {categories} category(ies) will be lost. Tickets already open are not affected.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "Its message will be taken down and its categories will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the panel",
         "repost_failed": "The panel could not be posted. Check that Moddy can write in the channel and that the panel has at least one usable category.",
         "default_title": "Need help?",
-        "default_description": "Pick a category below to open a ticket. A private channel will be created for you."
+        "default_description": "Pick a category below to open a ticket. A private channel will be created for you.",
+        "modal_title_rename": "Rename the panel",
+        "message_title": "Message",
+        "message_summary": "{title} · {style}",
+        "rename": "Rename",
+        "no_staff": "no staff role",
+        "delete_done": "Panel deleted"
       },
       "category": {
         "modal_title_new": "New category",
-        "modal_title_edit": "Edit the category",
         "name_label": "Name",
         "name_hint": "Shown on the button or the dropdown entry",
         "emoji_label": "Emoji",
@@ -4230,39 +4237,43 @@
         "description_label": "Short description",
         "description_hint": "Shown under the name in a dropdown",
         "color_label": "Button colour",
-        "color_hint": "Ignored when the panel renders as a dropdown",
         "color_primary": "Blue",
         "color_secondary": "Grey",
         "color_success": "Green",
         "color_danger": "Red",
-        "subtitle": "Category of the panel “{panel}”",
         "paused_notice": "This category is paused: it no longer appears on the panel.",
         "destination_title": "Where tickets are created",
-        "destination_hint": "The Discord category the ticket channel is created in",
+        "destination_hint": "The Discord category that will hold the ticket channels",
         "destination_placeholder": "Select a Discord category",
         "access_title": "Who can open a ticket",
-        "access_hint": "Leave empty to allow everyone",
-        "allowed_placeholder": "Roles allowed to open",
-        "denied_hint": "A denied role always wins, even if the member also has an allowed one.",
-        "denied_placeholder": "Roles denied",
-        "summary_title": "Configured behind the buttons below",
-        "summary_permissions": "Permissions — {roles} role(s)",
-        "summary_messages": "Messages — {count}/2 customised, {buttons} button(s)",
-        "summary_options": "Options — name `{format}`, `{max}` open ticket(s) per member",
-        "identity": "Identity",
+        "denied_hint": "Refused even with an allowed role as well",
+        "identity": "Appearance",
         "permissions": "Permissions",
         "messages": "Messages",
         "options": "Options",
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this category?",
-        "delete_description": "It disappears from the panel and its permissions are lost. Tickets already open in it keep working until they are closed.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "It will disappear from the panel and its permissions will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the category",
-        "summary_claim_on": "Claiming — on",
-        "summary_claim_off": "Claiming — off",
-        "summary_claim_locked": "Claiming — on, only the claimer answers",
-        "destination_blocked": "Moddy can't create tickets in this category yet: it is missing {permissions} there. Open the category's permissions and allow Moddy's role (View Channel, Manage Channels). Server-wide permissions are not enough when the category restricts them."
+        "summary_claim_on": "claiming on",
+        "summary_claim_off": "claiming off",
+        "summary_claim_locked": "exclusive claiming",
+        "destination_blocked": "Moddy can't create tickets in this category yet: it is missing {permissions} there. Open the category's permissions and allow Moddy's role (View Channel, Manage Channels). Server-wide permissions are not enough when the category restricts them.",
+        "destination_label": "Where tickets are created",
+        "destination_missing": "Until this is chosen, members do not see this category.",
+        "staff_label": "Staff roles",
+        "staff_hint": "They see the tickets and answer them. Their rights can be adjusted later.",
+        "access_everyone": "Everyone",
+        "access_except": "except {roles}",
+        "allowed_label": "Allowed roles",
+        "allowed_hint": "Leave empty to allow everyone",
+        "denied_label": "Refused roles",
+        "summary_max_open": "{max} ticket(s) at a time per member",
+        "staff_title": "Staff",
+        "access_button": "Who can open",
+        "delete_done": "Category deleted"
       },
       "messages": {
         "modal_title": "Ticket messages",
@@ -4297,17 +4308,9 @@
         "claim_lock_hint": "The other agents keep reading; the responsibles always speak"
       },
       "permissions": {
-        "title": "Ticket permissions",
-        "subtitle": "Category “{category}”",
-        "description": "Pick a role, then tick what it may do in the tickets of this category. Server administrators always have everything.",
-        "configured_title": "Roles with permissions",
-        "nobody": "No role can work these tickets yet — only the server administrators can.",
-        "pick_role": "Role to configure",
-        "pick_role_hint": "Pick it again to change or revoke its permissions",
-        "role_placeholder": "Select a role",
-        "perms_placeholder": "Select the permissions",
-        "defaults_hint": "New role: a starting set is pre-selected, nothing is saved until you confirm it.",
-        "clear": "Revoke everything",
+        "description": "The roles that answer the tickets of this category. Server administrators always have full access.",
+        "nobody": "No role: only server administrators can answer",
+        "role_placeholder": "Add or edit a role",
         "view": {
           "name": "See the ticket",
           "description": "Read and write in the tickets of this category"
@@ -4347,7 +4350,10 @@
         "stats": {
           "name": "View statistics",
           "description": "Read the reviews and the ticket volume of this category"
-        }
+        },
+        "modal_title": "Rights of {role}",
+        "rights_label": "What this role can do",
+        "rights_hint": "Untick everything to remove this role from the staff"
       },
       "channel": {
         "topic": "Ticket #{number} · {category} · opened by {user} ({user_id})",
@@ -4410,12 +4416,12 @@
         "sent_description_to_staff": "The team has been notified and will close the ticket if it is done.",
         "sent_description_to_member": "The member has been notified: they can close the ticket or keep it open.",
         "card_title": "Closure request",
-        "card_title_to_staff": "Closure requested",
-        "card_title_to_member": "Closure offered",
-        "card_description_to_staff": "{user} would like this ticket to be closed. The team can close it or keep it open.",
-        "card_description_to_member": "{user} suggests closing this ticket. If you no longer need it, close it; otherwise keep it open.",
+        "card_title_to_staff": "Close this ticket?",
+        "card_title_to_member": "Close this ticket?",
+        "card_description_to_staff": "{user} would like to close this ticket. It is up to the team.",
+        "card_description_to_member": "{user} suggests closing this ticket. If everything is settled, close it; otherwise, continue the conversation.",
         "accept": "Close the ticket",
-        "refuse": "Keep it open",
+        "refuse": "Continue the conversation",
         "refused": "{user} kept the ticket open."
       },
       "escalate": {
@@ -4442,26 +4448,65 @@
       },
       "participants": {
         "title": "Ticket participants",
-        "description": "Pick who to add, remove, or set as the full list — on top of the ticket's opener and the staff roles.",
         "members_title": "Members",
-        "members_description": "Added one by one",
         "members_placeholder": "Select the members",
         "roles_title": "Roles",
         "roles_description": "Everyone holding the role gets access",
         "roles_placeholder": "Select the roles",
-        "added_title": "Added",
-        "added_description": "{target} now has access to this ticket.",
-        "removed_title": "Removed",
-        "removed_description": "{target} no longer has access to this ticket.",
-        "saved_title": "Participants updated",
-        "saved_description": "Now in this ticket, on top of its opener and the staff: {participants}",
-        "current": "Currently in this ticket:",
-        "nobody": "nobody yet",
-        "mode_label": "What to do with your selection",
-        "mode_hint": "Add is the default and never removes anyone",
-        "mode_add": "Add them to the ticket",
-        "mode_remove": "Remove them from the ticket",
-        "mode_replace": "Replace the whole list with them"
+        "card_title": "Participants",
+        "added": "**Added**: {who}",
+        "added_dm": "**Added by DM**: {who}",
+        "removed": "**Removed**: {who}",
+        "added_by": "by {user} {date}",
+        "why": {
+          "opener": "**Opened the ticket**",
+          "manual": "**Added by hand** · stay even if the ticket changes category",
+          "by_dm": "**Added by DM** · follow the conversation without seeing the channel",
+          "category": "**Category staff** · changes if the ticket is moved"
+        },
+        "mode_label": "Action",
+        "mode_add": "Add",
+        "mode_add_channel": "Add to the channel",
+        "mode_add_hint": "Reads everything, the staff's internal notes included",
+        "mode_add_dm": "Add by DM",
+        "mode_add_dm_hint": "Talks with the member and the staff, does not see the channel",
+        "mode_remove": "Remove",
+        "nothing_selected": "Select at least one member or role.",
+        "choice_title": "Add them where?",
+        "choice_description": "{who} can join this ticket in two ways.",
+        "via_channel": "In the channel",
+        "via_channel_hint": "Sees the whole channel, internal notes included. Their messages are sent to the member.",
+        "via_dm": "By DM",
+        "via_dm_hint": "Gets the conversation in their DMs and answers there. Sees neither the channel nor the notes.",
+        "already": {
+          "owner": "{who} opened this ticket.",
+          "manual": "{who} was already added by hand.",
+          "manual_role": "{who} already has access through the role {role}, added by hand.",
+          "category": "{who} already has access: their role {role} is staff of the category.",
+          "category_role": "The role {who} already has access: it is staff of the category.",
+          "admin": "{who} already has access: they are a server administrator.",
+          "dm": "{who} already follows this conversation by DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} opened this ticket and cannot be removed from it.",
+          "manual_role": "{who} has access through the role {role}. Remove that role from the ticket.",
+          "category": "{who} has access through the role {role}, staff of the category. That access is set in the category's configuration.",
+          "category_role": "The role {who} is staff of the category. That access is set in the category's configuration.",
+          "admin": "{who} is a server administrator and sees every channel.",
+          "absent": "{who} is not in this ticket."
+        },
+        "dm": {
+          "only_modmail": "People can only be added by DM in a ticket by DM.",
+          "role": "A role cannot be added by DM: {who}.",
+          "bot": "A bot cannot be added by DM: {who}.",
+          "left": "{who} is not on this server.",
+          "closed": "{who} could not be added: their DMs are closed.",
+          "full": "At most {max} people can follow a conversation by DM."
+        },
+        "elsewhere_title": "From {server}",
+        "elsewhere_hint": "Usernames or IDs, separated by spaces. Add them by DM.",
+        "elsewhere": "{who} is not on this server and would not see the channel. Choose to add them by DM.",
+        "unknown": "`{who}` was not found on the members' server. Use their exact username or their ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4497,9 +4542,6 @@
         "cannot_edit_channel": "Moddy could not edit the ticket channel. Check its permissions.",
         "cannot_move_channel": "Moddy can't move the ticket to the category **{category}**. Discord requires Manage Channels on the ticket channel and on the destination category: allow Moddy's role in that category's permissions (View Channel, Manage Channels).",
         "invalid_name": "That name cannot be used for a channel.",
-        "already_participant": "They already have access to this ticket.",
-        "not_a_participant": "They were not added to this ticket.",
-        "cannot_remove_owner": "The member who opened the ticket cannot be removed from it. Close the ticket instead.",
         "cannot_create_thread": "Moddy could not create the staff thread. Private threads require permission to create them in this channel.",
         "use_close_request": "You cannot close this ticket. Use **Request closure** to ask the team to.",
         "panel_limit": "This server has reached its limit of `{max}` ticket panels.",
@@ -4517,7 +4559,7 @@
       },
       "buttons": {
         "label": "Buttons under the message",
-        "hint": "Unselect one to keep it as a command only",
+        "hint": "Unselected actions go in the “…” menu",
         "close_hint": "Close the ticket",
         "claim_hint": "Take the ticket in charge, or release it",
         "escalate_hint": "Restrict the ticket to the responsibles",
@@ -4545,7 +4587,7 @@
         "card_title": "This ticket looks finished",
         "card_description": "The conversation reads like it has wrapped up. If everything is sorted, mark this ticket as resolved — otherwise keep it open and nobody will be asked again for a while.",
         "resolve": "Mark as resolved",
-        "keep_open": "Not yet",
+        "keep_open": "Continue the conversation",
         "dismissed": "{user} chose to keep this ticket open."
       },
       "rating": {
@@ -4575,28 +4617,27 @@
       },
       "settings": {
         "title": "Ticket settings",
-        "description": "What applies to every ticket on the server, whatever their category. Each feature can be switched off on its own.",
+        "description": "What applies to every ticket of the server.",
         "button": "Settings",
-        "edit": "Edit",
-        "modal_title": "Ticket settings",
-        "on": "on",
-        "off": "off",
-        "switches_label": "Features",
-        "switches_hint": "Uncheck to switch off entirely",
+        "on": "On",
+        "off": "Off",
         "transcripts_enabled_label": "Transcripts",
         "transcripts_enabled_hint": "Archive the conversation when a ticket closes",
         "closure_detection_enabled_label": "Closure detection",
         "closure_detection_enabled_hint": "Offer to close when the conversation looks finished",
         "rating_enabled_label": "Ratings",
         "rating_enabled_hint": "Ask the member to rate how they were looked after",
-        "retention_label": "Retention",
-        "retention_hint": "Days before transcripts are deleted, 0 = forever (max {max})",
-        "retention_forever": "forever",
+        "retention_label": "Transcript retention",
+        "retention_hint": "Between 1 and {max} days, or 0 to keep them forever",
+        "retention_forever": "kept forever",
         "log_label": "Ticket log channel",
         "log_hint": "A card is posted there on every closure, with the transcript link and the rating",
         "log_placeholder": "Pick a channel",
         "keep_channel_on_close_label": "Keep the channel after closing",
-        "keep_channel_on_close_hint": "The channel stays open, locked, with Reopen and Delete on the card"
+        "keep_channel_on_close_hint": "The channel stays open, locked, with Reopen and Delete on the card",
+        "retention_days": "Number of days",
+        "retention_value": "kept {days} day(s)",
+        "retention_button": "Retention"
       },
       "stats": {
         "team_title": "Ticket handling",
@@ -4629,6 +4670,157 @@
       "delete": {
         "pending_title": "Deleting",
         "pending_description": "The channel and its conversation are being deleted."
+      },
+      "modmail": {
+        "participants_warning": "Careful: they will also read the staff's internal notes, and what they write in the channel is sent to the member by DM.",
+        "owner_left": "{user} (`{name}`) is no longer on the server. The conversation goes on for as long as Moddy can send them direct messages; close the ticket if it is no longer needed.",
+        "default_open_message": "Explain your request here, with screenshots if they help. The team answers you in this conversation.",
+        "too_big": "File too large to be copied:",
+        "forwarded": "-# Forwarded message",
+        "reply_unknown": "an earlier message",
+        "deleted": "Message deleted by the member",
+        "announce": {
+          "default_title": "Contact the team",
+          "default_description": "Write to the team by direct message, through Moddy. You can also message Moddy directly.",
+          "button": "Message the team"
+        },
+        "started": {
+          "title": "Check your DMs",
+          "description": "Moddy sent you a direct message to start the conversation.",
+          "go": "Open the conversation"
+        },
+        "picker": {
+          "title": "Contact a server",
+          "server_description": "Which server do you want to write to? Your messages will be passed on to its team.",
+          "server_placeholder": "Select a server",
+          "too_many": "Only the first `{max}` servers are shown. For another one, use its own contact message.",
+          "category_description": "What is your message to {server} about? The messages you write here will be passed on to its team.",
+          "confirm_description": "Do you want to write to the team of {server}? The messages you write here will be passed on to them.",
+          "category_placeholder": "Select a topic",
+          "contact": "Message the team",
+          "other_server": "Another server"
+        },
+        "conversations": {
+          "title": "Which conversation?",
+          "description": "You have several open conversations. Choose the one your messages are for, or reply directly to a message from one of them.",
+          "selected": "Your messages go to the selected conversation. Change it here at any time.",
+          "placeholder": "Select a conversation"
+        },
+        "opening": {
+          "title": "Opening the conversation",
+          "description": "Moddy is letting the team of {server} know."
+        },
+        "opened": {
+          "dm_title": "Conversation open",
+          "dm_description": "You are writing to the team of {server} · ticket `#{number}` · `{category}`",
+          "footer": "Everything you write here is passed on to the team, edits and deletions included."
+        },
+        "claim": {
+          "dm_title": "Your request is being handled",
+          "dm_description": "{staff} is taking care of your conversation with {server}."
+        },
+        "escalate": {
+          "dm_title": "Your request was escalated",
+          "dm_description": "{staff} passed your conversation with {server} on to a manager."
+        },
+        "move": {
+          "dm_title": "Your request changed category",
+          "dm_description": "{staff} moved your conversation with {server} to the category `{category}`."
+        },
+        "close_offer": {
+          "dm_title": "Close this ticket?",
+          "dm_description": "{staff} suggests closing your ticket with {server}. If everything is settled, close it; otherwise, continue the conversation."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Account created** {date}",
+          "joined": "**Joined the server** {date}",
+          "help": "Messages in this channel are sent to the member by DM, with your username.\nStart a message with `//` for an internal note: it is not sent. Nothing written in the staff thread is sent either.",
+          "server": "**Writing from** `{server}`"
+        },
+        "errors": {
+          "already_open": "You already have an open conversation with **{server}**. Close it before opening another one.",
+          "already_open_member": "This member already has another open conversation. This one cannot be reopened until the other is closed.",
+          "inactive": "This server cannot be contacted by direct message for now.",
+          "dm_closed": "Moddy cannot message you. Allow direct messages from this server (server menu → Privacy Settings), then try again.",
+          "closed": "This conversation is closed. Write a message here to start another one.",
+          "not_in": "You are no longer part of this conversation."
+        },
+        "problems": {
+          "not_sent": "This message could not be fully passed on to the team. Try again in a moment.",
+          "unsupported": "This kind of message cannot be passed on to the team.",
+          "dm_closed": "The member did not get this message: their DMs are closed or they blocked Moddy.",
+          "not_sent_staff": "The member did not get this message in full. Try again in a moment.",
+          "unsupported_staff": "This kind of message cannot be sent to the member.",
+          "opening_dm_closed": "The member did not get the opening confirmation: their DMs are closed or they blocked Moddy.",
+          "participant_missed": "{who} did not receive this message by DM.",
+          "read_only": "You can read this conversation, but no longer write in it."
+        },
+        "config": {
+          "name": "Tickets by DM",
+          "option": "Members write to Moddy by direct message",
+          "subtitle": "A member writes to Moddy by direct message, your staff answers from a channel of the server.",
+          "enable": "Turn on",
+          "modal_title": "Contact message",
+          "channel_title": "Channel",
+          "contact_line": "Contact message in {channel}",
+          "channel_hint": "Optional: posts a button there to write to the team. Empty: no message.",
+          "no_webhook": "Give Moddy the **Manage Webhooks** permission in this category to show members' messages with their name and avatar.",
+          "open_hint": "What the member reads by DM when it opens",
+          "delete_title": "Delete tickets by DM?",
+          "delete_description": "Members will no longer be able to write to Moddy to open a ticket. The categories and the contact message will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
+          "delete_confirm": "Delete everything",
+          "delete_done": "Tickets by DM deleted"
+        },
+        "invited": {
+          "dm_title": "You were added to a conversation",
+          "dm_description": "{staff} added you to the conversation between {who} and the team of {server}. The next messages arrive here, and what you write here is passed on to everyone."
+        },
+        "joined": {
+          "dm_title": "Someone joined the conversation",
+          "dm_description": "{staff} added {who} to your conversation with {server}. They receive the next messages."
+        },
+        "left": {
+          "dm_title": "Someone left the conversation",
+          "dm_description": "{who} is no longer part of your conversation with {server}."
+        },
+        "removed": {
+          "dm_title": "You were removed from the conversation",
+          "dm_description": "The team of {server} removed you from the conversation. Your messages are no longer passed on."
+        },
+        "participant_closed": {
+          "dm_title": "Conversation closed",
+          "dm_description": "The conversation with the team of {server} is over. Your messages are no longer passed on."
+        },
+        "participant_reopened": {
+          "dm_title": "Conversation reopened",
+          "dm_description": "The conversation with the team of {server} goes on. What you write here is passed on again."
+        },
+        "leave": {
+          "button": "Leave the conversation",
+          "title": "You left the conversation",
+          "description": "Your messages are no longer passed on to {server}.",
+          "staff": "{user} left the conversation, which they followed by DM."
+        }
+      },
+      "staff_server": {
+        "title": "Staff server",
+        "explanation": "Your members always write to Moddy from this server. Choose where your staff answer them: here, or on another server that has both Moddy and your team.\nYou must be able to manage both servers. Changing it resets the Discord category, the staff roles and the roles to notify of every category.",
+        "here": "This server",
+        "select_label": "Server",
+        "id_label": "Or another server's ID",
+        "id_hint": "Only if it is missing from the list",
+        "gone": "Moddy is no longer on the chosen server. Add it again, or choose another server.",
+        "locked": "You must be able to manage the staff server to change this setting.",
+        "destination_hint": "The Discord category of `{server}` that will hold the channels",
+        "no_category": "This server has no Discord category. Create one, then come back here.",
+        "permissions_description": "The roles of `{server}` that answer this category's tickets. That server's administrators always have access to everything.",
+        "errors": {
+          "invalid_id": "A server ID only contains digits.",
+          "not_there": "Moddy is not on that server. Add it first.",
+          "no_rights": "You need the **Manage Server** permission on the staff server too.",
+          "open_conversations": "Some DM tickets are still open. Close them before changing the staff server."
+        }
       }
     },
     "ai_detector": {
@@ -8190,6 +8382,9 @@
       },
       "set_state": {
         "description": "Pause or resume the Tickets module once it is configured. For members who manage the server."
+      },
+      "open_modmail": {
+        "description": "Open a conversation by direct message between the requester and the server's team (modmail), in a DM ticket category. A member has only one at a time."
       }
     },
     "welcome_channel": {

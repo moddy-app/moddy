@@ -275,6 +275,7 @@ human who asked for it themselves is never asked to confirm.
 | `transcription.transcribe` | LOW, DMs, private | *Transcribe* menu (audio), the module's button | `transcription.errors.*` |
 | `translate.text` / `translate.message` | LOW, DMs, private | `/translate`, *Translate* menu | `commands.translate.errors.*` |
 | `tickets.open` | MEDIUM, module `tickets` | panel buttons / menu | `modules.tickets.errors.*`, `ticket_category_needed` |
+| `tickets.open_modmail` | MEDIUM, module `tickets`, humans only | the DM category picker | `modules.tickets.modmail.errors.*` |
 | `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
 | `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |

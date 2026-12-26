@@ -419,6 +419,11 @@ Règles :
   sauvegarde par action (et après son annulation), il fait ce que le handler
   de sauvegarde de `/config` fait (Tickets : retire les panneaux disparus,
   republie les autres) ;
+- `ModuleBase.authorize_change(previous, new, actor_id, locale)` refuse une sauvegarde
+  que « Gérer le serveur » ici ne suffit pas à autoriser (Tickets : les réglages du
+  modmail situés sur un autre serveur) ; `None` = autorisé ;
+- `ModuleBase.command_hosts()` donne les **autres** serveurs où publier les commandes
+  du module (Tickets : le serveur du staff) ;
 - `ModuleBase.on_config_deleted()` est appelé quand `/config` supprime la
   config, avant la désactivation (ne bloque jamais la suppression).
 

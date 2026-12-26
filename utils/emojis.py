@@ -131,7 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # change needed once it exists. Never point one of these at an unrelated icon.
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
-LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
+LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate), closing a ticket
 CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
@@ -230,7 +230,8 @@ FIGMA = ""           # /status — Figma logo
 # =============================================================================
 TICKET = "<:ticket:1541216667420594257>"   # module icon + ticket cards
 TICKET_STAFF_THREAD = THREADS              # private staff thread
-TICKET_CLOSE = UNDONE                      # close a ticket (a plain cross)
+TICKET_CLOSE = LOCK                        # close a ticket (a padlock)
+TICKET_CONTINUE = PLAY                     # keep the conversation going (refuse a closure)
 TICKET_PARTICIPANTS = MANAGE_USER          # manage who is in the ticket
 TICKET_CLAIM = CLAIM                       # claim / release a ticket
 TICKET_PANEL = NOTE             # a ticket panel message          (placeholder)

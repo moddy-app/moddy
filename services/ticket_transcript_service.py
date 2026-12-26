@@ -34,11 +34,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import discord
 
 import config
+from modules.tickets import is_modmail
 from utils.compression import compress
 
 logger = logging.getLogger('moddy.tickets.transcript')
@@ -141,18 +142,22 @@ def _system_event_target(message: discord.Message) -> Optional[int]:
     return mentions[0].id
 
 
+def _author(author: discord.abc.User) -> Dict[str, Any]:
+    return {
+        'author_id': author.id,
+        'username': author.name,
+        'display_name': getattr(author, 'display_name', author.name),
+        'avatar_url': str(author.display_avatar.url) if author.display_avatar else None,
+        'is_bot': bool(author.bot),
+    }
+
+
 def _serialise_message(message: discord.Message,
                        authors: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
     """One message as a compact dict. Empty fields are left out entirely."""
     author = message.author
     if author.id not in authors:
-        authors[author.id] = {
-            'author_id': author.id,
-            'username': author.name,
-            'display_name': getattr(author, 'display_name', author.name),
-            'avatar_url': str(author.display_avatar.url) if author.display_avatar else None,
-            'is_bot': bool(author.bot),
-        }
+        authors[author.id] = _author(author)
 
     content = message.content or ""
     if not content:
@@ -212,6 +217,85 @@ def _serialise_message(message: discord.Message,
     return entry
 
 
+class ModmailView:
+    """What a modmail's member saw, told apart from what the staff kept to itself.
+
+    The channel mixes both: the exchange, the ``//`` notes, Moddy's cards.
+    ``messages`` keeps the exchange only, because that is what the member may
+    read back; the rest goes to ``internal``, staff-only like ``staff_thread``.
+    The member's messages, posted by a webhook, are given back to them.
+    """
+
+    def __init__(self, links: Dict[int, Union[bool, int]],
+                 people: Dict[int, Dict[str, Any]], owner_id: int):
+        # channel message id -> False (staff), or who wrote it from their DMs
+        self.links = links
+        self.people = people
+        self.owner_id = owner_id
+
+    @classmethod
+    async def load(cls, bot, ticket: Dict[str, Any]) -> "ModmailView":
+        owner_id = ticket['owner_id']
+        links = await bot.db.list_modmail_links(ticket['channel_id'])
+        people = {}
+        for user_id in {owner_id, *(who for who in links.values()
+                                    if not isinstance(who, bool))}:
+            try:
+                user = bot.get_user(user_id) or await bot.fetch_user(user_id)
+                people[user_id] = _author(user)
+            except discord.HTTPException:
+                pass
+        return cls(links, people, owner_id)
+
+    def apply(self, body: Dict[str, Any], authors: Dict[int, Dict[str, Any]]) -> None:
+        from services.modmail_service import QUOTE_LINE, SIGNATURE
+        from utils.emojis import DELETE
+
+        exchanged, internal = [], []
+        for entry in body['messages']:
+            from_member = self.links.get(int(entry['i']))
+            if from_member is None:
+                internal.append(entry)
+                continue
+            text = entry.get('c', "")
+            # The trace of a deletion is Moddy's own; the copies are the member's.
+            if from_member and not text.startswith(f"-# {DELETE} "):
+                entry['a'] = self.owner_id if from_member is True else from_member
+                if text:
+                    entry['c'] = SIGNATURE.sub("", text, count=1)
+                # A webhook cannot reply: the quoted line stood for it.
+                quote = QUOTE_LINE.match(text)
+                if quote:
+                    entry['p'] = quote[1]
+                    entry['c'] = text[quote.end():]
+                    if not entry['c']:
+                        del entry['c']
+            exchanged.append(entry)
+
+        by_id = {entry['i']: entry for entry in exchanged}
+        for entry in exchanged:
+            if 'p' not in entry:
+                continue
+            entry.pop('pr', None)
+            target = by_id.get(entry['p'])
+            if target is None:
+                del entry['p']  # a reply to a note must not quote it
+                continue
+            entry['pr'] = {'a': target['a'],
+                           **({'c': target['c'][:MAX_REFERENCE_PREVIEW]} if 'c' in target else {})}
+        body['messages'] = exchanged
+        body['internal'] = {'messages': internal}
+
+        used = {entry['a'] for entry in (*exchanged, *internal)}
+        for user_id in used & {self.owner_id, *(who for who in self.links.values()
+                                                if not isinstance(who, bool))}:
+            authors[user_id] = self.people.get(user_id) or {
+                'author_id': user_id, 'username': str(user_id),
+                'display_name': str(user_id), 'avatar_url': None, 'is_bot': False}
+        for author_id in [a for a in authors if a not in used]:
+            del authors[author_id]
+
+
 class TicketTranscriptService:
     """Exports a ticket channel and stores the archive. ``bot.ticket_transcripts``."""
 
@@ -242,11 +326,14 @@ class TicketTranscriptService:
         return list(reversed(messages)), authors, False
 
     async def build_payload(self, channel: discord.abc.Messageable, *,
-                            staff_thread: Optional[discord.Thread] = None
+                            staff_thread: Optional[discord.Thread] = None,
+                            modmail: Optional["ModmailView"] = None
                             ) -> Tuple[Dict[str, Any], Dict[int, Dict[str, Any]], bool]:
         """The JSON body of a transcript, its authors, and whether it was cut."""
         messages, authors, truncated = await self._read_channel(channel)
         body: Dict[str, Any] = {'v': TRANSCRIPT_VERSION, 'messages': messages}
+        if modmail is not None:
+            modmail.apply(body, authors)
 
         if staff_thread is not None:
             # Kept under its own key, never merged into the conversation: this
@@ -289,8 +376,11 @@ class TicketTranscriptService:
             staff_thread = guild.get_thread(thread_id)
 
         try:
+            modmail = None
+            if is_modmail(ticket):
+                modmail = await ModmailView.load(self.bot, ticket)
             body, authors, truncated = await asyncio.wait_for(
-                self.build_payload(channel, staff_thread=staff_thread),
+                self.build_payload(channel, staff_thread=staff_thread, modmail=modmail),
                 timeout=EXPORT_TIMEOUT)
         except asyncio.TimeoutError:
             logger.error(f"[Tickets] Transcript export timed out after "

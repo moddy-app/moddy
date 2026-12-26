@@ -8,10 +8,15 @@ Navigation
 ----------
 ::
 
-    Panels  ──► Panel  ──► Category  ──► Permissions
-      │           │           └──► Identity / Messages / Options (modals)
-      │           └──► Appearance (modal)
-      └──► Add a panel (modal)
+    Panels  ──► Panel  ──► Category  ──► Staff  ──► Rights of a role (modal)
+      │           │           └──► Access / Appearance / Messages / Options (modals)
+      │           └──► Message (modal)
+      ├──► Add a panel (modal)
+      └──► Settings  ──► Tickets by DM (until it is configured, then in the list)
+
+Every screen reads the same way: one row per thing to configure, saying what is
+stored, with its own button beside it. Nothing is listed twice, and a screen
+says in one line what is missing before members can use it.
 
 Every change is applied **immediately** — there is no Save/Cancel batching.
 That is not a shortcut: the screens below are built from
@@ -29,7 +34,9 @@ can sit open for hours — see docs/guides/PREMIUM.md).
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from collections import OrderedDict
+from dataclasses import dataclass
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 import discord
 from discord import ui
@@ -51,16 +58,27 @@ from modules.tickets import (
     MAX_PANEL_NAME,
     MAX_PANEL_TITLE,
     MODULE_ID,
+    PANEL_CHANNEL_TYPES,
+    PANEL_STYLES,
+    SETTING_TRANSCRIPTS,
+    STYLE_BUTTONS,
     default_panel_description,
     default_panel_title,
     find_panel,
     get_limits,
+    manages_guild,
+    MODMAIL_PANEL_ID,
+    default_modmail_description,
+    default_modmail_title,
     new_panel_id,
     normalize_config,
+    normalize_modmail,
+    normalize_settings,
+    staff_guild_id,
 )
-from utils.components_v2 import create_error_message
+from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TICKET_PANEL, WARNING,
+    ADD, BACK, INFO, PREMIUM, SETTINGS, TICKET, TOGGLE_OFF, TOGGLE_ON, WARNING,
 )
 from utils.i18n import i18n, t
 
@@ -77,7 +95,12 @@ _CID_ROOT_MANAGE = "moddy:tickets:cfg:manage"
 _CID_ROOT_SETTINGS = "moddy:tickets:cfg:settings"
 _CID_SET_BACK = "moddy:tickets:set:back"
 _CID_SET_LOG = "moddy:tickets:set:log"
-_CID_SET_EDIT = "moddy:tickets:set:edit"
+_CID_SET_RETENTION = "moddy:tickets:set:retention"
+_CID_SET_MODMAIL = "moddy:tickets:set:modmail"
+_CID_SET_TOGGLE = "moddy:tickets:set:toggle:"  # + the setting's key
+
+# Text blocks one list may use (see add_entries).
+_MAX_BLOCKS = 15
 
 PREMIUM_URL = "https://dashboard.moddy.app/select-premium-servers"
 
@@ -94,7 +117,7 @@ async def load_config(bot, guild_id: int) -> Dict[str, Any]:
 async def save_config(bot, guild_id: int, config: Dict[str, Any],
                       actor_id: Optional[int] = None,
                       *, repost_panel_id: Optional[str] = None,
-                      repost_all: bool = False) -> Tuple[bool, Optional[str]]:
+                      repost_all: bool = False, locale: Optional[str] = None) -> Tuple[bool, Optional[str]]:
     """Persist the configuration and bring the panel messages back in line.
 
     ``repost_panel_id`` / ``repost_all`` are explicit because re-posting is a
@@ -104,7 +127,7 @@ async def save_config(bot, guild_id: int, config: Dict[str, Any],
     open a category).
     """
     success, error = await bot.module_manager.save_module_config(
-        guild_id, MODULE_ID, normalize_config(config), actor_id=actor_id)
+        guild_id, MODULE_ID, normalize_config(config), actor_id=actor_id, locale=locale)
     if not success:
         return False, error
 
@@ -160,7 +183,8 @@ async def render_panel(interaction: discord.Interaction, panel_id: str) -> None:
         return
     limits = await get_limits(bot, interaction.guild_id)
     await _edit(interaction, TicketPanelConfigView(
-        bot, interaction.guild_id, locale, panel, limits))
+        bot, interaction.guild_id, locale, panel, limits,
+        await staff_side(interaction, panel)))
 
 
 async def _edit(interaction: discord.Interaction, view: ui.LayoutView) -> None:
@@ -168,58 +192,278 @@ async def _edit(interaction: discord.Interaction, view: ui.LayoutView) -> None:
     await show(interaction, view)
 
 
-def premium_hint(locale: str, limits: Dict[str, Any]) -> Optional[str]:
-    """The one line that tells a free server what premium would give it."""
-    if limits.get('premium'):
-        return None
-    return (f"-# {PREMIUM} "
-            f"{t('modules.tickets.config.premium_hint', locale=locale)}")
+# =========================================================================== #
+# The server the staff answer from
+# =========================================================================== #
+@dataclass(frozen=True)
+class StaffSide:
+    """Where a panel's Discord category and staff roles are.
+
+    Everywhere but in a modmail answered from another server, that is the server
+    /config is opened on (``LOCAL``). On another one, Discord's own channel and
+    role selects cannot be used (they only list the current server) and a
+    mention shows nothing: the screens list and name things themselves.
+    """
+
+    remote: bool = False
+    guild: Optional[discord.Guild] = None  # remote only; None = Moddy left it
+    editable: bool = True  # this person has Manage Server over there
+
+    @property
+    def name(self) -> str:
+        return self.guild.name if self.guild else "—"
+
+    def role(self, role_id: Any) -> str:
+        if not self.remote:
+            return f"<@&{role_id}>"
+        role = self.guild.get_role(int(role_id)) if self.guild else None
+        return f"`@{role.name}`" if role else f"`{role_id}`"
+
+    def channel(self, channel: discord.abc.GuildChannel) -> str:
+        return f"`{channel.name}`" if self.remote else f"<#{channel.id}>"
+
+    def roles(self) -> List[discord.Role]:
+        """The roles somebody can hold, the highest first: staff roles are there."""
+        return [role for role in reversed(self.guild.roles)
+                if not role.is_default() and not role.managed] if self.guild else []
+
+    def categories(self) -> List[discord.CategoryChannel]:
+        return list(self.guild.categories) if self.guild else []
+
+
+LOCAL = StaffSide()
+
+
+async def staff_side(interaction: discord.Interaction, panel: Dict[str, Any]) -> StaffSide:
+    host = staff_guild_id(panel, interaction.guild_id)
+    if host == interaction.guild_id:
+        return LOCAL
+    guild = interaction.client.get_guild(host)
+    return StaffSide(True, guild, guild is not None and await manages_guild(
+        guild, interaction.user.id))
+
+
+def role_options(side: StaffSide, chosen=()) -> List[discord.SelectOption]:
+    """One list of roles for a form: the chosen ones, then the highest."""
+    chosen = {int(rid) for rid in chosen}
+    roles = sorted(side.roles(), key=lambda role: role.id not in chosen)
+    return [discord.SelectOption(label=role.name[:100], value=str(role.id),
+                                 default=role.id in chosen) for role in roles[:25]]
+
+
+def panel_label(panel: Dict[str, Any], locale: str) -> str:
+    """A panel by its own name; the modmail, which has none, by ours."""
+    if panel['id'] == MODMAIL_PANEL_ID:
+        return t('modules.tickets.modmail.config.name', locale=locale)
+    return panel['name']
+
+
+def modmail_configured(modmail: Dict[str, Any]) -> bool:
+    """Whether somebody touched the tickets by DM: until then, no list shows them."""
+    return bool(modmail.get('enabled') or modmail.get('categories')
+                or modmail.get('channel_id'))
+
+
+def limit_notice(locale: str, key: str, limits: Dict[str, Any], maximum: int) -> str:
+    """Shown only once a limit is reached: what it is, and what premium gives."""
+    text = f"-# {t(f'modules.tickets.config.{key}', locale=locale, max=maximum)}"
+    if not limits.get('premium'):
+        text += (f"\n-# {PREMIUM} "
+                 f"{t('modules.tickets.config.premium_hint', locale=locale)}")
+    return text
+
+
+def panel_status(panel: Dict[str, Any], locale: str, bot=None) -> str:
+    """Can members use this panel, and if not, what is missing. One line."""
+    def text(key: str, **values) -> str:
+        return t(f'modules.tickets.config.status.{key}', locale=locale, **values)
+
+    modmail = panel['id'] == MODMAIL_PANEL_ID
+    ready = any(c.get('enabled') and c.get('discord_category_id')
+                for c in panel.get('categories', []))
+    if not panel.get('enabled'):
+        return text('off' if modmail else 'paused')
+    if not modmail and not panel.get('channel_id'):
+        return f"{WARNING} {text('no_channel')}"
+    if not ready:
+        return f"{WARNING} {text('no_category')}"
+    if modmail:
+        if bot is not None and panel.get('staff_guild_id') \
+                and bot.get_guild(panel['staff_guild_id']) is None:
+            return f"{WARNING} {text('staff_server_gone')}"
+        return text('modmail_on')
+    if not panel.get('message_id'):
+        return f"{WARNING} {text('not_posted')}"
+    return text('online', channel=f"<#{panel['channel_id']}>")
+
+
+def setting_line(title: str, value: str) -> ui.TextDisplay:
+    """One thing that is configured: its name and what is stored. Its button is
+    under the container, named after it."""
+    return ui.TextDisplay(f"**{title}**\n{value}")
+
+
+def add_entries(container: ui.Container, entries: List[str]) -> None:
+    """A list, one text block per entry so that Discord spaces them. A message
+    holds 40 components: past ``_MAX_BLOCKS``, the last ones share a block."""
+    head, tail = entries[:_MAX_BLOCKS - 1], entries[_MAX_BLOCKS - 1:]
+    for text in head:
+        container.add_item(ui.TextDisplay(quote(text)))
+    if tail:
+        container.add_item(ui.TextDisplay("\n".join(quote(text) for text in tail)))
 
 
 # =========================================================================== #
-# Add-a-panel modal
+# Deleting (a panel, a category, the tickets by DM)
 # =========================================================================== #
-class PanelAppearanceModal(BaseModal):
-    """Name, wording, colour and rendering of a panel — the whole message."""
+#: Confirmation message id -> the click that asked for it, whose token still
+#: edits the /config screen behind. Lost on a restart: that screen then stays
+#: as it was, and falls back to the list on its next click.
+_deletion_origins: "OrderedDict[int, discord.Interaction]" = OrderedDict()
+
+
+class TicketDeletionView(BaseView):
+    """The private answer that asks before deleting. Not registered: both
+    buttons are dynamic items of the panel / category screens."""
+
+    def __init__(self, title: str, description: str, *buttons: ui.Item):
+        super().__init__()  # timeout=None
+        container = ui.Container(accent_colour=discord.Colour(COLORS["error"]))
+        container.add_item(ui.TextDisplay(f"### {WARNING} {title}\n{description}"))
+        self.add_item(container)
+        self.add_item(ui.ActionRow(*buttons))
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return await check_guild_perms(interaction)
+
+
+async def ask_deletion(interaction: discord.Interaction, view: TicketDeletionView) -> None:
+    """Ask in an answer of its own; the /config screen stays as it is."""
+    await ack(interaction)
+    message = await interaction.followup.send(view=view, ephemeral=True, wait=True)
+    _deletion_origins[message.id] = interaction
+    while len(_deletion_origins) > 200:
+        _deletion_origins.popitem(last=False)
+
+
+async def cancel_deletion(interaction: discord.Interaction) -> None:
+    await ack(interaction)
+    _deletion_origins.pop(interaction.message.id, None)
+    await interaction.delete_original_response()
+
+
+async def finish_deletion(interaction: discord.Interaction, title: str, name: str,
+                          refresh: Callable[[discord.Interaction], Awaitable[None]]) -> None:
+    """Say it is done, and bring the /config screen behind up to date."""
+    await show(interaction, create_success_message(title, name))
+    origin = _deletion_origins.pop(interaction.message.id, None)
+    if origin is None:
+        return
+    try:
+        await refresh(origin)
+    except discord.HTTPException as e:  # dismissed, or its token expired
+        logger.debug(f"[Tickets] Could not refresh the screen behind a deletion: {e}")
+
+
+def _switch_row(title: str, hint: str, accessory: ui.Item) -> ui.Section:
+    """An on/off setting: the button is its state, so it sits beside it."""
+    return ui.Section(ui.TextDisplay(f"**{title}**\n-# {hint}"), accessory=accessory)
+
+
+# =========================================================================== #
+# Panel modals
+# =========================================================================== #
+class PanelNameModal(BaseModal):
+    """A panel's internal name, plus its channel when it is being created.
+
+    Creating asks for nothing else: the message starts from the default
+    wording, which its own form then edits.
+    """
 
     def __init__(self, locale: str, panel: Optional[Dict[str, Any]], callback_func):
-        panel = panel or {}
-        creating = not panel
         super().__init__(
-            title=t('modules.tickets.panel.modal_title_new' if creating
-                    else 'modules.tickets.panel.modal_title_edit', locale=locale)[:45],
+            title=t('modules.tickets.panel.modal_title_rename' if panel
+                    else 'modules.tickets.panel.modal_title_new', locale=locale)[:45],
             timeout=None,
         )
-        self.locale = locale
+        self.creating = panel is None
         self.callback_func = callback_func
-
         self.name_input = ui.TextInput(
             style=discord.TextStyle.short, required=True,
-            max_length=MAX_PANEL_NAME, default=panel.get('name'),
+            max_length=MAX_PANEL_NAME, default=(panel or {}).get('name'),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.name_label', locale=locale)[:45],
             description=t('modules.tickets.panel.name_hint', locale=locale)[:100],
             component=self.name_input,
         ))
+        self.channel_select = ui.ChannelSelect(
+            channel_types=PANEL_CHANNEL_TYPES, min_values=1, max_values=1, required=True)
+        if self.creating:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.panel.channel_title', locale=locale)[:45],
+                description=t('modules.tickets.panel.channel_hint', locale=locale)[:100],
+                component=self.channel_select,
+            ))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        fields: Dict[str, Any] = {'name': (self.name_input.value or '').strip()}
+        if self.creating:
+            chosen = self.channel_select.values
+            fields['channel_id'] = chosen[0].id if chosen else None
+        await self.callback_func(interaction, fields)
+
+
+class PanelAppearanceModal(BaseModal):
+    """The panel message: wording, colour, buttons or dropdown.
+
+    The modmail's contact message is optional and has a single button: no
+    rendering to choose, but its channel, which its screen does not show.
+    """
+
+    def __init__(self, locale: str, panel: Dict[str, Any], callback_func):
+        self.modmail = panel.get('id') == MODMAIL_PANEL_ID
+        super().__init__(
+            title=t('modules.tickets.modmail.config.modal_title' if self.modmail
+                    else 'modules.tickets.panel.modal_title_edit', locale=locale)[:45],
+            timeout=None,
+        )
+        self.locale = locale
+        self.callback_func = callback_func
+
+        self.channel_select = ui.ChannelSelect(
+            channel_types=PANEL_CHANNEL_TYPES, min_values=0, max_values=1, required=False)
+        if self.modmail:
+            if panel.get('channel_id'):
+                self.channel_select.default_values = [discord.Object(id=panel['channel_id'])]
+            self.add_item(ui.Label(
+                text=t('modules.tickets.modmail.config.channel_title', locale=locale)[:45],
+                description=t('modules.tickets.modmail.config.channel_hint',
+                              locale=locale)[:100],
+                component=self.channel_select,
+            ))
 
         # Pre-filled with what the panel would show anyway, so the admin edits
         # a real message instead of guessing in front of an empty box.
         self.title_input = ui.TextInput(
             style=discord.TextStyle.short, required=False,
             max_length=MAX_PANEL_TITLE,
-            default=panel.get('title') or default_panel_title(locale),
+            default=panel.get('title') or (
+                default_modmail_title if self.modmail else default_panel_title)(locale),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.title_label', locale=locale)[:45],
-            description=t('modules.tickets.panel.title_hint', locale=locale)[:100],
+            description=None if self.modmail
+            else t('modules.tickets.panel.title_hint', locale=locale)[:100],
             component=self.title_input,
         ))
 
         self.description_input = ui.TextInput(
             style=discord.TextStyle.paragraph, required=False,
             max_length=MAX_PANEL_DESCRIPTION,
-            default=panel.get('description') or default_panel_description(locale),
+            default=panel.get('description') or (
+                default_modmail_description if self.modmail
+                else default_panel_description)(locale),
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.panel.description_label', locale=locale)[:45],
@@ -238,9 +482,20 @@ class PanelAppearanceModal(BaseModal):
             component=self.color_input,
         ))
 
-        # The dropdown placeholder lives here rather than on the panel screen:
-        # it is wording, like everything else in this modal. It is simply
-        # ignored while the panel renders as buttons.
+        if self.modmail:
+            return
+        self.style_input = ui.RadioGroup(required=True, options=[
+            discord.RadioGroupOption(
+                label=t(f'modules.tickets.panel.style_{style}', locale=locale)[:100],
+                description=t(f'modules.tickets.panel.style_{style}_hint',
+                              locale=locale)[:100],
+                value=style, default=panel.get('style', STYLE_BUTTONS) == style,
+            ) for style in PANEL_STYLES
+        ])
+        self.add_item(ui.Label(
+            text=t('modules.tickets.panel.style_title', locale=locale)[:45],
+            component=self.style_input,
+        ))
         self.placeholder_input = ui.TextInput(
             style=discord.TextStyle.short, required=False,
             max_length=150, default=panel.get('placeholder'),
@@ -252,14 +507,19 @@ class PanelAppearanceModal(BaseModal):
         ))
 
     async def on_submit(self, interaction: discord.Interaction):
-        await self.callback_func(interaction, {
-            'name': (self.name_input.value or '').strip(),
+        fields = {
             'title': (self.title_input.value or '').strip() or None,
             'description': (self.description_input.value or '').strip() or None,
             'accent_color': (self.color_input.value.value
                              if self.color_input.value is not None else None),
-            'placeholder': (self.placeholder_input.value or '').strip() or None,
-        })
+        }
+        if self.modmail:
+            chosen = self.channel_select.values
+            fields['channel_id'] = chosen[0].id if chosen else None
+        else:
+            fields['style'] = self.style_input.value or STYLE_BUTTONS
+            fields['placeholder'] = (self.placeholder_input.value or '').strip() or None
+        await self.callback_func(interaction, fields)
 
 
 # =========================================================================== #
@@ -279,7 +539,8 @@ class TicketsConfigView(BaseView):
                  user_id: Optional[int] = None, locale: str = "en-US",
                  panels: Optional[List[Dict[str, Any]]] = None,
                  limits: Optional[Dict[str, Any]] = None,
-                 module_state: Optional[str] = None):
+                 module_state: Optional[str] = None,
+                 modmail: Optional[Dict[str, Any]] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
@@ -287,6 +548,7 @@ class TicketsConfigView(BaseView):
         self.locale = locale
         self.module_state = module_state
         self.panels = panels or []
+        self.modmail = modmail or normalize_modmail(None)
         self.limits = limits or {'premium': False, 'max_panels': 0, 'max_categories': 0}
 
         self._build_view()
@@ -297,7 +559,9 @@ class TicketsConfigView(BaseView):
         limits = await get_limits(bot, guild_id)
         saved = await bot.module_manager.get_module_config(guild_id, 'tickets')
         return cls(bot, guild_id, user_id, locale, config['panels'], limits,
-                   module_state=config_state(saved) if config['panels'] else None)
+                   module_state=config_state(saved)
+                   if config['panels'] or config['modmail']['enabled'] else None,
+                   modmail=config['modmail'])
 
     # -- construction ------------------------------------------------------ #
     def _build_view(self):
@@ -310,50 +574,21 @@ class TicketsConfigView(BaseView):
         container.add_item(ui.TextDisplay(
             t('modules.tickets.config.description', locale=self.locale)))
 
-        container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.config.quota', locale=self.locale, count=len(self.panels), max=self.limits['max_panels'], categories=self.limits['max_categories'])}"))
-        hint = premium_hint(self.locale, self.limits)
-        if hint:
-            container.add_item(ui.TextDisplay(hint))
-
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        if self.panels:
-            for panel in self.panels:
-                container.add_item(ui.TextDisplay(quote(self._render_entry(panel))))
-
-            row = ui.ActionRow()
-            select = ui.Select(
-                placeholder=t('modules.tickets.config.manage_placeholder',
-                              locale=self.locale),
-                options=[
-                    discord.SelectOption(
-                        label=panel['name'][:100], value=panel['id'],
-                        description=self._entry_summary(panel)[:100] or None,
-                    ) for panel in self.panels[:25]
-                ],
-                min_values=1, max_values=1, custom_id=_CID_ROOT_MANAGE,
-            )
-            select.callback = self.on_manage
-            row.add_item(select)
-            container.add_item(row)
-        else:
+        # The modmail joins the list once somebody configured it. Before that
+        # it is only offered in the settings.
+        entries = list(self.panels)
+        if modmail_configured(self.modmail):
+            entries.append(self.modmail)
+        if not self.panels:
             container.add_item(ui.TextDisplay(
                 f"{INFO} {t('modules.tickets.config.empty', locale=self.locale)}"))
-            if self.bot is None:
-                # Registration shell: render the select anyway so a real
-                # message's dropdown still dispatches after a restart.
-                row = ui.ActionRow()
-                select = ui.Select(
-                    placeholder=t('modules.tickets.config.manage_placeholder',
-                                  locale=self.locale),
-                    options=[discord.SelectOption(label="—", value="none")],
-                    min_values=1, max_values=1, custom_id=_CID_ROOT_MANAGE,
-                    disabled=True,
-                )
-                select.callback = self.on_manage
-                row.add_item(select)
-                container.add_item(row)
+        if entries or self.bot is None:  # the shell declares the dropdown
+            self._build_entries(container, entries)
+        if self.panels and len(self.panels) >= self.limits['max_panels']:
+            container.add_item(ui.TextDisplay(limit_notice(
+                self.locale, 'limit_panels', self.limits, self.limits['max_panels'])))
 
         self.add_item(container)
 
@@ -386,26 +621,21 @@ class TicketsConfigView(BaseView):
             button_row.add_item(module_manage_button('tickets', self.locale, state=self.module_state))
         self.add_item(button_row)
 
-    def _entry_summary(self, panel: Dict[str, Any]) -> str:
-        categories = len(panel.get('categories', []))
-        style = t(f"modules.tickets.panel.style_{panel['style']}", locale=self.locale)
-        return t('modules.tickets.config.entry_summary', locale=self.locale,
-                 categories=categories, style=style)
-
-    def _render_entry(self, panel: Dict[str, Any]) -> str:
-        channel = self.bot.get_channel(panel['channel_id']) \
-            if self.bot and panel.get('channel_id') else None
-        target = channel.mention if channel else \
-            t('modules.tickets.config.no_channel', locale=self.locale)
-
-        state = "" if panel.get('enabled') else \
-            f" · {t('modules.tickets.config.paused', locale=self.locale)}"
-        line = f"{TICKET_PANEL} **{panel['name']}** — {target}{state}"
-        line += f"\n-# {self._entry_summary(panel)}"
-        if panel.get('enabled') and panel.get('channel_id') and not panel.get('message_id'):
-            line += (f"\n-# {WARNING} "
-                     f"{t('modules.tickets.config.not_posted', locale=self.locale)}")
-        return line
+    def _build_entries(self, container: ui.Container, entries: List[Dict[str, Any]]):
+        if entries:
+            add_entries(container, [
+                f"**{panel_label(panel, self.locale)}**\n"
+                f"-# {panel_status(panel, self.locale, self.bot)}" for panel in entries])
+        select = ui.Select(
+            placeholder=t('modules.tickets.config.manage_placeholder', locale=self.locale),
+            options=[discord.SelectOption(
+                label=panel_label(panel, self.locale)[:100], value=panel['id'],
+            ) for panel in entries[:25]]
+            or [discord.SelectOption(label="—", value="none")],
+            custom_id=_CID_ROOT_MANAGE,
+        )
+        select.callback = self.on_manage
+        container.add_item(ui.ActionRow(select))
 
     # -- callbacks --------------------------------------------------------- #
     async def on_settings(self, interaction: discord.Interaction):
@@ -433,7 +663,7 @@ class TicketsConfigView(BaseView):
             await self._limit_reached(interaction, locale, limits)
             return
 
-        modal = PanelAppearanceModal(locale, None, self._create_panel)
+        modal = PanelNameModal(locale, None, self._create_panel)
         modal.bot = bot
         await interaction.response.send_modal(modal)
 
@@ -449,9 +679,14 @@ class TicketsConfigView(BaseView):
             await self._limit_reached(interaction, locale, limits)
             return
 
+        # The words members will read: the server's language, not the admin's.
+        from utils.guild_language import guild_locale
+        server_locale = await guild_locale(bot, interaction.guild)
         panel_id = new_panel_id()
         config['panels'].append({
-            'id': panel_id, 'enabled': True, 'categories': [], **fields,
+            'id': panel_id, 'enabled': True, 'categories': [],
+            'title': default_panel_title(server_locale),
+            'description': default_panel_description(server_locale), **fields,
         })
         success, error = await save_config(bot, interaction.guild_id, config,
                                            interaction.user.id)
@@ -510,65 +745,38 @@ async def render_settings(interaction: discord.Interaction) -> None:
     await _edit(interaction, view)
 
 
-class TicketsSettingsModal(BaseModal):
-    """The four switches and the retention window.
-
-    Grouped into one modal rather than spread over the screen because a modal
-    is the only place where showing the stored value as text is right: a
-    checkbox and a text field carry their own state, a button opening a form
-    carries none (CLAUDE.md rule 9).
-    """
+class TicketsRetentionModal(BaseModal):
+    """How many days the transcripts are kept."""
 
     def __init__(self, locale: str, settings: Dict[str, Any], callback_func):
         super().__init__(
-            title=t('modules.tickets.settings.modal_title', locale=locale)[:45],
+            title=t('modules.tickets.settings.retention_label', locale=locale)[:45],
             timeout=None,
         )
-        self.locale = locale
         self.callback_func = callback_func
-
-        self.switches = ui.CheckboxGroup(
-            options=[
-                discord.CheckboxGroupOption(
-                    label=t(f'modules.tickets.settings.{key}_label',
-                            locale=locale)[:100],
-                    value=key,
-                    description=t(f'modules.tickets.settings.{key}_hint',
-                                  locale=locale)[:100],
-                    default=bool(settings.get(key)),
-                ) for key in SETTING_SWITCHES
-            ],
-            min_values=0, max_values=len(SETTING_SWITCHES), required=False,
-        )
-        self.add_item(ui.Label(
-            text=t('modules.tickets.settings.switches_label', locale=locale)[:45],
-            description=t('modules.tickets.settings.switches_hint',
-                          locale=locale)[:100],
-            component=self.switches,
-        ))
-
         self.retention_input = ui.TextInput(
             style=discord.TextStyle.short, required=False, max_length=4,
             default=str(settings.get(SETTING_RETENTION, 0) or 0),
         )
         self.add_item(ui.Label(
-            text=t('modules.tickets.settings.retention_label', locale=locale)[:45],
+            text=t('modules.tickets.settings.retention_days', locale=locale)[:45],
             description=t('modules.tickets.settings.retention_hint',
                           locale=locale, max=MAX_RETENTION_DAYS)[:100],
             component=self.retention_input,
         ))
 
     async def on_submit(self, interaction: discord.Interaction):
-        chosen = set(self.switches.values or [])
         raw = (self.retention_input.value or '').strip()
-        try:
-            retention = max(0, min(int(raw), MAX_RETENTION_DAYS)) if raw else 0
-        except ValueError:
-            retention = 0
+        if raw and not raw.isdecimal():
+            # Never read a typo as "0", which means "forever".
+            locale = i18n.get_user_locale(interaction)
+            await interaction.response.send_message(view=create_error_message(
+                t('modules.tickets.errors.title', locale=locale),
+                t('modules.tickets.settings.retention_hint', locale=locale,
+                  max=MAX_RETENTION_DAYS)), ephemeral=True)
+            return
         await self.callback_func(interaction, {
-            **{key: key in chosen for key in SETTING_SWITCHES},
-            SETTING_RETENTION: retention,
-        })
+            SETTING_RETENTION: min(int(raw or 0), MAX_RETENTION_DAYS)})
 
 
 class TicketsSettingsView(BaseView):
@@ -581,18 +789,20 @@ class TicketsSettingsView(BaseView):
 
     def __init__(self, bot=None, guild_id: Optional[int] = None,
                  locale: str = "en-US",
-                 settings: Optional[Dict[str, Any]] = None):
+                 settings: Optional[Dict[str, Any]] = None,
+                 modmail: Optional[Dict[str, Any]] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
         self.locale = locale
-        self.settings = settings or {}
+        self.settings = normalize_settings(settings)
+        self.modmail = modmail or normalize_modmail(None)
         self._build_view()
 
     @classmethod
     async def create(cls, bot, guild_id: int, locale: str):
         config = await load_config(bot, guild_id)
-        return cls(bot, guild_id, locale, config['settings'])
+        return cls(bot, guild_id, locale, config['settings'], config['modmail'])
 
     def _build_view(self):
         self.clear_items()
@@ -604,23 +814,24 @@ class TicketsSettingsView(BaseView):
             t('modules.tickets.settings.description', locale=self.locale)))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        # The four switches and the retention window live behind a modal, so
-        # nothing on screen shows their state — hence these lines. The channel
-        # select below gets none, because it displays its own (rule 9).
-        lines = []
         for key in SETTING_SWITCHES:
-            state = t('modules.tickets.settings.on' if self.settings.get(key)
-                      else 'modules.tickets.settings.off', locale=self.locale)
-            lines.append(
-                f"**{t(f'modules.tickets.settings.{key}_label', locale=self.locale)}** "
-                f"`{state}`")
-        retention = self.settings.get(SETTING_RETENTION, 0) or 0
-        lines.append(
-            f"**{t('modules.tickets.settings.retention_label', locale=self.locale)}** "
-            f"`{retention}`" if retention else
-            f"**{t('modules.tickets.settings.retention_label', locale=self.locale)}** "
-            f"`{t('modules.tickets.settings.retention_forever', locale=self.locale)}`")
-        container.add_item(ui.TextDisplay("\n".join(lines)))
+            on = self.settings[key]
+            toggle = ui.Button(
+                emoji=discord.PartialEmoji.from_str(TOGGLE_ON if on else TOGGLE_OFF),
+                label=t('modules.tickets.settings.on' if on
+                        else 'modules.tickets.settings.off', locale=self.locale),
+                style=discord.ButtonStyle.secondary, custom_id=_CID_SET_TOGGLE + key,
+            )
+            toggle.callback = self.on_toggle
+            hint = t(f'modules.tickets.settings.{key}_hint', locale=self.locale)
+            if key == SETTING_TRANSCRIPTS and on:
+                days = self.settings[SETTING_RETENTION]
+                hint += " · " + (
+                    t('modules.tickets.settings.retention_value', locale=self.locale, days=days)
+                    if days else
+                    t('modules.tickets.settings.retention_forever', locale=self.locale))
+            container.add_item(_switch_row(
+                t(f'modules.tickets.settings.{key}_label', locale=self.locale), hint, toggle))
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(ui.TextDisplay(
@@ -653,15 +864,20 @@ class TicketsSettingsView(BaseView):
         )
         back.callback = self.on_back
         buttons.add_item(back)
-
-        edit = ui.Button(
-            emoji=discord.PartialEmoji.from_str(SETTINGS),
-            label=t('modules.tickets.settings.edit', locale=self.locale),
-            style=discord.ButtonStyle.primary, custom_id=_CID_SET_EDIT,
-        )
-        edit.callback = self.on_edit
-        buttons.add_item(edit)
+        if self.settings[SETTING_TRANSCRIPTS]:  # else there is nothing to keep
+            buttons.add_item(self._button(
+                'modules.tickets.settings.retention_button', _CID_SET_RETENTION,
+                self.on_retention))
+        if not modmail_configured(self.modmail):
+            buttons.add_item(self._button(
+                'modules.tickets.modmail.config.name', _CID_SET_MODMAIL, self.on_modmail))
         self.add_item(buttons)
+
+    def _button(self, label: str, custom_id: str, callback) -> ui.Button:
+        button = ui.Button(label=t(label, locale=self.locale),
+                           style=discord.ButtonStyle.secondary, custom_id=custom_id)
+        button.callback = callback
+        return button
 
     # -- callbacks --------------------------------------------------------- #
     async def _apply(self, interaction: discord.Interaction,
@@ -686,7 +902,22 @@ class TicketsSettingsView(BaseView):
         await self._apply(interaction,
                           {SETTING_LOG_CHANNEL: int(values[0]) if values else None})
 
-    async def on_edit(self, interaction: discord.Interaction):
+    async def on_toggle(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        key = (interaction.data.get('custom_id') or '').removeprefix(_CID_SET_TOGGLE)
+        if key not in SETTING_SWITCHES:
+            return
+        await ack(interaction)
+        config = await load_config(interaction.client, interaction.guild_id)
+        await self._apply(interaction, {key: not config['settings'][key]})
+
+    async def on_modmail(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await render_panel(interaction, MODMAIL_PANEL_ID)
+
+    async def on_retention(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
             return
         locale = i18n.get_user_locale(interaction)
@@ -696,7 +927,7 @@ class TicketsSettingsView(BaseView):
         if not ok:
             return
         await interaction.response.send_modal(
-            TicketsSettingsModal(locale, config['settings'], self._apply))
+            TicketsRetentionModal(locale, config['settings'], self._apply))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

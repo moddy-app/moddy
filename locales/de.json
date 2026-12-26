@@ -4166,22 +4166,29 @@
       "description": "Support-Tickets mit Panels, Kategorien und Rechten pro Rolle",
       "config": {
         "title": "Tickets",
-        "description": "Lass deine Mitglieder über ein Panel ein Support-Ticket öffnen. Jedes Panel bietet eine oder mehrere Kategorien, und jede Kategorie legt fest, wo das Ticket geöffnet wird, wer es öffnen darf und was dein Team darin tun kann.",
-        "quota": "Panels: `{count}/{max}` · Kategorien pro Panel: `{categories}`",
+        "description": "Deine Mitglieder öffnen ein Ticket über ein Panel, eine Nachricht in einem Kanal.",
         "premium_hint": "Premium hebt diese Grenzen auf 10 Panels und 15 Kategorien pro Panel an.",
         "manage_placeholder": "Wähle ein Panel zum Konfigurieren",
-        "empty": "Noch kein Panel. Erstelle eins, damit deine Mitglieder Tickets öffnen können.",
+        "empty": "Noch kein Panel. Erstelle das erste mit dem Button unten.",
         "add_panel": "Panel hinzufügen",
-        "entry_summary": "{categories} Kategorie(n) · {style}",
-        "no_channel": "kein Kanal",
-        "paused": "pausiert",
-        "not_posted": "Dieses Panel wurde noch nicht gepostet — nutze **Erneut posten**."
+        "limit_panels": "Limit erreicht: {max} Panels.",
+        "limit_categories": "Limit erreicht: {max} Kategorien.",
+        "status": {
+          "online": "Online in {channel}",
+          "paused": "Pausiert: Mitglieder sehen es nicht",
+          "off": "Deaktiviert: Niemand kann dem Team schreiben",
+          "modmail_on": "Aktiviert: Mitglieder schreiben Moddy per Direktnachricht",
+          "no_channel": "Noch nicht online: Wähle einen Kanal",
+          "no_category": "Noch nicht online: Mindestens eine Kategorie muss fertig sein",
+          "not_posted": "Nicht online: Moddy konnte die Nachricht nicht posten. Prüfe seine Berechtigungen im Kanal.",
+          "staff_server_gone": "Moddy ist nicht mehr auf dem Server des Teams"
+        }
       },
       "panel": {
         "modal_title_new": "Neues Ticket-Panel",
-        "modal_title_edit": "Panel bearbeiten",
+        "modal_title_edit": "Panel-Nachricht",
         "name_label": "Interner Name",
-        "name_hint": "Nur du siehst ihn, in dieser Konfiguration",
+        "name_hint": "Zur Orientierung: Mitglieder sehen ihn nicht",
         "title_label": "Titel für die Mitglieder",
         "title_hint": "Leer lassen, um den internen Namen zu verwenden",
         "description_label": "Beschreibung",
@@ -4190,39 +4197,39 @@
         "color_hint": "Akzentfarbe der Panel-Nachricht",
         "placeholder_label": "Text des Auswahlmenüs",
         "placeholder_hint": "Wird nur verwendet, wenn das Panel als Auswahlmenü erscheint",
-        "subtitle": "Ticket-Panel",
-        "paused_notice": "Dieses Panel ist pausiert: Seine Nachricht wird entfernt und niemand kann darüber ein Ticket öffnen.",
         "channel_title": "Kanal des Panels",
         "channel_hint": "Wo die Nachricht gepostet wird, auf die die Mitglieder klicken",
         "channel_placeholder": "Wähle einen Kanal",
         "style_title": "Wie Mitglieder wählen",
-        "style_hint": "Buttons sind schneller; ein Auswahlmenü fasst mehr Kategorien",
         "style_buttons": "Buttons",
         "style_buttons_hint": "Ein Button pro Kategorie, bis zu 15",
         "style_select": "Auswahlmenü",
         "style_select_hint": "Eine Liste, bis zu 25 Kategorien",
         "categories_title": "Kategorien",
-        "categories_hint": "{count}/{max} · eine pro Button oder Menüeintrag",
-        "no_category": "Keine Kategorie. Ein Panel ohne Kategorie wird nie gepostet.",
+        "categories_hint": "Was ein Mitglied beim Öffnen eines Tickets auswählt",
+        "no_category": "Keine Kategorie. Füge mit dem Button unten eine hinzu.",
         "category_placeholder": "Wähle eine Kategorie zum Konfigurieren",
-        "category_summary": "{roles} Rolle(n) mit Rechten",
-        "no_destination": "kein Ziel",
-        "edit": "Bearbeiten",
+        "no_destination": "Unvollständig: Wähle, wo Tickets erstellt werden",
         "add_category": "Kategorie hinzufügen",
         "repost": "Erneut posten",
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Dieses Panel löschen?",
-        "delete_description": "Seine Nachricht wird entfernt und seine {categories} Kategorie(n) gehen verloren. Bereits offene Tickets sind nicht betroffen.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Nachricht wird entfernt und die Kategorien gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Panel löschen",
         "repost_failed": "Das Panel konnte nicht gepostet werden. Prüfe, ob Moddy in den Kanal schreiben darf und ob das Panel mindestens eine nutzbare Kategorie hat.",
         "default_title": "Brauchst du Hilfe?",
-        "default_description": "Wähle unten eine Kategorie, um ein Ticket zu öffnen. Es wird ein privater Kanal für dich erstellt."
+        "default_description": "Wähle unten eine Kategorie, um ein Ticket zu öffnen. Es wird ein privater Kanal für dich erstellt.",
+        "modal_title_rename": "Panel umbenennen",
+        "message_title": "Nachricht",
+        "message_summary": "{title} · {style}",
+        "rename": "Umbenennen",
+        "no_staff": "keine Staff-Rolle",
+        "delete_done": "Panel gelöscht"
       },
       "category": {
         "modal_title_new": "Neue Kategorie",
-        "modal_title_edit": "Kategorie bearbeiten",
         "name_label": "Name",
         "name_hint": "Steht auf dem Button oder dem Menüeintrag",
         "emoji_label": "Emoji",
@@ -4230,39 +4237,43 @@
         "description_label": "Kurzbeschreibung",
         "description_hint": "Steht in einem Auswahlmenü unter dem Namen",
         "color_label": "Farbe des Buttons",
-        "color_hint": "Wird ignoriert, wenn das Panel als Auswahlmenü erscheint",
         "color_primary": "Blau",
         "color_secondary": "Grau",
         "color_success": "Grün",
         "color_danger": "Rot",
-        "subtitle": "Kategorie des Panels „{panel}“",
         "paused_notice": "Diese Kategorie ist pausiert: Sie erscheint nicht mehr auf dem Panel.",
         "destination_title": "Wo Tickets erstellt werden",
-        "destination_hint": "Die Discord-Kategorie, in der der Ticket-Kanal erstellt wird",
+        "destination_hint": "Die Discord-Kategorie, in der die Ticket-Kanäle liegen",
         "destination_placeholder": "Wähle eine Discord-Kategorie",
         "access_title": "Wer ein Ticket öffnen darf",
-        "access_hint": "Leer lassen, um es allen zu erlauben",
-        "allowed_placeholder": "Rollen, die öffnen dürfen",
-        "denied_hint": "Eine gesperrte Rolle gewinnt immer, auch wenn das Mitglied zusätzlich eine erlaubte hat.",
-        "denied_placeholder": "Gesperrte Rollen",
-        "summary_title": "Hinter den Buttons unten konfiguriert",
-        "summary_permissions": "Rechte — {roles} Rolle(n)",
-        "summary_messages": "Nachrichten — {count}/2 angepasst, {buttons} Button(s)",
-        "summary_options": "Optionen — Name `{format}`, `{max}` offene(s) Ticket(s) pro Mitglied",
-        "identity": "Identität",
-        "permissions": "Rechte",
+        "denied_hint": "Abgelehnt, auch wenn sie zusätzlich eine erlaubte Rolle haben",
+        "identity": "Aussehen",
+        "permissions": "Berechtigungen",
         "messages": "Nachrichten",
         "options": "Optionen",
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Diese Kategorie löschen?",
-        "delete_description": "Sie verschwindet vom Panel und ihre Rechte gehen verloren. Bereits darin offene Tickets funktionieren bis zu ihrer Schließung weiter.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Kategorie verschwindet vom Panel und ihre Rechte gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Kategorie löschen",
-        "summary_claim_on": "Übernehmen — an",
-        "summary_claim_off": "Übernehmen — aus",
-        "summary_claim_locked": "Übernehmen — an, nur wer übernimmt, antwortet",
-        "destination_blocked": "Moddy kann in dieser Kategorie noch keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle (Kanal ansehen, Kanäle verwalten). Serverweite Rechte reichen nicht, wenn die Kategorie sie einschränkt."
+        "summary_claim_on": "Übernahme aktiviert",
+        "summary_claim_off": "Übernahme deaktiviert",
+        "summary_claim_locked": "exklusive Übernahme",
+        "destination_blocked": "Moddy kann in dieser Kategorie noch keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle (Kanal ansehen, Kanäle verwalten). Serverweite Rechte reichen nicht, wenn die Kategorie sie einschränkt.",
+        "destination_label": "Wo Tickets erstellt werden",
+        "destination_missing": "Solange das nicht gewählt ist, sehen Mitglieder diese Kategorie nicht.",
+        "staff_label": "Staff-Rollen",
+        "staff_hint": "Sie sehen Tickets und antworten. Ihre Rechte lassen sich danach anpassen.",
+        "access_everyone": "Alle",
+        "access_except": "außer {roles}",
+        "allowed_label": "Erlaubte Rollen",
+        "allowed_hint": "Leer lassen, um alle zu erlauben",
+        "denied_label": "Verbotene Rollen",
+        "summary_max_open": "{max} Ticket(s) gleichzeitig pro Mitglied",
+        "staff_title": "Staff",
+        "access_button": "Wer öffnen darf",
+        "delete_done": "Kategorie gelöscht"
       },
       "messages": {
         "modal_title": "Nachrichten des Tickets",
@@ -4297,17 +4308,9 @@
         "claim_lock_hint": "Die anderen lesen weiter mit; die Verantwortlichen sprechen immer"
       },
       "permissions": {
-        "title": "Rechte der Tickets",
-        "subtitle": "Kategorie „{category}“",
-        "description": "Wähle eine Rolle und hake ab, was sie in den Tickets dieser Kategorie darf. Server-Administratoren haben immer alles.",
-        "configured_title": "Rollen mit Rechten",
-        "nobody": "Noch keine Rolle kann diese Tickets bearbeiten — nur die Server-Administratoren.",
-        "pick_role": "Zu konfigurierende Rolle",
-        "pick_role_hint": "Wähle sie erneut, um ihre Rechte zu ändern oder zu entziehen",
-        "role_placeholder": "Wähle eine Rolle",
-        "perms_placeholder": "Wähle die Rechte",
-        "defaults_hint": "Neue Rolle: eine Startauswahl ist vorangehakt, gespeichert wird erst, wenn du sie bestätigst.",
-        "clear": "Alles entziehen",
+        "description": "Die Rollen, die Tickets dieser Kategorie beantworten. Server-Administratoren haben immer vollen Zugriff.",
+        "nobody": "Keine Rolle: Nur Server-Administratoren können antworten",
+        "role_placeholder": "Rolle hinzufügen oder bearbeiten",
         "view": {
           "name": "Ticket sehen",
           "description": "In den Tickets dieser Kategorie lesen und schreiben"
@@ -4347,7 +4350,10 @@
         "stats": {
           "name": "Statistiken ansehen",
           "description": "Die Bewertungen und das Ticket-Aufkommen dieser Kategorie einsehen"
-        }
+        },
+        "modal_title": "Rechte von {role}",
+        "rights_label": "Was diese Rolle darf",
+        "rights_hint": "Alles abwählen, um diese Rolle aus dem Staff zu entfernen"
       },
       "channel": {
         "topic": "Ticket #{number} · {category} · geöffnet von {user} ({user_id})",
@@ -4410,12 +4416,12 @@
         "sent_description_to_staff": "Das Team wurde benachrichtigt und schließt das Ticket, wenn alles erledigt ist.",
         "sent_description_to_member": "Das Mitglied wurde benachrichtigt: Es kann das Ticket schließen oder offen lassen.",
         "card_title": "Schließungsanfrage",
-        "card_title_to_staff": "Schließung angefragt",
-        "card_title_to_member": "Schließung vorgeschlagen",
-        "card_description_to_staff": "{user} möchte, dass dieses Ticket geschlossen wird. Das Team kann es schließen oder offen lassen.",
-        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn du es nicht mehr brauchst, schließe es; sonst lass es offen.",
+        "card_title_to_staff": "Dieses Ticket schließen?",
+        "card_title_to_member": "Dieses Ticket schließen?",
+        "card_description_to_staff": "{user} möchte dieses Ticket schließen. Das Team entscheidet.",
+        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort.",
         "accept": "Ticket schließen",
-        "refuse": "Offen lassen",
+        "refuse": "Gespräch fortsetzen",
         "refused": "{user} hat das Ticket offen gelassen."
       },
       "escalate": {
@@ -4442,26 +4448,65 @@
       },
       "participants": {
         "title": "Teilnehmer des Tickets",
-        "description": "Wähle, wen du hinzufügen, entfernen oder als vollständige Liste setzen willst — zusätzlich zum Ersteller des Tickets und den Team-Rollen.",
         "members_title": "Mitglieder",
-        "members_description": "Einzeln hinzugefügt",
         "members_placeholder": "Wähle die Mitglieder",
         "roles_title": "Rollen",
         "roles_description": "Alle mit der Rolle erhalten Zugriff",
         "roles_placeholder": "Wähle die Rollen",
-        "added_title": "Hinzugefügt",
-        "added_description": "{target} hat jetzt Zugriff auf dieses Ticket.",
-        "removed_title": "Entfernt",
-        "removed_description": "{target} hat keinen Zugriff mehr auf dieses Ticket.",
-        "saved_title": "Teilnehmer aktualisiert",
-        "saved_description": "In diesem Ticket, zusätzlich zum Ersteller und zum Team: {participants}",
-        "current": "Aktuell in diesem Ticket:",
-        "nobody": "noch niemand",
-        "mode_label": "Was mit deiner Auswahl geschehen soll",
-        "mode_hint": "Hinzufügen ist die Vorgabe und entfernt nie jemanden",
-        "mode_add": "Sie zum Ticket hinzufügen",
-        "mode_remove": "Sie aus dem Ticket entfernen",
-        "mode_replace": "Die ganze Liste durch sie ersetzen"
+        "card_title": "Teilnehmer",
+        "added": "**Hinzugefügt**: {who}",
+        "added_dm": "**Per DM hinzugefügt**: {who}",
+        "removed": "**Entfernt**: {who}",
+        "added_by": "von {user} {date}",
+        "why": {
+          "opener": "**Hat das Ticket geöffnet**",
+          "manual": "**Von Hand hinzugefügt** · bleiben auch bei einem Kategoriewechsel",
+          "by_dm": "**Per DM hinzugefügt** · folgen dem Gespräch, ohne den Kanal zu sehen",
+          "category": "**Staff der Kategorie** · ändert sich, wenn das Ticket verschoben wird"
+        },
+        "mode_label": "Aktion",
+        "mode_add": "Hinzufügen",
+        "mode_add_channel": "Zum Kanal hinzufügen",
+        "mode_add_hint": "Liest alles, auch die internen Notizen des Staffs",
+        "mode_add_dm": "Per DM hinzufügen",
+        "mode_add_dm_hint": "Spricht mit Mitglied und Staff, sieht den Kanal nicht",
+        "mode_remove": "Entfernen",
+        "nothing_selected": "Wähle mindestens ein Mitglied oder eine Rolle aus.",
+        "choice_title": "Wo hinzufügen?",
+        "choice_description": "{who} kann diesem Ticket auf zwei Arten beitreten.",
+        "via_channel": "Im Kanal",
+        "via_channel_hint": "Sieht den ganzen Kanal, auch interne Notizen. Eigene Nachrichten gehen an das Mitglied.",
+        "via_dm": "Per DM",
+        "via_dm_hint": "Erhält das Gespräch per DM und antwortet dort. Sieht weder Kanal noch Notizen.",
+        "already": {
+          "owner": "{who} hat dieses Ticket geöffnet.",
+          "manual": "{who} wurde bereits von Hand hinzugefügt.",
+          "manual_role": "{who} hat bereits Zugriff über die Rolle {role}, die von Hand hinzugefügt wurde.",
+          "category": "{who} hat bereits Zugriff: Die Rolle {role} gehört zum Staff der Kategorie.",
+          "category_role": "Die Rolle {who} hat bereits Zugriff: Sie gehört zum Staff der Kategorie.",
+          "admin": "{who} hat bereits Zugriff: Diese Person ist Administrator des Servers.",
+          "dm": "{who} folgt diesem Gespräch bereits per DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} hat dieses Ticket geöffnet und kann nicht entfernt werden.",
+          "manual_role": "{who} hat Zugriff über die Rolle {role}. Entferne diese Rolle aus dem Ticket.",
+          "category": "{who} hat Zugriff über die Rolle {role}, Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "category_role": "Die Rolle {who} gehört zum Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "admin": "{who} ist Administrator des Servers und sieht alle Kanäle.",
+          "absent": "{who} ist nicht in diesem Ticket."
+        },
+        "dm": {
+          "only_modmail": "Per DM kann man nur in einem DM-Ticket hinzugefügt werden.",
+          "role": "Eine Rolle kann nicht per DM hinzugefügt werden: {who}.",
+          "bot": "Ein Bot kann nicht per DM hinzugefügt werden: {who}.",
+          "left": "{who} ist nicht auf diesem Server.",
+          "closed": "{who} konnte nicht hinzugefügt werden: Die DMs sind geschlossen.",
+          "full": "Höchstens {max} Personen können einem Gespräch per DM folgen."
+        },
+        "elsewhere_title": "Von {server}",
+        "elsewhere_hint": "Benutzernamen oder IDs, durch Leerzeichen getrennt. Per DM hinzufügen.",
+        "elsewhere": "{who} ist nicht auf diesem Server und würde den Kanal nicht sehen. Füge die Person per DM hinzu.",
+        "unknown": "`{who}` wurde auf dem Server der Mitglieder nicht gefunden. Nutze den genauen Benutzernamen oder die ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4497,9 +4542,6 @@
         "cannot_edit_channel": "Moddy konnte den Ticket-Kanal nicht bearbeiten. Prüfe die Rechte.",
         "cannot_move_channel": "Moddy kann das Ticket nicht in die Kategorie **{category}** verschieben. Discord verlangt Kanäle verwalten für den Kanal und die Zielkategorie: erlaube Moddys Rolle in den Berechtigungen dieser Kategorie (Kanal ansehen, Kanäle verwalten).",
         "invalid_name": "Dieser Name kann nicht für einen Kanal verwendet werden.",
-        "already_participant": "Diese Person hat bereits Zugriff auf dieses Ticket.",
-        "not_a_participant": "Diese Person wurde diesem Ticket nicht hinzugefügt.",
-        "cannot_remove_owner": "Das Mitglied, das das Ticket geöffnet hat, kann nicht daraus entfernt werden. Schließe stattdessen das Ticket.",
         "cannot_create_thread": "Moddy konnte den Team-Thread nicht erstellen. Private Threads brauchen das Recht, sie in diesem Kanal zu erstellen.",
         "use_close_request": "Du kannst dieses Ticket nicht schließen. Nutze **Schließung anfragen**, um das Team darum zu bitten.",
         "panel_limit": "Dieser Server hat sein Limit von `{max}` Ticket-Panels erreicht.",
@@ -4517,7 +4559,7 @@
       },
       "buttons": {
         "label": "Buttons unter der Nachricht",
-        "hint": "Abwählen, um die Aktion nur als Befehl zu lassen",
+        "hint": "Abgewählte Aktionen kommen ins „…“-Menü",
         "close_hint": "Das Ticket schließen",
         "claim_hint": "Das Ticket übernehmen oder wieder freigeben",
         "escalate_hint": "Das Ticket den Verantwortlichen vorbehalten",
@@ -4545,7 +4587,7 @@
         "card_title": "Dieses Ticket scheint erledigt",
         "card_description": "Das Gespräch liest sich, als wäre es zu Ende. Wenn alles geklärt ist, markiere das Ticket als erledigt — sonst lass es offen, dann fragt eine Weile lang niemand mehr nach.",
         "resolve": "Als erledigt markieren",
-        "keep_open": "Noch nicht",
+        "keep_open": "Gespräch fortsetzen",
         "dismissed": "{user} möchte dieses Ticket offen lassen."
       },
       "rating": {
@@ -4575,28 +4617,27 @@
       },
       "settings": {
         "title": "Ticket-Einstellungen",
-        "description": "Was für alle Tickets des Servers gilt, unabhängig von der Kategorie. Jede Funktion lässt sich einzeln abschalten.",
+        "description": "Was für alle Tickets des Servers gilt.",
         "button": "Einstellungen",
-        "edit": "Ändern",
-        "modal_title": "Ticket-Einstellungen",
-        "on": "an",
-        "off": "aus",
-        "switches_label": "Funktionen",
-        "switches_hint": "Abwählen, um ganz abzuschalten",
+        "on": "Aktiviert",
+        "off": "Deaktiviert",
         "transcripts_enabled_label": "Transkripte",
         "transcripts_enabled_hint": "Das Gespräch beim Schließen archivieren",
         "closure_detection_enabled_label": "Ende-Erkennung",
         "closure_detection_enabled_hint": "Das Schließen vorschlagen, wenn das Gespräch beendet wirkt",
         "rating_enabled_label": "Bewertungen",
         "rating_enabled_hint": "Das Mitglied bitten, die Betreuung zu bewerten",
-        "retention_label": "Aufbewahrung",
-        "retention_hint": "Tage bis Transkripte gelöscht werden, 0 = für immer (max. {max})",
-        "retention_forever": "für immer",
+        "retention_label": "Aufbewahrung der Transkripte",
+        "retention_hint": "Zwischen 1 und {max} Tagen, oder 0 für unbegrenzt",
+        "retention_forever": "unbegrenzt aufbewahrt",
         "log_label": "Ticket-Log-Kanal",
         "log_hint": "Dort erscheint bei jeder Schließung eine Karte, mit Transkript-Link und Bewertung",
         "log_placeholder": "Kanal auswählen",
         "keep_channel_on_close_label": "Kanal nach dem Schließen behalten",
-        "keep_channel_on_close_hint": "Der Kanal bleibt gesperrt geöffnet, mit Wiedereröffnen und Löschen auf der Karte"
+        "keep_channel_on_close_hint": "Der Kanal bleibt gesperrt geöffnet, mit Wiedereröffnen und Löschen auf der Karte",
+        "retention_days": "Anzahl der Tage",
+        "retention_value": "{days} Tag(e) aufbewahrt",
+        "retention_button": "Aufbewahrung"
       },
       "stats": {
         "team_title": "Ticket-Betreuung",
@@ -4629,6 +4670,157 @@
       "delete": {
         "pending_title": "Wird gelöscht",
         "pending_description": "Der Kanal und sein Gespräch werden gelöscht."
+      },
+      "modmail": {
+        "participants_warning": "Achtung: Diese Person liest auch die internen Notizen des Teams, und was sie im Kanal schreibt, geht per DM an das Mitglied.",
+        "owner_left": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Gespräch läuft weiter, solange Moddy Direktnachrichten senden kann; schließe das Ticket, wenn es nicht mehr nötig ist.",
+        "default_open_message": "Beschreibe dein Anliegen hier, bei Bedarf mit Screenshots. Das Team antwortet dir in diesem Gespräch.",
+        "too_big": "Datei zu groß zum Kopieren:",
+        "forwarded": "-# Weitergeleitete Nachricht",
+        "reply_unknown": "eine frühere Nachricht",
+        "deleted": "Vom Mitglied gelöschte Nachricht",
+        "announce": {
+          "default_title": "Das Team kontaktieren",
+          "default_description": "Schreibe dem Team per Direktnachricht über Moddy. Du kannst Moddy auch direkt anschreiben.",
+          "button": "Team anschreiben"
+        },
+        "started": {
+          "title": "Sieh in deine DMs",
+          "description": "Moddy hat dir eine Direktnachricht geschickt, um das Gespräch zu beginnen.",
+          "go": "Gespräch öffnen"
+        },
+        "picker": {
+          "title": "Einen Server kontaktieren",
+          "server_description": "Welchem Server möchtest du schreiben? Deine Nachrichten werden an sein Team weitergegeben.",
+          "server_placeholder": "Server auswählen",
+          "too_many": "Nur die ersten `{max}` Server werden angezeigt. Für einen anderen nutze dessen eigene Kontaktnachricht.",
+          "category_description": "Worum geht es in deiner Nachricht an {server}? Deine Nachrichten hier werden an das Team weitergegeben.",
+          "confirm_description": "Möchtest du dem Team von {server} schreiben? Deine Nachrichten hier werden an das Team weitergegeben.",
+          "category_placeholder": "Thema auswählen",
+          "contact": "Team anschreiben",
+          "other_server": "Anderer Server"
+        },
+        "conversations": {
+          "title": "Welches Gespräch?",
+          "description": "Du hast mehrere offene Gespräche. Wähle, für welches deine Nachrichten bestimmt sind, oder antworte direkt auf eine Nachricht daraus.",
+          "selected": "Deine Nachrichten gehen in das ausgewählte Gespräch. Du kannst es hier jederzeit ändern.",
+          "placeholder": "Gespräch auswählen"
+        },
+        "opening": {
+          "title": "Gespräch wird geöffnet",
+          "description": "Moddy benachrichtigt das Team von {server}."
+        },
+        "opened": {
+          "dm_title": "Gespräch geöffnet",
+          "dm_description": "Du schreibst dem Team von {server} · Ticket `#{number}` · `{category}`",
+          "footer": "Alles, was du hier schreibst, wird an das Team weitergegeben, auch Änderungen und Löschungen."
+        },
+        "claim": {
+          "dm_title": "Dein Anliegen wird bearbeitet",
+          "dm_description": "{staff} kümmert sich um dein Gespräch mit {server}."
+        },
+        "escalate": {
+          "dm_title": "Dein Anliegen wurde eskaliert",
+          "dm_description": "{staff} hat dein Gespräch mit {server} an eine verantwortliche Person weitergegeben."
+        },
+        "move": {
+          "dm_title": "Dein Anliegen hat die Kategorie gewechselt",
+          "dm_description": "{staff} hat dein Gespräch mit {server} in die Kategorie `{category}` verschoben."
+        },
+        "close_offer": {
+          "dm_title": "Dieses Ticket schließen?",
+          "dm_description": "{staff} schlägt vor, dein Ticket mit {server} zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Konto erstellt** {date}",
+          "joined": "**Dem Server beigetreten** {date}",
+          "help": "Nachrichten in diesem Kanal gehen per DM an das Mitglied, mit deinem Benutzernamen.\nBeginne eine Nachricht mit `//` für eine interne Notiz: Sie wird nicht gesendet. Auch nichts aus dem Team-Thread wird gesendet.",
+          "server": "**Schreibt von** `{server}`"
+        },
+        "errors": {
+          "already_open": "Du hast bereits ein offenes Gespräch mit **{server}**. Schließe es, bevor du ein neues öffnest.",
+          "already_open_member": "Dieses Mitglied hat bereits ein anderes offenes Gespräch. Dieses kann erst wieder geöffnet werden, wenn das andere geschlossen ist.",
+          "inactive": "Dieser Server kann derzeit nicht per Direktnachricht kontaktiert werden.",
+          "dm_closed": "Moddy kann dir nicht schreiben. Erlaube Direktnachrichten von diesem Server (Servermenü → Privatsphäre-Einstellungen) und versuche es erneut.",
+          "closed": "Dieses Gespräch ist geschlossen. Schreibe hier eine Nachricht, um ein neues zu beginnen.",
+          "not_in": "Du gehörst nicht mehr zu diesem Gespräch."
+        },
+        "problems": {
+          "not_sent": "Diese Nachricht konnte nicht vollständig an das Team weitergegeben werden. Versuche es gleich noch einmal.",
+          "unsupported": "Diese Art von Nachricht kann nicht an das Team weitergegeben werden.",
+          "dm_closed": "Das Mitglied hat diese Nachricht nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
+          "not_sent_staff": "Das Mitglied hat diese Nachricht nicht vollständig erhalten. Versuche es gleich noch einmal.",
+          "unsupported_staff": "Diese Art von Nachricht kann nicht an das Mitglied gesendet werden.",
+          "opening_dm_closed": "Das Mitglied hat die Bestätigung nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
+          "participant_missed": "{who} hat diese Nachricht nicht per DM erhalten.",
+          "read_only": "Du kannst dieses Gespräch lesen, aber nicht mehr darin schreiben."
+        },
+        "config": {
+          "name": "Tickets per DM",
+          "option": "Mitglieder schreiben Moddy per Direktnachricht",
+          "subtitle": "Ein Mitglied schreibt Moddy per Direktnachricht, dein Team antwortet aus einem Kanal des Servers.",
+          "enable": "Aktivieren",
+          "modal_title": "Kontaktnachricht",
+          "channel_title": "Kanal",
+          "contact_line": "Kontaktnachricht in {channel}",
+          "channel_hint": "Optional: postet dort einen Button, um dem Team zu schreiben. Leer: keine Nachricht.",
+          "no_webhook": "Gib Moddy in dieser Kategorie die Berechtigung **Webhooks verwalten**, damit Nachrichten von Mitgliedern mit Namen und Avatar erscheinen.",
+          "open_hint": "Was das Mitglied beim Öffnen per DM liest",
+          "delete_title": "Tickets per DM löschen?",
+          "delete_description": "Mitglieder können Moddy nicht mehr schreiben, um ein Ticket zu öffnen. Die Kategorien und die Kontaktnachricht gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
+          "delete_confirm": "Alles löschen",
+          "delete_done": "Tickets per DM gelöscht"
+        },
+        "invited": {
+          "dm_title": "Du wurdest zu einem Gespräch hinzugefügt",
+          "dm_description": "{staff} hat dich zum Gespräch von {who} mit dem Team von {server} hinzugefügt. Die nächsten Nachrichten kommen hier an, und was du hier schreibst, geht an alle."
+        },
+        "joined": {
+          "dm_title": "Jemand tritt dem Gespräch bei",
+          "dm_description": "{staff} hat {who} zu deinem Gespräch mit {server} hinzugefügt. Diese Person erhält die nächsten Nachrichten."
+        },
+        "left": {
+          "dm_title": "Jemand hat das Gespräch verlassen",
+          "dm_description": "{who} gehört nicht mehr zu deinem Gespräch mit {server}."
+        },
+        "removed": {
+          "dm_title": "Du wurdest aus dem Gespräch entfernt",
+          "dm_description": "Das Team von {server} hat dich aus dem Gespräch entfernt. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_closed": {
+          "dm_title": "Gespräch geschlossen",
+          "dm_description": "Das Gespräch mit dem Team von {server} ist beendet. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_reopened": {
+          "dm_title": "Gespräch wieder geöffnet",
+          "dm_description": "Das Gespräch mit dem Team von {server} geht weiter. Was du hier schreibst, wird wieder weitergeleitet."
+        },
+        "leave": {
+          "button": "Gespräch verlassen",
+          "title": "Gespräch verlassen",
+          "description": "Deine Nachrichten werden nicht mehr an {server} weitergeleitet.",
+          "staff": "{user} hat das Gespräch verlassen, dem die Person per DM folgte."
+        }
+      },
+      "staff_server": {
+        "title": "Server des Teams",
+        "explanation": "Deine Mitglieder schreiben Moddy immer von diesem Server aus. Wähle, wo dein Team antwortet: hier oder auf einem anderen Server, auf dem Moddy und dein Team sind.\nDu musst beide Server verwalten können. Ein Wechsel setzt Discord-Kategorie, Team-Rollen und zu benachrichtigende Rollen jeder Kategorie zurück.",
+        "here": "Dieser Server",
+        "select_label": "Server",
+        "id_label": "Oder die ID eines anderen Servers",
+        "id_hint": "Nur wenn er in der Liste fehlt",
+        "gone": "Moddy ist nicht mehr auf dem gewählten Server. Füge ihn wieder hinzu oder wähle einen anderen Server.",
+        "locked": "Du musst den Server des Teams verwalten können, um diese Einstellung zu ändern.",
+        "destination_hint": "Die Discord-Kategorie von `{server}`, die die Kanäle enthält",
+        "no_category": "Dieser Server hat keine Discord-Kategorie. Erstelle eine und komm dann hierher zurück.",
+        "permissions_description": "Die Rollen von `{server}`, die Tickets dieser Kategorie beantworten. Die Administratoren dieses Servers haben immer Zugriff auf alles.",
+        "errors": {
+          "invalid_id": "Eine Server-ID besteht nur aus Ziffern.",
+          "not_there": "Moddy ist nicht auf diesem Server. Füge ihn zuerst hinzu.",
+          "no_rights": "Du brauchst die Berechtigung **Server verwalten** auch auf dem Server des Teams.",
+          "open_conversations": "Es sind noch DM-Tickets offen. Schließe sie, bevor du den Server des Teams wechselst."
+        }
       }
     },
     "ai_detector": {
@@ -8104,6 +8296,9 @@
       },
       "set_state": {
         "description": "Das bereits konfigurierte Tickets-Modul pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      },
+      "open_modmail": {
+        "description": "Öffnet ein Gespräch per Direktnachricht zwischen der anfragenden Person und dem Serverteam (Modmail) in einer DM-Ticketkategorie. Jedes Mitglied hat nur eines gleichzeitig."
       }
     },
     "welcome_channel": {

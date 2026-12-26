@@ -29,13 +29,17 @@ from discord.ext import commands, tasks
 from modules.tickets import (
     MODULE_ID,
     PERM_ADMIN,
+    PERM_PARTICIPANTS,
     PERM_RENAME,
     PERM_STATS,
     SETTING_CLOSURE_DETECTION,
     SETTING_RETENTION,
+    is_modmail,
     member_permissions,
 )
 from services.ticket_service import TicketError
+from utils import button_color_icons
+from utils.background import spawn
 from utils.components_v2 import create_success_message
 from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
@@ -48,6 +52,8 @@ from utils.ticket_stats_views import (
 )
 from utils.ticket_views import (
     TicketRenameModal,
+    build_add_choice,
+    build_participants_card,
     close_and_offer_rating,
     handle_ticket_error,
     open_participants_modal,
@@ -212,13 +218,19 @@ async def _category_autocomplete(interaction: discord.Interaction, current: str
     service = getattr(interaction.client, 'tickets', None)
     if service is None or interaction.guild_id is None:
         return []
-    module = await service.get_module(interaction.guild_id)
+    # The configuration is that of the members' server, which is not always this
+    # one for a modmail.
+    ticket = await service.get_ticket(interaction.channel_id)
+    module = await service.get_module(ticket['guild_id']) if ticket else None
     if not module:
         return []
 
+    # A modmail only moves between modmail categories, a ticket between the
+    # others (TicketService.move_ticket enforces it).
+    modmail = is_modmail(ticket)
     needle = (current or "").lower()
     choices = []
-    for panel in module.panels:
+    for panel in ([module.modmail] if modmail else module.panels):
         for category in panel.get('categories', []):
             if not category.get('enabled') or not category.get('discord_category_id'):
                 continue
@@ -322,11 +334,20 @@ async def _participant_action(interaction: discord.Interaction,
     resolved = await _service_and_ticket(interaction)
     if not resolved:
         return
-    service = resolved[0]
+    service, ticket, _panel, category = resolved
     locale = i18n.get_user_locale(interaction)
 
     try:
         if add:
+            if is_modmail(ticket) and isinstance(target, discord.Member):
+                # In the channel or by DM: not the same thing, so it is asked.
+                service.require(interaction.user, category, ticket, PERM_PARTICIPANTS)
+                problem = service.check_add(target, category, ticket)
+                if problem is not None:
+                    raise problem
+                await interaction.followup.send(
+                    view=build_add_choice(target, locale), ephemeral=True)
+                return
             # The tickets.add_participant action (P2-02), same path as a shade.
             from actions.adapters.slash import run_interaction
             from utils.ticket_views import as_ticket_error
@@ -336,32 +357,26 @@ async def _participant_action(interaction: discord.Interaction,
                                            extras={"service": service, "target": target})
             if not result.ok:
                 raise as_ticket_error(result)
+            change = result.native
         else:
-            await service.remove_participant(interaction.channel, interaction.user, target)
+            change = await service.remove_participant(
+                interaction.channel, interaction.user, target)
     except TicketError as e:
         await handle_ticket_error(interaction, e)
         return
-
-    key = 'added' if add else 'removed'
-    await send_success(
-        interaction,
-        t(f'modules.tickets.participants.{key}_title', locale=locale),
-        t(f'modules.tickets.participants.{key}_description', locale=locale,
-          target=target.mention))
+    await interaction.followup.send(
+        view=build_participants_card(change, locale, interaction.client), ephemeral=True)
 
 
 @ticket_group.command(name="participants",
                       description="See and edit who has access to this ticket")
 async def ticket_participants(interaction: discord.Interaction):
     # No ack: the answer is a modal, which must be the first response. The
-    # lookup is unavoidable (the form is pre-filled with the current
-    # participants): one indexed query plus the cached module config.
+    # lookup is unavoidable (the form says who is in the ticket and why): one indexed query plus the cached module config.
     resolved = await _service_and_ticket(interaction, ack=False)
     if not resolved:
         return
     service, ticket, panel, category = resolved
-    # The form opens pre-filled with whoever is in the ticket right now — see
-    # utils/ticket_views.TicketParticipantsModal.
     await open_participants_modal(interaction, ticket, category)
 
 
@@ -468,7 +483,7 @@ async def _stats_scope(interaction: discord.Interaction, service
     if module is None:
         return []
     allowed = []
-    for panel in module.panels:
+    for panel in module.all_panels:
         for category in panel['categories']:
             granted = member_permissions(interaction.user, category, None)
             if PERM_STATS in granted or PERM_ADMIN in granted:
@@ -523,7 +538,7 @@ async def ticket_stats(interaction: discord.Interaction,
         interaction.guild.id, days=days, categories=categories)
     await interaction.followup.send(
         view=build_stats_leaderboard_card(interaction.guild, leaderboard, handled,
-                                          days=days, locale=locale),
+                                          days=days, locale=locale, bot=interaction.client),
         ephemeral=True)
 
 
@@ -536,6 +551,10 @@ class Tickets(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.purge_transcripts.start()
+
+    async def cog_load(self):
+        # In the background: starting must not wait for an upload.
+        spawn(button_color_icons.load(self.bot), name="tickets-button-colors")
 
     def cog_unload(self):
         self.purge_transcripts.cancel()
@@ -603,7 +622,7 @@ class Tickets(commands.Cog):
             ticket = await service.get_ticket(message.channel.id)
             if not ticket or ticket['status'] != 'open':
                 return
-            if not await service.setting(message.guild.id, SETTING_CLOSURE_DETECTION):
+            if not await service.setting(ticket['guild_id'], SETTING_CLOSURE_DETECTION):
                 return
             await detector.consider(message, ticket)
         except TicketError:

@@ -8,11 +8,16 @@ uses.
     pytest tests/test_tickets.py -q
 """
 
+import asyncio
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
+import discord
 import pytest
 
+from moddy.ui import OverflowMenu
 from modules.tickets import (
+    DEFAULT_ROLE_PERMISSIONS,
     DEFAULT_SETTINGS,
     DEFAULT_MAX_OPEN_PER_USER,
     FREE_MAX_CATEGORIES,
@@ -65,6 +70,9 @@ class FakeRole:
         self.id = role_id
         self.name = name
         self.mention = f"<@&{role_id}>"
+
+
+LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
 
 class FakeMember:
@@ -587,34 +595,108 @@ class TestStatusDot:
         assert strip_status_prefix("ticket-0003") == "ticket-0003"
 
 
-class TestParticipantMerge:
-    """The three modes of the participants form."""
+def _member(uid, roles=(), admin=False):
+    member = MagicMock(spec=discord.Member)
+    member.id, member.mention, member.bot = uid, f"<@{uid}>", False
+    member.roles = [SimpleNamespace(id=rid) for rid in roles]
+    member.guild_permissions = discord.Permissions(administrator=admin)
+    return member
 
-    def _merge(self, current, selected, mode):
-        from utils.ticket_views import _merge_participants
 
-        return _merge_participants(current, selected, mode)
+def _role(rid):
+    role = MagicMock(spec=discord.Role)
+    role.id, role.mention = rid, f"<@&{rid}>"
+    return role
 
-    def test_add_never_removes_anyone(self):
-        assert self._merge([1, 2], [3], "add") == [1, 2, 3]
 
-    def test_add_is_idempotent(self):
-        assert self._merge([1, 2], [2, 3], "add") == [1, 2, 3]
+class TestPresence:
+    """Why each person is there decides who stays, and who can be added."""
 
-    def test_remove_takes_only_the_selection_out(self):
-        assert self._merge([1, 2, 3], [2], "remove") == [1, 3]
+    def setup_method(self):
+        self.category = make_category(permissions={
+            "10": [PERM_VIEW, PERM_CLOSE], "11": [PERM_ADMIN]})
+        self.ticket = {
+            'number': 1, 'owner_id': 7, 'status': 'open', 'escalated': False,
+            'source': "panel", 'participants': [8], 'participant_roles': [20],
+            'dm_participants': [9], 'participant_info': {"8": {'by': 3, 'at': 1700000000}}}
 
-    def test_removing_someone_who_is_not_in_changes_nothing(self):
-        assert self._merge([1, 2], [9], "remove") == [1, 2]
+    @pytest.mark.parametrize("target, why", [
+        (_member(7, roles=[10]), "owner"), (_member(8, roles=[10]), "manual"),
+        (_member(9), "dm"), (_member(1, roles=[20, 10]), "manual_role"),
+        (_member(1, roles=[10]), "category"), (_member(1, admin=True), "admin"),
+        (_role(20), "manual"), (_role(10), "category"),
+    ])
+    def test_the_reason_and_the_refusal_to_add_again(self, target, why):
+        from modules.tickets import presence_of
+        from services.ticket_service import TicketService
+        from utils.i18n import t
 
-    def test_replace_is_the_only_destructive_mode(self):
-        assert self._merge([1, 2, 3], [9], "replace") == [9]
-        assert self._merge([1, 2, 3], [], "replace") == []
+        assert presence_of(target, self.category, self.ticket)[0] == why
+        problem = TicketService.check_add(target, self.category, self.ticket)
+        assert ".already." in problem.key
+        for locale in LOCALES:
+            text = problem.message(locale)
+            assert target.mention in text and "{" not in text and not text.startswith("[")
+        removable = TicketService.check_remove(target, self.category, self.ticket) is None
+        assert removable is (why in ("manual", "dm"))
+        assert t(problem.key, locale="fr") != problem.key
 
-    def test_an_empty_selection_is_a_no_op_in_the_safe_modes(self):
-        """The failure this guards: the pickers come up empty in a modal."""
-        assert self._merge([1, 2], [], "add") == [1, 2]
-        assert self._merge([1, 2], [], "remove") == [1, 2]
+    def test_who_follows_the_category_and_who_does_not(self):
+        from modules.tickets import presence_of
+
+        elsewhere = make_category(permissions={"30": [PERM_VIEW]})
+        assert presence_of(_member(1, roles=[10]), elsewhere, self.ticket) is None
+        assert presence_of(_member(8), elsewhere, self.ticket) == ("manual", None)
+        escalated = {**self.ticket, 'escalated': True}
+        assert presence_of(_role(10), self.category, escalated) is None
+        assert presence_of(_role(11), self.category, escalated) == ("category", 11)
+
+    def test_a_role_added_by_hand_stays_through_an_escalation(self):
+        from services.ticket_service import TicketService
+
+        role = FakeRole(20, "Partner")
+        guild = FakeGuild(roles=[role], members=[])
+        for mute in (False, True):
+            overwrites = TicketService(bot=None).build_overwrites(guild, self.category, {
+                **self.ticket, 'escalated': True, 'escalation_mute': mute})
+            assert overwrites[role].view_channel is True
+            assert overwrites[role].send_messages is (not mute)
+
+    async def _update(self, refuse_discord=False, **kw):
+        from services.ticket_service import TicketService
+
+        service = TicketService(SimpleNamespace(db=SimpleNamespace(
+            set_participants=AsyncMock())))
+        service.resolve = AsyncMock(return_value=(self.ticket, {}, self.category))
+        service.sync_permissions = AsyncMock(return_value=not refuse_discord)
+        self.service = service
+        return await service.update_participants(
+            SimpleNamespace(id=5), _member(3, admin=True), **kw)
+
+    def test_each_target_is_judged_on_its_own(self):
+        change = asyncio.run(self._update(add=[_member(8), _member(50), _role(60), _member(50)]))
+        assert [x.id for x in change.added] == [50, 60] and len(change.refused) == 2
+        stored = self.service.bot.db.set_participants.await_args.kwargs
+        assert stored['users'] == [8, 50] and stored['roles'] == [20, 60]
+        assert stored['info']["50"]['by'] == 3 and stored['info']["8"]['by'] == 3
+
+    def test_an_access_discord_refused_is_not_kept(self):
+        from services.ticket_service import TicketError
+
+        with pytest.raises(TicketError):
+            asyncio.run(self._update(refuse_discord=True, add=[_member(50)]))
+        assert self.service.bot.db.set_participants.await_args.kwargs['users'] == [8]
+
+    @pytest.mark.parametrize("locale", LOCALES)
+    def test_the_card_says_who_is_there_and_why(self, locale):
+        from utils.ticket_views import build_participants_card
+
+        change = asyncio.run(self._update(add=[_member(50), _member(7)]))
+        text = "\n".join(i.content for i in build_participants_card(change, locale).walk_children()
+                         if isinstance(i, discord.ui.TextDisplay))
+        for expected in ("<@50>", "<@7>", "<@&10>", "<@&20>", "<@9>", "<t:1700000000:R>"):
+            assert expected in text
+        assert "[modules" not in text and "{" not in text
 
 
 class TestMessageBlocks:
@@ -725,19 +807,123 @@ class TestConfigScreens:
         view = TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits)
         ids = self._ids(view)
         assert "moddy:tickets:pnlchan:p_a" in ids
-        assert "moddy:tickets:pnlsel:style:p_a" in ids
+        assert "moddy:tickets:pnlbtn:edit:p_a" in ids
+        assert "moddy:tickets:pnlsel:category:p_a" in ids
         assert "moddy:tickets:pnlbtn:addcat:p_a" in ids
         assert view.timeout is None
 
-    def test_panel_delete_confirmation_replaces_the_controls(self):
+    @pytest.mark.parametrize("target", ["panel", "category", "modmail"])
+    @pytest.mark.parametrize("answer", ["delcancel", "delconfirm", "restarted"])
+    def test_deleting_asks_in_its_own_answer(self, target, answer, monkeypatch):
+        from unittest.mock import AsyncMock, MagicMock
+        from modules.configs import tickets_category_config as cat
+        from modules.configs import tickets_config as root
+        from modules.configs import tickets_panel_config as pnl
+
+        config = normalize_config({**self.config, 'modmail': {
+            'enabled': True, 'channel_id': 500, 'message_id': 9, 'categories': [
+                {'id': 'c_m', 'name': "Help", 'discord_category_id': 100}]}})
+        module = SimpleNamespace(get_panel=lambda pid: find_panel(config, pid),
+                                 delete_panel=AsyncMock())
+        client = SimpleNamespace(module_manager=SimpleNamespace(
+            get_module_instance=AsyncMock(return_value=module)))
+        saved = []
+
+        async def save(_bot, _guild, new, *_a, **_k):
+            saved.append(normalize_config(new))
+            return True, None
+
+        async def load(*_a):
+            return normalize_config(config)
+
+        refresh = AsyncMock()
+        for where in (cat, pnl):
+            monkeypatch.setattr(where, 'check_guild_perms', AsyncMock(return_value=True))
+            monkeypatch.setattr(where, 'load_config', load)
+            monkeypatch.setattr(where, 'save_config', save)
+            monkeypatch.setattr(where, 'render_panel', refresh)
+            monkeypatch.setattr(where, 'render_root', refresh)
+
+        def click(message_id):
+            it = MagicMock(client=client, guild_id=1, message=SimpleNamespace(id=message_id))
+            it.response.is_done.return_value = True
+            it.followup.send = AsyncMock(return_value=SimpleNamespace(id=77))
+            it.edit_original_response = AsyncMock()
+            it.delete_original_response = AsyncMock()
+            return it
+
+        def button(action):
+            if target == "category":
+                return cat.TicketCategoryButton(action, 'p_a', 'c_1')
+            return pnl.TicketPanelButton(action, 'modmail' if target == "modmail" else 'p_a')
+
+        async def go():
+            asked = click(1)
+            await button("delete").callback(asked)
+            # The /config screen is not touched, nothing is deleted yet.
+            asked.edit_original_response.assert_not_awaited()
+            assert asked.followup.send.await_args.kwargs['ephemeral'] and not saved
+            ids = self._ids(asked.followup.send.await_args.kwargs['view'])
+            assert any(":delconfirm:" in i for i in ids) and any(":delcancel:" in i for i in ids)
+
+            if answer == "restarted":
+                root._deletion_origins.clear()
+            answered = click(77)
+            await button("delcancel" if answer == "delcancel" else "delconfirm").callback(answered)
+            assert not root._deletion_origins
+            if answer == "delcancel":
+                answered.delete_original_response.assert_awaited_once()
+                assert not saved
+                return
+            answered.edit_original_response.assert_awaited_once()
+            if answer == "restarted":
+                refresh.assert_not_awaited()
+            else:
+                assert refresh.await_args.args[0] is asked  # the screen behind
+            (new,) = saved
+            assert [p['id'] for p in new['panels']] == ([] if target == "panel" else ['p_a'])
+            if target == "category":
+                assert new['panels'][0]['categories'] == []
+            assert root.modmail_configured(new['modmail']) is (target != "modmail")
+            assert module.delete_panel.await_count == (0 if target == "category" else 1)
+
+        asyncio.run(go())
+
+    def test_every_entry_has_its_own_block_within_the_limit(self):
+        from modules.configs.tickets_category_config import TicketPermissionsConfigView
         from modules.configs.tickets_panel_config import TicketPanelConfigView
 
-        view = TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits,
-                                     confirm_delete=True)
-        ids = self._ids(view)
-        assert "moddy:tickets:pnlbtn:delconfirm:p_a" in ids
-        # No way to keep configuring while the confirmation is up.
-        assert "moddy:tickets:pnlchan:p_a" not in ids
+        def blocks(view):
+            return [i.content for i in view.walk_children()
+                    if isinstance(i, discord.ui.TextDisplay) and i.content.startswith("> ")]
+
+        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel, self.category)
+        assert len(blocks(view)) == 2
+        category = {**self.category, 'permissions': {str(i): [PERM_VIEW] for i in range(60)}}
+        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel, category)
+        assert view.total_children_count <= 40
+        assert sum(b.count("<@&") for b in blocks(view)) == 60
+        full = {**self.panel, 'categories': [self.category] * 15}
+        view = TicketPanelConfigView(self.bot, 1, "en-US", full, {
+            'premium': True, 'max_panels': 10, 'max_categories': 15})
+        assert len(blocks(view)) == 15 and view.total_children_count <= 40
+
+    def test_the_choices_of_a_category_show_their_icons(self, monkeypatch):
+        from modules.configs.tickets_category_config import (
+            CategoryIdentityModal, CategoryMessagesModal)
+        from utils import button_color_icons
+        from utils.app_emojis import ASSETS
+
+        for name in button_color_icons.NAMES.values():
+            assert (ASSETS / "buttons" / f"{name}.png").stat().st_size < 256_000
+        monkeypatch.setattr(button_color_icons, '_markup', {})
+        modal = CategoryIdentityModal("fr", self.category, None)  # not uploaded yet
+        assert all(o.emoji is None for o in modal.style_select.options)
+        button_color_icons._markup.update(primary="<:button_blue:111111111111111111>")
+        modal = CategoryIdentityModal("fr", self.category, None)
+        assert modal.style_select.options[0].emoji.name == "button_blue"
+        buttons = CategoryMessagesModal("fr", self.category, None, "fr").buttons_select
+        assert all(o.emoji for o in buttons.options)
 
     def test_category_screen_renders(self):
         from modules.configs.tickets_category_config import TicketCategoryConfigView
@@ -745,29 +931,96 @@ class TestConfigScreens:
         view = TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category)
         ids = self._ids(view)
         assert "moddy:tickets:catdest:p_a:c_1" in ids
-        assert "moddy:tickets:catroles:allowed:p_a:c_1" in ids
-        assert "moddy:tickets:catroles:denied:p_a:c_1" in ids
+        for action in ("perms", "access", "identity", "messages", "options"):
+            assert f"moddy:tickets:catbtn:{action}:p_a:c_1" in ids
         # The category has no language control: the server has one setting.
         assert not any(i.startswith("moddy:tickets:catlang") for i in ids)
-        assert "moddy:tickets:catbtn:perms:p_a:c_1" in ids
 
-    def test_permissions_screen_without_a_role_selected(self):
+    def test_permissions_screen_lists_roles_and_one_picker(self):
         from modules.configs.tickets_category_config import TicketPermissionsConfigView
 
         view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
                                            self.category)
-        ids = self._ids(view)
-        assert "moddy:tickets:permrole:p_a:c_1" in ids
-        assert not any(cid.startswith("moddy:tickets:permset:") for cid in ids)
+        assert self._ids(view) == ["moddy:tickets:permrole:p_a:c_1",
+                                   "moddy:tickets:permbtn:back:p_a:c_1:0"]
+        text = "\n".join(i.content for i in view.walk_children()
+                         if isinstance(i, discord.ui.TextDisplay))
+        assert "<@&10>" in text and "<@&11>" in text
 
-    def test_permissions_screen_with_a_role_selected(self):
-        from modules.configs.tickets_category_config import TicketPermissionsConfigView
+    def test_settings_are_shown_inside_and_changed_from_named_buttons(self):
+        """The container says what is set; the buttons are under it and named
+        after what they change. No column of identical Edit buttons."""
+        from modules.configs.tickets_category_config import TicketCategoryConfigView
+        from modules.configs.tickets_panel_config import TicketPanelConfigView
 
-        view = TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
-                                           self.category, role_id=10)
-        ids = self._ids(view)
-        assert "moddy:tickets:permset:p_a:c_1:10" in ids
-        assert "moddy:tickets:permbtn:clear:p_a:c_1:10" in ids
+        for view in (TicketCategoryConfigView(self.bot, 1, "fr", self.panel, self.category),
+                     TicketPanelConfigView(self.bot, 1, "fr", self.panel, self.limits)):
+            container = view.children[0]
+            assert not [i for i in container.walk_children()
+                        if isinstance(i, discord.ui.Section)]
+            labels = [i.item.label for i in view.walk_children()
+                      if isinstance(i, discord.ui.DynamicItem)
+                      and isinstance(i.item, discord.ui.Button)]
+            assert len(labels) == len(set(labels)) and "Modifier" not in labels
+
+    @pytest.mark.parametrize("count", [0, 1, 5, 6, 15])
+    def test_no_screen_goes_over_forty_components(self, count):
+        """Discord refuses a message of more than 40."""
+        from modules.configs.tickets_category_config import (
+            TicketCategoryConfigView, TicketPermissionsConfigView,
+        )
+        from modules.configs.tickets_config import TicketsConfigView
+        from modules.configs.tickets_panel_config import TicketPanelConfigView
+
+        panel = {**self.panel, 'message_id': None, 'categories': [
+            {**self.category, 'id': f'c_{i}'} for i in range(count)]}
+        category = {**self.category, 'permissions': {
+            str(i + 1): [PERM_VIEW] for i in range(count)}}
+        modmail = normalize_config({'modmail': {'enabled': True}})['modmail']
+        limits = {'premium': False, 'max_panels': count, 'max_categories': count}
+        root = TicketsConfigView(
+            self.bot, 1, 1, "en-US",
+            [{**panel, 'id': f'p_{i}'} for i in range(min(count, 10))], limits,
+            module_state="active", modmail=modmail)
+        screen = TicketPanelConfigView(self.bot, 1, "en-US", panel, limits)
+        staff = TicketPermissionsConfigView(self.bot, 1, "en-US", panel, category)
+        for view in (root, screen, staff,
+                     TicketCategoryConfigView(self.bot, 1, "en-US", panel, category)):
+            assert view.total_children_count <= 40, type(view).__name__
+        if count > 5:
+            assert "moddy:tickets:cfg:manage" in self._ids(root)
+            assert "moddy:tickets:pnlsel:category:p_a" in self._ids(screen)
+
+    @pytest.mark.parametrize("raw, listed", [
+        ({}, False), ({'enabled': True}, True), ({'channel_id': 5}, True),
+        ({'categories': [{'name': "Help"}]}, True),
+    ])
+    def test_tickets_by_dm_are_listed_once_configured(self, raw, listed):
+        from modules.configs.tickets_config import TicketsConfigView, TicketsSettingsView
+
+        config = normalize_config({'modmail': raw})
+        root = TicketsConfigView(self.bot, 1, 1, "en-US", self.config['panels'],
+                                 self.limits, modmail=config['modmail'])
+        settings = TicketsSettingsView(self.bot, 1, "en-US", config['settings'],
+                                       config['modmail'])
+        offered = [option.value for item in root.walk_children()
+                   if isinstance(item, discord.ui.Select) for option in item.options]
+        assert ("modmail" in offered) is listed
+        # Never unreachable: before that, the settings are the way in.
+        assert ("moddy:tickets:set:modmail" in self._ids(settings)) is not listed
+
+    @pytest.mark.parametrize("change, key", [
+        ({'enabled': False}, 'paused'), ({'channel_id': None}, 'no_channel'),
+        ({'categories': []}, 'no_category'), ({}, 'not_posted'),
+        ({'message_id': 9}, 'online'),
+    ])
+    def test_the_status_line_says_what_is_missing(self, change, key):
+        from modules.configs.tickets_config import panel_status
+        from utils.i18n import t
+
+        expected = t(f'modules.tickets.config.status.{key}', locale="en-US",
+                     channel="<#500>")
+        assert panel_status({**self.panel, **change}, "en-US").endswith(expected)
 
     def test_every_config_custom_id_fits_discords_limit(self):
         from modules.configs.tickets_category_config import (
@@ -779,7 +1032,8 @@ class TestConfigScreens:
             TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits),
             TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category),
             TicketPermissionsConfigView(self.bot, 1, "en-US", self.panel,
-                                        self.category, role_id=123456789012345678),
+                                        {**self.category, 'permissions': {
+                                            "123456789012345678": [PERM_VIEW]}}),
         ]
         for view in views:
             for cid in self._ids(view):
@@ -789,7 +1043,6 @@ class TestConfigScreens:
 # =========================================================================== #
 # i18n completeness
 # =========================================================================== #
-LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
 
 def _tickets_block(locale: str) -> dict:
@@ -848,24 +1101,32 @@ class TestModals:
 
     def _modals(self):
         from modules.configs.tickets_category_config import (
-            CategoryIdentityModal, CategoryMessagesModal, CategoryOptionsModal,
+            CategoryAccessModal, CategoryCreateModal, CategoryIdentityModal,
+            CategoryMessagesModal, CategoryOptionsModal, RolePermissionsModal,
         )
-        from modules.configs.tickets_config import PanelAppearanceModal
+        from modules.configs.tickets_config import (
+            PanelAppearanceModal, PanelNameModal, TicketsRetentionModal,
+        )
         from utils.ticket_views import (
             TicketParticipantsModal, TicketReasonModal, TicketRenameModal,
         )
 
         return [
-            PanelAppearanceModal("fr", None, _noop),
+            PanelNameModal("fr", None, _noop),
+            PanelNameModal("fr", self.panel, _noop),
             PanelAppearanceModal("fr", self.panel, _noop),
-            CategoryIdentityModal("fr", None, _noop),
+            CategoryCreateModal("fr", _noop),
             CategoryIdentityModal("fr", self.category, _noop),
+            CategoryIdentityModal("fr", self.category, _noop, dropdown=True),
+            CategoryAccessModal("fr", self.category, _noop),
+            RolePermissionsModal("fr", "R" * 100, [PERM_VIEW], _noop),
+            TicketsRetentionModal("fr", {}, _noop),
             CategoryMessagesModal("fr", self.category, _noop),
             CategoryOptionsModal("fr", self.category, _noop),
             TicketReasonModal("fr", "close", _noop),
             TicketRenameModal("fr", "ticket-0001", _noop),
             TicketParticipantsModal("fr", {'owner_id': 7, 'participants': [8],
-                                           'participant_roles': [10]}, _noop),
+                                           'participant_roles': [10]}, self.category, _noop),
         ]
 
     def test_the_messages_modal_offers_every_button(self):
@@ -883,6 +1144,103 @@ class TestModals:
         for modal in self._modals():
             assert not modal.title.startswith("["), \
                 f"{type(modal).__name__}: missing translation {modal.title}"
+
+
+class TestConfigWrites:
+    """The forms of /config, down to what is stored."""
+
+    def setup_method(self):
+        self.stored = normalize_config({'panels': [{
+            'id': 'p_a', 'name': "Support", 'channel_id': 5, 'categories': [{
+                'id': 'c_1', 'name': "General", 'discord_category_id': 100,
+                'description': "kept", 'button_style': 'danger',
+                'permissions': {"10": [PERM_VIEW]}}]}]})
+        self.category = self.stored['panels'][0]['categories'][0]
+
+    async def test_creating_a_category_makes_it_ready_to_use(self):
+        from modules.configs.tickets_category_config import CategoryCreateModal
+
+        got = []
+
+        async def callback(_, fields):
+            got.append(normalize_category(fields))
+
+        modal = CategoryCreateModal("en-US", callback)
+        modal.name_input._value = "Help"
+        modal.destination_select._values = [SimpleNamespace(id=100)]
+        modal.staff_select._values = [SimpleNamespace(id=7)]
+        await modal.on_submit(None)
+        assert got[0]['discord_category_id'] == 100
+        assert got[0]['permissions'] == {"7": list(DEFAULT_ROLE_PERMISSIONS)}
+
+    @pytest.mark.parametrize("dropdown, asked, left", [
+        (True, 'description', 'button_style'), (False, 'button_style', 'description')])
+    async def test_the_field_that_does_not_apply_is_left_alone(self, dropdown, asked, left):
+        from modules.configs.tickets_category_config import CategoryIdentityModal
+
+        got = {}
+
+        async def callback(_, fields):
+            got.update(fields)
+
+        modal = CategoryIdentityModal("en-US", self.category, callback, dropdown=dropdown)
+        await modal.on_submit(None)
+        assert asked in got and left not in got
+
+    async def test_a_typo_never_becomes_keep_forever(self):
+        from modules.configs.tickets_config import TicketsRetentionModal
+
+        got, sent = [], []
+
+        async def callback(_, fields):
+            got.append(fields)
+
+        async def send_message(**kwargs):
+            sent.append(kwargs)
+
+        interaction = SimpleNamespace(
+            user=SimpleNamespace(id=1), locale="en-US", guild_locale=None,
+            response=SimpleNamespace(send_message=send_message))
+        modal = TicketsRetentionModal("en-US", {}, callback)
+        modal.retention_input._value = "3O"
+        await modal.on_submit(interaction)
+        assert not got and sent
+        modal.retention_input._value = "30"
+        await modal.on_submit(interaction)
+        assert got == [{'transcript_retention_days': 30}]
+
+    @pytest.mark.parametrize("chosen", [[PERM_CLOSE], []])
+    async def test_role_rights_are_stored_or_the_role_leaves(self, chosen, monkeypatch):
+        import modules.configs.tickets_category_config as screens
+
+        saved, rendered, modals = [], [], []
+
+        async def load(*_):
+            return self.stored
+
+        async def save(_bot, _guild, config, _actor, **_kwargs):
+            saved.append(config)
+            return True, None
+
+        async def render(*args):
+            rendered.append(args[1:])
+
+        async def send_modal(modal):
+            modals.append(modal)
+
+        monkeypatch.setattr(screens, 'load_config', load)
+        monkeypatch.setattr(screens, 'save_config', save)
+        monkeypatch.setattr(screens, 'render_permissions', render)
+        monkeypatch.setattr(screens, 'ack', _noop)
+        interaction = SimpleNamespace(
+            client=None, guild_id=1, user=SimpleNamespace(id=1), locale="en-US",
+            guild=SimpleNamespace(get_role=lambda _: None),
+            response=SimpleNamespace(send_modal=send_modal))
+        await screens._open_role_form(interaction, 'p_a', 'c_1', 10)
+        assert not saved  # opening the form stores nothing
+        await modals[0].callback_func(interaction, chosen)
+        assert self.category['permissions'] == ({"10": chosen} if chosen else {})
+        assert rendered == [('p_a', 'c_1')]
 
 
 # =========================================================================== #
@@ -910,9 +1268,10 @@ class TestTicketChannelViews:
             "moddy:tickets:ctrl:escalate",
             "moddy:tickets:ctrl:staff_thread",
             "moddy:tickets:ctrl:participants",
+            "moddy:tickets:ctrlmenu:close_request",
         ]
 
-    def test_close_request_is_a_command_unless_asked_for(self):
+    def test_close_request_is_in_the_menu_unless_asked_for(self):
         """It left the default set; a server that wants it back ticks it."""
         from utils.ticket_views import build_ticket_message
 
@@ -924,20 +1283,64 @@ class TestTicketChannelViews:
         assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == [
             "moddy:tickets:ctrl:close",
             "moddy:tickets:ctrl:close_request",
+            "moddy:tickets:ctrlmenu:claim",
+            "moddy:tickets:ctrlmenu:escalate",
+            "moddy:tickets:ctrlmenu:staff_thread",
+            "moddy:tickets:ctrlmenu:participants",
         ]
 
-    def test_an_empty_button_list_is_a_real_answer(self):
+    def test_the_menu_is_never_alone_on_a_second_row(self):
+        from discord import ui
+        from utils.ticket_views import build_ticket_message
+
+        view = build_ticket_message(self.ticket, self.category, "Hello", "fr")
+        rows = [i for i in view.children if isinstance(i, ui.ActionRow)]
+        assert [len(r.children) for r in rows] == [4, 2]
+
+    def test_no_menu_when_nothing_is_hidden(self):
+        from modules.tickets import TICKET_BUTTONS
+        from utils.ticket_views import build_ticket_message
+
+        category = normalize_category({
+            'name': "Support", 'buttons': list(TICKET_BUTTONS)})
+        view = build_ticket_message(self.ticket, category, "Hi", "fr")
+        assert self._ids(view) == [f"moddy:tickets:ctrl:{k}" for k in TICKET_BUTTONS]
+        assert not any(isinstance(i, OverflowMenu) for i in view.walk_children())
+
+    def test_a_menu_action_does_what_its_button_does(self):
+        from utils.ticket_views import TicketControlView
+
+        by_id = {getattr(i, 'custom_id', None): i
+                 for i in TicketControlView().walk_children()}
+        for key in ("close", "claim", "escalate", "staff_thread", "participants",
+                    "close_request"):
+            assert (by_id[f"moddy:tickets:ctrlmenu:{key}"].callback
+                    == by_id[f"moddy:tickets:ctrl:{key}"].callback)
+
+    def test_a_message_with_no_room_left_opens_without_the_menu(self):
         from utils.ticket_views import build_ticket_message
 
         category = normalize_category({'name': "Support", 'buttons': []})
-        assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == []
+        for blocks in range(1, 20):
+            view = build_ticket_message(
+                self.ticket, category, "\n---\n".join(["x"] * blocks), "fr")
+            assert view.to_components()
+        assert self._ids(view) == []
+
+    def test_an_empty_button_list_is_a_real_answer(self):
+        from modules.tickets import TICKET_BUTTONS
+        from utils.ticket_views import build_ticket_message
+
+        category = normalize_category({'name': "Support", 'buttons': []})
+        assert self._ids(build_ticket_message(self.ticket, category, "Hi", "fr")) == [
+            f"moddy:tickets:ctrlmenu:{key}" for key in TICKET_BUTTONS]
 
     def test_the_claim_button_follows_the_category_switch(self):
         from utils.ticket_views import build_ticket_message
 
         category = normalize_category({'name': "Support", 'claim_enabled': False})
-        assert "moddy:tickets:ctrl:claim" not in self._ids(
-            build_ticket_message(self.ticket, category, "Hi", "fr"))
+        assert not any("claim" in cid for cid in self._ids(
+            build_ticket_message(self.ticket, category, "Hi", "fr")))
 
     def test_the_persistent_shell_declares_every_button(self):
         """A registered view matches on custom_id: an id the shell never
@@ -947,7 +1350,8 @@ class TestTicketChannelViews:
         from utils.ticket_views import TicketControlView
 
         assert self._ids(TicketControlView()) == [
-            f"moddy:tickets:ctrl:{key}" for key in TICKET_BUTTONS]
+            f"moddy:tickets:{where}:{key}"
+            for where in ("ctrl", "ctrlmenu") for key in TICKET_BUTTONS]
 
     def test_buttons_live_outside_the_container(self):
         """The card is the container; the actions belong under it."""
@@ -1033,28 +1437,24 @@ class TestTicketChannelViews:
         view = build_escalation_notice(self.ticket, self.actor, "abuse", "fr")
         assert self._ids(view) == ["moddy:tickets:escalated:cancel"]
 
-    def test_the_participants_form_shows_who_is_already_in(self):
-        """Discord does not render pre-selected values inside a modal, so the
-        current list is printed as text — the one thing that always shows."""
+    def test_the_participants_form_says_who_is_in(self):
+        """Discord does not render pre-selected values inside a modal."""
         from utils.ticket_views import TicketParticipantsModal
 
-        modal = TicketParticipantsModal("fr", self.ticket, _noop)
-        rendered = "\n".join(
-            getattr(child, 'content', '') or '' for child in modal.children)
+        modal = TicketParticipantsModal("fr", self.ticket, self.category, _noop)
+        rendered = "\n".join(getattr(child, 'content', '') or '' for child in modal.children)
         assert "<@8>" in rendered and "<@&10>" in rendered
+        assert [o.value for o in modal.mode_select.options if o.default] == ["add"]
 
-        # Still sent, so the form pre-fills the day Discord honours it.
-        assert [d.id for d in modal.user_select.default_values] == [8]
-        assert [d.id for d in modal.role_select.default_values] == [10]
+    def test_in_a_modmail_where_to_add_is_always_a_choice(self):
+        from utils.ticket_views import TicketParticipantsModal, build_add_choice
 
-    def test_the_participants_form_defaults_to_the_harmless_mode(self):
-        """The pickers come up empty, so "replace" as a silent default would
-        wipe the list of a staffer who only wanted to add one person."""
-        from utils.ticket_views import TicketParticipantsModal
-
-        modal = TicketParticipantsModal("fr", self.ticket, _noop)
-        selected = [o.value for o in modal.mode_select.options if o.default]
-        assert selected == [TicketParticipantsModal.MODE_ADD]
+        ticket = {**self.ticket, 'source': "modmail"}
+        modal = TicketParticipantsModal("fr", ticket, self.category, _noop)
+        assert [o.value for o in modal.mode_select.options] == ["add", "add_dm", "remove"]
+        assert not [o for o in modal.mode_select.options if o.default]
+        assert self._ids(build_add_choice(_member(4), "fr")) == [
+            "moddy:tickets:addvia:channel:4", "moddy:tickets:addvia:dm:4"]
 
     def test_the_closing_dm_has_nothing_to_click(self):
         from types import SimpleNamespace
@@ -1109,10 +1509,17 @@ _INTERPOLATED_KEYS = (
     + [f"modules.tickets.category.color_{c}" for c in
        ("primary", "secondary", "success", "danger")]
     + [f"modules.tickets.messages.ph_{p.strip('{}')}" for p in PLACEHOLDERS]
-    + [f"modules.tickets.participants.{k}_{s}" for k in ("added", "removed")
-       for s in ("title", "description")]
+    + [f"modules.tickets.participants.{k}" for k in ("added", "added_dm", "removed")]
     + [f"modules.tickets.participants.mode_{m}" for m in
-       ("add", "remove", "replace")]
+       ("add", "add_hint", "add_channel", "add_dm", "add_dm_hint", "remove")]
+    + [f"modules.tickets.participants.via_{v}{h}" for v in ("channel", "dm")
+       for h in ("", "_hint")]
+    + [f"modules.tickets.participants.why.{w}" for w in
+       ("opener", "manual", "by_dm", "category")]
+    + [f"modules.tickets.participants.already.{w}" for w in
+       ("owner", "manual", "manual_role", "category", "category_role", "admin", "dm")]
+    + [f"modules.tickets.participants.cannot_remove.{w}" for w in
+       ("owner", "manual_role", "category", "category_role", "admin", "absent")]
     # Picked from a variable in _close_done_description, not a literal t(...)
     # call the regex scan below can see.
     + ["modules.tickets.close.done_description",
@@ -1253,7 +1660,7 @@ class TestDefaultsArePrefilled:
         from modules.configs.tickets_config import PanelAppearanceModal
         from modules.tickets import default_panel_description, default_panel_title
 
-        modal = PanelAppearanceModal("fr", None, _noop)
+        modal = PanelAppearanceModal("fr", {'id': 'p_a', 'name': "Support"}, _noop)
         assert modal.title_input.default == default_panel_title("fr")
         assert modal.description_input.default == default_panel_description("fr")
 

@@ -4166,22 +4166,29 @@
       "description": "Tickets de support avec panneaux, catégories et permissions par rôle",
       "config": {
         "title": "Tickets",
-        "description": "Permettez à vos membres d'ouvrir un ticket de support depuis un panneau. Chaque panneau propose une ou plusieurs catégories, et chaque catégorie décide où le ticket s'ouvre, qui peut l'ouvrir et ce que votre staff peut y faire.",
-        "quota": "Panneaux : `{count}/{max}` · Catégories par panneau : `{categories}`",
+        "description": "Vos membres ouvrent un ticket depuis un panneau, un message publié dans un salon.",
         "premium_hint": "Premium fait passer ces limites à 10 panneaux et 15 catégories par panneau.",
         "manage_placeholder": "Sélectionnez un panneau à configurer",
-        "empty": "Aucun panneau pour le moment. Créez-en un pour que vos membres puissent ouvrir des tickets.",
+        "empty": "Aucun panneau pour le moment. Créez le premier avec le bouton ci-dessous.",
         "add_panel": "Ajouter un panneau",
-        "entry_summary": "{categories} catégorie(s) · {style}",
-        "no_channel": "aucun salon",
-        "paused": "en pause",
-        "not_posted": "Ce panneau n'a pas encore été publié — utilisez **Republier**."
+        "limit_panels": "Limite atteinte : {max} panneaux.",
+        "limit_categories": "Limite atteinte : {max} catégories.",
+        "status": {
+          "online": "En ligne dans {channel}",
+          "paused": "En pause : les membres ne le voient pas",
+          "off": "Désactivé : personne ne peut écrire à l'équipe",
+          "modmail_on": "Activé : les membres écrivent à Moddy en message privé",
+          "no_channel": "Pas encore en ligne : choisissez un salon",
+          "no_category": "Pas encore en ligne : il faut au moins une catégorie prête",
+          "not_posted": "Pas en ligne : Moddy n'a pas pu publier le message. Vérifiez ses permissions dans le salon.",
+          "staff_server_gone": "Moddy n'est plus sur le serveur du staff"
+        }
       },
       "panel": {
         "modal_title_new": "Nouveau panneau de tickets",
-        "modal_title_edit": "Modifier le panneau",
+        "modal_title_edit": "Message du panneau",
         "name_label": "Nom interne",
-        "name_hint": "Vous seul le voyez, dans cet écran de configuration",
+        "name_hint": "Pour vous y retrouver : les membres ne le voient pas",
         "title_label": "Titre affiché aux membres",
         "title_hint": "Laissez vide pour utiliser le nom interne",
         "description_label": "Description",
@@ -4190,39 +4197,39 @@
         "color_hint": "Couleur d'accent du message du panneau",
         "placeholder_label": "Texte du menu déroulant",
         "placeholder_hint": "Utilisé uniquement si le panneau s'affiche en menu déroulant",
-        "subtitle": "Panneau de tickets",
-        "paused_notice": "Ce panneau est en pause : son message est retiré et personne ne peut y ouvrir de ticket.",
         "channel_title": "Salon du panneau",
         "channel_hint": "Là où est publié le message sur lequel les membres cliquent",
         "channel_placeholder": "Sélectionnez un salon",
         "style_title": "Comment les membres choisissent",
-        "style_hint": "Les boutons sont plus rapides ; le menu déroulant tient plus de catégories",
         "style_buttons": "Boutons",
         "style_buttons_hint": "Un bouton par catégorie, jusqu'à 15",
         "style_select": "Menu déroulant",
         "style_select_hint": "Une seule liste, jusqu'à 25 catégories",
         "categories_title": "Catégories",
-        "categories_hint": "{count}/{max} · une par bouton ou par entrée du menu",
-        "no_category": "Aucune catégorie. Un panneau sans catégorie n'est jamais publié.",
+        "categories_hint": "Ce que le membre choisit en ouvrant un ticket",
+        "no_category": "Aucune catégorie. Ajoutez-en une avec le bouton ci-dessous.",
         "category_placeholder": "Sélectionnez une catégorie à configurer",
-        "category_summary": "{roles} rôle(s) avec des permissions",
-        "no_destination": "aucune destination",
-        "edit": "Modifier",
+        "no_destination": "À terminer : choisissez où créer les tickets",
         "add_category": "Ajouter une catégorie",
         "repost": "Republier",
         "pause": "Mettre en pause",
         "resume": "Réactiver",
         "delete": "Supprimer",
-        "delete_title": "Supprimer ce panneau ?",
-        "delete_description": "Son message sera retiré et ses {categories} catégorie(s) seront perdues. Les tickets déjà ouverts ne sont pas affectés.",
+        "delete_title": "Supprimer {name} ?",
+        "delete_description": "Son message sera retiré et ses catégories seront perdues.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
         "delete_confirm": "Supprimer le panneau",
         "repost_failed": "Le panneau n'a pas pu être publié. Vérifiez que Moddy peut écrire dans le salon et que le panneau a au moins une catégorie utilisable.",
         "default_title": "Besoin d'aide ?",
-        "default_description": "Choisissez une catégorie ci-dessous pour ouvrir un ticket. Un salon privé sera créé pour vous."
+        "default_description": "Choisissez une catégorie ci-dessous pour ouvrir un ticket. Un salon privé sera créé pour vous.",
+        "modal_title_rename": "Renommer le panneau",
+        "message_title": "Message",
+        "message_summary": "{title} · {style}",
+        "rename": "Renommer",
+        "no_staff": "aucun rôle staff",
+        "delete_done": "Panneau supprimé"
       },
       "category": {
         "modal_title_new": "Nouvelle catégorie",
-        "modal_title_edit": "Modifier la catégorie",
         "name_label": "Nom",
         "name_hint": "Affiché sur le bouton ou l'entrée du menu",
         "emoji_label": "Émoji",
@@ -4230,39 +4237,43 @@
         "description_label": "Description courte",
         "description_hint": "Affichée sous le nom dans un menu déroulant",
         "color_label": "Couleur du bouton",
-        "color_hint": "Ignorée si le panneau s'affiche en menu déroulant",
         "color_primary": "Bleu",
         "color_secondary": "Gris",
         "color_success": "Vert",
         "color_danger": "Rouge",
-        "subtitle": "Catégorie du panneau « {panel} »",
         "paused_notice": "Cette catégorie est en pause : elle n'apparaît plus sur le panneau.",
         "destination_title": "Où les tickets sont créés",
-        "destination_hint": "La catégorie Discord dans laquelle le salon du ticket est créé",
+        "destination_hint": "La catégorie Discord qui contiendra les salons des tickets",
         "destination_placeholder": "Sélectionnez une catégorie Discord",
         "access_title": "Qui peut ouvrir un ticket",
-        "access_hint": "Laissez vide pour autoriser tout le monde",
-        "allowed_placeholder": "Rôles autorisés à ouvrir",
-        "denied_hint": "Un rôle interdit l'emporte toujours, même si le membre a aussi un rôle autorisé.",
-        "denied_placeholder": "Rôles interdits",
-        "summary_title": "Configuré derrière les boutons ci-dessous",
-        "summary_permissions": "Permissions — {roles} rôle(s)",
-        "summary_messages": "Messages — {count}/2 personnalisés, {buttons} bouton(s)",
-        "summary_options": "Options — nom `{format}`, `{max}` ticket(s) ouvert(s) par membre",
-        "identity": "Identité",
+        "denied_hint": "Refusés même s'ils ont aussi un rôle autorisé",
+        "identity": "Apparence",
         "permissions": "Permissions",
         "messages": "Messages",
         "options": "Options",
         "pause": "Mettre en pause",
         "resume": "Réactiver",
         "delete": "Supprimer",
-        "delete_title": "Supprimer cette catégorie ?",
-        "delete_description": "Elle disparaît du panneau et ses permissions sont perdues. Les tickets déjà ouverts dedans continuent de fonctionner jusqu'à leur fermeture.",
+        "delete_title": "Supprimer {name} ?",
+        "delete_description": "Elle disparaîtra du panneau et ses permissions seront perdues.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
         "delete_confirm": "Supprimer la catégorie",
-        "summary_claim_on": "Prise en charge — activée",
-        "summary_claim_off": "Prise en charge — désactivée",
-        "summary_claim_locked": "Prise en charge — activée, seul celui qui prend en charge répond",
-        "destination_blocked": "Moddy ne peut pas encore créer de tickets dans cette catégorie : il lui manque {permissions} dedans. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy (Voir le salon, Gérer les salons). Les permissions du serveur ne suffisent pas quand la catégorie les restreint."
+        "summary_claim_on": "prise en charge activée",
+        "summary_claim_off": "prise en charge désactivée",
+        "summary_claim_locked": "prise en charge exclusive",
+        "destination_blocked": "Moddy ne peut pas encore créer de tickets dans cette catégorie : il lui manque {permissions} dedans. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy (Voir le salon, Gérer les salons). Les permissions du serveur ne suffisent pas quand la catégorie les restreint.",
+        "destination_label": "Où créer les tickets",
+        "destination_missing": "Tant que ce n'est pas choisi, les membres ne voient pas cette catégorie.",
+        "staff_label": "Rôles staff",
+        "staff_hint": "Ils voient les tickets et y répondent. Leurs droits se règlent ensuite.",
+        "access_everyone": "Tout le monde",
+        "access_except": "sauf {roles}",
+        "allowed_label": "Rôles autorisés",
+        "allowed_hint": "Laissez vide pour autoriser tout le monde",
+        "denied_label": "Rôles interdits",
+        "summary_max_open": "{max} ticket(s) à la fois par membre",
+        "staff_title": "Staff",
+        "access_button": "Qui peut ouvrir",
+        "delete_done": "Catégorie supprimée"
       },
       "messages": {
         "modal_title": "Messages du ticket",
@@ -4297,17 +4308,9 @@
         "claim_lock_hint": "Les autres agents continuent de lire ; les responsables parlent toujours"
       },
       "permissions": {
-        "title": "Permissions des tickets",
-        "subtitle": "Catégorie « {category} »",
-        "description": "Choisissez un rôle, puis cochez ce qu'il a le droit de faire dans les tickets de cette catégorie. Les administrateurs du serveur ont toujours tout.",
-        "configured_title": "Rôles avec des permissions",
-        "nobody": "Aucun rôle ne peut encore traiter ces tickets — seuls les administrateurs du serveur le peuvent.",
-        "pick_role": "Rôle à configurer",
-        "pick_role_hint": "Re-sélectionnez-le pour modifier ou retirer ses permissions",
-        "role_placeholder": "Sélectionnez un rôle",
-        "perms_placeholder": "Sélectionnez les permissions",
-        "defaults_hint": "Nouveau rôle : une sélection de départ est pré-cochée, rien n'est enregistré tant que vous ne la validez pas.",
-        "clear": "Tout retirer",
+        "description": "Les rôles qui répondent aux tickets de cette catégorie. Les administrateurs du serveur ont toujours accès à tout.",
+        "nobody": "Aucun rôle : seuls les administrateurs du serveur peuvent répondre",
+        "role_placeholder": "Ajouter ou modifier un rôle",
         "view": {
           "name": "Voir le ticket",
           "description": "Lire et écrire dans les tickets de cette catégorie"
@@ -4347,7 +4350,10 @@
         "stats": {
           "name": "Voir les statistiques",
           "description": "Consulter les avis et le volume de tickets de cette catégorie"
-        }
+        },
+        "modal_title": "Droits de {role}",
+        "rights_label": "Ce que ce rôle peut faire",
+        "rights_hint": "Décochez tout pour retirer ce rôle du staff"
       },
       "channel": {
         "topic": "Ticket #{number} · {category} · ouvert par {user} ({user_id})",
@@ -4410,12 +4416,12 @@
         "sent_description_to_staff": "L'équipe a été prévenue et fermera le ticket si tout est réglé.",
         "sent_description_to_member": "Le membre a été prévenu : il peut fermer le ticket ou le garder ouvert.",
         "card_title": "Demande de fermeture",
-        "card_title_to_staff": "Fermeture demandée",
-        "card_title_to_member": "Fermeture proposée",
-        "card_description_to_staff": "{user} souhaite que ce ticket soit fermé. L'équipe peut le fermer ou le garder ouvert.",
-        "card_description_to_member": "{user} propose de fermer ce ticket. S'il n'a plus lieu d'être, fermez-le ; sinon gardez-le ouvert.",
+        "card_title_to_staff": "Fermer ce ticket ?",
+        "card_title_to_member": "Fermer ce ticket ?",
+        "card_description_to_staff": "{user} souhaite fermer ce ticket. C'est à l'équipe de décider.",
+        "card_description_to_member": "{user} propose de fermer ce ticket. Si tout est réglé, fermez-le ; sinon, continuez la conversation.",
         "accept": "Fermer le ticket",
-        "refuse": "Le garder ouvert",
+        "refuse": "Continuer la conversation",
         "refused": "{user} a gardé le ticket ouvert."
       },
       "escalate": {
@@ -4442,26 +4448,65 @@
       },
       "participants": {
         "title": "Participants du ticket",
-        "description": "Choisissez qui ajouter, retirer, ou définir comme liste complète — en plus de l'auteur du ticket et des rôles du staff.",
         "members_title": "Membres",
-        "members_description": "Ajoutés un par un",
         "members_placeholder": "Sélectionnez les membres",
         "roles_title": "Rôles",
         "roles_description": "Tous les porteurs du rôle obtiennent l'accès",
         "roles_placeholder": "Sélectionnez les rôles",
-        "added_title": "Ajouté",
-        "added_description": "{target} a maintenant accès à ce ticket.",
-        "removed_title": "Retiré",
-        "removed_description": "{target} n'a plus accès à ce ticket.",
-        "saved_title": "Participants mis à jour",
-        "saved_description": "Dans ce ticket, en plus de son auteur et du staff : {participants}",
-        "current": "Actuellement dans ce ticket :",
-        "nobody": "personne pour l'instant",
-        "mode_label": "Que faire de votre sélection",
-        "mode_hint": "Ajouter est le choix par défaut et ne retire jamais personne",
-        "mode_add": "Les ajouter au ticket",
-        "mode_remove": "Les retirer du ticket",
-        "mode_replace": "Remplacer toute la liste par eux"
+        "card_title": "Participants",
+        "added": "**Ajouté** : {who}",
+        "added_dm": "**Ajouté en MP** : {who}",
+        "removed": "**Retiré** : {who}",
+        "added_by": "par {user} {date}",
+        "why": {
+          "opener": "**A ouvert le ticket**",
+          "manual": "**Ajoutés à la main** · restent même si le ticket change de catégorie",
+          "by_dm": "**Ajoutés en MP** · suivent la conversation sans voir le salon",
+          "category": "**Staff de la catégorie** · change si le ticket est déplacé"
+        },
+        "mode_label": "Action",
+        "mode_add": "Ajouter",
+        "mode_add_channel": "Ajouter dans le salon",
+        "mode_add_hint": "Lit tout, notes internes du staff comprises",
+        "mode_add_dm": "Ajouter en MP",
+        "mode_add_dm_hint": "Parle avec le membre et le staff, ne voit pas le salon",
+        "mode_remove": "Retirer",
+        "nothing_selected": "Sélectionnez au moins un membre ou un rôle.",
+        "choice_title": "Où l'ajouter ?",
+        "choice_description": "{who} peut rejoindre ce ticket de deux façons.",
+        "via_channel": "Dans le salon",
+        "via_channel_hint": "Voit tout le salon, notes internes comprises. Ses messages sont envoyés au membre.",
+        "via_dm": "En MP",
+        "via_dm_hint": "Reçoit la conversation dans ses MP et y répond. Ne voit ni le salon ni les notes.",
+        "already": {
+          "owner": "{who} a ouvert ce ticket.",
+          "manual": "{who} a déjà été ajouté à la main.",
+          "manual_role": "{who} a déjà accès par le rôle {role}, ajouté à la main.",
+          "category": "{who} a déjà accès : son rôle {role} fait partie du staff de la catégorie.",
+          "category_role": "Le rôle {who} a déjà accès : il fait partie du staff de la catégorie.",
+          "admin": "{who} a déjà accès : cette personne est administrateur du serveur.",
+          "dm": "{who} suit déjà cette conversation en MP."
+        },
+        "cannot_remove": {
+          "owner": "{who} a ouvert ce ticket et ne peut pas en être retiré.",
+          "manual_role": "{who} a accès par le rôle {role}. Retirez ce rôle du ticket.",
+          "category": "{who} a accès par le rôle {role}, staff de la catégorie. Cet accès se règle dans la configuration de la catégorie.",
+          "category_role": "Le rôle {who} fait partie du staff de la catégorie. Cet accès se règle dans la configuration de la catégorie.",
+          "admin": "{who} est administrateur du serveur et voit tous les salons.",
+          "absent": "{who} n'est pas dans ce ticket."
+        },
+        "dm": {
+          "only_modmail": "Ajouter quelqu'un en MP n'est possible que dans un ticket par MP.",
+          "role": "Un rôle ne peut pas être ajouté en MP : {who}.",
+          "bot": "Un bot ne peut pas être ajouté en MP : {who}.",
+          "left": "{who} n'est pas sur ce serveur.",
+          "closed": "{who} n'a pas pu être ajouté : ses MP sont fermés.",
+          "full": "Au maximum {max} personnes peuvent suivre une conversation en MP."
+        },
+        "elsewhere_title": "Depuis {server}",
+        "elsewhere_hint": "Pseudos ou IDs, séparés par des espaces. À ajouter en MP.",
+        "elsewhere": "{who} n'est pas sur ce serveur et ne verrait pas le salon. Choisissez l'ajout en MP.",
+        "unknown": "`{who}` est introuvable sur le serveur des membres. Utilisez son nom d'utilisateur exact ou son ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4497,9 +4542,6 @@
         "cannot_edit_channel": "Moddy n'a pas pu modifier le salon du ticket. Vérifiez ses permissions.",
         "cannot_move_channel": "Moddy ne peut pas déplacer le ticket vers la catégorie **{category}**. Discord exige la permission Gérer les salons sur ce salon et sur la catégorie de destination : autorise le rôle de Moddy dans les permissions de cette catégorie (Voir le salon, Gérer les salons).",
         "invalid_name": "Ce nom ne peut pas être utilisé pour un salon.",
-        "already_participant": "Cette personne a déjà accès à ce ticket.",
-        "not_a_participant": "Cette personne n'a pas été ajoutée à ce ticket.",
-        "cannot_remove_owner": "Le membre qui a ouvert le ticket ne peut pas en être retiré. Fermez plutôt le ticket.",
         "cannot_create_thread": "Moddy n'a pas pu créer le thread staff. Les threads privés nécessitent la permission de les créer dans ce salon.",
         "use_close_request": "Vous ne pouvez pas fermer ce ticket. Utilisez **Demander la fermeture** pour le demander à l'équipe.",
         "panel_limit": "Ce serveur a atteint sa limite de `{max}` panneaux de tickets.",
@@ -4517,7 +4559,7 @@
       },
       "buttons": {
         "label": "Boutons sous le message",
-        "hint": "Décochez-en un pour le garder uniquement en commande",
+        "hint": "Les actions décochées passent dans le menu « … »",
         "close_hint": "Fermer le ticket",
         "claim_hint": "Prendre le ticket en charge, ou le relâcher",
         "escalate_hint": "Réserver le ticket aux responsables",
@@ -4545,7 +4587,7 @@
         "card_title": "Ce ticket semble terminé",
         "card_description": "La conversation ressemble à une fin d'échange. Si tout est réglé, marquez ce ticket comme résolu — sinon, gardez-le ouvert, personne ne sera dérangé à nouveau avant un moment.",
         "resolve": "Marquer comme résolu",
-        "keep_open": "Pas encore",
+        "keep_open": "Continuer la conversation",
         "dismissed": "{user} a préféré garder ce ticket ouvert."
       },
       "rating": {
@@ -4575,28 +4617,27 @@
       },
       "settings": {
         "title": "Paramètres des tickets",
-        "description": "Ce qui s'applique à tous les tickets du serveur, quelle que soit leur catégorie. Chaque fonctionnalité peut être désactivée séparément.",
+        "description": "Ce qui s'applique à tous les tickets du serveur.",
         "button": "Paramètres",
-        "edit": "Modifier",
-        "modal_title": "Paramètres des tickets",
-        "on": "activé",
-        "off": "désactivé",
-        "switches_label": "Fonctionnalités",
-        "switches_hint": "Décochez pour désactiver complètement",
+        "on": "Activé",
+        "off": "Désactivé",
         "transcripts_enabled_label": "Transcriptions",
         "transcripts_enabled_hint": "Archiver la conversation à la fermeture",
         "closure_detection_enabled_label": "Détection de fin",
         "closure_detection_enabled_hint": "Proposer la fermeture quand l'échange semble fini",
         "rating_enabled_label": "Notation",
         "rating_enabled_hint": "Demander au membre d'évaluer sa prise en charge",
-        "retention_label": "Conservation",
-        "retention_hint": "Jours avant suppression des transcriptions, 0 = toujours (max {max})",
-        "retention_forever": "pour toujours",
+        "retention_label": "Conservation des transcriptions",
+        "retention_hint": "Entre 1 et {max} jours, ou 0 pour les garder toujours",
+        "retention_forever": "conservées pour toujours",
         "log_label": "Salon des logs de tickets",
         "log_hint": "Une carte y est publiée à chaque fermeture, avec le lien de la transcription et l'avis",
         "log_placeholder": "Sélectionnez un salon",
         "keep_channel_on_close_label": "Garder le salon après fermeture",
-        "keep_channel_on_close_hint": "Le salon reste ouvert, verrouillé, avec Rouvrir et Supprimer sur la carte"
+        "keep_channel_on_close_hint": "Le salon reste ouvert, verrouillé, avec Rouvrir et Supprimer sur la carte",
+        "retention_days": "Nombre de jours",
+        "retention_value": "conservées {days} jour(s)",
+        "retention_button": "Conservation"
       },
       "stats": {
         "team_title": "Prise en charge des tickets",
@@ -4629,6 +4670,157 @@
       "delete": {
         "pending_title": "Suppression",
         "pending_description": "Le salon et sa conversation sont en cours de suppression."
+      },
+      "modmail": {
+        "participants_warning": "Attention : cette personne lira aussi les notes internes du staff, et ce qu'elle écrit dans le salon est envoyé au membre en MP.",
+        "owner_left": "{user} (`{name}`) n'est plus sur le serveur. La conversation continue tant que Moddy peut lui envoyer des messages privés ; fermez le ticket s'il n'a plus lieu d'être.",
+        "default_open_message": "Expliquez votre demande ici, avec des captures d'écran si besoin. L'équipe vous répond dans cette conversation.",
+        "too_big": "Fichier trop lourd pour être copié :",
+        "forwarded": "-# Message transféré",
+        "reply_unknown": "un message précédent",
+        "deleted": "Message supprimé par le membre",
+        "announce": {
+          "default_title": "Contacter l'équipe",
+          "default_description": "Écrivez à l'équipe en message privé, par l'intermédiaire de Moddy. Vous pouvez aussi écrire directement à Moddy.",
+          "button": "Écrire à l'équipe"
+        },
+        "started": {
+          "title": "Regardez vos MP",
+          "description": "Moddy vous a envoyé un message privé pour commencer la conversation.",
+          "go": "Ouvrir la conversation"
+        },
+        "picker": {
+          "title": "Contacter un serveur",
+          "server_description": "À quel serveur voulez-vous écrire ? Vos messages seront transmis à son équipe.",
+          "server_placeholder": "Sélectionnez un serveur",
+          "too_many": "Seuls les `{max}` premiers serveurs sont affichés. Pour un autre, passez par son propre message de contact.",
+          "category_description": "Quel est le sujet de votre message pour {server} ? Vos messages écrits ici seront transmis à son équipe.",
+          "confirm_description": "Voulez-vous écrire à l'équipe de {server} ? Vos messages écrits ici lui seront transmis.",
+          "category_placeholder": "Sélectionnez un sujet",
+          "contact": "Écrire à l'équipe",
+          "other_server": "Autre serveur"
+        },
+        "conversations": {
+          "title": "Quelle conversation ?",
+          "description": "Vous avez plusieurs conversations ouvertes. Choisissez celle à laquelle vos messages sont destinés, ou répondez directement à un message de l'une d'elles.",
+          "selected": "Vos messages vont dans la conversation sélectionnée. Changez ici à tout moment.",
+          "placeholder": "Sélectionnez une conversation"
+        },
+        "opening": {
+          "title": "Ouverture de la conversation",
+          "description": "Moddy prévient l'équipe de {server}."
+        },
+        "opened": {
+          "dm_title": "Conversation ouverte",
+          "dm_description": "Vous écrivez à l'équipe de {server} · ticket `#{number}` · `{category}`",
+          "footer": "Tout ce que vous écrivez ici est transmis à l'équipe, y compris vos modifications et suppressions."
+        },
+        "claim": {
+          "dm_title": "Votre demande est prise en charge",
+          "dm_description": "{staff} s'occupe de votre conversation avec {server}."
+        },
+        "escalate": {
+          "dm_title": "Votre demande a été escaladée",
+          "dm_description": "{staff} a transmis votre conversation avec {server} à un responsable."
+        },
+        "move": {
+          "dm_title": "Votre demande a changé de catégorie",
+          "dm_description": "{staff} a déplacé votre conversation avec {server} dans la catégorie `{category}`."
+        },
+        "close_offer": {
+          "dm_title": "Fermer ce ticket ?",
+          "dm_description": "{staff} propose de fermer votre ticket avec {server}. Si tout est réglé, fermez-le ; sinon, continuez la conversation."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Compte créé** {date}",
+          "joined": "**A rejoint le serveur** {date}",
+          "help": "Les messages de ce salon sont envoyés au membre en MP, avec votre nom d'utilisateur.\nCommencez un message par `//` pour une note interne : elle n'est pas envoyée. Rien de ce qui est écrit dans le thread staff ne l'est non plus.",
+          "server": "**Écrit depuis** `{server}`"
+        },
+        "errors": {
+          "already_open": "Vous avez déjà une conversation ouverte avec **{server}**. Fermez-la avant d'en ouvrir une autre.",
+          "already_open_member": "Ce membre a déjà une autre conversation ouverte. Celle-ci ne peut pas être rouverte tant que l'autre n'est pas fermée.",
+          "inactive": "Ce serveur ne peut pas être contacté par message privé pour le moment.",
+          "dm_closed": "Moddy ne peut pas vous écrire. Autorisez les messages privés de ce serveur (menu du serveur → Paramètres de confidentialité), puis réessayez.",
+          "closed": "Cette conversation est fermée. Écrivez un message ici pour en commencer une autre.",
+          "not_in": "Vous ne faites plus partie de cette conversation."
+        },
+        "problems": {
+          "not_sent": "Ce message n'a pas pu être transmis en entier à l'équipe. Réessayez dans un instant.",
+          "unsupported": "Ce type de message ne peut pas être transmis à l'équipe.",
+          "dm_closed": "Le membre n'a pas reçu ce message : ses MP sont fermés ou il a bloqué Moddy.",
+          "not_sent_staff": "Le membre n'a pas reçu ce message en entier. Réessayez dans un instant.",
+          "unsupported_staff": "Ce type de message ne peut pas être envoyé au membre.",
+          "opening_dm_closed": "Le membre n'a pas reçu la confirmation d'ouverture : ses MP sont fermés ou il a bloqué Moddy.",
+          "participant_missed": "{who} n'a pas reçu ce message en MP.",
+          "read_only": "Vous pouvez lire cette conversation, mais plus y écrire."
+        },
+        "config": {
+          "name": "Tickets par MP",
+          "option": "Les membres écrivent à Moddy en message privé",
+          "subtitle": "Un membre écrit à Moddy en message privé, votre staff lui répond depuis un salon du serveur.",
+          "enable": "Activer",
+          "modal_title": "Message de contact",
+          "channel_title": "Salon",
+          "contact_line": "Message de contact dans {channel}",
+          "channel_hint": "Facultatif : y publie un bouton pour écrire à l'équipe. Vide : aucun message.",
+          "no_webhook": "Donnez à Moddy la permission **Gérer les webhooks** dans cette catégorie pour que les messages des membres s'affichent avec leur nom et leur avatar.",
+          "open_hint": "Ce que le membre lit en MP à l'ouverture",
+          "delete_title": "Supprimer les tickets par MP ?",
+          "delete_description": "Les membres ne pourront plus écrire à Moddy pour ouvrir un ticket. Les catégories et le message de contact seront perdus.\nFermez d'abord les tickets ouverts : ensuite, Moddy ne pourra plus les gérer.",
+          "delete_confirm": "Tout supprimer",
+          "delete_done": "Tickets par MP supprimés"
+        },
+        "invited": {
+          "dm_title": "Vous avez été ajouté à une conversation",
+          "dm_description": "{staff} vous a ajouté à la conversation de {who} avec l'équipe de {server}. Les prochains messages arrivent ici, et ce que vous écrivez ici est transmis à tout le monde."
+        },
+        "joined": {
+          "dm_title": "Une personne rejoint la conversation",
+          "dm_description": "{staff} a ajouté {who} à votre conversation avec {server}. Cette personne reçoit les prochains messages."
+        },
+        "left": {
+          "dm_title": "Une personne a quitté la conversation",
+          "dm_description": "{who} ne fait plus partie de votre conversation avec {server}."
+        },
+        "removed": {
+          "dm_title": "Vous avez été retiré de la conversation",
+          "dm_description": "L'équipe de {server} vous a retiré de la conversation. Vos messages ne lui sont plus transmis."
+        },
+        "participant_closed": {
+          "dm_title": "Conversation fermée",
+          "dm_description": "La conversation avec l'équipe de {server} est terminée. Vos messages ne sont plus transmis."
+        },
+        "participant_reopened": {
+          "dm_title": "Conversation rouverte",
+          "dm_description": "La conversation avec l'équipe de {server} reprend. Ce que vous écrivez ici est de nouveau transmis."
+        },
+        "leave": {
+          "button": "Quitter la conversation",
+          "title": "Conversation quittée",
+          "description": "Vos messages ne sont plus transmis à {server}.",
+          "staff": "{user} a quitté la conversation, suivie en MP."
+        }
+      },
+      "staff_server": {
+        "title": "Serveur du staff",
+        "explanation": "Vos membres écrivent toujours à Moddy depuis ce serveur-ci. Choisissez où votre staff leur répond : ici, ou sur un autre serveur où se trouvent Moddy et votre équipe.\nIl faut pouvoir gérer les deux serveurs. En changer remet à zéro la catégorie Discord, les rôles staff et les rôles à notifier de chaque catégorie.",
+        "here": "Ce serveur",
+        "select_label": "Serveur",
+        "id_label": "Ou l'ID d'un autre serveur",
+        "id_hint": "Seulement s'il manque dans la liste",
+        "gone": "Moddy n'est plus sur le serveur choisi. Ajoutez-le à nouveau, ou choisissez un autre serveur.",
+        "locked": "Il faut pouvoir gérer le serveur du staff pour modifier ce réglage.",
+        "destination_hint": "La catégorie Discord de `{server}` qui contiendra les salons",
+        "no_category": "Ce serveur n'a aucune catégorie Discord. Créez-en une, puis revenez ici.",
+        "permissions_description": "Les rôles de `{server}` qui répondent aux tickets de cette catégorie. Les administrateurs de ce serveur ont toujours accès à tout.",
+        "errors": {
+          "invalid_id": "L'ID d'un serveur ne contient que des chiffres.",
+          "not_there": "Moddy n'est pas sur ce serveur. Ajoutez-le d'abord.",
+          "no_rights": "Il faut la permission **Gérer le serveur** sur le serveur du staff aussi.",
+          "open_conversations": "Des tickets par MP sont encore ouverts. Fermez-les avant de changer le serveur du staff."
+        }
       }
     },
     "ai_detector": {
@@ -8190,6 +8382,9 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Tickets déjà configuré. Pour les membres qui gèrent le serveur."
+      },
+      "open_modmail": {
+        "description": "Ouvre une conversation par message privé entre le demandeur et l'équipe du serveur (modmail), dans une catégorie de tickets par MP. Un membre n'en a qu'une à la fois."
       }
     },
     "welcome_channel": {

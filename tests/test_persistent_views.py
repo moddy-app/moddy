@@ -134,6 +134,7 @@ def _dynamic_item_cases():
     from staff.commands.manage.staff import (
         StaffPanelRolesSelect, StaffPanelScopeSelect, StaffPanelPermsSelect, StaffPanelActionButton,
     )
+    from utils.modmail_views import ModmailButton, ModmailSelect
     from utils.ticket_views import TicketOpenButton, TicketOpenSelect
     from utils.notification_views import (
         NotifReviewClaimButton, NotifReviewPreviewButton, NotifReviewDecisionButton,
@@ -144,8 +145,8 @@ def _dynamic_item_cases():
         TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect, TicketPanelMenuAction,
     )
     from modules.configs.tickets_category_config import (
-        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination, TicketCategoryRoles,
-        TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
+        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination,
+        TicketPermRoleSelect, TicketPermButton,
     )
     from modules.configs.automod_ai_sanctions_config import (
         TypeActionSelect, TypeActionsSelect, TypeButton,
@@ -212,18 +213,19 @@ def _dynamic_item_cases():
         # Tickets — the public panel (whoever clicks opens a ticket)…
         (TicketOpenButton, ("p_ab12cd", "c_ab12cd")),
         (TicketOpenSelect, ("p_ab12cd",)),
+        # Modmail — in the member's DM, where only the id says what it is about.
+        (ModmailButton, ("open", _SNOWFLAKE, "c_ab12cd")),
+        (ModmailSelect, ("category", _SNOWFLAKE)),
         # …and every /config screen below the module root.
         (TicketPanelButton, ("repost", "p_ab12cd")),
         (TicketPanelMenuAction, ("repost", "p_ab12cd")),
-        (TicketPanelSelect, ("style", "p_ab12cd")),
+        (TicketPanelSelect, ("category", "p_ab12cd")),
         (TicketPanelChannelSelect, ("p_ab12cd",)),
         (TicketCategoryButton, ("perms", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryMenuAction, ("toggle", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryDestination, ("p_ab12cd", "c_ab12cd")),
-        (TicketCategoryRoles, ("allowed", "p_ab12cd", "c_ab12cd")),
         (TicketPermRoleSelect, ("p_ab12cd", "c_ab12cd")),
-        (TicketPermSelect, ("p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
-        (TicketPermButton, ("clear", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
+        (TicketPermButton, ("edit", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
         # Notifications — the staff review panel, keyed by the report uuid.
         # A member's DM carries no button at all: its origin is one greyed
         # `sent by` line (see notifications/render.py).

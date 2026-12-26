@@ -142,6 +142,12 @@ def test_coloured_button_in_a_real_view_keeps_white_icon():
 # Theme state
 # --------------------------------------------------------------------------- #
 
+def test_a_prefilled_text_field_keeps_the_white_icon():
+    field = {"type": 4, "custom_id": "m", "value": f"### {emojis.SETTINGS} Title"}
+    assert icon_theme.swap_payload({"components": [{"type": 18, "component": field}]}) \
+        == {"components": [{"type": 18, "component": field}]}
+
+
 def test_default_theme_is_dark_and_context_resets():
     assert icon_theme.current_theme() == "dark"
     with icon_theme.use_icon_theme("light"):
