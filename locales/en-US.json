@@ -8599,5 +8599,443 @@
       "by_command": "with the /privacy command",
       "by_staff": "handled by the Moddy team"
     }
+  },
+  "manage_migration": {
+    "report": {
+      "codes": {
+        "channel_deleted": "A channel chosen in Manage no longer exists (`{id}`).",
+        "channel_type": "Moddy cannot use this type of channel here: <#{id}>.",
+        "channel_no_perms": "Moddy lacks the permissions it needs in <#{id}>.",
+        "role_deleted": "A role chosen in Manage no longer exists (`{id}`).",
+        "role_too_high": "The role <@&{id}> is above Moddy's role. Move Moddy's role higher.",
+        "role_not_given": "Moddy cannot give the role <@&{id}>, so it was not moved.",
+        "no_manage_roles": "Moddy does not have Manage Roles, so the roles were not moved.",
+        "config_refused": "Moddy refused this setting: {reason}",
+        "welcome_background": "The background picture could not be moved. A plain colour replaces it.",
+        "welcome_no_attach": "Moddy cannot attach files in <#{id}>, so the message is sent without an image.",
+        "autorole_boost": "Moddy has no booster role, so <@&{id}> was not moved.",
+        "autorole_part_off": "The server tag role was off in Manage, so it was not added.",
+        "logs_channel_merged": "Moddy uses one channel per category: some logs from <#{source}> now go to <#{target}>.",
+        "logs_no_webhook": "Give Moddy Manage Webhooks in <#{id}> for more reliable logs.",
+        "logs_no_channel": "Moddy cannot write in any of the log channels.",
+        "logs_voice_mute_not_logged": "Moddy does not log server mutes in voice channels.",
+        "logs_appeals_not_logged": "Moddy has no log for refused sanction appeals.",
+        "social_over_limit": "The server limit is reached, so {name} ({platform}) was not moved.",
+        "social_unresolved": "The notification service could not find {name} ({platform}).",
+        "social_no_channel": "{name} ({platform}) had no channel in Manage.",
+        "social_service_unavailable": "The notification service is not answering. Try again later.",
+        "social_none_moved": "No channel could be moved.",
+        "social_everyone_ping": "Notifications for {name} will no longer ping @everyone or @here.",
+        "social_all_content": "Moddy does not filter YouTube content: Shorts and streams reported by the service are announced too.",
+        "social_no_game": "Moddy does not show the stream's game, so {game} was removed from the messages.",
+        "sanctions_invalid": "Unreadable sanctions that were not moved: {count}.",
+        "sanctions_mute_over_28": "Timeouts longer than 28 days: {count}. Moddy does not extend them, renew them by hand.",
+        "levels_above_cap": "Members above level {max}: {count}. They keep their XP.",
+        "levels_reward_above_cap": "The reward of level {level} is above Moddy's maximum.",
+        "levels_reward_overflow": "Level {level} has too many rewards, some were not moved.",
+        "levels_multiplier": "The XP boost of the role <@&{id}> could not be moved.",
+        "levels_reward_message": "Moddy has no separate reward message: roles are listed under the level message.",
+        "economy_symbol": "Moddy cannot use your currency symbol {symbol}.",
+        "economy_symbol_default": "Manage's default symbol was not moved. Pick your own in /config.",
+        "economy_item_no_role": "The item “{name}” has no usable role, so it was not moved.",
+        "economy_items_over_limit": "The shop holds {max} items at most, so “{name}” was not moved.",
+        "economy_balance_capped": "Balances lowered to the maximum of {max}: {count}.",
+        "export_unreadable": "Manage could not read these settings.",
+        "module_failed": "An error interrupted this module.",
+        "not_running": "The module could not start. Check it in /config.",
+        "antiraid_ban_is_kick": "Moddy's anti-raid kicks instead of banning ({protection}).",
+        "antiraid_notify_members": "Moddy does not notify members during a lockdown.",
+        "antiraid_whitelist": "The anti-raid allow list is not carried over.",
+        "automod_action_replaced": "{protection}: the action is replaced by deleting the message.",
+        "automod_admins_exempt": "Moddy never filters administrators.",
+        "automod_allowed_limited": "{protection}: some allowed domains are not carried over.",
+        "automod_blocklist_as_words": "Blocked domains become blocked words.",
+        "automod_escalation_window": "Progressive sanctions count violations over 7 days.",
+        "automod_everyone_mentions": "Mention protection does not count @everyone or @here.",
+        "automod_exemptions_limited": "{protection}: too many exemptions, some are not carried over.",
+        "automod_exemptions_merged": "Blocked words keep only the shared exemptions.",
+        "automod_ignored_users": "{protection}: ignored members are not carried over.",
+        "automod_mention_details": "Detailed mention limits become a single limit.",
+        "automod_native_rule_left": "The old Discord AutoMod rule stays on the server. Delete it.",
+        "automod_no_equivalent": "Moddy has no equivalent for {protection}.",
+        "automod_rule_refused": "Discord refused the {protection} rule. It does not protect the server.",
+        "automod_scam_list": "The list of malicious sites is Moddy's own.",
+        "automod_steps_limited": "Only 5 sanction steps are carried over.",
+        "automod_value_limited": "{protection}: {value} becomes {kept}.",
+        "automod_words_limited": "{protection}: some words are shortened or dropped ({count} dropped).",
+        "manage_unreachable": "Manage is not answering. Try again later.",
+        "modmail_dm_panel": "The ModMail welcome panel in direct messages is not carried over.",
+        "modmail_logs_channel": "ModMail uses the tickets log channel.",
+        "modmail_member_rights": "ModMail rights given to a member ({id}) are not carried over, only roles are.",
+        "modmail_notes_failed": "The notes of ticket {id} could not be posted.",
+        "modmail_one_conversation": "A member can only have one open ModMail conversation at a time.",
+        "modmail_priority": "Moddy has no ModMail ticket priority.",
+        "modmail_reply_rights": "Every role that sees a ModMail ticket can reply to the member.",
+        "modmail_unsupported": "This version of Moddy does not support ModMail yet.",
+        "recruitment_application_skipped": "An unreadable application is not carried over.",
+        "recruitment_applications_failed": "Applications not carried over: {count}.",
+        "recruitment_button_options": "Thread options and custom decision buttons are not carried over.",
+        "recruitment_choices_limited": "The question “{question}” keeps at most 10 choices.",
+        "recruitment_cooldown": "The {days}-day wait between applications is not carried over.",
+        "recruitment_date_question": "The question “{question}” becomes a short text.",
+        "recruitment_file_question": "The question “{question}” asked for a file and is not carried over.",
+        "recruitment_form_style": "Form themes and banners are not carried over.",
+        "recruitment_logs_channel": "The recruitment log channel is not carried over.",
+        "recruitment_member_rights": "Recruitment rights given to a member ({id}) are not carried over, only roles are.",
+        "recruitment_position_closed": "The position “{position}” is closed: it needs a forum channel and a form.",
+        "recruitment_positions_limited": "Positions beyond 10 not carried over: {count}.",
+        "recruitment_post_failed": "A pending application for “{position}” could not be posted.",
+        "recruitment_question_options": "Question descriptions, limits and conditions are not carried over.",
+        "recruitment_questions_limited": "Questions beyond 25 not carried over: {count}.",
+        "recruitment_roles_limited": "Moddy keeps at most 5 roles per list.",
+        "recruitment_templates": "Acceptance and refusal message templates are not carried over.",
+        "recruitment_votes_notes": "Votes and notes are kept, but Moddy does not show them.",
+        "ticket_auto_close": "Moddy does not close tickets automatically.",
+        "ticket_auto_escalation": "Moddy does not escalate tickets automatically.",
+        "ticket_blacklist": "The blocked members list is not carried over. Use denied roles.",
+        "ticket_categories_limited": "Ticket categories not carried over because of limits: {count}.",
+        "ticket_category_gone": "Ticket {id} stays on Manage: its category no longer exists.",
+        "ticket_category_created": "Your tickets had no Discord category: the “{name}” category was created.",
+        "ticket_category_not_created": "Your tickets have no Discord category and Moddy could not create one. Give it the Manage Channels permission, then try again.",
+        "ticket_category_no_destination": "The category “{category}” has no Discord category. Choose one.",
+        "ticket_cooldown": "The wait between two ticket openings is not carried over.",
+        "ticket_draft_left": "Ticket {id} is a draft: it stays on Manage.",
+        "ticket_draft_mode": "“{category}”: Moddy has no draft mode.",
+        "ticket_form_fields": "“{category}”: the opening form is not carried over.",
+        "ticket_left": "Ticket {id} could not be taken over. It stays on Manage.",
+        "ticket_max_open": "A member can have at most {count} open tickets per category.",
+        "ticket_message_style": "Ticket message images and colours are not carried over.",
+        "ticket_number_changed": "Ticket #{old} is now #{new}.",
+        "ticket_old_panel": "The old ticket panel stays in the channel. Delete it.",
+        "ticket_panel_failed": "The ticket panel could not be posted.",
+        "ticket_panel_missing": "No panel channel: choose one in /config.",
+        "ticket_release_failed": "Manage did not let go of ticket {id}. Its buttons may remain.",
+        "transcripts_failed": "Transcripts not copied: {count}.",
+        "transcripts_too_large": "Transcripts too large to copy: {count}.",
+        "transcripts_unavailable": "The list of transcripts could not be read.",
+        "voice_channel_failed": "Voice channel {id} could not be taken over.",
+        "voice_channel_manager": "Voice channel managers become allowed members.",
+        "voice_channels_left": "Open voice channels not taken over: {count}.",
+        "voice_cooldown": "The wait between two channel creations is not carried over.",
+        "voice_delete_delay": "An empty channel is deleted after {seconds} seconds.",
+        "voice_managers_limited": "Moddy keeps at most 5 moderator roles.",
+        "voice_name_userid": "Moddy has no {userid} variable: it is removed from the name.",
+        "voice_never_deleted": "Moddy always deletes empty channels, after one hour at the latest.",
+        "voice_owner_leave": "When the owner leaves, another member can claim the channel.",
+        "voice_panel_background": "The voice panel picture is not carried over.",
+        "voice_panel_failed": "No panel could be posted in channel {id}.",
+        "voice_per_user": "A member can own at most {count} voice channels.",
+        "voice_role_limits": "Per-role limits are not carried over."
+      },
+      "moved": {
+        "messages": "Welcome messages: {count}",
+        "roles": "Automatic roles: {count}",
+        "log_categories": "Log categories: {count}",
+        "subscriptions": "Followed channels: {count}",
+        "sanctions": "Sanctions: {count}",
+        "notes": "Notes and kicks: {count}",
+        "levels": "Levels: {count}",
+        "reward_roles": "Reward roles: {count}",
+        "members": "Members with their XP: {count}",
+        "items": "Shop items: {count}",
+        "balances": "Balances: {count}",
+        "antiraid_detections": "Anti-raid detections: {count}",
+        "automod_protections": "AutoMod protections: {count}",
+        "automod_words": "Blocked words: {count}",
+        "modmail_categories": "ModMail categories: {count}",
+        "modmail_open": "ModMail conversations taken over: {count}",
+        "recruitment_applications": "Applications: {count}",
+        "recruitment_positions": "Positions: {count}",
+        "ticket_categories": "Ticket categories: {count}",
+        "tickets": "Open tickets taken over: {count}",
+        "transcripts": "Transcripts copied: {count}",
+        "voice_channels": "Voice channels taken over: {count}",
+        "tickets_open": "Open tickets taken over: {count}"
+      },
+      "other": "One item could not be moved.",
+      "more": "-# And {count} more."
+    },
+    "welcome": {
+      "member_number": "Member #{member_count}"
+    },
+    "sanctions": {
+      "no_reason": "No reason given",
+      "imported": "Moved from Manage (#{id})",
+      "kind": {
+        "tempban": "Temporary ban",
+        "kick": "Kick",
+        "softban": "Softban",
+        "note": "Note",
+        "unwarn": "Warning removed",
+        "unmute": "Timeout removed",
+        "unban": "Unban",
+        "untempban": "Temporary ban ended"
+      }
+    },
+    "title": "Transfer from Manage",
+    "modules": {
+      "welcome": "Welcome",
+      "autorole": "Auto roles",
+      "tagrole": "Server tag role",
+      "logs": "Logs",
+      "automod": "Automod",
+      "antiraid": "Anti-raid",
+      "youtube": "YouTube notifications",
+      "twitch": "Twitch notifications",
+      "tickets": "Tickets",
+      "modmail": "ModMail",
+      "sanctions": "Sanctions",
+      "levels": "Levels",
+      "economy": "Economy",
+      "recruitment": "Recruitment",
+      "voice": "Temporary voice channels",
+      "suggestions": "Suggestions",
+      "giveaways": "Giveaways",
+      "counting": "Counting",
+      "bingo": "Bingo",
+      "images": "Images",
+      "workflows": "Workflows",
+      "surveillance": "Monitoring",
+      "appeals": "Appeals"
+    },
+    "banner": {
+      "never": "This server has settings on Manage. Moddy can take them over.",
+      "running": "The transfer is in progress.",
+      "done": "The transfer is complete. See what was moved.",
+      "choose": "Some settings already exist on Moddy. The choice is yours.",
+      "failed": "The transfer could not be completed.",
+      "cancelled": "The transfer was cancelled."
+    },
+    "screen": {
+      "never": "Moddy can take over your Manage settings. It takes less than a minute.",
+      "running": "The transfer is in progress. It takes less than a minute.",
+      "done": "The transfer is complete.",
+      "failed": "The transfer could not be completed. Your settings are kept.",
+      "cancelled": "The transfer was cancelled. Your server goes back to Manage.",
+      "nothing": "There was nothing to move.",
+      "cancel_until": "You can cancel the transfer until {date} inclusive.",
+      "pick": "Choose for a module",
+      "missing": "{module}: what is missing",
+      "groups": {
+        "done": "Moved",
+        "choose": "To choose: already set up on Moddy",
+        "kept": "Moddy setting kept",
+        "later": "Later: still running on Manage",
+        "failed": "Failed",
+        "pending": "Not moved yet",
+        "not_taken": "Not taken over: not available on Moddy",
+        "on_manage": "Modules set up on Manage"
+      },
+      "buttons": {
+        "open": "View the transfer",
+        "start": "Start the transfer",
+        "restart": "Start the transfer again",
+        "retry": "Try again",
+        "refresh": "Refresh",
+        "finish": "Finish the transfer",
+        "cancel": "Cancel the transfer",
+        "confirm": "Yes, cancel",
+        "back": "Back",
+        "keep_moddy": "Keep Moddy",
+        "keep_manage": "Use Manage"
+      }
+    },
+    "confirm": {
+      "question": "Cancel the transfer?",
+      "body": "Moddy's settings go back to how they were and your modules run on Manage again.",
+      "kept": "Levels, balances and sanctions already copied stay on Moddy. So do the tickets already taken over."
+    },
+    "choice": {
+      "question": "{module} is already set up on Moddy. What do you want to keep?",
+      "body": "If you use the Manage setting, it replaces the Moddy one."
+    },
+    "cancel_codes": {
+      "cancel_tickets_kept": "Tickets: they stay set up on Moddy, because open tickets were taken over.",
+      "cancel_failed": "One Moddy setting could not be restored: {module}."
+    },
+    "errors": {
+      "disabled": "The transfer is not available.",
+      "in_progress": "A transfer is already in progress.",
+      "forbidden": "You need the Manage Server permission.",
+      "cancel_closed": "The deadline to cancel has passed.",
+      "no_transfer": "There is no transfer for this action.",
+      "nothing_to_choose": "This choice has already been made.",
+      "unknown_guild": "Manage has no data for this server.",
+      "manage_unreachable": "Manage is not responding right now. Try again later.",
+      "export_invalid": "The data received from Manage cannot be read.",
+      "export_version": "The version of the Manage data is not recognised.",
+      "interrupted": "The transfer was interrupted several times.",
+      "unavailable": "Moddy cannot do this right now.",
+      "moddy_absent": "Moddy is not in this server.",
+      "internal": "Something went wrong. Try again."
+    },
+    "tickets": {
+      "taken_over": "Moddy has taken over this ticket. It continues here, with the buttons below.",
+      "notes": "Staff notes"
+    }
+  },
+  "manage_onboarding": {
+    "arrival": {
+      "title": "Welcome to Moddy",
+      "title_failed": "The transfer could not be completed",
+      "hello": "Hello **{name}**{badge},",
+      "with_intro": "Thank you for adding Moddy to {server}. The transfer from Manage is complete, and these modules now run on Moddy:",
+      "with_config": "There is nothing else you need to do. If you want to check or change your settings, use the {config} command on your server. You can also cancel the transfer there until January 15.",
+      "with_more": "If you want to try new modules, you can turn them on with {config}. You can also ask our team to do it with the **Configure it for me** button below this message.",
+      "closing": "If you have a question or a doubt, we answer on the support server. We are glad to continue the journey with you.",
+      "signature": "The Moddy and Manage team",
+      "later": "**Modules not ready yet:** {modules} are not available on Moddy yet. Until then they keep running on Manage, and we will transfer them automatically as soon as they are ready.",
+      "not_taken": "**Modules not taken over:** {modules} do not exist on Moddy, so they were not transferred.",
+      "to_choose": "**Modules to choose:** {modules} were already set up on Moddy. We did not replace anything: choose which setting to keep with {config}.",
+      "to_retry": "**Modules to retry:** {modules} could not be transferred. Your settings are kept, you can try again with the button below this message.",
+      "thanks_only": "Thank you for adding Moddy to {server}.",
+      "without_intro": "Thank you for adding Moddy to {server}. You had no module turned on in Manage, so there was nothing to transfer.",
+      "without_choose": "To choose your first modules, use the {config} command on your server. You can also ask our team to do it with the **Configure it for me** button below this message.",
+      "failed_body": "Thank you for adding Moddy to {server}. A problem stopped us from transferring your modules from Manage. Your settings are kept, you have lost nothing.",
+      "failed_help": "Come and see us on the support server with the button below, and we will sort it out with you."
+    },
+    "buttons": {
+      "quick": "Quick setup",
+      "modules": "View my modules",
+      "retry": "Try again",
+      "backup": "Create a backup",
+      "without_backup": "Continue without a backup",
+      "activate": "Turn on",
+      "skip": "Skip",
+      "next": "Next module",
+      "back": "Back",
+      "see": "Have a look",
+      "open_config": "Open the settings",
+      "open_server": "Open the server",
+      "no_thanks": "No thanks"
+    },
+    "backup": {
+      "title": "A backup first?",
+      "body": "Before setting up modules, you can back up {server}: roles, channels and permissions. You can find it again with `/backup`.",
+      "done": "Backup created: `{code}`"
+    },
+    "types": {
+      "title": "Quick setup",
+      "body": "Just one question: what kind of server is it?",
+      "placeholder": "Kind of server",
+      "community": "Community or friends",
+      "gaming": "Gaming",
+      "creator": "Content creator",
+      "shop": "Shop or support",
+      "protection": "Protection first"
+    },
+    "step": {
+      "welcome_channel": {
+        "about": "A message greets every new member.",
+        "missing": "Choose the channel where the messages are sent.",
+        "preview": "In {channel}, this is the message:"
+      },
+      "auto_role": {
+        "about": "A role is given to every new member.",
+        "missing": "Choose the role to give.",
+        "preview": "Role given on arrival: {role}"
+      },
+      "starboard": {
+        "about": "The most liked messages are reposted in one channel.",
+        "missing": "Choose the starboard channel.",
+        "preview": "Channel: {channel}. A message is reposted there from 5 star reactions."
+      },
+      "levels": {
+        "about": "Members earn experience by taking part.",
+        "preview": "{count} ready-made levels, {low} to {high} XP per message."
+      },
+      "economy": {
+        "about": "Your members earn a currency and spend it in a shop.",
+        "preview": "Currency: Oddies. Daily gift: {gift}."
+      },
+      "voice_transcription": {
+        "about": "Voice messages can be turned into text.",
+        "preview": "A button appears under every voice message, in all channels."
+      },
+      "logs": {
+        "about": "Keep a record of what happens on the server.",
+        "missing": "Choose the log channel, ideally one only your team sees.",
+        "preview": "Channel: {channel}. Moderation, members and messages."
+      },
+      "automod_ai": {
+        "about": "Automod spots problem messages.",
+        "missing": "Choose the alert channel, ideally one only your team sees.",
+        "preview": "Simulation mode: nothing is deleted or sanctioned. What would have been done is shown in {channel}."
+      },
+      "translate_button": {
+        "about": "Members who speak different languages can understand each other.",
+        "preview": "A “Translate” button appears under messages written in another language."
+      },
+      "social_notifications": {
+        "about": "Your members are told about a new YouTube video or a Twitch stream."
+      },
+      "tickets": {
+        "about": "Members open a private channel to ask for help."
+      },
+      "altguard": {
+        "about": "New accounts go through a check against duplicate accounts."
+      },
+      "config_only": "This module needs choices only you can make: set it up in {config}.",
+      "no_channel": "No usable channel: Moddy must be able to see the channel and post in it.",
+      "no_role": "No usable role: it must sit below Moddy’s role and have no sensitive permission.",
+      "pick_channel": "Choose the channel",
+      "pick_role": "Choose the role",
+      "on_server": "To set up **{module}**, use {config} on your server."
+    },
+    "activated": {
+      "title": "Module turned on",
+      "body": "**{module}** is running. You can change its settings at any time with {config}.",
+      "simulation": "**{module}** is in simulation: nothing is deleted or sanctioned. When the alerts look right, switch it on with {config}."
+    },
+    "finished": {
+      "title": "Setup finished",
+      "body": "There is no other module to suggest. You can change everything with {config}."
+    },
+    "modules": {
+      "title": "Modules: {server}",
+      "none": "No module is turned on yet.",
+      "hint": "To change them, use {config} on your server."
+    },
+    "errors": {
+      "title": "Not possible right now",
+      "unavailable": "This action is not available. Try again later.",
+      "not_in_server": "Moddy is no longer on this server.",
+      "manage_server": "You need the Manage Server permission on that server.",
+      "backup": "The backup could not be created. You can continue and make it later with `/backup`.",
+      "retry": "The transfer cannot be restarted right now. It may already be running."
+    },
+    "retry": {
+      "title": "Transfer restarted",
+      "done": "The transfer from Manage is complete.",
+      "running": "The transfer is running.",
+      "title_failed": "The transfer could not be completed",
+      "failed": "Your settings are kept. Come and see us on the support server."
+    },
+    "recap": {
+      "title": "Your first {days} days with Moddy",
+      "intro": "Here is what Moddy did on {server} since the transfer ({days} days):",
+      "welcomed": "* Members welcomed: `{count}`",
+      "sanctions": "* Sanctions: `{count}`",
+      "tickets": "* Tickets opened: `{count}`"
+    },
+    "proposal": {
+      "altguard": {
+        "title": "Several new accounts just joined",
+        "body": "Several recently created accounts just joined {server}. AltGuard checks new members and spots duplicate accounts."
+      },
+      "voice_transcription": {
+        "title": "A lot of voice messages",
+        "body": "Your members send voice messages on {server}. Transcription shows them as text, on demand."
+      },
+      "translate_button": {
+        "title": "Several languages on your server",
+        "body": "Your members write in several languages on {server}. The translate button helps them understand each other."
+      },
+      "welcome_channel": {
+        "title": "Welcome new members",
+        "body": "A member just joined {server} without a welcome message. Moddy can send one for every arrival."
+      },
+      "refused": "Noted."
+    }
   }
 }

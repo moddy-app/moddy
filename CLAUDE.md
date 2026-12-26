@@ -199,6 +199,8 @@ moddy/
 │   │   ├── card.py                #   The /level picture (Pillow)
 │   │   └── reactions.py           #   Level-up reaction emojis, uploaded from assets/emojis/levels
 │   ├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
+│   ├── managemigration/           # Transfer from Manage: pure converters + guard — docs/features/MANAGE_MIGRATION.md
+│   │                              #   (with cogs/, services/, db/repositories/, internal_api/routes/ manage_migration*, manage_onboarding*)
 │   ├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
 │   │                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
 │   ├── privacy/                   # Personal data core (pure): every table classified (export, fate, erasure SQL), ZIP — docs/features/PRIVACY.md
@@ -963,6 +965,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clear`: amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs; `/lock` / `/unlock` (verrouiller / déverrouiller): exact permission restore, staff keep writing, auto-unlock that survives a restart; `/slowmode`: 0–6 h, pauses Adaptive Slowmode on the channel |
+| [docs/features/MANAGE_MIGRATION.md](docs/features/MANAGE_MIGRATION.md) | **Transfer from Manage** — off by default: orchestration, module statuses, cancel until 2027-01-15, fallback export, routes, `/config` screen; then the onboarding: arrival message, `MANAGE_FOUNDER` badge, quick setup, recaps, weekly proposals |
 | [docs/features/MASS_ACTIONS.md](docs/features/MASS_ACTIONS.md) | **Mass actions** — `/mass add-role`, `remove-role`, `unban-all`, `ban`, `kick`: who may run each (roles: Manage Roles; the rest: server owner), preview, rate limits, restart, Stop, cases, logs |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |

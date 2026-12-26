@@ -8599,5 +8599,443 @@
       "by_command": "avec la commande /privacy",
       "by_staff": "traitée par l'équipe Moddy"
     }
+  },
+  "manage_migration": {
+    "report": {
+      "codes": {
+        "channel_deleted": "Un salon choisi dans Manage n'existe plus (`{id}`).",
+        "channel_type": "Le salon <#{id}> n'est pas d'un type que Moddy peut utiliser ici.",
+        "channel_no_perms": "Moddy n'a pas les permissions nécessaires dans <#{id}>.",
+        "role_deleted": "Un rôle choisi dans Manage n'existe plus (`{id}`).",
+        "role_too_high": "Le rôle <@&{id}> est au-dessus de celui de Moddy. Placez le rôle de Moddy plus haut.",
+        "role_not_given": "Moddy ne peut pas donner le rôle <@&{id}> : il n'a pas été repris.",
+        "no_manage_roles": "Moddy n'a pas la permission « Gérer les rôles » : les rôles n'ont pas été repris.",
+        "config_refused": "Moddy a refusé ce réglage : {reason}",
+        "welcome_background": "L'image de fond n'a pas pu être reprise. Une couleur unie la remplace.",
+        "welcome_no_attach": "Moddy ne peut pas envoyer de fichiers dans <#{id}> : le message part sans image.",
+        "autorole_boost": "Moddy ne donne pas de rôle aux boosters : <@&{id}> n'a pas été repris.",
+        "autorole_part_off": "Le rôle du tag était désactivé dans Manage : il n'a pas été ajouté.",
+        "logs_channel_merged": "Moddy n'a qu'un salon par catégorie : des logs de <#{source}> arrivent maintenant dans <#{target}>.",
+        "logs_no_webhook": "Donnez à Moddy « Gérer les webhooks » dans <#{id}> pour des logs plus fiables.",
+        "logs_no_channel": "Moddy ne peut écrire dans aucun des salons de logs.",
+        "logs_voice_mute_not_logged": "Moddy n'enregistre pas les micros coupés par le serveur.",
+        "logs_appeals_not_logged": "Moddy n'a pas de log pour les appels de sanction refusés.",
+        "social_over_limit": "La limite du serveur est atteinte : {name} ({platform}) n'a pas été repris.",
+        "social_unresolved": "{name} ({platform}) n'a pas été trouvé par le service de notifications.",
+        "social_no_channel": "{name} ({platform}) n'avait pas de salon dans Manage.",
+        "social_service_unavailable": "Le service de notifications ne répond pas. Réessayez plus tard.",
+        "social_none_moved": "Aucune chaîne n'a pu être reprise.",
+        "social_everyone_ping": "Les notifications de {name} ne mentionneront plus @everyone ni @here.",
+        "social_all_content": "Moddy ne trie pas les vidéos YouTube : Shorts et directs signalés par le service sont aussi annoncés.",
+        "social_no_game": "Moddy n'affiche pas le jeu du direct : {game} a été retiré des messages.",
+        "sanctions_invalid": "Sanctions illisibles, non reprises : {count}.",
+        "sanctions_mute_over_28": "Exclusions de plus de 28 jours : {count}. Moddy ne les prolonge pas, renouvelez-les à la main.",
+        "levels_above_cap": "Membres au-dessus du niveau {max} : {count}. Ils gardent leur XP.",
+        "levels_reward_above_cap": "La récompense du niveau {level} dépasse le maximum de Moddy.",
+        "levels_reward_overflow": "Niveau {level} : trop de récompenses, certaines n'ont pas été reprises.",
+        "levels_multiplier": "Le bonus d'XP du rôle <@&{id}> n'a pas pu être repris.",
+        "levels_reward_message": "Moddy n'a pas de message de récompense séparé : les rôles sont cités sous le message de niveau.",
+        "economy_symbol": "Moddy ne peut pas utiliser le symbole {symbol} de votre monnaie.",
+        "economy_symbol_default": "Le symbole par défaut de Manage n'a pas été repris. Choisissez le vôtre dans /config.",
+        "economy_item_no_role": "L'article « {name} » n'a pas de rôle utilisable : il n'a pas été repris.",
+        "economy_items_over_limit": "La boutique est limitée à {max} articles : « {name} » n'a pas été repris.",
+        "economy_balance_capped": "Soldes ramenés au maximum de {max} : {count}.",
+        "export_unreadable": "Manage n'a pas pu lire ces réglages.",
+        "module_failed": "Une erreur a interrompu ce module.",
+        "not_running": "Le module n'a pas pu démarrer. Vérifiez-le dans /config.",
+        "antiraid_ban_is_kick": "L'anti-raid de Moddy expulse au lieu de bannir ({protection}).",
+        "antiraid_notify_members": "Moddy ne prévient pas les membres pendant un verrouillage.",
+        "antiraid_whitelist": "La liste blanche de l'anti-raid n'est pas reprise.",
+        "automod_action_replaced": "{protection} : l'action est remplacée par la suppression du message.",
+        "automod_admins_exempt": "Les administrateurs ne sont jamais filtrés par Moddy.",
+        "automod_allowed_limited": "{protection} : certains domaines autorisés ne sont pas repris.",
+        "automod_blocklist_as_words": "Les domaines bloqués deviennent des mots bloqués.",
+        "automod_escalation_window": "Les sanctions progressives comptent les infractions sur 7 jours.",
+        "automod_everyone_mentions": "La protection contre les mentions ne compte pas @everyone ni @here.",
+        "automod_exemptions_limited": "{protection} : trop d'exceptions, certaines ne sont pas reprises.",
+        "automod_exemptions_merged": "Les mots bloqués gardent seulement les exceptions communes.",
+        "automod_ignored_users": "{protection} : les membres ignorés ne sont pas repris.",
+        "automod_mention_details": "Les limites détaillées de mentions deviennent une seule limite.",
+        "automod_native_rule_left": "L'ancienne règle AutoMod de Discord reste sur le serveur. Supprimez-la.",
+        "automod_no_equivalent": "{protection} n'existe pas sur Moddy.",
+        "automod_rule_refused": "Discord a refusé la règle {protection}. Elle ne protège pas le serveur.",
+        "automod_scam_list": "La liste des sites malveillants est celle de Moddy.",
+        "automod_steps_limited": "Seuls 5 paliers de sanction sont repris.",
+        "automod_value_limited": "{protection} : la valeur {value} devient {kept}.",
+        "automod_words_limited": "{protection} : des mots sont raccourcis ou retirés ({count} retirés).",
+        "manage_unreachable": "Manage ne répond pas. Réessayez plus tard.",
+        "modmail_dm_panel": "Le message d'accueil ModMail en message privé n'est pas repris.",
+        "modmail_logs_channel": "ModMail utilise le salon de logs des tickets.",
+        "modmail_member_rights": "Les droits ModMail donnés à un membre ({id}) ne sont pas repris : seuls les rôles le sont.",
+        "modmail_notes_failed": "Les notes du ticket {id} n'ont pas pu être publiées.",
+        "modmail_one_conversation": "Un membre ne peut avoir qu'une conversation ModMail ouverte à la fois.",
+        "modmail_priority": "La priorité des tickets ModMail n'existe pas sur Moddy.",
+        "modmail_reply_rights": "Tous les rôles qui voient un ticket ModMail peuvent répondre au membre.",
+        "modmail_unsupported": "Cette version de Moddy ne gère pas encore ModMail.",
+        "recruitment_application_skipped": "Une candidature illisible n'est pas reprise.",
+        "recruitment_applications_failed": "Candidatures non reprises : {count}.",
+        "recruitment_button_options": "Les options de fil et les boutons de décision personnalisés ne sont pas repris.",
+        "recruitment_choices_limited": "La question « {question} » garde 10 choix au plus.",
+        "recruitment_cooldown": "Le délai de {days} jours entre deux candidatures n'est pas repris.",
+        "recruitment_date_question": "La question « {question} » devient un texte court.",
+        "recruitment_file_question": "La question « {question} » demandait un fichier : elle n'est pas reprise.",
+        "recruitment_form_style": "Le thème et la bannière des formulaires ne sont pas repris.",
+        "recruitment_logs_channel": "Le salon de logs du recrutement n'est pas repris.",
+        "recruitment_member_rights": "Les droits de recrutement donnés à un membre ({id}) ne sont pas repris : seuls les rôles le sont.",
+        "recruitment_position_closed": "Le poste « {position} » est fermé : il lui faut un salon forum et un formulaire.",
+        "recruitment_positions_limited": "Postes non repris au-delà de 10 : {count}.",
+        "recruitment_post_failed": "Une candidature en attente pour « {position} » n'a pas pu être publiée.",
+        "recruitment_question_options": "Les descriptions, limites et conditions des questions ne sont pas reprises.",
+        "recruitment_questions_limited": "Questions non reprises au-delà de 25 : {count}.",
+        "recruitment_roles_limited": "Moddy garde 5 rôles au plus par liste.",
+        "recruitment_templates": "Les messages types d'acceptation et de refus ne sont pas repris.",
+        "recruitment_votes_notes": "Les votes et les notes sont conservés, mais Moddy ne les affiche pas.",
+        "ticket_auto_close": "La fermeture automatique des tickets n'existe pas sur Moddy.",
+        "ticket_auto_escalation": "L'escalade automatique n'existe pas sur Moddy.",
+        "ticket_blacklist": "La liste des membres bloqués n'est pas reprise. Utilisez les rôles refusés.",
+        "ticket_categories_limited": "Catégories de tickets non reprises à cause des limites : {count}.",
+        "ticket_category_gone": "Le ticket {id} reste sur Manage : sa catégorie n'existe plus.",
+        "ticket_category_created": "Vos tickets n'avaient pas de catégorie Discord : la catégorie « {name} » a été créée.",
+        "ticket_category_not_created": "Vos tickets n'ont pas de catégorie Discord et Moddy n'a pas pu en créer une. Donnez-lui la permission de gérer les salons, puis réessayez.",
+        "ticket_category_no_destination": "La catégorie « {category} » n'a pas de catégorie Discord. Choisissez-en une.",
+        "ticket_cooldown": "Le délai entre deux ouvertures de ticket n'est pas repris.",
+        "ticket_draft_left": "Le ticket {id} est un brouillon : il reste sur Manage.",
+        "ticket_draft_mode": "« {category} » : le mode brouillon n'existe pas sur Moddy.",
+        "ticket_form_fields": "« {category} » : le formulaire d'ouverture n'est pas repris.",
+        "ticket_left": "Le ticket {id} n'a pas pu être repris. Il reste sur Manage.",
+        "ticket_max_open": "Un membre peut avoir {count} tickets ouverts au plus par catégorie.",
+        "ticket_message_style": "Les images et couleurs des messages de ticket ne sont pas reprises.",
+        "ticket_number_changed": "Le ticket n° {old} porte maintenant le n° {new}.",
+        "ticket_old_panel": "L'ancien panneau de tickets reste dans le salon. Supprimez-le.",
+        "ticket_panel_failed": "Le panneau de tickets n'a pas pu être publié.",
+        "ticket_panel_missing": "Aucun salon de panneau : choisissez-en un dans /config.",
+        "ticket_release_failed": "Manage n'a pas lâché le ticket {id}. Ses boutons peuvent rester.",
+        "transcripts_failed": "Transcriptions non copiées : {count}.",
+        "transcripts_too_large": "Transcriptions trop lourdes, non copiées : {count}.",
+        "transcripts_unavailable": "La liste des transcriptions n'a pas pu être lue.",
+        "voice_channel_failed": "Le salon vocal {id} n'a pas pu être repris.",
+        "voice_channel_manager": "Les gestionnaires d'un salon vocal deviennent des membres autorisés.",
+        "voice_channels_left": "Salons vocaux ouverts non repris : {count}.",
+        "voice_cooldown": "Le délai entre deux créations de salon n'est pas repris.",
+        "voice_delete_delay": "Un salon vide est supprimé après {seconds} secondes.",
+        "voice_managers_limited": "Moddy garde 5 rôles modérateurs au plus.",
+        "voice_name_userid": "La variable {userid} n'existe pas sur Moddy : elle est retirée du nom.",
+        "voice_never_deleted": "Moddy supprime toujours les salons vides, au plus tard après une heure.",
+        "voice_owner_leave": "Quand le propriétaire part, un autre membre peut récupérer le salon.",
+        "voice_panel_background": "L'image du panneau vocal n'est pas reprise.",
+        "voice_panel_failed": "Aucun panneau n'a pu être publié dans le salon {id}.",
+        "voice_per_user": "Un membre peut posséder {count} salons vocaux au plus.",
+        "voice_role_limits": "Les limites par rôle ne sont pas reprises."
+      },
+      "moved": {
+        "messages": "Messages de bienvenue : {count}",
+        "roles": "Rôles automatiques : {count}",
+        "log_categories": "Catégories de logs : {count}",
+        "subscriptions": "Chaînes suivies : {count}",
+        "sanctions": "Sanctions : {count}",
+        "notes": "Notes et expulsions : {count}",
+        "levels": "Niveaux : {count}",
+        "reward_roles": "Rôles de récompense : {count}",
+        "members": "Membres avec leur XP : {count}",
+        "items": "Articles de la boutique : {count}",
+        "balances": "Soldes : {count}",
+        "antiraid_detections": "Détections anti-raid : {count}",
+        "automod_protections": "Protections AutoMod : {count}",
+        "automod_words": "Mots bloqués : {count}",
+        "modmail_categories": "Catégories ModMail : {count}",
+        "modmail_open": "Conversations ModMail reprises : {count}",
+        "recruitment_applications": "Candidatures : {count}",
+        "recruitment_positions": "Postes : {count}",
+        "ticket_categories": "Catégories de tickets : {count}",
+        "tickets": "Tickets ouverts repris : {count}",
+        "transcripts": "Transcriptions copiées : {count}",
+        "voice_channels": "Salons vocaux repris : {count}",
+        "tickets_open": "Tickets ouverts repris : {count}"
+      },
+      "other": "Un élément n'a pas pu être repris.",
+      "more": "-# Et {count} autres."
+    },
+    "welcome": {
+      "member_number": "Membre n° {member_count}"
+    },
+    "sanctions": {
+      "no_reason": "Aucune raison indiquée",
+      "imported": "Repris de Manage (#{id})",
+      "kind": {
+        "tempban": "Bannissement temporaire",
+        "kick": "Expulsion",
+        "softban": "Softban",
+        "note": "Note",
+        "unwarn": "Avertissement retiré",
+        "unmute": "Exclusion levée",
+        "unban": "Débannissement",
+        "untempban": "Fin de bannissement temporaire"
+      }
+    },
+    "title": "Transfert depuis Manage",
+    "modules": {
+      "welcome": "Bienvenue",
+      "autorole": "Rôles automatiques",
+      "tagrole": "Rôle du tag de serveur",
+      "logs": "Logs",
+      "automod": "Automod",
+      "antiraid": "Anti-raid",
+      "youtube": "Notifications YouTube",
+      "twitch": "Notifications Twitch",
+      "tickets": "Tickets",
+      "modmail": "ModMail",
+      "sanctions": "Sanctions",
+      "levels": "Niveaux",
+      "economy": "Économie",
+      "recruitment": "Recrutement",
+      "voice": "Vocaux temporaires",
+      "suggestions": "Suggestions",
+      "giveaways": "Giveaways",
+      "counting": "Comptage",
+      "bingo": "Bingo",
+      "images": "Images",
+      "workflows": "Workflows",
+      "surveillance": "Surveillance",
+      "appeals": "Contestations"
+    },
+    "banner": {
+      "never": "Ce serveur a des réglages sur Manage. Moddy peut les reprendre.",
+      "running": "Le transfert est en cours.",
+      "done": "Le transfert est terminé. Voyez ce qui a été repris.",
+      "choose": "Des réglages existent déjà sur Moddy. C'est à vous de choisir.",
+      "failed": "Le transfert n'a pas pu se terminer.",
+      "cancelled": "Le transfert a été annulé."
+    },
+    "screen": {
+      "never": "Moddy peut reprendre les réglages de Manage. Cela prend moins d'une minute.",
+      "running": "Le transfert est en cours. Cela prend moins d'une minute.",
+      "done": "Le transfert est terminé.",
+      "failed": "Le transfert n'a pas pu se terminer. Vos réglages sont conservés.",
+      "cancelled": "Le transfert a été annulé. Votre serveur revient sur Manage.",
+      "nothing": "Il n'y avait rien à reprendre.",
+      "cancel_until": "Vous pouvez annuler le transfert jusqu'au {date} inclus.",
+      "pick": "Choisir pour un module",
+      "missing": "{module} : ce qui manque",
+      "groups": {
+        "done": "Repris",
+        "choose": "À choisir : déjà réglé sur Moddy",
+        "kept": "Réglage de Moddy gardé",
+        "later": "Plus tard : continue sur Manage",
+        "failed": "En échec",
+        "pending": "Pas encore transférés",
+        "not_taken": "Non repris : n'existe pas sur Moddy",
+        "on_manage": "Modules réglés sur Manage"
+      },
+      "buttons": {
+        "open": "Voir le transfert",
+        "start": "Lancer le transfert",
+        "restart": "Relancer le transfert",
+        "retry": "Réessayer",
+        "refresh": "Actualiser",
+        "finish": "Terminer le transfert",
+        "cancel": "Annuler le transfert",
+        "confirm": "Oui, annuler",
+        "back": "Retour",
+        "keep_moddy": "Garder Moddy",
+        "keep_manage": "Prendre Manage"
+      }
+    },
+    "confirm": {
+      "question": "Annuler le transfert ?",
+      "body": "Les réglages de Moddy reviennent comme avant et vos modules repartent sur Manage.",
+      "kept": "Les niveaux, soldes et sanctions déjà copiés restent sur Moddy. Les tickets déjà repris aussi."
+    },
+    "choice": {
+      "question": "{module} est déjà réglé sur Moddy. Que voulez-vous garder ?",
+      "body": "Si vous prenez le réglage de Manage, il remplace celui de Moddy."
+    },
+    "cancel_codes": {
+      "cancel_tickets_kept": "Tickets : ils restent réglés sur Moddy, car des tickets ouverts ont été repris.",
+      "cancel_failed": "Un réglage de Moddy n'a pas pu être remis comme avant : {module}."
+    },
+    "errors": {
+      "disabled": "Le transfert n'est pas disponible.",
+      "in_progress": "Un transfert est déjà en cours.",
+      "forbidden": "Il faut la permission Gérer le serveur.",
+      "cancel_closed": "La date limite pour annuler est passée.",
+      "no_transfer": "Il n'y a pas de transfert pour cette action.",
+      "nothing_to_choose": "Ce choix a déjà été fait.",
+      "unknown_guild": "Manage n'a aucune donnée pour ce serveur.",
+      "manage_unreachable": "Manage ne répond pas pour le moment. Réessayez plus tard.",
+      "export_invalid": "Les données reçues de Manage sont illisibles.",
+      "export_version": "La version des données de Manage n'est pas reconnue.",
+      "interrupted": "Le transfert a été interrompu plusieurs fois.",
+      "unavailable": "Moddy ne peut pas faire cela pour le moment.",
+      "moddy_absent": "Moddy n'est pas sur ce serveur.",
+      "internal": "Une erreur est survenue. Réessayez."
+    },
+    "tickets": {
+      "taken_over": "Moddy a repris ce ticket. Il continue ici, avec les boutons ci-dessous.",
+      "notes": "Notes de l'équipe"
+    }
+  },
+  "manage_onboarding": {
+    "arrival": {
+      "title": "Bienvenue sur Moddy",
+      "title_failed": "Le transfert n’a pas pu se terminer",
+      "hello": "Bonjour **{name}**{badge},",
+      "with_intro": "Merci d’avoir ajouté Moddy à {server}. Le transfert depuis Manage est terminé, et ces modules fonctionnent maintenant sur Moddy :",
+      "with_config": "Vous n’avez rien d’autre à faire. Si vous voulez vérifier ou modifier vos réglages, utilisez la commande {config} sur votre serveur. Vous pouvez aussi y annuler le transfert jusqu’au 15 janvier.",
+      "with_more": "Si vous voulez essayer de nouveaux modules, vous pouvez les activer avec {config}. Vous pouvez aussi demander à notre équipe de s’en occuper avec le bouton **Configurer pour moi** sous ce message.",
+      "closing": "Pour une question ou un doute, nous répondons sur le serveur support. Nous sommes contents de continuer l’aventure avec vous.",
+      "signature": "L’équipe de Moddy et de Manage",
+      "later": "**Modules pas encore prêts :** {modules} ne sont pas encore disponibles sur Moddy. En attendant, ils continuent de fonctionner sur Manage, et nous les transférerons automatiquement dès qu’ils seront prêts.",
+      "not_taken": "**Modules non repris :** {modules} n’existent pas sur Moddy et n’ont donc pas été transférés.",
+      "to_choose": "**Modules à choisir :** {modules} étaient déjà réglés sur Moddy. Nous n’avons rien remplacé : choisissez le réglage à garder avec {config}.",
+      "to_retry": "**Modules à reprendre :** {modules} n’ont pas pu être transférés. Vos réglages sont conservés, vous pouvez réessayer avec le bouton sous ce message.",
+      "thanks_only": "Merci d’avoir ajouté Moddy à {server}.",
+      "without_intro": "Merci d’avoir ajouté Moddy à {server}. Vous n’aviez pas de module activé sur Manage, il n’y avait donc rien à transférer.",
+      "without_choose": "Pour choisir vos premiers modules, utilisez la commande {config} sur votre serveur. Vous pouvez aussi demander à notre équipe de s’en occuper avec le bouton **Configurer pour moi** sous ce message.",
+      "failed_body": "Merci d’avoir ajouté Moddy à {server}. Un problème nous a empêchés de transférer vos modules depuis Manage. Vos réglages sont conservés, vous n’avez rien perdu.",
+      "failed_help": "Venez nous voir sur le serveur support avec le bouton ci-dessous, nous nous en occuperons avec vous."
+    },
+    "buttons": {
+      "quick": "Configuration rapide",
+      "modules": "Voir mes modules",
+      "retry": "Réessayer",
+      "backup": "Créer une sauvegarde",
+      "without_backup": "Continuer sans sauvegarde",
+      "activate": "Activer",
+      "skip": "Passer",
+      "next": "Module suivant",
+      "back": "Retour",
+      "see": "Voir",
+      "open_config": "Ouvrir les réglages",
+      "open_server": "Ouvrir le serveur",
+      "no_thanks": "Non merci"
+    },
+    "backup": {
+      "title": "Une sauvegarde d’abord ?",
+      "body": "Avant de configurer des modules, vous pouvez sauvegarder {server} : rôles, salons et permissions. La commande `/backup` permet de la retrouver.",
+      "done": "Sauvegarde créée : `{code}`"
+    },
+    "types": {
+      "title": "Configuration rapide",
+      "body": "Une seule question : quel est le type de votre serveur ?",
+      "placeholder": "Type de serveur",
+      "community": "Communauté ou amis",
+      "gaming": "Jeu",
+      "creator": "Créateur de contenu",
+      "shop": "Boutique ou support",
+      "protection": "Protection avant tout"
+    },
+    "step": {
+      "welcome_channel": {
+        "about": "Un message accueille chaque nouveau membre.",
+        "missing": "Choisissez le salon où les messages seront envoyés.",
+        "preview": "Dans {channel}, voici le message :"
+      },
+      "auto_role": {
+        "about": "Un rôle est donné à chaque nouveau membre.",
+        "missing": "Choisissez le rôle à donner.",
+        "preview": "Rôle donné à l’arrivée : {role}"
+      },
+      "starboard": {
+        "about": "Les messages les plus appréciés sont repris dans un salon.",
+        "missing": "Choisissez le salon du starboard.",
+        "preview": "Salon : {channel}. Un message y est repris à partir de 5 réactions étoile."
+      },
+      "levels": {
+        "about": "Les membres gagnent de l’expérience en participant.",
+        "preview": "{count} niveaux prêts à l’emploi, de {low} à {high} XP par message."
+      },
+      "economy": {
+        "about": "Vos membres gagnent une monnaie et l’utilisent dans une boutique.",
+        "preview": "Monnaie : les Oddies. Cadeau quotidien : {gift}."
+      },
+      "voice_transcription": {
+        "about": "Les messages vocaux peuvent être transcrits en texte.",
+        "preview": "Un bouton apparaît sous chaque message vocal, dans tous les salons."
+      },
+      "logs": {
+        "about": "Gardez une trace de ce qui se passe sur le serveur.",
+        "missing": "Choisissez le salon des logs, de préférence réservé à l’équipe.",
+        "preview": "Salon : {channel}. Modération, membres et messages."
+      },
+      "automod_ai": {
+        "about": "La modération automatique repère les messages à problème.",
+        "missing": "Choisissez le salon des alertes, de préférence réservé à l’équipe.",
+        "preview": "Mode simulation : rien n’est supprimé ni sanctionné. Ce qui aurait été fait s’affiche dans {channel}."
+      },
+      "translate_button": {
+        "about": "Les membres qui ne parlent pas la même langue se comprennent.",
+        "preview": "Un bouton « Traduire » apparaît sous les messages écrits dans une autre langue."
+      },
+      "social_notifications": {
+        "about": "Vos membres sont prévenus d’une nouvelle vidéo ou d’un direct YouTube ou Twitch."
+      },
+      "tickets": {
+        "about": "Les membres ouvrent un salon privé pour demander de l’aide."
+      },
+      "altguard": {
+        "about": "Les nouveaux comptes passent une vérification contre les doubles comptes."
+      },
+      "config_only": "Ce module demande des choix qui vous reviennent : réglez-le dans {config}.",
+      "no_channel": "Aucun salon utilisable : Moddy doit pouvoir voir le salon et y écrire.",
+      "no_role": "Aucun rôle utilisable : il faut un rôle placé sous celui de Moddy et sans permission sensible.",
+      "pick_channel": "Choisir le salon",
+      "pick_role": "Choisir le rôle",
+      "on_server": "Pour régler **{module}**, utilisez {config} sur votre serveur."
+    },
+    "activated": {
+      "title": "Module activé",
+      "body": "**{module}** fonctionne. Vous pouvez modifier ses réglages à tout moment avec {config}.",
+      "simulation": "**{module}** est en simulation : rien n’est supprimé ni sanctionné. Quand les alertes vous conviennent, activez-la avec {config}."
+    },
+    "finished": {
+      "title": "Configuration terminée",
+      "body": "Il n’y a plus de module à proposer. Vous pouvez tout modifier avec {config}."
+    },
+    "modules": {
+      "title": "Modules : {server}",
+      "none": "Aucun module n’est activé pour le moment.",
+      "hint": "Pour les modifier, utilisez {config} sur votre serveur."
+    },
+    "errors": {
+      "title": "Impossible pour le moment",
+      "unavailable": "Cette action n’est pas disponible. Réessayez plus tard.",
+      "not_in_server": "Moddy n’est plus sur ce serveur.",
+      "manage_server": "Il faut la permission Gérer le serveur sur ce serveur.",
+      "backup": "La sauvegarde n’a pas pu être créée. Vous pouvez continuer et la faire plus tard avec `/backup`.",
+      "retry": "Le transfert ne peut pas être relancé pour le moment. Il est peut-être déjà en cours."
+    },
+    "retry": {
+      "title": "Transfert relancé",
+      "done": "Le transfert depuis Manage est terminé.",
+      "running": "Le transfert est en cours.",
+      "title_failed": "Le transfert n’a pas pu se terminer",
+      "failed": "Vos réglages sont conservés. Venez nous voir sur le serveur support."
+    },
+    "recap": {
+      "title": "Vos {days} premiers jours avec Moddy",
+      "intro": "Voici ce que Moddy a fait sur {server} depuis le transfert ({days} jours) :",
+      "welcomed": "* Membres accueillis : `{count}`",
+      "sanctions": "* Sanctions : `{count}`",
+      "tickets": "* Tickets ouverts : `{count}`"
+    },
+    "proposal": {
+      "altguard": {
+        "title": "Plusieurs comptes récents sont arrivés",
+        "body": "Plusieurs comptes créés récemment viennent de rejoindre {server}. AltGuard vérifie les nouveaux membres et repère les doubles comptes."
+      },
+      "voice_transcription": {
+        "title": "Beaucoup de messages vocaux",
+        "body": "Vos membres envoient des messages vocaux sur {server}. La transcription les affiche en texte, à la demande."
+      },
+      "translate_button": {
+        "title": "Plusieurs langues sur votre serveur",
+        "body": "Vos membres écrivent en plusieurs langues sur {server}. Le bouton de traduction les aide à se comprendre."
+      },
+      "welcome_channel": {
+        "title": "Accueillir les nouveaux membres",
+        "body": "Un membre vient de rejoindre {server} sans message de bienvenue. Moddy peut en envoyer un à chaque arrivée."
+      },
+      "refused": "C’est noté."
+    }
   }
 }

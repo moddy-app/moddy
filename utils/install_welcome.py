@@ -113,6 +113,11 @@ async def send_install_welcome(bot, guild: discord.Guild) -> None:
         if installer is None or getattr(installer, "bot", False):
             return
 
+        # A server moving from Manage must not get a second welcome later.
+        onboarding = getattr(bot, "manage_onboarding", None)
+        if onboarding is not None:
+            await onboarding.note_classic(guild.id, installer.id)
+
         locale = await guild_locale(bot, guild)
         result = await bot.notifications.send_dm(
             installer,
