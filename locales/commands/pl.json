@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "sprawy",
-      "description": "Przeglądaj sprawy moderacyjne wydane na tym serwerze"
+      "description": "Przeglądaj sprawy moderacyjne wydane na tym serwerze",
+      "parameters": {
+        "user": {
+          "name": "użytkownik",
+          "description": "Tylko sprawy tej osoby"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "wyczyść-zapisane-role",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "kopia",
       "description": "Zapisz ten serwer lub zastosuj na nim kopię"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Zdejmuje komuś bana"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Kończy wyciszenie członka"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Usuwa czyjeś ostatnie ostrzeżenie"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Sprawy założone przez jednego moderatora"
+    },
+    "note": {
+      "name": "note",
+      "description": "Komentuje sprawę"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Dodaje do sprawy link lub pliki jako dowód"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Usuwa dowody ze sprawy"
     }
   },
   "choices": {

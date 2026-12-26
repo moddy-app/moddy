@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "případy",
-      "description": "Procházej moderační případy vydané na tomto serveru"
+      "description": "Procházej moderační případy vydané na tomto serveru",
+      "parameters": {
+        "user": {
+          "name": "uživatel",
+          "description": "Pouze případy této osoby"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "smazat-uložené-role",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "záloha",
       "description": "Uložit tento server nebo na něj použít zálohu"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Zruší ban uživatele"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Ukončí umlčení člena"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Odebere poslední varování uživatele"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Případy vytvořené jedním moderátorem"
+    },
+    "note": {
+      "name": "note",
+      "description": "Okomentuje případ"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Přidá k případu odkaz nebo soubory jako důkaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Odebere důkazy z případu"
     }
   },
   "choices": {

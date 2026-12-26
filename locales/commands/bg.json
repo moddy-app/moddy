@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "случаи",
-      "description": "Прегледай случаите по модерация в този сървър"
+      "description": "Прегледай случаите по модерация в този сървър",
+      "parameters": {
+        "user": {
+          "name": "потребител",
+          "description": "Само досиетата на този човек"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "изчисти-запазени-роли",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "архив",
       "description": "Запази сървъра или приложи архив към него"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Премахва бана на някого"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Прекратява заглушаването на член"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Премахва последното предупреждение на някого"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Досиетата, открити от един модератор"
+    },
+    "note": {
+      "name": "note",
+      "description": "Коментира досие"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Добавя връзка или файлове към досие като доказателство"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Премахва доказателствата от досие"
     }
   },
   "choices": {

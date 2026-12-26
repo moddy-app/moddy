@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "เคส",
-      "description": "ดูเคสการจัดการที่ออกในเซิร์ฟเวอร์นี้"
+      "description": "ดูเคสการจัดการที่ออกในเซิร์ฟเวอร์นี้",
+      "parameters": {
+        "user": {
+          "name": "ผู้ใช้",
+          "description": "เฉพาะคดีของบุคคลนี้"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "ล้างบทบาทที่บันทึก",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "สำรอง",
       "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "ปลดแบนผู้ใช้"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "ยกเลิกการพักใช้งานสมาชิก"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "ลบคำเตือนล่าสุดของผู้ใช้"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "คดีที่ผู้ดูแลคนหนึ่งเปิดไว้"
+    },
+    "note": {
+      "name": "note",
+      "description": "แสดงความเห็นในคดี"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "เพิ่มลิงก์หรือไฟล์เป็นหลักฐานในคดี"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "ลบหลักฐานของคดี"
     }
   },
   "choices": {

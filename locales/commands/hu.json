@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "ügyek",
-      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket"
+      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket",
+      "parameters": {
+        "user": {
+          "name": "felhasználó",
+          "description": "Csak ennek a személynek az ügyei"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "mentett-rangok-törlése",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Valaki kitiltásának feloldása"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Egy tag némításának befejezése"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Valaki legutóbbi figyelmeztetésének törlése"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Egy moderátor által nyitott ügyek"
+    },
+    "note": {
+      "name": "note",
+      "description": "Megjegyzés egy ügyhöz"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Link vagy fájlok csatolása egy ügyhöz bizonyítékként"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Egy ügy bizonyítékainak törlése"
     }
   },
   "choices": {

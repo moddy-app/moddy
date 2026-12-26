@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "ärenden",
-      "description": "Bläddra bland moderationsärenden på den här servern"
+      "description": "Bläddra bland moderationsärenden på den här servern",
+      "parameters": {
+        "user": {
+          "name": "användare",
+          "description": "Bara den här personens ärenden"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "rensa-sparade-roller",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "backup",
       "description": "Spara servern, eller använd en backup på den"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Häv någons bannlysning"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Avsluta en medlems timeout"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Ta bort någons senaste varning"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Ärendena som en moderator har skapat"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentera ett ärende"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Lägg till en länk eller filer som bevis i ett ärende"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Ta bort bevisen från ett ärende"
     }
   },
   "choices": {

@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "дела",
-      "description": "Просмотр модерационных дел этого сервера"
+      "description": "Просмотр модерационных дел этого сервера",
+      "parameters": {
+        "user": {
+          "name": "пользователь",
+          "description": "Только дела этого пользователя"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "очистить-сохранённые-роли",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "копия",
       "description": "Сохранить сервер или применить к нему копию"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Снять бан с пользователя"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Снять тайм-аут с участника"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Удалить последнее предупреждение пользователя"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Дела, открытые одним модератором"
+    },
+    "note": {
+      "name": "note",
+      "description": "Прокомментировать дело"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Добавить к делу ссылку или файлы как доказательство"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Удалить доказательства из дела"
     }
   },
   "choices": {

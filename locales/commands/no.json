@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "saker",
-      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren"
+      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren",
+      "parameters": {
+        "user": {
+          "name": "bruker",
+          "description": "Bare sakene til denne personen"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "tøm-lagrede-roller",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "sikkerhetskopi",
       "description": "Lagre serveren, eller bruk en kopi på den"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Opphev utestengelsen av noen"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Avslutt timeouten til et medlem"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Fjern noens siste advarsel"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Sakene én moderator har opprettet"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommenter en sak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Legg til en lenke eller filer i en sak som bevis"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Fjern bevisene fra en sak"
     }
   },
   "choices": {

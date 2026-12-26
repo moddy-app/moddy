@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "bylos",
-      "description": "Peržiūrėk šiame serveryje sukurtas moderavimo bylas"
+      "description": "Peržiūrėk šiame serveryje sukurtas moderavimo bylas",
+      "parameters": {
+        "user": {
+          "name": "vartotojas",
+          "description": "Tik šio asmens bylos"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "išvalyti-įrašytas-roles",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "kopija",
       "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Panaikinti kieno nors blokavimą"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Nutraukti nario laikiną nutildymą"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Pašalinti naujausią kieno nors įspėjimą"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Vieno moderatoriaus sukurtos bylos"
+    },
+    "note": {
+      "name": "note",
+      "description": "Pakomentuoti bylą"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Pridėti prie bylos nuorodą ar failus kaip įrodymą"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Pašalinti bylos įrodymus"
     }
   },
   "choices": {

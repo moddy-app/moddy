@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "sager",
-      "description": "Gennemse moderationssager oprettet på denne server"
+      "description": "Gennemse moderationssager oprettet på denne server",
+      "parameters": {
+        "user": {
+          "name": "bruger",
+          "description": "Kun denne persons sager"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "ryd-gemte-roller",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "backup",
       "description": "Gem serveren, eller anvend en backup på den"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ophæv en persons udelukkelse"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Afslut et medlems timeout"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Fjern en persons seneste advarsel"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "De sager, en moderator har oprettet"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentér en sag"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Føj et link eller filer til en sag som bevis"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Fjern beviserne fra en sag"
     }
   },
   "choices": {

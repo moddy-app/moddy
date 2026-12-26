@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "kasus",
-      "description": "Telusuri kasus moderasi yang dibuat di server ini"
+      "description": "Telusuri kasus moderasi yang dibuat di server ini",
+      "parameters": {
+        "user": {
+          "name": "pengguna",
+          "description": "Hanya kasus orang ini"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "hapus-peran-tersimpan",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "cadangan",
       "description": "Simpan server ini, atau terapkan cadangan"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Cabut ban seseorang"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Akhiri timeout anggota"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Hapus peringatan terakhir seseorang"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Kasus yang dibuat oleh satu moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Beri komentar pada kasus"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Tambahkan tautan atau berkas ke kasus sebagai bukti"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Hapus bukti dari sebuah kasus"
     }
   },
   "choices": {

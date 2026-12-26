@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "υποθέσεις",
-      "description": "Δες τις υποθέσεις εποπτείας αυτού του διακομιστή"
+      "description": "Δες τις υποθέσεις εποπτείας αυτού του διακομιστή",
+      "parameters": {
+        "user": {
+          "name": "χρήστης",
+          "description": "Μόνο οι υποθέσεις αυτού του ατόμου"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "διαγραφή-ρόλων",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "αντίγραφο",
       "description": "Αποθήκευσε τον διακομιστή ή εφάρμοσε ένα αντίγραφο"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Αίρει τον αποκλεισμό κάποιου"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Τερματίζει τη σίγαση ενός μέλους"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Αφαιρεί την τελευταία προειδοποίηση κάποιου"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Οι υποθέσεις που άνοιξε ένας συντονιστής"
+    },
+    "note": {
+      "name": "note",
+      "description": "Σχολιάζει μια υπόθεση"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Προσθέτει σύνδεσμο ή αρχεία σε υπόθεση ως απόδειξη"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Αφαιρεί τις αποδείξεις μιας υπόθεσης"
     }
   },
   "choices": {

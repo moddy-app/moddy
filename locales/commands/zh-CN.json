@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "案件",
-      "description": "浏览本服务器的处罚案件"
+      "description": "浏览本服务器的处罚案件",
+      "parameters": {
+        "user": {
+          "name": "用户",
+          "description": "仅显示此人的案件"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "清除已保存身份组",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "备份",
       "description": "保存此服务器，或对其应用备份"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "解除某人的封禁"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "结束某成员的禁言"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "撤销某人最近一次警告"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "某位版主创建的案件"
+    },
+    "note": {
+      "name": "note",
+      "description": "评论案件"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "为案件添加链接或文件作为证据"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "移除案件的证据"
     }
   },
   "choices": {

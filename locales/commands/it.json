@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "casi",
-      "description": "Esplora i casi di moderazione emessi in questo server"
+      "description": "Esplora i casi di moderazione emessi in questo server",
+      "parameters": {
+        "user": {
+          "name": "utente",
+          "description": "Solo i casi di questa persona"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "cancella-ruoli-salvati",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "backup",
       "description": "Salva questo server o applicagli un backup"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Revoca il ban di qualcuno"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Termina il timeout di un membro"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Rimuove l'ultimo avvertimento di qualcuno"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "I casi aperti da un moderatore"
+    },
+    "note": {
+      "name": "note",
+      "description": "Commenta un caso"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Aggiunge un link o dei file a un caso come prova"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Rimuove le prove di un caso"
     }
   },
   "choices": {

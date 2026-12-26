@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "slučajevi",
-      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja"
+      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja",
+      "parameters": {
+        "user": {
+          "name": "korisnik",
+          "description": "Samo slučajevi ove osobe"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "obriši-spremljene-uloge",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "kopija",
       "description": "Spremi ovaj server ili primijeni kopiju na njega"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ukloni nečiju zabranu"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Prekini privremeno utišavanje člana"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Ukloni nečije posljednje upozorenje"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Slučajevi koje je otvorio jedan moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Komentiraj slučaj"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Dodaj slučaju poveznicu ili datoteke kao dokaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Ukloni dokaze iz slučaja"
     }
   },
   "choices": {

@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "dossiers",
-      "description": "Blader door de moderatiedossiers van deze server"
+      "description": "Blader door de moderatiedossiers van deze server",
+      "parameters": {
+        "user": {
+          "name": "gebruiker",
+          "description": "Alleen de zaken van deze persoon"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "opgeslagen-rollen-wissen",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "backup",
       "description": "Deze server opslaan of er een back-up op toepassen"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Hef iemands ban op"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Beëindig de time-out van een lid"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Verwijder iemands laatste waarschuwing"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "De zaken van één moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Reageer op een zaak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Voeg een link of bestanden als bewijs toe aan een zaak"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Verwijder het bewijs van een zaak"
     }
   },
   "choices": {

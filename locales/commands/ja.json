@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "ケース",
-      "description": "このサーバーで作成されたモデレーションケースを閲覧します"
+      "description": "このサーバーで作成されたモデレーションケースを閲覧します",
+      "parameters": {
+        "user": {
+          "name": "ユーザー",
+          "description": "このユーザーのケースのみ"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "保存ロール削除",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "ユーザーのBANを解除します"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "メンバーのタイムアウトを解除します"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "ユーザーの最新の警告を取り消します"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "特定のモデレーターが作成したケース"
+    },
+    "note": {
+      "name": "note",
+      "description": "ケースにコメントします"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "証拠としてリンクやファイルをケースに追加します"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "ケースの証拠を削除します"
     }
   },
   "choices": {

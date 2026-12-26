@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "案件",
-      "description": "瀏覽本伺服器的處分案件"
+      "description": "瀏覽本伺服器的處分案件",
+      "parameters": {
+        "user": {
+          "name": "使用者",
+          "description": "僅顯示此人的案件"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "清除已儲存身分組",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "備份",
       "description": "儲存此伺服器，或對其套用備份"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "解除某人的停權"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "結束某成員的禁言"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "撤銷某人最近一次警告"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "某位版主建立的案件"
+    },
+    "note": {
+      "name": "note",
+      "description": "評論案件"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "為案件新增連結或檔案作為證據"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "移除案件的證據"
     }
   },
   "choices": {

@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "tapaukset",
-      "description": "Selaa tällä palvelimella luotuja moderointitapauksia"
+      "description": "Selaa tällä palvelimella luotuja moderointitapauksia",
+      "parameters": {
+        "user": {
+          "name": "käyttäjä",
+          "description": "Vain tämän henkilön tapaukset"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "tyhjennä-tallennetut-roolit",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "varmuuskopio",
       "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Poista jonkun porttikielto"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Lopeta jäsenen jäähy"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Poista jonkun viimeisin varoitus"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Yhden valvojan avaamat tapaukset"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentoi tapausta"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Lisää tapaukseen linkki tai tiedostoja todisteeksi"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Poista tapauksen todisteet"
     }
   },
   "choices": {

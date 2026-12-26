@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "cazuri",
-      "description": "Răsfoiește cazurile de moderare emise pe acest server"
+      "description": "Răsfoiește cazurile de moderare emise pe acest server",
+      "parameters": {
+        "user": {
+          "name": "utilizator",
+          "description": "Doar cazurile acestei persoane"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "șterge-roluri-salvate",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "copie",
       "description": "Salvează acest server sau aplică-i o copie"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ridică banul cuiva"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Încheie timeoutul unui membru"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Elimină ultimul avertisment al cuiva"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Cazurile deschise de un moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comentează un caz"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Adaugă un link sau fișiere la un caz ca dovadă"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Elimină dovezile unui caz"
     }
   },
   "choices": {

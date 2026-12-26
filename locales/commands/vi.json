@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "hồ-sơ",
-      "description": "Xem các hồ sơ kiểm duyệt được tạo trên máy chủ này"
+      "description": "Xem các hồ sơ kiểm duyệt được tạo trên máy chủ này",
+      "parameters": {
+        "user": {
+          "name": "người-dùng",
+          "description": "Chỉ hồ sơ của người này"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "xóa-vai-trò-đã-lưu",
@@ -1034,6 +1040,34 @@
     "backup": {
       "name": "sao-lưu",
       "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Gỡ cấm cho một người"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Kết thúc thời gian chờ của thành viên"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Xóa cảnh cáo gần nhất của một người"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Các hồ sơ do một điều hành viên mở"
+    },
+    "note": {
+      "name": "note",
+      "description": "Bình luận về một hồ sơ"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Thêm liên kết hoặc tệp làm bằng chứng cho hồ sơ"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Xóa bằng chứng của một hồ sơ"
     }
   },
   "choices": {
