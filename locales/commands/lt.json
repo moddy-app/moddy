@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "verbavimas",
       "description": "Valdyti komandos verbavimą"
+    },
+    "rank": {
+      "name": "paaukstinti",
+      "description": "Paaukštinti komandos narį arba skirti pareigas",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys"
+        }
+      }
+    },
+    "derank": {
+      "name": "pazeminti",
+      "description": "Pažeminti komandos narį arba nuimti pareigas",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Narys"
+        }
+      }
+    },
+    "absence": {
+      "name": "nebuvimas",
+      "description": "Pranešti, peržiūrėti ar atšaukti nebuvimą"
+    },
+    "staff": {
+      "name": "komanda",
+      "description": "Peržiūrėti serverio komandą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Asmuo"
+        }
+      }
     }
   },
   "choices": {

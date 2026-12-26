@@ -30,7 +30,7 @@ TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
             "economy", "adaptive_slowmode",
             "music_links", "translate_button", "ai_detector", "tickets", "sanction_appeals",
-            "recruitment")
+            "staff", "recruitment")
 VERBS = ("get_config", "configure", "set_state")
 
 
@@ -92,6 +92,14 @@ STORED = {
         "forum_channel_id": GENERAL,
         "sections": [{"title": "Your sanction", "questions": ["What happened?"]}],
         "reviewer_role_ids": [ROLE_LOW], "ping_role_ids": [], "sanction_types": ["ban"]},
+    "staff": {
+        "poles": [], "staff_role_id": None,
+        "ladders": [{"id": "l_0a1b2c3d", "pole_id": None, "manager_grade_id": None,
+                     "grades": [{"id": "g_0a1b2c3d", "role_id": ROLE_LOW}]}],
+        "ranks": {"enabled": True, "announce_channel_id": None, "log_channel_id": None,
+                  "notify_member": True, "reason_required": False},
+        "absences": {"enabled": False, "channel_id": None, "approval_required": True,
+                     "absent_role_id": None, "max_days": 60, "notify_managers": True}},
     "recruitment": {
         "channel_id": GENERAL, "admin_role_ids": [ROLE_LOW], "retention_days": 90,
         "panel": {"title": "Join us", "description": "", "color": 0x57F287, "image_url": None,
@@ -124,7 +132,8 @@ def test_three_actions_per_targeted_module_with_their_risk():
         assert registry.get(f"{module_id}.get_config").risk == Risk.READ
         assert registry.get(f"{module_id}.get_config").sensitivity == "manage_guild"
         expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy",
-                                              "sanction_appeals", "recruitment") else Risk.MEDIUM
+                                              "sanction_appeals", "staff",
+                                              "recruitment") else Risk.MEDIUM
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM

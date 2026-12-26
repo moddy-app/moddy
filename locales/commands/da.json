@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "rekruttering",
       "description": "Administrer rekrutteringen til teamet"
+    },
+    "rank": {
+      "name": "forfrem",
+      "description": "Forfrem et staffmedlem eller giv en post",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        }
+      }
+    },
+    "derank": {
+      "name": "degrader",
+      "description": "Degrader et staffmedlem eller fjern fra en post",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        }
+      }
+    },
+    "absence": {
+      "name": "fravaer",
+      "description": "Meld, se eller annuller dit fravær"
+    },
+    "staff": {
+      "name": "hold",
+      "description": "Se serverens staff",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Personen"
+        }
+      }
     }
   },
   "choices": {

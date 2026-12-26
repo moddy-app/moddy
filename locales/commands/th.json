@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "จัดการการรับสมัครทีมงาน"
+    },
+    "rank": {
+      "name": "เลื่อนขั้น",
+      "description": "เลื่อนขั้นทีมงานหรือมอบตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        }
+      }
+    },
+    "derank": {
+      "name": "ลดขั้น",
+      "description": "ลดขั้นทีมงานหรือถอดจากตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        }
+      }
+    },
+    "absence": {
+      "name": "ลา",
+      "description": "แจ้ง ดู หรือยกเลิกการลา"
+    },
+    "staff": {
+      "name": "ทีมงาน",
+      "description": "ดูทีมงานของเซิร์ฟเวอร์",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "คนที่ต้องการดู"
+        }
+      }
     }
   },
   "choices": {

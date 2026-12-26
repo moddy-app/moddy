@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "regrutacija",
       "description": "Upravljaj regrutacijom osoblja"
+    },
+    "rank": {
+      "name": "promakni",
+      "description": "Promakni člana osoblja ili mu dodijeli položaj",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradiraj",
+      "description": "Degradiraj člana osoblja ili ga makni s položaja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        }
+      }
+    },
+    "absence": {
+      "name": "izostanak",
+      "description": "Prijavi, pogledaj ili otkaži izostanke"
+    },
+    "staff": {
+      "name": "osoblje",
+      "description": "Pogledaj osoblje poslužitelja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Osoba"
+        }
+      }
     }
   },
   "choices": {

@@ -1,0 +1,340 @@
+"""Staff team rules: config, hierarchy, who may act and what an action changes.
+
+Pure (no Discord, no database). Who holds which post is never stored: it is read
+from the Discord roles of the person. See docs/features/STAFF_TEAM.md.
+"""
+
+from __future__ import annotations
+
+import secrets
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+MAX_POLES = 10
+MAX_LADDERS = 30
+MAX_GRADES = 50
+MAX_DEPTH = 8
+MAX_NAME = 45
+MAX_ABSENCE_DAYS = 365
+DEFAULT_MAX_DAYS = 60
+MAX_REASON = 500
+
+ADD_POST, PROMOTE, DEMOTE, REMOVE_POST, DISMISS = (
+    "add_post", "promote", "demote", "remove_post", "dismiss")
+KINDS = (ADD_POST, PROMOTE, DEMOTE, REMOVE_POST, DISMISS)
+
+
+def new_id(prefix: str) -> str:
+    return f"{prefix}_{secrets.token_hex(4)}"
+
+
+def _int(value: Any) -> Optional[int]:
+    try:
+        return int(value) if value not in (None, "", 0, "0") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def default_config() -> Dict[str, Any]:
+    return normalize_config(None)
+
+
+def normalize_config(raw: Any) -> Dict[str, Any]:
+    """The stored JSON with every key present and snowflakes as ints."""
+    raw = raw if isinstance(raw, dict) else {}
+    poles = [{"id": str(p["id"]), "name": str(p.get("name") or "")[:MAX_NAME],
+              "color": p.get("color") if isinstance(p.get("color"), int) else None}
+             for p in raw.get("poles") or [] if isinstance(p, dict) and p.get("id")]
+    ladders = []
+    for item in raw.get("ladders") or []:
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        grades = [{"id": str(g["id"]), "role_id": _int(g.get("role_id"))}
+                  for g in item.get("grades") or []
+                  if isinstance(g, dict) and g.get("id") and _int(g.get("role_id"))]
+        if grades:
+            ladders.append({"id": str(item["id"]), "pole_id": item.get("pole_id") or None,
+                            "manager_grade_id": item.get("manager_grade_id") or None,
+                            "grades": grades})
+    ranks = raw.get("ranks") if isinstance(raw.get("ranks"), dict) else {}
+    absences = raw.get("absences") if isinstance(raw.get("absences"), dict) else {}
+    max_days = absences.get("max_days", DEFAULT_MAX_DAYS)
+    if not isinstance(max_days, int) or not 0 <= max_days <= MAX_ABSENCE_DAYS:
+        max_days = DEFAULT_MAX_DAYS
+    return {
+        "poles": poles,
+        "ladders": ladders,
+        "staff_role_id": _int(raw.get("staff_role_id")),
+        "ranks": {
+            "enabled": ranks.get("enabled", True) is not False,
+            "announce_channel_id": _int(ranks.get("announce_channel_id")),
+            "log_channel_id": _int(ranks.get("log_channel_id")),
+            "notify_member": ranks.get("notify_member", True) is not False,
+            "reason_required": ranks.get("reason_required") is True,
+        },
+        "absences": {
+            "enabled": absences.get("enabled") is True,
+            "channel_id": _int(absences.get("channel_id")),
+            "approval_required": absences.get("approval_required", True) is not False,
+            "absent_role_id": _int(absences.get("absent_role_id")),
+            "max_days": max_days,
+            "notify_managers": absences.get("notify_managers", True) is not False,
+        },
+    }
+
+
+# ------------------------------------------------------------------ lookups
+
+def ladder_by_id(config, ladder_id) -> Optional[Dict[str, Any]]:
+    return next((l for l in config["ladders"] if l["id"] == ladder_id), None)
+
+
+def pole_by_id(config, pole_id) -> Optional[Dict[str, Any]]:
+    return next((p for p in config["poles"] if p["id"] == pole_id), None)
+
+
+def find_grade(config, grade_id) -> Optional[Tuple[Dict[str, Any], Dict[str, Any], int]]:
+    """``(ladder, grade, index)``; index 0 is the highest."""
+    for ladder in config["ladders"]:
+        for index, grade in enumerate(ladder["grades"]):
+            if grade["id"] == grade_id:
+                return ladder, grade, index
+    return None
+
+
+def grade_role_ids(config) -> Set[int]:
+    return {g["role_id"] for l in config["ladders"] for g in l["grades"]}
+
+
+@dataclass(frozen=True)
+class Post:
+    ladder: Dict[str, Any]
+    index: int
+    extra_role_ids: Tuple[int, ...] = ()   # lower grades of the same ladder, removed next time
+
+    @property
+    def grade(self) -> Dict[str, Any]:
+        return self.ladder["grades"][self.index]
+
+
+def posts_of(config, role_ids: Iterable[int]) -> List[Post]:
+    """One post per ladder the person holds a grade of: the highest one counts."""
+    held = set(role_ids)
+    posts = []
+    for ladder in config["ladders"]:
+        found = [i for i, g in enumerate(ladder["grades"]) if g["role_id"] in held]
+        if found:
+            posts.append(Post(ladder, found[0], tuple(
+                ladder["grades"][i]["role_id"] for i in found[1:])))
+    return posts
+
+
+def ancestor_grades(config, ladder) -> Set[str]:
+    """Grades that manage ``ladder``: its manager grade, the grades above it in
+    that ladder, then recursively the managers of that ladder."""
+    result: Set[str] = set()
+    seen = {ladder["id"]}
+    current = ladder
+    while current and current.get("manager_grade_id"):
+        found = find_grade(config, current["manager_grade_id"])
+        if found is None:
+            break
+        parent, _, index = found
+        if parent["id"] in seen:
+            break
+        result.update(g["id"] for g in parent["grades"][:index + 1])
+        seen.add(parent["id"])
+        current = parent
+    return result
+
+
+def manages_ladder(config, role_ids: Iterable[int], ladder) -> bool:
+    held = {p_grade["id"] for l in config["ladders"] for p_grade in l["grades"]
+            if p_grade["role_id"] in set(role_ids)}
+    return bool(held & ancestor_grades(config, ladder))
+
+
+def manageable_grade_ids(config, role_ids: Iterable[int]) -> List[str]:
+    role_ids = set(role_ids)
+    return [g["id"] for l in config["ladders"] if manages_ladder(config, role_ids, l)
+            for g in l["grades"]]
+
+
+# ------------------------------------------------------------------ config problems
+
+def config_problem(config) -> Optional[str]:
+    """First structural problem of a normalized config (422 code), or None."""
+    pole_ids = {p["id"] for p in config["poles"]}
+    roles: Set[int] = set()
+    for ladder in config["ladders"]:
+        if ladder["pole_id"] and ladder["pole_id"] not in pole_ids:
+            return "staff_unknown_pole"
+        if ladder["manager_grade_id"] and not find_grade(config, ladder["manager_grade_id"]):
+            return "staff_unknown_manager"
+        for grade in ladder["grades"]:
+            if grade["role_id"] in roles:
+                return "staff_duplicate_role"
+            roles.add(grade["role_id"])
+    for ladder in config["ladders"]:
+        seen = {ladder["id"]}
+        current = ladder
+        while current["manager_grade_id"]:
+            current = find_grade(config, current["manager_grade_id"])[0]
+            if current["id"] in seen:
+                return "staff_cycle"
+            seen.add(current["id"])
+        if len(seen) > MAX_DEPTH:
+            return "staff_too_deep"
+    absences = config["absences"]
+    if absences["enabled"] and absences["approval_required"] and not absences["channel_id"]:
+        return "staff_channel_required"
+    return None
+
+
+def managed_roles_of_config(config) -> Set[int]:
+    """Every role the config makes Moddy hand out."""
+    roles = grade_role_ids(config)
+    roles |= {r for r in (config["staff_role_id"], config["absences"]["absent_role_id"]) if r}
+    return roles
+
+
+def added_role_ids(previous, new) -> Set[int]:
+    """Roles newly handed out (or moved to another grade) by ``new``."""
+    before = {(g["id"], g["role_id"]) for l in previous["ladders"] for g in l["grades"]}
+    added = {g["role_id"] for l in new["ladders"] for g in l["grades"]
+             if (g["id"], g["role_id"]) not in before}
+    for old, cur in ((previous["staff_role_id"], new["staff_role_id"]),
+                     (previous["absences"]["absent_role_id"], new["absences"]["absent_role_id"])):
+        if cur and cur != old:
+            added.add(cur)
+    return added
+
+
+def reshaped_role_ids(previous, new) -> Set[int]:
+    """Roles of every new or modified ladder (grades, their order or role, its
+    manager) and of the ladders below them (SPEC §8, same rule as the backend).
+    Names, colours, poles and the display order are free."""
+    def shape(ladder):
+        return (tuple((g["id"], g["role_id"]) for g in ladder["grades"]),
+                ladder["manager_grade_id"])
+
+    before = {l["id"]: shape(l) for l in previous["ladders"]}
+    changed = {l["id"] for l in new["ladders"] if before.get(l["id"]) != shape(l)}
+    owner = {g["id"]: l["id"] for l in new["ladders"] for g in l["grades"]}
+    while True:
+        below = {l["id"] for l in new["ladders"] if owner.get(l["manager_grade_id"]) in changed}
+        if below <= changed:
+            break
+        changed |= below
+    return {g["role_id"] for l in new["ladders"] if l["id"] in changed for g in l["grades"]}
+
+
+# ------------------------------------------------------------------ actions
+
+@dataclass
+class Plan:
+    """What an action changes. ``code`` set = refused, nothing else is."""
+
+    code: Optional[str] = None
+    kind: str = ""                       # event kind written to staff_events
+    add: List[int] = field(default_factory=list)
+    remove: List[int] = field(default_factory=list)
+    ladder: Optional[Dict[str, Any]] = None
+    from_grade: Optional[Dict[str, Any]] = None
+    to_grade: Optional[Dict[str, Any]] = None
+    #: Ladders whose rank the actor must manage.
+    ladders: List[Dict[str, Any]] = field(default_factory=list)
+
+
+def _refused(code: str) -> Plan:
+    return Plan(code=code)
+
+
+def plan(config, role_ids: Iterable[int], kind: str, *, ladder_id: Optional[str] = None,
+         grade_id: Optional[str] = None) -> Plan:
+    """The role changes of ``kind`` for someone holding ``role_ids``."""
+    role_ids = set(role_ids)
+    posts = posts_of(config, role_ids)
+    staff_role = config["staff_role_id"]
+
+    if kind == DISMISS:
+        if not posts:
+            return _refused("not_in_team")
+        remove = [r for p in posts for r in (p.grade["role_id"], *p.extra_role_ids)]
+        if staff_role in role_ids:
+            remove.append(staff_role)
+        return Plan(kind="dismissed", remove=remove, ladders=[p.ladder for p in posts])
+
+    target = find_grade(config, grade_id) if grade_id else None
+    if grade_id and target is None:
+        return _refused("grade_not_found")
+    ladder = target[0] if target else ladder_by_id(config, ladder_id)
+    if ladder is None or (ladder_id and ladder["id"] != ladder_id):
+        return _refused("grade_not_found")
+    post = next((p for p in posts if p.ladder["id"] == ladder["id"]), None)
+
+    if kind == ADD_POST:
+        if post:
+            return _refused("already_has_post")
+        index = target[2] if target else len(ladder["grades"]) - 1
+        grade = ladder["grades"][index]
+        add = [grade["role_id"]]
+        if staff_role and staff_role not in role_ids:
+            add.append(staff_role)
+        return Plan(kind="post_added" if posts else "hired", add=add, ladder=ladder,
+                    to_grade=grade, ladders=[ladder])
+
+    if post is None:
+        return _refused("not_in_team")
+    current = [post.grade["role_id"], *post.extra_role_ids]
+
+    if kind == REMOVE_POST:
+        remove = list(current)
+        if len(posts) == 1 and staff_role in role_ids:
+            remove.append(staff_role)
+        return Plan(kind="post_removed", remove=remove, ladder=ladder,
+                    from_grade=post.grade, ladders=[ladder])
+
+    if kind not in (PROMOTE, DEMOTE):
+        return _refused("wrong_direction")
+    up = kind == PROMOTE
+    if target:
+        index = target[2]
+        if index == post.index or (index < post.index) != up:
+            return _refused("wrong_direction")
+    else:
+        index = post.index - 1 if up else post.index + 1
+        if not 0 <= index < len(ladder["grades"]):
+            return _refused("no_higher" if up else "no_lower")
+    grade = ladder["grades"][index]
+    return Plan(kind="promoted" if up else "demoted", add=[grade["role_id"]],
+                remove=[r for r in current if r != grade["role_id"]], ladder=ladder,
+                from_grade=post.grade, to_grade=grade, ladders=[ladder])
+
+
+# ------------------------------------------------------------------ absences
+
+def parse_day(text: str) -> Optional[date]:
+    text = (text or "").strip()
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%d.%m.%Y"):
+        try:
+            return datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def absence_period(start: str, end: str, *, max_days: int,
+                   now: datetime) -> Tuple[Optional[str], Optional[datetime], Optional[datetime]]:
+    """``(code, starts_at, ends_at)``. Both days are included; an empty start is today."""
+    first = parse_day(start) if (start or "").strip() else now.date()
+    last = parse_day(end)
+    if first is None or last is None or last < first or last < now.date():
+        return "absence_invalid_dates", None, None
+    days = (last - first).days + 1
+    if days > MAX_ABSENCE_DAYS or (max_days and days > max_days):
+        return "absence_too_long", None, None
+    starts = datetime(first.year, first.month, first.day, tzinfo=timezone.utc)
+    return None, max(starts, now) if first <= now.date() else starts, \
+        datetime(last.year, last.month, last.day, tzinfo=timezone.utc) + timedelta(days=1)

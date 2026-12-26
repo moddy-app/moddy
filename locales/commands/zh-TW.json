@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "招募",
       "description": "管理伺服器的團隊招募"
+    },
+    "rank": {
+      "name": "晉升",
+      "description": "晉升工作人員或授予職位",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "目標成員"
+        }
+      }
+    },
+    "derank": {
+      "name": "降級",
+      "description": "降級工作人員或移出職位",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "目標成員"
+        }
+      }
+    },
+    "absence": {
+      "name": "請假",
+      "description": "申請、查看或取消請假"
+    },
+    "staff": {
+      "name": "團隊",
+      "description": "查看伺服器團隊",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要查看的人"
+        }
+      }
     }
   },
   "choices": {

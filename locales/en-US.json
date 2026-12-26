@@ -6248,6 +6248,221 @@
         "unknown": "Not verified",
         "optional": "not blocking"
       }
+    },
+    "staff": {
+      "name": "Staff team",
+      "description": "Staff hierarchy, ranks, absences and recruitment",
+      "error_title": "Not possible",
+      "errors": {
+        "self": "You can't do this to yourself.",
+        "target_owner": "The server owner can't be changed.",
+        "target_bot": "A bot can't be on the team.",
+        "not_manager": "You don't manage this post.",
+        "not_in_team": "This person doesn't hold that post.",
+        "already_has_post": "This person already has a rank in this ladder.",
+        "no_higher": "There is no higher rank.",
+        "no_lower": "There is no lower rank.",
+        "wrong_direction": "That rank goes the wrong way.",
+        "grade_not_found": "This rank no longer exists.",
+        "role_missing": "The role of this rank was deleted.",
+        "role_too_high": "The role is above Moddy's. Move Moddy's role up.",
+        "missing_manage_roles": "Moddy is missing the Manage Roles permission.",
+        "reason_required": "This server requires a reason.",
+        "inactive": "This feature is not enabled on this server.",
+        "not_member": "This person is no longer in the server.",
+        "role_refused": "Discord refused the role change. Nothing was changed.",
+        "unavailable": "Temporarily unavailable. Try again.",
+        "absence_invalid_dates": "Invalid dates. Write DD/MM/YYYY, ending after the start.",
+        "absence_too_long": "This absence is longer than allowed.",
+        "absence_overlap": "You already have an absence on these dates.",
+        "absence_not_found": "This absence no longer exists.",
+        "already_decided": "This request was already handled.",
+        "staff_cycle": "Two ladders manage each other.",
+        "staff_too_deep": "The hierarchy is deeper than 8 levels.",
+        "staff_unknown_manager": "The managing rank does not exist.",
+        "staff_unknown_pole": "This department does not exist.",
+        "staff_duplicate_role": "A role can only be used by one rank.",
+        "staff_role_not_found": "This role no longer exists.",
+        "staff_role_everyone": "The @everyone role can't be used.",
+        "staff_role_managed": "This role is managed by an integration.",
+        "staff_channel_required": "Pick a channel for absence requests first.",
+        "staff_role_above_you": "You need Manage Roles and a role above the ones concerned.",
+        "limits": "Limit reached: 10 departments, 30 ladders, 50 ranks.",
+        "name_required": "Enter a name.",
+        "max_days": "Enter a number of days between 0 and 365."
+      },
+      "fields": {
+        "member": "Member",
+        "post": "Post",
+        "by": "By",
+        "reason": "Reason"
+      },
+      "announce": {
+        "hired": "Welcome to the team",
+        "post_added": "New post",
+        "promoted": "Promotion"
+      },
+      "log": {
+        "hired": "Joined the team",
+        "post_added": "Post added",
+        "promoted": "Promotion",
+        "demoted": "Demotion",
+        "post_removed": "Post removed",
+        "dismissed": "Removed from the team"
+      },
+      "done": {
+        "hired": "The member joined the team.",
+        "post_added": "Post added.",
+        "promoted": "Promotion done.",
+        "demoted": "Demotion done.",
+        "post_removed": "Post removed.",
+        "dismissed": "The member is no longer on the team.",
+        "absence_pending": "Request sent.",
+        "absence_approved": "Absence recorded.",
+        "absence_refused": "Request refused.",
+        "absence_cancelled": "Absence cancelled."
+      },
+      "dm": {
+        "rank_title": "Your post changed",
+        "hired": "You joined the team as **{new}**.",
+        "post_added": "You have a new post: **{new}**.",
+        "promoted": "You go from **{old}** to **{new}**.",
+        "demoted": "You go from **{old}** to **{new}**.",
+        "post_removed": "Your post **{old}** was removed.",
+        "dismissed": "You are no longer on the team.",
+        "absence_title": "Your absence",
+        "absence_approved": "Your absence from {from} to {to} is accepted.",
+        "absence_refused": "Your absence from {from} to {to} is refused."
+      },
+      "rank": {
+        "title_u": "Promote",
+        "title_d": "Demote or remove",
+        "current": "Currently:",
+        "no_post": "No post",
+        "pick_post": "Choose the post",
+        "pick_grade": "Choose the rank",
+        "add": "New post ({role}…)",
+        "dismiss": "Remove from the whole team",
+        "remove_post": "Remove from this post",
+        "out_of_team": "Off the team",
+        "confirm": "Confirm",
+        "confirm_title": "Confirm the change",
+        "reason_hint": "Kept in the member's history."
+      },
+      "absence": {
+        "card_title": "Absence",
+        "title": "Your absences",
+        "none": "No absence planned.",
+        "period": "From {start} to {end}",
+        "status": {
+          "pending": "Pending",
+          "approved": "Accepted",
+          "refused": "Refused",
+          "cancelled": "Cancelled",
+          "ended": "Ended"
+        },
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_title": "Refuse the absence",
+        "refuse_hint": "Sent to the member.",
+        "new": "Declare an absence",
+        "cancel": "Cancel",
+        "start": "Start",
+        "end": "End",
+        "date_hint": "DD/MM/YYYY",
+        "start_hint": "Leave empty for today.",
+        "end_hint": "Last day away, included.",
+        "reason_hint": "Shown in the absence channel."
+      },
+      "team": {
+        "title": "The team",
+        "count": "Members: {count}",
+        "pick_member": "See someone's profile",
+        "absents": "Away",
+        "no_absent": "Nobody is away.",
+        "back": "The team",
+        "previous": "Previous",
+        "next": "Next",
+        "member_title": "Profile",
+        "history": "History",
+        "no_history": "No change recorded."
+      },
+      "config": {
+        "open": "Open",
+        "edit": "Edit",
+        "on": "Enabled",
+        "off": "Disabled",
+        "yes": "yes",
+        "no": "no",
+        "up": "Up",
+        "down": "Down",
+        "home": {
+          "description": "Organise your staff. Each feature works on its own.",
+          "needs_hierarchy": "Add a rank first",
+          "hierarchy_state": "Ladders: {ladders} · Ranks: {grades}",
+          "hierarchy_empty": "No rank yet",
+          "recruitment_state": "Positions: {total} · Open: {open}",
+          "recruitment_empty": "No position yet"
+        },
+        "hierarchy": {
+          "title": "Hierarchy",
+          "description": "Ranks, and who manages whom.",
+          "help": "A ladder goes from the highest rank to the lowest. Each rank is a role.",
+          "empty": "Pick a role below to create the first ladder.",
+          "managed_by": "Managed by {role}",
+          "more": "The rest is on the dashboard.",
+          "role_too_high": "Above Moddy, cannot be given: {roles}",
+          "pick_ladder": "Edit a ladder",
+          "next_page": "More ladders",
+          "new_ladder": "New ladder: its first rank",
+          "dashboard": "Chart on the web"
+        },
+        "ladder": {
+          "title": "Ladder",
+          "pick_grade": "Move or remove a rank",
+          "add_grade": "Add a rank at the bottom",
+          "no_manager": "Managed by administrators",
+          "managed_by": "Managed by {role}",
+          "no_pole": "No department",
+          "new_pole": "New department",
+          "rename_pole": "Rename department",
+          "pole_name": "Department name",
+          "delete": "Delete"
+        },
+        "grade": {
+          "title": "Rank",
+          "rank": "Position {rank} of {total}, from the top",
+          "change_role": "Change the role",
+          "remove": "Remove"
+        },
+        "ranks": {
+          "title": "Ranks",
+          "description": "Promote and demote with /rank and /derank.",
+          "enabled": "Enabled",
+          "notify": "DM the member",
+          "reason": "Reason required",
+          "announce": "Announcement channel (arrivals and promotions)",
+          "log": "Log channel (every change)",
+          "staff_role": "Role shared by the whole team"
+        },
+        "absences": {
+          "title": "Absences",
+          "description": "Declare and approve time off with /absence.",
+          "enabled": "Enabled",
+          "approval": "Approval needed",
+          "managers": "Mention managers",
+          "channel": "Request channel",
+          "role": "Role held while away",
+          "max": "Longest absence",
+          "max_modal": "Maximum days (0: no limit)",
+          "days": "Days: {count}",
+          "no_limit": "No limit"
+        },
+        "recruitment": {
+          "title": "Recruitment",
+          "description": "Open positions and applications."
+        }
+      }
     }
   },
   "languages": {
@@ -9648,6 +9863,33 @@
       "withdraw": {
         "description": "Withdraw your own pending application to a position.",
         "human": "Withdraw an application"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Promotes, demotes or removes a staff member.",
+        "human": "Change a rank"
+      },
+      "absence": {
+        "description": "Declares an absence for the requester.",
+        "human": "Declare an absence"
+      },
+      "absence_decide": {
+        "description": "Accepts or refuses an absence request.",
+        "human": "Decide an absence"
+      },
+      "absence_cancel": {
+        "description": "Cancels an absence.",
+        "human": "Cancel an absence"
+      },
+      "get_config": {
+        "description": "Read the Staff team module settings (hierarchy, ranks and absences; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Staff team module settings (hierarchy, ranks and absences; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Staff team module (always confirmed). For members who manage the server."
       }
     }
   },

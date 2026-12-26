@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "bewerbungen",
       "description": "Team-Bewerbungen verwalten"
+    },
+    "rank": {
+      "name": "befördern",
+      "description": "Ein Teammitglied befördern oder ihm einen Posten geben",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied"
+        }
+      }
+    },
+    "derank": {
+      "name": "herabstufen",
+      "description": "Ein Teammitglied herabstufen oder von einem Posten entfernen",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied"
+        }
+      }
+    },
+    "absence": {
+      "name": "abwesenheit",
+      "description": "Abwesenheiten melden, ansehen oder stornieren"
+    },
+    "staff": {
+      "name": "team",
+      "description": "Das Serverteam ansehen",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Die Person"
+        }
+      }
     }
   },
   "choices": {

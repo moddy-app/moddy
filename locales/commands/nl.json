@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "werving",
       "description": "Beheer de werving van het team"
+    },
+    "rank": {
+      "name": "promoveren",
+      "description": "Promoveer een teamlid of geef een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        }
+      }
+    },
+    "derank": {
+      "name": "degraderen",
+      "description": "Degradeer een teamlid of haal uit een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        }
+      }
+    },
+    "absence": {
+      "name": "afwezigheid",
+      "description": "Afwezigheid melden, bekijken of annuleren"
+    },
+    "staff": {
+      "name": "team",
+      "description": "Bekijk het serverteam",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "De persoon"
+        }
+      }
     }
   },
   "choices": {

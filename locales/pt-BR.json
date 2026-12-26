@@ -6248,6 +6248,221 @@
         "unknown": "Não verificado",
         "optional": "não bloqueante"
       }
+    },
+    "staff": {
+      "name": "Equipe",
+      "description": "Hierarquia, cargos, ausências e recrutamento",
+      "error_title": "Ação impossível",
+      "errors": {
+        "self": "Você não pode fazer isso com você mesmo.",
+        "target_owner": "O dono do servidor não pode ser alterado.",
+        "target_bot": "Um bot não pode fazer parte da equipe.",
+        "not_manager": "Você não gerencia esse cargo.",
+        "not_in_team": "Esta pessoa não tem esse cargo.",
+        "already_has_post": "Esta pessoa já tem um cargo nesta trilha.",
+        "no_higher": "Não há cargo acima.",
+        "no_lower": "Não há cargo abaixo.",
+        "wrong_direction": "Esse cargo vai na direção errada.",
+        "grade_not_found": "Esse cargo não existe mais.",
+        "role_missing": "O cargo desse nível foi excluído.",
+        "role_too_high": "O cargo está acima do cargo do Moddy. Suba o cargo do Moddy.",
+        "missing_manage_roles": "O Moddy está sem a permissão «Gerenciar cargos».",
+        "reason_required": "Este servidor exige um motivo.",
+        "inactive": "Essa função não está ativada neste servidor.",
+        "not_member": "Essa pessoa não está mais no servidor.",
+        "role_refused": "O Discord recusou a mudança de cargo. Nada foi alterado.",
+        "unavailable": "Indisponível no momento. Tente novamente.",
+        "absence_invalid_dates": "Datas inválidas. Escreva DD/MM/AAAA, com fim depois do início.",
+        "absence_too_long": "Esta ausência é maior que o permitido.",
+        "absence_overlap": "Você já tem uma ausência nessas datas.",
+        "absence_not_found": "Essa ausência não existe mais.",
+        "already_decided": "Este pedido já foi tratado.",
+        "staff_cycle": "Duas trilhas gerenciam uma à outra.",
+        "staff_too_deep": "A hierarquia passa de 8 níveis.",
+        "staff_unknown_manager": "O cargo responsável não existe.",
+        "staff_unknown_pole": "Esse departamento não existe.",
+        "staff_duplicate_role": "Um cargo só pode ser usado em um nível.",
+        "staff_role_not_found": "Esse cargo não existe mais.",
+        "staff_role_everyone": "O cargo @everyone não pode ser usado.",
+        "staff_role_managed": "Esse cargo é gerenciado por uma integração.",
+        "staff_channel_required": "Escolha antes um canal para os pedidos de ausência.",
+        "staff_role_above_you": "É preciso «Gerenciar cargos» e um cargo acima dos envolvidos.",
+        "limits": "Limite atingido: 10 departamentos, 30 trilhas, 50 níveis.",
+        "name_required": "Informe um nome.",
+        "max_days": "Informe um número de dias entre 0 e 365."
+      },
+      "fields": {
+        "member": "Membro",
+        "post": "Cargo",
+        "by": "Por",
+        "reason": "Motivo"
+      },
+      "announce": {
+        "hired": "Boas-vindas à equipe",
+        "post_added": "Novo cargo",
+        "promoted": "Promoção"
+      },
+      "log": {
+        "hired": "Entrada na equipe",
+        "post_added": "Cargo adicionado",
+        "promoted": "Promoção",
+        "demoted": "Rebaixamento",
+        "post_removed": "Cargo removido",
+        "dismissed": "Saída da equipe"
+      },
+      "done": {
+        "hired": "A pessoa entrou na equipe.",
+        "post_added": "Cargo adicionado.",
+        "promoted": "Promoção feita.",
+        "demoted": "Rebaixamento feito.",
+        "post_removed": "Cargo removido.",
+        "dismissed": "A pessoa não faz mais parte da equipe.",
+        "absence_pending": "Pedido enviado.",
+        "absence_approved": "Ausência registrada.",
+        "absence_refused": "Pedido recusado.",
+        "absence_cancelled": "Ausência cancelada."
+      },
+      "dm": {
+        "rank_title": "Seu cargo mudou",
+        "hired": "Você entrou na equipe como **{new}**.",
+        "post_added": "Você tem um novo cargo: **{new}**.",
+        "promoted": "Você passa de **{old}** para **{new}**.",
+        "demoted": "Você passa de **{old}** para **{new}**.",
+        "post_removed": "Seu cargo **{old}** foi removido.",
+        "dismissed": "Você não faz mais parte da equipe.",
+        "absence_title": "Sua ausência",
+        "absence_approved": "Sua ausência de {from} a {to} foi aceita.",
+        "absence_refused": "Sua ausência de {from} a {to} foi recusada."
+      },
+      "rank": {
+        "title_u": "Promover",
+        "title_d": "Rebaixar ou remover",
+        "current": "Atualmente:",
+        "no_post": "Nenhum cargo",
+        "pick_post": "Escolher o cargo",
+        "pick_grade": "Escolher o nível",
+        "add": "Novo cargo ({role}…)",
+        "dismiss": "Remover de toda a equipe",
+        "remove_post": "Remover deste cargo",
+        "out_of_team": "Fora da equipe",
+        "confirm": "Confirmar",
+        "confirm_title": "Confirmar a mudança",
+        "reason_hint": "Fica no histórico da pessoa."
+      },
+      "absence": {
+        "card_title": "Ausência",
+        "title": "Suas ausências",
+        "none": "Nenhuma ausência prevista.",
+        "period": "De {start} a {end}",
+        "status": {
+          "pending": "Pendente",
+          "approved": "Aceita",
+          "refused": "Recusada",
+          "cancelled": "Cancelada",
+          "ended": "Encerrada"
+        },
+        "accept": "Aceitar",
+        "refuse": "Recusar",
+        "refuse_title": "Recusar a ausência",
+        "refuse_hint": "Enviado à pessoa.",
+        "new": "Declarar ausência",
+        "cancel": "Cancelar",
+        "start": "Início",
+        "end": "Fim",
+        "date_hint": "DD/MM/AAAA",
+        "start_hint": "Deixe vazio para hoje.",
+        "end_hint": "Último dia de ausência, incluído.",
+        "reason_hint": "Visível no canal de ausências."
+      },
+      "team": {
+        "title": "A equipe",
+        "count": "Membros: {count}",
+        "pick_member": "Ver a ficha de alguém",
+        "absents": "Ausentes",
+        "no_absent": "Ninguém está ausente.",
+        "back": "A equipe",
+        "previous": "Anterior",
+        "next": "Próximo",
+        "member_title": "Ficha",
+        "history": "Histórico",
+        "no_history": "Nenhuma mudança registrada."
+      },
+      "config": {
+        "open": "Abrir",
+        "edit": "Editar",
+        "on": "Ativado",
+        "off": "Desativado",
+        "yes": "sim",
+        "no": "não",
+        "up": "Subir",
+        "down": "Descer",
+        "home": {
+          "description": "Organize sua equipe. Cada função funciona sozinha.",
+          "needs_hierarchy": "Adicione antes um nível",
+          "hierarchy_state": "Trilhas: {ladders} · Níveis: {grades}",
+          "hierarchy_empty": "Nenhum nível ainda",
+          "recruitment_state": "Vagas: {total} · Abertas: {open}",
+          "recruitment_empty": "Nenhuma vaga ainda"
+        },
+        "hierarchy": {
+          "title": "Hierarquia",
+          "description": "Os níveis e quem gerencia quem.",
+          "help": "Uma trilha vai do nível mais alto ao mais baixo. Cada nível é um cargo.",
+          "empty": "Escolha um cargo abaixo para criar a primeira trilha.",
+          "managed_by": "Gerenciada por {role}",
+          "more": "O restante está no painel.",
+          "role_too_high": "Acima do Moddy, não podem ser dados: {roles}",
+          "pick_ladder": "Editar uma trilha",
+          "next_page": "Mais trilhas",
+          "new_ladder": "Nova trilha: seu primeiro nível",
+          "dashboard": "Organograma na web"
+        },
+        "ladder": {
+          "title": "Trilha",
+          "pick_grade": "Mover ou remover um nível",
+          "add_grade": "Adicionar um nível abaixo",
+          "no_manager": "Gerenciada pelos administradores",
+          "managed_by": "Gerenciada por {role}",
+          "no_pole": "Sem departamento",
+          "new_pole": "Novo departamento",
+          "rename_pole": "Renomear departamento",
+          "pole_name": "Nome do departamento",
+          "delete": "Excluir"
+        },
+        "grade": {
+          "title": "Nível",
+          "rank": "Posição {rank} de {total}, de cima",
+          "change_role": "Trocar de cargo",
+          "remove": "Remover"
+        },
+        "ranks": {
+          "title": "Cargos",
+          "description": "Promover e rebaixar com /rank e /derank.",
+          "enabled": "Ativados",
+          "notify": "MD à pessoa",
+          "reason": "Motivo obrigatório",
+          "announce": "Canal de anúncios (entradas e promoções)",
+          "log": "Canal de registro (todas as mudanças)",
+          "staff_role": "Cargo comum a toda a equipe"
+        },
+        "absences": {
+          "title": "Ausências",
+          "description": "Declarar e aprovar ausências com /absence.",
+          "enabled": "Ativadas",
+          "approval": "Com aprovação",
+          "managers": "Mencionar responsáveis",
+          "channel": "Canal de pedidos",
+          "role": "Cargo durante a ausência",
+          "max": "Duração máxima",
+          "max_modal": "Máximo de dias (0: livre)",
+          "days": "Dias: {count}",
+          "no_limit": "Sem limite"
+        },
+        "recruitment": {
+          "title": "Recrutamento",
+          "description": "Vagas e candidaturas."
+        }
+      }
     }
   },
   "languages": {
@@ -9562,6 +9777,33 @@
       "withdraw": {
         "description": "Withdraw your own pending application to a position.",
         "human": "Retirar uma candidatura"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Promove, rebaixa ou remove um membro da equipe.",
+        "human": "Mudar um cargo"
+      },
+      "absence": {
+        "description": "Declara uma ausência de quem pede.",
+        "human": "Declarar ausência"
+      },
+      "absence_decide": {
+        "description": "Aceita ou recusa um pedido de ausência.",
+        "human": "Tratar uma ausência"
+      },
+      "absence_cancel": {
+        "description": "Cancela uma ausência.",
+        "human": "Cancelar uma ausência"
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo Equipe (hierarquia, cargos e ausências; sempre com confirmação). Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Equipe (sempre com confirmação), com as mesmas verificações do /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Equipe (sempre com confirmação). Para quem gerencia o servidor."
       }
     }
   },

@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "rekrytointi",
       "description": "Hallitse henkilöstön rekrytointia"
+    },
+    "rank": {
+      "name": "ylenna",
+      "description": "Ylennä henkilökunnan jäsen tai anna tehtävä",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Jäsen"
+        }
+      }
+    },
+    "derank": {
+      "name": "alenna",
+      "description": "Alenna henkilökunnan jäsen tai poista tehtävästä",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Jäsen"
+        }
+      }
+    },
+    "absence": {
+      "name": "poissaolo",
+      "description": "Ilmoita, katso tai peru poissaolosi"
+    },
+    "staff": {
+      "name": "henkilokunta",
+      "description": "Katso palvelimen henkilökunta",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Henkilö"
+        }
+      }
     }
   },
   "choices": {

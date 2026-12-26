@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "tuyen-dung",
       "description": "Quản lý tuyển dụng đội ngũ"
+    },
+    "rank": {
+      "name": "thăng-chức",
+      "description": "Thăng chức hoặc giao vị trí cho nhân sự",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên"
+        }
+      }
+    },
+    "derank": {
+      "name": "giáng-chức",
+      "description": "Giáng chức hoặc bỏ vị trí của nhân sự",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên"
+        }
+      }
+    },
+    "absence": {
+      "name": "vắng-mặt",
+      "description": "Báo, xem hoặc hủy lịch vắng mặt"
+    },
+    "staff": {
+      "name": "đội-ngũ",
+      "description": "Xem đội ngũ của máy chủ",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Người cần xem"
+        }
+      }
     }
   },
   "choices": {

@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recrutare",
       "description": "Gestionează recrutarea echipei"
+    },
+    "rank": {
+      "name": "promoveaza",
+      "description": "Promovează un membru staff sau dă-i un post",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrogradeaza",
+      "description": "Retrogradează un membru staff sau scoate-l dintr-un post",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul"
+        }
+      }
+    },
+    "absence": {
+      "name": "absenta",
+      "description": "Anunță, vezi sau anulează absențele"
+    },
+    "staff": {
+      "name": "echipa",
+      "description": "Vezi echipa serverului",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Persoana"
+        }
+      }
     }
   },
   "choices": {

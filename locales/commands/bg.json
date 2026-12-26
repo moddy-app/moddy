@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "Управление на набирането на екип"
+    },
+    "rank": {
+      "name": "повиши",
+      "description": "Повиши член на екипа или му дай длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        }
+      }
+    },
+    "derank": {
+      "name": "понижи",
+      "description": "Понижи член на екипа или го махни от длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        }
+      }
+    },
+    "absence": {
+      "name": "отсъствие",
+      "description": "Заяви, виж или отмени отсъствия"
+    },
+    "staff": {
+      "name": "екип",
+      "description": "Виж екипа на сървъра",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Човекът"
+        }
+      }
     }
   },
   "choices": {

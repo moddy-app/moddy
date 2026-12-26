@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "nabor",
       "description": "Spravovat nábor do týmu"
+    },
+    "rank": {
+      "name": "povysit",
+      "description": "Povýšit člena týmu nebo mu dát pozici",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradovat",
+      "description": "Degradovat člena týmu nebo ho odebrat z pozice",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        }
+      }
+    },
+    "absence": {
+      "name": "nepritomnost",
+      "description": "Nahlásit, zobrazit nebo zrušit nepřítomnost"
+    },
+    "staff": {
+      "name": "tym",
+      "description": "Zobrazit tým serveru",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Koho zobrazit"
+        }
+      }
     }
   },
   "choices": {

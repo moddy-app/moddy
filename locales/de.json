@@ -6248,6 +6248,221 @@
         "unknown": "Nicht geprüft",
         "optional": "nicht zwingend"
       }
+    },
+    "staff": {
+      "name": "Team",
+      "description": "Hierarchie, Ränge, Abwesenheiten und Bewerbungen",
+      "error_title": "Nicht möglich",
+      "errors": {
+        "self": "Das geht nicht bei Ihnen selbst.",
+        "target_owner": "Der Serverinhaber kann nicht geändert werden.",
+        "target_bot": "Ein Bot kann nicht im Team sein.",
+        "not_manager": "Sie verwalten diesen Posten nicht.",
+        "not_in_team": "Diese Person hat diesen Posten nicht.",
+        "already_has_post": "Diese Person hat in dieser Laufbahn bereits einen Rang.",
+        "no_higher": "Es gibt keinen höheren Rang.",
+        "no_lower": "Es gibt keinen niedrigeren Rang.",
+        "wrong_direction": "Dieser Rang geht in die falsche Richtung.",
+        "grade_not_found": "Diesen Rang gibt es nicht mehr.",
+        "role_missing": "Die Rolle dieses Rangs wurde gelöscht.",
+        "role_too_high": "Die Rolle liegt über der von Moddy. Verschieben Sie Moddys Rolle nach oben.",
+        "missing_manage_roles": "Moddy fehlt die Berechtigung „Rollen verwalten“.",
+        "reason_required": "Dieser Server verlangt eine Begründung.",
+        "inactive": "Diese Funktion ist auf diesem Server nicht aktiviert.",
+        "not_member": "Diese Person ist nicht mehr auf dem Server.",
+        "role_refused": "Discord hat die Rollenänderung abgelehnt. Nichts wurde geändert.",
+        "unavailable": "Vorübergehend nicht verfügbar. Versuchen Sie es erneut.",
+        "absence_invalid_dates": "Ungültige Daten. Schreiben Sie TT/MM/JJJJ, das Ende nach dem Beginn.",
+        "absence_too_long": "Diese Abwesenheit ist länger als erlaubt.",
+        "absence_overlap": "Sie haben in diesem Zeitraum bereits eine Abwesenheit.",
+        "absence_not_found": "Diese Abwesenheit gibt es nicht mehr.",
+        "already_decided": "Diese Anfrage wurde bereits bearbeitet.",
+        "staff_cycle": "Zwei Laufbahnen verwalten sich gegenseitig.",
+        "staff_too_deep": "Die Hierarchie hat mehr als 8 Ebenen.",
+        "staff_unknown_manager": "Der verwaltende Rang existiert nicht.",
+        "staff_unknown_pole": "Diese Abteilung existiert nicht.",
+        "staff_duplicate_role": "Eine Rolle kann nur zu einem Rang gehören.",
+        "staff_role_not_found": "Diese Rolle gibt es nicht mehr.",
+        "staff_role_everyone": "Die Rolle @everyone kann nicht verwendet werden.",
+        "staff_role_managed": "Diese Rolle wird von einer Integration verwaltet.",
+        "staff_channel_required": "Wählen Sie zuerst einen Kanal für Abwesenheitsanträge.",
+        "staff_role_above_you": "Sie brauchen „Rollen verwalten“ und eine Rolle über den betroffenen.",
+        "limits": "Grenze erreicht: 10 Abteilungen, 30 Laufbahnen, 50 Ränge.",
+        "name_required": "Geben Sie einen Namen ein.",
+        "max_days": "Geben Sie eine Anzahl Tage zwischen 0 und 365 ein."
+      },
+      "fields": {
+        "member": "Mitglied",
+        "post": "Posten",
+        "by": "Von",
+        "reason": "Begründung"
+      },
+      "announce": {
+        "hired": "Willkommen im Team",
+        "post_added": "Neuer Posten",
+        "promoted": "Beförderung"
+      },
+      "log": {
+        "hired": "Ins Team aufgenommen",
+        "post_added": "Posten hinzugefügt",
+        "promoted": "Beförderung",
+        "demoted": "Herabstufung",
+        "post_removed": "Posten entfernt",
+        "dismissed": "Aus dem Team entfernt"
+      },
+      "done": {
+        "hired": "Die Person ist jetzt im Team.",
+        "post_added": "Posten hinzugefügt.",
+        "promoted": "Beförderung durchgeführt.",
+        "demoted": "Herabstufung durchgeführt.",
+        "post_removed": "Posten entfernt.",
+        "dismissed": "Die Person ist nicht mehr im Team.",
+        "absence_pending": "Antrag gesendet.",
+        "absence_approved": "Abwesenheit eingetragen.",
+        "absence_refused": "Antrag abgelehnt.",
+        "absence_cancelled": "Abwesenheit storniert."
+      },
+      "dm": {
+        "rank_title": "Ihr Posten hat sich geändert",
+        "hired": "Sie sind jetzt als **{new}** im Team.",
+        "post_added": "Sie haben einen neuen Posten: **{new}**.",
+        "promoted": "Sie wechseln von **{old}** zu **{new}**.",
+        "demoted": "Sie wechseln von **{old}** zu **{new}**.",
+        "post_removed": "Ihr Posten **{old}** wurde entfernt.",
+        "dismissed": "Sie sind nicht mehr im Team.",
+        "absence_title": "Ihre Abwesenheit",
+        "absence_approved": "Ihre Abwesenheit vom {from} bis {to} wurde genehmigt.",
+        "absence_refused": "Ihre Abwesenheit vom {from} bis {to} wurde abgelehnt."
+      },
+      "rank": {
+        "title_u": "Befördern",
+        "title_d": "Herabstufen oder entfernen",
+        "current": "Aktuell:",
+        "no_post": "Kein Posten",
+        "pick_post": "Posten wählen",
+        "pick_grade": "Rang wählen",
+        "add": "Neuer Posten ({role}…)",
+        "dismiss": "Aus dem ganzen Team entfernen",
+        "remove_post": "Von diesem Posten entfernen",
+        "out_of_team": "Nicht mehr im Team",
+        "confirm": "Bestätigen",
+        "confirm_title": "Änderung bestätigen",
+        "reason_hint": "Wird im Verlauf der Person gespeichert."
+      },
+      "absence": {
+        "card_title": "Abwesenheit",
+        "title": "Ihre Abwesenheiten",
+        "none": "Keine Abwesenheit geplant.",
+        "period": "Vom {start} bis {end}",
+        "status": {
+          "pending": "Ausstehend",
+          "approved": "Genehmigt",
+          "refused": "Abgelehnt",
+          "cancelled": "Storniert",
+          "ended": "Beendet"
+        },
+        "accept": "Genehmigen",
+        "refuse": "Ablehnen",
+        "refuse_title": "Abwesenheit ablehnen",
+        "refuse_hint": "Wird der Person mitgeteilt.",
+        "new": "Abwesenheit melden",
+        "cancel": "Stornieren",
+        "start": "Beginn",
+        "end": "Ende",
+        "date_hint": "TT/MM/JJJJ",
+        "start_hint": "Leer lassen für heute.",
+        "end_hint": "Letzter Abwesenheitstag, inklusive.",
+        "reason_hint": "Im Abwesenheitskanal sichtbar."
+      },
+      "team": {
+        "title": "Das Team",
+        "count": "Mitglieder: {count}",
+        "pick_member": "Profil einer Person ansehen",
+        "absents": "Abwesende",
+        "no_absent": "Niemand ist abwesend.",
+        "back": "Das Team",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "member_title": "Profil",
+        "history": "Verlauf",
+        "no_history": "Keine Änderungen erfasst."
+      },
+      "config": {
+        "open": "Öffnen",
+        "edit": "Bearbeiten",
+        "on": "Aktiviert",
+        "off": "Deaktiviert",
+        "yes": "ja",
+        "no": "nein",
+        "up": "Nach oben",
+        "down": "Nach unten",
+        "home": {
+          "description": "Organisieren Sie Ihr Team. Jede Funktion ist einzeln nutzbar.",
+          "needs_hierarchy": "Fügen Sie zuerst einen Rang hinzu",
+          "hierarchy_state": "Laufbahnen: {ladders} · Ränge: {grades}",
+          "hierarchy_empty": "Noch kein Rang",
+          "recruitment_state": "Stellen: {total} · Offen: {open}",
+          "recruitment_empty": "Noch keine Stelle"
+        },
+        "hierarchy": {
+          "title": "Hierarchie",
+          "description": "Ränge und wer wen verwaltet.",
+          "help": "Eine Laufbahn geht vom höchsten zum niedrigsten Rang. Jeder Rang ist eine Rolle.",
+          "empty": "Wählen Sie unten eine Rolle, um die erste Laufbahn anzulegen.",
+          "managed_by": "Verwaltet von {role}",
+          "more": "Der Rest ist im Dashboard.",
+          "role_too_high": "Über Moddy, nicht vergebbar: {roles}",
+          "pick_ladder": "Laufbahn bearbeiten",
+          "next_page": "Weitere Laufbahnen",
+          "new_ladder": "Neue Laufbahn: erster Rang",
+          "dashboard": "Organigramm im Web"
+        },
+        "ladder": {
+          "title": "Laufbahn",
+          "pick_grade": "Rang verschieben oder entfernen",
+          "add_grade": "Rang unten hinzufügen",
+          "no_manager": "Von Administratoren verwaltet",
+          "managed_by": "Verwaltet von {role}",
+          "no_pole": "Keine Abteilung",
+          "new_pole": "Neue Abteilung",
+          "rename_pole": "Abteilung umbenennen",
+          "pole_name": "Name der Abteilung",
+          "delete": "Löschen"
+        },
+        "grade": {
+          "title": "Rang",
+          "rank": "Position {rank} von {total}, von oben",
+          "change_role": "Rolle ändern",
+          "remove": "Entfernen"
+        },
+        "ranks": {
+          "title": "Ränge",
+          "description": "Befördern und herabstufen mit /rank und /derank.",
+          "enabled": "Aktiviert",
+          "notify": "DM an die Person",
+          "reason": "Begründung Pflicht",
+          "announce": "Ankündigungskanal (Neuzugänge und Beförderungen)",
+          "log": "Protokollkanal (alle Änderungen)",
+          "staff_role": "Gemeinsame Rolle des Teams"
+        },
+        "absences": {
+          "title": "Abwesenheiten",
+          "description": "Abwesenheiten mit /absence melden und genehmigen.",
+          "enabled": "Aktiviert",
+          "approval": "Mit Genehmigung",
+          "managers": "Verantwortliche erwähnen",
+          "channel": "Antragskanal",
+          "role": "Rolle während der Abwesenheit",
+          "max": "Höchstdauer",
+          "max_modal": "Höchstens Tage (0: unbegrenzt)",
+          "days": "Tage: {count}",
+          "no_limit": "Unbegrenzt"
+        },
+        "recruitment": {
+          "title": "Bewerbungen",
+          "description": "Stellen und Bewerbungen."
+        }
+      }
     }
   },
   "languages": {
@@ -9562,6 +9777,33 @@
       "withdraw": {
         "description": "Withdraw your own pending application to a position.",
         "human": "Bewerbung zurückziehen"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Befördert, stuft herab oder entfernt ein Teammitglied.",
+        "human": "Rang ändern"
+      },
+      "absence": {
+        "description": "Meldet eine Abwesenheit der anfragenden Person.",
+        "human": "Abwesenheit melden"
+      },
+      "absence_decide": {
+        "description": "Genehmigt oder lehnt einen Abwesenheitsantrag ab.",
+        "human": "Abwesenheit entscheiden"
+      },
+      "absence_cancel": {
+        "description": "Storniert eine Abwesenheit.",
+        "human": "Abwesenheit stornieren"
+      },
+      "get_config": {
+        "description": "Die Einstellungen des Moduls Team lesen (Hierarchie, Ränge und Abwesenheiten; immer mit Bestätigung). Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Einstellungen des Moduls Team ändern (immer mit Bestätigung), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Modul Team pausieren oder fortsetzen (immer mit Bestätigung). Für Mitglieder, die den Server verwalten."
       }
     }
   },

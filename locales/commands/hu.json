@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "toborzas",
       "description": "A csapattoborzás kezelése"
+    },
+    "rank": {
+      "name": "eloleptet",
+      "description": "Stábtag előléptetése vagy tisztség adása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        }
+      }
+    },
+    "derank": {
+      "name": "lefokoz",
+      "description": "Stábtag lefokozása vagy eltávolítása egy tisztségből",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        }
+      }
+    },
+    "absence": {
+      "name": "tavollet",
+      "description": "Távollét bejelentése, megtekintése vagy törlése"
+    },
+    "staff": {
+      "name": "stab",
+      "description": "A szerver stábjának megtekintése",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A személy"
+        }
+      }
     }
   },
   "choices": {

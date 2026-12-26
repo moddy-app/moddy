@@ -147,6 +147,13 @@ SOURCES: Tuple[Source, ...] = (
     Source("sanction_appeals", "sanction_appeals", f"user_id = {ME}",
            ("case_id", "guild_id", "status", "form->'sections' AS sections", "decision_reason",
             "submitted_at", "decided_at", "next_appeal_at", "created_at")),
+    # Staff team of a server: its own history, kept like the server's other records.
+    Source("staff_history", "staff_events", f"user_id = {ME}",
+           ("guild_id", "kind", "pole_name", "from_name", "to_name", "reason", "source",
+            "created_at")),
+    Source("staff_absences", "staff_absences", f"user_id = {ME}",
+           ("guild_id", "starts_at", "ends_at", "reason", "status", "decision_reason",
+            "decided_at", "created_at")),
     Source("global_sanction_deadlines", "case_enforcements",
            f"subject_type::text IN ('discord_user', 'moddy_user') AND subject_id = {ME_TEXT}",
            ("level", "deadline", "status", "created_at", "executed_at")),

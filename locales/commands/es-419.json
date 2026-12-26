@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "reclutamiento",
       "description": "Gestionar el reclutamiento del equipo"
+    },
+    "rank": {
+      "name": "ascender",
+      "description": "Ascender a un miembro del equipo o darle un puesto",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro"
+        }
+      }
+    },
+    "derank": {
+      "name": "descender",
+      "description": "Descender a un miembro del equipo o retirarle un puesto",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro"
+        }
+      }
+    },
+    "absence": {
+      "name": "ausencia",
+      "description": "Declarar, ver o cancelar sus ausencias"
+    },
+    "staff": {
+      "name": "equipo",
+      "description": "Ver el equipo del servidor",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "La persona que ver"
+        }
+      }
     }
   },
   "choices": {

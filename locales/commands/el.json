@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "Διαχείριση στρατολόγησης προσωπικού"
+    },
+    "rank": {
+      "name": "προαγωγή",
+      "description": "Προαγωγή μέλους του προσωπικού ή ανάθεση θέσης",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος"
+        }
+      }
+    },
+    "derank": {
+      "name": "υποβιβασμός",
+      "description": "Υποβιβασμός μέλους ή αφαίρεση από θέση",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος"
+        }
+      }
+    },
+    "absence": {
+      "name": "απουσία",
+      "description": "Δήλωση, προβολή ή ακύρωση απουσιών"
+    },
+    "staff": {
+      "name": "προσωπικό",
+      "description": "Προβολή του προσωπικού του διακομιστή",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το άτομο"
+        }
+      }
     }
   },
   "choices": {

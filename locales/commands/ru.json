@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "набор",
       "description": "Управление набором персонала"
+    },
+    "rank": {
+      "name": "повысить",
+      "description": "Повысить участника команды или дать должность",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник"
+        }
+      }
+    },
+    "derank": {
+      "name": "понизить",
+      "description": "Понизить участника команды или снять с должности",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник"
+        }
+      }
+    },
+    "absence": {
+      "name": "отсутствие",
+      "description": "Сообщить, посмотреть или отменить отсутствие"
+    },
+    "staff": {
+      "name": "команда",
+      "description": "Показать команду сервера",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Кого посмотреть"
+        }
+      }
     }
   },
   "choices": {

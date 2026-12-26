@@ -1004,6 +1004,12 @@ class ModdyBot(ModdyFrameworkBot):
             self.spawn(self._process_recruitment_task(task_type, guild_id, payload),
                        name=task_type)
 
+        elif task_type.startswith("team_"):
+            # The dashboard's staff team screens. In the background: listing
+            # the team chunks the server's members.
+            self.spawn(self._process_team_task(task_type, guild_id, payload),
+                       name=task_type)
+
         elif task_type.startswith("backup_"):
             # Server backups: reading a whole server takes seconds, so the
             # stream does not wait for it.
@@ -1059,6 +1065,29 @@ class ModdyBot(ModdyFrameworkBot):
                 }, default=str))
             except Exception as e:
                 logger.error(f"[Stream] Could not publish recruitment task result: {e}")
+
+    async def _process_team_task(self, task_type: str, guild_id: int, payload: dict):
+        """Answer the dashboard's staff team screens (``moddy:dashboard``)."""
+        import json
+
+        from services.staff_service import get_service
+
+        try:
+            result = await get_service(self).handle_web_task(task_type, guild_id, payload)
+        except Exception as e:
+            logger.error(f"[Stream] Team task '{task_type}' failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish team task result: {e}")
 
     async def _process_social_task(self, task_type: str, guild_id: int, payload: dict):
         """Run a Social Notifications action requested by the backend and

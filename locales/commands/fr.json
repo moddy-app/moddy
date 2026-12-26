@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recrutement",
       "description": "Gérer le recrutement du staff"
+    },
+    "rank": {
+      "name": "promouvoir",
+      "description": "Promouvoir un membre de l'équipe ou lui donner un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrograder",
+      "description": "Rétrograder un membre de l'équipe ou le retirer d'un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        }
+      }
+    },
+    "absence": {
+      "name": "absence",
+      "description": "Déclarer, voir ou annuler vos absences"
+    },
+    "staff": {
+      "name": "equipe",
+      "description": "Voir l'équipe du serveur",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "La personne à regarder"
+        }
+      }
     }
   },
   "choices": {
