@@ -28,6 +28,7 @@ See docs/features/TICKETS.md.
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -40,6 +41,13 @@ STATUSES = (STATUS_OPEN, STATUS_CLOSED)
 # How many times ``create_ticket`` retries when two members open a ticket at the
 # exact same moment and land on the same ``number``.
 _NUMBER_RETRIES = 5
+
+
+def _parse_info(value) -> Dict[str, Any]:
+    """``participant_info``: asyncpg hands JSONB over as text."""
+    if isinstance(value, str):
+        value = json.loads(value)
+    return value or {}
 
 
 def _row_to_dict(row) -> Dict[str, Any]:
@@ -57,6 +65,8 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "staff_thread_id": row["staff_thread_id"],
         "participants": list(row["participants"] or []),
         "participant_roles": list(row["participant_roles"] or []),
+        "dm_participants": list(row["dm_participants"] or []),
+        "participant_info": _parse_info(row["participant_info"]),
         "close_requested_by": row["close_requested_by"],
         "close_request_reason": row["close_request_reason"],
         "close_request_to_staff": row["close_request_to_staff"],
@@ -68,6 +78,8 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "closed_at": row["closed_at"],
         "closed_by": row["closed_by"],
         "close_reason": row["close_reason"],
+        "source": row["source"],
+        "channel_guild_id": row["channel_guild_id"],
     }
 
 
@@ -102,6 +114,8 @@ class TicketsRepository:
         category_id: str,
         owner_id: int,
         number: Optional[int] = None,
+        source: str = "panel",
+        channel_guild_id: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
         """Insert a ticket row, allocating the next per-guild number.
 
@@ -120,26 +134,27 @@ class TicketsRepository:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id
+                                number, owner_id, source, channel_guild_id
                             )
-                            VALUES ($1, $2, $3, $4, $5, $6)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                             RETURNING *
                         """, guild_id, channel_id, panel_id, category_id,
-                             number, owner_id)
+                             number, owner_id, source, channel_guild_id)
                     else:
                         row = await conn.fetchrow("""
                             INSERT INTO tickets (
                                 guild_id, channel_id, panel_id, category_id,
-                                number, owner_id
+                                number, owner_id, source, channel_guild_id
                             )
                             VALUES (
                                 $1, $2, $3, $4,
                                 (SELECT COALESCE(MAX(number), 0) + 1
                                    FROM tickets WHERE guild_id = $1),
-                                $5
+                                $5, $6, $7
                             )
                             RETURNING *
-                        """, guild_id, channel_id, panel_id, category_id, owner_id)
+                        """, guild_id, channel_id, panel_id, category_id, owner_id,
+                             source, channel_guild_id)
                     return _row_to_dict(row) if row else None
                 except Exception as e:  # asyncpg.UniqueViolationError and friends
                     if 'tickets_guild_number' in str(e) or 'unique' in str(e).lower():
@@ -188,14 +203,38 @@ class TicketsRepository:
         "should this ticket still be open?" needs when they leave: a ticket
         does not lose its point because a bystander left.
         """
-        clause = "owner_id = $2" if owned_only else \
-                 "(owner_id = $2 OR $2 = ANY(participants))"
+        # Whoever was added to the channel is a member of the server it is in.
+        clause = "guild_id = $1 AND owner_id = $2" if owned_only else \
+                 "((guild_id = $1 AND owner_id = $2) OR " \
+                 "(COALESCE(channel_guild_id, guild_id) = $1 AND $2 = ANY(participants)))"
         async with self.pool.acquire() as conn:
             rows = await conn.fetch(
-                f"SELECT * FROM tickets WHERE guild_id = $1 AND status = $3 "
+                f"SELECT * FROM tickets WHERE status = $3 "
                 f"AND {clause} ORDER BY number",
                 guild_id, user_id, STATUS_OPEN)
         return [_row_to_dict(r) for r in rows]
+
+    async def list_user_modmails(self, user_id: int) -> List[Dict[str, Any]]:
+        """The open modmails this user talks in, on every server, oldest first:
+        the ones they opened and the ones they were added to by DM.
+
+        Moddy opens one at a time, but an import from another bot may bring
+        several: callers must cope with more than one.
+        """
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM tickets "
+                "WHERE (owner_id = $1 OR $1 = ANY(dm_participants)) "
+                "AND source = 'modmail' AND status = $2 ORDER BY opened_at",
+                user_id, STATUS_OPEN)
+        return [_row_to_dict(r) for r in rows]
+
+    async def count_open_modmails(self, guild_id: int) -> int:
+        """Open conversations by DM of this server, wherever their channel is."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT COUNT(*) FROM tickets WHERE guild_id = $1 "
+                "AND source = 'modmail' AND status = $2", guild_id, STATUS_OPEN) or 0
 
     async def count_open_tickets(self, guild_id: int, owner_id: int,
                                  category_id: Optional[str] = None) -> int:
@@ -343,22 +382,30 @@ class TicketsRepository:
 
     async def set_participants(self, channel_id: int, *,
                                users: Optional[Sequence[int]] = None,
-                               roles: Optional[Sequence[int]] = None) -> None:
-        """Replace the manually added users and/or roles of a ticket."""
+                               roles: Optional[Sequence[int]] = None,
+                               dm: Optional[Sequence[int]] = None,
+                               info: Optional[Dict[str, Any]] = None) -> None:
+        """Replace who was added by hand to a ticket. ``None`` leaves a list alone.
+
+        ``users`` / ``roles`` are in the channel, ``dm`` follow a modmail from
+        their DMs, ``info`` says who added each of them and when.
+        """
+        columns = {
+            'participants': None if users is None else list(users),
+            'participant_roles': None if roles is None else list(roles),
+            'dm_participants': None if dm is None else list(dm),
+            'participant_info': None if info is None else json.dumps(info),
+        }
+        changes = [(name, value) for name, value in columns.items() if value is not None]
+        if not changes:
+            return
+        assignments = ", ".join(
+            f"{name} = ${index}{'::jsonb' if name == 'participant_info' else ''}"
+            for index, (name, _value) in enumerate(changes, start=2))
         async with self.pool.acquire() as conn:
-            if users is not None and roles is not None:
-                await conn.execute("""
-                    UPDATE tickets SET participants = $2, participant_roles = $3
-                    WHERE channel_id = $1
-                """, channel_id, list(users), list(roles))
-            elif users is not None:
-                await conn.execute(
-                    "UPDATE tickets SET participants = $2 WHERE channel_id = $1",
-                    channel_id, list(users))
-            elif roles is not None:
-                await conn.execute(
-                    "UPDATE tickets SET participant_roles = $2 WHERE channel_id = $1",
-                    channel_id, list(roles))
+            await conn.execute(
+                f"UPDATE tickets SET {assignments} WHERE channel_id = $1",
+                channel_id, *(value for _name, value in changes))
 
     # ------------------------------------------------------------------ #
     # Deletion

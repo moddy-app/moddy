@@ -155,6 +155,10 @@
       "name": "tercihler",
       "description": "Kişisel tercihlerini yönet"
     },
+    "privacy": {
+      "name": "gizlilik",
+      "description": "Kişisel verilerini indir veya sil"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Moddy hakkında daha fazla bilgi edin"
@@ -988,6 +992,10 @@
           "description": "Denetim kaydına yazılır"
         }
       }
+    },
+    "backup": {
+      "name": "yedek",
+      "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
     }
   },
   "choices": {

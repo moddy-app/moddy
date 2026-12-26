@@ -35,6 +35,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         persistent_view_classes as tool_persistent_view_classes,
     )
     from cogs.preferences import PreferencesView
+    from utils.privacy_views import (
+        EraseChoiceView, EraseConfirmView, PrivacyView, ReceiptView,
+    )
+    from utils.privacy_staff_views import StaffPrivacyView
     from cogs.reminder import RemindersManageView
     from cogs.saved_messages import SavedMessagesLibraryView
     from modules.configs.social_notifications_config import (
@@ -105,6 +109,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         TempVoicePanelView, TempVoicePickView, TempVoiceAccessView,
         TempVoiceSettingsView, TempVoiceDeleteView, TempVoicePersistence,
     )
+    from utils.modmail_views import ModmailPersistence
     from utils.notification_views import NotificationsPersistence
     from utils.support_request_views import SupportPersistence
     from utils.bump_prospect_views import BumpProspectPersistence
@@ -115,6 +120,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.levels_config import LevelsConfigView
     from modules.configs.economy_config import EconomyConfigView
     from utils.economy_views import OrderView, ShopView
+    from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
     from utils.mass_action_views import MassActionView
 
@@ -140,6 +146,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         LabelPersistence,
         # Group 6 — /preferences (owner-only dynamic items)
         PreferencesView,
+        # /privacy — self-service: every click acts on interaction.user.
+        PrivacyView, EraseChoiceView, EraseConfirmView, StaffPrivacyView, ReceiptView,
         # Group 7 — /reminders manage (owner-only dynamic items)
         RemindersManageView,
         # Group 8 — /library (owner-only dynamic items)
@@ -168,6 +176,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # auth), the shop, the balance card and the order cards (checked by
         # their actions), the pages of /leaderboard: dynamic items on all.
         LevelsConfigView,
+        BackupCardView,
         EconomyConfigView,
         ShopView,
         OrderView,
@@ -255,6 +264,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         TempVoiceSettingsView,
         TempVoiceDeleteView,
         TempVoicePersistence,
+        # Group 12h ter — modmail: the DM pickers, the DM card's Close button and
+        # the server message's button (dynamic items; a DM has one user, and the
+        # ticket's owner is checked on every click).
+        ModmailPersistence,
         # Group 12i — the attribution + report buttons carried by every
         # notification Moddy sends, and the staff review panel they feed
         # (dynamic items keyed by the notification / report uuid).

@@ -11,7 +11,10 @@ down, so every log goes out through a **channel webhook** instead:
 * if the webhook is missing or unusable, delivery falls back to a plain
   ``channel.send`` so a misconfigured server still gets its logs.
 
-Each destination channel owns one worker task with a bounded queue. When the
+A destination is a channel (or thread), or the post of a category in a forum
+(:mod:`serverlogs.forum`), all posts of a forum sharing its webhook.
+
+Each destination owns one worker task with a bounded queue. When the
 queue is full (a genuine flood) the oldest pending entry is dropped and
 counted rather than letting memory grow without bound.
 """
@@ -24,6 +27,8 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 import discord
+
+from core.serverlogs.forum import Destination, ForumPost, ForumPosts, is_forum
 
 logger = logging.getLogger('moddy.serverlogs.dispatcher')
 
@@ -40,6 +45,20 @@ QUEUE_MAXSIZE = 500
 NEGATIVE_WEBHOOK_TTL = 300.0
 #: Minimum delay between two warnings about the same unreachable channel.
 WARN_INTERVAL = 600.0
+
+
+def _label(destination: Destination) -> str:
+    if isinstance(destination, ForumPost):
+        return f"post {destination.category} of forum {destination.forum_id}"
+    return f"channel {destination}"
+
+
+class _ThreadGone(Exception):
+    """The thread being written in was deleted."""
+
+
+def _is_gone(channel, error: discord.NotFound) -> bool:
+    return isinstance(channel, discord.Thread) and error.code == 10003  # Unknown Channel
 
 
 class _Payload:
@@ -59,15 +78,16 @@ class _Payload:
 
 
 class LogDispatcher:
-    """Owns the webhooks, the per-channel queues and their worker tasks."""
+    """Owns the webhooks, the per-destination queues and their worker tasks."""
 
     def __init__(self, bot):
         self.bot = bot
-        self._queues: Dict[int, asyncio.Queue] = {}
-        self._workers: Dict[int, asyncio.Task] = {}
+        self.posts = ForumPosts(bot)
+        self._queues: Dict[Destination, asyncio.Queue] = {}
+        self._workers: Dict[Destination, asyncio.Task] = {}
         self._webhooks: Dict[int, Optional[discord.Webhook]] = {}
         self._webhook_locks: Dict[int, asyncio.Lock] = {}
-        self._dropped: Dict[int, int] = {}
+        self._dropped: Dict[Destination, int] = {}
         # channel id -> monotonic time until which a missing webhook is trusted
         self._negative_until: Dict[int, float] = {}
         self._last_warning: Dict[int, float] = {}
@@ -76,13 +96,13 @@ class LogDispatcher:
     # Public API
     # ------------------------------------------------------------------ #
 
-    def enqueue(self, channel_id: int, embed: discord.Embed,
+    def enqueue(self, destination: Destination, embed: discord.Embed,
                 files: Optional[List[discord.File]] = None) -> None:
-        """Hand one rendered log to the channel's worker. Never blocks."""
-        queue = self._queues.get(channel_id)
+        """Hand one rendered log to its destination's worker. Never blocks."""
+        queue = self._queues.get(destination)
         if queue is None:
             queue = asyncio.Queue(maxsize=QUEUE_MAXSIZE)
-            self._queues[channel_id] = queue
+            self._queues[destination] = queue
 
         payload = _Payload(embed, files or [])
         try:
@@ -95,17 +115,17 @@ class LogDispatcher:
                 queue.put_nowait(payload)
             except (asyncio.QueueEmpty, asyncio.QueueFull):
                 pass
-            self._dropped[channel_id] = self._dropped.get(channel_id, 0) + 1
-            if self._dropped[channel_id] % 100 == 1:
+            self._dropped[destination] = self._dropped.get(destination, 0) + 1
+            if self._dropped[destination] % 100 == 1:
                 logger.warning(
-                    f"[Logs] Channel {channel_id} is flooding: "
-                    f"{self._dropped[channel_id]} log entries dropped"
+                    f"[Logs] {_label(destination)} is flooding: "
+                    f"{self._dropped[destination]} log entries dropped"
                 )
 
-        worker = self._workers.get(channel_id)
+        worker = self._workers.get(destination)
         if worker is None or worker.done():
-            self._workers[channel_id] = asyncio.create_task(
-                self._run_worker(channel_id), name=f"moddy-logs-{channel_id}")
+            self._workers[destination] = asyncio.create_task(
+                self._run_worker(destination), name=f"moddy-logs-{_label(destination)}")
 
     def invalidate_webhook(self, channel_id: int) -> None:
         """Forget a cached webhook (deleted in Discord, permissions changed…)."""
@@ -133,8 +153,8 @@ class LogDispatcher:
     # Worker
     # ------------------------------------------------------------------ #
 
-    async def _run_worker(self, channel_id: int) -> None:
-        queue = self._queues.get(channel_id)
+    async def _run_worker(self, destination: Destination) -> None:
+        queue = self._queues.get(destination)
         if queue is None:
             return
         try:
@@ -150,9 +170,9 @@ class LogDispatcher:
                     batch.extend(await self._drain(queue))
 
                 try:
-                    await self._deliver(channel_id, batch)
+                    await self._deliver(destination, batch)
                 except Exception as e:
-                    logger.error(f"[Logs] Delivery failed for channel {channel_id}: {e}",
+                    logger.error(f"[Logs] Delivery failed for {_label(destination)}: {e}",
                                  exc_info=True)
                 finally:
                     for _ in batch:
@@ -160,7 +180,7 @@ class LogDispatcher:
         except asyncio.CancelledError:
             raise
         except Exception as e:
-            logger.error(f"[Logs] Worker crashed for channel {channel_id}: {e}",
+            logger.error(f"[Logs] Worker crashed for {_label(destination)}: {e}",
                          exc_info=True)
 
     async def _drain(self, queue: asyncio.Queue) -> List[_Payload]:
@@ -182,30 +202,47 @@ class LogDispatcher:
             collected.append(payload)
         return collected
 
-    async def _deliver(self, channel_id: int, batch: List[_Payload]) -> None:
-        channel = self.bot.get_channel(channel_id)
-        if channel is None:
-            return
-
+    async def _deliver(self, destination: Destination, batch: List[_Payload]) -> None:
         # Entries carrying files go out one by one; the rest are merged.
         mergeable = [p for p in batch if p.batchable]
-        standalone = [p for p in batch if not p.batchable]
+        chunks = [mergeable[start:start + MAX_EMBEDS_PER_MESSAGE]
+                  for start in range(0, len(mergeable), MAX_EMBEDS_PER_MESSAGE)]
+        chunks += [[p] for p in batch if not p.batchable]
 
         # One bad chunk must not swallow the rest of the batch.
-        for chunk_start in range(0, len(mergeable), MAX_EMBEDS_PER_MESSAGE):
-            chunk = mergeable[chunk_start:chunk_start + MAX_EMBEDS_PER_MESSAGE]
+        for chunk in chunks:
+            files = chunk[0].files  # only a standalone entry has any
             try:
-                await self._send(channel, [p.embed for p in chunk], [])
+                await self._send_to(destination, [p.embed for p in chunk], files)
             except Exception as e:  # noqa: BLE001
-                logger.error(f"[Logs] Could not deliver a batch in {channel_id}: {e}",
+                logger.error(f"[Logs] Could not deliver in {_label(destination)}: {e}",
                              exc_info=True)
 
-        for payload in standalone:
+    async def _send_to(self, destination: Destination, embeds: List[discord.Embed],
+                       files: List[discord.File]) -> None:
+        """Send to a channel, or to the post of a category in a forum."""
+        # A second round only happens for a post deleted since the last log.
+        for _attempt in range(2):
+            channel = await self._resolve(destination)
+            if channel is None:
+                return
             try:
-                await self._send(channel, [payload.embed], payload.files)
-            except Exception as e:  # noqa: BLE001
-                logger.error(f"[Logs] Could not deliver a log in {channel_id}: {e}",
-                             exc_info=True)
+                await self._send(channel, embeds, files)
+                return
+            except _ThreadGone:
+                if not isinstance(destination, ForumPost):
+                    logger.info(f"[Logs] Log thread {channel.id} no longer exists")
+                    return
+                self.posts.forget(destination, channel.id)
+                for file in files:
+                    file.fp.seek(0)  # already read by the failed request
+
+    async def _resolve(self, destination: Destination):
+        """The channel or thread behind a destination, ``None`` when unusable."""
+        if not isinstance(destination, ForumPost):
+            return self.bot.get_channel(destination)
+        forum = self.bot.get_channel(destination.forum_id)
+        return await self.posts.get(forum, destination) if is_forum(forum) else None
 
     async def _send(self, channel, embeds: List[discord.Embed],
                     files: List[discord.File]) -> None:
@@ -225,7 +262,9 @@ class LogDispatcher:
                     kwargs["thread"] = thread
                 await webhook.send(wait=False, **kwargs)
                 return
-            except discord.NotFound:
+            except discord.NotFound as e:
+                if _is_gone(channel, e):
+                    raise _ThreadGone from e
                 # Webhook deleted behind our back — forget it and recreate.
                 self._forget_webhook(channel)
                 # Files are single-use streams: only retry when there are none.
@@ -272,7 +311,9 @@ class LogDispatcher:
             files = []
         try:
             await channel.send(embeds=embeds, files=files or discord.utils.MISSING)
-        except discord.NotFound:
+        except discord.NotFound as e:
+            if _is_gone(channel, e):
+                raise _ThreadGone from e
             logger.info(f"[Logs] Log channel {channel.id} no longer exists")
         except discord.Forbidden as e:
             self._warn(channel.id, f"[Logs] Fallback send refused in {channel.id}: "

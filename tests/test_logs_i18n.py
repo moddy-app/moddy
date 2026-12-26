@@ -1,6 +1,6 @@
 """Every server-log string must exist in every locale.
 
-The logs system has 163 events across 18 categories and roughly a hundred
+The logs system has 166 events across 18 categories and roughly a hundred
 field labels, all resolved at render time. A missing key does not crash: it
 renders as ``[modules.logs.…]`` in a production log channel. These tests are
 what stops that from shipping.

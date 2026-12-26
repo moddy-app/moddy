@@ -155,6 +155,10 @@
       "name": "inställningar",
       "description": "Hantera dina personliga inställningar"
     },
+    "privacy": {
+      "name": "integritet",
+      "description": "Ladda ner eller radera dina personuppgifter"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Läs mer om Moddy"
@@ -988,6 +992,10 @@
           "description": "Skrivs i granskningsloggen"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Spara servern, eller använd en backup på den"
     }
   },
   "choices": {

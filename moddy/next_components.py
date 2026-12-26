@@ -816,6 +816,7 @@ _original_section_walk = _dsection.Section.walk_children
 _original_action_row_count = _daction_row.ActionRow._total_count
 _original_section_count = _dsection.Section._total_count
 _original_section_swap = _dsection.Section._swap_item
+_original_action_row_update_view = _daction_row.ActionRow._update_view
 _original_section_update_view = _dsection.Section._update_view
 
 
@@ -881,20 +882,27 @@ def _section_count(self) -> int:
     return _original_section_count.fget(self) + _extra_menu_count([self.accessory])
 
 
-def _section_update_view(self, view):
-    """discord.py sets the accessory's ``_view`` by hand; a menu must hand the
-    view down to its actions too, or a persistent click finds an action with no
-    view ("referencing unknown view") and is discarded."""
-    _original_section_update_view(self, view)
-    if isinstance(self.accessory, OverflowMenu):
-        self.accessory._update_view(view)
-
-
 def _section_swap(self, base, new, custom_id):
     if isinstance(self.accessory, OverflowMenu) and base in self.accessory.children:
         self.accessory._swap_item(base, new, custom_id)
         return
     _original_section_swap(self, base, new, custom_id)
+
+
+def _action_row_update_view(self, view) -> None:
+    """discord.py sets ``child._view`` directly, which stops at the menu: its
+    actions kept no view, and every click on them was discarded."""
+    _original_action_row_update_view(self, view)
+    for child in self._children:
+        if isinstance(child, OverflowMenu):
+            child._update_view(view)
+
+
+def _section_update_view(self, view) -> None:
+    """Same for a menu used as a Section accessory."""
+    _original_section_update_view(self, view)
+    if isinstance(self.accessory, OverflowMenu):
+        self.accessory._update_view(view)
 
 
 _INSTALLED = False
@@ -915,6 +923,7 @@ def install() -> None:
     _daction_row.ActionRow._total_count = property(_action_row_count)
     _dsection.Section._total_count = property(_section_count)
     _dsection.Section._swap_item = _section_swap
+    _daction_row.ActionRow._update_view = _action_row_update_view
     _dsection.Section._update_view = _section_update_view
     _INSTALLED = True
 

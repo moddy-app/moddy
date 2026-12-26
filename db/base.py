@@ -39,6 +39,7 @@ from db.repositories.social import SocialSubscriptionsRepository
 from db.repositories.altguard import AltGuardRepository
 from db.repositories.tickets import TicketsRepository
 from db.repositories.temp_voice import TempVoiceRepository
+from db.repositories.modmail import ModmailRepository
 from db.repositories.ticket_transcripts import TicketTranscriptRepository
 from db.repositories.ticket_ratings import TicketRatingRepository
 from db.repositories.notifications import NotificationRepository
@@ -47,6 +48,7 @@ from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
 from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
+from db.repositories.log_forum_posts import LogForumPostRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
@@ -57,7 +59,9 @@ from db.repositories.actions import ActionsRepository
 from db.repositories.levels import LevelsRepository
 from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
+from db.repositories.backups import BackupsRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.privacy import PrivacyRepository
 from db.repositories.welcome_images import WelcomeImageRepository
 
 logger = logging.getLogger('moddy.database')
@@ -182,6 +186,7 @@ class ModdyDatabase(
     AltGuardRepository,
     TicketsRepository,
     TempVoiceRepository,
+    ModmailRepository,
     TicketTranscriptRepository,
     TicketRatingRepository,
     NotificationRepository,
@@ -190,6 +195,7 @@ class ModdyDatabase(
     ChannelLockRepository,
     MassActionRepository,
     SlowmodeHoldRepository,
+    LogForumPostRepository,
     BumpProspectRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
@@ -226,6 +232,10 @@ class ModdyDatabase(
         # Message vault key tables (services/message_vault_service.py): a
         # namespace too, so its method names never collide with a mixin's.
         self.vault = MessageVaultRepository(self)
+        # Server backups and their restorations.
+        self.backups = BackupsRepository(self)
+        # Everything held about one user: export and erasure (/privacy).
+        self.privacy = PrivacyRepository(self)
 
     def _parse_jsonb(self, value: Any) -> dict:
         """Parse JSONB value that can be either a dict or a JSON string"""
@@ -1041,6 +1051,60 @@ class ModdyDatabase(
                 )
             """)
 
+            # guild_backups — saved server structures (/backup), their pictures
+            # and their restorations. A code reads a backup from any server. See
+            # docs/features/SERVER_BACKUPS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backups (
+                    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    code       TEXT        NOT NULL UNIQUE,
+                    guild_id   BIGINT      NOT NULL,
+                    guild_name TEXT        NOT NULL,
+                    name       TEXT        NOT NULL,
+                    author_id  BIGINT      NOT NULL,
+                    kind       TEXT        NOT NULL DEFAULT 'manual',
+                    elements   TEXT[]      NOT NULL,
+                    version    INTEGER     NOT NULL,
+                    snapshot   JSONB       NOT NULL,
+                    counts     JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    size_bytes BIGINT      NOT NULL DEFAULT 0,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_guild_backups_guild "
+                "ON guild_backups (guild_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_assets (
+                    backup_id UUID  NOT NULL REFERENCES guild_backups(id) ON DELETE CASCADE,
+                    key       TEXT  NOT NULL,
+                    data      BYTEA NOT NULL,
+                    PRIMARY KEY (backup_id, key)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS guild_backup_jobs (
+                    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    guild_id    BIGINT      NOT NULL,
+                    actor_id    BIGINT      NOT NULL,
+                    source_ref  TEXT        NOT NULL,
+                    safety_id   UUID        REFERENCES guild_backups(id) ON DELETE SET NULL,
+                    status      TEXT        NOT NULL DEFAULT 'running',
+                    step        TEXT        NOT NULL DEFAULT 'safety',
+                    done        INTEGER     NOT NULL DEFAULT 0,
+                    total       INTEGER     NOT NULL DEFAULT 0,
+                    report      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    locale      TEXT,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    finished_at TIMESTAMPTZ
+                )
+            """)
+            # One restoration at a time per server.
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
+                "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
+
             # channel_locks — one row per channel Moddy has locked (/lock). The
             # snapshot holds what every touched permission overwrite said
             # before, so /unlock restores exactly that; unlock_at schedules the
@@ -1083,6 +1147,19 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
                 "ON channel_slowmode_holds (guild_id)")
+
+            # log_forum_posts — the forum post each log category writes in, when
+            # its destination is a forum channel. See docs/features/LOGS.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS log_forum_posts (
+                    forum_id   BIGINT      NOT NULL,
+                    category   TEXT        NOT NULL,
+                    guild_id   BIGINT      NOT NULL,
+                    thread_id  BIGINT      NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (forum_id, category)
+                )
+            """)
 
             # mass_actions — the mass action running on a server (roles, unban,
             # ban, kick): exact targets, progress, and the lease that lets a
@@ -1670,6 +1747,8 @@ class ModdyDatabase(
                     closed_at            TIMESTAMPTZ,
                     closed_by            BIGINT,
                     close_reason         TEXT,
+                    source               TEXT NOT NULL DEFAULT 'panel',
+                    channel_guild_id     BIGINT,
                     CONSTRAINT tickets_guild_number UNIQUE (guild_id, number)
                 )
             """)
@@ -1683,7 +1762,17 @@ class ModdyDatabase(
                     ADD COLUMN IF NOT EXISTS pre_escalation_claim BIGINT,
                     ADD COLUMN IF NOT EXISTS escalation_mute BOOLEAN NOT NULL
                         DEFAULT FALSE,
-                    ADD COLUMN IF NOT EXISTS close_request_to_staff BOOLEAN
+                    ADD COLUMN IF NOT EXISTS close_request_to_staff BOOLEAN,
+                    ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'panel',
+                    -- modmail: people who follow the conversation from their DMs
+                    ADD COLUMN IF NOT EXISTS dm_participants BIGINT[] NOT NULL
+                        DEFAULT '{}',
+                    -- {"<id>": {"by": <id>, "at": <unix>}} for everyone added by hand
+                    ADD COLUMN IF NOT EXISTS participant_info JSONB NOT NULL
+                        DEFAULT '{}'::jsonb,
+                    -- modmail answered from another server: where its channel is.
+                    -- NULL = in guild_id, like every other ticket
+                    ADD COLUMN IF NOT EXISTS channel_guild_id BIGINT
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "
@@ -1691,6 +1780,36 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_owner "
                 "ON tickets (guild_id, owner_id, status)")
+            # The open modmails of whoever just sent Moddy a DM. Not UNIQUE on
+            # purpose: an import may bring several for one member.
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tickets_modmail_owner "
+                "ON tickets (owner_id) WHERE source = 'modmail' AND status = 'open'")
+
+            # modmail_messages — which DM message is the copy of which channel
+            # message, so that an edit, a deletion or a reply on one side
+            # reaches the other (docs/features/TICKETS.md, Modmail). Ids only,
+            # never a word of content; the rows go with the ticket. Several
+            # rows may share an id: a long message is relayed in parts.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS modmail_messages (
+                    channel_id         BIGINT NOT NULL
+                        REFERENCES tickets (channel_id) ON DELETE CASCADE,
+                    channel_message_id BIGINT NOT NULL,
+                    dm_message_id      BIGINT NOT NULL,
+                    from_member        BOOLEAN NOT NULL,
+                    PRIMARY KEY (channel_message_id, dm_message_id)
+                )
+            """)
+            # Whose DM holds `dm_message_id`; NULL on old rows: the ticket's opener.
+            await conn.execute(
+                "ALTER TABLE modmail_messages ADD COLUMN IF NOT EXISTS user_id BIGINT")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_modmail_messages_channel "
+                "ON modmail_messages (channel_id)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_modmail_messages_dm "
+                "ON modmail_messages (dm_message_id)")
 
             # ---------------------------------------------------------------
             # Ticket transcripts (docs/features/TICKETS.md, docs/integration/TICKETS_INTEGRATION.md)
@@ -1926,6 +2045,31 @@ class ModdyDatabase(
                     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
+            # privacy_erasures — what is left to erase for someone who asked for it
+            # with /privacy (docs/features/PRIVACY.md). Written before anything
+            # is erased, deleted once every service is done: a service that is
+            # down or a restart can never lose a request.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS privacy_erasures (
+                    user_id      BIGINT PRIMARY KEY,
+                    reference    UUID NOT NULL,
+                    parts        TEXT[] NOT NULL,
+                    locale       TEXT,
+                    attempts     INTEGER NOT NULL DEFAULT 0,
+                    requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            # Staff member who handled the request (/manage privacy); NULL = the person.
+            await conn.execute(
+                "ALTER TABLE privacy_erasures ADD COLUMN IF NOT EXISTS staff_id BIGINT")
+            # What is already erased, and its only copy, until the person gets both in
+            # one message at the end. Gone with the row.
+            await conn.execute(
+                "ALTER TABLE privacy_erasures "
+                "ADD COLUMN IF NOT EXISTS done TEXT[] NOT NULL DEFAULT '{}', "
+                "ADD COLUMN IF NOT EXISTS copy BYTEA")
+
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_support_requests_status "
                 "ON support_requests (kind, status, created_at DESC)")

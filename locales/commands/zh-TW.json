@@ -155,6 +155,10 @@
       "name": "偏好設定",
       "description": "管理你的個人偏好設定"
     },
+    "privacy": {
+      "name": "隱私",
+      "description": "下載或刪除你的個人資料"
+    },
     "moddy": {
       "name": "moddy",
       "description": "了解更多關於 Moddy 的資訊"
@@ -988,6 +992,10 @@
           "description": "寫入審核記錄"
         }
       }
+    },
+    "backup": {
+      "name": "備份",
+      "description": "儲存此伺服器，或對其套用備份"
     }
   },
   "choices": {

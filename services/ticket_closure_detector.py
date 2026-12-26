@@ -279,4 +279,4 @@ class TicketClosureDetector:
                     f"(score {score:.2f})")
         stats = getattr(self.bot, 'stats', None)
         if stats is not None:
-            stats.incr("ticket.closure_suggested", guild_id=channel.guild.id)
+            stats.incr("ticket.closure_suggested", guild_id=ticket['guild_id'])

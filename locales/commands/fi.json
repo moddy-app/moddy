@@ -155,6 +155,10 @@
       "name": "asetukset",
       "description": "Hallitse henkilökohtaisia asetuksiasi"
     },
+    "privacy": {
+      "name": "tietosuoja",
+      "description": "Lataa tai poista henkilötietosi"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Lue lisää Moddysta"
@@ -988,6 +992,10 @@
           "description": "Kirjataan valvontalokiin"
         }
       }
+    },
+    "backup": {
+      "name": "varmuuskopio",
+      "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
     }
   },
   "choices": {

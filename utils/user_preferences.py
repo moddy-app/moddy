@@ -73,6 +73,11 @@ async def load_all(bot) -> int:
     return len(_cache)
 
 
+def forget(user_id: int) -> None:
+    """Drop a user's cached preferences (their stored ones were just erased)."""
+    _cache.pop(int(user_id), None)
+
+
 async def _persist(bot, user_id: int, prefs: Dict[str, str]) -> None:
     # The whole (small) object is written so removing a key really removes it.
     await bot.db.update_user_data(user_id, "preferences", prefs)

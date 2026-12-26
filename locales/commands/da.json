@@ -155,6 +155,10 @@
       "name": "indstillinger",
       "description": "Administrer dine personlige indstillinger"
     },
+    "privacy": {
+      "name": "privatliv",
+      "description": "Hent eller slet dine personlige data"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Læs mere om Moddy"
@@ -988,6 +992,10 @@
           "description": "Skrives i revisionsloggen"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Gem serveren, eller anvend en backup på den"
     }
   },
   "choices": {

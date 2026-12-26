@@ -187,8 +187,8 @@ class TestMove:
 
     def _wire(self, channel):
         service = self.service
-        ticket = {'owner_id': 7, 'status': 'open', 'escalated': False, 'participants': [],
-                  'participant_roles': [], 'panel_id': 'p1', 'category_id': 'c1', 'number': 1}
+        ticket = {'guild_id': 1, 'owner_id': 7, 'status': 'open', 'escalated': False,
+                  'participants': [], 'participant_roles': [], 'panel_id': 'p1', 'category_id': 'c1', 'number': 1}
 
         async def resolve(ch):
             return ticket, {'id': 'p1'}, self.category
