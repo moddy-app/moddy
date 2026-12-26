@@ -851,7 +851,10 @@
         "duration": "Duración",
         "case_id": "ID de caso",
         "permanent": "Permanente",
-        "users_sanctioned": "usuarios"
+        "users_sanctioned": "usuarios",
+        "action_unban": "desbaneado",
+        "action_unmute": "ya no está aislado",
+        "action_unwarn": "tiene una advertencia menos"
       },
       "dm": {
         "ban_title": "Has sido expulsado permanentemente :(",
@@ -870,6 +873,8 @@
         "body": "La sanción registrada en tu contra ha llegado a su fin.",
         "ban_title": "Tu expulsión ha expirado",
         "ban_body": "Tu expulsión temporal ha sido levantada — puedes volver a unirte al servidor.",
+        "lifted_ban_title": "Se ha levantado tu baneo",
+        "lifted_ban_body": "Un moderador ha levantado tu baneo temporal antes de tiempo: ya puedes volver al servidor.",
         "mute_title": "Tu aislamiento ha expirado",
         "mute_body": "Tu aislamiento ha terminado — puedes volver a hablar en el servidor.",
         "warn_title": "Tu advertencia ha expirado",
@@ -898,7 +903,9 @@
         "bot_missing_permission_title": "Permiso faltante",
         "bot_missing_permission": "Moddy necesita el permiso de servidor «{permission}» para esta acción. Concédelo a su rol en Ajustes del servidor > Roles (un permiso concedido solo en un canal no basta).",
         "cannot_timeout_admin_title": "No se puede aislar a un administrador",
-        "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor."
+        "cannot_timeout_admin": "Discord no permite aislar (timeout) a un administrador ni al propietario del servidor.",
+        "untempban_bad_user_title": "Usuario no encontrado",
+        "untempban_bad_user": "Elige un usuario de la lista o pega su ID."
       }
     },
     "levels": {
@@ -1091,6 +1098,80 @@
         "unsupported_title": "Canal no compatible",
         "unsupported": "Solo los canales de texto y de voz tienen modo lento."
       }
+    },
+    "text": {
+      "help_title": "Comandos de moderación",
+      "groups": {
+        "sanctions": "Sanciones",
+        "cases": "Casos",
+        "channels": "Canales"
+      },
+      "done": {
+        "note": "**Comentario añadido** al caso",
+        "proof": "`{count}` prueba(s) **añadida(s)** al caso",
+        "delproof": "`{count}` prueba(s) **retirada(s)** del caso",
+        "untempban_no_dm": "No he podido enviar un mensaje privado a este usuario: envíale una invitación."
+      },
+      "refusals": {
+        "target_bot": "Moddy no puede sancionarse a sí mismo.",
+        "target_unknown": "No se ha encontrado a este miembro en el servidor."
+      },
+      "errors": {
+        "refused_title": "Acción rechazada",
+        "failed_title": "La acción ha fallado",
+        "usage_title": "Sintaxis del comando",
+        "aliases": "También: {aliases}",
+        "reason_too_long_title": "Texto demasiado largo",
+        "reason_too_long": "Acorta el texto e inténtalo de nuevo.",
+        "timeout_too_long_title": "Duración demasiado larga",
+        "timeout_too_long": "Discord limita el aislamiento a `28d`.",
+        "bad_link_title": "Enlace no válido",
+        "bad_link": "La prueba debe ser un enlace `http` o `https`, o un archivo adjunto.",
+        "bad_amount_title": "Número no válido",
+        "bad_amount": "Elige entre `1` y `{max}` mensajes."
+      },
+      "usage": {
+        "ban": "<miembro> [duración] <motivo>",
+        "unban": "<miembro> [motivo]",
+        "untempban": "<miembro> [motivo]",
+        "kick": "<miembro> <motivo>",
+        "mute": "<miembro> <duración> <motivo>",
+        "unmute": "<miembro> [motivo]",
+        "warn": "<miembro> <motivo>",
+        "unwarn": "<miembro> [#caso] [motivo]",
+        "case": "<caso>",
+        "cases": "[miembro]",
+        "caselist": "[moderador]",
+        "note": "<caso> <texto>",
+        "proof": "<caso> <enlace o archivo>",
+        "delproof": "<caso>",
+        "clear": "<cantidad> [miembro] [bots|links|attachments]",
+        "lock": "[#canal] [duración] [motivo]",
+        "unlock": "[#canal]",
+        "slowmode": "<duración|0> [#canal]"
+      },
+      "help": {
+        "ban": "Banear, para siempre o por un tiempo (`30m`, `7d`, `2mo`).",
+        "unban": "Desbanear con el ID.",
+        "untempban": "Levantar un baneo temporal antes de tiempo.",
+        "kick": "Expulsar del servidor.",
+        "mute": "Aislar temporalmente (`28d` como máximo).",
+        "unmute": "Quitar el aislamiento.",
+        "warn": "Dar una advertencia.",
+        "unwarn": "Retirar la última advertencia, o la de un caso.",
+        "case": "Abrir un caso.",
+        "cases": "Los casos del servidor, o los de un miembro.",
+        "caselist": "Los casos de un moderador (tú por defecto).",
+        "note": "Comentar un caso.",
+        "proof": "Añadir una prueba a un caso.",
+        "delproof": "Retirar las pruebas de un caso.",
+        "clear": "Borrar los últimos mensajes (`1000` como máximo).",
+        "lock": "Bloquear un canal.",
+        "unlock": "Desbloquear un canal bloqueado por Moddy.",
+        "slowmode": "Ajustar el modo lento (`0` lo quita)."
+      },
+      "help_intro": "Prefijo de este servidor: {prefix}. En la sintaxis, `<…>` es obligatorio y `[…]` opcional.",
+      "help_footer": "Solo se muestran los comandos que puedes usar. Un comando incompleto muestra su sintaxis y sus alias."
     },
     "mass": {
       "loading": "Buscando a los miembros afectados",
@@ -5155,6 +5236,521 @@
           "roles": "Roles sin ganancias"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Apelaciones de sanciones",
+      "description": "Permite que un miembro sancionado pida que se levante su sanción",
+      "types": {
+        "ban": "Baneo",
+        "tempban": "Baneo temporal",
+        "mute": "Aislamiento temporal",
+        "warn": "Advertencia"
+      },
+      "permissions": {
+        "ban_members": "Banear miembros",
+        "moderate_members": "Aislar temporalmente a miembros"
+      },
+      "config": {
+        "title": "Apelaciones de sanciones",
+        "description": "El mensaje privado de una sanción incluye un enlace **Apelar** a la web. La solicitud llega a un foro, donde tu equipo la acepta o la rechaza.",
+        "forum": {
+          "section_title": "Canal de foro",
+          "section_description": "Cada apelación se publica ahí como una entrada.",
+          "placeholder": "Elige un canal de foro"
+        },
+        "form": {
+          "section_title": "Formulario",
+          "section_description": "Hasta {sections} pasos de {questions} preguntas. El miembro rellena una página por paso en la web.",
+          "edit_placeholder": "Editar un paso",
+          "add": "Añadir un paso",
+          "modal_title": "Paso {number}",
+          "modal_name": "Título del paso",
+          "modal_name_description": "Se muestra arriba en la página del miembro.",
+          "modal_questions": "Preguntas",
+          "modal_questions_description": "Una por línea, {max} como máximo. Vacíalo para quitar el paso.",
+          "default_title": "Paso {number}"
+        },
+        "types": {
+          "section_title": "Sanciones apelables",
+          "section_description": "Solo estas sanciones ofrecen el enlace de apelación.",
+          "placeholder": "Elige las sanciones"
+        },
+        "reviewer_roles": {
+          "section_title": "Roles que pueden decidir",
+          "section_description": "Además de quienes pueden banear (máximo {max}).",
+          "placeholder": "Elige roles"
+        },
+        "ping_roles": {
+          "section_title": "Roles a mencionar",
+          "section_description": "Se mencionan en cada nueva apelación (máximo {max}).",
+          "placeholder": "Elige roles"
+        }
+      },
+      "errors": {
+        "title": "Apelación no disponible",
+        "forum_required": "Elige el canal de foro que recibirá las apelaciones.",
+        "form_required": "Añade al menos un paso con una pregunta.",
+        "too_many_sections": "El formulario admite {max} pasos como máximo.",
+        "too_many_roles": "{max} roles como máximo.",
+        "forum_not_found": "No se encuentra ese canal de foro.",
+        "forum_type": "Las apelaciones necesitan un canal de foro.",
+        "moderate_members": "Para apelar aislamientos, Moddy necesita el permiso **Aislar temporalmente a miembros**.",
+        "unavailable": "Las apelaciones no están disponibles ahora. Inténtalo más tarde.",
+        "inactive": "Este servidor ya no admite apelaciones.",
+        "case_not_found": "No se encuentra ese expediente o no es tuyo.",
+        "already_pending": "Tu apelación ya está enviada; el equipo aún no ha respondido.",
+        "not_appealable": "Este servidor no admite apelaciones de este tipo de sanción.",
+        "sanction_over": "Esa sanción ya no está en vigor.",
+        "forum_unavailable": "El canal de apelaciones del servidor ya no está disponible.",
+        "post_failed": "No se ha podido publicar la solicitud. Inténtalo de nuevo en un momento.",
+        "not_reviewer": "Necesitas poder banear o tener un rol autorizado para decidir.",
+        "appeal_not_found": "No se encuentra esa apelación.",
+        "already_decided": "Esa apelación ya fue resuelta.",
+        "missing_permission": "Me falta el permiso **{permission}** para levantar la sanción. La apelación sigue pendiente.",
+        "lift_failed": "Discord se negó a levantar la sanción. La apelación sigue pendiente.",
+        "too_soon": "Todavía no es posible hacer una nueva solicitud.",
+        "form_changed": "El formulario ha cambiado mientras tanto. Recarga la página.",
+        "invalid_answers": "Hay que responder a todas las preguntas."
+      },
+      "card": {
+        "title": "Apelación de sanción",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Miembro",
+          "name": "Nombre",
+          "id": "ID",
+          "type": "Sanción",
+          "case": "Expediente",
+          "date": "Sancionado el",
+          "moderator": "Moderador",
+          "reason": "Motivo",
+          "status": "Estado",
+          "decided_by": "Decidido por",
+          "decided_at": "Decidido el",
+          "decision_reason": "Motivo del rechazo",
+          "next_appeal": "Nueva apelación a partir del"
+        },
+        "status": {
+          "pending": "Pendiente",
+          "accepted": "Aceptada, sanción levantada",
+          "refused": "Rechazada"
+        },
+        "no_reason": "Sin motivo indicado",
+        "footer": "Las respuestas están abajo. Comentadlas en esta entrada.",
+        "thread_name": "Apelación {reference} · {name}",
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "refuse_reason": "Rechazar con motivo",
+        "undelivered": "No se ha podido avisar al miembro por mensaje privado. La decisión se ve en su página de apelación, y se envía un correo a la dirección de su cuenta si inició sesión en ella.",
+        "undelivered_invite": "Invitación para enviarle (un solo uso, 7 días): {url}"
+      },
+      "dm": {
+        "button": "Apelar",
+        "appeal_again": "Apelar de nuevo",
+        "accepted_title": "Tu apelación fue aceptada",
+        "accepted_body": "El equipo levantó tu sanción.",
+        "refused_title": "Tu apelación fue rechazada",
+        "refused_body": "El equipo mantiene tu sanción.",
+        "reminder_title": "Puedes apelar de nuevo",
+        "reminder_body": "Ya pasó el plazo de un mes.",
+        "rejoin": "Volver al servidor",
+        "open_page": "Ver mi solicitud"
+      },
+      "refuse_modal": {
+        "title": "Rechazar la apelación",
+        "label": "Motivo del rechazo",
+        "description": "El miembro lo leerá."
+      }
+    },
+    "discord_automod": {
+      "name": "AutoMod de Discord",
+      "description": "Configura el AutoMod de Discord, filtra mensajes, sanciona y frena raids",
+      "reason": "{rule}: {count} mensajes bloqueados en {minutes} min (AutoMod de Discord)",
+      "errors": {
+        "too_many_steps": "No más de `{max}` niveles.",
+        "channel_not_found": "Este canal de alertas ya no existe.",
+        "escalation_permissions": "Para estas sanciones me falta: {permissions}.",
+        "antiraid_permissions": "Para el antiraid me faltan: {permissions}.",
+        "filter_permissions": "Para los filtros de mensajes me falta: {permissions}."
+      },
+      "rules": {
+        "words": {
+          "name": "Palabras prohibidas",
+          "description": "Bloquea las palabras y frases de tu lista",
+          "blocked": "Esa palabra no está permitida en este servidor."
+        },
+        "invites": {
+          "name": "Invitaciones",
+          "description": "Bloquea las invitaciones a otros servidores",
+          "blocked": "Aquí no se permiten invitaciones."
+        },
+        "links": {
+          "name": "Enlaces",
+          "description": "Bloquea los enlaces, salvo los sitios permitidos",
+          "blocked": "Ese enlace no está permitido en este servidor."
+        },
+        "scams": {
+          "name": "Estafas conocidas",
+          "description": "Bloquea sitios falsos de Nitro y Steam y rastreadores de IP",
+          "blocked": "Ese enlace es conocido por ser peligroso."
+        },
+        "mentions": {
+          "name": "Menciones masivas",
+          "description": "Bloquea los mensajes que mencionan a demasiada gente",
+          "blocked": "Demasiadas menciones en un solo mensaje."
+        },
+        "spam": {
+          "name": "Spam",
+          "description": "La detección de spam de Discord",
+          "blocked": "Este mensaje parece spam."
+        },
+        "presets": {
+          "name": "Listas de Discord",
+          "description": "Palabrotas, contenido sexual e insultos",
+          "blocked": "Este mensaje contiene palabras no permitidas."
+        },
+        "profiles": {
+          "name": "Perfiles de miembros",
+          "description": "Bloquea apodos y biografías con palabras prohibidas",
+          "blocked": "Bloquea apodos y biografías con palabras prohibidas"
+        }
+      },
+      "config": {
+        "title": "AutoMod de Discord",
+        "description": "Moddy crea las reglas en el AutoMod de Discord: el mensaje se bloquea antes de que nadie lo vea. Tus propias reglas nunca se modifican.",
+        "choose": "Configurar una protección",
+        "status": {
+          "active": "Activa",
+          "off": "Desactivada",
+          "empty": "Lista vacía",
+          "paused": "En pausa",
+          "limit": "Sin hueco",
+          "missing": "No creada",
+          "forbidden": "Falta un permiso",
+          "rejected": "Rechazada por Discord",
+          "no_delete": "Falta un permiso"
+        },
+        "status_help": {
+          "limit": "Discord limita el número de reglas de este tipo y otras ocupan todos los huecos. Elimina una en Ajustes del servidor → AutoMod.",
+          "forbidden": "Necesito el permiso Gestionar servidor para crear las reglas.",
+          "rejected": "Discord rechazó esta regla. Acorta la lista o quita una opción.",
+          "empty": "Añade al menos una palabra para crear la regla.",
+          "no_delete": "Necesito el permiso «Gestionar mensajes» para retirar los mensajes."
+        },
+        "alerts": {
+          "title": "Canal de alertas",
+          "description": "Allí se avisa de cada mensaje bloqueado o retirado.",
+          "placeholder": "Sin alertas"
+        },
+        "buttons": {
+          "exemptions": "Excepciones",
+          "escalation": "Sanciones progresivas",
+          "enable": "Activar",
+          "disable": "Desactivar",
+          "edit": "Modificar",
+          "message": "Mensaje de bloqueo",
+          "add_step": "Añadir un nivel",
+          "antiraid": "Antiraid",
+          "filters": "Filtros de mensajes"
+        },
+        "values": {
+          "words": "Palabras prohibidas:",
+          "allowed": "Siempre permitidas:",
+          "allowed_invites": "Invitaciones permitidas:",
+          "allowed_domains": "Sitios permitidos:",
+          "options": "Opciones:",
+          "limit": "Menciones por mensaje:",
+          "raid": "Protección antiraid:",
+          "domains": "Sitios bloqueados:",
+          "message": "Mensaje mostrado:",
+          "none": "`Ninguno`",
+          "on": "Activada",
+          "off": "Desactivada",
+          "default_message": "Mensaje predeterminado"
+        },
+        "options": {
+          "label": "Opciones",
+          "placeholder": "Ninguna opción",
+          "partial": {
+            "label": "También dentro de otras palabras",
+            "description": "Bloquea la palabra pegada a otras letras"
+          },
+          "anti_bypass": {
+            "label": "Antievasión",
+            "description": "Bloquea también parecidos y separadores"
+          }
+        },
+        "categories": {
+          "placeholder": "Ninguna lista",
+          "profanity": "Palabrotas",
+          "sexual_content": "Contenido sexual",
+          "slurs": "Insultos discriminatorios"
+        },
+        "modal": {
+          "keep": "Lista demasiado larga: déjalo vacío para conservarla",
+          "words": {
+            "label": "Palabras prohibidas",
+            "description": "Una palabra o frase por línea",
+            "placeholder": "palabra\notra palabra"
+          },
+          "allowed": {
+            "label": "Siempre permitidas",
+            "description": "Palabras que nunca deben bloquearse",
+            "placeholder": "concurso"
+          },
+          "allowed_invites": {
+            "label": "Invitaciones permitidas",
+            "description": "Un enlace o código de invitación por línea",
+            "placeholder": "discord.gg/miservidor"
+          },
+          "allowed_domains": {
+            "label": "Sitios permitidos",
+            "description": "Un sitio por línea, 25 como máximo",
+            "placeholder": "youtube.com"
+          },
+          "limit": {
+            "label": "Menciones permitidas por mensaje",
+            "description": "De 1 a 50"
+          },
+          "raid": {
+            "label": "Protección antiraid",
+            "description": "Discord reacciona a oleadas de menciones"
+          },
+          "message": {
+            "title": "Mensaje de bloqueo",
+            "label": "Mensaje mostrado al miembro",
+            "description": "Déjalo vacío para el mensaje predeterminado"
+          },
+          "step": {
+            "title": "Añadir un nivel",
+            "count": "Número de bloqueos",
+            "count_description": "De 1 a 50",
+            "action": "Sanción",
+            "duration": "Duración",
+            "duration_description": "Para mute y ban. Vacío: 1 h de mute o ban permanente",
+            "invalid": "Indica un número de 1 a `{max}` y una duración como `1h` o `7d`."
+          }
+        },
+        "exemptions": {
+          "title": "Excepciones",
+          "description": "Las reglas de Moddy ignoran estos roles y canales.",
+          "roles": "Roles exentos",
+          "roles_placeholder": "Ningún rol",
+          "channels": "Canales exentos",
+          "channels_placeholder": "Ningún canal",
+          "rule_description": "Esta regla ignora además estos roles y canales, aparte de las excepciones del módulo."
+        },
+        "escalation": {
+          "title": "Sanciones progresivas",
+          "description": "Cuando un mismo miembro es bloqueado varias veces, Moddy lo sanciona: caso, sanción y mensaje privado, como con tus comandos.",
+          "empty": "Sin niveles: cada regla aplica solo su propia sanción.",
+          "window": "Periodo contado",
+          "remove": "Quitar un nivel",
+          "option": "{count} bloqueos: {action}",
+          "step": "`{count}` bloqueos → **{action}**",
+          "permanent": "(permanente)",
+          "actions": {
+            "warn": "Advertencia",
+            "mute": "Mute",
+            "kick": "Expulsión",
+            "ban": "Ban"
+          }
+        },
+        "raid": {
+          "title": "Antiraid",
+          "description": "Moddy vigila las llegadas y reacciona ante oleadas de cuentas.",
+          "active": "Bloqueo en curso",
+          "closed": "Canales cerrados: `{count}`",
+          "summary": "`{joins}` en `{seconds}` s → {action}",
+          "choose": "Configurar una detección",
+          "lockdown": "Bloqueo del servidor",
+          "lockdown_description": "Lo activa una detección o tú. Al levantarlo, cada permiso vuelve a como estaba.",
+          "duration": "Duración del bloqueo",
+          "manual": "Hasta levantarlo a mano",
+          "nothing": "Ninguna acción",
+          "options": {
+            "pause_invites": {
+              "label": "Pausar invitaciones",
+              "description": "24 h como máximo, límite de Discord"
+            },
+            "lock_channels": {
+              "label": "Cerrar los canales",
+              "description": "@everyone no puede escribir, el staff sí"
+            },
+            "kick_new_joins": {
+              "label": "Expulsar a los recién llegados",
+              "description": "Mientras dure el bloqueo"
+            }
+          },
+          "ping": "Rol a mencionar",
+          "ping_description": "Se le avisa con la alerta de raid.",
+          "ping_placeholder": "Ningún rol",
+          "no_channel": "Elige un canal de alertas en la pantalla principal para recibir avisos.",
+          "buttons": {
+            "lock": "Bloquear ahora",
+            "confirm": "Confirmar bloqueo",
+            "cancel": "Cancelar"
+          },
+          "confirm": "¿Bloquear el servidor ahora? Los miembros no podrán escribir.",
+          "action": "Reacción",
+          "actions": {
+            "alert": {
+              "label": "Alerta",
+              "description": "Avisa en el canal de alertas"
+            },
+            "kick": {
+              "label": "Expulsión",
+              "description": "Expulsa las cuentas detectadas"
+            },
+            "lockdown": {
+              "label": "Bloqueo",
+              "description": "Bloquea el servidor"
+            }
+          },
+          "values": {
+            "joins": "Llegadas:",
+            "seconds": "En segundos:",
+            "max_age": "Cuenta de menos de (días):"
+          },
+          "modal": {
+            "range": "De {low} a {high}",
+            "invalid": "Indica números dentro de los límites mostrados."
+          }
+        },
+        "sanction": {
+          "title": "Sanción",
+          "description": "Lo que hace Moddy además de bloquear o retirar el mensaje.",
+          "duration": "Duración"
+        },
+        "filters": {
+          "title": "Filtros de mensajes",
+          "description": "Lo que Discord no sabe hacer: Moddy lee el mensaje y lo retira. Los moderadores no se filtran.",
+          "count": "`{count}` de `{total}` activos",
+          "choose": "Configurar un filtro",
+          "extensions": "Extensiones bloqueadas:"
+        }
+      },
+      "antiraid": {
+        "detections": {
+          "mass_join": {
+            "name": "Oleada de llegadas",
+            "description": "Muchas llegadas en poco tiempo"
+          },
+          "young_accounts": {
+            "name": "Cuentas nuevas",
+            "description": "Cuentas creadas hace muy poco"
+          },
+          "suspicious": {
+            "name": "Perfiles sospechosos",
+            "description": "Varias llegadas con el mismo avatar o nombre"
+          }
+        },
+        "reason": {
+          "mass_join": "Antiraid: oleada de llegadas",
+          "young_accounts": "Antiraid: cuenta demasiado nueva",
+          "suspicious": "Antiraid: perfil sospechoso",
+          "lockdown": "Antiraid: servidor bloqueado, inténtalo más tarde"
+        },
+        "card": {
+          "raid_title": "Raid detectado",
+          "lockdown_title": "Servidor bloqueado",
+          "started_by": "Bloqueado por {user}.",
+          "count": "`{count}` llegadas en `{seconds}` s",
+          "kicked": "Cuentas expulsadas: `{count}`",
+          "refused": "Expulsiones rechazadas: `{count}` (falta permiso)",
+          "invites_paused": "Invitaciones pausadas",
+          "locked": "Canales cerrados: `{count}`",
+          "lock_failed": "Canales imposibles de cerrar: `{count}`",
+          "until": "Se levanta {time}",
+          "until_lifted": "Hasta levantarlo a mano",
+          "alert_only": "Ninguna acción automática.",
+          "lifted_title": "Bloqueo levantado",
+          "lifted_by": "Levantado por {user}.",
+          "lifted_auto": "Ha terminado el tiempo previsto.",
+          "reopened": "Canales reabiertos: `{count}`",
+          "invites_restored": "Invitaciones como antes",
+          "reopen_failed": "Canales que reabrir con `/unlock`: `{count}`",
+          "invites_failed": "No se han podido reabrir las invitaciones"
+        },
+        "buttons": {
+          "lift": "Levantar el bloqueo"
+        }
+      },
+      "reason_rule": "{rule} (AutoMod de Discord)",
+      "filters": {
+        "flood": {
+          "name": "Mensajes en ráfaga",
+          "description": "Demasiados mensajes enviados muy rápido",
+          "notice": "más despacio: envías mensajes demasiado rápido.",
+          "fields": {
+            "messages": "Mensajes:",
+            "seconds": "En segundos:"
+          }
+        },
+        "duplicate": {
+          "name": "Mensajes repetidos",
+          "description": "El mismo mensaje una y otra vez",
+          "notice": "ya has enviado ese mensaje.",
+          "fields": {
+            "messages": "Veces el mismo mensaje:",
+            "seconds": "En segundos:"
+          }
+        },
+        "caps": {
+          "name": "Mayúsculas",
+          "description": "Mensajes escritos en mayúsculas",
+          "notice": "evita escribir todo en mayúsculas.",
+          "fields": {
+            "percent": "Mayúsculas (%):",
+            "min_length": "Letras mínimas:"
+          }
+        },
+        "emojis": {
+          "name": "Emojis",
+          "description": "Demasiados emojis en un mensaje",
+          "notice": "demasiados emojis en ese mensaje.",
+          "fields": {
+            "max": "Emojis permitidos:"
+          }
+        },
+        "repeated": {
+          "name": "Caracteres repetidos",
+          "description": "La misma letra repetida sin parar",
+          "notice": "evita repetir tanto el mismo carácter.",
+          "fields": {
+            "max": "Repeticiones permitidas:"
+          }
+        },
+        "tokens": {
+          "name": "Tokens de Discord",
+          "description": "Tokens de cuenta o de bot escritos en claro",
+          "notice": "no publiques nunca un token: cámbialo ya."
+        },
+        "files": {
+          "name": "Archivos peligrosos",
+          "description": "Archivos adjuntos ejecutables",
+          "notice": "ese tipo de archivo no está permitido."
+        }
+      },
+      "sanction": {
+        "block": "Solo bloquear",
+        "delete": "Solo eliminar",
+        "warn": "Advertencia",
+        "mute": "Silencio",
+        "kick": "Expulsión",
+        "ban": "Ban",
+        "permanent": "permanente",
+        "none": "Sin sanción"
+      },
+      "alert": {
+        "title": "Regla activada",
+        "rule": "Regla:",
+        "member": "Miembro:",
+        "channel": "Canal:",
+        "sanction": "Sanción:",
+        "not_removed": "No he podido eliminar el mensaje.",
+        "refused": "No se ha podido aplicar la sanción."
+      }
     }
   },
   "languages": {
@@ -8007,6 +8603,18 @@
       "economy_oddies_fixed": "Nadie puede dar ni quitar Oddies: valen lo mismo en todos los servidores. Para gestionar los saldos, usa la moneda de tu servidor en `/config`.",
       "economy_bot": "Los bots no tienen saldo.",
       "levels_none": "Este servidor aún no ha creado ningún nivel.",
+      "target_administrator": "Discord no permite aislar a un administrador.",
+      "not_banned": "Este usuario no está baneado de este servidor.",
+      "not_timed_out": "Este miembro no está aislado.",
+      "case_unknown": "Ese caso no existe en este servidor o es de otra persona.",
+      "no_warning": "No hay ninguna advertencia activa que retirar.",
+      "no_proof": "No hay ninguna prueba.",
+      "lock_duration": "Un bloqueo dura entre `1m` y `30d`.",
+      "not_temp_banned": "Este usuario no tiene ningún baneo temporal en curso en este servidor.",
+      "ban_permanent": "Este baneo es permanente. El comando de texto `unban` permite levantarlo.",
+      "lockdown_empty": "No hay ninguna acción de bloqueo marcada en la configuración.",
+      "lockdown_active": "El servidor ya está bloqueado.",
+      "lockdown_none": "El servidor no está bloqueado.",
       "mass_role_unknown": "Este rol ya no existe.",
       "mass_role_managed": "Este rol lo gestiona Discord o una integración: no se puede dar ni quitar.",
       "mass_role_above_bot": "Este rol está por encima del de Moddy. Sube el rol de Moddy e inténtalo de nuevo.",
@@ -8268,6 +8876,94 @@
       },
       "set_state": {
         "description": "Pausar o reactivar el módulo Economía. Para miembros que gestionan el servidor."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Advierte a un miembro y registra el caso."
+      },
+      "ban": {
+        "description": "Banea a una persona del servidor, con o sin duración."
+      },
+      "kick": {
+        "description": "Expulsa a un miembro del servidor."
+      },
+      "timeout": {
+        "description": "Aísla a un miembro durante un tiempo."
+      },
+      "unban": {
+        "description": "Desbanea a una persona."
+      },
+      "untempban": {
+        "description": "Levanta un baneo temporal antes de tiempo."
+      },
+      "untimeout": {
+        "description": "Quita el aislamiento de un miembro."
+      },
+      "unwarn": {
+        "description": "Retira una advertencia."
+      },
+      "cases_view": {
+        "description": "Consulta los casos del servidor."
+      },
+      "case_comment": {
+        "description": "Añade un comentario a un caso."
+      },
+      "case_proof_add": {
+        "description": "Añade una prueba a un caso."
+      },
+      "case_proof_remove": {
+        "description": "Retira las pruebas de un caso."
+      },
+      "clean": {
+        "description": "Borra los últimos mensajes del canal."
+      },
+      "lock": {
+        "description": "Bloquea un canal de texto."
+      },
+      "unlock": {
+        "description": "Desbloquea un canal bloqueado por Moddy."
+      },
+      "slowmode": {
+        "description": "Ajusta el modo lento de un canal."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma): estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Apelaciones (apelaciones de sanciones: botón, formulario y decisión en un foro; siempre se confirma). Para quienes gestionan el servidor."
+      },
+      "submit": {
+        "description": "Envía al equipo del servidor la apelación rellenada por el miembro.",
+        "human": "Enviar la apelación"
+      },
+      "decide": {
+        "description": "Acepta (se levanta la sanción) o rechaza una apelación pendiente.",
+        "human": "Resolver una apelación"
+      }
+    },
+    "discord_automod": {
+      "get_config": {
+        "description": "Leer la configuración del módulo AutoMod de Discord (reglas del AutoMod integrado de Discord): su estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo AutoMod de Discord (reglas del AutoMod integrado de Discord), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reanudar el módulo AutoMod de Discord (reglas del AutoMod integrado de Discord). Para quienes gestionan el servidor."
+      },
+      "lockdown_start": {
+        "description": "Bloquea el servidor (antiraid).",
+        "human": "Servidor bloqueado, canales cerrados: {locked}."
+      },
+      "lockdown_lift": {
+        "description": "Levanta el bloqueo del servidor.",
+        "human": "Bloqueo levantado, canales reabiertos: {reopened}."
       }
     },
     "mass": {

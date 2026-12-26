@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "임시차단해제",
+      "description": "임시 차단을 만료 전에 해제합니다",
+      "parameters": {
+        "user": {
+          "name": "사용자",
+          "description": "임시 차단된 사용자: 선택하거나 ID를 붙여넣으세요"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "차단을 해제하는 이유 (사용자에게 전달됨)"
+        }
+      }
+    },
     "interserver": {
       "name": "서버간",
       "description": "서버 간 메시지를 관리합니다"

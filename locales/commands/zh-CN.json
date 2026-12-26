@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "解除临时封禁",
+      "description": "提前解除临时封禁",
+      "parameters": {
+        "user": {
+          "name": "用户",
+          "description": "被临时封禁的用户：从列表中选择或粘贴 ID"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "解除原因（会发送给该用户）"
+        }
+      }
+    },
     "interserver": {
       "name": "跨服务器",
       "description": "管理跨服务器消息"

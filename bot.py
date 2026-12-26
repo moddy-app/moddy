@@ -968,6 +968,17 @@ class ModdyBot(ModdyFrameworkBot):
             # stay in one place, exactly like a manual /ban /mute /warn.
             await self._process_case_task(task_type, guild_id, payload)
 
+        elif task_type in ("sanction_appeal_state", "sanction_appeal_submit"):
+            # The appeal page of the website. In the background: posting an
+            # appeal takes seconds and the stream is read one task at a time.
+            self.spawn(self._process_appeal_task(task_type, guild_id, payload),
+                       name=task_type)
+
+        elif task_type == "raid_lockdown_lift":
+            # The dashboard lifts a lockdown. In the background: reopening many
+            # channels takes a while and the stream is read one task at a time.
+            self.spawn(self._process_lockdown_lift(guild_id, payload), name=task_type)
+
         elif task_type.startswith("backup_"):
             # Server backups: reading a whole server takes seconds, so the
             # stream does not wait for it.
@@ -976,6 +987,53 @@ class ModdyBot(ModdyFrameworkBot):
 
         else:
             logger.warning(f"[Stream] Unknown task type: {task_type}")
+
+    async def _process_lockdown_lift(self, guild_id: int, payload: dict):
+        """Lift an anti-raid lockdown for a dashboard user, then answer on
+        ``moddy:dashboard``. The action re-checks Manage Server and audits it."""
+        import json
+
+        from services.antiraid_service import lift_from_dashboard
+
+        try:
+            result = await lift_from_dashboard(self, guild_id, payload.get("user_id"))
+        except Exception as e:
+            logger.error(f"[Stream] Lockdown lift failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": "raid_lockdown_lift_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish the lockdown result: {e}")
+
+    async def _process_appeal_task(self, task_type: str, guild_id: int, payload: dict):
+        """Answer the sanction appeal page through the backend (``moddy:dashboard``)."""
+        import json
+
+        from services.sanction_appeal_service import get_service
+
+        try:
+            result = await get_service(self).handle_web_task(task_type, guild_id, payload)
+        except Exception as e:
+            logger.error(f"[Stream] Appeal task '{task_type}' failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish appeal task result: {e}")
 
     async def _process_social_task(self, task_type: str, guild_id: int, payload: dict):
         """Run a Social Notifications action requested by the backend and

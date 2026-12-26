@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "解除暫時封鎖",
+      "description": "提前解除暫時封鎖",
+      "parameters": {
+        "user": {
+          "name": "使用者",
+          "description": "被暫時封鎖的使用者：從清單中選擇或貼上 ID"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "解除原因（會傳送給該使用者）"
+        }
+      }
+    },
     "interserver": {
       "name": "跨伺服器",
       "description": "管理跨伺服器訊息"

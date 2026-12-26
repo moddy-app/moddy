@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "anulează-tempban",
+      "description": "Ridică o interdicție temporară înainte de termen",
+      "parameters": {
+        "user": {
+          "name": "utilizator",
+          "description": "Utilizator interzis temporar: alege-l sau lipește ID-ul"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce se ridică interdicția (utilizatorul o primește)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Gestionează mesajele dintre servere"

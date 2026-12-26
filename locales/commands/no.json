@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "opphev-tempban",
+      "description": "Opphev en midlertidig utestengelse før tiden",
+      "parameters": {
+        "user": {
+          "name": "bruker",
+          "description": "Midlertidig utestengt bruker: velg eller lim inn en ID"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor utestengelsen oppheves (brukeren får den)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Administrer meldinger mellom servere"

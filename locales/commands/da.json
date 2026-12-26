@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "ophæv-tempban",
+      "description": "Ophæv en midlertidig udelukkelse før tid",
+      "parameters": {
+        "user": {
+          "name": "bruger",
+          "description": "Midlertidigt udelukket bruger: vælg eller indsæt et ID"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor udelukkelsen ophæves (brugeren får den)"
+        }
+      }
+    },
     "interserver": {
       "name": "interserver",
       "description": "Administrer beskeder mellem servere"

@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "süreli-yasağı-kaldır",
+      "description": "Geçici bir yasağı süresi dolmadan kaldırır",
+      "parameters": {
+        "user": {
+          "name": "kullanıcı",
+          "description": "Geçici yasaklı kullanıcı: seçin veya ID yapıştırın"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Yasak neden kaldırılıyor (kullanıcıya iletilir)"
+        }
+      }
+    },
     "interserver": {
       "name": "sunucularası",
       "description": "Sunucular arası mesajları yönet"

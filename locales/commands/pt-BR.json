@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "remover-tempban",
+      "description": "Remove um banimento temporário antes do fim",
+      "parameters": {
+        "user": {
+          "name": "usuário",
+          "description": "Usuário banido temporariamente: escolha ou cole o ID"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por que o banimento é removido (o usuário recebe)"
+        }
+      }
+    },
     "interserver": {
       "name": "interservidor",
       "description": "Gerencia as mensagens entre servidores"

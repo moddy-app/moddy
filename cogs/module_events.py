@@ -27,6 +27,23 @@ class ModuleEvents(commands.Cog):
         if not self.bot.module_manager:
             return
 
+        # Anti-raid before everything: a member it removes is neither gated,
+        # screened nor welcomed.
+        try:
+            antiraid_module = await self.bot.module_manager.get_module_instance(
+                member.guild.id,
+                'discord_automod'
+            )
+
+            if antiraid_module and await antiraid_module.on_member_join(member):
+                return
+
+        except Exception as e:
+            logger.error(
+                f"Error in on_member_join (discord_automod) for guild {member.guild.id}: {e}",
+                exc_info=True
+            )
+
         # AltGuard first: it decides whether the member is held behind the
         # verification gate, and Auto Role below reads that decision.
         try:
@@ -196,6 +213,21 @@ class ModuleEvents(commands.Cog):
         await self._reward_membership('on_member_remove', member)
 
     @commands.Cog.listener()
+    async def on_automod_action(self, execution: discord.AutoModAction):
+        """A Discord AutoMod rule fired: the escalation counts Moddy's blocks."""
+        if not self.bot.module_manager:
+            return
+        try:
+            module = await self.bot.module_manager.get_module_instance(
+                execution.guild_id, 'discord_automod')
+            if module and module.enabled:
+                await module.on_automod_action(execution)
+        except Exception as e:
+            logger.error(
+                f"Error in on_automod_action for guild {execution.guild_id}: {e}",
+                exc_info=True)
+
+    @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         """
         Événement déclenché pour chaque message
@@ -210,6 +242,11 @@ class ModuleEvents(commands.Cog):
             return
 
         if not self.bot.module_manager:
+            return
+
+        # Discord AutoMod's own rules first: a message they remove is neither
+        # relayed, answered nor sanctioned a second time by automod_ai.
+        if await self._filtered(message):
             return
 
         try:
@@ -312,6 +349,25 @@ class ModuleEvents(commands.Cog):
 
         except Exception as e:
             logger.error(f"Error in on_message (translate_button) for guild {message.guild.id}: {e}", exc_info=True)
+
+    async def _filtered(self, message: discord.Message, *, edited: bool = False) -> bool:
+        try:
+            module = await self.bot.module_manager.get_module_instance(
+                message.guild.id, 'discord_automod')
+            if module and module.enabled:
+                return await module.on_message(message, edited=edited)
+        except Exception as e:
+            logger.error(f"Error in on_message (discord_automod) for guild "
+                         f"{message.guild.id}: {e}", exc_info=True)
+        return False
+
+    @commands.Cog.listener()
+    async def on_message_edit(self, before: discord.Message, after: discord.Message):
+        """An edit cannot smuggle back what a rule would have removed."""
+        if after.author.bot or not after.guild or not self.bot.module_manager:
+            return
+        if before.content != after.content:
+            await self._filtered(after, edited=True)
 
     @commands.Cog.listener()
     async def on_reaction_add(self, reaction: discord.Reaction, user):

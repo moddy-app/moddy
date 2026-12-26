@@ -110,10 +110,19 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("ai_detector", "modules.ai_detector", "AiDetectorModule",
                  ("ai detector", "détecteur", "detecteur", "detector", "c2pa", "image ia",
                   "ai image", "générée", "generated", "erkennung")),
+    # Writes rules into Discord's AutoMod and can sanction members.
+    Configurable("discord_automod", "modules.discord_automod", "DiscordAutomodModule",
+                 ("discord automod", "automod discord", "automod natif", "native automod",
+                  "banned words", "mots interdits", "anti lien", "anti-invite"),
+                 risk=Risk.HIGH),
     # Creates panels and staff permissions: posts messages, opens channels.
     Configurable("tickets", "modules.tickets", "TicketsModule",
                  ("ticket", "support", "panel", "panneau", "billet", "assistance",
                   "soporte", "suporte", "hilfe")),
+    # Who may lift a sanction: a permission change.
+    Configurable("sanction_appeals", "modules.sanction_appeals", "SanctionAppealsModule",
+                 ("appeal", "appel de sanction", "recours", "débannissement", "unban request",
+                  "apelación", "apelação", "einspruch"), risk=Risk.HIGH),
 )
 
 

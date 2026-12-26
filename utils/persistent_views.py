@@ -81,6 +81,16 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
     from modules.configs.ai_detector_config import AiDetectorConfigView
     from utils.ai_detector_views import AiDetectorPersistence
+    from utils.antiraid_views import AntiraidAlertView
+    from modules.configs.discord_automod_config import (
+        DiscordAutomodConfigView, ProtectionView as DiscordAutomodProtectionView,
+        ExemptionsView as DiscordAutomodExemptionsView,
+        EscalationView as DiscordAutomodEscalationView,
+        AntiraidView as DiscordAutomodAntiraidView,
+        DetectionView as DiscordAutomodDetectionView,
+        FiltersView as DiscordAutomodFiltersView,
+        FilterView as DiscordAutomodFilterView,
+    )
     from modules.configs.bot_customization_config import BotCustomizationConfigView
     from modules.configs.altguard_config import AltGuardConfigView
     from modules.configs.logs_config import (
@@ -89,6 +99,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.altguard_views import AltGuardPanelView
     from modules.configs.member_applications_config import MemberApplicationsConfigView
     from utils.member_application_views import MemberApplicationsPersistence
+    from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+    from utils.sanction_appeal_views import SanctionAppealPersistence
     from modules.configs.tickets_config import (
         TicketsConfigView, TicketsSettingsView,
     )
@@ -194,6 +206,17 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # details are shown ephemerally to whoever clicks).
         AiDetectorConfigView,
         AiDetectorPersistence,
+        # Discord AutoMod: home, one screen per protection (static ids carry
+        # it), exemptions, escalation. Auth: Manage Server on every click.
+        DiscordAutomodConfigView,
+        DiscordAutomodProtectionView,
+        DiscordAutomodExemptionsView,
+        DiscordAutomodEscalationView,
+        DiscordAutomodAntiraidView,
+        DiscordAutomodDetectionView,
+        DiscordAutomodFiltersView,
+        DiscordAutomodFilterView,
+        AntiraidAlertView,
         # Group 12d — /config bot customization panel (guild permission auth;
         # its two modals are excluded like every other modal)
         BotCustomizationConfigView,
@@ -210,6 +233,12 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # reject modal is excluded like every other modal).
         MemberApplicationsConfigView,
         MemberApplicationsPersistence,
+        # Group 12e ter — /config sanction appeals panel (guild permission
+        # auth) and the appeal's dynamic items: the member's buttons only act on
+        # their own appeal, the staff's re-check Ban Members or the reviewer
+        # roles on every click. The modals are excluded like every modal.
+        SanctionAppealsConfigView,
+        SanctionAppealPersistence,
         # Group 12f — /config server logs: the root and options panels
         # (guild permission auth) plus the category panel's dynamic items,
         # which carry the category and page in their custom_id.

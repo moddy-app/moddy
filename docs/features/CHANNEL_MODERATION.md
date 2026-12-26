@@ -110,7 +110,7 @@ permissions back **exactly** as they were. Both default to the current channel.
 ### What a lock changes
 
 - **@everyone is denied** `send_messages`, `send_messages_in_threads`,
-  `create_public_threads`, `create_private_threads` (`channelmod.lock.LOCK_PERMISSIONS`).
+  `create_public_threads`, `create_private_threads` (`core.channelmod.lock.LOCK_PERMISSIONS`).
   Only the ones **Moddy itself holds** in the channel are touched: Discord does
   not let a bot allow or deny a permission it does not have (Edit Channel
   Permissions). Without `send_messages` the command refuses with a clear error.

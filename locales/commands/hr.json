@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "ukini-tempban",
+      "description": "Ukida privremenu zabranu prije isteka",
+      "parameters": {
+        "user": {
+          "name": "korisnik",
+          "description": "Privremeno zabranjen korisnik: odaberi ili zalijepi ID"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto se zabrana ukida (korisnik to prima)"
+        }
+      }
+    },
     "interserver": {
       "name": "međuposlužitelj",
       "description": "Upravljanje porukama između poslužitelja"

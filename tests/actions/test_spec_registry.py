@@ -24,8 +24,11 @@ def test_no_shades_action_is_registered():
     """The Shades consumer (its own actions, the AI tools) is not deployed."""
     families = {s.id.split(".", 1)[0] for s in registry.all_specs()}
     assert not families & {"shades", "memory", "triggers", "wakeup", "events", "skills",
-                           "moderation", "channels", "roles", "messages"}
+                           "channels", "roles", "messages"}
     assert all(not name.startswith("shades") for name in registry.ACTION_MODULES)
+    # Moderation exists for people (the "!" commands); a shade cannot call it.
+    assert all("shade" not in s.surfaces
+               for s in registry.all_specs() if s.id.startswith("moderation."))
 
 
 def test_a_duplicate_id_is_refused():

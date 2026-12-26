@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "kitiltás-feloldás",
+      "description": "Ideiglenes kitiltás feloldása a lejárat előtt",
+      "parameters": {
+        "user": {
+          "name": "felhasználó",
+          "description": "Ideiglenesen kitiltott felhasználó: válaszd ki vagy illeszd be az ID-t"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért oldod fel a kitiltást (a felhasználó megkapja)"
+        }
+      }
+    },
     "interserver": {
       "name": "szerverközi",
       "description": "Szerverek közötti üzenetek kezelése"

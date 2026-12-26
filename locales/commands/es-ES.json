@@ -241,6 +241,20 @@
         }
       }
     },
+    "untempban": {
+      "name": "quitar-tempban",
+      "description": "Levanta un baneo temporal antes de tiempo",
+      "parameters": {
+        "user": {
+          "name": "usuario",
+          "description": "Usuario baneado temporalmente: elígelo o pega su ID"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué se levanta el baneo (el usuario lo recibe)"
+        }
+      }
+    },
     "interserver": {
       "name": "interservidor",
       "description": "Gestiona los mensajes entre servidores"

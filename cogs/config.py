@@ -154,6 +154,15 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'sanction_appeals':
+        from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+        config_view = SanctionAppealsConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'altguard':
         from modules.configs.altguard_config import AltGuardConfigView
         config_view = AltGuardConfigView(
@@ -174,6 +183,14 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
     elif module_id == 'tickets':
         from modules.configs.tickets_config import TicketsConfigView
         config_view = await TicketsConfigView.create(
+            bot,
+            guild_id,
+            user_id,
+            locale
+        )
+    elif module_id == 'discord_automod':
+        from modules.configs.discord_automod_config import DiscordAutomodConfigView
+        config_view = await DiscordAutomodConfigView.create(
             bot,
             guild_id,
             user_id,
