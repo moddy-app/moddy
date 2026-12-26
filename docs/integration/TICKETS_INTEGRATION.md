@@ -382,6 +382,25 @@ A server that wants its storage bounded sets `transcript_retention_days`.
 
 ---
 
+## `legacy_transcripts` (transcripts taken over from Manage)
+
+Filled by the migration from Manage, never by live tickets. One row per closed
+ticket, unique on `(guild_id, kind, manage_id)`.
+
+| Column | Content |
+|---|---|
+| `kind` | `ticket` or `modmail` |
+| `manage_id` | The transcript id on Manage |
+| `number`, `channel_id`, `channel_name`, `user_id`, `category_label`, `claimed_by`, `closed_by`, `opened_at`, `closed_at` | What Manage recorded (any may be `NULL`) |
+| `codec`, `payload` | The **HTML** page Manage generated, UTF-8, compressed as in §2 (`zstd` or `zlib`) |
+| `payload_size` | Size before compression, 8 MiB at most |
+
+It is not the `v: 1` JSON body: there is no `key` and `/transcripts/<key>` does
+not serve it. A viewer must check the same rights as for `ticket_transcripts`
+and treat the HTML as untrusted (sandboxed, no script).
+
+---
+
 ## 8. Checklist for the backend
 
 - [ ] Decompress on `codec`, supporting **both** `zstd` and `zlib`.

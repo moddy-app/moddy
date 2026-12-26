@@ -21,6 +21,7 @@ import discord
 from discord import ui
 from pydantic import BaseModel, Field
 
+from core.managemigration.guard import is_importing
 from core.activity import sources as src
 from core.activity.service import ActivityEvent, LevelUp, is_excluded
 from config import COLORS
@@ -622,6 +623,8 @@ class LevelsModule(ModuleBase):
         """Every way the server picked, each one on its own: a closed DM or a
         missing permission never costs the others."""
         modes, guild = self.config["announce"], member.guild
+        if is_importing(guild.id):  # levels brought over from Manage are not new
+            return
         if "reaction" in modes and message is not None:
             await self._react(message, level)
         channels = {}

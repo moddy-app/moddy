@@ -2386,13 +2386,24 @@ class ModdyBot(ModdyFrameworkBot):
         except Exception as e:
             logger.error(f"[FAIL] Error applying name style for new guild {guild.id}: {e}")
 
+        # A server Manage knows is moved over instead: its arrival message
+        # replaces the usual welcome (services/manage_migration_service.py).
+        moved = False
+        manage = getattr(self, "manage_migration", None)
+        if manage is not None and manage.enabled:
+            try:
+                moved = await manage.on_guild_join(guild)
+            except Exception as e:
+                logger.error(f"[FAIL] Manage transfer on join for guild {guild.id}: {e}")
+
         # Welcome the person who just installed Moddy (a DM to them, not a
         # card in a channel they may never read) — utils/install_welcome.py.
-        try:
-            from utils.install_welcome import send_install_welcome
-            await send_install_welcome(self, guild)
-        except Exception as e:
-            logger.error(f"[FAIL] Error sending the install welcome for guild {guild.id}: {e}")
+        if not moved:
+            try:
+                from utils.install_welcome import send_install_welcome
+                await send_install_welcome(self, guild)
+            except Exception as e:
+                logger.error(f"[FAIL] Error sending the install welcome for guild {guild.id}: {e}")
 
         # Mini-bots: record that Moddy is here, let the mini-bots re-check the
         # modules they run with defaults (Moddy now runs those), and offer the

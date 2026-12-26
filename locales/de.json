@@ -8599,5 +8599,443 @@
       "by_command": "mit dem Befehl /privacy",
       "by_staff": "bearbeitet vom Moddy-Team"
     }
+  },
+  "manage_migration": {
+    "report": {
+      "codes": {
+        "channel_deleted": "Ein in Manage gewählter Kanal existiert nicht mehr (`{id}`).",
+        "channel_type": "Moddy kann diese Art von Kanal hier nicht nutzen: <#{id}>.",
+        "channel_no_perms": "Moddy fehlen die nötigen Berechtigungen in <#{id}>.",
+        "role_deleted": "Eine in Manage gewählte Rolle existiert nicht mehr (`{id}`).",
+        "role_too_high": "Die Rolle <@&{id}> steht über der von Moddy. Schiebe Moddys Rolle höher.",
+        "role_not_given": "Moddy kann die Rolle <@&{id}> nicht vergeben, sie wurde nicht übernommen.",
+        "no_manage_roles": "Moddy fehlt „Rollen verwalten“, die Rollen wurden nicht übernommen.",
+        "config_refused": "Moddy hat diese Einstellung abgelehnt: {reason}",
+        "welcome_background": "Das Hintergrundbild konnte nicht übernommen werden. Eine Farbe ersetzt es.",
+        "welcome_no_attach": "Moddy kann in <#{id}> keine Dateien anhängen, die Nachricht kommt ohne Bild.",
+        "autorole_boost": "Moddy vergibt keine Booster-Rolle, <@&{id}> wurde nicht übernommen.",
+        "autorole_part_off": "Die Tag-Rolle war in Manage aus und wurde nicht hinzugefügt.",
+        "logs_channel_merged": "Moddy nutzt einen Kanal pro Kategorie: Einige Logs aus <#{source}> gehen jetzt nach <#{target}>.",
+        "logs_no_webhook": "Gib Moddy in <#{id}> „Webhooks verwalten“ für zuverlässigere Logs.",
+        "logs_no_channel": "Moddy kann in keinen der Log-Kanäle schreiben.",
+        "logs_voice_mute_not_logged": "Moddy protokolliert keine Server-Stummschaltungen im Sprachkanal.",
+        "logs_appeals_not_logged": "Moddy hat kein Log für abgelehnte Einsprüche.",
+        "social_over_limit": "Das Serverlimit ist erreicht, {name} ({platform}) wurde nicht übernommen.",
+        "social_unresolved": "Der Benachrichtigungsdienst hat {name} ({platform}) nicht gefunden.",
+        "social_no_channel": "{name} ({platform}) hatte in Manage keinen Kanal.",
+        "social_service_unavailable": "Der Benachrichtigungsdienst antwortet nicht. Versuche es später erneut.",
+        "social_none_moved": "Kein Kanal konnte übernommen werden.",
+        "social_everyone_ping": "Benachrichtigungen zu {name} erwähnen nicht mehr @everyone oder @here.",
+        "social_all_content": "Moddy filtert YouTube nicht: Auch Shorts und Streams vom Dienst werden angekündigt.",
+        "social_no_game": "Moddy zeigt das Spiel nicht an, {game} wurde aus den Nachrichten entfernt.",
+        "sanctions_invalid": "Unlesbare, nicht übernommene Sanktionen: {count}.",
+        "sanctions_mute_over_28": "Timeouts über 28 Tage: {count}. Moddy verlängert sie nicht, erneuere sie von Hand.",
+        "levels_above_cap": "Mitglieder über Level {max}: {count}. Sie behalten ihre XP.",
+        "levels_reward_above_cap": "Die Belohnung für Level {level} liegt über Moddys Maximum.",
+        "levels_reward_overflow": "Level {level} hat zu viele Belohnungen, einige wurden nicht übernommen.",
+        "levels_multiplier": "Der XP-Bonus der Rolle <@&{id}> konnte nicht übernommen werden.",
+        "levels_reward_message": "Moddy hat keine eigene Belohnungsnachricht: Rollen stehen unter der Level-Nachricht.",
+        "economy_symbol": "Moddy kann das Währungssymbol {symbol} nicht nutzen.",
+        "economy_symbol_default": "Das Standardsymbol von Manage wurde nicht übernommen. Wähle deines in /config.",
+        "economy_item_no_role": "Der Artikel „{name}“ hat keine nutzbare Rolle und wurde nicht übernommen.",
+        "economy_items_over_limit": "Der Shop fasst höchstens {max} Artikel, „{name}“ wurde nicht übernommen.",
+        "economy_balance_capped": "Auf das Maximum von {max} gekürzte Guthaben: {count}.",
+        "export_unreadable": "Manage konnte diese Einstellungen nicht lesen.",
+        "module_failed": "Ein Fehler hat dieses Modul unterbrochen.",
+        "not_running": "Das Modul konnte nicht starten. Prüfen Sie es in /config.",
+        "antiraid_ban_is_kick": "Der Anti-Raid von Moddy kickt statt zu bannen ({protection}).",
+        "antiraid_notify_members": "Moddy benachrichtigt Mitglieder bei einer Sperre nicht.",
+        "antiraid_whitelist": "Die Ausnahmeliste des Anti-Raid wird nicht übernommen.",
+        "automod_action_replaced": "{protection}: Die Aktion wird durch das Löschen der Nachricht ersetzt.",
+        "automod_admins_exempt": "Moddy filtert Administratoren nie.",
+        "automod_allowed_limited": "{protection}: Einige erlaubte Domains werden nicht übernommen.",
+        "automod_blocklist_as_words": "Gesperrte Domains werden zu gesperrten Wörtern.",
+        "automod_escalation_window": "Stufenstrafen zählen Verstöße über 7 Tage.",
+        "automod_everyone_mentions": "Der Erwähnungsschutz zählt @everyone und @here nicht.",
+        "automod_exemptions_limited": "{protection}: Zu viele Ausnahmen, einige werden nicht übernommen.",
+        "automod_exemptions_merged": "Gesperrte Wörter behalten nur die gemeinsamen Ausnahmen.",
+        "automod_ignored_users": "{protection}: Ignorierte Mitglieder werden nicht übernommen.",
+        "automod_mention_details": "Die einzelnen Erwähnungsgrenzen werden zu einer Grenze.",
+        "automod_native_rule_left": "Die alte Discord-AutoMod-Regel bleibt auf dem Server. Löschen Sie sie.",
+        "automod_no_equivalent": "{protection} gibt es bei Moddy nicht.",
+        "automod_rule_refused": "Discord hat die Regel {protection} abgelehnt. Sie schützt den Server nicht.",
+        "automod_scam_list": "Die Liste schädlicher Seiten ist die von Moddy.",
+        "automod_steps_limited": "Nur 5 Strafstufen werden übernommen.",
+        "automod_value_limited": "{protection}: {value} wird zu {kept}.",
+        "automod_words_limited": "{protection}: Einige Wörter werden gekürzt oder entfernt ({count} entfernt).",
+        "manage_unreachable": "Manage antwortet nicht. Versuchen Sie es später erneut.",
+        "modmail_dm_panel": "Die ModMail-Begrüßung per Direktnachricht wird nicht übernommen.",
+        "modmail_logs_channel": "ModMail nutzt den Log-Kanal der Tickets.",
+        "modmail_member_rights": "ModMail-Rechte für ein Mitglied ({id}) werden nicht übernommen, nur Rollen.",
+        "modmail_notes_failed": "Die Notizen von Ticket {id} konnten nicht gesendet werden.",
+        "modmail_one_conversation": "Ein Mitglied kann nur eine offene ModMail-Unterhaltung haben.",
+        "modmail_priority": "Moddy kennt keine Priorität für ModMail-Tickets.",
+        "modmail_reply_rights": "Jede Rolle, die ein ModMail-Ticket sieht, kann dem Mitglied antworten.",
+        "modmail_unsupported": "Diese Moddy-Version unterstützt ModMail noch nicht.",
+        "recruitment_application_skipped": "Eine unlesbare Bewerbung wird nicht übernommen.",
+        "recruitment_applications_failed": "Nicht übernommene Bewerbungen: {count}.",
+        "recruitment_button_options": "Thread-Optionen und eigene Entscheidungsbuttons werden nicht übernommen.",
+        "recruitment_choices_limited": "Die Frage „{question}“ behält höchstens 10 Auswahlmöglichkeiten.",
+        "recruitment_cooldown": "Die Wartezeit von {days} Tagen zwischen Bewerbungen wird nicht übernommen.",
+        "recruitment_date_question": "Die Frage „{question}“ wird zu einem kurzen Text.",
+        "recruitment_file_question": "Die Frage „{question}“ verlangte eine Datei und wird nicht übernommen.",
+        "recruitment_form_style": "Design und Banner der Formulare werden nicht übernommen.",
+        "recruitment_logs_channel": "Der Log-Kanal der Bewerbungen wird nicht übernommen.",
+        "recruitment_member_rights": "Bewerbungsrechte für ein Mitglied ({id}) werden nicht übernommen, nur Rollen.",
+        "recruitment_position_closed": "Die Stelle „{position}“ ist geschlossen: Sie braucht ein Forum und ein Formular.",
+        "recruitment_positions_limited": "Stellen über 10 werden nicht übernommen: {count}.",
+        "recruitment_post_failed": "Eine offene Bewerbung für „{position}“ konnte nicht gesendet werden.",
+        "recruitment_question_options": "Beschreibungen, Grenzen und Bedingungen der Fragen werden nicht übernommen.",
+        "recruitment_questions_limited": "Fragen über 25 werden nicht übernommen: {count}.",
+        "recruitment_roles_limited": "Moddy behält höchstens 5 Rollen pro Liste.",
+        "recruitment_templates": "Vorlagen für Zusagen und Absagen werden nicht übernommen.",
+        "recruitment_votes_notes": "Stimmen und Notizen bleiben gespeichert, Moddy zeigt sie aber nicht an.",
+        "ticket_auto_close": "Moddy schließt Tickets nicht automatisch.",
+        "ticket_auto_escalation": "Moddy eskaliert Tickets nicht automatisch.",
+        "ticket_blacklist": "Die Sperrliste wird nicht übernommen. Nutzen Sie gesperrte Rollen.",
+        "ticket_categories_limited": "Wegen der Grenzen nicht übernommene Ticket-Kategorien: {count}.",
+        "ticket_category_gone": "Ticket {id} bleibt bei Manage: Seine Kategorie gibt es nicht mehr.",
+        "ticket_category_created": "Deine Tickets hatten keine Discord-Kategorie: Die Kategorie „{name}“ wurde erstellt.",
+        "ticket_category_not_created": "Deine Tickets haben keine Discord-Kategorie und Moddy konnte keine erstellen. Gib ihm die Berechtigung, Kanäle zu verwalten, und versuche es erneut.",
+        "ticket_category_no_destination": "Die Kategorie „{category}“ hat keine Discord-Kategorie. Wählen Sie eine.",
+        "ticket_cooldown": "Die Wartezeit zwischen zwei Tickets wird nicht übernommen.",
+        "ticket_draft_left": "Ticket {id} ist ein Entwurf und bleibt bei Manage.",
+        "ticket_draft_mode": "„{category}“: Moddy hat keinen Entwurfsmodus.",
+        "ticket_form_fields": "„{category}“: Das Eröffnungsformular wird nicht übernommen.",
+        "ticket_left": "Ticket {id} konnte nicht übernommen werden und bleibt bei Manage.",
+        "ticket_max_open": "Ein Mitglied kann höchstens {count} offene Tickets pro Kategorie haben.",
+        "ticket_message_style": "Bilder und Farben der Ticket-Nachrichten werden nicht übernommen.",
+        "ticket_number_changed": "Ticket Nr. {old} hat jetzt die Nr. {new}.",
+        "ticket_old_panel": "Das alte Ticket-Panel bleibt im Kanal. Löschen Sie es.",
+        "ticket_panel_failed": "Das Ticket-Panel konnte nicht gesendet werden.",
+        "ticket_panel_missing": "Kein Panel-Kanal: Wählen Sie einen in /config.",
+        "ticket_release_failed": "Manage hat Ticket {id} nicht freigegeben. Seine Buttons können bleiben.",
+        "transcripts_failed": "Nicht kopierte Transkripte: {count}.",
+        "transcripts_too_large": "Zu große Transkripte, nicht kopiert: {count}.",
+        "transcripts_unavailable": "Die Liste der Transkripte konnte nicht gelesen werden.",
+        "voice_channel_failed": "Sprachkanal {id} konnte nicht übernommen werden.",
+        "voice_channel_manager": "Verwalter eines Sprachkanals werden zu erlaubten Mitgliedern.",
+        "voice_channels_left": "Offene Sprachkanäle, die nicht übernommen wurden: {count}.",
+        "voice_cooldown": "Die Wartezeit zwischen zwei Kanälen wird nicht übernommen.",
+        "voice_delete_delay": "Ein leerer Kanal wird nach {seconds} Sekunden gelöscht.",
+        "voice_managers_limited": "Moddy behält höchstens 5 Moderatorrollen.",
+        "voice_name_userid": "Moddy kennt die Variable {userid} nicht: Sie wird entfernt.",
+        "voice_never_deleted": "Moddy löscht leere Kanäle immer, spätestens nach einer Stunde.",
+        "voice_owner_leave": "Geht der Besitzer, kann ein anderes Mitglied den Kanal übernehmen.",
+        "voice_panel_background": "Das Bild des Sprach-Panels wird nicht übernommen.",
+        "voice_panel_failed": "Im Kanal {id} konnte kein Panel gesendet werden.",
+        "voice_per_user": "Ein Mitglied kann höchstens {count} Sprachkanäle besitzen.",
+        "voice_role_limits": "Grenzen pro Rolle werden nicht übernommen."
+      },
+      "moved": {
+        "messages": "Willkommensnachrichten: {count}",
+        "roles": "Automatische Rollen: {count}",
+        "log_categories": "Log-Kategorien: {count}",
+        "subscriptions": "Verfolgte Kanäle: {count}",
+        "sanctions": "Sanktionen: {count}",
+        "notes": "Notizen und Kicks: {count}",
+        "levels": "Level: {count}",
+        "reward_roles": "Belohnungsrollen: {count}",
+        "members": "Mitglieder mit XP: {count}",
+        "items": "Shop-Artikel: {count}",
+        "balances": "Guthaben: {count}",
+        "antiraid_detections": "Anti-Raid-Erkennungen: {count}",
+        "automod_protections": "AutoMod-Schutzfunktionen: {count}",
+        "automod_words": "Gesperrte Wörter: {count}",
+        "modmail_categories": "ModMail-Kategorien: {count}",
+        "modmail_open": "Übernommene ModMail-Unterhaltungen: {count}",
+        "recruitment_applications": "Bewerbungen: {count}",
+        "recruitment_positions": "Stellen: {count}",
+        "ticket_categories": "Ticket-Kategorien: {count}",
+        "tickets": "Übernommene offene Tickets: {count}",
+        "transcripts": "Kopierte Transkripte: {count}",
+        "voice_channels": "Übernommene Sprachkanäle: {count}",
+        "tickets_open": "Übernommene offene Tickets: {count}"
+      },
+      "other": "Ein Element konnte nicht übernommen werden.",
+      "more": "-# Und {count} weitere."
+    },
+    "welcome": {
+      "member_number": "Mitglied Nr. {member_count}"
+    },
+    "sanctions": {
+      "no_reason": "Kein Grund angegeben",
+      "imported": "Aus Manage übernommen (#{id})",
+      "kind": {
+        "tempban": "Temporärer Bann",
+        "kick": "Kick",
+        "softban": "Softban",
+        "note": "Notiz",
+        "unwarn": "Verwarnung entfernt",
+        "unmute": "Timeout aufgehoben",
+        "unban": "Entbannung",
+        "untempban": "Temporärer Bann beendet"
+      }
+    },
+    "title": "Übertragung von Manage",
+    "modules": {
+      "welcome": "Begrüßung",
+      "autorole": "Automatische Rollen",
+      "tagrole": "Rolle zum Server-Tag",
+      "logs": "Logs",
+      "automod": "Automod",
+      "antiraid": "Anti-Raid",
+      "youtube": "YouTube-Benachrichtigungen",
+      "twitch": "Twitch-Benachrichtigungen",
+      "tickets": "Tickets",
+      "modmail": "ModMail",
+      "sanctions": "Sanktionen",
+      "levels": "Level",
+      "economy": "Wirtschaft",
+      "recruitment": "Bewerbungen",
+      "voice": "Temporäre Sprachkanäle",
+      "suggestions": "Vorschläge",
+      "giveaways": "Gewinnspiele",
+      "counting": "Zählen",
+      "bingo": "Bingo",
+      "images": "Bilder",
+      "workflows": "Workflows",
+      "surveillance": "Überwachung",
+      "appeals": "Einsprüche"
+    },
+    "banner": {
+      "never": "Dieser Server hat Einstellungen bei Manage. Moddy kann sie übernehmen.",
+      "running": "Die Übertragung läuft.",
+      "done": "Die Übertragung ist abgeschlossen. Sehen Sie, was übernommen wurde.",
+      "choose": "Einige Einstellungen gibt es schon bei Moddy. Sie entscheiden.",
+      "failed": "Die Übertragung konnte nicht abgeschlossen werden.",
+      "cancelled": "Die Übertragung wurde abgebrochen."
+    },
+    "screen": {
+      "never": "Moddy kann Ihre Manage-Einstellungen übernehmen. Das dauert weniger als eine Minute.",
+      "running": "Die Übertragung läuft. Sie dauert weniger als eine Minute.",
+      "done": "Die Übertragung ist abgeschlossen.",
+      "failed": "Die Übertragung konnte nicht abgeschlossen werden. Ihre Einstellungen bleiben erhalten.",
+      "cancelled": "Die Übertragung wurde abgebrochen. Ihr Server kehrt zu Manage zurück.",
+      "nothing": "Es gab nichts zu übernehmen.",
+      "cancel_until": "Sie können die Übertragung bis einschließlich {date} abbrechen.",
+      "pick": "Für ein Modul wählen",
+      "missing": "{module}: was fehlt",
+      "groups": {
+        "done": "Übernommen",
+        "choose": "Zu wählen: bei Moddy schon eingerichtet",
+        "kept": "Moddy-Einstellung behalten",
+        "later": "Später: läuft weiter bei Manage",
+        "failed": "Fehlgeschlagen",
+        "pending": "Noch nicht übertragen",
+        "not_taken": "Nicht übernommen: gibt es bei Moddy nicht",
+        "on_manage": "Bei Manage eingerichtete Module"
+      },
+      "buttons": {
+        "open": "Übertragung ansehen",
+        "start": "Übertragung starten",
+        "restart": "Erneut übertragen",
+        "retry": "Erneut versuchen",
+        "refresh": "Aktualisieren",
+        "finish": "Übertragung abschließen",
+        "cancel": "Übertragung abbrechen",
+        "confirm": "Ja, abbrechen",
+        "back": "Zurück",
+        "keep_moddy": "Moddy behalten",
+        "keep_manage": "Manage übernehmen"
+      }
+    },
+    "confirm": {
+      "question": "Übertragung abbrechen?",
+      "body": "Die Moddy-Einstellungen werden zurückgesetzt und Ihre Module laufen wieder bei Manage.",
+      "kept": "Bereits kopierte Level, Guthaben und Sanktionen bleiben bei Moddy. Übernommene Tickets ebenfalls."
+    },
+    "choice": {
+      "question": "{module} ist bei Moddy schon eingerichtet. Was möchten Sie behalten?",
+      "body": "Wenn Sie die Manage-Einstellung übernehmen, ersetzt sie die von Moddy."
+    },
+    "cancel_codes": {
+      "cancel_tickets_kept": "Tickets: Sie bleiben bei Moddy eingerichtet, weil offene Tickets übernommen wurden.",
+      "cancel_failed": "Eine Moddy-Einstellung konnte nicht wiederhergestellt werden: {module}."
+    },
+    "errors": {
+      "disabled": "Die Übertragung ist nicht verfügbar.",
+      "in_progress": "Es läuft bereits eine Übertragung.",
+      "forbidden": "Sie benötigen die Berechtigung Server verwalten.",
+      "cancel_closed": "Die Frist zum Abbrechen ist abgelaufen.",
+      "no_transfer": "Für diese Aktion gibt es keine Übertragung.",
+      "nothing_to_choose": "Diese Wahl wurde bereits getroffen.",
+      "unknown_guild": "Manage hat keine Daten zu diesem Server.",
+      "manage_unreachable": "Manage antwortet gerade nicht. Versuchen Sie es später erneut.",
+      "export_invalid": "Die Daten von Manage sind nicht lesbar.",
+      "export_version": "Die Version der Manage-Daten wird nicht erkannt.",
+      "interrupted": "Die Übertragung wurde mehrfach unterbrochen.",
+      "unavailable": "Moddy kann das gerade nicht.",
+      "moddy_absent": "Moddy ist nicht auf diesem Server.",
+      "internal": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+    },
+    "tickets": {
+      "taken_over": "Moddy hat dieses Ticket übernommen. Es geht hier weiter, mit den Buttons unten.",
+      "notes": "Team-Notizen"
+    }
+  },
+  "manage_onboarding": {
+    "arrival": {
+      "title": "Willkommen bei Moddy",
+      "title_failed": "Die Übertragung konnte nicht abgeschlossen werden",
+      "hello": "Hallo **{name}**{badge},",
+      "with_intro": "Danke, dass du Moddy zu **{server}** hinzugefügt hast. Die Übertragung von Manage ist abgeschlossen, und diese Module laufen jetzt mit Moddy:",
+      "with_config": "Du musst nichts weiter tun. Wenn du deine Einstellungen prüfen oder ändern möchtest, nutze den Befehl {config} auf deinem Server. Dort kannst du die Übertragung auch bis zum 15. Januar abbrechen.",
+      "with_more": "Wenn du neue Module ausprobieren möchtest, kannst du sie mit {config} aktivieren, oder schneller mit der Schaltfläche **Schnelleinrichtung** unter dieser Nachricht.",
+      "closing": "Bei Fragen oder Zweifeln antworten wir auf dem Support-Server. Wir freuen uns, den Weg mit dir weiterzugehen.",
+      "signature": "Das Team von Moddy und Manage",
+      "later": "**Noch nicht fertige Module:** {modules} sind bei Moddy noch nicht verfügbar. Bis dahin laufen sie weiter mit Manage, und wir übertragen sie automatisch, sobald sie fertig sind.",
+      "not_taken": "**Nicht übernommene Module:** {modules} gibt es bei Moddy nicht, deshalb wurden sie nicht übertragen.",
+      "to_choose": "**Module zur Auswahl:** {modules} waren bei Moddy schon eingerichtet. Wir haben nichts ersetzt: Wähle mit {config}, welche Einstellung bleiben soll.",
+      "to_retry": "**Module für einen neuen Versuch:** {modules} konnten nicht übertragen werden. Deine Einstellungen bleiben erhalten, du kannst es mit der Schaltfläche unter dieser Nachricht erneut versuchen.",
+      "thanks_only": "Danke, dass du Moddy zu **{server}** hinzugefügt hast.",
+      "without_intro": "Danke, dass du Moddy zu **{server}** hinzugefügt hast. Du hattest bei Manage kein Modul aktiviert, es gab also nichts zu übertragen.",
+      "without_choose": "Um deine ersten Module auszuwählen, nutze den Befehl {config} auf deinem Server oder die Schaltfläche **Schnelleinrichtung** unter dieser Nachricht, wenn es schneller gehen soll.",
+      "failed_body": "Danke, dass du Moddy zu **{server}** hinzugefügt hast. Ein Problem hat die Übertragung deiner Module von Manage verhindert. Deine Einstellungen bleiben erhalten, du hast nichts verloren.",
+      "failed_help": "Komm mit der Schaltfläche unten auf unseren Support-Server, wir kümmern uns gemeinsam mit dir darum."
+    },
+    "buttons": {
+      "quick": "Schnelleinrichtung",
+      "modules": "Meine Module ansehen",
+      "retry": "Erneut versuchen",
+      "backup": "Backup erstellen",
+      "without_backup": "Ohne Backup weiter",
+      "activate": "Aktivieren",
+      "skip": "Überspringen",
+      "next": "Nächstes Modul",
+      "back": "Zurück",
+      "see": "Ansehen",
+      "open_config": "Einstellungen öffnen",
+      "open_server": "Server öffnen",
+      "no_thanks": "Nein, danke"
+    },
+    "backup": {
+      "title": "Zuerst ein Backup?",
+      "body": "Bevor du Module einrichtest, kannst du **{server}** sichern: Rollen, Kanäle und Berechtigungen. Du findest das Backup mit `/backup` wieder.",
+      "done": "Backup erstellt: `{code}`"
+    },
+    "types": {
+      "title": "Schnelleinrichtung",
+      "body": "Nur eine Frage: Was für ein Server ist es?",
+      "placeholder": "Art des Servers",
+      "community": "Community oder Freunde",
+      "gaming": "Gaming",
+      "creator": "Content Creator",
+      "shop": "Shop oder Support",
+      "protection": "Schutz zuerst"
+    },
+    "step": {
+      "welcome_channel": {
+        "about": "Eine Nachricht begrüßt jedes neue Mitglied.",
+        "missing": "Wähle den Kanal, in den die Nachrichten gesendet werden.",
+        "preview": "In {channel} sieht die Nachricht so aus:"
+      },
+      "auto_role": {
+        "about": "Jedes neue Mitglied bekommt eine Rolle.",
+        "missing": "Wähle die Rolle aus.",
+        "preview": "Rolle beim Beitritt: {role}"
+      },
+      "starboard": {
+        "about": "Die beliebtesten Nachrichten werden in einem Kanal gesammelt.",
+        "missing": "Wähle den Starboard-Kanal.",
+        "preview": "Kanal: {channel}. Ab 5 Stern-Reaktionen erscheint eine Nachricht dort."
+      },
+      "levels": {
+        "about": "Mitglieder sammeln Erfahrung, wenn sie mitmachen.",
+        "preview": "{count} fertige Level, {low} bis {high} XP pro Nachricht."
+      },
+      "economy": {
+        "about": "Deine Mitglieder verdienen eine Währung und geben sie in einem Shop aus.",
+        "preview": "Währung: Oddies. Tägliches Geschenk: {gift}."
+      },
+      "voice_transcription": {
+        "about": "Sprachnachrichten können in Text umgewandelt werden.",
+        "preview": "Unter jeder Sprachnachricht erscheint eine Schaltfläche, in allen Kanälen."
+      },
+      "logs": {
+        "about": "Behalte den Überblick über das, was auf dem Server passiert.",
+        "missing": "Wähle den Log-Kanal, am besten einen nur für dein Team.",
+        "preview": "Kanal: {channel}. Moderation, Mitglieder und Nachrichten."
+      },
+      "automod_ai": {
+        "about": "Die automatische Moderation erkennt problematische Nachrichten.",
+        "missing": "Wähle den Kanal für Meldungen, am besten einen nur für dein Team.",
+        "preview": "Simulationsmodus: Nichts wird gelöscht oder bestraft. In {channel} siehst du, was passiert wäre."
+      },
+      "translate_button": {
+        "about": "Mitglieder mit verschiedenen Sprachen verstehen sich.",
+        "preview": "Unter Nachrichten in einer anderen Sprache erscheint eine Schaltfläche „Übersetzen“."
+      },
+      "social_notifications": {
+        "about": "Deine Mitglieder erfahren von neuen YouTube-Videos oder Twitch-Streams."
+      },
+      "tickets": {
+        "about": "Mitglieder öffnen einen privaten Kanal, um Hilfe zu bekommen."
+      },
+      "altguard": {
+        "about": "Neue Konten durchlaufen eine Prüfung gegen Zweitkonten."
+      },
+      "config_only": "Für dieses Modul musst du selbst entscheiden: Richte es mit {config} ein.",
+      "no_channel": "Kein nutzbarer Kanal: Moddy muss den Kanal sehen und dort schreiben können.",
+      "no_role": "Keine nutzbare Rolle: Sie muss unter der Rolle von Moddy liegen und darf keine heiklen Rechte haben.",
+      "pick_channel": "Kanal wählen",
+      "pick_role": "Rolle wählen",
+      "on_server": "Um **{module}** einzurichten, nutze {config} auf deinem Server."
+    },
+    "activated": {
+      "title": "Modul aktiviert",
+      "body": "**{module}** läuft. Die Einstellungen kannst du jederzeit mit {config} ändern.",
+      "simulation": "**{module}** läuft als Simulation: Nichts wird gelöscht oder bestraft. Wenn die Meldungen passen, schalte sie mit {config} scharf."
+    },
+    "finished": {
+      "title": "Einrichtung abgeschlossen",
+      "body": "Es gibt keine weiteren Vorschläge. Alles lässt sich mit {config} ändern."
+    },
+    "modules": {
+      "title": "Module: {server}",
+      "none": "Noch ist kein Modul aktiviert.",
+      "hint": "Zum Ändern nutze {config} auf deinem Server."
+    },
+    "errors": {
+      "title": "Gerade nicht möglich",
+      "unavailable": "Diese Aktion ist nicht verfügbar. Versuche es später erneut.",
+      "not_in_server": "Moddy ist nicht mehr auf diesem Server.",
+      "manage_server": "Dafür brauchst du auf diesem Server das Recht „Server verwalten“.",
+      "backup": "Das Backup konnte nicht erstellt werden. Du kannst weitermachen und es später mit `/backup` anlegen.",
+      "retry": "Die Übertragung kann gerade nicht neu gestartet werden. Vielleicht läuft sie schon."
+    },
+    "retry": {
+      "title": "Übertragung neu gestartet",
+      "done": "Die Übertragung von Manage ist abgeschlossen.",
+      "running": "Die Übertragung läuft.",
+      "title_failed": "Die Übertragung konnte nicht abgeschlossen werden",
+      "failed": "Deine Einstellungen bleiben erhalten. Melde dich auf dem Support-Server."
+    },
+    "recap": {
+      "title": "Deine ersten {days} Tage mit Moddy",
+      "intro": "Das hat Moddy seit der Übertragung auf **{server}** getan ({days} Tage):",
+      "welcomed": "* Begrüßte Mitglieder: `{count}`",
+      "sanctions": "* Sanktionen: `{count}`",
+      "tickets": "* Geöffnete Tickets: `{count}`"
+    },
+    "proposal": {
+      "altguard": {
+        "title": "Mehrere neue Konten sind beigetreten",
+        "body": "Mehrere kürzlich erstellte Konten sind gerade **{server}** beigetreten. AltGuard prüft neue Mitglieder und erkennt Zweitkonten."
+      },
+      "voice_transcription": {
+        "title": "Viele Sprachnachrichten",
+        "body": "Auf **{server}** werden viele Sprachnachrichten verschickt. Die Transkription zeigt sie auf Wunsch als Text."
+      },
+      "translate_button": {
+        "title": "Mehrere Sprachen auf deinem Server",
+        "body": "Auf **{server}** wird in mehreren Sprachen geschrieben. Die Übersetzen-Schaltfläche hilft beim Verstehen."
+      },
+      "welcome_channel": {
+        "title": "Neue Mitglieder begrüßen",
+        "body": "Gerade ist jemand **{server}** ohne Willkommensnachricht beigetreten. Moddy kann bei jedem Beitritt eine senden."
+      },
+      "refused": "Alles klar."
+    }
   }
 }
