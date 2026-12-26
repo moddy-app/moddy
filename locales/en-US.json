@@ -1644,7 +1644,25 @@
           "auto_description": "Follows the server language (Community), English otherwise",
           "applies_to": "Your own Discord language is still used for everything Moddy answers you personally."
         },
-        "short_description": "Moddy's language and the settings every module shares"
+        "short_description": "Moddy's language and the settings every module shares",
+        "commands": {
+          "section_title": "Text commands",
+          "section_description": "Your members can also type commands in a channel.",
+          "current": "Current prefix:",
+          "edit": "Change prefix",
+          "modal_title": "Prefix",
+          "modal_label": "New prefix",
+          "modal_hint": "1 to 10 characters, no space, not starting with /",
+          "invalid": "This prefix is not valid: 1 to 10 characters, no space, and not starting with `/`.",
+          "modes": {
+            "mention": "Mention Moddy",
+            "mention_description": "@Moddy ban @member (default)",
+            "custom": "Custom prefix",
+            "custom_description": "A prefix of your choice, the mention works too",
+            "disabled": "Disabled",
+            "disabled_description": "Only / commands work"
+          }
+        }
       },
       "status": {
         "label": "Module status:",

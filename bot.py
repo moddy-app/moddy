@@ -22,7 +22,6 @@ import math
 from config import (
     CHUNK_GUILDS_AT_STARTUP,
     DEBUG,
-    DEFAULT_PREFIX,
     DATABASE_URL,
     REDIS_URL,
     REDIS_PASSWORD,
@@ -56,7 +55,10 @@ from modules.module_manager import ModuleManager
 from utils.announcement_setup import setup_announcement_channel
 from moddy import Bot as ModdyFrameworkBot
 from moddy.app_commands import CommandTree
-from utils.prefix import PREFIX_CACHE_TTL, PREFIX_RETRY_TTL, is_valid_prefix
+from utils.prefix import (
+    CUSTOM as PREFIX_CUSTOM, DISABLED as PREFIX_DISABLED, PREFIX_CACHE_TTL,
+    PREFIX_RETRY_TTL, TextSetting, read_setting,
+)
 
 logger = logging.getLogger('moddy')
 
@@ -1742,44 +1744,48 @@ class ModdyBot(ModdyFrameworkBot):
         return user_id in self._dev_team_ids
 
     async def get_prefix(self, message: discord.Message):
-        """Gets the prefix for a message"""
-        prefix = await self.guild_prefix(message.guild.id if message.guild else None)
-        # Mentioning the bot always works, whatever the prefix is.
-        return [prefix, f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
+        """Gets the prefixes for a message"""
+        setting = await self.text_setting(message.guild.id if message.guild else None)
+        # The mention is always listed: the developer commands rely on it.
+        mentions = [f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
+        return [setting.prefix, *mentions] if setting.mode == PREFIX_CUSTOM else mentions
 
     async def guild_prefix(self, guild_id: Optional[int]) -> str:
-        """The prefix of a server (the default one in DMs).
+        """What to write in front of a command name, to show a syntax."""
+        setting = await self.text_setting(guild_id)
+        if setting.mode == PREFIX_CUSTOM:
+            return setting.prefix
+        if setting.mode == PREFIX_DISABLED:
+            return "/"
+        return f"@{self.user.display_name} "
 
-        Set from the dashboard, which announces it on ``moddy:bot``
-        (``prefix_updated``); the expiry only covers a lost event.
+    async def text_setting(self, guild_id: Optional[int]) -> TextSetting:
+        """How a server calls Moddy in text (the default one in DMs).
+
+        Changes are announced on ``moddy:bot`` (``settings_updated``); the
+        expiry only covers a lost event.
         """
         if guild_id is None:
-            return DEFAULT_PREFIX
+            return TextSetting()
         cached = self.prefix_cache.get(guild_id)
         if cached is not None and cached[1] > time.monotonic():
             return cached[0]
         try:
-            prefix, ttl = await self._read_guild_prefix(guild_id), PREFIX_CACHE_TTL
+            setting, ttl = await self._read_text_setting(guild_id), PREFIX_CACHE_TTL
         except Exception as e:
-            # Database down: the last known prefix, asked again soon.
+            # Database down: the last known setting, asked again soon.
             logger.error(f"DB Error (prefix): {e}")
-            prefix, ttl = (cached[0] if cached else DEFAULT_PREFIX), PREFIX_RETRY_TTL
-        self.prefix_cache[guild_id] = (prefix, time.monotonic() + ttl)
-        return prefix
+            setting, ttl = (cached[0] if cached else TextSetting()), PREFIX_RETRY_TTL
+        self.prefix_cache[guild_id] = (setting, time.monotonic() + ttl)
+        return setting
 
-    async def _read_guild_prefix(self, guild_id: int) -> str:
-        """The stored prefix, or the default one when it is unset or unusable."""
+    async def _read_text_setting(self, guild_id: int) -> TextSetting:
         if not self.db:
             if DATABASE_URL:
                 raise RuntimeError("database not connected")
-            return DEFAULT_PREFIX
+            return TextSetting()
         guild_data = await self.db.get_guild(guild_id)
-        prefix = ((guild_data or {}).get('data') or {}).get('config', {}).get('prefix')
-        if not is_valid_prefix(prefix):
-            if prefix:
-                logger.warning("Unusable prefix %r stored for guild %s", prefix, guild_id)
-            return DEFAULT_PREFIX
-        return prefix
+        return read_setting((guild_data or {}).get('data'))
 
     async def setup_database(self):
         """Initialize the database connection.

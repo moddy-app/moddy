@@ -14,3 +14,11 @@
 ## Follow-ups
 - `moderation.ban/kick/timeout/warn/clean/lock/unlock/slowmode` actions have no
   surface now (kept for Shades; `/ban` and friends: MDY-210).
+
+## Text command setting
+
+- `/config` → Server settings: mention (new default), custom prefix, or disabled.
+- Stored in `guilds.data.settings.text_commands`; announced with `settings_updated`.
+  Replaces `guilds.data.config.prefix`, which nothing could write from Discord.
+- `!` is no longer a default, in servers and in DMs.
+- Follow-up: backend and dashboard.

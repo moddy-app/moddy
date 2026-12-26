@@ -25,6 +25,7 @@ from utils.command_translator import command_texts
 from utils.emojis import COMMANDS
 from utils.errors import NotYours
 from utils.i18n import i18n, t
+from utils.prefix import DISABLED
 
 #: Order of the sections. A category that is not here comes after them, the
 #: modules last; "other" catches a cog that declared nothing.
@@ -61,7 +62,9 @@ class HelpContext:
                    i18n.get_user_locale(interaction),
                    await bot.guild_prefix(guild.id if guild else None),
                    interaction.user.id if public else None)
-        self.entries = [e for e in catalogue.entries(bot) if await self._usable(e)]
+        typed = (await bot.text_setting(guild.id if guild else None)).mode != DISABLED
+        self.entries = [e for e in catalogue.entries(bot)
+                        if (typed or e.surfaces.slash) and await self._usable(e)]
         return self
 
     async def exists(self, entry: Entry) -> bool:

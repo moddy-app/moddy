@@ -14,6 +14,7 @@ import discord
 from discord.ext import commands
 
 from actions.adapters.text.dispatcher import TextCommands
+from utils.prefix import CUSTOM, DISABLED, TextSetting
 from moddy.app_commands import CommandTree
 
 GUILD, OWNER, BOT = 700000000000000001, 700000000000000002, 700000000000000003
@@ -50,6 +51,7 @@ class FakeBot(commands.Bot):
         self.staff_guild_commands = []
         self.module_manager = FakeModules(active)
         self.prefix = prefix
+        self.disabled = False
         self.errors, self.events = [], []
         self.guild = None
         self.text_commands = TextCommands(self)
@@ -61,6 +63,9 @@ class FakeBot(commands.Bot):
 
     async def guild_prefix(self, guild_id):
         return self.prefix
+
+    async def text_setting(self, guild_id):
+        return TextSetting(DISABLED) if self.disabled else TextSetting(CUSTOM, self.prefix)
 
     async def on_app_command_error(self, interaction, error):
         from utils.errors import to_expected_error

@@ -889,12 +889,13 @@ def test_translations_are_complete(locale):
 def prefixes():
     """The prefix methods of the real bot on a bare object."""
     from bot import ModdyBot
-    stored = {"prefix": "?"}
-    bot = SimpleNamespace(prefix_cache={}, user=SimpleNamespace(id=1), stored=stored)
+    stored = {"mode": "custom", "prefix": "?"}
+    bot = SimpleNamespace(prefix_cache={}, user=SimpleNamespace(id=1, display_name="Moddy"),
+                          stored=stored)
     bot.db = SimpleNamespace(get_guild=AsyncMock(
-        side_effect=lambda _: {"data": {"config": dict(stored)}}))
-    for name in ("guild_prefix", "_read_guild_prefix", "_drop_cached_prefix", "get_prefix",
-                 "_handle_bot_event"):
+        side_effect=lambda _: {"data": {"settings": {"text_commands": dict(stored)}}}))
+    for name in ("guild_prefix", "text_setting", "_read_text_setting", "_drop_cached_prefix",
+                 "get_prefix", "_handle_bot_event"):
         setattr(bot, name, getattr(ModdyBot, name).__get__(bot))
     return bot
 
@@ -907,28 +908,46 @@ def test_prefix_change_is_applied_on_the_event(prefixes):
         await prefixes._handle_bot_event({"type": "prefix_updated", "guild_id": "5"})
         assert await prefixes.guild_prefix(5) == "$"
         await prefixes._handle_bot_event({"type": "prefix_updated"})  # malformed: ignored
-        assert (await prefixes.get_prefix(SimpleNamespace(guild=None)))[1:] == ["<@1> ", "<@!1> "]
+        assert (await prefixes.get_prefix(SimpleNamespace(guild=None))) == ["<@1> ", "<@!1> "]
 
     run(scenario())
     assert prefixes.db.get_guild.await_count == 2
 
 
+@pytest.mark.parametrize("mode, shown, listed", [
+    (None, "@Moddy ", 2), ("mention", "@Moddy ", 2), ("custom", "?", 3), ("disabled", "/", 2),
+])
+def test_the_three_modes(prefixes, mode, shown, listed):
+    prefixes.stored["mode"] = mode
+    message = SimpleNamespace(guild=SimpleNamespace(id=5))
+    assert run(prefixes.guild_prefix(5)) == shown
+    assert len(run(prefixes.get_prefix(message))) == listed
+
+
 @pytest.mark.parametrize("bad", ["", " ", "a b", "x" * 11, "/", "<@1>", None, 3])
-def test_an_unusable_prefix_falls_back(prefixes, bad):
+def test_an_unusable_prefix_falls_back_to_the_mention(prefixes, bad):
     prefixes.stored["prefix"] = bad
-    assert run(prefixes.guild_prefix(5)) == "!"
+    assert run(prefixes.guild_prefix(5)) == "@Moddy "
 
 
 def test_a_database_failure_is_not_remembered_as_the_prefix(prefixes):
     async def scenario():
         good = prefixes.db.get_guild
         prefixes.db.get_guild = AsyncMock(side_effect=RuntimeError("down"))
-        assert await prefixes.guild_prefix(5) == "!"
+        assert await prefixes.guild_prefix(5) == "@Moddy "
         prefixes.db.get_guild = good
-        prefixes.prefix_cache[5] = ("!", 0)  # the short retry delay is over
+        entry = prefixes.prefix_cache[5][0]
+        prefixes.prefix_cache[5] = (entry, 0)  # the short retry delay is over
         assert await prefixes.guild_prefix(5) == "?"
 
     run(scenario())
+
+
+def test_disabled_text_commands_stay_silent(world):
+    world.bot.disabled = True
+    assert say(world, "!text-one")[0] is False
+    assert say(world, f"<@{world.guild.me.id}> text-one")[0] is False
+    assert Sample.calls == [] and world.channel.sent == []
 
 
 # --------------------------------------------------------------------------- #

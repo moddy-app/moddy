@@ -46,7 +46,8 @@ class Modmail(commands.Cog):
             return await self.bot.text_commands.is_command(message)
         except Exception:  # noqa: BLE001 - in doubt, what looks like one is not sent
             logger.warning("Could not tell whether %s is a command", message.id, exc_info=True)
-            return (message.content or "").startswith("!")
+            prefixes = await self.bot.get_prefix(message)
+            return (message.content or "").startswith(tuple(prefixes))
 
     @property
     def service(self):

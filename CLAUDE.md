@@ -364,7 +364,7 @@ moddy/
 │
 ├── utils/                     # Utility modules
 │   ├── bot_permissions.py     #   Bot permission checks: guild vs channel scope (where Discord checks), obfuscated channels, role hierarchy, all gaps at once
-│   ├── prefix.py              #   What a server's text command prefix may be
+│   ├── prefix.py              #   How a server calls Moddy in text: mention (default), own prefix, disabled
 │   ├── help_views.py          #   /help cards + category menu (persistent)
 │   ├── background.py          #   spawn(): fire-and-forget tasks kept referenced + failures logged
 │   ├── i18n.py                #   Internationalization system (honours the /preferences language override)

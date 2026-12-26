@@ -1644,7 +1644,25 @@
           "auto_description": "Segue o idioma do servidor (Comunidade); caso contrário, inglês",
           "applies_to": "O seu próprio idioma do Discord continua a ser usado em tudo o que o Moddy responde a você."
         },
-        "short_description": "O idioma do Moddy e as configurações comuns a todos os módulos"
+        "short_description": "O idioma do Moddy e as configurações comuns a todos os módulos",
+        "commands": {
+          "section_title": "Comandos de texto",
+          "section_description": "Seus membros também podem digitar comandos em um canal.",
+          "current": "Prefixo atual:",
+          "edit": "Mudar prefixo",
+          "modal_title": "Prefixo",
+          "modal_label": "Novo prefixo",
+          "modal_hint": "1 a 10 caracteres, sem espaço, não começa com /",
+          "invalid": "Este prefixo não é válido: 1 a 10 caracteres, sem espaço e sem começar com `/`.",
+          "modes": {
+            "mention": "Menção ao Moddy",
+            "mention_description": "@Moddy ban @membro (padrão)",
+            "custom": "Prefixo personalizado",
+            "custom_description": "O prefixo que você quiser, a menção também funciona",
+            "disabled": "Desativados",
+            "disabled_description": "Só os comandos / funcionam"
+          }
+        }
       },
       "status": {
         "label": "Status do módulo:",

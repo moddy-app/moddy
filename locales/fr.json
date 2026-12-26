@@ -1644,7 +1644,25 @@
           "auto_description": "Suit la langue du serveur (Communauté), sinon l'anglais",
           "applies_to": "Ta propre langue Discord reste utilisée pour tout ce que Moddy te répond personnellement."
         },
-        "short_description": "Langue de Moddy et réglages communs à tous les modules"
+        "short_description": "Langue de Moddy et réglages communs à tous les modules",
+        "commands": {
+          "section_title": "Commandes texte",
+          "section_description": "Tes membres peuvent aussi taper les commandes dans un salon.",
+          "current": "Préfixe actuel :",
+          "edit": "Changer le préfixe",
+          "modal_title": "Préfixe",
+          "modal_label": "Nouveau préfixe",
+          "modal_hint": "1 à 10 caractères, sans espace, ne commence pas par /",
+          "invalid": "Ce préfixe n'est pas valable : 1 à 10 caractères, sans espace, et il ne commence pas par `/`.",
+          "modes": {
+            "mention": "Mention de Moddy",
+            "mention_description": "@Moddy ban @membre (par défaut)",
+            "custom": "Préfixe personnalisé",
+            "custom_description": "Le préfixe de ton choix, la mention marche aussi",
+            "disabled": "Désactivées",
+            "disabled_description": "Seules les commandes / fonctionnent"
+          }
+        }
       },
       "status": {
         "label": "Statut du module :",

@@ -1644,7 +1644,25 @@
           "auto_description": "Folgt der Serversprache (Community), sonst Englisch",
           "applies_to": "Deine eigene Discord-Sprache wird weiterhin für alles verwendet, was Moddy dir persönlich antwortet."
         },
-        "short_description": "Moddys Sprache und die Einstellungen, die alle Module teilen"
+        "short_description": "Moddys Sprache und die Einstellungen, die alle Module teilen",
+        "commands": {
+          "section_title": "Textbefehle",
+          "section_description": "Deine Mitglieder können Befehle auch in einen Kanal tippen.",
+          "current": "Aktuelles Präfix:",
+          "edit": "Präfix ändern",
+          "modal_title": "Präfix",
+          "modal_label": "Neues Präfix",
+          "modal_hint": "1 bis 10 Zeichen, ohne Leerzeichen, nicht mit /",
+          "invalid": "Dieses Präfix ist ungültig: 1 bis 10 Zeichen, ohne Leerzeichen und nicht mit `/` beginnend.",
+          "modes": {
+            "mention": "Moddy erwähnen",
+            "mention_description": "@Moddy ban @mitglied (Standard)",
+            "custom": "Eigenes Präfix",
+            "custom_description": "Ein Präfix deiner Wahl, die Erwähnung geht auch",
+            "disabled": "Deaktiviert",
+            "disabled_description": "Nur /-Befehle funktionieren"
+          }
+        }
       },
       "status": {
         "label": "Modulstatus:",

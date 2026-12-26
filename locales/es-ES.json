@@ -1644,7 +1644,25 @@
           "auto_description": "Sigue el idioma del servidor (Comunidad); si no, inglés",
           "applies_to": "Tu propio idioma de Discord se sigue usando para todo lo que Moddy te responde personalmente."
         },
-        "short_description": "El idioma de Moddy y los ajustes comunes a todos los módulos"
+        "short_description": "El idioma de Moddy y los ajustes comunes a todos los módulos",
+        "commands": {
+          "section_title": "Comandos de texto",
+          "section_description": "Tus miembros también pueden escribir comandos en un canal.",
+          "current": "Prefijo actual:",
+          "edit": "Cambiar prefijo",
+          "modal_title": "Prefijo",
+          "modal_label": "Nuevo prefijo",
+          "modal_hint": "De 1 a 10 caracteres, sin espacios, no empieza por /",
+          "invalid": "Este prefijo no es válido: de 1 a 10 caracteres, sin espacios y sin empezar por `/`.",
+          "modes": {
+            "mention": "Mención de Moddy",
+            "mention_description": "@Moddy ban @miembro (por defecto)",
+            "custom": "Prefijo personalizado",
+            "custom_description": "El prefijo que quieras, la mención también funciona",
+            "disabled": "Desactivados",
+            "disabled_description": "Solo funcionan los comandos /"
+          }
+        }
       },
       "status": {
         "label": "Estado del módulo:",

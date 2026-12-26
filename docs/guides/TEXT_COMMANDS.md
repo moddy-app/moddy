@@ -1,8 +1,8 @@
 # Text commands — one declaration, `/ban` and `!ban`
 
 A command is declared once, as a normal `app_commands` command. It then exists
-as a slash command **and** as a text command, behind the server's prefix
-(`!ban @user 7d spam`) or a mention of the bot (`@Moddy ban …`). `/help` reads
+as a slash command **and** as a text command, behind a mention of the
+bot (`@Moddy ban @user 7d spam`) or the server's own prefix (`!ban …`). `/help` reads
 the same declarations. (MDY-190)
 
 Code: `actions/adapters/text/` (next to `adapters/slash.py`),
@@ -111,19 +111,31 @@ member; one notice, then silence.
 
 ## Prefix
 
-Stored in `guilds.data.config.prefix`, `!` (`DEFAULT_PREFIX`) by default.
-Valid: 1 to 10 printable characters, no space, not starting with `/` or `<@`
-(`utils/prefix.py`). An invalid stored value falls back to the default.
-
-**Backend contract** (not implemented there yet): validate with the rules
-above, write the value, then publish on `moddy:bot`:
+``guilds.data.settings.text_commands``, set in `/config` → *Server settings*
+(and the dashboard):
 
 ```json
-{ "type": "prefix_updated", "guild_id": "123456789012345678" }
+{ "mode": "mention", "prefix": null }
 ```
 
-The bot drops its cached value at once, no restart. Without the event, the
-change applies within 10 minutes.
+| `mode` | Text commands answer |
+|---|---|
+| `mention` (default, also when absent) | a mention of Moddy only |
+| `custom` | `prefix`, and the mention |
+| `disabled` | nothing (staff commands are not concerned) |
+
+A valid prefix: 1 to 10 printable characters, no space, not starting with `/`
+or `<@` (`utils/prefix.py`). An invalid one falls back to `mention`. DMs always
+use `mention`.
+
+**Backend contract**: validate, write the object, then publish on `moddy:bot`:
+
+```json
+{ "type": "settings_updated", "guild_id": "123456789012345678" }
+```
+
+The bot drops its cached value at once. Without the event the change applies
+within 10 minutes.
 
 ## Why not `commands.hybrid_command`
 

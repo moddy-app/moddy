@@ -22,6 +22,7 @@ from actions.adapters.text.interaction import TextInteraction, adopt
 from actions.adapters.text.parser import UsageError, parse
 from utils.errors import Cooldown, ModdyError, NotFound
 from utils.guild_language import guild_locale
+from utils.prefix import DISABLED
 
 logger = logging.getLogger("moddy.text_commands")
 
@@ -67,6 +68,8 @@ class TextCommands:
         # Finding a command only needs a language to break ties; the server's
         # is read when the first word is really one of ours.
         if catalogue.resolve(self.bot, words[:1], "en-US") is None:
+            return None
+        if (await self.bot.text_setting(guild.id if guild else None)).mode == DISABLED:
             return None
         locale = await guild_locale(self.bot, guild) if guild else "en-US"
         match = catalogue.resolve(self.bot, words, locale)
