@@ -1533,6 +1533,61 @@
       },
       "help_intro": "Préfixe de ce serveur : {prefix}. Dans la syntaxe, `<…>` est obligatoire et `[…]` facultatif.",
       "help_footer": "Seules les commandes que tu peux utiliser sont affichées. Une commande incomplète montre sa syntaxe et ses alias."
+    },
+    "message": {
+      "invalid": {
+        "url": "Une adresse n'est pas valide : elle doit commencer par `https://` ou `http://`.",
+        "emoji": "L'emoji d'un bouton n'est pas reconnu.",
+        "button_empty": "Chaque bouton doit avoir un libellé ou un emoji.",
+        "text_empty": "Un bloc de texte est vide.",
+        "text_too_long": "Le message est trop long : 3800 caractères au maximum.",
+        "value_too_long": "Une valeur dépasse la longueur autorisée.",
+        "section_accessory": "Une section a besoin d'une miniature ou d'un bouton, pas des deux.",
+        "too_many_components": "Le message contient trop d'éléments.",
+        "block_count": "Un message doit contenir entre 1 et 25 blocs.",
+        "item_count": "Un bloc contient trop ou trop peu d'éléments.",
+        "shape": "Le message n'est pas au bon format."
+      },
+      "card": {
+        "preview_send": "Aperçu : le message sera envoyé dans {channel}.",
+        "preview_edit": "Aperçu : le message de {channel} sera remplacé par celui-ci.",
+        "advanced": "Ce message contient des blocs que cet éditeur ne gère pas : modifie ses textes ici, le reste depuis le dashboard.",
+        "send": "Envoyer",
+        "save": "Enregistrer",
+        "edit": "Modifier",
+        "cancel": "Annuler",
+        "pick_text": "Modifier un texte",
+        "text_number": "Texte {number}",
+        "open": "Voir le message",
+        "no_text": "Message sans texte"
+      },
+      "done": {
+        "sent_title": "Message envoyé",
+        "sent": "Il est dans {channel}.",
+        "edited_title": "Message modifié",
+        "edited": "Le message de {channel} est à jour.",
+        "cancelled_title": "Brouillon abandonné",
+        "cancelled": "Rien n'a été envoyé."
+      },
+      "errors": {
+        "expired_title": "Brouillon expiré",
+        "expired": "Ce brouillon n'existe plus. Relance `/message`.",
+        "invalid_title": "Message non valide",
+        "text_back": "Voici ton texte, pour ne pas le perdre :"
+      },
+      "modal": {
+        "title": "Message",
+        "text_title": "Modifier un texte",
+        "content": "Texte",
+        "content_hint": "Markdown et mentions acceptés. # pour un titre.",
+        "image": "Image (lien)",
+        "image_hint": "Facultatif. Une adresse https vers une image.",
+        "label": "Libellé du bouton",
+        "label_hint": "Facultatif. Un bouton qui ouvre un lien.",
+        "url": "Lien du bouton",
+        "url_hint": "À remplir si tu as mis un libellé.",
+        "color": "Couleur de la barre"
+      }
     }
   },
   "errors": {
@@ -1608,6 +1663,18 @@
       "missing_argument": {
         "title": "Argument manquant",
         "description": "{argument} est requis. Ajoutez-le et réessayez."
+      },
+      "custom_message_channel": {
+        "title": "Salon non pris en charge",
+        "description": "Choisis un salon textuel, vocal, d'annonces ou un fil."
+      },
+      "custom_message_unknown": {
+        "title": "Message introuvable",
+        "description": "Je ne retrouve pas ce message parmi ceux envoyés avec `/message` ou le dashboard."
+      },
+      "custom_message_template": {
+        "title": "Modèle introuvable",
+        "description": "Ce modèle n'existe pas ou plus sur ce serveur."
       }
     },
     "generic": {
@@ -3607,7 +3674,8 @@
         "backup": "Sauvegarde",
         "backup_elements": "Éléments",
         "backup_applied": "Appliqué",
-        "backup_refused": "Non appliqué"
+        "backup_refused": "Non appliqué",
+        "message_link": "Lien"
       },
       "values": {
         "yes": "Oui",
@@ -3889,7 +3957,9 @@
           "message_bulk_delete": "Suppression en masse",
           "message_edit": "Message modifié",
           "message_publish": "Message publié",
-          "message_command_used": "Commande utilisée"
+          "message_command_used": "Commande utilisée",
+          "custom_message_send": "Message perso envoyé",
+          "custom_message_edit": "Message perso modifié"
         },
         "users": {
           "user_name_update": "Changement de pseudo",
@@ -4093,7 +4163,9 @@
           "message_bulk_delete": "Suppression de messages en masse",
           "message_edit": "Message modifié",
           "message_publish": "Message publié dans les serveurs abonnés",
-          "message_command_used": "Une commande a été utilisée"
+          "message_command_used": "Une commande a été utilisée",
+          "custom_message_send": "Message perso envoyé",
+          "custom_message_edit": "Message perso modifié"
         },
         "users": {
           "user_name_update": "Modification du pseudo d'un(e) utilisateur(trice)",
@@ -8901,7 +8973,13 @@
       "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
       "no_warning": "Aucun avertissement actif à retirer.",
       "no_proof": "Aucune preuve à traiter.",
-      "lock_duration": "Un verrouillage dure entre `1m` et `30j`."
+      "lock_duration": "Un verrouillage dure entre `1m` et `30j`.",
+      "custom_message_unavailable": "Les messages perso ne sont pas disponibles pour le moment.",
+      "custom_message_channel_type": "Je ne peux pas publier de message dans ce type de salon.",
+      "custom_message_invalid_message": "Le message n'est pas valide ({field}).",
+      "custom_message_not_custom": "Ce message n'a pas été envoyé avec `/message` ou le dashboard : je ne peux pas le modifier.",
+      "custom_message_message_gone": "Ce message a été supprimé.",
+      "custom_message_rejected": "Discord a refusé le message. Vérifie les liens d'images et les emojis."
     },
     "slash": {
       "done": "C'est fait",
@@ -9266,6 +9344,16 @@
       "decide": {
         "description": "Accepte (la sanction est levée) ou refuse une demande d'appel en attente.",
         "human": "Traiter une demande d'appel"
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Poster un message dans un salon"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Modifier un message déjà posté"
       }
     }
   },

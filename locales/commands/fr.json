@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "sauvegarde",
       "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
+    },
+    "message": {
+      "name": "message",
+      "description": "Envoyer et modifier des messages au nom de Moddy"
+    },
+    "message send": {
+      "name": "envoyer",
+      "description": "Envoyer un message au nom de Moddy",
+      "parameters": {
+        "channel": {
+          "name": "salon",
+          "description": "Où l’envoyer (ce salon par défaut)"
+        },
+        "template": {
+          "name": "modèle",
+          "description": "Un modèle enregistré sur le dashboard"
+        }
+      }
+    },
+    "message edit": {
+      "name": "modifier",
+      "description": "Modifier un message envoyé avec /message",
+      "parameters": {
+        "message": {
+          "name": "message",
+          "description": "Le message : choisis-le ou colle son lien"
+        },
+        "template": {
+          "name": "modèle",
+          "description": "Un modèle enregistré sur le dashboard"
+        }
+      }
     }
   },
   "choices": {

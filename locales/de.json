@@ -1533,6 +1533,61 @@
       },
       "help_intro": "Präfix auf diesem Server: {prefix}. In der Syntax ist `<…>` erforderlich und `[…]` optional.",
       "help_footer": "Es werden nur Befehle angezeigt, die du nutzen darfst. Ein unvollständiger Befehl zeigt Syntax und Aliasse."
+    },
+    "message": {
+      "invalid": {
+        "url": "Eine Adresse ist ungültig: Sie muss mit `https://` oder `http://` beginnen.",
+        "emoji": "Das Emoji eines Buttons wird nicht erkannt.",
+        "button_empty": "Jeder Button braucht eine Beschriftung oder ein Emoji.",
+        "text_empty": "Ein Textblock ist leer.",
+        "text_too_long": "Die Nachricht ist zu lang: höchstens 3800 Zeichen.",
+        "value_too_long": "Ein Wert ist länger als erlaubt.",
+        "section_accessory": "Ein Abschnitt braucht ein Vorschaubild oder einen Button, nicht beides.",
+        "too_many_components": "Die Nachricht hat zu viele Elemente.",
+        "block_count": "Eine Nachricht hat 1 bis 25 Blöcke.",
+        "item_count": "Ein Block hat zu viele oder zu wenige Elemente.",
+        "shape": "Die Nachricht hat nicht das erwartete Format."
+      },
+      "card": {
+        "preview_send": "Vorschau: Die Nachricht wird in {channel} gesendet.",
+        "preview_edit": "Vorschau: Die Nachricht in {channel} wird durch diese ersetzt.",
+        "advanced": "Diese Nachricht hat Blöcke, die dieser Editor nicht ändern kann: Ändere hier die Texte, den Rest im Dashboard.",
+        "send": "Senden",
+        "save": "Speichern",
+        "edit": "Bearbeiten",
+        "cancel": "Abbrechen",
+        "pick_text": "Einen Text bearbeiten",
+        "text_number": "Text {number}",
+        "open": "Nachricht ansehen",
+        "no_text": "Nachricht ohne Text"
+      },
+      "done": {
+        "sent_title": "Nachricht gesendet",
+        "sent": "Sie ist in {channel}.",
+        "edited_title": "Nachricht bearbeitet",
+        "edited": "Die Nachricht in {channel} ist aktuell.",
+        "cancelled_title": "Entwurf verworfen",
+        "cancelled": "Es wurde nichts gesendet."
+      },
+      "errors": {
+        "expired_title": "Entwurf abgelaufen",
+        "expired": "Diesen Entwurf gibt es nicht mehr. Nutze `/message` erneut.",
+        "invalid_title": "Ungültige Nachricht",
+        "text_back": "Hier ist dein Text, damit er nicht verloren geht:"
+      },
+      "modal": {
+        "title": "Nachricht",
+        "text_title": "Einen Text bearbeiten",
+        "content": "Text",
+        "content_hint": "Markdown und Erwähnungen gehen. # für einen Titel.",
+        "image": "Bild (Link)",
+        "image_hint": "Optional. Die https-Adresse eines Bildes.",
+        "label": "Button-Beschriftung",
+        "label_hint": "Optional. Ein Button, der einen Link öffnet.",
+        "url": "Button-Link",
+        "url_hint": "Nötig, wenn du eine Beschriftung setzt.",
+        "color": "Farbe des Balkens"
+      }
     }
   },
   "errors": {
@@ -1608,6 +1663,18 @@
       "missing_argument": {
         "title": "Fehlendes Argument",
         "description": "{argument} ist erforderlich. Füge es hinzu und versuche es erneut."
+      },
+      "custom_message_channel": {
+        "title": "Kanal nicht unterstützt",
+        "description": "Wähle einen Text-, Sprach- oder Ankündigungskanal oder einen Thread."
+      },
+      "custom_message_unknown": {
+        "title": "Nachricht nicht gefunden",
+        "description": "Ich finde diese Nachricht nicht unter den mit `/message` oder im Dashboard gesendeten."
+      },
+      "custom_message_template": {
+        "title": "Vorlage nicht gefunden",
+        "description": "Diese Vorlage gibt es auf diesem Server nicht."
       }
     },
     "generic": {
@@ -3607,7 +3674,8 @@
         "backup": "Sicherung",
         "backup_elements": "Elemente",
         "backup_applied": "Angewendet",
-        "backup_refused": "Nicht angewendet"
+        "backup_refused": "Nicht angewendet",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Ja",
@@ -3889,7 +3957,9 @@
           "message_bulk_delete": "Massenlöschung",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht veröffentlicht",
-          "message_command_used": "Befehl verwendet"
+          "message_command_used": "Befehl verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Nickname geändert",
@@ -4093,7 +4163,9 @@
           "message_bulk_delete": "Mehrere Nachrichten wurden gelöscht",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht in den abonnierten Servern veröffentlicht",
-          "message_command_used": "Ein Befehl wurde verwendet"
+          "message_command_used": "Ein Befehl wurde verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Der Nickname eines Nutzers wurde geändert",
@@ -8815,7 +8887,13 @@
       "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
-      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`."
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
+      "custom_message_unavailable": "Eigene Nachrichten sind gerade nicht verfügbar.",
+      "custom_message_channel_type": "In dieser Art von Kanal kann ich keine Nachricht senden.",
+      "custom_message_invalid_message": "Die Nachricht ist ungültig ({field}).",
+      "custom_message_not_custom": "Diese Nachricht wurde nicht mit `/message` oder dem Dashboard gesendet: Ich kann sie nicht bearbeiten.",
+      "custom_message_message_gone": "Diese Nachricht wurde gelöscht.",
+      "custom_message_rejected": "Discord hat die Nachricht abgelehnt. Prüfe die Bildlinks und die Emojis."
     },
     "slash": {
       "done": "Erledigt",
@@ -9180,6 +9258,16 @@
       "decide": {
         "description": "Nimmt einen offenen Einspruch an (Sanktion aufgehoben) oder lehnt ihn ab.",
         "human": "Über einen Einspruch entscheiden"
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Eine Nachricht in einem Kanal senden"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Eine gesendete Nachricht bearbeiten"
       }
     }
   },

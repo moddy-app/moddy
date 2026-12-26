@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddyとしてメッセージを送信・編集"
+    },
+    "message send": {
+      "name": "送信",
+      "description": "Moddyとしてメッセージを送信する",
+      "parameters": {
+        "channel": {
+          "name": "チャンネル",
+          "description": "送信先（指定しない場合はここ）"
+        },
+        "template": {
+          "name": "テンプレート",
+          "description": "ダッシュボードに保存したテンプレート"
+        }
+      }
+    },
+    "message edit": {
+      "name": "編集",
+      "description": "/messageで送信したメッセージを編集する",
+      "parameters": {
+        "message": {
+          "name": "メッセージ",
+          "description": "メッセージを選ぶかリンクを貼り付ける"
+        },
+        "template": {
+          "name": "テンプレート",
+          "description": "ダッシュボードに保存したテンプレート"
+        }
+      }
     }
   },
   "choices": {

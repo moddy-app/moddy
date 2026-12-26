@@ -1533,6 +1533,61 @@
       },
       "help_intro": "Prefixo deste servidor: {prefix}. Na sintaxe, `<…>` é obrigatório e `[…]` opcional.",
       "help_footer": "Só aparecem os comandos que você pode usar. Um comando incompleto mostra a sintaxe e os apelidos."
+    },
+    "message": {
+      "invalid": {
+        "url": "Um endereço não é válido: ele deve começar com `https://` ou `http://`.",
+        "emoji": "O emoji de um botão não foi reconhecido.",
+        "button_empty": "Cada botão precisa de um texto ou de um emoji.",
+        "text_empty": "Um bloco de texto está vazio.",
+        "text_too_long": "A mensagem é longa demais: no máximo 3800 caracteres.",
+        "value_too_long": "Um valor passa do tamanho permitido.",
+        "section_accessory": "Uma seção precisa de uma miniatura ou de um botão, não dos dois.",
+        "too_many_components": "A mensagem tem elementos demais.",
+        "block_count": "Uma mensagem tem entre 1 e 25 blocos.",
+        "item_count": "Um bloco tem elementos demais ou de menos.",
+        "shape": "A mensagem não está no formato esperado."
+      },
+      "card": {
+        "preview_send": "Prévia: a mensagem será enviada em {channel}.",
+        "preview_edit": "Prévia: a mensagem em {channel} será substituída por esta.",
+        "advanced": "Esta mensagem tem blocos que este editor não altera: edite os textos aqui e o resto no painel.",
+        "send": "Enviar",
+        "save": "Salvar",
+        "edit": "Editar",
+        "cancel": "Cancelar",
+        "pick_text": "Editar um texto",
+        "text_number": "Texto {number}",
+        "open": "Ver mensagem",
+        "no_text": "Mensagem sem texto"
+      },
+      "done": {
+        "sent_title": "Mensagem enviada",
+        "sent": "Ela está em {channel}.",
+        "edited_title": "Mensagem editada",
+        "edited": "A mensagem em {channel} está atualizada.",
+        "cancelled_title": "Rascunho descartado",
+        "cancelled": "Nada foi publicado."
+      },
+      "errors": {
+        "expired_title": "Rascunho expirado",
+        "expired": "Este rascunho não existe mais. Use `/message` novamente.",
+        "invalid_title": "Mensagem inválida",
+        "text_back": "Aqui está o seu texto, para você não perdê-lo:"
+      },
+      "modal": {
+        "title": "Mensagem",
+        "text_title": "Editar um texto",
+        "content": "Texto",
+        "content_hint": "Aceita markdown e menções. # para um título.",
+        "image": "Imagem (link)",
+        "image_hint": "Opcional. O endereço https de uma imagem.",
+        "label": "Texto do botão",
+        "label_hint": "Opcional. Um botão que abre um link.",
+        "url": "Link do botão",
+        "url_hint": "Necessário se você definiu um texto.",
+        "color": "Cor da barra"
+      }
     }
   },
   "errors": {
@@ -1608,6 +1663,18 @@
       "missing_argument": {
         "title": "Argumento ausente",
         "description": "{argument} é obrigatório. Adicione e tente de novo."
+      },
+      "custom_message_channel": {
+        "title": "Canal não suportado",
+        "description": "Escolha um canal de texto, de voz, de anúncios ou um tópico."
+      },
+      "custom_message_unknown": {
+        "title": "Mensagem não encontrada",
+        "description": "Não encontro esta mensagem entre as publicadas com `/message` ou pelo painel."
+      },
+      "custom_message_template": {
+        "title": "Modelo não encontrado",
+        "description": "Este modelo não existe neste servidor."
       }
     },
     "generic": {
@@ -3607,7 +3674,8 @@
         "backup": "Backup",
         "backup_elements": "Elementos",
         "backup_applied": "Aplicado",
-        "backup_refused": "Não aplicado"
+        "backup_refused": "Não aplicado",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Sim",
@@ -3889,7 +3957,9 @@
           "message_bulk_delete": "Exclusão em massa",
           "message_edit": "Mensagem editada",
           "message_publish": "Mensagem publicada",
-          "message_command_used": "Comando utilizado"
+          "message_command_used": "Comando utilizado",
+          "custom_message_send": "Mensagem personalizada enviada",
+          "custom_message_edit": "Mensagem personalizada editada"
         },
         "users": {
           "user_name_update": "Alteração de apelido",
@@ -4093,7 +4163,9 @@
           "message_bulk_delete": "Exclusão de mensagens em massa",
           "message_edit": "Mensagem editada",
           "message_publish": "Mensagem publicada nos servidores inscritos",
-          "message_command_used": "Um comando foi utilizado"
+          "message_command_used": "Um comando foi utilizado",
+          "custom_message_send": "Mensagem personalizada enviada",
+          "custom_message_edit": "Mensagem personalizada editada"
         },
         "users": {
           "user_name_update": "Alteração do apelido de um usuário",
@@ -8815,7 +8887,13 @@
       "case_unknown": "Esse caso não existe neste servidor ou é de outra pessoa.",
       "no_warning": "Não há nenhum aviso ativo para remover.",
       "no_proof": "Não há nenhuma prova.",
-      "lock_duration": "Um trancamento dura entre `1m` e `30d`."
+      "lock_duration": "Um trancamento dura entre `1m` e `30d`.",
+      "custom_message_unavailable": "As mensagens personalizadas não estão disponíveis no momento.",
+      "custom_message_channel_type": "Não posso publicar uma mensagem neste tipo de canal.",
+      "custom_message_invalid_message": "A mensagem não é válida ({field}).",
+      "custom_message_not_custom": "Esta mensagem não foi publicada com `/message` nem pelo painel: não posso editá-la.",
+      "custom_message_message_gone": "Esta mensagem foi excluída.",
+      "custom_message_rejected": "O Discord recusou a mensagem. Verifique os links das imagens e os emojis."
     },
     "slash": {
       "done": "Feito",
@@ -9180,6 +9258,16 @@
       "decide": {
         "description": "Aceita (a sanção é retirada) ou recusa uma apelação pendente.",
         "human": "Decidir uma apelação"
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Publicar uma mensagem em um canal"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Editar uma mensagem já publicada"
       }
     }
   },

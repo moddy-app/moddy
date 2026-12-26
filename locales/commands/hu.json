@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
+    },
+    "message": {
+      "name": "message",
+      "description": "Üzenetek küldése és szerkesztése Moddyként"
+    },
+    "message send": {
+      "name": "küldés",
+      "description": "Üzenet küldése Moddyként",
+      "parameters": {
+        "channel": {
+          "name": "csatorna",
+          "description": "Hova küldje (alapból ide)"
+        },
+        "template": {
+          "name": "sablon",
+          "description": "A vezérlőpulton mentett sablon"
+        }
+      }
+    },
+    "message edit": {
+      "name": "szerkesztés",
+      "description": "A /message paranccsal küldött üzenet szerkesztése",
+      "parameters": {
+        "message": {
+          "name": "üzenet",
+          "description": "Válaszd ki, vagy illeszd be a linkjét"
+        },
+        "template": {
+          "name": "sablon",
+          "description": "A vezérlőpulton mentett sablon"
+        }
+      }
     }
   },
   "choices": {

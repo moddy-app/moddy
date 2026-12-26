@@ -1,0 +1,36 @@
+# Custom messages (MDY-231, MDY-232, MDY-233)
+
+Branch `feature/custom-messages` in the bot, backend and dashboard repositories.
+
+## What was done
+
+- **Bot**: block format (`core/custommessages/`), send and edit as actions
+  (`custom_messages.send` / `custom_messages.edit`), `/message send|edit`, dashboard
+  tasks on `moddy:tasks`, two log events, three tables. See
+  [docs/features/CUSTOM_MESSAGES.md](../features/CUSTOM_MESSAGES.md).
+- **Backend**: `/guilds/{guild_id}/messages` (templates, history, send, edit),
+  the same validation, the two log events in the catalogue.
+- **Dashboard**: `/servers/:guildId/messages` page (compose, preview, sent
+  messages, templates).
+
+## Decisions (asked to the owner)
+
+- Free blocks, like Manage's V2 mode.
+- Manage Server is required; no `@everyone` or role ping unless the author may
+  mention it.
+- Only messages recorded in `custom_messages` can be edited.
+- The action family is `custom_messages`: `messages` is reserved for Shades.
+
+## Checks
+
+- Bot: full suite green, except three tests that already fail on Windows.
+- Backend: 1561 passed, 1 failure that predates this work
+  (`test_post_tags_timezone_languages_title`, time zone).
+- Dashboard: type check, lint of the new files, production build. The page was
+  tried in a browser against a mock API.
+
+## Known issues and follow-ups
+
+- **Not tested end to end** with a running bot, backend and Discord server.
+- Deploy the bot first (it creates the tables), then the backend, then the dashboard.
+- The backend log catalogue already had three events fewer than the bot.

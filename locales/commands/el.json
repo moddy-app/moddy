@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "αντίγραφο",
       "description": "Αποθήκευσε τον διακομιστή ή εφάρμοσε ένα αντίγραφο"
+    },
+    "message": {
+      "name": "message",
+      "description": "Στείλε και επεξεργάσου μηνύματα ως Moddy"
+    },
+    "message send": {
+      "name": "αποστολή",
+      "description": "Στείλε ένα μήνυμα ως Moddy",
+      "parameters": {
+        "channel": {
+          "name": "κανάλι",
+          "description": "Πού θα σταλεί (εδώ από προεπιλογή)"
+        },
+        "template": {
+          "name": "πρότυπο",
+          "description": "Πρότυπο αποθηκευμένο στον πίνακα ελέγχου"
+        }
+      }
+    },
+    "message edit": {
+      "name": "επεξεργασία",
+      "description": "Επεξεργασία μηνύματος που στάλθηκε με /message",
+      "parameters": {
+        "message": {
+          "name": "μήνυμα",
+          "description": "Διάλεξέ το ή επικόλλησε τον σύνδεσμό του"
+        },
+        "template": {
+          "name": "πρότυπο",
+          "description": "Πρότυπο αποθηκευμένο στον πίνακα ελέγχου"
+        }
+      }
     }
   },
   "choices": {

@@ -1533,6 +1533,61 @@
       },
       "help_intro": "Prefix on this server: {prefix}. In the syntax, `<…>` is required and `[…]` optional.",
       "help_footer": "Only the commands you may use are listed. An incomplete command shows its syntax and aliases."
+    },
+    "message": {
+      "invalid": {
+        "url": "An address is not valid: it must start with `https://` or `http://`.",
+        "emoji": "The emoji of a button is not recognised.",
+        "button_empty": "Every button needs a label or an emoji.",
+        "text_empty": "A text block is empty.",
+        "text_too_long": "The message is too long: 3800 characters at most.",
+        "value_too_long": "A value is longer than allowed.",
+        "section_accessory": "A section needs a thumbnail or a button, not both.",
+        "too_many_components": "The message has too many elements.",
+        "block_count": "A message holds between 1 and 25 blocks.",
+        "item_count": "A block has too many or too few elements.",
+        "shape": "The message is not in the expected format."
+      },
+      "card": {
+        "preview_send": "Preview: the message will be posted in {channel}.",
+        "preview_edit": "Preview: the message in {channel} will be replaced with this one.",
+        "advanced": "This message has blocks this editor cannot change: edit its texts here, the rest on the dashboard.",
+        "send": "Send",
+        "save": "Save",
+        "edit": "Edit",
+        "cancel": "Cancel",
+        "pick_text": "Edit a text",
+        "text_number": "Text {number}",
+        "open": "View message",
+        "no_text": "Message without text"
+      },
+      "done": {
+        "sent_title": "Message sent",
+        "sent": "It is in {channel}.",
+        "edited_title": "Message edited",
+        "edited": "The message in {channel} is up to date.",
+        "cancelled_title": "Draft discarded",
+        "cancelled": "Nothing was posted."
+      },
+      "errors": {
+        "expired_title": "Draft expired",
+        "expired": "This draft no longer exists. Run `/message` again.",
+        "invalid_title": "Invalid message",
+        "text_back": "Here is your text, so you do not lose it:"
+      },
+      "modal": {
+        "title": "Message",
+        "text_title": "Edit a text",
+        "content": "Text",
+        "content_hint": "Markdown and mentions work. # for a title.",
+        "image": "Picture (link)",
+        "image_hint": "Optional. An https address of a picture.",
+        "label": "Button label",
+        "label_hint": "Optional. A button that opens a link.",
+        "url": "Button link",
+        "url_hint": "Needed if you set a label.",
+        "color": "Colour of the bar"
+      }
     }
   },
   "errors": {
@@ -1608,6 +1663,18 @@
       "missing_argument": {
         "title": "Missing argument",
         "description": "{argument} is required. Add it and try again."
+      },
+      "custom_message_channel": {
+        "title": "Channel not supported",
+        "description": "Pick a text, voice or announcement channel, or a thread."
+      },
+      "custom_message_unknown": {
+        "title": "Message not found",
+        "description": "I cannot find this message among those posted with `/message` or the dashboard."
+      },
+      "custom_message_template": {
+        "title": "Template not found",
+        "description": "This template does not exist on this server."
       }
     },
     "generic": {
@@ -3607,7 +3674,8 @@
         "backup": "Backup",
         "backup_elements": "Elements",
         "backup_applied": "Applied",
-        "backup_refused": "Not applied"
+        "backup_refused": "Not applied",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Yes",
@@ -3889,7 +3957,9 @@
           "message_bulk_delete": "Bulk delete",
           "message_edit": "Message edit",
           "message_publish": "Message publish",
-          "message_command_used": "Command used"
+          "message_command_used": "Command used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "Name update",
@@ -4093,7 +4163,9 @@
           "message_bulk_delete": "Messages bulk deleted",
           "message_edit": "Message edited",
           "message_publish": "Message published",
-          "message_command_used": "A command was used"
+          "message_command_used": "A command was used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "A user's name was changed",
@@ -8901,7 +8973,13 @@
       "case_unknown": "This case does not exist on this server, or is about someone else.",
       "no_warning": "There is no active warning to remove.",
       "no_proof": "There is no proof to handle.",
-      "lock_duration": "A lock lasts between `1m` and `30d`."
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "custom_message_unavailable": "Custom messages are not available right now.",
+      "custom_message_channel_type": "I cannot post a message in this kind of channel.",
+      "custom_message_invalid_message": "The message is not valid ({field}).",
+      "custom_message_not_custom": "This message was not posted with `/message` or the dashboard: I cannot edit it.",
+      "custom_message_message_gone": "This message was deleted.",
+      "custom_message_rejected": "Discord refused the message. Check the picture links and the emojis."
     },
     "slash": {
       "done": "Done",
@@ -9266,6 +9344,16 @@
       "decide": {
         "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
         "human": "Decide an appeal"
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Post a message in a channel"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Edit a message already posted"
       }
     }
   },

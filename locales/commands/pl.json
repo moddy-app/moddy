@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "kopia",
       "description": "Zapisz ten serwer lub zastosuj na nim kopię"
+    },
+    "message": {
+      "name": "message",
+      "description": "Wysyłaj i edytuj wiadomości jako Moddy"
+    },
+    "message send": {
+      "name": "wyślij",
+      "description": "Wyślij wiadomość jako Moddy",
+      "parameters": {
+        "channel": {
+          "name": "kanał",
+          "description": "Gdzie wysłać (domyślnie tutaj)"
+        },
+        "template": {
+          "name": "szablon",
+          "description": "Szablon zapisany w panelu"
+        }
+      }
+    },
+    "message edit": {
+      "name": "edytuj",
+      "description": "Edytuj wiadomość wysłaną przez /message",
+      "parameters": {
+        "message": {
+          "name": "wiadomość",
+          "description": "Wybierz ją lub wklej jej link"
+        },
+        "template": {
+          "name": "szablon",
+          "description": "Szablon zapisany w panelu"
+        }
+      }
     }
   },
   "choices": {

@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "备份",
       "description": "保存此服务器，或对其应用备份"
+    },
+    "message": {
+      "name": "message",
+      "description": "以 Moddy 的名义发送和编辑消息"
+    },
+    "message send": {
+      "name": "发送",
+      "description": "以 Moddy 的名义发送消息",
+      "parameters": {
+        "channel": {
+          "name": "频道",
+          "description": "发送到哪里（默认当前频道）"
+        },
+        "template": {
+          "name": "模板",
+          "description": "控制面板中保存的模板"
+        }
+      }
+    },
+    "message edit": {
+      "name": "编辑",
+      "description": "编辑用 /message 发送的消息",
+      "parameters": {
+        "message": {
+          "name": "消息",
+          "description": "选择消息或粘贴其链接"
+        },
+        "template": {
+          "name": "模板",
+          "description": "控制面板中保存的模板"
+        }
+      }
     }
   },
   "choices": {

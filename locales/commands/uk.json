@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "копія",
       "description": "Зберегти сервер або застосувати до нього копію"
+    },
+    "message": {
+      "name": "message",
+      "description": "Надсилайте та редагуйте повідомлення від імені Moddy"
+    },
+    "message send": {
+      "name": "надіслати",
+      "description": "Надіслати повідомлення від імені Moddy",
+      "parameters": {
+        "channel": {
+          "name": "канал",
+          "description": "Куди надіслати (типово сюди)"
+        },
+        "template": {
+          "name": "шаблон",
+          "description": "Шаблон, збережений на панелі"
+        }
+      }
+    },
+    "message edit": {
+      "name": "редагувати",
+      "description": "Редагувати повідомлення, надіслане через /message",
+      "parameters": {
+        "message": {
+          "name": "повідомлення",
+          "description": "Виберіть його або вставте посилання"
+        },
+        "template": {
+          "name": "шаблон",
+          "description": "Шаблон, збережений на панелі"
+        }
+      }
     }
   },
   "choices": {

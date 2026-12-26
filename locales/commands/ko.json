@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "백업",
       "description": "서버를 저장하거나 백업을 적용합니다"
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy 이름으로 메시지 보내기 및 수정"
+    },
+    "message send": {
+      "name": "보내기",
+      "description": "Moddy 이름으로 메시지를 보냅니다",
+      "parameters": {
+        "channel": {
+          "name": "채널",
+          "description": "보낼 곳 (기본값: 여기)"
+        },
+        "template": {
+          "name": "템플릿",
+          "description": "대시보드에 저장한 템플릿"
+        }
+      }
+    },
+    "message edit": {
+      "name": "수정",
+      "description": "/message로 보낸 메시지를 수정합니다",
+      "parameters": {
+        "message": {
+          "name": "메시지",
+          "description": "메시지를 고르거나 링크를 붙여넣으세요"
+        },
+        "template": {
+          "name": "템플릿",
+          "description": "대시보드에 저장한 템플릿"
+        }
+      }
     }
   },
   "choices": {

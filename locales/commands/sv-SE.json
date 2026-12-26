@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "backup",
       "description": "Spara servern, eller använd en backup på den"
+    },
+    "message": {
+      "name": "message",
+      "description": "Skicka och redigera meddelanden som Moddy"
+    },
+    "message send": {
+      "name": "skicka",
+      "description": "Skicka ett meddelande som Moddy",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Vart det ska skickas (här som standard)"
+        },
+        "template": {
+          "name": "mall",
+          "description": "En mall sparad på instrumentpanelen"
+        }
+      }
+    },
+    "message edit": {
+      "name": "redigera",
+      "description": "Redigera ett meddelande skickat med /message",
+      "parameters": {
+        "message": {
+          "name": "meddelande",
+          "description": "Välj det eller klistra in länken"
+        },
+        "template": {
+          "name": "mall",
+          "description": "En mall sparad på instrumentpanelen"
+        }
+      }
     }
   },
   "choices": {

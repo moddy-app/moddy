@@ -46,6 +46,7 @@ from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.custom_messages import CustomMessageRepository
 from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.log_forum_posts import LogForumPostRepository
@@ -194,6 +195,7 @@ class ModdyDatabase(
     SupportRequestRepository,
     BumpReminderRepository,
     ChannelLockRepository,
+    CustomMessageRepository,
     MassActionRepository,
     SlowmodeHoldRepository,
     LogForumPostRepository,
@@ -1145,6 +1147,50 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
                 "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
+
+            # custom messages (/message and the dashboard): what was sent (and
+            # can therefore be edited), the server's templates (written by the
+            # backend) and the drafts of /message. docs/features/CUSTOM_MESSAGES.md
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS custom_messages (
+                    message_id  BIGINT      PRIMARY KEY,
+                    guild_id    BIGINT      NOT NULL,
+                    channel_id  BIGINT      NOT NULL,
+                    payload     JSONB       NOT NULL,
+                    author_id   BIGINT      NOT NULL,
+                    source      TEXT        NOT NULL DEFAULT 'command',
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_by  BIGINT,
+                    updated_at  TIMESTAMPTZ,
+                    deleted_at  TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_custom_messages_guild "
+                "ON custom_messages (guild_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS custom_message_templates (
+                    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    guild_id    BIGINT      NOT NULL,
+                    name        TEXT        NOT NULL,
+                    payload     JSONB       NOT NULL,
+                    created_by  BIGINT      NOT NULL,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    UNIQUE (guild_id, name)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS custom_message_drafts (
+                    id          UUID        PRIMARY KEY,
+                    guild_id    BIGINT      NOT NULL,
+                    user_id     BIGINT      NOT NULL,
+                    channel_id  BIGINT      NOT NULL,
+                    message_id  BIGINT,
+                    payload     JSONB       NOT NULL,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
 
             # channel_locks — one row per channel Moddy has locked (/lock). The
             # snapshot holds what every touched permission overwrite said

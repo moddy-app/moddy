@@ -1000,6 +1000,38 @@
     "backup": {
       "name": "sicherung",
       "description": "Diesen Server sichern oder eine Sicherung anwenden"
+    },
+    "message": {
+      "name": "message",
+      "description": "Nachrichten als Moddy senden und bearbeiten"
+    },
+    "message send": {
+      "name": "senden",
+      "description": "Eine Nachricht als Moddy senden",
+      "parameters": {
+        "channel": {
+          "name": "kanal",
+          "description": "Wohin (standardmäßig hierher)"
+        },
+        "template": {
+          "name": "vorlage",
+          "description": "Eine im Dashboard gespeicherte Vorlage"
+        }
+      }
+    },
+    "message edit": {
+      "name": "bearbeiten",
+      "description": "Eine mit /message gesendete Nachricht bearbeiten",
+      "parameters": {
+        "message": {
+          "name": "nachricht",
+          "description": "Wähle sie aus oder füge ihren Link ein"
+        },
+        "template": {
+          "name": "vorlage",
+          "description": "Eine im Dashboard gespeicherte Vorlage"
+        }
+      }
     }
   },
   "choices": {
