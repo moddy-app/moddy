@@ -12,11 +12,14 @@ import json
 import re
 import secrets
 import unicodedata
+from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from core.recruitment.requirements import from_conditions, normalize_requirements
+
 MAX_POSITIONS = 10
-MAX_SECTIONS = 5
-MAX_QUESTIONS = 5
+MAX_SECTIONS = 10
+MAX_QUESTIONS = 10
 MAX_CHOICES = 10
 MAX_ROLES = 5
 MAX_ADMIN_ROLES = 5
@@ -24,7 +27,7 @@ MAX_ADMIN_ROLES = 5
 MAX_NAME = 45
 MAX_SLUG = 40
 MAX_DESCRIPTION = 200
-MAX_CONDITIONS = 1000
+MAX_HELP = 200
 MAX_PLACES = 999
 MAX_SECTION_TITLE = 45
 MAX_SECTION_DESCRIPTION = 200
@@ -41,7 +44,8 @@ MAX_BUTTON_LABEL = 40
 MAX_PLACEHOLDER = 100
 MAX_IMAGE_URL = 500
 
-QUESTION_TYPES = ("short", "long", "number", "yes_no", "single", "multiple")
+QUESTION_TYPES = ("short", "long", "number", "yes_no", "single", "multiple", "scale")
+SCALE = ("1", "2", "3", "4", "5")
 CHOICE_TYPES = ("single", "multiple")
 DEFAULT_QUESTION_TYPE = "long"
 YES_NO = ("yes", "no")
@@ -50,8 +54,12 @@ PANEL_STYLES = ("buttons", "select")
 #: Days a decided application is kept; 0 keeps it for ever.
 RETENTION_CHOICES = (30, 90, 180, 365, 0)
 DEFAULT_RETENTION_DAYS = 180
+#: Days before an application nobody decided is closed; 0 = never.
+PENDING_CHOICES = (0, 30, 60, 90, 180)
+DEFAULT_PENDING_DAYS = 90
 
 _POSITION_ID = re.compile(r"^p_[0-9a-f]{8}$")
+_GRADE_ID = re.compile(r"^g_[0-9a-f]{8}$")
 _NUMBER = re.compile(r"^-?\d+([.,]\d+)?$")
 
 
@@ -108,6 +116,29 @@ def unique_slug(slug: str, taken: Iterable[str]) -> str:
     return candidate
 
 
+def parse_date(value: Any) -> Optional[datetime]:
+    """An ISO 8601 date as an aware UTC datetime, else ``None``."""
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if not isinstance(value, datetime):
+        return None
+    return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+
+
+def _iso(value: Any) -> Optional[str]:
+    date = parse_date(value)
+    return date.isoformat() if date else None
+
+
+def expired(position: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    """Past its automatic closing date."""
+    date = parse_date(position.get("closes_at"))
+    return bool(date and date <= (now or datetime.now(timezone.utc)))
+
+
 def valid_image_url(value: Any) -> Optional[str]:
     url = str(value or "").strip()
     if not url or len(url) > MAX_IMAGE_URL or not url.lower().startswith("https://"):
@@ -145,7 +176,7 @@ def normalize_question(raw: Any) -> Optional[Dict[str, Any]]:
     choices = normalize_choices(raw.get("choices")) if kind in CHOICE_TYPES else []
     if kind in CHOICE_TYPES and len(choices) < 2:
         kind, choices = DEFAULT_QUESTION_TYPE, []
-    return {"label": label, "type": kind,
+    return {"label": label, "type": kind, "help": _line(raw.get("help"), MAX_HELP),
             "required": raw.get("required") is not False, "choices": choices}
 
 
@@ -174,13 +205,15 @@ def form_sections(position: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [s for s in position.get("sections") or [] if s.get("questions")]
 
 
-def form_version(sections: Sequence[Dict[str, Any]]) -> str:
+def form_version(sections: Sequence[Dict[str, Any]],
+                 requirements: Sequence[Dict[str, Any]] = ()) -> str:
     """Changes whenever what is asked changes: answers are never matched
     against questions the candidate did not read."""
-    raw = json.dumps(
-        [[s["title"], [[q["label"], q["type"], q["required"], q["choices"]]
-                       for q in s["questions"]]] for s in sections],
-        ensure_ascii=False)
+    asked: List[Any] = [[s["title"], [[q["label"], q["type"], q["required"], q["choices"]]
+                                      for q in s["questions"]]] for s in sections]
+    if requirements:
+        asked.append([sorted(r.items()) for r in requirements])
+    raw = json.dumps(asked, ensure_ascii=False)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
@@ -207,6 +240,8 @@ def _clean_answer(question: Dict[str, Any], given: Any):
         return text in question["choices"], text
     if kind == "yes_no":
         return text in YES_NO, text
+    if kind == "scale":
+        return text in SCALE, text
     if kind == "number":
         return bool(len(text) <= MAX_NUMBER_LENGTH and _NUMBER.match(text)), text
     limit = MAX_SHORT_ANSWER if kind == "short" else MAX_LONG_ANSWER
@@ -253,7 +288,14 @@ def normalize_position(raw: Any) -> Optional[Dict[str, Any]]:
         "slug": slugify(raw.get("slug") or name),
         "name": name,
         "description": _text(raw.get("description"), MAX_DESCRIPTION),
-        "conditions": _text(raw.get("conditions"), MAX_CONDITIONS),
+        "requirements": (normalize_requirements(raw["requirements"])
+                         if "requirements" in raw
+                         else from_conditions(str(raw.get("id")), raw.get("conditions"))),
+        "grade_id": (str(raw.get("grade_id"))
+                     if _GRADE_ID.match(str(raw.get("grade_id") or "")) else None),
+        "closes_at": _iso(raw.get("closes_at")),
+        "auto_close": raw.get("auto_close") is True,
+        "opened_at": _iso(raw.get("opened_at")),
         "places": min(places, MAX_PLACES) if places else None,
         "open": raw.get("open") is True,
         "listed": raw.get("listed") is not False,
@@ -283,7 +325,8 @@ def normalize_panel(raw: Any) -> Dict[str, Any]:
 
 def default_config() -> Dict[str, Any]:
     return {"channel_id": None, "panel": normalize_panel({}), "positions": [],
-            "admin_role_ids": [], "retention_days": DEFAULT_RETENTION_DAYS}
+            "admin_role_ids": [], "retention_days": DEFAULT_RETENTION_DAYS,
+            "pending_days": DEFAULT_PENDING_DAYS}
 
 
 def normalize_config(raw: Any) -> Dict[str, Any]:
@@ -301,6 +344,7 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
         position["slug"] = unique_slug(position["slug"], (p["slug"] for p in positions))
         positions.append(position)
     retention = raw.get("retention_days")
+    pending = raw.get("pending_days")
     return {
         "channel_id": _int(raw.get("channel_id")),
         "panel": normalize_panel(raw.get("panel")),
@@ -308,6 +352,8 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
         "admin_role_ids": _ids(raw.get("admin_role_ids"), MAX_ADMIN_ROLES),
         "retention_days": (retention if retention in RETENTION_CHOICES
                            and not isinstance(retention, bool) else DEFAULT_RETENTION_DAYS),
+        "pending_days": (pending if pending in PENDING_CHOICES
+                         and not isinstance(pending, bool) else DEFAULT_PENDING_DAYS),
     }
 
 
@@ -328,8 +374,9 @@ def position_problem(position: Dict[str, Any]) -> Optional[str]:
     return None
 
 
-def takes_applications(position: Dict[str, Any]) -> bool:
-    return bool(position.get("open")) and position_problem(position) is None
+def takes_applications(position: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    return (bool(position.get("open")) and position_problem(position) is None
+            and not expired(position, now))
 
 
 # --------------------------------------------------------------------------- #

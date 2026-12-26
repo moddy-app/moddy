@@ -905,8 +905,7 @@ class ModdyDatabase(
                     guild_id        BIGINT      NOT NULL,
                     user_id         BIGINT      NOT NULL,
                     position_id     TEXT        NOT NULL,
-                    status          TEXT        NOT NULL DEFAULT 'draft'
-                        CHECK (status IN ('draft','pending','accepted','refused')),
+                    status          TEXT        NOT NULL DEFAULT 'draft',
                     form            JSONB       NOT NULL DEFAULT '{}'::jsonb,
                     thread_id       BIGINT,
                     message_id      BIGINT,
@@ -917,6 +916,14 @@ class ModdyDatabase(
                     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
+            # The status list grew (expired, withdrawn): replace the constraint.
+            await conn.execute(
+                "ALTER TABLE recruitment_applications "
+                "DROP CONSTRAINT IF EXISTS recruitment_applications_status_check")
+            await conn.execute(
+                "ALTER TABLE recruitment_applications "
+                "ADD CONSTRAINT recruitment_applications_status_check CHECK (status IN "
+                "('draft','pending','accepted','refused','expired','withdrawn'))")
             await conn.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_recruitment_open "
                 "ON recruitment_applications (guild_id, user_id, position_id) "

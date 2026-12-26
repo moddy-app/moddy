@@ -1,7 +1,8 @@
 """Staff applications (the ``recruitment`` module) and its announcement message.
 
 One row per application: ``draft`` (only while it is being posted) →
-``pending`` → ``accepted`` / ``refused``.
+``pending`` → ``accepted`` / ``refused`` / ``expired`` (never decided) /
+``withdrawn`` (by the candidate).
 
 **One open application per member and position.** A partial unique index
 covers ``draft`` and ``pending``, so sending the form twice cannot create two
@@ -19,6 +20,7 @@ See docs/features/RECRUITMENT.md.
 import json
 import logging
 import uuid
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Union
 
 logger = logging.getLogger('moddy.database')
@@ -27,6 +29,11 @@ STATUS_DRAFT = "draft"
 STATUS_PENDING = "pending"
 STATUS_ACCEPTED = "accepted"
 STATUS_REFUSED = "refused"
+STATUS_EXPIRED = "expired"
+STATUS_WITHDRAWN = "withdrawn"
+
+#: Statuses an application never leaves; retention counts from ``decided_at``.
+_CLOSED = "('accepted','refused','expired','withdrawn')"
 
 #: An application that never reached the forum is forgotten after this long.
 DRAFT_RETENTION_DAYS = 1
@@ -104,7 +111,8 @@ class RecruitmentRepository:
                         ELSE submitted_at END,
                     decided_by = $4,
                     decision_reason = $5,
-                    decided_at = CASE WHEN $3 IN ('accepted','refused') THEN now() END
+                    decided_at = CASE
+                        WHEN $3 IN ('accepted','refused','expired','withdrawn') THEN now() END
                 WHERE id = $1 AND status = $2
                 RETURNING *
                 """,
@@ -127,7 +135,7 @@ class RecruitmentRepository:
         async with self.pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT DISTINCT guild_id FROM recruitment_applications "
-                "WHERE status IN ('accepted','refused')")
+                f"WHERE status IN {_CLOSED}")
         return [r["guild_id"] for r in rows]
 
     async def purge_recruitment_applications(self, guild_id: int, days: int) -> int:
@@ -137,7 +145,7 @@ class RecruitmentRepository:
         async with self.pool.acquire() as conn:
             status = await conn.execute(
                 "DELETE FROM recruitment_applications WHERE guild_id = $1 "
-                "AND status IN ('accepted','refused') "
+                f"AND status IN {_CLOSED} "
                 "AND decided_at < now() - make_interval(days => $2)", guild_id, days)
         try:
             return int(status.rsplit(" ", 1)[-1])
@@ -149,6 +157,67 @@ class RecruitmentRepository:
             await conn.execute(
                 "DELETE FROM recruitment_applications WHERE status = 'draft' "
                 f"AND created_at < now() - interval '{DRAFT_RETENTION_DAYS} days'")
+
+    async def list_recruitment_guilds_with_pending(self) -> List[int]:
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT DISTINCT guild_id FROM recruitment_applications "
+                "WHERE status = 'pending'")
+        return [r["guild_id"] for r in rows]
+
+    async def list_stale_recruitment_applications(
+            self, guild_id: int, days: int) -> List[Dict[str, Any]]:
+        """Pending for more than ``days``, at most 50 a run."""
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM recruitment_applications WHERE guild_id = $1 "
+                "AND status = 'pending' AND COALESCE(submitted_at, created_at) "
+                "< now() - make_interval(days => $2) ORDER BY created_at LIMIT 50",
+                guild_id, days)
+        return [_row(r) for r in rows]
+
+    async def get_pending_recruitment_application(
+            self, guild_id: int, user_id: int, slug: str) -> Optional[Dict[str, Any]]:
+        """By the slug of the snapshot: a deleted position can still be left."""
+        async with self.pool.acquire() as conn:
+            return _row(await conn.fetchrow(
+                "SELECT * FROM recruitment_applications WHERE guild_id = $1 AND user_id = $2 "
+                "AND status = 'pending' AND form->'position'->>'slug' = $3 LIMIT 1",
+                guild_id, user_id, slug))
+
+    async def count_recruitment_accepted(
+            self, guild_id: int, position_id: str, since: Optional[datetime]) -> int:
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT count(*) FROM recruitment_applications WHERE guild_id = $1 "
+                "AND position_id = $2 AND status = 'accepted' "
+                "AND ($3::timestamptz IS NULL OR decided_at >= $3)",
+                guild_id, position_id, since)
+
+    async def last_recruitment_refusal(
+            self, guild_id: int, user_id: int, position_id: str) -> Optional[datetime]:
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT max(decided_at) FROM recruitment_applications WHERE guild_id = $1 "
+                "AND user_id = $2 AND position_id = $3 AND status = 'refused'",
+                guild_id, user_id, position_id)
+
+    async def last_recruitment_blocking_sanction(
+            self, guild_id: int, user_id: int) -> Optional[datetime]:
+        """The latest sanction of this member on this server that was not revoked."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT max(s.created_at) FROM case_sanctions s JOIN cases c ON c.id = s.case_id "
+                "WHERE c.subject_type = 'discord_user'::subject_type AND c.subject_id = $1 "
+                "AND c.scope_type = 'discord_guild'::scope_type AND c.scope_id = $2 "
+                "AND s.status <> 'revoked'::sanction_status", str(user_id), str(guild_id))
+
+    async def count_recruitment_invites(self, guild_id: int, user_id: int) -> int:
+        """Members this one invited who are still there."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "SELECT count(*) FROM activity_invites WHERE guild_id = $1 "
+                "AND inviter_id = $2 AND left_at IS NULL", guild_id, user_id)
 
     # ------------------------------------------------------- the announcement
 
