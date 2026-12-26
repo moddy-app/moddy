@@ -40,6 +40,8 @@ container.add_item(Collapsible(
 
 - **Where**: top level of a `LayoutView`, or inside a `ui.Container`. Never
   inside another Collapsible.
+- **No `Separator` next to it**: Discord draws a line of its own around a
+  Collapsible. A `ui.Separator` right above or below shows a double line.
 - **Items**: 1-10. Each has a `label` (1-100 characters), an optional
   `description` (1-100), `expanded` (default `False`) and at least one
   component.
@@ -161,6 +163,7 @@ keeps working for messages already sent.
 | `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
 | Welcome home, one menu per message | Edit, Send a test, Pause / Resume, Delete (asks first) | `moddy:welcome:list:<action>:<kind>:<id>` |
 | `/reminders` card | History, Delete | `moddy:rem:menu:<action>:<owner>` |
+| Temporary voice panel | Two menus as Section accessories: Channel (Rename, Limit, Lock, Hide, Settings, Waiting room, Delete) and People (Invite, Remove, Block, Access list, Transfer), plus a *Details* Collapsible | `moddy:tempvoice:panel:<action>` (static, on the persistent shell) |
 
 Tests: `tests/test_overflow_menus.py`.
 
@@ -202,6 +205,7 @@ discord.py once on import (idempotent):
 | `ActionRow.walk_children`, `Section.walk_children` | walk into a menu, so its actions are registered for dispatch |
 | `ActionRow._total_count`, `Section._total_count` | count a menu's actions toward the 40 limit |
 | `Section._swap_item` | swaps a `DynamicItem` action inside a menu accessory |
+| `Section._update_view` | hands the view down to the actions of a menu accessory (discord.py only sets the accessory's own view; without it a persistent click on a static action is discarded as "unknown view") |
 
 Component types missing from `discord.ComponentType` are represented by a
 small stand-in exposing `.value` / `.name`, which is all discord.py reads.

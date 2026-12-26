@@ -38,6 +38,7 @@ from db.repositories.forms import FormsRepository
 from db.repositories.social import SocialSubscriptionsRepository
 from db.repositories.altguard import AltGuardRepository
 from db.repositories.tickets import TicketsRepository
+from db.repositories.temp_voice import TempVoiceRepository
 from db.repositories.ticket_transcripts import TicketTranscriptRepository
 from db.repositories.ticket_ratings import TicketRatingRepository
 from db.repositories.notifications import NotificationRepository
@@ -182,6 +183,7 @@ class ModdyDatabase(
     SocialSubscriptionsRepository,
     AltGuardRepository,
     TicketsRepository,
+    TempVoiceRepository,
     TicketTranscriptRepository,
     TicketRatingRepository,
     NotificationRepository,
@@ -1642,6 +1644,70 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_altguard_members_status "
                 "ON altguard_members (guild_id, status)")
+
+            # Temporary voice channels (docs/features/TEMP_VOICE.md) — one row per
+            # channel that exists in Discord right now. The module's
+            # configuration lives in guilds.data.modules.temp_voice; this is the
+            # runtime half. channel_id is the key every panel click resolves
+            # from (the click happens inside the channel's own chat). A
+            # deleted channel is a deleted row, so the table never holds
+            # history; empty_since is the whole cleanup mechanism, read by a
+            # sweeper, which is why a restart loses no deletion.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS temp_voice_channels (
+                    channel_id         BIGINT PRIMARY KEY,
+                    guild_id           BIGINT NOT NULL,
+                    owner_id           BIGINT NOT NULL,
+                    creator_channel_id BIGINT,
+                    name               TEXT NOT NULL,
+                    user_limit         INTEGER NOT NULL DEFAULT 0,
+                    locked             BOOLEAN NOT NULL DEFAULT FALSE,
+                    hidden             BOOLEAN NOT NULL DEFAULT FALSE,
+                    waiting_channel_id BIGINT,
+                    panel_message_id   BIGINT,
+                    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    empty_since        TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temp_voice_channels_guild "
+                "ON temp_voice_channels (guild_id)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temp_voice_channels_owner "
+                "ON temp_voice_channels (guild_id, owner_id)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temp_voice_channels_waiting "
+                "ON temp_voice_channels (waiting_channel_id) "
+                "WHERE waiting_channel_id IS NOT NULL")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temp_voice_channels_empty "
+                "ON temp_voice_channels (empty_since) WHERE empty_since IS NOT NULL")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS temp_voice_access (
+                    channel_id BIGINT NOT NULL
+                        REFERENCES temp_voice_channels(channel_id) ON DELETE CASCADE,
+                    user_id    BIGINT NOT NULL,
+                    kind       TEXT NOT NULL CHECK (kind IN ('allow','deny','temp')),
+                    added_by   BIGINT,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (channel_id, user_id, kind)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS temp_voice_logs (
+                    id         BIGSERIAL PRIMARY KEY,
+                    guild_id   BIGINT NOT NULL,
+                    channel_id BIGINT,
+                    actor_id   BIGINT,
+                    target_id  BIGINT,
+                    action     TEXT NOT NULL,
+                    details    JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_temp_voice_logs_guild "
+                "ON temp_voice_logs (guild_id, created_at DESC)")
 
             # tickets — one row per ticket channel that exists in Discord.
             # The module's *configuration* (panels, categories, permissions)

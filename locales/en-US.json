@@ -4790,6 +4790,333 @@
         "album_tag": "album"
       }
     },
+    "temp_voice": {
+      "name": "Temporary voice channels",
+      "description": "Voice channels created on demand, managed by their owner",
+      "errors": {
+        "title": "Temporary voice",
+        "creator_required": "Pick at least one voice channel members can join to get their own channel.",
+        "creator_type": "A creator channel must be a voice channel.",
+        "category_type": "The destination must be a category.",
+        "logs_type": "The log channel must be a text channel.",
+        "channel_gone": "This channel no longer exists.",
+        "bot_forbidden": "Moddy is missing a permission for this. Check its role and the channel's permissions.",
+        "discord_error": "Discord refused the request. Try again in a moment.",
+        "not_temp_channel": "This is not a temporary voice channel (anymore).",
+        "module_off": "Temporary voice channels are turned off on this server.",
+        "not_owner": "Only the owner and the moderators of this channel can do that.",
+        "action_disabled": "This server turned that action off.",
+        "name_empty": "The name cannot be empty.",
+        "rename_limited": "Discord allows two renames every 10 minutes per channel. Try again in about `{minutes}` min.",
+        "unknown_setting": "That setting does not exist.",
+        "not_a_member": "That person is not on this server.",
+        "target_is_bot": "That is a bot.",
+        "target_is_owner": "That is the owner of the channel.",
+        "target_is_moderator": "That is a voice channel moderator: they cannot be blocked.",
+        "not_in_channel": "That person is not in the channel.",
+        "target_blocked": "That person is blocked from this channel. Unblock them first.",
+        "claim_disabled": "This server does not let members take over a channel.",
+        "owner_present": "The owner is still in the channel.",
+        "claim_not_in_channel": "You have to be in the channel to take it over.",
+        "waiting_room_off": "This server has no waiting rooms.",
+        "busy": "That request is already being handled.",
+        "requester_left": "That person is no longer in the waiting room.",
+        "move_failed": "Could not move that person into the channel.",
+        "limit_not_a_number": "Enter a number, or leave it empty for no limit.",
+        "limit_too_high": "The limit cannot be higher than `{max}` on this server.",
+        "limit_too_low": "A limit of 1 makes no sense: use 2 or more, or no limit."
+      },
+      "panel": {
+        "default_title": "Voice channel",
+        "owner": "Owner",
+        "members": "In the channel",
+        "unlimited": "no limit",
+        "access": "Access",
+        "locked": "locked: invited members only",
+        "open": "open to everyone",
+        "visibility": "Visibility",
+        "hidden": "hidden from the channel list",
+        "visible": "visible",
+        "waiting_room": "Waiting room",
+        "waiting_on": "open: people wait for the owner's approval",
+        "waiting_off": "closed",
+        "access_counts": "Invited `{allowed}` · Blocked `{blocked}`",
+        "owner_away_claim": "The owner is not in the channel. Anyone inside can take it over.",
+        "hint": "Only for the owner and the moderators.",
+        "details": "Details",
+        "created": "Created {when}",
+        "on": "on",
+        "off": "off",
+        "group_people": "People",
+        "group_channel": "Channel",
+        "menu_channel_hint": "Name, limit, access, visibility, settings, waiting room, delete",
+        "menu_people_hint": "Invite, remove, block, access list, transfer"
+      },
+      "buttons": {
+        "rename": "Rename",
+        "limit": "Limit",
+        "lock": "Lock",
+        "unlock": "Unlock",
+        "hide": "Hide",
+        "show": "Show",
+        "settings": "Settings",
+        "invite": "Invite",
+        "kick": "Remove",
+        "block": "Block",
+        "access": "Access list",
+        "transfer": "Transfer",
+        "waiting_open": "Open waiting room",
+        "waiting_close": "Close waiting room",
+        "delete": "Delete",
+        "claim": "Take over"
+      },
+      "modals": {
+        "rename": {
+          "title": "Rename the channel",
+          "label": "New name",
+          "hint": "Discord allows two renames every 10 minutes."
+        },
+        "limit": {
+          "title": "Member limit",
+          "label": "Maximum members",
+          "hint": "A number from 2, or empty / 0 for no limit."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Invite members",
+          "hint": "They can join even when the channel is locked or hidden, and get a message.",
+          "placeholder": "Who do you want to invite?",
+          "done": "Invitations",
+          "how_dm": "invited by private message",
+          "how_channel": "invited here (their DMs are closed)",
+          "how_none": "can join now, but could not be told"
+        },
+        "kick": {
+          "title": "Remove members",
+          "hint": "They are disconnected from the channel and can come back unless it is locked.",
+          "placeholder": "Who do you want to remove?",
+          "done": "Removed from the channel"
+        },
+        "block": {
+          "title": "Block members",
+          "hint": "They are disconnected and can no longer see or join this channel.",
+          "placeholder": "Who do you want to block?",
+          "done": "Blocked"
+        },
+        "transfer": {
+          "title": "Transfer ownership",
+          "hint": "The new owner must be in the channel. You keep your access, but lose the controls.",
+          "placeholder": "Who becomes the owner?",
+          "done": "Ownership transferred"
+        }
+      },
+      "access": {
+        "title": "Access list",
+        "empty": "Nobody is invited or blocked.",
+        "allowed": "Invited",
+        "blocked": "Blocked",
+        "placeholder": "Remove someone from the list…",
+        "kind_allow": "Invited: remove the invitation",
+        "kind_deny": "Blocked: unblock"
+      },
+      "settings": {
+        "title": "Channel settings",
+        "hint": "What members of this channel are allowed to use.",
+        "camera": "Camera and screen share",
+        "activities": "Activities",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Delete this channel?",
+        "body": "Everyone inside is disconnected and the channel disappears for good.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "done": "Channel deleted",
+        "cancelled": "Nothing was deleted"
+      },
+      "menu": {
+        "kick": "Disconnect someone from the channel",
+        "block": "Stop someone from joining again",
+        "access": "See who is invited or blocked",
+        "limit": "Set how many people fit",
+        "transfer": "Hand the channel to someone else",
+        "waiting_room": "Approve people before they join",
+        "settings": "Camera, activities, soundboard",
+        "delete": "Delete the channel for everyone",
+        "rename": "Change the channel name",
+        "invite": "Invite members, even if it is locked",
+        "lock": "Only invited members can join",
+        "unlock": "Let everyone join again",
+        "hide": "Hide it from the channel list",
+        "show": "Show it in the channel list again"
+      },
+      "request": {
+        "title": "Join request",
+        "body": "{user} wants to join this channel.",
+        "hint": "Waiting in the waiting room · {owner} can accept or refuse.",
+        "accept": "Accept",
+        "deny": "Refuse"
+      },
+      "waiting": {
+        "channel_prefix": "Waiting · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** invited you to join the voice channel **{channel}** on **{server}**.",
+        "join": "Join the channel",
+        "mention": "{user}, {inviter} invited you to this channel."
+      },
+      "logs": {
+        "channel": "Channel",
+        "by": "By",
+        "member": "Member",
+        "on": "enabled",
+        "off": "disabled",
+        "limit_change": "Limit: `{old}` → `{new}`",
+        "how_emptied": "Deleted automatically: nobody was left in it.",
+        "how_manual": "Deleted by hand.",
+        "actions": {
+          "created": "Voice channel created",
+          "deleted": "Voice channel deleted",
+          "emptied": "Empty voice channel removed",
+          "renamed": "Channel renamed",
+          "limit": "Member limit changed",
+          "locked": "Channel locked",
+          "unlocked": "Channel unlocked",
+          "hidden": "Channel hidden",
+          "shown": "Channel shown",
+          "feature": "Channel setting changed",
+          "waiting_open": "Waiting room opened",
+          "waiting_close": "Waiting room closed",
+          "invited": "Member invited",
+          "access_removed": "Invitation withdrawn",
+          "kicked": "Member removed from the channel",
+          "blocked": "Member blocked",
+          "unblocked": "Member unblocked",
+          "transferred": "Ownership transferred",
+          "claimed": "Channel taken over",
+          "waiting_accepted": "Waiting room: member let in",
+          "waiting_denied": "Waiting room: member turned away"
+        }
+      },
+      "config": {
+        "title": "Temporary voice channels",
+        "description": "Members join a creator channel and get a voice channel of their own, with a control panel in its chat. It disappears once it is empty.",
+        "creators": {
+          "section_title": "Creator channels",
+          "section_description": "Joining one of these voice channels creates a channel for the member (up to {max}). Required.",
+          "placeholder": "Choose the creator channels…"
+        },
+        "category": {
+          "section_title": "Destination category",
+          "section_description": "Where the new channels are placed. Empty: under the creator channel.",
+          "placeholder": "Choose a category (optional)…"
+        },
+        "naming": {
+          "section_title": "Name and limits",
+          "section_description": "How a new channel is named and how many people it takes.",
+          "template_line": "Name: `{template}` → `{example}`",
+          "limits_line": "Starting limit: `{default}` · Highest an owner may set: `{max}`",
+          "unlimited": "none",
+          "edit_template": "Name",
+          "edit_limits": "Limits",
+          "locked": "Start locked"
+        },
+        "actions": {
+          "section_title": "Panel actions",
+          "section_description": "What an owner may do from the panel. Unchecked actions do not appear.",
+          "placeholder": "Choose the available actions…",
+          "names": {
+            "rename": "Rename",
+            "limit": "Member limit",
+            "lock": "Lock / unlock",
+            "hide": "Hide / show",
+            "settings": "Settings",
+            "invite": "Invite",
+            "kick": "Remove members",
+            "block": "Block members",
+            "access": "Access list",
+            "transfer": "Transfer ownership",
+            "waiting_room": "Waiting room",
+            "delete": "Delete the channel"
+          }
+        },
+        "moderators": {
+          "section_title": "Moderator roles",
+          "section_description": "They can use the panel of every temporary channel and join locked or hidden ones (up to {max}).",
+          "placeholder": "Choose roles (optional)…"
+        },
+        "buttons": {
+          "advanced": "Advanced"
+        },
+        "modals": {
+          "template": {
+            "title": "Channel name",
+            "help": "Placeholders: `{user}` the member's display name, `{username}` their username, `{count}` the number of temporary channels.",
+            "label": "Name template",
+            "hint": "Example: Salon de {user}"
+          },
+          "limits": {
+            "title": "Member limits",
+            "default_label": "Starting limit",
+            "default_hint": "0 = no limit, otherwise 2 or more.",
+            "max_label": "Highest limit an owner may set",
+            "max_hint": "From 2 to {max}."
+          }
+        },
+        "advanced": {
+          "title": "Temporary voice channels · Advanced",
+          "delay": {
+            "section_title": "Empty channel lifetime",
+            "section_description": "How long an empty channel stays before it is deleted. Survives bot restarts.",
+            "placeholder": "Choose a delay…",
+            "options": {
+              "0": "Immediately",
+              "30": "After 30 seconds",
+              "60": "After 1 minute",
+              "300": "After 5 minutes",
+              "600": "After 10 minutes",
+              "1800": "After 30 minutes",
+              "3600": "After 1 hour"
+            }
+          },
+          "per_user": {
+            "section_title": "Channels per member",
+            "section_description": "How many channels one member may own at once. Joining a creator again takes them to their channel.",
+            "placeholder": "Choose a number…",
+            "option": "{count} at a time"
+          },
+          "owner_left": {
+            "section_title": "When the owner leaves",
+            "section_description": "What happens to a channel that still has people in it.",
+            "placeholder": "Choose a behavior…",
+            "options": {
+              "claim": "Anyone inside can take it over",
+              "transfer": "Ownership passes on automatically",
+              "keep": "Nothing changes"
+            }
+          },
+          "waiting": {
+            "section_title": "Waiting room",
+            "section_description": "A voice channel next to the room where people wait for the owner to let them in.",
+            "placeholder": "Choose a mode…",
+            "options": {
+              "off": "No waiting rooms",
+              "optional": "The owner can open one",
+              "auto": "Every channel gets one"
+            }
+          },
+          "logs": {
+            "section_title": "Activity log",
+            "section_description": "Where creations, deletions and changes are posted, and which ones.",
+            "placeholder": "Choose a log channel (optional)…",
+            "lifecycle": "Creations & deletions",
+            "settings": "Settings",
+            "members": "Members"
+          }
+        }
+      }
+    },
     "levels": {
       "name": "Levels",
       "description": "Rewards active members with XP, levels and roles",
@@ -5402,6 +5729,20 @@
           "restart": "{app} will reconnect.",
           "reload": "{app} will re-read its modules for server {guild}."
         }
+      },
+      "join": {
+        "title": "Joined",
+        "title_error": "Cannot join",
+        "usage": "**Usage:** `d.join <voice channel link>`",
+        "not_voice": "That is not a voice channel Moddy can see.",
+        "no_permission": "Moddy cannot connect to {channel}: it needs View Channel and Connect.",
+        "description": "Moddy joined {channel}, muted and deafened. It counts as a regular member for temporary voice. `d.leave` takes it out."
+      },
+      "leave": {
+        "title": "Disconnected",
+        "title_error": "Not connected",
+        "not_connected": "Moddy is not in a voice channel on this server.",
+        "description": "Moddy left {channel}."
       },
       "vault": {
         "disabled": {
@@ -6327,6 +6668,7 @@
       "subscription": "Moddy Subscription",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Temporary voice",
       "levels": "Levels",
       "economy": "Economy",
       "backups": "Backups"

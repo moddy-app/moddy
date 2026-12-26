@@ -4790,6 +4790,333 @@
         "album_tag": "Album"
       }
     },
+    "temp_voice": {
+      "name": "Temporäre Sprachkanäle",
+      "description": "Sprachkanäle auf Abruf, verwaltet von ihrem Besitzer",
+      "errors": {
+        "title": "Temporärer Sprachkanal",
+        "creator_required": "Wähle mindestens einen Sprachkanal, dem Mitglieder beitreten, um ihren eigenen zu bekommen.",
+        "creator_type": "Ein Erstellungskanal muss ein Sprachkanal sein.",
+        "category_type": "Das Ziel muss eine Kategorie sein.",
+        "logs_type": "Der Log-Kanal muss ein Textkanal sein.",
+        "channel_gone": "Dieser Kanal existiert nicht mehr.",
+        "bot_forbidden": "Moddy fehlt dafür eine Berechtigung. Prüfe ihre Rolle und die Kanalberechtigungen.",
+        "discord_error": "Discord hat die Anfrage abgelehnt. Versuche es gleich noch einmal.",
+        "not_temp_channel": "Das ist (nicht mehr) ein temporärer Sprachkanal.",
+        "module_off": "Temporäre Sprachkanäle sind auf diesem Server deaktiviert.",
+        "not_owner": "Das können nur der Besitzer und die Moderatoren dieses Kanals.",
+        "action_disabled": "Dieser Server hat diese Aktion deaktiviert.",
+        "name_empty": "Der Name darf nicht leer sein.",
+        "rename_limited": "Discord erlaubt zwei Umbenennungen pro Kanal alle 10 Minuten. Versuche es in etwa `{minutes}` Min. erneut.",
+        "unknown_setting": "Diese Einstellung gibt es nicht.",
+        "not_a_member": "Diese Person ist nicht auf diesem Server.",
+        "target_is_bot": "Das ist ein Bot.",
+        "target_is_owner": "Das ist der Besitzer des Kanals.",
+        "target_is_moderator": "Das ist ein Moderator der Sprachkanäle: Er kann nicht blockiert werden.",
+        "not_in_channel": "Diese Person ist nicht im Kanal.",
+        "target_blocked": "Diese Person ist in diesem Kanal blockiert. Hebe die Sperre zuerst auf.",
+        "claim_disabled": "Dieser Server erlaubt es nicht, einen Kanal zu übernehmen.",
+        "owner_present": "Der Besitzer ist noch im Kanal.",
+        "claim_not_in_channel": "Du musst im Kanal sein, um ihn zu übernehmen.",
+        "waiting_room_off": "Dieser Server hat keine Wartezimmer.",
+        "busy": "Diese Anfrage wird bereits bearbeitet.",
+        "requester_left": "Diese Person ist nicht mehr im Wartezimmer.",
+        "move_failed": "Diese Person konnte nicht in den Kanal verschoben werden.",
+        "limit_not_a_number": "Gib eine Zahl ein oder lass das Feld leer für kein Limit.",
+        "limit_too_high": "Das Limit darf auf diesem Server `{max}` nicht überschreiten.",
+        "limit_too_low": "Ein Limit von 1 ergibt keinen Sinn: nimm 2 oder mehr, oder kein Limit."
+      },
+      "panel": {
+        "default_title": "Sprachkanal",
+        "owner": "Besitzer",
+        "members": "Im Kanal",
+        "unlimited": "kein Limit",
+        "access": "Zugang",
+        "locked": "gesperrt: nur Eingeladene",
+        "open": "für alle offen",
+        "visibility": "Sichtbarkeit",
+        "hidden": "in der Kanalliste versteckt",
+        "visible": "sichtbar",
+        "waiting_room": "Wartezimmer",
+        "waiting_on": "offen: Leute warten auf die Zustimmung des Besitzers",
+        "waiting_off": "geschlossen",
+        "access_counts": "Eingeladen `{allowed}` · Blockiert `{blocked}`",
+        "owner_away_claim": "Der Besitzer ist nicht im Kanal. Jeder darin kann ihn übernehmen.",
+        "hint": "Nur für den Besitzer und die Moderatoren.",
+        "details": "Details",
+        "created": "Erstellt {when}",
+        "on": "an",
+        "off": "aus",
+        "group_people": "Personen",
+        "group_channel": "Kanal",
+        "menu_channel_hint": "Name, Limit, Zugang, Sichtbarkeit, Einstellungen, Wartezimmer, Löschen",
+        "menu_people_hint": "Einladen, Entfernen, Blockieren, Zugangsliste, Übertragen"
+      },
+      "buttons": {
+        "rename": "Umbenennen",
+        "limit": "Limit",
+        "lock": "Sperren",
+        "unlock": "Entsperren",
+        "hide": "Verstecken",
+        "show": "Anzeigen",
+        "settings": "Einstellungen",
+        "invite": "Einladen",
+        "kick": "Entfernen",
+        "block": "Blockieren",
+        "access": "Zugangsliste",
+        "transfer": "Übertragen",
+        "waiting_open": "Wartezimmer öffnen",
+        "waiting_close": "Wartezimmer schließen",
+        "delete": "Löschen",
+        "claim": "Übernehmen"
+      },
+      "modals": {
+        "rename": {
+          "title": "Kanal umbenennen",
+          "label": "Neuer Name",
+          "hint": "Discord erlaubt zwei Umbenennungen alle 10 Minuten."
+        },
+        "limit": {
+          "title": "Mitgliederlimit",
+          "label": "Maximale Mitglieder",
+          "hint": "Eine Zahl ab 2 oder leer / 0 für kein Limit."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Mitglieder einladen",
+          "hint": "Sie können beitreten, auch wenn der Kanal gesperrt oder versteckt ist, und erhalten eine Nachricht.",
+          "placeholder": "Wen möchtest du einladen?",
+          "done": "Einladungen",
+          "how_dm": "per Direktnachricht eingeladen",
+          "how_channel": "hier eingeladen (DMs geschlossen)",
+          "how_none": "kann beitreten, konnte aber nicht benachrichtigt werden"
+        },
+        "kick": {
+          "title": "Mitglieder entfernen",
+          "hint": "Sie werden getrennt und können zurückkommen, außer der Kanal ist gesperrt.",
+          "placeholder": "Wen möchtest du entfernen?",
+          "done": "Aus dem Kanal entfernt"
+        },
+        "block": {
+          "title": "Mitglieder blockieren",
+          "hint": "Sie werden getrennt und können diesen Kanal nicht mehr sehen oder betreten.",
+          "placeholder": "Wen möchtest du blockieren?",
+          "done": "Blockiert"
+        },
+        "transfer": {
+          "title": "Besitz übertragen",
+          "hint": "Der neue Besitzer muss im Kanal sein. Du behältst den Zugang, verlierst aber die Steuerung.",
+          "placeholder": "Wer wird Besitzer?",
+          "done": "Besitz übertragen"
+        }
+      },
+      "access": {
+        "title": "Zugangsliste",
+        "empty": "Niemand ist eingeladen oder blockiert.",
+        "allowed": "Eingeladen",
+        "blocked": "Blockiert",
+        "placeholder": "Jemanden aus der Liste entfernen…",
+        "kind_allow": "Eingeladen: Einladung entfernen",
+        "kind_deny": "Blockiert: Sperre aufheben"
+      },
+      "settings": {
+        "title": "Kanaleinstellungen",
+        "hint": "Was Mitglieder dieses Kanals nutzen dürfen.",
+        "camera": "Kamera und Bildschirmfreigabe",
+        "activities": "Aktivitäten",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Diesen Kanal löschen?",
+        "body": "Alle werden getrennt und der Kanal verschwindet endgültig.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen",
+        "done": "Kanal gelöscht",
+        "cancelled": "Es wurde nichts gelöscht"
+      },
+      "menu": {
+        "kick": "Jemanden aus dem Kanal trennen",
+        "block": "Jemandem den Beitritt verbieten",
+        "access": "Eingeladene und Blockierte ansehen",
+        "limit": "Platzanzahl festlegen",
+        "transfer": "Den Kanal an jemand anderen übergeben",
+        "waiting_room": "Beitritte vorher freigeben",
+        "settings": "Kamera, Aktivitäten, Soundboard",
+        "delete": "Kanal für alle löschen",
+        "rename": "Kanalnamen ändern",
+        "invite": "Mitglieder einladen, auch wenn gesperrt",
+        "lock": "Nur Eingeladene können beitreten",
+        "unlock": "Wieder für alle öffnen",
+        "hide": "In der Kanalliste verstecken",
+        "show": "Wieder in der Kanalliste zeigen"
+      },
+      "request": {
+        "title": "Beitrittsanfrage",
+        "body": "{user} möchte diesem Kanal beitreten.",
+        "hint": "Wartet im Wartezimmer · {owner} kann annehmen oder ablehnen.",
+        "accept": "Annehmen",
+        "deny": "Ablehnen"
+      },
+      "waiting": {
+        "channel_prefix": "Warten · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** hat dich in den Sprachkanal **{channel}** auf **{server}** eingeladen.",
+        "join": "Kanal beitreten",
+        "mention": "{user}, {inviter} hat dich in diesen Kanal eingeladen."
+      },
+      "logs": {
+        "channel": "Kanal",
+        "by": "Von",
+        "member": "Mitglied",
+        "on": "aktiviert",
+        "off": "deaktiviert",
+        "limit_change": "Limit: `{old}` → `{new}`",
+        "how_emptied": "Automatisch gelöscht: niemand war mehr darin.",
+        "how_manual": "Manuell gelöscht.",
+        "actions": {
+          "created": "Sprachkanal erstellt",
+          "deleted": "Sprachkanal gelöscht",
+          "emptied": "Leerer Sprachkanal entfernt",
+          "renamed": "Kanal umbenannt",
+          "limit": "Mitgliederlimit geändert",
+          "locked": "Kanal gesperrt",
+          "unlocked": "Kanal entsperrt",
+          "hidden": "Kanal versteckt",
+          "shown": "Kanal angezeigt",
+          "feature": "Kanaleinstellung geändert",
+          "waiting_open": "Wartezimmer geöffnet",
+          "waiting_close": "Wartezimmer geschlossen",
+          "invited": "Mitglied eingeladen",
+          "access_removed": "Einladung zurückgezogen",
+          "kicked": "Mitglied aus dem Kanal entfernt",
+          "blocked": "Mitglied blockiert",
+          "unblocked": "Mitglied entsperrt",
+          "transferred": "Besitz übertragen",
+          "claimed": "Kanal übernommen",
+          "waiting_accepted": "Wartezimmer: Mitglied hereingelassen",
+          "waiting_denied": "Wartezimmer: Mitglied abgewiesen"
+        }
+      },
+      "config": {
+        "title": "Temporäre Sprachkanäle",
+        "description": "Mitglieder betreten einen Erstellungskanal und erhalten einen eigenen Sprachkanal mit Steuerpanel im Chat. Er verschwindet, sobald er leer ist.",
+        "creators": {
+          "section_title": "Erstellungskanäle",
+          "section_description": "Der Beitritt zu einem dieser Sprachkanäle erstellt einen Kanal für das Mitglied (bis zu {max}). Erforderlich.",
+          "placeholder": "Erstellungskanäle wählen…"
+        },
+        "category": {
+          "section_title": "Zielkategorie",
+          "section_description": "Wo die neuen Kanäle eingeordnet werden. Leer: unter dem Erstellungskanal.",
+          "placeholder": "Kategorie wählen (optional)…"
+        },
+        "naming": {
+          "section_title": "Name und Limits",
+          "section_description": "Wie ein neuer Kanal heißt und wie viele Personen hineinpassen.",
+          "template_line": "Name: `{template}` → `{example}`",
+          "limits_line": "Startlimit: `{default}` · Höchstwert, den ein Besitzer setzen darf: `{max}`",
+          "unlimited": "keins",
+          "edit_template": "Name",
+          "edit_limits": "Limits",
+          "locked": "Gesperrt starten"
+        },
+        "actions": {
+          "section_title": "Panel-Aktionen",
+          "section_description": "Was ein Besitzer im Panel tun darf. Abgewählte Aktionen erscheinen nicht.",
+          "placeholder": "Verfügbare Aktionen wählen…",
+          "names": {
+            "rename": "Umbenennen",
+            "limit": "Mitgliederlimit",
+            "lock": "Sperren / entsperren",
+            "hide": "Verstecken / anzeigen",
+            "settings": "Einstellungen",
+            "invite": "Einladen",
+            "kick": "Mitglieder entfernen",
+            "block": "Mitglieder blockieren",
+            "access": "Zugangsliste",
+            "transfer": "Besitz übertragen",
+            "waiting_room": "Wartezimmer",
+            "delete": "Kanal löschen"
+          }
+        },
+        "moderators": {
+          "section_title": "Moderatorenrollen",
+          "section_description": "Sie können das Panel jedes temporären Kanals nutzen und gesperrten oder versteckten Kanälen beitreten (bis zu {max}).",
+          "placeholder": "Rollen wählen (optional)…"
+        },
+        "buttons": {
+          "advanced": "Erweitert"
+        },
+        "modals": {
+          "template": {
+            "title": "Kanalname",
+            "help": "Platzhalter: `{user}` der Anzeigename, `{username}` der Benutzername, `{count}` die Anzahl temporärer Kanäle.",
+            "label": "Namensvorlage",
+            "hint": "Beispiel: Kanal von {user}"
+          },
+          "limits": {
+            "title": "Mitgliederlimits",
+            "default_label": "Startlimit",
+            "default_hint": "0 = kein Limit, sonst 2 oder mehr.",
+            "max_label": "Höchstes einstellbares Limit",
+            "max_hint": "Von 2 bis {max}."
+          }
+        },
+        "advanced": {
+          "title": "Temporäre Sprachkanäle · Erweitert",
+          "delay": {
+            "section_title": "Lebensdauer eines leeren Kanals",
+            "section_description": "Wie lange ein leerer Kanal bleibt, bevor er gelöscht wird. Übersteht Neustarts des Bots.",
+            "placeholder": "Dauer wählen…",
+            "options": {
+              "0": "Sofort",
+              "30": "Nach 30 Sekunden",
+              "60": "Nach 1 Minute",
+              "300": "Nach 5 Minuten",
+              "600": "Nach 10 Minuten",
+              "1800": "Nach 30 Minuten",
+              "3600": "Nach 1 Stunde"
+            }
+          },
+          "per_user": {
+            "section_title": "Kanäle pro Mitglied",
+            "section_description": "Wie viele Kanäle ein Mitglied gleichzeitig besitzen darf. Erneut einen Erstellungskanal zu betreten, bringt es in seinen Kanal.",
+            "placeholder": "Anzahl wählen…",
+            "option": "{count} gleichzeitig"
+          },
+          "owner_left": {
+            "section_title": "Wenn der Besitzer geht",
+            "section_description": "Was mit einem Kanal geschieht, in dem noch Leute sind.",
+            "placeholder": "Verhalten wählen…",
+            "options": {
+              "claim": "Jeder darin kann ihn übernehmen",
+              "transfer": "Der Besitz geht automatisch über",
+              "keep": "Nichts ändert sich"
+            }
+          },
+          "waiting": {
+            "section_title": "Wartezimmer",
+            "section_description": "Ein Sprachkanal neben dem Raum, in dem man wartet, bis der Besitzer einen hereinlässt.",
+            "placeholder": "Modus wählen…",
+            "options": {
+              "off": "Keine Wartezimmer",
+              "optional": "Der Besitzer kann eines öffnen",
+              "auto": "Jeder Kanal bekommt eines"
+            }
+          },
+          "logs": {
+            "section_title": "Aktivitätsprotokoll",
+            "section_description": "Wo Erstellungen, Löschungen und Änderungen gepostet werden und welche.",
+            "placeholder": "Log-Kanal wählen (optional)…",
+            "lifecycle": "Erstellungen & Löschungen",
+            "settings": "Einstellungen",
+            "members": "Mitglieder"
+          }
+        }
+      }
+    },
     "levels": {
       "name": "Level",
       "description": "Belohnt aktive Mitglieder mit XP, Leveln und Rollen",
@@ -5402,6 +5729,20 @@
           "restart": "{app} verbindet sich neu.",
           "reload": "{app} liest seine Module für Server {guild} neu ein."
         }
+      },
+      "join": {
+        "title": "Beigetreten",
+        "title_error": "Beitritt nicht möglich",
+        "usage": "**Verwendung:** `d.join <Link zum Sprachkanal>`",
+        "not_voice": "Das ist kein Sprachkanal, den Moddy sehen kann.",
+        "no_permission": "Moddy kann {channel} nicht beitreten: Es braucht Kanal ansehen und Verbinden.",
+        "description": "Moddy ist {channel} beigetreten, stumm und taub. Für temporäre Sprachkanäle zählt es als normales Mitglied. `d.leave` holt es wieder heraus."
+      },
+      "leave": {
+        "title": "Getrennt",
+        "title_error": "Nicht verbunden",
+        "not_connected": "Moddy ist in keinem Sprachkanal auf diesem Server.",
+        "description": "Moddy hat {channel} verlassen."
       },
       "vault": {
         "disabled": {
@@ -6327,6 +6668,7 @@
       "subscription": "Moddy-Abonnement",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Temporäre Sprachkanäle",
       "levels": "Level",
       "economy": "Wirtschaft",
       "backups": "Sicherungen"

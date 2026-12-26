@@ -169,6 +169,33 @@
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
 
+## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
+
+White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
+
+| Constant | Icon |
+|---|---|
+| `_RENAME` / `_SETTINGS` / `_DELETE` | `EDIT` / `SETTINGS` / `DELETE` |
+| `_LOCK` / `_UNLOCK` | `LOCK` / `CHANNEL_UNLOCK` |
+| `_SHOW` / `_HIDE` | `eye_m` / `VISIBILITY_OFF` |
+| `_MEMBERS` | `GROUPS` |
+| `_BLOCK` | `person_off` |
+| `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
+| `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
+
+Uploaded for the module (Material Symbols, filled; each has its `_dark` twin in
+`DARK_VARIANTS`). Template of the main set:
+128 × 128 px, *Outlined*, weight 400, glyph 98–112 px on its longest side and
+centred, `#FFFFFF` / `#28282D`.
+
+| Constant | Emoji |
+|---|---|
+| `TEMP_VOICE` (module) | `<:volume_up:1585427151287623955>` |
+| `_INVITE` | `<:person_add:1585427144102641675>` |
+| `_KICK` | `<:person_remove:1585427147332518121>` |
+| `_TRANSFER` | `<:crown:1585427136691572837>` |
+| `_LIMIT` | `<:reduce_capacity:1585427140634218698>` |
+
 ## Economy and Levels icons
 
 Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.

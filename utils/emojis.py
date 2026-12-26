@@ -244,6 +244,31 @@ TICKET_ACCESS = MANAGE_USER     # who may open a ticket           (placeholder)
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 
 # =============================================================================
+# TEMPORARY VOICE CHANNELS MODULE
+# -----------------------------------------------------------------------------
+# White icons of the main set only, never the grey ones of LOG_EMOJIS.
+# =============================================================================
+TEMP_VOICE = "<:volume_up:1585427151287623955>"               # module icon — Material `volume_up`
+TEMP_VOICE_INVITE = "<:person_add:1585427144102641675>"       # invite a member — Material `person_add`
+TEMP_VOICE_KICK = "<:person_remove:1585427147332518121>"      # remove from the channel — Material `person_remove`
+TEMP_VOICE_TRANSFER = "<:crown:1585427136691572837>"          # hand the channel over — Material `crown`
+TEMP_VOICE_LIMIT = "<:reduce_capacity:1585427140634218698>"   # how many people fit — Material `reduce_capacity`
+TEMP_VOICE_RENAME = EDIT         # rename the channel
+TEMP_VOICE_LOCK = LOCK           # locked / lock the channel
+TEMP_VOICE_UNLOCK = CHANNEL_UNLOCK  # open to everyone / unlock
+TEMP_VOICE_SETTINGS = SETTINGS   # camera / activities / soundboard
+TEMP_VOICE_ACCESS = MANAGE_USER  # who is invited / blocked
+TEMP_VOICE_WAITING = PENDING     # waiting room (hourglass)
+TEMP_VOICE_DELETE = DELETE       # delete the channel
+TEMP_VOICE_CLAIM = CLAIM         # take over a channel whose owner left
+TEMP_VOICE_MEMBERS = GROUPS      # who is in the channel
+TEMP_VOICE_ACCEPT = DONE         # waiting room: let in (white, on a green button)
+TEMP_VOICE_DENY = UNDONE         # waiting room: turn away (white, on a red button)
+TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"           # visible in the channel list
+TEMP_VOICE_HIDE = VISIBILITY_OFF                           # hidden from the channel list
+TEMP_VOICE_BLOCK = "<:person_off:1519796161530171603>"     # block a member
+
+# =============================================================================
 # SOCIAL PLATFORMS (Social Notifications module)
 # -----------------------------------------------------------------------------
 # NOTE: These are PLACEHOLDER ids — replace each one with the real custom emoji
@@ -1053,6 +1078,11 @@ DARK_VARIANTS: Dict[str, int] = {
     "assignment_dark": 1558791858505646211,
     "timer_dark": 1558791856844701867,
     "refresh_dark": 1558791852382093332,
+    "volume_up_dark": 1585427152906748227,
+    "person_add_dark": 1585427145780498482,
+    "person_remove_dark": 1585427149073158184,
+    "crown_dark": 1585427138545324102,
+    "reduce_capacity_dark": 1585427142437634240,
 }
 
 # Original ids that are hardcoded outside this module (other .py files or the

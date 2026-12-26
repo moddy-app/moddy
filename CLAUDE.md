@@ -79,6 +79,7 @@ moddy/
 │   ├── altguard.py            #   AltGuard verdicts, membership events, /altguard verify|unverify
 │   ├── automod_profiles.py    #   Automod member profiles: periodic hold sweep (renew / lift timeouts)
 │   ├── tickets.py             #   /ticket group (module-gated) + channel cleanup + staff-thread guard
+│   ├── temp_voice.py          #   Temporary voice channels: voice/channel listeners + 15 s sweeper + boot recovery
 │   ├── interserver_commands.py #  Inter-server commands
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
 │   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language)
@@ -116,6 +117,7 @@ moddy/
 │   ├── altguard.py            #   AltGuard anti multi-account verification gate
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
+│   ├── temp_voice.py          #   Temporary voice channels ("join to create", panel in the channel chat, waiting room)
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
@@ -141,6 +143,7 @@ moddy/
 │       │                                  # creation modal, image style menu + drawn preview
 │       ├── tickets_config.py              # Tickets: panel list (root screen)
 │       ├── tickets_panel_config.py        # Tickets: one panel (channel, style, categories)
+│       ├── temp_voice_config.py           # Temporary voice: main screen + advanced screen (draft + Save/Cancel)
 │       ├── tickets_category_config.py     # Tickets: one category + its per-role permissions
 │       │                                  # (tickets_config.py also holds the module-wide
 │       │                                  #  settings screen: transcripts, detection, ratings, logs)
@@ -213,6 +216,10 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
+│   ├── tempvoice/                 # Temporary voice core (pure; no Discord, no DB) — docs/features/TEMP_VOICE.md
+│   │   ├── config.py              #   Stored config: defaults, normalize, config_problems
+│   │   ├── template.py            #   Channel name from the template + sanitising
+│   │   └── rules.py               #   Permission overwrites, limit parsing, who may manage / claim, deletion due
 │   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -307,6 +314,7 @@ moddy/
 │       ├── levels.py            #   Member XP, card backgrounds (member_levels, level_card_images)
 │       ├── activity.py          #   One-time gains + invitations (activity_claims, activity_invites)
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
+│       ├── temp_voice.py        #   Temporary voice channels, access lists, log (temp_voice_* tables)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
 │       ├── welcome_images.py    #   Background pictures of welcome messages (welcome_images, BYTEA)
@@ -382,6 +390,7 @@ moddy/
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
 │   ├── app_emojis.py          #   Emojis Moddy uploads to its own app from assets/emojis
 │   ├── ticket_views.py        #   Ticket panel, ticket message, cards, claim, participants modal
+│   ├── temp_voice_views.py    #   Temp voice panel, pickers, access list, delete confirm, waiting-room request card (persistent), log card
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
 │   ├── mass_action_views.py   #   Mass actions: preview, live checklist, result, list form (persistent)
@@ -474,6 +483,7 @@ moddy/
 │   ├── ocr_service.py         #   Image → text for /ocr and the Transcribe menu
 │   ├── ai_detector_service.py #   AI detector: C2PA trust list (Redis 24 h), downloads, to_thread
 │   ├── ticket_service.py      #   Ticket lifecycle (open/close/escalate/move/participants)
+│   ├── temp_voice_service.py  #   Temporary voice: create/delete/recover, owner actions, waiting room, logs — bot.temp_voice
 │   ├── member_application_service.py # Join request API calls + review card lifecycle
 │   ├── ticket_transcript_service.py # Archives a closing ticket's conversation (compressed JSON)
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
@@ -540,6 +550,7 @@ moddy/
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
     ├── test_tickets.py        #   Tickets: schema, permissions, claim, overwrites, screens, i18n
+    ├── test_temp_voice.py     #   Temporary voice: rules, config, service lifecycle with fakes (creation, sweep, recovery, waiting room), panel auth, views, i18n
     ├── test_ticket_transcripts.py # Tickets: compression, export, closure detection,
     │                          #   settings, membership changes
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
@@ -610,7 +621,8 @@ moddy/
 - **New components** come from `moddy.ui` (`Collapsible`, `OverflowMenu`, `ColorPicker`):
   a colour asked in a modal is a `ColorPicker`, never a hex `TextInput`; secondary
   actions go in a "…" menu (each action persistent, like a button); long read-only
-  summaries fold in a `Collapsible`. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
+  summaries fold in a `Collapsible`. **Never put a `ui.Separator` right above or
+  below a `Collapsible`**: Discord draws its own line there, ours doubles it. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
 
 ### 2. BaseView / BaseModal Required, Error Handling
 - **ALL** Views must inherit from `BaseView`
@@ -625,6 +637,19 @@ moddy/
 - **NEVER** use default Unicode emojis (except country flags)
 - Use custom emojis from `/utils/emojis.py`
 - Full list → [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md)
+- **Never use the server-log icons (`LOG_EMOJIS` / `log_emoji()`) outside the log
+  messages and the logs `/config` panel**: they are grey and smaller, and clash
+  with the white set (module icon, panel, menu, button, title…). Copying the id
+  of one into a constant is the same mistake. Do not ask for one of them
+  redrawn in white either: take the **Material Symbols** icon (*Outlined*, filled,
+  weight 400) that means the same thing, ask for its upload in **white**
+  (`#FFFFFF`, 128 × 128 px, glyph 98–112 px on its longest side, centred) plus
+  its `_dark` twin (`#28282D`, not pure black), and leave the icon empty until
+  then. A glyph that fills the frame, or a bolder weight, looks oversized next
+  to the others. A
+  recoloured log icon is the last resort, when Material has nothing that fits.
+  Only existing exception: the
+  sanction icons of the Automod panel.
 - **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
   does it mean exactly this?* If not, or if it already means something else in
   Moddy, you **MUST**:
@@ -965,6 +990,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |
 | [docs/features/TRANSLATE_BUTTON.md](docs/features/TRANSLATE_BUTTON.md) | **Translate button** — local language detection, server's usual languages, DeepL on click |
+| [docs/features/TEMP_VOICE.md](docs/features/TEMP_VOICE.md) | **Temporary voice channels** — "join to create" module: creator channels, panel in the channel's own chat, waiting room, sweeper + boot recovery, config schema, logs |
 | [docs/features/TICKETS.md](docs/features/TICKETS.md) | **Tickets** — panels, categories, per-role permissions, the claim system, escalation, transcripts, closure detection, ratings, module-gated `/ticket` commands |
 | [docs/features/VOICE_TRANSCRIPTION.md](docs/features/VOICE_TRANSCRIPTION.md) | Voice transcription — context menu, module, Groq Whisper, cost control |
 | [docs/features/WELCOME_DM.md](docs/features/WELCOME_DM.md) | Welcome DM module (`welcome_dm`) — config schema, placeholders, backend/dashboard contract |

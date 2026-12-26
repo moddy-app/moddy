@@ -4790,6 +4790,333 @@
         "album_tag": "album"
       }
     },
+    "temp_voice": {
+      "name": "Salons vocaux temporaires",
+      "description": "Salons vocaux créés à la demande, gérés par leur propriétaire",
+      "errors": {
+        "title": "Vocal temporaire",
+        "creator_required": "Choisis au moins un salon vocal que les membres rejoignent pour obtenir le leur.",
+        "creator_type": "Un salon créateur doit être un salon vocal.",
+        "category_type": "La destination doit être une catégorie.",
+        "logs_type": "Le salon de logs doit être un salon textuel.",
+        "channel_gone": "Ce salon n'existe plus.",
+        "bot_forbidden": "Il manque une permission à Moddy pour faire ça. Vérifie son rôle et les permissions du salon.",
+        "discord_error": "Discord a refusé la requête. Réessaie dans un instant.",
+        "not_temp_channel": "Ce n'est pas (ou plus) un salon vocal temporaire.",
+        "module_off": "Les vocaux temporaires sont désactivés sur ce serveur.",
+        "not_owner": "Seuls le propriétaire et les modérateurs de ce salon peuvent faire ça.",
+        "action_disabled": "Ce serveur a désactivé cette action.",
+        "name_empty": "Le nom ne peut pas être vide.",
+        "rename_limited": "Discord autorise deux renommages toutes les 10 minutes par salon. Réessaie dans environ `{minutes}` min.",
+        "unknown_setting": "Ce réglage n'existe pas.",
+        "not_a_member": "Cette personne n'est pas sur ce serveur.",
+        "target_is_bot": "C'est un bot.",
+        "target_is_owner": "C'est le propriétaire du salon.",
+        "target_is_moderator": "C'est un modérateur des salons vocaux : il ne peut pas être bloqué.",
+        "not_in_channel": "Cette personne n'est pas dans le salon.",
+        "target_blocked": "Cette personne est bloquée dans ce salon. Débloque-la d'abord.",
+        "claim_disabled": "Ce serveur ne permet pas de reprendre un salon.",
+        "owner_present": "Le propriétaire est toujours dans le salon.",
+        "claim_not_in_channel": "Tu dois être dans le salon pour le reprendre.",
+        "waiting_room_off": "Ce serveur n'a pas de salle d'attente.",
+        "busy": "Cette demande est déjà en cours de traitement.",
+        "requester_left": "Cette personne n'est plus dans la salle d'attente.",
+        "move_failed": "Impossible de déplacer cette personne dans le salon.",
+        "limit_not_a_number": "Entre un nombre, ou laisse vide pour aucune limite.",
+        "limit_too_high": "La limite ne peut pas dépasser `{max}` sur ce serveur.",
+        "limit_too_low": "Une limite de 1 n'a pas de sens : mets 2 ou plus, ou aucune limite."
+      },
+      "panel": {
+        "default_title": "Salon vocal",
+        "owner": "Propriétaire",
+        "members": "Dans le salon",
+        "unlimited": "sans limite",
+        "access": "Accès",
+        "locked": "verrouillé : invités uniquement",
+        "open": "ouvert à tous",
+        "visibility": "Visibilité",
+        "hidden": "masqué dans la liste des salons",
+        "visible": "visible",
+        "waiting_room": "Salle d'attente",
+        "waiting_on": "ouverte : les gens attendent l'accord du propriétaire",
+        "waiting_off": "fermée",
+        "access_counts": "Invités `{allowed}` · Bloqués `{blocked}`",
+        "owner_away_claim": "Le propriétaire n'est plus dans le salon. N'importe qui à l'intérieur peut le reprendre.",
+        "hint": "Réservé au propriétaire et aux modérateurs.",
+        "details": "Détails",
+        "created": "Créé {when}",
+        "on": "activé",
+        "off": "désactivé",
+        "group_people": "Personnes",
+        "group_channel": "Salon",
+        "menu_channel_hint": "Nom, limite, accès, visibilité, réglages, salle d'attente, suppression",
+        "menu_people_hint": "Inviter, expulser, bloquer, liste d'accès, transfert"
+      },
+      "buttons": {
+        "rename": "Renommer",
+        "limit": "Limite",
+        "lock": "Verrouiller",
+        "unlock": "Déverrouiller",
+        "hide": "Masquer",
+        "show": "Afficher",
+        "settings": "Réglages",
+        "invite": "Inviter",
+        "kick": "Expulser",
+        "block": "Bloquer",
+        "access": "Liste d'accès",
+        "transfer": "Transférer",
+        "waiting_open": "Ouvrir la salle d'attente",
+        "waiting_close": "Fermer la salle d'attente",
+        "delete": "Supprimer",
+        "claim": "Reprendre"
+      },
+      "modals": {
+        "rename": {
+          "title": "Renommer le salon",
+          "label": "Nouveau nom",
+          "hint": "Discord autorise deux renommages toutes les 10 minutes."
+        },
+        "limit": {
+          "title": "Limite de membres",
+          "label": "Membres maximum",
+          "hint": "Un nombre à partir de 2, ou vide / 0 pour aucune limite."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Inviter des membres",
+          "hint": "Ils peuvent rejoindre même si le salon est verrouillé ou masqué, et reçoivent un message.",
+          "placeholder": "Qui veux-tu inviter ?",
+          "done": "Invitations",
+          "how_dm": "invité par message privé",
+          "how_channel": "invité ici (ses MP sont fermés)",
+          "how_none": "peut rejoindre, mais n'a pas pu être prévenu"
+        },
+        "kick": {
+          "title": "Expulser des membres",
+          "hint": "Ils sont déconnectés du salon et peuvent revenir sauf s'il est verrouillé.",
+          "placeholder": "Qui veux-tu expulser ?",
+          "done": "Expulsés du salon"
+        },
+        "block": {
+          "title": "Bloquer des membres",
+          "hint": "Ils sont déconnectés et ne peuvent plus voir ni rejoindre ce salon.",
+          "placeholder": "Qui veux-tu bloquer ?",
+          "done": "Bloqués"
+        },
+        "transfer": {
+          "title": "Transférer la propriété",
+          "hint": "Le nouveau propriétaire doit être dans le salon. Tu gardes ton accès mais perds les commandes.",
+          "placeholder": "Qui devient propriétaire ?",
+          "done": "Propriété transférée"
+        }
+      },
+      "access": {
+        "title": "Liste d'accès",
+        "empty": "Personne n'est invité ni bloqué.",
+        "allowed": "Invités",
+        "blocked": "Bloqués",
+        "placeholder": "Retirer quelqu'un de la liste…",
+        "kind_allow": "Invité : retirer l'invitation",
+        "kind_deny": "Bloqué : débloquer"
+      },
+      "settings": {
+        "title": "Réglages du salon",
+        "hint": "Ce que les membres de ce salon ont le droit d'utiliser.",
+        "camera": "Caméra et partage d'écran",
+        "activities": "Activités",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Supprimer ce salon ?",
+        "body": "Tout le monde est déconnecté et le salon disparaît définitivement.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler",
+        "done": "Salon supprimé",
+        "cancelled": "Rien n'a été supprimé"
+      },
+      "menu": {
+        "kick": "Déconnecter quelqu'un du salon",
+        "block": "Empêcher quelqu'un de rejoindre",
+        "access": "Voir les invités et les bloqués",
+        "limit": "Définir le nombre de places",
+        "transfer": "Donner le salon à quelqu'un d'autre",
+        "waiting_room": "Valider les arrivées avant qu'elles entrent",
+        "settings": "Caméra, activités, soundboard",
+        "delete": "Supprimer le salon pour tout le monde",
+        "rename": "Changer le nom du salon",
+        "invite": "Inviter des membres, même verrouillé",
+        "lock": "Seuls les invités peuvent rejoindre",
+        "unlock": "Laisser tout le monde rejoindre",
+        "hide": "Le masquer de la liste des salons",
+        "show": "L'afficher à nouveau dans la liste"
+      },
+      "request": {
+        "title": "Demande d'accès",
+        "body": "{user} demande à rejoindre ce vocal.",
+        "hint": "En attente dans la salle d'attente · {owner} peut accepter ou refuser.",
+        "accept": "Accepter",
+        "deny": "Refuser"
+      },
+      "waiting": {
+        "channel_prefix": "Attente · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** t'invite à rejoindre le salon vocal **{channel}** sur **{server}**.",
+        "join": "Rejoindre le salon",
+        "mention": "{user}, {inviter} t'invite dans ce salon."
+      },
+      "logs": {
+        "channel": "Salon",
+        "by": "Par",
+        "member": "Membre",
+        "on": "activé",
+        "off": "désactivé",
+        "limit_change": "Limite : `{old}` → `{new}`",
+        "how_emptied": "Supprimé automatiquement : plus personne dedans.",
+        "how_manual": "Supprimé à la main.",
+        "actions": {
+          "created": "Salon vocal créé",
+          "deleted": "Salon vocal supprimé",
+          "emptied": "Salon vocal vide supprimé",
+          "renamed": "Salon renommé",
+          "limit": "Limite de membres modifiée",
+          "locked": "Salon verrouillé",
+          "unlocked": "Salon déverrouillé",
+          "hidden": "Salon masqué",
+          "shown": "Salon affiché",
+          "feature": "Réglage du salon modifié",
+          "waiting_open": "Salle d'attente ouverte",
+          "waiting_close": "Salle d'attente fermée",
+          "invited": "Membre invité",
+          "access_removed": "Invitation retirée",
+          "kicked": "Membre expulsé du salon",
+          "blocked": "Membre bloqué",
+          "unblocked": "Membre débloqué",
+          "transferred": "Propriété transférée",
+          "claimed": "Salon repris",
+          "waiting_accepted": "Salle d'attente : membre accepté",
+          "waiting_denied": "Salle d'attente : membre refusé"
+        }
+      },
+      "config": {
+        "title": "Salons vocaux temporaires",
+        "description": "Les membres rejoignent un salon créateur et obtiennent un salon vocal à eux, avec un panneau de contrôle dans son chat. Il disparaît quand il est vide.",
+        "creators": {
+          "section_title": "Salons créateurs",
+          "section_description": "Rejoindre l'un de ces salons vocaux crée un salon pour le membre (jusqu'à {max}). Obligatoire.",
+          "placeholder": "Choisis les salons créateurs…"
+        },
+        "category": {
+          "section_title": "Catégorie de destination",
+          "section_description": "Où les nouveaux salons sont placés. Vide : sous le salon créateur.",
+          "placeholder": "Choisis une catégorie (facultatif)…"
+        },
+        "naming": {
+          "section_title": "Nom et limites",
+          "section_description": "Comment un nouveau salon est nommé et combien de personnes il accepte.",
+          "template_line": "Nom : `{template}` → `{example}`",
+          "limits_line": "Limite de départ : `{default}` · Maximum réglable par un propriétaire : `{max}`",
+          "unlimited": "aucune",
+          "edit_template": "Nom",
+          "edit_limits": "Limites",
+          "locked": "Démarrer verrouillé"
+        },
+        "actions": {
+          "section_title": "Actions du panneau",
+          "section_description": "Ce qu'un propriétaire peut faire depuis le panneau. Les actions décochées n'apparaissent pas.",
+          "placeholder": "Choisis les actions disponibles…",
+          "names": {
+            "rename": "Renommer",
+            "limit": "Limite de membres",
+            "lock": "Verrouiller / déverrouiller",
+            "hide": "Masquer / afficher",
+            "settings": "Réglages",
+            "invite": "Inviter",
+            "kick": "Expulser des membres",
+            "block": "Bloquer des membres",
+            "access": "Liste d'accès",
+            "transfer": "Transférer la propriété",
+            "waiting_room": "Salle d'attente",
+            "delete": "Supprimer le salon"
+          }
+        },
+        "moderators": {
+          "section_title": "Rôles modérateurs",
+          "section_description": "Ils peuvent utiliser le panneau de tous les salons temporaires et rejoindre les salons verrouillés ou masqués (jusqu'à {max}).",
+          "placeholder": "Choisis des rôles (facultatif)…"
+        },
+        "buttons": {
+          "advanced": "Avancé"
+        },
+        "modals": {
+          "template": {
+            "title": "Nom des salons",
+            "help": "Variables : `{user}` le pseudo du membre, `{username}` son nom d'utilisateur, `{count}` le nombre de salons temporaires.",
+            "label": "Modèle de nom",
+            "hint": "Exemple : Salon de {user}"
+          },
+          "limits": {
+            "title": "Limites de membres",
+            "default_label": "Limite de départ",
+            "default_hint": "0 = aucune limite, sinon 2 ou plus.",
+            "max_label": "Limite maximale réglable",
+            "max_hint": "De 2 à {max}."
+          }
+        },
+        "advanced": {
+          "title": "Salons vocaux temporaires · Avancé",
+          "delay": {
+            "section_title": "Durée de vie d'un salon vide",
+            "section_description": "Combien de temps un salon vide reste avant d'être supprimé. Survit aux redémarrages du bot.",
+            "placeholder": "Choisis un délai…",
+            "options": {
+              "0": "Immédiatement",
+              "30": "Après 30 secondes",
+              "60": "Après 1 minute",
+              "300": "Après 5 minutes",
+              "600": "Après 10 minutes",
+              "1800": "Après 30 minutes",
+              "3600": "Après 1 heure"
+            }
+          },
+          "per_user": {
+            "section_title": "Salons par membre",
+            "section_description": "Combien de salons un membre peut posséder en même temps. Rejoindre à nouveau un créateur l'amène dans son salon.",
+            "placeholder": "Choisis un nombre…",
+            "option": "{count} à la fois"
+          },
+          "owner_left": {
+            "section_title": "Quand le propriétaire part",
+            "section_description": "Ce qu'il advient d'un salon où il reste du monde.",
+            "placeholder": "Choisis un comportement…",
+            "options": {
+              "claim": "Quelqu'un dedans peut le reprendre",
+              "transfer": "La propriété passe automatiquement",
+              "keep": "Rien ne change"
+            }
+          },
+          "waiting": {
+            "section_title": "Salle d'attente",
+            "section_description": "Un salon vocal à côté du salon où l'on attend que le propriétaire laisse entrer.",
+            "placeholder": "Choisis un mode…",
+            "options": {
+              "off": "Pas de salle d'attente",
+              "optional": "Le propriétaire peut en ouvrir une",
+              "auto": "Chaque salon en a une"
+            }
+          },
+          "logs": {
+            "section_title": "Journal d'activité",
+            "section_description": "Où sont postés les créations, suppressions et changements, et lesquels.",
+            "placeholder": "Choisis un salon de logs (facultatif)…",
+            "lifecycle": "Créations & suppressions",
+            "settings": "Réglages",
+            "members": "Membres"
+          }
+        }
+      }
+    },
     "levels": {
       "name": "Niveaux",
       "description": "Récompense les membres actifs avec de l'XP, des niveaux et des rôles",
@@ -5402,6 +5729,20 @@
           "restart": "{app} va se reconnecter.",
           "reload": "{app} relira ses modules pour le serveur {guild}."
         }
+      },
+      "join": {
+        "title": "Rejoint",
+        "title_error": "Impossible de rejoindre",
+        "usage": "**Usage :** `d.join <lien du salon vocal>`",
+        "not_voice": "Ce n'est pas un salon vocal que Moddy peut voir.",
+        "no_permission": "Moddy ne peut pas se connecter à {channel} : il lui faut Voir le salon et Se connecter.",
+        "description": "Moddy a rejoint {channel}, en sourdine. Il compte comme un membre normal pour les vocaux temporaires. `d.leave` le fait sortir."
+      },
+      "leave": {
+        "title": "Déconnecté",
+        "title_error": "Pas connecté",
+        "not_connected": "Moddy n'est dans aucun salon vocal sur ce serveur.",
+        "description": "Moddy a quitté {channel}."
       },
       "vault": {
         "disabled": {
@@ -6327,6 +6668,7 @@
       "subscription": "Abonnement Moddy",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Vocaux temporaires",
       "levels": "Niveaux",
       "economy": "Économie",
       "backups": "Sauvegardes"

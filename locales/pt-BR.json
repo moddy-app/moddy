@@ -4790,6 +4790,333 @@
         "album_tag": "álbum"
       }
     },
+    "temp_voice": {
+      "name": "Canais de voz temporários",
+      "description": "Canais de voz criados sob demanda e gerenciados pelo dono",
+      "errors": {
+        "title": "Voz temporária",
+        "creator_required": "Escolha pelo menos um canal de voz em que os membros entrem para ganhar o seu.",
+        "creator_type": "Um canal criador deve ser um canal de voz.",
+        "category_type": "O destino deve ser uma categoria.",
+        "logs_type": "O canal de logs deve ser um canal de texto.",
+        "channel_gone": "Este canal não existe mais.",
+        "bot_forbidden": "Falta uma permissão para a Moddy fazer isso. Verifique o cargo dela e as permissões do canal.",
+        "discord_error": "O Discord recusou a solicitação. Tente novamente em instantes.",
+        "not_temp_channel": "Este não é (ou não é mais) um canal de voz temporário.",
+        "module_off": "Os canais de voz temporários estão desativados neste servidor.",
+        "not_owner": "Somente o dono e os moderadores deste canal podem fazer isso.",
+        "action_disabled": "Este servidor desativou essa ação.",
+        "name_empty": "O nome não pode ficar vazio.",
+        "rename_limited": "O Discord permite dois renomeios a cada 10 minutos por canal. Tente de novo em cerca de `{minutes}` min.",
+        "unknown_setting": "Essa configuração não existe.",
+        "not_a_member": "Essa pessoa não está neste servidor.",
+        "target_is_bot": "Isso é um bot.",
+        "target_is_owner": "É o dono do canal.",
+        "target_is_moderator": "É um moderador dos canais de voz: não pode ser bloqueado.",
+        "not_in_channel": "Essa pessoa não está no canal.",
+        "target_blocked": "Essa pessoa está bloqueada neste canal. Desbloqueie-a primeiro.",
+        "claim_disabled": "Este servidor não permite assumir um canal.",
+        "owner_present": "O dono ainda está no canal.",
+        "claim_not_in_channel": "Você precisa estar no canal para assumi-lo.",
+        "waiting_room_off": "Este servidor não tem salas de espera.",
+        "busy": "Essa solicitação já está sendo tratada.",
+        "requester_left": "Essa pessoa não está mais na sala de espera.",
+        "move_failed": "Não foi possível mover essa pessoa para o canal.",
+        "limit_not_a_number": "Digite um número, ou deixe vazio para não ter limite.",
+        "limit_too_high": "O limite não pode passar de `{max}` neste servidor.",
+        "limit_too_low": "Um limite de 1 não faz sentido: use 2 ou mais, ou nenhum limite."
+      },
+      "panel": {
+        "default_title": "Canal de voz",
+        "owner": "Dono",
+        "members": "No canal",
+        "unlimited": "sem limite",
+        "access": "Acesso",
+        "locked": "trancado: apenas convidados",
+        "open": "aberto a todos",
+        "visibility": "Visibilidade",
+        "hidden": "oculto na lista de canais",
+        "visible": "visível",
+        "waiting_room": "Sala de espera",
+        "waiting_on": "aberta: as pessoas aguardam a aprovação do dono",
+        "waiting_off": "fechada",
+        "access_counts": "Convidados `{allowed}` · Bloqueados `{blocked}`",
+        "owner_away_claim": "O dono não está no canal. Qualquer pessoa dentro dele pode assumi-lo.",
+        "hint": "Reservado ao dono e aos moderadores.",
+        "details": "Detalhes",
+        "created": "Criado {when}",
+        "on": "ativado",
+        "off": "desativado",
+        "group_people": "Pessoas",
+        "group_channel": "Canal",
+        "menu_channel_hint": "Nome, limite, acesso, visibilidade, ajustes, sala de espera, excluir",
+        "menu_people_hint": "Convidar, remover, bloquear, lista de acesso, transferir"
+      },
+      "buttons": {
+        "rename": "Renomear",
+        "limit": "Limite",
+        "lock": "Trancar",
+        "unlock": "Destrancar",
+        "hide": "Ocultar",
+        "show": "Mostrar",
+        "settings": "Ajustes",
+        "invite": "Convidar",
+        "kick": "Remover",
+        "block": "Bloquear",
+        "access": "Lista de acesso",
+        "transfer": "Transferir",
+        "waiting_open": "Abrir sala de espera",
+        "waiting_close": "Fechar sala de espera",
+        "delete": "Excluir",
+        "claim": "Assumir"
+      },
+      "modals": {
+        "rename": {
+          "title": "Renomear o canal",
+          "label": "Novo nome",
+          "hint": "O Discord permite dois renomeios a cada 10 minutos."
+        },
+        "limit": {
+          "title": "Limite de membros",
+          "label": "Máximo de membros",
+          "hint": "Um número a partir de 2, ou vazio / 0 para nenhum limite."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Convidar membros",
+          "hint": "Eles podem entrar mesmo com o canal trancado ou oculto, e recebem uma mensagem.",
+          "placeholder": "Quem você quer convidar?",
+          "done": "Convites",
+          "how_dm": "convidado por mensagem privada",
+          "how_channel": "convidado aqui (as DMs estão fechadas)",
+          "how_none": "pode entrar, mas não foi possível avisar"
+        },
+        "kick": {
+          "title": "Remover membros",
+          "hint": "Eles são desconectados do canal e podem voltar, a menos que esteja trancado.",
+          "placeholder": "Quem você quer remover?",
+          "done": "Removidos do canal"
+        },
+        "block": {
+          "title": "Bloquear membros",
+          "hint": "Eles são desconectados e não podem mais ver nem entrar neste canal.",
+          "placeholder": "Quem você quer bloquear?",
+          "done": "Bloqueados"
+        },
+        "transfer": {
+          "title": "Transferir a propriedade",
+          "hint": "O novo dono precisa estar no canal. Você mantém o acesso, mas perde os controles.",
+          "placeholder": "Quem será o dono?",
+          "done": "Propriedade transferida"
+        }
+      },
+      "access": {
+        "title": "Lista de acesso",
+        "empty": "Ninguém está convidado nem bloqueado.",
+        "allowed": "Convidados",
+        "blocked": "Bloqueados",
+        "placeholder": "Remover alguém da lista…",
+        "kind_allow": "Convidado: remover o convite",
+        "kind_deny": "Bloqueado: desbloquear"
+      },
+      "settings": {
+        "title": "Ajustes do canal",
+        "hint": "O que os membros deste canal podem usar.",
+        "camera": "Câmera e compartilhamento de tela",
+        "activities": "Atividades",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Excluir este canal?",
+        "body": "Todos são desconectados e o canal desaparece de vez.",
+        "confirm": "Excluir",
+        "cancel": "Cancelar",
+        "done": "Canal excluído",
+        "cancelled": "Nada foi excluído"
+      },
+      "menu": {
+        "kick": "Desconectar alguém do canal",
+        "block": "Impedir que alguém entre",
+        "access": "Ver convidados e bloqueados",
+        "limit": "Definir quantas pessoas cabem",
+        "transfer": "Passar o canal para outra pessoa",
+        "waiting_room": "Aprovar quem quer entrar",
+        "settings": "Câmera, atividades, soundboard",
+        "delete": "Excluir o canal para todos",
+        "rename": "Mudar o nome do canal",
+        "invite": "Convidar membros, mesmo trancado",
+        "lock": "Só convidados podem entrar",
+        "unlock": "Deixar todos entrarem",
+        "hide": "Ocultar da lista de canais",
+        "show": "Mostrar de novo na lista"
+      },
+      "request": {
+        "title": "Pedido de entrada",
+        "body": "{user} quer entrar neste canal.",
+        "hint": "Aguardando na sala de espera · {owner} pode aceitar ou recusar.",
+        "accept": "Aceitar",
+        "deny": "Recusar"
+      },
+      "waiting": {
+        "channel_prefix": "Espera · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** convidou você para entrar no canal de voz **{channel}** em **{server}**.",
+        "join": "Entrar no canal",
+        "mention": "{user}, {inviter} convidou você para este canal."
+      },
+      "logs": {
+        "channel": "Canal",
+        "by": "Por",
+        "member": "Membro",
+        "on": "ativado",
+        "off": "desativado",
+        "limit_change": "Limite: `{old}` → `{new}`",
+        "how_emptied": "Excluído automaticamente: não restava ninguém.",
+        "how_manual": "Excluído manualmente.",
+        "actions": {
+          "created": "Canal de voz criado",
+          "deleted": "Canal de voz excluído",
+          "emptied": "Canal de voz vazio removido",
+          "renamed": "Canal renomeado",
+          "limit": "Limite de membros alterado",
+          "locked": "Canal trancado",
+          "unlocked": "Canal destrancado",
+          "hidden": "Canal oculto",
+          "shown": "Canal exibido",
+          "feature": "Ajuste do canal alterado",
+          "waiting_open": "Sala de espera aberta",
+          "waiting_close": "Sala de espera fechada",
+          "invited": "Membro convidado",
+          "access_removed": "Convite retirado",
+          "kicked": "Membro removido do canal",
+          "blocked": "Membro bloqueado",
+          "unblocked": "Membro desbloqueado",
+          "transferred": "Propriedade transferida",
+          "claimed": "Canal assumido",
+          "waiting_accepted": "Sala de espera: membro aceito",
+          "waiting_denied": "Sala de espera: membro recusado"
+        }
+      },
+      "config": {
+        "title": "Canais de voz temporários",
+        "description": "Os membros entram em um canal criador e ganham um canal de voz só deles, com um painel de controle no chat. Ele some quando fica vazio.",
+        "creators": {
+          "section_title": "Canais criadores",
+          "section_description": "Entrar em um destes canais de voz cria um canal para o membro (até {max}). Obrigatório.",
+          "placeholder": "Escolha os canais criadores…"
+        },
+        "category": {
+          "section_title": "Categoria de destino",
+          "section_description": "Onde os novos canais são colocados. Vazio: abaixo do canal criador.",
+          "placeholder": "Escolha uma categoria (opcional)…"
+        },
+        "naming": {
+          "section_title": "Nome e limites",
+          "section_description": "Como um novo canal é nomeado e quantas pessoas ele comporta.",
+          "template_line": "Nome: `{template}` → `{example}`",
+          "limits_line": "Limite inicial: `{default}` · Máximo que um dono pode definir: `{max}`",
+          "unlimited": "nenhum",
+          "edit_template": "Nome",
+          "edit_limits": "Limites",
+          "locked": "Iniciar trancado"
+        },
+        "actions": {
+          "section_title": "Ações do painel",
+          "section_description": "O que um dono pode fazer pelo painel. Ações desmarcadas não aparecem.",
+          "placeholder": "Escolha as ações disponíveis…",
+          "names": {
+            "rename": "Renomear",
+            "limit": "Limite de membros",
+            "lock": "Trancar / destrancar",
+            "hide": "Ocultar / exibir",
+            "settings": "Ajustes",
+            "invite": "Convidar",
+            "kick": "Remover membros",
+            "block": "Bloquear membros",
+            "access": "Lista de acesso",
+            "transfer": "Transferir a propriedade",
+            "waiting_room": "Sala de espera",
+            "delete": "Excluir o canal"
+          }
+        },
+        "moderators": {
+          "section_title": "Cargos moderadores",
+          "section_description": "Podem usar o painel de todos os canais temporários e entrar nos trancados ou ocultos (até {max}).",
+          "placeholder": "Escolha cargos (opcional)…"
+        },
+        "buttons": {
+          "advanced": "Avançado"
+        },
+        "modals": {
+          "template": {
+            "title": "Nome dos canais",
+            "help": "Variáveis: `{user}` o nome do membro, `{username}` o nome de usuário, `{count}` o número de canais temporários.",
+            "label": "Modelo de nome",
+            "hint": "Exemplo: Canal de {user}"
+          },
+          "limits": {
+            "title": "Limites de membros",
+            "default_label": "Limite inicial",
+            "default_hint": "0 = sem limite, senão 2 ou mais.",
+            "max_label": "Limite máximo configurável",
+            "max_hint": "De 2 a {max}."
+          }
+        },
+        "advanced": {
+          "title": "Canais de voz temporários · Avançado",
+          "delay": {
+            "section_title": "Vida de um canal vazio",
+            "section_description": "Quanto tempo um canal vazio permanece antes de ser excluído. Sobrevive a reinícios do bot.",
+            "placeholder": "Escolha um prazo…",
+            "options": {
+              "0": "Imediatamente",
+              "30": "Após 30 segundos",
+              "60": "Após 1 minuto",
+              "300": "Após 5 minutos",
+              "600": "Após 10 minutos",
+              "1800": "Após 30 minutos",
+              "3600": "Após 1 hora"
+            }
+          },
+          "per_user": {
+            "section_title": "Canais por membro",
+            "section_description": "Quantos canais um membro pode ter ao mesmo tempo. Entrar de novo em um criador leva ao canal dele.",
+            "placeholder": "Escolha um número…",
+            "option": "{count} por vez"
+          },
+          "owner_left": {
+            "section_title": "Quando o dono sai",
+            "section_description": "O que acontece com um canal que ainda tem gente.",
+            "placeholder": "Escolha um comportamento…",
+            "options": {
+              "claim": "Qualquer um dentro pode assumir",
+              "transfer": "A propriedade passa automaticamente",
+              "keep": "Nada muda"
+            }
+          },
+          "waiting": {
+            "section_title": "Sala de espera",
+            "section_description": "Um canal de voz ao lado da sala onde as pessoas esperam o dono deixar entrar.",
+            "placeholder": "Escolha um modo…",
+            "options": {
+              "off": "Sem salas de espera",
+              "optional": "O dono pode abrir uma",
+              "auto": "Cada canal tem uma"
+            }
+          },
+          "logs": {
+            "section_title": "Registro de atividade",
+            "section_description": "Onde são publicadas as criações, exclusões e alterações, e quais.",
+            "placeholder": "Escolha um canal de logs (opcional)…",
+            "lifecycle": "Criações e exclusões",
+            "settings": "Ajustes",
+            "members": "Membros"
+          }
+        }
+      }
+    },
     "levels": {
       "name": "Níveis",
       "description": "Recompensa os membros ativos com XP, níveis e cargos",
@@ -5402,6 +5729,20 @@
           "restart": "{app} vai se reconectar.",
           "reload": "{app} vai reler os módulos do servidor {guild}."
         }
+      },
+      "join": {
+        "title": "Entrou",
+        "title_error": "Não foi possível entrar",
+        "usage": "**Uso:** `d.join <link do canal de voz>`",
+        "not_voice": "Esse não é um canal de voz que a Moddy possa ver.",
+        "no_permission": "A Moddy não pode se conectar a {channel}: precisa de Ver canal e Conectar.",
+        "description": "A Moddy entrou em {channel}, mutada e ensurdecida. Conta como um membro comum nos canais de voz temporários. `d.leave` a tira."
+      },
+      "leave": {
+        "title": "Desconectada",
+        "title_error": "Não conectada",
+        "not_connected": "A Moddy não está em nenhum canal de voz neste servidor.",
+        "description": "A Moddy saiu de {channel}."
       },
       "vault": {
         "disabled": {
@@ -6327,6 +6668,7 @@
       "subscription": "Assinatura Moddy",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Voz temporária",
       "levels": "Níveis",
       "economy": "Economia",
       "backups": "Backups"
