@@ -34,7 +34,7 @@ Scope = Literal["guild", "channel"]
 SURFACE_GROUPS = ("human", "shade", "dashboard")
 
 #: Actor surfaces → the surface group an :class:`ActionSpec` allows.
-ACTOR_SURFACES = {"slash": "human", "button": "human", "shade": "shade",
+ACTOR_SURFACES = {"slash": "human", "button": "human", "prefix": "human", "shade": "shade",
                   "dashboard": "dashboard", "system": "system"}
 
 ALL_SURFACES: FrozenSet[str] = frozenset(SURFACE_GROUPS)
@@ -168,7 +168,7 @@ class ActionSpec:
 class Actor:
     """Who ASKS. ``member`` is None for a turn nobody asked for (initiative)."""
 
-    surface: str                         # slash | button | shade | dashboard | system
+    surface: str                         # slash | button | prefix | shade | dashboard | system
     member: Any = None                   # discord.Member
     user_id: Optional[int] = None
 

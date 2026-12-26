@@ -85,6 +85,7 @@ def test_withheld_columns_never_reach_the_export():
     for secret in ("score", "reasons", "signals"):
         assert not any(secret in s.columns for s in registry.SOURCES
                        if s.table.startswith("altguard"))
+    assert "form" not in columns  # an appeal's form names the moderator
     assert not columns & {"decided_by", "claimed_by", "resolved_by", "issuer_id", "reviewed_by"}
 
 

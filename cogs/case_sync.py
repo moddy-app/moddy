@@ -117,6 +117,8 @@ class CaseSync(commands.Cog):
             )
         elif before is not None and (after is None or after <= now):
             # Timeout cleared -> revoke the active mute.
+            if self._is_moddy_initiated(guild.id, target_id, "unmute"):
+                return
             await self.bot.cases.revoke_sanction(
                 "guild", subject_id=target_id, action="mute", scope_id=guild.id,
                 by_type=issuer_type, by_id=issuer_id,
