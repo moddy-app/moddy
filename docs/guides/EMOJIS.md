@@ -169,6 +169,50 @@
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
 
+## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
+
+White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
+
+| Constant | Icon |
+|---|---|
+| `_RENAME` / `_SETTINGS` / `_DELETE` | `EDIT` / `SETTINGS` / `DELETE` |
+| `_LOCK` / `_UNLOCK` | `LOCK` / `CHANNEL_UNLOCK` |
+| `_SHOW` / `_HIDE` | `eye_m` / `VISIBILITY_OFF` |
+| `_MEMBERS` | `GROUPS` |
+| `_BLOCK` | `person_off` |
+| `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
+| `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
+
+Uploaded for the module (Material Symbols, filled; each has its `_dark` twin in
+`DARK_VARIANTS`). Template of the main set:
+128 × 128 px, *Outlined*, weight 400, glyph 98–112 px on its longest side and
+centred, `#FFFFFF` / `#28282D`.
+
+| Constant | Emoji |
+|---|---|
+| `TEMP_VOICE` (module) | `<:volume_up:1585427151287623955>` |
+| `_INVITE` | `<:person_add:1585427144102641675>` |
+| `_KICK` | `<:person_remove:1585427147332518121>` |
+| `_TRANSFER` | `<:crown:1585427136691572837>` |
+| `_LIMIT` | `<:reduce_capacity:1585427140634218698>` |
+
+## Tickets icons
+
+Material Symbols, Outlined, Fill 1, weight 700, grade 0, optical size 48 (the most common
+settings of the uploaded set), each with its `_dark` twin in `#28282D`.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `TICKET_PANEL` | `<:smart_button:1586441882689478666>` | A ticket panel |
+| `TICKET_PERMISSIONS` | `<:admin_panel_settings:1586441865085976676>` | Permissions of a category |
+| `TICKET_ACCESS` | `<:door_open:1586441873315336212>` | Who can open a ticket |
+| `TICKET_APPEARANCE` | `<:palette:1586441878234996806>` | Appearance of a category |
+| `TICKET_OPTIONS` | `<:tune:1586441893225566349>` | Options of a category |
+| `TICKET_ESCALATE` | `<:arrow_upward:1586441869582409820>` | Escalate a ticket |
+| `TICKET_STAFF_SERVER` | `<:support_agent:1586441887596945660>` | Server the modmail staff answer from |
+
+**Reused:** `MESSAGE` (tickets by DM, messages of a category or a panel).
+
 ## Economy and Levels icons
 
 Material Symbols, Outlined, Fill 1, weight 600, each with its `_dark` twin.
@@ -450,6 +494,12 @@ them itself. See [LEVELS.md](../features/LEVELS.md).
 checklist of a long task, only through `utils/step_icons.py`. Bright colours that read on
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
+
+## Button colours
+
+`button_blue`, `button_grey`, `button_green`, `button_red` (`assets/emojis/buttons/`):
+the colour options of a ticket button, only through `utils/button_color_icons.py`. They
+read on both themes: no `_dark` twin. Uploaded by Moddy.
 
 ## Oddie coin
 

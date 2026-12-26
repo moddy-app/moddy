@@ -487,17 +487,20 @@ def test_absorbing_keeps_the_subject_and_the_executor():
 
 def test_the_config_panel_draws_only_from_the_logs_icon_set():
     """Category and event icons come from the logs set; generic UI chrome
-    (going back a screen, Options, clearing the config, and the three real
+    (going back a screen, the page arrows, Options, clearing the config, and the three real
     on/off settings) uses the bot's normal icons instead, like every other
     /config panel."""
     from modules.configs import logs_config
     from utils.emojis import (
-        BACK, DELETE, LOG_EMOJIS, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        BACK, DELETE, DONE, LOG_EMOJIS, NEXT, NOTE, SETTINGS, TOGGLE_OFF, TOGGLE_ON,
+        UNDONE,
     )
 
     generic_ui = {"_ICON_BACK": BACK, "_ICON_OPTIONS": SETTINGS,
                   "_ICON_CLEAR": DELETE, "_ICON_ON": TOGGLE_ON,
-                  "_ICON_OFF": TOGGLE_OFF}
+                  "_ICON_OFF": TOGGLE_OFF, "_ICON_ALL": DONE,
+                  "_ICON_NONE": UNDONE,
+                  "_ICON_PREV": BACK, "_ICON_NEXT": NEXT}
     allowed_logs = set(LOG_EMOJIS.values()) | {NOTE}
     icons = {name: value for name, value in vars(logs_config).items()
              if name.startswith("_ICON_")}
@@ -540,3 +543,136 @@ def test_the_event_checklist_shows_one_icon_per_event():
     for option in item.item.options:
         assert option.emoji is not None, option.value
         assert str(option.emoji.id) in known, option.value
+
+
+@pytest.mark.parametrize("off, all_disabled, none_disabled", [
+    ([], True, False),                                             # everything on
+    (["message_delete"], False, False),                            # mixed
+    (list(registry.CATEGORIES["messages"].events), False, True),   # everything off
+])
+def test_the_bulk_buttons_only_offer_what_changes_something(off, all_disabled, none_disabled):
+    from modules.configs.logs_config import LogsCategoryView
+    from utils.emojis import DONE, UNDONE
+
+    module = config_from_raw(None, 1, {"categories": {
+        "messages": {"channel_ids": [1], "disabled_events": off}}})
+    view = LogsCategoryView(None, 1, "messages", 0, "en-US", module)
+    buttons = {b["custom_id"].split(":")[3]: b for b in view.to_components()[-1]["components"]}
+    assert buttons["all"]["disabled"] is all_disabled
+    assert buttons["none"]["disabled"] is none_disabled
+    assert buttons["all"]["style"] == buttons["none"]["style"]
+    assert buttons["all"]["emoji"]["name"] == DONE.split(":")[1]
+    assert buttons["none"]["emoji"]["name"] == UNDONE.split(":")[1]
+
+
+@pytest.mark.parametrize("page, prev_disabled, next_disabled", [(0, True, False), (1, False, True)])
+def test_the_page_arrows_sit_under_the_checklist_without_text(page, prev_disabled, next_disabled):
+    from modules.configs.logs_config import LogsCategoryView
+    from utils.emojis import BACK, NEXT
+
+    module = config_from_raw(None, 1, {})
+    container, controls = LogsCategoryView(
+        None, 1, "server", page, "en-US", module).to_components()
+    events_row, pages_row = container["components"][-2:]
+    assert events_row["components"][0]["custom_id"] == f"moddy:logs:catev:server:{page}"
+    previous, following = pages_row["components"]
+    assert previous["custom_id"] == f"moddy:logs:catbtn:prev:server:{page}"
+    assert following["custom_id"] == f"moddy:logs:catbtn:next:server:{page}"
+    assert not previous.get("label") and not following.get("label")
+    assert previous["emoji"]["name"] == BACK.split(":")[1]
+    assert following["emoji"]["name"] == NEXT.split(":")[1]
+    assert previous["disabled"] is prev_disabled
+    assert following["disabled"] is next_disabled
+    assert [b["custom_id"].split(":")[3] for b in controls["components"]] == ["back", "all", "none"]
+
+
+def test_a_single_page_category_has_no_arrows():
+    from modules.configs.logs_config import LogsCategoryView
+
+    view = LogsCategoryView(None, 1, "messages", 0, "en-US", config_from_raw(None, 1, {}))
+    assert "catbtn:prev" not in str(view.to_components())
+    assert "catbtn:next" not in str(view.to_components())
+
+
+# --------------------------------------------------------------------------- #
+# Departures of members who are not in the cache
+# --------------------------------------------------------------------------- #
+
+class _GatewayUser:
+    """What discord.py knows of an uncached member: a user, no roles, no join date."""
+
+    bot = False
+    display_avatar = None
+
+    def __init__(self, user_id):
+        self.id = user_id
+        self.name = f"user{user_id}"
+
+
+def _departures_cog(guild):
+    from cogs.logs import ServerLogs
+
+    cog = ServerLogs(types.SimpleNamespace(
+        get_guild=lambda _id: guild, get_channel=lambda _id: None,
+        user=None, module_manager=None))
+    cog.service, sent = _merge_service(_module(merge_duplicates=False))
+    return cog, sent
+
+
+def _kick_entry(guild, user_id):
+    return types.SimpleNamespace(
+        guild=guild, action=discord.AuditLogAction.kick, reason="raid",
+        user=_GatewayUser(99), target=types.SimpleNamespace(id=user_id), target_id=user_id)
+
+
+@pytest.mark.asyncio
+async def test_kicking_many_uncached_members_logs_every_one():
+    """50 kicks used to give 5 logs: only the cached members were seen."""
+    guild = types.SimpleNamespace(id=1, member_count=10, preferred_locale="en-US")
+    cog, sent = _departures_cog(guild)
+
+    async def _kick(user_id):
+        # The audit entry and the gateway event race: exercise both orders.
+        remove = cog.on_raw_member_remove(
+            types.SimpleNamespace(guild_id=1, user=_GatewayUser(user_id)))
+        if user_id % 2:
+            await cog.on_audit_log_entry_create(_kick_entry(guild, user_id))
+            await remove
+        else:
+            task = asyncio.create_task(remove)
+            await asyncio.sleep(0.01)
+            await cog.on_audit_log_entry_create(_kick_entry(guild, user_id))
+            await task
+
+    await asyncio.gather(*(_kick(i) for i in range(1000, 1050)))
+
+    for channel in (111, 222):  # server + moderation
+        texts = [embed.description for cid, embed in sent if cid == channel]
+        assert len(texts) == 50
+        assert all(any(f"<@{i}>" in text for text in texts) for i in range(1000, 1050))
+        assert all("raid" in text for text in texts)
+    await cog.service.close()
+
+
+@pytest.mark.asyncio
+async def test_an_uncached_member_leaving_is_logged(monkeypatch):
+    guild = types.SimpleNamespace(id=1, member_count=10, preferred_locale="en-US")
+    cog, sent = _departures_cog(guild)
+
+    async def _no_entry(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr(cog.service.audit, "wait_for", _no_entry)
+    await cog.on_raw_member_remove(types.SimpleNamespace(guild_id=1, user=_GatewayUser(7)))
+
+    assert [cid for cid, _ in sent] == [111]
+    assert "<@7>" in sent[0][1].description
+    await cog.service.close()
+
+
+def test_departures_do_not_depend_on_the_member_cache():
+    from cogs.logs import ServerLogs
+
+    events = {name for name, _ in ServerLogs.__cog_listeners__}
+    assert "on_raw_member_remove" in events
+    assert "on_member_remove" not in events  # would log cached members twice

@@ -1,6 +1,6 @@
 # Advanced Server Logs
 
-> Records **163 events across 18 categories** into the server's own log
+> Records **166 events across 18 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
 > Read this before touching `core/serverlogs/`, `modules/logs.py`,
@@ -15,10 +15,11 @@
 | Event catalogue | [core/serverlogs/registry.py](../../core/serverlogs/registry.py) |
 | Rendering | [core/serverlogs/renderer.py](../../core/serverlogs/renderer.py) |
 | Delivery | [core/serverlogs/dispatcher.py](../../core/serverlogs/dispatcher.py) |
+| Forum posts | [core/serverlogs/forum.py](../../core/serverlogs/forum.py), [db/repositories/log_forum_posts.py](../../db/repositories/log_forum_posts.py) |
 | Audit correlation | [core/serverlogs/audit.py](../../core/serverlogs/audit.py) |
 | Listener API | [core/serverlogs/service.py](../../core/serverlogs/service.py) |
 | Builders | [core/serverlogs/listeners/](../../core/serverlogs/listeners/) |
-| Tests | [tests/test_logs.py](../../tests/test_logs.py), [tests/test_logs_i18n.py](../../tests/test_logs_i18n.py) |
+| Tests | [tests/test_logs.py](../../tests/test_logs.py), [tests/test_logs_forum.py](../../tests/test_logs_forum.py), [tests/test_logs_i18n.py](../../tests/test_logs_i18n.py) |
 
 ---
 
@@ -111,7 +112,7 @@ await service.submit(member.guild, entry)
 
 `open()` returns `None` immediately when the server does not log the event.
 On a server that logs nothing, every listener costs one dict lookup — that
-is what makes 163 events affordable.
+is what makes 166 events affordable.
 
 **Every value goes through a formatter** (`fmt_user`, `fmt_channel`,
 `fmt_role`, `fmt_time`, `fmt_duration`, `fmt_bool`, `fmt_number`,
@@ -145,12 +146,14 @@ log icon:
   pair anywhere in the bot** (every other `/config` panel with a switch uses
   the same two constants; there is no second pair).
 
-Pagination inside the category checklist (previous/next page) is a different
-thing — a chevron *within* the logs UI, not a step back to another screen — and
-stays in the logs set (`left` / `right`). "Enable all" / "disable all" on the
-same checklist is a bulk *action* rather than a state to reflect (the icon is
-fixed, it does not flip with anything), so it keeps the logs set's own
-checkmark/cross (`Checked` / `Notchecked`) instead of the toggle pair.
+Pagination inside the category checklist uses the bot's usual page arrows
+(`BACK` / `NEXT`), never `left` / `right` from the logs set. The two arrows have no text and sit
+right under the checklist, inside the container; each is disabled at its end of
+the list, and the page number is in the section title. "Enable all" / "Disable all" on the
+same checklist tick or untick every event: they are actions, not switches, so
+they use the bot's check and cross (`DONE` / `UNDONE`). Both are grey buttons, and the one that
+would change nothing is disabled: "Enable all" when every event of the category
+is on, "Disable all" when none is.
 
 `tests/test_logs.py::test_the_config_panel_draws_only_from_the_logs_icon_set`
 pins exactly which constant goes where, and
@@ -174,7 +177,7 @@ An event's icon is resolved in two steps (`registry.event_emoji`):
    ban looks like a ban in `server` and in `moderation`);
 2. failing that, its category's `log_icon`.
 
-All 163 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
+All 166 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
 there for a future event, not as the normal case (a test asserts both).
 
 **Prefer the official log icons.** The set's `create*` / `update*` / `remove*`
@@ -190,7 +193,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 
 | Id | Name (en-US) | Events |
 |---|---|---|
-| `server` | Server | 35 |
+| `server` | Server | 38 |
 | `messages` | Messages | 5 |
 | `users` | Users | 7 |
 | `moderation` | Moderation | 17 |
@@ -211,7 +214,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:
-163 individual routes would be unusable in a config panel.
+166 individual routes would be unusable in a config panel.
 
 The same real-world occurrence can live in **two** categories: a ban is both
 `server.ban_add` and `moderation.ban_add`. They are two distinct keys with
@@ -257,7 +260,7 @@ there is no `self` on which to stage pending edits. See
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `categories` | object | `{}` | Only categories the admin actually configured. Unknown category ids are dropped on load. |
-| `categories.<id>.channel_ids` | array of snowflake **strings** | `[]` | Destinations, max **3**. Extra entries are truncated. A category with no channel logs nothing. |
+| `categories.<id>.channel_ids` | array of snowflake **strings** | `[]` | Destinations, max **3**: text / announcement channels, threads, or **forums** (one post per category, see *Forum destinations*). Extra entries are truncated. A category with no channel logs nothing. |
 | `categories.<id>.disabled_events` | array of bare event names | `[]` | **Exclusions only.** Anything not listed is enabled. Names unknown to the registry are dropped. |
 | `ignored_channel_ids` | array of snowflake strings | `[]` | Max **25**. Matches the channel, its parent category, and a thread's parent. |
 | `ignored_role_ids` | array of snowflake strings | `[]` | Max **25**. A member holding one of these roles is never the subject of a log. |
@@ -300,10 +303,11 @@ bot over Redis (see
    a pinned summary), the hook has to be added at the same time.
 2. **Validation is not run on the dashboard's behalf.**
    `LogsModule.validate_config()` (every bound channel exists and the bot
-   can `view_channel` + `send_messages` + `embed_links` there) is what
+   can `view_channel` + `send_messages` + `embed_links` there, plus
+   `send_messages_in_threads` when it is a forum; a media channel is refused) is what
    `/config` enforces. A dashboard write that skips it stores a channel the
    bot cannot post in; delivery then fails silently per channel and only
-   logs a warning bot-side. The dashboard should mirror the same three
+   logs a warning bot-side. The dashboard should mirror the same
    permission checks before saving.
 3. **Changing a channel leaves the old webhook behind.** Moddy creates a
    webhook named `Moddy Logs` in each destination channel on first delivery
@@ -390,6 +394,42 @@ batch retried once; a 400 on a multi-embed batch is resent embed by embed.
 Only non-5xx / non-429 errors invalidate the cached webhook. Without
 `view_audit_log`, `executor()` returns at once: logs are written without
 "who", with no audit wait.
+
+### Forum destinations
+
+A category bound to a **forum** writes in a post of its own, so a server can
+keep every log in one forum, or only some categories, mixed with text channels.
+Nothing extra is stored in the config: a forum id in `channel_ids` is enough
+(MDY-156 imports work as they are).
+
+* `LogsModule.destinations_for(event)` returns a `ForumPost(forum_id, category)`
+  for a forum and the plain channel id otherwise. A ban sent to the same forum
+  by `server` and `moderation` lands in both posts, and duplicates merge per post.
+* **Created as soon as the forum is chosen**: `LogsModule.open_forum_posts()` opens,
+  in the background, the post of every category bound to a forum. "Send everything
+  to one channel" therefore creates them all. Called by the `/config` destination
+  selects, a dashboard change and a resumed module; existing posts are kept. If
+  Discord refuses one, the rest of that forum is left to its first logs.
+* **Named** after the category in the server language. A later language change does not rename it. No emoji in the name:
+  Discord does not draw custom emojis there and Unicode ones are not used.
+  When the forum makes a tag mandatory, the tag named like the category is used,
+  else the first non-moderated one.
+* **Its first message is plain text** (`opening_message`), the one place where a
+  container would be worse: the forum list shows the text of that message, and
+  only "Click to see message" for an embed.
+* **Reused** through `log_forum_posts`, across restarts. An archived post
+  reopens when a log is written in it. Archived **and** locked needs Manage
+  Threads: without it a new post replaces it.
+* **Deleted**: the next log creates a new post and is delivered in it.
+* An outage while looking a known post up drops the batch rather than creating
+  a duplicate. A refused creation (permission, thread limit) is retried after
+  5 minutes (`RETRY_AFTER`).
+* The creation, archiving and reopening of these posts are **not logged**
+  (`is_log_post`): they would reopen the "Threads" post forever. Renaming,
+  locking and deleting them are.
+* Permissions, checked by `/config` in the forum: `send_messages` ("Create
+  Posts"), `send_messages_in_threads`, `embed_links`, `view_channel`.
+  `manage_webhooks` stays optional; one webhook serves every post of the forum.
 
 **Threads** have no webhook of their own: the parent channel's webhook is
 used with `thread=`.
@@ -499,6 +539,19 @@ without touching the logs system. The natural hook-ups are
 `_log_to_server` is where the guild-scope check and the "a log never breaks
 the moderation action" guarantee live.
 
+### Members not in the cache
+
+Guilds are not chunked at startup, so most members are unknown to discord.py.
+
+* **Departures** (`user_leave`, `user_kick`, `kick_add`) listen to
+  `on_raw_member_remove`, which fires for everyone. `on_member_remove` only
+  fires for cached members: never use it here. For an uncached member the join
+  date and the roles are unknown and left out, and `ignored_role_ids` cannot
+  be applied.
+* **Changes** (`user_timed_out`, `mute_add`, role, nickname and avatar changes) still come
+  from `on_member_update` / `on_user_update`, which need the previous state:
+  the first change of an uncached member is not logged. Known limit.
+
 ### Deleted or edited messages no longer in cache — the message vault
 
 discord.py keeps 1000 messages for every server together, so most deletions
@@ -559,6 +612,8 @@ python3 -m pytest tests/test_persistent_views.py -q
   attachments, size budget), duplicate merging (one channel, split channels,
   option off), the icon set (every event resolves to one, generic UI chrome
   stays on the bot's normal icons), delivery and batching.
+* `tests/test_logs_forum.py` — forum posts: creation, reuse, archive, lock,
+  deletion, outages, routing, permissions, panel.
 * `tests/test_logs_i18n.py` — every event name, title, field label, standalone
   value and Discord permission name exists in all five locales, and no stale
   translation is left behind after a rename.

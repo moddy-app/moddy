@@ -348,6 +348,7 @@ permission that covers approving/rejecting membership applications)
 |---|---|
 | `/altguard verify <member>` | Let a member through manually (`source=server_staff`), then hand them to Auto Role |
 | `/altguard unverify <member>` | Send them back behind the gate |
+| `/privacy` (the person themselves) | Erases their AltGuard data and sends them back behind every gate the service had opened; flagged, blocked and staff-verified members do not move ([PRIVACY.md](PRIVACY.md)) |
 
 ### Moddy staff — `/mod altguard` (permission node `altguard_manage`)
 

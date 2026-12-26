@@ -407,6 +407,12 @@ et les notifications
 **Description :** Base du lien « Faire appel » envoyé avec une sanction
 (`/appels/<serveur>/<membre>`) — voir [SANCTION_APPEALS.md](../features/SANCTION_APPEALS.md)
 
+## Métriques Datadog
+
+`DD_API_KEY` (secret, organisation **US5**) active les métriques du bot ;
+`DD_SITE`, `DD_ENV`, `DD_SERVICE`, `MODDY_DATADOG_METRICS` : voir
+[DATADOG.md](DATADOG.md).
+
 ## Checklist Railway
 
 - [ ] `DISCORD_TOKEN`

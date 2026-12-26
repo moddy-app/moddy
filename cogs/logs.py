@@ -122,8 +122,15 @@ class ServerLogs(commands.Cog):
         await _safe(members_listener.on_member_join(self.service, member), "member_join")
 
     @commands.Cog.listener()
-    async def on_member_remove(self, member: discord.Member):
-        await _safe(members_listener.on_member_remove(self.service, member), "member_remove")
+    async def on_raw_member_remove(self, payload: discord.RawMemberRemoveEvent):
+        # The raw event, not on_member_remove: that one only fires for cached
+        # members, and guilds are not chunked at startup, so most kicks and
+        # leaves would go unlogged. payload.user is the Member when cached.
+        guild = self.bot.get_guild(payload.guild_id)
+        if guild is None:
+            return
+        await _safe(members_listener.on_member_remove(self.service, guild, payload.user),
+                    "member_remove")
 
     @commands.Cog.listener()
     async def on_member_ban(self, guild: discord.Guild, user: discord.abc.User):
@@ -247,6 +254,8 @@ class ServerLogs(commands.Cog):
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
         await _safe(channels_listener.on_channel_delete(self.service, channel),
                     "channel_delete")
+        if isinstance(channel, discord.ForumChannel):
+            await self.service.dispatcher.posts.forget_forum(channel.id)
 
     @commands.Cog.listener()
     async def on_guild_channel_update(self, before: discord.abc.GuildChannel,

@@ -535,13 +535,18 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 **Colonnes:**
 - `id` (BIGSERIAL, PRIMARY KEY)
 - `guild_id` / `channel_id` (BIGINT) — `channel_id` UNIQUE
+- `channel_guild_id` (BIGINT) — le serveur du salon quand le staff répond à un modmail
+  depuis un autre serveur ; `NULL` = `guild_id`
 - `panel_id` / `category_id` (TEXT) — les ids stockés dans la config du module
 - `number` (INTEGER) — compteur par serveur, `UNIQUE (guild_id, number)`
+- `source` (TEXT, défaut `'panel'`) — `'panel'` ou `'modmail'` (ticket tenu en MP)
 - `owner_id` (BIGINT) — qui a ouvert le ticket
 - `status` (TEXT) — `open` | `closed`
 - `escalated` (BOOLEAN) — le ticket est réservé aux responsables
 - `staff_thread_id` (BIGINT) — le thread privé du staff, s'il existe
 - `participants` / `participant_roles` (BIGINT[]) — ajoutés à la main
+- `dm_participants` (BIGINT[]) — ajoutés à un modmail depuis leurs MP
+- `participant_info` (JSONB) — `{"<id>": {"by", "at"}}` : qui les a ajoutés et quand
 - `close_requested_by` / `close_request_reason` — demande de fermeture en attente
 - `close_request_to_staff` (BOOLEAN) — le sens de la demande : `TRUE` un membre
   demande au staff de fermer, `FALSE` le staff propose la fermeture au membre
@@ -549,8 +554,15 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 
 **Index:**
 - `idx_tickets_guild_status` sur `(guild_id, status, number DESC)`
+- `idx_tickets_modmail_owner` (partiel) — les modmails ouverts d'un membre, tous serveurs
 - `idx_tickets_owner` sur `(guild_id, owner_id, status)` — la limite de tickets
   ouverts par membre
+
+**Table liée `modmail_messages`** (`db/repositories/modmail.py`) : les deux copies
+d'un message de modmail — `channel_id` (FK `tickets`, `ON DELETE CASCADE`),
+`channel_message_id`, `dm_message_id`, `from_member`, `user_id` (à qui est le MP,
+`NULL` sur les anciennes lignes : l'auteur du ticket). Des ids seulement, jamais
+le texte.
 
 **Repository:** `db/repositories/tickets.py` — `TicketsRepository`
 
@@ -689,6 +701,18 @@ them the status of their existing report instead of opening a new one.
 See → [NOTIFICATIONS.md](../guides/NOTIFICATIONS.md).
 
 ---
+
+### Table `privacy_erasures`
+
+Suppressions demandées avec `/privacy` et pas encore terminées. `user_id` (clé
+primaire), `reference` (UUID de l'attestation), `parts` (catégories restantes),
+`locale`, `staff_id` (membre de l'équipe avec `/manage privacy`, sinon NULL),
+`done` et `copy` (ce qui est déjà effacé et sa copie, jusqu'à l'envoi du message),
+`attempts`, `requested_at`, `updated_at`. La ligne est écrite avant
+d'effacer et supprimée une fois tout effacé et envoyé.
+
+Toute nouvelle table doit être classée dans `core/privacy/registry.py`
+([PRIVACY.md](../features/PRIVACY.md)).
 
 ### 17. Table `support_requests`
 
@@ -974,6 +998,37 @@ du module d'un serveur.
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
 
+### 19 quinquies. Tables des sauvegardes de serveur
+
+- `guild_backups` — une structure de serveur (`snapshot` JSONB). `code` (UNIQUE)
+  l'ouvre depuis n'importe quel serveur. `kind` : `manual`, ou `auto` (faite avant
+  une restauration ; une seule gardée par serveur, hors limite).
+- `guild_backup_assets` — les images (icône, emojis, stickers…), en BYTEA,
+  supprimées avec la sauvegarde (`ON DELETE CASCADE`).
+- `guild_backup_jobs` — les restaurations. Index unique partiel sur `guild_id`
+  `WHERE status = 'running'` : une seule à la fois. `updated_at` est le battement ;
+  au-delà de 90 s, la boucle la déclare `interrupted`.
+
+**Repository:** `db/repositories/backups.py` — `bot.db.backups`
+
+See → [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md).
+
+### 19 sexies. Table `log_forum_posts`
+
+Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
+salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du
+module : `/config` et le dashboard réécrivent cet objet en entier.
+
+**Columns:** `forum_id` (BIGINT), `category` (TEXT), `guild_id` (BIGINT),
+`thread_id` (BIGINT), `created_at` (TIMESTAMPTZ)
+
+**Primary key:** `(forum_id, category)`. Les lignes d'un forum sont effacées
+quand le forum est supprimé.
+
+**Repository:** `db/repositories/log_forum_posts.py` — `LogForumPostRepository`
+
+See → [LOGS.md](../features/LOGS.md#forum-destinations).
+
 ### 20. Tables de statistiques
 
 Cinq tables, un seul principe : **agréger avant d'écrire**. Un événement
@@ -1092,6 +1147,31 @@ n'est supprimé ni réécrit sur une base existante).
   ticket ajoute une ligne (rétention à décider).
 
 **Repository:** `db/repositories/actions.py` — `ActionsRepository` (`bot.db.actions`)
+
+### 22. Tables `temp_voice_channels`, `temp_voice_access`, `temp_voice_logs`
+
+Salons vocaux temporaires (module `temp_voice`). La *configuration* vit dans
+`guilds.data.modules.temp_voice` ; ces tables sont l'état vivant. **La base est
+le registre** : un salon est temporaire parce qu'il a une ligne, ce qui permet de
+le retrouver et de le supprimer après un redémarrage.
+
+`temp_voice_channels` : `channel_id` (BIGINT PK), `guild_id`, `owner_id`,
+`creator_channel_id`, `name`, `user_limit`, `locked`, `hidden`,
+`waiting_channel_id` (salle d'attente liée), `panel_message_id`, `created_at`,
+`empty_since` (TIMESTAMPTZ : depuis quand le salon est vide ; `NULL` = occupé).
+Index sur `guild_id`, `(guild_id, owner_id)`, `waiting_channel_id` et `empty_since`.
+
+`temp_voice_access` : `(channel_id, user_id, kind)` PK, `kind` ∈ `allow` (invité),
+`deny` (bloqué), `temp` (accès accordé le temps de la présence : salle d'attente
+acceptée, salon masqué). `ON DELETE CASCADE` depuis le salon. `allow` et `deny`
+s'excluent mutuellement.
+
+`temp_voice_logs` : `id` BIGSERIAL, `guild_id`, `channel_id`, `actor_id`,
+`target_id`, `action`, `details` JSONB, `created_at` ; purgé après 30 jours.
+
+**Repository:** `db/repositories/temp_voice.py` — `TempVoiceRepository` (`tv_*`).
+
+Voir → [TEMP_VOICE.md](../features/TEMP_VOICE.md).
 
 ---
 

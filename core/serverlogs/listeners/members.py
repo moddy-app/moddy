@@ -30,48 +30,55 @@ async def on_member_join(service, member: discord.Member) -> None:
     await service.submit(member.guild, entry)
 
 
-async def on_member_remove(service, member: discord.Member) -> None:
+async def on_member_remove(service, guild: discord.Guild,
+                           user: discord.abc.User) -> None:
     """A departure is a leave, a kick or a ban — the audit log decides which.
 
     Discord sends the same GUILD_MEMBER_REMOVE for all three, so we give the
     audit log a moment to tell us which one it was before settling on
     "left on their own".
-    """
-    guild = member.guild
 
+    ``user`` is a bare :class:`discord.User` when the member was not in the
+    cache (the usual case, guilds are not chunked at startup): the join date
+    and the roles are then unknown and left out.
+    """
     kick = await service.audit.wait_for(
         guild.id,
-        _member_action_matcher(discord.AuditLogAction.kick, member.id),
+        _member_action_matcher(discord.AuditLogAction.kick, user.id),
         timeout=2.0,
     )
     if kick is not None:
-        entry = await service.open(guild, "user_kick", subject=member, actor=kick.user)
+        entry = await service.open(guild, "user_kick", subject=user, actor=kick.user)
         if entry is not None:
-            entry.line("joined_at", fmt_time(member.joined_at))
+            if isinstance(user, discord.Member):
+                entry.line("joined_at", fmt_time(user.joined_at))
             entry.line("member_count", fmt_number(guild.member_count))
             entry.actor(kick.user, kick.reason)
             await service.submit(guild, entry)
         # The moderation category carries the same fact for mod teams.
-        await _mirror_kick(service, guild, member, kick)
+        await _mirror_kick(service, guild, user, kick)
         return
 
     # A ban also removes the member; on_member_ban already logged it.
     ban = service.audit.find(
-        guild.id, _member_action_matcher(discord.AuditLogAction.ban, member.id))
+        guild.id, _member_action_matcher(discord.AuditLogAction.ban, user.id))
     if ban is not None:
         return
 
-    entry = await service.open(guild, "user_leave", subject=member)
+    entry = await service.open(guild, "user_leave", subject=user)
     if entry is None:
         return
-    entry.line("joined_at", fmt_time(member.joined_at))
+    known = isinstance(user, discord.Member)
+    if known:
+        entry.line("joined_at", fmt_time(user.joined_at))
     entry.line("member_count", fmt_number(guild.member_count))
-    entry.line("roles", fmt_roles([r for r in member.roles if not r.is_default()]))
+    if known:
+        entry.line("roles", fmt_roles([r for r in user.roles if not r.is_default()]))
     await service.submit(guild, entry)
 
 
-async def _mirror_kick(service, guild, member, audit_entry) -> None:
-    entry = await service.open(guild, "kick_add", subject=member,
+async def _mirror_kick(service, guild, user, audit_entry) -> None:
+    entry = await service.open(guild, "kick_add", subject=user,
                                actor=audit_entry.user)
     if entry is None:
         return

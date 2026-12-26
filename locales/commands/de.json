@@ -155,6 +155,10 @@
       "name": "einstellungen",
       "description": "Verwalte deine persönlichen Einstellungen"
     },
+    "privacy": {
+      "name": "datenschutz",
+      "description": "Lade deine persönlichen Daten herunter oder lösche sie"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Mehr über Moddy erfahren"
@@ -988,6 +992,10 @@
           "description": "Steht im Audit-Log"
         }
       }
+    },
+    "backup": {
+      "name": "sicherung",
+      "description": "Diesen Server sichern oder eine Sicherung anwenden"
     }
   },
   "choices": {

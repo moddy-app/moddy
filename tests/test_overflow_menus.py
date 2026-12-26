@@ -92,6 +92,7 @@ class TestTicketMenus:
         view = panel_cfg.TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
+            "moddy:tickets:pnlmenu:rename:p_a",
             "moddy:tickets:pnlmenu:repost:p_a",
             "moddy:tickets:pnlmenu:toggle:p_a",
             "moddy:tickets:pnlmenu:delete:p_a",
@@ -109,7 +110,6 @@ class TestTicketMenus:
         view = cat_cfg.TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
-            "moddy:tickets:catmenu:options:p_a:c_1",
             "moddy:tickets:catmenu:toggle:p_a:c_1",
             "moddy:tickets:catmenu:delete:p_a:c_1",
         ]
@@ -297,3 +297,20 @@ class TestCasesMenu:
             assert f"moddy:cases:browser:{old}:server" in ids
         store = _view.ViewStore(_FAKE())
         store.add_view(shell)  # no duplicate / unparsable ids
+
+
+def test_actions_of_a_menu_in_a_section_accessory_know_their_view():
+    """A persistent click on such an action was discarded ("unknown view")
+    because discord.py hands the accessory its view without cascading."""
+    import discord
+    from discord import ui
+    from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuGroup
+
+    action = OverflowMenuActionItem(label="Edit", custom_id="moddy:test:section:edit")
+    menu = OverflowMenu(OverflowMenuGroup(action))
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container()
+    container.add_item(ui.Section(ui.TextDisplay("x"), accessory=menu))
+    view.add_item(container)
+    assert action.view is view
+    assert menu.view is view
