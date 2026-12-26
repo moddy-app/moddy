@@ -481,11 +481,13 @@ was easier not to" is not one.
 - **`modules/configs/tickets_panel_config.py::TicketPanelConfigView`,
   `modules/configs/tickets_category_config.py::TicketCategoryConfigView` /
   `TicketPermissionsConfigView`** — the `/config` → Tickets screens below the
-  module root. Every one of their children is a persistent `DynamicItem`
+  module root, and `TicketDeletionView`, the private answer that asks before
+  deleting. Every one of their children is a persistent `DynamicItem`
   carrying the panel id, and where relevant the category and role ids, in its
   `custom_id` (`moddy:tickets:pnlbtn:<action>:<panel>`,
   `moddy:tickets:catdest:<panel>:<category>`,
-  `moddy:tickets:permset:<panel>:<category>:<role>`, …), registered through
+  `moddy:tickets:remote:<dest|role>:<page>:<panel>:<category>`,
+  `moddy:tickets:permbtn:<action>:<panel>:<category>:<role>`, …), registered through
   `TicketsConfigPersistence.register_persistent` (`bot.add_dynamic_items(...)`,
   same marker-view pattern as `LogsPersistence`). Registering the wrappers as
   shells would be meaningless: none of them can be built without the entity
@@ -549,7 +551,10 @@ was easier not to" is not one.
   `TicketsPersistence`; every click re-reads the transcript row and checks that
   the clicker is the ticket's opener.
 
-  `TicketRatingModal` and `TicketsSettingsModal` are Modals, which fall under
+  `utils/ticket_views.py::AddParticipantVia` (`moddy:tickets:addvia:<channel|dm>:<member>`)
+  carries who `/ticket add` is about; the action checks the permission on every click.
+
+  `TicketRatingModal` and `TicketsRetentionModal` are Modals, which fall under
   the deliberate modal exclusion, as does `TicketParticipantsModal`.
   `utils/ticket_rating_views.py::TicketRatePromptView` is deliberately **not**
   registered: it lives inside a single ephemeral reply, holds the transcript it

@@ -258,6 +258,9 @@
         "range": "-# {max}-seitiger Würfel (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "Ich habe hier niemanden zum Erwähnen gefunden."
+    },
     "invite": {
       "description": "Ruft Informationen zu einer Discord-Einladung ab",
       "params": {
@@ -1230,6 +1233,216 @@
         "pasted_placeholder": "123456789012345678\n234567890123456789",
         "reason": "Grund",
         "reason_hint": "Steht im Audit-Log des Servers."
+      }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} Rolle",
+          "other": "{count} Rollen"
+        },
+        "channels": {
+          "one": "{count} Kanal",
+          "other": "{count} Kanäle"
+        },
+        "permissions": {
+          "one": "die Berechtigungen von {count} Kanal",
+          "other": "die Berechtigungen von {count} Kanälen"
+        },
+        "settings": {
+          "one": "{count} Einstellung",
+          "other": "{count} Einstellungen"
+        },
+        "emojis": {
+          "one": "{count} Emoji",
+          "other": "{count} Emojis"
+        },
+        "stickers": {
+          "one": "{count} Sticker",
+          "other": "{count} Sticker"
+        },
+        "modules": {
+          "one": "{count} Modul",
+          "other": "{count} Module"
+        }
+      },
+      "short": {
+        "permissions": "Berechtigungen",
+        "settings": "Einstellungen"
+      },
+      "created": "Sicherung erstellt",
+      "code_hint": "um sie auf einem anderen Server anzuwenden, behalte ihn für dich",
+      "left_out": {
+        "hidden": "Moddy sieht {count} deiner Kanäle nicht: Sie sind nicht gesichert.",
+        "pictures": "Nicht gesicherte Bilder: {count}."
+      },
+      "owner_only": "Nur der Serverbesitzer kann sie anwenden.",
+      "plan": {
+        "title": "„{name}“ anwenden?",
+        "create": "Erstellen",
+        "update": "Ändern",
+        "delete": "Löschen",
+        "order": "Neu ordnen",
+        "notes": "Was anders bleibt",
+        "more": "und {count} weitere",
+        "nothing": "Nichts zu ändern: Der Server ist bereits so.",
+        "safe": "Nichts wird gelöscht, und der aktuelle Server wird vorher gesichert.",
+        "before": "Der aktuelle Server wird vorher gesichert."
+      },
+      "warnings": {
+        "replace": "Gelöschte Kanäle verschwinden samt Nachrichten, endgültig.",
+        "role_icons": "Rollensymbole brauchen mehr Boosts: Sie werden weggelassen.",
+        "role_permissions": "Einige Rollenberechtigungen bleiben unverändert: Moddy kann nur ändern, was es selbst hat.",
+        "channel_permissions": "Einige Kanalberechtigungen werden nicht angewendet: Moddy hat sie nicht.",
+        "missing_targets": "Einige Berechtigungen betreffen Rollen oder Mitglieder, die es hier nicht gibt: Sie entfallen.",
+        "community_types": "Dieser Server ist keine Community: Ankündigungskanäle werden Textkanäle, Stages werden Sprachkanäle.",
+        "channels_public": "Ohne ihre Berechtigungen sind die neuen Kanäle für alle sichtbar.",
+        "hidden_channels": "Moddy sieht nicht alle Kanäle: Diese bleiben unberührt."
+      },
+      "step": {
+        "hint": "Du kannst diese Nachricht schließen, das Ergebnis kommt per DM.",
+        "title": "„{name}“ wird angewendet",
+        "safety": "Sicherung des aktuellen Servers",
+        "space": "Löschen, um Platz zu schaffen",
+        "cleanup": "Löschen des Rests"
+      },
+      "result": {
+        "partial_text": "Ein neuer Versuch holt nur das Fehlende nach.",
+        "interrupted_text": "Moddy wurde mittendrin neu gestartet. Wende dieselbe Sicherung erneut an, um abzuschließen.",
+        "safety": "Sicherung des vorherigen Servers: {code}",
+        "done": "Sicherung angewendet",
+        "partial": "Sicherung teilweise angewendet",
+        "failed": "Sicherung nicht angewendet",
+        "failed_text": "Der Server wurde nicht geändert.",
+        "interrupted": "Anwendung unterbrochen",
+        "server": "Server **{server}**.",
+        "done_text": "Alles ist an seinem Platz.",
+        "stopped": "Anwendung gestoppt",
+        "stopped_text": "Was schon erledigt ist, bleibt bestehen."
+      },
+      "template": {
+        "public": "Er zeigt die Namen aller Rollen und Kanäle, auch der privaten.",
+        "dirty": "Der Server hat sich seit der letzten Aktualisierung des Links geändert.",
+        "title": "discord.new-Link",
+        "error_permission": "Kein `discord.new`-Link: Moddy fehlt die Berechtigung `Server verwalten`.",
+        "error_discord": "Discord hat den `discord.new`-Link nicht erstellt. Die Sicherung selbst ist gespeichert.",
+        "text": "Wer ihn öffnet, erstellt einen neuen Server wie deinen, ohne Emojis und Module."
+      },
+      "create_modal": {
+        "elements_hint": "Module sind nur dabei, wenn alles angehakt ist",
+        "title": "Server sichern",
+        "name": "Name der Sicherung",
+        "name_placeholder": "Vor dem Umbau",
+        "elements": "Was gesichert wird"
+      },
+      "refreshed_text": "Die Liste der Änderungen wurde neu erstellt. Lies sie und drücke erneut auf **Anwenden**.",
+      "elements": {
+        "roles": "Rollen",
+        "channels": "Kanäle",
+        "permissions": "Kanalberechtigungen",
+        "settings": "Servereinstellungen",
+        "emojis": "Emojis",
+        "stickers": "Sticker",
+        "modules": "Moddy-Module"
+      },
+      "settings": {
+        "name": "Servername",
+        "description": "Beschreibung",
+        "verification_level": "Verifizierungsstufe",
+        "default_message_notifications": "Standardbenachrichtigungen",
+        "explicit_content_filter": "Filter für explizite Inhalte",
+        "afk_timeout": "AFK-Zeit",
+        "preferred_locale": "Serversprache",
+        "premium_progress_bar_enabled": "Boost-Fortschrittsbalken",
+        "system_channel_flags": "Systemnachrichten",
+        "afk_channel_id": "AFK-Kanal",
+        "system_channel_id": "Kanal für Systemnachrichten",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Einladungshintergrund",
+        "discovery_splash": "Entdecken-Bild"
+      },
+      "language": "Moddys Sprache",
+      "refused": "Gerade nicht möglich",
+      "skipped": {
+        "role_above": "Rollen über Moddy, unverändert: {names}",
+        "community_channel": "Von der Community benötigte Kanäle, behalten: {names}",
+        "channel_missing": "Hier fehlende Kanäle: {names}",
+        "feature": "Braucht mehr Boosts oder Community: {names}",
+        "no_room": "Kein Platz mehr auf diesem Server: {names}"
+      },
+      "failures": {
+        "forbidden": "Von Discord abgelehnt: Berechtigung oder Hierarchie",
+        "not_found": "existiert nicht mehr",
+        "limit": "Discord-Limit erreicht",
+        "rejected": "Wert von Discord abgelehnt",
+        "internal": "Fehler in Moddy",
+        "picture": "Bild fehlt in der Sicherung",
+        "emoji_roles": "für Rollen reserviert, die es hier nicht gibt",
+        "module": "auf diesem Server nicht konfigurierbar",
+        "rate_limited": "Discord begrenzt Aktionen gerade zu stark: vorzeitig beendet.",
+        "left": "Moddy ist nicht mehr auf dem Server.",
+        "safety": "Die automatische Sicherung ist fehlgeschlagen."
+      },
+      "template_modal": {
+        "title": "Link anpassen",
+        "name": "Name",
+        "name_hint": "Leer: der Servername",
+        "description": "Beschreibung",
+        "code_hint": "Der Code am Ende des Links wird von Discord zufällig vergeben: Er ist nicht wählbar."
+      },
+      "confirm_modal": {
+        "title": "Sicherung anwenden",
+        "name": "Servernamen zur Bestätigung eingeben",
+        "name_hint": "Genau wie angezeigt"
+      },
+      "delete": {
+        "title": "„{name}“ löschen?",
+        "text": "Ihr Code funktioniert dann nirgends mehr. Das ist endgültig.",
+        "done": "„{name}“ wurde gelöscht."
+      },
+      "refreshed": "Der Server kann sich geändert haben",
+      "home": {
+        "title": "Sicherungen",
+        "text": "Behalte eine Kopie deines Servers und wende sie hier oder auf einem anderen an.",
+        "pick": "Sicherung öffnen",
+        "auto": "automatisch",
+        "full": "Maximum erreicht ({max}): Lösche eine, um eine neue zu erstellen."
+      },
+      "creating": "Server wird gesichert …",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "um einen neuen, gleichen Server zu erstellen, öffentlich",
+      "buttons": {
+        "create": "Neue Sicherung",
+        "code": "Code verwenden",
+        "link": "discord.new-Link",
+        "use": "Hier anwenden",
+        "apply": "Anwenden",
+        "options": "Optionen",
+        "undo": "Rückgängig machen",
+        "retry": "Erneut versuchen",
+        "delete": "Löschen",
+        "link_create": "Link erstellen",
+        "link_sync": "Aktualisieren",
+        "link_edit": "Anpassen",
+        "stop": "Stoppen",
+        "stopping": "Wird gestoppt…",
+        "resume": "Fortsetzen"
+      },
+      "code_modal": {
+        "code": "Code der Sicherung",
+        "hint": "Ein discord.new-Link geht auch"
+      },
+      "options": {
+        "elements": "Was angewendet wird"
+      },
+      "rest": {
+        "label": "Was nicht in der Sicherung ist",
+        "keep": "Behalten",
+        "keep_hint": "Vom Server wird nichts gelöscht",
+        "delete": "Löschen",
+        "delete_hint": "Der Server wird identisch mit der Sicherung"
       }
     }
   },
@@ -3051,7 +3264,9 @@
         "manual_unverify": "Manueller Entzug",
         "actor_server": "Moderator",
         "actor_moddy": "Moddy-Team",
-        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung."
+        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung.",
+        "data_erased": "Verifizierung entzogen",
+        "data_erased_detail": "Dieses Mitglied hat seine AltGuard-Daten gelöscht und muss sich neu verifizieren."
       },
       "already_verified": {
         "title": "Du bist bereits verifiziert",
@@ -3307,7 +3522,11 @@
         "uses": "Nutzungen",
         "volume": "Lautstärke",
         "votes": "Stimmen",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Sicherung",
+        "backup_elements": "Elemente",
+        "backup_applied": "Angewendet",
+        "backup_refused": "Nicht angewendet"
       },
       "values": {
         "yes": "Ja",
@@ -3350,6 +3569,7 @@
         "change_nickname": "Nickname ändern",
         "connect": "Verbinden",
         "create_events": "Events erstellen",
+        "create_posts": "Beiträge erstellen",
         "create_expressions": "Ausdrücke erstellen",
         "create_instant_invite": "Einladung erstellen",
         "create_polls": "Umfragen erstellen",
@@ -3416,14 +3636,15 @@
           "unbound": "Nicht konfiguriert · {total} Events verfügbar"
         },
         "mass": {
-          "section_title": "Alles in einen einzigen Kanal senden",
-          "section_description": "Weist alle Kategorien auf einen Schlag dem gewählten Kanal zu.",
-          "placeholder": "Kanal für alle Logs wählen…"
+          "section_title": "Alles an einen Ort senden",
+          "section_description": "Weist alle Kategorien dem gewählten Kanal zu. In einem Forum erstellt Moddy einen Beitrag pro Kategorie.",
+          "placeholder": "Kanal oder Forum wählen…"
         },
         "channels": {
           "section_title": "Zielkanäle",
-          "section_description": "Bis zu {max} Kanäle für diese Kategorie.",
-          "placeholder": "Einen oder mehrere Kanäle wählen…"
+          "section_description": "Bis zu {max} Kanäle oder Foren für diese Kategorie.",
+          "placeholder": "Kanäle oder Foren wählen…",
+          "forum_note": "Im Forum landen diese Logs in einem eigenen Beitrag, „{post}“."
         },
         "events": {
           "section_title": "Protokollierte Events",
@@ -3434,9 +3655,7 @@
         "buttons": {
           "back": "Zurück",
           "all": "Alle aktivieren",
-          "none": "Alle deaktivieren",
-          "prev": "Vorherige Seite",
-          "next": "Nächste Seite"
+          "none": "Alle deaktivieren"
         },
         "options": {
           "button": "Optionen",
@@ -3465,7 +3684,8 @@
           "invalid_config": "Ungültige Konfiguration.",
           "unknown_category": "Unbekannte Kategorie: `{category}`.",
           "channel_not_found": "Der Kanal `{channel_id}` wurde nicht gefunden.",
-          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}."
+          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}.",
+          "media_channel": "{channel} ist ein Medienkanal: Wähle einen Textkanal oder ein Forum."
         }
       },
       "categories": {
@@ -3578,7 +3798,10 @@
           "onboarding_channels_update": "Onboarding-Kanäle",
           "onboarding_question_add": "Onboarding-Frage hinzugefügt",
           "onboarding_question_remove": "Onboarding-Frage entfernt",
-          "onboarding_question_update": "Onboarding-Frage geändert"
+          "onboarding_question_update": "Onboarding-Frage geändert",
+          "backup_create": "Sicherung erstellt",
+          "backup_restore": "Sicherung angewendet",
+          "backup_delete": "Sicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3779,7 +4002,10 @@
           "onboarding_channels_update": "Die Standardkanäle des Onboardings wurden geändert",
           "onboarding_question_add": "Eine Onboarding-Frage wurde hinzugefügt",
           "onboarding_question_remove": "Eine Onboarding-Frage wurde entfernt",
-          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert"
+          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert",
+          "backup_create": "Serversicherung erstellt",
+          "backup_restore": "Sicherung auf den Server angewendet",
+          "backup_delete": "Serversicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3943,6 +4169,9 @@
           "app_remove": "Eine Anwendung wurde vom Server entfernt",
           "app_command_permission_update": "Die Berechtigungen eines Befehls wurden geändert"
         }
+      },
+      "forum": {
+        "opening": "Moddy sendet die Logs dieser Kategorie hierher."
       }
     },
     "tickets": {
@@ -3950,22 +4179,29 @@
       "description": "Support-Tickets mit Panels, Kategorien und Rechten pro Rolle",
       "config": {
         "title": "Tickets",
-        "description": "Lass deine Mitglieder über ein Panel ein Support-Ticket öffnen. Jedes Panel bietet eine oder mehrere Kategorien, und jede Kategorie legt fest, wo das Ticket geöffnet wird, wer es öffnen darf und was dein Team darin tun kann.",
-        "quota": "Panels: `{count}/{max}` · Kategorien pro Panel: `{categories}`",
+        "description": "Deine Mitglieder öffnen ein Ticket über ein Panel, eine Nachricht in einem Kanal.",
         "premium_hint": "Premium hebt diese Grenzen auf 10 Panels und 15 Kategorien pro Panel an.",
         "manage_placeholder": "Wähle ein Panel zum Konfigurieren",
-        "empty": "Noch kein Panel. Erstelle eins, damit deine Mitglieder Tickets öffnen können.",
+        "empty": "Noch kein Panel. Erstelle das erste mit dem Button unten.",
         "add_panel": "Panel hinzufügen",
-        "entry_summary": "{categories} Kategorie(n) · {style}",
-        "no_channel": "kein Kanal",
-        "paused": "pausiert",
-        "not_posted": "Dieses Panel wurde noch nicht gepostet — nutze **Erneut posten**."
+        "limit_panels": "Limit erreicht: {max} Panels.",
+        "limit_categories": "Limit erreicht: {max} Kategorien.",
+        "status": {
+          "online": "Online in {channel}",
+          "paused": "Pausiert: Mitglieder sehen es nicht",
+          "off": "Deaktiviert: Niemand kann dem Team schreiben",
+          "modmail_on": "Aktiviert: Mitglieder schreiben Moddy per Direktnachricht",
+          "no_channel": "Noch nicht online: Wähle einen Kanal",
+          "no_category": "Noch nicht online: Mindestens eine Kategorie muss fertig sein",
+          "not_posted": "Nicht online: Moddy konnte die Nachricht nicht posten. Prüfe seine Berechtigungen im Kanal.",
+          "staff_server_gone": "Moddy ist nicht mehr auf dem Server des Teams"
+        }
       },
       "panel": {
         "modal_title_new": "Neues Ticket-Panel",
-        "modal_title_edit": "Panel bearbeiten",
+        "modal_title_edit": "Panel-Nachricht",
         "name_label": "Interner Name",
-        "name_hint": "Nur du siehst ihn, in dieser Konfiguration",
+        "name_hint": "Zur Orientierung: Mitglieder sehen ihn nicht",
         "title_label": "Titel für die Mitglieder",
         "title_hint": "Leer lassen, um den internen Namen zu verwenden",
         "description_label": "Beschreibung",
@@ -3974,39 +4210,39 @@
         "color_hint": "Akzentfarbe der Panel-Nachricht",
         "placeholder_label": "Text des Auswahlmenüs",
         "placeholder_hint": "Wird nur verwendet, wenn das Panel als Auswahlmenü erscheint",
-        "subtitle": "Ticket-Panel",
-        "paused_notice": "Dieses Panel ist pausiert: Seine Nachricht wird entfernt und niemand kann darüber ein Ticket öffnen.",
         "channel_title": "Kanal des Panels",
         "channel_hint": "Wo die Nachricht gepostet wird, auf die die Mitglieder klicken",
         "channel_placeholder": "Wähle einen Kanal",
         "style_title": "Wie Mitglieder wählen",
-        "style_hint": "Buttons sind schneller; ein Auswahlmenü fasst mehr Kategorien",
         "style_buttons": "Buttons",
         "style_buttons_hint": "Ein Button pro Kategorie, bis zu 15",
         "style_select": "Auswahlmenü",
         "style_select_hint": "Eine Liste, bis zu 25 Kategorien",
         "categories_title": "Kategorien",
-        "categories_hint": "{count}/{max} · eine pro Button oder Menüeintrag",
-        "no_category": "Keine Kategorie. Ein Panel ohne Kategorie wird nie gepostet.",
+        "categories_hint": "Was ein Mitglied beim Öffnen eines Tickets auswählt",
+        "no_category": "Keine Kategorie. Füge mit dem Button unten eine hinzu.",
         "category_placeholder": "Wähle eine Kategorie zum Konfigurieren",
-        "category_summary": "{roles} Rolle(n) mit Rechten",
-        "no_destination": "kein Ziel",
-        "edit": "Bearbeiten",
+        "no_destination": "Unvollständig: Wähle, wo Tickets erstellt werden",
         "add_category": "Kategorie hinzufügen",
         "repost": "Erneut posten",
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Dieses Panel löschen?",
-        "delete_description": "Seine Nachricht wird entfernt und seine {categories} Kategorie(n) gehen verloren. Bereits offene Tickets sind nicht betroffen.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Nachricht wird entfernt und die Kategorien gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Panel löschen",
         "repost_failed": "Das Panel konnte nicht gepostet werden. Prüfe, ob Moddy in den Kanal schreiben darf und ob das Panel mindestens eine nutzbare Kategorie hat.",
         "default_title": "Brauchst du Hilfe?",
-        "default_description": "Wähle unten eine Kategorie, um ein Ticket zu öffnen. Es wird ein privater Kanal für dich erstellt."
+        "default_description": "Wähle unten eine Kategorie, um ein Ticket zu öffnen. Es wird ein privater Kanal für dich erstellt.",
+        "modal_title_rename": "Panel umbenennen",
+        "message_title": "Nachricht",
+        "message_summary": "{title} · {style}",
+        "rename": "Umbenennen",
+        "no_staff": "keine Staff-Rolle",
+        "delete_done": "Panel gelöscht"
       },
       "category": {
         "modal_title_new": "Neue Kategorie",
-        "modal_title_edit": "Kategorie bearbeiten",
         "name_label": "Name",
         "name_hint": "Steht auf dem Button oder dem Menüeintrag",
         "emoji_label": "Emoji",
@@ -4014,39 +4250,43 @@
         "description_label": "Kurzbeschreibung",
         "description_hint": "Steht in einem Auswahlmenü unter dem Namen",
         "color_label": "Farbe des Buttons",
-        "color_hint": "Wird ignoriert, wenn das Panel als Auswahlmenü erscheint",
         "color_primary": "Blau",
         "color_secondary": "Grau",
         "color_success": "Grün",
         "color_danger": "Rot",
-        "subtitle": "Kategorie des Panels „{panel}“",
         "paused_notice": "Diese Kategorie ist pausiert: Sie erscheint nicht mehr auf dem Panel.",
         "destination_title": "Wo Tickets erstellt werden",
-        "destination_hint": "Die Discord-Kategorie, in der der Ticket-Kanal erstellt wird",
+        "destination_hint": "Die Discord-Kategorie, in der die Ticket-Kanäle liegen",
         "destination_placeholder": "Wähle eine Discord-Kategorie",
         "access_title": "Wer ein Ticket öffnen darf",
-        "access_hint": "Leer lassen, um es allen zu erlauben",
-        "allowed_placeholder": "Rollen, die öffnen dürfen",
-        "denied_hint": "Eine gesperrte Rolle gewinnt immer, auch wenn das Mitglied zusätzlich eine erlaubte hat.",
-        "denied_placeholder": "Gesperrte Rollen",
-        "summary_title": "Hinter den Buttons unten konfiguriert",
-        "summary_permissions": "Rechte — {roles} Rolle(n)",
-        "summary_messages": "Nachrichten — {count}/2 angepasst, {buttons} Button(s)",
-        "summary_options": "Optionen — Name `{format}`, `{max}` offene(s) Ticket(s) pro Mitglied",
-        "identity": "Identität",
-        "permissions": "Rechte",
+        "denied_hint": "Abgelehnt, auch wenn sie zusätzlich eine erlaubte Rolle haben",
+        "identity": "Aussehen",
+        "permissions": "Berechtigungen",
         "messages": "Nachrichten",
         "options": "Optionen",
         "pause": "Pausieren",
         "resume": "Fortsetzen",
         "delete": "Löschen",
-        "delete_title": "Diese Kategorie löschen?",
-        "delete_description": "Sie verschwindet vom Panel und ihre Rechte gehen verloren. Bereits darin offene Tickets funktionieren bis zu ihrer Schließung weiter.",
+        "delete_title": "{name} löschen?",
+        "delete_description": "Die Kategorie verschwindet vom Panel und ihre Rechte gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
         "delete_confirm": "Kategorie löschen",
-        "summary_claim_on": "Übernehmen — an",
-        "summary_claim_off": "Übernehmen — aus",
-        "summary_claim_locked": "Übernehmen — an, nur wer übernimmt, antwortet",
-        "destination_blocked": "Moddy kann in dieser Kategorie noch keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle (Kanal ansehen, Kanäle verwalten). Serverweite Rechte reichen nicht, wenn die Kategorie sie einschränkt."
+        "summary_claim_on": "Übernahme aktiviert",
+        "summary_claim_off": "Übernahme deaktiviert",
+        "summary_claim_locked": "exklusive Übernahme",
+        "destination_blocked": "Moddy kann in dieser Kategorie noch keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle (Kanal ansehen, Kanäle verwalten). Serverweite Rechte reichen nicht, wenn die Kategorie sie einschränkt.",
+        "destination_label": "Wo Tickets erstellt werden",
+        "destination_missing": "Solange das nicht gewählt ist, sehen Mitglieder diese Kategorie nicht.",
+        "staff_label": "Staff-Rollen",
+        "staff_hint": "Sie sehen Tickets und antworten. Ihre Rechte lassen sich danach anpassen.",
+        "access_everyone": "Alle",
+        "access_except": "außer {roles}",
+        "allowed_label": "Erlaubte Rollen",
+        "allowed_hint": "Leer lassen, um alle zu erlauben",
+        "denied_label": "Verbotene Rollen",
+        "summary_max_open": "{max} Ticket(s) gleichzeitig pro Mitglied",
+        "staff_title": "Staff",
+        "access_button": "Wer öffnen darf",
+        "delete_done": "Kategorie gelöscht"
       },
       "messages": {
         "modal_title": "Nachrichten des Tickets",
@@ -4081,17 +4321,9 @@
         "claim_lock_hint": "Die anderen lesen weiter mit; die Verantwortlichen sprechen immer"
       },
       "permissions": {
-        "title": "Rechte der Tickets",
-        "subtitle": "Kategorie „{category}“",
-        "description": "Wähle eine Rolle und hake ab, was sie in den Tickets dieser Kategorie darf. Server-Administratoren haben immer alles.",
-        "configured_title": "Rollen mit Rechten",
-        "nobody": "Noch keine Rolle kann diese Tickets bearbeiten — nur die Server-Administratoren.",
-        "pick_role": "Zu konfigurierende Rolle",
-        "pick_role_hint": "Wähle sie erneut, um ihre Rechte zu ändern oder zu entziehen",
-        "role_placeholder": "Wähle eine Rolle",
-        "perms_placeholder": "Wähle die Rechte",
-        "defaults_hint": "Neue Rolle: eine Startauswahl ist vorangehakt, gespeichert wird erst, wenn du sie bestätigst.",
-        "clear": "Alles entziehen",
+        "description": "Die Rollen, die Tickets dieser Kategorie beantworten. Server-Administratoren haben immer vollen Zugriff.",
+        "nobody": "Keine Rolle: Nur Server-Administratoren können antworten",
+        "role_placeholder": "Rolle hinzufügen oder bearbeiten",
         "view": {
           "name": "Ticket sehen",
           "description": "In den Tickets dieser Kategorie lesen und schreiben"
@@ -4131,7 +4363,10 @@
         "stats": {
           "name": "Statistiken ansehen",
           "description": "Die Bewertungen und das Ticket-Aufkommen dieser Kategorie einsehen"
-        }
+        },
+        "modal_title": "Rechte von {role}",
+        "rights_label": "Was diese Rolle darf",
+        "rights_hint": "Alles abwählen, um diese Rolle aus dem Staff zu entfernen"
       },
       "channel": {
         "topic": "Ticket #{number} · {category} · geöffnet von {user} ({user_id})",
@@ -4194,12 +4429,12 @@
         "sent_description_to_staff": "Das Team wurde benachrichtigt und schließt das Ticket, wenn alles erledigt ist.",
         "sent_description_to_member": "Das Mitglied wurde benachrichtigt: Es kann das Ticket schließen oder offen lassen.",
         "card_title": "Schließungsanfrage",
-        "card_title_to_staff": "Schließung angefragt",
-        "card_title_to_member": "Schließung vorgeschlagen",
-        "card_description_to_staff": "{user} möchte, dass dieses Ticket geschlossen wird. Das Team kann es schließen oder offen lassen.",
-        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn du es nicht mehr brauchst, schließe es; sonst lass es offen.",
+        "card_title_to_staff": "Dieses Ticket schließen?",
+        "card_title_to_member": "Dieses Ticket schließen?",
+        "card_description_to_staff": "{user} möchte dieses Ticket schließen. Das Team entscheidet.",
+        "card_description_to_member": "{user} schlägt vor, dieses Ticket zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort.",
         "accept": "Ticket schließen",
-        "refuse": "Offen lassen",
+        "refuse": "Gespräch fortsetzen",
         "refused": "{user} hat das Ticket offen gelassen."
       },
       "escalate": {
@@ -4226,26 +4461,65 @@
       },
       "participants": {
         "title": "Teilnehmer des Tickets",
-        "description": "Wähle, wen du hinzufügen, entfernen oder als vollständige Liste setzen willst — zusätzlich zum Ersteller des Tickets und den Team-Rollen.",
         "members_title": "Mitglieder",
-        "members_description": "Einzeln hinzugefügt",
         "members_placeholder": "Wähle die Mitglieder",
         "roles_title": "Rollen",
         "roles_description": "Alle mit der Rolle erhalten Zugriff",
         "roles_placeholder": "Wähle die Rollen",
-        "added_title": "Hinzugefügt",
-        "added_description": "{target} hat jetzt Zugriff auf dieses Ticket.",
-        "removed_title": "Entfernt",
-        "removed_description": "{target} hat keinen Zugriff mehr auf dieses Ticket.",
-        "saved_title": "Teilnehmer aktualisiert",
-        "saved_description": "In diesem Ticket, zusätzlich zum Ersteller und zum Team: {participants}",
-        "current": "Aktuell in diesem Ticket:",
-        "nobody": "noch niemand",
-        "mode_label": "Was mit deiner Auswahl geschehen soll",
-        "mode_hint": "Hinzufügen ist die Vorgabe und entfernt nie jemanden",
-        "mode_add": "Sie zum Ticket hinzufügen",
-        "mode_remove": "Sie aus dem Ticket entfernen",
-        "mode_replace": "Die ganze Liste durch sie ersetzen"
+        "card_title": "Teilnehmer",
+        "added": "**Hinzugefügt**: {who}",
+        "added_dm": "**Per DM hinzugefügt**: {who}",
+        "removed": "**Entfernt**: {who}",
+        "added_by": "von {user} {date}",
+        "why": {
+          "opener": "**Hat das Ticket geöffnet**",
+          "manual": "**Von Hand hinzugefügt** · bleiben auch bei einem Kategoriewechsel",
+          "by_dm": "**Per DM hinzugefügt** · folgen dem Gespräch, ohne den Kanal zu sehen",
+          "category": "**Staff der Kategorie** · ändert sich, wenn das Ticket verschoben wird"
+        },
+        "mode_label": "Aktion",
+        "mode_add": "Hinzufügen",
+        "mode_add_channel": "Zum Kanal hinzufügen",
+        "mode_add_hint": "Liest alles, auch die internen Notizen des Staffs",
+        "mode_add_dm": "Per DM hinzufügen",
+        "mode_add_dm_hint": "Spricht mit Mitglied und Staff, sieht den Kanal nicht",
+        "mode_remove": "Entfernen",
+        "nothing_selected": "Wähle mindestens ein Mitglied oder eine Rolle aus.",
+        "choice_title": "Wo hinzufügen?",
+        "choice_description": "{who} kann diesem Ticket auf zwei Arten beitreten.",
+        "via_channel": "Im Kanal",
+        "via_channel_hint": "Sieht den ganzen Kanal, auch interne Notizen. Eigene Nachrichten gehen an das Mitglied.",
+        "via_dm": "Per DM",
+        "via_dm_hint": "Erhält das Gespräch per DM und antwortet dort. Sieht weder Kanal noch Notizen.",
+        "already": {
+          "owner": "{who} hat dieses Ticket geöffnet.",
+          "manual": "{who} wurde bereits von Hand hinzugefügt.",
+          "manual_role": "{who} hat bereits Zugriff über die Rolle {role}, die von Hand hinzugefügt wurde.",
+          "category": "{who} hat bereits Zugriff: Die Rolle {role} gehört zum Staff der Kategorie.",
+          "category_role": "Die Rolle {who} hat bereits Zugriff: Sie gehört zum Staff der Kategorie.",
+          "admin": "{who} hat bereits Zugriff: Diese Person ist Administrator des Servers.",
+          "dm": "{who} folgt diesem Gespräch bereits per DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} hat dieses Ticket geöffnet und kann nicht entfernt werden.",
+          "manual_role": "{who} hat Zugriff über die Rolle {role}. Entferne diese Rolle aus dem Ticket.",
+          "category": "{who} hat Zugriff über die Rolle {role}, Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "category_role": "Die Rolle {who} gehört zum Staff der Kategorie. Dieser Zugriff wird in der Konfiguration der Kategorie festgelegt.",
+          "admin": "{who} ist Administrator des Servers und sieht alle Kanäle.",
+          "absent": "{who} ist nicht in diesem Ticket."
+        },
+        "dm": {
+          "only_modmail": "Per DM kann man nur in einem DM-Ticket hinzugefügt werden.",
+          "role": "Eine Rolle kann nicht per DM hinzugefügt werden: {who}.",
+          "bot": "Ein Bot kann nicht per DM hinzugefügt werden: {who}.",
+          "left": "{who} ist nicht auf diesem Server.",
+          "closed": "{who} konnte nicht hinzugefügt werden: Die DMs sind geschlossen.",
+          "full": "Höchstens {max} Personen können einem Gespräch per DM folgen."
+        },
+        "elsewhere_title": "Von {server}",
+        "elsewhere_hint": "Benutzernamen oder IDs, durch Leerzeichen getrennt. Per DM hinzufügen.",
+        "elsewhere": "{who} ist nicht auf diesem Server und würde den Kanal nicht sehen. Füge die Person per DM hinzu.",
+        "unknown": "`{who}` wurde auf dem Server der Mitglieder nicht gefunden. Nutze den genauen Benutzernamen oder die ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4281,9 +4555,6 @@
         "cannot_edit_channel": "Moddy konnte den Ticket-Kanal nicht bearbeiten. Prüfe die Rechte.",
         "cannot_move_channel": "Moddy kann das Ticket nicht in die Kategorie **{category}** verschieben. Discord verlangt Kanäle verwalten für den Kanal und die Zielkategorie: erlaube Moddys Rolle in den Berechtigungen dieser Kategorie (Kanal ansehen, Kanäle verwalten).",
         "invalid_name": "Dieser Name kann nicht für einen Kanal verwendet werden.",
-        "already_participant": "Diese Person hat bereits Zugriff auf dieses Ticket.",
-        "not_a_participant": "Diese Person wurde diesem Ticket nicht hinzugefügt.",
-        "cannot_remove_owner": "Das Mitglied, das das Ticket geöffnet hat, kann nicht daraus entfernt werden. Schließe stattdessen das Ticket.",
         "cannot_create_thread": "Moddy konnte den Team-Thread nicht erstellen. Private Threads brauchen das Recht, sie in diesem Kanal zu erstellen.",
         "use_close_request": "Du kannst dieses Ticket nicht schließen. Nutze **Schließung anfragen**, um das Team darum zu bitten.",
         "panel_limit": "Dieser Server hat sein Limit von `{max}` Ticket-Panels erreicht.",
@@ -4301,7 +4572,7 @@
       },
       "buttons": {
         "label": "Buttons unter der Nachricht",
-        "hint": "Abwählen, um die Aktion nur als Befehl zu lassen",
+        "hint": "Abgewählte Aktionen kommen ins „…“-Menü",
         "close_hint": "Das Ticket schließen",
         "claim_hint": "Das Ticket übernehmen oder wieder freigeben",
         "escalate_hint": "Das Ticket den Verantwortlichen vorbehalten",
@@ -4329,7 +4600,7 @@
         "card_title": "Dieses Ticket scheint erledigt",
         "card_description": "Das Gespräch liest sich, als wäre es zu Ende. Wenn alles geklärt ist, markiere das Ticket als erledigt — sonst lass es offen, dann fragt eine Weile lang niemand mehr nach.",
         "resolve": "Als erledigt markieren",
-        "keep_open": "Noch nicht",
+        "keep_open": "Gespräch fortsetzen",
         "dismissed": "{user} möchte dieses Ticket offen lassen."
       },
       "rating": {
@@ -4359,28 +4630,27 @@
       },
       "settings": {
         "title": "Ticket-Einstellungen",
-        "description": "Was für alle Tickets des Servers gilt, unabhängig von der Kategorie. Jede Funktion lässt sich einzeln abschalten.",
+        "description": "Was für alle Tickets des Servers gilt.",
         "button": "Einstellungen",
-        "edit": "Ändern",
-        "modal_title": "Ticket-Einstellungen",
-        "on": "an",
-        "off": "aus",
-        "switches_label": "Funktionen",
-        "switches_hint": "Abwählen, um ganz abzuschalten",
+        "on": "Aktiviert",
+        "off": "Deaktiviert",
         "transcripts_enabled_label": "Transkripte",
         "transcripts_enabled_hint": "Das Gespräch beim Schließen archivieren",
         "closure_detection_enabled_label": "Ende-Erkennung",
         "closure_detection_enabled_hint": "Das Schließen vorschlagen, wenn das Gespräch beendet wirkt",
         "rating_enabled_label": "Bewertungen",
         "rating_enabled_hint": "Das Mitglied bitten, die Betreuung zu bewerten",
-        "retention_label": "Aufbewahrung",
-        "retention_hint": "Tage bis Transkripte gelöscht werden, 0 = für immer (max. {max})",
-        "retention_forever": "für immer",
+        "retention_label": "Aufbewahrung der Transkripte",
+        "retention_hint": "Zwischen 1 und {max} Tagen, oder 0 für unbegrenzt",
+        "retention_forever": "unbegrenzt aufbewahrt",
         "log_label": "Ticket-Log-Kanal",
         "log_hint": "Dort erscheint bei jeder Schließung eine Karte, mit Transkript-Link und Bewertung",
         "log_placeholder": "Kanal auswählen",
         "keep_channel_on_close_label": "Kanal nach dem Schließen behalten",
-        "keep_channel_on_close_hint": "Der Kanal bleibt gesperrt geöffnet, mit Wiedereröffnen und Löschen auf der Karte"
+        "keep_channel_on_close_hint": "Der Kanal bleibt gesperrt geöffnet, mit Wiedereröffnen und Löschen auf der Karte",
+        "retention_days": "Anzahl der Tage",
+        "retention_value": "{days} Tag(e) aufbewahrt",
+        "retention_button": "Aufbewahrung"
       },
       "stats": {
         "team_title": "Ticket-Betreuung",
@@ -4413,6 +4683,157 @@
       "delete": {
         "pending_title": "Wird gelöscht",
         "pending_description": "Der Kanal und sein Gespräch werden gelöscht."
+      },
+      "modmail": {
+        "participants_warning": "Achtung: Diese Person liest auch die internen Notizen des Teams, und was sie im Kanal schreibt, geht per DM an das Mitglied.",
+        "owner_left": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Gespräch läuft weiter, solange Moddy Direktnachrichten senden kann; schließe das Ticket, wenn es nicht mehr nötig ist.",
+        "default_open_message": "Beschreibe dein Anliegen hier, bei Bedarf mit Screenshots. Das Team antwortet dir in diesem Gespräch.",
+        "too_big": "Datei zu groß zum Kopieren:",
+        "forwarded": "-# Weitergeleitete Nachricht",
+        "reply_unknown": "eine frühere Nachricht",
+        "deleted": "Vom Mitglied gelöschte Nachricht",
+        "announce": {
+          "default_title": "Das Team kontaktieren",
+          "default_description": "Schreibe dem Team per Direktnachricht über Moddy. Du kannst Moddy auch direkt anschreiben.",
+          "button": "Team anschreiben"
+        },
+        "started": {
+          "title": "Sieh in deine DMs",
+          "description": "Moddy hat dir eine Direktnachricht geschickt, um das Gespräch zu beginnen.",
+          "go": "Gespräch öffnen"
+        },
+        "picker": {
+          "title": "Einen Server kontaktieren",
+          "server_description": "Welchem Server möchtest du schreiben? Deine Nachrichten werden an sein Team weitergegeben.",
+          "server_placeholder": "Server auswählen",
+          "too_many": "Nur die ersten `{max}` Server werden angezeigt. Für einen anderen nutze dessen eigene Kontaktnachricht.",
+          "category_description": "Worum geht es in deiner Nachricht an {server}? Deine Nachrichten hier werden an das Team weitergegeben.",
+          "confirm_description": "Möchtest du dem Team von {server} schreiben? Deine Nachrichten hier werden an das Team weitergegeben.",
+          "category_placeholder": "Thema auswählen",
+          "contact": "Team anschreiben",
+          "other_server": "Anderer Server"
+        },
+        "conversations": {
+          "title": "Welches Gespräch?",
+          "description": "Du hast mehrere offene Gespräche. Wähle, für welches deine Nachrichten bestimmt sind, oder antworte direkt auf eine Nachricht daraus.",
+          "selected": "Deine Nachrichten gehen in das ausgewählte Gespräch. Du kannst es hier jederzeit ändern.",
+          "placeholder": "Gespräch auswählen"
+        },
+        "opening": {
+          "title": "Gespräch wird geöffnet",
+          "description": "Moddy benachrichtigt das Team von {server}."
+        },
+        "opened": {
+          "dm_title": "Gespräch geöffnet",
+          "dm_description": "Du schreibst dem Team von {server} · Ticket `#{number}` · `{category}`",
+          "footer": "Alles, was du hier schreibst, wird an das Team weitergegeben, auch Änderungen und Löschungen."
+        },
+        "claim": {
+          "dm_title": "Dein Anliegen wird bearbeitet",
+          "dm_description": "{staff} kümmert sich um dein Gespräch mit {server}."
+        },
+        "escalate": {
+          "dm_title": "Dein Anliegen wurde eskaliert",
+          "dm_description": "{staff} hat dein Gespräch mit {server} an eine verantwortliche Person weitergegeben."
+        },
+        "move": {
+          "dm_title": "Dein Anliegen hat die Kategorie gewechselt",
+          "dm_description": "{staff} hat dein Gespräch mit {server} in die Kategorie `{category}` verschoben."
+        },
+        "close_offer": {
+          "dm_title": "Dieses Ticket schließen?",
+          "dm_description": "{staff} schlägt vor, dein Ticket mit {server} zu schließen. Wenn alles geklärt ist, schließe es; sonst setze das Gespräch fort."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Konto erstellt** {date}",
+          "joined": "**Dem Server beigetreten** {date}",
+          "help": "Nachrichten in diesem Kanal gehen per DM an das Mitglied, mit deinem Benutzernamen.\nBeginne eine Nachricht mit `//` für eine interne Notiz: Sie wird nicht gesendet. Auch nichts aus dem Team-Thread wird gesendet.",
+          "server": "**Schreibt von** `{server}`"
+        },
+        "errors": {
+          "already_open": "Du hast bereits ein offenes Gespräch mit **{server}**. Schließe es, bevor du ein neues öffnest.",
+          "already_open_member": "Dieses Mitglied hat bereits ein anderes offenes Gespräch. Dieses kann erst wieder geöffnet werden, wenn das andere geschlossen ist.",
+          "inactive": "Dieser Server kann derzeit nicht per Direktnachricht kontaktiert werden.",
+          "dm_closed": "Moddy kann dir nicht schreiben. Erlaube Direktnachrichten von diesem Server (Servermenü → Privatsphäre-Einstellungen) und versuche es erneut.",
+          "closed": "Dieses Gespräch ist geschlossen. Schreibe hier eine Nachricht, um ein neues zu beginnen.",
+          "not_in": "Du gehörst nicht mehr zu diesem Gespräch."
+        },
+        "problems": {
+          "not_sent": "Diese Nachricht konnte nicht vollständig an das Team weitergegeben werden. Versuche es gleich noch einmal.",
+          "unsupported": "Diese Art von Nachricht kann nicht an das Team weitergegeben werden.",
+          "dm_closed": "Das Mitglied hat diese Nachricht nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
+          "not_sent_staff": "Das Mitglied hat diese Nachricht nicht vollständig erhalten. Versuche es gleich noch einmal.",
+          "unsupported_staff": "Diese Art von Nachricht kann nicht an das Mitglied gesendet werden.",
+          "opening_dm_closed": "Das Mitglied hat die Bestätigung nicht erhalten: Seine DMs sind geschlossen oder es hat Moddy blockiert.",
+          "participant_missed": "{who} hat diese Nachricht nicht per DM erhalten.",
+          "read_only": "Du kannst dieses Gespräch lesen, aber nicht mehr darin schreiben."
+        },
+        "config": {
+          "name": "Tickets per DM",
+          "option": "Mitglieder schreiben Moddy per Direktnachricht",
+          "subtitle": "Ein Mitglied schreibt Moddy per Direktnachricht, dein Team antwortet aus einem Kanal.",
+          "enable": "Aktivieren",
+          "modal_title": "Kontaktnachricht",
+          "channel_title": "Kanal",
+          "contact_line": "Kontaktnachricht in {channel}",
+          "channel_hint": "Optional: postet dort einen Button, um dem Team zu schreiben. Leer: keine Nachricht.",
+          "no_webhook": "Gib Moddy in dieser Kategorie die Berechtigung **Webhooks verwalten**, damit Nachrichten von Mitgliedern mit Namen und Avatar erscheinen.",
+          "open_hint": "Was das Mitglied beim Öffnen per DM liest",
+          "delete_title": "Tickets per DM löschen?",
+          "delete_description": "Mitglieder können Moddy nicht mehr schreiben, um ein Ticket zu öffnen. Die Kategorien und die Kontaktnachricht gehen verloren.\nSchließe zuerst die offenen Tickets: Danach kann Moddy sie nicht mehr verwalten.",
+          "delete_confirm": "Alles löschen",
+          "delete_done": "Tickets per DM gelöscht"
+        },
+        "invited": {
+          "dm_title": "Du wurdest zu einem Gespräch hinzugefügt",
+          "dm_description": "{staff} hat dich zum Gespräch von {who} mit dem Team von {server} hinzugefügt. Die nächsten Nachrichten kommen hier an, und was du hier schreibst, geht an alle."
+        },
+        "joined": {
+          "dm_title": "Jemand tritt dem Gespräch bei",
+          "dm_description": "{staff} hat {who} zu deinem Gespräch mit {server} hinzugefügt. Diese Person erhält die nächsten Nachrichten."
+        },
+        "left": {
+          "dm_title": "Jemand hat das Gespräch verlassen",
+          "dm_description": "{who} gehört nicht mehr zu deinem Gespräch mit {server}."
+        },
+        "removed": {
+          "dm_title": "Du wurdest aus dem Gespräch entfernt",
+          "dm_description": "Das Team von {server} hat dich aus dem Gespräch entfernt. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_closed": {
+          "dm_title": "Gespräch geschlossen",
+          "dm_description": "Das Gespräch mit dem Team von {server} ist beendet. Deine Nachrichten werden nicht mehr weitergeleitet."
+        },
+        "participant_reopened": {
+          "dm_title": "Gespräch wieder geöffnet",
+          "dm_description": "Das Gespräch mit dem Team von {server} geht weiter. Was du hier schreibst, wird wieder weitergeleitet."
+        },
+        "leave": {
+          "button": "Gespräch verlassen",
+          "title": "Gespräch verlassen",
+          "description": "Deine Nachrichten werden nicht mehr an {server} weitergeleitet.",
+          "staff": "{user} hat das Gespräch verlassen, dem die Person per DM folgte."
+        }
+      },
+      "staff_server": {
+        "title": "Server des Teams",
+        "explanation": "Deine Mitglieder schreiben Moddy immer von diesem Server aus. Wähle, wo dein Team antwortet: hier oder auf einem anderen Server, auf dem Moddy und dein Team sind.\nDu musst beide Server verwalten können. Ein Wechsel setzt Discord-Kategorie, Team-Rollen und zu benachrichtigende Rollen jeder Kategorie zurück.",
+        "here": "Dieser Server",
+        "select_label": "Server",
+        "id_label": "Oder die ID eines anderen Servers",
+        "id_hint": "Nur wenn er in der Liste fehlt",
+        "gone": "Moddy ist nicht mehr auf dem gewählten Server. Füge ihn wieder hinzu oder wähle einen anderen Server.",
+        "locked": "Du musst den Server des Teams verwalten können, um diese Einstellung zu ändern.",
+        "destination_hint": "Die Discord-Kategorie von `{server}`, die die Kanäle enthält",
+        "no_category": "Dieser Server hat keine Discord-Kategorie. Erstelle eine und komm dann hierher zurück.",
+        "permissions_description": "Die Rollen von `{server}`, die Tickets dieser Kategorie beantworten. Die Administratoren dieses Servers haben immer Zugriff auf alles.",
+        "errors": {
+          "invalid_id": "Eine Server-ID besteht nur aus Ziffern.",
+          "not_there": "Moddy ist nicht auf diesem Server. Füge ihn zuerst hinzu.",
+          "no_rights": "Du brauchst die Berechtigung **Server verwalten** auch auf dem Server des Teams.",
+          "open_conversations": "Es sind noch DM-Tickets offen. Schließe sie, bevor du den Server des Teams wechselst."
+        }
       }
     },
     "ai_detector": {
@@ -4572,6 +4993,333 @@
       "reply": {
         "artist_tag": "Künstler",
         "album_tag": "Album"
+      }
+    },
+    "temp_voice": {
+      "name": "Temporäre Sprachkanäle",
+      "description": "Sprachkanäle auf Abruf, verwaltet von ihrem Besitzer",
+      "errors": {
+        "title": "Temporärer Sprachkanal",
+        "creator_required": "Wähle mindestens einen Sprachkanal, dem Mitglieder beitreten, um ihren eigenen zu bekommen.",
+        "creator_type": "Ein Erstellungskanal muss ein Sprachkanal sein.",
+        "category_type": "Das Ziel muss eine Kategorie sein.",
+        "logs_type": "Der Log-Kanal muss ein Textkanal sein.",
+        "channel_gone": "Dieser Kanal existiert nicht mehr.",
+        "bot_forbidden": "Moddy fehlt dafür eine Berechtigung. Prüfe ihre Rolle und die Kanalberechtigungen.",
+        "discord_error": "Discord hat die Anfrage abgelehnt. Versuche es gleich noch einmal.",
+        "not_temp_channel": "Das ist (nicht mehr) ein temporärer Sprachkanal.",
+        "module_off": "Temporäre Sprachkanäle sind auf diesem Server deaktiviert.",
+        "not_owner": "Das können nur der Besitzer und die Moderatoren dieses Kanals.",
+        "action_disabled": "Dieser Server hat diese Aktion deaktiviert.",
+        "name_empty": "Der Name darf nicht leer sein.",
+        "rename_limited": "Discord erlaubt zwei Umbenennungen pro Kanal alle 10 Minuten. Versuche es in etwa `{minutes}` Min. erneut.",
+        "unknown_setting": "Diese Einstellung gibt es nicht.",
+        "not_a_member": "Diese Person ist nicht auf diesem Server.",
+        "target_is_bot": "Das ist ein Bot.",
+        "target_is_owner": "Das ist der Besitzer des Kanals.",
+        "target_is_moderator": "Das ist ein Moderator der Sprachkanäle: Er kann nicht blockiert werden.",
+        "not_in_channel": "Diese Person ist nicht im Kanal.",
+        "target_blocked": "Diese Person ist in diesem Kanal blockiert. Hebe die Sperre zuerst auf.",
+        "claim_disabled": "Dieser Server erlaubt es nicht, einen Kanal zu übernehmen.",
+        "owner_present": "Der Besitzer ist noch im Kanal.",
+        "claim_not_in_channel": "Du musst im Kanal sein, um ihn zu übernehmen.",
+        "waiting_room_off": "Dieser Server hat keine Wartezimmer.",
+        "busy": "Diese Anfrage wird bereits bearbeitet.",
+        "requester_left": "Diese Person ist nicht mehr im Wartezimmer.",
+        "move_failed": "Diese Person konnte nicht in den Kanal verschoben werden.",
+        "limit_not_a_number": "Gib eine Zahl ein oder lass das Feld leer für kein Limit.",
+        "limit_too_high": "Das Limit darf auf diesem Server `{max}` nicht überschreiten.",
+        "limit_too_low": "Ein Limit von 1 ergibt keinen Sinn: nimm 2 oder mehr, oder kein Limit."
+      },
+      "panel": {
+        "default_title": "Sprachkanal",
+        "owner": "Besitzer",
+        "members": "Im Kanal",
+        "unlimited": "kein Limit",
+        "access": "Zugang",
+        "locked": "gesperrt: nur Eingeladene",
+        "open": "für alle offen",
+        "visibility": "Sichtbarkeit",
+        "hidden": "in der Kanalliste versteckt",
+        "visible": "sichtbar",
+        "waiting_room": "Wartezimmer",
+        "waiting_on": "offen: Leute warten auf die Zustimmung des Besitzers",
+        "waiting_off": "geschlossen",
+        "access_counts": "Eingeladen `{allowed}` · Blockiert `{blocked}`",
+        "owner_away_claim": "Der Besitzer ist nicht im Kanal. Jeder darin kann ihn übernehmen.",
+        "hint": "Nur für den Besitzer und die Moderatoren.",
+        "details": "Details",
+        "created": "Erstellt {when}",
+        "on": "an",
+        "off": "aus",
+        "group_people": "Personen",
+        "group_channel": "Kanal",
+        "menu_channel_hint": "Name, Limit, Zugang, Sichtbarkeit, Einstellungen, Wartezimmer, Löschen",
+        "menu_people_hint": "Einladen, Entfernen, Blockieren, Zugangsliste, Übertragen"
+      },
+      "buttons": {
+        "rename": "Umbenennen",
+        "limit": "Limit",
+        "lock": "Sperren",
+        "unlock": "Entsperren",
+        "hide": "Verstecken",
+        "show": "Anzeigen",
+        "settings": "Einstellungen",
+        "invite": "Einladen",
+        "kick": "Entfernen",
+        "block": "Blockieren",
+        "access": "Zugangsliste",
+        "transfer": "Übertragen",
+        "waiting_open": "Wartezimmer öffnen",
+        "waiting_close": "Wartezimmer schließen",
+        "delete": "Löschen",
+        "claim": "Übernehmen"
+      },
+      "modals": {
+        "rename": {
+          "title": "Kanal umbenennen",
+          "label": "Neuer Name",
+          "hint": "Discord erlaubt zwei Umbenennungen alle 10 Minuten."
+        },
+        "limit": {
+          "title": "Mitgliederlimit",
+          "label": "Maximale Mitglieder",
+          "hint": "Eine Zahl ab 2 oder leer / 0 für kein Limit."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Mitglieder einladen",
+          "hint": "Sie können beitreten, auch wenn der Kanal gesperrt oder versteckt ist, und erhalten eine Nachricht.",
+          "placeholder": "Wen möchtest du einladen?",
+          "done": "Einladungen",
+          "how_dm": "per Direktnachricht eingeladen",
+          "how_channel": "hier eingeladen (DMs geschlossen)",
+          "how_none": "kann beitreten, konnte aber nicht benachrichtigt werden"
+        },
+        "kick": {
+          "title": "Mitglieder entfernen",
+          "hint": "Sie werden getrennt und können zurückkommen, außer der Kanal ist gesperrt.",
+          "placeholder": "Wen möchtest du entfernen?",
+          "done": "Aus dem Kanal entfernt"
+        },
+        "block": {
+          "title": "Mitglieder blockieren",
+          "hint": "Sie werden getrennt und können diesen Kanal nicht mehr sehen oder betreten.",
+          "placeholder": "Wen möchtest du blockieren?",
+          "done": "Blockiert"
+        },
+        "transfer": {
+          "title": "Besitz übertragen",
+          "hint": "Der neue Besitzer muss im Kanal sein. Du behältst den Zugang, verlierst aber die Steuerung.",
+          "placeholder": "Wer wird Besitzer?",
+          "done": "Besitz übertragen"
+        }
+      },
+      "access": {
+        "title": "Zugangsliste",
+        "empty": "Niemand ist eingeladen oder blockiert.",
+        "allowed": "Eingeladen",
+        "blocked": "Blockiert",
+        "placeholder": "Jemanden aus der Liste entfernen…",
+        "kind_allow": "Eingeladen: Einladung entfernen",
+        "kind_deny": "Blockiert: Sperre aufheben"
+      },
+      "settings": {
+        "title": "Kanaleinstellungen",
+        "hint": "Was Mitglieder dieses Kanals nutzen dürfen.",
+        "camera": "Kamera und Bildschirmfreigabe",
+        "activities": "Aktivitäten",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Diesen Kanal löschen?",
+        "body": "Alle werden getrennt und der Kanal verschwindet endgültig.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen",
+        "done": "Kanal gelöscht",
+        "cancelled": "Es wurde nichts gelöscht"
+      },
+      "menu": {
+        "kick": "Jemanden aus dem Kanal trennen",
+        "block": "Jemandem den Beitritt verbieten",
+        "access": "Eingeladene und Blockierte ansehen",
+        "limit": "Platzanzahl festlegen",
+        "transfer": "Den Kanal an jemand anderen übergeben",
+        "waiting_room": "Beitritte vorher freigeben",
+        "settings": "Kamera, Aktivitäten, Soundboard",
+        "delete": "Kanal für alle löschen",
+        "rename": "Kanalnamen ändern",
+        "invite": "Mitglieder einladen, auch wenn gesperrt",
+        "lock": "Nur Eingeladene können beitreten",
+        "unlock": "Wieder für alle öffnen",
+        "hide": "In der Kanalliste verstecken",
+        "show": "Wieder in der Kanalliste zeigen"
+      },
+      "request": {
+        "title": "Beitrittsanfrage",
+        "body": "{user} möchte diesem Kanal beitreten.",
+        "hint": "Wartet im Wartezimmer · {owner} kann annehmen oder ablehnen.",
+        "accept": "Annehmen",
+        "deny": "Ablehnen"
+      },
+      "waiting": {
+        "channel_prefix": "Warten · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** hat dich in den Sprachkanal **{channel}** auf **{server}** eingeladen.",
+        "join": "Kanal beitreten",
+        "mention": "{user}, {inviter} hat dich in diesen Kanal eingeladen."
+      },
+      "logs": {
+        "channel": "Kanal",
+        "by": "Von",
+        "member": "Mitglied",
+        "on": "aktiviert",
+        "off": "deaktiviert",
+        "limit_change": "Limit: `{old}` → `{new}`",
+        "how_emptied": "Automatisch gelöscht: niemand war mehr darin.",
+        "how_manual": "Manuell gelöscht.",
+        "actions": {
+          "created": "Sprachkanal erstellt",
+          "deleted": "Sprachkanal gelöscht",
+          "emptied": "Leerer Sprachkanal entfernt",
+          "renamed": "Kanal umbenannt",
+          "limit": "Mitgliederlimit geändert",
+          "locked": "Kanal gesperrt",
+          "unlocked": "Kanal entsperrt",
+          "hidden": "Kanal versteckt",
+          "shown": "Kanal angezeigt",
+          "feature": "Kanaleinstellung geändert",
+          "waiting_open": "Wartezimmer geöffnet",
+          "waiting_close": "Wartezimmer geschlossen",
+          "invited": "Mitglied eingeladen",
+          "access_removed": "Einladung zurückgezogen",
+          "kicked": "Mitglied aus dem Kanal entfernt",
+          "blocked": "Mitglied blockiert",
+          "unblocked": "Mitglied entsperrt",
+          "transferred": "Besitz übertragen",
+          "claimed": "Kanal übernommen",
+          "waiting_accepted": "Wartezimmer: Mitglied hereingelassen",
+          "waiting_denied": "Wartezimmer: Mitglied abgewiesen"
+        }
+      },
+      "config": {
+        "title": "Temporäre Sprachkanäle",
+        "description": "Mitglieder betreten einen Erstellungskanal und erhalten einen eigenen Sprachkanal mit Steuerpanel im Chat. Er verschwindet, sobald er leer ist.",
+        "creators": {
+          "section_title": "Erstellungskanäle",
+          "section_description": "Der Beitritt zu einem dieser Sprachkanäle erstellt einen Kanal für das Mitglied (bis zu {max}). Erforderlich.",
+          "placeholder": "Erstellungskanäle wählen…"
+        },
+        "category": {
+          "section_title": "Zielkategorie",
+          "section_description": "Wo die neuen Kanäle eingeordnet werden. Leer: unter dem Erstellungskanal.",
+          "placeholder": "Kategorie wählen (optional)…"
+        },
+        "naming": {
+          "section_title": "Name und Limits",
+          "section_description": "Wie ein neuer Kanal heißt und wie viele Personen hineinpassen.",
+          "template_line": "Name: `{template}` → `{example}`",
+          "limits_line": "Startlimit: `{default}` · Höchstwert, den ein Besitzer setzen darf: `{max}`",
+          "unlimited": "keins",
+          "edit_template": "Name",
+          "edit_limits": "Limits",
+          "locked": "Gesperrt starten"
+        },
+        "actions": {
+          "section_title": "Panel-Aktionen",
+          "section_description": "Was ein Besitzer im Panel tun darf. Abgewählte Aktionen erscheinen nicht.",
+          "placeholder": "Verfügbare Aktionen wählen…",
+          "names": {
+            "rename": "Umbenennen",
+            "limit": "Mitgliederlimit",
+            "lock": "Sperren / entsperren",
+            "hide": "Verstecken / anzeigen",
+            "settings": "Einstellungen",
+            "invite": "Einladen",
+            "kick": "Mitglieder entfernen",
+            "block": "Mitglieder blockieren",
+            "access": "Zugangsliste",
+            "transfer": "Besitz übertragen",
+            "waiting_room": "Wartezimmer",
+            "delete": "Kanal löschen"
+          }
+        },
+        "moderators": {
+          "section_title": "Moderatorenrollen",
+          "section_description": "Sie können das Panel jedes temporären Kanals nutzen und gesperrten oder versteckten Kanälen beitreten (bis zu {max}).",
+          "placeholder": "Rollen wählen (optional)…"
+        },
+        "buttons": {
+          "advanced": "Erweitert"
+        },
+        "modals": {
+          "template": {
+            "title": "Kanalname",
+            "help": "Platzhalter: `{user}` der Anzeigename, `{username}` der Benutzername, `{count}` die Anzahl temporärer Kanäle.",
+            "label": "Namensvorlage",
+            "hint": "Beispiel: Kanal von {user}"
+          },
+          "limits": {
+            "title": "Mitgliederlimits",
+            "default_label": "Startlimit",
+            "default_hint": "0 = kein Limit, sonst 2 oder mehr.",
+            "max_label": "Höchstes einstellbares Limit",
+            "max_hint": "Von 2 bis {max}."
+          }
+        },
+        "advanced": {
+          "title": "Temporäre Sprachkanäle · Erweitert",
+          "delay": {
+            "section_title": "Lebensdauer eines leeren Kanals",
+            "section_description": "Wie lange ein leerer Kanal bleibt, bevor er gelöscht wird. Übersteht Neustarts des Bots.",
+            "placeholder": "Dauer wählen…",
+            "options": {
+              "0": "Sofort",
+              "30": "Nach 30 Sekunden",
+              "60": "Nach 1 Minute",
+              "300": "Nach 5 Minuten",
+              "600": "Nach 10 Minuten",
+              "1800": "Nach 30 Minuten",
+              "3600": "Nach 1 Stunde"
+            }
+          },
+          "per_user": {
+            "section_title": "Kanäle pro Mitglied",
+            "section_description": "Wie viele Kanäle ein Mitglied gleichzeitig besitzen darf. Erneut einen Erstellungskanal zu betreten, bringt es in seinen Kanal.",
+            "placeholder": "Anzahl wählen…",
+            "option": "{count} gleichzeitig"
+          },
+          "owner_left": {
+            "section_title": "Wenn der Besitzer geht",
+            "section_description": "Was mit einem Kanal geschieht, in dem noch Leute sind.",
+            "placeholder": "Verhalten wählen…",
+            "options": {
+              "claim": "Jeder darin kann ihn übernehmen",
+              "transfer": "Der Besitz geht automatisch über",
+              "keep": "Nichts ändert sich"
+            }
+          },
+          "waiting": {
+            "section_title": "Wartezimmer",
+            "section_description": "Ein Sprachkanal neben dem Raum, in dem man wartet, bis der Besitzer einen hereinlässt.",
+            "placeholder": "Modus wählen…",
+            "options": {
+              "off": "Keine Wartezimmer",
+              "optional": "Der Besitzer kann eines öffnen",
+              "auto": "Jeder Kanal bekommt eines"
+            }
+          },
+          "logs": {
+            "section_title": "Aktivitätsprotokoll",
+            "section_description": "Wo Erstellungen, Löschungen und Änderungen gepostet werden und welche.",
+            "placeholder": "Log-Kanal wählen (optional)…",
+            "lifecycle": "Erstellungen & Löschungen",
+            "settings": "Einstellungen",
+            "members": "Mitglieder"
+          }
+        }
       }
     },
     "levels": {
@@ -5187,6 +5935,20 @@
           "reload": "{app} liest seine Module für Server {guild} neu ein."
         }
       },
+      "join": {
+        "title": "Beigetreten",
+        "title_error": "Beitritt nicht möglich",
+        "usage": "**Verwendung:** `d.join <Link zum Sprachkanal>`",
+        "not_voice": "Das ist kein Sprachkanal, den Moddy sehen kann.",
+        "no_permission": "Moddy kann {channel} nicht beitreten: Es braucht Kanal ansehen und Verbinden.",
+        "description": "Moddy ist {channel} beigetreten, stumm und taub. Für temporäre Sprachkanäle zählt es als normales Mitglied. `d.leave` holt es wieder heraus."
+      },
+      "leave": {
+        "title": "Getrennt",
+        "title_error": "Nicht verbunden",
+        "not_connected": "Moddy ist in keinem Sprachkanal auf diesem Server.",
+        "description": "Moddy hat {channel} verlassen."
+      },
       "vault": {
         "disabled": {
           "title": "Nachrichtentresor aus",
@@ -5754,6 +6516,22 @@
         "deleted": "Banner {id} wurde gelöscht.",
         "confirm_title": "Banner löschen?",
         "confirm": "Banner {id} dauerhaft löschen?"
+      },
+      "privacy": {
+        "title": "Persönliche Daten",
+        "intro": "Die Person bekommt die Dateien per Direktnachricht. Sind ihre Direktnachrichten geschlossen, bekommst du sie hier zum Weiterleiten.",
+        "choice_title": "Was soll gelöscht werden?",
+        "altguard": "Die Person muss die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem sie sie bestanden hatte.",
+        "identity": "Das ist endgültig. Prüfe, dass die Anfrage wirklich vom Inhaber dieses Kontos kommt.",
+        "exporting": "Daten werden vorbereitet…",
+        "exported": "Daten bereit",
+        "erased": "Daten gelöscht",
+        "sent": "Die Person hat die Dateien per Direktnachricht bekommen.",
+        "not_sent": "Die Direktnachricht konnte nicht gesendet werden: Leite die Dateien unten weiter.",
+        "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter und schickt der Person die Dateien, sobald alles gelöscht ist.",
+        "handover_title": "Datei zum Weiterleiten",
+        "handover": "Leite sie nur an diese Person weiter, ohne sie zu öffnen, und lösche dann deine Kopie.",
+        "is_bot": "Ein Bot hat keine persönlichen Daten."
       }
     },
     "notif": {
@@ -6111,8 +6889,11 @@
       "subscription": "Moddy-Abonnement",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Temporäre Sprachkanäle",
       "levels": "Level",
-      "economy": "Wirtschaft"
+      "economy": "Wirtschaft",
+      "backups": "Sicherungen",
+      "privacy": "Persönliche Daten"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -7805,7 +8586,23 @@
       "mass_gone": "Diese Aktion ist bereits beendet.",
       "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
       "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
-      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben.",
+      "backup_unavailable": "Sicherungen sind gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+      "backup_no_element": "Wähle mindestens ein Element dieser Sicherung. Moddy-Module werden nur zusammen mit allem anderen angewendet.",
+      "backup_limit": "Dieser Server hat bereits {max} Sicherungen, das Maximum. Lösche eine, um eine neue zu erstellen.",
+      "backup_busy": "Eine Sicherung dieses Servers läuft bereits.",
+      "backup_unknown": "Keine passende Sicherung. Prüfe den Code oder den Link.",
+      "backup_version": "Diese Sicherung stammt aus einer neueren Moddy-Version.",
+      "backup_owner_only": "Nur der Serverbesitzer kann eine Sicherung anwenden.",
+      "backup_wrong_name": "Der eingegebene Name ist nicht der des Servers: Es wurde nichts getan.",
+      "backup_changed": "Der Server hat sich inzwischen geändert: Es wurde nichts getan. Lies die neuen Änderungen und bestätige dann.",
+      "backup_nothing": "Es gibt nichts zu ändern.",
+      "backup_running": "Auf diesem Server wird bereits eine Sicherung angewendet.",
+      "template_unknown": "Diese Discord-Vorlage existiert nicht (mehr).",
+      "template_none": "Dieser Server hat keine Vorlage.",
+      "too_many_channels": "Der Server würde Discords 500 Kanäle überschreiten.",
+      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten.",
+      "backup_not_running": "Es wird gerade keine Sicherung angewendet: Es ist schon vorbei."
     },
     "slash": {
       "done": "Erledigt",
@@ -7871,6 +8668,9 @@
       },
       "set_state": {
         "description": "Das bereits konfigurierte Tickets-Modul pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      },
+      "open_modmail": {
+        "description": "Öffnet ein Gespräch per Direktnachricht zwischen der anfragenden Person und dem Serverteam (Modmail) in einer DM-Ticketkategorie. Jedes Mitglied hat nur eines gleichzeitig."
       }
     },
     "welcome_channel": {
@@ -8058,6 +8858,49 @@
       },
       "stop": {
         "description": "Eine laufende Massenaktion stoppen. Bereits Erledigtes bleibt bestehen."
+      }
+    },
+    "backups": {
+      "create": {
+        "description": "Die Struktur des Servers sichern und einen Code erhalten."
+      },
+      "show": {
+        "description": "Den Inhalt einer Sicherung oder Discord-Vorlage lesen."
+      },
+      "list": {
+        "description": "Die Sicherungen des Servers auflisten."
+      },
+      "delete": {
+        "description": "Eine Sicherung des Servers löschen."
+      },
+      "preview": {
+        "description": "Berechnen, was eine Sicherung ändern würde, ohne etwas zu ändern."
+      },
+      "restore": {
+        "description": "Eine Sicherung auf diesen Server anwenden (nur Besitzer)."
+      },
+      "template": {
+        "description": "Den Stand der Discord-Vorlage des Servers lesen."
+      },
+      "template_publish": {
+        "description": "Die Discord-Vorlage des Servers erstellen oder aktualisieren."
+      },
+      "template_delete": {
+        "description": "Die Discord-Vorlage des Servers löschen."
+      },
+      "template_edit": {
+        "description": "Name und Beschreibung des discord.new-Links des Servers ändern."
+      },
+      "stop": {
+        "description": "Das Anwenden einer Sicherung stoppen (nur Besitzer)."
+      }
+    },
+    "privacy": {
+      "export": {
+        "description": "Eine Kopie der eigenen Daten herunterladen."
+      },
+      "erase": {
+        "description": "Die eigenen Daten endgültig löschen."
       }
     }
   },
@@ -8248,6 +9091,123 @@
       "permission": "Benötigte Berechtigung",
       "legend": "<erforderlich> [optional]. Setze mehrere Wörter in Anführungszeichen oder benenne eine Option: Name:Wert",
       "private": "Als Text öffnet sich die Antwort über einen Button, den nur du nutzen kannst."
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Deine Daten",
+      "intro": "Lade herunter oder lösche, was Moddy über dich weiß. Für alles andere wende dich an den Support.",
+      "export": "Herunterladen",
+      "erase": "Löschen",
+      "support": "Support"
+    },
+    "confirm": {
+      "title": "Diese Daten löschen?",
+      "body": "Das ist endgültig. Du bekommst eine Bescheinigung und eine Kopie per Direktnachricht.",
+      "altguard": "Du musst die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem du sie bestanden hattest.",
+      "kept": "Sanktionen, Tickets und Rechnungen bleiben erhalten.",
+      "erase": "Endgültig löschen",
+      "cancel": "Abbrechen"
+    },
+    "export": {
+      "title": "Deine Daten",
+      "warning": "Diese Datei enthält private Informationen: Teile sie nicht.",
+      "missing": "Keine Antwort von {services}: Versuch es später noch einmal, um auch diese Daten zu bekommen.",
+      "readme": "DEINE MODDY-DATEN\nDiscord-Konto: {user_id}\nKopie erstellt am: {date}\n\ndata.json enthält, was die Moddy-Dienste über dich speichern:\n- moddy: der Bot\n- dashboard: Sitzungen, Gespräche mit Brocoli, verknüpfte Rollen, Lineup\n- altguard: deine Prüfung auf Zweitkonten\n\n\"missing_services\" nennt einen Dienst, der nicht geantwortet hat, \"incomplete_lists\" die Listen, die zu lang sind, um vollständig zu sein.\n\nNicht enthalten:\n- der verschlüsselte Verlauf deiner Nachrichten: Er ist nur mit der ID jeder Nachricht lesbar\n- die AltGuard-Bewertung und ihre Gründe, die Identität der Moderatoren, Nachrichten anderer\n- deine Rechnungen: Sie stehen in deinem Abo-Bereich\n\nFür alles andere: {support}\n",
+      "on_request": "Du hast das Moddy-Team um eine Kopie deiner Daten gebeten. Hier ist sie."
+    },
+    "erased": {
+      "loading": "Wird gelöscht…",
+      "title": "Daten gelöscht",
+      "pending_title": "Löschung läuft",
+      "sent": "Deine Bescheinigung und deine Kopie sind in deinen Direktnachrichten.",
+      "not_sent": "Deine Direktnachrichten sind geschlossen: Lade die Dateien unten jetzt herunter, Moddy behält keine Kopie.",
+      "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter. Sobald alles gelöscht ist, bekommst du eine Direktnachricht mit der Bescheinigung und der Kopie: Lass deine Direktnachrichten offen."
+    },
+    "errors": {
+      "refused_title": "Gerade nicht möglich",
+      "failed_title": "Das hat nicht geklappt",
+      "export_cooldown": "Du hast deine Daten gerade erst angefordert. Warte `{minutes}` Minuten bis zur nächsten Kopie.",
+      "export_too_large": "Die Datei ist zu groß für Discord. Wende dich an den Support, um sie anders zu bekommen.",
+      "already_erasing": "Es läuft bereits eine Löschung.",
+      "activity_cooldown": "Du hast deine Level und dein Geld schon vor weniger als `{hours}` Stunden gelöscht. Es wurde nichts gelöscht: Versuch es ohne diese Zeile."
+    },
+    "choice": {
+      "title": "Deine Daten löschen",
+      "body": "Wähle, was du löschen möchtest.",
+      "placeholder": "Auswählen…",
+      "all": "Alles löschen",
+      "back": "Zurück"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Erinnerungen",
+        "description": "Offene und vergangene"
+      },
+      "saved_messages": {
+        "label": "Gespeicherte Nachrichten",
+        "description": "Deine Nachrichtensammlung"
+      },
+      "activity": {
+        "label": "Level und Geld",
+        "description": "Du fängst auf allen Servern bei null an"
+      },
+      "messages": {
+        "label": "Nachrichtenverlauf",
+        "description": "Die verschlüsselte Kopie für Server-Logs"
+      },
+      "brocoli": {
+        "label": "Gespräche mit Brocoli",
+        "description": "Deine Unterhaltungen mit dem Assistenten"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Dein Profil, deine Erfahrungen und Anzeigen"
+      },
+      "altguard": {
+        "label": "AltGuard-Verifizierung",
+        "description": "Du musst dich auf jedem Server neu verifizieren"
+      },
+      "notifications": {
+        "label": "Erhaltene Benachrichtigungen",
+        "description": "Die Kopie bei Moddy, nicht deine Direktnachrichten"
+      },
+      "support": {
+        "label": "Support-Anfragen",
+        "description": "Geschlossene Anfragen, Formulare und Ticket-Bewertungen"
+      },
+      "preferences": {
+        "label": "Einstellungen",
+        "description": "Sprache, Design und Zeitzone"
+      },
+      "dashboard": {
+        "label": "Dashboard-Anmeldung",
+        "description": "Sitzungen und verknüpfte Rollen: Du wirst abgemeldet"
+      },
+      "technical": {
+        "label": "Technische Daten",
+        "description": "Fehler und Nutzungsstatistiken"
+      }
+    },
+    "receipt": {
+      "done_title": "Daten gelöscht",
+      "pending_title": "Löschung läuft",
+      "done": "Deine Anfrage vom {date} wurde bearbeitet. Die Bescheinigung nennt, was gelöscht wurde, was aufbewahrt wird und warum, und deine Rechtsmittel.",
+      "pending": "Deine Anfrage vom {date} ist teilweise bearbeitet. Noch nicht gelöscht: {categories}. Du bekommst eine weitere Bescheinigung, sobald das erledigt ist.",
+      "reference": "Referenz: {reference}",
+      "save": "Speichere diese Dateien und lösche dann diese Nachricht: Sonst behält Discord sie hier.",
+      "delete": "Diese Nachricht löschen"
+    },
+    "certificate": {
+      "lists": "Geprüft in {service}: {lists}",
+      "vault": "Verschlüsselter Verlauf: Die Schlüssel wurden vernichtet. Die Nachrichten sind nicht mehr lesbar, auch nicht für Moddy: Eine Kopie ist nicht möglich.",
+      "pending": "NOCH NICHT GELÖSCHT\n{categories}\nEin Dienst hat nicht geantwortet. Moddy versucht es automatisch erneut; eine weitere Bescheinigung folgt.",
+      "copy": "{file}, dieser Bescheinigung beigefügt.\nSHA-256-Prüfsumme: {digest}\nModdy behält keine Kopie.",
+      "no_copy": "Keine Kopie beigefügt: Es gab keine lesbaren Daten, oder sie war zu groß für Discord (wende dich dann an den Support).",
+      "copy_readme": "KOPIE DER GELÖSCHTEN DATEN\nReferenz: {reference}\nDiscord-Konto: {user_id}\nGelöscht am: {date}\n\ndata.json enthält die Daten, wie sie unmittelbar vor der Löschung waren.\nEin nur geänderter Eintrag (anonymisiert, ohne deine Einstellungen) erscheint vollständig.\nKonnte ein Dienst nicht bestätigen, können seine Daten erscheinen, bevor sie gelöscht sind.\n\"incomplete_lists\" nennt Listen, die zu lang sind, um vollständig kopiert zu werden.\nDie AltGuard-Bewertung und ihre Gründe fehlen: Sie würden helfen, die Prüfung zu umgehen.\n\nSupport: {support}\n",
+      "text": "BESCHEINIGUNG ÜBER DIE LÖSCHUNG PERSONENBEZOGENER DATEN\nVerordnung (EU) 2016/679 (DSGVO), Artikel 12 und 17\n\nReferenz: {reference}\nDiscord-Konto: {user_id}\nAnfrage eingegangen am: {requested}, {channel}\nBescheinigung ausgestellt am: {date}\nVerantwortlicher: Moddy, hello@moddy.app\n\nGELÖSCHT ODER ANONYMISIERT\n{erased}\n\nDiese Liste beruht auf einem zweiten Auslesen nach der Löschung.\n\n{pending}WAS AUFBEWAHRT WIRD, UND WARUM\n- Sanktionen, Beweise und Einsprüche; Daten für Moderation und Sicherheit: berechtigtes Interesse am Schutz der Server und daran, die Umgehung von Sanktionen zu verhindern (Artikel 6 Absatz 1 Buchstabe f), sowie Verteidigung von Rechtsansprüchen (Artikel 17 Absatz 3 Buchstabe e).\n- Tickets, gespeicherte Rollen, laufende Bestellungen und Entscheidungen eines Servers: für diesen Server erforderlich (Artikel 6 Absatz 1 Buchstabe f).\n- Abonnement, Zahlungen und Rechnungen: gesetzliche Aufbewahrungspflicht (Artikel 6 Absatz 1 Buchstabe c und Artikel 17 Absatz 3 Buchstabe b).\n- Noch offene Anfragen und Meldungen: bis zu ihrer Bearbeitung.\n- Nachweis deiner Einwilligung in AltGuard, 3 Jahre, und die Aufzeichnung dieser Anfrage: Nachweispflicht (Artikel 5 Absatz 2 und Artikel 7 Absatz 1).\n- Was du nicht zum Löschen ausgewählt hast.\nEiner Aufbewahrung aufgrund berechtigten Interesses kannst du über den Support widersprechen (Artikel 21).\n\nWAS DIESE BESCHEINIGUNG NICHT ABDECKT\n- Bereits auf Discord veröffentlichte Nachrichten, die von Discord und dem jeweiligen Server abhängen.\n- Technische Sicherungskopien, in denen diese Daten bis zu deren Ablauf verbleiben können.\n- Inhalte, die bereits an einen in der Datenschutzerklärung genannten Dienstleister übermittelt wurden.\n- Daten, die nach der Löschung entstehen, wenn du Moddy weiter nutzt.\n\nKOPIE DER GELÖSCHTEN DATEN\n{copy}\n\nDEINE RECHTSMITTEL\nFrage oder Widerspruch: hello@moddy.app oder {support}\nBeschwerde (Artikel 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, oder die Behörde deines Landes.\nDu kannst auch ein Gericht anrufen (Artikel 79).\n\nAutomatisch ausgestellt. Gib die Referenz an, wenn du Moddy schreibst.\n",
+      "by_command": "mit dem Befehl /privacy",
+      "by_staff": "bearbeitet vom Moddy-Team"
     }
   }
 }

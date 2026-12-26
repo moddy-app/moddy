@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "kažkas",
+      "description": "Pamini atsitiktinį serverio narį"
+    },
     "invite": {
       "name": "pakvietimas",
       "description": "Parodo informaciją apie Discord pakvietimą",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "nustatymai",
       "description": "Tvarkyk savo asmeninius nustatymus"
+    },
+    "privacy": {
+      "name": "privatumas",
+      "description": "Atsisiųsk arba ištrink savo asmens duomenis"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Rodyti šios komandos informaciją"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
     }
   },
   "choices": {

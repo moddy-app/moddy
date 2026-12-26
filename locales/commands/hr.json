@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "netko",
+      "description": "Spominje nasumičnog člana poslužitelja"
+    },
     "invite": {
       "name": "pozivnica",
       "description": "Prikazuje informacije o Discord pozivnici",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "postavke",
       "description": "Upravljaj svojim osobnim postavkama"
+    },
+    "privacy": {
+      "name": "privatnost",
+      "description": "Preuzmi ili izbriši svoje osobne podatke"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Prikaži detalje ove naredbe"
         }
       }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Spremi ovaj server ili primijeni kopiju na njega"
     }
   },
   "choices": {

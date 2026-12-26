@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "誰か",
+      "description": "サーバーのメンバーをランダムにメンションします"
+    },
     "invite": {
       "name": "招待",
       "description": "Discord の招待の情報を表示します",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "環境設定",
       "description": "個人の設定を管理します"
+    },
+    "privacy": {
+      "name": "プライバシー",
+      "description": "個人データをダウンロードまたは削除します"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "このコマンドの詳細を表示"
         }
       }
+    },
+    "backup": {
+      "name": "バックアップ",
+      "description": "サーバーを保存、またはバックアップを適用する"
     }
   },
   "choices": {

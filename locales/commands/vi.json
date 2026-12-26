@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "ai-đó",
+      "description": "Nhắc đến một thành viên ngẫu nhiên của máy chủ"
+    },
     "invite": {
       "name": "lời-mời",
       "description": "Hiển thị thông tin về một lời mời Discord",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "tùy-chọn",
       "description": "Quản lý tùy chọn cá nhân của bạn"
+    },
+    "privacy": {
+      "name": "quyền-riêng-tư",
+      "description": "Tải xuống hoặc xóa dữ liệu cá nhân của bạn"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Hiển thị chi tiết của lệnh này"
         }
       }
+    },
+    "backup": {
+      "name": "sao-lưu",
+      "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
     }
   },
   "choices": {

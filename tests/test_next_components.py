@@ -309,6 +309,48 @@ async def test_dynamic_button_inside_collapsible_dispatches():
     assert interaction.calls == [("button-in-collapsible",)]
 
 
+@pytest.mark.parametrize("where", ["row", "container_row", "section"])
+async def test_static_action_click_reaches_its_callback(where):
+    """The menu is filled before it joins the view, as every screen does it: the
+    actions must still learn their view, or discord.py discards the click."""
+    clicks = []
+
+    async def clicked(interaction):
+        clicks.append(where)
+
+    action = OverflowMenuActionItem(label="Edit", custom_id="moddy:test:static")
+    action.callback = clicked
+    menu = OverflowMenu(OverflowMenuGroup(action))
+    view = ui.LayoutView(timeout=None)
+    if where == "row":
+        view.add_item(ui.ActionRow(menu))
+    elif where == "container_row":
+        view.add_item(ui.Container(ui.ActionRow(menu)))
+    else:
+        view.add_item(ui.Container(ui.Section("text", accessory=menu)))
+    assert action.view is view
+
+    store = _view.ViewStore(SimpleNamespace())
+    store.add_view(view)
+    item = store._views[None][(26, "moddy:test:static")]
+    interaction = SimpleNamespace(data={"component_type": 26, "custom_id": "moddy:test:static"},
+                                  message=None, extras={})
+    await item.view._dispatch_item(item, interaction)
+    assert clicks == [where]
+
+
+def test_every_registered_view_hands_itself_to_its_actions():
+    """A click is only dispatched when the item knows its view."""
+    from utils.persistent_views import _collect_persistent_view_classes
+    store = _view.ViewStore(SimpleNamespace())
+    bot = SimpleNamespace(add_view=lambda v, **k: store.add_view(v),
+                          add_dynamic_items=lambda *a: None)
+    for cls in _collect_persistent_view_classes():
+        cls.register_persistent(bot)
+    orphans = [key for key, item in store._views[None].items() if item.view is None]
+    assert orphans == []
+
+
 def test_dynamic_action_in_a_menu_is_accepted():
     menu = OverflowMenu(OverflowMenuGroup(DynamicAction("row", "edit")))
     assert menu.to_component_dict()["groups"][0]["components"][0]["custom_id"] == "moddy:test:row:edit"

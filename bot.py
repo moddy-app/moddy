@@ -171,12 +171,16 @@ class ModdyBot(ModdyFrameworkBot):
         self.altguard = AltGuardClient(self, bot_name=BOT_MODDY)
         from services.ticket_service import TicketService
         self.tickets = TicketService(self)  # ticket lifecycle (open/close/escalate…)
+        from services.temp_voice_service import TempVoiceService
+        self.temp_voice = TempVoiceService(self)  # temporary voice channels (docs/features/TEMP_VOICE.md)
         from services.ticket_transcript_service import TicketTranscriptService
         # Archives a ticket's conversation when it closes (docs/features/TICKETS.md)
         self.ticket_transcripts = TicketTranscriptService(self)
         from services.ticket_closure_detector import TicketClosureDetector
         # Spots a conversation that has run its course and offers to close it
         self.ticket_closure = TicketClosureDetector(self)
+        from services.modmail_service import ModmailService
+        self.modmail = ModmailService(self)  # tickets answered from Moddy's DMs
         from services.invoice_notifier import InvoiceNotifier
         # Stripe invoices (notify_invoice): one DM per invoice, trials included
         self.invoices = InvoiceNotifier(self)
@@ -986,6 +990,12 @@ class ModdyBot(ModdyFrameworkBot):
             # stay in one place, exactly like a manual /ban /mute /warn.
             await self._process_case_task(task_type, guild_id, payload)
 
+        elif task_type.startswith("backup_"):
+            # Server backups: reading a whole server takes seconds, so the
+            # stream does not wait for it.
+            self.spawn(self._process_backup_task(task_type, guild_id, payload),
+                       name=f"task-{task_type}-{guild_id}")
+
         else:
             logger.warning(f"[Stream] Unknown task type: {task_type}")
 
@@ -1081,6 +1091,22 @@ class ModdyBot(ModdyFrameworkBot):
                 }, default=str))
             except Exception as e:
                 logger.error(f"[Stream] Could not publish case task result: {e}")
+
+    async def _process_backup_task(self, task_type: str, guild_id: int, payload: dict):
+        """Run a server backup action requested by the dashboard and publish
+        ``<type>_result`` on `moddy:dashboard` (docs/features/SERVER_BACKUPS.md)."""
+        cog = self.get_cog("ServerBackups")
+        if cog is None or not cog.handles(task_type):
+            result = {"ok": False, "error": "unknown_task" if cog else "unavailable"}
+        else:
+            try:
+                result = await cog.handle_backend_task(task_type, guild_id, payload)
+            except Exception as e:
+                logger.error(f"[Stream] Backup task '{task_type}' failed: {e}", exc_info=True)
+                result = {"ok": False, "error": "bot_error"}
+        if cog is not None:
+            await cog.service.publish({"type": f"{task_type}_result", "guild_id": guild_id,
+                                       "request_id": payload.get("request_id"), **result})
 
     async def setup_hook(self):
         """Called once on bot startup.
@@ -1402,7 +1428,8 @@ class ModdyBot(ModdyFrameworkBot):
                 if strict:
                     raise
                 continue
-            if module and module.enabled:
+            if (module and module.enabled) \
+                    or guild_id in self.module_manager.command_hosts(module_id):
                 enabled.add(module_id)
         return enabled
 
@@ -1629,6 +1656,7 @@ class ModdyBot(ModdyFrameworkBot):
     async def on_app_command_error(self, interaction: discord.Interaction, error: discord.app_commands.AppCommandError):
         """Slash command error handling - delegates to ErrorTracker cog"""
         try:
+            self.dispatch("moddy_app_command_error", interaction, error)  # Datadog counter
             await self._dispatch_app_command_error(interaction, error)
         except asyncio.CancelledError:
             raise

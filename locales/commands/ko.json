@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "누군가",
+      "description": "서버 멤버를 무작위로 멘션합니다"
+    },
     "invite": {
       "name": "초대",
       "description": "디스코드 초대 정보를 표시합니다",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "환경설정",
       "description": "개인 환경설정을 관리합니다"
+    },
+    "privacy": {
+      "name": "개인정보",
+      "description": "개인 데이터를 다운로드하거나 삭제합니다"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "이 명령어의 자세한 정보 보기"
         }
       }
+    },
+    "backup": {
+      "name": "백업",
+      "description": "서버를 저장하거나 백업을 적용합니다"
     }
   },
   "choices": {

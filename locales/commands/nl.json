@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "iemand",
+      "description": "Vermeldt een willekeurig lid van de server"
+    },
     "invite": {
       "name": "uitnodiging",
       "description": "Toont informatie over een Discord-uitnodiging",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "voorkeuren",
       "description": "Beheer je persoonlijke voorkeuren"
+    },
+    "privacy": {
+      "name": "privacy",
+      "description": "Download of verwijder je persoonlijke gegevens"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Toon de details van dit commando"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Deze server opslaan of er een back-up op toepassen"
     }
   },
   "choices": {

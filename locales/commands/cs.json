@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "někdo",
+      "description": "Zmíní náhodného člena serveru"
+    },
     "invite": {
       "name": "pozvánka",
       "description": "Zobrazí informace o pozvánce na Discord",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "předvolby",
       "description": "Spravuj své osobní předvolby"
+    },
+    "privacy": {
+      "name": "soukromí",
+      "description": "Stáhni nebo smaž své osobní údaje"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Zobrazit podrobnosti tohoto příkazu"
         }
       }
+    },
+    "backup": {
+      "name": "záloha",
+      "description": "Uložit tento server nebo na něj použít zálohu"
     }
   },
   "choices": {

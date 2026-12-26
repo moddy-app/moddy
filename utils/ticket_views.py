@@ -42,11 +42,12 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 import discord
 from discord import ui
 
+from config import COLORS
 from cogs.error_handler import BaseView, BaseModal
 from modules.tickets import (
     BTN_CLAIM,
@@ -67,16 +68,23 @@ from modules.tickets import (
     TICKET_BUTTONS,
     find_category,
     find_panel,
+    is_modmail,
     member_permissions,
     parse_emoji,
     split_message_blocks,
+    staff_role_ids,
+)
+from moddy.ui import (
+    OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle,
+    OverflowMenuGroup,
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    BACK, DELETE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
-    TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_PARTICIPANTS,
+    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
+    TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_CONTINUE, TICKET_ESCALATE,
+    TICKET_PARTICIPANTS,
     TICKET_REOPEN, WARNING,
-    TICKET_STAFF_THREAD, UNDONE,
+    TICKET_STAFF_THREAD,
 )
 from utils.i18n import i18n, t
 
@@ -89,6 +97,17 @@ logger = logging.getLogger('moddy.tickets.views')
 # from *is* the ticket. Adding an id would only create a second source of truth
 # that could disagree with the channel.
 # --------------------------------------------------------------------------- #
+#: The icon of each action under a ticket: on its button, and where /config
+#: chooses which buttons are shown.
+TICKET_BUTTON_ICONS: Dict[str, str] = {
+    BTN_CLOSE: TICKET_CLOSE,
+    BTN_CLAIM: TICKET_CLAIM,
+    BTN_ESCALATE: TICKET_ESCALATE,
+    BTN_STAFF_THREAD: TICKET_STAFF_THREAD,
+    BTN_PARTICIPANTS: TICKET_PARTICIPANTS,
+    BTN_CLOSE_REQUEST: TICKET_CLOSE_REQUEST,
+}
+
 _CID_CTRL = {
     BTN_CLOSE: "moddy:tickets:ctrl:close",
     BTN_CLAIM: "moddy:tickets:ctrl:claim",
@@ -97,6 +116,10 @@ _CID_CTRL = {
     BTN_PARTICIPANTS: "moddy:tickets:ctrl:participants",
     BTN_CLOSE_REQUEST: "moddy:tickets:ctrl:close_request",
 }
+
+# The same actions inside the "…" menu. Distinct ids, so a click always says
+# which of the two components it came from.
+_CID_CTRL_MENU = {key: f"moddy:tickets:ctrlmenu:{key}" for key in _CID_CTRL}
 
 _CID_CLOSED_REOPEN = "moddy:tickets:closed:reopen"
 _CID_CLOSED_DELETE = "moddy:tickets:closed:delete"
@@ -120,6 +143,9 @@ _ENTRY_ID = r"[a-z0-9_]+"
 
 # One row per five buttons — Discord's ActionRow limit.
 _BUTTONS_PER_ROW = 5
+
+# Discord's limit for a whole Components V2 message, nested components included.
+_MAX_COMPONENTS = 40
 
 
 # =========================================================================== #
@@ -218,7 +244,7 @@ def add_message_body(container: ui.Container, body: Optional[str]) -> None:
         container.add_item(ui.TextDisplay(block))
 
 
-def _add_rows(view: ui.LayoutView, buttons: List[ui.Button]) -> None:
+def _add_rows(view: ui.LayoutView, buttons: List[ui.Item]) -> None:
     """Attach buttons to the **view**, five per row — never to the container.
 
     Buttons inside a container are drawn in its frame, which reads as part of
@@ -474,7 +500,8 @@ async def close_and_offer_rating(interaction: discord.Interaction, service,
         if interaction.user.id == ticket.get('owner_id'):
             try:
                 if await offer_rating(interaction, interaction.client,
-                                      interaction.guild, channel_id=channel.id,
+                                      service.home_guild(channel, ticket),
+                                      channel_id=channel.id,
                                       trigger=trigger or TRIGGER_SELF_CLOSE,
                                       locale=locale):
                     return
@@ -486,7 +513,7 @@ async def close_and_offer_rating(interaction: discord.Interaction, service,
         await send_success(interaction,
                            t('modules.tickets.close.done_title', locale=locale),
                            await _close_done_description(
-                               service, interaction.guild_id, locale))
+                               service, ticket['guild_id'], locale))
 
     async def close(hook) -> None:
         # The tickets.close action (services/ticket_actions.py, P2-02): the same
@@ -540,7 +567,9 @@ class TicketControlView(BaseView):
     no footer of its own, so an admin controls every word their members read.
 
     Which buttons appear is the category's decision too (``buttons``). The
-    persistent shell deliberately carries *all* of them so that whatever a
+    actions it leaves out stay one click away in the "…" menu that follows. The
+    persistent shell deliberately carries *all* of them, as buttons and as menu
+    actions, so that whatever a
     guild configured keeps working after a restart — a registered view matches
     on custom_id, and an id the shell never declared would be dead.
 
@@ -574,10 +603,20 @@ class TicketControlView(BaseView):
         configured = self.category.get('buttons')
         if configured is None:
             configured = list(DEFAULT_TICKET_BUTTONS)
-        keep = [b for b in TICKET_BUTTONS if b in configured]
-        if not self.category.get('claim_enabled', True):
-            keep = [b for b in keep if b != BTN_CLAIM]
-        return keep
+        return [b for b in self._available_actions() if b in configured]
+
+    def _available_actions(self) -> List[str]:
+        """Every action this category knows, shown as a button or not."""
+        if self.category and not self.category.get('claim_enabled', True):
+            return [b for b in TICKET_BUTTONS if b != BTN_CLAIM]
+        return list(TICKET_BUTTONS)
+
+    def _menu_actions(self) -> List[str]:
+        """The actions the category hides: they go in the "…" menu."""
+        if not self.category:
+            return list(TICKET_BUTTONS)  # the persistent shell
+        shown = self._enabled_buttons()
+        return [b for b in self._available_actions() if b not in shown]
 
     def _build_view(self):
         self.clear_items()
@@ -595,28 +634,55 @@ class TicketControlView(BaseView):
 
         specs = {
             BTN_CLOSE: (t('modules.tickets.actions.close', locale=self.locale),
-                        TICKET_CLOSE, discord.ButtonStyle.danger, self.on_close),
+                        TICKET_BUTTON_ICONS[BTN_CLOSE], discord.ButtonStyle.danger, self.on_close),
             BTN_CLAIM: (t('modules.tickets.actions.claim', locale=self.locale),
-                        TICKET_CLAIM, discord.ButtonStyle.primary, self.on_claim),
+                        TICKET_BUTTON_ICONS[BTN_CLAIM], discord.ButtonStyle.primary, self.on_claim),
             BTN_ESCALATE: (t('modules.tickets.actions.escalate', locale=self.locale),
-                           TICKET_ESCALATE, discord.ButtonStyle.secondary,
+                           TICKET_BUTTON_ICONS[BTN_ESCALATE], discord.ButtonStyle.secondary,
                            self.on_escalate),
             BTN_STAFF_THREAD: (
                 t('modules.tickets.actions.staff_thread', locale=self.locale),
-                TICKET_STAFF_THREAD, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_STAFF_THREAD], discord.ButtonStyle.secondary,
                 self.on_staff_thread),
             BTN_PARTICIPANTS: (
                 t('modules.tickets.actions.participants', locale=self.locale),
-                TICKET_PARTICIPANTS, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_PARTICIPANTS], discord.ButtonStyle.secondary,
                 self.on_participants),
             BTN_CLOSE_REQUEST: (
                 t('modules.tickets.actions.close_request', locale=self.locale),
-                TICKET_CLOSE_REQUEST, discord.ButtonStyle.secondary,
+                TICKET_BUTTON_ICONS[BTN_CLOSE_REQUEST], discord.ButtonStyle.secondary,
                 self.on_close_request),
         }
-        _add_rows(self, [
+        items: List[ui.Item] = [
             _button(_CID_CTRL[key], *specs[key]) for key in self._enabled_buttons()
-        ])
+        ]
+        hidden = self._menu_actions()
+        # The menu and each of its actions count against Discord's 40 components
+        # (+ 2 rows). An opening message cut into many `---` blocks may leave no
+        # room: the ticket still opens, those actions stay commands.
+        used = sum(1 for _ in self.walk_children()) + len(items) + 2
+        if hidden and used + 1 + len(hidden) <= _MAX_COMPONENTS:
+            items.append(self._menu(hidden, specs))
+            if len(items) == _BUTTONS_PER_ROW + 1:
+                # The menu would sit alone on the second row: keep the last
+                # button next to it.
+                _add_rows(self, items[:-2])
+                items = items[-2:]
+        _add_rows(self, items)
+
+    @staticmethod
+    def _menu(keys: List[str], specs: Dict[str, Any]) -> OverflowMenu:
+        actions = []
+        for key in keys:
+            label, emoji, style, callback = specs[key]
+            action = OverflowMenuActionItem(
+                label=label[:80], custom_id=_CID_CTRL_MENU[key], emoji=emoji,
+                style=(OverflowMenuActionItemStyle.danger
+                       if style is discord.ButtonStyle.danger
+                       else OverflowMenuActionItemStyle.default))
+            action.callback = callback
+            actions.append(action)
+        return OverflowMenu(OverflowMenuGroup(*actions))
 
     # -- callbacks (everything re-derived from the interaction) ------------ #
     async def on_close(self, interaction: discord.Interaction):
@@ -891,10 +957,10 @@ class TicketClosureSuggestionView(BaseView):
         _add_rows(self, [
             _button(_CID_SUGGEST_CLOSE,
                     t('modules.tickets.closure_detection.resolve', locale=self.locale),
-                    TICKET_CLOSE, discord.ButtonStyle.success, self.on_resolve),
+                    DONE, discord.ButtonStyle.success, self.on_resolve),
             _button(_CID_SUGGEST_DISMISS,
                     t('modules.tickets.closure_detection.keep_open', locale=self.locale),
-                    UNDONE, discord.ButtonStyle.secondary, self.on_dismiss),
+                    TICKET_CONTINUE, discord.ButtonStyle.secondary, self.on_dismiss),
         ])
 
     async def on_resolve(self, interaction: discord.Interaction):
@@ -992,10 +1058,11 @@ class TicketOwnerLeftView(BaseView):
     __persistent__ = True
 
     def __init__(self, user: Optional[discord.abc.User] = None,
-                 locale: str = "en-US"):
+                 locale: str = "en-US", *, modmail: bool = False):
         super().__init__()  # timeout=None
         self.user = user
         self.locale = locale
+        self.modmail = modmail
         self._build_view()
 
     def _build_view(self):
@@ -1005,7 +1072,8 @@ class TicketOwnerLeftView(BaseView):
             f"### {WARNING} "
             f"{t('modules.tickets.owner_left.card_title', locale=self.locale)}"))
         container.add_item(ui.TextDisplay(t(
-            'modules.tickets.owner_left.card_description', locale=self.locale,
+            'modules.tickets.modmail.owner_left' if self.modmail
+            else 'modules.tickets.owner_left.card_description', locale=self.locale,
             user=self.user.mention if self.user else "—",
             name=str(self.user) if self.user else "—")))
         self.add_item(container)
@@ -1034,7 +1102,7 @@ class TicketOwnerLeftView(BaseView):
             await send_success(interaction,
                                t('modules.tickets.close.done_title', locale=locale),
                                await _close_done_description(
-                                   service, interaction.guild_id, locale))
+                                   service, ticket['guild_id'], locale))
 
         await close_then_answer(
             interaction,
@@ -1051,8 +1119,9 @@ class TicketOwnerLeftView(BaseView):
 
 
 def build_owner_left_card(user: discord.abc.User,
-                          locale: str = "en-US") -> TicketOwnerLeftView:
-    return TicketOwnerLeftView(user, locale)
+                          locale: str = "en-US", *,
+                          modmail: bool = False) -> TicketOwnerLeftView:
+    return TicketOwnerLeftView(user, locale, modmail=modmail)
 
 
 # =========================================================================== #
@@ -1102,13 +1171,15 @@ class TicketCloseRequestView(BaseView):
 
         self.add_item(container)
 
+        # Red cross = close, like every closing button of a ticket: the other
+        # answer must not carry a cross.
         _add_rows(self, [
             _button(_CID_REQUEST_ACCEPT,
                     t('modules.tickets.close_request.accept', locale=self.locale),
                     TICKET_CLOSE, discord.ButtonStyle.danger, self.on_accept),
             _button(_CID_REQUEST_REFUSE,
                     t('modules.tickets.close_request.refuse', locale=self.locale),
-                    UNDONE, discord.ButtonStyle.secondary, self.on_refuse),
+                    TICKET_CONTINUE, discord.ButtonStyle.secondary, self.on_refuse),
         ])
 
     async def on_accept(self, interaction: discord.Interaction):
@@ -1129,7 +1200,7 @@ class TicketCloseRequestView(BaseView):
                 from utils.ticket_rating_views import offer_rating
                 try:
                     if await offer_rating(interaction, interaction.client,
-                                          interaction.guild,
+                                          service.home_guild(channel, ticket),
                                           channel_id=channel.id,
                                           trigger=TRIGGER_CLOSE_REQUEST,
                                           locale=locale):
@@ -1139,7 +1210,7 @@ class TicketCloseRequestView(BaseView):
             await send_success(interaction,
                                t('modules.tickets.close.done_title', locale=locale),
                                await _close_done_description(
-                                   service, interaction.guild_id, locale))
+                                   service, ticket['guild_id'], locale))
 
         await close_then_answer(
             interaction,
@@ -1285,7 +1356,8 @@ async def start_escalation(interaction: discord.Interaction, service,
                          locale)
         return
 
-    manual = list(ticket.get('participants', [])) + list(ticket.get('participant_roles', []))
+    manual = [*ticket.get('participants', []), *ticket.get('participant_roles', []),
+              *ticket.get('dm_participants', [])]
     if manual:
         await interaction.followup.send(
             view=TicketEscalateConfirmView(ticket, reason, locale), ephemeral=True)
@@ -1337,7 +1409,8 @@ class TicketEscalateConfirmView(BaseView):
         container.add_item(ui.TextDisplay(
             t('modules.tickets.escalate.confirm_description', locale=self.locale)))
 
-        listed = [f"<@{uid}>" for uid in self.ticket.get('participants', [])]
+        listed = [f"<@{uid}>" for uid in [*self.ticket.get('participants', []),
+                                          *self.ticket.get('dm_participants', [])]]
         listed += [f"<@&{rid}>" for rid in self.ticket.get('participant_roles', [])]
         if listed:
             container.add_item(ui.TextDisplay(
@@ -1419,16 +1492,91 @@ def build_claim_notice(actor: discord.abc.User, *,
 # =========================================================================== #
 # 8. Participants (Modal V2)
 # =========================================================================== #
-class TicketParticipantsModal(BaseModal):
-    """Who is in this ticket, on top of its opener and the staff roles.
+MAX_LISTED = 15
 
-    **The current participants are printed as text, and the form says what it
-    will do with the selection.** Both pickers still carry ``default_values``,
-    but nothing here depends on them: Discord does not render pre-selected
-    values for a select inside a modal, so a form that silently meant "replace
-    everyone with what you picked" would wipe the list of a staffer who only
-    wanted to add one person. The mode is therefore explicit, and it defaults
-    to **Add** — the answer that can never destroy anything.
+
+def _named(bot, ticket: Dict[str, Any], user_id: int) -> str:
+    """Somebody of the members' server: their name too when the channel is on
+    another one, where a mention may show nothing but an id."""
+    user = bot.get_user(user_id) if bot and ticket.get('channel_guild_id') else None
+    return f"<@{user_id}>" + (f" (`{user.name}`)" if user else "")
+
+
+def _people(ids: List[int], info: Dict[str, Any], locale: str, *, role: bool = False,
+            name=None) -> List[str]:
+    """One line per person added by hand: who, by whom, since when. Tickets
+    older than ``participant_info`` only have the name."""
+    lines = []
+    for target_id in ids:
+        line = "- " + (name(target_id) if name else f"<@{'&' if role else ''}{target_id}>")
+        added = info.get(str(target_id))
+        if added:
+            line += " · " + t('modules.tickets.participants.added_by', locale=locale,
+                              user=f"<@{added['by']}>", date=f"<t:{added['at']}:R>")
+        lines.append(line)
+    return lines
+
+
+def participants_summary(ticket: Dict[str, Any], category: Dict[str, Any],
+                         locale: str, bot=None) -> str:
+    """Who is in this ticket, grouped by why: that is what tells who stays when
+    the ticket changes category and who does not."""
+    info = ticket.get('participant_info') or {}
+    def name(user_id):
+        return _named(bot, ticket, user_id)
+
+    groups = [('opener', [f"- {name(ticket['owner_id'])}"])]
+    groups.append(('manual', _people(ticket.get('participants') or [], info, locale)
+                   + _people(ticket.get('participant_roles') or [], info, locale, role=True)))
+    groups.append(('by_dm', _people(ticket.get('dm_participants') or [], info, locale, name=name)))
+    staff = staff_role_ids(
+        category, permission=PERM_ADMIN if ticket.get('escalated') else PERM_VIEW)
+    groups.append(('category', ["- " + " ".join(f"<@&{rid}>" for rid in staff[:MAX_LISTED])]
+                   if staff else []))
+    blocks = []
+    for key, lines in groups:
+        if not lines:
+            continue
+        if len(lines) > MAX_LISTED:
+            lines = [*lines[:MAX_LISTED], f"- +{len(lines) - MAX_LISTED}"]
+        title = t(f'modules.tickets.participants.why.{key}', locale=locale)
+        blocks.append("\n".join([title, *lines]))
+    return "\n".join(blocks)
+
+
+def build_participants_card(change, locale: str, bot=None) -> ui.LayoutView:
+    """What an edit did, then who is in the ticket and why."""
+    done = bool(change.added or change.removed)
+    container = ui.Container(accent_colour=discord.Colour(
+        COLORS["success"] if done else COLORS["error"]))
+    container.add_item(ui.TextDisplay(
+        f"### {TICKET_PARTICIPANTS} {t('modules.tickets.participants.card_title', locale=locale)}"))
+    lines = []
+    for key, targets in (('added_dm' if change.via == 'dm' else 'added', change.added),
+                         ('removed', change.removed)):
+        if targets:
+            lines.append(t(f'modules.tickets.participants.{key}', locale=locale,
+                           who=", ".join(target.mention for target in targets)))
+    lines += [f"{WARNING} {problem.message(locale)}" for problem in change.refused[:MAX_LISTED]]
+    container.add_item(ui.TextDisplay("\n".join(lines)))
+    if change.added and change.via != 'dm' and is_modmail(change.ticket):
+        container.add_item(ui.TextDisplay(
+            f"-# {t('modules.tickets.modmail.participants_warning', locale=locale)}"))
+    container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+    container.add_item(ui.TextDisplay(
+        participants_summary(change.ticket, change.category, locale, bot)))
+    view = ui.LayoutView(timeout=None)
+    view.add_item(container)
+    return view
+
+
+class TicketParticipantsModal(BaseModal):
+    """Add or remove people by hand.
+
+    Who is there, and why, is printed as text: Discord does not render the
+    pre-selected values of a select inside a modal. In a modmail, where the
+    added ones come in is a choice with no default: the channel also shows the
+    staff's notes, the DM does not.
 
     Modals are the one surface that is deliberately not persistent (see
     docs/guides/PERSISTENT_VIEWS.md "Deliberate exclusions"): they are answered in the
@@ -1436,89 +1584,81 @@ class TicketParticipantsModal(BaseModal):
     """
 
     MODE_ADD = "add"
+    MODE_ADD_DM = "add_dm"
     MODE_REMOVE = "remove"
-    MODE_REPLACE = "replace"
-    MODES = (MODE_ADD, MODE_REMOVE, MODE_REPLACE)
 
-    def __init__(self, locale: str, ticket: Dict[str, Any], callback_func):
+    def __init__(self, locale: str, ticket: Dict[str, Any], category: Dict[str, Any],
+                 callback_func, *, bot=None, home: Optional[discord.Guild] = None):
         super().__init__(
             title=t('modules.tickets.participants.title', locale=locale)[:45],
             timeout=None,
         )
         self.callback_func = callback_func
+        self.add_item(ui.TextDisplay(participants_summary(ticket, category, locale, bot)))
 
-        # The one thing that always renders — and the only way the staffer can
-        # see who is in before deciding what to do about it.
-        listed = [f"<@{uid}>" for uid in ticket.get('participants', [])]
-        listed += [f"<@&{rid}>" for rid in ticket.get('participant_roles', [])]
-        self.add_item(ui.TextDisplay(
-            t('modules.tickets.participants.description', locale=locale) + "\n"
-            + t('modules.tickets.participants.current', locale=locale) + " "
-            + (", ".join(listed)
-               or t('modules.tickets.participants.nobody', locale=locale))))
-
+        modmail = is_modmail(ticket)
+        modes = ([self.MODE_ADD, self.MODE_ADD_DM, self.MODE_REMOVE] if modmail
+                 else [self.MODE_ADD, self.MODE_REMOVE])
         self.mode_select = ui.Select(
-            options=[
-                discord.SelectOption(
-                    label=t(f'modules.tickets.participants.mode_{mode}',
-                            locale=locale)[:100],
-                    value=mode,
-                    default=mode == self.MODE_ADD,
-                ) for mode in self.MODES
-            ],
+            options=[discord.SelectOption(
+                label=t(f'modules.tickets.participants.mode_{mode}', locale=locale)[:100]
+                if not (modmail and mode == self.MODE_ADD)
+                else t('modules.tickets.participants.mode_add_channel', locale=locale)[:100],
+                description=(t(f'modules.tickets.participants.mode_{mode}_hint',
+                               locale=locale)[:100]
+                             if modmail and mode != self.MODE_REMOVE else None),
+                value=mode, default=mode == self.MODE_ADD and not modmail)
+                for mode in modes],
             min_values=1, max_values=1,
         )
         self.add_item(ui.Label(
             text=t('modules.tickets.participants.mode_label', locale=locale)[:45],
-            description=t('modules.tickets.participants.mode_hint',
-                          locale=locale)[:100],
-            component=self.mode_select,
-        ))
+            component=self.mode_select))
 
         self.user_select = ui.UserSelect(
             placeholder=t('modules.tickets.participants.members_placeholder',
                           locale=locale)[:150],
             min_values=0, max_values=25, required=False,
         )
-        self.user_select.default_values = [
-            discord.Object(id=uid) for uid in ticket.get('participants', [])
-        ]
         self.add_item(ui.Label(
             text=t('modules.tickets.participants.members_title', locale=locale)[:45],
-            description=t('modules.tickets.participants.members_description',
-                          locale=locale)[:100],
-            component=self.user_select,
-        ))
+            component=self.user_select))
 
         self.role_select = ui.RoleSelect(
             placeholder=t('modules.tickets.participants.roles_placeholder',
                           locale=locale)[:150],
             min_values=0, max_values=10, required=False,
         )
-        self.role_select.default_values = [
-            discord.Object(id=rid) for rid in ticket.get('participant_roles', [])
-        ]
         self.add_item(ui.Label(
             text=t('modules.tickets.participants.roles_title', locale=locale)[:45],
             description=t('modules.tickets.participants.roles_description',
                           locale=locale)[:100],
-            component=self.role_select,
-        ))
+            component=self.role_select))
+
+        # Discord's own lists only hold the server this form is opened on. The
+        # members of a modmail may be on another one: they are typed.
+        self.elsewhere_input = ui.TextInput(
+            style=discord.TextStyle.short, required=False, max_length=200)
+        if home is not None:
+            self.add_item(ui.Label(
+                text=t('modules.tickets.participants.elsewhere_title', locale=locale,
+                       server=home.name)[:45],
+                description=t('modules.tickets.participants.elsewhere_hint',
+                              locale=locale)[:100],
+                component=self.elsewhere_input))
 
     async def on_submit(self, interaction: discord.Interaction):
         values = self.mode_select.values
         await self.callback_func(
-            interaction,
-            values[0] if values else self.MODE_ADD,
-            [target.id for target in self.user_select.values],
-            [role.id for role in self.role_select.values],
-        )
+            interaction, values[0] if values else self.MODE_ADD,
+            [*self.user_select.values, *self.role_select.values],
+            [name for name in re.split(r'[,;\s]+', self.elsewhere_input.value or '') if name])
 
 
 async def open_participants_modal(interaction: discord.Interaction,
                                   ticket: Dict[str, Any],
                                   category: Dict[str, Any]) -> None:
-    """Check the permission, then hand over the pre-filled participants form."""
+    """Check the permission, then hand over the participants form."""
     locale = i18n.get_user_locale(interaction)
     if PERM_PARTICIPANTS not in member_permissions(interaction.user, category, ticket):
         await send_error(interaction,
@@ -1526,58 +1666,102 @@ async def open_participants_modal(interaction: discord.Interaction,
                          locale)
         return
 
-    modal = TicketParticipantsModal(locale, ticket, _apply_participants)
-    modal.bot = interaction.client
+    bot = interaction.client
+    home = bot.get_guild(ticket['guild_id']) if ticket.get('channel_guild_id') else None
+    modal = TicketParticipantsModal(locale, ticket, category, _apply_participants,
+                                    bot=bot, home=home)
+    modal.bot = bot
     await interaction.response.send_modal(modal)
 
 
-def _merge_participants(current: List[int], selected: List[int],
-                        mode: str) -> List[int]:
-    """Apply one of the three modes to a participant list, order preserved."""
-    if mode == TicketParticipantsModal.MODE_REPLACE:
-        return list(dict.fromkeys(selected))
-    if mode == TicketParticipantsModal.MODE_REMOVE:
-        return [item for item in current if item not in selected]
-    return list(dict.fromkeys([*current, *selected]))
-
-
 async def _apply_participants(interaction: discord.Interaction, mode: str,
-                              users: List[int], roles: List[int]) -> None:
-    """Add, remove or replace the ticket's manual participants."""
+                              targets: List[Any], names: Sequence[str] = ()) -> None:
+    """Add or remove the people picked in the form."""
+    from services.ticket_service import VIA_CHANNEL, VIA_DM, TicketError
+
     resolved = await _resolve(interaction)
     if not resolved:
         return
-    service, ticket, panel, category = resolved
     locale = i18n.get_user_locale(interaction)
-
-    # Re-checked here and not only before the modal: a role can be taken away
-    # while a form sits open.
-    if PERM_PARTICIPANTS not in member_permissions(interaction.user, category, ticket):
-        await send_error(interaction,
-                         t('modules.tickets.errors.missing_permission', locale=locale),
-                         locale)
+    targets, unknown = list(targets), []
+    for name in names[:MAX_LISTED]:
+        found = await resolved[0].find_member(interaction.channel, resolved[1], name)
+        if found is None:
+            unknown.append(TicketError('modules.tickets.participants.unknown',
+                                       who=discord.utils.escape_markdown(name[:40])))
+        elif all(found.id != target.id for target in targets):
+            targets.append(found)
+    if not targets:
+        await send_error(interaction, "\n".join(p.message(locale) for p in unknown)
+                         or t('modules.tickets.participants.nothing_selected',
+                              locale=locale), locale)
         return
+    removing = mode == TicketParticipantsModal.MODE_REMOVE
+    try:
+        change = await resolved[0].update_participants(
+            interaction.channel, interaction.user,
+            **{'remove' if removing else 'add': targets},
+            via=VIA_DM if mode == TicketParticipantsModal.MODE_ADD_DM else VIA_CHANNEL)
+    except TicketError as e:
+        await handle_ticket_error(interaction, e)
+        return
+    change.refused.extend(unknown)
+    await interaction.followup.send(
+        view=build_participants_card(change, locale, interaction.client), ephemeral=True)
 
-    users = _merge_participants(list(ticket.get('participants', [])), users, mode)
-    roles = _merge_participants(list(ticket.get('participant_roles', [])), roles, mode)
 
-    # The opener is in the ticket by definition; keeping them out of the manual
-    # list stops "remove the owner" from being one submit.
-    users = [uid for uid in users if uid != ticket['owner_id']]
+class AddParticipantVia(
+    ui.DynamicItem[ui.Button],
+    template=r"moddy:tickets:addvia:(?P<via>channel|dm):(?P<target>\d+)",
+):
+    """Where somebody joins a modmail (``/ticket add``). Auth: the action's own
+    permission check, on every click."""
 
-    await _ack(interaction)
-    await interaction.client.db.set_participants(
-        interaction.channel.id, users=users, roles=roles)
-    ticket = await service.get_ticket(interaction.channel.id) or ticket
-    await service.sync_permissions(interaction.channel, category, ticket)
+    def __init__(self, via: str, target_id: int, locale: str = "en-US"):
+        super().__init__(ui.Button(
+            label=t(f'modules.tickets.participants.via_{via}', locale=locale)[:80],
+            style=discord.ButtonStyle.primary,
+            custom_id=f"moddy:tickets:addvia:{via}:{target_id}"))
+        self.via = via
+        self.target_id = target_id
 
-    listed = [f"<@{uid}>" for uid in users] + [f"<@&{rid}>" for rid in roles]
-    await send_success(
-        interaction,
-        t('modules.tickets.participants.saved_title', locale=locale),
-        t('modules.tickets.participants.saved_description', locale=locale,
-          participants=", ".join(listed)
-          or t('modules.tickets.fields.none', locale=locale))[:2000])
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match['via'], int(match['target']), i18n.get_user_locale(interaction))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        from actions.adapters.slash import run_interaction
+
+        resolved = await _resolve(interaction, update=True)
+        if not resolved:
+            return
+        result = await run_interaction(
+            interaction, "tickets.add_participant", target=self.target_id, via=self.via,
+            extras={"service": resolved[0]})
+        if not result.ok:
+            await handle_ticket_error(interaction, as_ticket_error(result))
+            return
+        await interaction.edit_original_response(view=build_participants_card(
+            result.native, i18n.get_user_locale(interaction), interaction.client))
+
+
+def build_add_choice(target: discord.Member, locale: str) -> ui.LayoutView:
+    """Adding somebody to a modmail: in the channel, or in the conversation?"""
+    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    container.add_item(ui.TextDisplay(
+        f"### {TICKET_PARTICIPANTS} "
+        f"{t('modules.tickets.participants.choice_title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(t(
+        'modules.tickets.participants.choice_description', locale=locale, who=target.mention)))
+    for via in ('channel', 'dm'):
+        container.add_item(ui.TextDisplay(
+            f"**{t(f'modules.tickets.participants.via_{via}', locale=locale)}**\n"
+            + t(f'modules.tickets.participants.via_{via}_hint', locale=locale)))
+    view = ui.LayoutView(timeout=None)
+    view.add_item(container)
+    _add_rows(view, [AddParticipantVia(via, target.id, locale) for via in ('channel', 'dm')])
+    return view
 
 
 # =========================================================================== #
@@ -1747,12 +1931,23 @@ def build_close_dm(guild: discord.Guild, ticket: Dict[str, Any],
     return view
 
 
+def person(bot, guild: Optional[discord.Guild], user_id: int) -> str:
+    """A mention, or the name when they are not on ``guild``: the staff of a
+    modmail answered from another server would read as a bare id here."""
+    if bot is not None and (guild is None or guild.get_member(user_id) is None):
+        user = bot.get_user(user_id)
+        if user is not None:
+            name = discord.utils.escape_markdown(user.name)
+            return f"[@**{name}**](https://discord.com/users/{user_id})"
+    return f"<@{user_id}>"
+
+
 def build_ticket_log_card(guild: discord.Guild, ticket: Dict[str, Any],
                           category: Dict[str, Any], actor: Optional[discord.abc.User],
                           reason: Optional[str], *,
                           transcript: Optional[Dict[str, Any]] = None,
                           rating: Optional[Dict[str, Any]] = None,
-                          locale: str = "en-US") -> ui.LayoutView:
+                          locale: str = "en-US", bot=None) -> ui.LayoutView:
     """The card posted in the ticket log channel when a ticket closes.
 
     Re-rendered in place when a rating arrives afterwards, so this has to be
@@ -1776,10 +1971,10 @@ def build_ticket_log_card(guild: discord.Guild, ticket: Dict[str, Any],
     claimed_by = ticket.get('claimed_by')
     if claimed_by:
         lines.append(f"**{t('modules.tickets.fields.claimed_by', locale=locale)}** "
-                     f"<@{claimed_by}> (`{claimed_by}`)")
+                     f"{person(bot, guild, claimed_by)} (`{claimed_by}`)")
     if actor is not None:
         lines.append(f"**{t('modules.tickets.fields.closed_by', locale=locale)}** "
-                     f"{actor.mention} (`{actor.id}`)")
+                     f"{person(bot, guild, actor.id)} (`{actor.id}`)")
     participants = ticket.get('participants') or []
     if participants:
         lines.append(f"**{t('modules.tickets.fields.participants', locale=locale)}** "
@@ -1860,7 +2055,8 @@ def build_reopen_dm(guild: discord.Guild, ticket: Dict[str, Any],
 class TicketsPersistence(BaseView):
     """Marker view: registers the tickets module's dynamic items at startup.
 
-    Two families, both needing an id a static custom_id cannot carry: the
+    Families needing an id a static custom_id cannot carry: who
+    ``/ticket add`` is about, the
     panel's open buttons (which panel, which category) and the closing DM's
     "leave a review" button (which transcript — a DM has no ticket channel to
     derive identity from).
@@ -1871,4 +2067,5 @@ class TicketsPersistence(BaseView):
     @classmethod
     def register_persistent(cls, bot) -> None:
         from utils.ticket_rating_views import TicketRateButton
-        bot.add_dynamic_items(TicketOpenButton, TicketOpenSelect, TicketRateButton)
+        bot.add_dynamic_items(TicketOpenButton, TicketOpenSelect, TicketRateButton,
+                              AddParticipantVia)

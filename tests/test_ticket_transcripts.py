@@ -653,6 +653,7 @@ class TestMembershipChanges:
         guild = MagicMock()
         guild.id = 10
         guild.get_channel.return_value = channel
+        service.bot.get_guild.return_value = guild
 
         import discord
         channel.__class__ = discord.TextChannel

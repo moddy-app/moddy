@@ -1,0 +1,462 @@
+{
+ "title": "Moddy — Bot",
+ "description": "Health and activity of the Moddy bot (moddy.bot.* metrics, cogs/datadog_metrics.py). See docs/infra/DATADOG.md.",
+ "layout_type": "ordered",
+ "reflow_type": "fixed",
+ "template_variables": [
+  {
+   "name": "env",
+   "prefix": "env",
+   "defaults": [
+    "*"
+   ],
+   "available_values": []
+  }
+ ],
+ "widgets": [
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Bot up (1 = yes)",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "min:moddy.bot.up{$env}",
+        "aggregator": "last"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ]
+     }
+    ],
+    "autoscale": true,
+    "precision": 0
+   },
+   "layout": {
+    "x": 0,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Servers",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "max:moddy.bot.guilds{$env}",
+        "aggregator": "last"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ]
+     }
+    ],
+    "autoscale": true,
+    "precision": 0
+   },
+   "layout": {
+    "x": 3,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Members",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "max:moddy.bot.members{$env}",
+        "aggregator": "last"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ]
+     }
+    ],
+    "autoscale": true,
+    "precision": 0
+   },
+   "layout": {
+    "x": 6,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "query_value",
+    "title": "Errors",
+    "requests": [
+     {
+      "response_format": "scalar",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.errors{$env}.as_count()",
+        "aggregator": "sum"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ]
+     }
+    ],
+    "autoscale": true,
+    "precision": 0
+   },
+   "layout": {
+    "x": 9,
+    "y": 0,
+    "width": 3,
+    "height": 2
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Gateway latency (ms)",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "avg:moddy.bot.latency_ms{$env} by {shard}"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 2,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Gateway events",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.gateway.events{$env}.as_count()"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 2,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Slash commands by name",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.commands{$env} by {command}.as_count()"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 5,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Slash commands by status",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.commands{$env} by {status}.as_count()"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 5,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Errors by source",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.errors{$env} by {source}.as_count()"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 8,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Servers joined / left",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.guilds.joined{$env}.as_count()"
+       },
+       {
+        "name": "q1",
+        "data_source": "metrics",
+        "query": "sum:moddy.bot.guilds.left{$env}.as_count()"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       },
+       {
+        "formula": "q1"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 6,
+    "y": 8,
+    "width": 6,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Memory (MB)",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "max:moddy.bot.memory_mb{$env}"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 11,
+    "width": 4,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "CPU (%)",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "avg:moddy.bot.cpu_percent{$env}"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 4,
+    "y": 11,
+    "width": 4,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Database / Redis up",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "min:moddy.bot.database.up{$env}"
+       },
+       {
+        "name": "q1",
+        "data_source": "metrics",
+        "query": "min:moddy.bot.redis.up{$env}"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       },
+       {
+        "formula": "q1"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 8,
+    "y": 11,
+    "width": 4,
+    "height": 3
+   }
+  },
+  {
+   "definition": {
+    "type": "timeseries",
+    "title": "Uptime (s)",
+    "requests": [
+     {
+      "response_format": "timeseries",
+      "queries": [
+       {
+        "name": "q0",
+        "data_source": "metrics",
+        "query": "max:moddy.bot.uptime_s{$env}"
+       }
+      ],
+      "formulas": [
+       {
+        "formula": "q0"
+       }
+      ],
+      "display_type": "line"
+     }
+    ]
+   },
+   "layout": {
+    "x": 0,
+    "y": 14,
+    "width": 12,
+    "height": 2
+   }
+  }
+ ]
+}

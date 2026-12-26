@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "seseorang",
+      "description": "Menyebut anggota server secara acak"
+    },
     "invite": {
       "name": "undangan",
       "description": "Menampilkan informasi tentang undangan Discord",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "preferensi",
       "description": "Kelola preferensi pribadi kamu"
+    },
+    "privacy": {
+      "name": "privasi",
+      "description": "Unduh atau hapus data pribadimu"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Tampilkan detail perintah ini"
         }
       }
+    },
+    "backup": {
+      "name": "cadangan",
+      "description": "Simpan server ini, atau terapkan cadangan"
     }
   },
   "choices": {

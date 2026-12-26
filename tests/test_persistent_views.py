@@ -120,6 +120,8 @@ def _dynamic_item_cases():
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
+    from utils.privacy_views import EraseButton
+    from utils.privacy_staff_views import StaffPrivacyButton, StaffPrivacySelect
     from cogs.reminder import ReminderManageButton, ReminderMenuAction
     from cogs.saved_messages import (
         SavedMessagesListButton, SavedMessagesDetailButton, SavedMessagesDetailMenuAction,
@@ -134,18 +136,20 @@ def _dynamic_item_cases():
     from staff.commands.manage.staff import (
         StaffPanelRolesSelect, StaffPanelScopeSelect, StaffPanelPermsSelect, StaffPanelActionButton,
     )
+    from utils.modmail_views import ModmailButton, ModmailSelect
     from utils.ticket_views import TicketOpenButton, TicketOpenSelect
     from utils.notification_views import (
         NotifReviewClaimButton, NotifReviewPreviewButton, NotifReviewDecisionButton,
     )
     from utils.bump_views import BumpOptInButton
+    from utils.temp_voice_views import TempVoiceDecisionButton
     from cogs.announcement_translation import AnnouncementLanguageButton
     from modules.configs.tickets_panel_config import (
         TicketPanelButton, TicketPanelSelect, TicketPanelChannelSelect, TicketPanelMenuAction,
     )
     from modules.configs.tickets_category_config import (
-        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination, TicketCategoryRoles,
-        TicketPermRoleSelect, TicketPermSelect, TicketPermButton,
+        TicketCategoryButton, TicketCategoryMenuAction, TicketCategoryDestination,
+        TicketPermRoleSelect, TicketPermButton,
     )
     from modules.configs.automod_ai_sanctions_config import (
         TypeActionSelect, TypeActionsSelect, TypeButton,
@@ -166,7 +170,13 @@ def _dynamic_item_cases():
         BuyButton, EconomyButton, OrderButton, ShopPageButton, ShopSelect,
     )
     from utils.leaderboard_views import LeaderboardButton
-    from utils.mass_action_views import DropButton, StartButton, StopButton
+    from utils.backup_views import (
+        ApplyButton, BackupButton, BackupPick, NavButton, OptionsButton, RetryButton, StopButton,
+        TemplateButton,
+    )
+    from utils.mass_action_views import (
+        DropButton, StartButton, StopButton as MassStopButton,
+    )
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -184,6 +194,9 @@ def _dynamic_item_cases():
         (AppealDecisionButton, ("accept", _U)),
         (AppealAcceptChoiceButton, ("full", _U)),
         (PreferencesManageButton, ("timezone", _SNOWFLAKE)),
+        (EraseButton, (["reminders", "technical"],)),
+        (StaffPrivacyButton, ("erase", _SNOWFLAKE, 5)),
+        (StaffPrivacySelect, (_SNOWFLAKE,)),
         (TimezoneSelect, (_SNOWFLAKE,)),
         (ReminderManageButton, ("add", _SNOWFLAKE)),
         (ReminderMenuAction, ("delete", _SNOWFLAKE)),
@@ -206,18 +219,19 @@ def _dynamic_item_cases():
         # Tickets — the public panel (whoever clicks opens a ticket)…
         (TicketOpenButton, ("p_ab12cd", "c_ab12cd")),
         (TicketOpenSelect, ("p_ab12cd",)),
+        # Modmail — in the member's DM, where only the id says what it is about.
+        (ModmailButton, ("open", _SNOWFLAKE, "c_ab12cd")),
+        (ModmailSelect, ("category", _SNOWFLAKE)),
         # …and every /config screen below the module root.
         (TicketPanelButton, ("repost", "p_ab12cd")),
         (TicketPanelMenuAction, ("repost", "p_ab12cd")),
-        (TicketPanelSelect, ("style", "p_ab12cd")),
+        (TicketPanelSelect, ("category", "p_ab12cd")),
         (TicketPanelChannelSelect, ("p_ab12cd",)),
         (TicketCategoryButton, ("perms", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryMenuAction, ("toggle", "p_ab12cd", "c_ab12cd")),
         (TicketCategoryDestination, ("p_ab12cd", "c_ab12cd")),
-        (TicketCategoryRoles, ("allowed", "p_ab12cd", "c_ab12cd")),
         (TicketPermRoleSelect, ("p_ab12cd", "c_ab12cd")),
-        (TicketPermSelect, ("p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
-        (TicketPermButton, ("clear", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
+        (TicketPermButton, ("edit", "p_ab12cd", "c_ab12cd", _SNOWFLAKE)),
         # Notifications — the staff review panel, keyed by the report uuid.
         # A member's DM carries no button at all: its origin is one greyed
         # `sent by` line (see notifications/render.py).
@@ -227,6 +241,9 @@ def _dynamic_item_cases():
         # Bump reminder — the "ping me next time" button on a thank-you card,
         # scoped to the person who ran the bump.
         (BumpOptInButton, ("disboard", _SNOWFLAKE)),
+        # Temporary voice — the waiting room's decision buttons, keyed by the
+        # waiting member's id.
+        (TempVoiceDecisionButton, ("accept", _SNOWFLAKE)),
         # Announcement translation — one flag button per language under a
         # support-server announcement, keyed by that announcement's id.
         (AnnouncementLanguageButton, ("fr", _SNOWFLAKE)),
@@ -255,8 +272,16 @@ def _dynamic_item_cases():
         (OrderButton, ("refund", 42)),
         (StartButton, ("add_role", "0123456789ab")),
         (DropButton, ("0123456789ab",)),
-        (StopButton, (12,)),
+        (MassStopButton, (12,)),
         (LeaderboardButton, ("next", "levels", _SNOWFLAKE, 2)),
+        (NavButton, ("home",)),
+        (BackupButton, ("use", f"b.{_U}")),
+        (OptionsButton, (f"b.{_U}", 127, 3, True)),
+        (RetryButton, (f"b.{_U}", 127, True)),
+        (StopButton, (_U,)),
+        (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
+        (BackupPick, ()),
+        (TemplateButton, ("sync",)),
     ]
 
 

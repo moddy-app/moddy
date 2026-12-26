@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "cineva",
+      "description": "Menționează un membru aleatoriu al serverului"
+    },
     "invite": {
       "name": "invitație",
       "description": "Afișează informații despre o invitație Discord",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "preferințe",
       "description": "Gestionează preferințele tale personale"
+    },
+    "privacy": {
+      "name": "confidențialitate",
+      "description": "Descarcă sau șterge datele tale personale"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Afișează detaliile acestei comenzi"
         }
       }
+    },
+    "backup": {
+      "name": "copie",
+      "description": "Salvează acest server sau aplică-i o copie"
     }
   },
   "choices": {

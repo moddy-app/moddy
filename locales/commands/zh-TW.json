@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "某人",
+      "description": "隨機提及一位伺服器成員"
+    },
     "invite": {
       "name": "邀請",
       "description": "顯示 Discord 邀請的資訊",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "偏好設定",
       "description": "管理你的個人偏好設定"
+    },
+    "privacy": {
+      "name": "隱私",
+      "description": "下載或刪除你的個人資料"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "顯示此指令的詳細資訊"
         }
       }
+    },
+    "backup": {
+      "name": "備份",
+      "description": "儲存此伺服器，或對其套用備份"
     }
   },
   "choices": {

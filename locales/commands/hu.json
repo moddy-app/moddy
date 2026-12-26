@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "valaki",
+      "description": "Megemlíti a szerver egy véletlenszerű tagját"
+    },
     "invite": {
       "name": "meghívó",
       "description": "Információt mutat egy Discord-meghívóról",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "beállítások",
       "description": "Kezeld a személyes beállításaidat"
+    },
+    "privacy": {
+      "name": "adatvédelem",
+      "description": "Töltsd le vagy töröld a személyes adataidat"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "A parancs részleteinek megjelenítése"
         }
       }
+    },
+    "backup": {
+      "name": "mentés",
+      "description": "A szerver mentése vagy egy mentés alkalmazása"
     }
   },
   "choices": {

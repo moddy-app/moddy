@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "joku",
+      "description": "Mainitsee satunnaisen palvelimen jäsenen"
+    },
     "invite": {
       "name": "kutsu",
       "description": "Näyttää tiedot Discord-kutsusta",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "asetukset",
       "description": "Hallitse henkilökohtaisia asetuksiasi"
+    },
+    "privacy": {
+      "name": "tietosuoja",
+      "description": "Lataa tai poista henkilötietosi"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Näytä tämän komennon tiedot"
         }
       }
+    },
+    "backup": {
+      "name": "varmuuskopio",
+      "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
     }
   },
   "choices": {

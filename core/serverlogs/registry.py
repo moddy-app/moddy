@@ -155,6 +155,7 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
             "server_preferred_locale_update", "onboarding_toggle",
             "onboarding_channels_update", "onboarding_question_add",
             "onboarding_question_remove", "onboarding_question_update",
+            "backup_create", "backup_restore", "backup_delete",
         ),
     ),
     (
@@ -490,6 +491,8 @@ _EVENT_ICONS: Dict[str, str] = {
     "onboarding_question_add": "createhome",
     "onboarding_question_remove": "removehome",
     "onboarding_question_update": "updatehome",
+    "backup_create": "updateserver", "backup_restore": "updateserver",
+    "backup_delete": "updateserver",
 }
 
 

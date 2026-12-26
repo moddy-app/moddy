@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "noen",
+      "description": "Nevner et tilfeldig medlem av serveren"
+    },
     "invite": {
       "name": "invitasjon",
       "description": "Viser informasjon om en Discord-invitasjon",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "innstillinger",
       "description": "Administrer dine personlige innstillinger"
+    },
+    "privacy": {
+      "name": "personvern",
+      "description": "Last ned eller slett dine personlige data"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Vis detaljer om denne kommandoen"
         }
       }
+    },
+    "backup": {
+      "name": "sikkerhetskopi",
+      "description": "Lagre serveren, eller bruk en kopi på den"
     }
   },
   "choices": {

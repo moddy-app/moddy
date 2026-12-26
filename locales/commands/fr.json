@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "quelquun",
+      "description": "Mentionne un membre du serveur au hasard"
+    },
     "invite": {
       "name": "invitation",
       "description": "Affiche des informations sur une invitation Discord",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "préférences",
       "description": "Gère vos préférences personnelles"
+    },
+    "privacy": {
+      "name": "confidentialité",
+      "description": "Télécharge ou supprime tes données personnelles"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Afficher le détail de cette commande"
         }
       }
+    },
+    "backup": {
+      "name": "sauvegarde",
+      "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
     }
   },
   "choices": {

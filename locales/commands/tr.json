@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "birisi",
+      "description": "Sunucudan rastgele bir üyeden bahseder"
+    },
     "invite": {
       "name": "davet",
       "description": "Bir Discord daveti hakkında bilgi gösterir",
@@ -154,6 +158,10 @@
     "preferences": {
       "name": "tercihler",
       "description": "Kişisel tercihlerini yönet"
+    },
+    "privacy": {
+      "name": "gizlilik",
+      "description": "Kişisel verilerini indir veya sil"
     },
     "moddy": {
       "name": "moddy",
@@ -1022,6 +1030,10 @@
           "description": "Bu komutun ayrıntılarını göster"
         }
       }
+    },
+    "backup": {
+      "name": "yedek",
+      "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
     }
   },
   "choices": {
