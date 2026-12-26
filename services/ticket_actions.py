@@ -26,7 +26,7 @@ category, the per-category limits, the module's own role permissions
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 import discord
 from pydantic import BaseModel, Field
@@ -144,6 +144,44 @@ async def open_ticket(ctx: ActionContext, p: OpenTicketParams) -> ActionResult:
     return result
 
 
+class OpenModmailParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    category: str = Field(..., max_length=100,
+                          description="Id of the modmail category to contact.")
+
+
+@action("tickets.open_modmail", module="tickets", params=OpenModmailParams,
+        risk=Risk.MEDIUM, surfaces=("human",), keywords=KEYWORDS + ("modmail",),
+        timeout_s=60.0)
+async def open_modmail(ctx: ActionContext, p: OpenModmailParams) -> ActionResult:
+    """Opens the requester's modmail in ``ctx.guild``. Human only: it starts a
+    conversation in their DMs, and the choice of the server is theirs."""
+    from modules.tickets import find_category
+    from services.ticket_service import TicketError
+
+    service, member = _service(ctx), _member(ctx)
+    relay = getattr(ctx.bot, "modmail", None)
+    if service is None or relay is None or ctx.guild is None or member is None:
+        return _refused("unavailable")
+    module = await service.get_module(ctx.guild.id)
+    if not module or not module.modmail_active:
+        return ticket_refusal(TicketError("modules.tickets.modmail.errors.inactive"))
+    category = find_category(module.modmail, p.category)
+    if category is None:
+        return _refused("unknown_category")
+    try:
+        channel = await relay.open(member, module.modmail, category)
+    except TicketError as exc:
+        return ticket_refusal(exc)
+    result = ActionResult(
+        "ok", done={"channel_id": channel.id, "category": category["id"]},
+        data={"category": category.get("name")},
+        human_key="modules.tickets.open.success_title")
+    result.native = channel
+    return result
+
+
 # --------------------------------------------------------------------------- #
 # In a ticket: close, add a participant, claim
 # --------------------------------------------------------------------------- #
@@ -191,6 +229,10 @@ class AddParticipantParams(BaseModel):
 
     target: int = Field(..., ge=1, description="Id of the member or role to add to this "
                                                "ticket (from a mention in the request).")
+    via: Literal["channel", "dm"] = Field(
+        "channel", description="Tickets by DM only: \"channel\" gives access to the staff "
+                               "channel, internal notes included; \"dm\" adds a member to the "
+                               "conversation from their own DMs.")
 
 
 async def _resolve_target(ctx: ActionContext, target_id: int):
@@ -228,17 +270,25 @@ async def add_participant(ctx: ActionContext, p: AddParticipantParams) -> Action
     if channel is None:
         return _refused("not_a_ticket")
     target = await _resolve_target(ctx, p.target)
+    if target is None and p.via == "dm":
+        # A modmail answered from another server: they are on the members' one.
+        ticket = await service.get_ticket(channel.id)
+        target = await service.find_member(channel, ticket, str(p.target)) if ticket else None
     if target is None:
         return ActionResult.refused("target_unknown", param="target")
     try:
-        await service.add_participant(channel, member, target)
+        change = await service.add_participant(channel, member, target, via=p.via)
     except TicketError as exc:
         return ticket_refusal(exc)
     kind = "role" if isinstance(target, discord.Role) else "member"
-    return ActionResult("ok", done={"channel_id": channel.id, "added": target.id, "kind": kind},
-                        data={"added": target.mention, "kind": kind},
-                        human_key="modules.tickets.participants.added_description",
-                        human_vars={"target": target.mention})
+    result = ActionResult(
+        "ok", done={"channel_id": channel.id, "added": target.id, "kind": kind, "via": p.via},
+        data={"added": target.mention, "kind": kind, "via": p.via},
+        human_key="modules.tickets.participants.added_dm" if p.via == "dm"
+        else "modules.tickets.participants.added",
+        human_vars={"who": target.mention})
+    result.native = change
+    return result
 
 
 @action("tickets.claim", module=None, params=NoParams, risk=Risk.MEDIUM,

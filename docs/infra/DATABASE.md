@@ -535,13 +535,18 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 **Colonnes:**
 - `id` (BIGSERIAL, PRIMARY KEY)
 - `guild_id` / `channel_id` (BIGINT) — `channel_id` UNIQUE
+- `channel_guild_id` (BIGINT) — le serveur du salon quand le staff répond à un modmail
+  depuis un autre serveur ; `NULL` = `guild_id`
 - `panel_id` / `category_id` (TEXT) — les ids stockés dans la config du module
 - `number` (INTEGER) — compteur par serveur, `UNIQUE (guild_id, number)`
+- `source` (TEXT, défaut `'panel'`) — `'panel'` ou `'modmail'` (ticket tenu en MP)
 - `owner_id` (BIGINT) — qui a ouvert le ticket
 - `status` (TEXT) — `open` | `closed`
 - `escalated` (BOOLEAN) — le ticket est réservé aux responsables
 - `staff_thread_id` (BIGINT) — le thread privé du staff, s'il existe
 - `participants` / `participant_roles` (BIGINT[]) — ajoutés à la main
+- `dm_participants` (BIGINT[]) — ajoutés à un modmail depuis leurs MP
+- `participant_info` (JSONB) — `{"<id>": {"by", "at"}}` : qui les a ajoutés et quand
 - `close_requested_by` / `close_request_reason` — demande de fermeture en attente
 - `close_request_to_staff` (BOOLEAN) — le sens de la demande : `TRUE` un membre
   demande au staff de fermer, `FALSE` le staff propose la fermeture au membre
@@ -549,8 +554,15 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 
 **Index:**
 - `idx_tickets_guild_status` sur `(guild_id, status, number DESC)`
+- `idx_tickets_modmail_owner` (partiel) — les modmails ouverts d'un membre, tous serveurs
 - `idx_tickets_owner` sur `(guild_id, owner_id, status)` — la limite de tickets
   ouverts par membre
+
+**Table liée `modmail_messages`** (`db/repositories/modmail.py`) : les deux copies
+d'un message de modmail — `channel_id` (FK `tickets`, `ON DELETE CASCADE`),
+`channel_message_id`, `dm_message_id`, `from_member`, `user_id` (à qui est le MP,
+`NULL` sur les anciennes lignes : l'auteur du ticket). Des ids seulement, jamais
+le texte.
 
 **Repository:** `db/repositories/tickets.py` — `TicketsRepository`
 

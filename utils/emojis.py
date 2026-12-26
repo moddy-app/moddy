@@ -131,7 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # change needed once it exists. Never point one of these at an unrelated icon.
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
-LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
+LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate), closing a ticket
 CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
@@ -230,17 +230,21 @@ FIGMA = ""           # /status — Figma logo
 # =============================================================================
 TICKET = "<:ticket:1541216667420594257>"   # module icon + ticket cards
 TICKET_STAFF_THREAD = THREADS              # private staff thread
-TICKET_CLOSE = UNDONE                      # close a ticket (a plain cross)
+TICKET_CLOSE = LOCK                        # close a ticket (a padlock)
+TICKET_CONTINUE = PLAY                     # keep the conversation going (refuse a closure)
 TICKET_PARTICIPANTS = MANAGE_USER          # manage who is in the ticket
 TICKET_CLAIM = CLAIM                       # claim / release a ticket
-TICKET_PANEL = NOTE             # a ticket panel message          (placeholder)
+TICKET_PANEL = "<:smart_button:1586441882689478666>"         # a ticket panel message
 TICKET_CATEGORY = FOLDER        # a ticket category               (placeholder)
 TICKET_CLOSE_REQUEST = HAND     # ask the staff to close          (placeholder)
-TICKET_ESCALATE = SHIELD        # escalate to the responsibles    (placeholder)
+TICKET_ESCALATE = "<:arrow_upward:1586441869582409820>"      # escalate to the responsibles
 TICKET_RENAME = EDIT            # rename the ticket               (placeholder)
 TICKET_MOVE = FOLDERS           # move to another category        (placeholder)
-TICKET_PERMISSIONS = LEGAL      # per-role ticket permissions     (placeholder)
-TICKET_ACCESS = MANAGE_USER     # who may open a ticket           (placeholder)
+TICKET_PERMISSIONS = "<:admin_panel_settings:1586441865085976676>"  # per-role ticket permissions
+TICKET_ACCESS = "<:door_open:1586441873315336212>"           # who may open a ticket
+TICKET_APPEARANCE = "<:palette:1586441878234996806>"         # name, emoji, colour of a category
+TICKET_OPTIONS = "<:tune:1586441893225566349>"               # options of a category
+TICKET_STAFF_SERVER = "<:support_agent:1586441887596945660>"  # the server the staff answer from
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 
 # =============================================================================
@@ -901,6 +905,14 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Tickets
+    "support_agent_dark": 1586441890536886467,
+    "smart_button_dark": 1586441884849541120,
+    "palette_dark": 1586441879866576937,
+    "door_open_dark": 1586441876142039211,
+    "arrow_upward_dark": 1586441871197212762,
+    "admin_panel_settings_dark": 1586441867375943801,
+    "tune_dark": 1586441895201083392,
     # Mass actions
     "stacks_dark": 1585108948778754058,
     # Economy and Levels

@@ -19,17 +19,18 @@
 10. [The staff thread](#the-staff-thread)
 11. [The `tickets` table](#the-tickets-table)
 12. [Actions](#actions)
-13. [Membership changes](#membership-changes)
-14. [Module settings](#module-settings)
-15. [Transcripts](#transcripts)
-16. [Closure detection](#closure-detection)
-17. [Ratings](#ratings)
-18. [The ticket log](#the-ticket-log)
-19. [Slash commands, published per guild](#slash-commands-published-per-guild)
-20. [Persistence](#persistence)
-21. [i18n](#i18n)
-22. [Backend / dashboard contract](#backend--dashboard-contract)
-23. [Extending the module](#extending-the-module)
+13. [Modmail (tickets by DM)](#modmail-tickets-by-dm)
+14. [Membership changes](#membership-changes)
+15. [Module settings](#module-settings)
+16. [Transcripts](#transcripts)
+17. [Closure detection](#closure-detection)
+18. [Ratings](#ratings)
+19. [The ticket log](#the-ticket-log)
+20. [Slash commands, published per guild](#slash-commands-published-per-guild)
+21. [Persistence](#persistence)
+22. [i18n](#i18n)
+23. [Backend / dashboard contract](#backend--dashboard-contract)
+24. [Extending the module](#extending-the-module)
 
 ---
 
@@ -51,6 +52,9 @@ left up with dead buttons.
 ---
 
 ## Files
+
+Modmail: `services/modmail_service.py` (relay, routing), `utils/modmail_views.py` (DM
+cards and pickers), `cogs/modmail.py` (gateway events), `db/repositories/modmail.py` (links).
 
 ```
 modules/tickets.py                      Config schema, limits, permission model,
@@ -194,10 +198,10 @@ message for everyone.
 
 `buttons` is the list of controls the ticket message carries, out of `close`,
 `claim`, `escalate`, `staff_thread`, `participants` and `close_request`. An
-**empty list is a real answer** ("commands only") and is stored as such; only a
+**empty list is a real answer** (everything in the "…" menu) and is stored as such; only a
 *missing* key falls back to `DEFAULT_TICKET_BUTTONS` — which is the five above
-minus `close_request`, that one being a command (`/ticket close-request`)
-unless a server ticks it back on.
+minus `close_request`. **An action that is left out is not lost**: it moves to the
+"…" menu after the buttons (see [The ticket message](#the-ticket-message)).
 
 ### Defaults are offered, not hidden
 
@@ -484,18 +488,47 @@ configured.
 
 | Button | Style | Icon |
 |---|---|---|
-| Close | red | `TICKET_CLOSE` (a plain cross) |
+| Close | red | `TICKET_CLOSE` (a padlock) |
 | Claim | **blue**, straight after Close | `TICKET_CLAIM` |
 | Escalate | grey | `TICKET_ESCALATE` |
 | Staff thread | grey | `TICKET_STAFF_THREAD` |
 | Participants | grey | `TICKET_PARTICIPANTS` |
-| Request closure | grey, off by default | `TICKET_CLOSE_REQUEST` |
+| Request closure | grey, in the "…" menu by default | `TICKET_CLOSE_REQUEST` |
 
-**Participants is a Modal** (`TicketParticipantsModal`), not a panel of
-selects: both pickers open **pre-filled with the current participants**, and
-one submit applies the whole picture. That is what makes unselecting the
-obvious way to remove somebody — the form shows who is in, not a queue of
-additions. Modals are the one surface deliberately excluded from persistence.
+**The "…" menu** (`OverflowMenu`) holds the actions the category does not show as
+buttons, with the same callbacks and checks; no hidden action, no menu. Claim is
+in neither place when `claim_enabled` is off. Its ids are
+`moddy:tickets:ctrlmenu:<action>` and the shell declares them too. Discord allows
+five buttons per row, so with five visible buttons the last one goes on a second row with the menu.
+It is left out when the opening message has so many `---` blocks that the 40
+components limit would be exceeded. A ticket already open keeps its old message.
+
+### Who is in a ticket, and why
+
+`presence_of(target, category, ticket)` (`modules/tickets.py`) is the only place
+that answers it. Only what was added **by hand** is stored; the rest is read from
+the category each time, which is what makes a move or an escalation right without
+anything to update.
+
+| Why | Stored | When the ticket is moved / escalated | Remove by hand |
+|---|---|---|---|
+| `owner` — opened it | `owner_id` | stays | no |
+| `manual` — member or role added by hand | `participants`, `participant_roles` | stays (an escalation asks: keep, read-only, remove) | yes |
+| `manual_role` — through a role added by hand | — | follows that role | remove the role |
+| `dm` — added to a modmail by DM | `dm_participants` | stays, same question | yes |
+| `category` — staff role of the category (`view`, or `admin` once escalated) | — | **follows the new category** | no, category setting |
+| `admin` — server administrator | — | sees everything | no |
+
+- `participant_info` keeps who added each of them, and when.
+- **Adding somebody who is already there is an error that says why they are**;
+  removing somebody whose access is not manual is one too.
+- A move releases the claim when its holder is not staff of the new category.
+- Every path (form, `/ticket add` / `remove`, action) goes through
+  `TicketService.update_participants`, which judges each target on its own and
+  puts the lists back when Discord refuses the permissions.
+- The answer (`build_participants_card`) and the form
+  (`TicketParticipantsModal`: add / remove, no "replace") both list people by
+  reason (`participants_summary`).
 
 ---
 
@@ -557,12 +590,15 @@ CREATE TABLE tickets (
     panel_id             TEXT NOT NULL,
     category_id          TEXT NOT NULL,
     number               INTEGER NOT NULL,      -- per-guild counter
+    channel_guild_id     BIGINT,                -- where the channel is; NULL = guild_id
     owner_id             BIGINT NOT NULL,
     status               TEXT NOT NULL DEFAULT 'open',   -- open | closed
     escalated            BOOLEAN NOT NULL DEFAULT FALSE,
     staff_thread_id      BIGINT,
     participants         BIGINT[] NOT NULL DEFAULT '{}',
     participant_roles    BIGINT[] NOT NULL DEFAULT '{}',
+    dm_participants      BIGINT[] NOT NULL DEFAULT '{}',   -- modmail, by DM
+    participant_info     JSONB NOT NULL DEFAULT '{}',      -- {"<id>": {"by", "at"}}
     close_requested_by   BIGINT,
     close_request_reason TEXT,
     close_request_to_staff BOOLEAN,     -- TRUE: member → staff, FALSE: staff → opener
@@ -638,9 +674,9 @@ the commands are the contract. Both call the same method, so they cannot drift.
 | `toggle_claim` | *see above* | What the button runs. |
 | `escalate` | `admin` | Asks about manual participants when there are any; releases and parks the claim. |
 | `deescalate` | `admin` | Restores the parked claim. |
-| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. |
+| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. People added by hand stay; the claim is released if its holder is not staff there. |
 | `rename_ticket` | `rename` | Keeps the status dot. |
-| `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. The opener cannot be removed. |
+| `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. See *Who is in a ticket, and why*. |
 | `open_staff_thread` | `staff_thread` | Private thread; each staffer joins by running the action once (Discord has no role-based thread membership). |
 | `evict_from_staff_thread` | — | Housekeeping, run by the thread guard. |
 
@@ -655,7 +691,7 @@ per-role permissions); a `TicketError` becomes a refusal carrying its own key.
 |---|---|---|---|
 | `tickets.open` | `MEDIUM` | panel buttons / menu (`_open_from_panel`), a shade | Needs the module. `category` = `panel_id:category_id` or an exact name; without one, a single openable category is used, several → refusal `ticket_category_needed` with the list in `data`. |
 | `tickets.close` | `HIGH`, `always_confirm` | `close_and_offer_rating` (`/ticket close`, the close button, the closure suggestion), a shade | `extras["before_delete"]` keeps the answer-before-deletion hook. A shade's request would be judged and always confirmed (refused until Shades brings the judge). |
-| `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. |
+| `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. `via`: `channel` (default) or `dm` (modmail). |
 | `tickets.claim` | `MEDIUM` | `/ticket claim`, a shade | The button's toggle (`toggle_claim`) and `/ticket unclaim` are not migrated yet. |
 
 **Configuration as actions**: `TicketsModule.CONFIG_SCHEMA =
@@ -679,6 +715,11 @@ already allowed. Humans see exactly the same cards as before.
 
 ### A close request points both ways
 
+Its buttons, like those of the modmail offer, are **Close the ticket** (red,
+padlock) and **Continue the conversation** (grey, `TICKET_CONTINUE`). The closure suggestion
+has **Mark as resolved** (green, check) instead of the first. The padlock always
+means "close" in a ticket: never on the other answer.
+
 `/ticket close-request` (and the optional `close_request` button) is **one
 action with two directions**, decided by who runs it:
 
@@ -701,6 +742,140 @@ which way the request pointed when it was made.
 Failures are raised as `TicketError` carrying an **i18n key**, never a formatted
 string: the caller decides whether to answer in the actor's language (a slash
 command) or the ticket's (a message posted in the channel).
+
+---
+
+## Modmail (tickets by DM)
+
+A modmail **is** a ticket: `tickets.source = 'modmail'`, same service, same
+commands, same transcripts, ratings and stats. The member stays in their DM with
+Moddy, the staff answer from the ticket channel. `services/modmail_service.py`
+(`bot.modmail`) only owns what a ticket does not have: which server a DM is for,
+and keeping both sides in step.
+
+### Configuration
+
+`modmail`, next to `panels`, one per server, **panel-shaped** (`id: "modmail"`,
+`enabled`: `false` by default, `categories`: the ordinary category schema):
+
+```jsonc
+"modmail": {
+  "id": "modmail", "enabled": true,
+  "staff_guild_id": null,    // the server the staff answer from; null = this one
+  "channel_id": null,        // optional: where the contact message is posted
+  "message_id": null,        // owned by the bot
+  "title": null, "description": null, "accent_color": 5793266,
+  "categories": [ /* same as a panel's */ ]
+}
+```
+
+It is not counted in the panel quota; its categories follow the per-panel limit.
+`max_open_per_user` is ignored (see below). `/config` → Tickets lists it once it is configured; until
+then it is a row of the Settings screen. The contact message (channel, wording, colour) is one form behind the screen's "…" menu.
+
+### Staff on another server
+
+`staff_guild_id` puts the ticket channels, the staff roles and the roles to ping on
+another server that has Moddy. The configuration stays on the members' server.
+
+| Belongs to the **staff** server | Stays on the **members'** server |
+|---|---|
+| `discord_category_id`, `permissions`, `ping_role_ids` | `allowed_role_ids`, `denied_role_ids`, contact message, wording |
+| ticket channel, staff thread, `/ticket` commands, language of the staff cards | numbering, transcripts, ratings, stats, log channel, language of the DMs |
+
+- `tickets.guild_id` is always the members' server; `channel_guild_id` is the
+  other one, `NULL` when there is only one. **Never look a ticket's channel up in
+  `guild_id`**: use `TicketService.ticket_channel()` and `home_guild()`.
+- **Rights** (`TicketsModule.authorize_change`): choosing a server, or adding
+  anything of the left column, takes *Manage Server* on **both**. Removing does not.
+- **Changing server** resets the left column (`clear_staff_side`) and is refused
+  while conversations are open, unless Moddy already left the previous server.
+- **Moddy leaves the staff server**: the modmail closes to members
+  (`modmail_active`) and `/config` says so.
+- `/ticket` is published there through `ModuleBase.command_hosts()`.
+- **Selectors.** Discord's native selects only list the current server, and a
+  mention of something elsewhere shows nothing. `StaffSide` (`tickets_config.py`)
+  tells each screen which case it is in: names in backticks and plain lists
+  (`TicketRemoteSelect`, 25 per list, 4 lists: the 100 highest roles); nothing to
+  pick without rights over there.
+- **People.** Somebody who is only on the members' server can only be added by DM.
+  The form asks for their exact username or id (`TicketService.find_member`), since
+  the native list holds the staff server. Their roles never count (`is_elsewhere`).
+- The member never learns the name of the staff server.
+- Limits: `/ticket add` and `/ticket stats <member>` pick on the server they are run
+  on; reading the archives takes rights on the members' server.
+
+### Opening
+
+- **By writing to Moddy.** Any DM gets a server picker, then a category picker,
+  when at least one shared server has an active modmail the member may use.
+  Otherwise Moddy stays silent. One picker per five minutes; the servers are
+  cached ten minutes (membership costs REST requests) and capped at 25.
+- **From the contact message** (optional): its button sends the picker by DM, and
+  explains how to allow DMs when they are closed.
+- What the member wrote before choosing is passed on. Reading back **stops at the
+  first other message from Moddy**, so an old picker can never hand one server
+  what was written to another.
+- The picker calls the `tickets.open_modmail` action (humans only).
+- **One open modmail per member, across every server.** No unique index: an import
+  may bring several, and the member then picks which one they are talking in (a
+  native reply to a message of one of them also decides).
+
+### The relay
+
+| | Member → channel | Staff → DM |
+|---|---|---|
+| Form | webhook with the member's name and avatar; without `manage_webhooks`, the same signature as in a DM | plain text `<icon> [@**username**](https://discord.com/users/<id>): …` (`staff_prefix`) |
+| Native reply | a quoted line linking to the message (a webhook cannot reply) | a real reply |
+| Edit | applied | applied; edited into `//…`: withdrawn |
+| Deletion | copy removed, a trace without the words stays | removed from the DM |
+| Files | copied up to 25 MB (server limit), else a link | copied up to 10 MB, else a link |
+
+- A **check mark** reaction confirms a message went through, removed after a few
+  seconds. A message that did not gets a warning under it.
+- **Never relayed**: a message starting with `//` (internal note), the staff
+  thread, staff commands, bots and webhooks. A note edited into a normal message
+  is not sent after the fact.
+- `modmail_messages` links the copies (ids only, deleted with the ticket).
+- Mentions never ring; role mentions become `@name` in the DM.
+
+### Several people in one conversation
+
+The staff choose where somebody joins, in the form or with two buttons after
+`/ticket add` (`AddParticipantVia`, persistent):
+
+- **In the channel**: they read everything, internal notes included, and what they
+  write is sent to the member. Roles can only be added this way.
+- **By DM** (`dm_participants`, 10 at most): they get the conversation in their own
+  DMs and answer there; they see neither the channel nor the notes. Refused for a
+  bot, a role, somebody who is not on the server or whose DMs are closed (the
+  invitation has to arrive for the add to count).
+
+What one of them writes goes to the channel under their name and to the other DMs;
+staff messages go to all. `modmail_messages.user_id` says whose DM holds a copy
+(`NULL` on old rows: the opener), so replies, edits and deletions follow in each
+one. They join from the next message on: nothing older is sent. The others are
+told who comes and goes, the invitation has a *Leave* button, and closing or
+answering a closure offer stays the opener's. Somebody removed gets no later edit
+and can no longer change what they sent. An escalation in read-only stops their
+messages, not their copies. Following somebody else's conversation does not count
+against the one-modmail limit; with both, Moddy asks which one a message is for.
+
+### What differs from a channel ticket
+
+- The opener is never in the channel, whatever its state. The pinned card says
+  who is writing and how notes work.
+- Claim, escalation, category change, closure offer, closure and reopening are
+  sent to the member's DM through `bot.notifications`. The messages of the
+  conversation are not (NOTIFICATIONS.md).
+- The member may close from their DM at any time, without permission.
+- Reopening is refused while the member has another open modmail; the staff are
+  not told with which server.
+- Adding somebody asks **where** (below).
+- `/ticket move` only offers modmail categories, and a panel ticket cannot be
+  moved into one.
+- Transcript: `messages` holds what the member saw, `internal` the rest
+  (docs/integration/TICKETS_INTEGRATION.md).
 
 ---
 
@@ -758,9 +933,9 @@ A config written before these existed loads with the defaults above
 accepted flat at the root of the module config, for a dashboard write that
 predates the `settings` object.
 
-The four switches and the retention window live behind a modal, so the screen
-prints their current value as text; the log channel is a `ChannelSelect`, which
-displays its own state, so it does not — see CLAUDE.md rule 9.
+Each switch is its own row with an on/off button; the retention window opens a
+one-field form behind the *Retention* button (a typo is refused, it never becomes "forever"); the log channel
+is a `ChannelSelect`, which displays its own state — see CLAUDE.md rule 9.
 
 ---
 
@@ -1028,17 +1203,40 @@ three different reasons:
 | The public panel's buttons / dropdown | **`DynamicItem`** (`TicketOpenButton`, `TicketOpenSelect`), registered by `TicketsPersistence` | They carry the panel and category ids. |
 | `/config` panel, category and permission screens | **`DynamicItem`**, registered by `TicketsConfigPersistence`; the wrapper views are deliberately *not* registered | They are scoped to an entity (a panel, a category, a role) that a static custom_id cannot carry — same as `LogsCategoryView`. |
 
-**The "…" menus.** The panel screen and the category screen keep their everyday
-actions as buttons (Back, Edit / Identity, Permissions, Messages, Add category)
-and put the occasional ones in an Overflow Menu on the same row: Repost, Pause /
-Resume and Delete for a panel (`TicketPanelMenuAction`,
-`moddy:tickets:pnlmenu:<repost|toggle|delete>:<panel>`); Options, Pause / Resume
-and Delete for a category (`TicketCategoryMenuAction`,
-`moddy:tickets:catmenu:<options|toggle|delete>:<panel>:<category>`). A menu
-action builds the matching `TicketPanelButton` / `TicketCategoryButton` and runs
-its callback, so the Manage Server check and the logic are the button's; Delete
-still only opens the confirmation. The old `pnlbtn` / `catbtn` ids for those
-actions stay valid.
+**Settings inside, buttons outside.** Every `/config` screen has the same
+shape. The container says what is set, in words (staff roles, who may open,
+options…) and holds the selects that show their own value. What changes the rest
+sits under the container, one button per subject and named after it
+(Permissions, Who can open, Appearance, Messages, Options): never a column of
+identical "Edit" buttons. Lists (panels, categories, roles) are text plus one
+dropdown that opens the entry. A panel or category that cannot work yet says
+what is missing under its name. Only the on/off switches of the settings screen
+have a button inside, because that button is the state.
+
+Creating a category asks everything it needs to work in a single form (name,
+emoji, destination, staff roles with `DEFAULT_ROLE_PERMISSIONS`). Picking a role
+on the permissions screen opens its rights (`RolePermissionsModal`, one checkbox
+per permission).
+
+**The "…" menus** hold the occasional actions: Edit (modmail), Rename, Repost,
+Pause / Resume and Delete for a panel (`TicketPanelMenuAction`,
+`moddy:tickets:pnlmenu:<action>:<panel>`); Pause / Resume and Delete for a
+category (`TicketCategoryMenuAction`,
+`moddy:tickets:catmenu:<action>:<panel>:<category>`). A menu action builds the
+matching `TicketPanelButton` / `TicketCategoryButton` and runs its callback, so
+the Manage Server check and the logic are the button's.
+
+**Deleting** (a panel, a category, the tickets by DM) asks in a private answer of
+its own (`TicketDeletionView`), the `/config` screen stays behind. `ask_deletion`
+keeps the click in memory: its token brings that screen up to date once confirmed.
+After a restart the deletion still works, the screen behind just stays as it was.
+Deleting the tickets by DM takes the contact message down and resets
+`config.modmail`, so the entry leaves the list. Tickets still open in a deleted
+category can no longer be managed (`resolve` refuses: `category_gone`), hence the
+"close the open tickets first" line.
+
+Lists give each entry its own text block (`add_entries`), the last ones sharing one
+past 15: a message holds 40 components.
 
 The `/config` **root** (`TicketsConfigView`) is a normal registered view:
 `interaction.guild_id` plus a Manage Server check is the whole auth context it
@@ -1136,10 +1334,11 @@ handled automatically, no extra event needed.
 - **A new permission**: add the constant, put it in `TICKET_PERMISSIONS`, add
   `modules.tickets.permissions.<key>.{name,description}` to the five locale
   files. `admin` expands to the whole tuple, so it needs nothing else. The
-  permission dropdown and the audit line pick it up on their own.
+  permissions form and the audit line pick it up on their own (a form's
+  checkbox group holds 10 options: an eleventh permission needs a second one).
 - **A new per-category setting**: add it to `normalize_category()` with a safe
   default (every stored config predates it), then to the right modal —
-  identity, messages or options. A yes/no setting goes into the options
+  appearance, access, messages or options. A yes/no setting goes into the options
   modal's `CheckboxGroup` (`_CATEGORY_SWITCHES`) rather than becoming a
   component of its own: a modal is capped at five top-level components.
 - **A new ticket-message button**: add the constant, put it in

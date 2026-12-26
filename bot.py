@@ -173,6 +173,8 @@ class ModdyBot(ModdyFrameworkBot):
         from services.ticket_closure_detector import TicketClosureDetector
         # Spots a conversation that has run its course and offers to close it
         self.ticket_closure = TicketClosureDetector(self)
+        from services.modmail_service import ModmailService
+        self.modmail = ModmailService(self)  # tickets answered from Moddy's DMs
         from services.invoice_notifier import InvoiceNotifier
         # Stripe invoices (notify_invoice): one DM per invoice, trials included
         self.invoices = InvoiceNotifier(self)
@@ -1406,7 +1408,8 @@ class ModdyBot(ModdyFrameworkBot):
                 if strict:
                     raise
                 continue
-            if module and module.enabled:
+            if (module and module.enabled) \
+                    or guild_id in self.module_manager.command_hosts(module_id):
                 enabled.add(module_id)
         return enabled
 

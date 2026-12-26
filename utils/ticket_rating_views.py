@@ -28,6 +28,7 @@ See docs/features/TICKETS.md and docs/guides/MODALS_V2.md.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from typing import Any, Dict, List, Optional
@@ -45,6 +46,7 @@ from db.repositories.ticket_ratings import (
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import STAR, TICKET
 from utils.i18n import i18n, t
+from utils.members import get_or_fetch_member
 
 logger = logging.getLogger('moddy.tickets.rating')
 
@@ -108,6 +110,32 @@ def staff_candidates(ticket: Dict[str, Any], guild: Optional[discord.Guild],
     return ordered
 
 
+async def fetch_people(bot, guild: Optional[discord.Guild], user_ids: List[int], *,
+                       timeout: float = 1.2) -> Dict[int, discord.abc.User]:
+    """Who these ids are, to name them in the form. Members are not kept in
+    memory, so most need a request; bounded, because a form must open within
+    three seconds. Somebody not found in time is absent from the result."""
+    async def find(uid: int):
+        member = await get_or_fetch_member(guild, uid)
+        if member is None:  # left the server since
+            member = bot.get_user(uid) or await bot.fetch_user(uid)
+        return member
+
+    if not user_ids:
+        return {}
+    tasks = {asyncio.ensure_future(find(uid)): uid for uid in user_ids[:24]}
+    done, pending = await asyncio.wait(tasks, timeout=timeout)
+    for task in pending:
+        task.cancel()
+    people = {}
+    for task in done:
+        if task.exception() is None:
+            people[tasks[task]] = task.result()
+        else:
+            logger.info(f"[Tickets] Could not name user {tasks[task]}: {task.exception()}")
+    return people
+
+
 def default_staff_id(ticket: Dict[str, Any]) -> Optional[int]:
     """Who the modal pre-selects: the claimer, else the closer."""
     return ticket.get('claimed_by') or ticket.get('closed_by')
@@ -126,7 +154,7 @@ class TicketRatingModal(BaseModal):
 
     def __init__(self, bot, *, transcript: Dict[str, Any],
                  candidates: Optional[List[int]] = None,
-                 guild: Optional[discord.Guild] = None,
+                 people: Optional[Dict[int, discord.abc.User]] = None,
                  trigger: str = TRIGGER_DM_BUTTON,
                  locale: str = "en-US"):
         super().__init__(title=t('modules.tickets.rating.modal_title',
@@ -158,10 +186,13 @@ class TicketRatingModal(BaseModal):
         if candidates:
             options = []
             for uid in candidates[:24]:
-                member = guild.get_member(uid) if guild else None
-                label = member.display_name if member else str(uid)
+                person = (people or {}).get(uid)
+                if person is not None and person.bot:
+                    continue
                 options.append(discord.SelectOption(
-                    label=label[:100], value=str(uid),
+                    label=(person.display_name if person else str(uid))[:100],
+                    description=f"@{person.name}"[:100] if person else None,
+                    value=str(uid),
                     default=(uid == preselected)))
             options.append(discord.SelectOption(
                 label=t('modules.tickets.rating.no_staff', locale=locale)[:100],
@@ -343,10 +374,11 @@ class TicketRateButton(
             return
 
         guild = bot.get_guild(transcript['guild_id'])
+        candidates = staff_candidates(transcript, guild)
         await interaction.response.send_modal(TicketRatingModal(
-            bot, transcript=transcript,
-            candidates=staff_candidates(transcript, guild),
-            guild=guild, trigger=TRIGGER_DM_BUTTON, locale=locale))
+            bot, transcript=transcript, candidates=candidates,
+            people=await fetch_people(bot, guild, candidates),
+            trigger=TRIGGER_DM_BUTTON, locale=locale))
 
     @classmethod
     def register_persistent(cls, bot) -> None:
@@ -367,12 +399,14 @@ class TicketRatePromptView(discord.ui.LayoutView):
 
     def __init__(self, bot, transcript: Dict[str, Any], *,
                  guild: Optional[discord.Guild] = None,
+                 people: Optional[Dict[int, discord.abc.User]] = None,
                  trigger: str = TRIGGER_SELF_CLOSE,
                  locale: str = "en-US"):
         super().__init__(timeout=None)
         self.bot = bot
         self.transcript = transcript
         self.guild = guild
+        self.people = people
         self.trigger = trigger
         self.locale = locale
 
@@ -399,7 +433,7 @@ class TicketRatePromptView(discord.ui.LayoutView):
         await interaction.response.send_modal(TicketRatingModal(
             self.bot, transcript=self.transcript,
             candidates=staff_candidates(self.transcript, self.guild),
-            guild=self.guild, trigger=self.trigger, locale=locale))
+            people=self.people, trigger=self.trigger, locale=locale))
 
 
 async def offer_rating(interaction: discord.Interaction, bot, guild, *,
@@ -426,7 +460,8 @@ async def offer_rating(interaction: discord.Interaction, bot, guild, *,
     if await bot.db.get_ticket_rating(transcript['id']) is not None:
         return False
 
-    view = TicketRatePromptView(bot, transcript, guild=guild,
+    people = await fetch_people(bot, guild, staff_candidates(transcript, guild))
+    view = TicketRatePromptView(bot, transcript, guild=guild, people=people,
                                 trigger=trigger, locale=locale)
     if interaction.response.is_done():
         await interaction.followup.send(view=view, ephemeral=True)

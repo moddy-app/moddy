@@ -816,6 +816,8 @@ _original_section_walk = _dsection.Section.walk_children
 _original_action_row_count = _daction_row.ActionRow._total_count
 _original_section_count = _dsection.Section._total_count
 _original_section_swap = _dsection.Section._swap_item
+_original_action_row_update_view = _daction_row.ActionRow._update_view
+_original_section_update_view = _dsection.Section._update_view
 
 
 def _component_factory(data: Dict[str, Any], state: Any = None):
@@ -887,6 +889,21 @@ def _section_swap(self, base, new, custom_id):
     _original_section_swap(self, base, new, custom_id)
 
 
+def _action_row_update_view(self, view) -> None:
+    """discord.py sets ``child._view`` directly, which stops at the menu: its
+    actions kept no view, and every click on them was discarded."""
+    _original_action_row_update_view(self, view)
+    for child in self._children:
+        if isinstance(child, OverflowMenu):
+            child._update_view(view)
+
+
+def _section_update_view(self, view) -> None:
+    _original_section_update_view(self, view)
+    if isinstance(self.accessory, OverflowMenu):
+        self.accessory._update_view(view)
+
+
 _INSTALLED = False
 
 
@@ -905,6 +922,8 @@ def install() -> None:
     _daction_row.ActionRow._total_count = property(_action_row_count)
     _dsection.Section._total_count = property(_section_count)
     _dsection.Section._swap_item = _section_swap
+    _daction_row.ActionRow._update_view = _action_row_update_view
+    _dsection.Section._update_view = _section_update_view
     _INSTALLED = True
 
 

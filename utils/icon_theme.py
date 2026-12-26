@@ -87,6 +87,7 @@ def _swap_emoji_dict(obj: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 # colour, never on the client background, so the white icon is right on every
 # theme. Grey buttons (secondary, link) follow the theme like the rest.
 _BUTTON_TYPE = 2
+_TEXT_INPUT_TYPE = 4
 _COLOURED_BUTTON_STYLES = frozenset({1, 3, 4})
 
 
@@ -94,12 +95,19 @@ def _is_coloured_button(obj: Dict[str, Any]) -> bool:
     return obj.get("type") == _BUTTON_TYPE and obj.get("style") in _COLOURED_BUTTON_STYLES
 
 
+def _is_text_input(obj: Dict[str, Any]) -> bool:
+    # An interaction response can be of type 4 too, but has no custom_id.
+    return obj.get("type") == _TEXT_INPUT_TYPE and "custom_id" in obj
+
+
 def swap_payload(obj: Any) -> Any:
     """Recursively rewrite a JSON payload. Never mutates ``obj``; returns a copy."""
     if isinstance(obj, str):
         return swap_text(obj)
     if isinstance(obj, dict):
-        if _is_coloured_button(obj):
+        # What a text field is pre-filled with comes back when the form is sent:
+        # a swapped icon would end up in a message the whole server reads.
+        if _is_coloured_button(obj) or _is_text_input(obj):
             return dict(obj)
         swapped = _swap_emoji_dict(obj)
         source = swapped if swapped is not None else obj

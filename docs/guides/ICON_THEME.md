@@ -78,6 +78,11 @@ fails if a patched function/method moves or is renamed. When it does, re-read th
 new source (which builders do `send_message`, `edit_message`, `send_modal` use?)
 and update the target lists in `utils/icon_theme.py`.
 
+## Pre-filled text fields are left alone
+
+What a form's text field is pre-filled with is sent back and stored: swapping it would
+put the black icon in a message the whole server reads.
+
 ## Coloured buttons keep the white icon
 
 A button drawn on a coloured background — `primary` (blurple), `success`

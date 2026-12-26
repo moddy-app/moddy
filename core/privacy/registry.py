@@ -123,6 +123,9 @@ SOURCES: Tuple[Source, ...] = (
     # Tickets
     Source("tickets", "tickets", f"owner_id = {ME}",
            ("guild_id", "number", "status", "opened_at", "closed_at", "close_reason")),
+    # Ids only. Deleted with the ticket; the channel is the staff's, so it is left out.
+    Source("modmail_messages", "modmail_messages", f"user_id = {ME}",
+           ("dm_message_id", "from_member")),
     Source("ticket_ratings_given", "ticket_ratings", f"rated_by = {ME}",
            ("guild_id", "ticket_number", "score", "comment", "created_at"), ERASE),
     Source("ticket_ratings_received", "ticket_ratings", f"rated_staff_id = {ME}",
