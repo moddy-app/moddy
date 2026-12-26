@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Šalji i uređuj poruke kao Moddy"
     },
-    "message send": {
-      "name": "pošalji",
-      "description": "Pošalji poruku kao Moddy",
-      "parameters": {
-        "channel": {
-          "name": "kanal",
-          "description": "Kamo poslati (zadano ovdje)"
-        },
-        "template": {
-          "name": "predložak",
-          "description": "Predložak spremljen na nadzornoj ploči"
-        }
-      }
-    },
-    "message edit": {
-      "name": "uredi",
-      "description": "Uredi poruku poslanu naredbom /message",
-      "parameters": {
-        "message": {
-          "name": "poruka",
-          "description": "Odaberi je ili zalijepi poveznicu"
-        },
-        "template": {
-          "name": "predložak",
-          "description": "Predložak spremljen na nadzornoj ploči"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Ukloni nečiju zabranu"

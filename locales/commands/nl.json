@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Berichten sturen en bewerken als Moddy"
     },
-    "message send": {
-      "name": "sturen",
-      "description": "Een bericht sturen als Moddy",
-      "parameters": {
-        "channel": {
-          "name": "kanaal",
-          "description": "Waarheen (standaard hier)"
-        },
-        "template": {
-          "name": "sjabloon",
-          "description": "Een sjabloon uit het dashboard"
-        }
-      }
-    },
-    "message edit": {
-      "name": "bewerken",
-      "description": "Een met /message gestuurd bericht bewerken",
-      "parameters": {
-        "message": {
-          "name": "bericht",
-          "description": "Kies het bericht of plak de link"
-        },
-        "template": {
-          "name": "sjabloon",
-          "description": "Een sjabloon uit het dashboard"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Hef iemands ban op"

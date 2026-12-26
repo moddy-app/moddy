@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Lähetä ja muokkaa viestejä Moddyna"
     },
-    "message send": {
-      "name": "lähetä",
-      "description": "Lähetä viesti Moddyna",
-      "parameters": {
-        "channel": {
-          "name": "kanava",
-          "description": "Minne lähetetään (oletuksena tänne)"
-        },
-        "template": {
-          "name": "malli",
-          "description": "Hallintapaneeliin tallennettu malli"
-        }
-      }
-    },
-    "message edit": {
-      "name": "muokkaa",
-      "description": "Muokkaa /message-komennolla lähetettyä viestiä",
-      "parameters": {
-        "message": {
-          "name": "viesti",
-          "description": "Valitse viesti tai liitä sen linkki"
-        },
-        "template": {
-          "name": "malli",
-          "description": "Hallintapaneeliin tallennettu malli"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Poista jonkun porttikielto"

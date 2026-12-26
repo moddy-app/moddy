@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Siųsk ir redaguok žinutes Moddy vardu"
     },
-    "message send": {
-      "name": "siųsti",
-      "description": "Išsiųsti žinutę Moddy vardu",
-      "parameters": {
-        "channel": {
-          "name": "kanalas",
-          "description": "Kur siųsti (pagal nutylėjimą čia)"
-        },
-        "template": {
-          "name": "šablonas",
-          "description": "Valdymo skyde išsaugotas šablonas"
-        }
-      }
-    },
-    "message edit": {
-      "name": "redaguoti",
-      "description": "Redaguoti su /message išsiųstą žinutę",
-      "parameters": {
-        "message": {
-          "name": "žinutė",
-          "description": "Pasirink ją arba įklijuok nuorodą"
-        },
-        "template": {
-          "name": "šablonas",
-          "description": "Valdymo skyde išsaugotas šablonas"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Panaikinti kieno nors blokavimą"

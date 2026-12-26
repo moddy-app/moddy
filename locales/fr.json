@@ -1487,65 +1487,28 @@
       }
     },
     "message": {
-      "invalid": {
-        "url": "Une adresse n'est pas valide : elle doit commencer par `https://` ou `http://`.",
-        "emoji": "L'emoji d'un bouton n'est pas reconnu.",
-        "button_empty": "Chaque bouton doit avoir un libellé ou un emoji.",
-        "text_empty": "Un bloc de texte est vide.",
-        "text_too_long": "Le message est trop long : 3800 caractères au maximum.",
-        "value_too_long": "Une valeur dépasse la longueur autorisée.",
-        "section_accessory": "Une section a besoin d'une miniature ou d'un bouton, pas des deux.",
-        "too_many_components": "Le message contient trop d'éléments.",
-        "block_count": "Un message, une réponse ou une partie repliable doit contenir entre 1 et 25 blocs.",
-        "item_count": "Un bloc contient trop ou trop peu d'éléments.",
-        "shape": "Le message n'est pas au bon format.",
-        "button_action": "Chaque bouton ou action doit mener à un lien ou avoir une réponse.",
-        "reply_interactive": "Une réponse ne peut pas contenir de menu de sélection, ni de bouton ou d'action avec réponse.",
-        "too_many_replies": "Trop de réponses : 25 boutons, options et actions au maximum.",
-        "option_empty": "Chaque option ou action de menu doit avoir un libellé.",
-        "title_empty": "Chaque partie repliable doit avoir un titre."
+      "open": {
+        "title": "Messages",
+        "body": "Écris le message, ses boutons et leurs actions sur le dashboard, puis envoie-le dans le salon de ton choix. Tu peux aussi y modifier ceux déjà envoyés.",
+        "button": "Ouvrir les messages"
       },
-      "card": {
-        "preview_send": "Aperçu : le message sera envoyé dans {channel}.",
-        "preview_edit": "Aperçu : le message de {channel} sera remplacé par celui-ci.",
-        "advanced": "Ce message contient des blocs que cet éditeur ne gère pas : modifie ses textes ici, le reste depuis le dashboard.",
-        "send": "Envoyer",
-        "save": "Enregistrer",
-        "edit": "Modifier",
-        "cancel": "Annuler",
-        "pick_text": "Modifier un texte",
-        "text_number": "Texte {number}",
-        "open": "Voir le message",
-        "no_text": "Message sans texte"
-      },
-      "done": {
-        "sent_title": "Message envoyé",
-        "sent": "Il est dans {channel}.",
-        "edited_title": "Message modifié",
-        "edited": "Le message de {channel} est à jour.",
-        "cancelled_title": "Brouillon abandonné",
-        "cancelled": "Rien n'a été envoyé."
+      "effects": {
+        "done_title": "C'est fait",
+        "partial_title": "Fait en partie",
+        "stopped": "La suite n'a pas été faite : {reason}",
+        "did_role_added": "Tu as maintenant {target}.",
+        "did_role_removed": "Tu n'as plus {target}.",
+        "did_role_kept": "Tu avais déjà {target}.",
+        "did_role_absent": "Tu n'avais pas {target}.",
+        "did_message": "Message envoyé dans {target}.",
+        "did_message_hidden": "Message transmis.",
+        "did_ticket": "Ton ticket est ouvert : {target}.",
+        "attribution": "{user}, avec « {label} »",
+        "no_label": "Bouton"
       },
       "errors": {
-        "expired_title": "Brouillon expiré",
-        "expired": "Ce brouillon n'existe plus. Relance `/message`.",
-        "invalid_title": "Message non valide",
-        "text_back": "Voici ton texte, pour ne pas le perdre :",
         "gone_title": "Message indisponible",
         "gone": "Ce message n'a plus de réponse à cet endroit."
-      },
-      "modal": {
-        "title": "Message",
-        "text_title": "Modifier un texte",
-        "content": "Texte",
-        "content_hint": "Markdown et mentions acceptés. # pour un titre.",
-        "image": "Image (lien)",
-        "image_hint": "Facultatif. Une adresse https vers une image.",
-        "label": "Libellé du bouton",
-        "label_hint": "Facultatif. Un bouton qui ouvre un lien.",
-        "url": "Lien du bouton",
-        "url_hint": "À remplir si tu as mis un libellé.",
-        "color": "Couleur de la barre"
       }
     }
   },
@@ -1622,18 +1585,6 @@
       "missing_argument": {
         "title": "Argument manquant",
         "description": "{argument} est requis. Ajoutez-le et réessayez."
-      },
-      "custom_message_channel": {
-        "title": "Salon non pris en charge",
-        "description": "Choisis un salon textuel, vocal, d'annonces ou un fil."
-      },
-      "custom_message_unknown": {
-        "title": "Message introuvable",
-        "description": "Je ne retrouve pas ce message parmi ceux envoyés avec `/message` ou le dashboard."
-      },
-      "custom_message_template": {
-        "title": "Modèle introuvable",
-        "description": "Ce modèle n'existe pas ou plus sur ce serveur."
       },
       "command_not_found": {
         "title": "Commande inconnue",
@@ -8964,7 +8915,22 @@
       "custom_message_invalid_message": "Le message n'est pas valide ({field}).",
       "custom_message_not_custom": "Ce message n'a pas été envoyé avec `/message` ou le dashboard : je ne peux pas le modifier.",
       "custom_message_message_gone": "Ce message a été supprimé.",
-      "custom_message_rejected": "Discord a refusé le message. Vérifie les liens d'images et les emojis."
+      "custom_message_rejected": "Discord a refusé le message. Vérifie les liens d'images et les emojis.",
+      "custom_message_press_gone": "Ce bouton ne fait plus rien : le message a changé.",
+      "custom_message_press_busy": "Ton clic précédent est encore en cours.",
+      "custom_message_press_cooldown": "Tu viens de le faire. Réessaie dans {seconds} s.",
+      "custom_message_press_role": "Moddy ne peut pas gérer ce rôle pour l'instant : préviens l'équipe du serveur.",
+      "custom_message_press_channel": "Moddy ne peut pas écrire dans le salon prévu : préviens l'équipe du serveur.",
+      "custom_message_role_unknown": "Un bouton donne un rôle qui n'existe plus ou que personne ne peut donner.",
+      "custom_message_role_sensitive": "Le rôle {role} donne des permissions de gestion ou de modération : un bouton ne peut pas le donner.",
+      "custom_message_role_author": "Tu ne peux pas donner le rôle {role} toi-même : il faut « Gérer les rôles » et un rôle plus haut.",
+      "custom_message_role_bot": "Moddy ne peut pas donner le rôle {role} : il faut « Gérer les rôles » et placer son rôle au-dessus.",
+      "custom_message_effect_channel": "Un bouton écrit dans un salon où toi ou Moddy ne pouvez pas écrire.",
+      "custom_message_effect_ticket": "Un bouton ouvre une catégorie de tickets qui n'existe plus.",
+      "custom_message_webhook_author": "Pour envoyer sous un autre nom, il te faut la permission « Gérer les webhooks » dans ce salon.",
+      "custom_message_webhook_bot": "Pour ce message envoyé sous un autre nom, Moddy a besoin de la permission « Gérer les webhooks » dans ce salon.",
+      "custom_message_webhook_gone": "Le webhook de ce message a été supprimé : Discord ne permet plus de le modifier.",
+      "custom_message_webhook_limit": "Ce salon a déjà 15 webhooks, le maximum de Discord. Supprimes-en un, puis réessaie."
     },
     "slash": {
       "done": "C'est fait",
@@ -9339,6 +9305,10 @@
       "edit": {
         "description": "Edit a message already posted",
         "human": "Modifier un message déjà posté"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Faire ce que promet un bouton"
       }
     }
   },

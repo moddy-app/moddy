@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Post and edit messages as Moddy"
     },
-    "message send": {
-      "name": "send",
-      "description": "Post a message as Moddy",
-      "parameters": {
-        "channel": {
-          "name": "channel",
-          "description": "Where to post it (this channel by default)"
-        },
-        "template": {
-          "name": "template",
-          "description": "A template saved on the dashboard"
-        }
-      }
-    },
-    "message edit": {
-      "name": "edit",
-      "description": "Edit a message posted with /message",
-      "parameters": {
-        "message": {
-          "name": "message",
-          "description": "The message: pick it, or paste its link"
-        },
-        "template": {
-          "name": "template",
-          "description": "A template saved on the dashboard"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Lift the ban of someone"

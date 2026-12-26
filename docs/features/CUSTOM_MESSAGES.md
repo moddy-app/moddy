@@ -1,18 +1,19 @@
 # Custom messages
 
 Moddy posts a message written by a server's staff, and can edit it afterwards
-(MDY-231 bot, MDY-232 backend, MDY-233 dashboard). Two entry points, one path:
+(MDY-231 bot, MDY-232 backend, MDY-233 dashboard). Messages are written on the
+dashboard's Messages page only: `/message` (`cogs/custom_messages.py`) answers
+with a link to it. The dashboard asks through `moddy:tasks`.
 
-- `/message send` and `/message edit` (`cogs/custom_messages.py`);
-- the dashboard Messages page, through `moddy:tasks`.
+| What | Action (`services/custom_message_actions.py`) |
+|---|---|
+| Post | `custom_messages.send` |
+| Edit | `custom_messages.edit` |
+| A click that acts | `custom_messages.press` |
 
-Like every command, `/message` also works as `!message send|edit`: the answer is
-behind an *Open* button, a message is given by its link and a template by its name.
-
-Both end in the actions `custom_messages.send` / `custom_messages.edit`
-(`services/custom_message_actions.py`), then `bot.custom_messages`
-(`services/custom_message_service.py`). The message is rendered by
-`utils/custom_message_views.py::layout`.
+Then `bot.custom_messages` (`services/custom_message_service.py`), the effects
+(`services/custom_message_effects.py`) and the rendering
+(`utils/custom_message_views.py::layout`).
 
 It is not a module: there is nothing to enable or configure.
 
@@ -21,6 +22,8 @@ It is not a module: there is nothing to enable or configure.
 | | Needs |
 |---|---|
 | The author | **Manage Server**, plus View Channel and Send Messages in the target channel |
+| The author, under another name | also **Manage Webhooks** in the channel |
+| Moddy, under another name | **Manage Webhooks** in the channel, to post and to edit |
 | Moddy, to send | View Channel, Send Messages (Send Messages in Threads in a thread) |
 | Moddy, to edit | View Channel, Read Message History |
 
@@ -42,6 +45,8 @@ One JSON document, the same in the database, in a template and in a task
 
 ```json
 {
+  "sender": null,
+  "framed": true,
   "accent_color": 5793266,
   "spoiler": false,
   "blocks": [
@@ -61,7 +66,24 @@ One JSON document, the same in the database, in a template and in a task
 }
 ```
 
-It is posted as **one Components V2 container**.
+It is posted as **one Components V2 container**. With `"framed": false`, blocks
+stand on their own (as on Discord, outside any frame) and
+`{"type": "container", "accent_color", "spoiler", "blocks"}` draws a frame around
+some of them, as many times as wanted. A frame never holds another frame, and
+the root `accent_color` / `spoiler` are then ignored.
+
+## Another name and picture
+
+`"sender": {"name": "The Baker", "avatar_url": "https://…"}` posts the message
+through a webhook. Either half may be empty: Moddy's own is used. Discord refuses
+"discord" and "clyde" in a name (`sender_name`).
+
+The webhook (`Moddy Messages`) belongs to Moddy: that is what lets its buttons
+work. One per channel, created on first use; a thread uses its parent's.
+`custom_messages.webhook_id` remembers it, because only that webhook can edit the
+message: once deleted, the message can no longer be edited (`webhook_gone`).
+Discord never changes the name or picture of a posted message, so an edit keeps
+the stored `sender` whatever it carries.
 
 ## Collapsible blocks and "…" menus
 
@@ -82,36 +104,66 @@ plain text. A **menu is a button** (in a `buttons` row or as a section's
 `button`): Discord draws its "…" trigger, so it has no label, emoji or colour.
 Each action is a link or a reply; `danger` draws it in red. A visible separator
 next to a collapsible is posted without its line (Discord draws one there).
-The menu and each of its actions count in the 30 components; the parts do not.
+The menu and each of its actions count in the components; the parts do not.
 
-## Buttons and menus that answer
+## Buttons and menus that answer and act
 
-A button has **either** a `url` (a link) **or** a `reply`; every option of a
-`select` block has a `reply`. A reply is a container of its own
-(`accent_color`, `spoiler`, `blocks`), sent **ephemeral** to whoever clicked,
-with no ping. It holds any block except a `select`, and only link buttons: one
-level, no chain. `style` (`primary`, `secondary` by default, `success`,
-`danger`) colours a reply button.
+A button has **either** a `url` (a link), **or** a `reply` and / or `effects`. The
+same goes for every option of a `select` block and every action of a "…" menu.
+`disabled: true` greys a button out. `style` (`primary`, `secondary` by default,
+`success`, `danger`) colours a button that is not a link.
+
+**`reply`** has the shape of a message (without `sender`), sent **ephemeral** to
+whoever clicked, with no ping. It holds any block except a `select`, and only
+link buttons: one level, no chain.
+
+**`effects`** are done in order: roles, then the message, then the ticket.
+
+| Effect | Does |
+|---|---|
+| `{"type": "role", "mode": "toggle", "role_ids": ["…"]}` | gives, removes (`add`, `remove`) or switches 1 to 5 roles |
+| `{"type": "message", "channel_id": "…", "content": "…"}` | writes in a channel, with who clicked and on what under it; `{user}`, `{username}`, `{server}` are replaced |
+| `{"type": "ticket", "category": "panel_id:category_id"}` | opens a ticket (the `tickets.open` action: every rule of the module applies) |
+
+At most one message and one ticket per click.
+
+What keeps this from being a way around permissions:
+
+- **When posting or editing**, the author must hold Manage Roles and be above the
+  role (or own the server), and be able to write in the target channel; Moddy
+  too. Only what the edit **adds** is checked, so fixing a text needs nothing more.
+- A role with a management or moderation permission is always refused
+  (`role_sensitive`), checked **again at every click**: a role may gain
+  permissions later.
+- The written message never pings everyone, only the members it names, and only
+  the roles its author could ping. Names cannot bring markdown or mentions.
+  One per minute, per person and per control.
+- One click at a time per person and message. A refusal before anything is done
+  changes nothing; halfway, the answer says what was done and what was not.
+
+The clicker sees the `reply` with a small line saying what happened, or a card.
 
 The components are `DynamicItem`s (`moddy:msg:btn:<block>:<item>`,
-`moddy:msg:sel:<block>`, `moddy:msg:act:<block>:<item>:<action>`; the preview
-of `/message` adds the draft id; inside a collapsible `<block>` is
-`<block>.<part>.<inner>`). Nothing
-is kept in memory: each click reads `custom_messages` by the clicked message's
-id, so it survives a restart and always answers with the **edited** content. A
-message that has lost its row, or that place, answers "no longer a reply here".
+`moddy:msg:sel:<block>`, `moddy:msg:act:<block>:<item>:<action>`). `<block>` is
+its index, followed by `.<part>.<inner>` for each level it is nested in: a frame
+has a single part, 0 (`1.0.2` is the third block of the frame at index 1).
+Nothing is kept in memory: each click reads `custom_messages` by the clicked
+message's id, so it survives a restart and always follows the **edited** content.
+A message that has lost its row, or that place, answers "no longer a reply here".
 
 | Limit | Value |
 |---|---|
 | Blocks | 1 to 25 |
-| Components in total (container content, buttons and accessories included) | 30 |
+| Components in total (containers, buttons and accessories included) | 40, 39 in a reply |
 | Characters, all texts together | 3800 |
 | Texts in a section | 1 to 3 |
 | Section accessory | a thumbnail **or** a button, exactly one |
 | Pictures in a gallery | 1 to 10 |
 | Buttons in a row | 1 to 5 |
 | Options of a menu | 1 to 25, label 100, description 100, placeholder 150 |
-| Replies in a message (buttons + options + menu actions) | 25 |
+| Buttons, options and menu actions that answer or act, per message | 25 |
+| Effects of one click | 5, roles per effect 5, text 1500 |
+| Sender name | 80 |
 | Parts of a collapsible | 1 to 10, title 100, description 100 |
 | Actions of a "…" menu | 1 to 8, label 80, description 100 |
 | One reply | the same block, component and character limits as a message |
@@ -122,35 +174,18 @@ message that has lost its row, or that place, answers "no longer a reply here".
 `InvalidMessage` carries `code` (`url`, `emoji`, `button_empty`, `text_empty`,
 `text_too_long`, `value_too_long`, `section_accessory`, `too_many_components`,
 `block_count`, `item_count`, `shape`, `button_action`, `reply_interactive`,
-`option_empty`, `too_many_replies`, `title_empty`) and `field`, a path such as
+`option_empty`, `too_many_replies`, `title_empty`, `nested_container`,
+`effect_incomplete`, `effect_twice`, `sender_name`) and `field`, a path such as
 `blocks.2.buttons.0.url`.
-
-## `/message`
-
-- `/message send [channel] [template]`: without a template, a Modal V2 (text,
-  picture link, button label and link, colour) then an ephemeral preview. With a
-  template, the preview directly. The channel defaults to the current one.
-- `/message edit message [template]`: `message` is picked from the list or
-  pasted (link or id). The preview shows the stored content, or the template.
-
-Nothing is posted before **Send** / **Save** is pressed. A message the modal can
-hold entirely has an **Edit** button; a richer one (several texts, sections…)
-offers its texts one by one, the rest being edited on the dashboard.
-
-The preview is persistent: the draft is in `custom_message_drafts`, the buttons
-are `DynamicItem`s (`moddy:msg:{send,edit,drop,text}:<draft id>`) registered by
-`CustomMessagePersistence`. Only its author can use them, and Manage Server is
-checked again at each click. Drafts older than a day are deleted.
 
 ## Tables
 
 | Table | Written by | Holds |
 |---|---|---|
-| `custom_messages` | **bot only** | `message_id` (PK), `guild_id`, `channel_id`, `payload`, `author_id`, `source` (`command` / `dashboard`), `created_at`, `updated_by`, `updated_at`, `deleted_at` |
-| `custom_message_templates` | **backend only** (the bot reads) | `id` (UUID), `guild_id`, `name` (unique per server), `payload`, `created_by`, `created_at`, `updated_at` |
-| `custom_message_drafts` | bot only | `/message` composer, deleted within a day |
+| `custom_messages` | **bot only** | `message_id` (PK), `guild_id`, `channel_id`, `payload`, `author_id`, `source`, `webhook_id` (null: posted by Moddy itself), `created_at`, `updated_by`, `updated_at`, `deleted_at` |
+| `custom_message_templates` | **backend only** | `id` (UUID), `guild_id`, `name` (unique per server), `payload`, `created_by`, `created_at`, `updated_at` |
 
-The bot creates all three (`db/base.py`). The backend validates a template
+The bot creates both (`db/base.py`). The backend validates a template
 against the same format and limits before storing it.
 
 Privacy: `custom_messages` is part of a user's data export (`author_id`); the
@@ -190,6 +225,9 @@ Ids are strings.
 | `custom_message_not_custom` | Not a custom message of that channel |
 | `custom_message_message_gone` | Deleted on Discord |
 | `custom_message_rejected` | Discord refused the content (`error_info.detail`): picture address, unknown emoji |
+| `custom_message_role_unknown`, `_role_sensitive`, `_role_author`, `_role_bot` | A role a button may not give (`error_info.role`, `role_id`, `field`) |
+| `custom_message_effect_channel`, `_effect_ticket` | A channel or ticket category a button cannot use (`error_info.field`) |
+| `custom_message_webhook_author`, `_webhook_bot`, `_webhook_limit`, `_webhook_gone` | Manage Webhooks missing (author, Moddy), 15 webhooks already, webhook deleted |
 | `custom_message_channel_type` | A forum, a category… |
 | `custom_message_unavailable` | No database |
 | `discord_forbidden`, `discord_not_found`, `discord_error` | Discord refused the call |
@@ -203,5 +241,5 @@ refusals included, is also in `action_runs`, without the message content.
 
 ## Tests
 
-`tests/test_custom_messages.py`, and the composer's items in
+`tests/test_custom_messages.py`, and the buttons' templates in
 `tests/test_persistent_views.py`.

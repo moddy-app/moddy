@@ -1487,65 +1487,28 @@
       }
     },
     "message": {
-      "invalid": {
-        "url": "Eine Adresse ist ungültig: Sie muss mit `https://` oder `http://` beginnen.",
-        "emoji": "Das Emoji eines Buttons wird nicht erkannt.",
-        "button_empty": "Jeder Button braucht eine Beschriftung oder ein Emoji.",
-        "text_empty": "Ein Textblock ist leer.",
-        "text_too_long": "Die Nachricht ist zu lang: höchstens 3800 Zeichen.",
-        "value_too_long": "Ein Wert ist länger als erlaubt.",
-        "section_accessory": "Ein Abschnitt braucht ein Vorschaubild oder einen Button, nicht beides.",
-        "too_many_components": "Die Nachricht hat zu viele Elemente.",
-        "block_count": "Eine Nachricht, eine Antwort oder ein einklappbarer Teil braucht 1 bis 25 Blöcke.",
-        "item_count": "Ein Block hat zu viele oder zu wenige Elemente.",
-        "shape": "Die Nachricht hat nicht das erwartete Format.",
-        "button_action": "Jede Schaltfläche oder Aktion braucht einen Link oder eine Antwort.",
-        "reply_interactive": "Eine Antwort kann weder ein Auswahlmenü noch eine Schaltfläche oder Aktion mit Antwort enthalten.",
-        "too_many_replies": "Zu viele Antworten: höchstens 25 Schaltflächen, Optionen und Aktionen.",
-        "option_empty": "Jede Menüoption oder -aktion braucht eine Beschriftung.",
-        "title_empty": "Jeder einklappbare Teil braucht einen Titel."
+      "open": {
+        "title": "Nachrichten",
+        "body": "Schreibe die Nachricht, ihre Schaltflächen und deren Aktionen im Dashboard und sende sie in den gewünschten Kanal. Dort bearbeitest du auch bereits gesendete.",
+        "button": "Nachrichten öffnen"
       },
-      "card": {
-        "preview_send": "Vorschau: Die Nachricht wird in {channel} gesendet.",
-        "preview_edit": "Vorschau: Die Nachricht in {channel} wird durch diese ersetzt.",
-        "advanced": "Diese Nachricht hat Blöcke, die dieser Editor nicht ändern kann: Ändere hier die Texte, den Rest im Dashboard.",
-        "send": "Senden",
-        "save": "Speichern",
-        "edit": "Bearbeiten",
-        "cancel": "Abbrechen",
-        "pick_text": "Einen Text bearbeiten",
-        "text_number": "Text {number}",
-        "open": "Nachricht ansehen",
-        "no_text": "Nachricht ohne Text"
-      },
-      "done": {
-        "sent_title": "Nachricht gesendet",
-        "sent": "Sie ist in {channel}.",
-        "edited_title": "Nachricht bearbeitet",
-        "edited": "Die Nachricht in {channel} ist aktuell.",
-        "cancelled_title": "Entwurf verworfen",
-        "cancelled": "Es wurde nichts gesendet."
+      "effects": {
+        "done_title": "Erledigt",
+        "partial_title": "Teilweise erledigt",
+        "stopped": "Der Rest wurde nicht erledigt: {reason}",
+        "did_role_added": "Du hast jetzt {target}.",
+        "did_role_removed": "Du hast {target} nicht mehr.",
+        "did_role_kept": "Du hattest {target} bereits.",
+        "did_role_absent": "Du hattest {target} nicht.",
+        "did_message": "Nachricht in {target} gesendet.",
+        "did_message_hidden": "Nachricht weitergeleitet.",
+        "did_ticket": "Dein Ticket ist offen: {target}.",
+        "attribution": "{user}, über „{label}“",
+        "no_label": "Schaltfläche"
       },
       "errors": {
-        "expired_title": "Entwurf abgelaufen",
-        "expired": "Diesen Entwurf gibt es nicht mehr. Nutze `/message` erneut.",
-        "invalid_title": "Ungültige Nachricht",
-        "text_back": "Hier ist dein Text, damit er nicht verloren geht:",
         "gone_title": "Nachricht nicht verfügbar",
         "gone": "Diese Nachricht hat hier keine Antwort mehr."
-      },
-      "modal": {
-        "title": "Nachricht",
-        "text_title": "Einen Text bearbeiten",
-        "content": "Text",
-        "content_hint": "Markdown und Erwähnungen gehen. # für einen Titel.",
-        "image": "Bild (Link)",
-        "image_hint": "Optional. Die https-Adresse eines Bildes.",
-        "label": "Button-Beschriftung",
-        "label_hint": "Optional. Ein Button, der einen Link öffnet.",
-        "url": "Button-Link",
-        "url_hint": "Nötig, wenn du eine Beschriftung setzt.",
-        "color": "Farbe des Balkens"
       }
     }
   },
@@ -1622,18 +1585,6 @@
       "missing_argument": {
         "title": "Fehlendes Argument",
         "description": "{argument} ist erforderlich. Füge es hinzu und versuche es erneut."
-      },
-      "custom_message_channel": {
-        "title": "Kanal nicht unterstützt",
-        "description": "Wähle einen Text-, Sprach- oder Ankündigungskanal oder einen Thread."
-      },
-      "custom_message_unknown": {
-        "title": "Nachricht nicht gefunden",
-        "description": "Ich finde diese Nachricht nicht unter den mit `/message` oder im Dashboard gesendeten."
-      },
-      "custom_message_template": {
-        "title": "Vorlage nicht gefunden",
-        "description": "Diese Vorlage gibt es auf diesem Server nicht."
       },
       "command_not_found": {
         "title": "Unbekannter Befehl",
@@ -8878,7 +8829,22 @@
       "custom_message_invalid_message": "Die Nachricht ist ungültig ({field}).",
       "custom_message_not_custom": "Diese Nachricht wurde nicht mit `/message` oder dem Dashboard gesendet: Ich kann sie nicht bearbeiten.",
       "custom_message_message_gone": "Diese Nachricht wurde gelöscht.",
-      "custom_message_rejected": "Discord hat die Nachricht abgelehnt. Prüfe die Bildlinks und die Emojis."
+      "custom_message_rejected": "Discord hat die Nachricht abgelehnt. Prüfe die Bildlinks und die Emojis.",
+      "custom_message_press_gone": "Diese Schaltfläche macht nichts mehr: Die Nachricht wurde geändert.",
+      "custom_message_press_busy": "Dein vorheriger Klick wird noch bearbeitet.",
+      "custom_message_press_cooldown": "Das hast du gerade getan. Versuche es in {seconds} s erneut.",
+      "custom_message_press_role": "Moddy kann diese Rolle gerade nicht verwalten: Sag dem Serverteam Bescheid.",
+      "custom_message_press_channel": "Moddy kann im vorgesehenen Kanal nicht schreiben: Sag dem Serverteam Bescheid.",
+      "custom_message_role_unknown": "Eine Schaltfläche vergibt eine Rolle, die es nicht mehr gibt oder die niemand vergeben kann.",
+      "custom_message_role_sensitive": "Die Rolle {role} gibt Verwaltungs- oder Moderationsrechte: Eine Schaltfläche kann sie nicht vergeben.",
+      "custom_message_role_author": "Du kannst die Rolle {role} selbst nicht vergeben: Nötig sind „Rollen verwalten“ und eine höhere Rolle.",
+      "custom_message_role_bot": "Moddy kann die Rolle {role} nicht vergeben: Nötig sind „Rollen verwalten“ und eine höher platzierte Moddy-Rolle.",
+      "custom_message_effect_channel": "Eine Schaltfläche schreibt in einen Kanal, in dem du oder Moddy nicht schreiben kann.",
+      "custom_message_effect_ticket": "Eine Schaltfläche öffnet eine Ticket-Kategorie, die es nicht mehr gibt.",
+      "custom_message_webhook_author": "Um unter einem anderen Namen zu senden, brauchst du in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_bot": "Für diese Nachricht unter anderem Namen braucht Moddy in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_gone": "Der Webhook dieser Nachricht wurde gelöscht: Discord lässt sie nicht mehr bearbeiten.",
+      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut."
     },
     "slash": {
       "done": "Erledigt",
@@ -9253,6 +9219,10 @@
       "edit": {
         "description": "Edit a message already posted",
         "human": "Eine gesendete Nachricht bearbeiten"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Tun, was eine Schaltfläche verspricht"
       }
     }
   },

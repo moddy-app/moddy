@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Trimite și editează mesaje ca Moddy"
     },
-    "message send": {
-      "name": "trimite",
-      "description": "Trimite un mesaj ca Moddy",
-      "parameters": {
-        "channel": {
-          "name": "canal",
-          "description": "Unde să fie trimis (aici implicit)"
-        },
-        "template": {
-          "name": "șablon",
-          "description": "Un șablon salvat în panoul de control"
-        }
-      }
-    },
-    "message edit": {
-      "name": "editează",
-      "description": "Editează un mesaj trimis cu /message",
-      "parameters": {
-        "message": {
-          "name": "mesaj",
-          "description": "Alege-l sau lipește linkul"
-        },
-        "template": {
-          "name": "șablon",
-          "description": "Un șablon salvat în panoul de control"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Ridică banul cuiva"

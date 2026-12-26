@@ -1,32 +1,36 @@
 """The stored form of a custom message, and its limits.
 
-One JSON object, written by ``/message``, by the dashboard and in a server's
-templates::
+One JSON object, written by the dashboard, the same in a server's templates::
 
-    {"accent_color": 5793266 | null, "spoiler": false, "blocks": [
+    {"sender": {"name": "...", "avatar_url": "..."} | null,
+     "framed": true, "accent_color": 5793266 | null, "spoiler": false, "blocks": [
         {"type": "text", "content": "..."},
         {"type": "separator", "line": true, "large": false},
         {"type": "gallery", "images": [{"url": "...", "description": "", "spoiler": false}]},
         {"type": "section", "texts": ["..."], "thumbnail": {...} | "button": {...}},
         {"type": "buttons", "buttons": [
             {"label": "...", "url": "...", "emoji": null},                 a link
-            {"label": "...", "style": "primary", "reply": {...}}           shows a reply
+            {"label": "...", "style": "primary", "reply": {...},           shows a reply
+             "effects": [...], "disabled": false}                          and / or acts
         ]},
         {"type": "select", "placeholder": "...", "options": [
-            {"label": "...", "description": "", "emoji": null, "reply": {...}}
+            {"label": "...", "description": "", "emoji": null, "reply": {...}, "effects": []}
         ]},
         {"type": "collapsible", "items": [
             {"label": "...", "description": "", "expanded": false, "blocks": [...]}
         ]}
     ]}
 
-It renders as one Components V2 container. A button either leads somewhere
-(``url``) or answers with its own container (``reply``), shown only to whoever
-clicked; every option of a select menu has its own reply too. A button may also
-be a "…" menu (``menu``), whose actions are links or replies. A collapsible
-holds blocks in parts the reader opens. A reply holds the same blocks, without
-anything that answers in turn. The limits are stricter than
-Discord's where the preview needs room around the message.
+``sender`` posts it through a webhook, under that name and picture.
+``framed`` puts everything in one Components V2 container. Without it, blocks
+stand on their own and ``container`` blocks draw as many frames as wanted.
+
+A button either leads somewhere (``url``), or answers with its own ``reply``
+(shown only to whoever clicked) and / or does what its ``effects`` say: give
+or remove roles, write in a channel, open a ticket. The same goes for every
+option of a select menu and every action of a "…" menu (``menu``). A
+collapsible holds blocks in parts the reader opens. A reply holds the same
+blocks, without anything that answers or acts in turn.
 See docs/features/CUSTOM_MESSAGES.md (the contract with the backend).
 """
 
@@ -39,9 +43,10 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 MAX_BLOCKS = 25
-#: Components of the whole message (Discord allows 40; the rest is for the
-#: controls under the preview of ``/message``).
-MAX_COMPONENTS = 30
+#: Components of one message (Discord's limit).
+MAX_COMPONENTS = 40
+#: A reply leaves one for the line saying what the click did.
+MAX_REPLY_COMPONENTS = MAX_COMPONENTS - 1
 #: Characters over all texts (Discord allows 4000 per message).
 MAX_TEXT = 3800
 MAX_IMAGES = 10
@@ -63,12 +68,19 @@ MAX_ITEMS = 10
 MAX_ACTIONS = 8
 MAX_ITEM_LABEL = 100
 MAX_ITEM_DESCRIPTION = 100
-BLOCK_TYPES = ("text", "separator", "gallery", "section", "buttons", "select", "collapsible")
+#: What one click may do on top of (or instead of) showing a reply.
+MAX_EFFECTS = 5
+MAX_EFFECT_ROLES = 5
+MAX_EFFECT_TEXT = 1500
+MAX_SENDER_NAME = 80
+BLOCK_TYPES = ("text", "separator", "gallery", "section", "buttons", "select", "collapsible",
+               "container")
+EFFECT_TYPES = ("role", "message", "ticket")
 
 _CUSTOM_EMOJI = re.compile(r"^<a?:\w{2,32}:\d{17,20}>$")
 _ROLE_MENTION = re.compile(r"<@&(\d{17,20})>")
-#: Markdown that has no place in a one-line summary.
-_MARKUP = re.compile(r"^(?:#{1,3}|-#|>{1,3}|[-*])\s+|[*_~`|]+")
+_SNOWFLAKE = re.compile(r"^\d{17,20}$")
+_CATEGORY = re.compile(r"^[\w-]{1,64}:[\w-]{1,64}$")
 
 
 class InvalidMessage(ValueError):
@@ -122,8 +134,78 @@ def _emoji_value(value: Optional[str]) -> Optional[str]:
     return value
 
 
+def _snowflake(value: str) -> str:
+    value = value.strip()
+    if not _SNOWFLAKE.match(value):
+        raise ValueError("effect_incomplete")
+    return value
+
+
+class RoleEffect(_Part):
+    """Give, remove or switch roles of whoever clicked."""
+
+    type: Literal["role"] = "role"
+    mode: Literal["toggle", "add", "remove"] = "toggle"
+    role_ids: List[str] = Field(max_length=MAX_EFFECT_ROLES)
+
+    @field_validator("role_ids")
+    @classmethod
+    def _roles(cls, value: List[str]) -> List[str]:
+        if not value:
+            raise ValueError("effect_incomplete")
+        return list(dict.fromkeys(_snowflake(v) for v in value))
+
+
+class MessageEffect(_Part):
+    """Post a short text in a channel of the server."""
+
+    type: Literal["message"] = "message"
+    channel_id: str
+    content: str = Field(description="{user}, {username} and {server} are replaced.")
+
+    @field_validator("channel_id")
+    @classmethod
+    def _channel(cls, value: str) -> str:
+        return _snowflake(value)
+
+    @field_validator("content")
+    @classmethod
+    def _content(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("effect_incomplete")
+        if len(value) > MAX_EFFECT_TEXT:
+            raise ValueError("value_too_long")
+        return value
+
+
+class TicketEffect(_Part):
+    """Open a ticket of the Tickets module."""
+
+    type: Literal["ticket"] = "ticket"
+    category: str = Field(description='"panel_id:category_id".')
+
+    @field_validator("category")
+    @classmethod
+    def _category(cls, value: str) -> str:
+        value = value.strip()
+        if not _CATEGORY.match(value):
+            raise ValueError("effect_incomplete")
+        return value
+
+
+Effect = Annotated[Union[RoleEffect, MessageEffect, TicketEffect], Field(discriminator="type")]
+
+
+def _effects(value: List[Any]) -> List[Any]:
+    kinds = [e.type for e in value]
+    if any(kinds.count(kind) > 1 for kind in ("message", "ticket")):
+        raise ValueError("effect_twice")
+    return value
+
+
 class Action(_Part):
-    """One line of a "…" menu: a link (``url``), or an action with a ``reply``."""
+    """One line of a "…" menu: a link (``url``), or an action that answers or acts."""
 
     label: str
     description: str = Field("", max_length=MAX_ACTION_DESCRIPTION)
@@ -131,6 +213,7 @@ class Action(_Part):
     danger: bool = Field(False, description="Drawn in red; links never are.")
     url: Optional[str] = None
     reply: Optional["Reply"] = None
+    effects: List[Effect] = Field(default_factory=list, max_length=MAX_EFFECTS)
 
     @field_validator("label")
     @classmethod
@@ -157,9 +240,14 @@ class Action(_Part):
     def _url(cls, value: Optional[str]) -> Optional[str]:
         return None if value is None else _web_url(value, MAX_BUTTON_URL)
 
+    @field_validator("effects")
+    @classmethod
+    def _each_once(cls, value: List[Any]) -> List[Any]:
+        return _effects(value)
+
     @model_validator(mode="after")
     def _does_one_thing(self) -> "Action":
-        if (self.url is None) == (self.reply is None):
+        if (self.url is None) == (self.reply is None and not self.effects):
             raise ValueError("button_action")
         if self.url is not None:
             self.danger = False
@@ -176,6 +264,8 @@ class Button(_Part):
     style: Optional[Literal["primary", "secondary", "success", "danger"]] = Field(
         None, description="Colour of a button with a reply; links have none.")
     reply: Optional["Reply"] = Field(None, description="Shown to whoever clicks, to them only.")
+    effects: List[Effect] = Field(default_factory=list, max_length=MAX_EFFECTS)
+    disabled: bool = Field(False, description="Shown greyed out: nobody can click it.")
     menu: Optional[List[Action]] = Field(
         None, min_length=1, max_length=MAX_ACTIONS,
         description='Makes it the "…" button, which Discord draws itself.')
@@ -195,17 +285,22 @@ class Button(_Part):
     def _emoji(cls, value: Optional[str]) -> Optional[str]:
         return _emoji_value(value)
 
+    @field_validator("effects")
+    @classmethod
+    def _each_once(cls, value: List[Any]) -> List[Any]:
+        return _effects(value)
+
     @model_validator(mode="after")
     def _shows_and_does_something(self) -> "Button":
         if self.menu is not None:
-            if self.url is not None or self.reply is not None:
+            if self.url is not None or self.reply is not None or self.effects:
                 raise ValueError("button_action")
             # Discord gives the "…" button no label, emoji or colour.
-            self.label, self.emoji, self.style = "", None, None
+            self.label, self.emoji, self.style, self.disabled = "", None, None, False
             return self
         if not self.label and not self.emoji:
             raise ValueError("button_empty")
-        if (self.url is None) == (self.reply is None):
+        if (self.url is None) == (self.reply is None and not self.effects):
             raise ValueError("button_action")
         if self.url is not None:
             self.style = None
@@ -220,7 +315,8 @@ class Option(_Part):
     label: str = Field(description="What the menu shows.")
     description: str = Field("", max_length=MAX_OPTION_DESCRIPTION)
     emoji: Optional[str] = Field(None, max_length=80)
-    reply: "Reply"
+    reply: Optional["Reply"] = None
+    effects: List[Effect] = Field(default_factory=list, max_length=MAX_EFFECTS)
 
     @field_validator("label")
     @classmethod
@@ -241,6 +337,17 @@ class Option(_Part):
     @classmethod
     def _emoji(cls, value: Optional[str]) -> Optional[str]:
         return _emoji_value(value)
+
+    @field_validator("effects")
+    @classmethod
+    def _each_once(cls, value: List[Any]) -> List[Any]:
+        return _effects(value)
+
+    @model_validator(mode="after")
+    def _does_something(self) -> "Option":
+        if self.reply is None and not self.effects:
+            raise ValueError("button_action")
+        return self
 
 
 def _text(value: str) -> str:
@@ -344,9 +451,24 @@ class CollapsibleBlock(_Part):
     items: List[CollapsibleItem] = Field(min_length=1, max_length=MAX_ITEMS)
 
 
-Block = Annotated[
+FramedBlock = Annotated[
     Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock, SelectBlock,
           CollapsibleBlock],
+    Field(discriminator="type")]
+
+
+class ContainerBlock(_Part):
+    """A frame with its colour bar, in a message that has no frame of its own."""
+
+    type: Literal["container"] = "container"
+    accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF)
+    spoiler: bool = False
+    blocks: List[FramedBlock] = Field(min_length=1, max_length=MAX_BLOCKS)
+
+
+Block = Annotated[
+    Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock, SelectBlock,
+          CollapsibleBlock, ContainerBlock],
     Field(discriminator="type")]
 
 
@@ -358,14 +480,17 @@ def _block_buttons(block) -> List[Button]:
     return []
 
 
-def walk(message) -> Iterator[Tuple[str, Any]]:
-    """Every block with its address: ``"2"``, or ``"2.0.1"`` inside a collapsible."""
+def walk(message, prefix: str = "") -> Iterator[Tuple[str, Any]]:
+    """Every block with its address: ``"2"``, then ``"2.0.1"`` for the second
+    block of the first part of block 2 (a frame has a single part, 0)."""
     for index, block in enumerate(message.blocks):
-        yield str(index), block
-        if isinstance(block, CollapsibleBlock):
+        path = f"{prefix}{index}"
+        yield path, block
+        if isinstance(block, ContainerBlock):
+            yield from walk(block, f"{path}.0.")
+        elif isinstance(block, CollapsibleBlock):
             for part, item in enumerate(block.items):
-                for inner, child in enumerate(item.blocks):
-                    yield f"{index}.{part}.{inner}", child
+                yield from walk(item, f"{path}.{part}.")
 
 
 def _parts(block) -> List[Tuple[str, Any]]:
@@ -379,45 +504,82 @@ def _parts(block) -> List[Tuple[str, Any]]:
     return out
 
 
-class Reply(_Part):
-    """The container a button, an option or a menu action answers with."""
+class _Content(_Part):
+    """What a message and a reply have in common: blocks, in one frame or not."""
 
-    accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF)
-    spoiler: bool = False
-    blocks: List[Block] = Field(min_length=1, max_length=MAX_BLOCKS)
-
-    @model_validator(mode="after")
-    def _fits_and_stops_there(self) -> "Reply":
-        if any(isinstance(b, SelectBlock) or any(x.reply for _, x in _parts(b))
-               for _, b in walk(self)):
-            raise ValueError("reply_interactive")
-        _check_size(self)
-        return self
-
-
-def _check_size(message) -> None:
-    """What one Discord message holds."""
-    if component_count(message) > MAX_COMPONENTS:
-        raise ValueError("too_many_components")
-    if sum(len(text) for text in texts(message)) > MAX_TEXT:
-        raise ValueError("text_too_long")
-
-
-for _model in (Action, Button, Option, SectionBlock, ButtonsBlock, SelectBlock,
-               CollapsibleItem, CollapsibleBlock, Reply):
-    _model.model_rebuild()
-
-
-class CustomMessage(_Part):
+    framed: bool = Field(True, description="One frame around everything. false: blocks stand on "
+                                           "their own, and 'container' blocks draw frames.")
     accent_color: Optional[int] = Field(
         None, ge=0, le=0xFFFFFF, description="Colour of the bar (0xRRGGBB); null = none.")
     spoiler: bool = False
     blocks: List[Block] = Field(min_length=1, max_length=MAX_BLOCKS)
 
     @model_validator(mode="after")
+    def _one_level_of_frames(self):
+        if self.framed:
+            if any(isinstance(b, ContainerBlock) for b in self.blocks):
+                raise ValueError("nested_container")
+        else:
+            self.accent_color, self.spoiler = None, False
+        return self
+
+
+class Reply(_Content):
+    """What a button, an option or a menu action answers with."""
+
+    @model_validator(mode="after")
+    def _fits_and_stops_there(self) -> "Reply":
+        if any(isinstance(b, SelectBlock) or any(x.reply or x.effects for _, x in _parts(b))
+               for _, b in walk(self)):
+            raise ValueError("reply_interactive")
+        _check_size(self, MAX_REPLY_COMPONENTS)
+        return self
+
+
+def _check_size(message, components: int = MAX_COMPONENTS) -> None:
+    """What one Discord message holds."""
+    if component_count(message) > components:
+        raise ValueError("too_many_components")
+    if sum(len(text) for text in texts(message)) > MAX_TEXT:
+        raise ValueError("text_too_long")
+
+
+for _model in (Action, Button, Option, SectionBlock, ButtonsBlock, SelectBlock,
+               CollapsibleItem, CollapsibleBlock, ContainerBlock, Reply):
+    _model.model_rebuild()
+
+
+class Sender(_Part):
+    """Who the message seems to come from: it is then posted through a webhook."""
+
+    name: str = Field("", description="Empty: Moddy's own name.")
+    avatar_url: Optional[str] = Field(None, description="Empty: Moddy's own avatar.")
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        # Discord refuses these two in the name of a webhook.
+        if len(value) > MAX_SENDER_NAME or any(w in value.lower() for w in ("discord", "clyde")):
+            raise ValueError("sender_name")
+        return value
+
+    @field_validator("avatar_url")
+    @classmethod
+    def _avatar(cls, value: Optional[str]) -> Optional[str]:
+        return _web_url(value, MAX_URL) if (value or "").strip() else None
+
+
+class CustomMessage(_Content):
+    sender: Optional[Sender] = Field(
+        None, description="A name and a picture instead of Moddy's (null = Moddy).")
+
+    @model_validator(mode="after")
     def _fits_in_one_message(self) -> "CustomMessage":
+        if self.sender is not None and not self.sender.name and not self.sender.avatar_url:
+            self.sender = None
         _check_size(self)
-        if len(replies(self)) > MAX_REPLIES:
+        if len(answers(self)) > MAX_REPLIES:
             raise ValueError("too_many_replies")
         return self
 
@@ -427,7 +589,7 @@ class CustomMessage(_Part):
 
 
 def component_count(message: CustomMessage) -> int:
-    total = 1  # the container
+    total = 1 if message.framed else 0
     for _, block in walk(message):
         total += 1
         if isinstance(block, SectionBlock):
@@ -449,14 +611,45 @@ def texts(message: CustomMessage) -> List[str]:
     return out
 
 
+def answers(message: CustomMessage) -> Dict[str, Any]:
+    """Everything that answers or acts on a click, by ``"<block>:<item>"``
+    (``"<block>:<item>:<action>"`` in a menu)."""
+    return {f"{path}:{item}": part for path, block in walk(message)
+            for item, part in _parts(block) if part.reply is not None or part.effects}
+
+
 def replies(message: CustomMessage) -> Dict[str, Reply]:
-    """Every reply, by ``"<block>:<item>"`` (``"<block>:<item>:<action>"`` in a menu)."""
-    out: Dict[str, Reply] = {}
+    """Every reply, by the same address."""
+    return {key: part.reply for key, part in answers(message).items() if part.reply is not None}
+
+
+def effects(message: CustomMessage) -> List[Tuple[str, Any]]:
+    """Every effect with its field path (``blocks.2.buttons.0.effects.1``)."""
+    out: List[Tuple[str, Any]] = []
     for path, block in walk(message):
         for item, part in _parts(block):
-            if part.reply is not None:
-                out[f"{path}:{item}"] = part.reply
+            out.extend((f"{_field(message, path)}.{_part_field(block, item)}.effects.{n}", effect)
+                       for n, effect in enumerate(part.effects))
     return out
+
+
+def _field(message, path: str) -> str:
+    """The JSON path of a block from its ``walk`` address."""
+    index, *inside = (int(n) for n in path.split("."))
+    block, out = message.blocks[index], f"blocks.{index}"
+    for part, child in zip(inside[::2], inside[1::2]):
+        if isinstance(block, CollapsibleBlock):
+            block, out = block.items[part], f"{out}.items.{part}"
+        block, out = block.blocks[child], f"{out}.blocks.{child}"
+    return out
+
+
+def _part_field(block, item: str) -> str:
+    if isinstance(block, SelectBlock):
+        return f"options.{item}"
+    button, _, action = item.partition(":")
+    out = "button" if isinstance(block, SectionBlock) else f"buttons.{button}"
+    return f"{out}.menu.{action}" if action else out
 
 
 def all_texts(message: CustomMessage) -> List[str]:
@@ -471,25 +664,6 @@ def role_mentions(message: CustomMessage) -> List[int]:
     return list(dict.fromkeys(int(i) for t in texts(message) for i in _ROLE_MENTION.findall(t)))
 
 
-def summary(payload: Any, limit: int = 60) -> str:
-    """The first line of a stored message, as plain as it can be ("" if none)."""
-    blocks = payload.get("blocks") if isinstance(payload, dict) else None
-    flat: List[Any] = []
-    for block in blocks or ():
-        flat.append(block)
-        if isinstance(block, dict) and block.get("type") == "collapsible":
-            flat.extend(child for item in block.get("items") or () for child in item.get("blocks") or ())
-    for block in flat:
-        if not isinstance(block, dict):
-            continue
-        for text in [block.get("content"), *(block.get("texts") or ())]:
-            for line in str(text or "").splitlines():
-                line = _MARKUP.sub("", line.strip()).strip()
-                if line:
-                    return line if len(line) <= limit else line[:limit - 1].rstrip() + "…"
-    return ""
-
-
 def parse(payload: Any) -> CustomMessage:
     """``payload`` checked, or :class:`InvalidMessage`."""
     if isinstance(payload, CustomMessage):
@@ -502,7 +676,8 @@ def parse(payload: Any) -> CustomMessage:
         parts = [str(p) for p in first["loc"]]
         path = [p for i, p in enumerate(parts)
                 if not (i >= 2 and parts[i - 2] == "blocks" and parts[i - 1].isdigit()
-                        and p in BLOCK_TYPES)]
+                        and p in BLOCK_TYPES)
+                and not (i >= 2 and parts[i - 2] == "effects" and p in EFFECT_TYPES)]
         raise InvalidMessage(_code(first), ".".join(path)) from None
 
 
@@ -517,73 +692,3 @@ def _code(error: Dict[str, Any]) -> str:
     if kind in ("too_long", "too_short"):
         return "block_count" if error["loc"][-1] == "blocks" else "item_count"
     return "shape"
-
-
-# -- the simple editor of /message ------------------------------------------ #
-
-#: What one modal can hold: a text, a picture, one link button, the colour.
-_SIMPLE_ORDER = ("text", "gallery", "buttons")
-
-
-def from_simple(*, content: str, image_url: str = "", label: str = "", url: str = "",
-                accent_color: Optional[int] = None, spoiler: bool = False) -> CustomMessage:
-    blocks: List[Dict[str, Any]] = [{"type": "text", "content": content}]
-    if image_url.strip():
-        blocks.append({"type": "gallery", "images": [{"url": image_url}]})
-    if url.strip() or label.strip():
-        blocks.append({"type": "buttons", "buttons": [{"label": label, "url": url}]})
-    return parse({"accent_color": accent_color, "spoiler": spoiler, "blocks": blocks})
-
-
-def simple_fields(message: CustomMessage) -> Optional[Dict[str, Any]]:
-    """The modal's fields for ``message``, or None when the modal would lose something."""
-    kinds = [block.type for block in message.blocks]
-    if not kinds or kinds[0] != "text" or len(set(kinds)) != len(kinds) \
-            or kinds != [k for k in _SIMPLE_ORDER if k in kinds]:
-        return None
-    by_kind = {block.type: block for block in message.blocks}
-    fields = {"content": by_kind["text"].content, "image_url": "", "label": "", "url": "",
-              "accent_color": message.accent_color}
-    gallery = by_kind.get("gallery")
-    if gallery is not None:
-        image = gallery.images[0]
-        if len(gallery.images) > 1 or image.description or image.spoiler:
-            return None
-        fields["image_url"] = image.url
-    buttons = by_kind.get("buttons")
-    if buttons is not None:
-        button = buttons.buttons[0]
-        if len(buttons.buttons) > 1 or button.emoji or not button.label or button.url is None:
-            return None
-        fields["label"], fields["url"] = button.label, button.url
-    return fields
-
-
-def text_slots(message: CustomMessage) -> List[Dict[str, Any]]:
-    """Every text of the message, addressed by ``block`` and ``item``.
-
-    ``block`` is its index, or its ``walk`` address inside a collapsible.
-    """
-    out: List[Dict[str, Any]] = []
-    for path, block in walk(message):
-        index = int(path) if path.isdigit() else path
-        if isinstance(block, TextBlock):
-            out.append({"block": index, "item": 0, "text": block.content})
-        elif isinstance(block, SectionBlock):
-            out.extend({"block": index, "item": i, "text": text}
-                       for i, text in enumerate(block.texts))
-    return out
-
-
-def with_text(message: CustomMessage, block, item: int, content: str) -> CustomMessage:
-    """``message`` with one of its texts replaced."""
-    payload = message.stored()
-    index, *inside = (int(n) for n in str(block).split("."))
-    target = payload["blocks"][index]
-    if inside:
-        target = target["items"][inside[0]]["blocks"][inside[1]]
-    if target["type"] == "text":
-        target["content"] = content
-    else:
-        target["texts"][item] = content
-    return parse(payload)

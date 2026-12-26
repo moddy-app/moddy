@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Send og rediger beskeder som Moddy"
     },
-    "message send": {
-      "name": "send",
-      "description": "Send en besked som Moddy",
-      "parameters": {
-        "channel": {
-          "name": "kanal",
-          "description": "Hvor den skal sendes (her som standard)"
-        },
-        "template": {
-          "name": "skabelon",
-          "description": "En skabelon gemt på dashboardet"
-        }
-      }
-    },
-    "message edit": {
-      "name": "rediger",
-      "description": "Rediger en besked sendt med /message",
-      "parameters": {
-        "message": {
-          "name": "besked",
-          "description": "Vælg den, eller indsæt dens link"
-        },
-        "template": {
-          "name": "skabelon",
-          "description": "En skabelon gemt på dashboardet"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Ophæv en persons udelukkelse"

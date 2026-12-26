@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Posílej a upravuj zprávy jménem Moddyho"
     },
-    "message send": {
-      "name": "odeslat",
-      "description": "Odeslat zprávu jménem Moddyho",
-      "parameters": {
-        "channel": {
-          "name": "kanál",
-          "description": "Kam ji odeslat (výchozí: sem)"
-        },
-        "template": {
-          "name": "šablona",
-          "description": "Šablona uložená na nástěnce"
-        }
-      }
-    },
-    "message edit": {
-      "name": "upravit",
-      "description": "Upravit zprávu odeslanou přes /message",
-      "parameters": {
-        "message": {
-          "name": "zpráva",
-          "description": "Vyber ji nebo vlož její odkaz"
-        },
-        "template": {
-          "name": "šablona",
-          "description": "Šablona uložená na nástěnce"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Zruší ban uživatele"

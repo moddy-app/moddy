@@ -1487,65 +1487,28 @@
       }
     },
     "message": {
-      "invalid": {
-        "url": "An address is not valid: it must start with `https://` or `http://`.",
-        "emoji": "The emoji of a button is not recognised.",
-        "button_empty": "Every button needs a label or an emoji.",
-        "text_empty": "A text block is empty.",
-        "text_too_long": "The message is too long: 3800 characters at most.",
-        "value_too_long": "A value is longer than allowed.",
-        "section_accessory": "A section needs a thumbnail or a button, not both.",
-        "too_many_components": "The message has too many elements.",
-        "block_count": "A message, a reply or a collapsible part needs 1 to 25 blocks.",
-        "item_count": "A block has too many or too few elements.",
-        "shape": "The message is not in the expected format.",
-        "button_action": "Every button or action needs either a link or a reply.",
-        "reply_interactive": "A reply cannot hold a select menu, nor a button or action with a reply.",
-        "too_many_replies": "Too many replies: 25 buttons, options and actions at most.",
-        "option_empty": "Every menu option or action needs a label.",
-        "title_empty": "Every collapsible part needs a title."
+      "open": {
+        "title": "Messages",
+        "body": "Write the message, its buttons and what they do on the dashboard, then post it in any channel. You can also edit the ones already posted there.",
+        "button": "Open messages"
       },
-      "card": {
-        "preview_send": "Preview: the message will be posted in {channel}.",
-        "preview_edit": "Preview: the message in {channel} will be replaced with this one.",
-        "advanced": "This message has blocks this editor cannot change: edit its texts here, the rest on the dashboard.",
-        "send": "Send",
-        "save": "Save",
-        "edit": "Edit",
-        "cancel": "Cancel",
-        "pick_text": "Edit a text",
-        "text_number": "Text {number}",
-        "open": "View message",
-        "no_text": "Message without text"
-      },
-      "done": {
-        "sent_title": "Message sent",
-        "sent": "It is in {channel}.",
-        "edited_title": "Message edited",
-        "edited": "The message in {channel} is up to date.",
-        "cancelled_title": "Draft discarded",
-        "cancelled": "Nothing was posted."
+      "effects": {
+        "done_title": "Done",
+        "partial_title": "Partly done",
+        "stopped": "The rest was not done: {reason}",
+        "did_role_added": "You now have {target}.",
+        "did_role_removed": "You no longer have {target}.",
+        "did_role_kept": "You already had {target}.",
+        "did_role_absent": "You did not have {target}.",
+        "did_message": "Message sent in {target}.",
+        "did_message_hidden": "Message passed on.",
+        "did_ticket": "Your ticket is open: {target}.",
+        "attribution": "{user}, with “{label}”",
+        "no_label": "Button"
       },
       "errors": {
-        "expired_title": "Draft expired",
-        "expired": "This draft no longer exists. Run `/message` again.",
-        "invalid_title": "Invalid message",
-        "text_back": "Here is your text, so you do not lose it:",
         "gone_title": "Message unavailable",
         "gone": "This message no longer has a reply here."
-      },
-      "modal": {
-        "title": "Message",
-        "text_title": "Edit a text",
-        "content": "Text",
-        "content_hint": "Markdown and mentions work. # for a title.",
-        "image": "Picture (link)",
-        "image_hint": "Optional. An https address of a picture.",
-        "label": "Button label",
-        "label_hint": "Optional. A button that opens a link.",
-        "url": "Button link",
-        "url_hint": "Needed if you set a label.",
-        "color": "Colour of the bar"
       }
     }
   },
@@ -1622,18 +1585,6 @@
       "missing_argument": {
         "title": "Missing argument",
         "description": "{argument} is required. Add it and try again."
-      },
-      "custom_message_channel": {
-        "title": "Channel not supported",
-        "description": "Pick a text, voice or announcement channel, or a thread."
-      },
-      "custom_message_unknown": {
-        "title": "Message not found",
-        "description": "I cannot find this message among those posted with `/message` or the dashboard."
-      },
-      "custom_message_template": {
-        "title": "Template not found",
-        "description": "This template does not exist on this server."
       },
       "command_not_found": {
         "title": "Unknown command",
@@ -8964,7 +8915,22 @@
       "custom_message_invalid_message": "The message is not valid ({field}).",
       "custom_message_not_custom": "This message was not posted with `/message` or the dashboard: I cannot edit it.",
       "custom_message_message_gone": "This message was deleted.",
-      "custom_message_rejected": "Discord refused the message. Check the picture links and the emojis."
+      "custom_message_rejected": "Discord refused the message. Check the picture links and the emojis.",
+      "custom_message_press_gone": "This button no longer does anything: the message changed.",
+      "custom_message_press_busy": "Your previous click is still being handled.",
+      "custom_message_press_cooldown": "You just did that. Try again in {seconds} s.",
+      "custom_message_press_role": "Moddy cannot manage this role right now: tell the server's staff.",
+      "custom_message_press_channel": "Moddy cannot write in the planned channel: tell the server's staff.",
+      "custom_message_role_unknown": "A button gives a role that is gone or that nobody can give.",
+      "custom_message_role_sensitive": "The role {role} grants management or moderation permissions: a button cannot give it.",
+      "custom_message_role_author": "You cannot give the role {role} yourself: you need Manage Roles and a higher role.",
+      "custom_message_role_bot": "Moddy cannot give the role {role}: it needs Manage Roles and a role placed above.",
+      "custom_message_effect_channel": "A button writes in a channel where you or Moddy cannot write.",
+      "custom_message_effect_ticket": "A button opens a ticket category that is gone.",
+      "custom_message_webhook_author": "To post under another name, you need Manage Webhooks in this channel.",
+      "custom_message_webhook_bot": "For this message posted under another name, Moddy needs Manage Webhooks in this channel.",
+      "custom_message_webhook_gone": "The webhook of this message was deleted: Discord no longer lets anyone edit it.",
+      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again."
     },
     "slash": {
       "done": "Done",
@@ -9339,6 +9305,10 @@
       "edit": {
         "description": "Edit a message already posted",
         "human": "Edit a message already posted"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Do what a button promises"
       }
     }
   },

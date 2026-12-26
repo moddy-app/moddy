@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Moddy adıyla mesaj gönder ve düzenle"
     },
-    "message send": {
-      "name": "gönder",
-      "description": "Moddy adıyla bir mesaj gönder",
-      "parameters": {
-        "channel": {
-          "name": "kanal",
-          "description": "Nereye gönderilsin (varsayılan: burası)"
-        },
-        "template": {
-          "name": "şablon",
-          "description": "Panelde kayıtlı bir şablon"
-        }
-      }
-    },
-    "message edit": {
-      "name": "düzenle",
-      "description": "/message ile gönderilen mesajı düzenle",
-      "parameters": {
-        "message": {
-          "name": "mesaj",
-          "description": "Mesajı seç ya da bağlantısını yapıştır"
-        },
-        "template": {
-          "name": "şablon",
-          "description": "Panelde kayıtlı bir şablon"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Birinin yasağını kaldırır"

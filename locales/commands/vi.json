@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Gửi và sửa tin nhắn dưới tên Moddy"
     },
-    "message send": {
-      "name": "gửi",
-      "description": "Gửi tin nhắn dưới tên Moddy",
-      "parameters": {
-        "channel": {
-          "name": "kênh",
-          "description": "Gửi đến đâu (mặc định là ở đây)"
-        },
-        "template": {
-          "name": "mẫu",
-          "description": "Một mẫu đã lưu trên bảng điều khiển"
-        }
-      }
-    },
-    "message edit": {
-      "name": "sửa",
-      "description": "Sửa tin nhắn đã gửi bằng /message",
-      "parameters": {
-        "message": {
-          "name": "tin-nhắn",
-          "description": "Chọn tin nhắn hoặc dán liên kết"
-        },
-        "template": {
-          "name": "mẫu",
-          "description": "Một mẫu đã lưu trên bảng điều khiển"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Gỡ cấm cho một người"

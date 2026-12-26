@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Отправляйте и изменяйте сообщения от имени Moddy"
     },
-    "message send": {
-      "name": "отправить",
-      "description": "Отправить сообщение от имени Moddy",
-      "parameters": {
-        "channel": {
-          "name": "канал",
-          "description": "Куда отправить (по умолчанию сюда)"
-        },
-        "template": {
-          "name": "шаблон",
-          "description": "Шаблон, сохранённый в панели"
-        }
-      }
-    },
-    "message edit": {
-      "name": "изменить",
-      "description": "Изменить сообщение, отправленное через /message",
-      "parameters": {
-        "message": {
-          "name": "сообщение",
-          "description": "Выберите его или вставьте ссылку"
-        },
-        "template": {
-          "name": "шаблон",
-          "description": "Шаблон, сохранённый в панели"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Снять бан с пользователя"

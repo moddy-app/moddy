@@ -1,4 +1,4 @@
-"""Custom messages (``/message`` and the dashboard): posted, edited.
+"""Custom messages (written on the dashboard): posted, edited.
 
 Written by Moddy itself (``services/custom_message_service.py``): a gateway
 event would only say that the bot wrote, not who asked it to.

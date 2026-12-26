@@ -1487,65 +1487,28 @@
       }
     },
     "message": {
-      "invalid": {
-        "url": "Um endereço não é válido: ele deve começar com `https://` ou `http://`.",
-        "emoji": "O emoji de um botão não foi reconhecido.",
-        "button_empty": "Cada botão precisa de um texto ou de um emoji.",
-        "text_empty": "Um bloco de texto está vazio.",
-        "text_too_long": "A mensagem é longa demais: no máximo 3800 caracteres.",
-        "value_too_long": "Um valor passa do tamanho permitido.",
-        "section_accessory": "Uma seção precisa de uma miniatura ou de um botão, não dos dois.",
-        "too_many_components": "A mensagem tem elementos demais.",
-        "block_count": "Uma mensagem, uma resposta ou uma parte recolhível precisa de 1 a 25 blocos.",
-        "item_count": "Um bloco tem elementos demais ou de menos.",
-        "shape": "A mensagem não está no formato esperado.",
-        "button_action": "Cada botão ou ação precisa de um link ou de uma resposta.",
-        "reply_interactive": "Uma resposta não pode ter um menu de seleção, nem um botão ou uma ação com resposta.",
-        "too_many_replies": "Respostas demais: 25 botões, opções e ações no máximo.",
-        "option_empty": "Cada opção ou ação de menu precisa de um texto.",
-        "title_empty": "Cada parte recolhível precisa de um título."
+      "open": {
+        "title": "Mensagens",
+        "body": "Escreva a mensagem, os botões e o que eles fazem no dashboard e envie para o canal que quiser. Lá você também edita as já enviadas.",
+        "button": "Abrir as mensagens"
       },
-      "card": {
-        "preview_send": "Prévia: a mensagem será enviada em {channel}.",
-        "preview_edit": "Prévia: a mensagem em {channel} será substituída por esta.",
-        "advanced": "Esta mensagem tem blocos que este editor não altera: edite os textos aqui e o resto no painel.",
-        "send": "Enviar",
-        "save": "Salvar",
-        "edit": "Editar",
-        "cancel": "Cancelar",
-        "pick_text": "Editar um texto",
-        "text_number": "Texto {number}",
-        "open": "Ver mensagem",
-        "no_text": "Mensagem sem texto"
-      },
-      "done": {
-        "sent_title": "Mensagem enviada",
-        "sent": "Ela está em {channel}.",
-        "edited_title": "Mensagem editada",
-        "edited": "A mensagem em {channel} está atualizada.",
-        "cancelled_title": "Rascunho descartado",
-        "cancelled": "Nada foi publicado."
+      "effects": {
+        "done_title": "Pronto",
+        "partial_title": "Feito em parte",
+        "stopped": "O resto não foi feito: {reason}",
+        "did_role_added": "Agora você tem {target}.",
+        "did_role_removed": "Você não tem mais {target}.",
+        "did_role_kept": "Você já tinha {target}.",
+        "did_role_absent": "Você não tinha {target}.",
+        "did_message": "Mensagem enviada em {target}.",
+        "did_message_hidden": "Mensagem transmitida.",
+        "did_ticket": "Seu ticket está aberto: {target}.",
+        "attribution": "{user}, com “{label}”",
+        "no_label": "Botão"
       },
       "errors": {
-        "expired_title": "Rascunho expirado",
-        "expired": "Este rascunho não existe mais. Use `/message` novamente.",
-        "invalid_title": "Mensagem inválida",
-        "text_back": "Aqui está o seu texto, para você não perdê-lo:",
         "gone_title": "Mensagem indisponível",
         "gone": "Esta mensagem não tem mais resposta aqui."
-      },
-      "modal": {
-        "title": "Mensagem",
-        "text_title": "Editar um texto",
-        "content": "Texto",
-        "content_hint": "Aceita markdown e menções. # para um título.",
-        "image": "Imagem (link)",
-        "image_hint": "Opcional. O endereço https de uma imagem.",
-        "label": "Texto do botão",
-        "label_hint": "Opcional. Um botão que abre um link.",
-        "url": "Link do botão",
-        "url_hint": "Necessário se você definiu um texto.",
-        "color": "Cor da barra"
       }
     }
   },
@@ -1622,18 +1585,6 @@
       "missing_argument": {
         "title": "Argumento ausente",
         "description": "{argument} é obrigatório. Adicione e tente de novo."
-      },
-      "custom_message_channel": {
-        "title": "Canal não suportado",
-        "description": "Escolha um canal de texto, de voz, de anúncios ou um tópico."
-      },
-      "custom_message_unknown": {
-        "title": "Mensagem não encontrada",
-        "description": "Não encontro esta mensagem entre as publicadas com `/message` ou pelo painel."
-      },
-      "custom_message_template": {
-        "title": "Modelo não encontrado",
-        "description": "Este modelo não existe neste servidor."
       },
       "command_not_found": {
         "title": "Comando desconhecido",
@@ -8878,7 +8829,22 @@
       "custom_message_invalid_message": "A mensagem não é válida ({field}).",
       "custom_message_not_custom": "Esta mensagem não foi publicada com `/message` nem pelo painel: não posso editá-la.",
       "custom_message_message_gone": "Esta mensagem foi excluída.",
-      "custom_message_rejected": "O Discord recusou a mensagem. Verifique os links das imagens e os emojis."
+      "custom_message_rejected": "O Discord recusou a mensagem. Verifique os links das imagens e os emojis.",
+      "custom_message_press_gone": "Este botão não faz mais nada: a mensagem mudou.",
+      "custom_message_press_busy": "Seu clique anterior ainda está em andamento.",
+      "custom_message_press_cooldown": "Você acabou de fazer isso. Tente de novo em {seconds} s.",
+      "custom_message_press_role": "O Moddy não consegue gerenciar este cargo agora: avise a equipe do servidor.",
+      "custom_message_press_channel": "O Moddy não consegue escrever no canal previsto: avise a equipe do servidor.",
+      "custom_message_role_unknown": "Um botão dá um cargo que não existe mais ou que ninguém pode dar.",
+      "custom_message_role_sensitive": "O cargo {role} dá permissões de gestão ou moderação: um botão não pode dá-lo.",
+      "custom_message_role_author": "Você não pode dar o cargo {role}: é preciso “Gerenciar cargos” e um cargo mais alto.",
+      "custom_message_role_bot": "O Moddy não pode dar o cargo {role}: precisa de “Gerenciar cargos” e do cargo dele acima.",
+      "custom_message_effect_channel": "Um botão escreve em um canal onde você ou o Moddy não pode escrever.",
+      "custom_message_effect_ticket": "Um botão abre uma categoria de tickets que não existe mais.",
+      "custom_message_webhook_author": "Para enviar com outro nome, você precisa de “Gerenciar webhooks” neste canal.",
+      "custom_message_webhook_bot": "Para esta mensagem enviada com outro nome, o Moddy precisa de “Gerenciar webhooks” neste canal.",
+      "custom_message_webhook_gone": "O webhook desta mensagem foi excluído: o Discord não permite mais editá-la.",
+      "custom_message_webhook_limit": "Este canal já tem 15 webhooks, o máximo do Discord. Exclua um e tente de novo."
     },
     "slash": {
       "done": "Feito",
@@ -9253,6 +9219,10 @@
       "edit": {
         "description": "Edit a message already posted",
         "human": "Editar uma mensagem já publicada"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Fazer o que um botão promete"
       }
     }
   },

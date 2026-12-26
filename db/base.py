@@ -1148,9 +1148,9 @@ class ModdyDatabase(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
                 "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
 
-            # custom messages (/message and the dashboard): what was sent (and
-            # can therefore be edited), the server's templates (written by the
-            # backend) and the drafts of /message. docs/features/CUSTOM_MESSAGES.md
+            # custom messages, written on the dashboard: what was sent (and can
+            # therefore be edited) and the server's templates (written by the
+            # backend). docs/features/CUSTOM_MESSAGES.md
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS custom_messages (
                     message_id  BIGINT      PRIMARY KEY,
@@ -1165,6 +1165,10 @@ class ModdyDatabase(
                     deleted_at  TIMESTAMPTZ
                 )
             """)
+            # Set when the message was posted under another name: only that
+            # webhook can edit it.
+            await conn.execute(
+                "ALTER TABLE custom_messages ADD COLUMN IF NOT EXISTS webhook_id BIGINT")
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_custom_messages_guild "
                 "ON custom_messages (guild_id, created_at DESC)")
@@ -1178,17 +1182,6 @@ class ModdyDatabase(
                     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
                     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
                     UNIQUE (guild_id, name)
-                )
-            """)
-            await conn.execute("""
-                CREATE TABLE IF NOT EXISTS custom_message_drafts (
-                    id          UUID        PRIMARY KEY,
-                    guild_id    BIGINT      NOT NULL,
-                    user_id     BIGINT      NOT NULL,
-                    channel_id  BIGINT      NOT NULL,
-                    message_id  BIGINT,
-                    payload     JSONB       NOT NULL,
-                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
 

@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "ส่งและแก้ไขข้อความในนาม Moddy"
     },
-    "message send": {
-      "name": "ส่ง",
-      "description": "ส่งข้อความในนาม Moddy",
-      "parameters": {
-        "channel": {
-          "name": "ช่อง",
-          "description": "ส่งไปที่ไหน (ค่าเริ่มต้นคือที่นี่)"
-        },
-        "template": {
-          "name": "เทมเพลต",
-          "description": "เทมเพลตที่บันทึกไว้บนแดชบอร์ด"
-        }
-      }
-    },
-    "message edit": {
-      "name": "แก้ไข",
-      "description": "แก้ไขข้อความที่ส่งด้วย /message",
-      "parameters": {
-        "message": {
-          "name": "ข้อความ",
-          "description": "เลือกข้อความหรือวางลิงก์"
-        },
-        "template": {
-          "name": "เทมเพลต",
-          "description": "เทมเพลตที่บันทึกไว้บนแดชบอร์ด"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "ปลดแบนผู้ใช้"

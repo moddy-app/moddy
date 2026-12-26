@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Kirim dan ubah pesan sebagai Moddy"
     },
-    "message send": {
-      "name": "kirim",
-      "description": "Kirim pesan sebagai Moddy",
-      "parameters": {
-        "channel": {
-          "name": "saluran",
-          "description": "Tempat mengirim (di sini secara bawaan)"
-        },
-        "template": {
-          "name": "templat",
-          "description": "Templat yang disimpan di dasbor"
-        }
-      }
-    },
-    "message edit": {
-      "name": "ubah",
-      "description": "Ubah pesan yang dikirim dengan /message",
-      "parameters": {
-        "message": {
-          "name": "pesan",
-          "description": "Pilih pesannya atau tempel tautannya"
-        },
-        "template": {
-          "name": "templat",
-          "description": "Templat yang disimpan di dasbor"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Cabut ban seseorang"

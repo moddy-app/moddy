@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "Envía y edita mensajes como Moddy"
     },
-    "message send": {
-      "name": "enviar",
-      "description": "Publica un mensaje como Moddy",
-      "parameters": {
-        "channel": {
-          "name": "canal",
-          "description": "Dónde publicarlo (aquí por defecto)"
-        },
-        "template": {
-          "name": "plantilla",
-          "description": "Una plantilla guardada en el panel"
-        }
-      }
-    },
-    "message edit": {
-      "name": "editar",
-      "description": "Edita un mensaje publicado con /message",
-      "parameters": {
-        "message": {
-          "name": "mensaje",
-          "description": "Elígelo o pega su enlace"
-        },
-        "template": {
-          "name": "plantilla",
-          "description": "Una plantilla guardada en el panel"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "Levanta el baneo de alguien"

@@ -61,7 +61,7 @@ moddy/
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
 │   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
-│   ├── custom_messages.py     #   /message send|edit (envoyer, modifier) + dashboard tasks (docs/features/CUSTOM_MESSAGES.md)
+│   ├── custom_messages.py     #   /message (link to the dashboard) + dashboard tasks (docs/features/CUSTOM_MESSAGES.md)
 │   ├── voice_transcription.py #   "Transcribe" context menu (Groq Whisper; images → OCR)
 │   ├── ocr.py                 #   /ocr (Google Vision document OCR)
 │   ├── ai_detector.py         #   /ai-check (C2PA + generation metadata + OpenAI SynthID check, image or message link)
@@ -350,7 +350,7 @@ moddy/
 │       ├── mass_actions.py      #   Mass action running on a server: exact targets, progress, lease (mass_actions)
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
-│       ├── custom_messages.py    #   Messages posted for a server, its templates, composer drafts (custom_messages, custom_message_*)
+│       ├── custom_messages.py    #   Messages posted for a server (custom_messages)
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
@@ -399,7 +399,7 @@ moddy/
 │   ├── automod_label_views.py #   Automod team labeling card, labels/category/terms (persistent) + Modal V2
 │   ├── ocr_views.py           #   /ocr cards (loading, result, error)
 │   ├── ai_detector_views.py   #   AI detector verdict card, details panel, persistent button
-│   ├── custom_message_views.py #  Custom message rendering + /message composer (persistent) and Modals V2
+│   ├── custom_message_views.py #  Custom message rendering, buttons that answer or act (persistent), /message card
 │   ├── sanction_reversal.py   #   Undo the Discord side of a sanction (appeals + labeling queue)
 │   ├── automod_render.py      #   Shared automod card helpers (barème breakdown, sanction name/accent)
 │   ├── notification_views.py  #   Notification abuse-report review panels (staff side)
@@ -485,8 +485,9 @@ moddy/
 │   ├── channel_actions.py     #   Actions moderation.clean/lock/unlock/slowmode
 │   ├── sanction_service.py    #   One way to apply a sanction (case, audit reason, Discord, DM): slash modal + "!"
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
-│   ├── custom_message_service.py # bot.custom_messages: post / edit a custom message, allowed mentions, log
-│   ├── custom_message_actions.py # Actions custom_messages.send / edit (/message, dashboard)
+│   ├── custom_message_service.py # bot.custom_messages: post / edit a custom message, webhook for another name, allowed mentions, log
+│   ├── custom_message_actions.py # Actions custom_messages.send / edit (dashboard) / press (a click)
+│   ├── custom_message_effects.py # What a click does: roles, a message in a channel, a ticket + safety checks
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
 │   ├── privacy_actions.py     #   Actions privacy.export / erase (/privacy): every service, receipt DM, retries
@@ -1020,7 +1021,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
-| [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — `/message send|edit` and the dashboard Messages page: block format and limits, pings, what can be edited, tables, task contract with the backend |
+| [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — messages written on the dashboard: block format and limits, buttons that give roles / write / open tickets and their safety rules, another name and picture (webhook), pings, tables, task contract with the backend |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |

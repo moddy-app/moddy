@@ -222,7 +222,6 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
     "guild_backup_assets": _SERVER, "guild_backup_jobs": _SERVER, "log_forum_posts": _SERVER,
     "channel_locks": _SERVER, "channel_slowmode_holds": _SERVER, "app_guilds": _SERVER,
     "guild_events": _SERVER, "custom_message_templates": _SERVER,
-    "custom_message_drafts": "a message being composed, deleted within a day",
     "mass_actions": "deleted as soon as the action ends",
     "privacy_erasures": "deleted as soon as the erasure is complete",
     "automod_precedents": "message text without its author",

@@ -1045,34 +1045,6 @@
       "name": "message",
       "description": "以 Moddy 的名義傳送和編輯訊息"
     },
-    "message send": {
-      "name": "傳送",
-      "description": "以 Moddy 的名義傳送訊息",
-      "parameters": {
-        "channel": {
-          "name": "頻道",
-          "description": "傳送到哪裡（預設目前頻道）"
-        },
-        "template": {
-          "name": "範本",
-          "description": "控制面板中儲存的範本"
-        }
-      }
-    },
-    "message edit": {
-      "name": "編輯",
-      "description": "編輯用 /message 傳送的訊息",
-      "parameters": {
-        "message": {
-          "name": "訊息",
-          "description": "選擇訊息或貼上其連結"
-        },
-        "template": {
-          "name": "範本",
-          "description": "控制面板中儲存的範本"
-        }
-      }
-    },
     "unban": {
       "name": "unban",
       "description": "解除某人的停權"
