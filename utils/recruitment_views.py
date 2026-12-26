@@ -234,7 +234,8 @@ def _conditions_block(entries: Sequence[Dict[str, Any]], locale: str, *,
 # The announcement
 # --------------------------------------------------------------------------- #
 
-def _facts_line(position: Dict[str, Any], locale: str, *, open_: bool) -> Optional[str]:
+def _facts_line(position: Dict[str, Any], locale: str, *, open_: bool,
+                show_closed: bool = True) -> Optional[str]:
     """``2 places · closes <date>``, or ``Closed``."""
     facts = []
     places = position.get("places")
@@ -243,19 +244,21 @@ def _facts_line(position: Dict[str, Any], locale: str, *, open_: bool) -> Option
     closes = _date(position.get("closes_at"), "d")
     if open_ and closes:
         facts.append(t(f"{_P}.panel.closes", locale=locale, date=closes))
-    if not open_:
+    if not open_ and show_closed:
         facts.append(f"{RED_STATUS} {t(f'{_P}.panel.closed', locale=locale)}")
     return f"-# {' · '.join(facts)}" if facts else None
 
 
-def _panel_entry(position: Dict[str, Any], locale: str, *, open_: bool) -> str:
-    """One position: its name, what it is, how many places."""
+def _panel_entry(position: Dict[str, Any], locale: str, *, open_: bool,
+                 show_closed: bool = True) -> str:
+    """One position: its name, what it is, how many places. ``show_closed``:
+    false when a disabled button next to it already says so."""
     lines = [f"**{_name(position['name'])}**"]
     if position.get("description"):
         rows = [row for row in _truncate(position["description"],
                                          PANEL_ENTRY_BUDGET - 60).splitlines() if row.strip()]
         lines.append(discord.utils.escape_mentions(" ".join(rows)))
-    facts = _facts_line(position, locale, open_=open_)
+    facts = _facts_line(position, locale, open_=open_, show_closed=show_closed)
     if facts:
         lines.append(facts)
     return "\n".join(lines)
@@ -299,7 +302,7 @@ def build_announcement(config: Dict[str, Any], *, locale: str,
             if index and spaced:
                 items.append(_separator())
             items.append(ui.Section(
-                ui.TextDisplay(_panel_entry(position, locale, open_=open_)),
+                ui.TextDisplay(_panel_entry(position, locale, open_=open_, show_closed=False)),
                 accessory=ApplyButton(position["id"], label=label if open_ else closed,
                                       disabled=not open_)))
     if not opened:

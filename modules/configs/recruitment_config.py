@@ -42,7 +42,7 @@ from modules.configs._common import (
     config_state,
     crumb,
     module_manage_button,
-    open_main_config,
+    open_parent_config,
     quote,
     show,
     state_accent,
@@ -702,7 +702,7 @@ async def _pick_position(interaction, target, values):
 async def _back_main(interaction, target):
     if not await check_guild_perms(interaction):
         return
-    await open_main_config(interaction)
+    await open_parent_config(interaction, MODULE_ID)
 
 
 async def _go_home(interaction, target):
