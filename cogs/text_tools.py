@@ -6,9 +6,7 @@ Every OpenAI call goes through the centralized gateway (see docs/infra/API_GATEW
 - /rephrase  → gpt-4.1-mini  (call_type: text_rephrase)
 - /summarize → gpt-4.1-mini  (call_type: text_summarize)
 
-Each command is available both as a slash command (text passed directly as a
-command option) and as a message context menu (opens a Modal V2, see
-docs/guides/MODALS_V2.md, to pick the action/preset on the pre-filled message).
+Each command takes its text directly as a command option.
 
 Safety: the input is fenced with a random nonce (anti prompt injection) and,
 for public (non-incognito) answers, every mention-looking token is stripped from
@@ -31,7 +29,7 @@ from discord import app_commands, ui
 from discord.ext import commands
 
 from core.automod.injection import fence, new_nonce
-from cogs.error_handler import BaseModal, BaseView
+from cogs.error_handler import BaseView
 from config import COLORS
 from utils.emojis import EMOJIS
 from utils.i18n import i18n
@@ -45,10 +43,8 @@ logger = logging.getLogger("moddy.text_tools")
 # Constants
 # --------------------------------------------------------------------------- #
 
-# Enforced by the slash command option itself (app_commands.Range) — Discord
-# refuses an over-long value client-side, so no server-side length check is
-# needed for the slash path. The context-menu modal field also caps at this
-# length (TextInput.max_length).
+# Enforced by the slash command option itself (app_commands.Range): Discord
+# refuses an over-long value client-side.
 MAX_INPUT_LENGTH = 2000          # characters accepted as input
 MAX_OUTPUT_LENGTH = 3500         # hard cap before rendering (Discord component limit)
 MAX_USES_PER_MINUTE = 10         # per-user in-memory rate limit
@@ -140,131 +136,6 @@ class TextResultView(BaseView):
 
 
 # --------------------------------------------------------------------------- #
-# Modals
-# --------------------------------------------------------------------------- #
-
-class _BaseTextModal(BaseModal):
-    """Shared plumbing for the three text modals."""
-
-    def __init__(self, cog: "TextTools", *, locale: str, ephemeral: bool,
-                 title_key: str, label_key: str, placeholder_key: str,
-                 default: Optional[str] = None):
-        super().__init__(title=i18n.get(title_key, locale=locale)[:45])
-        self.cog = cog
-        self.bot = cog.bot
-        self.locale = locale
-        self.ephemeral = ephemeral
-
-        self.text = ui.Label(
-            text=i18n.get(label_key, locale=locale)[:45],
-            component=ui.TextInput(
-                style=discord.TextStyle.paragraph,
-                min_length=1,
-                max_length=MAX_INPUT_LENGTH,
-                required=True,
-                placeholder=i18n.get(placeholder_key, locale=locale)[:100],
-                default=(default or "")[:MAX_INPUT_LENGTH] or None,
-            ),
-        )
-        self.add_item(self.text)
-
-    def add_notice(self) -> None:
-        """Adds the AI disclaimer at the bottom of the modal (call last)."""
-        self.add_item(ui.TextDisplay(i18n.get("commands.text_tools.ai_notice", locale=self.locale)))
-
-    def _choice_select(self, *, label_key: str, placeholder_key: str,
-                       options: dict[str, str], option_key_prefix: str,
-                       default_key: str) -> ui.Label:
-        """Builds a single-choice Label+Select from a preset mapping."""
-        return ui.Label(
-            text=i18n.get(label_key, locale=self.locale)[:45],
-            component=ui.Select(
-                placeholder=i18n.get(placeholder_key, locale=self.locale)[:150],
-                options=[
-                    discord.SelectOption(
-                        label=i18n.get(f"{option_key_prefix}.{key}", locale=self.locale)[:100],
-                        value=key,
-                        default=(key == default_key),
-                    )
-                    for key in options
-                ],
-                min_values=1,
-                max_values=1,
-            ),
-        )
-
-
-class MenuModal(_BaseTextModal):
-    """The one context-menu modal, shared by the three tools.
-
-    Discord caps message context menus at **5 globally** and the bot already
-    ships three (`Save Message`, `Get Emojis`, `Translate`), so `Fix`,
-    `Rephrase` and `Summarize` share a single entry point: one pre-filled modal
-    whose select carries the action *and* its preset in a single choice.
-    """
-
-    def __init__(self, cog: "TextTools", *, locale: str, default: Optional[str] = None):
-        super().__init__(
-            cog,
-            locale=locale,
-            ephemeral=True,
-            title_key="commands.text_tools.menu.title",
-            label_key="commands.text_tools.menu.label",
-            placeholder_key="commands.text_tools.menu.placeholder",
-            default=default,
-        )
-        self.action = ui.Label(
-            text=i18n.get("commands.text_tools.menu.action", locale=locale)[:45],
-            component=ui.Select(
-                placeholder=i18n.get(
-                    "commands.text_tools.menu.action_placeholder", locale=locale
-                )[:150],
-                options=self._action_options(locale),
-                min_values=1,
-                max_values=1,
-            ),
-        )
-        self.add_item(self.action)
-        self.add_notice()
-
-    @staticmethod
-    def _action_options(locale: str) -> list[discord.SelectOption]:
-        """`fix` + one option per rephrase style + one per summary length."""
-        fix = i18n.get("commands.text_tools.menu.fix", locale=locale)
-        rephrase = i18n.get("commands.text_tools.menu.rephrase", locale=locale)
-        summarize = i18n.get("commands.text_tools.menu.summarize", locale=locale)
-
-        options = [discord.SelectOption(label=fix[:100], value="fix", default=True)]
-        for style in REPHRASE_STYLES:
-            name = i18n.get(f"commands.rephrase.styles.{style}", locale=locale)
-            options.append(discord.SelectOption(
-                label=f"{rephrase} · {name}"[:100], value=f"rephrase:{style}",
-            ))
-        for length in SUMMARY_LENGTHS:
-            name = i18n.get(f"commands.summarize.lengths.{length}", locale=locale)
-            options.append(discord.SelectOption(
-                label=f"{summarize} · {name}"[:100], value=f"summarize:{length}",
-            ))
-        return options
-
-    async def on_submit(self, interaction: discord.Interaction):
-        values = self.action.component.values
-        action, _, preset = (values[0] if values else "fix").partition(":")
-        text = self.text.component.value
-
-        if action == "rephrase":
-            await self.cog.run_rephrase(
-                interaction, text, style=preset or "neutral", ephemeral=True
-            )
-        elif action == "summarize":
-            await self.cog.run_summarize(
-                interaction, text, length=preset or "medium", ephemeral=True
-            )
-        else:
-            await self.cog.run_fix(interaction, text, ephemeral=True)
-
-
-# --------------------------------------------------------------------------- #
 # Cog
 # --------------------------------------------------------------------------- #
 
@@ -274,22 +145,6 @@ class TextTools(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.user_usage: dict[int, list[datetime]] = {}
-
-        # The three tools share a single menu whose modal carries the action
-        # select, rather than spending three of the 15 message context menus
-        # Discord allows per app.
-        self.text_menu = app_commands.ContextMenu(
-            name="AI text tools",
-            callback=self.text_context_menu,
-            allowed_installs=app_commands.AppInstallationType(guild=True, user=True),
-            allowed_contexts=app_commands.AppCommandContext(
-                guild=True, dm_channel=True, private_channel=True
-            ),
-        )
-        self.bot.tree.add_command(self.text_menu)
-
-    async def cog_unload(self):
-        self.bot.tree.remove_command(self.text_menu.name, type=self.text_menu.type)
 
     # ----------------------------------------------------------------- #
     # Helpers
@@ -688,31 +543,6 @@ class TextTools(commands.Cog):
             interaction, text,
             length=length.value if length else "medium",
             ephemeral=get_incognito_setting(interaction),
-        )
-
-    # ----------------------------------------------------------------- #
-    # Context menus
-    # ----------------------------------------------------------------- #
-
-    async def _menu_content(self, interaction: discord.Interaction,
-                            message: discord.Message) -> Optional[str]:
-        """Returns the message content, or None after sending an error card."""
-        content = (message.content or "").strip()
-        if not content:
-            locale = i18n.get_user_locale(interaction)
-            await self._reject(interaction, "commands.text_tools.errors.no_content", locale)
-            return None
-        return content
-
-    async def text_context_menu(self, interaction: discord.Interaction,
-                                message: discord.Message):
-        """Opens the shared modal pre-filled with the message (always ephemeral)."""
-        content = await self._menu_content(interaction, message)
-        if content is None:
-            return
-        locale = i18n.get_user_locale(interaction)
-        await interaction.response.send_modal(
-            MenuModal(self, locale=locale, default=content)
         )
 
 

@@ -60,7 +60,8 @@ moddy/
 │   ├── translate.py           #   /translate + Translate menu (DeepL, through the translate.* actions)
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
-│   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
+│   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI)
+│   ├── quote.py               #   "Quote as image" message menu (docs/features/QUOTE_IMAGE.md)
 │   ├── voice_transcription.py #   "Transcribe" context menu (Groq Whisper; images → OCR)
 │   ├── ocr.py                 #   /ocr (Google Vision document OCR)
 │   ├── ai_detector.py         #   /ai-check (C2PA + generation metadata + OpenAI SynthID check, image or message link)
@@ -237,6 +238,7 @@ moddy/
 │       ├── status_registry.py, company.py, whatsmyname.py                            # lookups
 │       ├── image_ops.py, bg_removal.py (u2netp via onnxruntime), convert/, media_errors.py
 │       ├── welcome_image.py                                                          # welcome banner (4 styles: glow, simple, centered, portrait) + background upload normaliser
+│       ├── quote_text.py, quote_image.py                                             # "Quote as image": message -> text, GIF
 │       ├── sauce.py                                                                  # inspection
 │       └── music.py, langdetect.py (py3langid)                                       # modules
 │
@@ -636,6 +638,7 @@ moddy/
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
+    ├── test_quote_image.py    #   Quote as image: text cleaning, emojis, long messages, GIF, menu
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_text_commands.py  #   Text commands (fakes in text_fakes.py): surfaces, parsing, permissions, Open button, !ban = /ban, /help, prefix
@@ -1052,6 +1055,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/SANCTION_APPEALS.md](docs/features/SANCTION_APPEALS.md) | **Sanction appeals** — the Appeal link of the sanction DM, the form on the website (backend ↔ bot tasks), e-mail of the decision, the forum decision, ban/kick DMs sent before the action |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
+| [docs/features/QUOTE_IMAGE.md](docs/features/QUOTE_IMAGE.md) | **Quote as image** — message menu, the GIF, what becomes of mentions / markdown / emojis |
 | [docs/features/PRIVACY.md](docs/features/PRIVACY.md) | **Personal data rights** — `/privacy`: download and delete across the bot, AltGuard and the backend, choice of categories, legal receipt + copy by DM, automatic retries, AltGuard re-verification; **classify every new table** in `core/privacy/registry.py` |
 | [docs/features/SERVER_BACKUPS.md](docs/features/SERVER_BACKUPS.md) | **Server backups** — `/backup` (sauvegarde): the path through the screens, what is saved, codes, applying a backup (add / replace), owner-only gates, automatic backup, `discord.new` template (what Discord allows), tables, dashboard contract |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
@@ -1150,7 +1154,7 @@ Prefix-based commands triggered by mentioning the bot:
   - Must have `@app_commands.guild_only()`
 - Sync happens in 2 phases: `setup_hook()` (global) → `on_ready()` (per-guild)
 - **Message context menus: Discord allows 5 per app, and all 5 are taken**
-  (`Save Message`, `Get Emojis`, `Translate`, `AI text tools`, `Transcribe`). A sixth
+  (`Save Message`, `Get Emojis`, `Translate`, `Quote as image`, `Transcribe`). A sixth
   makes the extension that registers it fail at startup (`CommandLimitReached`).
   A new tool gets a slash command, or is merged into an existing menu.
   `tests/test_context_menu_limit.py` guards it.

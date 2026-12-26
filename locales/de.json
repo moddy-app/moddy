@@ -123,20 +123,8 @@
       "deepl_attribution": "Übersetzt von **DeepL**"
     },
     "text_tools": {
-      "ai_notice": "-# Dein Text wird zur Verarbeitung an OpenAI (ChatGPT) gesendet. Füge keine persönlichen oder sensiblen Daten hinzu. [Datenschutzrichtlinie](https://moddy.app/privacy)",
-      "menu": {
-        "title": "KI-Textwerkzeuge",
-        "label": "Text",
-        "placeholder": "Der zu verarbeitende Text...",
-        "action": "Was möchtest du tun?",
-        "action_placeholder": "Wähle eine Aktion",
-        "fix": "Korrigieren",
-        "rephrase": "Umformulieren",
-        "summarize": "Zusammenfassen"
-      },
       "errors": {
         "no_text": "Kein Text angegeben.",
-        "no_content": "Diese Nachricht enthält keinen zu verarbeitenden Text.",
         "rate_limit": "Limit erreicht! Maximal 10 Verwendungen pro Minute. Versuche es in {seconds} Sekunden erneut.",
         "unavailable": "Die KI ist momentan nicht verfügbar. Versuche es später erneut.",
         "api_error": "Die KI konnte nicht erreicht werden. Versuche es später erneut."
@@ -1569,6 +1557,14 @@
       "text_message_gone": {
         "title": "Befehl nicht gefunden",
         "description": "Die Nachricht mit deinem Befehl wurde gelöscht oder geändert. Gib den Befehl erneut ein."
+      },
+      "quote_empty": {
+        "title": "Nichts zu zitieren",
+        "description": "Diese Nachricht enthält keinen Text."
+      },
+      "quote_unsupported": {
+        "title": "Nicht unterstützte Zeichen",
+        "description": "Diese Nachricht nutzt eine Schrift, die Moddy noch nicht zeichnen kann."
       }
     },
     "generic": {
