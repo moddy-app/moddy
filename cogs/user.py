@@ -190,11 +190,12 @@ class UserInfoView(BaseView):
 
         # The thumbnail sits beside the whole head of the card (title, account,
         # badges), not one block. A section holds three texts at most and no
-        # separator, so a blank line makes the air between them.
+        # separator, so a blank line makes the air between the groups (not under
+        # the title, which has enough of its own).
         head = [ui.TextDisplay(title), self._group("account", account)]
         if badges:
             head.append(self._group("badges", badges))
-        for text in head[:-1]:
+        for text in head[1:-1]:
             text.content += "\n-# \u200b"
         container.add_item(ui.Section(
             *head, accessory=ui.Thumbnail(media=avatar_thumbnail_url)
