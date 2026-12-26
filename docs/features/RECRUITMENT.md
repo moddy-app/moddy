@@ -15,11 +15,13 @@ Discord's "Apply to Join" requests.
 | `core/recruitment/rules.py` | Pure rules: limits, config normalisation, answers, permissions |
 | `modules/recruitment.py` | Module: `CONFIG_SCHEMA`, announcement kept in step with the config |
 | `services/recruitment_service.py` | Announcement, submission, decision, web tasks, purge |
-| `services/recruitment_actions.py` | Actions `recruitment.apply` and `recruitment.decide` |
+| `core/recruitment/requirements.py` | Pure: the conditions of a position and their evaluation |
+| `services/recruitment_requirements.py` | Collects what Moddy knows about a member |
+| `services/recruitment_actions.py` | Actions `recruitment.apply`, `withdraw`, `decide` |
 | `db/repositories/recruitment.py` | Tables |
 | `utils/recruitment_views.py` | Announcement, forum post, DMs, decision modal (persistent) |
 | `modules/configs/recruitment_config.py` | `/config` screens |
-| `cogs/recruitment.py` | `/recruitment` and the retention purge (every 6 h) |
+| `cogs/recruitment.py` | `/recruitment`, closing by date (5 min), expiry and retention purge (6 h) |
 
 The module is active as soon as it has one position.
 
@@ -36,6 +38,12 @@ The module is active as soon as it has one position.
 every button press, modal submit and web task. Mention and recruiter roles also
 need to see the forum: that is the server's own channel permissions.
 
+Nobody decides their own application (`self`). On a position with a grade,
+those who may manage that grade in the staff hierarchy also handle it. A role or
+grade handed out on acceptance can only be chosen by someone above it
+(`staff_role_above_you`: server owner, or Manage Roles with a higher top role),
+checked by `RecruitmentModule.authorize_change` on every save.
+
 ## Path of an application
 
 1. The member picks a position on the announcement (buttons or a select) and
@@ -51,18 +59,35 @@ need to see the forum: that is the server's own channel permissions.
 5. A recruiter presses **Accept** or **Refuse** (modal with a reason), or does it
    on the dashboard (`recruitment_decide`). The `pending → accepted/refused`
    update is atomic: an application is never decided twice.
-6. When the position gives a role on acceptance, the role is added **first**. If
-   Discord refuses, the application stays pending.
+6. What acceptance gives comes **first**: the grade (`staff_service.hire`) when
+   the position has one, else the role. On failure the application stays pending
+   (`grade_unavailable` when the grade is gone or the hierarchy is off).
 7. The post is redrawn and the candidate is told by DM and e-mail (server,
    position, decision, reason). The DM has a button to the application page. When the DM does not arrive, the post says so.
+
+A candidate may withdraw a pending application (`withdrawn`). One nobody decides
+for `pending_days` is closed as `expired` and the candidate is told.
 
 Closing or deleting a position keeps its applications. A closed position takes
 no new application and the announcement updates itself.
 
+## Conditions
+
+Up to 10 per position, one per type except `custom`, `role`, `not_role`:
+`custom` (ticked by the candidate), `level`, `balance`, `server_days`,
+`account_days`, `role`, `not_role`, `no_sanction` (days, 0 = ever), `invites`,
+`boosting`, `server_tag`, `altguard`, `cooldown` (days since a refusal).
+`strict: false` does not block, recruiters see the result. A fact Moddy cannot
+read is `unknown` and never blocks. Checked on the card shown on click, on the
+page, and again at submission; the snapshot is kept in `form.requirements`.
+The old `conditions` text is read as `custom` conditions (ids shared with the
+backend).
+
 ## Questions
 
 Sections (steps of the form) hold questions of type `short`, `long`, `number`,
-`yes_no`, `single` or `multiple`, each required or not. The form `version` is a
+`yes_no`, `single`, `multiple` or `scale` (1 to 5), each required or not, with an
+optional help text. The form `version` is a
 hash of what is asked: if it changed while the member was writing, the page asks
 them to start again.
 
@@ -74,12 +99,14 @@ them to start again.
 channel_id            announcement channel
 panel                 {title, description, color, image_url, style "buttons"|"select",
                        button_label, placeholder}
-positions[]           {id "p_xxxxxxxx", slug, name, description, conditions, places,
+positions[]           {id "p_xxxxxxxx", slug, name, description, requirements, places,
                        open, listed, forum_channel_id, ping_role_ids, reviewer_role_ids,
-                       accepted_role_id, sections[{title, description,
-                       questions[{label, type, required, choices}]}]}
+                       accepted_role_id, grade_id,
+                       closes_at, auto_close, opened_at, sections[{title, description,
+                       questions[{label, type, required, choices, help}]}]}
 admin_role_ids
 retention_days        30 | 90 | 180 (default) | 365 | 0 (keep)
+pending_days          0 | 30 | 60 | 90 (default) | 180
 ```
 
 `slug` is set once, so a link keeps working after a rename. The order of
@@ -87,14 +114,16 @@ retention_days        30 | 90 | 180 (default) | 365 | 0 (keep)
 
 | Limit | Value |
 |---|---|
-| Positions / sections per position / questions per section / choices | 10 / 5 / 5 / 10 |
+| Positions / sections per position / questions per section / choices | 10 / 10 / 10 / 10 |
 | Roles per list | 5 |
-| Name / description / conditions / places | 45 / 200 / 1000 / 999 |
+| Name / description / places | 45 / 200 / 999 |
+| Conditions, text of a custom one, question help | 10, 200, 200 |
 | Section title / description, question, choice | 45 / 200, 100, 80 |
 | Short answer / long answer / decision reason | 200 / 1000 / 1000 |
 
-`places` is information shown to members: it closes nothing by itself. There is
-no delay before applying again after a decision.
+`closes_at` closes the position at that date; `auto_close` closes it once
+`places` applications were accepted since it opened. A delay after a refusal is
+the `cooldown` condition.
 
 ## Data
 
@@ -103,7 +132,7 @@ no delay before applying again after a decision.
 | `recruitment_applications` | One row per application; `form` is a snapshot of the position, the questions, the answers and the member |
 | `recruitment_panels` | Channel and message of each server's announcement |
 
-The purge deletes **decided** applications older than `retention_days`. It does
+The purge deletes **closed** (decided, expired, withdrawn) applications older than `retention_days`. It does
 not delete forum posts.
 
 ## Website and dashboard contract
@@ -114,9 +143,12 @@ Tasks on the signed stream `moddy:tasks`, answered on `moddy:dashboard` as
 | Task | Parameters |
 |---|---|
 | `recruitment_state` | `user_id`, `slug` |
-| `recruitment_submit` | `user_id`, `slug`, `version`, `answers` (one list per step; an answer is a text or a list of texts) |
+| `recruitment_submit` | `user_id`, `slug`, `version`, `answers` (one list per step; an answer is a text or a list of texts), `confirmed` (ids of ticked custom conditions) |
+| `recruitment_withdraw` | `user_id`, `slug` (code `not_pending`) |
 | `recruitment_decide` | `user_id`, `application_id`, `accept`, `reason` |
 | `recruitment_access` | `user_id` → `{admin, manage_guild, positions, guild}` |
+
+`recruitment_state` also returns `requirements` and `can_apply`.
 
 `state` is one of `open`, `closed`, `pending`, `accepted`, `refused`,
 `not_member`, `not_found`.
@@ -124,7 +156,8 @@ Tasks on the signed stream `moddy:tasks`, answered on `moddy:dashboard` as
 Error codes: `inactive`, `closed`, `already_pending`, `form_changed`,
 `invalid_answers`, `forum_unavailable`, `post_failed`, `not_member`,
 `application_not_found`, `not_reviewer`, `already_decided`, `role_unavailable`,
-`member_left`, `role_refused`, `unavailable`.
+`member_left`, `role_refused`, `unavailable`, `requirements_unmet`,
+`confirmation_missing`, `self`, `grade_unavailable`, `not_pending`.
 
 The bot alone knows the members' roles, so the backend asks it for
 `recruitment_access` before showing any application to someone without Manage
