@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "cazuri",
-      "description": "Răsfoiește cazurile de moderare emise pe acest server"
+      "description": "Răsfoiește cazurile de moderare emise pe acest server",
+      "parameters": {
+        "user": {
+          "name": "utilizator",
+          "description": "Doar cazurile acestei persoane"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "șterge-roluri-salvate",
@@ -216,6 +222,14 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de banat (poți adăuga alții în formular)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp: 30m, 2h, 7d, 1w… (implicit: permanent)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de dat afară (poți adăuga alții în formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de amuțit (poți adăuga alții în formular)"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp: 30m, 2h, 7d, 1w… (implicit și maxim: 28 de zile)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "utilizator",
           "description": "Utilizatorul de avertizat (poți adăuga alții în formular)"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce (lasă gol pentru a completa un formular)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "ajutor",
+      "description": "Vezi comenzile pe care le poți folosi și cum se folosesc",
+      "parameters": {
+        "command": {
+          "name": "comandă",
+          "description": "Afișează detaliile acestei comenzi"
+        }
+      }
+    },
     "backup": {
       "name": "copie",
       "description": "Salvează acest server sau aplică-i o copie"
@@ -1032,6 +1072,34 @@
           "description": "Un șablon salvat în panoul de control"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ridică banul cuiva"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Încheie timeoutul unui membru"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Elimină ultimul avertisment al cuiva"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Cazurile deschise de un moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comentează un caz"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Adaugă un link sau fișiere la un caz ca dovadă"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Elimină dovezile unui caz"
     }
   },
   "choices": {

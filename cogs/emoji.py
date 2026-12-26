@@ -17,6 +17,8 @@ from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from utils.emojis import DONE, UNDONE, EMOJI as EMOJI_ICON
 
+HELP_CATEGORY = "lookup"
+
 
 class EmojiView(BaseView):
     """View to display emoji information using Components V2"""

@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "cases",
-      "description": "Browse the moderation cases issued in this server"
+      "description": "Browse the moderation cases issued in this server",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Only the cases of this person"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "clear-saved-roles",
@@ -216,6 +222,14 @@
         "user": {
           "name": "user",
           "description": "User to ban (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default: permanent)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "user",
           "description": "User to kick (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "user",
           "description": "User to timeout (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default and maximum: 28 days)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "user",
           "description": "User to warn (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "help",
+      "description": "See the commands you can use and how to use them",
+      "parameters": {
+        "command": {
+          "name": "command",
+          "description": "Show the details of this command"
+        }
+      }
+    },
     "backup": {
       "name": "backup",
       "description": "Save this server, or apply a backup to it"
@@ -1032,6 +1072,34 @@
           "description": "A template saved on the dashboard"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Lift the ban of someone"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "End the timeout of a member"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Remove the latest warning of someone"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "The cases one moderator issued"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comment on a case"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Add a link or files to a case as proof"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Remove the proofs of a case"
     }
   },
   "choices": {

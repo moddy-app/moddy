@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "ケース",
-      "description": "このサーバーで作成されたモデレーションケースを閲覧します"
+      "description": "このサーバーで作成されたモデレーションケースを閲覧します",
+      "parameters": {
+        "user": {
+          "name": "ユーザー",
+          "description": "このユーザーのケースのみ"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "保存ロール削除",
@@ -216,6 +222,14 @@
         "user": {
           "name": "ユーザー",
           "description": "バンするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定：無期限）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "ユーザー",
           "description": "キックするユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "ユーザー",
           "description": "ミュートするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定・最大：28日）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "ユーザー",
           "description": "警告するユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "ヘルプ",
+      "description": "使えるコマンドとその使い方を表示",
+      "parameters": {
+        "command": {
+          "name": "コマンド",
+          "description": "このコマンドの詳細を表示"
+        }
+      }
+    },
     "backup": {
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
@@ -1032,6 +1072,34 @@
           "description": "ダッシュボードに保存したテンプレート"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "ユーザーのBANを解除します"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "メンバーのタイムアウトを解除します"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "ユーザーの最新の警告を取り消します"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "特定のモデレーターが作成したケース"
+    },
+    "note": {
+      "name": "note",
+      "description": "ケースにコメントします"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "証拠としてリンクやファイルをケースに追加します"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "ケースの証拠を削除します"
     }
   },
   "choices": {

@@ -14,6 +14,8 @@ from cogs.error_handler import BaseView
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 
+HELP_CATEGORY = "general"
+
 
 class RollView(BaseView):
     """View to display dice roll result using Components V2.

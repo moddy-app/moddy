@@ -520,3 +520,20 @@ def test_next_components_render_and_keep_their_ids():
     for custom_id in ids:
         template = (views.ReplyAction if ":act:" in custom_id else views.ReplyButton)
         assert template.__discord_ui_compiled_template__.fullmatch(custom_id), custom_id
+
+
+def test_a_typed_command_saves_no_draft_before_the_click():
+    from cogs.custom_messages import CustomMessages
+
+    class Typed:
+        is_text_interaction = True
+        handed_off = False
+
+        async def hand_off(self):
+            self.handed_off = True
+
+    typed = Typed()
+    cog = CustomMessages.__new__(CustomMessages)
+    cog._db = lambda: pytest.fail("a draft was saved before the click")
+    asyncio.run(cog._preview(typed, 1, NEXT, "fr"))
+    assert typed.handed_off

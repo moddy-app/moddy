@@ -1464,12 +1464,6 @@
       }
     },
     "text": {
-      "help_title": "Moderationsbefehle",
-      "groups": {
-        "sanctions": "Sanktionen",
-        "cases": "Fälle",
-        "channels": "Kanäle"
-      },
       "done": {
         "note": "**Kommentar** zum Fall **hinzugefügt**",
         "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
@@ -1482,8 +1476,6 @@
       "errors": {
         "refused_title": "Aktion abgelehnt",
         "failed_title": "Aktion fehlgeschlagen",
-        "usage_title": "Befehlssyntax",
-        "aliases": "Auch: {aliases}",
         "reason_too_long_title": "Text zu lang",
         "reason_too_long": "Kürze den Text und versuche es erneut.",
         "timeout_too_long_title": "Dauer zu lang",
@@ -1492,47 +1484,7 @@
         "bad_link": "Ein Beweis ist ein `http`- oder `https`-Link oder eine angehängte Datei.",
         "bad_amount_title": "Ungültige Anzahl",
         "bad_amount": "Wähle zwischen `1` und `{max}` Nachrichten."
-      },
-      "usage": {
-        "ban": "<Mitglied> [Dauer] <Grund>",
-        "unban": "<Mitglied> [Grund]",
-        "kick": "<Mitglied> <Grund>",
-        "mute": "<Mitglied> <Dauer> <Grund>",
-        "unmute": "<Mitglied> [Grund]",
-        "warn": "<Mitglied> <Grund>",
-        "unwarn": "<Mitglied> [#Fall] [Grund]",
-        "case": "<Fall>",
-        "cases": "[Mitglied]",
-        "caselist": "[Moderator]",
-        "note": "<Fall> <Text>",
-        "proof": "<Fall> <Link oder Datei>",
-        "delproof": "<Fall>",
-        "clear": "<Anzahl> [Mitglied] [bots|links|attachments]",
-        "lock": "[#Kanal] [Dauer] [Grund]",
-        "unlock": "[#Kanal]",
-        "slowmode": "<Dauer|0> [#Kanal]"
-      },
-      "help": {
-        "ban": "Bannen, dauerhaft oder auf Zeit (`30m`, `7d`, `2mo`).",
-        "unban": "Per ID entbannen.",
-        "kick": "Vom Server kicken.",
-        "mute": "Stummschalten (höchstens `28d`).",
-        "unmute": "Stummschaltung aufheben.",
-        "warn": "Verwarnen.",
-        "unwarn": "Die letzte Verwarnung oder die eines Falls entfernen.",
-        "case": "Einen Fall öffnen.",
-        "cases": "Die Fälle des Servers oder eines Mitglieds.",
-        "caselist": "Die Fälle eines Moderators (standardmäßig deine).",
-        "note": "Einen Fall kommentieren.",
-        "proof": "Einem Fall einen Beweis hinzufügen.",
-        "delproof": "Die Beweise eines Falls entfernen.",
-        "clear": "Die neuesten Nachrichten löschen (höchstens `1000`).",
-        "lock": "Einen Kanal sperren.",
-        "unlock": "Einen von Moddy gesperrten Kanal entsperren.",
-        "slowmode": "Slowmode einstellen (`0` entfernt ihn)."
-      },
-      "help_intro": "Präfix auf diesem Server: {prefix}. In der Syntax ist `<…>` erforderlich und `[…]` optional.",
-      "help_footer": "Es werden nur Befehle angezeigt, die du nutzen darfst. Ein unvollständiger Befehl zeigt Syntax und Aliasse."
+      }
     },
     "message": {
       "invalid": {
@@ -1682,6 +1634,14 @@
       "custom_message_template": {
         "title": "Vorlage nicht gefunden",
         "description": "Diese Vorlage gibt es auf diesem Server nicht."
+      },
+      "command_not_found": {
+        "title": "Unbekannter Befehl",
+        "description": "{command} gibt es hier nicht, oder das Modul ist nicht aktiv. Alle Befehle: {help}"
+      },
+      "text_message_gone": {
+        "title": "Befehl nicht gefunden",
+        "description": "Die Nachricht mit deinem Befehl wurde gelöscht oder geändert. Gib den Befehl erneut ein."
       }
     },
     "generic": {
@@ -1773,7 +1733,25 @@
           "auto_description": "Folgt der Serversprache (Community), sonst Englisch",
           "applies_to": "Deine eigene Discord-Sprache wird weiterhin für alles verwendet, was Moddy dir persönlich antwortet."
         },
-        "short_description": "Moddys Sprache und die Einstellungen, die alle Module teilen"
+        "short_description": "Moddys Sprache und die Einstellungen, die alle Module teilen",
+        "commands": {
+          "section_title": "Textbefehle",
+          "section_description": "Deine Mitglieder können Befehle auch in einen Kanal tippen.",
+          "current": "Aktuelles Präfix:",
+          "edit": "Präfix ändern",
+          "modal_title": "Präfix",
+          "modal_label": "Neues Präfix",
+          "modal_hint": "1 bis 10 Zeichen, ohne Leerzeichen, nicht mit /",
+          "invalid": "Dieses Präfix ist ungültig: 1 bis 10 Zeichen, ohne Leerzeichen und nicht mit `/` beginnend.",
+          "modes": {
+            "mention": "Moddy erwähnen",
+            "mention_description": "@Moddy ban @mitglied (Standard)",
+            "custom": "Eigenes Präfix",
+            "custom_description": "Ein Präfix deiner Wahl, die Erwähnung geht auch",
+            "disabled": "Deaktiviert",
+            "disabled_description": "Nur /-Befehle funktionieren"
+          }
+        }
       },
       "status": {
         "label": "Modulstatus:",
@@ -9403,6 +9381,68 @@
     "error": {
       "no_permission_title": "Ich kann den Kanal nicht erstellen",
       "no_permission": "Ich brauche die Berechtigung **Kanäle verwalten**, um den Kanal zu erstellen."
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Falsche Syntax",
+      "hint": "Details: {command}",
+      "attachment": "angehängte Datei",
+      "missing": "{parameter} fehlt.",
+      "missing_file": "Hänge eine Datei an deine Nachricht an oder antworte auf eine Nachricht mit Datei.",
+      "too_many": "{value} ist zu viel.",
+      "subcommand": "Sag, was du tun möchtest:",
+      "invalid_user": "{value} ist kein Mitglied für {parameter}: Erwähne es oder gib die ID an.",
+      "invalid_role": "{value} ist keine Rolle für {parameter}: Erwähne sie oder gib die ID an.",
+      "invalid_channel": "{value} ist kein Kanal für {parameter}: Erwähne ihn oder gib die ID an.",
+      "invalid_mentionable": "{value} ist weder ein Mitglied noch eine Rolle für {parameter}: Nutze eine Erwähnung oder die ID.",
+      "invalid_integer": "{value} ist keine ganze Zahl für {parameter}.",
+      "invalid_number": "{value} ist keine Zahl für {parameter}.",
+      "invalid_boolean": "{value} ist weder `ja` noch `nein` für {parameter}.",
+      "invalid_choice": "{value} ist für {parameter} nicht möglich. Zur Auswahl: {choices}.",
+      "unknown_user": "Kein Benutzer für {value} gefunden.",
+      "not_a_member": "{value} ist kein Mitglied dieses Servers.",
+      "unknown_role": "Keine Rolle für {value} gefunden.",
+      "unknown_channel": "Kein Kanal für {value} gefunden.",
+      "wrong_channel_type": "Dieser Befehl funktioniert nicht mit dieser Art von Kanal: {value}.",
+      "out_of_range": "{parameter} muss zwischen {min} und {max} liegen.",
+      "too_small": "{parameter} muss mindestens {min} sein.",
+      "too_big": "{parameter} darf höchstens {max} sein.",
+      "too_long": "{parameter} ist auf {max} Zeichen begrenzt.",
+      "too_short": "{parameter} braucht mindestens {min} Zeichen."
+    },
+    "open": {
+      "button": "Öffnen",
+      "form": "Dieser Befehl öffnet ein Formular. Klicke, um fortzufahren.",
+      "private": "Die Antwort ist nur für dich. Klicke, um sie zu sehen."
+    }
+  },
+  "help": {
+    "title": "Befehle",
+    "home": "Alle Befehle",
+    "placeholder": "Kategorie wählen",
+    "intro": "{count} Befehle, die du hier nutzen kannst, mit `/` oder mit {prefix}.\nDetails zu einem Befehl: {example}",
+    "intro_dm": "{count} Befehle, die du in Privatnachrichten nutzen kannst, mit `/` oder mit {prefix}.\nDetails zu einem Befehl: {example}",
+    "more": "Details zu einem Befehl: {example}",
+    "categories": {
+      "general": "Allgemein",
+      "moderation": "Moderation",
+      "server": "Server",
+      "personal": "Persönlich",
+      "text": "Text",
+      "media": "Medien",
+      "lookup": "Informationen",
+      "web": "Web und Sicherheit",
+      "other": "Sonstiges"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Text",
+      "parameters": "Optionen",
+      "aliases": "Weitere Namen",
+      "permission": "Benötigte Berechtigung",
+      "legend": "<erforderlich> [optional]. Setze mehrere Wörter in Anführungszeichen oder benenne eine Option: Name:Wert",
+      "private": "Als Text öffnet sich die Antwort über einen Button, den nur du nutzen kannst."
     }
   },
   "privacy": {

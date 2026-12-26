@@ -50,6 +50,9 @@ moderator expects).
 
 ### Other rules
 
+- Typed as `!clear 10`, it deletes 10 messages *above* the command, then the
+  command itself.
+
 - **Pinned messages are kept** and counted in a dim note.
 - **Scan limit**: at most `SCAN_LIMIT` (3000) messages are inspected, so a
   strict filter (one quiet member) cannot make the bot walk a whole channel.

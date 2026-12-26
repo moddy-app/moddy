@@ -32,6 +32,8 @@ from utils import tools_text_views as views
 from utils.i18n import i18n, t
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "text"
+
 logger = logging.getLogger("moddy.tools_text")
 
 TLDR_MODEL = "gpt-4.1-mini"

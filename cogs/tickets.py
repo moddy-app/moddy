@@ -63,6 +63,7 @@ from utils.ticket_views import (
     send_success,
     start_escalation,
 )
+from moddy.app_commands import surfaces
 
 logger = logging.getLogger('moddy.cogs.tickets')
 
@@ -254,6 +255,14 @@ async def ticket_move(interaction: discord.Interaction, category: str):
     service = resolved[0]
     locale = i18n.get_user_locale(interaction)
 
+    if ":" not in category:
+        # Typed as a command: the name of the category, not the picker's value.
+        choices = await _category_autocomplete(interaction, category)
+        wanted = category.strip().casefold()
+        exact = [c for c in choices if c.name.casefold() == wanted]
+        matches = exact or choices
+        if len(matches) == 1:
+            category = matches[0].value
     panel_id, _, category_id = category.partition(":")
     if not panel_id or not category_id:
         await send_error(interaction,
@@ -494,6 +503,7 @@ async def _stats_scope(interaction: discord.Interaction, service
 @ticket_group.command(
     name="stats",
     description="Ticket handling statistics: volume and member ratings")
+@surfaces(private=True)
 @app_commands.describe(
     staff="Whose individual ratings to show (leave empty for the whole team)",
     days="How far back to look, in days (default 30)")

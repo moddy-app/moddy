@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "vakalar",
-      "description": "Bu sunucuda oluşturulan moderasyon vakalarını incele"
+      "description": "Bu sunucuda oluşturulan moderasyon vakalarını incele",
+      "parameters": {
+        "user": {
+          "name": "kullanıcı",
+          "description": "Yalnızca bu kişinin dosyaları"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "kayıtlı-rolleri-temizle",
@@ -216,6 +222,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Yasaklanacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan: kalıcı)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Atılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Susturulacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan ve en fazla: 28 gün)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Uyarılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "yardım",
+      "description": "Kullanabileceğin komutları ve nasıl kullanıldıklarını gör",
+      "parameters": {
+        "command": {
+          "name": "komut",
+          "description": "Bu komutun ayrıntılarını göster"
+        }
+      }
+    },
     "backup": {
       "name": "yedek",
       "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
@@ -1032,6 +1072,34 @@
           "description": "Panelde kayıtlı bir şablon"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Birinin yasağını kaldırır"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Bir üyenin zaman aşımını bitirir"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Birinin son uyarısını kaldırır"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Bir moderatörün açtığı dosyalar"
+    },
+    "note": {
+      "name": "note",
+      "description": "Bir dosyaya yorum ekler"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Bir dosyaya kanıt olarak bağlantı veya dosya ekler"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Bir dosyanın kanıtlarını kaldırır"
     }
   },
   "choices": {

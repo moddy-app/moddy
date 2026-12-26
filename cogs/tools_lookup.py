@@ -32,6 +32,8 @@ from utils import tools_lookup_views as views
 from utils.i18n import i18n
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "lookup"
+
 logger = logging.getLogger("moddy.tools_lookup")
 
 #: Seconds between two edits of the live progress bar (Discord tolerates ~5 edits / 2 s).

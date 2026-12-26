@@ -17,6 +17,9 @@ from utils.components_v2 import create_error_message, create_success_message
 from utils.incognito import add_incognito_option, get_incognito_setting
 from config import COLORS
 from utils.i18n import i18n
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "text"
 
 
 class TranslateView(BaseView):
@@ -432,6 +435,7 @@ class Translate(commands.Cog):
         name="translate",
         description="Translate text to another language"
     )
+    @surfaces(aliases=("tr",))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

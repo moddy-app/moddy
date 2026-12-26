@@ -14,12 +14,14 @@ from modules import economy, levels
 from utils.i18n import i18n, t
 from utils.leaderboard_views import active_kinds, load
 from utils.errors import build_error_card
+from moddy.app_commands import surfaces
 
 Board = Literal["levels", "money"]
 
 
 @app_commands.command(name="leaderboard",
                       description="Show the most active or the richest members of the server")
+@surfaces(aliases=("lb", "top"))
 @app_commands.guild_only()
 @app_commands.describe(ranking="Levels or money")
 async def leaderboard_command(interaction: discord.Interaction, ranking: Optional[Board] = None):

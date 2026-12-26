@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "sager",
-      "description": "Gennemse moderationssager oprettet på denne server"
+      "description": "Gennemse moderationssager oprettet på denne server",
+      "parameters": {
+        "user": {
+          "name": "bruger",
+          "description": "Kun denne persons sager"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "ryd-gemte-roller",
@@ -216,6 +222,14 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal bandlyses (du kan tilføje flere i formularen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal sparkes (du kan tilføje flere i formularen)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal mutes (du kan tilføje flere i formularen)"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe: 30m, 2h, 7d, 1w… (standard og maksimum: 28 dage)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "bruger",
           "description": "Bruger der skal advares (du kan tilføje flere i formularen)"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor (lad stå tomt for at udfylde en formular)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "hjælp",
+      "description": "Se de kommandoer du kan bruge, og hvordan de bruges",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Vis detaljer om denne kommando"
+        }
+      }
+    },
     "backup": {
       "name": "backup",
       "description": "Gem serveren, eller anvend en backup på den"
@@ -1032,6 +1072,34 @@
           "description": "En skabelon gemt på dashboardet"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ophæv en persons udelukkelse"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Afslut et medlems timeout"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Fjern en persons seneste advarsel"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "De sager, en moderator har oprettet"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentér en sag"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Føj et link eller filer til en sag som bevis"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Fjern beviserne fra en sag"
     }
   },
   "choices": {

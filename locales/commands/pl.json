@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "sprawy",
-      "description": "Przeglądaj sprawy moderacyjne wydane na tym serwerze"
+      "description": "Przeglądaj sprawy moderacyjne wydane na tym serwerze",
+      "parameters": {
+        "user": {
+          "name": "użytkownik",
+          "description": "Tylko sprawy tej osoby"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "wyczyść-zapisane-role",
@@ -216,6 +222,14 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do zbanowania (możesz dodać kolejnych)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Na jak długo: 30m, 2h, 7d, 1w… (domyślnie: na stałe)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do wyrzucenia (możesz dodać kolejnych)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do wyciszenia (możesz dodać kolejnych)"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Na jak długo: 30m, 2h, 7d, 1w… (domyślnie i maksymalnie: 28 dni)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "użytkownik",
           "description": "Użytkownik do ostrzeżenia (możesz dodać kolejnych)"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego (zostaw puste, aby wypełnić formularz)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "pomoc",
+      "description": "Zobacz polecenia, których możesz użyć, i jak ich używać",
+      "parameters": {
+        "command": {
+          "name": "polecenie",
+          "description": "Pokaż szczegóły tego polecenia"
+        }
+      }
+    },
     "backup": {
       "name": "kopia",
       "description": "Zapisz ten serwer lub zastosuj na nim kopię"
@@ -1032,6 +1072,34 @@
           "description": "Szablon zapisany w panelu"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Zdejmuje komuś bana"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Kończy wyciszenie członka"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Usuwa czyjeś ostatnie ostrzeżenie"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Sprawy założone przez jednego moderatora"
+    },
+    "note": {
+      "name": "note",
+      "description": "Komentuje sprawę"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Dodaje do sprawy link lub pliki jako dowód"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Usuwa dowody ze sprawy"
     }
   },
   "choices": {

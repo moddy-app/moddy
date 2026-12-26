@@ -19,7 +19,7 @@ RUN_STATUSES = ("ok", "refused", "failed", "simulated",
                 "pending_confirmation", "pending_approval", "running",
                 "cancelled", "denied", "expired")
 PENDING_STATUSES = ("pending_confirmation", "pending_approval")
-SURFACES = ("slash", "button", "shade", "dashboard", "system")
+SURFACES = ("slash", "text", "button", "shade", "dashboard", "system")
 
 
 def _json(value: Any) -> Optional[str]:

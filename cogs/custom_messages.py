@@ -18,6 +18,7 @@ from discord.ext import commands
 from actions import runner
 from actions.spec import ActionContext, Actor
 from core.custommessages import model
+from moddy.app_commands import answer_on_click
 from services.custom_message_service import (
     CHANNEL_TYPES, CustomMessageService, bot_gaps, resolve_channel,
 )
@@ -30,6 +31,8 @@ from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
 
 logger = logging.getLogger("moddy.cogs.custom_messages")
+
+HELP_CATEGORY = "server"
 
 #: ``moddy:tasks`` type -> action.
 TASKS = {"custom_message_send": "custom_messages.send", "custom_message_edit": "custom_messages.edit"}
@@ -129,6 +132,10 @@ class CustomMessages(commands.Cog):
             checked = model.parse(payload)
         except model.InvalidMessage as error:
             await interaction.followup.send(view=invalid_card(error, locale), ephemeral=True)
+            return
+        # Typed as text, the preview opens from a click that runs the command
+        # again: the draft is only saved then.
+        if await answer_on_click(interaction):
             return
         db = self._db()
         draft_id = await db.create_message_draft(

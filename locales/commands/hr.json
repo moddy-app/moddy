@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "slučajevi",
-      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja"
+      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja",
+      "parameters": {
+        "user": {
+          "name": "korisnik",
+          "description": "Samo slučajevi ove osobe"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "obriši-spremljene-uloge",
@@ -216,6 +222,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za zabranu (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano: trajno)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za izbacivanje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za utišavanje (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano i najviše: 28 dana)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za upozorenje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "pomoć",
+      "description": "Pogledaj naredbe koje možeš koristiti i kako se koriste",
+      "parameters": {
+        "command": {
+          "name": "naredba",
+          "description": "Prikaži detalje ove naredbe"
+        }
+      }
+    },
     "backup": {
       "name": "kopija",
       "description": "Spremi ovaj server ili primijeni kopiju na njega"
@@ -1032,6 +1072,34 @@
           "description": "Predložak spremljen na nadzornoj ploči"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ukloni nečiju zabranu"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Prekini privremeno utišavanje člana"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Ukloni nečije posljednje upozorenje"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Slučajevi koje je otvorio jedan moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Komentiraj slučaj"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Dodaj slučaju poveznicu ili datoteke kao dokaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Ukloni dokaze iz slučaja"
     }
   },
   "choices": {

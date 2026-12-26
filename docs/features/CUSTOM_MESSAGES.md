@@ -6,6 +6,9 @@ Moddy posts a message written by a server's staff, and can edit it afterwards
 - `/message send` and `/message edit` (`cogs/custom_messages.py`);
 - the dashboard Messages page, through `moddy:tasks`.
 
+Like every command, `/message` also works as `!message send|edit`: the answer is
+behind an *Open* button, a message is given by its link and a template by its name.
+
 Both end in the actions `custom_messages.send` / `custom_messages.edit`
 (`services/custom_message_actions.py`), then `bot.custom_messages`
 (`services/custom_message_service.py`). The message is rendered by

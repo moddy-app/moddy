@@ -91,15 +91,16 @@ class CustomMessageRepository:
         return [_row(r) for r in rows]
 
     async def get_message_template(self, guild_id: int,
-                                   template_id: str) -> Optional[Dict[str, Any]]:
+                                   reference: str) -> Optional[Dict[str, Any]]:
+        """By id (what autocomplete sends) or by name (typed in a text command)."""
         try:
-            key = uuid.UUID(str(template_id))
+            column, key = "id = $1", uuid.UUID(str(reference))
         except ValueError:
-            return None
+            column, key = "lower(name) = lower($1)", str(reference).strip()
         async with self.pool.acquire() as conn:
             return _row(await conn.fetchrow(
-                "SELECT * FROM custom_message_templates WHERE id = $1 AND guild_id = $2",
-                key, guild_id))
+                f"SELECT * FROM custom_message_templates WHERE {column} AND guild_id = $2 "
+                "ORDER BY name LIMIT 1", key, guild_id))
 
     # -- drafts of /message ------------------------------------------------ #
 

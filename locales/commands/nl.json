@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "dossiers",
-      "description": "Blader door de moderatiedossiers van deze server"
+      "description": "Blader door de moderatiedossiers van deze server",
+      "parameters": {
+        "user": {
+          "name": "gebruiker",
+          "description": "Alleen de zaken van deze persoon"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "opgeslagen-rollen-wissen",
@@ -216,6 +222,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te verbannen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard: permanent)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te kicken gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te dempen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard en maximum: 28 dagen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te waarschuwen gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "help",
+      "description": "Bekijk de commando’s die je kunt gebruiken en hoe ze werken",
+      "parameters": {
+        "command": {
+          "name": "commando",
+          "description": "Toon de details van dit commando"
+        }
+      }
+    },
     "backup": {
       "name": "backup",
       "description": "Deze server opslaan of er een back-up op toepassen"
@@ -1032,6 +1072,34 @@
           "description": "Een sjabloon uit het dashboard"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Hef iemands ban op"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Beëindig de time-out van een lid"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Verwijder iemands laatste waarschuwing"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "De zaken van één moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Reageer op een zaak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Voeg een link of bestanden als bewijs toe aan een zaak"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Verwijder het bewijs van een zaak"
     }
   },
   "choices": {

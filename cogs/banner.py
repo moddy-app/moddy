@@ -15,6 +15,8 @@ from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from utils.emojis import get_user_verification_badge, format_verification_badge
 
+HELP_CATEGORY = "lookup"
+
 
 class BannerView(BaseView):
     """View to display user banner using Components V2.

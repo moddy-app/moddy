@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "saker",
-      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren"
+      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren",
+      "parameters": {
+        "user": {
+          "name": "bruker",
+          "description": "Bare sakene til denne personen"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "tøm-lagrede-roller",
@@ -216,6 +222,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal utestenges (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal kastes ut (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal dempes (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard og maksimum: 28 dager)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal advares (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -997,6 +1027,16 @@
         }
       }
     },
+    "help": {
+      "name": "hjelp",
+      "description": "Se kommandoene du kan bruke, og hvordan de brukes",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Vis detaljer om denne kommandoen"
+        }
+      }
+    },
     "backup": {
       "name": "sikkerhetskopi",
       "description": "Lagre serveren, eller bruk en kopi på den"
@@ -1032,6 +1072,34 @@
           "description": "En mal lagret på dashbordet"
         }
       }
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Opphev utestengelsen av noen"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Avslutt timeouten til et medlem"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Fjern noens siste advarsel"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Sakene én moderator har opprettet"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommenter en sak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Legg til en lenke eller filer i en sak som bevis"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Fjern bevisene fra en sak"
     }
   },
   "choices": {
