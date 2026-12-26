@@ -157,6 +157,7 @@ class TextInteraction:
             kwargs.update(self.reply_options())
         sent = await self.channel.send(**kwargs)
         self._answer = self._answer or sent
+        await self.client.text_commands.replies.record(self.source.id, sent, self.channel.id)
         return sent
 
     def reply_options(self) -> Dict[str, Any]:

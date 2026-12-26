@@ -975,6 +975,8 @@ prefix). Nothing to declare, but every new or changed command must:
   `await bot.guild_prefix(guild_id)` gives what to show.
 - A message listener that reads members' talk skips typed commands with
   `await bot.text_commands.is_command(message)`.
+- answer through the interaction: deleting the typed line deletes those answers
+  (a message posted with `channel.send` stays);
 - Never write a prefix command or a parser for a feature (the staff commands are
   the exception). Run `tests/test_text_commands.py` on Python 3.11.
 - See → [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md)

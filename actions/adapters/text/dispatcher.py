@@ -20,6 +20,7 @@ from actions.adapters.text import catalogue, permissions
 from actions.adapters.text.catalogue import Entry, Match
 from actions.adapters.text.interaction import TextInteraction, adopt
 from actions.adapters.text.parser import UsageError, parse
+from actions.adapters.text.replies import ReplyTracker
 from utils.errors import Cooldown, ModdyError, NotFound
 from utils.guild_language import guild_locale
 from utils.prefix import DISABLED
@@ -40,6 +41,7 @@ class TextCommands:
     def __init__(self, bot):
         self.bot = bot
         self.rules = permissions.CommandRules(bot)
+        self.replies = ReplyTracker(bot)
         self._recent: Dict[int, List[float]] = {}
 
     # ------------------------------------------------------------------ #
@@ -115,11 +117,12 @@ class TextCommands:
         if not self._may_talk(interaction):
             return True
         wait = self._throttle(message.author.id)
-        if wait is not None:
-            if wait:  # said once, then ignored until the window is over
+        with self.replies.running(message.id):
+            if wait is None:
+                await self._run(interaction, match, line, prefix=prefix, locale=locale,
+                                message=message)
+            elif wait:  # said once, then ignored until the window is over
                 await self._fail(interaction, Cooldown(wait))
-            return True
-        await self._run(interaction, match, line, prefix=prefix, locale=locale, message=message)
         return True
 
     async def resume(self, interaction: discord.Interaction, message_id: int) -> None:
@@ -208,8 +211,10 @@ class TextCommands:
         view = OpenCommandView(
             f"{prefix}{entry.name}", message.author.id, message.id,
             private=entry.surfaces.private, locale=i18n.get_user_locale(interaction))
-        await message.channel.send(view=view, allowed_mentions=discord.AllowedMentions.none(),
-                                   **interaction.reply_options())
+        card = await message.channel.send(
+            view=view, allowed_mentions=discord.AllowedMentions.none(),
+            **interaction.reply_options())
+        await self.replies.record(message.id, card, message.channel.id)
 
     # ------------------------------------------------------------------ #
     # Guard rails

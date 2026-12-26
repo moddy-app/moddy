@@ -159,3 +159,12 @@ suite uses all three.
 
 Context menus, staff commands (`@Moddy t.help`, their own framework),
 `/webhook` (its option is a secret URL) and `/testerror`.
+
+## Deleting a typed command
+
+Deleting the typed message deletes what Moddy answered to it: replies,
+follow-ups, errors and the "Open" card (`actions/adapters/text/replies.py`).
+Bulk deletions count. The ids are kept in memory and in Redis
+(`moddy:text:replies:<message id>`) for 7 days. A command only has to answer
+through its interaction: a message it posts with `channel.send` (a `/lock`
+notice, a panel) stays, and so does an answer published after the "Open" click.
