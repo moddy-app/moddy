@@ -258,6 +258,9 @@
         "range": "-# {max}-sided die (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "I found nobody to mention here."
+    },
     "invite": {
       "description": "Lookup information about a Discord invite",
       "params": {

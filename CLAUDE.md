@@ -84,6 +84,7 @@ moddy/
 │   ├── temp_voice.py          #   Temporary voice channels: voice/channel listeners + 15 s sweeper + boot recovery
 │   ├── interserver_commands.py #  Inter-server commands
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
+│   ├── someone.py             #   /someone (public mention of a random member who already talked, via Discord's message search)
 │   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language)
 │   ├── blacklist_check.py     #   Global suspension gate for prefix commands (cases system)
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
@@ -606,6 +607,7 @@ moddy/
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
+    ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports

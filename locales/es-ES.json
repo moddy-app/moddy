@@ -258,6 +258,9 @@
         "range": "-# Dado de {max} caras (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "No he encontrado a nadie a quien mencionar aquí."
+    },
     "invite": {
       "description": "Consulta información sobre una invitación de Discord",
       "params": {

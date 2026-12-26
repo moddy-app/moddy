@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "birisi",
+      "description": "Sunucudan rastgele bir üyeden bahseder"
+    },
     "invite": {
       "name": "davet",
       "description": "Bir Discord daveti hakkında bilgi gösterir",

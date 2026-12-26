@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "ai-đó",
+      "description": "Nhắc đến một thành viên ngẫu nhiên của máy chủ"
+    },
     "invite": {
       "name": "lời-mời",
       "description": "Hiển thị thông tin về một lời mời Discord",

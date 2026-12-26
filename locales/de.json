@@ -258,6 +258,9 @@
         "range": "-# {max}-seitiger Würfel (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "Ich habe hier niemanden zum Erwähnen gefunden."
+    },
     "invite": {
       "description": "Ruft Informationen zu einer Discord-Einladung ab",
       "params": {

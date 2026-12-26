@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "某人",
+      "description": "隨機提及一位伺服器成員"
+    },
     "invite": {
       "name": "邀請",
       "description": "顯示 Discord 邀請的資訊",

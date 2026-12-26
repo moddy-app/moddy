@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "kažkas",
+      "description": "Pamini atsitiktinį serverio narį"
+    },
     "invite": {
       "name": "pakvietimas",
       "description": "Parodo informaciją apie Discord pakvietimą",

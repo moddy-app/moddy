@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "누군가",
+      "description": "서버 멤버를 무작위로 멘션합니다"
+    },
     "invite": {
       "name": "초대",
       "description": "디스코드 초대 정보를 표시합니다",

@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "někdo",
+      "description": "Zmíní náhodného člena serveru"
+    },
     "invite": {
       "name": "pozvánka",
       "description": "Zobrazí informace o pozvánce na Discord",

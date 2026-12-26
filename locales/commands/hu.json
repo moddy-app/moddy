@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "valaki",
+      "description": "Megemlíti a szerver egy véletlenszerű tagját"
+    },
     "invite": {
       "name": "meghívó",
       "description": "Információt mutat egy Discord-meghívóról",

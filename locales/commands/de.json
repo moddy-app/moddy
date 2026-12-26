@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "jemand",
+      "description": "Erwähnt ein zufälliges Mitglied des Servers"
+    },
     "invite": {
       "name": "einladung",
       "description": "Zeigt Informationen zu einer Discord-Einladung",

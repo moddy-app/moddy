@@ -258,6 +258,9 @@
         "range": "-# Dado de {max} lados (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "Não encontrei ninguém para mencionar aqui."
+    },
     "invite": {
       "description": "Consulta informações sobre um convite do Discord",
       "params": {

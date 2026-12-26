@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "誰か",
+      "description": "サーバーのメンバーをランダムにメンションします"
+    },
     "invite": {
       "name": "招待",
       "description": "Discord の招待の情報を表示します",

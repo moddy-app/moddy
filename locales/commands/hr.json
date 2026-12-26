@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "netko",
+      "description": "Spominje nasumičnog člana poslužitelja"
+    },
     "invite": {
       "name": "pozivnica",
       "description": "Prikazuje informacije o Discord pozivnici",

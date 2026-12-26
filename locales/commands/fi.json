@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "joku",
+      "description": "Mainitsee satunnaisen palvelimen jäsenen"
+    },
     "invite": {
       "name": "kutsu",
       "description": "Näyttää tiedot Discord-kutsusta",

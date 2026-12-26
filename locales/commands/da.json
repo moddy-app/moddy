@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "nogen",
+      "description": "Nævner et tilfældigt medlem af serveren"
+    },
     "invite": {
       "name": "invitation",
       "description": "Viser oplysninger om en Discord-invitation",
