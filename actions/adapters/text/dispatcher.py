@@ -83,6 +83,13 @@ class TextCommands:
         shown = prefix if not prefix.startswith("<@") else await self.shown_prefix(guild)
         return match, shown, rest, locale
 
+    async def is_command(self, message: discord.Message) -> bool:
+        """Whether ``message`` types a command that exists where it was written,
+        for the listeners that must not take it for ordinary talk."""
+        if not message.content or message.type not in _TYPES:
+            return False
+        return await self._match(message) is not None
+
     async def shown_prefix(self, guild: Optional[discord.Guild]) -> str:
         return await self.bot.guild_prefix(guild.id if guild else None)
 

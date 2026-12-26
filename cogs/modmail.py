@@ -40,6 +40,14 @@ class Modmail(commands.Cog):
         manager = _perms.staff_permissions
         return bool(manager and manager.parse_staff_command(message.content or ""))
 
+    async def _is_command(self, message: discord.Message) -> bool:
+        """A typed command (``!ticket close``) is for Moddy, not for the other side."""
+        try:
+            return await self.bot.text_commands.is_command(message)
+        except Exception:  # noqa: BLE001 - in doubt, what looks like one is not sent
+            logger.warning("Could not tell whether %s is a command", message.id, exc_info=True)
+            return (message.content or "").startswith("!")
+
     @property
     def service(self):
         return self.bot.modmail if getattr(self.bot, 'db', None) else None
@@ -50,11 +58,12 @@ class Modmail(commands.Cog):
         if service is None or message.author.bot:
             return
         if message.guild is None:
-            if isinstance(message.channel, discord.DMChannel) and not self._ignored(message):
+            if isinstance(message.channel, discord.DMChannel) and not self._ignored(message) \
+                    and not await self._is_command(message):
                 await service.on_member_message(message)
         elif isinstance(message.channel, discord.TextChannel) \
                 and self.bot.tickets.is_open_ticket_channel(message.channel.id) \
-                and not self._ignored(message):
+                and not self._ignored(message) and not await self._is_command(message):
             await service.on_staff_message(message)
 
     @commands.Cog.listener()

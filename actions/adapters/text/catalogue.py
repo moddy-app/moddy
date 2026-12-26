@@ -140,6 +140,9 @@ async def available(bot, entry: Entry, guild_id: Optional[int]) -> bool:
         module = await bot.module_manager.get_module_instance(guild_id, module_id)
         if module is not None and module.enabled:
             return True
+        # Another server's configuration publishes them here (modmail staff server).
+        if guild_id in bot.module_manager.command_hosts(module_id):
+            return True
     return False
 
 

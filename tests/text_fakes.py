@@ -28,6 +28,10 @@ COGS = sorted(f"cogs.{p.stem}" for p in Path("cogs").glob("*.py")
 class FakeModules:
     def __init__(self, active=()):
         self.active = set(active)
+        self.hosts = {}
+
+    def command_hosts(self, module_id):
+        return self.hosts.get(module_id, set())
 
     async def get_module_instance(self, guild_id, module_id):
         return SimpleNamespace(enabled=module_id in self.active)

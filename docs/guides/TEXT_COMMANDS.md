@@ -63,6 +63,18 @@ the module are read again, and it survives a restart.
 > answer with buttons, or the click does it twice. Put the check first, or stop
 > with `if await answer_on_click(interaction): return`.
 
+## Around the command
+
+- **Listeners that read ordinary talk** must skip typed commands:
+  `await bot.text_commands.is_command(message)`. The modmail relay does, else
+  `!ticket close` would be sent to the member.
+- **Slow command with a private answer**: call `answer_on_click()` before the
+  work (`/backup`, `/mass`), or it runs twice and posts a loading card publicly.
+- **A module's commands on another server** (`command_hosts`, the modmail staff
+  server) work in text there too.
+- **Autocomplete does not exist in text**: a callback with such an option must
+  accept what a person types (`/ticket move` takes the category's name).
+
 ## How a line is read
 
 1. Users, roles, channels, numbers, booleans, choices and durations take one

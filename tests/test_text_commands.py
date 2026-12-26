@@ -776,6 +776,7 @@ def test_legacy_prefix_commands_keep_their_names(full):
 def help_card(full, member, line="!help"):
     channel = make_channel(full.guild)
     full.bot.errors.clear()
+    full.bot.errors.clear()
     full.bot.text_commands._recent.clear()
     assert run(full.bot.text_commands.handle(make_message(member, channel, line)))
     assert not [e for e in full.bot.errors if isinstance(e, app_commands.CommandInvokeError)
@@ -927,3 +928,78 @@ def test_a_database_failure_is_not_remembered_as_the_prefix(prefixes):
         assert await prefixes.guild_prefix(5) == "?"
 
     run(scenario())
+
+
+# --------------------------------------------------------------------------- #
+# What landed on main after the adapter
+# --------------------------------------------------------------------------- #
+
+def _modmail_cog(bot):
+    from cogs.modmail import Modmail
+
+    bot.modmail = MagicMock(on_member_message=AsyncMock(), on_staff_message=AsyncMock())
+    bot.tickets = MagicMock()
+    bot.tickets.is_open_ticket_channel.return_value = True
+    bot.db = MagicMock()
+    bot.is_developer = lambda user_id: False
+    cog = Modmail(bot)
+    cog._ignored = lambda message: False
+    return cog
+
+
+@pytest.mark.parametrize("content,relayed", [
+    ("hello there", True), ("!unknown thing", True), ("!text-one", False), ("!t1", False),
+])
+def test_a_typed_command_is_not_relayed_by_the_modmail(world, content, relayed):
+    cog = _modmail_cog(world.bot)
+    run(cog.on_message(make_message(world.mod, world.channel, content)))
+    assert cog.service.on_staff_message.await_count == int(relayed)
+
+
+def test_a_staff_server_has_the_commands_of_the_module_it_hosts(full):
+    entry = next(e for e in catalogue.entries(full.bot) if e.name == "ticket close")
+    full.bot.module_manager.active.discard("tickets")
+    assert not run(catalogue.available(full.bot, entry, GUILD))
+    full.bot.module_manager.hosts["tickets"] = {GUILD}
+    assert run(catalogue.available(full.bot, entry, GUILD))
+
+
+@pytest.mark.parametrize("line", ["!backup", "!mass ban <@800000000000000001>"])
+def test_slow_private_commands_wait_for_the_click_before_working(full, line):
+    author = make_member(full.guild, position=20, permissions=discord.Permissions.all())
+    channel = make_channel(full.guild)
+    full.bot.errors.clear()
+    with patch("cogs.server_backups.home", AsyncMock()) as home, \
+            patch("cogs.mass_actions.prepare", AsyncMock()) as prepare, \
+            patch("cogs.mass_actions.static_refusal", return_value=None):
+        say(full, line, author=author, channel=channel)
+    assert not home.await_count and not prepare.await_count
+    assert full.bot.errors == []
+    assert len(channel.sent) == 1 and open_button(channel)
+
+
+@pytest.mark.parametrize("typed,value", [
+    ("billing", "p1:c2"), ("Help › Support", "p1:c1"), ("p1:c1", "p1:c1"), ("nothing", None),
+])
+def test_ticket_move_takes_a_category_name(typed, value):
+    from cogs import tickets
+
+    choices = [app_commands.Choice(name="Help › Support", value="p1:c1"),
+               app_commands.Choice(name="Help › Billing", value="p1:c2")]
+
+    async def autocomplete(interaction, current):
+        return [c for c in choices if current.lower() in c.name.lower()]
+
+    service = MagicMock(move_ticket=AsyncMock())
+    with patch.object(tickets, "_category_autocomplete", autocomplete), \
+            patch.object(tickets, "_service_and_ticket",
+                         AsyncMock(return_value=(service, None, None, None))), \
+            patch.object(tickets, "send_success", AsyncMock()), \
+            patch.object(tickets, "send_error", AsyncMock()):
+        interaction = MagicMock(spec=discord.Interaction, locale="en-US")
+        interaction.user = MagicMock(id=1)
+        run(tickets.ticket_move.callback(interaction, typed))
+    if value is None:
+        service.move_ticket.assert_not_awaited()
+    else:
+        assert service.move_ticket.await_args.args[2:] == tuple(value.split(":"))

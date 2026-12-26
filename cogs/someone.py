@@ -24,6 +24,8 @@ from utils.errors import NotFound
 from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
 
+HELP_CATEGORY = "general"
+
 logger = logging.getLogger("moddy.cogs.someone")
 
 #: Moments always mixed together, and moments drawn at most when they only gave
