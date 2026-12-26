@@ -43,6 +43,7 @@ ACTION_MODULES: tuple = (
     "actions.undo",
     "services.sanction_appeal_actions",
     "services.recruitment_actions",
+    "services.staff_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

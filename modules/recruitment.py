@@ -149,6 +149,8 @@ class RecruitmentModule(ModuleBase):
     MODULE_DESCRIPTION = "Let members apply to your staff positions"
     MODULE_EMOJI = PERSON_ADD
     MODULE_ORDER = 24
+    # Shown under the "Staff team" /config entry; works without any hierarchy.
+    CONFIG_PARENT = "staff"
     CONFIG_SCHEMA = RecruitmentConfig
     # Giving the role of an accepted candidate needs Manage Roles, checked at
     # save time only for the servers that configure such a role.

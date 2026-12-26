@@ -174,6 +174,9 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'staff':
+        from modules.configs.staff_config import build
+        config_view = await build(bot, guild_id, 'home', '-', locale)
     elif module_id == 'recruitment':
         from modules.configs.recruitment_config import RecruitmentConfigView
         config_view = RecruitmentConfigView(
