@@ -453,6 +453,9 @@ Messages sauvegardés par les utilisateurs.
 - `idx_saved_messages_saved_at` sur `saved_at`
 - `idx_saved_messages_author_id` sur `author_id`
 
+`get_saved_messages(..., query=)` et `count_saved_messages(..., query=)` cherchent dans le
+texte, la note et le pseudo de l'auteur (`ILIKE`, `%` et `_` échappés).
+
 ---
 
 ### 9. Table `interserver_messages`

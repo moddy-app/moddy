@@ -520,25 +520,19 @@ AUTO_MODDY_BADGES = {
     "VERIFIED": CERTIF_BADGE,
 }
 
-# Sanction action emojis (moderation cases). Keyed by SanctionAction value.
+# The one icon of each sanction, everywhere in the bot, keyed by SanctionAction value
+# (plus "kick", which leaves no sanction behind). These are the fallbacks: the real
+# icons are uploaded and put here by utils/sanction_icons.py. Read them through
+# ``sanction_icons.icon(action)`` when the message is built, never at import time.
 SANCTION_ACTION_EMOJIS = {
     "warn": WARNING,
     "mute": TIME,
+    "kick": LOGOUT,
     "ban": LEGAL,
     "restrict": UNDONE,
     "revoke_access": DELETE,
 }
 SANCTION_ACTION_EMOJI_DEFAULT = NOTE
-
-# Sanction → title icon for member-facing DMs / server logs. Matches the manual
-# sanction DMs (cogs/moderation_commands.py) so automod looks identical.
-SANCTION_DM_EMOJIS = {
-    "warn": WARNING,
-    "mute": MIC_OFF,
-    "ban": LEGAL,
-    "restrict": UNDONE,
-    "revoke_access": DELETE,
-}
 
 # Sanction → accent colour for DM / log panels (same palette as manual
 # sanctions): orange for a warn, red for the punitive actions.
@@ -550,11 +544,6 @@ SANCTION_ACCENT_COLORS = {
     "revoke_access": 0xDA3E27,
 }
 SANCTION_ACCENT_DEFAULT = 0xF28500
-
-
-def get_sanction_dm_emoji(action: str) -> str:
-    """Title icon for a sanction action in a member-facing message."""
-    return SANCTION_DM_EMOJIS.get(action or "", WARNING)
 
 
 def get_sanction_accent(action: str) -> int:
@@ -723,11 +712,7 @@ def get_user_verification_badge(user_data: dict, moddy_attributes: dict, user_ve
 # and in the log messages themselves — the sole exception being the module icon
 # shown in the /config picker.
 #
-# Product-approved exception (the other direction): the Automod AI /config panel
-# (modules/configs/automod_ai_*.py) uses this set for its SANCTION ACTION icons
-# only — delete message ("messageremove"), warn ("Warn"), timeout ("timeout"),
-# kick ("kick") and ban ("ban"). Everything else in that panel keeps the regular
-# constants above.
+# The sanctions have their own white icons, drawn from this set: utils/sanction_icons.py.
 # =============================================================================
 
 LOG_EMOJIS = {

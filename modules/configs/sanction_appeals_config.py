@@ -43,6 +43,7 @@ from modules.sanction_appeals import (
     normalize_types,
 )
 from utils.emojis import ADD, BACK, BALANCE, EDIT, SAVE, UNDONE
+from utils import sanction_icons
 from utils.i18n import i18n, t
 
 _CID = "moddy:sanction_appeals:config"
@@ -180,7 +181,8 @@ class SanctionAppealsConfigView(BaseView):
             min_values=1, max_values=len(SANCTION_TYPES),
             options=[discord.SelectOption(
                 label=t(f"modules.sanction_appeals.types.{value}", locale=loc),
-                value=value, default=value in chosen) for value in SANCTION_TYPES],
+                value=value, default=value in chosen,
+                emoji=discord.PartialEmoji.from_str(sanction_icons.icon(value))) for value in SANCTION_TYPES],
             custom_id=f"{_CID}:types")
         types.callback = self.on_types
         container.add_item(ui.ActionRow(types))

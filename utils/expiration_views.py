@@ -21,7 +21,7 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from utils import emojis
+from utils import emojis, sanction_icons
 from utils.i18n import t
 
 # Same public case URL as the sanction DM.
@@ -29,14 +29,6 @@ CASE_URL = "https://moddy.app/cases?{ref}"
 
 # Green — an expiration is always good news for the subject.
 EXPIRY_ACCENT = 0x5865F2
-
-# Sanction → title icon. The lift, not the sanction, so a check for the
-# reversible ones and the sanction's own icon otherwise.
-_EXPIRY_EMOJIS = {
-    "ban": emojis.LEGAL,
-    "mute": emojis.MIC_OFF,
-    "warn": emojis.WARNING,
-}
 
 #: Actions the subject is notified about when they expire.
 NOTIFIABLE_ACTIONS = ("ban", "mute", "warn")
@@ -61,7 +53,7 @@ def build_expiration_dm_view(
     ``invite_url`` is only ever passed for an expired **ban** — the other
     actions never removed the member from the server.
     """
-    icon = _EXPIRY_EMOJIS.get(action, emojis.DONE)
+    icon = sanction_icons.icon(action) if action in NOTIFIABLE_ACTIONS else emojis.DONE
     guild_url = f"https://discord.com/channels/{guild_id}"
 
     title = t(_key(action, "title"), locale=locale)

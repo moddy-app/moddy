@@ -428,6 +428,7 @@ moddy/
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
 │   ├── members.py             #   Member lookup without the startup chunk
 │   │                          #   (get_or_fetch_member / fetch_all_members)
+│   ├── sanction_icons.py      #   The one icon of each sanction + the status icons (case, sanction), uploaded from assets/emojis/sanctions
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended
 │   ├── global_sanction_views.py #  Global sanction UI (notice DMs, staff panels, Modals V2)
@@ -600,6 +601,8 @@ moddy/
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
+    ├── test_cases_browser.py  #   /cases, /mycases, staff case panels: list, Open buttons, limits, sanction + status icons
+    ├── test_saved_messages.py #   /library: search, private answers, confirmed deletion, i18n
     ├── test_case_appeals.py   #   Appeals on the case screens: /cases, /mycases, staff view, filter, i18n
     ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
@@ -683,8 +686,9 @@ moddy/
   then. A glyph that fills the frame, or a bolder weight, looks oversized next
   to the others. A
   recoloured log icon is the last resort, when Material has nothing that fits.
-  Only existing exception: the
-  sanction icons of the Automod panel.
+  Only existing exception: the sanctions, redrawn in white from that set at the
+  owner's request. **Any message that shows a ban, a kick, a timeout, a warning or
+  the status of a case takes its icon from `utils/sanction_icons.py`**, nowhere else.
 - **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
   does it mean exactly this?* If not, or if it already means something else in
   Moddy, you **MUST**:

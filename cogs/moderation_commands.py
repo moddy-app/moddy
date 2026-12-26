@@ -24,7 +24,7 @@ from config import COLORS
 from notifications.models import NotificationContent, NotificationSource
 from services.sanction_service import apply_sanction
 from utils.sanction_cards import sanction_confirmation
-from utils import emojis
+from utils import sanction_icons
 from utils.i18n import t, get_locale
 from utils.members import get_or_fetch_member
 
@@ -130,13 +130,6 @@ async def _send_sanction_dm(
             "kick": _DM_ACCENT_BAN,
         }.get(action, _DM_ACCENT_BAN)
 
-        sanction_emoji = {
-            "ban": emojis.LEGAL,
-            "mute": emojis.MIC_OFF,
-            "warn": emojis.WARNING,
-            "kick": emojis.LOGOUT,
-        }.get(action, emojis.WARNING)
-
         title = t(f"commands.moderation.dm.{action}_title", locale=dm_locale)
 
         if expires_at:
@@ -149,7 +142,7 @@ async def _send_sanction_dm(
         guild_url = f"https://discord.com/channels/{guild_id}"
 
         text = (
-            f"### {sanction_emoji} {title}\n"
+            f"### {sanction_icons.icon(action)} {title}\n"
             f"> **{t('commands.moderation.dm.reason', locale=dm_locale)}:** {reason}\n"
             f"> **{t('commands.moderation.dm.responsible', locale=dm_locale)}:** <@{mod_id}>\n"
             f"> **{t('commands.moderation.dm.expires', locale=dm_locale)}:** {expires_text}\n"
@@ -186,7 +179,7 @@ async def _send_sanction_dm(
             content=NotificationContent(
                 title=title,
                 body=text,
-                icon=sanction_emoji,
+                icon=sanction_icons.icon(action),
                 accent_color=accent,
                 template_id=f"moderation.dm.{action}",
             ),

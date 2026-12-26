@@ -3,12 +3,46 @@ Components V2 Helper for Discord.py
 Utilities for creating structured messages using Discord's Components V2
 """
 
+import re
+
 import discord
 from discord.ui import LayoutView, Container, TextDisplay, Separator, Section, Thumbnail
 from discord import SeparatorSpacing
 from typing import List, Optional, Dict
 
 from utils.emojis import EMOJIS
+
+
+def one_line(text: Optional[str], limit: int = 90) -> str:
+    """Someone's text as the one-line preview of a list: no markdown, no half-cut emoji."""
+    text = " ".join(discord.utils.remove_markdown(text or "").split())
+    text = re.sub(r"^(?:(?:#{1,3}|-#|[-*+>]|\d+\.)\s+)+", "", text)
+    if len(text) > limit:
+        text = re.sub(r"<[^<>\s]*$", "", text[:limit - 1]).rstrip() + "…"
+    return text
+
+
+def last_that_fit(blocks: List[str], budget: int) -> List[str]:
+    """The last blocks holding in ``budget`` characters (a message holds 4,000), order kept."""
+    kept = []
+    for block in reversed(blocks):
+        budget -= len(block) + 1
+        if budget < 0:
+            break
+        kept.append(block)
+    return kept[::-1]
+
+
+def picture_url(entity) -> Optional[str]:
+    """Avatar of a user or icon of a server, ``None`` when there is none to show."""
+    asset = getattr(entity, "display_avatar", None) or getattr(entity, "icon", None)
+    url = getattr(asset, "url", None)
+    return url if isinstance(url, str) else None
+
+
+def text_with_picture(text: str, url: Optional[str]) -> discord.ui.Item:
+    """``text`` with the picture on its right, or the text alone without one."""
+    return Section(TextDisplay(text), accessory=Thumbnail(url)) if url else TextDisplay(text)
 
 
 def create_simple_message(
