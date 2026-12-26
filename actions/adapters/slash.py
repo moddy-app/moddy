@@ -34,6 +34,10 @@ def context_from_interaction(interaction: discord.Interaction) -> ActionContext:
     surface = ("button" if getattr(interaction, "type", None) in
                (discord.InteractionType.component, discord.InteractionType.modal_submit)
                else "slash")
+    # A typed command (actions/adapters/text) is seen as a command interaction.
+    extras = getattr(interaction, "extras", None)
+    if isinstance(extras, dict) and extras.get("surface") == "text":
+        surface = "text"
     user = interaction.user
     locale = getattr(interaction, "locale", None)
     return ActionContext(bot=interaction.client, guild=interaction.guild,

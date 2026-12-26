@@ -1465,12 +1465,6 @@
       }
     },
     "text": {
-      "help_title": "Moderation commands",
-      "groups": {
-        "sanctions": "Sanctions",
-        "cases": "Cases",
-        "channels": "Channels"
-      },
       "done": {
         "note": "**Comment added** to the case",
         "proof": "`{count}` proof(s) **added** to the case",
@@ -1483,8 +1477,6 @@
       "errors": {
         "refused_title": "Action refused",
         "failed_title": "Action failed",
-        "usage_title": "Command syntax",
-        "aliases": "Also: {aliases}",
         "reason_too_long_title": "Text too long",
         "reason_too_long": "Shorten the text and try again.",
         "timeout_too_long_title": "Duration too long",
@@ -1493,47 +1485,7 @@
         "bad_link": "A proof is an `http` or `https` link, or an attached file.",
         "bad_amount_title": "Invalid number",
         "bad_amount": "Choose between `1` and `{max}` messages."
-      },
-      "usage": {
-        "ban": "<member> [duration] <reason>",
-        "unban": "<member> [reason]",
-        "kick": "<member> <reason>",
-        "mute": "<member> <duration> <reason>",
-        "unmute": "<member> [reason]",
-        "warn": "<member> <reason>",
-        "unwarn": "<member> [#case] [reason]",
-        "case": "<case>",
-        "cases": "[member]",
-        "caselist": "[moderator]",
-        "note": "<case> <text>",
-        "proof": "<case> <link or file>",
-        "delproof": "<case>",
-        "clear": "<amount> [member] [bots|links|attachments]",
-        "lock": "[#channel] [duration] [reason]",
-        "unlock": "[#channel]",
-        "slowmode": "<duration|0> [#channel]"
-      },
-      "help": {
-        "ban": "Ban, forever or for a time (`30m`, `7d`, `2mo`).",
-        "unban": "Unban by ID.",
-        "kick": "Kick from the server.",
-        "mute": "Time out (`28d` at most).",
-        "unmute": "Remove the timeout.",
-        "warn": "Give a warning.",
-        "unwarn": "Remove the latest warning, or the one of a case.",
-        "case": "Open a case.",
-        "cases": "The cases of the server, or of one member.",
-        "caselist": "The cases of a moderator (you by default).",
-        "note": "Comment on a case.",
-        "proof": "Add a proof to a case.",
-        "delproof": "Remove the proofs of a case.",
-        "clear": "Delete the latest messages (`1000` at most).",
-        "lock": "Lock a channel.",
-        "unlock": "Unlock a channel locked by Moddy.",
-        "slowmode": "Set the slowmode (`0` removes it)."
-      },
-      "help_intro": "Prefix on this server: {prefix}. In the syntax, `<…>` is required and `[…]` optional.",
-      "help_footer": "Only the commands you may use are listed. An incomplete command shows its syntax and aliases."
+      }
     }
   },
   "errors": {
@@ -1609,6 +1561,14 @@
       "missing_argument": {
         "title": "Missing argument",
         "description": "{argument} is required. Add it and try again."
+      },
+      "command_not_found": {
+        "title": "Unknown command",
+        "description": "{command} does not exist here, or its module is not active. All commands: {help}"
+      },
+      "text_message_gone": {
+        "title": "Command not found",
+        "description": "The message with your command was deleted or changed. Type the command again."
       }
     },
     "generic": {
@@ -1700,7 +1660,25 @@
           "auto_description": "Follows the server language (Community), English otherwise",
           "applies_to": "Your own Discord language is still used for everything Moddy answers you personally."
         },
-        "short_description": "Moddy's language and the settings every module shares"
+        "short_description": "Moddy's language and the settings every module shares",
+        "commands": {
+          "section_title": "Text commands",
+          "section_description": "Your members can also type commands in a channel.",
+          "current": "Current prefix:",
+          "edit": "Change prefix",
+          "modal_title": "Prefix",
+          "modal_label": "New prefix",
+          "modal_hint": "1 to 10 characters, no space, not starting with /",
+          "invalid": "This prefix is not valid: 1 to 10 characters, no space, and not starting with `/`.",
+          "modes": {
+            "mention": "Mention Moddy",
+            "mention_description": "@Moddy ban @member (default)",
+            "custom": "Custom prefix",
+            "custom_description": "A prefix of your choice, the mention works too",
+            "disabled": "Disabled",
+            "disabled_description": "Only / commands work"
+          }
+        }
       },
       "status": {
         "label": "Module status:",
@@ -9312,6 +9290,68 @@
       "stay_days": "Time the member must stay (days)",
       "account_days": "Minimum age of the account (days)",
       "renew_days": "Wait before a new gain (days)"
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Incorrect syntax",
+      "hint": "Details: {command}",
+      "attachment": "attached file",
+      "missing": "{parameter} is missing.",
+      "missing_file": "Attach a file to your message, or reply to a message that has one.",
+      "too_many": "{value} is one word too many.",
+      "subcommand": "Say what you want to do:",
+      "invalid_user": "{value} is not a member for {parameter}: mention them or give their ID.",
+      "invalid_role": "{value} is not a role for {parameter}: mention it or give its ID.",
+      "invalid_channel": "{value} is not a channel for {parameter}: mention it or give its ID.",
+      "invalid_mentionable": "{value} is neither a member nor a role for {parameter}: mention them or give their ID.",
+      "invalid_integer": "{value} is not a whole number for {parameter}.",
+      "invalid_number": "{value} is not a number for {parameter}.",
+      "invalid_boolean": "{value} is not `yes` or `no` for {parameter}.",
+      "invalid_choice": "{value} is not a possible {parameter}. Choose from: {choices}.",
+      "unknown_user": "No user found for {value}.",
+      "not_a_member": "{value} is not a member of this server.",
+      "unknown_role": "No role found for {value}.",
+      "unknown_channel": "No channel found for {value}.",
+      "wrong_channel_type": "This command does not work on the type of channel {value}.",
+      "out_of_range": "{parameter} must be between {min} and {max}.",
+      "too_small": "{parameter} must be at least {min}.",
+      "too_big": "{parameter} must be at most {max}.",
+      "too_long": "{parameter} is limited to {max} characters.",
+      "too_short": "{parameter} needs at least {min} characters."
+    },
+    "open": {
+      "button": "Open",
+      "form": "This command opens a form. Click to continue.",
+      "private": "The answer is only for you. Click to see it."
+    }
+  },
+  "help": {
+    "title": "Commands",
+    "home": "All commands",
+    "placeholder": "Choose a category",
+    "intro": "{count} commands you can use here, with `/` or with {prefix}.\nDetails of a command: {example}",
+    "intro_dm": "{count} commands you can use in private messages, with `/` or with {prefix}.\nDetails of a command: {example}",
+    "more": "Details of a command: {example}",
+    "categories": {
+      "general": "General",
+      "moderation": "Moderation",
+      "server": "Server",
+      "personal": "Personal",
+      "text": "Text",
+      "media": "Media",
+      "lookup": "Information",
+      "web": "Web and security",
+      "other": "Other"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Text",
+      "parameters": "Options",
+      "aliases": "Other names",
+      "permission": "Required permission",
+      "legend": "<required> [optional]. Put quotes around several words, or name an option: name:value",
+      "private": "As text, the answer opens with a button that only you can use."
     }
   },
   "privacy": {

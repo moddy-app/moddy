@@ -176,6 +176,9 @@ partout — aucun crash.
 
 ---
 
+> Les noms `fr`, `es-ES`, `pt-BR` et `de` servent aussi d'alias aux commandes
+> texte (`!bannir`) : voir [TEXT_COMMANDS.md](TEXT_COMMANDS.md).
+
 ## Ce qui n'est PAS localisé
 
 - **Commandes staff** (`/dev`, `/team`, `/mod`, `/manage`, …) : usage interne,

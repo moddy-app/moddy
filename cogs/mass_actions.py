@@ -14,6 +14,7 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from actions.adapters.slash import context_from_interaction, result_view
+from moddy.app_commands import answer_on_click
 from core.massactions.core import (
     ADD_ROLE, BAN, BOTS, EVERYONE, HUMANS, KICK, LIST, REMOVE_ROLE, UNBAN_ALL, WITH_ROLE,
     WITHOUT_ROLE,
@@ -25,6 +26,8 @@ from utils.i18n import i18n
 from utils.mass_action_views import MembersModal, prepare
 
 logger = logging.getLogger("moddy.cogs.mass_actions")
+
+HELP_CATEGORY = "moderation"
 
 RESUME_SECONDS = 30
 
@@ -69,6 +72,8 @@ async def _begin(interaction: discord.Interaction, kind: str, *, target: Optiona
         await interaction.response.send_modal(MembersModal(
             interaction.client, kind, i18n.get_user_locale(interaction),
             role_id=role.id if role else None, reason=reason))
+        return
+    if await answer_on_click(interaction):
         return
     await interaction.response.defer(ephemeral=True, thinking=True)
     await prepare(interaction, kind, target=target, role_id=role.id if role else None,

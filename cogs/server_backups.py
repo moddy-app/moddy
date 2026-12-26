@@ -17,12 +17,15 @@ from discord.ext import commands, tasks
 
 from actions import runner
 from actions.spec import ActionContext, Actor
+from moddy.app_commands import answer_on_click
 from services.server_backup_service import BackupError, BackupService
 from utils import step_icons
 from utils.backup_views import home
 from utils.errors import MissingPermissions
 from utils.i18n import i18n
 from utils.members import get_or_fetch_member
+
+HELP_CATEGORY = "server"
 
 logger = logging.getLogger("moddy.cogs.server_backups")
 
@@ -68,6 +71,8 @@ class ServerBackups(commands.Cog):
     async def backup(self, interaction: discord.Interaction):
         if not interaction.permissions.administrator:
             raise MissingPermissions(["administrator"])
+        if await answer_on_click(interaction):
+            return
         await interaction.response.defer(ephemeral=True, thinking=True)
         view = await home(interaction, i18n.get_user_locale(interaction))
         if view is not None:

@@ -19,6 +19,8 @@ from services.privacy_actions import retry_erasures
 from utils.i18n import i18n
 from utils.privacy_views import PrivacyView
 
+HELP_CATEGORY = "personal"
+
 logger = logging.getLogger("moddy.cogs.privacy")
 
 

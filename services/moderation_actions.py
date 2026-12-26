@@ -1,8 +1,8 @@
 """Moderation as actions: member sanctions, their lifting, case notes and proofs,
 and the channel commands.
 
-Called today by the ``!`` text commands (``cogs/text_moderation.py``) through
-``actions/adapters/prefix.py``. The sanctions themselves go through
+Called by the text-only commands of ``cogs/text_moderation.py`` (``!unban``,
+``!note``…) through the slash adapter. The sanctions themselves go through
 ``services/sanction_service.py``, which the ``/ban``, ``/kick``, ``/mute`` and
 ``/warn`` modal uses too: same case, same audit log reason, same DM.
 

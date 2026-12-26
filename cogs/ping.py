@@ -66,6 +66,8 @@ def build_ping_view(bot, locale: str, *, gateway: Optional[int], response: Optio
     view.add_item(links)
     return view
 
+HELP_CATEGORY = "general"
+
 
 class PublicPing(Cog):
     """/ping, for everyone."""

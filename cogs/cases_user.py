@@ -16,6 +16,9 @@ from discord.ext import commands
 
 from utils.i18n import t, get_locale
 from utils.cases_views import CasesBrowserView
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "personal"
 
 logger = logging.getLogger('moddy.cases_user')
 
@@ -27,6 +30,7 @@ class CasesUserCog(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="mycases", description="Browse your moderation cases across all servers")
+    @surfaces(private=True)
     @app_commands.describe(case="Optional: open a specific case directly by its reference (e.g. A7F2K9)")
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)

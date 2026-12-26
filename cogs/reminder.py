@@ -24,6 +24,9 @@ from utils.i18n import i18n, t
 from utils.components_v2 import create_error_message
 from utils.members import get_or_fetch_member
 from cogs.error_handler import BaseModal
+from moddy.app_commands import Duration, surfaces
+
+HELP_CATEGORY = "personal"
 
 logger = logging.getLogger('moddy.reminder')
 
@@ -1019,6 +1022,7 @@ class Reminder(commands.Cog):
         name="reminder-add",
         description="Add a new reminder"
     )
+    @surfaces(aliases=("remind", "rappel"))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(
@@ -1031,7 +1035,7 @@ class Reminder(commands.Cog):
         self,
         interaction: discord.Interaction,
         message: str,
-        time: str,
+        time: Duration,
         send_here: Optional[bool] = False,
         incognito: Optional[bool] = None
     ):
@@ -1070,6 +1074,7 @@ class Reminder(commands.Cog):
         name="reminders",
         description="Manage your reminders"
     )
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

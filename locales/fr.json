@@ -1465,12 +1465,6 @@
       }
     },
     "text": {
-      "help_title": "Commandes de modération",
-      "groups": {
-        "sanctions": "Sanctions",
-        "cases": "Dossiers",
-        "channels": "Salons"
-      },
       "done": {
         "note": "**Commentaire ajouté** au dossier",
         "proof": "`{count}` preuve(s) **ajoutée(s)** au dossier",
@@ -1483,8 +1477,6 @@
       "errors": {
         "refused_title": "Action refusée",
         "failed_title": "Échec de l'action",
-        "usage_title": "Syntaxe de la commande",
-        "aliases": "Aussi : {aliases}",
         "reason_too_long_title": "Texte trop long",
         "reason_too_long": "Raccourcis le texte et recommence.",
         "timeout_too_long_title": "Durée trop longue",
@@ -1493,47 +1485,7 @@
         "bad_link": "La preuve doit être un lien `http` ou `https`, ou un fichier joint.",
         "bad_amount_title": "Nombre invalide",
         "bad_amount": "Choisis entre `1` et `{max}` messages."
-      },
-      "usage": {
-        "ban": "<membre> [durée] <raison>",
-        "unban": "<membre> [raison]",
-        "kick": "<membre> <raison>",
-        "mute": "<membre> <durée> <raison>",
-        "unmute": "<membre> [raison]",
-        "warn": "<membre> <raison>",
-        "unwarn": "<membre> [#dossier] [raison]",
-        "case": "<dossier>",
-        "cases": "[membre]",
-        "caselist": "[modérateur]",
-        "note": "<dossier> <texte>",
-        "proof": "<dossier> <lien ou fichier>",
-        "delproof": "<dossier>",
-        "clear": "<nombre> [membre] [bots|liens|fichiers]",
-        "lock": "[#salon] [durée] [raison]",
-        "unlock": "[#salon]",
-        "slowmode": "<durée|0> [#salon]"
-      },
-      "help": {
-        "ban": "Bannir, pour toujours ou pour une durée (`30m`, `7j`, `2mo`).",
-        "unban": "Débannir avec l'identifiant.",
-        "kick": "Expulser du serveur.",
-        "mute": "Mettre en sourdine (`28j` au plus).",
-        "unmute": "Retirer la sourdine.",
-        "warn": "Donner un avertissement.",
-        "unwarn": "Retirer le dernier avertissement, ou celui d'un dossier.",
-        "case": "Ouvrir un dossier.",
-        "cases": "Les dossiers du serveur, ou ceux d'un membre.",
-        "caselist": "Les dossiers d'un modérateur (toi par défaut).",
-        "note": "Commenter un dossier.",
-        "proof": "Ajouter une preuve à un dossier.",
-        "delproof": "Retirer les preuves d'un dossier.",
-        "clear": "Supprimer les derniers messages (`1000` au plus).",
-        "lock": "Verrouiller un salon.",
-        "unlock": "Déverrouiller un salon verrouillé par Moddy.",
-        "slowmode": "Régler le mode lent (`0` pour le retirer)."
-      },
-      "help_intro": "Préfixe de ce serveur : {prefix}. Dans la syntaxe, `<…>` est obligatoire et `[…]` facultatif.",
-      "help_footer": "Seules les commandes que tu peux utiliser sont affichées. Une commande incomplète montre sa syntaxe et ses alias."
+      }
     }
   },
   "errors": {
@@ -1609,6 +1561,14 @@
       "missing_argument": {
         "title": "Argument manquant",
         "description": "{argument} est requis. Ajoutez-le et réessayez."
+      },
+      "command_not_found": {
+        "title": "Commande inconnue",
+        "description": "{command} n'existe pas ici, ou son module n'est pas actif. Toutes les commandes : {help}"
+      },
+      "text_message_gone": {
+        "title": "Commande introuvable",
+        "description": "Le message de votre commande a été supprimé ou modifié. Tapez la commande à nouveau."
       }
     },
     "generic": {
@@ -1700,7 +1660,25 @@
           "auto_description": "Suit la langue du serveur (Communauté), sinon l'anglais",
           "applies_to": "Ta propre langue Discord reste utilisée pour tout ce que Moddy te répond personnellement."
         },
-        "short_description": "Langue de Moddy et réglages communs à tous les modules"
+        "short_description": "Langue de Moddy et réglages communs à tous les modules",
+        "commands": {
+          "section_title": "Commandes texte",
+          "section_description": "Tes membres peuvent aussi taper les commandes dans un salon.",
+          "current": "Préfixe actuel :",
+          "edit": "Changer le préfixe",
+          "modal_title": "Préfixe",
+          "modal_label": "Nouveau préfixe",
+          "modal_hint": "1 à 10 caractères, sans espace, ne commence pas par /",
+          "invalid": "Ce préfixe n'est pas valable : 1 à 10 caractères, sans espace, et il ne commence pas par `/`.",
+          "modes": {
+            "mention": "Mention de Moddy",
+            "mention_description": "@Moddy ban @membre (par défaut)",
+            "custom": "Préfixe personnalisé",
+            "custom_description": "Le préfixe de ton choix, la mention marche aussi",
+            "disabled": "Désactivées",
+            "disabled_description": "Seules les commandes / fonctionnent"
+          }
+        }
       },
       "status": {
         "label": "Statut du module :",
@@ -9312,6 +9290,68 @@
       "stay_days": "Durée de présence demandée (jours)",
       "account_days": "Âge minimum du compte invité (jours)",
       "renew_days": "Délai avant un nouveau gain (jours)"
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Syntaxe incorrecte",
+      "hint": "Détails : {command}",
+      "attachment": "fichier joint",
+      "missing": "Il manque {parameter}.",
+      "missing_file": "Joignez un fichier à votre message, ou répondez à un message qui en contient un.",
+      "too_many": "{value} est en trop.",
+      "subcommand": "Précisez ce que vous voulez faire :",
+      "invalid_user": "{value} n'est pas un membre pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_role": "{value} n'est pas un rôle pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_channel": "{value} n'est pas un salon pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_mentionable": "{value} n'est ni un membre ni un rôle pour {parameter} : mentionnez-le ou donnez son ID.",
+      "invalid_integer": "{value} n'est pas un nombre entier pour {parameter}.",
+      "invalid_number": "{value} n'est pas un nombre pour {parameter}.",
+      "invalid_boolean": "{value} n'est ni `oui` ni `non` pour {parameter}.",
+      "invalid_choice": "{value} n'est pas possible pour {parameter}. Au choix : {choices}.",
+      "unknown_user": "Aucun utilisateur trouvé pour {value}.",
+      "not_a_member": "{value} n'est pas membre de ce serveur.",
+      "unknown_role": "Aucun rôle trouvé pour {value}.",
+      "unknown_channel": "Aucun salon trouvé pour {value}.",
+      "wrong_channel_type": "Cette commande ne fonctionne pas sur ce type de salon : {value}.",
+      "out_of_range": "{parameter} doit être compris entre {min} et {max}.",
+      "too_small": "{parameter} doit être au moins {min}.",
+      "too_big": "{parameter} doit être au plus {max}.",
+      "too_long": "{parameter} est limité à {max} caractères.",
+      "too_short": "{parameter} doit faire au moins {min} caractères."
+    },
+    "open": {
+      "button": "Ouvrir",
+      "form": "Cette commande ouvre un formulaire. Cliquez pour continuer.",
+      "private": "La réponse est réservée à vous. Cliquez pour la voir."
+    }
+  },
+  "help": {
+    "title": "Commandes",
+    "home": "Toutes les commandes",
+    "placeholder": "Choisir une catégorie",
+    "intro": "{count} commandes utilisables ici, avec `/` ou avec {prefix}.\nDétail d'une commande : {example}",
+    "intro_dm": "{count} commandes utilisables en message privé, avec `/` ou avec {prefix}.\nDétail d'une commande : {example}",
+    "more": "Détail d'une commande : {example}",
+    "categories": {
+      "general": "Général",
+      "moderation": "Modération",
+      "server": "Serveur",
+      "personal": "Personnel",
+      "text": "Texte",
+      "media": "Médias",
+      "lookup": "Informations",
+      "web": "Web et sécurité",
+      "other": "Autres"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Texte",
+      "parameters": "Options",
+      "aliases": "Autres noms",
+      "permission": "Permission requise",
+      "legend": "<obligatoire> [facultatif]. Mettez plusieurs mots entre guillemets, ou nommez une option : nom:valeur",
+      "private": "En texte, la réponse s'ouvre avec un bouton que vous seul pouvez utiliser."
     }
   },
   "privacy": {

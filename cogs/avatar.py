@@ -14,6 +14,9 @@ import aiohttp
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from utils.emojis import get_user_verification_badge, format_verification_badge
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "lookup"
 
 
 class AvatarView(BaseView):
@@ -99,6 +102,7 @@ class Avatar(commands.Cog):
         name="avatar",
         description="Display a user's avatar"
     )
+    @surfaces(aliases=("pp", "pfp"))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

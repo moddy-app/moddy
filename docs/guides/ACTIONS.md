@@ -266,10 +266,9 @@ human who asked for it themselves is never asked to confirm.
   hooks the handler calls at the right moment (`"before_call"`: post a
   loading card after the local checks; `"before_delete"`: answer before a
   ticket channel is deleted).
-- **Prefix** (`adapters/prefix.py`, `run_message(bot, message, action_id, *,
-  locale, extras, **params)`): a text command (`!ban`). Surface `"prefix"`,
-  counted as human. It sends nothing: the caller draws the answer. See
-  [TEXT_COMMANDS.md](../features/TEXT_COMMANDS.md).
+- **Text** (`adapters/text/`): runs the callback of the slash command for a typed
+  line (`!ban`), so it reaches the runner through the two functions above, with
+  the surface `text`. See [TEXT_COMMANDS.md](TEXT_COMMANDS.md).
 
 ## Migrated modules
 
@@ -285,10 +284,10 @@ human who asked for it themselves is never asked to confirm.
 | `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
 | `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |
-| `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | `!ban` `!kick` `!mute` `!warn` | `target_*`, `hierarchy_*`, `target_administrator` |
+| `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | — (`/ban` and friends call `sanction_service` directly, MDY-210) | `target_*`, `hierarchy_*`, `target_administrator` |
 | `moderation.unban` / `.untimeout` / `.unwarn` | HIGH (unwarn: MEDIUM) | `!unban` `!unmute` `!unwarn` | `not_banned`, `not_timed_out`, `no_warning` |
-| `moderation.cases_view` / `.case_comment` / `.case_proof_add` / `.case_proof_remove` | READ / LOW / LOW / MEDIUM | `!case` `!cases` `!caselist` `!note` `!proof` `!delproof` | `case_unknown`, `no_proof` |
-| `moderation.clean` / `.lock` / `.unlock` / `.slowmode` | HIGH (slowmode: MEDIUM), channel permissions | `!clear` `!lock` `!unlock` `!slowmode` | `commands.clean.errors.*`, `commands.lock.errors.*` |
+| `moderation.cases_view` / `.case_comment` / `.case_proof_add` / `.case_proof_remove` | READ / LOW / LOW / MEDIUM | `!caselist` `!note` `!proof` `!delproof` | `case_unknown`, `no_proof` |
+| `moderation.clean` / `.lock` / `.unlock` / `.slowmode` | HIGH (slowmode: MEDIUM), channel permissions | — (not wired: `!clear` and friends run the slash commands) | `commands.clean.errors.*`, `commands.lock.errors.*` |
 
 A refusal reason may be the module's own i18n key (any key, not only
 `actions.reasons.*`): the human sees the message they always saw, the model

@@ -27,6 +27,9 @@ from utils.components_v2 import one_line, picture_url, text_with_picture
 from utils.errors import NotFound, NotYours, Unavailable
 from utils.i18n import i18n, t
 from utils.incognito import resolve_default_incognito
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "personal"
 
 logger = logging.getLogger('moddy.saved_messages')
 
@@ -699,6 +702,7 @@ class SavedMessages(commands.Cog):
         name="library",
         description="View your saved messages library"
     )
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

@@ -69,7 +69,8 @@ class Collected:
 async def collect(channel, request: CleanRequest, *,
                   now: Optional[datetime] = None,
                   scan_limit: int = SCAN_LIMIT, before: Any = None) -> Collected:
-    """Read the history and pick the messages to delete (nothing is deleted)."""
+    """Read the history (older than ``before``) and pick the messages to delete
+    (nothing is deleted)."""
     now = now or datetime.now(timezone.utc)
     cutoff = bulk_cutoff(now)
     out = Collected()
@@ -156,7 +157,8 @@ async def run(channel, request: CleanRequest, *, reason: str,
     ``open_log(messages)`` is awaited before anything is deleted and may return
     a coroutine function, awaited with the messages really deleted
     (``core.serverlogs.listeners.messages.open_clear``). A broken log never stops
-    the command.
+    the command. ``before``: only messages older than this one (the line that
+    typed the command).
     """
     result = CleanResult(request=request)
     collected = await collect(channel, request, now=now, before=before)

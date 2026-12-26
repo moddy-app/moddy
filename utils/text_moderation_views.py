@@ -1,8 +1,8 @@
-"""Cards answering the ``!`` moderation commands.
+"""Cards answering the moderation commands typed only (``cogs/text_moderation.py``).
 
 They are the slash commands' own cards: the green confirmation of ``/ban``
-(``utils/sanction_cards.py``), the refusals of ``/ban``, ``/lock``, ``/clean``
-and ``/cases`` with their texts, and the ``/moddy`` layout for ``!help``. A
+(``utils/sanction_cards.py``) and the refusals of ``/ban``, ``/lock``,
+``/clear`` and ``/cases`` with their texts. A
 text command answers in the channel, so every card is in the SERVER language.
 
 No card here has an interactive component, so there is nothing to persist.
@@ -10,17 +10,15 @@ No card here has an interactive component, so there is nothing to persist.
 
 from __future__ import annotations
 
-from typing import Iterable, Optional, Sequence, Tuple
+from typing import Iterable, Optional
 
 import discord
 from discord import ui
 
 from actions import registry
 from actions.spec import ActionResult
-from config import COLORS
-from moddy.ui import Collapsible, CollapsibleItem
 from staff.framework import design
-from utils import emojis, sanction_cards
+from utils import sanction_cards
 from utils.bot_permissions import permission_name
 from utils.errors import (
     BotMissingPermissions, MissingPermissions, ModdyError, build_error_card,
@@ -121,21 +119,6 @@ def error_card(code: str, locale: str, *, namespace: str = f"{_NS}.errors",
                             severity="warning")
 
 
-def usage_line(name: str, prefix: str, locale: str) -> str:
-    return f"{prefix}{name} {t(f'{_NS}.usage.{name}', locale=locale)}".strip()
-
-
-def usage_card(name: str, aliases: Sequence[str], prefix: str, locale: str) -> ui.LayoutView:
-    hint = None
-    if aliases:
-        hint = t(f"{_NS}.errors.aliases", locale=locale,
-                 aliases=", ".join(f"`{prefix}{alias}`" for alias in aliases))
-    return build_error_card(
-        t(f"{_NS}.errors.usage_title", locale=locale),
-        f"`{usage_line(name, prefix, locale)}`\n{t(f'{_NS}.help.{name}', locale=locale)}",
-        severity="warning", hint=hint)
-
-
 def done_card(kind: str, *, user_id: Optional[int] = None, locale: str,
               reason: Optional[str] = None, reference: Optional[str] = None,
               count: Optional[int] = None) -> ui.LayoutView:
@@ -152,34 +135,3 @@ def done_card(kind: str, *, user_id: Optional[int] = None, locale: str,
         lines.append(sanction_cards.field(
             "case_id", sanction_cards.case_link(reference), locale))
     return sanction_cards.confirmation_card(lines)
-
-
-def help_card(groups: Sequence[Tuple[str, Sequence[str]]], prefix: str,
-              locale: str) -> ui.LayoutView:
-    """The ``/moddy`` layout: heading, intro, collapsible sections, footer.
-
-    ``groups``: ``(group key, command names)``, only what the member may use.
-    """
-    view = ui.LayoutView(timeout=None)
-    container = ui.Container(accent_colour=COLORS["primary"])
-    container.add_item(ui.TextDisplay(
-        f"### {emojis.LEGAL} {t(f'{_NS}.help_title', locale=locale)}"))
-    container.add_item(ui.TextDisplay(
-        t(f"{_NS}.help_intro", locale=locale, prefix=f"`{prefix}`")))
-    container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-    shown = discord.utils.escape_markdown(prefix)
-    items = []
-    for index, (group, names) in enumerate(groups):
-        lines = "\n".join(
-            f"> **{shown}{name}:** {t(f'{_NS}.help.{name}', locale=locale)}\n"
-            f"> `{usage_line(name, prefix, locale)}`"
-            for name in names)
-        items.append(CollapsibleItem(
-            ui.TextDisplay(lines),
-            label=t(f"{_NS}.groups.{group}", locale=locale),
-            expanded=index == 0))
-    container.add_item(Collapsible(*items))
-    container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
-    container.add_item(ui.TextDisplay(f"-# {t(f'{_NS}.help_footer', locale=locale)}"))
-    view.add_item(container)
-    return view

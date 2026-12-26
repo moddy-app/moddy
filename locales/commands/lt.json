@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "bylos",
-      "description": "Peržiūrėk šiame serveryje sukurtas moderavimo bylas"
+      "description": "Peržiūrėk šiame serveryje sukurtas moderavimo bylas",
+      "parameters": {
+        "user": {
+          "name": "vartotojas",
+          "description": "Tik šio asmens bylos"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "išvalyti-įrašytas-roles",
@@ -216,6 +222,14 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį užblokuoti (formoje gali pridėti daugiau)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko: 30m, 2h, 7d, 1w… (numatyta: visam laikui)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį išmesti (formoje gali pridėti daugiau)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį nutildyti (formoje gali pridėti daugiau)"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko: 30m, 2h, 7d, 1w… (numatyta ir daugiausia: 28 dienos)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "vartotojas",
           "description": "Vartotojas, kurį įspėti (formoje gali pridėti daugiau)"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl (palik tuščią, kad užpildytum formą)"
         }
       }
     },
@@ -997,9 +1027,47 @@
         }
       }
     },
+    "help": {
+      "name": "pagalba",
+      "description": "Peržiūrėk komandas, kurias gali naudoti, ir kaip jas naudoti",
+      "parameters": {
+        "command": {
+          "name": "komanda",
+          "description": "Rodyti šios komandos informaciją"
+        }
+      }
+    },
     "backup": {
       "name": "kopija",
       "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Panaikinti kieno nors blokavimą"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Nutraukti nario laikiną nutildymą"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Pašalinti naujausią kieno nors įspėjimą"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Vieno moderatoriaus sukurtos bylos"
+    },
+    "note": {
+      "name": "note",
+      "description": "Pakomentuoti bylą"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Pridėti prie bylos nuorodą ar failus kaip įrodymą"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Pašalinti bylos įrodymus"
     }
   },
   "choices": {

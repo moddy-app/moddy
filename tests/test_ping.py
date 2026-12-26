@@ -66,3 +66,19 @@ def test_icons():
         with Image.open(ASSETS / "connection" / f"{name}.png") as image:
             assert image.size == (128, 128) and image.mode == "RGBA"
     assert connection_icons.icon("good")  # before the upload: the usual ping icon
+
+
+def test_it_also_works_typed():
+    """``!ping``: the reply is sent, then edited with the measured time."""
+    from tests.text_fakes import FakeBot, load, make_channel, make_guild, make_member, make_message, run
+
+    bot = run(load(FakeBot(), "cogs.ping"))
+    bot.launch_time, bot.version = datetime(2026, 1, 1, tzinfo=timezone.utc), "abc1234"
+    guild = make_guild(bot)
+    guild.shard_id = 0
+    channel = make_channel(guild)
+    author = make_member(guild)
+    assert run(bot.text_commands.handle(make_message(author, channel, "!ping")))
+    (sent,) = channel.sent
+    assert "abc1234" in _text(sent.kwargs["view"])
+    sent.edit.assert_awaited_once()

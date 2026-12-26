@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "ügyek",
-      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket"
+      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket",
+      "parameters": {
+        "user": {
+          "name": "felhasználó",
+          "description": "Csak ennek a személynek az ügyei"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "mentett-rangok-törlése",
@@ -216,6 +222,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A kitiltandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett: végleges)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A kirúgandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A némítandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett és legfeljebb: 28 nap)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A figyelmeztetendő felhasználó (továbbiakat is megadhatsz)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -997,9 +1027,47 @@
         }
       }
     },
+    "help": {
+      "name": "súgó",
+      "description": "Nézd meg, milyen parancsokat használhatsz és hogyan",
+      "parameters": {
+        "command": {
+          "name": "parancs",
+          "description": "A parancs részleteinek megjelenítése"
+        }
+      }
+    },
     "backup": {
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Valaki kitiltásának feloldása"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Egy tag némításának befejezése"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Valaki legutóbbi figyelmeztetésének törlése"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Egy moderátor által nyitott ügyek"
+    },
+    "note": {
+      "name": "note",
+      "description": "Megjegyzés egy ügyhöz"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Link vagy fájlok csatolása egy ügyhöz bizonyítékként"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Egy ügy bizonyítékainak törlése"
     }
   },
   "choices": {

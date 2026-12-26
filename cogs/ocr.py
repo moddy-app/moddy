@@ -25,6 +25,8 @@ from utils.ocr_views import (
     NO_MENTIONS, build_ocr_message, render_error_card, render_loading_card,
 )
 
+HELP_CATEGORY = "media"
+
 logger = logging.getLogger("moddy.ocr")
 
 

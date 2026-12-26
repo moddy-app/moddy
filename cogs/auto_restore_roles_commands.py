@@ -10,6 +10,8 @@ import logging
 
 from utils.i18n import t
 
+HELP_CATEGORY = "server"
+
 logger = logging.getLogger('moddy.cogs.auto_restore_roles_commands')
 
 

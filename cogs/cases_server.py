@@ -24,6 +24,9 @@ from utils.i18n import t, get_locale
 from utils import sanction_icons
 from utils.background import spawn
 from utils.cases_views import CasesBrowserView, can_view_server_cases
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "moderation"
 
 logger = logging.getLogger('moddy.cases_server')
 
@@ -42,10 +45,13 @@ class CasesServerCog(commands.Cog):
         name="cases",
         description="Browse the moderation cases issued in this server",
     )
+    @surfaces(private=True, aliases=("case", "dossier", "dossiers", "history", "historique", "sanctions"))
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_messages=True)
-    @app_commands.describe(case="Optional: open a specific case directly by its reference (e.g. A7F2K9)")
-    async def cases_command(self, interaction: discord.Interaction, case: Optional[str] = None):
+    @app_commands.describe(case="Optional: open a specific case directly by its reference (e.g. A7F2K9)",
+                           user="Optional: only the cases of this person")
+    async def cases_command(self, interaction: discord.Interaction, case: Optional[str] = None,
+                            user: Optional[discord.User] = None):
         locale = get_locale(interaction)
 
         if interaction.guild is None or not isinstance(interaction.user, discord.Member):
@@ -85,6 +91,8 @@ class CasesServerCog(commands.Cog):
             await interaction.followup.send(view=view, ephemeral=True)
             return
 
+        if user:
+            view.f_subject_id = user.id
         await view.refresh()
         await interaction.followup.send(view=view, ephemeral=True)
 

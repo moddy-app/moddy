@@ -26,10 +26,10 @@ from typing import Optional
 import discord
 from discord import ui
 
-from cogs.error_handler import BaseView
-from config import COLORS
+from cogs.error_handler import BaseModal, BaseView
+from config import COLORS, DEFAULT_PREFIX
 from modules.configs._common import ack, breadcrumb, check_guild_perms, open_main_config, say, show
-from utils.emojis import BACK, SETTINGS, TRANSLATE
+from utils.emojis import BACK, COMMANDS, EDIT, SETTINGS, TRANSLATE
 from utils.guild_language import (
     AUTO,
     SUPPORTED_LOCALES,
@@ -38,11 +38,71 @@ from utils.guild_language import (
     set_language_setting,
 )
 from utils.i18n import i18n, t
+from utils.prefix import (
+    CUSTOM, MAX_PREFIX_LENGTH, MENTION, MODES, SETTINGS_PATH, TextSetting, is_valid_prefix,
+    read_setting,
+)
 
 logger = logging.getLogger('moddy.modules.server_settings_config')
 
 _CID_LANGUAGE = "moddy:config:settings:language"
 _CID_BACK = "moddy:config:settings:back"
+_CID_TEXT_MODE = "moddy:config:settings:text_mode"
+_CID_TEXT_PREFIX = "moddy:config:settings:text_prefix"
+_TEXT = "modules.config.settings.commands"
+
+
+async def _stored_text_setting(bot, guild_id: int) -> TextSetting:
+    db = getattr(bot, "db", None)
+    if db is None:
+        return TextSetting()
+    try:
+        row = await db.get_guild(guild_id)
+    except Exception as e:  # noqa: BLE001 - the rest of the screen still works
+        logger.warning("Could not read the prefix of guild %s: %s", guild_id, e)
+        return TextSetting()
+    return read_setting((row or {}).get('data'))
+
+
+async def save_text_setting(interaction: discord.Interaction, setting: TextSetting) -> None:
+    """Store it and redraw the panel (``interaction`` already acknowledged)."""
+    bot, guild_id = interaction.client, interaction.guild_id
+    locale = i18n.get_user_locale(interaction)
+    try:
+        await bot.db.update_guild_data(
+            guild_id, SETTINGS_PATH, {"mode": setting.mode, "prefix": setting.prefix})
+    except Exception as e:  # noqa: BLE001 - said to the admin, never confirmed
+        logger.error("Could not save the prefix of guild %s: %s", guild_id, e, exc_info=True)
+        await say(interaction, t('modules.config.save.error', locale=locale, error=str(e)))
+        return
+    bot.prefix_cache.pop(guild_id, None)
+    await show(interaction, ServerSettingsConfigView(
+        bot, guild_id, interaction.user.id, locale,
+        await get_language_setting(bot, guild_id), setting))
+    await interaction.followup.send(
+        t('modules.config.save.success', locale=locale), ephemeral=True)
+
+
+class PrefixModal(BaseModal):
+    def __init__(self, locale: str = "en-US", current: str = DEFAULT_PREFIX):
+        super().__init__(title=t(f'{_TEXT}.modal_title', locale=locale)[:45])
+        self.prefix = ui.TextInput(default=current, min_length=1,
+                                   max_length=MAX_PREFIX_LENGTH)
+        self.add_item(ui.Label(
+            text=t(f'{_TEXT}.modal_label', locale=locale)[:45],
+            description=t(f'{_TEXT}.modal_hint', locale=locale)[:100],
+            component=self.prefix))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        value = self.prefix.value.strip()
+        if not is_valid_prefix(value):
+            await say(interaction, t(f'{_TEXT}.invalid',
+                                     locale=i18n.get_user_locale(interaction)))
+            return
+        await ack(interaction)
+        await save_text_setting(interaction, TextSetting(CUSTOM, value))
 
 
 class ServerSettingsConfigView(BaseView):
@@ -58,13 +118,15 @@ class ServerSettingsConfigView(BaseView):
 
     def __init__(self, bot=None, guild_id: Optional[int] = None,
                  user_id: Optional[int] = None, locale: str = "en-US",
-                 language_setting: str = AUTO):
+                 language_setting: str = AUTO,
+                 text_setting: Optional[TextSetting] = None):
         super().__init__()  # timeout=None
         self.bot = bot
         self.guild_id = guild_id
         self.user_id = user_id
         self.locale = locale
         self.language_setting = language_setting or AUTO
+        self.text_setting = text_setting or TextSetting()
 
         self._build_view()
 
@@ -72,7 +134,8 @@ class ServerSettingsConfigView(BaseView):
     async def create(cls, bot, guild_id: int, user_id: int,
                      locale: str) -> "ServerSettingsConfigView":
         return cls(bot, guild_id, user_id, locale,
-                   await get_language_setting(bot, guild_id))
+                   await get_language_setting(bot, guild_id),
+                   await _stored_text_setting(bot, guild_id))
 
     # ----------------------------------------------------------------- #
     # Rendering
@@ -150,6 +213,8 @@ class ServerSettingsConfigView(BaseView):
             f"-# {t('modules.config.settings.language.applies_to', locale=self.locale)}"
         ))
 
+        self._add_text_commands(container)
+
         self.add_item(container)
 
         button_row = ui.ActionRow()
@@ -162,6 +227,34 @@ class ServerSettingsConfigView(BaseView):
         back_btn.callback = self.on_back
         button_row.add_item(back_btn)
         self.add_item(button_row)
+
+    def _add_text_commands(self, container: ui.Container) -> None:
+        setting, locale = self.text_setting, self.locale
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        section = (f"**{COMMANDS} {t(f'{_TEXT}.section_title', locale=locale)}**\n"
+                   f"-# {t(f'{_TEXT}.section_description', locale=locale)}")
+        if setting.mode == CUSTOM:
+            # Edited through a form: nothing else shows it.
+            section += (f"\n{t(f'{_TEXT}.current', locale=locale)} "
+                        f"`{setting.prefix.replace('`', chr(39))}`")
+        container.add_item(ui.TextDisplay(section))
+
+        select = ui.Select(
+            custom_id=_CID_TEXT_MODE, min_values=1, max_values=1,
+            options=[discord.SelectOption(
+                label=t(f'{_TEXT}.modes.{mode}', locale=locale), value=mode,
+                description=t(f'{_TEXT}.modes.{mode}_description', locale=locale)[:100],
+                default=(setting.mode == mode)) for mode in MODES])
+        select.callback = self.on_text_mode
+        container.add_item(ui.ActionRow(select))
+
+        # The shell registered at startup holds every control.
+        if setting.mode == CUSTOM or self.bot is None:
+            button = ui.Button(
+                emoji=discord.PartialEmoji.from_str(EDIT), custom_id=_CID_TEXT_PREFIX,
+                label=t(f'{_TEXT}.edit', locale=locale), style=discord.ButtonStyle.secondary)
+            button.callback = self.on_edit_prefix
+            container.add_item(ui.ActionRow(button))
 
     # ----------------------------------------------------------------- #
     # Callbacks
@@ -187,7 +280,8 @@ class ServerSettingsConfigView(BaseView):
             return
 
         view = ServerSettingsConfigView(bot, interaction.guild_id, interaction.user.id,
-                                        locale, stored)
+                                        locale, stored,
+                                        await _stored_text_setting(bot, interaction.guild_id))
         await show(interaction, view)
         await interaction.followup.send(
             t('modules.config.save.success', locale=locale), ephemeral=True)
@@ -206,6 +300,22 @@ class ServerSettingsConfigView(BaseView):
                 logger.error(
                     f"Could not refresh the panels of guild {interaction.guild_id} "
                     f"after a language change: {e}", exc_info=True)
+
+    async def on_text_mode(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        mode = (interaction.data.get('values') or [MENTION])[0]
+        current = await _stored_text_setting(interaction.client, interaction.guild_id)
+        prefix = current.prefix or (DEFAULT_PREFIX if mode == CUSTOM else None)
+        await save_text_setting(interaction, TextSetting(mode, prefix))
+
+    async def on_edit_prefix(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        current = await _stored_text_setting(interaction.client, interaction.guild_id)
+        await interaction.response.send_modal(PrefixModal(
+            i18n.get_user_locale(interaction), current.prefix or DEFAULT_PREFIX))
 
     async def on_back(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

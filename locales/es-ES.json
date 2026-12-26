@@ -1465,12 +1465,6 @@
       }
     },
     "text": {
-      "help_title": "Comandos de moderación",
-      "groups": {
-        "sanctions": "Sanciones",
-        "cases": "Casos",
-        "channels": "Canales"
-      },
       "done": {
         "note": "**Comentario añadido** al caso",
         "proof": "`{count}` prueba(s) **añadida(s)** al caso",
@@ -1483,8 +1477,6 @@
       "errors": {
         "refused_title": "Acción rechazada",
         "failed_title": "La acción ha fallado",
-        "usage_title": "Sintaxis del comando",
-        "aliases": "También: {aliases}",
         "reason_too_long_title": "Texto demasiado largo",
         "reason_too_long": "Acorta el texto e inténtalo de nuevo.",
         "timeout_too_long_title": "Duración demasiado larga",
@@ -1493,47 +1485,7 @@
         "bad_link": "La prueba debe ser un enlace `http` o `https`, o un archivo adjunto.",
         "bad_amount_title": "Número no válido",
         "bad_amount": "Elige entre `1` y `{max}` mensajes."
-      },
-      "usage": {
-        "ban": "<miembro> [duración] <motivo>",
-        "unban": "<miembro> [motivo]",
-        "kick": "<miembro> <motivo>",
-        "mute": "<miembro> <duración> <motivo>",
-        "unmute": "<miembro> [motivo]",
-        "warn": "<miembro> <motivo>",
-        "unwarn": "<miembro> [#caso] [motivo]",
-        "case": "<caso>",
-        "cases": "[miembro]",
-        "caselist": "[moderador]",
-        "note": "<caso> <texto>",
-        "proof": "<caso> <enlace o archivo>",
-        "delproof": "<caso>",
-        "clear": "<cantidad> [miembro] [bots|links|attachments]",
-        "lock": "[#canal] [duración] [motivo]",
-        "unlock": "[#canal]",
-        "slowmode": "<duración|0> [#canal]"
-      },
-      "help": {
-        "ban": "Banear, para siempre o por un tiempo (`30m`, `7d`, `2mo`).",
-        "unban": "Desbanear con el ID.",
-        "kick": "Expulsar del servidor.",
-        "mute": "Aislar temporalmente (`28d` como máximo).",
-        "unmute": "Quitar el aislamiento.",
-        "warn": "Dar una advertencia.",
-        "unwarn": "Retirar la última advertencia, o la de un caso.",
-        "case": "Abrir un caso.",
-        "cases": "Los casos del servidor, o los de un miembro.",
-        "caselist": "Los casos de un moderador (tú por defecto).",
-        "note": "Comentar un caso.",
-        "proof": "Añadir una prueba a un caso.",
-        "delproof": "Retirar las pruebas de un caso.",
-        "clear": "Borrar los últimos mensajes (`1000` como máximo).",
-        "lock": "Bloquear un canal.",
-        "unlock": "Desbloquear un canal bloqueado por Moddy.",
-        "slowmode": "Ajustar el modo lento (`0` lo quita)."
-      },
-      "help_intro": "Prefijo de este servidor: {prefix}. En la sintaxis, `<…>` es obligatorio y `[…]` opcional.",
-      "help_footer": "Solo se muestran los comandos que puedes usar. Un comando incompleto muestra su sintaxis y sus alias."
+      }
     }
   },
   "errors": {
@@ -1609,6 +1561,14 @@
       "missing_argument": {
         "title": "Falta un argumento",
         "description": "{argument} es obligatorio. Añádelo e inténtalo de nuevo."
+      },
+      "command_not_found": {
+        "title": "Comando desconocido",
+        "description": "{command} no existe aquí, o su módulo no está activo. Todos los comandos: {help}"
+      },
+      "text_message_gone": {
+        "title": "Comando no encontrado",
+        "description": "El mensaje de tu comando se eliminó o cambió. Escribe el comando de nuevo."
       }
     },
     "generic": {
@@ -1700,7 +1660,25 @@
           "auto_description": "Sigue el idioma del servidor (Comunidad); si no, inglés",
           "applies_to": "Tu propio idioma de Discord se sigue usando para todo lo que Moddy te responde personalmente."
         },
-        "short_description": "El idioma de Moddy y los ajustes comunes a todos los módulos"
+        "short_description": "El idioma de Moddy y los ajustes comunes a todos los módulos",
+        "commands": {
+          "section_title": "Comandos de texto",
+          "section_description": "Tus miembros también pueden escribir comandos en un canal.",
+          "current": "Prefijo actual:",
+          "edit": "Cambiar prefijo",
+          "modal_title": "Prefijo",
+          "modal_label": "Nuevo prefijo",
+          "modal_hint": "De 1 a 10 caracteres, sin espacios, no empieza por /",
+          "invalid": "Este prefijo no es válido: de 1 a 10 caracteres, sin espacios y sin empezar por `/`.",
+          "modes": {
+            "mention": "Mención de Moddy",
+            "mention_description": "@Moddy ban @miembro (por defecto)",
+            "custom": "Prefijo personalizado",
+            "custom_description": "El prefijo que quieras, la mención también funciona",
+            "disabled": "Desactivados",
+            "disabled_description": "Solo funcionan los comandos /"
+          }
+        }
       },
       "status": {
         "label": "Estado del módulo:",
@@ -9312,6 +9290,68 @@
     "error": {
       "no_permission_title": "No puedo crear el canal",
       "no_permission": "Necesito el permiso **Gestionar canales** para crear el canal."
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Sintaxis incorrecta",
+      "hint": "Detalles: {command}",
+      "attachment": "archivo adjunto",
+      "missing": "Falta {parameter}.",
+      "missing_file": "Adjunta un archivo a tu mensaje, o responde a un mensaje que tenga uno.",
+      "too_many": "{value} sobra.",
+      "subcommand": "Indica qué quieres hacer:",
+      "invalid_user": "{value} no es un miembro para {parameter}: menciónalo o da su ID.",
+      "invalid_role": "{value} no es un rol para {parameter}: menciónalo o da su ID.",
+      "invalid_channel": "{value} no es un canal para {parameter}: menciónalo o da su ID.",
+      "invalid_mentionable": "{value} no es ni un miembro ni un rol para {parameter}: menciónalo o da su ID.",
+      "invalid_integer": "{value} no es un número entero para {parameter}.",
+      "invalid_number": "{value} no es un número para {parameter}.",
+      "invalid_boolean": "{value} no es `sí` ni `no` para {parameter}.",
+      "invalid_choice": "{value} no es posible para {parameter}. A elegir: {choices}.",
+      "unknown_user": "No se encontró ningún usuario para {value}.",
+      "not_a_member": "{value} no es miembro de este servidor.",
+      "unknown_role": "No se encontró ningún rol para {value}.",
+      "unknown_channel": "No se encontró ningún canal para {value}.",
+      "wrong_channel_type": "Este comando no funciona en este tipo de canal: {value}.",
+      "out_of_range": "{parameter} debe estar entre {min} y {max}.",
+      "too_small": "{parameter} debe ser al menos {min}.",
+      "too_big": "{parameter} debe ser como máximo {max}.",
+      "too_long": "{parameter} está limitado a {max} caracteres.",
+      "too_short": "{parameter} necesita al menos {min} caracteres."
+    },
+    "open": {
+      "button": "Abrir",
+      "form": "Este comando abre un formulario. Haz clic para continuar.",
+      "private": "La respuesta es solo para ti. Haz clic para verla."
+    }
+  },
+  "help": {
+    "title": "Comandos",
+    "home": "Todos los comandos",
+    "placeholder": "Elegir una categoría",
+    "intro": "{count} comandos que puedes usar aquí, con `/` o con {prefix}.\nDetalles de un comando: {example}",
+    "intro_dm": "{count} comandos que puedes usar por mensaje privado, con `/` o con {prefix}.\nDetalles de un comando: {example}",
+    "more": "Detalles de un comando: {example}",
+    "categories": {
+      "general": "General",
+      "moderation": "Moderación",
+      "server": "Servidor",
+      "personal": "Personal",
+      "text": "Texto",
+      "media": "Multimedia",
+      "lookup": "Información",
+      "web": "Web y seguridad",
+      "other": "Otros"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Texto",
+      "parameters": "Opciones",
+      "aliases": "Otros nombres",
+      "permission": "Permiso necesario",
+      "legend": "<obligatorio> [opcional]. Pon varias palabras entre comillas, o nombra una opción: nombre:valor",
+      "private": "En texto, la respuesta se abre con un botón que solo tú puedes usar."
     }
   },
   "privacy": {

@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "hồ-sơ",
-      "description": "Xem các hồ sơ kiểm duyệt được tạo trên máy chủ này"
+      "description": "Xem các hồ sơ kiểm duyệt được tạo trên máy chủ này",
+      "parameters": {
+        "user": {
+          "name": "người-dùng",
+          "description": "Chỉ hồ sơ của người này"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "xóa-vai-trò-đã-lưu",
@@ -216,6 +222,14 @@
         "user": {
           "name": "người-dùng",
           "description": "Người dùng cần cấm (có thể thêm nữa trong biểu mẫu)"
+        },
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Bao lâu: 30m, 2h, 7d, 1w… (mặc định: vĩnh viễn)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Vì sao (để trống để điền biểu mẫu)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "người-dùng",
           "description": "Người dùng cần đuổi (có thể thêm nữa trong biểu mẫu)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Vì sao (để trống để điền biểu mẫu)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "người-dùng",
           "description": "Người dùng cần cấm chat (có thể thêm nữa)"
+        },
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Bao lâu: 30m, 2h, 7d, 1w… (mặc định và tối đa: 28 ngày)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Vì sao (để trống để điền biểu mẫu)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "người-dùng",
           "description": "Người dùng cần cảnh cáo (có thể thêm nữa)"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Vì sao (để trống để điền biểu mẫu)"
         }
       }
     },
@@ -997,9 +1027,47 @@
         }
       }
     },
+    "help": {
+      "name": "trợ-giúp",
+      "description": "Xem các lệnh bạn có thể dùng và cách dùng",
+      "parameters": {
+        "command": {
+          "name": "lệnh",
+          "description": "Hiển thị chi tiết của lệnh này"
+        }
+      }
+    },
     "backup": {
       "name": "sao-lưu",
       "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Gỡ cấm cho một người"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Kết thúc thời gian chờ của thành viên"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Xóa cảnh cáo gần nhất của một người"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Các hồ sơ do một điều hành viên mở"
+    },
+    "note": {
+      "name": "note",
+      "description": "Bình luận về một hồ sơ"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Thêm liên kết hoặc tệp làm bằng chứng cho hồ sơ"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Xóa bằng chứng của một hồ sơ"
     }
   },
   "choices": {

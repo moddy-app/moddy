@@ -193,7 +193,13 @@
     },
     "cases": {
       "name": "případy",
-      "description": "Procházej moderační případy vydané na tomto serveru"
+      "description": "Procházej moderační případy vydané na tomto serveru",
+      "parameters": {
+        "user": {
+          "name": "uživatel",
+          "description": "Pouze případy této osoby"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "smazat-uložené-role",
@@ -216,6 +222,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k zabanování (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí: trvale)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -226,6 +240,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k vyhození (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -236,6 +254,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k umlčení (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí a maximum: 28 dní)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -246,6 +272,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k varování (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -997,9 +1027,47 @@
         }
       }
     },
+    "help": {
+      "name": "nápověda",
+      "description": "Zobrazí příkazy, které můžeš použít, a jak je používat",
+      "parameters": {
+        "command": {
+          "name": "příkaz",
+          "description": "Zobrazit podrobnosti tohoto příkazu"
+        }
+      }
+    },
     "backup": {
       "name": "záloha",
       "description": "Uložit tento server nebo na něj použít zálohu"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Zruší ban uživatele"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Ukončí umlčení člena"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Odebere poslední varování uživatele"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Případy vytvořené jedním moderátorem"
+    },
+    "note": {
+      "name": "note",
+      "description": "Okomentuje případ"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Přidá k případu odkaz nebo soubory jako důkaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Odebere důkazy z případu"
     }
   },
   "choices": {
