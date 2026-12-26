@@ -176,7 +176,7 @@ def recap_content(days: int, numbers: Dict[str, int], locale: str, *,
              for key, value in numbers.items() if value]
     body = tr("recap.intro", locale, server="{server}", days="{days}") + "\n" + "\n".join(lines)
     return NotificationContent(
-        title=tr("recap.title", locale, days="{days}"), body=body, icon=MODDY_SQUARE_MIN,
+        title=tr("recap.title", locale, days="{days}"), body=body,
         accent_color=ACCENT, template_id="manage_onboarding.recap"), variables
 
 
