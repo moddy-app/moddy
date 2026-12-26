@@ -27,6 +27,7 @@ actions/
 `actions/` never imports `shades/`. Module actions live next to their
 service: `services/reminder_actions.py`, `services/transcription_actions.py`,
 `services/translate_actions.py`, `services/ticket_actions.py`,
+`services/privacy_actions.py`,
 `services/module_config_actions.py`. The audit table is `action_runs`
 (`bot.db.actions`, `db/repositories/actions.py`, docs/infra/DATABASE.md).
 

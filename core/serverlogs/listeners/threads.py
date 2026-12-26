@@ -49,6 +49,8 @@ THREAD_RULES = (
 
 async def on_thread_create(service, thread: discord.Thread) -> None:
     guild = thread.guild
+    if await service.is_log_post(thread):
+        return
     who, reason = await service.executor(
         guild, discord.AuditLogAction.thread_create, thread.id)
 
@@ -89,7 +91,7 @@ async def on_thread_update(service, before: discord.Thread,
         audit_target_id=after.id,
     )
 
-    if before.archived != after.archived:
+    if before.archived != after.archived and not await service.is_log_post(after):
         await _log_state(service, guild, after,
                          "thread_archive" if after.archived else "thread_unarchive")
     if before.locked != after.locked:

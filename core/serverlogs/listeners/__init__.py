@@ -14,7 +14,7 @@ Every function here has the same shape::
   has logs turned off.
 * Values are always formatted through :mod:`core.serverlogs.renderer` helpers
   (``fmt_user``, ``fmt_channel``, ``fmt_time``…) — never with f-strings — so
-  a user or a channel reads identically in all 163 events.
+  a user or a channel reads identically in all 166 events.
 * Labels and titles are i18n keys, never literals.
 
 ``cogs/logs.py`` owns the ``@commands.Cog.listener()`` methods and does

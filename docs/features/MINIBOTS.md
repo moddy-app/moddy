@@ -261,7 +261,7 @@ application cannot display them. Nothing has to be re-imported by hand:
 |---|---|---|
 | `minibots:status` | hash | one field per app (JSON `AppStatus`: state, guilds, latency, restarts, last error) + `_process` (RSS, version, start). Rewritten every 30 s; older than 90 s = `silent`. |
 | `minibots:apps` | hash | public registry per app (name, modules, `web_surfaces`, `application_id`) for the backend. |
-| `minibots:control` | Pub/Sub | `release`, `reload_guild`, `restart`, `query` (read-only info: `guilds`, `mutual_guilds`, `guild_info`, plus `create_invite`, which `t.invite` already does on Moddy). Not signed: every request is idempotent and harmless. Anything else is ignored. |
+| `minibots:control` | Pub/Sub | `release`, `reload_guild`, `restart`, `query` (read-only info: `guilds`, `mutual_guilds`, `guild_info`, plus `create_invite`, which `t.invite` already does on Moddy), `altguard_reset` (after a `/privacy` erasure, see [PRIVACY.md](PRIVACY.md); does nothing unless the database holds that person's pending request). Not signed: every request is idempotent and harmless. Anything else is ignored. |
 | `minibots:ack:<request_id>` | list | the runtime's answer to a `release` or a `query` (`{app: result}`), TTL 60 s. |
 | `minibots:emojis:<app>` | hash | emoji name → the Moddy emoji id it was copied from. |
 | `minibots:cmdhash:<app>` | key | fingerprint of the last global command sync. |

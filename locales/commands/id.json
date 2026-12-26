@@ -155,6 +155,10 @@
       "name": "preferensi",
       "description": "Kelola preferensi pribadi kamu"
     },
+    "privacy": {
+      "name": "privasi",
+      "description": "Unduh atau hapus data pribadimu"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Pelajari lebih lanjut tentang Moddy"
@@ -988,6 +992,10 @@
           "description": "Ditulis di log audit"
         }
       }
+    },
+    "backup": {
+      "name": "cadangan",
+      "description": "Simpan server ini, atau terapkan cadangan"
     }
   },
   "choices": {

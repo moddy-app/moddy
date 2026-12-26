@@ -120,6 +120,8 @@ def _dynamic_item_cases():
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
+    from utils.privacy_views import EraseButton
+    from utils.privacy_staff_views import StaffPrivacyButton, StaffPrivacySelect
     from cogs.reminder import ReminderManageButton, ReminderMenuAction
     from cogs.saved_messages import (
         SavedMessagesListButton, SavedMessagesDetailButton, SavedMessagesDetailMenuAction,
@@ -167,7 +169,13 @@ def _dynamic_item_cases():
         BuyButton, EconomyButton, OrderButton, ShopPageButton, ShopSelect,
     )
     from utils.leaderboard_views import LeaderboardButton
-    from utils.mass_action_views import DropButton, StartButton, StopButton
+    from utils.backup_views import (
+        ApplyButton, BackupButton, BackupPick, NavButton, OptionsButton, RetryButton, StopButton,
+        TemplateButton,
+    )
+    from utils.mass_action_views import (
+        DropButton, StartButton, StopButton as MassStopButton,
+    )
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -185,6 +193,9 @@ def _dynamic_item_cases():
         (AppealDecisionButton, ("accept", _U)),
         (AppealAcceptChoiceButton, ("full", _U)),
         (PreferencesManageButton, ("timezone", _SNOWFLAKE)),
+        (EraseButton, (["reminders", "technical"],)),
+        (StaffPrivacyButton, ("erase", _SNOWFLAKE, 5)),
+        (StaffPrivacySelect, (_SNOWFLAKE,)),
         (TimezoneSelect, (_SNOWFLAKE,)),
         (ReminderManageButton, ("add", _SNOWFLAKE)),
         (ReminderMenuAction, ("delete", _SNOWFLAKE)),
@@ -257,8 +268,16 @@ def _dynamic_item_cases():
         (OrderButton, ("refund", 42)),
         (StartButton, ("add_role", "0123456789ab")),
         (DropButton, ("0123456789ab",)),
-        (StopButton, (12,)),
+        (MassStopButton, (12,)),
         (LeaderboardButton, ("next", "levels", _SNOWFLAKE, 2)),
+        (NavButton, ("home",)),
+        (BackupButton, ("use", f"b.{_U}")),
+        (OptionsButton, (f"b.{_U}", 127, 3, True)),
+        (RetryButton, (f"b.{_U}", 127, True)),
+        (StopButton, (_U,)),
+        (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
+        (BackupPick, ()),
+        (TemplateButton, ("sync",)),
     ]
 
 

@@ -354,6 +354,10 @@ class MiniBotRuntime:
                         await client.module_manager.unload_guild_modules(guild_id)
             elif kind == mstatus.CTRL_QUERY:
                 await self._handle_query(data)
+            elif kind == mstatus.CTRL_ALTGUARD_RESET:
+                from services.altguard_reset import reset_gates
+                for client in self.clients():
+                    await reset_gates(client, int(data.get("user_id")))
             elif kind == mstatus.CTRL_RESTART:
                 state = self.apps.get(app)
                 if state is not None and state.client is not None:

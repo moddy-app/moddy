@@ -702,6 +702,18 @@ See → [NOTIFICATIONS.md](../guides/NOTIFICATIONS.md).
 
 ---
 
+### Table `privacy_erasures`
+
+Suppressions demandées avec `/privacy` et pas encore terminées. `user_id` (clé
+primaire), `reference` (UUID de l'attestation), `parts` (catégories restantes),
+`locale`, `staff_id` (membre de l'équipe avec `/manage privacy`, sinon NULL),
+`done` et `copy` (ce qui est déjà effacé et sa copie, jusqu'à l'envoi du message),
+`attempts`, `requested_at`, `updated_at`. La ligne est écrite avant
+d'effacer et supprimée une fois tout effacé et envoyé.
+
+Toute nouvelle table doit être classée dans `core/privacy/registry.py`
+([PRIVACY.md](../features/PRIVACY.md)).
+
 ### 17. Table `support_requests`
 
 Ce que les utilisateurs envoient **à l'équipe Moddy** : un signalement de bug
@@ -985,6 +997,37 @@ du module d'un serveur.
 **Repository:** `db/repositories/slowmode_holds.py` — `SlowmodeHoldRepository`
 
 See → [CHANNEL_MODERATION.md](../features/CHANNEL_MODERATION.md).
+
+### 19 quinquies. Tables des sauvegardes de serveur
+
+- `guild_backups` — une structure de serveur (`snapshot` JSONB). `code` (UNIQUE)
+  l'ouvre depuis n'importe quel serveur. `kind` : `manual`, ou `auto` (faite avant
+  une restauration ; une seule gardée par serveur, hors limite).
+- `guild_backup_assets` — les images (icône, emojis, stickers…), en BYTEA,
+  supprimées avec la sauvegarde (`ON DELETE CASCADE`).
+- `guild_backup_jobs` — les restaurations. Index unique partiel sur `guild_id`
+  `WHERE status = 'running'` : une seule à la fois. `updated_at` est le battement ;
+  au-delà de 90 s, la boucle la déclare `interrupted`.
+
+**Repository:** `db/repositories/backups.py` — `bot.db.backups`
+
+See → [SERVER_BACKUPS.md](../features/SERVER_BACKUPS.md).
+
+### 19 sexies. Table `log_forum_posts`
+
+Le post dans lequel chaque catégorie de logs écrit quand sa destination est un
+salon forum. Créé dès que le forum est choisi, réutilisé ensuite. Stocké hors de la config du
+module : `/config` et le dashboard réécrivent cet objet en entier.
+
+**Columns:** `forum_id` (BIGINT), `category` (TEXT), `guild_id` (BIGINT),
+`thread_id` (BIGINT), `created_at` (TIMESTAMPTZ)
+
+**Primary key:** `(forum_id, category)`. Les lignes d'un forum sont effacées
+quand le forum est supprimé.
+
+**Repository:** `db/repositories/log_forum_posts.py` — `LogForumPostRepository`
+
+See → [LOGS.md](../features/LOGS.md#forum-destinations).
 
 ### 20. Tables de statistiques
 

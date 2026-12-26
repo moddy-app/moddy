@@ -1231,6 +1231,216 @@
         "reason": "Reason",
         "reason_hint": "Written in the audit log of the server."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} role",
+          "other": "{count} roles"
+        },
+        "channels": {
+          "one": "{count} channel",
+          "other": "{count} channels"
+        },
+        "permissions": {
+          "one": "the permissions of {count} channel",
+          "other": "the permissions of {count} channels"
+        },
+        "settings": {
+          "one": "{count} setting",
+          "other": "{count} settings"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} sticker",
+          "other": "{count} stickers"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        }
+      },
+      "short": {
+        "permissions": "permissions",
+        "settings": "settings"
+      },
+      "created": "Backup created",
+      "code_hint": "to apply it on another server, keep it to yourself",
+      "left_out": {
+        "hidden": "Moddy cannot see {count} of your channels: they are not saved.",
+        "pictures": "Pictures not saved: {count}."
+      },
+      "owner_only": "Only the server owner can apply it.",
+      "plan": {
+        "title": "Apply “{name}”?",
+        "create": "Create",
+        "update": "Change",
+        "delete": "Delete",
+        "order": "Reorder",
+        "notes": "What will stay different",
+        "more": "and {count} more",
+        "nothing": "Nothing to change: the server is already like this.",
+        "safe": "Nothing will be deleted, and the current server is backed up first.",
+        "before": "The current server is backed up first."
+      },
+      "warnings": {
+        "replace": "Deleted channels go with their messages, for good.",
+        "role_icons": "Role icons need more boosts: they are left out.",
+        "role_permissions": "Some role permissions will stay as they are: Moddy can only change the ones it has.",
+        "channel_permissions": "Some channel permissions will not be applied: Moddy does not have them.",
+        "missing_targets": "Some permissions target roles or members that are not here: they are left out.",
+        "community_types": "This server is not a Community: announcement channels become text channels, stages become voice channels.",
+        "channels_public": "Without their permissions, the created channels will be visible to everyone.",
+        "hidden_channels": "Moddy cannot see every channel: those will not be touched."
+      },
+      "step": {
+        "hint": "You can close this message, the result will come by DM.",
+        "title": "Applying “{name}”",
+        "safety": "Backup of the current server",
+        "space": "Deletions to make room",
+        "cleanup": "Deletion of the rest"
+      },
+      "result": {
+        "partial_text": "Trying again only redoes what is missing.",
+        "interrupted_text": "Moddy restarted halfway. Apply the same backup again to finish.",
+        "safety": "Backup of the server as it was: {code}",
+        "done": "Backup applied",
+        "partial": "Backup partly applied",
+        "failed": "Backup not applied",
+        "failed_text": "The server was not changed.",
+        "interrupted": "Interrupted",
+        "server": "Server **{server}**.",
+        "done_text": "Everything is in place.",
+        "stopped": "Stopped",
+        "stopped_text": "What was already done stays in place."
+      },
+      "template": {
+        "public": "It shows the names of all roles and channels, even private ones.",
+        "dirty": "The server has changed since the link was last updated.",
+        "title": "discord.new link",
+        "error_permission": "No `discord.new` link: Moddy lacks the `Manage Server` permission.",
+        "error_discord": "Discord did not create the `discord.new` link. The backup itself is saved.",
+        "text": "Anyone who opens it creates a new server identical to yours, without emojis or modules."
+      },
+      "create_modal": {
+        "elements_hint": "Modules only follow when everything is ticked",
+        "title": "Back up the server",
+        "name": "Backup name",
+        "name_placeholder": "Before the redesign",
+        "elements": "What to save"
+      },
+      "refreshed_text": "The list of changes was just redone. Read it again, then press **Apply** once more.",
+      "elements": {
+        "roles": "Roles",
+        "channels": "Channels",
+        "permissions": "Channel permissions",
+        "settings": "Server settings",
+        "emojis": "Emojis",
+        "stickers": "Stickers",
+        "modules": "Moddy modules"
+      },
+      "settings": {
+        "name": "Server name",
+        "description": "Description",
+        "verification_level": "Verification level",
+        "default_message_notifications": "Default notifications",
+        "explicit_content_filter": "Explicit content filter",
+        "afk_timeout": "AFK timeout",
+        "preferred_locale": "Server language",
+        "premium_progress_bar_enabled": "Boost progress bar",
+        "system_channel_flags": "System messages",
+        "afk_channel_id": "AFK channel",
+        "system_channel_id": "System messages channel",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Invite background",
+        "discovery_splash": "Discovery image"
+      },
+      "language": "Moddy's language",
+      "refused": "Not possible right now",
+      "skipped": {
+        "role_above": "Roles above Moddy, left as they are: {names}",
+        "community_channel": "Channels required by Community, kept: {names}",
+        "channel_missing": "Channels missing here: {names}",
+        "feature": "Needs more boosts or Community: {names}",
+        "no_room": "No room left on this server: {names}"
+      },
+      "failures": {
+        "forbidden": "Discord refused: permission or hierarchy",
+        "not_found": "no longer exists",
+        "limit": "Discord limit reached",
+        "rejected": "value refused by Discord",
+        "internal": "Moddy bug",
+        "picture": "picture missing from the backup",
+        "emoji_roles": "reserved for roles that are not here",
+        "module": "cannot be configured on this server",
+        "rate_limited": "Discord is limiting actions too much right now: stopped before the end.",
+        "left": "Moddy is no longer on the server.",
+        "safety": "The automatic backup failed."
+      },
+      "template_modal": {
+        "title": "Customize the link",
+        "name": "Name",
+        "name_hint": "Empty: the server name",
+        "description": "Description",
+        "code_hint": "The code at the end of the link is drawn by Discord: it cannot be chosen."
+      },
+      "confirm_modal": {
+        "title": "Apply the backup",
+        "name": "Type the server name to confirm",
+        "name_hint": "Exactly as shown"
+      },
+      "delete": {
+        "title": "Delete “{name}”?",
+        "text": "Its code will stop working everywhere. This cannot be undone.",
+        "done": "“{name}” is deleted."
+      },
+      "refreshed": "The server may have changed",
+      "home": {
+        "title": "Backups",
+        "text": "Keep a copy of your server, and apply it here or on another one.",
+        "pick": "Open a backup",
+        "auto": "automatic",
+        "full": "Maximum reached ({max}): delete one to create another."
+      },
+      "creating": "Backing up the server…",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "to create a new identical server, public",
+      "buttons": {
+        "create": "New backup",
+        "code": "Use a code",
+        "link": "discord.new link",
+        "use": "Apply here",
+        "apply": "Apply",
+        "options": "Options",
+        "undo": "Go back to before",
+        "retry": "Try again",
+        "delete": "Delete",
+        "link_create": "Create the link",
+        "link_sync": "Update",
+        "link_edit": "Customize",
+        "stop": "Stop",
+        "stopping": "Stopping…",
+        "resume": "Resume"
+      },
+      "code_modal": {
+        "code": "Backup code",
+        "hint": "A discord.new link works too"
+      },
+      "options": {
+        "elements": "What to apply"
+      },
+      "rest": {
+        "label": "What is not in the backup",
+        "keep": "Keep it",
+        "keep_hint": "Nothing is deleted from the server",
+        "delete": "Delete it",
+        "delete_hint": "The server becomes identical to the backup"
+      }
     }
   },
   "errors": {
@@ -3043,7 +3253,9 @@
         "manual_unverify": "Manual un-verification",
         "actor_server": "Moderator",
         "actor_moddy": "Moddy team",
-        "enforced_missing": "The service did not send the `enforced` field: nothing was applied. This is an AltGuard service-side defect, not a server setting."
+        "enforced_missing": "The service did not send the `enforced` field: nothing was applied. This is an AltGuard service-side defect, not a server setting.",
+        "data_erased": "Verification withdrawn",
+        "data_erased_detail": "This member deleted their AltGuard data: they have to verify again."
       },
       "already_verified": {
         "title": "You are already verified",
@@ -3299,7 +3511,11 @@
         "uses": "Uses",
         "volume": "Volume",
         "votes": "Votes",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elements",
+        "backup_applied": "Applied",
+        "backup_refused": "Not applied"
       },
       "values": {
         "yes": "Yes",
@@ -3342,6 +3558,7 @@
         "change_nickname": "Change nickname",
         "connect": "Connect",
         "create_events": "Create events",
+        "create_posts": "Create Posts",
         "create_expressions": "Create expressions",
         "create_instant_invite": "Create invite",
         "create_polls": "Create polls",
@@ -3408,14 +3625,15 @@
           "unbound": "Not configured · {total} events available"
         },
         "mass": {
-          "section_title": "Send everything to one channel",
-          "section_description": "Binds every category to the chosen channel at once.",
-          "placeholder": "Pick the channel for all logs…"
+          "section_title": "Send everything to one place",
+          "section_description": "Binds every category to the chosen channel. In a forum, Moddy creates one post per category.",
+          "placeholder": "Pick a channel or a forum…"
         },
         "channels": {
           "section_title": "Destination channels",
-          "section_description": "Up to {max} channels for this category.",
-          "placeholder": "Pick one or more channels…"
+          "section_description": "Up to {max} channels or forums for this category.",
+          "placeholder": "Pick channels or forums…",
+          "forum_note": "In the forum, these logs go to their own post, “{post}”."
         },
         "events": {
           "section_title": "Logged events",
@@ -3426,9 +3644,7 @@
         "buttons": {
           "back": "Back",
           "all": "Enable all",
-          "none": "Disable all",
-          "prev": "Previous page",
-          "next": "Next page"
+          "none": "Disable all"
         },
         "options": {
           "button": "Options",
@@ -3457,7 +3673,8 @@
           "invalid_config": "Invalid configuration.",
           "unknown_category": "Unknown category: `{category}`.",
           "channel_not_found": "Channel `{channel_id}` could not be found.",
-          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}."
+          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}.",
+          "media_channel": "{channel} is a media channel: pick a text channel or a forum."
         }
       },
       "categories": {
@@ -3570,7 +3787,10 @@
           "onboarding_channels_update": "Onboarding channels",
           "onboarding_question_add": "Onboarding question added",
           "onboarding_question_remove": "Onboarding question removed",
-          "onboarding_question_update": "Onboarding question updated"
+          "onboarding_question_update": "Onboarding question updated",
+          "backup_create": "Backup created",
+          "backup_restore": "Backup applied",
+          "backup_delete": "Backup deleted"
         },
         "messages": {
           "message_delete": "Message delete",
@@ -3771,7 +3991,10 @@
           "onboarding_channels_update": "Onboarding default channels updated",
           "onboarding_question_add": "An onboarding question was added",
           "onboarding_question_remove": "An onboarding question was removed",
-          "onboarding_question_update": "An onboarding question was updated"
+          "onboarding_question_update": "An onboarding question was updated",
+          "backup_create": "Server backup created",
+          "backup_restore": "Backup applied to the server",
+          "backup_delete": "Server backup deleted"
         },
         "messages": {
           "message_delete": "Message deleted",
@@ -3935,6 +4158,9 @@
           "app_remove": "An application was removed from the server",
           "app_command_permission_update": "A command's permissions were updated"
         }
+      },
+      "forum": {
+        "opening": "Moddy sends the logs of this category here."
       }
     },
     "tickets": {
@@ -5938,6 +6164,22 @@
         "deleted": "Banner {id} has been deleted.",
         "confirm_title": "Delete Banner?",
         "confirm": "Permanently delete banner {id}?"
+      },
+      "privacy": {
+        "title": "Personal data",
+        "intro": "The person gets the files by direct message. If their direct messages are closed, you get them here to pass on.",
+        "choice_title": "What should be deleted?",
+        "altguard": "The person will have to pass the AltGuard verification again on every server where they had passed it.",
+        "identity": "This is permanent. Check that the request really comes from the owner of this account.",
+        "exporting": "Preparing the data…",
+        "exported": "Data ready",
+        "erased": "Data deleted",
+        "sent": "The person got the files by direct message.",
+        "not_sent": "The direct message could not be sent: pass on the files below.",
+        "pending": "Not deleted yet: {categories}. Moddy carries on by itself and will send the person the files once everything is deleted.",
+        "handover_title": "File to pass on",
+        "handover": "Pass it on to this person only, without opening it, then delete your copy.",
+        "is_bot": "A bot has no personal data."
       }
     },
     "notif": {
@@ -6296,7 +6538,9 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Levels",
-      "economy": "Economy"
+      "economy": "Economy",
+      "backups": "Backups",
+      "privacy": "Personal data"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -8075,7 +8319,23 @@
       "mass_gone": "This action is already over.",
       "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
       "mass_owner_only": "Only the server owner can run this mass action.",
-      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once."
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
+      "backup_unavailable": "Backups are unavailable right now. Try again in a few minutes.",
+      "backup_no_element": "Pick at least one element this backup contains. Moddy modules are only applied along with everything else.",
+      "backup_limit": "This server already has {max} backups, its maximum. Delete one to create another.",
+      "backup_busy": "A backup of this server is already being made.",
+      "backup_unknown": "No backup matches. Check the code or the link.",
+      "backup_version": "This backup comes from a newer version of Moddy.",
+      "backup_owner_only": "Only the server owner can apply a backup.",
+      "backup_wrong_name": "The name typed is not the server's name: nothing was done.",
+      "backup_changed": "The server has changed in the meantime: nothing was done. Read the new changes, then confirm.",
+      "backup_nothing": "There is nothing to change.",
+      "backup_running": "A backup is already being applied to this server.",
+      "template_unknown": "This Discord template does not exist, or no longer does.",
+      "template_none": "This server has no template.",
+      "too_many_channels": "The server would go over Discord's 500 channels.",
+      "too_many_roles": "The server would go over Discord's 250 roles.",
+      "backup_not_running": "No backup is being applied: it is already over."
     },
     "slash": {
       "done": "Done",
@@ -8332,6 +8592,49 @@
       "stop": {
         "description": "Stop a running mass action. What is already done stays in place."
       }
+    },
+    "backups": {
+      "create": {
+        "description": "Save the structure of the server and get a code."
+      },
+      "show": {
+        "description": "Read what a backup or a Discord template contains."
+      },
+      "list": {
+        "description": "List the backups of the server."
+      },
+      "delete": {
+        "description": "Delete a backup of the server."
+      },
+      "preview": {
+        "description": "Compute what applying a backup would change, without changing anything."
+      },
+      "restore": {
+        "description": "Apply a backup to this server (owner only)."
+      },
+      "template": {
+        "description": "Read the state of the server's Discord template."
+      },
+      "template_publish": {
+        "description": "Create or update the server's Discord template."
+      },
+      "template_delete": {
+        "description": "Delete the server's Discord template."
+      },
+      "template_edit": {
+        "description": "Change the name and description of the server's discord.new link."
+      },
+      "stop": {
+        "description": "Stop applying a backup (owner only)."
+      }
+    },
+    "privacy": {
+      "export": {
+        "description": "Download a copy of one's own personal data."
+      },
+      "erase": {
+        "description": "Permanently delete one's own personal data."
+      }
     }
   },
   "activity": {
@@ -8373,6 +8676,123 @@
       "stay_days": "Time the member must stay (days)",
       "account_days": "Minimum age of the account (days)",
       "renew_days": "Wait before a new gain (days)"
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Your data",
+      "intro": "Download or delete what Moddy knows about you. For anything else, contact support.",
+      "export": "Download",
+      "erase": "Delete",
+      "support": "Support"
+    },
+    "confirm": {
+      "title": "Delete this data?",
+      "body": "This is permanent. You will get a certificate and a copy by direct message.",
+      "altguard": "You will have to pass the AltGuard verification again on every server where you had passed it.",
+      "kept": "Sanctions, tickets and invoices are kept.",
+      "erase": "Delete permanently",
+      "cancel": "Cancel"
+    },
+    "export": {
+      "title": "Your data",
+      "warning": "This file contains private information: do not share it.",
+      "missing": "No answer from {services}: try again later to get that data too.",
+      "readme": "YOUR MODDY DATA\nDiscord account: {user_id}\nCopy made on: {date}\n\ndata.json contains what the Moddy services keep about you:\n- moddy: the bot\n- dashboard: sessions, chats with Brocoli, linked roles, Lineup\n- altguard: your alternate account check\n\n\"missing_services\" names a service that did not answer, \"incomplete_lists\" the lists too long to be complete.\n\nWhat is not in it:\n- the encrypted history of your messages: it can only be read with the id of each message\n- the AltGuard score and its reasons, the identity of moderators, other people's messages\n- your invoices: they are in your subscription area\n\nFor anything else: {support}\n",
+      "on_request": "You asked the Moddy team for a copy of your data. Here it is."
+    },
+    "erased": {
+      "loading": "Deleting…",
+      "title": "Data deleted",
+      "pending_title": "Deletion in progress",
+      "sent": "Your certificate and your copy are in your direct messages.",
+      "not_sent": "Your direct messages are closed: download the files below now, Moddy keeps no copy of them.",
+      "pending": "Not deleted yet: {categories}. Moddy carries on by itself. Once everything is deleted, you will get a direct message with the certificate and the copy: keep your direct messages open."
+    },
+    "errors": {
+      "refused_title": "Not now",
+      "failed_title": "That did not work",
+      "export_cooldown": "You just asked for your data. Wait `{minutes}` minutes before the next copy.",
+      "export_too_large": "The file is too large for Discord. Contact support to get it another way.",
+      "already_erasing": "A deletion is already in progress.",
+      "activity_cooldown": "You already deleted your levels and money less than `{hours}` hours ago. Nothing was deleted: start again without that line."
+    },
+    "choice": {
+      "title": "Delete your data",
+      "body": "Choose what you want to delete.",
+      "placeholder": "Choose…",
+      "all": "Delete everything",
+      "back": "Back"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Reminders",
+        "description": "Pending and past"
+      },
+      "saved_messages": {
+        "label": "Saved messages",
+        "description": "Your message library"
+      },
+      "activity": {
+        "label": "Levels and money",
+        "description": "You start again from zero on all your servers"
+      },
+      "messages": {
+        "label": "Message history",
+        "description": "The encrypted copy kept for server logs"
+      },
+      "brocoli": {
+        "label": "Chats with Brocoli",
+        "description": "Your exchanges with the assistant"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Your profile, experiences and posts"
+      },
+      "altguard": {
+        "label": "AltGuard verification",
+        "description": "You will have to verify again on each server"
+      },
+      "notifications": {
+        "label": "Notifications received",
+        "description": "The copy Moddy keeps, not your direct messages"
+      },
+      "support": {
+        "label": "Support exchanges",
+        "description": "Closed requests, forms and ticket reviews"
+      },
+      "preferences": {
+        "label": "Preferences",
+        "description": "Language, theme and timezone"
+      },
+      "dashboard": {
+        "label": "Dashboard sign-in",
+        "description": "Sessions and linked roles: you will be signed out"
+      },
+      "technical": {
+        "label": "Technical data",
+        "description": "Errors and usage statistics"
+      }
+    },
+    "receipt": {
+      "done_title": "Data deleted",
+      "pending_title": "Deletion in progress",
+      "done": "Your request of {date} has been processed. The certificate states what was deleted, what is kept and why, and your remedies.",
+      "pending": "Your request of {date} is partly processed. Not deleted yet: {categories}. You will get another certificate once it is done.",
+      "reference": "Reference: {reference}",
+      "save": "Save these files, then delete this message: otherwise Discord keeps them here.",
+      "delete": "Delete this message"
+    },
+    "certificate": {
+      "lists": "Checked in {service}: {lists}",
+      "vault": "Encrypted history: the decryption keys were destroyed. The messages can no longer be read, not even by Moddy: no copy is possible.",
+      "pending": "NOT DELETED YET\n{categories}\nA service did not answer. Moddy tries again automatically; another certificate will follow.",
+      "copy": "{file}, attached to this certificate.\nSHA-256 fingerprint: {digest}\nModdy keeps no copy of it.",
+      "no_copy": "No copy attached: there was no readable data to hand over, or it was too large for Discord (in that case, contact support).",
+      "copy_readme": "COPY OF THE DELETED DATA\nReference: {reference}\nDiscord account: {user_id}\nDeleted on: {date}\n\ndata.json contains the data as it was just before the deletion.\nA record that was only changed (made anonymous, emptied of your preferences) appears in full.\nIf a service could not confirm, its data may appear before being deleted.\n\"incomplete_lists\" names the lists too long to be copied in full.\nThe AltGuard score and its reasons are not included: giving them would help evade the verification.\n\nSupport: {support}\n",
+      "text": "CERTIFICATE OF DELETION OF PERSONAL DATA\nRegulation (EU) 2016/679 (GDPR), Articles 12 and 17\n\nReference: {reference}\nDiscord account: {user_id}\nRequest received on: {requested}, {channel}\nCertificate issued on: {date}\nData controller: Moddy, hello@moddy.app\n\nDELETED OR MADE ANONYMOUS\n{erased}\n\nA second reading made after the deletion was used to establish this list.\n\n{pending}WHAT IS KEPT, AND WHY\n- Sanctions, evidence and appeals; data used for moderation and security: legitimate interest in protecting servers and preventing sanction evasion (Article 6(1)(f)), and defence of legal claims (Article 17(3)(e)).\n- Tickets, saved roles, orders in progress and a server's decisions: needed by that server (Article 6(1)(f)).\n- Subscription, payments and invoices: legal obligation to keep accounting records (Articles 6(1)(c) and 17(3)(b)).\n- Requests and reports still open: until they are handled.\n- Proof of your consent to AltGuard, 3 years, and the record of this request: obligation to be able to demonstrate compliance (Articles 5(2) and 7(1)).\n- Anything you did not choose to delete.\nYou can object to data kept on the basis of legitimate interest (Article 21) by contacting support.\n\nWHAT THIS CERTIFICATE DOES NOT COVER\n- Messages already posted on Discord, which depend on Discord and on each server.\n- Technical backups, where this data may remain until they expire.\n- Content already sent to a provider named in the privacy policy.\n- Data created after the deletion, if you still use Moddy.\n\nCOPY OF THE DELETED DATA\n{copy}\n\nYOUR REMEDIES\nQuestion or disagreement: hello@moddy.app or {support}\nComplaint (Article 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, or the authority of your country.\nYou can also go to court (Article 79).\n\nIssued automatically. Quote its reference when you write to Moddy.\n",
+      "by_command": "with the /privacy command",
+      "by_staff": "handled by the Moddy team"
     }
   }
 }

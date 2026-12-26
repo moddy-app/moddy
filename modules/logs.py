@@ -24,6 +24,11 @@ The language of the log messages is the *server* language, configured once in
 ``/config`` -> Server settings (``utils/guild_language.py``) — the logs no
 longer carry a locale of their own.
 
+A ``channel_ids`` entry may be a **forum**: each category bound to it then
+writes in a post of its own (:mod:`serverlogs.forum`), created as soon as the
+forum is chosen (:meth:`LogsModule.open_forum_posts`). Nothing about it is
+stored here, the channel type decides.
+
 Only categories the admin actually bound to a channel are stored, so the
 config stays small however many events the registry grows to.
 """
@@ -31,13 +36,15 @@ config stays small however many events the registry grows to.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 import discord
 
-from modules.module_manager import ModuleBase
-from utils.bot_permissions import channel_map, channel_validation_error
+from modules.module_manager import STATE_ACTIVE, ModuleBase
+from utils.background import spawn
+from utils.bot_permissions import WRITE_IN_POSTS, channel_map, channel_validation_error
 from core.serverlogs import registry
+from core.serverlogs.forum import Destination, ForumPost, is_forum
 from utils.emojis import NEWSPAPER
 
 logger = logging.getLogger('moddy.modules.logs')
@@ -127,7 +134,7 @@ class LogsModule(ModuleBase):
     # often a restricted one (hidden from @everyone).
     SENDS_MESSAGES = False
     REQUIRED_BOT_PERMISSIONS: List[str] = []
-    CHANNEL_PERMISSIONS = ["view_channel", "send_messages", "embed_links"]
+    CHANNEL_PERMISSIONS = ["view_channel", "send_messages", WRITE_IN_POSTS, "embed_links"]
 
     @classmethod
     def channel_requirements(cls, config):
@@ -216,11 +223,63 @@ class LogsModule(ModuleBase):
                 if channel is None:
                     return False, t('modules.logs.config.errors.channel_not_found',
                                     locale=locale, channel_id=channel_id)
+                if isinstance(channel, discord.ForumChannel) and not is_forum(channel):
+                    return False, t('modules.logs.config.errors.media_channel',
+                                    locale=locale, channel=f"<#{channel_id}>")
                 error = channel_validation_error(
                     channel, guild, self.CHANNEL_PERMISSIONS, locale)
                 if error:
                     return False, error
         return True, None
+
+    # ------------------------------------------------------------------ #
+    # Forum posts — opened up front, not one by one as logs come in
+    # ------------------------------------------------------------------ #
+
+    async def on_external_config_change(self, action: str) -> Dict[str, Any]:
+        """The dashboard changed the config."""
+        self.open_forum_posts()
+        return {}
+
+    async def on_state_change(self, old: str, new: str) -> None:
+        if new == STATE_ACTIVE:
+            self.open_forum_posts()
+
+    def open_forum_posts(self) -> None:
+        """Create, in the background, the missing post of every category bound to
+        a forum. Discord rate-limits post creation: nobody waits for it."""
+        if self.enabled and any(True for _ in self._forum_posts()):
+            spawn(self._open_forum_posts(), name=f"moddy-logs-posts-{self.guild_id}")
+
+    def _forum_posts(self) -> Iterator[Tuple[discord.ForumChannel, ForumPost]]:
+        for category_id in registry.CATEGORIES:
+            category = self.categories.get(category_id)
+            for channel_id in (category.channel_ids if category else ()):
+                channel = self.bot.get_channel(channel_id) if self.bot else None
+                if is_forum(channel):
+                    yield channel, ForumPost(channel_id, category_id)
+
+    async def _open_forum_posts(self) -> None:
+        cog = self.bot.get_cog("ServerLogs")
+        if cog is None:
+            return
+        posts = cog.service.dispatcher.posts
+        refused: Set[int] = set()
+        for forum, post in list(self._forum_posts()):
+            category = self.categories.get(post.category)
+            # Another forum may have been chosen while these were being created.
+            if not self.enabled or category is None or post.forum_id not in category.channel_ids:
+                continue
+            if post.forum_id in refused:
+                continue
+            try:
+                opened = await posts.open(forum, post)
+            except Exception as e:  # noqa: BLE001 - the first log creates it instead
+                logger.warning(f"[Logs] Could not open the post of {post}: {e}")
+                opened = False
+            if not opened:
+                # Same cause for the next ones: leave them to their first log.
+                refused.add(post.forum_id)
 
     # ------------------------------------------------------------------ #
     # Routing — read by the dispatcher on every event
@@ -234,6 +293,28 @@ class LogsModule(ModuleBase):
         declares the event and has not excluded it contributes its channels.
         """
         channel_ids: List[int] = []
+        for _category, channel_id in self._routes(event):
+            if channel_id not in channel_ids:
+                channel_ids.append(channel_id)
+        return channel_ids
+
+    def destinations_for(self, event: str) -> List[Destination]:
+        """Where one *bare* event name is written.
+
+        Like :meth:`channels_for`, except that a forum stands for the post of
+        the category: a ban sent to one forum by ``server`` and by
+        ``moderation`` lands in both posts, as it would in two channels.
+        """
+        destinations: List[Destination] = []
+        for category, channel_id in self._routes(event):
+            channel = self.bot.get_channel(channel_id) if self.bot else None
+            destination = ForumPost(channel_id, category) if is_forum(channel) else channel_id
+            if destination not in destinations:
+                destinations.append(destination)
+        return destinations
+
+    def _routes(self, event: str) -> Iterator[Tuple[str, int]]:
+        """``(category, channel id)`` of every binding that logs the event."""
         for key in registry.keys_for(event):
             spec = registry.EVENTS[key]
             category = self.categories.get(spec.category)
@@ -242,12 +323,18 @@ class LogsModule(ModuleBase):
             if not category.is_event_enabled(spec.event):
                 continue
             for channel_id in category.channel_ids:
-                if channel_id not in channel_ids:
-                    channel_ids.append(channel_id)
-        return channel_ids
+                yield spec.category, channel_id
 
     def is_event_logged(self, event: str) -> bool:
         return bool(self.channels_for(event))
+
+    def is_log_post(self, thread: discord.Thread) -> bool:
+        """True for a post Moddy keeps its own logs in."""
+        me = getattr(self.bot, "user", None)
+        return (me is not None and thread.owner_id == me.id
+                and is_forum(thread.parent)
+                and any(thread.parent_id in category.channel_ids
+                        for category in self.categories.values()))
 
     def is_ignored_channel(self, channel: Optional[discord.abc.GuildChannel]) -> bool:
         """True when a channel — or its parent category/thread parent — is muted."""

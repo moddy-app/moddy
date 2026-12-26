@@ -1231,6 +1231,216 @@
         "reason": "Motivo",
         "reason_hint": "Registrado no registro de auditoria do servidor."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} cargo",
+          "other": "{count} cargos"
+        },
+        "channels": {
+          "one": "{count} canal",
+          "other": "{count} canais"
+        },
+        "permissions": {
+          "one": "as permissões de {count} canal",
+          "other": "as permissões de {count} canais"
+        },
+        "settings": {
+          "one": "{count} configuração",
+          "other": "{count} configurações"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} figurinha",
+          "other": "{count} figurinhas"
+        },
+        "modules": {
+          "one": "{count} módulo",
+          "other": "{count} módulos"
+        }
+      },
+      "short": {
+        "permissions": "permissões",
+        "settings": "configurações"
+      },
+      "created": "Backup criado",
+      "code_hint": "para aplicá-lo em outro servidor, guarde com você",
+      "left_out": {
+        "hidden": "O Moddy não vê {count} dos seus canais: eles não foram salvos.",
+        "pictures": "Imagens não salvas: {count}."
+      },
+      "owner_only": "Só o dono do servidor pode aplicá-lo.",
+      "plan": {
+        "title": "Aplicar “{name}”?",
+        "create": "Criar",
+        "update": "Alterar",
+        "delete": "Excluir",
+        "order": "Reordenar",
+        "notes": "O que continuará diferente",
+        "more": "e mais {count}",
+        "nothing": "Nada a mudar: o servidor já está assim.",
+        "safe": "Nada será excluído, e o servidor atual é salvo antes.",
+        "before": "O servidor atual é salvo antes."
+      },
+      "warnings": {
+        "replace": "Os canais excluídos somem com as mensagens, de vez.",
+        "role_icons": "Ícones de cargo exigem mais impulsos: serão ignorados.",
+        "role_permissions": "Algumas permissões de cargo ficarão como estão: o Moddy só altera as que possui.",
+        "channel_permissions": "Algumas permissões de canal não serão aplicadas: o Moddy não as possui.",
+        "missing_targets": "Algumas permissões visam cargos ou membros ausentes daqui: serão ignoradas.",
+        "community_types": "Este servidor não é Comunidade: canais de anúncios viram texto e palcos viram voz.",
+        "channels_public": "Sem as permissões, os canais criados ficarão visíveis para todos.",
+        "hidden_channels": "O Moddy não vê todos os canais: esses não serão alterados."
+      },
+      "step": {
+        "hint": "Pode fechar esta mensagem, o resultado chegará no privado.",
+        "title": "Aplicando “{name}”",
+        "safety": "Backup do servidor atual",
+        "space": "Exclusões para abrir espaço",
+        "cleanup": "Exclusão do resto"
+      },
+      "result": {
+        "partial_text": "Tentar de novo só refaz o que falta.",
+        "interrupted_text": "O Moddy reiniciou no meio. Aplique o mesmo backup para terminar.",
+        "safety": "Backup do servidor de antes: {code}",
+        "done": "Backup aplicado",
+        "partial": "Backup aplicado em parte",
+        "failed": "Backup não aplicado",
+        "failed_text": "O servidor não foi alterado.",
+        "interrupted": "Aplicação interrompida",
+        "server": "Servidor **{server}**.",
+        "done_text": "Está tudo no lugar.",
+        "stopped": "Aplicação parada",
+        "stopped_text": "O que já foi feito continua no lugar."
+      },
+      "template": {
+        "public": "Mostra os nomes de todos os cargos e canais, até os privados.",
+        "dirty": "O servidor mudou desde a última atualização do link.",
+        "title": "Link discord.new",
+        "error_permission": "Sem link `discord.new`: falta ao Moddy a permissão `Gerenciar servidor`.",
+        "error_discord": "O Discord não criou o link `discord.new`. O backup, sim, está salvo.",
+        "text": "Quem o abre cria um servidor novo idêntico ao seu, sem emojis nem módulos."
+      },
+      "create_modal": {
+        "elements_hint": "Os módulos só vão junto se tudo estiver marcado",
+        "title": "Salvar o servidor",
+        "name": "Nome do backup",
+        "name_placeholder": "Antes da reforma",
+        "elements": "O que salvar"
+      },
+      "refreshed_text": "A lista de mudanças acabou de ser refeita. Releia e aperte **Aplicar** de novo.",
+      "elements": {
+        "roles": "Cargos",
+        "channels": "Canais",
+        "permissions": "Permissões dos canais",
+        "settings": "Configurações do servidor",
+        "emojis": "Emojis",
+        "stickers": "Figurinhas",
+        "modules": "Módulos do Moddy"
+      },
+      "settings": {
+        "name": "Nome do servidor",
+        "description": "Descrição",
+        "verification_level": "Nível de verificação",
+        "default_message_notifications": "Notificações padrão",
+        "explicit_content_filter": "Filtro de conteúdo explícito",
+        "afk_timeout": "Tempo AFK",
+        "preferred_locale": "Idioma do servidor",
+        "premium_progress_bar_enabled": "Barra de progresso de impulsos",
+        "system_channel_flags": "Mensagens do sistema",
+        "afk_channel_id": "Canal AFK",
+        "system_channel_id": "Canal de mensagens do sistema",
+        "icon": "Ícone",
+        "banner": "Banner",
+        "splash": "Fundo do convite",
+        "discovery_splash": "Imagem de descoberta"
+      },
+      "language": "Idioma do Moddy",
+      "refused": "Não é possível agora",
+      "skipped": {
+        "role_above": "Cargos acima do Moddy, sem alterações: {names}",
+        "community_channel": "Canais exigidos pela Comunidade, mantidos: {names}",
+        "channel_missing": "Canais ausentes aqui: {names}",
+        "feature": "Exige mais impulsos ou a Comunidade: {names}",
+        "no_room": "Sem espaço neste servidor: {names}"
+      },
+      "failures": {
+        "forbidden": "O Discord recusou: permissão ou hierarquia",
+        "not_found": "não existe mais",
+        "limit": "limite do Discord atingido",
+        "rejected": "valor recusado pelo Discord",
+        "internal": "falha do Moddy",
+        "picture": "imagem ausente do backup",
+        "emoji_roles": "reservado a cargos ausentes daqui",
+        "module": "não pode ser configurado neste servidor",
+        "rate_limited": "O Discord está limitando demais as ações agora: parou antes do fim.",
+        "left": "O Moddy não está mais no servidor.",
+        "safety": "O backup automático falhou."
+      },
+      "template_modal": {
+        "title": "Personalizar o link",
+        "name": "Nome",
+        "name_hint": "Vazio: o nome do servidor",
+        "description": "Descrição",
+        "code_hint": "O código no fim do link é sorteado pelo Discord: não pode ser escolhido."
+      },
+      "confirm_modal": {
+        "title": "Aplicar o backup",
+        "name": "Digite o nome do servidor",
+        "name_hint": "Exatamente como aparece"
+      },
+      "delete": {
+        "title": "Excluir “{name}”?",
+        "text": "O código dele deixará de funcionar em todo lugar. É definitivo.",
+        "done": "“{name}” foi excluído."
+      },
+      "refreshed": "O servidor pode ter mudado",
+      "home": {
+        "title": "Backups",
+        "text": "Guarde uma cópia do seu servidor e aplique-a aqui ou em outro.",
+        "pick": "Abrir um backup",
+        "auto": "automático",
+        "full": "Máximo atingido ({max}): exclua um para criar outro."
+      },
+      "creating": "Salvando o servidor…",
+      "code": "Código",
+      "link": "Link",
+      "link_hint": "para criar um servidor novo idêntico, público",
+      "buttons": {
+        "create": "Novo backup",
+        "code": "Usar um código",
+        "link": "Link discord.new",
+        "use": "Aplicar aqui",
+        "apply": "Aplicar",
+        "options": "Opções",
+        "undo": "Voltar a como era",
+        "retry": "Tentar de novo",
+        "delete": "Excluir",
+        "link_create": "Criar o link",
+        "link_sync": "Atualizar",
+        "link_edit": "Personalizar",
+        "stop": "Parar",
+        "stopping": "Parando…",
+        "resume": "Retomar"
+      },
+      "code_modal": {
+        "code": "Código do backup",
+        "hint": "Um link discord.new também funciona"
+      },
+      "options": {
+        "elements": "O que aplicar"
+      },
+      "rest": {
+        "label": "O que não está no backup",
+        "keep": "Manter",
+        "keep_hint": "Nada é excluído do servidor",
+        "delete": "Excluir",
+        "delete_hint": "O servidor fica idêntico ao backup"
+      }
     }
   },
   "errors": {
@@ -3043,7 +3253,9 @@
         "manual_unverify": "Desverificação manual",
         "actor_server": "Moderador",
         "actor_moddy": "Equipe Moddy",
-        "enforced_missing": "O serviço não enviou o campo `enforced`: nada foi aplicado. Isso é uma falha do serviço AltGuard, não uma configuração do servidor."
+        "enforced_missing": "O serviço não enviou o campo `enforced`: nada foi aplicado. Isso é uma falha do serviço AltGuard, não uma configuração do servidor.",
+        "data_erased": "Verificação retirada",
+        "data_erased_detail": "Este membro apagou seus dados do AltGuard: precisa se verificar de novo."
       },
       "already_verified": {
         "title": "Você já está verificado",
@@ -3299,7 +3511,11 @@
         "uses": "Usos",
         "volume": "Volume",
         "votes": "Votos",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elementos",
+        "backup_applied": "Aplicado",
+        "backup_refused": "Não aplicado"
       },
       "values": {
         "yes": "Sim",
@@ -3342,6 +3558,7 @@
         "change_nickname": "Alterar apelido",
         "connect": "Conectar",
         "create_events": "Criar eventos",
+        "create_posts": "Criar postagens",
         "create_expressions": "Criar expressões",
         "create_instant_invite": "Criar convite",
         "create_polls": "Criar enquetes",
@@ -3408,14 +3625,15 @@
           "unbound": "Não configurada · {total} eventos disponíveis"
         },
         "mass": {
-          "section_title": "Enviar tudo para um único canal",
-          "section_description": "Atribui todas as categorias ao canal escolhido de uma só vez.",
-          "placeholder": "Escolher o canal de todos os registros…"
+          "section_title": "Enviar tudo para o mesmo lugar",
+          "section_description": "Atribui todas as categorias ao canal escolhido. Em um fórum, o Moddy cria uma postagem por categoria.",
+          "placeholder": "Escolher um canal ou um fórum…"
         },
         "channels": {
           "section_title": "Canais de destino",
-          "section_description": "Até {max} canais para esta categoria.",
-          "placeholder": "Escolher um ou mais canais…"
+          "section_description": "Até {max} canais ou fóruns para esta categoria.",
+          "placeholder": "Escolher canais ou fóruns…",
+          "forum_note": "No fórum, esses registros vão para a própria postagem, “{post}”."
         },
         "events": {
           "section_title": "Eventos registrados",
@@ -3426,9 +3644,7 @@
         "buttons": {
           "back": "Voltar",
           "all": "Ativar tudo",
-          "none": "Desativar tudo",
-          "prev": "Página anterior",
-          "next": "Próxima página"
+          "none": "Desativar tudo"
         },
         "options": {
           "button": "Opções",
@@ -3457,7 +3673,8 @@
           "invalid_config": "Configuração inválida.",
           "unknown_category": "Categoria desconhecida: `{category}`.",
           "channel_not_found": "O canal `{channel_id}` não foi encontrado.",
-          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}."
+          "missing_permissions": "Faltam-me as permissões **Ver canal**, **Enviar mensagens** ou **Inserir links** em {channel}.",
+          "media_channel": "{channel} é um canal de mídia: escolha um canal de texto ou um fórum."
         }
       },
       "categories": {
@@ -3570,7 +3787,10 @@
           "onboarding_channels_update": "Canais de integração",
           "onboarding_question_add": "Pergunta de integração adicionada",
           "onboarding_question_remove": "Pergunta de integração removida",
-          "onboarding_question_update": "Pergunta de integração alterada"
+          "onboarding_question_update": "Pergunta de integração alterada",
+          "backup_create": "Backup criado",
+          "backup_restore": "Backup aplicado",
+          "backup_delete": "Backup excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -3771,7 +3991,10 @@
           "onboarding_channels_update": "Alteração dos canais padrão da integração",
           "onboarding_question_add": "Adição de uma pergunta de integração",
           "onboarding_question_remove": "Exclusão de uma pergunta de integração",
-          "onboarding_question_update": "Alteração de uma pergunta de integração"
+          "onboarding_question_update": "Alteração de uma pergunta de integração",
+          "backup_create": "Backup do servidor criado",
+          "backup_restore": "Backup aplicado ao servidor",
+          "backup_delete": "Backup do servidor excluído"
         },
         "messages": {
           "message_delete": "Mensagem excluída",
@@ -3935,6 +4158,9 @@
           "app_remove": "Um aplicativo foi removido do servidor",
           "app_command_permission_update": "Alteração das permissões de um comando"
         }
+      },
+      "forum": {
+        "opening": "O Moddy envia aqui os registros desta categoria."
       }
     },
     "tickets": {
@@ -5938,6 +6164,22 @@
         "deleted": "O banner {id} foi excluído.",
         "confirm_title": "Excluir Banner?",
         "confirm": "Excluir permanentemente o banner {id}?"
+      },
+      "privacy": {
+        "title": "Dados pessoais",
+        "intro": "A pessoa recebe os arquivos por mensagem direta. Se as mensagens diretas estiverem fechadas, você os recebe aqui para repassar.",
+        "choice_title": "O que deve ser apagado?",
+        "altguard": "A pessoa terá que refazer a verificação do AltGuard em cada servidor onde já tinha passado.",
+        "identity": "É definitivo. Verifique se o pedido vem mesmo do dono desta conta.",
+        "exporting": "Preparando os dados…",
+        "exported": "Dados prontos",
+        "erased": "Dados apagados",
+        "sent": "A pessoa recebeu os arquivos por mensagem direta.",
+        "not_sent": "Não foi possível enviar a mensagem direta: repasse os arquivos abaixo.",
+        "pending": "Ainda não apagado: {categories}. O Moddy continua sozinho e enviará os arquivos à pessoa quando tudo estiver apagado.",
+        "handover_title": "Arquivo para repassar",
+        "handover": "Repasse somente a esta pessoa, sem abrir, e depois apague sua cópia.",
+        "is_bot": "Um bot não tem dados pessoais."
       }
     },
     "notif": {
@@ -6296,7 +6538,9 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Níveis",
-      "economy": "Economia"
+      "economy": "Economia",
+      "backups": "Backups",
+      "privacy": "Dados pessoais"
     },
     "attribution": {
       "unknown_guild": "Servidor desconhecido",
@@ -7989,7 +8233,23 @@
       "mass_gone": "Esta ação já terminou.",
       "mass_no_message": "O Moddy não conseguiu escrever neste canal, então nada foi iniciado.",
       "mass_owner_only": "Só o dono do servidor pode fazer esta ação em massa.",
-      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa."
+      "mass_role_sensitive": "Este cargo concede permissões de moderação ou de gerenciamento: só o dono do servidor pode dá-lo em massa.",
+      "backup_unavailable": "Os backups estão indisponíveis agora. Tente em alguns minutos.",
+      "backup_no_element": "Escolha ao menos um elemento deste backup. Os módulos do Moddy só são aplicados junto com todo o resto.",
+      "backup_limit": "Este servidor já tem {max} backups, o máximo. Exclua um para criar outro.",
+      "backup_busy": "Um backup deste servidor já está em andamento.",
+      "backup_unknown": "Nenhum backup corresponde. Confira o código ou o link.",
+      "backup_version": "Este backup vem de uma versão mais recente do Moddy.",
+      "backup_owner_only": "Só o dono do servidor pode aplicar um backup.",
+      "backup_wrong_name": "O nome digitado não é o do servidor: nada foi feito.",
+      "backup_changed": "O servidor mudou nesse meio-tempo: nada foi feito. Leia as novas mudanças e confirme.",
+      "backup_nothing": "Não há nada a mudar.",
+      "backup_running": "Já há um backup sendo aplicado neste servidor.",
+      "template_unknown": "Este modelo do Discord não existe ou deixou de existir.",
+      "template_none": "Este servidor não tem modelo.",
+      "too_many_channels": "O servidor passaria dos 500 canais do Discord.",
+      "too_many_roles": "O servidor passaria dos 250 cargos do Discord.",
+      "backup_not_running": "Nenhum backup está sendo aplicado: já terminou."
     },
     "slash": {
       "done": "Feito",
@@ -8246,6 +8506,49 @@
       "stop": {
         "description": "Parar uma ação em massa em andamento. O que já foi feito permanece."
       }
+    },
+    "backups": {
+      "create": {
+        "description": "Salvar a estrutura do servidor e obter um código."
+      },
+      "show": {
+        "description": "Ler o conteúdo de um backup ou modelo do Discord."
+      },
+      "list": {
+        "description": "Listar os backups do servidor."
+      },
+      "delete": {
+        "description": "Excluir um backup do servidor."
+      },
+      "preview": {
+        "description": "Calcular o que um backup mudaria, sem alterar nada."
+      },
+      "restore": {
+        "description": "Aplicar um backup neste servidor (só o dono)."
+      },
+      "template": {
+        "description": "Ler o estado do modelo do Discord do servidor."
+      },
+      "template_publish": {
+        "description": "Criar ou atualizar o modelo do Discord do servidor."
+      },
+      "template_delete": {
+        "description": "Excluir o modelo do Discord do servidor."
+      },
+      "template_edit": {
+        "description": "Alterar o nome e a descrição do link discord.new do servidor."
+      },
+      "stop": {
+        "description": "Parar a aplicação de um backup (só o dono)."
+      }
+    },
+    "privacy": {
+      "export": {
+        "description": "Baixar uma cópia dos próprios dados."
+      },
+      "erase": {
+        "description": "Apagar definitivamente os próprios dados."
+      }
     }
   },
   "activity": {
@@ -8373,6 +8676,123 @@
     "error": {
       "no_permission_title": "Não consigo criar o canal",
       "no_permission": "Preciso da permissão **Gerenciar canais** para criar o canal."
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Seus dados",
+      "intro": "Baixe ou apague o que o Moddy sabe sobre você. Para qualquer outro pedido, fale com o suporte.",
+      "export": "Baixar",
+      "erase": "Apagar",
+      "support": "Suporte"
+    },
+    "confirm": {
+      "title": "Apagar estes dados?",
+      "body": "É definitivo. Você receberá um comprovante e uma cópia por mensagem direta.",
+      "altguard": "Você terá que refazer a verificação do AltGuard em cada servidor onde já tinha passado.",
+      "kept": "As sanções, os tickets e as faturas são mantidos.",
+      "erase": "Apagar definitivamente",
+      "cancel": "Cancelar"
+    },
+    "export": {
+      "title": "Seus dados",
+      "warning": "Este arquivo contém informações privadas: não o compartilhe.",
+      "missing": "Sem resposta de {services}: tente mais tarde para ter esses dados também.",
+      "readme": "SEUS DADOS DO MODDY\nConta do Discord: {user_id}\nCópia feita em: {date}\n\ndata.json contém o que os serviços do Moddy guardam sobre você:\n- moddy: o bot\n- dashboard: sessões, conversas com o Brocoli, cargos vinculados, Lineup\n- altguard: a sua verificação contra contas duplicadas\n\n\"missing_services\" indica um serviço que não respondeu, \"incomplete_lists\" as listas longas demais para estarem completas.\n\nO que não está incluído:\n- o histórico criptografado das suas mensagens: só pode ser lido com o identificador de cada mensagem\n- a pontuação do AltGuard e seus motivos, a identidade dos moderadores, as mensagens dos outros\n- as suas faturas: estão na sua área de assinatura\n\nPara qualquer outro pedido: {support}\n",
+      "on_request": "Você pediu à equipe Moddy uma cópia dos seus dados. Aqui está."
+    },
+    "erased": {
+      "loading": "Apagando…",
+      "title": "Dados apagados",
+      "pending_title": "Exclusão em andamento",
+      "sent": "Seu comprovante e sua cópia estão nas suas mensagens diretas.",
+      "not_sent": "Suas mensagens diretas estão fechadas: baixe agora os arquivos abaixo, o Moddy não guarda nenhuma cópia.",
+      "pending": "Ainda não apagado: {categories}. O Moddy continua sozinho. Quando tudo estiver apagado, você receberá uma mensagem direta com o comprovante e a cópia: mantenha suas mensagens diretas abertas."
+    },
+    "errors": {
+      "refused_title": "Agora não",
+      "failed_title": "Não funcionou",
+      "export_cooldown": "Você acabou de pedir seus dados. Espere `{minutes}` minutos antes da próxima cópia.",
+      "export_too_large": "O arquivo é grande demais para o Discord. Fale com o suporte para recebê-lo de outra forma.",
+      "already_erasing": "Uma exclusão já está em andamento.",
+      "activity_cooldown": "Você já apagou seus níveis e seu dinheiro há menos de `{hours}` horas. Nada foi apagado: recomece sem essa linha."
+    },
+    "choice": {
+      "title": "Apagar seus dados",
+      "body": "Escolha o que você quer apagar.",
+      "placeholder": "Escolher…",
+      "all": "Apagar tudo",
+      "back": "Voltar"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Lembretes",
+        "description": "Pendentes e passados"
+      },
+      "saved_messages": {
+        "label": "Mensagens salvas",
+        "description": "Sua biblioteca de mensagens"
+      },
+      "activity": {
+        "label": "Níveis e dinheiro",
+        "description": "Você recomeça do zero em todos os seus servidores"
+      },
+      "messages": {
+        "label": "Histórico de mensagens",
+        "description": "A cópia criptografada guardada para os logs dos servidores"
+      },
+      "brocoli": {
+        "label": "Conversas com o Brocoli",
+        "description": "Suas trocas com o assistente"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Seu perfil, suas experiências e seus anúncios"
+      },
+      "altguard": {
+        "label": "Verificação AltGuard",
+        "description": "Você terá que se verificar de novo em cada servidor"
+      },
+      "notifications": {
+        "label": "Notificações recebidas",
+        "description": "A cópia que o Moddy guarda, não suas mensagens diretas"
+      },
+      "support": {
+        "label": "Conversas com o suporte",
+        "description": "Pedidos fechados, formulários e avaliações de tickets"
+      },
+      "preferences": {
+        "label": "Preferências",
+        "description": "Idioma, tema e fuso horário"
+      },
+      "dashboard": {
+        "label": "Conexão ao dashboard",
+        "description": "Sessões e cargos vinculados: sua sessão será encerrada"
+      },
+      "technical": {
+        "label": "Dados técnicos",
+        "description": "Erros e estatísticas de uso"
+      }
+    },
+    "receipt": {
+      "done_title": "Dados apagados",
+      "pending_title": "Exclusão em andamento",
+      "done": "Seu pedido de {date} foi atendido. O comprovante indica o que foi apagado, o que é mantido e por quê, e os seus recursos.",
+      "pending": "Seu pedido de {date} foi atendido em parte. Ainda não apagado: {categories}. Você receberá outro comprovante quando terminar.",
+      "reference": "Referência: {reference}",
+      "save": "Salve estes arquivos e apague esta mensagem: senão, o Discord os mantém aqui.",
+      "delete": "Apagar esta mensagem"
+    },
+    "certificate": {
+      "lists": "Verificado em {service}: {lists}",
+      "vault": "Histórico criptografado: as chaves de descriptografia foram destruídas. As mensagens não podem mais ser lidas, nem pelo Moddy: nenhuma cópia é possível.",
+      "pending": "AINDA NÃO APAGADO\n{categories}\nUm serviço não respondeu. O Moddy tenta de novo automaticamente; outro comprovante será enviado.",
+      "copy": "{file}, anexado a este comprovante.\nImpressão digital SHA-256: {digest}\nO Moddy não guarda nenhuma cópia.",
+      "no_copy": "Nenhuma cópia anexada: não havia dados legíveis para entregar, ou ela era grande demais para o Discord (nesse caso, fale com o suporte).",
+      "copy_readme": "CÓPIA DOS DADOS APAGADOS\nReferência: {reference}\nConta do Discord: {user_id}\nApagados em: {date}\n\ndata.json contém os dados como estavam logo antes da exclusão.\nUma ficha apenas modificada (anonimizada, esvaziada das suas preferências) aparece inteira.\nSe um serviço não pôde confirmar, os dados dele podem aparecer antes de serem apagados.\n\"incomplete_lists\" indica as listas longas demais para serem copiadas por inteiro.\nA pontuação do AltGuard e seus motivos não estão incluídos: fornecê-los ajudaria a burlar a verificação.\n\nSuporte: {support}\n",
+      "text": "COMPROVANTE DE EXCLUSÃO DE DADOS PESSOAIS\nRegulamento (UE) 2016/679 (RGPD), artigos 12 e 17\n\nReferência: {reference}\nConta do Discord: {user_id}\nPedido recebido em: {requested}, {channel}\nComprovante emitido em: {date}\nResponsável pelo tratamento: Moddy, hello@moddy.app\n\nAPAGADO OU ANONIMIZADO\n{erased}\n\nEsta lista foi estabelecida com uma segunda leitura feita após a exclusão.\n\n{pending}O QUE É MANTIDO, E POR QUÊ\n- Sanções, provas e recursos; dados usados para moderação e segurança: interesse legítimo em proteger os servidores e impedir que sanções sejam contornadas (artigo 6.1.f), e defesa de direitos em juízo (artigo 17.3.e).\n- Tickets, cargos salvos, pedidos em andamento e decisões de um servidor: necessários a esse servidor (artigo 6.1.f).\n- Assinatura, pagamentos e faturas: obrigação legal de conservação contábil (artigos 6.1.c e 17.3.b).\n- Pedidos e denúncias ainda abertos: até serem tratados.\n- Prova do seu consentimento ao AltGuard, 3 anos, e registro deste pedido: obrigação de poder demonstrar a conformidade (artigos 5.2 e 7.1).\n- O que você não escolheu apagar.\nVocê pode se opor a uma conservação baseada no interesse legítimo (artigo 21) falando com o suporte.\n\nO QUE ESTE COMPROVANTE NÃO COBRE\n- As mensagens já publicadas no Discord, que dependem do Discord e de cada servidor.\n- Os backups técnicos, onde estes dados podem permanecer até expirarem.\n- Os conteúdos já transmitidos a um prestador citado na política de privacidade.\n- Os dados criados após a exclusão, se você ainda usar o Moddy.\n\nCÓPIA DOS DADOS APAGADOS\n{copy}\n\nSEUS RECURSOS\nPergunta ou desacordo: hello@moddy.app ou {support}\nReclamação (artigo 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, ou a autoridade do seu país.\nVocê também pode recorrer à justiça (artigo 79).\n\nDocumento emitido automaticamente. Informe a referência ao escrever para o Moddy.\n",
+      "by_command": "com o comando /privacy",
+      "by_staff": "atendido pela equipe Moddy"
     }
   }
 }

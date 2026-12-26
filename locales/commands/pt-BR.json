@@ -155,6 +155,10 @@
       "name": "preferências",
       "description": "Gerencie suas preferências pessoais"
     },
+    "privacy": {
+      "name": "privacidade",
+      "description": "Baixe ou apague seus dados pessoais"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Saiba mais sobre o Moddy"
@@ -988,6 +992,10 @@
           "description": "Registrado no registro de auditoria"
         }
       }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Salvar este servidor ou aplicar um backup nele"
     }
   },
   "choices": {

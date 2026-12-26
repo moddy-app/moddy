@@ -1231,6 +1231,216 @@
         "reason": "Grund",
         "reason_hint": "Steht im Audit-Log des Servers."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} Rolle",
+          "other": "{count} Rollen"
+        },
+        "channels": {
+          "one": "{count} Kanal",
+          "other": "{count} Kanäle"
+        },
+        "permissions": {
+          "one": "die Berechtigungen von {count} Kanal",
+          "other": "die Berechtigungen von {count} Kanälen"
+        },
+        "settings": {
+          "one": "{count} Einstellung",
+          "other": "{count} Einstellungen"
+        },
+        "emojis": {
+          "one": "{count} Emoji",
+          "other": "{count} Emojis"
+        },
+        "stickers": {
+          "one": "{count} Sticker",
+          "other": "{count} Sticker"
+        },
+        "modules": {
+          "one": "{count} Modul",
+          "other": "{count} Module"
+        }
+      },
+      "short": {
+        "permissions": "Berechtigungen",
+        "settings": "Einstellungen"
+      },
+      "created": "Sicherung erstellt",
+      "code_hint": "um sie auf einem anderen Server anzuwenden, behalte ihn für dich",
+      "left_out": {
+        "hidden": "Moddy sieht {count} deiner Kanäle nicht: Sie sind nicht gesichert.",
+        "pictures": "Nicht gesicherte Bilder: {count}."
+      },
+      "owner_only": "Nur der Serverbesitzer kann sie anwenden.",
+      "plan": {
+        "title": "„{name}“ anwenden?",
+        "create": "Erstellen",
+        "update": "Ändern",
+        "delete": "Löschen",
+        "order": "Neu ordnen",
+        "notes": "Was anders bleibt",
+        "more": "und {count} weitere",
+        "nothing": "Nichts zu ändern: Der Server ist bereits so.",
+        "safe": "Nichts wird gelöscht, und der aktuelle Server wird vorher gesichert.",
+        "before": "Der aktuelle Server wird vorher gesichert."
+      },
+      "warnings": {
+        "replace": "Gelöschte Kanäle verschwinden samt Nachrichten, endgültig.",
+        "role_icons": "Rollensymbole brauchen mehr Boosts: Sie werden weggelassen.",
+        "role_permissions": "Einige Rollenberechtigungen bleiben unverändert: Moddy kann nur ändern, was es selbst hat.",
+        "channel_permissions": "Einige Kanalberechtigungen werden nicht angewendet: Moddy hat sie nicht.",
+        "missing_targets": "Einige Berechtigungen betreffen Rollen oder Mitglieder, die es hier nicht gibt: Sie entfallen.",
+        "community_types": "Dieser Server ist keine Community: Ankündigungskanäle werden Textkanäle, Stages werden Sprachkanäle.",
+        "channels_public": "Ohne ihre Berechtigungen sind die neuen Kanäle für alle sichtbar.",
+        "hidden_channels": "Moddy sieht nicht alle Kanäle: Diese bleiben unberührt."
+      },
+      "step": {
+        "hint": "Du kannst diese Nachricht schließen, das Ergebnis kommt per DM.",
+        "title": "„{name}“ wird angewendet",
+        "safety": "Sicherung des aktuellen Servers",
+        "space": "Löschen, um Platz zu schaffen",
+        "cleanup": "Löschen des Rests"
+      },
+      "result": {
+        "partial_text": "Ein neuer Versuch holt nur das Fehlende nach.",
+        "interrupted_text": "Moddy wurde mittendrin neu gestartet. Wende dieselbe Sicherung erneut an, um abzuschließen.",
+        "safety": "Sicherung des vorherigen Servers: {code}",
+        "done": "Sicherung angewendet",
+        "partial": "Sicherung teilweise angewendet",
+        "failed": "Sicherung nicht angewendet",
+        "failed_text": "Der Server wurde nicht geändert.",
+        "interrupted": "Anwendung unterbrochen",
+        "server": "Server **{server}**.",
+        "done_text": "Alles ist an seinem Platz.",
+        "stopped": "Anwendung gestoppt",
+        "stopped_text": "Was schon erledigt ist, bleibt bestehen."
+      },
+      "template": {
+        "public": "Er zeigt die Namen aller Rollen und Kanäle, auch der privaten.",
+        "dirty": "Der Server hat sich seit der letzten Aktualisierung des Links geändert.",
+        "title": "discord.new-Link",
+        "error_permission": "Kein `discord.new`-Link: Moddy fehlt die Berechtigung `Server verwalten`.",
+        "error_discord": "Discord hat den `discord.new`-Link nicht erstellt. Die Sicherung selbst ist gespeichert.",
+        "text": "Wer ihn öffnet, erstellt einen neuen Server wie deinen, ohne Emojis und Module."
+      },
+      "create_modal": {
+        "elements_hint": "Module sind nur dabei, wenn alles angehakt ist",
+        "title": "Server sichern",
+        "name": "Name der Sicherung",
+        "name_placeholder": "Vor dem Umbau",
+        "elements": "Was gesichert wird"
+      },
+      "refreshed_text": "Die Liste der Änderungen wurde neu erstellt. Lies sie und drücke erneut auf **Anwenden**.",
+      "elements": {
+        "roles": "Rollen",
+        "channels": "Kanäle",
+        "permissions": "Kanalberechtigungen",
+        "settings": "Servereinstellungen",
+        "emojis": "Emojis",
+        "stickers": "Sticker",
+        "modules": "Moddy-Module"
+      },
+      "settings": {
+        "name": "Servername",
+        "description": "Beschreibung",
+        "verification_level": "Verifizierungsstufe",
+        "default_message_notifications": "Standardbenachrichtigungen",
+        "explicit_content_filter": "Filter für explizite Inhalte",
+        "afk_timeout": "AFK-Zeit",
+        "preferred_locale": "Serversprache",
+        "premium_progress_bar_enabled": "Boost-Fortschrittsbalken",
+        "system_channel_flags": "Systemnachrichten",
+        "afk_channel_id": "AFK-Kanal",
+        "system_channel_id": "Kanal für Systemnachrichten",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Einladungshintergrund",
+        "discovery_splash": "Entdecken-Bild"
+      },
+      "language": "Moddys Sprache",
+      "refused": "Gerade nicht möglich",
+      "skipped": {
+        "role_above": "Rollen über Moddy, unverändert: {names}",
+        "community_channel": "Von der Community benötigte Kanäle, behalten: {names}",
+        "channel_missing": "Hier fehlende Kanäle: {names}",
+        "feature": "Braucht mehr Boosts oder Community: {names}",
+        "no_room": "Kein Platz mehr auf diesem Server: {names}"
+      },
+      "failures": {
+        "forbidden": "Von Discord abgelehnt: Berechtigung oder Hierarchie",
+        "not_found": "existiert nicht mehr",
+        "limit": "Discord-Limit erreicht",
+        "rejected": "Wert von Discord abgelehnt",
+        "internal": "Fehler in Moddy",
+        "picture": "Bild fehlt in der Sicherung",
+        "emoji_roles": "für Rollen reserviert, die es hier nicht gibt",
+        "module": "auf diesem Server nicht konfigurierbar",
+        "rate_limited": "Discord begrenzt Aktionen gerade zu stark: vorzeitig beendet.",
+        "left": "Moddy ist nicht mehr auf dem Server.",
+        "safety": "Die automatische Sicherung ist fehlgeschlagen."
+      },
+      "template_modal": {
+        "title": "Link anpassen",
+        "name": "Name",
+        "name_hint": "Leer: der Servername",
+        "description": "Beschreibung",
+        "code_hint": "Der Code am Ende des Links wird von Discord zufällig vergeben: Er ist nicht wählbar."
+      },
+      "confirm_modal": {
+        "title": "Sicherung anwenden",
+        "name": "Servernamen zur Bestätigung eingeben",
+        "name_hint": "Genau wie angezeigt"
+      },
+      "delete": {
+        "title": "„{name}“ löschen?",
+        "text": "Ihr Code funktioniert dann nirgends mehr. Das ist endgültig.",
+        "done": "„{name}“ wurde gelöscht."
+      },
+      "refreshed": "Der Server kann sich geändert haben",
+      "home": {
+        "title": "Sicherungen",
+        "text": "Behalte eine Kopie deines Servers und wende sie hier oder auf einem anderen an.",
+        "pick": "Sicherung öffnen",
+        "auto": "automatisch",
+        "full": "Maximum erreicht ({max}): Lösche eine, um eine neue zu erstellen."
+      },
+      "creating": "Server wird gesichert …",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "um einen neuen, gleichen Server zu erstellen, öffentlich",
+      "buttons": {
+        "create": "Neue Sicherung",
+        "code": "Code verwenden",
+        "link": "discord.new-Link",
+        "use": "Hier anwenden",
+        "apply": "Anwenden",
+        "options": "Optionen",
+        "undo": "Rückgängig machen",
+        "retry": "Erneut versuchen",
+        "delete": "Löschen",
+        "link_create": "Link erstellen",
+        "link_sync": "Aktualisieren",
+        "link_edit": "Anpassen",
+        "stop": "Stoppen",
+        "stopping": "Wird gestoppt…",
+        "resume": "Fortsetzen"
+      },
+      "code_modal": {
+        "code": "Code der Sicherung",
+        "hint": "Ein discord.new-Link geht auch"
+      },
+      "options": {
+        "elements": "Was angewendet wird"
+      },
+      "rest": {
+        "label": "Was nicht in der Sicherung ist",
+        "keep": "Behalten",
+        "keep_hint": "Vom Server wird nichts gelöscht",
+        "delete": "Löschen",
+        "delete_hint": "Der Server wird identisch mit der Sicherung"
+      }
     }
   },
   "errors": {
@@ -3043,7 +3253,9 @@
         "manual_unverify": "Manueller Entzug",
         "actor_server": "Moderator",
         "actor_moddy": "Moddy-Team",
-        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung."
+        "enforced_missing": "Der Dienst hat das Feld `enforced` nicht gesendet: Es wurde nichts angewendet. Das ist ein Fehler auf Seiten des AltGuard-Dienstes, keine Servereinstellung.",
+        "data_erased": "Verifizierung entzogen",
+        "data_erased_detail": "Dieses Mitglied hat seine AltGuard-Daten gelöscht und muss sich neu verifizieren."
       },
       "already_verified": {
         "title": "Du bist bereits verifiziert",
@@ -3299,7 +3511,11 @@
         "uses": "Nutzungen",
         "volume": "Lautstärke",
         "votes": "Stimmen",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Sicherung",
+        "backup_elements": "Elemente",
+        "backup_applied": "Angewendet",
+        "backup_refused": "Nicht angewendet"
       },
       "values": {
         "yes": "Ja",
@@ -3342,6 +3558,7 @@
         "change_nickname": "Nickname ändern",
         "connect": "Verbinden",
         "create_events": "Events erstellen",
+        "create_posts": "Beiträge erstellen",
         "create_expressions": "Ausdrücke erstellen",
         "create_instant_invite": "Einladung erstellen",
         "create_polls": "Umfragen erstellen",
@@ -3408,14 +3625,15 @@
           "unbound": "Nicht konfiguriert · {total} Events verfügbar"
         },
         "mass": {
-          "section_title": "Alles in einen einzigen Kanal senden",
-          "section_description": "Weist alle Kategorien auf einen Schlag dem gewählten Kanal zu.",
-          "placeholder": "Kanal für alle Logs wählen…"
+          "section_title": "Alles an einen Ort senden",
+          "section_description": "Weist alle Kategorien dem gewählten Kanal zu. In einem Forum erstellt Moddy einen Beitrag pro Kategorie.",
+          "placeholder": "Kanal oder Forum wählen…"
         },
         "channels": {
           "section_title": "Zielkanäle",
-          "section_description": "Bis zu {max} Kanäle für diese Kategorie.",
-          "placeholder": "Einen oder mehrere Kanäle wählen…"
+          "section_description": "Bis zu {max} Kanäle oder Foren für diese Kategorie.",
+          "placeholder": "Kanäle oder Foren wählen…",
+          "forum_note": "Im Forum landen diese Logs in einem eigenen Beitrag, „{post}“."
         },
         "events": {
           "section_title": "Protokollierte Events",
@@ -3426,9 +3644,7 @@
         "buttons": {
           "back": "Zurück",
           "all": "Alle aktivieren",
-          "none": "Alle deaktivieren",
-          "prev": "Vorherige Seite",
-          "next": "Nächste Seite"
+          "none": "Alle deaktivieren"
         },
         "options": {
           "button": "Optionen",
@@ -3457,7 +3673,8 @@
           "invalid_config": "Ungültige Konfiguration.",
           "unknown_category": "Unbekannte Kategorie: `{category}`.",
           "channel_not_found": "Der Kanal `{channel_id}` wurde nicht gefunden.",
-          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}."
+          "missing_permissions": "Mir fehlen die Berechtigungen **Kanal ansehen**, **Nachrichten senden** oder **Links einbetten** in {channel}.",
+          "media_channel": "{channel} ist ein Medienkanal: Wähle einen Textkanal oder ein Forum."
         }
       },
       "categories": {
@@ -3570,7 +3787,10 @@
           "onboarding_channels_update": "Onboarding-Kanäle",
           "onboarding_question_add": "Onboarding-Frage hinzugefügt",
           "onboarding_question_remove": "Onboarding-Frage entfernt",
-          "onboarding_question_update": "Onboarding-Frage geändert"
+          "onboarding_question_update": "Onboarding-Frage geändert",
+          "backup_create": "Sicherung erstellt",
+          "backup_restore": "Sicherung angewendet",
+          "backup_delete": "Sicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3771,7 +3991,10 @@
           "onboarding_channels_update": "Die Standardkanäle des Onboardings wurden geändert",
           "onboarding_question_add": "Eine Onboarding-Frage wurde hinzugefügt",
           "onboarding_question_remove": "Eine Onboarding-Frage wurde entfernt",
-          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert"
+          "onboarding_question_update": "Eine Onboarding-Frage wurde geändert",
+          "backup_create": "Serversicherung erstellt",
+          "backup_restore": "Sicherung auf den Server angewendet",
+          "backup_delete": "Serversicherung gelöscht"
         },
         "messages": {
           "message_delete": "Nachricht gelöscht",
@@ -3935,6 +4158,9 @@
           "app_remove": "Eine Anwendung wurde vom Server entfernt",
           "app_command_permission_update": "Die Berechtigungen eines Befehls wurden geändert"
         }
+      },
+      "forum": {
+        "opening": "Moddy sendet die Logs dieser Kategorie hierher."
       }
     },
     "tickets": {
@@ -5938,6 +6164,22 @@
         "deleted": "Banner {id} wurde gelöscht.",
         "confirm_title": "Banner löschen?",
         "confirm": "Banner {id} dauerhaft löschen?"
+      },
+      "privacy": {
+        "title": "Persönliche Daten",
+        "intro": "Die Person bekommt die Dateien per Direktnachricht. Sind ihre Direktnachrichten geschlossen, bekommst du sie hier zum Weiterleiten.",
+        "choice_title": "Was soll gelöscht werden?",
+        "altguard": "Die Person muss die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem sie sie bestanden hatte.",
+        "identity": "Das ist endgültig. Prüfe, dass die Anfrage wirklich vom Inhaber dieses Kontos kommt.",
+        "exporting": "Daten werden vorbereitet…",
+        "exported": "Daten bereit",
+        "erased": "Daten gelöscht",
+        "sent": "Die Person hat die Dateien per Direktnachricht bekommen.",
+        "not_sent": "Die Direktnachricht konnte nicht gesendet werden: Leite die Dateien unten weiter.",
+        "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter und schickt der Person die Dateien, sobald alles gelöscht ist.",
+        "handover_title": "Datei zum Weiterleiten",
+        "handover": "Leite sie nur an diese Person weiter, ohne sie zu öffnen, und lösche dann deine Kopie.",
+        "is_bot": "Ein Bot hat keine persönlichen Daten."
       }
     },
     "notif": {
@@ -6296,7 +6538,9 @@
       "stripe": "Stripe",
       "minibots": "Moddy",
       "levels": "Level",
-      "economy": "Wirtschaft"
+      "economy": "Wirtschaft",
+      "backups": "Sicherungen",
+      "privacy": "Persönliche Daten"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -7989,7 +8233,23 @@
       "mass_gone": "Diese Aktion ist bereits beendet.",
       "mass_no_message": "Moddy konnte in diesem Kanal nicht schreiben, daher wurde nichts gestartet.",
       "mass_owner_only": "Nur der Serverbesitzer kann diese Massenaktion ausführen.",
-      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben."
+      "mass_role_sensitive": "Diese Rolle gewährt Moderations- oder Verwaltungsrechte: Nur der Serverbesitzer kann sie massenhaft vergeben.",
+      "backup_unavailable": "Sicherungen sind gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+      "backup_no_element": "Wähle mindestens ein Element dieser Sicherung. Moddy-Module werden nur zusammen mit allem anderen angewendet.",
+      "backup_limit": "Dieser Server hat bereits {max} Sicherungen, das Maximum. Lösche eine, um eine neue zu erstellen.",
+      "backup_busy": "Eine Sicherung dieses Servers läuft bereits.",
+      "backup_unknown": "Keine passende Sicherung. Prüfe den Code oder den Link.",
+      "backup_version": "Diese Sicherung stammt aus einer neueren Moddy-Version.",
+      "backup_owner_only": "Nur der Serverbesitzer kann eine Sicherung anwenden.",
+      "backup_wrong_name": "Der eingegebene Name ist nicht der des Servers: Es wurde nichts getan.",
+      "backup_changed": "Der Server hat sich inzwischen geändert: Es wurde nichts getan. Lies die neuen Änderungen und bestätige dann.",
+      "backup_nothing": "Es gibt nichts zu ändern.",
+      "backup_running": "Auf diesem Server wird bereits eine Sicherung angewendet.",
+      "template_unknown": "Diese Discord-Vorlage existiert nicht (mehr).",
+      "template_none": "Dieser Server hat keine Vorlage.",
+      "too_many_channels": "Der Server würde Discords 500 Kanäle überschreiten.",
+      "too_many_roles": "Der Server würde Discords 250 Rollen überschreiten.",
+      "backup_not_running": "Es wird gerade keine Sicherung angewendet: Es ist schon vorbei."
     },
     "slash": {
       "done": "Erledigt",
@@ -8246,6 +8506,49 @@
       "stop": {
         "description": "Eine laufende Massenaktion stoppen. Bereits Erledigtes bleibt bestehen."
       }
+    },
+    "backups": {
+      "create": {
+        "description": "Die Struktur des Servers sichern und einen Code erhalten."
+      },
+      "show": {
+        "description": "Den Inhalt einer Sicherung oder Discord-Vorlage lesen."
+      },
+      "list": {
+        "description": "Die Sicherungen des Servers auflisten."
+      },
+      "delete": {
+        "description": "Eine Sicherung des Servers löschen."
+      },
+      "preview": {
+        "description": "Berechnen, was eine Sicherung ändern würde, ohne etwas zu ändern."
+      },
+      "restore": {
+        "description": "Eine Sicherung auf diesen Server anwenden (nur Besitzer)."
+      },
+      "template": {
+        "description": "Den Stand der Discord-Vorlage des Servers lesen."
+      },
+      "template_publish": {
+        "description": "Die Discord-Vorlage des Servers erstellen oder aktualisieren."
+      },
+      "template_delete": {
+        "description": "Die Discord-Vorlage des Servers löschen."
+      },
+      "template_edit": {
+        "description": "Name und Beschreibung des discord.new-Links des Servers ändern."
+      },
+      "stop": {
+        "description": "Das Anwenden einer Sicherung stoppen (nur Besitzer)."
+      }
+    },
+    "privacy": {
+      "export": {
+        "description": "Eine Kopie der eigenen Daten herunterladen."
+      },
+      "erase": {
+        "description": "Die eigenen Daten endgültig löschen."
+      }
     }
   },
   "activity": {
@@ -8373,6 +8676,123 @@
     "error": {
       "no_permission_title": "Ich kann den Kanal nicht erstellen",
       "no_permission": "Ich brauche die Berechtigung **Kanäle verwalten**, um den Kanal zu erstellen."
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Deine Daten",
+      "intro": "Lade herunter oder lösche, was Moddy über dich weiß. Für alles andere wende dich an den Support.",
+      "export": "Herunterladen",
+      "erase": "Löschen",
+      "support": "Support"
+    },
+    "confirm": {
+      "title": "Diese Daten löschen?",
+      "body": "Das ist endgültig. Du bekommst eine Bescheinigung und eine Kopie per Direktnachricht.",
+      "altguard": "Du musst die AltGuard-Verifizierung auf jedem Server wiederholen, auf dem du sie bestanden hattest.",
+      "kept": "Sanktionen, Tickets und Rechnungen bleiben erhalten.",
+      "erase": "Endgültig löschen",
+      "cancel": "Abbrechen"
+    },
+    "export": {
+      "title": "Deine Daten",
+      "warning": "Diese Datei enthält private Informationen: Teile sie nicht.",
+      "missing": "Keine Antwort von {services}: Versuch es später noch einmal, um auch diese Daten zu bekommen.",
+      "readme": "DEINE MODDY-DATEN\nDiscord-Konto: {user_id}\nKopie erstellt am: {date}\n\ndata.json enthält, was die Moddy-Dienste über dich speichern:\n- moddy: der Bot\n- dashboard: Sitzungen, Gespräche mit Brocoli, verknüpfte Rollen, Lineup\n- altguard: deine Prüfung auf Zweitkonten\n\n\"missing_services\" nennt einen Dienst, der nicht geantwortet hat, \"incomplete_lists\" die Listen, die zu lang sind, um vollständig zu sein.\n\nNicht enthalten:\n- der verschlüsselte Verlauf deiner Nachrichten: Er ist nur mit der ID jeder Nachricht lesbar\n- die AltGuard-Bewertung und ihre Gründe, die Identität der Moderatoren, Nachrichten anderer\n- deine Rechnungen: Sie stehen in deinem Abo-Bereich\n\nFür alles andere: {support}\n",
+      "on_request": "Du hast das Moddy-Team um eine Kopie deiner Daten gebeten. Hier ist sie."
+    },
+    "erased": {
+      "loading": "Wird gelöscht…",
+      "title": "Daten gelöscht",
+      "pending_title": "Löschung läuft",
+      "sent": "Deine Bescheinigung und deine Kopie sind in deinen Direktnachrichten.",
+      "not_sent": "Deine Direktnachrichten sind geschlossen: Lade die Dateien unten jetzt herunter, Moddy behält keine Kopie.",
+      "pending": "Noch nicht gelöscht: {categories}. Moddy macht von selbst weiter. Sobald alles gelöscht ist, bekommst du eine Direktnachricht mit der Bescheinigung und der Kopie: Lass deine Direktnachrichten offen."
+    },
+    "errors": {
+      "refused_title": "Gerade nicht möglich",
+      "failed_title": "Das hat nicht geklappt",
+      "export_cooldown": "Du hast deine Daten gerade erst angefordert. Warte `{minutes}` Minuten bis zur nächsten Kopie.",
+      "export_too_large": "Die Datei ist zu groß für Discord. Wende dich an den Support, um sie anders zu bekommen.",
+      "already_erasing": "Es läuft bereits eine Löschung.",
+      "activity_cooldown": "Du hast deine Level und dein Geld schon vor weniger als `{hours}` Stunden gelöscht. Es wurde nichts gelöscht: Versuch es ohne diese Zeile."
+    },
+    "choice": {
+      "title": "Deine Daten löschen",
+      "body": "Wähle, was du löschen möchtest.",
+      "placeholder": "Auswählen…",
+      "all": "Alles löschen",
+      "back": "Zurück"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Erinnerungen",
+        "description": "Offene und vergangene"
+      },
+      "saved_messages": {
+        "label": "Gespeicherte Nachrichten",
+        "description": "Deine Nachrichtensammlung"
+      },
+      "activity": {
+        "label": "Level und Geld",
+        "description": "Du fängst auf allen Servern bei null an"
+      },
+      "messages": {
+        "label": "Nachrichtenverlauf",
+        "description": "Die verschlüsselte Kopie für Server-Logs"
+      },
+      "brocoli": {
+        "label": "Gespräche mit Brocoli",
+        "description": "Deine Unterhaltungen mit dem Assistenten"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Dein Profil, deine Erfahrungen und Anzeigen"
+      },
+      "altguard": {
+        "label": "AltGuard-Verifizierung",
+        "description": "Du musst dich auf jedem Server neu verifizieren"
+      },
+      "notifications": {
+        "label": "Erhaltene Benachrichtigungen",
+        "description": "Die Kopie bei Moddy, nicht deine Direktnachrichten"
+      },
+      "support": {
+        "label": "Support-Anfragen",
+        "description": "Geschlossene Anfragen, Formulare und Ticket-Bewertungen"
+      },
+      "preferences": {
+        "label": "Einstellungen",
+        "description": "Sprache, Design und Zeitzone"
+      },
+      "dashboard": {
+        "label": "Dashboard-Anmeldung",
+        "description": "Sitzungen und verknüpfte Rollen: Du wirst abgemeldet"
+      },
+      "technical": {
+        "label": "Technische Daten",
+        "description": "Fehler und Nutzungsstatistiken"
+      }
+    },
+    "receipt": {
+      "done_title": "Daten gelöscht",
+      "pending_title": "Löschung läuft",
+      "done": "Deine Anfrage vom {date} wurde bearbeitet. Die Bescheinigung nennt, was gelöscht wurde, was aufbewahrt wird und warum, und deine Rechtsmittel.",
+      "pending": "Deine Anfrage vom {date} ist teilweise bearbeitet. Noch nicht gelöscht: {categories}. Du bekommst eine weitere Bescheinigung, sobald das erledigt ist.",
+      "reference": "Referenz: {reference}",
+      "save": "Speichere diese Dateien und lösche dann diese Nachricht: Sonst behält Discord sie hier.",
+      "delete": "Diese Nachricht löschen"
+    },
+    "certificate": {
+      "lists": "Geprüft in {service}: {lists}",
+      "vault": "Verschlüsselter Verlauf: Die Schlüssel wurden vernichtet. Die Nachrichten sind nicht mehr lesbar, auch nicht für Moddy: Eine Kopie ist nicht möglich.",
+      "pending": "NOCH NICHT GELÖSCHT\n{categories}\nEin Dienst hat nicht geantwortet. Moddy versucht es automatisch erneut; eine weitere Bescheinigung folgt.",
+      "copy": "{file}, dieser Bescheinigung beigefügt.\nSHA-256-Prüfsumme: {digest}\nModdy behält keine Kopie.",
+      "no_copy": "Keine Kopie beigefügt: Es gab keine lesbaren Daten, oder sie war zu groß für Discord (wende dich dann an den Support).",
+      "copy_readme": "KOPIE DER GELÖSCHTEN DATEN\nReferenz: {reference}\nDiscord-Konto: {user_id}\nGelöscht am: {date}\n\ndata.json enthält die Daten, wie sie unmittelbar vor der Löschung waren.\nEin nur geänderter Eintrag (anonymisiert, ohne deine Einstellungen) erscheint vollständig.\nKonnte ein Dienst nicht bestätigen, können seine Daten erscheinen, bevor sie gelöscht sind.\n\"incomplete_lists\" nennt Listen, die zu lang sind, um vollständig kopiert zu werden.\nDie AltGuard-Bewertung und ihre Gründe fehlen: Sie würden helfen, die Prüfung zu umgehen.\n\nSupport: {support}\n",
+      "text": "BESCHEINIGUNG ÜBER DIE LÖSCHUNG PERSONENBEZOGENER DATEN\nVerordnung (EU) 2016/679 (DSGVO), Artikel 12 und 17\n\nReferenz: {reference}\nDiscord-Konto: {user_id}\nAnfrage eingegangen am: {requested}, {channel}\nBescheinigung ausgestellt am: {date}\nVerantwortlicher: Moddy, hello@moddy.app\n\nGELÖSCHT ODER ANONYMISIERT\n{erased}\n\nDiese Liste beruht auf einem zweiten Auslesen nach der Löschung.\n\n{pending}WAS AUFBEWAHRT WIRD, UND WARUM\n- Sanktionen, Beweise und Einsprüche; Daten für Moderation und Sicherheit: berechtigtes Interesse am Schutz der Server und daran, die Umgehung von Sanktionen zu verhindern (Artikel 6 Absatz 1 Buchstabe f), sowie Verteidigung von Rechtsansprüchen (Artikel 17 Absatz 3 Buchstabe e).\n- Tickets, gespeicherte Rollen, laufende Bestellungen und Entscheidungen eines Servers: für diesen Server erforderlich (Artikel 6 Absatz 1 Buchstabe f).\n- Abonnement, Zahlungen und Rechnungen: gesetzliche Aufbewahrungspflicht (Artikel 6 Absatz 1 Buchstabe c und Artikel 17 Absatz 3 Buchstabe b).\n- Noch offene Anfragen und Meldungen: bis zu ihrer Bearbeitung.\n- Nachweis deiner Einwilligung in AltGuard, 3 Jahre, und die Aufzeichnung dieser Anfrage: Nachweispflicht (Artikel 5 Absatz 2 und Artikel 7 Absatz 1).\n- Was du nicht zum Löschen ausgewählt hast.\nEiner Aufbewahrung aufgrund berechtigten Interesses kannst du über den Support widersprechen (Artikel 21).\n\nWAS DIESE BESCHEINIGUNG NICHT ABDECKT\n- Bereits auf Discord veröffentlichte Nachrichten, die von Discord und dem jeweiligen Server abhängen.\n- Technische Sicherungskopien, in denen diese Daten bis zu deren Ablauf verbleiben können.\n- Inhalte, die bereits an einen in der Datenschutzerklärung genannten Dienstleister übermittelt wurden.\n- Daten, die nach der Löschung entstehen, wenn du Moddy weiter nutzt.\n\nKOPIE DER GELÖSCHTEN DATEN\n{copy}\n\nDEINE RECHTSMITTEL\nFrage oder Widerspruch: hello@moddy.app oder {support}\nBeschwerde (Artikel 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, oder die Behörde deines Landes.\nDu kannst auch ein Gericht anrufen (Artikel 79).\n\nAutomatisch ausgestellt. Gib die Referenz an, wenn du Moddy schreibst.\n",
+      "by_command": "mit dem Befehl /privacy",
+      "by_staff": "bearbeitet vom Moddy-Team"
     }
   }
 }
