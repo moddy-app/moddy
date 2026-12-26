@@ -395,6 +395,16 @@ class TechLogger:
         except Exception as exc:
             logger.warning("log_minibot_lifecycle failed: %s", exc)
 
+    async def log_manage_migration(self, ok: bool, lines: list[str]) -> None:
+        """A server was moved from Manage, or that was cancelled — a config
+        change, so it goes to the ``database`` webhook."""
+        try:
+            view = self._card("database" if ok else "error_warn", SYNC,
+                              "Transfer from Manage", lines)
+            await self._dispatch("database", view)
+        except Exception as exc:
+            logger.warning("log_manage_migration failed: %s", exc)
+
     async def log_module_transfer(self, *, guild_id: int, module_id: str, from_app: str,
                                   to_app: str, actor_id: Optional[int], ok: bool,
                                   release: str, error: Optional[str] = None,

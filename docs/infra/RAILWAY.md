@@ -94,6 +94,25 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 **Valeur :** texte optionnel
 **Description :** Statut personnalisé du bot
 
+## Transfer from Manage
+
+Voir [docs/features/MANAGE_MIGRATION.md](../features/MANAGE_MIGRATION.md).
+
+### MANAGE_MIGRATION_ENABLED
+`true` active le transfert. Absent ou autre : rien n'est visible.
+
+### MANAGE_MIGRATION_SECRET
+Secret partagé avec Manage, dans les deux sens. Différent de `INTERNAL_API_SECRET`.
+
+### MANAGE_INTERNAL_URL
+URL de l'API interne de Manage.
+
+### MANAGE_EXPORT_FALLBACK
+Facultatif. Dossier ou URL des exports `<guild_id>.json`, lus si Manage ne répond pas.
+
+### MANAGE_MIGRATION_CANCEL_UNTIL
+Facultatif. Date ISO limite pour annuler (défaut : `2027-01-15T23:59:59+01:00`).
+
 ## Serveur HTTP interne
 
 ### PORT

@@ -1188,6 +1188,17 @@ Les lignes des messages supprimés sont purgées à chaque sauvegarde depuis
 
 ---
 
+### 24. Tables du transfert depuis Manage
+
+Voir [docs/features/MANAGE_MIGRATION.md](../features/MANAGE_MIGRATION.md). Classées dans `core/privacy/registry.py`.
+
+| Table | Contenu |
+|---|---|
+| `manage_migrations` | Un transfert par serveur : `state`, `modules` (statut par module Manage), `report`, `previous` (configs d'avant, pour annuler), `choices`, `push_stamp` / `synced`, `runner` / `heartbeat_at`. Un seul transfert en cours par serveur (index unique partiel) |
+| `manage_onboarding_arrivals` | Le message d'arrivée d'un serveur (un seul) : destinataire, variante (`with`, `without`, `partial`, `failed`, `classic`), état d'envoi |
+| `manage_onboarding_servers` | Serveurs transférés : modules repris, éligibilité Premium, bilans à J+7 et J+30, propositions et refus |
+| `manage_onboarding_founders` | Utilisateurs ayant reçu le badge fondateur (attribut `MANAGE_FOUNDER`) |
+
 ## Système d'attributs et de données
 
 Moddy utilise deux types de champs JSONB pour stocker les informations:

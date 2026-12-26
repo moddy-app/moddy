@@ -40,6 +40,7 @@ from db.repositories.altguard import AltGuardRepository
 from db.repositories.tickets import TicketsRepository
 from db.repositories.ticket_transcripts import TicketTranscriptRepository
 from db.repositories.ticket_ratings import TicketRatingRepository
+from db.repositories.legacy_transcripts import LegacyTranscriptRepository
 from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
@@ -58,7 +59,9 @@ from db.repositories.levels import LevelsRepository
 from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
 from db.repositories.backups import BackupsRepository
+from db.repositories.manage_onboarding import ManageOnboardingRepository
 from db.repositories.message_vault import MessageVaultRepository
+from db.repositories.manage_migration import ManageMigrationRepository
 from db.repositories.privacy import PrivacyRepository
 from db.repositories.welcome_images import WelcomeImageRepository
 
@@ -185,6 +188,7 @@ class ModdyDatabase(
     TicketsRepository,
     TicketTranscriptRepository,
     TicketRatingRepository,
+    LegacyTranscriptRepository,
     NotificationRepository,
     SupportRequestRepository,
     BumpReminderRepository,
@@ -228,8 +232,12 @@ class ModdyDatabase(
         # Message vault key tables (services/message_vault_service.py): a
         # namespace too, so its method names never collide with a mixin's.
         self.vault = MessageVaultRepository(self)
+        # Transfers from Manage (services/manage_migration_service.py).
+        self.manage_migrations = ManageMigrationRepository(self)
         # Server backups and their restorations.
         self.backups = BackupsRepository(self)
+        # What follows a move from Manage: arrival message, recaps, proposals.
+        self.manage_onboarding = ManageOnboardingRepository(self)
         # Everything held about one user: export and erasure (/privacy).
         self.privacy = PrivacyRepository(self)
 
@@ -1144,6 +1152,44 @@ class ModdyDatabase(
                 "CREATE INDEX IF NOT EXISTS idx_channel_slowmode_holds_guild "
                 "ON channel_slowmode_holds (guild_id)")
 
+            # manage_onboarding_* — what follows a move from Manage: the one arrival
+            # message of a server, its recaps and proposals, the founder badge
+            # (services/manage_onboarding_service.py).
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS manage_onboarding_arrivals (
+                    guild_id    BIGINT      PRIMARY KEY,
+                    user_id     BIGINT      NOT NULL,
+                    transfer_id TEXT,
+                    variant     TEXT        NOT NULL,
+                    status      TEXT        NOT NULL DEFAULT 'queued',
+                    payload     JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    queued_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    sent_at     TIMESTAMPTZ
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS manage_onboarding_servers (
+                    guild_id         BIGINT      PRIMARY KEY,
+                    transferred_at   TIMESTAMPTZ NOT NULL,
+                    moved            INTEGER     NOT NULL DEFAULT 0,
+                    premium_eligible BOOLEAN     NOT NULL DEFAULT FALSE,
+                    recap_7_at       TIMESTAMPTZ,
+                    recap_30_at      TIMESTAMPTZ,
+                    last_proposal_at TIMESTAMPTZ,
+                    proposed         TEXT[]      NOT NULL DEFAULT '{}',
+                    refused          TEXT[]      NOT NULL DEFAULT '{}',
+                    refusals         INTEGER     NOT NULL DEFAULT 0,
+                    silenced_until   TIMESTAMPTZ
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS manage_onboarding_founders (
+                    user_id    BIGINT      PRIMARY KEY,
+                    guild_id   BIGINT      NOT NULL,
+                    granted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+
             # log_forum_posts — the forum post each log category writes in, when
             # its destination is a forum channel. See docs/features/LOGS.md.
             await conn.execute("""
@@ -1186,6 +1232,44 @@ class ModdyDatabase(
                     heartbeat_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
                     created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
+            """)
+
+            # manage_migrations — a server moved from Manage to Moddy: status per
+            # Manage module, what moved and what did not, the configs as they
+            # were before (to cancel) and what Manage still has to be told.
+            # One running transfer per server. See docs/features/MANAGE_MIGRATION.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS manage_migrations (
+                    id            UUID        PRIMARY KEY,
+                    guild_id      BIGINT      NOT NULL,
+                    state         TEXT        NOT NULL DEFAULT 'pending',
+                    step          TEXT,
+                    origin        TEXT        NOT NULL,
+                    actor_id      BIGINT,
+                    modules       JSONB       NOT NULL DEFAULT '{}',
+                    report        JSONB       NOT NULL DEFAULT '{}',
+                    previous      JSONB       NOT NULL DEFAULT '{}',
+                    choices       JSONB       NOT NULL DEFAULT '{}',
+                    export_origin TEXT,
+                    error         TEXT,
+                    attempts      INTEGER     NOT NULL DEFAULT 0,
+                    runner        TEXT,
+                    heartbeat_at  TIMESTAMPTZ,
+                    push_stamp    BIGINT      NOT NULL DEFAULT 0,
+                    synced        BOOLEAN     NOT NULL DEFAULT TRUE,
+                    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    finished_at   TIMESTAMPTZ
+                )
+            """)
+            await conn.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_manage_migrations_running
+                ON manage_migrations(guild_id)
+                WHERE state IN ('pending', 'exporting', 'importing')
+            """)
+            await conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_manage_migrations_guild
+                ON manage_migrations(guild_id, created_at DESC)
             """)
 
             # bump_prospects — one row per server that ever looked like a
@@ -1766,6 +1850,31 @@ class ModdyDatabase(
                     avatar_url    TEXT,
                     is_bot        BOOLEAN NOT NULL DEFAULT FALSE,
                     PRIMARY KEY (transcript_id, author_id)
+                )
+            """)
+
+            # Transcripts of the tickets closed on Manage, taken over by the
+            # migration: compressed HTML (utils/compression.py).
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS legacy_transcripts (
+                    id             BIGSERIAL PRIMARY KEY,
+                    guild_id       BIGINT NOT NULL,
+                    kind           TEXT NOT NULL CHECK (kind IN ('ticket','modmail')),
+                    manage_id      BIGINT NOT NULL,
+                    number         INTEGER,
+                    channel_id     BIGINT,
+                    channel_name   TEXT,
+                    user_id        BIGINT,
+                    category_label TEXT,
+                    claimed_by     BIGINT,
+                    closed_by      BIGINT,
+                    opened_at      TIMESTAMPTZ,
+                    closed_at      TIMESTAMPTZ,
+                    codec          TEXT NOT NULL CHECK (codec IN ('zstd','zlib')),
+                    payload        BYTEA NOT NULL,
+                    payload_size   INTEGER NOT NULL,
+                    imported_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    CONSTRAINT legacy_transcripts_once UNIQUE (guild_id, kind, manage_id)
                 )
             """)
 
