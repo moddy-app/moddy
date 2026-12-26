@@ -123,20 +123,8 @@
       "deepl_attribution": "Traduit par **DeepL**"
     },
     "text_tools": {
-      "ai_notice": "-# Ton texte est envoyé à OpenAI (ChatGPT) pour être traité. N'y mets aucune donnée personnelle ou sensible. [Politique de confidentialité](https://moddy.app/privacy)",
-      "menu": {
-        "title": "Outils IA",
-        "label": "Texte",
-        "placeholder": "Le texte à traiter...",
-        "action": "Que veux-tu faire ?",
-        "action_placeholder": "Choisis une action",
-        "fix": "Corriger",
-        "rephrase": "Reformuler",
-        "summarize": "Résumer"
-      },
       "errors": {
         "no_text": "Aucun texte fourni.",
-        "no_content": "Ce message n'a aucun texte à traiter.",
         "rate_limit": "Limite atteinte ! Maximum 10 utilisations par minute. Réessaie dans {seconds} secondes.",
         "unavailable": "L'IA est indisponible pour le moment. Réessaie plus tard.",
         "api_error": "Impossible de contacter l'IA. Réessaie plus tard."
@@ -1569,6 +1557,14 @@
       "text_message_gone": {
         "title": "Commande introuvable",
         "description": "Le message de votre commande a été supprimé ou modifié. Tapez la commande à nouveau."
+      },
+      "quote_empty": {
+        "title": "Rien à citer",
+        "description": "Ce message ne contient pas de texte."
+      },
+      "quote_unsupported": {
+        "title": "Caractères non pris en charge",
+        "description": "Ce message utilise une écriture que Moddy ne sait pas encore dessiner."
       }
     },
     "generic": {

@@ -26,7 +26,6 @@ that same language. The one exception is `/summarize`, see *Languages* below.
 | Entry point | Result |
 |---|---|
 | Slash command | Takes `text` directly as a command option — runs immediately, no modal |
-| `AI text tools` context menu | Opens a modal **pre-filled** with the message (always ephemeral) |
 
 ### Slash → direct option
 
@@ -40,33 +39,17 @@ and `/summarize` add an optional `style` / `length` choice option (defaults to
 The length limit lives on the option itself: Discord refuses an over-long
 value client-side, so there is no server-side length check.
 
-### One context menu for three tools
+### No context menu
 
-Discord caps **message context menus at 5 globally**, and the bot already ships
-three (`Save Message`, `Get Emojis`, `Translate`). Shipping one menu per tool
-overflows the limit and makes cog loading fail with
-`CommandLimitReached: maximum number of message context menu commands exceeded 5`.
-
-So the three tools share a single `AI text tools` menu. Its modal (`MenuModal`)
-is the normal pre-filled modal plus one select that carries the action **and**
-its preset in a single choice:
-
-```
-Fix
-Rephrase · Professional      → value "rephrase:professional"
-Summarize · Key points       → value "summarize:bullets"
-```
-
-`1 + len(REPHRASE_STYLES) + len(SUMMARY_LENGTHS)` options — stays well under the
-25-option cap as long as presets are added in moderation.
+The three tools had one shared message menu, `AI text tools`. Its slot went to
+[Quote as image](QUOTE_IMAGE.md) (Discord allows 5 message menus per app).
 
 ### Presets
 
 Presets live in `cogs/text_tools.py` as `REPHRASE_STYLES` and `SUMMARY_LENGTHS`:
 each key maps to the English instruction injected in the system prompt, and to an
 i18n label under `commands.rephrase.styles.*` / `commands.summarize.lengths.*`.
-**Adding a preset = one entry in the dict + one key in each locale file** (the
-context-menu select picks it up automatically).
+**Adding a preset = one entry in the dict + one key in each locale file**.
 
 | `/rephrase` styles | `/summarize` lengths |
 |---|---|
@@ -146,7 +129,7 @@ summary is meant to be read, not copy-pasted.
 
 | Namespace | Contents |
 |---|---|
-| `commands.text_tools` | `ai_notice`, `menu.*` (shared context-menu modal), `errors.*` |
+| `commands.text_tools` | `errors.*` |
 | `commands.fix` | `description`, `working`, `result.{title,footer}` |
 | `commands.rephrase` | + `styles.*`, `result.style` |
 | `commands.summarize` | + `lengths.*`, `result.length` |
