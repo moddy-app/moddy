@@ -100,6 +100,21 @@ purged after 7 days.
 Openings and decisions are written on the case timeline (`comment` events with
 `payload.kind` = `appeal_opened` / `appeal_accepted` / `appeal_refused`).
 
+## On the case screens
+
+Everything goes through `utils/case_appeals.py`, for these appeals and those of
+automod sanctions (`case_appeals`) alike.
+
+| Screen | What it shows |
+|---|---|
+| `/cases`, `!case` | "Appeal" section: status, date, who decided, link to the forum post, reason. The appeal events are not listed as comments |
+| `/mycases` | Same section without the moderator nor the forum link, and a button to the appeal page (`SanctionAppealService.case_link`), also to send a first appeal |
+| `/mod case view` | Same section, and named lines in the timeline |
+| Case lists | Status of the latest appeal (`appeal_status`), and an "Appeal" filter |
+
+`db.list_case_appeal_summaries(case_id)` reads both tables; a failed read hides
+the section, never the case.
+
 ## Code
 
 | File | Role |
@@ -109,6 +124,7 @@ Openings and decisions are written on the case timeline (`comment` events with
 | `services/sanction_appeal_service.py` | Every rule: eligibility, submit, decide, reminders |
 | `services/sanction_appeal_actions.py` | `sanction_appeals.submit` / `.decide` |
 | `utils/sanction_appeal_views.py` | Forum post, staff buttons, DMs |
+| `utils/case_appeals.py` | The appeals on the case screens |
 | `bot.py` (`_process_appeal_task`) | The appeal page's requests |
 | `db/repositories/sanction_appeals.py` | SQL |
 | `cogs/sanction_appeals.py` | Reminder loop |

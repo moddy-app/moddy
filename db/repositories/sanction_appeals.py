@@ -93,6 +93,31 @@ class SanctionAppealRepository:
                 "SELECT * FROM sanction_appeals WHERE case_id = $1 "
                 "ORDER BY created_at DESC LIMIT 1", case_id))
 
+    async def list_case_appeal_summaries(self, case_id: AppealId) -> List[Dict[str, Any]]:
+        """Every appeal sent on a case, automod ones included, newest first.
+
+        ``source``: ``server`` (this table) or ``automod`` (``case_appeals``).
+        The answers of the form are left out: a case screen says where the appeal
+        stands, its forum post says the rest.
+        """
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT 'server' AS source, status, guild_id::text AS guild_id,
+                       thread_id::text AS thread_id, decided_by::text AS decided_by,
+                       decision_reason AS reason, next_appeal_at,
+                       COALESCE(submitted_at, created_at) AS submitted_at, decided_at, created_at
+                FROM sanction_appeals WHERE case_id = $1 AND status <> 'draft'
+                UNION ALL
+                SELECT 'automod', status, guild_id, NULL,
+                       CASE WHEN decided_by_type IN ('discord_user', 'moddy_staff')
+                            THEN decided_by_id END,
+                       decision_note, NULL, created_at, decided_at, created_at
+                FROM case_appeals WHERE case_id = $1
+                ORDER BY created_at DESC
+                """, _uuid(case_id))
+        return [dict(r) for r in rows]
+
     async def save_sanction_appeal_form(self, appeal_id: AppealId,
                                         form: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Store the answers of a draft. ``None`` once it is no longer a draft."""

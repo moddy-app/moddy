@@ -384,6 +384,7 @@ moddy/
 │   ├── tech_logger.py         #   Technical staff logs via webhooks (Components V2, per-event channels)
 │   ├── staff_role_permissions.py
 │   ├── case_management_views.py #  Cases Views/Modals (create, sanction, comment…) — staff
+│   ├── case_appeals.py        #   Appeals of a case (server + automod) on every case screen: section, list tag, timeline
 │   ├── cases_views.py         #   /cases & /mycases browser (CasesBrowserView, persistent)
 │   ├── altguard_views.py      #   AltGuard panel (persistent), consent Modal V2, link + log cards
 │   ├── moddy_team_role.py     #   The two Moddy Team roles: kinds, find/create/remember, linked state
@@ -604,6 +605,7 @@ moddy/
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
+    ├── test_case_appeals.py   #   Appeals on the case screens: /cases, /mycases, staff view, filter, i18n
     ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
     ├── test_logs_forum.py     #   Server logs in a forum: posts lifecycle, routing, permissions, panel

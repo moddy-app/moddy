@@ -10,6 +10,7 @@ from discord import ui
 
 from staff.framework import design, parse_user_id, parse_guild_id
 from utils import emojis
+from utils.case_appeals import appeals_text, event_text, is_appeal_event, load_case_appeals
 from utils.i18n import t
 from utils.moderation_cases import (
     Case,
@@ -69,7 +70,9 @@ async def load_case(bot, reference: str) -> Optional[Case]:
     data = await bot.db.get_case_by_reference(reference)
     if not data:
         return None
-    return Case.from_db(data["case"], data["sanctions"], data["events"])
+    case = Case.from_db(data["case"], data["sanctions"], data["events"])
+    case.appeals = await load_case_appeals(bot, case.id)
+    return case
 
 
 def validate_reference(raw: str, locale: str):
@@ -123,7 +126,7 @@ def _sanction_line(s, locale: str, case_type=None) -> str:
     if s.expires_at:
         parts.append(f"{emojis.TIME} {_ts(s.expires_at)}")
     elif s.is_active:
-        parts.append(f"-# {t('staff.mod.case.permanent', locale=locale)}")
+        parts.append(t('staff.mod.case.permanent', locale=locale))
     line = " • ".join(parts)
     if s.issued_by_id:
         line += f"\n-# {t('staff.mod.case.by', locale=locale)} <@{s.issued_by_id}> • `{str(s.id)[:8]}`"
@@ -137,6 +140,8 @@ def _sanction_line(s, locale: str, case_type=None) -> str:
 def _event_line(e, locale: str, case_type=None) -> str:
     author = f"<@{e.author_id}>" if e.author_id else t("staff.mod.case.system", locale=locale)
     when = _ts(e.created_at)
+    if is_appeal_event(e):
+        return f"{emojis.BALANCE} **{event_text(e, locale)}** • {author} • {when}"
     if e.type == EventType.COMMENT:
         return f"{emojis.MESSAGE} **{author}** • {when}\n{e.content or ''}"
     if e.type == EventType.NOTE:
@@ -210,6 +215,11 @@ def build_case_panel(ctx, case: Case, *, show_internal: bool = True) -> design.B
             container.add_item(ui.TextDisplay(_sanction_line(s, locale, case.type)))
     else:
         container.add_item(ui.TextDisplay(f"-# {t('staff.mod.case.no_sanctions', locale=locale)}"))
+
+    appeals = appeals_text(case.appeals, locale, staff=True)
+    if appeals:
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(ui.TextDisplay(appeals))
 
     # Timeline.
     events = case.events
