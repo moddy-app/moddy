@@ -188,21 +188,15 @@ class UserInfoView(BaseView):
             if sku_id:
                 profile.append(row(key, f"[`{sku_id}`](https://discord.com/shop#itemSkuId={sku_id})"))
 
-        # The thumbnail sits beside the whole head of the card (title, account,
-        # badges), not one block. A section holds three texts at most and no
-        # separator, so a blank line makes the air between the groups (not under
-        # the title, which has enough of its own).
-        head = [ui.TextDisplay(title), self._group("account", account)]
-        if badges:
-            head.append(self._group("badges", badges))
-        for text in head[1:-1]:
-            text.content += "\n-# \u200b"
+        # The title and the account are one text beside the thumbnail; every
+        # other group is its own text below, which spaces them evenly.
         container.add_item(ui.Section(
-            *head, accessory=ui.Thumbnail(media=avatar_thumbnail_url)
+            ui.TextDisplay(f"{title}\n{self._group('account', account)}"),
+            accessory=ui.Thumbnail(media=avatar_thumbnail_url)
         ))
-        if profile:
-            container.add_item(_gap())
-            container.add_item(self._group("profile", profile))
+        for key, lines in (("badges", badges), ("profile", profile)):
+            if lines:
+                container.add_item(ui.TextDisplay(self._group(key, lines)))
 
         # Add affiliation / verification notices
         notices = []
@@ -271,10 +265,10 @@ class UserInfoView(BaseView):
         # Add action buttons
         self._add_buttons()
 
-    def _group(self, key: str, lines: list) -> ui.TextDisplay:
+    def _group(self, key: str, lines: list) -> str:
         """A titled block of quoted lines."""
         title = i18n.get(f"commands.user.sections.{key}", locale=self.locale)
-        return ui.TextDisplay("\n".join([f"**{title}**", *lines]))
+        return "\n".join([f"**{title}**", *lines])
 
     def _get_badge_date(self, attr_key: str):
         """Return the verification date for a badge, checking data.verification first then legacy attributes."""
@@ -497,7 +491,7 @@ class UserInfoView(BaseView):
         for key, lines in (("account", identity), ("status", status), ("links", links)):
             if lines:
                 bot_container.add_item(_gap())
-                bot_container.add_item(self._group(key, lines))
+                bot_container.add_item(ui.TextDisplay(self._group(key, lines)))
 
         bot_view.add_item(bot_container)
 

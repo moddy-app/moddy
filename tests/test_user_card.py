@@ -91,11 +91,12 @@ def test_profile_lines_are_kept():
         assert expected in text
 
 
-def test_the_card_is_aired_in_titled_groups():
+def test_only_the_account_sits_beside_the_avatar():
     view = _view(user={"banner_color": "#191919"})
-    assert "**Account**\n> " in _text(view) and "**Profile**\n> " in _text(view)
-    assert any(isinstance(item, discord.ui.Separator) and not item.visible
-               for item in view.walk_children())
+    section, = [i for i in view.walk_children() if isinstance(i, discord.ui.Section)]
+    text, = section.children
+    assert "**Account**\n> " in text.content and "**Profile**" not in text.content
+    assert "**Profile**\n> " in _text(view)
 
 
 def _discord_badges(**kwargs) -> list:
