@@ -962,6 +962,23 @@ can use it without rewriting it:
 - `tests/` only holds automated tests; a script run by hand goes in `devtools/scripts/`.
   Never commit a wheel, an archive or a build output.
 
+### 17. Every command also works typed — **MANDATORY**
+Each slash command is also a text command (`@Moddy ban …`, or the server's
+prefix). Nothing to declare, but every new or changed command must:
+- live in a cog file that sets `HELP_CATEGORY`;
+- change nothing before a modal or a private answer with buttons (the click runs
+  the command again); call `answer_on_click()` before slow work in that case;
+- use `Duration` for durations, and accept a typed value wherever the slash
+  command offers autocomplete (text has none);
+- have its names and descriptions in **all 32** `locales/commands/*.json`;
+- never write `!` or any prefix in a text: the default is the mention, and
+  `await bot.guild_prefix(guild_id)` gives what to show.
+- A message listener that reads members' talk skips typed commands with
+  `await bot.text_commands.is_command(message)`.
+- Never write a prefix command or a parser for a feature (the staff commands are
+  the exception). Run `tests/test_text_commands.py` on Python 3.11.
+- See → [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md)
+
 ---
 
 ## Documentation Index
